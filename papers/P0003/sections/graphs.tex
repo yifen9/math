@@ -1,0 +1,119 @@
+\begin{definition}[two-cycle graph]\label{def:twocycle}
+Let $N\ge1$ and let $\pi$ be a cyclic permutation of $V=[N]$ moving every vertex (an $N$-cycle; this
+forces $N\ge2$). The \emph{two-cycle graph} $G_\pi$ has vertex set $V$, root $0$, and $2N$ directed
+edges $E=[2N]$: for $e<N$, $\src(e)=e$ and $\dst(e)=\rot(e)$ where $\rot(v)=v+1\bmod N$; for
+$e=N+w$, $\src(e)=w$ and $\dst(e)=\pi(w)$. $\Inc(v)$ is the set of edges $e$ with $\src(e)=v$ or
+$\dst(e)=v$; $|\Inc(v)|\le4$ since $\Inc(v)\subseteq\{v,\ N+v,\ \rot^{-1}(v),\ N+\pi^{-1}(v)\}$. For
+$D\subseteq E$, two vertices are \emph{adjacent in $G-D$} if some edge $e\notin D$ joins them (in
+either direction), and \emph{joined in $G-D$} if they are connected by a path of such adjacencies
+(reflexive--transitive closure). The component of $v$ is $K_D(v)$, and
+$\Gnt(D)=\{v: 2|K_D(v)|>N\}$. The graph is \emph{$B$-robust} if for every $D\subseteq E$ with
+$|D|\le B$ we have $2|\Gnt(D)|>N$ and $\Gnt(D)$ is a component, that is, it is nonempty and for
+$u\in\Gnt(D)$, $v\in\Gnt(D)$ holds if and only if $u,v$ are joined in $G-D$.
+\end{definition}
+
+For a ring $R$ and $f\colon E\to R$, the \emph{divergence} is
+$\Div f(v)=\sum_{e:\src(e)=v}f(e)-\sum_{e:\dst(e)=v}f(e)$. It is additive, commutes with scalar
+multiplication, $\Div f(v)$ depends only on $\res f{\Inc(v)}$, $\sum_{v\in V}\Div f(v)=0$ (each
+edge contributes $f(e)-f(e)$), and $\Div\mathbf 1_e=\mathbf 1_{\src(e)}-\mathbf 1_{\dst(e)}$.
+
+\begin{lemma}\label{lem:pathflow}
+Let $R$ be a ring and $Q\subseteq E$. If $u,w$ are joined in $G-Q$, there is $f\colon E\to R$ with
+$f=0$ on $Q$ and $\Div f=\mathbf 1_u-\mathbf 1_w$. Moreover $Q\subseteq Q'$ implies
+$\Gnt(Q')\subseteq\Gnt(Q)$; every vertex lies in $\Gnt(\emptyset)$; and if $G$ is $B$-robust,
+$|Q|\le B$ and $u,w\in\Gnt(Q)$, then $u,w$ are joined in $G-Q$ and $\Gnt(Q)\ne\emptyset$.
+\end{lemma}
+% Lean: exists_pathFlow, joined_mono, giantAfter_anti, mem_giantAfter_empty, joined_of_mem, giant_nonempty (B0010/Flows.lean:75,67,101,141,110,115)
+\begin{proof}
+Induction along a path $u=v_0,\dots,v_\ell=w$: if $f$ handles $v_0,\dots,v_{i}$ and $e\notin Q$ joins
+$v_i$ to $v_{i+1}$, use $f+\mathbf 1_e$ if $\src(e)=v_i$, $\dst(e)=v_{i+1}$, and $f-\mathbf 1_e$ in the
+other orientation; then $\Div=\mathbf 1_u-\mathbf 1_{v_i}+\mathbf 1_{v_i}-\mathbf 1_{v_{i+1}}$. Removing
+fewer edges only adds adjacencies, so components grow. The rotation edges $0\to1\to\dots\to N-1$ join
+all vertices in $G-\emptyset$, so $|K_\emptyset(v)|=N>N/2$. The last claims are the definition of
+robustness.
+\end{proof}
+
+\begin{lemma}\label{lem:robust-large}
+If for every $D$ with $|D|\le B$ some component of $G-D$ has more than $N/2$ vertices, then $G$ is
+$B$-robust.
+\end{lemma}
+% Lean: robust_of_large (B0010/Graph/Exists.lean:279)
+\begin{proof}
+Let $K=K_D(v)$ with $2|K|>N$. Two disjoint components cannot both exceed $N/2$, so
+$u\in\Gnt(D)$ forces $K_D(u)=K$; conversely $u\in K$ gives $K_D(u)=K$. Hence $\Gnt(D)=K$, a component with
+$2|K|>N$.
+\end{proof}
+
+\begin{lemma}\label{lem:balanced}
+Call $X\subseteq V$ \emph{closed in $G-D$} if it contains every vertex adjacent in $G-D$ to one of its
+vertices. If every component of $G-D$ has at most $N/2$ vertices, there is a closed $X$ with
+$N\le4|X|<3N$.
+\end{lemma}
+% Lean: exists_balanced_closed (B0010/Graph/Exists.lean:247)
+\begin{proof}
+$V$ is closed with $4|V|\ge N$; choose a closed $X$ with $4|X|\ge N$ of minimum size. $X\neq\emptyset$;
+take $v\in X$. Then $K_D(v)\subseteq X$ and $X\setminus K_D(v)$ is closed (a vertex adjacent to a vertex
+outside $K_D(v)$ is outside $K_D(v)$), so by minimality $4|X\setminus K_D(v)|<N$. With
+$2|K_D(v)|\le N$ we get $4|X|<N+2N=3N$.
+\end{proof}
+
+For $Y\subseteq V$ let $\beta(Y)=\{u\in V: (u\in Y)\not\Leftrightarrow(\rot(u)\in Y)\}$ be its
+\emph{cycle boundary}.
+
+\begin{lemma}\label{lem:boundary}
+Let $\pi=\sigma\rot\sigma^{-1}$ for a permutation $\sigma$ of $V$ and let $X$ be closed in $G_\pi-D$.
+Then $|\beta(X)|\le|D|$ and $|\beta(\sigma^{-1}(X))|\le|D|$. A set $Y$ is determined by
+$\beta(Y)$ together with whether $0\in Y$.
+\end{lemma}
+% Lean: boundary_card_le, boundary_preimage_card_le, eq_of_boundary_eq (B0010/Graph/Exists.lean:169,190,117)
+\begin{proof}
+If $u\in\beta(X)$ then the rotation edge $u$ (from $u$ to $\rot u$) lies in $D$, for otherwise closure
+would put both or neither of $u,\rot u$ in $X$; $u\mapsto u$ is injective into $D$. If
+$u\in\beta(\sigma^{-1}X)$, then $\sigma(u)\in X\not\Leftrightarrow\sigma(\rot u)\in X$, and the edge
+$N+\sigma(u)$ goes from $\sigma(u)$ to $\pi(\sigma u)=\sigma(\rot u)$, so it lies in $D$;
+$u\mapsto N+\sigma(u)$ is injective. For the last claim, membership of $i+1$ is determined by
+membership of $i$ and whether $i\in\beta(Y)$; induct on $i$.
+\end{proof}
+
+\begin{lemma}[counting estimates]\label{lem:count}
+For $d\le N$: $\sum_{j\le d}\binom Nj\le2^{6d+\lfloor N/32\rfloor+1}$. For $2r\le N$:
+$2^r\le\binom Nr$; hence if $a\le r\le N$ and $a\le N-r$ then $2^a\le\binom Nr$.
+\end{lemma}
+% Lean: sum_choose_mul_pow_le, pow_sixtyfive_le, sum_choose_le, two_pow_le_centralBinom, two_pow_le_choose_of_le_half, two_pow_le_choose (B0010/Graph/Exists.lean:18,41,68,82,94,99)
+\begin{proof}
+By the binomial theorem $65^N=\sum_{m\le N}\binom Nm64^{N-m}$, and for $j\le d$ we have
+$64^N\le64^d64^{N-j}$; hence $\bigl(\sum_{j\le d}\binom Nj\bigr)64^N\le64^d\cdot65^N$. Next
+$65^{32}\le2\cdot64^{32}$ (indeed $(1+\tfrac1{64})^{32}\le e^{1/2}<2$), so by induction on $N$ in steps of
+$32$ (for $N<32$ use $65^N64^{32-N}\le65^{32}\le2\cdot64^{32}$) we get
+$65^N\le2^{\lfloor N/32\rfloor+1}64^N$. Combining, $\sum_{j\le d}\binom Nj\le2^{6d}2^{\lfloor
+N/32\rfloor+1}$. For the second claim, $2^r\le\binom{2r}r$ by induction using
+$(r+1)\binom{2r+2}{r+1}=2(2r+1)\binom{2r}r$, and $\binom{2r}r\le\binom Nr$ for $2r\le N$. For the
+third, use $\binom Nr=\binom N{N-r}$ to reduce to whichever of $r,N-r$ is at most $N/2$.
+\end{proof}
+
+\begin{proposition}[robust two-cycle graphs]\label{prop:robust-exists}
+For every $N\ge64$ there is an $N$-cycle $\pi$ such that $G_\pi$ is $\lfloor N/100\rfloor$-robust.
+\end{proposition}
+% Lean: exists_good_perm, exists_robust (B0010/Graph/Exists.lean:356,479)
+\begin{proof}
+Let $d=\lfloor N/100\rfloor$, $\mathrm{Small}=\{Y\subseteq V:|\beta(Y)|\le d\}$ and
+$\mathrm{Bal}=\{X\in\mathrm{Small}: N\le4|X|<3N\}$. By Lemma~\ref{lem:boundary},
+$|\mathrm{Small}|\le2\sum_{j\le d}\binom Nj\le2^{6d+\lfloor N/32\rfloor+2}$ (Lemma~\ref{lem:count}).
+Call $\sigma$ \emph{bad} if $\sigma(Y)=X$ for some $X\in\mathrm{Bal}$ and $Y\in\mathrm{Small}$. For fixed
+$X,Y$ at most $|X|!\,(N-|X|)!$ permutations map $Y$ onto $X$ (they are determined by bijections
+$Y\to X$ and $V\setminus Y\to V\setminus X$). For $X\in\mathrm{Bal}$ put $a=\lceil N/4\rceil$; then
+$a\le|X|$ and $a\le N-|X|$ (as $4(N-|X|)>N$), so $2^a\le\binom N{|X|}$ and
+$|X|!(N-|X|)!\,2^a\le N!$. Therefore
+\[
+\#\{\text{bad }\sigma\}\le|\mathrm{Bal}|\,|\mathrm{Small}|\,\frac{N!}{2^a}\le
+\frac{2^{2(6d+\lfloor N/32\rfloor+2)}}{2^{a}}\,N!<N!,
+\]
+because $12d+2\lfloor N/32\rfloor+4\le\frac{12N}{100}+\frac{N}{16}+4=\frac{73N}{400}+4<\frac N4\le a$
+for $N\ge64$ (as $\frac{27N}{400}>4$ for $N\ge60$). Fix a permutation $\sigma$ that is not bad and let
+$\pi=\sigma\rot\sigma^{-1}$, an $N$-cycle moving every vertex since $\rot$ is one ($N\ge2$).
+
+Let $|D|\le d$. If every component of $G_\pi-D$ had at most $N/2$ vertices, Lemma~\ref{lem:balanced}
+would give a closed $X$ with $N\le4|X|<3N$, and by Lemma~\ref{lem:boundary} $X\in\mathrm{Bal}$ and
+$\sigma^{-1}(X)\in\mathrm{Small}$, so $\sigma$ would be bad. Hence some component exceeds $N/2$, and
+Lemma~\ref{lem:robust-large} gives robustness.
+\end{proof}

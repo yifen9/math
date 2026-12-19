@@ -1,0 +1,431 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+\usepackage{paper}
+\addbibresource{refs.bib}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Loc}{\operatorname{Loc}}
+\newcommand{\Cl}{\operatorname{cl}}
+\newcommand{\Ifil}{\operatorname{I}}
+\newcommand{\Rd}{\mathcal{R}}
+\newcommand{\mrg}[2]{\mu_{#1\to #2}}
+\newcommand{\res}[2]{#1|_{#2}}
+\newcommand{\Iv}[1]{[\,#1\,]}
+\newcommand{\Div}{\partial}
+\newcommand{\Gnt}{\operatorname{Giant}}
+\newcommand{\Rde}{\operatorname{E}}
+\newcommand{\dep}{\operatorname{dep}}
+\newcommand{\role}{\operatorname{role}}
+\newcommand{\Rows}{\operatorname{Rows}}
+\newcommand{\rc}{\operatorname{rc}}
+\newcommand{\Mom}{\operatorname{M}}
+\newcommand{\LM}{\operatorname{LM}}
+\newcommand{\mass}{\operatorname{mass}}
+\newcommand{\Sel}{\mathsf{Sel}}
+\newcommand{\Node}{\mathsf{Node}}
+\newcommand{\Val}{\mathsf{Val}}
+\newcommand{\Flag}{\mathsf{Flag}}
+\newcommand{\Pad}{\mathsf{Pad}}
+\newcommand{\andv}{\mathsf{and}}
+\newcommand{\sdep}{\operatorname{sdep}}
+\newcommand{\Cyc}{\operatorname{Circ}}
+\newcommand{\rot}{\operatorname{rot}}
+\newcommand{\src}{\operatorname{src}}
+\newcommand{\dst}{\operatorname{dst}}
+\newcommand{\Inc}{\operatorname{Inc}}
+\newcommand{\Fx}{F^{\wedge}}
+\newcommand{\Dop}{\mathrm{D}}
+\newcommand{\rev}{5858ebd99af1fac89012b04a66b74898995209cc95cec0fdee77c133f31ce9ac}
+
+\title{A round hierarchy for cohomological $k$-consistency}
+
+\author{Yifeng Li\,\orcidlink{0009-0001-3340-8104}\\
+  Department of Information Engineering and Computer Science\\
+  University of Trento, Trento, Italy\\
+  \texttt{yifeng.li@studenti.unitn.it}}
+
+\date{}
+
+\renewcommand{\shorttitle}{A round hierarchy for cohomological $k$-consistency}
+
+\hypersetup{
+  pdftitle={A round hierarchy for cohomological k-consistency},
+  pdfauthor={Yifeng Li},
+  pdfsubject={The cohomological k-consistency algorithm strengthens k-consistency by an integer test on families of partial solutions. For all k >= 5 and t >= 2 we construct unsatisfiable 3-CNF formulas on which the algorithm rejects in round t and round t-1 is nonempty, robustly under definitional extensions over few variables.},
+  pdfkeywords={constraint satisfaction, local consistency, cohomological k-consistency, integer relaxations, iteration number, formal verification}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The cohomological $k$-consistency algorithm of \'O Conghaile strengthens $k$-consistency: it
+repeatedly discards every partial solution on which no integer-weighted family of surviving partial
+solutions with consistent marginals can be concentrated. On systems of linear equations over finite
+rings one such test suffices to reject every unsatisfiable instance, and the number of tests needed on
+other constraint languages was left open. We count rounds, where a round applies the integer test to
+all surviving partial solutions at once and then restores $k$-consistency. For all $k\ge5$ and
+$t\ge2$ we construct unsatisfiable 3-CNF formulas with $\Theta(tN^2)$ variables and clauses, each
+variable occurring at most five times, on which round $t$ is empty and round $t-1$ is nonempty. For
+fixed $k$ the number of rounds is therefore linear in the number of variables. The count is robust:
+round $t-1$ stays nonempty after adding any clauses that define new variables as functions of at
+most $N/(1200k)$ original variables each, while definitions over $\lceil N/(k-4)\rceil$ variables make
+the first round empty. The formulas encode $t$ layers of flow constraints on a sparse robust graph
+with moduli alternating between $2$ and $3$, and the lower bound combines two families of local
+solutions of coprime sizes through B\'ezout's identity. The results are formalised in Lean~4.
+\end{abstract}
+
+\keywords{constraint satisfaction, local consistency, cohomological $k$-consistency, integer
+relaxations, iteration number, formal verification}
+
+\section{Introduction}
+
+A constraint satisfaction problem asks for an assignment of values to variables that satisfies a
+given set of local constraints. Local consistency methods approach it through partial solutions.
+The $k$-consistency algorithm maintains a family of partial assignments on at most $k$ variables
+and deletes those that fail to extend by one more variable, until the family is stable
+\cite{feder1998computational,kolaitis2000game,atserias2007power}. It decides exactly the constraint
+languages of bounded width \cite{barto2014constraint}, and systems of linear equations over finite
+fields lie outside its reach \cite{feder1998computational,atserias2009affine}. Relaxations over the
+integers handle such equations, alone or combined with linear programming
+\cite{brakensiek2020power,ciardo2023clap,ciardo2023hierarchies}.
+
+Cohomological $k$-consistency, introduced by \'O Conghaile \cite{oconghaile2022cohomology} from the
+sheaf-theoretic account of contextuality \cite{abramsky2011sheaf,abramsky2015contextuality} (see also
+\cite{abramsky2022notes,abramsky2022cohomological}), joins the two ideas. It keeps a partial
+assignment $s$ only if some integer-weighted family of surviving partial assignments has consistent
+marginals and is concentrated on $s$ at the variables of $s$, and it repeats this test until the
+family is stable. The algorithm runs in polynomial time: each test is a system of linear equations
+over $\Z$ \cite{kannan1979polynomial} and each repetition deletes at least one partial assignment.
+It decides the solvability of systems of linear equations over finite rings
+\cite[Theorem~8]{oconghaile2022cohomology}. For these systems the proof shows that the first test
+already empties the family of an unsatisfiable instance, and the full version of
+\cite{oconghaile2022cohomology} leaves to future work whether several repetitions are needed on
+other constraint languages (Appendix~E.2 there).
+
+The known limits of the algorithm concern the width $k$. Lichter and Pago
+\cite{lichter2025limitations}, Chan and Ng \cite{chan2025random} and Conneryd, Ghannane and Pang
+\cite{conneryd2026lower} construct unsatisfiable instances that carry a nonempty family stable under
+every repetition, for values of $k$ that grow with the number of variables. For the number of
+repetitions the literature contains the polynomial upper bound mentioned above.
+
+This paper shows that the number of repetitions is unbounded for every fixed $k\ge5$. We count
+\emph{rounds}. Round $0$ is the largest $k$-consistent family of partial assignments on at most $k$
+variables that satisfy every clause they cover. Each further round applies the integer test to all
+members of the current round simultaneously and then passes to the largest $k$-consistent subfamily
+of the survivors. This is the schedule in which the algorithm is described in the full version of
+\cite[Section~5.4]{lichter2025limitations} and in \cite{conneryd2026lower}. A round thus counts one
+integer test, and all local propagation happens between the tests. \Cref{sec:rounds} gives the
+definitions: $\Rd_r(F,k)$ denotes round $r$ on the CNF formula $F$, and a $b$-bounded definitional
+extension of $F$ is a CNF formula $G$ on the variables of $F$ and new variables that is satisfied
+whenever each new variable equals a fixed function of at most $b$ variables of $F$.
+
+\begin{theorem}[round hierarchy with collapse]\label{thm:main}
+There is a constant $c\in\N$ such that for all integers $k\ge5$, $t\ge2$ and $N\ge1200k$ there are
+$n\in\N$ and an $n$-variable CNF formula $F$ with the following properties.
+\begin{enumerate}
+\item $F$ is unsatisfiable, has width at most $3$, and every variable occurs at most $5$ times in
+$F$.
+\item $tN^2\le c\,n$, $n\le c\,tN^2$, $tN^2\le c\,|F|$ and $|F|\le c\,tN^2$, where $|F|$ is the number
+of clauses.
+\item $\Rd_{t-1}(F,k)\neq\emptyset$ and $\Rd_t(F,k)=\emptyset$.
+\item For every $m\in\N$ and every $\lfloor N/(1200k)\rfloor$-bounded definitional extension $G$ of
+$F$ by $m$ variables, $\Rd_{t-1}(F\wedge G,k)\neq\emptyset$.
+\item There are $m\in\N$ and a $\lceil N/(k-4)\rceil$-bounded definitional extension $G$ of $F$ by
+$m$ variables with $\Rd_1(F\wedge G,k)=\emptyset$.
+\end{enumerate}
+The proof gives $c=2^{22}$.
+\end{theorem}
+% Lean: RoundHierarchyWithCollapse (B0010/Statements/Main.lean), R0035 (B0010/Verify.lean), roundHierarchyWithCollapse (B0010/Main.lean)
+
+With $N=1200k$ the formula of \cref{thm:main} has at most $2^{22}\cdot1200^2\,k^2\,t$ variables, so
+for fixed $k$ the number of rounds grows linearly with the number of variables. Three additions place
+the theorem in the terms of \cite{oconghaile2022cohomology}. First, some round is empty exactly when
+the algorithm rejects (\cref{thm:fixpoint}). Second, the algorithm is defined there as the greatest
+fixpoint of an operator that applies the one-step extension test and the integer test together, and
+round $r$ is contained in the $r$-fold application of this operator to the initial family
+(\cref{prop:operator}); on the formulas of \cref{thm:main} the operator therefore has to be applied
+at least $t$ times before the family is empty. Third, adding variables and clauses to a formula
+keeps empty rounds empty (\cref{prop:monotone}), so under every extension as in item~4 the first
+empty round is exactly round $t$ (\cref{cor:exact}).
+
+Items~4 and~5 describe how the count reacts to auxiliary variables. Adding variables defined by
+Boolean functions of few original variables, together with any clauses valid under these
+definitions, is the instance-level counterpart of extension variables in proof complexity, where
+lower bounds that survive such variables are known for polynomial calculus
+\cite{impagliazzo2023lower}. Round $t-1$ survives every extension whose definitions read at most
+$N/(1200k)$ original variables each, and conjunctions of $\lceil N/(k-4)\rceil$ variables reduce the
+count to a single round.
+
+\Cref{thm:main} concerns the Boolean constraint language of clauses with three literals, whose
+satisfiability problem is NP-complete. Whether a bounded number of rounds suffices on the constraint
+languages where the algorithm is complete remains open. Question~13 of
+\cite{oconghaile2022cohomology} asks whether these include all tractable languages, and recent
+preprints claim positive answers for large classes \cite{goel2026expanded,peng2026permutation}.
+
+Lower bounds on the number of iterations are known for the classical procedures that the algorithm
+refines. Berkholz determines the propagation depth of $k$-consistency
+\cite{berkholz2014propagation}, and the iteration number of Weisfeiler--Leman refinement is the
+subject of \cite{furer2001weisfeiler,kiefer2020iteration,berkholz2023near,grohe2025iteration}.
+\Cref{thm:main} is a statement of this kind for the integer test.
+
+\paragraph{The construction.}
+Fix a graph $G$ on $N$ vertices that is the union of two Hamiltonian cycles and keeps a connected
+component with more than half of the vertices after the removal of any $\lfloor N/100\rfloor$
+edges; a counting argument provides it (\cref{prop:robust-exists}). The formula encodes a system
+with flag variables $x_{\ell,v}$ for levels $\ell\le t$ and vertices $v$ and, for every level
+$i<t$ and every vertex $j$, a flow $y_{i,j}$ on the edges of $G$ with values in $\Z_2$ for even $i$
+and in $\Z_3$ for odd $i$. All flags of level $0$ are true and $x_{t,0}$ is false. Whenever
+$x_{i,v}$ is true, the flow $y_{i,j}$ is conserved at $v$, except at the root $0$, where it has a
+source of size one unless $x_{i+1,j}$ is true. Summing the conservation constraints over all
+vertices shows that true flags on level $i$ force all flags on level $i+1$, so the system is
+contradictory. Each constraint reads at most six variables and is written as an exactly-one choice
+among its satisfying rows; clauses are padded to width three and every occurrence of a variable
+receives its own copy (\cref{sec:system}).
+
+\paragraph{Upper bound.}
+An integer weighting with consistent marginals on a $3$-consistent family behaves on each
+exactly-one gadget like a distribution with integer weights, and its first moments satisfy the
+conservation constraints modulo the modulus of the level. If the current round forces all flags of
+level $i$, the moment of every flag of level $i+1$ is congruent to $1$, so a partial assignment
+that sets such a flag to false fails the integer test. Each round forces one more level, and round
+$t$ is empty (\cref{sec:upper}).
+
+\paragraph{Lower bound.}
+An assignment of the system that violates exactly one constraint, at level $i$, looks like a
+solution to every set of $k$ variables as long as the violation sits in the large component of the
+graph left by the edges that the set reads. The flows that vanish on the edges read form a vector
+space over $\Z_{p}$ with $p\in\{2,3\}$ the modulus of level $i$, and translating by them yields a
+family of local views whose size is a power of $p$. A partial assignment that is plausible at level
+$i+1$ is plausible at level $i$ as well, which gives two such families, of sizes a power of $2$ and
+a power of $3$. A B\'ezout combination of the two counting weightings is an integer weighting
+concentrated on the given partial assignment. Hence the family of level $i+1$ passes the integer
+test inside the family of level $i$, and the chain of these families keeps round $t-1$ nonempty.
+The argument reads variables only through the sets of system variables they depend on, so it
+tolerates added variables that depend on few original ones (\cref{sec:lower}).
+
+\paragraph{Collapse.}
+With conjunctions of the flags of a level along the residue classes modulo $k-4$, a single set of
+$k$ variables holds the $k-4$ topmost conjunctions and one flag of the next level and leaves room
+for three more variables. Conditioning an integer weighting on these values leaves a weighting on
+a $3$-consistent family in which all flags of the level are forced, and the moment argument then
+runs through all levels within the first round (\cref{sec:collapse}).
+
+\paragraph{Formal verification.}
+\Cref{thm:main}, \cref{thm:fixpoint} and the lemmas behind them are formalised in Lean~4; the
+formalisation is by the author and is public \cite{clarelab2026math}. \Cref{sec:formal} describes
+it, and \cref{app:lean} lists the Lean declaration for each numbered statement.
+
+\section{Rounds}\label{sec:rounds}
+
+\subsection{Definitions}
+
+\input{sections/definitions}
+
+\subsection{The fixpoint characterisation}
+
+\begin{theorem}[fixpoint characterisation]\label{thm:fixpoint}
+For every $n$, every $n$-variable CNF $F$ and every $k\in\N$: there is $r\in\N$ with
+$\Rd_r(F,k)=\emptyset$ if and only if $F$ is not cohomologically $k$-consistent.
+\end{theorem}
+% Lean: SynchronousRoundsAgree (B0010/Statements/Main.lean), R0034 (B0010/Verify.lean), synchronousRoundsAgree (B0010/Agree.lean)
+
+\Cref{thm:fixpoint} is the greatest-fixpoint characterisation of the algorithm. It is stated as
+Observation~21 in the full version of \cite{oconghaile2022cohomology} and proved for all finite
+instances in the full version of \cite[Appendix~B]{chan2025random}; the preprints
+\cite{goel2026expanded,peng2026permutation} contain Lean proofs for related deletion schedules. We
+record it for the rounds of \cref{def:rounds}, which are the unit of measurement in
+\cref{thm:main}.
+
+\input{sections/rounds}
+
+\subsection{Comparison with the operator formulation}
+
+In \cite{oconghaile2022cohomology} the algorithm is the greatest fixpoint of an operator that
+applies the one-step extension test and the integer test together. In the present notation, for a
+family $S$ let $\Dop_k(S)$ be the set of all $(C,s)\in S$ such that
+\begin{enumerate}
+\item[(i)] if $|C|<k$, then for every $x\in[n]$ there is $s'\in\{0,1\}^{C\cup\{x\}}$ with
+$S(C\cup\{x\},s')$ and $\res{s'}{C}=s$, and
+\item[(ii)] $(C,s)$ is $k$-integer-extendable in $S$.
+\end{enumerate}
+An $n$-variable CNF $F$ is a constraint satisfaction instance with one constraint for each clause.
+Its partial homomorphisms with domains of at most $k$ elements are the members of $\Loc_k(F)$, and
+$\Dop_k$ is the operator of \cite[Section~4.3.1]{oconghaile2022cohomology} on subfamilies of
+$\Loc_k(F)$. Since $\Dop_k(S)\subseteq S$, the iterates $\Dop_k^m(\Loc_k(F))$ decrease with $m$ and,
+the families being finite, reach the greatest fixpoint of $\Dop_k$ inside $\Loc_k(F)$; the algorithm
+of \cite[Definition~4]{oconghaile2022cohomology} accepts if this fixpoint is nonempty.
+
+\begin{proposition}[rounds and operator iterations]\label{prop:operator}
+Let $F$ be an $n$-variable CNF and $k\in\N$.
+\begin{enumerate}
+\item If $S\subseteq S'$ then $\Dop_k(S)\subseteq\Dop_k(S')$.
+\item $\Rd_{r+1}(F,k)\subseteq\Dop_k(\Rd_r(F,k))$ and $\Rd_r(F,k)\subseteq\Dop_k^r(\Loc_k(F))$ for
+every $r$. In particular, if $\Rd_r(F,k)\ne\emptyset$ then $\Dop_k^r(\Loc_k(F))\ne\emptyset$.
+\item The greatest fixpoint of $\Dop_k$ inside $\Loc_k(F)$ is nonempty if and only if $F$ is
+cohomologically $k$-consistent, that is, if and only if every round $\Rd_r(F,k)$ is nonempty.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Let $(C,s)\in\Dop_k(S)$. Then $(C,s)\in S\subseteq S'$, the extensions required by (i) lie in
+$S\subseteq S'$, and (ii) holds in $S'$ by the monotonicity of integer extendability
+(\cref{lem:rounds-basic}).
+
+(2) Let $(C,s)\in\Rd_{r+1}$. By \cref{lem:rounds-basic}, $\Rd_{r+1}$ is $k$-consistent and
+$\Rd_{r+1}\subseteq\Rd_r$, so $(C,s)\in\Rd_r$ and the $k$-forth property of $\Rd_{r+1}$ gives (i)
+in $\Rd_r$. As $\Rd_{r+1}\subseteq\Ifil_k(\Rd_r)$, condition (ii) holds in $\Rd_r$. This proves the
+first inclusion. The second follows by induction on $r$: $\Rd_0\subseteq\Loc_k(F)$, and
+$\Rd_{r+1}\subseteq\Dop_k(\Rd_r)\subseteq\Dop_k(\Dop_k^r(\Loc_k(F)))$ by (1).
+
+(3) Let $S^*$ be the greatest fixpoint. Every member of $S^*=\Dop_k(S^*)$ satisfies (i) and (ii) in
+$S^*$, so $S^*$ has the $k$-forth property. It is closed under restriction: if $(C,s)\in S^*$ and
+$U\subseteq C$, a $k$-compatible weighting $\rho$ supported in $S^*$ with
+$\rho_C=\Iv{\cdot=s}$ exists by \cref{lem:compatible}(2), and $\rho_U=\mrg CU(\rho_C)$ takes the
+value $1$ at $\res sU$, so $(U,\res sU)\in S^*$. Hence, if $S^*$ is nonempty, it witnesses that
+$F$ is cohomologically $k$-consistent. Conversely, a witness $S$ of cohomological $k$-consistency
+satisfies $S\subseteq\Dop_k(S)$, hence $S\subseteq\Dop_k^m(\Loc_k(F))$ for all $m$ by (1), and
+$S\subseteq S^*$. The last equivalence is \cref{thm:fixpoint}.
+\end{proof}
+
+\section{Weightings, forcing and atlases}\label{sec:tools}
+
+\subsection{Compatible weightings}
+
+\input{sections/weightings}
+
+\subsection{Extension, forcing, conditioning and pullbacks}
+
+\input{sections/forcing}
+
+\begin{proposition}[adding variables and clauses]\label{prop:monotone}
+Let $e\colon[n]\to[n']$ be injective, let $F$ be an $n$-variable CNF and $F'$ an $n'$-variable CNF
+such that the image under $e$ of every clause of $F$ is a clause of $F'$. Then
+$e^*\Rd_r(F',k)\subseteq\Rd_r(F,k)$ for all $r$ and $k$. Consequently, if $\Rd_r(F,k)=\emptyset$
+then $\Rd_r(F',k)=\emptyset$.
+\end{proposition}
+\begin{proof}
+Induction on $r$. The case $r=0$ is the last statement of \cref{lem:pullback}. Assume
+$e^*\Rd_r(F')\subseteq\Rd_r(F)$ and let $(U,s)\in e^*\Ifil_k(\Rd_r(F'))$, so $s=s'\circ e$ with
+$(e(U),s')\in\Ifil_k(\Rd_r(F'))$. Then $(U,s)\in e^*\Rd_r(F')\subseteq\Rd_r(F)$. By
+\cref{lem:compatible}(2) there is a $k$-compatible weighting $\rho$ supported in $\Rd_r(F')$ with
+$\rho_{e(U)}=\Iv{\cdot=s'}$. By \cref{lem:pullback}, $e^*\rho$ is $k$-compatible and supported in
+$e^*\Rd_r(F')\subseteq\Rd_r(F)$, and $(e^*\rho)_U(u)=\rho_{e(U)}(u')$ for the unique $u'$ with
+$u'\circ e=u$, which is $\Iv{u=s}$. So $(U,s)$ is $k$-integer-extendable in $\Rd_r(F)$, and
+$e^*\Ifil_k(\Rd_r(F'))\subseteq\Ifil_k(\Rd_r(F))$. Now $\Rd_{r+1}(F')\subseteq\Ifil_k(\Rd_r(F'))$,
+so $e^*\Rd_{r+1}(F')$ is contained in $\Ifil_k(\Rd_r(F))$, and it is $k$-consistent by
+\cref{lem:pullback}. By \cref{lem:closure} it is contained in $\Rd_{r+1}(F)$.
+
+For the consequence, suppose $\Rd_r(F',k)$ has a member. Closure under restriction gives
+$(\emptyset,s_\emptyset)\in\Rd_r(F',k)$ for the empty assignment $s_\emptyset$, and
+$(\emptyset,s_\emptyset\circ e)\in e^*\Rd_r(F',k)\subseteq\Rd_r(F,k)$.
+\end{proof}
+
+\subsection{Atlases of coprime sizes}
+
+\input{sections/atlases}
+
+\section{Robust two-cycle graphs}\label{sec:graphs}
+
+\input{sections/graphs}
+
+\section{The layered flow system and its CNF}\label{sec:system}
+
+\input{sections/system}
+
+\section{Upper bound: round \texorpdfstring{$t$}{t} is empty}\label{sec:upper}
+
+\input{sections/upper}
+
+\section{Lower bound: round \texorpdfstring{$t-1$}{t-1} survives definitional extensions}\label{sec:lower}
+
+\input{sections/lower}
+
+\section{Collapse after adding conjunction chains}\label{sec:collapse}
+
+\input{sections/collapse}
+
+\section{Proof of the main theorem}\label{sec:assembly}
+
+\input{sections/assembly}
+
+\begin{corollary}\label{cor:exact}
+Let $k$, $t$, $N$ and $F$ be as in \cref{thm:main}, with $F=F_{t,G}$ the formula of the proof.
+\begin{enumerate}
+\item For every $m\in\N$ and every CNF $G'$ on $[n+m]$, $\Rd_t(F\wedge G',k)=\emptyset$. Hence for
+every extension $G'$ as in item~4 of \cref{thm:main}, round $t$ is the first empty round of
+$F\wedge G'$.
+\item $\Dop_k^{t-1}(\Loc_k(F))\neq\emptyset$, and the same holds for $F\wedge G'$ with $G'$ as in
+item~4. So the operator of \cite{oconghaile2022cohomology} reaches the empty family on these
+formulas after at least $t$ applications.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(1) Apply \cref{prop:monotone} to the inclusion $e\colon[n]\to[n+m]$, under which every clause of
+$F$ is a clause of $F\wedge G'$, and to $\Rd_t(F,k)=\emptyset$. (2) Apply \cref{prop:operator}(2)
+with $r=t-1$ to items~3 and~4 of \cref{thm:main}.
+\end{proof}
+
+\begin{remark}[ranges of the parameters]\label{rem:ranges}
+The three parts of the proof hold on their own ranges. \Cref{prop:upper} needs $k\ge4$ and
+$t\ge1$, \cref{prop:lower} needs $k\ge1$, $t\ge1$ and $N\ge1200k$, and only \cref{prop:collapse}
+needs $k\ge5$. Hence items~1 to~4 of \cref{thm:main} also hold for $k=4$ and for $t=1$.
+\end{remark}
+
+\section{Formalisation}\label{sec:formal}
+
+The statements of \cref{sec:rounds,sec:tools,sec:graphs,sec:system,sec:upper,sec:lower,sec:collapse,sec:assembly}
+are formalised in Lean~4 (version 4.36.0) with Mathlib, with three exceptions that are short
+additions of this paper: \cref{prop:operator}, \cref{prop:monotone} and \cref{cor:exact}. The
+formalisation was developed by the author and is published as batch \texttt{B0010} of the
+repository \cite{clarelab2026math}, at commit
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0010}{\texttt{5858ebd9}}. The batch is a
+standalone Lake project. Its file \texttt{B0010/Statements/Main.lean} states \cref{thm:fixpoint}
+and \cref{thm:main} as the propositions \texttt{SynchronousRoundsAgree} and
+\texttt{RoundHierarchyWithCollapse}, in terms of the definitions in
+\texttt{B0010/Statements/Basic.lean}, and \texttt{B0010/Verify.lean} proves them under the names
+\texttt{R0034} and \texttt{R0035} and prints the axioms they depend on.
+
+The Lean statements differ from the text in encoding only. A CNF is a list of lists of literals,
+so repeated clauses and literals are allowed and $|F|$ and the number of occurrences count
+repetitions. A family is a predicate on pairs $(U,s)$ with $U$ a finite set of variables. The
+constant of \cref{thm:main} is existentially quantified in Lean and the proof term supplies
+$2^{22}$. The bound $\lceil N/(k-4)\rceil$ is written as $\lfloor(N+(k-4)-1)/(k-4)\rfloor$.
+A definitional extension may contain any clauses, of any width, that hold under the definitions.
+\Cref{app:lean} gives the correspondence between the numbered statements and the Lean
+declarations.
+
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item Is there a constraint language on which the algorithm is complete for some $k$ and on which
+the number of rounds is unbounded? For linear equations over finite rings one round suffices
+\cite{oconghaile2022cohomology}.
+\item For fixed $k$, \cref{thm:main} gives a number of rounds linear in the number $n$ of
+variables, and the number of rounds is at most the number of partial assignments on at most $k$
+variables. Can the number of rounds grow faster than linearly in $n$, as the iteration number of
+$k$-dimensional Weisfeiler--Leman refinement does \cite{grohe2025iteration}?
+\item The count survives definitions over $N/(1200k)$ variables and collapses with definitions
+over $\lceil N/(k-4)\rceil$ variables. Where between the two does the transition lie?
+\item The upper bound uses $4$-consistency to reconstruct the constraints of the system from the
+clauses. Is round $t$ empty for $k=3$?
+\end{enumerate}
+
+\section*{Use of AI systems}
+
+The proofs in this paper were found and formalised in Lean~4 with AI systems working under the
+author's direction, and the text was drafted with Claude (Anthropic) from the formal proofs. The
+Lean kernel checked every formalised statement. The author takes responsibility for the content.
+
+\printbibliography
+
+\appendix
+
+\section{Correspondence with the Lean development}\label{app:lean}
+
+File names are relative to the directory \texttt{batches/B0010} of \cite{clarelab2026math}.
+
+\input{leanmap}
+
+\end{document}

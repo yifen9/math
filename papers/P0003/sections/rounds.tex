@@ -1,0 +1,58 @@
+\begin{lemma}\label{lem:closure}
+For every family $S$: $\Cl_k(S)\subseteq S$; $\Cl_k(S)$ is $k$-consistent; and every
+$k$-consistent $T\subseteq S$ satisfies $T\subseteq\Cl_k(S)$.
+\end{lemma}
+% Lean: closure_sub, closure_consistent, closure_greatest (B0010/Procedure.lean:16,24,20)
+\begin{proof}
+The first and third claims are immediate from the definition. If $(W,s)\in\Cl_k(S)$, it lies in some
+$k$-consistent $T\subseteq S$, which contains all restrictions of $s$ and, when $|W|<k$, an extension of
+$s$ to $W\cup\{x\}$ for every $x$; these lie in $\Cl_k(S)$.
+\end{proof}
+
+\begin{lemma}\label{lem:rounds-basic}
+For all $r\le r'$: $\Rd_r$ is $k$-consistent, $\Rd_{r'}\subseteq\Rd_r\subseteq\Loc_k(F)$.
+Moreover, integer extendability is monotone: if $S\subseteq S'$ and $(C,s)$ is $k$-integer-extendable
+in $S$, then it is so in $S'$.
+\end{lemma}
+% Lean: rounds_consistent, rounds_antitone, rounds_anti, rounds_sub_localHom, integerExtendable_mono (B0010/Procedure.lean:39,48,54,60,66)
+\begin{proof}
+Each round is a closure, hence $k$-consistent. $\Rd_{r+1}\subseteq\Ifil_k(\Rd_r)\subseteq\Rd_r$ by
+Lemma~\ref{lem:closure}, and $\Rd_0\subseteq\Loc_k(F)$. The last claim holds because a weighting
+supported in $S$ is supported in $S'$.
+\end{proof}
+
+\begin{lemma}[survival]\label{lem:survives}
+Let $d\in\N$ and let $A_0,\dots,A_d$ be families such that $A_0\subseteq\Loc_k(F)$, every $A_r$
+is $k$-consistent, and for every $r<d$ we have $A_{r+1}\subseteq A_r$ and every member of
+$A_{r+1}$ is $k$-integer-extendable in $A_r$. Then $A_r\subseteq\Rd_r(F,k)$ for every $r\le d$. In
+particular, if $A_d\neq\emptyset$ then $\Rd_d(F,k)\neq\emptyset$.
+\end{lemma}
+% Lean: survives, not_rejectsWithin_of_survives (B0010/Survival.lean:14,31); special case sub_rounds (B0010/Procedure.lean:82)
+\begin{proof}
+Induction on $r$. $A_0\subseteq\Rd_0$ by Lemma~\ref{lem:closure}. If $A_r\subseteq\Rd_r$ and $r<d$,
+then $A_{r+1}\subseteq A_r\subseteq\Rd_r$ and, by monotonicity (Lemma~\ref{lem:rounds-basic}), every
+member of $A_{r+1}$ is integer-extendable in $\Rd_r$; so $A_{r+1}\subseteq\Ifil_k(\Rd_r)$, and as
+$A_{r+1}$ is $k$-consistent, $A_{r+1}\subseteq\Rd_{r+1}$ by Lemma~\ref{lem:closure}.
+\end{proof}
+
+\begin{lemma}[stabilisation]\label{lem:stable}
+There is $r$ with $\Rd_r(F,k)\subseteq\Rd_{r+1}(F,k)$, that is $\Rd_r=\Rd_{r+1}$.
+\end{lemma}
+% Lean: exists_stable (B0010/Agree.lean:28)
+\begin{proof}
+All rounds are subsets of the finite set of pairs $(U,s)$. If $\Rd_{r+1}\neq\Rd_r$ for all $r$, then
+$\Rd_{r+1}\subsetneq\Rd_r$ by Lemma~\ref{lem:rounds-basic}, so by induction
+$|\Rd_r|+r\le|\Rd_0|$ for all $r$; taking $r=|\Rd_0|+1$ gives a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixpoint}]
+Suppose $\Rd_r=\emptyset$ and $F$ is cohomologically $k$-consistent, witnessed by $S$. The constant
+sequence $A_0=\dots=A_r=S$ satisfies the hypotheses of Lemma~\ref{lem:survives}, so
+$\emptyset\neq S\subseteq\Rd_r$, a contradiction.
+
+Conversely suppose $F$ is not cohomologically $k$-consistent and take $r$ as in
+Lemma~\ref{lem:stable}. The family $\Rd_r$ is $k$-consistent and contained in $\Loc_k(F)$. Every
+$(V,t)\in\Rd_r$ lies in $\Rd_{r+1}\subseteq\Ifil_k(\Rd_r)$, hence is $k$-integer-extendable in
+$\Rd_r$. If $\Rd_r$ were nonempty it would witness cohomological $k$-consistency, so
+$\Rd_r=\emptyset$.
+\end{proof}

@@ -1,0 +1,71 @@
+import re
+import sys
+from pathlib import Path
+
+ENVS = "theorem|lemma|proposition|corollary|definition|claim"
+STOP = {
+    "proved", "as", "via", "using", "special", "case", "identical", "copy",
+    "statement", "and", "with", "in", "of", "the", "see", "for", "is", "its",
+}
+
+
+def expand_from(path, root, seen):
+    text = path.read_text(encoding="utf-8")
+    out = []
+    for line in text.split("\n"):
+        m = re.match(r"\s*\\input\{([^}]+)\}", line)
+        if m:
+            child = root / (m.group(1) + ("" if m.group(1).endswith(".tex") else ".tex"))
+            if child.name != "leanmap.tex" and child.exists() and child not in seen:
+                seen.add(child)
+                out.extend(expand_from(child, root, seen))
+                continue
+        out.append(line)
+    return out
+
+
+def parse(comment):
+    files = []
+    for f in re.findall(r"[A-Za-z0-9_/]+\.lean", comment):
+        f = re.sub(r"^batches/B\d{4}/", "", f)
+        if f not in files:
+            files.append(f)
+    bare = re.sub(r"\([^()]*\)", " ", comment)
+    names = []
+    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_.']*", bare):
+        tok = tok.rstrip(".")
+        if tok.lower() in STOP or not tok:
+            continue
+        if tok not in names:
+            names.append(tok)
+    return names, files
+
+
+def main():
+    root = Path(sys.argv[1])
+    lines = expand_from(root / "paper.tex", root, set())
+    rows = []
+    label = None
+    prev = ""
+    for line in lines:
+        s = line.strip()
+        m = re.search(r"\\begin\{(%s)\}.*?\\label\{([^}]+)\}" % ENVS, s)
+        if m:
+            label = m.group(2)
+        if s.startswith("% Lean:"):
+            if re.match(r"\\end\{(%s)\}" % ENVS, prev) and label:
+                names, files = parse(s[len("% Lean:"):])
+                rows.append((label, names, files))
+        if s:
+            prev = s
+    print(r"\begin{small}\raggedright")
+    print(r"\begin{itemize}[leftmargin=8.5em,labelwidth=8em,labelsep=0.5em,align=left,itemsep=0.1em]")
+    for label, names, files in rows:
+        decl = ", ".join(r"\path{%s}" % n for n in names)
+        where = ", ".join(r"\path{%s}" % f for f in files)
+        print(r"\item[\cref{%s}] %s, in %s" % (label, decl, where))
+    print(r"\end{itemize}")
+    print(r"\end{small}")
+
+
+main()

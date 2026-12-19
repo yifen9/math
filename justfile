@@ -4,6 +4,7 @@ default:
     @just --list
 
 build paper:
+    python3 -I tools/leanmap.py papers/{{paper}} > papers/{{paper}}/leanmap.tex
     cd papers/{{paper}} && TEXINPUTS="../../tex:" latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 
 clean paper:
