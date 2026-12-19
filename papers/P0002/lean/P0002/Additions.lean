@@ -271,50 +271,71 @@ theorem lem_cumlower_range : ∃ C K : ℕ, 0 < C ∧ ∀ r n : ℕ, 0 < r → r
     obtain ⟨z, h'⟩ := h.cumulative
     exact (Cost.low_budget tall large small h').2
 
-theorem cor_gain_refutation : ∃ C K : ℕ, 0 < C ∧ ∀ s ≥ C, ∀ gain floor : ℕ,
-    ∃ n : ℕ, ∃ Q : BlockCNF,
-      floor < Q.card ∧ (∀ A ∈ Q, ProperClause A ∧ A.card ≤ 6) ∧
-      (∃ d l z, Cumulative Q 1 s Syntax d l z ∧
-        s*l ≤ K * (4*s*n*n) ∧ z ≤ K * (4*s*n*n)) ∧
-      (∃ d l z, Cumulative Q 1 (4*C*s) Syntax d l z ∧
-        ∀ d' l' z', Cumulative Q 1 s Semantic d' l' z' →
-          gain*l < d' ∧ d' ≤ l' ∧ gain*z < z') := by
-  obtain ⟨C, K, pos, family⟩ := Cost.curve
-  refine ⟨C, K, pos, ?_⟩
-  intro s room gain floor
-  let r := 4*s
-  let n := 8*gain*K*r + r + 6*floor + 3
-  have hr : 0 < r := by unfold r; omega
-  have tall : r ≤ n := by unfold n; omega
-  have many : n ≤ r*n := Nat.le_mul_of_pos_left _ hr
-  have large : 3 ≤ r*n := by unfold n at *; omega
-  obtain ⟨Q, ⟨size, _⟩, width, _, small, d, l, z, fast, len, vol⟩ := family r n hr tall large
-  have count : floor < Q.card := by
-    rw [Nat.mul_assoc 2] at size
-    unfold n at *
-    omega
-  obtain ⟨lower, ds, ls, zs, slow, sl, sz⟩ := small s room le_rfl
-  rw [show C*r = 4*C*s by unfold r; ring] at fast
-  refine ⟨n, Q, count, width, ⟨ds, ls, zs, slow, sl, sz⟩, d, l, z, fast, ?_⟩
+theorem cor_gain_refutation (s : ℕ) (hs : 549 ≤ s) (g N : ℕ) :
+    let n := 32*g*626430080640*s + 4*s + 6*N + 3
+    let Q := Replay.problem (Bounds.shape (4*s) n (by omega) (Nat.succ_pos _)).graph 1
+    N < Q.card ∧ (∀ A ∈ Q, ProperClause A ∧ A.card ≤ 6) ∧
+    (∃ d l z, Cumulative Q 1 s Syntax d l z ∧
+      s*l ≤ 4*626430080640*s*n^2 ∧ z ≤ 4*626430080640*s*n^2) ∧
+    (∃ d l z, Cumulative Q 1 (4*549*s) Syntax d l z ∧
+      ∀ d' l' z', Cumulative Q 1 s Semantic d' l' z' →
+        g*l < d' ∧ d' ≤ l' ∧ g*z < z') := by
+  intro n Q
+  have hC : Bounds.threshold 1 = 549 := by decide
+  have hK : 2 * Bounds.factor 1 + 3 * Batch.charge 1 +
+      6 * Bounds.threshold 1 * Batch.charge 1 = 626430080640 := by decide
+  have hr : 0 < 4*s := by omega
+  have hn : 0 < n := Nat.succ_pos _
+  have hn0 : n = 32*g*626430080640*s + 4*s + 6*N + 3 := rfl
+  have tall : 4*s ≤ n := by omega
+  have large : 3 ≤ 4*s*n := le_trans (by omega) (Nat.le_mul_of_pos_left n hr)
+  have dims : 2*(4*s)*n ≤ Q.card * 6 ∧ Q.card ≤ (2*(4*s)*n+1) * 64 ∧
+      ∀ A ∈ Q, ProperClause A ∧ A.card ≤ 6 := Bounds.dimensions (by decide : 0 < 1) hr hn
+  obtain ⟨lo, -, width⟩ := dims
+  have many : n ≤ 2*(4*s)*n := Nat.le_mul_of_pos_left n (by omega)
+  have up : ∃ d l, Refutes Q 1 s Syntax d l ∧ s*l ≤ Bounds.factor 1 * (4*s*n*n) :=
+    Bounds.upper (by omega) (by omega)
+  obtain ⟨ds, ls, path, bound⟩ := up
+  obtain ⟨zs, bill⟩ := path.cumulative
+  have hM : 4*626430080640*s*n^2 = 626430080640 * (4*s*n*n) := by ring
+  have sl : s*ls ≤ 626430080640 * (4*s*n*n) :=
+    bound.trans (Nat.mul_le_mul_right _ (by omega))
+  have sz : zs ≤ 626430080640 * (4*s*n*n) := by
+    have le := bill.bound.trans (Nat.mul_le_mul_left 2 bound)
+    rw [← Nat.mul_assoc] at le
+    exact le.trans (Nat.mul_le_mul_right _ (by omega))
+  have cheap : ∃ d l z, Cumulative Q 1 (Bounds.threshold 1 * (4*s)) Syntax d l z ∧
+      l ≤ 3 * Batch.charge 1 * (4*s*n) ∧
+      z ≤ 6 * Bounds.threshold 1 * Batch.charge 1 * (4*s*(4*s)*n) := Cost.cheap hr hn
+  obtain ⟨d, l, z, fast, len, vol⟩ := cheap
+  rw [show Bounds.threshold 1 * (4*s) = 4*549*s by rw [hC]; ring] at fast
+  have len' : l ≤ 626430080640 * (4*s*n) := len.trans (Nat.mul_le_mul_right _ (by omega))
+  have vol' : z ≤ 626430080640 * (4*s*(4*s)*n) :=
+    vol.trans (Nat.mul_le_mul_right _ (by omega))
+  refine ⟨by omega, width, ⟨ds, ls, zs, bill, hM ▸ sl, hM ▸ sz⟩, d, l, z, fast, ?_⟩
   intro d' l' z' h
-  obtain ⟨v, t, dl⟩ := lower d' l' z' h
-  have win : 8*gain*K*r * (r*n) < r*n*n := by
-    rw [Nat.mul_comm (r*n) n]
-    exact Nat.mul_lt_mul_of_pos_right (by unfold n; omega) (by omega)
-  have save : 8*(gain*z) < 8*z' := by
+  obtain ⟨v, t, dl⟩ := Cost.low_budget (hr := hr) (hn := hn) tall large le_rfl h
+  have key : 8*g*626430080640*(4*s) < n := by
+    rw [show 8*g*626430080640*(4*s) = 32*g*626430080640*s by ring]
+    omega
+  have win : 8*g*626430080640*(4*s) * (4*s*n) < 4*s*n*n := by
+    rw [Nat.mul_comm (4*s*n) n]
+    exact Nat.mul_lt_mul_of_pos_right key (Nat.mul_pos hr hn)
+  have save : 8*(g*z) < 8*z' := by
     calc
-      _ ≤ 8*(gain*(K*(r*r*n))) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ vol)
-      _ = 8*gain*K*r * (r*n) := by ring
+      _ ≤ 8*(g*(626430080640*(4*s*(4*s)*n))) :=
+        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ vol')
+      _ = 8*g*626430080640*(4*s) * (4*s*n) := by ring
       _ < _ := win.trans_le v
-  have speed : 8*(s*(gain*l)) < 8*(s*d') := by
+  have speed : 8*(s*(g*l)) < 8*(s*d') := by
     calc
-      _ ≤ 8*(s*(gain*(K*(r*n)))) :=
-        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ len))
-      _ = 8*gain*K*s * (r*n) := by ring
-      _ ≤ 8*gain*K*r * (r*n) :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by unfold r; omega))
+      _ ≤ 8*(s*(g*(626430080640*(4*s*n)))) :=
+        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ len'))
+      _ = 8*g*626430080640*s * (4*s*n) := by ring
+      _ ≤ 8*g*626430080640*(4*s) * (4*s*n) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
       _ < _ := win.trans_le t
-  exact ⟨Nat.lt_of_mul_lt_mul_left (by omega : s*(gain*l) < s*d'), dl, by omega⟩
+  exact ⟨Nat.lt_of_mul_lt_mul_left (by omega : s*(g*l) < s*d'), dl, by omega⟩
 
 end Curve
 

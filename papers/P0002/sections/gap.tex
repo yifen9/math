@@ -22,8 +22,7 @@ The following hold.
 \item $(I,J)\Rightarrow_\emptyset(I,J)$, and if $(I,J)\Rightarrow_E(K,W)$ and
 $(K,W)\Rightarrow_H(X,Y)$ then $(I,J)\Rightarrow_{E\cup H}(X,Y)$.
 \item If $(O,K)$ is reachable with $s$ pebbles in $t$ moves, then for every $n$ there are a
-configuration $(U,U_K)$ reachable with $s$ pebbles in $t\mmd n$ moves by the same play and a set $E$
-with $|E|\le n$ and $(U_K,U\setminus U_K)\Rightarrow_E(K,O\setminus K)$.
+configuration $(U,U_K)$ reachable with $s$ pebbles in $t\mmd n$ moves and a set $E$ with $|E|\le n$ and $(U_K,U\setminus U_K)\Rightarrow_E(K,O\setminus K)$.
 \end{enumerate}
 \end{lemma}
 % Lean: Window.empty, Window.join, cut_step, Statements.Play.cut (B0006/Window.lean:20,23,41,50; B0009/PebbleWindow.lean:52)
@@ -69,7 +68,9 @@ For $r,b,h\ge1$ the \emph{ladder graph} $L(r,b,h)$ has the $rb+hr$ distinct vert
 $i<r$ and $j<b$, which form the \emph{legs}, and $c_{j,i}$ for $j<h$ and $i<r$, which form the
 \emph{rows}. The predecessors are $\pred(a_{i,0})=\emptyset$, $\pred(a_{i,j})=\{a_{i,j-1}\}$ for
 $j\ge1$, and $\pred(c_{j,i})=\{a_{i,b-1}\}\cup\prv(j,i)$, where $\prv(0,0)=\emptyset$,
-$\prv(j,0)=\{c_{j-1,r-1}\}$ for $j\ge1$ and $\prv(j,i)=\{c_{j,i-1}\}$ for $i\ge1$. The sink is
+$\prv(j,0)=\{c_{j-1,r-1}\}$ for $j\ge1$ and $\prv(j,i)=\{c_{j,i-1}\}$ for $i\ge1$. Outside the
+vertex set, $\pred$ is given by the same formulas through the coding of vertices described in
+\cref{sec:formal}, and the arguments below use $\pred(v)$ only for vertices $v$. The target is
 $z=c_{h-1,r-1}$. The \emph{top} of leg $i$ is $\bar a_i=a_{i,b-1}$, the \emph{end} of row $j$ is
 $\mu_j=c_{j,r-1}$, and $\mu=\{\mu_j:j<h\}$. The \emph{index} of a vertex is $\iota(a_{i,j})=i$ and
 $\iota(c_{j,i})=j$, and for a set $W$ we write $\iota(W)=\{\iota(v):v\in W\cap V\}$.
@@ -139,24 +140,28 @@ $rb+hr=(2s+1)(n+1)+(2sn+1)(2s+1)\le(2s+1)(n+1)+(2s+1)^2(n+1)$ since $2sn+1\le(2s
 \subsection{Clausal refutations of substituted ladder formulas}\label{sec:clausal}
 
 \begin{definition}[built configurations]\label{def:built}
-Fix a proof system as in \cref{def:derivation} in which the inference relation is monotone in the
-configuration and admissibility is inherited by subsets. For $l\in\N$ let $\Bt(l)$ be the set of
-configurations $H$ for which there is a derivation that starts at $\emptyset$, ends exactly at $H$,
-and has length at most $l$. When the proof system is syntactic $\Res{1}$ from a CNF formula $Q$ in
-formula space $s$ we write $\Bt_s(l)$.
+Fix a CNF formula $Q$, numbers $k,s\in\N$ and an inference relation $R$ between configurations of
+formulas and formulas. Consider the proof system of \cref{def:derivation} with lines the formulas,
+$\mathrm{Ax}=\{\dnf A:A\in Q\}$, inference relation $R$ and the admissibility $\Ok$ of
+\cref{def:Rk}, so that $\Ok(\Dc)$ holds if and only if $|\Dc|\le s$ and every term of every formula
+of $\Dc$ has width at most $k$. For $l\in\N$ let $\Bt(l)$ be the set of configurations $H$ for which
+there is a derivation in this system that starts at $\emptyset$, ends exactly at $H$, and has length
+at most $l$. When $R$ is the syntactic $\Res{1}$ rule and $k=1$ we write $\Bt_s(l)$.
 \end{definition}
 % Lean: Built (B0006/Batch.lean:15; B0009/SemanticBatch.lean:13)
 
-The semantic rule, the syntactic rules, and the clausal rule below are monotone, since enlarging the
-configuration keeps every premise, and the admissibility of \cref{def:Rk} is inherited by subsets.
+This admissibility holds for the empty configuration and is inherited by subsets. The semantic
+rule, the syntactic rules, and the clausal rule below are monotone, in the sense that an inference
+from $\Dc$ is also an inference from every $\Dc'\supseteq\Dc$, since enlarging the configuration
+keeps every premise.
 
 \begin{lemma}[calculus of built configurations]\label{lem:built}
 The following hold.
 \begin{enumerate}[label=(\arabic*),leftmargin=*]
 \item $\emptyset\in\Bt(0)$, and $\Bt(l)\subseteq\Bt(l')$ for $l\le l'$.
 \item If $H\in\Bt(l)$ and $H'\subseteq H$ then $H'\in\Bt(l)$.
-\item If $H\in\Bt(l)$, $H\cup E$ is admissible, and every $X\in E$ is an axiom or can be inferred
-from $H$, then $H\cup E\in\Bt(l+|E|)$.
+\item If $R$ is monotone, $H\in\Bt(l)$, $H\cup E$ is admissible, and every $X\in E$ is an axiom or
+can be inferred from $H$, then $H\cup E\in\Bt(l+|E|)$.
 \item If $H\in\Bt(l)$ and $\bot\in H$, then there is a refutation of length at most $l$.
 \item A syntactic $\Res{k}$ refutation in formula space $s$ is one in formula space $s'$ and width
 $k'$ for all $s'\ge s$ and $k'\ge k$, with the same downloads and length.
@@ -164,7 +169,7 @@ $k'$ for all $s'\ge s$ and $k'\ge k$, with the same downloads and length.
 \end{lemma}
 % Lean: Built.empty, Built.mono, Built.erase, Built.add_with, Built.add_clausal (B0006/Batch.lean:24,27,47,31,63), raise_bounds (B0006/Local.lean:180), Built.refute (B0009/SemanticBatch.lean:56), Built.line (B0009/LocalResolution.lean:20)
 \begin{proof}
-(1) is immediate. (2) Erase the members of $H\setminus H'$ one at a time. (3) Add the members of $E$
+(1) holds since $\Ok(\emptyset)$. (2) Erase the members of $H\setminus H'$ one at a time. (3) Add the members of $E$
 one at a time by downloads or inferences. The intermediate configurations are subsets of $H\cup E$,
 hence admissible, and inferences from $H$ remain inferences from the larger configurations by
 monotonicity. (4) is immediate. (5) Admissibility is monotone in $s$ and $k$.
@@ -192,8 +197,9 @@ $\alpha\models\Board(V)$ if and only if $\oplus_v(\alpha)=1$ for all $v\in V$.
 \end{lemma}
 % Lean: count, unit_count, bundle_models, board_models, correct (B0006/Replay.lean:92,95,98,103,87)
 \begin{proof}
-Both parts follow from \cref{lem:encoding} with $c=|A|$, $r=k+1$ and the local readout $\oplus$,
-noting that $\{x_v\}[\oplus]$ expresses $\oplus_v=1$.
+Both parts follow from \cref{lem:encoding} with $c=|A|$ and $r=k+1$, since $\oplus$ is
+$k$-non-authoritarian on $\N$ by \cref{lem:parity}, noting that $\{x_v\}[\oplus]$ expresses
+$\oplus_v=1$.
 \end{proof}
 
 \begin{lemma}[one axiom step]\label{lem:derive}
@@ -253,14 +259,15 @@ $(rb+hr+1)\kappa$.
 All vertices have at most two predecessors (\cref{lem:ladder-edges}).
 
 (a) Induction on $j$. For $j=0$ place $a_{i,0}$, which has no predecessors, from $V=U$ keeping $U$
-(\cref{lem:place} with $|U|\le m+1$). For $j+1$, from $\Board(U\cup\{a_{i,j}\})$, of size at most
-$m+1$, place $a_{i,j+1}$, whose predecessor $a_{i,j}$ is present, keeping $U$.
+(\cref{lem:place} with $|U|\le m+1$). For $j+1$, from $\Board(U\cup\{a_{i,j}\})$, whose vertex set
+$U\cup\{a_{i,j}\}$ has at most $m+1$ elements, place $a_{i,j+1}$, whose predecessor $a_{i,j}$ is present, keeping $U$.
 
 (b) Note $\room(2)=S_k\le s$ and $|\prv(j,i)|\le1$. We show by induction on $i\le r$ that
 $\Board(\prv(j,i))$ is reachable at cost $l+i(b+1)\kappa$ whenever $j<h$ and $\Board(\prv(j,0))$ is
 reachable at cost $l$, where $\prv(j,r)$ is read as $\{c_{j,r-1}\}$. For $i<r$, (a) with $m=1$,
-$U=\prv(j,i)$ and $j'=b-1$ reaches $\Board(\prv(j,i)\cup\{\bar a_i\})$ at extra cost $b\kappa$. This
-set is exactly $\pred(c_{j,i})$, of size at most $2$, and placing $c_{j,i}$ keeping $\emptyset$
+$U=\prv(j,i)$ and $j'=b-1$ reaches $\Board(\prv(j,i)\cup\{\bar a_i\})$ at extra cost $b\kappa$. The
+set of vertices encoded by this board, $\prv(j,i)\cup\{\bar a_i\}$, is exactly $\pred(c_{j,i})$ and
+has at most $2$ elements, and placing $c_{j,i}$ keeping $\emptyset$
 reaches $\Board(\{c_{j,i}\})=\Board(\prv(j,i+1))$ at extra cost $\kappa$. Since $\prv(j,r)=\prv(j+1,0)$,
 induction on $j$ starting from $\Board(\prv(0,0))=\Board(\emptyset)=\emptyset$ at cost $0$ shows that
 $\Board(\{\mu_{h-1}\})=\Board(\{z\})$ is reachable at cost $hr(b+1)\kappa$, and \cref{lem:finish} adds
@@ -298,8 +305,7 @@ formula space $s$.
 \begin{lemma}[decision-tree simulation]\label{lem:local}
 Let $H\in\Bt_s(l)$, $\Dc\subseteq H$, let $C$ be a proper clause with $\Dc\models C$, and let $V$ be a
 set with $|V|\le n$ such that every member of $\Dc$ is $\dnf U$ for a clause $U$ with
-$\Vars(U)\subseteq V\cup\Vars(C)$. If $|H|+2n+1\le s$, then $H\cup\{\dnf C\}\in\Bt_s(l+\Nodes(n))$,
-by a derivation that uses only cuts on single literals, weakenings and erasures.
+$\Vars(U)\subseteq V\cup\Vars(C)$. If $|H|+2n+1\le s$, then $H\cup\{\dnf C\}\in\Bt_s(l+\Nodes(n))$.
 \end{lemma}
 % Lean: resolve_local, base_case, binary_cut, Scoped (B0006/Local.lean:75,52,36,44; B0009/LocalResolution.lean:135,52,36), resolve_local_with (B0009/LocalResolution.lean:75)
 \begin{proof}
@@ -320,11 +326,15 @@ $\neg\{x_i\}\cup\dnf C$, in a configuration of size at most $|H|+3\le|H|+2(n+1)+
 and $\dnf C_0$ unless they lie in $H\cup\{\dnf C\}$. The cost is $2\Nodes(n)+1=\Nodes(n+1)$.
 \end{proof}
 
+The proof shows more than \cref{lem:local} states. An arbitrary derivation witnessing
+$H\in\Bt_s(l)$ may already contain lines that are not clauses. The proof extends any such derivation
+to one witnessing $H\cup\{\dnf C\}\in\Bt_s(l+\Nodes(n))$, and every step of the extension is a cut on
+a single literal, a weakening or an erasure, applied to formulas $\dnf U$ of clauses $U$.
+
 \begin{lemma}[compiling a clausal refutation]\label{lem:compile-clausal}
 Let every clause of $Q$ be proper of width at most $w$. If $Q$ has a $\Cw_w$ refutation in formula
 space $s$, with any width bound $k$, of length $l$, then $Q$ has a syntactic $\Res{1}$ refutation in
-formula space $s+2sw+1$ of length at most $l\,\Nodes(sw)$, which uses only cuts on single literals
-and weakenings.
+formula space $s+2sw+1$ of length at most $l\,\Nodes(sw)$.
 \end{lemma}
 % Lean: small_scope, syntaxSpace, compile_clausal, syntactic_replay (B0006/Local.lean:125,139,141,174)
 \begin{proof}
@@ -336,6 +346,11 @@ inference $\Dc_t=\Dc_{t-1}\cup\{\dnf C\}$ has $C$ proper, $|C|\le w$ and $\Dc_{t
 be the set of variables of the formulas in $\Dc_{t-1}$, so $|V|\le|\Dc_{t-1}|w\le sw$, and apply
 \cref{lem:local} with $H=\Dc=\Dc_{t-1}$ and $n=sw$, using $|\Dc_{t-1}|+2sw+1\le s^\ast$.
 \end{proof}
+
+Starting from the empty derivation and applying the extension property after \cref{lem:local} at
+every inference, the refutation constructed in this proof uses only cuts on single literals and
+weakenings, and every line in it is a clause. This form is read off the construction and is not
+part of the formal statement (\cref{sec:formal}).
 
 \subsection{Proof of the constant-space gap}\label{sec:gap-proof}
 

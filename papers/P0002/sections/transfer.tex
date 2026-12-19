@@ -122,15 +122,16 @@ variable space $s$ (\cref{def:resolution}).
 
 \begin{lemma}[trimming]\label{lem:trim}
 If $G'\subseteq G$ and $|\Vars(G)|\le s$, there is a derivation from $G$ to $G'$ with no downloads
-and length $0$. If moreover $G$ covers $H$, there is such a derivation from $G$ to some
-$E\subseteq G$ that tracks $H$.
+and length $0$. If moreover $G$ covers $H$, there is such a derivation from $G$ to some $E$ that
+tracks $H$.
 \end{lemma}
 % Lean: erase_to, trim (B0006/Resolve.lean:12,25)
 \begin{proof}
 Erase the clauses of $G\setminus G'$ one at a time. All intermediate configurations lie between $G'$
-and $G$, so they have at most $s$ variables. For the second claim let $E$ be the set of $U\in G$
-that are contained in some clause of $H$. Every $C\in H$ is covered by a clause of $G$ contained in
-$C$, which lies in $E$, and $\Vars(E)\subseteq\Vars(H)$.
+and $G$, so they have at most $s$ variables. For the second claim let $E\subseteq G$ be the set of
+$U\in G$ that are contained in some clause of $H$, and apply the first claim with $G'=E$. Every
+$C\in H$ is covered by a clause of $G$ contained in $C$, which lies in $E$, and
+$\Vars(E)\subseteq\Vars(H)$.
 \end{proof}
 
 \begin{lemma}[discharge]\label{lem:discharge}
@@ -215,12 +216,16 @@ contains a subclause of $\bot$, that is, $\bot\in G_T$.
 
 \subsection{From resolution in variable space to black-white pebbling}\label{sec:extract}
 
-The extraction follows Ben-Sasson \cite{bensasson2009size}. The potential function of
-\cref{def:paid} makes the bound on the number of moves explicit.
+The extraction follows Ben-Sasson \cite{bensasson2009size}. Its closest predecessor is
+\cite[Lemma~6.3]{bensasson2011understanding}, a refinement of a lemma of \cite{bensasson2009size},
+which bounds the number of moves by $\ell+1$ times the number of downloads for graphs of in-degree
+at most $\ell$. The
+potential function of \cref{def:paid} gives a bound on the number of moves that does not depend on
+the in-degree, and \cref{lem:extract} treats the terminal configuration explicitly.
 
 \begin{lemma}[canonical encoding]\label{lem:encoding}
-Let $\rho$ be local on $J$ with respect to $B$ (condition~1 of \cref{def:blocks}) and let $F$ be a
-CNF formula with $\Vars(F)\subseteq J$. Then $\Enc_{B,\rho}$ is a substitution for $F$ under $\rho$.
+Let $\rho$ be $k$-non-authoritarian on $J$ with respect to $B$ for some $k$, and let $F$ be a CNF
+formula with $J=\Vars(F)$. Then $\Enc_{B,\rho}$ is a substitution for $F$ under $\rho$.
 If $|A|\le c$ and $|B(\var\ell)|\le r$ for $\ell\in A$, then $|\Enc_{B,\rho}(A)|\le2^{cr}$ and every
 clause of $\Enc_{B,\rho}(A)$ is proper of width at most $cr$.
 \end{lemma}
@@ -368,22 +373,34 @@ $s\ge\bigl((\BW(G)-1)/(2(1+k+k2^{k+1})^{k-1})\bigr)^{1/k}$.
 
 For comparison, \cite[Theorem~6.5]{bensasson2011understanding} gives the formula space lower bound
 $\Omega\bigl(\BW(G)^{1/(k+1)}\bigr)$ for $\Res{k}$ on substituted pebbling formulas, and
-\cite[Open Problem~2]{nordstrom2011minimal} asks whether the formula space of $\Res{k}$ on
+\cite[Open Problem~2]{nordstrom2009minimal} asks whether the formula space of $\Res{k}$ on
 $\Peb_G[\oplus_B]$ with blocks of size $k+1$ can be asymptotically below $\BW(G)$. \Cref{cor:bwpeb}
-leaves that question open. By \cite[Theorem~4.3]{nordstrom2011minimal}, for $k\ge2$ the bound of
-\cref{thm:xor},
-on which \cref{thm:transfer,thm:pebbling} rest, cannot be improved in the exponent of $|\Dc|$, so
-projections of this kind do not go below the $k$-th root.
+leaves that question open. For $k=1$ a stronger bound was already known, since by
+\cite[Theorems~6.2 and~6.5(5)]{bensasson2011understanding} the formula space of semantic resolution
+on the substituted pebbling formulas considered there is at least $\BW(G)$. The new content of
+\cref{cor:bwpeb} therefore concerns $k\ge2$. By \cite[Theorem~4.3]{nordstrom2009minimal}, which is
+Theorem~7 of the conference version \cite{nordstrom2011minimal} whose display~(8) gives the correct
+index ranges of the construction, the bound of \cref{thm:xor} cannot be improved in the exponent of
+$|\Dc|$ for $k\ge2$. So the exponent $k$ is optimal for the worst-case support size of the full
+precise-implicate projection on which \cref{thm:transfer,thm:pebbling} rest. This does not show that
+every transfer from $\Res{k}$ to resolution must lose a factor $s^k$, and the space complexity of
+semantic $\Res{k}$ on these formulas remains open.
 
-Ben-Sasson and Nordstr\"om prove their space hierarchy for $\Res{k}$ with the graphs $G_n$ of
-\cite[Section~7.2, proof of Theorem~2.5]{bensasson2011understanding}. These are acyclic with a unique
-sink and in-degree $2$, they have black-white pebbling price $\Theta(n/\log n)$, with $n$ as in
-\cite[Theorem~2.5]{bensasson2011understanding}, and the formulas are $\Peb_{G_n}[\oplus_{B_n}]$ with blocks of size $k+1$, whose
-lower bound comes from \cite[Theorem~6.5]{bensasson2011understanding}. Their pebble game and pebbling
-formulas \cite[Definitions~3.11 and~3.12]{bensasson2011understanding} agree with
-\cref{def:pebbling} on such graphs, and their substitution is the canonical encoding of
-\cref{def:encoding}. Replacing \cite[Theorem~6.5]{bensasson2011understanding} by \cref{cor:bwpeb}
-gives the following corollary.
+Ben-Sasson and Nordstr\"om prove their space hierarchy for $\Res{k}$, which first appeared in the
+report \cite{bensasson2009space}, with the graphs $G_n$ of
+\cite[Section~7.2, proof of Theorem~2.5]{bensasson2011understanding}. These graphs are due to Gilbert
+and Tarjan \cite{gilbert1978variations} (see \cite[Lemma~7.1]{bensasson2011understanding}). They are
+acyclic with a unique sink and in-degree $2$, they have black-white pebbling price
+$\Theta(n/\log n)$, with $n$ as in \cite[Theorem~2.5]{bensasson2011understanding}, and the formulas
+are $\Peb_{G_n}[\oplus_{B_n}]$ with blocks of size $k+1$, whose lower bound comes from
+\cite[Theorem~6.5]{bensasson2011understanding}. Their pebble game and pebbling formulas
+\cite[Definitions~3.11 and~3.12]{bensasson2011understanding} agree with \cref{def:pebbling} on such
+graphs, and their substitution is the canonical encoding of \cref{def:encoding}. For $k=1$ the paragraph following the proof of \cite[Theorem~2.5]{bensasson2011understanding}
+already records the lower bound $\Omega(n/\log n)$ for resolution, so the improvement concerns
+$k\ge2$. Esteban, Galesi and Messner \cite{esteban2004complexity} had earlier proved a space
+hierarchy for tree-like $\Res{k}$.
+Replacing
+\cite[Theorem~6.5]{bensasson2011understanding} by \cref{cor:bwpeb} gives the following corollary.
 
 \begin{corollary}[space hierarchy]\label{cor:hierarchy}
 Let $k\ge1$. Semantic $\Res{k}$ needs formula space $\Omega\bigl((n/\log n)^{1/k}\bigr)$ on the
@@ -399,9 +416,12 @@ $s\ge(c/A)^{1/k}(n/\log n)^{1/k}$. The refutations in $\Res{k+1}$ are those of
 \cite[Theorem~2.5]{bensasson2011understanding}.
 \end{proof}
 
-The Lean theorem \texttt{rem\_hierarchy} proves the lower bound for every sequence of graphs $G_n$
-and block maps $B_n$ under two hypotheses taken from \cite[Section~7.2]{bensasson2011understanding}:
-that $B_n$ is disjoint on $\Vars(\Peb_{G_n})$ with blocks of size $k+1$, and that
-$\BW(G_n)\ge c\,n/\log n$ for some $c>0$ and all large $n$. The statement that $\Res{k+1}$ refutes
-these formulas in constant space and linear length is quoted from
-\cite[Theorem~2.5]{bensasson2011understanding}.
+The Lean theorem \texttt{rem\_hierarchy} formalises only the conditional lower bound. For every
+$k\ge1$ and all sequences of graphs $G_n$ and block maps $B_n$ it assumes that $B_n$ is disjoint on
+$\Vars(\Peb_{G_n})$ with blocks of size $k+1$ and that $\BW(G_n)\ge c\,n/\log n$ for some $c>0$ and
+all large $n$, and it concludes that there are $c'>0$ and $n_0$ such that every semantic $\Res{k}$
+refutation of $\Peb_{G_n}[\oplus_{B_n}]$ in formula space $s$ with $n\ge n_0$ satisfies
+$c'(n/\log n)^{1/k}\le s$. It proves neither the existence of graphs with this pebbling price,
+which is taken from \cite{gilbert1978variations} through
+\cite[Lemma~7.1]{bensasson2011understanding}, nor the upper bound for $\Res{k+1}$, which is taken
+from \cite[Theorem~2.5]{bensasson2011understanding}.

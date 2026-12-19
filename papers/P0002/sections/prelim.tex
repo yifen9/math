@@ -64,7 +64,7 @@ $\ell\in C$.
 % Lean: Precise (B0006/Statements/Basic.lean:32)
 
 By \cref{lem:precise-basic}(b) this is equivalent to the formulation of
-\cite{bensasson2011understanding,nordstrom2011minimal}: $\Dc\models_\rho G$ and $\Dc\not\models_\rho U$
+\cite{bensasson2011understanding,nordstrom2009minimal}: $\Dc\models_\rho G$ and $\Dc\not\models_\rho U$
 for every proper subclause $U\subsetneq C$ of every $C\in G$.
 
 \begin{definition}[blocks, exclusive or, non-authoritarian readouts, substitution]\label{def:blocks}
@@ -112,22 +112,25 @@ substituted clause being expanded canonically into CNF.
 A proof system is given by a set $\mathrm{Ax}$ of \emph{axioms}, an \emph{inference relation}
 $R(\Dc,\varphi)$ between configurations and lines, and an \emph{admissibility} predicate $\Ok$ on
 configurations, where a \emph{configuration} is a finite set of lines. A \emph{derivation} from
-$\Dc_0$ to $\Dc_T$ is a sequence $\Dc_0,\Dc_1,\dots,\Dc_T$ with $\Ok(\Dc_t)$ for all $t\le T$ in which
-each step is one of the following.
+$\Dc_0$ to $\Dc_T$ consists of configurations $\Dc_0,\Dc_1,\dots,\Dc_T$ with $\Ok(\Dc_t)$ for all
+$t\le T$ and of $T$ steps, where the $t$-th step leads from $\Dc_{t-1}$ to $\Dc_t$ and carries one of
+the following labels.
 \begin{itemize}
-\item An \emph{axiom download} $\Dc_t=\Dc_{t-1}\cup\{A\}$ with $A\in\mathrm{Ax}$.
-\item An \emph{inference} $\Dc_t=\Dc_{t-1}\cup\{\varphi\}$ with $R(\Dc_{t-1},\varphi)$.
-\item An \emph{erasure} $\Dc_t=\Dc_{t-1}\setminus\{\varphi\}$ with $\varphi\in\Dc_{t-1}$.
+\item An \emph{axiom download} of $A$, with $A\in\mathrm{Ax}$ and $\Dc_t=\Dc_{t-1}\cup\{A\}$.
+\item An \emph{inference} of $\varphi$, with $R(\Dc_{t-1},\varphi)$ and $\Dc_t=\Dc_{t-1}\cup\{\varphi\}$.
+\item An \emph{erasure} of $\varphi$, with $\varphi\in\Dc_{t-1}$ and $\Dc_t=\Dc_{t-1}\setminus\{\varphi\}$.
 \end{itemize}
-Its number of \emph{downloads} $d$ is the number of download steps, its \emph{length} $l$ is the
-number of download and inference steps, and its \emph{cumulative space} is
+Its number of \emph{downloads} $d$ is the number of steps labelled as downloads, its \emph{length}
+$l$ is the number of steps labelled as downloads or inferences, and its \emph{cumulative space} is
 $\zeta=\sum_{t=1}^{T}|\Dc_t|$, the sum over all steps, erasures included, of the number of lines in
 the configuration produced by the step.
 \end{definition}
 % Lean: Move, Trace (B0006/Statements/Resolution.lean:15,21), Volume (B0009/Statements/Basic.lean:62)
 
-Erasures are free in the length, so $d\le l$ in every derivation, and derivations can be
-concatenated, adding downloads and lengths.
+The labels are part of the derivation. A download or an inference of a line that is already present
+leaves the configuration unchanged but is counted, so the sequence of configurations alone does not
+determine $d$ and $l$. Erasures are free in the length, so $d\le l$ in every derivation, and
+derivations can be concatenated, adding downloads and lengths.
 
 \begin{definition}[semantic and syntactic $\Res{k}$]\label{def:Rk}
 Let $Q$ be a CNF formula. Lines are formulas, $\mathrm{Ax}=\{\dnf A:A\in Q\}$, and $\Ok(\Dc)$ holds if
@@ -159,7 +162,8 @@ followed by a weakening when $T\in B$. The $\wedge$-rules only produce a premise
 premise, or a line containing the empty term, and a cut on the empty term is a weakening.
 All syntactic $\Res{1}$ refutations constructed in this paper use only cuts on one-literal terms and
 weakenings, and every line in them is a clause. They are resolution refutations with weakening in
-clause space $s$.
+clause space $s$. This restricted form is read off the constructions and is not part of the formal
+statements (\cref{sec:formal}).
 \end{remark}
 
 \begin{definition}[resolution in variable space]\label{def:resolution}
@@ -174,8 +178,10 @@ resolution refutation is a derivation from $\emptyset$ to a configuration contai
 \subsection{Pebbling}
 
 \begin{definition}[graphs and the black-white pebble game]\label{def:pebbling}
-A \emph{graph} $G=(V,z,\pred)$ consists of a finite $V\subseteq\N$, a \emph{sink} $z\in V$ and sets
-$\pred(v)\subseteq V$ for $v\in V$ with $v\notin\pred(v)$. Acyclicity is not assumed. A \emph{pebble
+A \emph{graph} $G=(V,z,\pred)$ consists of a finite $V\subseteq\N$, a \emph{target} $z\in V$ and a
+map $\pred$ from $\N$ to finite subsets of $\N$ such that $\pred(v)\subseteq V$ and $v\notin\pred(v)$
+for every $v\in V$. The target need not be a sink, acyclicity is not assumed, and the values of
+$\pred$ outside $V$ affect neither the game nor the pebbling formula below. A \emph{pebble
 configuration} is a pair $(O,K)$ with $K\subseteq O\subseteq V$, where $O$ is the set of pebbled
 vertices, $K$ the set of black ones and $O\setminus K$ the set of white ones. With $s$ pebbles the
 moves are the following.
@@ -191,6 +197,11 @@ from $(\emptyset,\emptyset)$ to $(\{z\},\{z\})$. The \emph{pebbling formula} of 
 $\Peb_G=\{\{\neg x_z\}\}\cup\{A_v:v\in V\}$ with $A_v=\{x_v\}\cup\{\neg x_u:u\in\pred(v)\}$.
 \end{definition}
 % Lean: Graph, Play, Complete, axiomAt, formula (B0006/Statements/Pebbling.lean:10,18,31,33,36)
+
+On cyclic graphs the pebbling formula can be satisfiable, and then every statement about its
+refutations is vacuous. This happens when the target depends on a directed cycle. For instance, if
+$V=\{z,u\}$, $\pred(z)=\{u\}$ and $\pred(u)=\{z\}$, the assignment that makes every variable false
+satisfies $\Peb_G$.
 
 \begin{lemma}\label{lem:play-valid}
 Every pebble configuration $(O,K)$ reachable with $s$ pebbles satisfies $K\subseteq O\subseteq V$
@@ -210,14 +221,17 @@ pebbling with $s$ pebbles, and $\infty$ if $G$ has no complete pebbling.
 
 \begin{lemma}[ending with the empty configuration]\label{lem:bwpeb-note}
 If $G$ has a complete pebbling with $s$ pebbles in $t$ moves, then there is a sequence of $t+1$
-moves with $s$ pebbles that starts and ends with the empty configuration and has the sink pebbled
-at some point.
+moves with $s$ pebbles that starts and ends with the empty configuration and has the target
+pebbled at some point.
 \end{lemma}
 % Lean: note_bwpeb, Step, play_seq, extend_seq (P0002/Additions.lean)
 \begin{proof}
 Remove the last black pebble.
 \end{proof}
 
-Hence the black-white pebbling price in the sense of
-\cite{bensasson2011understanding,nordstrom2011minimal} is at most $\BW(G)$, so \cref{cor:bwpeb}
-also bounds that price.
+The pebble game of \cite[Definition~3.11]{bensasson2011understanding} also starts from the empty
+configuration and ends with a single black pebble on the target and nothing else, so on the graphs
+considered there its black-white pebbling price equals $\BW(G)$. \Cref{lem:bwpeb-note} concerns the
+convention of \cite[Definition~1]{alwen2017cumulative}, in which a pebbling starts and ends with the
+empty configuration and pebbles the target at some point. By the lemma the price in that convention
+is at most $\BW(G)$, so \cref{cor:bwpeb} also bounds it.

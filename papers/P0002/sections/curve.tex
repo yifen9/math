@@ -5,7 +5,8 @@ $Q_{r,n}=Q_{(r,n,n)}$. The formula of \cref{thm:curve,thm:cumulative} is $Q_{r,n
 \cref{lem:ladder-edges,lem:ladder-size} with $k=1$, $|V_p|=rb+hr$, every clause of $\Peb_{G_p}$ has
 width at most $3$, every clause of $Q_p$ is proper of width at most $6$, $|Q_p|\le64(|V_p|+1)$ and
 $|V_p|\le|\Vars(Q_p)|$. For a clause $A$ the clauses of $A[\oplus]$ have their variables in
-$V_A=\bigcup_{\ell\in A}B(\var\ell)$, and $|A[\oplus]|\le2^{2|A|}$ by \cref{lem:encoding}.
+$V_A=\bigcup_{\ell\in A}B(\var\ell)$, and $|A[\oplus]|\le2^{2|A|}$ by \cref{lem:encoding}, which
+applies since $\oplus$ is $1$-non-authoritarian on $\N$ by \cref{lem:parity}.
 
 \subsection{Lower bounds on axiom downloads}\label{sec:download-lower}
 
@@ -177,8 +178,10 @@ assignment satisfies $P$, and then \cref{lem:close}.
 \paragraph{Conditional rows.} For $j\le h$ let $\Inc(j)=X_{\prv(j,0)}$, where $\prv(j,0)=\{c_{j-1,r-1}\}$
 for $j\ge1$, so that $\Inc(0)=\emptyset$, $\Inc(j)=\{\{x_{\mu_{j-1}}\}\}$ for $1\le j\le h$ and in
 particular $\Inc(h)=\{\{x_z\}\}$, and let $\Line(j,0)=\emptyset$ and
-$\Line(j,i)=\{\cond{\prv(j,0)}{c_{j,i-1}}\}$ for $i\ge1$. So $|\Inc(j)|\le1$, $|\Line(j,i)|\le1$, and
-$\Line(j,i)$ records that the first $i$ vertices of row $j$ are true if the row is entered.
+$\Line(j,i)=\{\cond{\prv(j,0)}{c_{j,i-1}}\}$ for $i\ge1$. So $|\Inc(j)|\le1$ and $|\Line(j,i)|\le1$.
+For $i\ge1$ the clause of $\Line(j,i)$ records that the last processed vertex $c_{j,i-1}$ of row $j$
+is true if the row is entered, that is, if all of $\prv(j,0)$ is true. It says nothing about the
+earlier vertices of the row.
 % Lean: Batch.incoming, Batch.line (B0009/ConditionalRow.lean:90,91)
 
 \begin{lemma}[advancing and linking rows]\label{lem:advance}
@@ -186,7 +189,8 @@ Let $\Dc\in\Rpl_m(l)$ with $|\Dc|\le m$.
 \begin{enumerate}[label=(\arabic*),leftmargin=*]
 \item If $i<r$, $j<h$, $\{x_{\bar a_i}\}\in\Dc$ and $\Line(j,i)\subseteq\Dc$, then
 $\Line(j,i+1)\cup\Dc\in\Rpl_m(l+1)$.
-\item If $\Inc(j)\subseteq\Dc$ and $\Line(j,r)\subseteq\Dc$, then $\Inc(j+1)\cup\Dc\in\Rpl_m(l+1)$.
+\item If $j<h$, $\Inc(j)\subseteq\Dc$ and $\Line(j,r)\subseteq\Dc$, then
+$\Inc(j+1)\cup\Dc\in\Rpl_m(l+1)$.
 \end{enumerate}
 \end{lemma}
 % Lean: Run.advance, Run.link, line_sound (B0009/ConditionalRow.lean:113,141,105)
@@ -226,7 +230,7 @@ the subset $\Rows(j,w,i+1)\cup\Inc(j)$ (\cref{lem:run-basic}(ii)).
 \begin{lemma}[serving a batch]\label{lem:serve}
 Let $\slots(w)\le m$.
 \begin{enumerate}[label=(\arabic*),leftmargin=*]
-\item If $\Rows(j,w,r)\cup\Inc(j)\in\Rpl_m(l)$ then $\Inc(j+w)\in\Rpl_m(l+w)$.
+\item If $j+w\le h$ and $\Rows(j,w,r)\cup\Inc(j)\in\Rpl_m(l)$ then $\Inc(j+w)\in\Rpl_m(l+w)$.
 \item If $j+w\le h$ and $\Inc(j)\in\Rpl_m(l)$ then $\Inc(j+w)\in\Rpl_m(l+\bc(w))$.
 \end{enumerate}
 \end{lemma}
@@ -234,11 +238,15 @@ Let $\slots(w)\le m$.
 \begin{proof}
 (1) We show $\Rows(j,w,r)\cup\Inc(j+a)\in\Rpl_m(l+a)$ for $a\le w$. In the step from $a$ to $a+1$, for
 $a<w$, the configuration has at most $w+1\le m$ clauses and contains $\Inc(j+a)$ and
-$\Line(j+a,r)\subseteq\Rows(j,w,r)$. \Cref{lem:advance}(2) adds $\Inc(j+a+1)$, and then $\Inc(j+a)$
-is erased. Finally erase $\Rows(j,w,r)$.
+$\Line(j+a,r)\subseteq\Rows(j,w,r)$, and $j+a<h$. \Cref{lem:advance}(2) adds $\Inc(j+a+1)$, and we
+erase down to the subset $\Rows(j,w,r)\cup\Inc(j+a+1)$ (\cref{lem:run-basic}(ii)). Finally erase down
+to the subset $\Inc(j+w)$. Erasing down to the desired set, rather than erasing the clauses of
+$\Inc(j+a)$ and $\Rows(j,w,r)$ one by one, matters when clauses coincide. For $j=0$ and $w=1$ the
+clause of $\Line(0,r)$ is $\{x_{\mu_0}\}$, so $\Rows(0,1,r)=\Inc(1)$.
 
 (2) Since $\Line(\cdot,0)=\emptyset$, we have $\Rows(j,w,0)\cup\Inc(j)=\Inc(j)$. \Cref{lem:column}
-applied for $i=0,\dots,r-1$ gives $\Rows(j,w,r)\cup\Inc(j)\in\Rpl_m(l+r(b+w))$, and (1) gives
+applied for $i=0,\dots,r-1$ gives $\Rows(j,w,r)\cup\Inc(j)\in\Rpl_m(l+r(b+w))$, and (1), which
+applies as $j+w\le h$, gives
 $\Inc(j+w)\in\Rpl_m(l+r(b+w)+w)$.
 \end{proof}
 
