@@ -179,18 +179,18 @@ membership in either set of YES instances, which would require the biases of the
 
 \begin{theorem}[the bias budget as a parameter]\label{thm:budget}
 Both versions of the budget promise problem, parameterised by $C$, lie in XP and are W[1]-hard
-under fpt-reductions. Consequently, an algorithm that solves either version in time $g(C)M^{O(1)}$
+under parameterised reductions (\cref{def:promise}). Consequently, an algorithm that solves either version in time $g(C)M^{O(1)}$
 for a computable $g$ would give FPT${}={}$W[1].
 \end{theorem}
 
 \Cref{thm:budget} rests on \cref{thm:search}, on the following corollary of the compiler, which
-is formalised, and on the construction-time \cref{lem:time}, which is not. The clique map with
-$a=0$ already produces formulas whose budget depends on $k$ only.
+is formalised, and on the construction-time \cref{lem:time}, which is not. The clique map at $a=0$
+produces formulas satisfying the budget bound $M\beta(F)\le1024(k^2+1)$.
 
 \begin{corollary}[budget of the clique map]\label{cor:budget}
 For every $N\in\NN$, every simple graph $G$ on $[N]$ and every $k\in\NN$ the formula
-$F=\Phi^{\mathrm{cl}}_0(G,k)=\Phi_{P_{G,k},4l}$ with $l=\ilog N+1$, which is the clique map of
-\cref{thm:clique} at $a=0$, has the following properties, where $M=|F|$.
+$F=\Phi^{\mathrm{cl}}_0(G,k)=\Phi_{P_{G,k},4l}$ with $l=\ilog N+1$, which is the map of
+\cref{def:frontends}(ii) at $a=0$, has the following properties, where $M=|F|$.
 \begin{enumerate}[label=(\roman*),leftmargin=*]
 \item The formula $F$ is an exact 3-CNF, and it is satisfiable if and only if $G$ has a clique with
 exactly $k$ vertices.
@@ -202,35 +202,45 @@ exactly $18k^2$ exceptional clauses.
 \end{corollary}
 % Lean: cor_budget (P0008/Budget.lean)
 
-The same compiler gives lower bounds under the exponential time hypothesis. The grouped encoding of
-\cref{prop:grouped} packs an $m$-clause 3-CNF into $b$ constraints of width $3\lceil m/b\rceil$,
-which yields a budget of $1024(b+1)$ and a size of $1024(b+1)2^{6\lceil m/b\rceil}$. Under the
-hypothesis, no algorithm solves the budget promise problem in time $g(C)M^{o(C)}$ for a computable
-$g$ (\cref{cor:eth-budget}), and for every fixed $\Delta>0$ no algorithm solves the promise problem
-with $M\beta(F)\le\Delta\log_2(M+2)$ in time $2^{o((\log M)^2)}$ (\cref{cor:eth-log}).
+The exponential time hypothesis, which asserted that for some constant $c>0$ no algorithm decides
+3-SAT on $n$ variables in time $2^{cn}$, was refuted in 2026
+\cite{OpenAI2026,Anthropic2026,MazorPass2026}. We use instead the satisfiability hypothesis SH of
+Stearns and Hunt \cite{StearnsHunt1990}, in the size formulation of the MIT Hardness Group
+\cite[Lemma~2.1]{MIT2026}: for every $\varepsilon>0$, 3-SAT with $n$ variables and $m$ clauses has
+no algorithm with running time $2^{O((n+m)^{1-\varepsilon})}$. The grouped encoding of
+\cref{prop:grouped} packs an $m$-clause 3-CNF into $b$ constraints of width $3\lceil m/b\rceil$, and
+the construction guarantees $M\beta(F)\le1024(b+1)$ and $M\le1024(b+1)2^{6\lceil m/b\rceil}$. Under
+SH, for constants $a>0$ and $0<\varepsilon\le1$, no algorithm solves the budget promise problem in
+time $2^{O(C^a+1)}(M+2)^{O(C^{1-\varepsilon}+1)}$ (\cref{cor:sh-budget}), and for fixed $\Delta>0$ and
+$0<\delta<2$ no algorithm solves the promise problem with $M\beta(F)\le\Delta\log_2(M+2)$ in time
+$2^{O((\log M)^{2-\delta})}$ (\cref{cor:sh-log}).
 
 \subsection{What the theorems show}
 
-The relevant quantity is the budget $M\beta(F)$, the bias measured in units of $1/M$. Bounded
-values of $M\beta(F)$ give polynomial-time slices, since \cref{thm:search} finds a model with
-$(M+1)^{O(C+1)}$ work (\cref{rem:time}). When the bound is supplied as a parameter, the problem is
-W[1]-hard (\cref{thm:budget}), and under the exponential time hypothesis the linear dependence on
-$C$ in the exponent cannot be improved to $o(C)$ (\cref{cor:eth-budget}). For every computable
-non-decreasing unbounded allowance $f(M)$, polynomial-time solvability under the promise
-$M\beta(F)\le f(M)$ would collapse FPT and W[1] (\cref{cor:hard}).
+The relevant quantity is the budget $M\beta(F)$, the bias measured in units of $1/M$. Bounded bias
+budgets admit polynomial-time search, since \cref{thm:search} finds a model with $(M+1)^{O(C+1)}$
+work (\cref{rem:time}). With the budget supplied as a parameter, both promise problems are W[1]-hard
+and lie in XP (\cref{thm:budget}). For every computable non-decreasing unbounded allowance $f(M)$,
+a polynomial-time algorithm under the promise $M\beta(F)\le f(M)$ would imply FPT${}={}$W[1]
+(\cref{cor:hard}). Under SH the exponent of $M$ cannot be reduced from $O(C+1)$ to
+$O(C^{1-\varepsilon}+1)$ for a fixed $\varepsilon\in(0,1]$ (\cref{cor:sh-budget}). The optimal dependence of the running-time exponent
+on the budget remains open.
 
 At budget $\Delta\log_2(M+2)$ the procedure decides satisfiability in quasi-polynomial time
-(\cref{rem:time}). The promise problem at this budget is therefore not NP-hard under polynomial-time
-many-one reductions unless NP is contained in quasi-polynomial time, and under the exponential time
-hypothesis the exponent $(\log M)^2$ is optimal (\cref{cor:eth-log}). At budget $M^\varepsilon$ the
-procedure takes time $2^{O(M^\varepsilon\log M)}$, and the problem is NP-hard by \cref{thm:sat}
-(\cref{cor:hard}). For fixed rational $\varepsilon\in(0,1)$, composing a polynomial-time reduction
-from 3-SAT to this promise problem with the procedure shows that, under the exponential time
-hypothesis, no such reduction has output size $M=O(m^{1/\varepsilon-\delta})$ on all instances with
-$m$ clauses for a fixed $\delta>0$, since the composition would decide 3-SAT in time
-$2^{O(m^{1-\varepsilon\delta}\log m)}$ \cite[Theorem~14.4, p.~471]{CyganEtAl2015}. The size bound
-of \cref{thm:sat} has degree $a+1$ with $(a+1)\varepsilon\ge1+2\varepsilon$, in accordance with
-this.
+$2^{O_\Delta((\log M)^2)}$ (\cref{rem:time}). The promise problem at this budget is therefore not
+NP-hard under polynomial-time many-one reductions unless NP is contained in quasi-polynomial time,
+and under SH the exponent $(\log M)^2$ cannot be replaced by $(\log M)^{2-\delta}$ for a fixed
+$\delta\in(0,2)$ (\cref{cor:sh-log}). For fixed rational $\varepsilon>0$, at budget $M^\varepsilon$ the
+procedure takes time $2^{O(M^\varepsilon\log M)}$, and for every fixed real $\varepsilon>0$ the
+problem is NP-hard by \cref{thm:sat} (\cref{cor:hard}). For fixed rational $\varepsilon\in(0,1)$ and
+fixed $\delta>0$, SH excludes a polynomial-time reduction from 3-SAT to this promise problem whose
+output has $M\le c(n+m+1)^{1/\varepsilon-\delta}$ clauses, for a constant $c$, on all instances with
+$n$ variables and $m$ clauses. Such an output has length at most $(n+m+2)^{c'}$ for a constant $c'$,
+so composing the reduction with the procedure, which takes time
+$(|F|+1)^{O(M^\varepsilon+1)}$, would decide 3-SAT in time
+$2^{O((M^\varepsilon+1)\log_2(n+m+2))}$, which is $2^{O((n+m)^{1-\eta})}$ with
+$\eta=\min\{\varepsilon\delta,1\}/2$ for $n+m\ge1$. The size bound of \cref{thm:sat} has degree
+$a+1$ with $(a+1)\varepsilon\ge1+2\varepsilon$, in accordance with this.
 
 The search procedure relies on its promise. On a satisfiable formula that violates it the procedure
 may return nothing, although by \cref{thm:search}(i) it never returns a non-model. The questions
@@ -259,12 +269,16 @@ Goldreich, H{\aa}stad and Peralta our hypothesis says that a law on the models i
 respect to linear tests of size at most $2$ \cite[Definition~3]{AlonGoldreichHastadPeralta1992},
 which is much weaker than the small-bias property of Naor and Naor \cite{NaorNaor1993}.
 
-Unbiased single marginals alone do not help. Not-all-equal satisfiability on three literals is
-NP-complete by Schaefer's theorem \cite[Theorem~2.1]{Schaefer1978}, and its model sets are closed
-under complementing all variables, so the uniform distribution on the models of every instance
-has all single biases $0$. Each constraint expands into two complementary clauses with the same
-model set, and a repeated variable inside a constraint is removed by the identity
-$x\ne y\Leftrightarrow\mathrm{NAE}(x,y,z)\wedge\mathrm{NAE}(x,y,\neg z)$ with a fresh $z$. The
+Unbiased single marginals alone do not help. Not-all-equal satisfiability of constraints
+$\mathrm{NAE}(x,y,z)$ on variables is NP-complete by Schaefer's theorem
+\cite[Theorem~2.1]{Schaefer1978}, and the model sets of not-all-equal constraints on literals are
+closed under complementing all variables, so the uniform distribution on the models of every
+satisfiable instance has all single biases $0$. A constraint $\mathrm{NAE}(x,x,x)$ makes the
+instance unsatisfiable, and such an instance is replaced by a fixed unsatisfiable one. A constraint
+with exactly two distinct variables says $x\ne y$ and is replaced, by the identity
+$x\ne y\Leftrightarrow\mathrm{NAE}(x,y,z)\wedge\mathrm{NAE}(x,y,\neg z)$ with a fresh $z$, by
+constraints on three distinct variables. Each constraint on three distinct variables expands into
+two complementary clauses with the same model set. The
 pairwise moments of these formulas are not controlled, and \cref{lem:expect} needs them. The
 hypothesis must also speak about genuine distributions on genuine models. Locally consistent
 balanced pairwise independent distributions exist even on unsatisfiable random 3-CNFs
@@ -302,7 +316,8 @@ They show that Promise-SAT with the relaxation to ordinary satisfiability is tra
 non-empty parity of the literal values is constantly one on $A$, and their criterion for
 promise-usefulness allows either constant after a change of the relaxation (Lemma~4.4 and
 Theorem~4.12 in the arXiv version of \cite{AustrinHastadMartinsson2025}, where the lemmas of
-Section~4.2 are described as folklore). For the direct relaxation the constant must be one. The
+Section~4.2 are described as folklore). For this parity-based algorithm with the direct OR
+relaxation, the constant must be one. The
 predicate $A=\{(a,a,b,c):a\vee b\vee c\}$ has a constant even parity on its first two coordinates,
 and duplicating the first literal of every clause of a 3-CNF gives an NP-hard instance of the
 corresponding Promise-SAT problem. In all these problems the promise concerns each clause
@@ -336,35 +351,44 @@ immediately settle such a restricted family. Its W[1]-hardness follows from the 
 Crowston et al.\ by a short argument. Give every equation $\ell_i$ an error bit $s_i$, impose the
 affine equations $\ell_i\oplus s_i$ by exception-free parity clauses with auxiliary variables, and
 add the clause $s_i\vee u\vee\neg v$, where $u=v$ is enforced affinely. This clause is always
-satisfied, and it is exceptional exactly when $s_i=1$. \Cref{thm:vector} adds that NO instances are
-mapped to unsatisfiable formulas and that every model has the same number $6k$ of exceptional
-clauses. Eriksson et al.\ decide quantified formulas consisting of clauses and affine equations in
+satisfied, and it is exceptional exactly when $s_i=1$. \Cref{cor:budget}(iii) gives the same
+hardness from $k$-Clique. Every model of $\Phi^{\mathrm{cl}}_0(G,k)$ has exactly $18k^2$ exceptional
+clauses, the formula is unsatisfiable when $G$ has no $k$-clique, and the map $(G,k)\mapsto
+(\Phi^{\mathrm{cl}}_0(G,k),18k^2)$ is a parameterised reduction by \cref{lem:time}(iii).
+\Cref{thm:vector} adds that NO instances of binary Vector-Sum are mapped to unsatisfiable formulas
+and that every model has the same number $6k$ of exceptional clauses. Eriksson et al.\ decide quantified formulas consisting of clauses and affine equations in
 time $O^*(2^K)$ when a clause-cover backdoor to affine formulas is given whose clauses contain $K$
 variables in total \cite[Theorem~4.4]{ErikssonEtAl2026}. In \cref{thm:search} the deletion set is
 unknown, and its size is bounded through the biases.
 
 \paragraph{Parameterised sources.}
 The problem $k$-Clique, which asks for a clique of exactly $k$ vertices, is W[1]-complete
-\cite{DowneyFellows1995} \cite[Theorem~13.25]{CyganEtAl2015}, and under the exponential time
-hypothesis it has no algorithm with running time $g(k)N^{o(k)}$ \cite{ChenHuangKanjXia2006}
-\cite[Theorem~14.21, p.~485]{CyganEtAl2015}. Binary Vector-Sum with solution weight at most $k$,
+\cite{DowneyFellows1995} \cite[Theorem~13.25]{CyganEtAl2015}. Chen, Huang, Kanj and Xia proved
+under the exponential time hypothesis, which has since been refuted, that it has no algorithm with
+running time $g(k)N^{o(k)}$ \cite{ChenHuangKanjXia2006} \cite[Theorem~14.21, p.~485]{CyganEtAl2015}. Binary Vector-Sum with solution weight at most $k$,
 parameterised by $k$, is the maximum-likelihood decoding problem, which Downey, Fellows, Vardy and
 Whittle proved W[1]-hard \cite{DowneyFellowsVardyWhittle1999}. Bhattacharyya, Gadekar, Ghoshal and
 Saket state it in this form, asking for a solution with at most $k$ non-zero coordinates
 \cite[Definition~1, p.~11:2]{BhattacharyyaGadekarGhoshalSaket2016}, and proved W[1]-hardness with
 $O(k\log n)$ rows by a reduction from $k$-Clique \cite[Theorem~5,
-p.~11:4]{BhattacharyyaGadekarGhoshalSaket2016}. Li, Lin and Liu show that under the exponential
-time hypothesis maximum-likelihood decoding over a fixed field has no algorithm with running time
-$n^{o(k)}$ \cite[Theorem~23, p.~107:15]{LiLinLiu2024}. Their YES instances have exactly $k$ columns
-summing to the target and their NO instances have no set of at most $k$ such columns, so the bound
-applies to binary Vector-Sum with solution weight at most $k$. Parameterised reductions require
+p.~11:4]{BhattacharyyaGadekarGhoshalSaket2016}. Li, Lin and Liu proved under the exponential
+time hypothesis that maximum-likelihood decoding over a fixed field has no algorithm with running
+time $n^{o(k)}$ \cite[Theorem~23, p.~107:15]{LiLinLiu2024}. Their YES instances have exactly $k$
+columns summing to the target and their NO instances have no set of at most $k$ such columns, so
+this conditional bound concerned binary Vector-Sum with solution weight at most $k$. Parameterised reductions require
 running time $g(k)|x|^{O(1)}$ for a computable $g$ \cite[Definition~13.1, p.~424]{CyganEtAl2015},
 which is why \cref{lem:time} states the running times.
 
 \paragraph{Encodings.}
 Unary selectors with prefix indicators are the sequential counters of Sinz \cite{Sinz2005}, and
 long parity constraints split into short ones with auxiliary variables are standard in the
-encoding of parity constraints into clauses \cite{GwynneKullmann2014}. What is distinctive here is
+encoding of parity constraints into clauses \cite{GwynneKullmann2014}. Partitioning the clauses
+into groups and enumerating the satisfying assignments of each group in time exponential in the
+group size appears in the proof of Proposition~8 of de Haan, Kanj and Szeider
+\cite[p.~219]{deHaanKanjSzeider2015}, which merges the constraints of each group into one
+constraint, and in the proof of Theorem~11 of Lin, Ren, Sun and Wang
+\cite[p.~90:7]{LinRenSunWang2022}. The grouped encoding of \cref{prop:grouped} is of this kind, with
+cyclic repetition filling short groups. What is distinctive here is
 the interleaving of three copies in every ring, the guarded $3\times3$ arrays and the
 double-address construction, which together control the moments of the auxiliary variables
 themselves.
@@ -375,9 +399,10 @@ back to H{\aa}stad's encoding, the affine search at $C=0$ is folklore and is cov
 odd-parity criterion of Austrin, H{\aa}stad and Martinsson, and the enumeration of exceptions is the
 natural XP approach. The new step is that biases at most $C/M$ force a model with at most $3C$
 exceptional clauses (\cref{lem:sparsemodel}), which turns the bias promise into a bound on the
-number of oracle calls. We found no published hardness or easiness result for a promise on the
-pairwise statistics of the whole solution distribution. \Cref{thm:sat,thm:clique,thm:slow},
-\cref{thm:budget} and \cref{cor:eth-budget,cor:eth-log} are such results. The hardness of the
+number of oracle calls. We found no previous complexity classification for exact 3-SAT under
+quantitative bounds on the degree-one and degree-two moments of a common distribution supported on
+its models. The reductions below control these moments under the uniform distribution, including on
+auxiliary variables. The hardness of the
 source problem of \cref{thm:vector} is due to Downey, Fellows, Vardy and Whittle, and the reduction
 is routine. \Cref{thm:vector} adds the exact count of $6k$ exceptional clauses in every model.
 
@@ -399,14 +424,17 @@ symbols and of gates, each of which requires the parity of a list of symbols to 
 activator is true (\cref{def:system}). Every symbol receives three copies, whose parity is its value.
 Each equation becomes a ring of parity clauses with phase variables, written with the four-clause
 encoding of H{\aa}stad, and each gate becomes a $3\times3$ array of gate bits with parity rings for
-its rows and its last column and two clauses for each row (\cref{def:compile}). The models
-correspond to pairs of a solution on the base variables and a choice of phase constants, and the
-solutions on the base variables lie over the logical solutions with fibres of known size
-(\cref{lem:bsol,lem:fibre}). Copy and gate involutions control moments on base variables.
+its rows and its last column and two clauses for each row (\cref{def:compile}). For a well-formed
+system, satisfying assignments on the full compiled variable set correspond bijectively to base
+solutions together with independent phase choices, and restriction to the occurring variables has
+constant-size fibres. The solutions on the base variables lie over the logical solutions with
+fibres of known size (\cref{lem:bsol,lem:fibre}). Copy and gate involutions control moments on base variables.
 Independent phase flips cancel single-phase and cross-ring moments. A pair of phases on the same ring
 reduces to an interval character, whose absolute expectation is bounded by the activation
-probability of a gate or vanishes by a copy flip. The bias of the compiled formula is therefore at
-most the largest probability that a gate is active (\cref{prop:moments,lem:bridge}). The rows of an active gate are $(0,0,1)$ or
+probability of a gate or vanishes by a copy flip. If the system has a base solution, the bias of
+the compiled formula is therefore at most the largest probability, over a uniformly random base
+solution, that a gate is active, read as $0$ when there are no gates
+(\cref{prop:moments,lem:bridge}). The rows of an active gate are $(0,0,1)$ or
 $(1,1,1)$, and these give exactly six exceptional clauses, while every other clause has one or three
 true literals (\cref{lem:excompile}).
 
@@ -426,8 +454,9 @@ $a=0$ of the clique map, and the grouped encoding of \cref{prop:grouped} is one 
 of clauses with all locally satisfying words allowed.
 
 \paragraph{Formal verification.}
-The five main theorems, the compiler guarantees, the additional search and bias bounds, the
-numerical gate counts, \cref{cor:budget} and \cref{prop:grouped} are formalised in Lean~4. Several
+\Cref{thm:search,thm:sat,thm:clique,thm:slow,thm:vector}, the compiler guarantees, the additional
+search and bias bounds, the numerical gate counts, \cref{cor:budget} and \cref{prop:grouped} are
+formalised in Lean~4. Several
 intermediate consequences of formalised declarations are derived in the text, and \cref{sec:formal}
 lists them. The running-time lemma and the complexity-class arguments of \cref{sec:complexity} are
 informal. \Cref{thm:search,thm:sat,thm:clique,thm:slow,thm:vector}, \cref{prop:compiler,prop:daexc}

@@ -62,8 +62,8 @@
 \hypersetup{
   pdftitle={3-SAT under small-bias promises on the distribution of satisfying assignments},
   pdfauthor={Yifeng Li},
-  pdfsubject={Exact 3-CNF satisfiability under promises bounding the single and pairwise moments of a distribution on satisfying assignments: polynomial search for each fixed budget C = M beta, XP and W[1]-hard parameterised by C, quasi-polynomial and ETH-tight at budget O(log M), NP-hard at budget M to the power eps},
-  pdfkeywords={satisfiability, exact 3-CNF, small-bias distributions, affine systems over GF(2), promise problems, parameterised complexity, W[1]-hardness, exponential time hypothesis, formal verification}
+  pdfsubject={Exact 3-CNF satisfiability under promises bounding the single and pairwise moments of a distribution on satisfying assignments: polynomial search for each fixed budget C = M beta, XP and W[1]-hard parameterised by C, quasi-polynomial at budget O(log M), NP-hard at budget M to the power eps, lower bounds on the exponent under the satisfiability hypothesis},
+  pdfkeywords={satisfiability, exact 3-CNF, small-bias distributions, affine systems over GF(2), promise problems, parameterised complexity, W[1]-hardness, satisfiability hypothesis, formal verification}
 }
 
 \def\UrlBreaks{\do\/}
@@ -77,15 +77,20 @@ An exact 3-CNF is a CNF formula in which every clause consists of exactly three 
 distinct variables, and a clause is satisfied, as usual, when at least one of its literals is true.
 We study exact 3-CNF satisfiability under promises bounding the absolute degree-one and degree-two
 Fourier moments of a distribution supported on satisfying assignments. The search algorithm requires
-only the existence of such a distribution, and our reductions satisfy the stronger promise for the
-uniform distribution on all models. If some such distribution on the models of an exact 3-CNF with
-$M$ clauses has all these moments at most $C/M$ in absolute value, then some model has at most $3C$
-clauses with exactly two true literals, and a search procedure with an oracle for affine systems
-over $\FF$ finds a model with at most $\sum_{j\le3C}\binom{3M}{j}$ oracle calls. Search is therefore
-polynomial for each fixed bias budget $C=M\beta$. Parameterised by the supplied budget $C$, the
-decision promise problem lies in XP and is W[1]-hard. At budget $O(\log M)$ it has a
-quasi-polynomial-time algorithm, which is optimal in the exponent under the exponential time
-hypothesis, while at budget $M^\varepsilon$ it is NP-hard for every fixed $\varepsilon>0$. From
+only the existence of a distribution with the prescribed biases. Our bias-hardness reductions
+satisfy the corresponding promise for the uniform distribution on all models. If some such
+distribution on the models of an exact 3-CNF with $M$ clauses has all these moments at most $C/M$
+in absolute value, then some model has at most $3C$ clauses with exactly two true literals, and a
+search procedure with an oracle for affine systems over $\FF$ finds a model with at most
+$\sum_{j\le3C}\binom{3M}{j}$ oracle calls. For each fixed budget $C$, search is therefore polynomial
+under this promise. Parameterised by the supplied integer bound $C$, both decision promise problems
+lie in XP and are W[1]-hard. For every fixed $\Delta>0$, budget $\Delta\log_2(M+2)$ admits a
+$2^{O_\Delta((\log M)^2)}$-time algorithm. A polynomial-time algorithm for any computable
+non-decreasing unbounded allowance would imply FPT${}={}$W[1]. At budget $M^\varepsilon$,
+satisfiability is NP-hard for every fixed $\varepsilon>0$. Under the satisfiability hypothesis of
+Stearns and Hunt, no algorithm solves the budget problem in time
+$2^{O(C^a+1)}(M+2)^{O(C^{1-\varepsilon}+1)}$ for fixed $a>0$ and $0<\varepsilon\le1$, and at budget
+$\Delta\log_2(M+2)$ none runs in time $2^{O((\log M)^{2-\delta})}$ for fixed $\delta\in(0,2)$. From
 binary Vector-Sum with an unrestricted number of columns and solution weight at most $k$, we
 construct exact 3-CNFs in which every satisfying assignment has exactly $6k$ such clauses. The search guarantees
 and the mathematical properties of the constructions are formalised in Lean~4, and the running-time
@@ -93,7 +98,7 @@ analysis is informal.
 \end{abstract}
 
 \keywords{satisfiability, exact 3-CNF, small-bias distributions, affine systems over $\FF$, promise
-problems, parameterised complexity, W[1]-hardness, exponential time hypothesis, formal verification}
+problems, parameterised complexity, W[1]-hardness, satisfiability hypothesis, formal verification}
 
 \section{Introduction}
 
@@ -130,16 +135,23 @@ problems, parameterised complexity, W[1]-hardness, exponential time hypothesis, 
 \section{Open questions}\label{sec:open}
 
 \begin{enumerate}[label=\arabic*.]
-\item Under the exponential time hypothesis the picture is complete up to constants. NP-hardness is
-excluded whenever $M\beta_\ast(M)=M^{o(1)}$ for a bound with $\lfloor3M\beta_\ast(M)\rfloor$
-computable in polynomial time, since a polynomial-time reduction from 3-SAT composed with the
-procedure of \cref{rem:time} would decide 3-SAT in time $2^{o(m)}$, while \cref{cor:hard} gives
-NP-hardness at budget $M^\varepsilon$. Without the hypothesis, is satisfiability at a budget
-between $(\log M)^{O(1)}$ and $M^{o(1)}$ NP-hard? At polylogarithmic budgets NP-hardness would put NP
-in quasi-polynomial time.
-\item What are the best constants in the exponents? The procedure uses $(M+1)^{3C+O(1)}$ work, while
-\cref{cor:eth-budget} excludes $g(C)M^{o(C)}$ and \cref{cor:eth-log} excludes $2^{o((\log M)^2)}$
-without explicit constants.
+\item Under SH the promise problem is not NP-hard under polynomial-time many-one reductions whenever
+$M\beta_\ast(M)=M^{o(1)}$ for a bound with $\lfloor3M\beta_\ast(M)\rfloor$ computable in polynomial
+time. A reduction from 3-SAT running in polynomial time produces formulas with $|F|\le(n+m+2)^c$
+for a constant $c$. For every $\eta>0$ the budget is then at most $M^\eta+O_\eta(1)\le
+(n+m+2)^{c\eta}+O_\eta(1)$, and composing the reduction with the procedure of \cref{rem:time} at
+$K=\lfloor3M\beta_\ast(M)\rfloor$, which suffices by \cref{cor:real}, decides 3-SAT in time $2^{O_\eta((n+m+2)^{c\eta}\log_2(n+m+2))}$,
+which for $\eta=1/(2c)$ contradicts SH. \Cref{cor:hard} gives NP-hardness at budget $M^\varepsilon$.
+At polylogarithmic budgets NP-hardness would put NP in quasi-polynomial time. Can NP-hardness at a
+budget between $(\log M)^{O(1)}$ and $M^{o(1)}$ be excluded under a hypothesis weaker than SH?
+\item Can the exponents be improved? The procedure uses $(M+1)^{O(C+1)}$ work, and
+$2^{O_\Delta((\log M)^2)}$ work at budget $\Delta\log_2(M+2)$. Under SH, \cref{cor:sh-budget}
+excludes $2^{O(C^a+1)}(M+2)^{O(C^{1-\varepsilon}+1)}$ for fixed $a>0$ and $0<\varepsilon\le1$, and
+\cref{cor:sh-log} excludes $2^{O((\log M)^{2-\delta})}$ for fixed $\delta\in(0,2)$, and an algorithm with running time $g(C)M^{o(C)}$ for a computable $g$,
+or $2^{o((\log M)^2)}$ at logarithmic budget, is not excluded. Molter derives running-time lower
+bounds that were historically based on the exponential time hypothesis from FPT${}\ne{}$W[1]
+\cite{Molter2026}. Does FPT${}\ne{}$W[1] alone exclude a running time $g(C)M^{o(C)}$ for the budget
+problem?
 \item The procedure uses the single and the pairwise moments, and not-all-equal satisfiability
 shows that unbiased single marginals alone do not help (\cref{sec:related}). Does a bound on the
 pairwise moments alone, without a bound on the single moments, make satisfiability polynomial for
