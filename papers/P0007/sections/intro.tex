@@ -1,0 +1,413 @@
+Hamming approximation asks for a word close to some witness of an NP instance. Given a satisfiable
+instance with witnesses of length $n$, the task is to output a word within distance $r$ of some
+witness. A uniformly random word lies within $n/2+O(\sqrt{n\log n})$ of a fixed witness with high
+probability, and the question is how close to $n/2$ the radius can come before the task becomes as hard as finding a witness. Kumar and Sivakumar built, for every
+NP-complete language, a verifier whose witnesses are codewords of a list-decodable code, so that an
+approximation within $n/2-n^{4/5+\delta}$ can be decoded to a witness \cite{KumarSivakumar1999}
+\cite[p.~686]{SheldonYoung2013}. Guruswami and Sudan lowered the exponent to $3/4+\varepsilon$
+\cite{GuruswamiSudan2000}, and Guruswami and Rudra to $2/3+\varepsilon$ with dual BCH codes, while
+showing that list-decodable codes cannot push this route past $n/2-\Theta(\sqrt{n\log n})$
+\cite{GuruswamiRudra2008,GuruswamiRudra2011} \cite[p.~686]{SheldonYoung2013}. For natural
+verifiers of 3-SAT and other problems, Feige, Langberg and Nissim ruled out approximations within
+$n/2-n^{1-\delta}$ for some small $\delta>0$ unless $\mathrm{P}=\mathrm{NP}$, and approximations
+with inverse-polynomial success probability unless $\mathrm{RP}=\mathrm{NP}$ \cite{FeigeLangbergNissim2000}
+\cite[p.~686]{SheldonYoung2013}. Gál, Halevi, Lipton and Petrank studied computation from partial
+solutions in which the positions of the correct bits are known \cite{GalHaleviLiptonPetrank1999}.
+Sheldon and Young showed that the natural 3-SAT verifier has no
+deterministic $(n/2-n^\varepsilon)$-approximation unless $\mathrm{P}=\mathrm{NP}$ and no randomised
+one whose success probability exceeds $1/2$ by an inverse polynomial unless $\mathrm{RP}=\mathrm{NP}$
+\cite[Theorem~4.2]{SheldonYoung2013}, and proved bounds above $n/2$ for a universal verifier
+\cite[Theorem~2.2]{SheldonYoung2013}. They asked how hard it is, for a satisfiable 3-SAT formula, to
+find an assignment within Hamming distance $n/2$ of a satisfying assignment, both for deterministic
+algorithms and for randomised algorithms with high success probability
+\cite[Section~6, p.~700]{SheldonYoung2013}.
+
+In December 2026 several preprints answered this question at and beyond half the length. They show
+that deterministic approximation within $\lfloor N/2\rfloor$ on 3-CNFs with $N$ variables is
+possible in polynomial time if and only if $\mathrm{P}=\mathrm{NP}$
+\cite{Koch2026,Ren2026,Mizohata2026v1,Mizohata2026v2,Mizohata2026fixed,Campbell2026}, and that a
+randomised
+approximation within $\lfloor N/2\rfloor$ whose success probability exceeds $1/2$ by a constant,
+even if it is required only on formulas with a unique solution, exists if and only if
+$\mathrm{RP}=\mathrm{NP}$ \cite{Mizohata2026v1,Mizohata2026v2,Campbell2026}. Mizohata asks whether
+an advantage of $1/N$ over his baseline success $b_N$ already suffices
+\cite[Section~7]{Mizohata2026v1} \cite[Section~8, p.~21]{Mizohata2026v2}, and Campbell asks whether
+the randomised argument can use a vanishing advantage \cite[Appendix~B, p.~18]{Campbell2026}. This paper treats the advantage
+$c/\sqrt N$ for every $c>\sqrt{\ln2}$ and odd $N$, with a reduction to Statistical Difference as
+conclusion. It also gives a formalised derivation, with explicit query bounds, of the deterministic
+decoder at distance exactly $\lfloor N/2\rfloor$ on uniquely satisfiable formulas.
+
+\subsection{Main results}
+
+The precise definitions are given in \cref{sec:prelim}. A CNF is exact-3 on $N$ variables if each
+of its clauses has three literals on three distinct variables smaller than $N$, and
+$x\in\bitset^N$ is its unique solution if $x$ satisfies it and no other assignment in $\bitset^N$
+does. An approximator with coin polynomial $p$ is an arbitrary function $A$ that maps a number $N$,
+a CNF $H$ and a word $\omega$ of $p(N+|\enc H|)$ fair coins to a word $A(N,H,\omega)\in\bitset^N$,
+where $|\enc H|$ is the length of a fixed encoding of $H$ (\cref{def:approx}). No computability is
+assumed, and $A$ enters the results only as an oracle. A sampler is a straight-line program that
+starts from the empty word and appends fair coins, constants, NANDs of two earlier bits, and the $N$
+output bits of the approximator on a CNF formed from a fixed list of clauses by keeping those whose
+selector bits are set, with the coins of the approximator read from consecutive positions of the current word, positions
+past its end reading $0$
+(\cref{def:sampler}). Its output distribution, over its own coins, depends on $A$, and
+$\tvd_A(C,D)$ denotes the total variation distance between the output distributions of two
+samplers $C$ and $D$. A sampler that never calls the approximator is a Boolean circuit with uniformly
+random inputs.
+
+\begin{theorem}[main theorem]\label{thm:main}
+For every real $c>\sqrt{\ln2}$, every $N_0\in\NN$ and every polynomial $p$ there is a map $R$ from
+CNFs to pairs of samplers, $R(G)=(R_1(G),R_2(G))$, with the following three properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Some function on words that is computed in polynomial time by a Turing machine with several
+stacks (a \texttt{TM2} machine of Mathlib) maps $\enc G$ to $\enc{R_1(G),R_2(G)}$ for every CNF $G$.
+\item Some polynomial $q$ satisfies $|\enc{R_1(G),R_2(G)}|\le q(|\enc G|)$ for every CNF $G$.
+\item Let $A$ be an approximator with coin polynomial $p$ such that for every odd $N\ge N_0$, every
+CNF $H$ that is exact-3 on $N$ variables and every unique solution $x$ of $H$ on $N$ variables,
+\[
+\Pr_\omega\bigl[\hd(A(N,H,\omega),x)\le\lfloor N/2\rfloor\bigr]\ \ge\ \frac12+\frac c{\sqrt N},
+\]
+where $\omega$ is uniform on $\bitset^{p(N+|\enc H|)}$. Then every CNF $G$ satisfies
+$\tvd_A(R_1(G),R_2(G))\ge97/100$ if $G$ is satisfiable and $\tvd_A(R_1(G),R_2(G))\le3/100$ if $G$ is
+unsatisfiable.
+\end{enumerate}
+\end{theorem}
+% Lean: R0048, SqrtAdvantageToSD (B0016/Verify.lean, B0016/Statements/Sampler.lean), sqrtAdvantageToSD_holds (B0016/Final.lean), thm_main (P0007/Theorems.lean)
+
+The map $R$ depends only on $c$, $N_0$ and $p$, and the quantifier over approximators comes after
+it. The pair $R(G)$ is a reduction relative to the oracle $A$. Neither sampler estimates anything
+about $A$, and the conclusion concerns the output distributions of the two oracle samplers. The
+unsatisfiable case does not use the approximation guarantee.
+
+\begin{corollary}[soundness for every approximator]\label{cor:sound}
+For every real $c>\sqrt{\ln2}$, every $N_0\in\NN$ and every polynomial $p$ there is a map $R$ with
+the properties (i) to (iii) of \cref{thm:main} such that, in addition,
+$\tvd_A(R_1(G),R_2(G))\le3/100$ for every approximator $A$ with coin polynomial $p$ and every
+unsatisfiable CNF $G$.
+\end{corollary}
+% Lean: cor_sound (P0007/Additions.lean)
+
+When the approximator is computed by an efficient randomised algorithm, its calls can be replaced
+by circuits, and \cref{thm:main} becomes a reduction to Statistical Difference. The following
+corollary is proved in full in \cref{sec:szk}. It is outside the formal development.
+
+\begin{corollary}[statistical zero knowledge]\label{cor:szk}
+Let $c>\sqrt{\ln2}$, $N_0\in\NN$ and $p$ a polynomial, and let $\mathcal A$ be a randomised algorithm
+that on input $(N,\enc H)$ tosses exactly $p(N+|\enc H|)$ fair coins $\omega$, halts on every coin
+sequence within time polynomial in $N+|\enc H|$, and outputs $N$ bits. Suppose that the function
+$(N,H,\omega)\mapsto\mathcal A(N,\enc H;\omega)$ is an approximator satisfying the hypothesis of
+\cref{thm:main}(iii). Then SAT reduces in polynomial time to the promise problem $\SD^{97/100,3/100}$
+of \cref{sec:sd}, hence $\mathrm{NP}\subseteq\mathrm{SZK}$, and the polynomial hierarchy collapses to
+its second level.
+\end{corollary}
+
+For an arbitrary approximator, \cref{thm:main} gives a uniform transformation of formulas into
+descriptions of oracle samplers whose statistical distance satisfies the promise. It gives no
+statistical zero-knowledge algorithm for SAT, and the samplers supply the coins of the approximator
+themselves, which is stronger access than independent replies from a randomised source whose coins
+are hidden. \Cref{thm:main} weakens the success requirement of the constant-advantage results and
+obtains a weaker consequence. It does not extend the equivalence with $\mathrm{RP}=\mathrm{NP}$ to
+the advantage $c/\sqrt N$.
+
+The second part concerns deterministic decoding from answers within half the length. An oracle
+answers every query $(N,G)$, a number and a formula, with a word in $\bitset^N$, possibly depending
+on all earlier queries and answers. An exchange $(N,G,y)$ is legal if $\hd(y,z)\le\lfloor
+N/2\rfloor$ whenever $N$ is odd, $G$ is exact-3 on $N$ variables and $z$ is its unique solution on
+$N$ variables, and an oracle is admissible if all its answers are legal (\cref{def:legal}). A query
+algorithm is an adaptive decision tree over such queries, and its transcript is the list of
+exchanges of a run (\cref{def:oracle}). For a formula $F$ on $n$ variables with $|F|$ clauses put
+$N=N(n,|F|)=10n+2|F|-3$ when $n\ge1$ (\cref{def:size}).
+
+\begin{theorem}[half-length decoding of unique solutions]\label{thm:decoder}
+Let $n\in\NN$, let $F$ be a formula that is exact-3 on $n$ variables and let $N=N(n,|F|)$. For
+every oracle the query algorithm $\Dec_F$ of \cref{def:decoder} has the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item It makes at most $256\,n\,N^4$ queries.
+\item Every exchange of its transcript has the form $(N,G_{\phi,\psi},y)$ for some
+$\phi,\psi\in\bitset^n$, with the gadget formulas $G_{\phi,\psi}$ of \cref{def:gadget}.
+\item If its output is $y\ne\nil$, then $y$ is a solution of $F$ on $n$ variables.
+\item If $x$ is the unique solution of $F$ on $n$ variables and every exchange of its transcript is
+legal, then its output is $x$.
+\end{enumerate}
+\end{theorem}
+% Lean: R0009, HalfRadiusDecoder (B0003/Verify.lean, B0003/Statements/Decoder.lean), halfRadiusDecoder (B0003/TheoremA.lean), thm_decoder (P0007Decoder/Theorems.lean)
+
+The guarantee is needed only for the exchanges that actually occur, so an oracle that answers
+correctly within half the length on the queried gadget formulas suffices. In particular the
+decoder succeeds against every admissible oracle (\cref{cor:admissible}). Padding the queries to any
+odd number $M\ge N$ of variables keeps the query bound.
+
+\begin{theorem}[padded decoding]\label{thm:padded}
+Let $n\in\NN$, let $F$ be a formula that is exact-3 on $n$ variables, let $N=N(n,|F|)$ and let
+$M\ge N$ be odd. For every oracle the query algorithm $\Dec^M_F$ of \cref{def:decoder} has the
+following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item It makes at most $256\,n\,(2N-1)^4$ queries.
+\item Every exchange of its transcript has the form $(M,G^M_{\phi,\psi},y)$ for some
+$\phi,\psi\in\bitset^n$, with the padded gadget formulas $G^M_{\phi,\psi}$ of \cref{def:padded}.
+\item If its output is $y\ne\nil$, then $y$ is a solution of $F$ on $n$ variables.
+\item If $x$ is the unique solution of $F$ on $n$ variables and every exchange of its transcript is
+legal, then its output is $x$.
+\end{enumerate}
+\end{theorem}
+% Lean: R0011, PaddedDecoder (B0003/Verify.lean, B0003/Statements/Padding.lean), paddedDecoderThm (B0003/Padding/Main.lean), thm_padded (P0007Decoder/Theorems.lean)
+
+For formulas with few solutions, linear tests over a finite field isolate a solution
+deterministically. Let $K$ be a finite field, $m\in\NN$, and $\coord\colon K\to\bitset^m$ an
+injective map with $\coord(a+a')=\coord(a)\oplus\coord(a')$, and let $\mathfrak E_K$ be the field
+test sequence of \cref{def:fieldtests} for a list $(a_1,\dots,a_{|K|})$ in which every element of
+$K$ occurs exactly once.
+
+\begin{theorem}[decoding with deterministic isolation]\label{thm:few}
+Let $K$, $m$, $\coord$ and $\mathfrak E_K$ be as above. Let $n\ge2$ and $\nu\in\NN$ satisfy
+$(n-1)\binom{\nu}{2}<|K|$, let $F$ be a formula that is exact-3 on $n$ variables, and put
+\[
+n_E=n+m(n+1),\qquad \ell_E=|F|+m(4n+8),\qquad N_E=N(n_E,\ell_E)=10n_E+2\ell_E-3.
+\]
+For every oracle the query algorithm $\IsoRun_F(\mathfrak E_K)$ of \cref{def:isorun} has the
+following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item It makes at most $|K|^2\cdot256\,n_E\,N_E^4$ queries.
+\item If its output is $y\ne\nil$, then $y$ is a solution of $F$ on $n$ variables.
+\item If $F$ has at least one and at most $\nu$ solutions on $n$ variables and every exchange of its
+transcript is legal, then its output is not $\nil$.
+\end{enumerate}
+\end{theorem}
+% Lean: R0010, FewSolutionDecoder (B0003/Verify.lean, B0003/Statements/Isolation.lean), fewSolutionDecoder (B0003/Isolation/Main.lean), thm_few (P0007Decoder/Theorems.lean)
+
+With the field of $2^m$ elements (\cref{lem:binary}) the algorithm and its bound take the following
+form.
+
+\begin{corollary}[binary fields]\label{cor:binary}
+Let $n\ge2$, $\nu\in\NN$ and $m\ge1$ satisfy $(n-1)\binom{\nu}{2}<2^m$, let $F$ be a formula that is
+exact-3 on $n$ variables, and let $n_E=n+m(n+1)$ and $\ell_E=|F|+m(4n+8)$. There are a field $K$ with
+$2^m$ elements, a map $\coord\colon K\to\bitset^m$ and a list of elements of $K$ such that, with
+$\mathfrak E$ the field test sequence of \cref{def:fieldtests} for this list, the query algorithm
+$\IsoRun_F(\mathfrak E)$ has the following properties for every oracle.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item It makes at most $4^m\cdot256\,n_E\,N(n_E,\ell_E)^4$ queries.
+\item If its output is $y\ne\nil$, then $y$ is a solution of $F$ on $n$ variables.
+\item If $F$ has at least one and at most $\nu$ solutions on $n$ variables and every exchange of its
+transcript is legal, then its output is not $\nil$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_binary (P0007Decoder/Additions.lean)
+
+\begin{proof}
+\Cref{lem:binary} gives a field $K$ with $2^m$ elements and an injective additive map
+$\coord\colon K\to\bitset^m$. For the list of the elements of $K$, each once, \cref{thm:few} gives the
+three properties, since $|K|^2=4^m$.
+\end{proof}
+
+\subsection{Relation to earlier work}\label{sec:related}
+
+\paragraph{The preprints at half the length.}
+All works in this paragraph are preprints on Zenodo that were not refereed, and their dates are the
+publication dates of the records. Koch (version 1.0, 7 December 2026) shows that a deterministic
+polynomial-time algorithm returning a word within $\lfloor N/2+\kappa\sqrt{N\ln N}\rfloor$ of a
+satisfying assignment on all satisfiable 3-CNFs, for some absolute constant $\kappa>0$, exists if
+and only if $\mathrm{P}=\mathrm{NP}$ \cite[Theorem~1]{Koch2026}. Ren (record of 15 December 2026,
+manuscript dated 16 December) proves the same equivalence at radius $N/2+\kappa\sqrt N$ for
+$0\le\kappa<1/2$ \cite[Theorem~1]{Ren2026}. For every fixed failure exponent $k>0$ he proves it at
+radius $N/2$ plus a multiple of $\sqrt{N\log N}$ that depends on $k$, both deterministically and, with
+failure probability at most $N^{-k}$ on all satisfiable inputs, with $\mathrm{RP}=\mathrm{NP}$ in place
+of $\mathrm{P}=\mathrm{NP}$ \cite[Theorem~2]{Ren2026}. Ren states that no unique satisfying assignment
+is needed \cite[Section~9]{Ren2026}. Mizohata proves that deterministic approximation within
+$N/2+\kappa\sqrt{N\log N}$ on all satisfiable 3-CNFs implies $\mathrm{P}=\mathrm{NP}$, for
+$\kappa=10^{-2}$ in version 1.0 of 15 December 2026 \cite[Theorem~2.1]{Mizohata2026v1} and for every
+$0\le\kappa<1/\sqrt{96}$ in version 2.0 of 16 December \cite[Theorem~7.2]{Mizohata2026v2}. In both
+versions he fixes real numbers $\kappa$ and $\epsilon>0$ with $\Phi(2\kappa)+\epsilon\le1$, where $\Phi$
+is the standard normal distribution function, and shows that a randomised approximation within
+$N/2+\kappa\sqrt N$ with success probability at least $\Phi(2\kappa)+\epsilon$ on all sufficiently
+large uniquely satisfiable inputs implies $\mathrm{RP}=\mathrm{NP}$ \cite[Theorem~2.2]{Mizohata2026v2}.
+So a constant advantage over $1/2$ at half the distance is equivalent to $\mathrm{RP}=\mathrm{NP}$,
+also under the promise of a unique solution \cite[Corollary~2.3(2)]{Mizohata2026v2}. He also gives an
+unconditional polynomial-time sampler whose worst-case success exceeds his baseline $b_N$ by
+$\Theta(N^{-5/2})$ for odd $N$ and by $\Theta(N^{-3/2})$ for even $N$, sharp for his sampler even under
+the promise of a unique solution \cite[Proposition~6.1]{Mizohata2026v2}. In both versions he remarks
+that his deterministic reduction preserves uniqueness and therefore gives deterministic search when
+the guarantee holds only on uniquely satisfiable inputs \cite[Section~7]{Mizohata2026v1}
+\cite[Section~8]{Mizohata2026v2}. In a further preprint he extends the deterministic equivalence to
+every fixed non-negative coefficient of $\sqrt{N\log N}$, also on regular formulas, in which every
+variable occurs three times positively and twice negatively, from version 1.0 of 17 December 2026 on
+\cite{Mizohata2026fixedv1} \cite[Theorems~1 and~7]{Mizohata2026fixed}. Among the additions of
+version 2.0 of 18 December, three concern the present paper \cite[Section~15]{Mizohata2026fixed}. A
+remark in the paragraph \enquote{Logarithmic excess} at the end of Section~15 says that the same
+reduction gives polynomial-time search when the guarantee holds only for uniquely satisfiable regular
+formulas. Theorem~20 assumes the guarantee at the larger radius $\lfloor N/2+\kappa N^{1/2+\delta}\rfloor$,
+with $\kappa>0$ and $0<\delta<1/2$, only for uniquely satisfiable regular formulas with distinct clause
+supports, and gives an algorithm for uniquely accepting circuits in time $2^{O(n^\beta)}$ for rational
+$\beta$ with $4\delta/(1+2\delta)\le\beta<1$. The paragraph after it derives an RP consequence with
+random isolation. Finally, Mizohata states that no deterministic isolation algorithm is claimed.
+Campbell (17 December 2026) proves that a deterministic polynomial-time algorithm within
+$\lfloor N/2+N^\alpha\rfloor$ for fixed $0<\alpha<1/2$, and also within $\lfloor N/2\rfloor$, on every
+satisfiable 3-SAT input exists if and only if $\mathrm{P}=\mathrm{NP}$ \cite[Theorem~1]{Campbell2026},
+and that a randomised one within $\lfloor N/2\rfloor$ with success probability at least a fixed
+constant above $1/2$ exists if and only if $\mathrm{RP}=\mathrm{NP}$, also when accuracy is required
+only on uniquely satisfiable inputs \cite[Theorem~2 and Corollary~1]{Campbell2026}. Both results hold
+also for a restricted class of formulas with an odd number of variables, three distinct variables per
+clause, distinct signed clauses, each variable occurring with both signs in three to seven clauses,
+and a connectivity condition \cite[Section~1]{Campbell2026}. His Theorem~2 therefore covers directly
+the constant-advantage case for uniquely satisfiable exact-3 formulas with an odd number of variables.
+
+\paragraph{Priority for the decoder.}
+Previous work established deterministic hardness at half distance for ordinary satisfiable 3-CNFs and
+deterministic search under uniqueness-preserving reductions. Our decoder contributions concern query
+arity, explicit query counts, transcript-level guarantees, padding and formal verification. The
+qualitative content of \cref{thm:decoder,thm:padded}, that approximation within half the length is as
+hard as exact solution, for all satisfiable 3-CNFs and also under the promise of a unique solution,
+was obtained before or concurrently by these authors. For all satisfiable instances it is due to Koch
+(7 December 2026), Ren (15 December), Mizohata (15 and 16 December) and Campbell (17 December). Under
+the promise of a unique solution, deterministic search is stated by Mizohata as a remark, for general
+3-CNFs in version 1.0 of his first preprint on 15 December 2026 \cite[Section~7]{Mizohata2026v1} and
+in version 2.0 on 16 December \cite[Section~8]{Mizohata2026v2}, and for regular formulas at the end of
+Section~15 of version 2.0 of his later preprint on 18 December \cite{Mizohata2026fixed}. Much of the
+uniqueness-preserving mechanism is already present elsewhere. Koch's construction gives unique
+extensions of its table inputs and a bijective compression \cite{Koch2026}, Campbell's Lemma~3 gives a
+bijection between solutions of the queries and good ranks \cite{Campbell2026}, and Ren's construction
+allows free padding bits \cite{Ren2026}. Batch \texttt{B0003}, which contains
+\cref{thm:decoder,thm:padded,thm:few}, was committed on 16 December 2026, after both versions of
+Mizohata's first preprint. We claim no priority for the qualitative statement and present this part
+as a formalised derivation with explicit bounds. Koch, Ren and Mizohata also bound the number of
+queries explicitly \cite[Sections~3 and~4]{Koch2026} \cite[Section~4]{Ren2026}
+\cite[Section~3 and Theorem~7.1]{Mizohata2026v2}, but each of their query formulas has polynomially
+more variables than the input. In \cref{thm:decoder} every query is a cross-masked gadget formula with
+$N=10n+2|F|-3$ variables, linear in the size of the input, and the number of queries is at most
+$256\,n\,N^4$, with explicit constants. The guarantee is required only on exact-3 formulas with a
+unique solution, which need not be regular, and, as in all these reductions, only on the queried
+formulas. None of these works gives deterministic isolation for formulas with few solutions, as in
+\cref{thm:few}, and Mizohata states that no deterministic isolation algorithm is claimed
+\cite[Section~15]{Mizohata2026fixed}. None has a padded version whose query bound does not depend on
+the padded length, as in \cref{thm:padded}. Choosing an evaluation point at which the polynomials
+$\sum_ix_iX^i$ of all solutions differ is the standard Reed--Solomon construction of perfect hash
+families \cite[Theorem~4 and Construction~4]{DoughertyColbourn2020}, a deterministic way to isolate
+one element of a small set.
+
+\paragraph{The place of the main theorem.}
+At distance $\lfloor N/2\rfloor$ on uniquely satisfiable inputs, a constant advantage over $1/2$
+gives $\mathrm{RP}=\mathrm{NP}$ \cite[Corollary~2.3(2)]{Mizohata2026v2}
+\cite[Theorem~2]{Campbell2026}, and Mizohata asks about advantage $1/N$
+\cite[Section~8]{Mizohata2026v2}. \Cref{thm:main} reaches advantage $c/\sqrt N$ for
+$c>\sqrt{\ln2}$ and odd $N$, with a reduction to Statistical Difference as conclusion. The
+statements are incomparable. Campbell's Theorem~2 and Corollary~1 and Mizohata's Corollary~2.3(2)
+need a fixed advantage and conclude $\mathrm{RP}=\mathrm{NP}$ for polynomial-time algorithms, while
+\cref{thm:main} needs only the advantage $c/\sqrt N$, which lies outside their range and is listed
+as open by Campbell \cite[Appendix~B, p.~18]{Campbell2026}. On the overlap, a constant advantage on
+uniquely satisfiable exact-3 formulas with an odd number of variables, their hypothesis implies that
+of \cref{thm:main}, and their conclusion $\mathrm{RP}=\mathrm{NP}$ implies
+$\mathrm{NP}\subseteq\mathrm{BPP}$ and hence the conclusion $\mathrm{NP}\subseteq\mathrm{SZK}$ of
+\cref{cor:szk}. \Cref{thm:main} does not give $\mathrm{RP}=\mathrm{NP}$. We found no previous hardness
+consequence at the exact half-length radius for unrestricted answer words with success advantage
+$c/\sqrt N$. Mizohata gives an unconditional smaller gain and a hardness result for inverse-polynomial
+advantage when answers are restricted to constant words. The gain is the one of his Proposition~6.1
+above, and for odd $N$ his baseline is $b_N=1/2$ \cite{Mizohata2026v2}, so \cref{thm:main} does not
+reach his question about the advantage $1/N$. His Proposition~21 shows that if the reply is
+restricted to one of the two constant words $0^N$ and $1^N$, a randomised choice of a legal word with
+success probability at least $1/2$ plus an inverse polynomial on all sufficiently large satisfiable
+3-CNFs, at any radius between $\lfloor N/2\rfloor$ and $N-N^\alpha$, already gives
+$\mathrm{RP}=\mathrm{NP}$ \cite[Proposition~21, Section~16]{Mizohata2026fixed}. The statements are
+incomparable, since \cref{thm:main} allows any word as reply but needs the guarantee only on uniquely
+satisfiable exact-3 formulas with an odd number of variables, and concludes less. The hypothesis of
+\cref{thm:main} also differs in that the approximator is an arbitrary function and the conclusion is
+relative to it.
+
+\paragraph{Statistical Difference.}
+Statistical Difference is complete for SZK, and its polarisation lemma amplifies the gap between
+the two thresholds \cite{SahaiVadhan2003}. Sahai and Vadhan also compose pairs along disjunctions by
+products and along conjunctions by parity mixtures \cite[Section~4, Theorem~4.9, Lemma~4.10 and
+Figure~1]{SahaiVadhan2003}, constructions that they credit to De Santis et al. Entropy Difference is
+complete for SZK \cite{GoldreichVadhan1999}. The proof of \cref{thm:main} passes through entropy
+differences of oracle samplers and converts them into statistical distance by the flatten-and-hash
+construction of Vadhan \cite[Section~3.4, Theorem~3.4.8]{Vadhan1999}. The closest methodological
+precedents are the information-theoretic arguments for compression. Drucker obtains, for languages
+with such compressions, a non-uniform statistical zero-knowledge consequence and, by a different
+argument, a uniform coAM consequence \cite{Drucker2015}. Dell gives a streamlined proof of the
+conclusion $\mathrm{NP}/\mathrm{poly}\cap\mathrm{coNP}/\mathrm{poly}$, with an information budget for
+independent inputs \cite[Lemmas~8 and~11]{Dell2016} that is close to \cref{lem:cap}. The reduction of
+\cref{thm:main} is uniform and starts from an approximator. The information extracted from one answer
+is bounded by the binary Fano inequality and Pinsker's inequality for one bit
+(\cref{lem:bitmi,lem:bin}). Isolation inside the samplers follows Valiant and Vazirani
+\cite{ValiantVazirani1986}.
+
+\subsection{The proofs}
+
+\paragraph{One query.}
+Fix an exact-3 formula with a unique solution $x$ on $n'$ variables, a vector $z$ over the field
+$\FF$ with $2^d$ elements and a uniformly random table $P\colon\FF\to\bitset$. The query formula
+$\Qf(z,\pi,P)$ of \cref{sec:queryformula} has an odd number $N$ of variables, roughly $2^{3s}$ with
+$d=6s-1$, and its unique solution is a fixed word $\wdz(z,x)$ complemented if and only if
+$P(\tg(z,x))=1$, where $\tg(z,x)=\sum_lx_lz_l\in\FF$ (\cref{lem:lift}). Since $N$ is odd, exactly one
+of a word and its complement lies within $\lfloor N/2\rfloor$ of any answer. Complementary guesses
+are discussed by Ren \cite[Section~1]{Ren2026} and Campbell \cite[Section~2]{Campbell2026}, and
+Campbell states the odd-length half-ball probability by complementation \cite[Appendix~A,
+p.~14]{Campbell2026}. What is new here is the complementary lift that depends on the table. For
+each fixed underlying solution, the answer admits a predictor of the selected table bit with success
+probability at least $1/2+c/\sqrt N$. The predictor depends on that solution and is used only in
+the information analysis. By the inequality
+$1-\hbin(\theta)\ge\frac2{\ln2}(\theta-\frac12)^2$ the answer carries at least
+$\frac2{\ln2}\cdot\frac{c^2}N$ bits of information about this entry of the table
+(\cref{lem:mu}), while it carries at most $N$ bits about all entries together (\cref{lem:info}).
+
+\paragraph{Leaves and pivots.}
+A leaf sampler queries the approximator on $\Qf(z_t,\pi,P_t)$ along the line
+$z_t=Z_0+t(Z_1+e_i)$, $t\in\FF\setminus\{0\}$, with independent tables $P_t$, and outputs the answers
+together with the entries $P_t(u+t(v+b))$. Its entropy is a quantity independent of $b$ minus the
+sum $\sco_b$ of the informations about the entries it outputs (\cref{lem:leafent}). If $u$ and $v$
+are the tags of $Z_0$ and $Z_1$, then the entries output for $b=x_i$ are the entries at the true
+tags $\tg(z_t,x)$, and the others are displaced by $t(1-2x_i)$. The points $z_t$ are pairwise independent,
+and Chebyshev's inequality shows that the difference $\sco_{x_i}-\sco_{1-x_i}$ exceeds $2$ for all
+$i$ with probability at least $999/1000$ over the pivots $Z_0,Z_1$, provided that
+$(|\FF|-1)\frac2{\ln2}\frac{c^2}N$ exceeds $(1+\eta)N$ for a constant $\eta>0$ (\cref{lem:pivot,lem:resolved}). With
+$|\FF|=N^2(1+o(1))/2$ this is the condition $c^2>\ln2$ (\cref{lem:thresholds,rem:threshold}).
+
+\paragraph{From entropy to statistical distance.}
+The leaf with the right bit has lower entropy than the leaf with the wrong bit by more than $2$, but
+the reduction cannot compute either entropy. A random threshold shifts the entropy difference of
+every leaf away from zero. With probability at least $999/1000$ over the shared threshold, every
+shifted leaf has an entropy gap of magnitude at least one and is an instance of Entropy Difference
+(\cref{lem:gray,lem:shift}). Flattening and
+Toeplitz hashing turn it into a pair of samplers at distance at least $9/10$ or at most $1/10$
+(\cref{prop:edsd}), polarisation pushes these thresholds towards $1$ and $0$ (\cref{lem:polar}),
+and the pairs are combined along a monotone formula that asks for a round and two field elements
+$u,v$ such that the bits read from the leaves satisfy $G$ (\cref{lem:fml,lem:decode}). The rounds
+apply the isolation of Valiant and Vazirani with random linear equations (\cref{lem:vv,lem:hit}),
+and the disjunction over all $u,v\in\FF$ means that the reduction never needs to know the tags.
+
+\paragraph{The central argument.}
+The new argument is the combination of three ingredients. The query formula addresses a nearly
+quadratic table-address space, about $N^2/2$ positions with $N$ variables. The information budget
+bounds what one answer of $N$ bits can reveal about all positions together. The comparison along the
+lines $z_t$, whose points are pairwise independent, produces entropy decisions that are
+simultaneously consistent for all coordinates, without knowing the solution.
+
+\paragraph{The decoder.}
+The decoder of \cref{thm:decoder} determines $x$ one coordinate per round. Round $k$ holds a list of
+at most $2N^2$ candidates for the prefix of $x$ of length $k$ and extends each candidate in both ways.
+It chooses a short list of masks such that few differences of candidates are orthogonal to all of
+them (\cref{lem:choose}), queries the gadget formulas $G_{\phi,\psi}$ for all pairs of combinations
+$\phi,\psi$ of the masks, and keeps the candidates whose score, a sum of absolute Fourier
+correlations of the answers, reaches a fixed threshold. The unique solution of $G_{\phi,\psi}$ is
+the lifted solution, complemented on one half by $\ip\phi x$ and on the other half by $\ip\psi x$
+(\cref{thm:gadget}). This cross structure makes the true prefix reach the threshold whenever the
+answers are within half the length (\cref{lem:truetag}), and Parseval's identity with the
+Cauchy--Schwarz inequality bounds the number of candidates that reach it (\cref{lem:listbound}).
+The score is a Hadamard-type list-decoding statistic in the spirit of Goldreich and Levin
+\cite{GoldreichLevin1989}. Keeping a list of candidate prefixes outside the queried formula and
+scoring them by Walsh correlations of the answers is also the method of \cite[Lemmas~3
+and~4]{Ren2026}, \cite[Section~4]{Koch2026} and \cite[Section~3]{Mizohata2026v2}. The cross-masked
+gadget lets the score be computed from answers on uniquely satisfiable queries only. Padding is absorbed by a clipped compression of the answer
+(\cref{lem:clip}), and isolation by compiling linear tests over a finite field into exact-3 clauses
+(\cref{lem:compiled,lem:field}).
+
+\paragraph{Formal verification.}
+The theorems and their supporting arguments are formalised in Lean~4. \Cref{app:lean} identifies the
+Lean declarations supporting each numbered formal result, and several printed statements combine or
+specialise multiple declarations. The complexity consequence in \cref{cor:szk}, the promise problems
+of \cref{sec:sd} and the qualitative discussions in the remarks are outside the formal development.
+\Cref{thm:main} and the other statements of \cref{sec:prelim,sec:reduction,sec:query,sec:assembly} form
+batch \texttt{B0016} of the repository \cite{clarelab2026math}, including the polynomial running
+time of the reduction on a \texttt{TM2} machine of Mathlib. \Cref{thm:decoder,thm:padded,thm:few}
+and the statements of \cref{sec:decoder,sec:gadget} form batch \texttt{B0003}. The statements that
+this paper adds, \cref{cor:sound,cor:binary}, are proved in two Lake projects of the repository of
+this paper \cite{li2026math}, one for each batch, since the batches pin different versions of Lean. \Cref{sec:formal} describes both parts, and
+\cref{app:lean} lists the Lean declarations for each numbered statement.

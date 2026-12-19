@@ -1,0 +1,97 @@
+Throughout, $\NN=\{0,1,2,\dots\}$, logarithms $\log$ are to base $2$ and $\ln$ is the natural
+logarithm. The binary entropy in bits is $\hbin(\theta)=-\theta\log\theta-(1-\theta)\log(1-\theta)$
+for $\theta\in[0,1]$. For finite random variables $X$ and $Y$, $\Ent(X)$ is the Shannon entropy in
+bits, $\Ent(X\mid Y)=\Ent(X,Y)-\Ent(Y)$ and $\MI(X;Y)=\Ent(X)+\Ent(Y)-\Ent(X,Y)$. For distributions
+$\mathcal D,\mathcal D'$ on a finite set, $\tvd(\mathcal D,\mathcal D')=\frac12\sum_a|\mathcal
+D(a)-\mathcal D'(a)|$ is the total variation distance and
+$\Fid(\mathcal D,\mathcal D')=\sum_a\sqrt{\mathcal D(a)\mathcal D'(a)}$ the fidelity. A word is a
+finite sequence of bits. For a word $w$ and $i\in\NN$ we write $w_i$ for its $i$-th bit, with
+$w_i=0$ if $i\ge|w|$. The Hamming distance of $y,z\in\bitset^N$ is $\hd(y,z)=|\{j:y_j\ne z_j\}|$.
+A polynomial has coefficients in $\NN$, so every polynomial is non-decreasing on $\NN$.
+
+\subsection{Formulas and approximators}
+
+\begin{definition}[formulas and solutions]\label{def:cnf}
+A literal is a pair $(v,b)\in\NN\times\bitset$. Its variable is $v$, its negation is $(v,1-b)$,
+and its value under $a\colon\NN\to\bitset$ is $1$ if $a(v)=b$ and $0$ otherwise. We write $v$ for
+the literal $(v,1)$ and $\bar v$ for $(v,0)$. A clause is a finite list of literals, satisfied by
+$a$ if some literal has value $1$, and a CNF, or formula, is a finite list $F=(F_0,\dots,F_{\ell-1})$
+of clauses, satisfied by $a$ if every clause is. We write $|F|=\ell$ for its number of clauses,
+counted with repetition, and juxtaposition for concatenation. A formula $G$ is satisfiable,
+$\Sat(G)$, if some $a\colon\NN\to\bitset$ satisfies it. For $N\in\NN$ and $x\in\bitset^N$ let
+$\hat x\colon\NN\to\bitset$ be the extension of $x$ by $0$. Then $x$ is a solution of $G$ on $N$
+variables if $\hat x$ satisfies $G$, and $x$ is the unique solution of $G$ on $N$ variables if, in
+addition, every solution $y\in\bitset^N$ of $G$ on $N$ variables equals $x$. The formula $G$ is
+exact-3 on $N$ variables if every clause consists of exactly three literals whose variables are
+pairwise distinct and smaller than $N$.
+\end{definition}
+% Lean: Lit, Clause, CNF, litVal, holds, Sat, ext, Solution, UniqueSolution, Exact3 (B0016/Statements/Basic.lean, B0003/Statements/Basic.lean)
+
+For a formula that is exact-3 on $N$ variables only the first $N$ coordinates of an assignment
+matter, so its solutions on $N$ variables are its satisfying assignments in the usual sense.
+
+\begin{definition}[encodings]\label{def:enc}
+A list $(k_1,\dots,k_r)$ of natural numbers is encoded as the word $1^{k_1}0\,1^{k_2}0\cdots
+1^{k_r}0$. A clause $C=((v_1,b_1),\dots,(v_m,b_m))$ is serialised as the list
+$(m,v_1,b_1,\dots,v_m,b_m)$ and a formula $G=(C_1,\dots,C_r)$ as $r$ followed by the serialisations
+of $C_1,\dots,C_r$. The encoding of this list is $\enc G$, and $|\enc G|$ is its length. Samplers
+(\cref{def:sampler}) are serialised instruction by instruction, with $\mathtt{coin}\mapsto(0)$,
+$\mathtt{const}\,b\mapsto(1,b)$, $\mathtt{nand}\,i\,j\mapsto(2,i,j)$, and
+$\mathtt{ask}\,N\,\mathcal B\,j_0\mapsto(3,N,|\mathcal B|,\dots,j_0)$, where each entry $(C,k)$ of
+$\mathcal B$ contributes the serialisation of $C$ followed by $k$. A sampler is serialised as the
+number of its instructions, the instructions, the number of its output positions and the output
+positions. For two samplers $C,D$ the word $\enc{C,D}$ encodes the concatenation of their
+serialisations.
+\end{definition}
+% Lean: encNats, serClause, serCNF, encCNF (B0016/Statements/Basic.lean), serInstr, serSampler, encPair (B0016/Statements/Sampler.lean)
+
+\begin{definition}[approximators]\label{def:approx}
+An approximator with coin polynomial $p$ is an arbitrary function $A$ that maps $N\in\NN$, a formula
+$H$ and a word $\omega\in\bitset^{p(N+|\enc H|)}$ to a word $A(N,H,\omega)\in\bitset^N$. For a
+function $\beta\colon\NN\to\RR$, the approximator $A$ is a $\beta$-approximator if for every odd
+$N$, every formula $H$ that is exact-3 on $N$ variables and every unique solution $x$ of $H$ on $N$
+variables
+\[
+\Pr_\omega\bigl[\hd(A(N,H,\omega),x)\le\lfloor N/2\rfloor\bigr]\ \ge\ \beta(N),
+\]
+where $\omega$ is uniform on $\bitset^{p(N+|\enc H|)}$. For $c>0$ and $N_0\in\NN$ let
+$\beta_{c,N_0}(N)=0$ for $N<N_0$ and $\beta_{c,N_0}(N)=\frac12+c/\sqrt N$ for $N\ge N_0$, with the
+convention $c/\sqrt0=0$, which matters only for $N_0=0$ and is irrelevant because the guarantee
+concerns odd $N$ only.
+\end{definition}
+% Lean: Approximator, coinLen, hitProb, Approximates (B0016/Statements/Basic.lean)
+
+An approximator with coin polynomial $p$ satisfies the hypothesis of \cref{thm:main}(iii) if and
+only if it is a $\beta_{c,N_0}$-approximator, since probabilities are non-negative.
+
+\begin{definition}[samplers]\label{def:sampler}
+A sampler is a finite list of instructions together with a finite list of output positions. Run
+with an approximator $A$ with coin polynomial $p$, it maintains a word $w$, initially empty, and
+processes the instructions in order. The instruction $\mathtt{coin}$ appends a fresh uniform bit,
+$\mathtt{const}\,b$ appends $b$, and $\mathtt{nand}\,i\,j$ appends $\lnot(w_i\wedge w_j)$. The
+instruction $\mathtt{ask}\,N\,\mathcal B\,j_0$, where $\mathcal B$ is a list of pairs $(C,k)$ of a
+clause and a selector position, forms the formula $H$ of the clauses $C$ with $w_k=1$, in the order
+of $\mathcal B$, reads the word $\omega=w_{j_0}w_{j_0+1}\cdots w_{j_0+p(N+|\enc H|)-1}$ and appends
+the $N$ bits of $A(N,H,\omega)$. The output is $w_{o_1}\cdots w_{o_m}$ for the output positions
+$o_1,\dots,o_m$. The output distribution $C_A$ of a sampler $C$ is the distribution of its output
+over its coins. For two samplers,
+\[
+\tvd_A(C,D)=\frac12\sum_y\bigl|C_A(y)-D_A(y)\bigr|,
+\]
+the sum ranging over all words of the two output lengths. Thus $\tvd_A(C,D)=1$ if the output lengths
+differ.
+\end{definition}
+% Lean: Instr, Sampler, query, coinWord, expect, prob, words, tv (B0016/Statements/Sampler.lean)
+
+A sampler without $\mathtt{ask}$ instructions is a Boolean circuit with uniformly random inputs,
+and its output distribution does not depend on $A$.
+
+\subsection{Statistical Difference}\label{sec:sd}
+
+For $0\le\beta_1<\alpha_1\le1$, the promise problem $\SD^{\alpha_1,\beta_1}$ has as instances the
+pairs of samplers without $\mathtt{ask}$ instructions, as yes-instances those at total variation
+distance at least $\alpha_1$, and as no-instances those at distance at most $\beta_1$. Entropy
+Difference is the analogous promise problem that asks whether the entropy of the first output
+distribution exceeds that of the second by at least $1$ or falls short of it by at least $1$. These
+problems are used only in \cref{cor:szk} and as guidance for the construction, and they are not
+formalised.

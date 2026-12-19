@@ -1,0 +1,459 @@
+\subsection{Good shared strings}
+
+For a shared string $\sigma$ and a round $\tau$ let $\Hit_\tau(\sigma)$ be the event that $\Phi_\tau$ has
+a unique solution $x$ pinned by $\pi^\tau$ and that, with $Z_0=Z^\tau_0$, $Z_1=Z^\tau_1$ and $\sco$
+computed for $\Phi_\tau$ and $\pi^\tau$, the inequality $\sco_{x_i}(i)-\sco_{1-x_i}(i)>2$ holds for every
+$i<n_\tau$. For a leaf index $\iota=(\tau,u,v,i)$ let
+\[
+\Delta_\iota(\sigma)=\Ent(\Leaf_{\tau,i,u,v,0}[\sigma])-\Ent(\Leaf_{\tau,i,u,v,1}[\sigma])=\sco_1-\sco_0,
+\]
+by \cref{lem:leafent}, and let $\Amb(\sigma)$ be the event that
+$|4Q\,\Delta_\iota(\sigma)-4\rho(\sigma)|\le1$ for some leaf index $\iota$. The quantity $\Delta_\iota(\sigma)$
+depends only on the first $m_1$ bits of $\sigma$, because the leaf samplers read only these bits
+of $\sigma$ and the coins of the approximator are fresh.
+
+\begin{lemma}\label{lem:gray}
+For every approximator with coin polynomial $p$, $\Pr_\sigma[\Amb(\sigma)]\le J/Q\le1/1000$.
+\end{lemma}
+% Lean: frac_gray, leaf_ratio, planOf_leafCount, planOf_R_pow (B0016/Main/Fraction.lean), gray_card, one_gray (B0016/Leaf/Shift.lean), leafGap_prefix (B0016/Main/Correct.lean)
+
+\begin{proof}
+Condition on the first $m_1$ bits. Then the $J$ reals $4Q\Delta_\iota(\sigma)$ are fixed and
+$\rho(\sigma)$ is uniform on $\{0,\dots,Q-1\}$. A real $\xi$ satisfies $|\xi-4\rho|\le1$ for at most
+one integer $\rho$, since two such integers would satisfy $|4\rho-4\rho'|\le2$. Hence at most $J$
+values of $\rho(\sigma)$ are bad, and $J/Q\le J/(1000(J+1))\le1/1000$.
+\end{proof}
+
+\begin{lemma}\label{lem:hit}
+Let $A$ be a $\beta_{c,N_0}$-approximator and $G$ satisfiable. Then the probability over $\sigma$
+that $\Hit_\tau(\sigma)$ fails for every $\tau<T$ is at most $(7001/8000)^{80}\le19/1000$.
+\end{lemma}
+% Lean: frac_nohit, frac_seg, frac_iso, roundIdx_inj, hit_iff_seg, rand_sat_frac (B0016/Main/Fraction.lean)
+
+\begin{proof}
+Let $\mathcal S$ be the set of solutions of $\Phi$, which is non-empty by \cref{lem:norm}, and let
+$k\in\{1,\dots,n+1\}$ be given by \cref{lem:vv}. The $80$ rounds $\tau=j(n+1)+k-1$ with $j<80$ have
+$k_\tau=k$ and read disjoint segments of $\sigma$, so the failures of $\Hit_\tau$ for these rounds are
+independent events. For one such round, by \cref{lem:vv,lem:iso}, the formula $\Phi_\tau$ has a unique
+pinned solution with probability $\vartheta_1\ge1/8$ over $\pi^\tau$. Given such a $\pi^\tau$, the pivots
+are uniform and independent of $\pi^\tau$. Since $s\ge s_0$, $n_\tau\ge3$, $n_\tau+\ell_\tau+2\le2^s$ and
+$\Phi_\tau$ is exact-3, \cref{lem:resolved} bounds the conditional failure probability by $1/1000$.
+Thus $\Hit_\tau$ fails with probability at most
+$1-\vartheta_1(1-\frac1{1000})\le1-\frac{999}{8000}=\frac{7001}{8000}$, and the product over the $80$
+rounds is at most $(7001/8000)^{80}\le19/1000$.
+\end{proof}
+
+\begin{proposition}\label{prop:good}
+If $A$ is a $\beta_{c,N_0}$-approximator and $G$ is satisfiable, then the event that
+$\Hit_\tau(\sigma)$ holds for some $\tau<T$ and $\Amb(\sigma)$ fails has probability at least
+$98/100$. For every approximator with coin polynomial $p$ and every $G$, the event that
+$\Amb(\sigma)$ fails has probability at least $999/1000$.
+\end{proposition}
+% Lean: frac_sat, frac_unsat, rand_sat_frac, rand_unsat_frac (B0016/Main/Fraction.lean)
+
+\begin{proof}
+By \cref{lem:hit,lem:gray} the complement of the first event has probability at most
+$19/1000+1/1000=2/100$. The second statement is \cref{lem:gray}.
+\end{proof}
+
+\subsection{Threshold shift and the values of the leaves}
+
+\begin{lemma}\label{lem:shift}
+For a leaf index $\iota$ and every $\sigma$, writing $(S_1,S_2)=\Sh(\mathcal E_\iota)$,
+\[
+\Gamma_\iota(\sigma):=\Ent(S_1[\sigma])-\Ent(S_2[\sigma])=4Q\,\Delta_\iota(\sigma)-4\rho(\sigma).
+\]
+\end{lemma}
+% Lean: sEnt_fixS_entShiftS_of_lt, sEnt_fixS_entShiftS_fst, sEnt_fixS_entShiftS_snd, sEnt_fixS_maskedBitsS, sEnt_fixS_constS (B0016/Leaf/Shift.lean), gapS_edPair (B0016/Main/Value.lean), gapS_edLeaf (B0016/Main/Correct.lean)
+
+\begin{proof}
+Given $\sigma$, the $4Q$ copies are independent, so their entropies add. The zero block has entropy
+$0$. In $\Th[\sigma]$ the bits $l<4\rho(\sigma)$ are independent fair coins and the others are $0$,
+since $\rho(\sigma)<Q$, so its entropy is $4\rho(\sigma)$.
+\end{proof}
+
+For a leaf index $\iota$ and a shared string $\sigma$ define the bit
+$\bitv_\sigma(\iota)=[\Gamma_\iota(\sigma)>0]$.
+
+\begin{lemma}\label{lem:value}
+If $\Amb(\sigma)$ fails, then $|\Gamma_\iota(\sigma)|\ge1$ for every leaf index $\iota$. If
+$\Hit_\tau(\sigma)$ holds with unique pinned solution $x$, then $u^*=\tg(Z^\tau_0,x)$ and
+$v^*=\tg(Z^\tau_1,x)$ satisfy $\bitv_\sigma(\tau,u^*,v^*,i)=x_i$ for every $i<n_0$, and the
+restriction of $x$ to the first $n_0$ variables satisfies $G$.
+\end{lemma}
+% Lean: prom_of_not_gray, one_le_abs_gapS_edPair, valS_leafIdx, good_of_hit (B0016/Main/Correct.lean, B0016/Main/Value.lean), gap_pos, gap_neg (B0016/Leaf/Shift.lean)
+
+\begin{proof}
+The first claim follows from \cref{lem:shift} and the definition of $\Amb$. For the second, by
+\cref{lem:leafent} we have $\Delta_\iota=\sco_1-\sco_0$, which equals $\sco_{x_i}(i)-\sco_{1-x_i}(i)>2$ if
+$x_i=1$ and is smaller than $-2$ if $x_i=0$. As $0\le\rho(\sigma)<Q$, the bound $\Delta_\iota>2$ gives
+$\Gamma_\iota=4Q\Delta_\iota-4\rho>8Q-4Q\ge1$, and $\Delta_\iota<-2$ gives $\Gamma_\iota<-8Q<-1$. Finally the
+restriction of $x$ to the $n$ variables of $\Phi$ solves $\Phi$, and its restriction to the first
+$n_0$ variables satisfies $G$ by \cref{lem:norm}.
+\end{proof}
+
+\subsection{Flattening and hashing}
+
+The conversion of entropy gaps into statistical distance in this subsection is the flatten-and-hash
+construction of Vadhan \cite[Section~3.4, Theorem~3.4.8]{Vadhan1999}, whose two output distributions
+are essentially the ones used here. Entropy Difference is complete for SZK
+\cite{GoldreichVadhan1999}.
+
+\begin{lemma}[flattening]\label{lem:flat}
+Let $\mathcal D$ be a distribution on $\bitset^L$ with entropy $\Ent(\mathcal D)$, let $k\ge1$ be
+an integer and $\delta_0>0$. Then
+\[
+\Pr_{y\sim\mathcal D^{\otimes k}}\Bigl[\,\bigl|\log(1/\mathcal D^{\otimes k}(y))-k\Ent(\mathcal D)\bigr|>\delta_0\Bigr]
+\le\frac{k(L^2+16)}{\delta_0^2}.
+\]
+The typical set $\mathcal T=\{y:2^{-(k\Ent(\mathcal D)+\delta_0)}\le\mathcal D^{\otimes k}(y)\le2^{-(k\Ent(\mathcal D)-\delta_0)}\}$ has
+$|\mathcal T|\le2^{k\Ent(\mathcal D)+\delta_0}$.
+\end{lemma}
+% Lean: var_surprisal_le, mul_sq_surprisal_sub_le, sum_piDistr_sq_surprisal, mass_far_iid_le, sum_typical_iid_bits_ge, card_typical_le, bounds_of_mem_typical (B0016/ED/Flatten.lean), typW, mass_typW, card_typW_le, bounds_of_mem_typW (B0016/ED/Sound.lean)
+
+\begin{proof}
+The surprisal $\log(1/\mathcal D^{\otimes k}(y))$ is a sum of $k$ independent copies of the surprisal
+$S_{\mathcal D}$ of $\mathcal D$, whose mean is $\Ent(\mathcal D)$. With $2^L$ points,
+$\mathrm{Var}(S_{\mathcal D})\le\EE(S_{\mathcal D}-L)^2=\sum_a\mathcal D(a)\log^2(\mathcal D(a)2^L)$.
+For an atom with $\mathcal D(a)2^L\ge1$ the term is at most $\mathcal D(a)L^2$, and for an atom with
+$\zeta=\mathcal D(a)2^L<1$ it equals $\zeta\log^2\zeta/2^L\le16/2^L$. Summing over at most $2^L$
+atoms gives $\mathrm{Var}(S_{\mathcal D})\le L^2+16$. Chebyshev's inequality gives the first claim, and
+$|\mathcal T|2^{-(k\Ent(\mathcal D)+\delta_0)}\le1$ gives the second.
+\end{proof}
+
+\begin{lemma}[Toeplitz hashing]\label{lem:lhl}
+For $X\ne X'$ in $\bitset^{L_X}$ and a uniform key $\mathbf k$ the pair
+$(\Tp_{\mathbf k}(X),\Tp_{\mathbf k}(X'))$ is uniform on $(\bitset^{m_W})^2$. Consequently, for a
+distribution $\mathcal D$ on $\bitset^{L_X}$, for $X\sim\mathcal D$, and for a key
+$\mathbf k\in\bitset^{2m_W+L_X}$ and a word $U\in\bitset^{m_W}$, uniform and independent of each other
+and of $X$, the following hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item If $\mathcal D(\mathcal S^c)\le\epsilon<1$ and $\mathcal D(a)\le b_0$ for $a\in\mathcal S$, then
+$\tvd\bigl((\mathbf k,\Tp_{\mathbf k}(X)),(\mathbf k,U)\bigr)\le\epsilon+\frac12\sqrt{2^{m_W}b_0/(1-\epsilon)}$.
+\item If $D_0\in\NN$ with $D_0\le m_W$, $\mathcal D(\mathcal S^c)\le\epsilon$ and $|\mathcal
+S|\le2^{m_W-D_0}$, then
+$\tvd\bigl((\mathbf k,\Tp_{\mathbf k}(X)),(\mathbf k,U)\bigr)\ge1-2^{-D_0}-\epsilon$.
+\end{enumerate}
+\end{lemma}
+% Lean: toep_pairIndep, toepLin_surj, toep_surj, card_fiber_of_surj, tvd_hashDistr_le, tvd_hashDistr_ge, tvd_toep_le, tvd_toep_ge (B0016/ED/Hash.lean), tvd_toep_le_of_mass, tvd_toep_ge_of_mass, cp_condOn_le, tvd_condOn, tvd_hashDistr_le_tvd (B0016/ED/Cond.lean)
+
+\begin{proof}
+Write $\Tp_{\mathbf k}(X)=\Pi_{\mathbf k}X\oplus o_{\mathbf k}$ with the matrix $\Pi_{\mathbf k}$ whose entry in row $o$ and column $j$ is $\mathbf k_{o+j}$, a Hankel
+matrix, or a Toeplitz matrix after reversing the order of its columns, and the offset $o_{\mathbf k}$.
+The map $\mathbf k\mapsto(\Tp_{\mathbf k}(X),\Tp_{\mathbf k}(X'))$ is affine over the field with two
+elements, and it is surjective. Let $\Delta X=X\oplus X'\ne0$ have highest non-zero coordinate
+$j_1$. Coordinate $o$ of $\Pi_{\mathbf k}\Delta X$ is $\mathbf k_{o+j_1}$ plus a combination of
+key bits with indices smaller than $o+j_1$. Fixing the key bits with indices below $j_1$ and choosing
+$\mathbf k_{j_1},\mathbf k_{j_1+1},\dots,\mathbf k_{j_1+m_W-1}$ in turn solves this triangular system for
+any target, so $\Pi_{\mathbf k}\Delta X$ takes the value $y\oplus y'$ for some key. These indices are
+smaller than $m_W+L_X$, so the offset bits remain free, and $o_{\mathbf k}=y\oplus\Pi_{\mathbf k}X$
+finishes the choice. All fibres of a
+surjective affine map have the same size, which gives uniformity.
+
+For (i), let $\mathcal D_{\mathcal S}$ be $\mathcal D$ conditioned on $\mathcal S$ and $X_{\mathcal S}$ a
+sample of it. Then $\tvd(\mathcal D,\mathcal D_{\mathcal S})=\mathcal D(\mathcal S^c)\le\epsilon$,
+hashing does not increase distance, and the collision probability satisfies
+$\cp(\mathcal D_{\mathcal S})=\sum_a\mathcal D_{\mathcal S}(a)^2\le b_0/(1-\epsilon)$. With $\mathcal Z$
+the set of keys, pairwise independence gives
+$\sum_{\mathbf k,y}\Pr[\mathbf k,\Tp_{\mathbf k}(X_{\mathcal S})=y]^2\le(\cp(\mathcal
+D_{\mathcal S})+2^{-m_W})/|\mathcal Z|$, and the Cauchy--Schwarz inequality yields
+$\tvd((\mathbf k,\Tp_{\mathbf k}(X_{\mathcal S})),(\mathbf k,U))\le\frac12\sqrt{2^{m_W}\cp(\mathcal
+D_{\mathcal S})}$. For (ii), conditioned on $X\in\mathcal S$ the pair $(\mathbf k,\Tp_{\mathbf k}(X))$
+lies in a set of at most $|\mathcal Z||\mathcal S|$ points, which has mass at most $|\mathcal
+S|2^{-m_W}\le2^{-D_0}$ under $(\mathbf k,U)$, and the event $X\notin\mathcal S$ has probability at
+most $\epsilon$.
+\end{proof}
+
+\begin{proposition}\label{prop:edsd}
+Let $(C_0,C_1)$ be a pair of samplers with the shared prefix in which every $\mathtt{ask}$
+instruction reads fresh coins and all output positions are defined. For every approximator and every
+$\sigma$, if $\Ent(C_0[\sigma])-\Ent(C_1[\sigma])\ge1$ then $\tvd(\ES(C_0,C_1)[\sigma])\ge9/10$, and if
+$\Ent(C_0[\sigma])-\Ent(C_1[\sigma])\le-1$ then $\tvd(\ES(C_0,C_1)[\sigma])\le1/10$.
+\end{proposition}
+% Lean: edSound, edSD_sound, tvd_ge_of_supp, tvd_le_of_supp, card_supp, prob_tap_cases, card_tap (B0016/ED/Sound.lean), tvS_edSD_eq, prob_mul_edCond (B0016/ED/Cond.lean), regular_edSD (B0016/Main/Value.lean)
+
+\begin{proof}
+Fix $\sigma$ and write $\Ent_b=\Ent(C_b[\sigma])$, $\mathcal D_0$ for the output distribution of
+$W_0[\sigma]$ and $\mathcal D_1$ for that of $W_1[\sigma]$. Both samplers of $\ES$ output the output
+$o$ of $W_0$ first, so
+\[
+\tvd(\ES(C_0,C_1)[\sigma])=\sum_o\mathcal D_0(o)\,\tvd\bigl((\mathbf k,\Tp_{\mathbf k}(X_o)),(\mathbf k,U)\bigr),
+\]
+where $X_o$ is $X$ conditioned on $W_0$ outputting $o$. Thus $X_o=(a,\omega)$ with $a\sim\mathcal
+D_1$ independent of $\omega$, and $\omega$ uniform among the $2^{m_W}\mathcal D_0(o)$ coin strings of
+$W_0$ that produce $o$, the output of $W_0$ being a function of its coins. Apply \cref{lem:flat} with
+$k=8k_0$ and $\delta_0=k_0$ to the output distributions of $C_0[\sigma]$ and $C_1[\sigma]$, of lengths
+$L_0$ and $L_1$, whose products of $8k_0$ copies are $\mathcal D_0$ and $\mathcal D_1$. Since
+$k_0\ge400(L_b^2+16)$, the typical sets $\mathcal T_0,\mathcal T_1$ have mass at least
+$1-8(L_b^2+16)/k_0\ge1-\frac1{50}$.
+
+Suppose $\Ent_0-\Ent_1\ge1$ and $o\in\mathcal T_0$, and let $\mathcal S$ be the set of pairs
+$(a,\omega)$ with $a\in\mathcal T_1$ and $\omega$ producing $o$. Then
+$|\mathcal S|\le2^{8k_0\Ent_1+k_0}\cdot2^{m_W}\mathcal D_0(o)\le2^{8k_0\Ent_1+k_0+m_W-8k_0\Ent_0+k_0}
+\le2^{m_W-6k_0}$, and $X_o\notin\mathcal S$ has probability at most $\frac1{50}$. By
+the support argument in the proof of \cref{lem:lhl}(ii), which does not need $D_0\le m_W$, the inner
+distance is at least $1-2^{-6k_0}-\frac1{50}\ge1-\frac1{64}-\frac1{50}$,
+and summing over $o\in\mathcal T_0$ gives at least $(1-\frac1{64}-\frac1{50})\cdot\frac{49}{50}\ge
+\frac9{10}$.
+
+Suppose $\Ent_0-\Ent_1\le-1$ and $o\in\mathcal T_0$. For $(a,\omega)$ with $a\in\mathcal T_1$,
+$\Pr[X_o=(a,\omega)]\le\mathcal D_1(a)2^{-m_W}/\mathcal D_0(o)\le
+2^{-8k_0\Ent_1+k_0-m_W+8k_0\Ent_0+k_0}\le2^{-6k_0-m_W}$. By \cref{lem:lhl}(i) with
+$\epsilon\le\frac1{50}$ and $b_0=2^{-6k_0-m_W}$, the inner distance is at most
+$\frac1{50}+\frac12\sqrt{2^{-6k_0}/(1-\frac1{50})}\le\frac1{50}+\frac1{100}$, since $2^{6k_0}\ge5000$.
+The atypical outputs $o$ contribute at most $\frac1{50}$, so the total is at most
+$\frac3{100}+\frac1{50}\le\frac1{10}$.
+\end{proof}
+
+\subsection{Polarisation and composition}
+
+The operations of \cref{sec:polar} are the product for disjunction and the parity mixture for
+conjunction of Sahai and Vadhan \cite[Section~4, Theorem~4.9, Lemma~4.10 and Figure~1]{SahaiVadhan2003},
+who credit these constructions to De Santis et al. The programs are concatenated, so the
+distributional statements need well-formed samplers. Without this, an output position beyond the end
+of one factor could read bits appended by the other factor in the concatenated program.
+
+\begin{definition}[regular pairs]\label{def:regular}
+A sampler is coin-prefixed if its first $m_\sigma$ instructions are coins and every $\mathtt{ask}$
+instruction reads the coins of the approximator from positions at least $m_\sigma$, and it is
+output-bounded if all its output positions are smaller than the length of the word it produces. A
+pair of samplers is regular if both samplers are coin-prefixed and output-bounded and their output
+lengths are equal.
+\end{definition}
+% Lean: Regular (B0016/SD/Polarize.lean), CoinPrefixed, OutBound (B0016/Circuit/Ops.lean), AskAt (B0016/Defs/Circuit.lean)
+
+
+\begin{lemma}\label{lem:orand}
+Let $\mathcal X,\mathcal Y$ be regular pairs with the shared prefix. Then $\mathcal X\vee\mathcal Y$
+and $\mathcal X\wedge\mathcal Y$ are regular, and for every $\sigma$,
+$\max(\tvd(\mathcal X[\sigma]),\tvd(\mathcal Y[\sigma]))\le\tvd((\mathcal X\vee\mathcal Y)[\sigma])\le
+\tvd(\mathcal X[\sigma])+\tvd(\mathcal Y[\sigma])$ and
+$\tvd((\mathcal X\wedge\mathcal Y)[\sigma])=\tvd(\mathcal X[\sigma])\cdot\tvd(\mathcal Y[\sigma])$.
+\end{lemma}
+% Lean: tv_orS_ge, tv_orS_le, tv_andS, distrOf_mixS, prob_fixS_mixS (B0016/SD/Polarize.lean), tvd_mix, tvd_sideMix, sideMix_sub (B0016/SD/Mix.lean), tvd_prodDistr_ge_max, tvd_prodDistr_le (B0016/SD/Product.lean), regular_orS, regular_andS (B0016/SD/Polarize.lean)
+
+\begin{proof}
+Given $\sigma$, the factors of $\mathcal X\vee\mathcal Y$ are independent, which gives the bounds for
+products. For $\mathcal X\wedge\mathcal Y$ with distributions $\mathcal D_1,\mathcal D_2$ of $\mathcal
+X_1,\mathcal X_2$ and $\mathcal D'_1,\mathcal D'_2$ of $\mathcal Y_1,\mathcal Y_2$, the two outputs are
+$\frac12(\mathcal D_1\otimes\mathcal D'_1+\mathcal D_2\otimes\mathcal D'_2)$ and
+$\frac12(\mathcal D_1\otimes\mathcal D'_2+\mathcal D_2\otimes\mathcal D'_1)$, whose difference is
+$\frac12(\mathcal D_1-\mathcal D_2)\otimes(\mathcal D'_1-\mathcal D'_2)$. Summing absolute values
+gives the product formula.
+\end{proof}
+
+\begin{lemma}\label{lem:polar}
+Let $\mathcal X$ be a regular pair, $\sigma$ a shared string and $j\in\NN$. Then $\Pol_j(\mathcal X)$
+is regular. If
+$\tvd(\mathcal X[\sigma])\le\frac1{10}$ then $\tvd(\Pol_j(\mathcal X)[\sigma])\le4/2^j$, and if
+$\tvd(\mathcal X[\sigma])\ge\frac9{10}$ then $\tvd(\Pol_j(\mathcal X)[\sigma])\ge1-4/2^j$. For
+$j=j^*$ we have $4/2^{j^*}\le\epsilon_{\mathrm{occ}}:=1/(400(\mathrm{occ}+1))$.
+\end{lemma}
+% Lean: polar_lo, polar_hi, polar_lo_le, polar_hi_ge, tv_andPow, tvd_copiesS_le, fid_copiesS, pow_le_one_div_one_add, four_pow_mul_le, two_pow_le_bound, four_div_two_pow_polarExp, regular_polar (B0016/SD/Polarize.lean), one_sub_fid_le_tvd, tvd_le_sqrt_one_sub_fid_sq, fid_prodDistr (B0016/SD/Product.lean)
+
+\begin{proof}
+By \cref{lem:orand}, $\tvd(\mathcal X^{\wedge(j+1)}[\sigma])=\tvd(\mathcal X[\sigma])^{j+1}$. If this is at
+most $10^{-(j+1)}$, the product of $4^j$ copies has distance at most $4^j10^{-(j+1)}\le4/2^j$ by the hybrid
+argument. If it is at least $\vartheta=(9/10)^{j+1}$, the fidelity of the pair is at most
+$\sqrt{1-\vartheta^2}\le1-\vartheta^2/2$, the fidelity of a product is the product of the fidelities,
+and the distance is at least $1$ minus the fidelity. Hence the product of $4^j$ copies has distance at
+least $1-(1-\vartheta^2/2)^{4^j}\ge1-1/(1+4^j\vartheta^2/2)\ge1-4/2^j$, the last step because
+$4^j\vartheta^2/2\ge0.405\cdot3.24^j\ge2^j/4-1$. Finally $2^{j^*}\ge16\cdot100(\mathrm{occ}+1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:tosd}
+Let $\iota$ be a leaf index. The pairs $\Amp(\Sh(\mathcal E_\iota))$ and
+$\Amp(\overline{\Sh(\mathcal E_\iota)})$ are regular. Let $\sigma$ be a shared string with
+$\Gamma_\iota(\sigma)\ge1$. Then
+$\tvd(\Amp(\Sh(\mathcal E_\iota))[\sigma])\ge1-\epsilon_{\mathrm{occ}}$ and
+$\tvd(\Amp(\overline{\Sh(\mathcal E_\iota)})[\sigma])\le\epsilon_{\mathrm{occ}}$. If
+$\Gamma_\iota(\sigma)\le-1$, the two inequalities hold with the roles of $\Sh(\mathcal E_\iota)$ and its
+swap exchanged.
+\end{lemma}
+% Lean: toSD_gap, toSD_eq, regular_toSD, gapS_swapS (B0016/Main/Value.lean), leavesSound (B0016/Main/Leaves.lean)
+
+\begin{proof}
+The leaf samplers and the samplers of the shifted pairs are coin-prefixed and output-bounded by
+construction, the pair $\ES(C_0,C_1)$ is regular whenever $C_0$ and $C_1$ are coin-prefixed and
+output-bounded, and $\Pol_{j^*}$ preserves regularity by \cref{lem:polar}. This gives the first
+claim. Swapping negates $\Gamma_\iota$. Apply \cref{prop:edsd} to $\Sh(\mathcal E_\iota)$ and to its swap, and
+then \cref{lem:polar} with $j=j^*$.
+\end{proof}
+
+\begin{lemma}\label{lem:fml}
+Let $f'$ be a formula built from literals $\iota^\pm$ by binary $\vee$ and $\wedge$ with $m$ leaf
+occurrences, let $\mathrm{bt}$ be a valuation of the leaf indices, $\epsilon\ge0$, and $\sigma$ a
+shared string such that every leaf $\iota$ of $f'$ satisfies
+$\tvd(\Amp(\Sh(\mathcal E_\iota))[\sigma])\ge1-\epsilon$ and
+$\tvd(\Amp(\overline{\Sh(\mathcal E_\iota)})[\sigma])\le\epsilon$ if $\mathrm{bt}(\iota)=1$, and the
+same with the roles exchanged if $\mathrm{bt}(\iota)=0$. Let $f'^{\SD}$ be the pair obtained by the
+substitution of \cref{sec:polar}, which is regular by \cref{lem:orand,lem:tosd}. If $f'$ is true under $\mathrm{bt}$ then
+$\tvd(f'^{\SD}[\sigma])\ge1-m\epsilon$, and otherwise $\tvd(f'^{\SD}[\sigma])\le m\epsilon$.
+\end{lemma}
+% Lean: fml_sd, regular_fml_sd (B0016/SD/Formula.lean), fml_value (B0016/Main/Value.lean)
+
+\begin{proof}
+We use induction on $f'$ and \cref{lem:orand}. If $f'_1\vee f'_2$ is true, one disjunct is true and
+the distance is at least its distance, and if it is false the distance is at most the sum. If
+$f'_1\wedge f'_2$ is true, the distance is at least $\max(0,1-m_1\epsilon)\max(0,1-m_2\epsilon)\ge1-(m_1+m_2)\epsilon$,
+and if it is false it is at most the distance of a false conjunct, as distances are at most $1$.
+\end{proof}
+
+\begin{lemma}\label{lem:decode}
+For every valuation $\mathrm{bt}$, the formula $f$ is true under $\mathrm{bt}$ if and only if there
+are $\tau<T$ and $u,v\in\FF$ such that $G$ is true under $w\mapsto\mathrm{bt}(\tau,u,v,w)$. In
+particular $f$ is false under every valuation if $G$ is unsatisfiable.
+\end{lemma}
+% Lean: eval_decodeFml, eval_decodeFml_of_not_sat, Fml.eval_ors, Fml.eval_ands (B0016/Main/Value.lean)
+
+\begin{proof}
+A balanced tree of disjunctions, or of conjunctions, over a non-empty list evaluates to the
+disjunction, or conjunction, of the list, and $G$ and its clauses are non-empty.
+\end{proof}
+
+\begin{lemma}\label{lem:close}
+For every approximator $A$ with coin polynomial $p$,
+$\tvd_A(R_1(G),R_2(G))=\EE_\sigma\,\tvd(\Psi[\sigma])$ with $\sigma$ uniform on
+$\bitset^{m_\sigma}$.
+\end{lemma}
+% Lean: tv_closeS, prob_closeS (B0016/Circuit/Close.lean), tv_red (B0016/Main/Value.lean)
+
+\begin{proof}
+The sampler $R_b(G)$ outputs $(\sigma,\Psi_b[\sigma])$ with $\sigma$ uniform, so the distance is the
+average of the conditional distances.
+\end{proof}
+
+\subsection{End of the proof}
+
+\begin{proposition}[completeness]\label{prop:sat}
+If $A$ is a $\beta_{c,N_0}$-approximator with coin polynomial $p$ and $G$ is satisfiable, then
+$\tvd_A(R_1(G),R_2(G))\ge97/100$.
+\end{proposition}
+% Lean: red_yes, tv_red_ge, avg_ge_of_frac (B0016/Main/Correct.lean), tvS_coreOf_sat (B0016/Main/Value.lean)
+
+\begin{proof}
+If $G$ is empty the distance is $1$. Otherwise let $\sigma$ lie in the event of \cref{prop:good},
+which has probability at least $98/100$. By \cref{lem:value} all leaves satisfy
+$|\Gamma_\iota(\sigma)|\ge1$, so \cref{lem:tosd} gives the hypothesis of \cref{lem:fml} with
+$\mathrm{bt}=\bitv_\sigma$ and $\epsilon=\epsilon_{\mathrm{occ}}$, and
+$\mathrm{occ}\cdot\epsilon_{\mathrm{occ}}\le\frac1{400}$. By \cref{lem:value,lem:decode}, applied with
+$(\tau,u^*,v^*)$ from a round where $\Hit_\tau(\sigma)$ holds, $f$ is true under $\bitv_\sigma$, so
+$\tvd(\Psi[\sigma])\ge\frac{399}{400}\ge\frac{99}{100}$. By \cref{lem:close} the distance is at least
+$\frac{98}{100}\cdot\frac{99}{100}\ge\frac{97}{100}$.
+\end{proof}
+
+\begin{proposition}[soundness]\label{prop:unsat}
+If $G$ is unsatisfiable, then $\tvd_A(R_1(G),R_2(G))\le3/100$ for every approximator $A$ with coin
+polynomial $p$.
+\end{proposition}
+% Lean: red_no, tv_red_le, avg_le_of_frac (B0016/Main/Correct.lean), tvS_coreOf_unsat (B0016/Main/Value.lean)
+
+\begin{proof}
+If $G$ contains the empty clause the distance is $0$. Otherwise, for $\sigma$ outside $\Amb$,
+which has probability at least $999/1000$, all leaves satisfy $|\Gamma_\iota(\sigma)|\ge1$, $f$ is false
+under $\bitv_\sigma$ by \cref{lem:decode}, and \cref{lem:fml} gives
+$\tvd(\Psi[\sigma])\le\frac1{400}\le\frac1{100}$. Since distances are at most $1$, the average is at
+most $\frac1{100}+\frac1{1000}\le\frac3{100}$.
+\end{proof}
+
+\begin{proposition}\label{prop:size}
+The map $G\mapsto\enc{R(G)}$ is computable in time polynomial in $|\enc G|$, and in particular
+$|\enc{R(G)}|$ is polynomial in $|\enc G|$.
+\end{proposition}
+% Lean: red_poly_of_tab, red_size_of_tab, redBig_polyMap, red_polyMap, close_polyMap (B0016/Poly/Reduction.lean), tabRedG_polyMap (B0016/Poly/TabGen.lean), nest_polyMap (B0016/Poly/NestGen.lean), uniform_of_polyMap (B0016/Poly/Parse.lean)
+
+\begin{proof}
+Write $|\enc G|$ for the input length. The constants $s_0$ and $N_0$ and the polynomial $p$ are
+fixed. Testing whether $G$ is empty or contains the empty clause is immediate. Normalisation gives
+$n=O(|\enc G|)$ and $|\Phi|=O(|\enc G|)$, the round formulas have $O(n^2)$ variables and
+$O(|\enc G|+n^2)$ clauses, hence $2^s=O(|\enc G|^2)$, $|\FF|=2^d<2^{6s}$, $N_\tau=O(2^{3s})$, and $T$,
+$J$, $Q$ and $m_\sigma$ are polynomial in $|\enc G|$. The modulus of $\FF$ is found by testing the
+$2^d$ monic candidates against all polynomials of degree between $1$ and $d/2$, in time
+$2^{O(d)}=|\enc G|^{O(1)}$. A leaf sampler has $2^d-1$ blocks, each of size polynomial in $2^d$,
+$N_\tau$, $m_\sigma$ and $p(N_\tau+|\enc{\mathcal C}|)$. The operations $\Sh$, $\ES$ and $\Pol_{j^*}$
+multiply sizes by the polynomial factors $4Q$, $8k_0$ and $4^{j^*}2^{j^*+1}$, the last because each
+$\wedge$ contains both samplers of each argument, and they add Toeplitz and comparator circuits of
+polynomial size. The factor $4^{j^*}2^{j^*+1}$ is polynomial in
+$\mathrm{occ}=T|\FF|^2\sum_{C\in G}|C|$, the number of actual leaf occurrences in $f$, which is
+polynomial in $|\enc G|$. The number $J$ counts the potential distinct leaf indices instead. In $f$ the connectives are balanced trees, so
+the number of nested $\wedge$ operations is logarithmic and they multiply sizes by a polynomial
+factor, while $\vee$ is a product and adds sizes. Each stage is an explicit polynomial-time
+transformation, and there is a fixed number of stages. The formal version of this proof, through a
+compiler to \texttt{TM2} machines, is described in \cref{sec:formal}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Property (iii) is \cref{prop:sat,prop:unsat}, since the hypothesis of (iii) says that $A$ is a
+$\beta_{c,N_0}$-approximator. The map $R$ is defined from $c$, from $N_0$ through $s_0$, and from
+$p$ only. Properties (i) and (ii) are \cref{prop:size} in the form proved in Lean, where the
+output-length bound is derived from the running time of the machine.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:sound}]
+The map $R$ of this section has the properties (i) to (iii) by the proof of \cref{thm:main}, and
+\cref{prop:unsat} holds for every approximator with coin polynomial $p$.
+\end{proof}
+
+\subsection{Polynomial-time approximators}\label{sec:szk}
+
+\begin{proof}[Proof of \cref{cor:szk}]
+Let $A(N,H,\omega)=\mathcal A(N,\enc H;\omega)$ and let $q_{\mathcal A}$ be a polynomial bounding the
+running time of $\mathcal A$ in terms of $N+|\enc H|$. We compile every $\mathtt{ask}$ instruction of
+$R_1(G)$ and $R_2(G)$ into a Boolean circuit in four steps and then
+treat the encoding of SAT instances.
+
+First, an instruction $\mathtt{ask}\,N\,\mathcal B\,j_0$ carries a fixed guarded body $\mathcal B$
+with clause list $\mathcal C$. Every formula $H$ that it can select is a sub-list of $\mathcal C$, so
+$|\enc H|\le|\enc{\mathcal C}|$, and $N$ and $|\enc{\mathcal C}|$ are at most the length of the
+encoding of the sampler, since numbers are encoded in unary. Second, a circuit of size polynomial in
+$|\enc{\mathcal C}|$ compacts the selected clauses. From the selector bits it computes the word
+$\enc H$, written at the start of a block of length $|\enc{\mathcal C}|$, together with its length
+$|\enc H|$ in unary, by prefix counting and shifting. Third, from this length it computes
+$p(N+|\enc H|)$ and selects the first $p(N+|\enc H|)$ of the $p(N+|\enc{\mathcal C}|)$ coins allotted
+to the instruction, which suffice because $p$ is non-decreasing. Fourth, for each possible length
+$\lambda\le|\enc{\mathcal C}|$ the standard simulation of a clocked algorithm by circuits gives a
+circuit of size polynomial in $q_{\mathcal A}(N+\lambda)$ that computes the $N$ output bits of
+$\mathcal A$ on inputs $(N,\enc H)$ with $|\enc H|=\lambda$ and coins $\omega$, and a multiplexer
+selects the output for the actual length. The resulting circuit computes $A(N,H,\omega)$ for every
+selection and every coin word, it has size polynomial in the length of the encoding of the sampler,
+and it is constructed in polynomial time. Replacing every $\mathtt{ask}$ instruction by its circuit,
+written with $\mathtt{const}$ and $\mathtt{nand}$ instructions and with the positions renumbered,
+gives samplers $R'_1(G)$ and $R'_2(G)$ without $\mathtt{ask}$ instructions. For every fixing of their
+coins they output the same words as $R_1(G)$ and $R_2(G)$ run with $A$, so their output distributions
+are those of $R_1(G)$ and $R_2(G)$ under $A$. By \cref{thm:main}(i) and (ii) the map
+$G\mapsto(R'_1(G),R'_2(G))$ is computable in polynomial time.
+
+Finally, an instance of SAT in the usual encoding, with variable indices written in binary, is mapped
+in polynomial time to a formula in the sense of \cref{def:cnf} by renumbering its variables
+consecutively from $0$. This preserves satisfiability, and the unary encoding of the result has
+length polynomial in the input length.
+
+By \cref{thm:main}(iii) the composed map sends satisfiable instances to pairs at distance at least
+$97/100$ and unsatisfiable instances to pairs at distance at most $3/100$. This is a polynomial-time
+reduction from SAT to $\SD^{97/100,3/100}$, and since $97/100\ge2/3$ and $3/100\le1/3$ it is also a
+reduction to $\SD^{2/3,1/3}$, which is complete for SZK \cite{SahaiVadhan2003}. The polarisation lemma
+is not needed for this step. As SZK is closed under polynomial-time many-one reductions,
+$\mathrm{NP}\subseteq\mathrm{SZK}$. Since $\mathrm{SZK}\subseteq\mathrm{AM}\cap\mathrm{coAM}$
+\cite{Fortnow1987,AielloHastad1991}, this gives $\mathrm{coNP}\subseteq\mathrm{AM}$, and the polynomial
+hierarchy collapses to its second level \cite{BoppanaHastadZachos1987}.
+\end{proof}
+
+\subsection{Remarks on the hypotheses and constants}
+
+\begin{remark}[use of the hypothesis]\label{rem:queried}
+The approximation guarantee enters the proof only through \cref{lem:mu}, in the completeness
+direction. It is used only for the query formulas $\Qf(z,\pi,P)$ with $N=N_\tau$, only for pin assignments
+$\pi$ for which the round formula has a unique pinned solution, and only on average over the
+uniformly random table $P$, since \cref{lem:mu} averages the success probability over $P$. As
+$(\theta-\frac12)^2$ is convex, an average over $z$ as well as over $P$ also suffices in
+\cref{lem:resolved}. The proof therefore goes through for approximators whose guarantee holds only in
+this averaged sense on these formulas. This weakening is not formalised.
+\end{remark}
+
+\begin{remark}[constants]\label{rem:constants}
+The constants $97/100$ and $3/100$ are not optimised. The bound $(7001/8000)^{80}$ of \cref{lem:hit}
+is about $2\cdot10^{-5}$, far below $19/1000$. Increasing the number of rounds, the factor $1000$ in
+$Q$ and the polarisation exponent gives the thresholds $1-\epsilon_0$ and $\epsilon_0$ for any
+fixed $\epsilon_0>0$ by the same proof. The map $R$ depends on $p$ only through the allocation of
+the coins of the approximator. These variants are not formalised.
+\end{remark}

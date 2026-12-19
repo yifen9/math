@@ -1,0 +1,366 @@
+\subsection{Information inequalities}
+
+\begin{lemma}[Pinsker's inequality for one bit]\label{lem:bin}
+For $\theta\in[0,1]$ we have $2(\theta-\frac12)^2\le\ln2-\ln2\cdot\hbin(\theta)$, that is,
+$1-\hbin(\theta)\ge\frac2{\ln2}(\theta-\frac12)^2$.
+\end{lemma}
+% Lean: sq_le_log_two_sub_binEntropy, concaveOn_binQuad (B0016/Info/Bias.lean)
+
+\begin{proof}
+Let $g(\theta)=\ln2\cdot\hbin(\theta)+2(\theta-\frac12)^2$, the binary entropy in nats plus the
+quadratic term. On $(0,1)$ its second derivative is $-\frac1\theta-\frac1{1-\theta}+4\le0$, because
+$\theta(1-\theta)\le\frac14$, and $g$ is continuous on $[0,1]$. Hence $g$ is concave on $[0,1]$. It is
+symmetric about $\frac12$ and therefore attains its maximum $g(\frac12)=\ln2$ there.
+\end{proof}
+
+\begin{lemma}[binary Fano inequality]\label{lem:bitmi}
+Let $(B,Y)$ be jointly distributed with $B$ a uniform bit and $Y$ finite, let $\hat b$ be a function
+on the range of $Y$ with values in $\bitset$, and let $\theta=\Pr[\hat b(Y)=B]$. Then
+$\MI(B;Y)\ge1-\hbin(\theta)\ge\frac2{\ln2}(\theta-\frac12)^2$.
+\end{lemma}
+% Lean: condEnt_bool_le, bit_mi_ge, bit_mi_ge_sq (B0016/Info/Bias.lean)
+
+\begin{proof}
+We have $\Ent(B\mid Y)=\Ent(B\oplus\hat b(Y)\mid Y)\le\Ent(B\oplus\hat b(Y))=\hbin(\theta)$, since
+$B\oplus\hat b(Y)=0$ with probability $\theta$. Hence $\MI(B;Y)=1-\Ent(B\mid Y)\ge1-\hbin(\theta)$, and
+the second inequality is \cref{lem:bin}.
+\end{proof}
+
+\begin{lemma}[information budget]\label{lem:cap}
+Let $P=(P_j)_{j\in\mathcal J}$ be uniform on $\bitset^{\mathcal J}$ and let $Y$ be a finite random
+variable jointly distributed with $P$. Then $0\le\MI(P_j;Y)\le1$ for each $j$ and
+$\sum_j\MI(P_j;Y)\le\MI(P;Y)\le\Ent(Y)$. In particular, if $Y\in\bitset^N$ then
+$\sum_j\MI(P_j;Y)\le N$.
+\end{lemma}
+% Lean: mi_nonneg (B0016/Info/Entropy.lean), mi_le_one, sum_mi_le_mi_of_indep, sum_mi_le_entropy (B0016/Info/Mutual.lean), entropy_le_logb_card (B0016/Info/Entropy.lean)
+
+\begin{proof}
+The coordinates are independent, so $\Ent(P)=\sum_j\Ent(P_j)$, while
+$\Ent(P\mid Y)\le\sum_j\Ent(P_j\mid Y)$ by subadditivity. Subtracting gives
+$\MI(P;Y)\ge\sum_j\MI(P_j;Y)$. Moreover $\MI(P;Y)\le\Ent(Y)$, which is at most the logarithm of the
+size of the range of $Y$, and $\MI(P_j;Y)\le\Ent(P_j)=1$.
+\end{proof}
+
+The bound of \cref{lem:cap} for independent inputs is the information budget that Dell uses for
+compressions \cite[Lemmas~8 and~11]{Dell2016}.
+
+\subsection{Normalisation and isolation}
+
+\begin{lemma}\label{lem:norm}
+The formula $\Phi$ is exact-3 on $n\ge\max(n_0,3)$ variables, $G$ is satisfiable if and only if
+$\Phi$ has a solution on $n$ variables, and if $y$ is a solution of $\Phi$ on $n$ variables then the
+restriction of $y$ to the first $n_0$ variables, extended by $0$, satisfies $G$.
+\end{lemma}
+% Lean: norm3_exact3, three_le_norm3, varCount_le_norm3, norm3_sat_iff, norm3_restrict_bitAt (B0016/Normal.lean)
+
+\begin{proof}
+Removing duplicate literals and tautological clauses preserves the set of satisfying assignments
+and leaves clauses on distinct variables. Padding a clause $\lambda$ by $a^{\pm}\vee a'^{\pm}$ in all
+four sign combinations, or $\lambda_1\vee\lambda_2$ by $a^\pm$, preserves the set of satisfying
+assignments, and the spare variables are chosen distinct from those of the clause. The chain
+splitting of a clause of length $m\ge4$ with fresh variables $o,\dots,o+m-4$ is satisfiable over the
+fresh variables exactly when the original clause is true, by setting the fresh variables according
+to whether a true literal occurs in the corresponding suffix. Fresh variables are numbered from
+$\max(n_0,3)$ on, so every solution restricted to the original variables satisfies $G$, and every
+satisfying assignment of $G$ extends to a solution.
+\end{proof}
+
+\begin{lemma}[Valiant and Vazirani]\label{lem:vv}
+Let $\mathcal S\subseteq\bitset^n$ be non-empty and let $k$ satisfy $2|\mathcal S|\le2^k<4|\mathcal
+S|$. For uniform $(a,b)\in(\bitset^{n})^k\times\bitset^k$ the probability that exactly one
+$x\in\mathcal S$ satisfies $\bigoplus_ia_{j,i}x_i=b_j$ for all $j<k$ is at least $1/8$. Moreover, if
+$1\le|\mathcal S|\le2^n$, such a $k$ exists with $1\le k\le n+1$.
+\end{lemma}
+% Lean: prob_isolating, exists_level, card_row_one, card_row_two (B0016/Isolation/VV.lean)
+
+\begin{proof}
+For a single row and any $x$, the equation $a_j\cdot x=b_j$ holds with probability $\frac12$ because
+$b_j$ is uniform. For $x\ne y$ the bit $a_j\cdot(x\oplus y)$ is uniform and independent of $b_j$, so
+both equations hold with probability $\frac14$. The rows are independent, so each $x$ survives all
+equations with probability $2^{-k}$ and each pair with probability $2^{-2k}$. With
+$\alpha=|\mathcal S|2^{-k}\in(\frac14,\frac12]$,
+\[
+\Pr[\text{exactly one survives}]\ \ge\ \sum_{x}\Bigl(\Pr[x]-\sum_{y\ne x}\Pr[x,y]\Bigr)
+\ \ge\ \alpha-\alpha^2\ >\ \tfrac3{16}\ \ge\ \tfrac18 .
+\]
+For the second statement take $k=\lceil\log(2|\mathcal S|)\rceil$, which lies in $\{1,\dots,n+1\}$.
+\end{proof}
+
+\begin{lemma}\label{lem:iso}
+Let $\Phi$ be exact-3 on $n\ge1$ variables and $k\ge1$. Then $\Phi^{(k)}$ is exact-3 on $n^{(k)}$
+variables. Let $a\in(\bitset^n)^k$, $b\in\bitset^k$, and let $\pi$ be the corresponding pin
+assignment. If $x$ is the unique solution of $\Phi$ with $\bigoplus_ia_{j,i}x_i=b_j$ for all $j$,
+then the extension of $x$ by the forced values of the auxiliary variables is the unique solution of
+$\Phi^{(k)}$ pinned by $\pi$. If $\Phi$ is unsatisfiable, then $\Phi^{(k)}$ has no pinned solution
+for any $\pi$. The segment bits of $\pi^\tau$ are in bijection with $(a,b)$, so $\pi^\tau$ is uniform.
+\end{lemma}
+% Lean: iso_exact3, iso_unique, iso_unsat (B0016/Isolation/Compile.lean), checkWord_bijective, frac_iso (B0016/Main/Fraction.lean)
+
+\begin{proof}
+The gadget clauses force $\mathsf y_{j,i}=\mathsf a_{j,i}\wedge x_i$, the partial sums, and the
+equality of the last partial sum with $\mathsf b_j$. Hence the pinned solutions are exactly the
+extensions of the solutions $x$ of $\Phi$ that satisfy the $k$ equations, the auxiliary values being
+functions of $x$ and $a$. Every clause of $\Phi^{(k)}$ belongs to $\Phi$ or is a gadget clause,
+whose three variables are distinct by construction.
+\end{proof}
+
+\subsection{The query formula}
+
+\begin{lemma}\label{lem:lift}
+Let $s\ge1$, let $\Phi'$ be exact-3 on $n'\ge3$ variables with $\ell'$ clauses, and let the pins be
+smaller than $n'$. Then $N$ is odd and $2^{3s}\le N\le2^{3s}+32\cdot4^ss^2+32(n's+\ell'+n'+1)$. For
+all $z,\pi,P$ and $w\in\bitset^N$, the word $w$ is a solution of $\Qf(z,\pi,P)$ if and only if
+$w=\wdz(z,x)\oplus P(\tg(z,x))$ for some solution $x$ of $\Phi'$ pinned by $\pi$. If $s\ge2$, every
+$\Qf(z,\pi,P)$ is exact-3 on $N$ variables. Consequently, if $x$ is the unique solution of $\Phi'$
+pinned by $\pi$, then $\wdz(z,x)\oplus P(\tg(z,x))$ is the unique solution of $\Qf(z,\pi,P)$.
+\end{lemma}
+% Lean: qfVars_odd, qfVars_ge, qfVars_le (B0016/QueryFormula/Count.lean), liftSpec, qf_exact3 (B0016/QueryFormula/Lift.lean), eq_of_ends, cross_ends, pair_inj (B0016/QueryFormula/Address.lean), endA_ne_endB, cellsOk_groupBlock, cellsOk_selBlock, fstLits_ne_nil, sndLits_ne_nil (B0016/QueryFormula/Shape.lean), uniqueSolution_qf (B0016/Channel.lean)
+
+\begin{proof}
+We first count variables. The vertex gates alone number $(2^s+1)4^s\ge2^{3s}$. With $h=2^s$, the
+gates other than the $\ell'$ clause gates and the optional padding variable number at most
+\[
+d(3n'-2)+2^{2s-1}(2s-2)+2^{2s}+4h(s-1)+6h(h+1)+(h+1)h^2,
+\]
+counting the accumulator gates with their intermediate gates, the chains for the indicators
+$[g=\gamma]$, the chains for the indicators of $\mathrm{fst}$ and $\mathrm{snd}$, the chains for
+$\mathrm{hot}$, the selectors and the vertex gates. Adding the $n'$ original variables, the mask,
+the clause gates and the padding variable and estimating with $d=6s-1$ gives the stated upper bound,
+and the padding variable makes $N$ odd.
+
+Let $x$ be a solution of $\Phi'$ pinned by $\pi$ and $w=\wdz(z,x)$. Every gate clause holds because
+each gate carries its computed value, and $\mathsf{mk}=0$ makes $\mathbf0$ false and $\mathbf1$
+true. The clauses of group (1) hold since $\lambda_0\vee\lambda_1\vee\lambda_2$ is true and
+$\mathsf{mk}=0$, and the pin clauses hold since the pins equal $\pi$. Let $g^*,l^*_0,\dots,l^*_3$ be
+the parts of $\tg(z,x)$. In $\wdz(z,x)$ the indicator $[\mathrm{fst}(g)=a]$ is true exactly for
+$a=\mathrm{fst}(g^*)$, and $[\mathrm{snd}(g)=a]$ exactly for $a=\mathrm{snd}(g^*)$. For
+$g<2^{2s-1}$ write $q_g=\lfloor g/(2^s+1)\rfloor$, so that $0\le q_g\le2^{s-1}-1$ and
+$\mathrm{snd}(g)-\mathrm{fst}(g)\equiv1+q_g\pmod{2^s+1}$ with $1\le1+q_g\le2^{s-1}$. Hence
+$\mathrm{fst}(g)\ne\mathrm{snd}(g)$, and the pair $(\mathrm{fst}(g),\mathrm{snd}(g))$ determines
+$g\bmod(2^s+1)$ and $q_g$, and thus $g$. The equalities $\mathrm{fst}(g)=\mathrm{snd}(g')$ and
+$\mathrm{snd}(g)=\mathrm{fst}(g')$ would require $(1+q_g)+(1+q_{g'})\equiv0\pmod{2^s+1}$, which is
+impossible because $2\le(1+q_g)+(1+q_{g'})\le2^s$. Therefore exactly two
+vertex gates are true, $\vtx(\mathrm{fst}(g^*),l_0^*,l_1^*)$ and $\vtx(\mathrm{snd}(g^*),l_2^*,l_3^*)$,
+and $\mathsf v^1_j\wedge\mathsf v^2_j$ holds exactly for $j=\tg(z,x)$. The table clauses guarded by
+$\lnot P(j)$ hold because $\mathsf{mk}=0$, and those guarded by $P(j)$ require
+$\lnot(\mathsf v^1_j\wedge\mathsf v^2_j)$, which fails only at $j=\tg(z,x)$. Hence $\wdz(z,x)$ is a
+solution if and only if $P(\tg(z,x))=0$.
+
+Now let $\bar w=\wdz(z,x)\oplus1$. All clauses other than the table clauses are closed under
+complementation of all variables, so they hold. Now $\mathsf{mk}=1$, so the clauses guarded by
+$P(j)$ hold, and $(\lnot\mathsf{mk}\vee\mathsf v^1_j\vee\mathsf v^2_j)$ becomes
+$\lnot(\mathsf v^1_j\wedge\mathsf v^2_j)$ evaluated in $\wdz(z,x)$, which fails only at
+$j=\tg(z,x)$. Hence $\bar w$ is a solution if and only if $P(\tg(z,x))=1$. This proves one direction
+of the characterisation.
+
+Conversely let $w$ be a solution, $\epsilon=w_{\mathsf{mk}}$ and $w'=w\oplus\epsilon$. Then
+$w'_{\mathsf{mk}}=0$, and $w'$ satisfies all clauses that are closed under complementation. The
+first $n'$ bits $x$ of $w'$ satisfy every clause of $\Phi'$ by group (1) with $\mathsf{mk}=0$ and
+are pinned by $\pi$ by group (2). The gates are listed in an order in which each is defined from
+earlier variables, and their clauses determine the value of each gate from its inputs, so
+$w'=\wdz(z,x)$ by induction. The padding variable is the gate $\mathrm{copy}(\mathbf0)$ and is
+covered by the same induction, and the spare variables are among the variables already determined. By the previous two paragraphs $\epsilon=P(\tg(z,x))$.
+
+It remains to show that every clause involves three distinct variables when $s\ge2$. For a copy
+gate this holds because the spare variable differs from the output and the input. For a majority
+gate, and hence for every binary conjunction and disjunction, the two inputs and the constant input
+$\mathsf{mk}$ have distinct underlying variables. The inputs of the gate $\mathsf{cg}$ are two literals
+of an exact-3 clause, and the inputs of the accumulator gates are a gate and an original variable.
+The chains for $[g=\gamma]$ and for $\mathrm{hot}$ run over $2s-1\ge3$ and $s\ge2$ literals on distinct
+tag bits, so they end in gates. For $s\ge2$ we have $2^s+1\le2^{2s-1}$, so every $a\le2^s$ equals
+$\mathrm{fst}(a)$ and equals $\mathrm{snd}(\gamma)$ for some $\gamma<2^s+1$ with
+$\lfloor\gamma/(2^s+1)\rfloor=0$. Hence every endpoint group occurs, the disjunctions for
+$[\mathrm{fst}(g)=a]$ and $[\mathrm{snd}(g)=a]$ are non-empty chains of distinct indicator gates, and
+no selector or vertex gate has the constant $\mathbf0$ or $\mathbf1$ as an input besides the mask. The
+two inputs of each selector and vertex gate are distinct gates. The table clauses use
+$\mathsf v^1_j\ne\mathsf v^2_j$, which holds because $\mathrm{fst}(g_j)\ne\mathrm{snd}(g_j)$. These facts
+are proved in \texttt{QueryFormula/Shape.lean}.
+\end{proof}
+
+\subsection{One query}
+
+For a round formula $\Phi'$ with its pins and $s$ fixed, a vector $z\in\FF^{n'}$, a pin assignment
+$\pi$ and an approximator $A$, let $P$ be a uniformly random table and $Y$ the answer of $A$ on
+$\Qf(z,\pi,P)$ with fresh coins. For $j\in\FF$ put
+\[
+\info(z,j)=\MI\bigl(P(j);Y\bigr).
+\]
+
+\begin{lemma}\label{lem:info}
+For all $z$ we have $0\le\info(z,j)\le1$ and $\sum_{j\in\FF}\info(z,j)\le N$.
+\end{lemma}
+% Lean: sum_info_le, mi_nonneg, mi_le_one (B0016/Channel.lean, B0016/Info/Entropy.lean, B0016/Info/Mutual.lean)
+
+\begin{proof}
+This is \cref{lem:cap} with $\mathcal J=\FF$, since $Y\in\bitset^N$.
+\end{proof}
+
+\begin{lemma}\label{lem:mu}
+Let $s\ge2$, let $\Phi'$ be exact-3 on $n'\ge3$ variables with pins smaller than $n'$, and let $x$
+be the unique solution of $\Phi'$ pinned by $\pi$. Let $A$ be a $\beta$-approximator with
+$\beta(N)\ge\frac12$. Then every $z\in\FF^{n'}$ satisfies
+\[
+\info\bigl(z,\tg(z,x)\bigr)\ \ge\ \tfrac2{\ln2}\bigl(\beta(N)-\tfrac12\bigr)^2 .
+\]
+\end{lemma}
+% Lean: success_ge, mu_ge, nearSide_eq_iff, hammingDist_add_not (B0016/Channel.lean)
+
+\begin{proof}
+By \cref{lem:lift}, for every table $P$ the formula $\Qf(z,\pi,P)$ is exact-3 on the odd number $N$
+of variables, with unique solution $w\oplus P(\tg(z,x))$ for $w=\wdz(z,x)$. Define the guess
+$\hat b(y)=[\hd(y,w)>\lfloor N/2\rfloor]$. The guess depends on the unknown solution $x$ through
+$w$, and it serves only as a witness for an information inequality. The reduction never computes
+it. Since $\hd(y,w)+\hd(y,w\oplus1)=N$ and $N$ is odd, exactly
+one of $w$ and $w\oplus1$ lies within distance $\lfloor N/2\rfloor$ of $y$, and $\hat b(y)=b$ if and
+only if $\hd(y,w\oplus b)\le\lfloor N/2\rfloor$. Hence $\Pr[\hat b(Y)=P(\tg(z,x))\mid
+P]\ge\beta(N)$ for each $P$ by the approximation guarantee, and averaging over $P$ gives
+$\Pr[\hat b(Y)=P(\tg(z,x))]\ge\beta(N)\ge\frac12$. As $P(\tg(z,x))$ is a uniform bit,
+\cref{lem:bitmi} gives the claim.
+\end{proof}
+
+\subsection{Entropy of a leaf}
+
+\begin{lemma}\label{lem:leafent}
+Fix $\sigma$, a round $\tau$, $i<n_\tau$, $u,v\in\FF$ and $b\in\bitset$, and let
+$z_t=Z^\tau_0+t(Z^\tau_1+e_i)$ with $Z^\tau_0,Z^\tau_1,\pi^\tau$ read from $\sigma$. Let $\info$ be
+defined for the round formula $\Phi_\tau$ with pins $\pi^\tau$, and let $Y_t$ be the answer on
+$\Qf(z_t,\pi^\tau,P)$ with uniform $P$. Then
+\[
+\Ent\bigl(\Leaf_{\tau,i,u,v,b}[\sigma]\bigr)=\sum_{t\ne0}\bigl(\Ent(Y_t)+1\bigr)-\sco_b,
+\qquad \sco_b=\sum_{t\in\FF\setminus\{0\}}\info\bigl(z_t,u+t(v+b)\bigr).
+\]
+\end{lemma}
+% Lean: sEnt_leaf, prob_fixS_leafS, expect_leafBlock (B0016/Leaf/Block.lean), entropy_coordJoint_chanDistr (B0016/Leaf/Identity.lean)
+
+\begin{proof}
+Given $\sigma$, the blocks use disjoint fresh coins and their vectors $z_t$ are determined by
+$\sigma$, so the block outputs are independent and the entropy is the sum over $t$. In the block for
+$t$ the approximator reads a prefix of its fresh coins and is queried on $\Qf(z_t,\pi^\tau,P_t)$, so
+the block output is distributed as $(Y_t,P(j))$ with $j=u+t(v+b)$, and
+$\Ent(Y_t,P(j))=\Ent(Y_t)+\Ent(P(j))-\MI(P(j);Y_t)=\Ent(Y_t)+1-\info(z_t,j)$.
+\end{proof}
+
+The entropy $\Ent(Y_t)$ does not depend on $u$, $v$ and $b$.
+
+\subsection{Pairwise independent pivots}
+
+\begin{lemma}\label{lem:pivot}
+Let $K$ be a finite field, $n'\ge1$, $\Lambda\colon K^{n'}\times K\to[0,1]$, $x\in\bitset^{n'}$, and
+let $\eta>0$, $\Lambda_0>0$ and $\theta_0\in\RR$ satisfy $\sum_j\Lambda(z,j)\le\Lambda_0$ for every
+$z$,
+\[
+U:=(|K|-1)\,\EE_z\,\Lambda\bigl(z,\tg(z,x)\bigr)\ \ge\ (1+\eta)\Lambda_0\qquad\text{and}\qquad
+2\theta_0\le\eta\Lambda_0,
+\]
+where $z$ is uniform on $K^{n'}$. For $(Z_0,Z_1)$ uniform on $K^{n'}\times K^{n'}$, $i<n'$ and
+$b\in\bitset$ put $u=\tg(Z_0,x)$, $v=\tg(Z_1,x)$, $\sco_b(i)=\sum_{t\ne0}\Lambda(z_t,u+t(v+b))$ with
+$z_t=Z_0+t(Z_1+e_i)$, and $\gamma_i=\sco_{x_i}(i)-\sco_{1-x_i}(i)$. Then
+\[
+\Pr\bigl[\exists i<n':\ \gamma_i\le\theta_0\bigr]\ \le\ n'\cdot\frac{8}{\bar\eta^2U},
+\qquad \bar\eta=\frac{\eta}{1+\eta}.
+\]
+\end{lemma}
+% Lean: pivot_kappa, pivot_tail_mul, pivot_var, probe_bound, probe_var, gapK_eq, sum_point, sum_pair, single_probe, centering, tail_constant, frac_union (B0016/Variance.lean), correct, twoPoints (B0016/Field/Frame.lean)
+
+\begin{proof}
+By linearity $\tg(z_t,x)=u+t(v+x_i)$, the bits being read in $K$. The entry used for the wrong bit is
+$u+t(v+1-x_i)=\tg(z_t,x)+t\delta_i$ with $\delta_i=1-2x_i\in\{1,-1\}$, which is non-zero in every
+field, so $\gamma_i=\sum_{t\ne0}\bigl[\Lambda(z_t,\tg(z_t,x))-\Lambda(z_t,\tg(z_t,x)+t\delta_i)\bigr]$. Each $z_t$ with
+$t\ne0$ is uniform on $K^{n'}$, by translation of $Z_0$, and for $t\ne t'$ the pair
+$(z_t,z_{t'})$ is uniform on $K^{n'}\times K^{n'}$, because $(Z_0,Z_1)\mapsto(z_t,z_{t'})$ is a
+bijection. Since each $z_t$ is uniform,
+$\EE\,\Lambda(z_t,\tg(z_t,x)+t\delta_i)=\EE_z\Lambda(z,\tg(z,x)+t\delta_i)$, and summing over $t\ne0$
+with $z$ fixed inside the expectation, the elements $\tg(z,x)+t\delta_i$ run through all field
+elements other than $\tg(z,x)$. Hence
+\[
+\EE\gamma_i=(|K|-1)\EE_z\Lambda(z,\tg(z,x))-\EE_z\sum_{j\ne\tg(z,x)}\Lambda(z,j)=U-V,\qquad
+V:=\EE_z\sum_{j\ne\tg(z,x)}\Lambda(z,j)\le\Lambda_0.
+\]
+The summands of $\gamma_i$ are pairwise independent, so the variance of $\gamma_i$ is the sum of
+their variances. Each of these is at most $\EE[(\lambda-\lambda')^2]\le\EE[\lambda+\lambda']$, where
+$\lambda,\lambda'\in[0,1]$ are the two values of $\Lambda$ in the summand, and summing gives
+$\mathrm{Var}(\gamma_i)\le U+V$. From $\Lambda_0\le U/(1+\eta)$ we get $V\le(1-\bar\eta)U<U$ and
+$\theta_0\le\frac{\eta\Lambda_0}2\le\frac{U-V}2$. If $\gamma_i\le\theta_0$ then
+$\gamma_i-\EE\gamma_i\le-\frac{U-V}2$, so by Chebyshev's inequality
+\[
+\Pr[\gamma_i\le\theta_0]\le\frac{4(U+V)}{(U-V)^2}\le\frac{8U}{\bar\eta^2U^2}=\frac8{\bar\eta^2U},
+\]
+using $U+V\le2U$ and $U-V\ge\bar\eta U$. A union bound over $i$ concludes.
+\end{proof}
+
+\subsection{Choice of parameters}
+
+\begin{lemma}\label{lem:thresholds}
+For every $c>\sqrt{\ln2}$ and every $N_0$ there are $s_0\ge2$ and $\eta>0$ such that for all $s\ge
+s_0$ and all $n',\ell'$ with $n'+\ell'+2\le2^s$ the number $N$ of variables of the query formulas,
+with $d=6s-1$ and $\bar\eta=\eta/(1+\eta)$, has the following three properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The number $N$ is at least $N_0$.
+\item Every $\beta\ge\frac12+c/\sqrt N$ satisfies
+$(1+\eta)N\le(2^d-1)\cdot\frac2{\ln2}\cdot(\beta-\frac12)^2$.
+\item Every $U\ge(1+\eta)N$ satisfies $n'\cdot\frac8{\bar\eta^2U}\le\frac1{1000}$, and $\eta N\ge8000$
+if $n'\ge1$.
+\end{enumerate}
+\end{lemma}
+% Lean: queryFormula_thresholds, queryFormula_thresholds_sOf, qfVars_le_sq (B0016/Main/Params.lean), eta_mul_ge (B0016/Main/Unique.lean)
+
+\begin{proof}
+Let $\alpha_c=c^2/\ln2>1$ and $\eta=(\alpha_c-1)/4$, so that $1+\eta<\alpha_c$. As $s\to\infty$,
+$(1+\eta)(1+256s^2/2^s)^2\to1+\eta$ and $\alpha_c(1-2\cdot64^{-s})\to\alpha_c$, so for large $s$
+\begin{equation}\label{eq:strict}
+(1+\eta)\bigl(1+256s^2/2^s\bigr)^2<\alpha_c\bigl(1-2\cdot64^{-s}\bigr).
+\end{equation}
+Choose $s_0\ge2$ such that every $s\ge s_0$ satisfies $s\ge N_0$, \eqref{eq:strict} and
+$4^s\ge8000/\bar\eta^2$. Let $X=2^s$. By \cref{lem:lift} and $n'+\ell'+2\le X$,
+\[
+X^3\le N\le X^3+64X^2(s+1)^2\le X^3\bigl(1+256s^2/X\bigr).
+\]
+For (i), $N\ge X^3>s\ge N_0$. For (ii), since $2^{d+1}=2^{6s}=X^6$,
+\[
+(1+\eta)N^2\le(1+\eta)X^6(1+256s^2/X)^2<\alpha_cX^6(1-2\cdot64^{-s})=\alpha_c(X^6-2)=2\alpha_c(2^d-1),
+\]
+hence $(1+\eta)N\le(2^d-1)\frac2{\ln2}\cdot\frac{c^2}N\le(2^d-1)\frac2{\ln2}(\beta-\frac12)^2$, because
+$\beta-\frac12\ge c/\sqrt N\ge0$. For (iii), $U\ge N\ge X^3$ and $n'\le X$, so
+$n'\cdot8/(\bar\eta^2U)\le8/(\bar\eta^2X^2)=8/(\bar\eta^24^s)\le1/1000$. Taking $U=(1+\eta)N$ and
+$n'\ge1$ gives $\bar\eta^2(1+\eta)N\ge8000$, so $\eta\cdot\eta N/(1+\eta)\ge8000$ and hence $\eta
+N\ge8000$.
+\end{proof}
+
+\begin{remark}[the threshold]\label{rem:threshold}
+For one query, \cref{lem:mu} gives $\frac2{\ln2}\epsilon^2$ bits of information about the table
+entry at the true tag, with $\epsilon=\beta-\frac12\ge c/\sqrt N$. Summed over the $|\FF|-1$ points
+$z_t$ of a line, the expected total satisfies the lower bound $U\ge(|\FF|-1)\frac{2c^2}{N\ln2}$, whose
+leading term is $\frac{c^2}{\ln2}N$. A perfect approximator gives $U=|\FF|-1$, so only the lower bound
+is meaningful. The argument needs $U\ge(1+\eta)N$, because an answer of $N$ bits carries at most $N$ bits of information about all
+table entries together (\cref{lem:cap}) and the competing sum for the wrong bit has mean at most
+$N$. The construction has $|\FF|=2^{6s-1}$ and $N=2^{3s}(1+o(1))$, so $|\FF|=\frac{N^2}2(1+o(1))$ and
+the condition becomes $c^2/\ln2>1$. The factor $\frac{N^2}2$ is the number of table positions that
+the query formula addresses, since each position $j$ is checked by one exact-3 clause on the mask
+variable and the two vertex variables $\mathsf v^1_j,\mathsf v^2_j$, so positions are unordered
+pairs of distinct vertex variables, and vertex variables dominate $N$. The constant $\frac2{\ln2}$ is
+the second-order behaviour of $1-\hbin(\frac12+\epsilon)$ at $\epsilon=0$ and is sharp there. Lowering the threshold within this method would need more addressable positions per variable or a
+better bound than $N$ on the total information of an answer, and none of the three bounds can be
+improved by the arguments used here.
+\end{remark}
+
+\begin{lemma}\label{lem:resolved}
+Let $c>\sqrt{\ln2}$, $N_0\in\NN$, and let $s_0$ and $\eta$ be as in \cref{lem:thresholds}. Let
+$s\ge s_0$, let $\Phi'$ be exact-3 on $n'\ge3$ variables with $\ell'$ clauses and $n'+\ell'+2\le2^s$,
+let the pins be smaller than $n'$, let $x$ be the unique solution of $\Phi'$ pinned by $\pi$, and let
+$A$ be a $\beta_{c,N_0}$-approximator. For uniform pivots $(Z_0,Z_1)\in\FF^{n'}\times\FF^{n'}$, with
+$\sco_b(i)$ defined from $\info$ as in \cref{lem:pivot},
+\[
+\Pr\bigl[\exists i<n':\ \sco_{x_i}(i)-\sco_{1-x_i}(i)\le2\bigr]\ \le\ \tfrac1{1000}.
+\]
+\end{lemma}
+% Lean: gap_frac, gap_frac_core, gapK_infoK (B0016/Main/Unique.lean)
+
+\begin{proof}
+By \cref{lem:thresholds}(i), $N\ge N_0$, so $\beta_{c,N_0}(N)=\frac12+c/\sqrt N\ge\frac12$.
+\Cref{lem:mu} and averaging over $z$ give
+$\EE_z\info(z,\tg(z,x))\ge\frac2{\ln2}(\beta_{c,N_0}(N)-\frac12)^2$, so by
+\cref{lem:thresholds}(ii) the quantity $U=(2^d-1)\EE_z\info(z,\tg(z,x))$ is at least $(1+\eta)N$. By
+\cref{lem:info} the hypotheses of \cref{lem:pivot} hold with $K=\FF$, $\Lambda=\info$, $\Lambda_0=N$
+and $\theta_0=2$, since $2\theta_0=4\le\eta N$ by \cref{lem:thresholds}(iii). \Cref{lem:pivot} and
+\cref{lem:thresholds}(iii) bound the probability by $n'\cdot8/(\bar\eta^2U)\le1/1000$.
+\end{proof}

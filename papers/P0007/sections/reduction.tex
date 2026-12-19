@@ -1,0 +1,214 @@
+We fix $c>\sqrt{\ln2}$, $N_0\in\NN$ and a polynomial $p$, and we describe the pair $R(G)$ for a
+formula $G$. The constant $s_0\ge2$ is the one provided by \cref{lem:thresholds} and depends only on
+$c$ and $N_0$.
+
+\subsection{Trivial inputs}
+
+If $G$ is the empty formula, $R(G)$ is the pair of one-instruction samplers that output the
+constant $0$ and the constant $1$, at distance $1$. If $G$ contains the empty clause, $R(G)$
+consists of two copies of the sampler that outputs $0$, at distance $0$. From now on $G$ is
+non-empty and has no empty clause.
+
+\subsection{Normalisation, isolation and parameters}\label{sec:params}
+
+Let $n_0=1+\max\{v:(v,b)\text{ occurs in }G\}$.
+
+\paragraph{Normalisation.}
+Remove repeated literals inside clauses, omit clauses that contain a literal and its negation,
+pad clauses of length $1$ or $2$ with the first spare variables in $\{0,1,2\}$ that do not occur in
+the clause, taken in both polarities,
+and split clauses of length $m\ge4$ by the usual chain of $m-3$ fresh variables. A clause $\lambda$
+becomes the four clauses $\lambda\vee a^{\pm}\vee a'^{\pm}$, and a clause $\lambda_1\vee\lambda_2$
+becomes the two clauses $\lambda_1\vee\lambda_2\vee a^{\pm}$. The result is a formula $\Phi$ that
+is exact-3 on $n\ge\max(n_0,3)$ variables (\cref{lem:norm}).
+
+\paragraph{Isolation formulas.}
+For $k\ge1$ let $\Phi^{(k)}$ be the formula on $n^{(k)}=n+kn+k+k(2n-1)$ variables that consists of
+$\Phi$ together with the following clauses for each $j<k$. They use the variables
+$x_0,\dots,x_{n-1}$ of $\Phi$, coefficient variables $\mathsf a_{j,0},\dots,\mathsf a_{j,n-1}$, a
+right-hand side variable $\mathsf b_j$, product variables $\mathsf y_{j,i}$ and partial-sum
+variables, and they express $\mathsf y_{j,i}=\mathsf a_{j,i}\wedge x_i$, the partial sums of
+$\mathsf y_{j,0}\oplus\dots\oplus\mathsf y_{j,i}$ and the equality of the full sum with $\mathsf
+b_j$. All these clauses are exact-3, the conjunction and equality gadgets using a spare variable in
+both polarities. The pins of $\Phi^{(k)}$ are the $kn+k$ variables $\mathsf a_{j,i}$ and $\mathsf
+b_j$. For $\pi\in\bitset^{kn+k}$ a solution is pinned by $\pi$ if its pin variables take the values
+$\pi$, and $x$ is the unique pinned solution if it is pinned by $\pi$ and every solution pinned by
+$\pi$ equals $x$.
+
+\paragraph{Rounds.}
+Put $T=80(n+1)$. Round $\tau<T$ uses $k_\tau=(\tau\bmod(n+1))+1\in\{1,\dots,n+1\}$ and the round
+formula $\Phi_\tau=\Phi^{(k_\tau)}$, with $n_\tau$ variables, $\ell_\tau$ clauses and $k_\tau n+k_\tau$
+pins. Each value $k\in\{1,\dots,n+1\}$ occurs in exactly $80$ rounds.
+
+\paragraph{Field and sizes.}
+Let $\ell^{(n+1)}$ be the number of clauses of $\Phi^{(n+1)}$ and
+\[
+s=\max\bigl\{s_0,\,2,\,\lceil\log\max(1,N_0)\rceil,\,\lceil\log(n^{(n+1)}+\ell^{(n+1)}+2)\rceil\bigr\},
+\qquad d=6s-1,
+\]
+so that $n_\tau+\ell_\tau+2\le2^s$ for every round. Let $\FF$ be the field with $2^d$ elements,
+realised on $\bitset^d$ as the polynomials over the field with two elements modulo the first monic
+polynomial of degree $d$, in the natural enumeration, without non-constant factors of degree at most
+$d/2$.
+This polynomial is irreducible. For $z=(z_0,\dots,z_{n'-1})\in\FF^{n'}$ and $x\in\bitset^{n'}$ put
+$\tg(z,x)=\sum_lx_lz_l\in\FF$. Let $N_\tau$ be the number of variables of the query formulas of
+round $\tau$ (\cref{sec:queryformula}). By \cref{lem:lift}, $N_\tau$ is odd and
+$2^{3s}\le N_\tau\le2^{3s}+32\cdot4^ss^2+32(n_\tau s+\ell_\tau+n_\tau+1)$.
+
+\paragraph{Leaves and the threshold.}
+Let $J=T\cdot2^d\cdot2^d\cdot n_0$ be the number of leaves and $Q=2^{\lceil\log(1000(J+1))\rceil}$
+the number of threshold values.
+
+\paragraph{Shared randomness.}
+All samplers constructed below begin with the same $m_\sigma=m_1+\log Q$ coin instructions,
+where $m_1=\sum_{\tau<T}(2n_\tau d+k_\tau n+k_\tau)$. Their values form the shared string
+$\sigma\in\bitset^{m_\sigma}$. The first $m_1$ bits are divided into consecutive segments, one
+per round. The segment of round $\tau$ is read as two pivot vectors
+$Z^\tau_0,Z^\tau_1\in\FF^{n_\tau}$ and a pin assignment $\pi^\tau\in\bitset^{k_\tau n+k_\tau}$. The last
+$\log Q$ bits are read in binary as the threshold $\rho(\sigma)\in\{0,\dots,Q-1\}$. When samplers are
+combined by a product, the shared prefix is not duplicated, and both factors read the same
+$\sigma$. For a sampler $C$ that begins with the $m_\sigma$ shared coins, $C[\sigma]$ denotes the
+sampler with these coins replaced by the constants $\sigma$. Conditioned on $\sigma$, distinct
+sub-samplers use disjoint fresh coins, and every $\mathtt{ask}$ instruction reads the coins of the
+approximator from fresh coins and never from $\sigma$.
+
+\subsection{The query formula}\label{sec:queryformula}
+
+Fix $s\ge1$, a round formula $\Phi'$ that is exact-3 on $n'\ge3$ variables with $\ell'$ clauses, and
+a pin list of variables smaller than $n'$. Put $d=6s-1$. The query formula $\Qf(z,\pi,P)$ is
+defined for $z\in\FF^{n'}$, a pin assignment $\pi$ and a table $P\colon\FF\to\bitset$. It is the
+sub-list, selected by guards, of a fixed list of guarded clauses, the body. Each guard is the
+constant $1$ or one bit of $z$, of $\pi$ or of $P$, or the negation of such a bit. The variables are
+the $n'$ variables of $\Phi'$, a mask variable $\mathsf{mk}$, one variable for each gate below and
+possibly one padding variable $\mathsf{pd}$, defined by the gate $\mathsf{pd}=\mathrm{copy}(\mathbf0)$,
+that makes the total number $N$ odd. Write $\mathbf0$ for the literal
+$\mathsf{mk}$ and $\mathbf1$ for $\lnot\mathsf{mk}$. A gate $o=\maj(u_1,u_2,u_3)$ is expressed by the
+six clauses $(\lnot u_i\vee\lnot u_j\vee o)$ and $(u_i\vee u_j\vee\lnot o)$ for the three pairs
+$i<j$, and a gate $o=\mathrm{copy}(u_1)$ by the four clauses $o\vee\lnot u_1\vee\mathsf{sp}^{\pm}$
+and $\lnot o\vee u_1\vee\mathsf{sp}^{\pm}$, where the spare variable $\mathsf{sp}$ is an existing
+variable other than $o$ and $u_1$, namely $\mathsf{mk}$ for copies of $x_0$ and of accumulator gates,
+$x_0$ for copies of $\mathbf0$, including the padding gate, and $\mathsf h_{0,0}$ for the pin gates. No
+variable is introduced for $\mathsf{sp}$. Conjunction and
+disjunction are $u_1\wedge u_2=\maj(u_1,u_2,\mathbf0)$ and $u_1\vee u_2=\maj(u_1,u_2,\mathbf1)$, and
+conjunctions and disjunctions of several inputs are chains of binary gates. A chain over a single
+input returns that input, and an empty conjunction or disjunction returns its identity literal,
+$\mathbf1$ or $\mathbf0$. All these clause sets are invariant under complementing every variable. The body consists of the following five groups.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Clauses of $\Phi'$. For a clause $\lambda_0\vee\lambda_1\vee\lambda_2$ of $\Phi'$, a gate
+$\mathsf{cg}=\lambda_0\vee\lambda_1$ and the two clauses $(\mathsf{cg}\vee\lambda_2\vee\mathsf{mk})$
+and $(\lnot\mathsf{cg}\vee\lnot\lambda_2\vee\lnot\mathsf{mk})$.
+\item Pins. For the $k$-th pin variable $v$, the gate $v=\mathrm{copy}(\mathbf0)$ guarded by
+$\lnot\pi_k$ and the gate $v=\mathrm{copy}(\mathbf1)$ guarded by $\pi_k$. Here the pin variable $v$
+plays the role of the gate output, and no new variable is introduced.
+\item Tag. For each bit position $k<d$, accumulator gates $\mathsf h_{k,0},\dots,\mathsf h_{k,n'-1}$
+with $\mathsf h_{k,0}=\mathrm{copy}(x_0)$ if $(z_0)_k=1$ and $\mathrm{copy}(\mathbf0)$ otherwise, and, for $i<n'-1$, two intermediate gates $\mathsf{lo}_{k,i+1}=\mathsf h_{k,i}\vee x_{i+1}$ and
+$\mathsf{la}_{k,i+1}=\mathsf h_{k,i}\wedge x_{i+1}$ together with
+$\mathsf h_{k,i+1}=\maj(\mathsf{lo}_{k,i+1},\lnot\mathsf{la}_{k,i+1},\mathbf0)$ if $(z_{i+1})_k=1$ and
+$\mathsf h_{k,i+1}=\mathrm{copy}(\mathsf h_{k,i})$ otherwise. The intermediate gates are always
+constructed and constrained, whatever the coefficient bits are, and only the accumulator gates
+$\mathsf h_{k,i}$ switch, through their guards, between two defining expressions. Thus $\mathsf
+h_{k,n'-1}$ is bit $k$ of $\tg(z,x)$.
+\item Address. The $d=(2s-1)+4s$ tag bits are split into a group index $g<2^{2s-1}$ and four blocks
+$l_0,l_1,l_2,l_3<2^s$. Put $\mathrm{fst}(g)=g\bmod(2^s+1)$ and
+$\mathrm{snd}(g)=(g\bmod(2^s+1)+1+\lfloor g/(2^s+1)\rfloor)\bmod(2^s+1)$. Gates compute the
+indicators $[g=\gamma]$, each the conjunction of the $2s-1$ literals that compare the bits of $g$ with
+those of $\gamma$, then $[\mathrm{fst}(g)=a]$ and $[\mathrm{snd}(g)=a]$ for $a\le2^s$, the disjunctions
+of the indicators $[g=\gamma]$ over the $\gamma<2^{2s-1}$ with $\mathrm{fst}(\gamma)=a$, respectively
+$\mathrm{snd}(\gamma)=a$, the indicators $\mathrm{hot}(i,l)=[l_i=l]$, each the conjunction of $s$
+literals, the selectors
+$\mathrm{sel}_i(a,l)=([\mathrm{fst}(g)=a]\wedge\mathrm{hot}(i,l))\vee([\mathrm{snd}(g)=a]\wedge
+\mathrm{hot}(i+2,l))$ for $i\in\bitset$, and the vertex gates
+$\vtx(a,l,l')=\mathrm{sel}_0(a,l)\wedge\mathrm{sel}_1(a,l')$ for $a\le2^s$ and $l,l'<2^s$.
+\item Table. For $j\in\FF$ with group index $g_j$ and blocks $l^j_0,\dots,l^j_3$ let
+$\mathsf v^1_j=\vtx(\mathrm{fst}(g_j),l^j_0,l^j_1)$ and $\mathsf v^2_j=\vtx(\mathrm{snd}(g_j),l^j_2,l^j_3)$.
+The clause $(\mathsf{mk}\vee\lnot\mathsf v^1_j\vee\lnot\mathsf v^2_j)$ is guarded by $P(j)$, and the
+clause $(\lnot\mathsf{mk}\vee\mathsf v^1_j\vee\mathsf v^2_j)$ by $\lnot P(j)$.
+\end{enumerate}
+Given $z$ and $x\in\bitset^{n'}$, let $\wdz(z,x)\in\bitset^N$ be the assignment with $x$ on the
+first $n'$ variables, $\mathsf{mk}=0$, and every gate, the padding variable included, set to the value it
+computes. For
+$w\in\bitset^N$ and $b\in\bitset$ write $w\oplus b$ for $w$ with every bit added to $b$ modulo $2$.
+
+\subsection{Leaf samplers}\label{sec:leaf}
+
+For a round $\tau$, a variable $i<n_\tau$, field elements $u,v\in\FF$ and $b\in\bitset$, the leaf
+sampler $\Leaf=\Leaf_{\tau,i,u,v,b}$ consists of the $m_\sigma$ shared coins followed by one block
+for each $t\in\FF\setminus\{0\}$, in a fixed order. The block for $t$ does the following.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item It computes the coordinates of $z_t=Z^\tau_0+t(Z^\tau_1+e_i)\in\FF^{n_\tau}$ from the bits
+of $\sigma$ by additions modulo $2$, where $e_i$ is the $i$-th unit vector. Multiplication by $t$ is
+linear over the field with two elements, and its matrix is hard-wired.
+\item It appends a constant $1$ and $2^d$ fresh coins that form a uniformly random table
+$P_t\colon\FF\to\bitset$.
+\item It appends the negations of all guard sources, the bits of $z_t$, of $\pi^\tau$ in $\sigma$ and
+of $P_t$, so that every guard of the body has a selector position.
+\item It appends $p(N_\tau+|\enc{\mathcal C}|)$ fresh coins, where $\mathcal C$ is the list of all
+clauses of the body, followed by $\mathtt{ask}\,N_\tau\,\mathcal B\,j_0$, where $\mathcal B$ is the
+body with these selectors and $j_0$ is the position of the first of these coins.
+\item It outputs the $N_\tau$ answer bits $Y_t$ and the table bit $P_t(u+t(v+b))$.
+\end{enumerate}
+A sub-list of $\mathcal C$ has a shorter encoding and $p$ is non-decreasing, so the approximator
+reads a prefix of the allotted fresh coins, and the queried formula is $\Qf(z_t,\pi^\tau,P_t)$. For a
+leaf index $\iota=(\tau,u,v,i)$ with $\tau<T$, $u,v\in\FF$ and $i<n_0$ we put
+$\mathcal E_\iota=(\Leaf_{\tau,i,u,v,0},\Leaf_{\tau,i,u,v,1})$.
+
+\subsection{Threshold shift}\label{sec:shift}
+
+For a pair $(C_0,C_1)$ of samplers with the shared prefix, $\Sh(C_0,C_1)$ is the pair
+\[
+\bigl(\Cop{C_0}{4Q}\otimes0^{4Q},\ \Cop{C_1}{4Q}\otimes\Th\bigr),
+\]
+where $\Cop Cm$ is the product of $m$ copies of $C$ sharing $\sigma$, the sampler $0^{4Q}$ outputs
+$4Q$ zeros, and $\Th$ outputs $4Q$ bits whose bit $l$ is a fresh coin combined by conjunction with
+the comparison $[\lfloor l/4\rfloor<\rho(\sigma)]$, computed from the last $\log Q$ bits of $\sigma$ by
+a comparator circuit of NAND gates. The leaf pair of $\iota$ is $\Sh(\mathcal E_\iota)$.
+
+\subsection{From entropy to statistical distance}\label{sec:edsd}
+
+Let $(C_0,C_1)$ be a pair of samplers with the shared prefix, let $L_b$ be the output length of
+$C_b$ and $m^{\mathrm c}_b$ its number of coin instructions after the prefix, and put
+$k_0=2^{13}(L_0+L_1+m^{\mathrm c}_0+m^{\mathrm c}_1+1)^6$. Let $W_0=\Cop{C_0}{8k_0}$ and
+$W_1=\Cop{C_1}{8k_0}$, let $m_W$ be the number of coins of $W_0$ after the prefix, and let $X$ be
+the word formed by the output of $W_1$ followed by the coins of $W_0$, of length $L_X$. A key
+$\mathbf k\in\bitset^{2m_W+L_X}$ defines the hash map, which we call the Toeplitz map,
+$\Tp_{\mathbf k}(X)_o=\mathbf k_{m_W+L_X+o}\oplus\bigoplus_{j<L_X}\mathbf k_{o+j}X_j$ for
+$o<m_W$. The pair $\ES(C_0,C_1)$ consists of the samplers that output
+\[
+\bigl(\text{output of }W_0,\ \mathbf k,\ \Tp_{\mathbf k}(X)\bigr)\qquad\text{and}\qquad
+\bigl(\text{output of }W_0,\ \mathbf k,\ U\bigr),
+\]
+where the key $\mathbf k\in\bitset^{2m_W+L_X}$ and the word $U\in\bitset^{m_W}$ are uniform, independent of
+each other and of all other coins. The map $\Tp_{\mathbf k}$ is computed by
+conjunction and addition gates.
+
+\subsection{Polarisation and formula composition}\label{sec:polar}
+
+For pairs $\mathcal X=(\mathcal X_1,\mathcal X_2)$ and $\mathcal Y=(\mathcal Y_1,\mathcal Y_2)$ with the
+shared prefix we use the following operations.
+\begin{itemize}
+\item The pair $\mathcal X\vee\mathcal Y$ is $(\mathcal X_1\otimes\mathcal Y_1,\mathcal
+X_2\otimes\mathcal Y_2)$.
+\item The pair $\mathcal X\wedge\mathcal Y$ pads the outputs of $\mathcal X_1,\mathcal X_2$, and those
+of $\mathcal Y_1,\mathcal Y_2$, to a common length, runs all four samplers on fresh coins, draws a
+fresh bit $b'$ and outputs, through multiplexers, $(\mathcal X_{1+b'},\mathcal Y_{1+b'})$ in the first
+sampler and $(\mathcal X_{1+b'},\mathcal Y_{2-b'})$ in the second.
+\item Powers are $\mathcal X^{\wedge1}=\mathcal X$ and $\mathcal X^{\wedge(m+1)}=\mathcal
+X\wedge\mathcal X^{\wedge m}$, and for $j\in\NN$ the pair $\Pol_j(\mathcal X)$ consists of
+$\Cop{(\mathcal X^{\wedge(j+1)})_1}{4^j}$ and $\Cop{(\mathcal X^{\wedge(j+1)})_2}{4^j}$.
+\item The swapped pair is $\overline{\mathcal X}=(\mathcal X_2,\mathcal X_1)$.
+\end{itemize}
+Let $f$ be the monotone formula over the literals $\iota^+$ and $\iota^-$
+\[
+f=\bigvee_{\tau<T}\ \bigvee_{u,v\in\FF}\ \bigwedge_{C\in G}\ \bigvee_{(w,b)\in C}(\tau,u,v,w)^{b},
+\]
+each big connective being a balanced binary tree, where the literal $(\tau,u,v,w)^1$ stands for
+$\iota^+$ and $(\tau,u,v,w)^0$ for $\iota^-$ with $\iota=(\tau,u,v,w)$. Let $\mathrm{occ}$ be the
+number of leaf occurrences in $f$ and $j^*=\lceil\log(100(\mathrm{occ}+1))\rceil+4$, and put
+$\Amp(\mathcal X)=\Pol_{j^*}(\ES(\mathcal X))$. The pair $\Psi=(\Psi_1,\Psi_2)$ is obtained from
+$f$ by replacing $\iota^+$ by $\Amp(\Sh(\mathcal E_\iota))$, $\iota^-$ by
+$\Amp(\overline{\Sh(\mathcal E_\iota)})$, and $\vee,\wedge$ by the operations above.
+
+\subsection{Output}
+
+Finally $R(G)=(R_1(G),R_2(G))$, where $R_b(G)$ outputs the shared string $\sigma$ followed by the
+output of $\Psi_b$.

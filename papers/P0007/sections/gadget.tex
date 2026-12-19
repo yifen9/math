@@ -1,0 +1,530 @@
+\subsection{Gate formulas and gadget formulas}
+
+\begin{definition}[gate formulas]\label{def:gates}
+For variables $i,j,k$ and literals $\lambda_1,\lambda_2,\lambda_3,\lambda$ the following formulas are
+defined, each clause being the displayed sequence of three literals and the clauses being listed in
+the displayed order.
+\begin{align*}
+\fEQ(i,j;k)&=(\bar i\vee j\vee k)(\bar i\vee j\vee\bar k)(i\vee\bar j\vee k)(i\vee\bar j\vee\bar k),\\
+\fXOR(i,j;k)&=(i\vee j\vee\bar k)(i\vee\bar j\vee k)(\bar i\vee j\vee k)(\bar i\vee\bar j\vee\bar k),\\
+\fMAJ(k;\lambda_1,\lambda_2,\lambda_3)&=(\bar\lambda_1\vee\bar\lambda_2\vee k)(\lambda_1\vee\lambda_2\vee\bar k)
+(\bar\lambda_1\vee\bar\lambda_3\vee k)(\lambda_1\vee\lambda_3\vee\bar k)(\bar\lambda_2\vee\bar\lambda_3\vee k)
+(\lambda_2\vee\lambda_3\vee\bar k),\\
+\fUNIT(\lambda;i,j)&=(\lambda\vee i\vee j)(\lambda\vee i\vee\bar j)(\lambda\vee\bar i\vee
+j)(\lambda\vee\bar i\vee\bar j).
+\end{align*}
+\end{definition}
+% Lean: eqC, xorC, majC (B0003/Statements/Gadget.lean), unitC (B0003/Statements/Isolation.lean)
+
+\begin{definition}[sizes]\label{def:size}
+For $n,\ell\in\NN$ put $S(n,\ell)=1+2n+\ell+3(n\mathbin{\dot-}1)$ and $N(n,\ell)=2S(n,\ell)+1$. For
+$n\ge1$ this gives $S(n,\ell)=5n+\ell-2$ and $N(n,\ell)=10n+2\ell-3$.
+\end{definition}
+% Lean: side, gadgetSize (B0003/Statements/Gadget.lean)
+
+Throughout this subsection $n\ge1$, $F=(F_0,\dots,F_{\ell-1})$ is a formula that is exact-3 on $n$
+variables, $F_j=(\lambda_{j,0},\lambda_{j,1},\lambda_{j,2})$ with $\lambda_{j,r}=(v_{j,r},b_{j,r})$,
+$S=S(n,\ell)$ and $N=N(n,\ell)=2S+1$.
+
+\begin{definition}[side formula]\label{def:side}
+Let $o,o'\in\NN$ and $\phi\in\bitset^n$. Name the following variables, with $i<n$ in the first line
+and $i<n-1$ in the second,
+\begin{align*}
+&\mathsf r=o,\qquad \mathsf{in}_i=o+1+i,\qquad \mathsf g_j=o+1+n+j\ (j<\ell),\qquad
+\mathsf{tm}_i=o+1+n+\ell+i,\\
+&\mathsf{or}_i=o+1+2n+\ell+3i,\qquad \mathsf{an}_i=o+2+2n+\ell+3i,\qquad
+\mathsf{xr}_i=o+3+2n+\ell+3i,
+\end{align*}
+and put $\mathsf{acc}_0=\mathsf{tm}_0$ and $\mathsf{acc}_i=\mathsf{xr}_{i-1}=o+2n+\ell+3i$ for $1\le
+i\le n-1$. For a literal $\lambda=(v,b)$ with $v<n$ let $\lambda'=(o+1+v,b)$, the literal with the
+same sign on $\mathsf{in}_v$. The side formula $\Sigma^{o'}_o(\phi)$ is the concatenation, in this
+order, of the following formulas, where a variable inside $\fMAJ$ stands for its positive literal.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item For $j=0,\dots,\ell-1$, the formula $\mathrm{Cl}_j=\fMAJ(\mathsf g_j;\lambda'_{j,0},\lambda'_{j,1},
+\bar{\mathsf r})\,(\mathsf g_j\vee\lambda'_{j,2}\vee\mathsf r)\,(\bar{\mathsf g}_j\vee\bar\lambda'_{j,2}\vee
+\bar{\mathsf r})$.
+\item For $i=0,\dots,n-1$, the formula $\mathrm{Tm}_i=\fEQ(\mathsf{tm}_i,\mathsf{in}_i;o')$ if
+$\phi_i=1$ and $\mathrm{Tm}_i=\fEQ(\mathsf{tm}_i,\mathsf r;o')$ if $\phi_i=0$.
+\item For $i=0,\dots,n-2$, the formula $\mathrm{St}_i=\fMAJ(\mathsf{or}_i;\mathsf{acc}_i,
+\mathsf{tm}_{i+1},\bar{\mathsf r})\,\fMAJ(\mathsf{an}_i;\mathsf{acc}_i,\mathsf{tm}_{i+1},\mathsf r)\,
+\fMAJ(\mathsf{xr}_i;\mathsf{or}_i,\bar{\mathsf{an}}_i,\mathsf r)$.
+\end{enumerate}
+When $o'\notin[o,o+S)$, as in the gadget formulas below, the variable $o'$ occurs only as the third
+argument of $\fEQ$.
+\end{definition}
+% Lean: clauseC, termC, stepC, sideC (B0003/Statements/Gadget.lean)
+
+\begin{definition}[intended values]\label{def:val}
+For $\phi,x\in\bitset^n$ define $\val^\phi_x\colon[S]\to\bitset$ by
+\[
+\val^\phi_x(k)=\begin{cases}
+0,& k=0,\\
+x_i,& k=1+i,\ i<n,\\
+\lambda_{j,0}(x)\vee\lambda_{j,1}(x),& k=1+n+j,\ j<\ell,\\
+\phi_ix_i,& k=1+n+\ell+i,\ i<n,\\
+\pre_{i+1}(\phi,x)\vee\phi_{i+1}x_{i+1},& k=1+2n+\ell+3i,\ i<n-1,\\
+\pre_{i+1}(\phi,x)\wedge\phi_{i+1}x_{i+1},& k=2+2n+\ell+3i,\ i<n-1,\\
+\pre_{i+2}(\phi,x),& k=3+2n+\ell+3i,\ i<n-1.
+\end{cases}
+\]
+The seven ranges partition $[S]$, because $S=1+n+\ell+n+3(n-1)$.
+\end{definition}
+% Lean: sideVal (B0003/Statements/Gadget.lean)
+
+\begin{definition}[cross-masked gadget formula]\label{def:gadget}
+For $\phi,\psi\in\bitset^n$ the gadget formula $G_{\phi,\psi}$, a formula on $N=2S+1$ variables, is
+the concatenation, in this order, of
+\[
+\Sigma^{2S}_0(\psi)\;\;\Sigma^{2S}_S(\phi)\;\;\fXOR(0,S;2S)\;\;\prod_{i=0}^{n-1}\fXOR(1+i,S+1+i;2S)\;\;
+\fEQ(\mathsf{acc}^{(0)}_{n-1},2S;S)\;\;\fEQ(\mathsf{acc}^{(S)}_{n-1},2S;0),
+\]
+where $\mathsf{acc}^{(o)}_{n-1}$ is the variable $\mathsf{acc}_{n-1}$ of the side formula with offset
+$o$, and $\prod$ denotes concatenation in increasing order of $i$. The variables in $[0,S)$ form the
+left side, with mask vector $\psi$, the variables in $[S,2S)$ the right side, with mask vector $\phi$,
+and $2S$ is the link variable. For $x\in\bitset^n$ define $\lift_{\phi,\psi}(x)\in\bitset^N$ by
+\[
+\lift_{\phi,\psi}(x)_k=\begin{cases}
+\val^\psi_x(k)\oplus\ip\phi x,& k<S,\\
+\val^\phi_x(k-S)\oplus\ip\psi x,& S\le k<2S,\\
+\ip\phi x\oplus\ip\psi x,& k=2S.
+\end{cases}
+\]
+\end{definition}
+% Lean: gadget, liftN, lift (B0003/Statements/Gadget.lean)
+
+\begin{definition}[padded gadget formula]\label{def:padded}
+For $M\ge N$ and $\phi,\psi\in\bitset^n$ let
+$G^M_{\phi,\psi}=G_{\phi,\psi}\,\fEQ(2S,N;0)\,\fEQ(2S,N+1;0)\cdots\fEQ(2S,M-1;0)$, a formula on $M$
+variables, and let $\liftpad_{\phi,\psi}(x)\in\bitset^M$ be given by
+$\liftpad_{\phi,\psi}(x)_k=\lift_{\phi,\psi}(x)_k$ for $k<N$ and
+$\liftpad_{\phi,\psi}(x)_k=\lift_{\phi,\psi}(x)_{2S}$ for $N\le k<M$.
+\end{definition}
+% Lean: padded, liftPad (B0003/Statements/Padding.lean)
+
+\begin{definition}[the decoders]\label{def:decoder}
+For a formula $F$ on $n$ variables with $S=S(n,|F|)$ and $N=N(n,|F|)$ let
+\begin{align*}
+\Dec_F&=\Dec[N,\,N,\,S,\,(\phi,\psi)\mapsto G_{\phi,\psi},\,\mathrm{id}](F),\\
+\Dec^M_F&=\Dec[M,\,2N-1,\,S,\,(\phi,\psi)\mapsto G^M_{\phi,\psi},\,\cmp_{N,M}](F)\qquad(M\ge N),
+\end{align*}
+where the clipped compression $\cmp_{N,M}\colon\bitset^M\to\bitset^{2N-1}$ is defined by
+$\cmp_{N,M}(y)_j=y_j$ for $j<N-1$ and, for $N-1\le j<2N-1$, by $\cmp_{N,M}(y)_j=1$ if
+$j-(N-1)<\bigl\lfloor\tfrac{N-\clip_N(\link(y))}2\bigr\rfloor$ and $\cmp_{N,M}(y)_j=0$ otherwise. Here
+$\link(y)=\sgn(y_{N-1})+\sum_{i<M-N}\sgn(y_{N+i})$ and $\clip_N(\varrho)=\max(-N,\min(N,\varrho))$.
+\end{definition}
+% Lean: decoder (B0003/Statements/Decoder.lean), clip, linkSum, clipCompress, paddedDecoder (B0003/Statements/Padding.lean)
+
+\begin{lemma}[gates]\label{lem:gates}
+Let $a\colon\NN\to\bitset$. The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The assignment $a$ satisfies $\fEQ(i,j;k)$ if and only if $a_i=a_j$.
+\item The assignment $a$ satisfies $\fXOR(i,j;k)$ if and only if $a_k=a_i\oplus a_j$.
+\item The assignment $a$ satisfies $\fMAJ(k;\lambda_1,\lambda_2,\lambda_3)$ if and only if
+$a_k=\maj(\lambda_1(a),\lambda_2(a),\lambda_3(a))$.
+\item The assignment $a$ satisfies $\fUNIT(\lambda;i,j)$ if and only if $\lambda(a)=1$.
+\item For bits $b_1,b_2,\mu$, $\maj(b_1\oplus\mu,b_2\oplus\mu,1\oplus\mu)=(b_1\vee
+b_2)\oplus\mu$, $\maj(b_1\oplus\mu,b_2\oplus\mu,\mu)=(b_1\wedge b_2)\oplus\mu$ and
+$\maj((b_1\vee b_2)\oplus\mu,1\oplus(b_1\wedge b_2)\oplus\mu,\mu)=(b_1\oplus
+b_2)\oplus\mu$.
+\item If $a_v=b_1\oplus\mu$, then the literal $(v,b)$ has value $[b_1=b]\oplus\mu$.
+\end{enumerate}
+\end{lemma}
+% Lean: holds_eqC, holds_xorC, holds_majC, maj_or, maj_and, maj_xor, litVal_mask (B0003/Gadget/Gates.lean), holds_unitC (B0003/Isolation/Compile.lean)
+
+\begin{proof}
+For (a), the first two clauses together say that $a_i=1$ implies $a_j=1$, whatever $a_k$ is, and
+the last two give the converse. For (b), the four clauses exclude exactly the four triples
+$(a_i,a_j,a_k)$ with $a_k\ne a_i\oplus a_j$, namely $(0,0,1)$, $(0,1,0)$, $(1,0,0)$ and $(1,1,1)$. For
+(c), with $\ell_\alpha=\lambda_\alpha(a)$, the clauses $(\bar\lambda_\alpha\vee\bar\lambda_{\alpha'}\vee k)$
+say that $\ell_\alpha\ell_{\alpha'}$ implies $a_k$, so $\maj(\ell_1,\ell_2,\ell_3)$ implies $a_k$, and
+the clauses $(\lambda_\alpha\vee\lambda_{\alpha'}\vee\bar k)$ say that $a_k$ implies
+$(\ell_1\vee\ell_2)(\ell_1\vee\ell_3)(\ell_2\vee\ell_3)=\maj(\ell_1,\ell_2,\ell_3)$. For (d), if
+$\lambda(a)=0$ the four clauses reduce to the four sign patterns on $(i,j)$, one of which is false.
+Parts (e) and (f) are checked on all eight cases of the bits involved. For (e) with $\mu=0$ they read
+$\maj(b_1,b_2,1)=b_1\vee b_2$, $\maj(b_1,b_2,0)=b_1\wedge b_2$ and
+$\maj(b_1\vee b_2,\overline{b_1\wedge b_2},0)=b_1\oplus b_2$, and the case $\mu=1$
+follows from the self-duality of the majority.
+\end{proof}
+
+\begin{lemma}\label{lem:valacc}
+For $\phi,x\in\bitset^n$ and $i\le n-1$ we have $\val^\phi_x(\mathsf{acc}_i-o)=\pre_{i+1}(\phi,x)$,
+and in particular $\val^\phi_x(\mathsf{acc}_{n-1}-o)=\ip\phi x$.
+\end{lemma}
+% Lean: sideVal_acc (B0003/Gadget/Side.lean)
+
+\begin{proof}
+For $i=0$ we have $\mathsf{acc}_0-o=1+n+\ell$ and $\val^\phi_x(1+n+\ell)=\phi_0x_0=\pre_1(\phi,x)$. For
+$i\ge1$ we have $\mathsf{acc}_i-o=3+2n+\ell+3(i-1)$, where the value is $\pre_{i+1}(\phi,x)$.
+\end{proof}
+
+\begin{lemma}[side soundness]\label{lem:sidesound}
+Let $n\ge1$, let $F$ be exact-3 on $n$ variables with a solution $x$, and let $\phi\in\bitset^n$,
+$o,o'\in\NN$, $\mu\in\bitset$ and $a\colon\NN\to\bitset$ with $a_{o+k}=\val^\phi_x(k)\oplus\mu$ for all
+$k<S$. Then $a$ satisfies $\Sigma^{o'}_o(\phi)$.
+\end{lemma}
+% Lean: side_sound (B0003/Gadget/Lift.lean)
+
+\begin{proof}
+For the clause blocks, $a_{o+1+v}=x_v\oplus\mu$, so \cref{lem:gates}(f) gives
+$\lambda'_{j,r}(a)=\lambda_{j,r}(x)\oplus\mu$. As $a_{\mathsf r}=\mu$, \cref{lem:gates}(c) and (e) show
+that $\fMAJ(\mathsf g_j;\dots)$ holds if and only if
+$a_{\mathsf g_j}=(\lambda_{j,0}(x)\vee\lambda_{j,1}(x))\oplus\mu$, which is the hypothesis. If $\mu=0$,
+the clause $(\mathsf g_j\vee\lambda'_{j,2}\vee\mathsf r)$ reads
+$\lambda_{j,0}(x)\vee\lambda_{j,1}(x)\vee\lambda_{j,2}(x)$, which is true because $x$ satisfies $F_j$,
+and $(\bar{\mathsf g}_j\vee\bar\lambda'_{j,2}\vee\bar{\mathsf r})$ holds by $\bar{\mathsf r}$. If
+$\mu=1$, the first holds by $\mathsf r$, and the second reads
+$(\lambda_{j,0}(x)\vee\lambda_{j,1}(x))\vee\lambda_{j,2}(x)$, which is again true. For the term
+blocks, $a_{\mathsf{tm}_i}=\phi_ix_i\oplus\mu$, which equals $a_{\mathsf{in}_i}=x_i\oplus\mu$ if
+$\phi_i=1$ and $a_{\mathsf r}=\mu$ if $\phi_i=0$, and \cref{lem:gates}(a) applies. For the step blocks,
+with $b_1=\pre_{i+1}(\phi,x)$ and $b_2=\phi_{i+1}x_{i+1}$, \cref{lem:valacc} gives
+$a_{\mathsf{acc}_i}=b_1\oplus\mu$, and $a_{\mathsf{tm}_{i+1}}=b_2\oplus\mu$. By
+\cref{lem:gates}(c) and (e) the three formulas $\fMAJ$ of $\mathrm{St}_i$ hold if and only if
+$a_{\mathsf{or}_i}=(b_1\vee b_2)\oplus\mu$, $a_{\mathsf{an}_i}=(b_1\wedge b_2)\oplus\mu$ and
+$a_{\mathsf{xr}_i}=(b_1\oplus b_2)\oplus\mu=\pre_{i+2}(\phi,x)\oplus\mu$, which are the
+hypotheses.
+\end{proof}
+
+\begin{lemma}[side completeness]\label{lem:sidecomplete}
+Let $F$ be exact-3 on $n$ variables, $\phi\in\bitset^n$ and $o,o'\in\NN$, and let
+$a\colon\NN\to\bitset$ satisfy $\Sigma^{o'}_o(\phi)$. Define $x\in\bitset^n$ by $x_i=a_{o+1+i}\oplus
+a_o$. Then $x$ is a solution of $F$ and $a_{o+k}=\val^\phi_x(k)\oplus a_o$ for all $k<S$.
+\end{lemma}
+% Lean: side_complete (B0003/Gadget/Lift.lean), side_cases (B0003/Gadget/Side.lean)
+
+\begin{proof}
+Let $\mu=a_o$, so that $a_{\mathsf{in}_i}=x_i\oplus\mu$. The computation in the proof of
+\cref{lem:sidesound} shows that $\mathrm{Cl}_j$ holds if and only if
+$a_{\mathsf g_j}=(\lambda_{j,0}(x)\vee\lambda_{j,1}(x))\oplus\mu$ and $x$ satisfies $F_j$. So $x$
+satisfies every clause of $F$, and the values at the variables $\mathsf g_j$ are as claimed. The
+formula $\mathrm{Tm}_i$ gives $a_{\mathsf{tm}_i}=\phi_ix_i\oplus\mu$ by \cref{lem:gates}(a). Next,
+$a_{\mathsf{acc}_i}=\pre_{i+1}(\phi,x)\oplus\mu$ for $i\le n-1$ by induction on $i$. For $i=0$ this
+is the value at $\mathsf{tm}_0$, and for the step $\mathrm{St}_i$ together with \cref{lem:gates}(c)
+and (e) yields $a_{\mathsf{or}_i}=(b_1\vee b_2)\oplus\mu$,
+$a_{\mathsf{an}_i}=(b_1\wedge b_2)\oplus\mu$ and $a_{\mathsf{xr}_i}=\pre_{i+2}(\phi,x)\oplus\mu$,
+with $b_1,b_2$ as before, and $\mathsf{xr}_i=\mathsf{acc}_{i+1}$. Together with
+$a_o=0\oplus\mu$ these cover all seven ranges of \cref{def:val}.
+\end{proof}
+
+\begin{theorem}[cross-masked gadget]\label{thm:gadget}
+Let $n\ge1$, let $F$ be exact-3 on $n$ variables with $\ell=|F|$, let $S=S(n,\ell)$ and $N=N(n,\ell)$,
+and let $\phi,\psi\in\bitset^n$. The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The number $N$ equals $10n+2\ell-3$ and is odd.
+\item The formula $G_{\phi,\psi}$ is exact-3 on $N$ variables.
+\item The formula $G_{\phi,\psi}$ has $48n+16\ell-24$ clauses.
+\item If $x$ is a solution of $F$ on $n$ variables, then $\lift_{\phi,\psi}(x)$ is a solution of
+$G_{\phi,\psi}$ on $N$ variables.
+\item Every solution $z$ of $G_{\phi,\psi}$ on $N$ variables equals $\lift_{\phi,\psi}(x)$ for some
+solution $x$ of $F$.
+\item The lifted word satisfies $\lift_{\phi,\psi}(x)_{1+i}\oplus\lift_{\phi,\psi}(x)_0=x_i$ for all $x$ and $i<n$.
+\item The lifted word satisfies $\lift_{\phi,\psi}(x)_j=\ip\phi x\oplus\lift_{0,\psi}(x)_j$ for $j<S$ and for $j=2S$.
+\item The lifted word satisfies $\lift_{\phi,\psi}(x)_j=\ip\psi x\oplus\lift_{\phi,0}(x)_j$ for $S\le j<2S$.
+\item The lifted word satisfies $\lift_{\phi,\psi}(x)_{2S}=\ip\phi x\oplus\ip\psi x$.
+\end{enumerate}
+In particular, if $x$ is the unique solution of $F$ on $n$ variables, then $\lift_{\phi,\psi}(x)$ is
+the unique solution of $G_{\phi,\psi}$ on $N$ variables.
+\end{theorem}
+% Lean: CrossGadget (B0003/Statements/Gadget.lean), CrossGadget_holds (B0003/Verify.lean), crossGadget, gadget_sound, gadget_complete (B0003/Gadget/Main.lean), exact3_gadget, gadget_length (B0003/Gadget/Shape.lean)
+
+\begin{proof}
+Part (a) follows from $S=5n+\ell-2$ and $N=2S+1$.
+
+For (b), in $\Sigma^{o'}_o(\phi)$ all variables other than $o'$ lie in $[o,o+S)$, the largest being
+$\mathsf{xr}_{n-2}=o+S-1$, or $\mathsf{tm}_{n-1}=o+S-1$ if $n=1$. In each clause the three variables
+are distinct. In $\mathrm{Cl}_j$ the variables $\mathsf{in}_{v_{j,0}},\mathsf{in}_{v_{j,1}},
+\mathsf{in}_{v_{j,2}}$ are distinct because $F_j$ has distinct variables, and $\mathsf
+r<\mathsf{in}_v\le o+n<\mathsf g_j$. In $\mathrm{Tm}_i$ we have $\mathsf r<\mathsf{in}_i<\mathsf{tm}_i
+<o+S\le o'$. In $\mathrm{St}_i$ we have $\mathsf r<\mathsf{tm}_{i+1}<\mathsf{or}_i<\mathsf{an}_i<
+\mathsf{xr}_i$ and $\mathsf r<\mathsf{acc}_i<\mathsf{or}_i$, and $\mathsf{acc}_i\ne\mathsf{tm}_{i+1}$,
+since for $i=0$ these are $\mathsf{tm}_0\ne\mathsf{tm}_1$ and for $i\ge1$ one has $n\ge i+2$ and
+$\mathsf{acc}_i-\mathsf{tm}_{i+1}=n+2i-2>0$. For the left side $o=0$ and $o'=2S\ge S$, and for the
+right side $o=S$ and $o'=2S$. In $\fXOR(0,S;2S)$ the variables are distinct since $S\ge1$, and in
+$\fXOR(1+i,S+1+i;2S)$ we have $1+i<S+1+i\le S+n<2S$ since $S>n$. Finally
+$\mathsf{acc}^{(0)}_{n-1}<S<2S$ and $0<S\le\mathsf{acc}^{(S)}_{n-1}<2S$. All variables are smaller
+than $N$.
+
+For (c), $\mathrm{Cl}_j$ has $8$ clauses, $\mathrm{Tm}_i$ has $4$ and $\mathrm{St}_i$ has $18$, so a
+side formula has $8\ell+4n+18(n-1)$ clauses. Hence
+$|G_{\phi,\psi}|=2(8\ell+4n+18(n-1))+4+4n+4+4=16\ell+48n-24$.
+
+For (d), let $z=\lift_{\phi,\psi}(x)$. \Cref{lem:sidesound} with $o=0$, $\psi$ and $\mu=\ip\phi x$, and
+with $o=S$, $\phi$ and $\mu=\ip\psi x$, shows that $\hat z$ satisfies both side formulas. Since
+$\val(0)=0$, we have $z_0=\ip\phi x$ and $z_S=\ip\psi x$, so $\fXOR(0,S;2S)$ holds, and
+$z_{1+i}\oplus z_{S+1+i}=(x_i\oplus\ip\phi x)\oplus(x_i\oplus\ip\psi x)=z_{2S}$ gives the other
+formulas $\fXOR$. By \cref{lem:valacc}, $z_{\mathsf{acc}^{(0)}_{n-1}}=\ip\psi x\oplus\ip\phi
+x=z_{2S}$ and $z_{\mathsf{acc}^{(S)}_{n-1}}=\ip\phi x\oplus\ip\psi x=z_{2S}$, so both formulas $\fEQ$
+hold.
+
+For (e), let $a=\hat z$ satisfy $G_{\phi,\psi}$ and put $x_i=a_{1+i}\oplus a_0$. \Cref{lem:sidecomplete}
+for the left side shows that $x$ solves $F$ and $a_k=\val^\psi_x(k)\oplus a_0$ for $k<S$. The formulas
+$\fXOR$ give $a_{2S}=a_0\oplus a_S$ and $a_{2S}=a_{1+i}\oplus a_{S+1+i}$, hence $a_{S+1+i}\oplus
+a_S=a_{1+i}\oplus a_0=x_i$, so \cref{lem:sidecomplete} for the right side, with the same $x$, gives
+$a_{S+k}=\val^\phi_x(k)\oplus a_S$ for $k<S$. The first formula $\fEQ$ and \cref{lem:valacc} give
+$\ip\psi x\oplus a_0=a_{2S}=a_0\oplus a_S$, so $a_S=\ip\psi x$, and the second gives $\ip\phi x\oplus
+a_S=a_0\oplus a_S$, so $a_0=\ip\phi x$. Substituting, $z=\lift_{\phi,\psi}(x)$.
+
+For (f), $\lift_{\phi,\psi}(x)_{1+i}=x_i\oplus\ip\phi x$ and $\lift_{\phi,\psi}(x)_0=\ip\phi x$.
+Parts (g) to (i) follow from \cref{def:gadget} and $\ip0x=0$. For $j<S$ both sides of (g) equal
+$\val^\psi_x(j)\oplus\ip\phi x$, for $j=2S$ both equal $\ip\phi x\oplus\ip\psi x$, and for $S\le j<2S$
+both sides of (h) equal $\val^\phi_x(j-S)\oplus\ip\psi x$.
+
+For the last assertion, $\lift_{\phi,\psi}(x)$ is a solution by (d). If $z$ is a solution, then
+$z=\lift_{\phi,\psi}(x')$ with $x'$ a solution of $F$ by (e), so $x'=x$.
+\end{proof}
+
+\subsection{Proof of the decoding theorem}
+
+\begin{proof}[Proof of \cref{thm:decoder}]
+Let $S=S(n,|F|)$ and $N=N(n,|F|)=2S+1\ge1$. Claims (i) to (iii) are \cref{prop:decoder}(a) to (c)
+with $\bar N=D=N$, the block parameter $S$, $\mathcal G(\phi,\psi)=G_{\phi,\psi}$ and
+$\cmp=\mathrm{id}$, since $n\cdot256N^4=256\,n\,N^4$.
+
+For (iv), let $x$ be the unique solution of $F$ and suppose that every exchange of the transcript is
+legal. If $n=0$ there are no rounds, and $\mathcal K_0$ consists of the empty vector, which is $x$
+and a solution of $F$, so the output is $x$. Let $n\ge1$. Take $\Xi(\phi,\psi)=\lift_{\phi,\psi}(x)$
+and let $\mathfrak G$ be the set of legal exchanges. Here $\Rblk_S=[S,2S)$ and the left block is
+$[0,S)\cup\{2S\}$, so (C1) is \cref{thm:gadget}(g) and (h). For (C2), let $(N,G_{\phi,\psi},y)$ be
+legal. By \cref{thm:gadget}, $N$ is odd, $G_{\phi,\psi}$ is exact-3 on $N$ variables, and
+$\lift_{\phi,\psi}(x)$ is its unique solution. Legality gives
+$\hd(y,\lift_{\phi,\psi}(x))\le\lfloor N/2\rfloor$, and \cref{lem:surplus} gives
+$\sum_j\sgn(y_j)\sgn(\lift_{\phi,\psi}(x)_j)\ge1$. \Cref{prop:decoder}(d) yields the output $x$.
+\end{proof}
+
+\begin{corollary}[admissible oracles]\label{cor:admissible}
+If $F$ is exact-3 on $n$ variables with unique solution $x$ and $O$ is an admissible oracle, then
+the output of $\Dec_F$ against $O$ is $x$.
+\end{corollary}
+% Lean: HalfRadiusAdmissible (B0003/Statements/Decoder.lean), HalfRadiusAdmissible_holds (B0003/Verify.lean), halfRadiusAdmissible (B0003/TheoremA.lean)
+
+\begin{proof}
+Every exchange of the transcript has the form $(N,G,O(\mathfrak h;N,G))$ and is therefore legal, so
+\cref{thm:decoder}(iv) applies.
+\end{proof}
+
+\subsection{Padding}
+
+\begin{lemma}[padded gadget]\label{lem:padded}
+Let $n\ge1$, let $F$ be exact-3 on $n$ variables, $N=N(n,|F|)$, $M\ge N$ and
+$\phi,\psi\in\bitset^n$. Then $G^M_{\phi,\psi}$ is exact-3 on $M$ variables, $\liftpad_{\phi,\psi}(x)$
+is a solution of $G^M_{\phi,\psi}$ on $M$ variables for every solution $x$ of $F$, every solution of
+$G^M_{\phi,\psi}$ on $M$ variables equals $\liftpad_{\phi,\psi}(x)$ for some solution $x$ of $F$, and
+$\liftpad_{\phi,\psi}$ is injective. In particular, if $x$ is the unique solution of $F$, then
+$\liftpad_{\phi,\psi}(x)$ is the unique solution of $G^M_{\phi,\psi}$ on $M$ variables.
+\end{lemma}
+% Lean: PaddedGadget (B0003/Statements/Padding.lean), paddedGadget (B0003/Padding/Main.lean)
+
+\begin{proof}
+The formula $G_{\phi,\psi}$ is exact-3 on $N\le M$ variables, and in $\fEQ(2S,N+i;0)$ we have
+$0<2S<N+i<M$. Let $z=\liftpad_{\phi,\psi}(x)$. On the variables of $G_{\phi,\psi}$, all smaller than
+$N$, the extension $\hat z$ agrees with $\lift_{\phi,\psi}(x)$, so $G_{\phi,\psi}$ is satisfied by
+\cref{thm:gadget}(d), and $z_{N+i}=\lift_{\phi,\psi}(x)_{2S}=z_{2S}$ gives the padding clauses by
+\cref{lem:gates}(a). Conversely, let $z$ be a solution and $z'=(z_0,\dots,z_{N-1})$. Then $\hat z'$
+agrees with $\hat z$ on all variables of $G_{\phi,\psi}$, so $z'$ solves $G_{\phi,\psi}$ on $N$ variables
+and $z'=\lift_{\phi,\psi}(x)$ for a solution $x$ of $F$ by \cref{thm:gadget}(e). The padding clauses
+give $z_{N+i}=z_{2S}=\lift_{\phi,\psi}(x)_{2S}$, so $z=\liftpad_{\phi,\psi}(x)$. Injectivity follows
+from \cref{thm:gadget}(f), as the coordinates $0$ and $1+i$ are smaller than $N$. The last assertion
+combines these facts.
+\end{proof}
+
+\begin{lemma}[clipped surplus]\label{lem:clip}
+Let $N\le M$ be odd and let $y,z\in\bitset^M$ satisfy $z_{N+i}=z_{N-1}$ for all $i<M-N$ and
+$\hd(y,z)\le\lfloor M/2\rfloor$. Then
+\[
+\sum_{j<2N-1}\sgn(\cmp_{N,M}(y)_j)\,\sgn\bigl(z_{\min(j,N-1)}\bigr)\ge1.
+\]
+\end{lemma}
+% Lean: ClipSurplus (B0003/Statements/Padding.lean), clipSurplus, clip_odd, clip_sign (B0003/Padding/Clip.lean)
+
+\begin{proof}
+Let $A_0=\sum_{j<N-1}\sgn(y_j)\sgn(z_j)$, so $|A_0|\le N-1$, and let $\varrho=\link(y)$,
+$\bar\varrho=\clip_N(\varrho)$ and $\varsigma=\sgn(z_{N-1})$. By \cref{lem:surplus} for $M$, and since
+$\sgn(z_{N+i})=\varsigma$,
+\[
+1\le\sum_{j<M}\sgn(y_j)\sgn(z_j)=A_0+\varsigma\sgn(y_{N-1})+\sum_{i<M-N}\varsigma\,\sgn(y_{N+i})
+=A_0+\varsigma\varrho.
+\]
+The number $\varrho$ is a sum of $M-N+1$ signs and $M-N$ is even, so $\varrho$ is odd. Hence
+$\bar\varrho\in\{\varrho,N,-N\}$ is odd and $-N\le\bar\varrho\le N$, so $(N-\bar\varrho)/2$ is an integer
+between $0$ and $N$, and the floor in \cref{def:decoder} is exact. The coordinates $j=N-1+i$ with
+$i<N$ of $\cmp_{N,M}(y)$ are $1$ exactly for $i<(N-\bar\varrho)/2$, so
+$\sum_{i<N}\sgn(\cmp_{N,M}(y)_{N-1+i})=\bar\varrho$. Therefore the left-hand side of the claim equals
+$A_0+\varsigma\bar\varrho$, and it remains to show $1\le A_0+\varsigma\bar\varrho$. If
+$|\varrho|\le N$ then $\bar\varrho=\varrho$. If $\varrho>N$ then $\bar\varrho=N$, and for $\varsigma=1$
+we get $A_0+N\ge-(N-1)+N=1$, while for $\varsigma=-1$ we get $A_0-N\ge A_0-\varrho\ge1$.
+If $\varrho<-N$ then $\bar\varrho=-N$, and for $\varsigma=1$ we get
+$A_0-N\ge A_0+\varrho\ge1$, while for $\varsigma=-1$ we get $A_0+N\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:padded}]
+Let $S=S(n,|F|)$ and $N=2S+1$, so that $D=2N-1\ge1$. Claims (i) to (iii) are
+\cref{prop:decoder}(a) to (c) for $\Dec^M_F$, with $n\cdot256(2N-1)^4=256\,n\,(2N-1)^4$. For (iv), let
+$x$ be the unique solution of $F$ and suppose that all exchanges are legal. The case $n=0$ is as in
+the proof of \cref{thm:decoder}. Let $n\ge1$ and define, for $j<2N-1$,
+\[
+\Xi(\phi,\psi)_j=\lift_{\phi,\psi}(x)_{\min(j,N-1)} .
+\]
+Recall that $N-1=2S$ and $\Rblk_S=[S,2S)$. For $j<S$ and for $j\ge2S$, where
+$\min(j,N-1)\in[0,S)\cup\{2S\}$, \cref{thm:gadget}(g) gives $\Xi(\phi,\psi)_j=\ip\phi
+x\oplus\Xi(0,\psi)_j$, and for $S\le j<2S$ \cref{thm:gadget}(h) gives $\Xi(\phi,\psi)_j=\ip\psi
+x\oplus\Xi(\phi,0)_j$. So (C1) holds. For (C2), let $(M,G^M_{\phi,\psi},y)$ be legal and
+$z=\liftpad_{\phi,\psi}(x)$. By \cref{lem:padded}, $G^M_{\phi,\psi}$ is exact-3 on $M$ variables with
+unique solution $z$, and $M$ is odd, so $\hd(y,z)\le\lfloor M/2\rfloor$. Moreover
+$z_{N+i}=\lift_{\phi,\psi}(x)_{2S}=z_{N-1}$, and
+$z_{\min(j,N-1)}=\lift_{\phi,\psi}(x)_{\min(j,N-1)}=\Xi(\phi,\psi)_j$ since $\min(j,N-1)<N$.
+\Cref{lem:clip}, with $N$ odd by \cref{thm:gadget}(a), gives
+$\sum_j\sgn(\cmp_{N,M}(y)_j)\sgn(\Xi(\phi,\psi)_j)\ge1$. \Cref{prop:decoder}(d) with $\mathfrak G$ the
+set of legal exchanges yields the output $x$.
+\end{proof}
+
+\subsection{Isolation}
+
+\begin{definition}[linear tests and compiled formulas]\label{def:tests}
+A linear test on $\bitset^n$ is a pair $(\alpha,b)\in\bitset^n\times\bitset$, satisfied by $x$ if
+$\ip\alpha x=b$. A test list $E=((\alpha^0,b^0),\dots,(\alpha^{|E|-1},b^{|E|-1}))$ is satisfied by $x$ if
+$x$ satisfies every entry. For a formula $F$, the list $E$ isolates the solution $x$ of $F$ on $n$
+variables if $x$ satisfies $E$ and every solution of $F$ on $n$ variables that satisfies $E$ equals
+$x$. For $n\ge2$ the compiled formula $\Comp(F,E)$ on $n_E=n+|E|(n+1)$ variables is
+$F\,\mathrm{Ch}_0\cdots\mathrm{Ch}_{|E|-1}$, where, with $o_k=n+k(n+1)$,
+\[
+\mathrm{Ch}_k=\fUNIT(\bar o_k;0,1)\;\mathrm{Lk}_{k,0}\cdots\mathrm{Lk}_{k,n-1}\;
+\fUNIT((o_k+n,b^k);0,1),
+\]
+\[
+\mathrm{Lk}_{k,j}=\begin{cases}\fXOR(o_k+j,\,j;\,o_k+j+1),& \alpha^k_j=1,\\
+\fEQ(o_k+j+1,\,o_k+j;\,0),& \alpha^k_j=0.\end{cases}
+\]
+For $z\in\bitset^{n''}$ with $n''\ge n$ write $z_{[n]}=(z_0,\dots,z_{n-1})\in\bitset^n$.
+\end{definition}
+% Lean: chainC, compileTests, Satisfies (B0003/Statements/Isolation.lean)
+
+\begin{definition}[isolation run]\label{def:isorun}
+For $n\ge2$, a formula $F$ and a sequence $\mathfrak E=(E^1,\dots,E^{|\mathfrak E|})$ of test lists,
+$\IsoRun_F(\mathfrak E)$ is the query algorithm that, for $i=1,\dots,|\mathfrak E|$ in turn, runs
+$\Dec_{\Comp(F,E^i)}$, the decoder for the formula $\Comp(F,E^i)$ on $n+|E^i|(n+1)$ variables. If this
+returns some $z$ and $z_{[n]}$ is a solution of $F$ on $n$ variables, it returns $z_{[n]}$, and
+otherwise it proceeds to $i+1$. If all test lists have been processed without returning, it returns
+$\nil$.
+\end{definition}
+% Lean: isolateRun (B0003/Statements/Isolation.lean)
+
+\begin{definition}[field tests]\label{def:fieldtests}
+Let $K$ be a finite field, $m\in\NN$, and $\coord\colon K\to\bitset^m$ a map. For $a,a'\in K$ let $E_{a,a'}$ be the test
+list $\bigl((\alpha^{a,k},\coord(a')_k)\bigr)_{k=0,\dots,m-1}$, where $\alpha^{a,k}_i=\coord(a^i)_k$
+for $i\in[n]$ and $a^0=1$. For a list $(a_1,\dots,a_{L_K})$ of elements of $K$ the field test sequence
+is $(E_{a_1,a_1},E_{a_1,a_2},\dots,E_{a_1,a_{L_K}},E_{a_2,a_1},\dots,E_{a_{L_K},a_{L_K}})$, of length
+$L_K^2$.
+\end{definition}
+% Lean: fieldTests (B0003/Statements/Isolation.lean)
+
+\begin{lemma}[compiled tests]\label{lem:compiled}
+Let $n\ge2$, let $F$ be exact-3 on $n$ variables, $E$ a test list and $n_E=n+|E|(n+1)$. The
+following hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $\Comp(F,E)$ is exact-3 on $n_E$ variables.
+\item The formula $\Comp(F,E)$ has $|F|+|E|(4n+8)$ clauses.
+\item If $z$ is a solution of $\Comp(F,E)$ on $n_E$ variables, then $z_{[n]}$ is a solution of $F$
+that satisfies $E$.
+\item If $x$ is a solution of $F$ that satisfies $E$, then the vector $\tilde x\in\bitset^{n_E}$ with
+$\tilde x_i=x_i$ for $i<n$ and $\tilde x_{o_k+j}=\pre_j(\alpha^k,x)$ for $k<|E|$ and $j\le n$ is a
+solution of $\Comp(F,E)$ with $\tilde x_{[n]}=x$.
+\item Two solutions $z,z'$ of $\Comp(F,E)$ with $z_{[n]}=z'_{[n]}$ are equal.
+\end{enumerate}
+Consequently, if $E$ isolates the solution $x$ of $F$, then $\tilde x$ is the unique solution of
+$\Comp(F,E)$ on $n_E$ variables.
+\end{lemma}
+% Lean: CompiledTests (B0003/Statements/Isolation.lean), CompiledTests_holds (B0003/Verify.lean), compiledTests (B0003/Isolation/Main.lean), compile_exact3, compile_length, compile_unique (B0003/Isolation/Run.lean), holds_chainC, chain_vals, compile_sound, compile_complete (B0003/Isolation/Compile.lean)
+
+\begin{proof}
+The variables $o_k+j$ with $k<|E|$ and $j\le n$ enumerate $[n,n_E)$ bijectively. For (i), the clauses
+of $F$ use variables smaller than $n$. In $\mathrm{Ch}_k$ the formulas $\fUNIT$ use $o_k$, or
+$o_k+n$, together with $0$ and $1$, which are distinct since $o_k\ge n\ge2$. The formulas
+$\fXOR(o_k+j,j;o_k+j+1)$ and $\fEQ(o_k+j+1,o_k+j;0)$ use distinct variables because $j<n\le o_k$ and
+$0<o_k$, and $o_k+n<n+(k+1)(n+1)\le n_E$. For (ii), each $\mathrm{Ch}_k$ has $4+4n+4$ clauses. For
+the rest, by \cref{lem:gates}, $a$ satisfies $\mathrm{Ch}_k$ if and only if $a_{o_k}=0$,
+$a_{o_k+j+1}=a_{o_k+j}\oplus\alpha^k_ja_j$ for $j<n$, and $a_{o_k+n}=b^k$. By induction on $j$ the
+first two conditions are equivalent to $a_{o_k+j}=\pre_j(\alpha^k,(a_0,\dots,a_{n-1}))$ for all $j\le
+n$, and then the third reads $\ip{\alpha^k}{(a_0,\dots,a_{n-1})}=b^k$. Part (iii) follows, since $F$
+is part of $\Comp(F,E)$. For (iv), $\tilde x$ satisfies $F$ and every $\mathrm{Ch}_k$ by this
+characterisation. For (v), $z$ and $z'$ are determined on $[n,n_E)$ by their first $n$ coordinates.
+For the consequence, $\tilde x$ is a solution by (iv), and any solution $z$ has $z_{[n]}$ a solution
+of $F$ that satisfies $E$ by (iii), so $z_{[n]}=x=\tilde x_{[n]}$, and $z=\tilde x$ by (v).
+\end{proof}
+
+\begin{lemma}[isolation run]\label{lem:isorun}
+Let $n\ge2$, let $F$ be exact-3 on $n$ variables, let $\mathfrak E=(E^1,\dots,E^{|\mathfrak E|})$ be
+test lists, and put $n_i=n+|E^i|(n+1)$ and $N_i=N(n_i,|F|+|E^i|(4n+8))$. For every oracle the
+following hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The algorithm $\IsoRun_F(\mathfrak E)$ makes at most $\sum_{i=1}^{|\mathfrak E|}256\,n_i\,N_i^4$ queries.
+\item If the output is $y\ne\nil$, then $y$ is a solution of $F$.
+\item If some $E^i$ isolates a solution of $F$ and every exchange of the transcript is legal, then the
+output is not $\nil$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsolationDecoder (B0003/Statements/Isolation.lean), IsolationDecoder_holds (B0003/Verify.lean), isolationDecoder (B0003/Isolation/Main.lean), isolate_spec (B0003/Isolation/Run.lean)
+
+\begin{proof}
+We prove, by induction on $|\mathfrak E|$, the three claims for runs from an arbitrary history
+$\mathfrak h$, with transcript $\mathfrak h\cdot\mathfrak e$ and the bound in (i) for $|\mathfrak e|$.
+For the empty sequence the output is $\nil$ and $\mathfrak e$ is empty, and the hypothesis of (iii)
+cannot hold. Otherwise, by \cref{lem:compiled}(i) and (ii), $\Comp(F,E^1)$ is exact-3 on $n_1$
+variables and has $|F|+|E^1|(4n+8)$ clauses. By \cref{lem:runs}(b), the run of $\Dec_{\Comp(F,E^1)}$
+from $\mathfrak h$ is $(\varrho_1,\mathfrak h\cdot\mathfrak e_1)$, where $(\varrho_1,\mathfrak e_1)$ is its
+run from $\varnothing$ against the oracle $O_{\mathfrak h}$. \Cref{thm:decoder} applies to $O_{\mathfrak
+h}$ and gives $|\mathfrak e_1|\le256\,n_1N_1^4$, that $\varrho_1\ne\nil$ is a solution of $\Comp(F,E^1)$,
+and that $\varrho_1=\tilde x$ when $\Comp(F,E^1)$ has the unique solution $\tilde x$ and $\mathfrak e_1$
+consists of legal exchanges. If $\varrho_1=z$ and $z_{[n]}$ solves $F$, the output is $z_{[n]}$ and the
+transcript is $\mathfrak h\cdot\mathfrak e_1$, so (i) to (iii) hold. Otherwise the algorithm
+continues with $(E^2,\dots,E^{|\mathfrak E|})$ from the history $\mathfrak h\cdot\mathfrak e_1$, and the
+induction hypothesis gives (i), adding $|\mathfrak e_1|$, and (ii). For (iii), if the isolating list
+is among $E^2,\dots,E^{|\mathfrak E|}$, the induction hypothesis applies, the transcript being the full
+transcript. If $E^1$ isolates a solution $x$, then by \cref{lem:compiled} the formula $\Comp(F,E^1)$
+has the unique solution $\tilde x$. The exchanges of $\mathfrak e_1$ belong to the full transcript and
+are legal, so $\varrho_1=\tilde x$, and $\tilde x_{[n]}=x$ solves $F$, which contradicts the case
+assumption. Hence this case does not occur.
+\end{proof}
+
+\begin{lemma}[field isolation]\label{lem:field}
+Let $K$ be a finite field, $n,m,\nu\in\NN$, $(a_1,\dots,a_{L_K})$ a list that contains every element of
+$K$, and $\coord\colon K\to\bitset^m$ injective with $\coord(a+a')=\coord(a)\oplus\coord(a')$. Assume
+$(n-1)\binom{\nu}{2}<|K|$. Then the field test sequence has $L_K^2$ entries, each a test list with $m$
+entries, and for every $\mathcal S\subseteq\bitset^n$ with $|\mathcal S|\le\nu$ and every $x\in\mathcal
+S$ some entry of the sequence is satisfied by $x$ and by no other element of $\mathcal S$.
+\end{lemma}
+% Lean: FieldIsolation (B0003/Statements/Isolation.lean), FieldIsolation_holds (B0003/Verify.lean), fieldIsolation, coord_hval, satisfies_test, collide_card, bad_card, field_separates (B0003/Isolation/Field.lean)
+
+\begin{proof}
+The counts are immediate from \cref{def:fieldtests}. From $\coord(0)=\coord(0+0)=\coord(0)\oplus
+\coord(0)$ we get $\coord(0)=0$, so $\coord$ is a homomorphism from $(K,+)$ to $(\bitset^m,\oplus)$.
+For $a\in K$ and $x\in\bitset^n$ let $H_a(x)=\sum_{i:\,x_i=1}a^i\in K$. Then
+$\coord(H_a(x))_k=\bigoplus_{i:\,x_i=1}\coord(a^i)_k=\ip{\alpha^{a,k}}x$, so $x$ satisfies $E_{a,a'}$
+if and only if $\coord(H_a(x))=\coord(a')$, which by injectivity holds if and only if $H_a(x)=a'$.
+For $x\ne x'$ the polynomial $f_{x,x'}(X)=\sum_{i<n}(x_i-x'_i)X^i\in K[X]$, with $x_i,x'_i$ read in
+$K$, has a coefficient $\pm1\ne0$ at an index $i$ with $x_i\ne x'_i$. So it is non-zero of degree at
+most $n-1$ and has at most $n-1$ roots, and $f_{x,x'}(a)=H_a(x)-H_a(x')$. Hence the set of $a\in K$
+with $H_a(x)=H_a(x')$ for some pair $x\ne x'$ in $\mathcal S$ has at most $(n-1)\binom{|\mathcal
+S|}{2}\le(n-1)\binom{\nu}{2}<|K|$ elements, and some $a$ makes $H_a$ injective on $\mathcal S$. With
+$a'=H_a(x)$, the list $E_{a,a'}$ occurs in the sequence because both $a$ and $a'$ occur in the list,
+$x$ satisfies it, and any $x'\in\mathcal S$ that satisfies it has $H_a(x')=H_a(x)$, so $x'=x$.
+\end{proof}
+
+\begin{lemma}[binary fields]\label{lem:binary}
+For every $m\ge1$ there are a field $K$ with $|K|=2^m$ and an injective map
+$\coord\colon K\to\bitset^m$ with $\coord(a+a')=\coord(a)\oplus\coord(a')$.
+\end{lemma}
+% Lean: BinaryField (B0003/Statements/Isolation.lean), BinaryField_holds (B0003/Verify.lean), binaryField (B0003/Isolation/Field.lean)
+
+\begin{proof}
+Take the field with $2^m$ elements and let $\coord(a)$ be the coordinate vector of $a$ in a basis of
+this field over its prime field.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:few}]
+Since $(a_1,\dots,a_{|K|})$ lists every element of $K$ exactly once, \cref{lem:field} applies with
+$L_K=|K|$, so $\mathfrak E_K$ has $|K|^2$ entries, each with $m$ entries. In \cref{lem:isorun}
+therefore $n_i=n_E$ and $N_i=N(n_E,\ell_E)$ for every $i$, and (i) follows, with $N(n_E,\ell_E)=10n_E+2\ell_E-3$
+because $n_E\ge1$. Part (ii) is \cref{lem:isorun}(ii). For (iii), let $\mathcal S$ be the set of
+solutions of $F$ on $n$ variables, so that $1\le|\mathcal S|\le\nu$, and pick $x\in\mathcal S$.
+\Cref{lem:field} gives an entry $E$ of $\mathfrak E_K$ satisfied by $x$ and by no other solution, so
+$E$ isolates $x$, and \cref{lem:isorun}(iii) shows that the output is not $\nil$.
+\end{proof}

@@ -1,0 +1,174 @@
+The development is written in Lean~4 with Mathlib, batch \texttt{B0016} with Lean version 4.36.0 and Mathlib at commit
+\texttt{fc4f59e5}, and batch \texttt{B0003} with Lean version 4.33.1 and Mathlib at commit
+\texttt{0df444a3}. \Cref{app:lean} identifies the Lean declarations supporting each numbered formal
+result, and several printed statements combine or specialise multiple declarations. The complexity
+consequence in \cref{cor:szk}, the promise problems of \cref{sec:sd} and the qualitative discussions
+in the remarks, among them \cref{rem:threshold,rem:queried,rem:constants}, are outside the formal
+development. The development has two parts. Both
+were produced under the author's direction, with the assistance described at the end of the paper.
+
+\subsection{The batches}
+
+The first part consists of the batches
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0016}{\texttt{B0016}} and
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0003}{\texttt{B0003}} of the repository
+\cite{clarelab2026math}, published by the author, at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{cada2849}}. Each batch is a standalone Lake
+project, and \texttt{B0016} does not import \texttt{B0003}. In the repository the results carry the
+codes R0048 (\cref{thm:main}), R0009 (\cref{thm:decoder}), R0010 (\cref{thm:few}) and R0011
+(\cref{thm:padded}), and these are the names of the theorems in the files \texttt{Verify.lean}.
+
+In batch \texttt{B0016}, the file \texttt{B0016/Statements/Basic.lean} defines formulas, solutions,
+the encodings, approximators and the predicate \texttt{PolyTimeFun}, and the file
+\texttt{B0016/Statements/Sampler.lean} defines samplers, their output distributions, the total
+variation distance and the proposition \texttt{SqrtAdvantageToSD}, which is \cref{thm:main}. The file
+\texttt{B0016/Verify.lean} proves it as \texttt{R0048} from \texttt{sqrtAdvantageToSD\_holds} and
+prints the axioms on which it depends, and no \texttt{sorry} occurs in the sources. The theorem
+\texttt{sqrtAdvantageToSD\_of} in \texttt{B0016/Main.lean} derives the statement from two
+propositions, \texttt{StagesPoly}, which collects the two polynomial-time statements for the stages
+of the reduction, and \texttt{LeavesSound}, the soundness of the leaves. Both are discharged in
+\texttt{B0016/Final.lean}. The batch contains the statements of
+\cref{sec:prelim,sec:reduction,sec:query,sec:assembly}.
+
+Part (i) of \cref{thm:main} is the proposition that some $F$ with \texttt{PolyTimeFun}~$F$
+satisfies $F(\enc G)=\enc{R_1(G),R_2(G)}$ for every $G$. Here \texttt{PolyTimeFun}~$F$ means that
+Mathlib's \texttt{Turing.TM2ComputableInPolyTime} holds for $F$ with the list encoding of the
+Booleans on input and output, which is the identity, so a machine \texttt{FinTM2} halts on input $w$
+within $q(|w|)$ steps for a fixed polynomial $q$ with $F(w)$ on its output stack. Such a machine has
+finitely many stack indices, control labels and internal states and a finite input alphabet. The
+alphabets of the work stacks need not carry a \texttt{Fintype} instance, but a fixed finite program
+pushes only finitely many distinct symbols, since each push is a function of the finite control state.
+The function $F$ is total on words and is constrained only on encodings of formulas. The claim covers
+the generation of the encoded pair and asserts no running-time bound for evaluating the oracle. Part (ii) is a
+separate conjunct, derived in the formalisation from part (i), since a polynomial-time machine writes
+polynomially many symbols. The proof has three layers.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item A small imperative language \texttt{Cmd} over finitely many registers holding natural numbers
+and lists, with emission to an output list, is compiled into a Mathlib \texttt{FinTM2} machine
+(\texttt{progTM}), which simulates a program step by step with overhead polynomial in the sizes of
+the register contents. The lemmas \texttt{prog\_poly} and \texttt{progPoly} show that a well-formed
+program whose cost on unary-encoded inputs is bounded by a polynomial computes a function with
+\texttt{PolyTimeFun}, and \texttt{PolyMap.of\_cmd} packages this for maps between serialised objects.
+Closure under composition and concatenation of outputs is \texttt{polyTimeFun\_comp},
+\texttt{comp\_run} and \texttt{polyTimeFun\_append}.
+\item Most stages are written in a first-order language of expressions \texttt{Ex} and generators
+\texttt{Gen}, with emission, concatenation, bounded loops, conditionals and local definitions, a
+denotational semantics \texttt{Gen.sem} and a compiler \texttt{Gen.comp} into \texttt{Cmd}. A generator
+is good (\texttt{Gen.Gd}) if all intermediate values and loop bounds are bounded by a polynomial in a
+bound on the inputs, and \texttt{pipe\_polyMap} shows that a pipeline of good generators, each reading
+the lists produced by the previous ones, is a polynomial-time map on encoded lists.
+\item The map is factored through a table of the leaf pairs, \texttt{tabRedG\_polyMap}, assembled
+from stage lemmas for the parameters, the normalisation and the round formulas, the leaf samplers and
+query formulas including the multiplication matrices of $\FF$ and the search for its modulus, the
+threshold shift with its comparator circuits, the Toeplitz construction, products and copies, and
+polarisation. The lemma \texttt{nest\_polyMap} handles the balanced composition along $f$,
+\texttt{close\_polyMap} the prepending of the shared coins, and \texttt{red\_polyMap} the case
+distinction on trivial inputs. The equality of the generated objects with the mathematical definitions
+is proved for each stage, and \texttt{uniform\_of\_polyMap} together with \texttt{red\_poly\_of\_tab}
+and \texttt{red\_size\_of\_tab} gives the two conjuncts for $R$.
+\end{enumerate}
+
+In batch \texttt{B0003}, the files \path{B0003/Statements/Decoder.lean},
+\path{B0003/Statements/Padding.lean} and \path{B0003/Statements/Isolation.lean} state
+\cref{thm:decoder,thm:padded,thm:few} as the propositions \texttt{HalfRadiusDecoder},
+\texttt{PaddedDecoder} and \texttt{FewSolutionDecoder}, in terms of the definitions there and in
+\texttt{B0003/Statements/Gadget.lean}. The file \texttt{B0003/Verify.lean} proves them under the names
+\texttt{R0009}, \texttt{R0011} and \texttt{R0010} from \texttt{halfRadiusDecoder},
+\texttt{paddedDecoderThm} and \texttt{fewSolutionDecoder}, proves the auxiliary propositions for
+\cref{thm:gadget}, \cref{cor:admissible} and
+\cref{lem:listbound,lem:truetag,lem:padded,lem:clip,lem:compiled,lem:isorun,lem:field,lem:binary},
+and prints the axioms on which they depend. The batch contains the
+statements of \cref{sec:decoder,sec:gadget}.
+
+\subsection{The projects of this paper}
+
+The second part consists of two Lake projects of the repository of this paper \cite{li2026math},
+one for each batch, because the batches pin different versions of Lean and Mathlib. The project
+\href{https://github.com/yifen9/math/tree/main/papers/P0007/lean}{\texttt{papers/P0007/lean}}
+requires batch \texttt{B0016} at the commit above and uses the same versions. Its file
+\texttt{P0007/Theorems.lean} derives \cref{thm:main} as \texttt{thm\_main} from \texttt{R0048}, and
+its file \texttt{P0007/Additions.lean} proves \cref{cor:sound} as \texttt{cor\_sound} from public
+declarations of the batch, namely the map \texttt{red}, its completeness \texttt{red\_yes}, its
+soundness \texttt{red\_no} for every approximator, the soundness of the leaves \texttt{leavesSound}
+and the polynomial-time statements \texttt{red\_poly\_of\_tab} and \texttt{red\_size\_of\_tab}. The
+project
+\href{https://github.com/yifen9/math/tree/main/papers/P0007/lean-decoder}{\texttt{papers/P0007/lean-decoder}}
+requires batch \texttt{B0003} at the commit above and uses its versions. Its file
+\texttt{P0007Decoder/Theorems.lean} derives \cref{thm:decoder} as \texttt{thm\_decoder} from
+\texttt{R0009}, \cref{thm:padded} as \texttt{thm\_padded} from \texttt{R0011}, and \cref{thm:few} as
+\texttt{thm\_few} from \texttt{R0010}, and its file \texttt{P0007Decoder/Additions.lean} proves
+\cref{cor:binary} as \texttt{cor\_binary} from \texttt{R0010} and \texttt{BinaryField\_holds}, with the
+list of all elements of the field. The files \texttt{P0007/Verify.lean} and
+\texttt{P0007Decoder/Verify.lean} print the axioms on which these theorems depend. All six theorems
+of the two projects, and the theorems of the batches that they use, depend only on \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\subsection{Encodings}
+
+The Lean development differs from the text in the following points.
+\begin{itemize}
+\item Literals are pairs in $\NN\times\mathrm{Bool}$, the polarity \texttt{true} meaning a positive
+literal, and clauses and formulas are lists, so order and repetitions are part of the data. Clauses
+may be empty or of any length, and $\Sat$ quantifies over maps $\NN\to\mathrm{Bool}$. Assignments on
+$N$ variables are maps $\mathrm{Fin}\,N\to\mathrm{Bool}$, evaluated through their extension by
+\texttt{false}. In \texttt{B0003} the clause block of the side formula is empty on clauses whose
+length is not $3$, which never matters under the exact-3 hypothesis.
+\item An approximator is a structure with a field \texttt{coins} of type
+$\texttt{Polynomial}\ \NN$ and an arbitrary function \texttt{out} that maps $N$, a formula and a word
+to a map $\mathrm{Fin}\,N\to\mathrm{Bool}$, and \cref{thm:main} quantifies over approximators with
+$\texttt{coins}=p$. The coin word has length exactly $p(N+|\enc H|)$, where $|\enc H|$ is the length of
+the unary encoding of $H$. The success probability is the fraction of coin words $\omega$ with
+$\hd(A(N,H,\omega),x)\le N/2$ in natural-number division, which is $\lfloor N/2\rfloor$, and the
+guarantee function is $0$ below $N_0$, which encodes the restriction $N\ge N_0$. The function
+\texttt{out} is defined on coin words of every length, whereas the text defines it on words of the
+prescribed length. The two are equivalent for the theorem, because every call has the prescribed
+length.
+\item A sampler is a list of the instructions \texttt{coin}, \texttt{const}, \texttt{nand} and
+\texttt{ask}, the last carrying a list of pairs of a clause and a selector position, together with a
+list of output positions. The output probability is defined by a recursive expectation over the
+instructions (\texttt{expect}), which equals the uniform average over the coins of a deterministic
+run. The distance sums over the union of the words of the two output lengths and equals $1$ when the
+lengths differ, and all pairs produced by $R$ have equal output lengths. The raw sampler type has no well-formedness restriction, as in \cref{def:sampler}. Internally,
+products share the prefix by dropping the prefix of the second factor and shifting its positions. The
+predicate \texttt{CoinPrefixed} requires the coin prefix and that \texttt{ask} instructions read coins
+after it, but it does not by itself establish that these coins are fresh, which the concrete leaf
+construction establishes separately. The composition lemmas \cref{lem:orand,lem:polar} carry the
+regularity hypotheses of \cref{def:regular}, as the corresponding declarations do. \Cref{lem:lhl}(ii)
+is stated for $D_0\in\NN$ with $D_0\le m_W$, as in \texttt{tvd\_toep\_ge\_of\_mass}, and the support
+estimate used in \cref{prop:edsd} is \texttt{tvd\_ge\_of\_supp}.
+\item The encodings are unary with separators. The formal map is the instance of \texttt{red} with
+the length cut-off $0$, so the trivial branch is taken exactly for the empty formula and for formulas
+that contain the empty clause, where it decides satisfiability by brute force.
+\item The Lean proof of \cref{lem:vv} is a counting argument with the same conclusion as the
+second-moment argument of the text. The exactness of the query formulas in \cref{lem:lift} is proved
+for $s\ge2$. The formal time proof establishes the existence of polynomial bounds, and the specific asymptotic
+estimates in the proof of \cref{prop:size} are not stated in Lean.
+\item In \texttt{B0003} an oracle sees the whole history, and \cref{thm:decoder,thm:padded,thm:few}
+assume legality only for the exchanges of the actual transcript. Query algorithms are an inductive
+type with the constructors \texttt{ret} and \texttt{ask}, the run returns the output and the full log,
+and the number of queries is the length of the log from the empty history. The query bounds hold for
+every oracle. Batch \texttt{B0003} formalises the adaptive decoders and their query complexity, and it
+contains no theorem on running time at the level of Turing machines.
+\item \Cref{prop:round} specialises \texttt{round\_spec}, which is stated for an arbitrary list of
+processed coordinates not containing $k$, to the list $(k-1,\dots,0)$ of the earlier coordinates,
+empty when $k=0$, the only instance that the decoder uses. The lemma \texttt{round\_spec} states the
+upper bound on the number of queries, and the exact length $(2^r)^2$ follows from
+\texttt{run\_askAll} and \texttt{length\_allVecs}. The answers of a round are stored by function update,
+and the statement that every pair is queried exactly once follows from \texttt{length\_allVecs} and
+\texttt{mem\_allVecs}. The profile of \cref{def:score} is also represented by \texttt{tag} in
+\texttt{Decoder/Round.lean}. The final uniqueness assertions of \cref{thm:gadget,lem:padded} follow
+from the formal characterisations of the solutions as lifts and are not separate conjuncts of
+\texttt{CrossGadget} and \texttt{PaddedGadget}. The list
+bound of \cref{lem:listbound} is proved over the reals. The integer division in the clipped
+compression is exact by the proof of \cref{lem:clip}.
+\item In \cref{thm:few} the field is a type with instances \texttt{Field}, \texttt{Fintype} and
+\texttt{DecidableEq}, the list of elements contains every element and is required to be free of
+repetitions, while \cref{lem:field} needs only that every element occurs. The query bound of
+\cref{thm:few} is stated in Lean with $N(n_E,\ell_E)$, and the closed form $10n_E+2\ell_E-3$ holds since
+$n_E\ge1$. The hypothesis of at least one and at most $\nu$ solutions is the existence of a solution
+together with a bound on the number of assignments in $\bitset^n$ that satisfy $F$. The conclusion of
+\cref{cor:binary}, like \texttt{cor\_binary}, supplies a field, a coordinate map and a list but does not
+assert that the map is additive and injective or that the list contains every element exactly once.
+The proof supplies witnesses with all four properties.
+\end{itemize}
+\Cref{app:lean} gives the correspondence between the numbered statements and the Lean declarations.

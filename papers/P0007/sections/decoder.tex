@@ -1,0 +1,445 @@
+\subsection{Vectors, oracles and query algorithms}
+
+For $n\in\NN$ put $[n]=\{0,1,\dots,n-1\}$. Vectors $x\in\bitset^n$ are indexed by $[n]$, and $\oplus$
+denotes addition modulo $2$, on bits and coordinatewise on vectors. For $\phi,x\in\bitset^n$ let
+$\ip\phi x=\bigoplus_{i\in[n]}\phi_ix_i$, and for $0\le k\le n$ let the prefix parity be
+$\pre_k(\phi,x)=\bigoplus_{i<k}\phi_ix_i$, so that $\pre_0(\phi,x)=0$ and
+$\pre_n(\phi,x)=\ip\phi x$. We write $\supp(v)=\{i:v_i=1\}$. For $k\in[n]$, $\upd vk$ is the vector
+that agrees with $v$ outside $k$ and has $k$-th coordinate $1$, and $e_k=\upd0k$. For $x\in\bitset^n$
+and $k\le n$, the vector $x|_{<k}$ agrees with $x$ on the coordinates $i<k$ and is $0$ on the others,
+so $x|_{<0}=0$ and $x|_{<n}=x$. The sign of a bit is $\sgn(b)=(-1)^b\in\{1,-1\}\subseteq\ZZ$, so
+$\sgn(b\oplus b')=\sgn(b)\sgn(b')$ and $\sgn(b)^2=1$. The majority of three bits is
+$\maj(b_1,b_2,b_3)=b_1b_2\vee b_1b_3\vee b_2b_3$, and truncated subtraction is written
+$n\mathbin{\dot-}1=\max(n-1,0)$.
+
+\begin{definition}[oracles and query algorithms]\label{def:oracle}
+A query is a pair $(N,G)$ of a number $N\in\NN$ and a formula $G$, and an exchange is a triple
+$(N,G,y)$ with $y\in\bitset^N$. A history is a finite sequence of exchanges, $\mathfrak h\cdot\mathfrak
+h'$ denotes concatenation and $\varnothing$ the empty history. An oracle is a map $O$ that assigns to
+every history $\mathfrak h$ and every query $(N,G)$ an answer $O(\mathfrak h;N,G)\in\bitset^N$, with no
+further condition. A query algorithm with values in a set $V$ is either $\mathsf{ret}(a)$ with $a\in V$,
+or $\mathsf{ask}(N,G;(\mathcal P_y)_{y\in\bitset^N})$ where each $\mathcal P_y$ is a query algorithm
+with values in $V$. The run of $\mathcal P$ against $O$ from the history $\mathfrak h$ is the pair
+$\mathrm{run}(\mathcal P,O,\mathfrak h)$ defined by $\mathrm{run}(\mathsf{ret}(a),O,\mathfrak
+h)=(a,\mathfrak h)$ and
+\[
+\mathrm{run}(\mathsf{ask}(N,G;(\mathcal P_y)_y),O,\mathfrak h)=\mathrm{run}(\mathcal
+P_{y^*},O,\mathfrak h\cdot(N,G,y^*)),\qquad y^*=O(\mathfrak h;N,G).
+\]
+The output and the transcript of $\mathcal P$ against $O$ are the two components of
+$\mathrm{run}(\mathcal P,O,\varnothing)$, and the number of queries is the length of the transcript.
+If $\mathcal P$ has values in $V$ and $\mathcal P'$ maps $V$ to query algorithms, then $\mathcal P$
+followed by $\mathcal P'$ is the query algorithm obtained by replacing every leaf $\mathsf{ret}(a)$
+of $\mathcal P$ by $\mathcal P'(a)$.
+\end{definition}
+% Lean: Prog, Prog.bind, Exchange, Oracle, Prog.run (B0003/Statements/Decoder.lean)
+
+\begin{definition}[legal exchanges]\label{def:legal}
+An exchange $(N,G,y)$ is legal if $\hd(y,z)\le\lfloor N/2\rfloor$ whenever $N$ is odd, $G$ is
+exact-3 on $N$ variables and $z\in\bitset^N$ is the unique solution of $G$ on $N$ variables. An
+oracle $O$ is admissible if $(N,G,O(\mathfrak h;N,G))$ is legal for every history $\mathfrak h$ and
+every query $(N,G)$.
+\end{definition}
+% Lean: Legal, Admissible (B0003/Statements/Decoder.lean)
+
+\subsection{The generic decoder}
+
+Fix $n,\bar N,S\in\NN$, $D\ge1$, a formula $F$, a family $\mathcal G$ that assigns a formula
+$\mathcal G(\phi,\psi)$ to every pair $\phi,\psi\in\bitset^n$, and a map
+$\cmp\colon\bitset^{\bar N}\to\bitset^D$. The queries will have $\bar N$ variables. The right block is
+$\Rblk_S=\{j\in[D]:S\le j<2S\}$ and the left block is $[D]\setminus\Rblk_S$.
+
+\begin{definition}[greedy mask]\label{def:greedy}
+For $\delta\in\bitset^n\setminus\{0\}$ let $\topi(\delta)$ be the largest $i$ with $\delta_i=1$. Let
+$\mathcal V$ be a finite list of vectors in $\bitset^n$, all counts below being with multiplicity. Put
+$v^{(0)}=0$ and, for $i=0,\dots,n-1$, let $\alpha_i$ be the number of entries $\delta\ne0$ of $\mathcal V$
+with $\topi(\delta)=i$, let $\alpha'_i$ be the number of those that moreover satisfy
+$\ip{v^{(i)}}\delta=0$, and let $v^{(i+1)}=\upd{v^{(i)}}i$ if $\alpha_i<2\alpha'_i$ and $v^{(i+1)}=v^{(i)}$
+otherwise. Then $\GreedyMask(\mathcal V)=v^{(n)}$.
+\end{definition}
+% Lean: isTop, greedyStep, greedyUpTo, greedyMask (B0003/Statements/Decoder.lean)
+
+\begin{definition}[mask selection]\label{def:choose}
+For a list $\mathcal C=(v_1,\dots,v_\ell)$ of vectors in $\bitset^n$, $\PD(\mathcal C)$ is the list of
+the vectors $v_\alpha\oplus v_{\alpha'}$ for $1\le\alpha<\alpha'\le\ell$, ordered lexicographically by
+$(\alpha,\alpha')$. For a list $\mathcal W$ of vectors, $\Coll_{\mathcal W}(\mathcal C)$ is the sublist of
+$\PD(\mathcal C)$ of the entries $\delta$ with $\ip w\delta=0$ for every entry $w$ of $\mathcal W$. For
+$\mathrm{cap}\in\NN$ the list $\ChooseMasks(\mathcal C,\mathrm{cap})$ is computed as follows. Let
+$\mathcal W^{(0)}$ be the empty list. For $u=0,1,\dots,|\PD(\mathcal C)|-1$, if
+$|\Coll_{\mathcal W^{(u)}}(\mathcal C)|>\mathrm{cap}$ let $\mathcal W^{(u+1)}$ be $\mathcal W^{(u)}$
+followed by $\GreedyMask(\Coll_{\mathcal W^{(u)}}(\mathcal C))$, and otherwise stop and output
+$\mathcal W^{(u)}$. If all steps are performed, output the last list.
+\end{definition}
+% Lean: pairDiffs, colliding, chooseMasks (B0003/Statements/Decoder.lean)
+
+\begin{definition}[combinations, profiles and scores]\label{def:score}
+For a list $\mathcal W=(w_0,\dots,w_{r-1})$ of vectors in $\bitset^n$, $\xi\in\bitset^r$ and
+$v\in\bitset^n$ let $\comb_{\mathcal W}(\xi)=\bigoplus_{k<r}\xi_kw_k\in\bitset^n$ and
+$\prof_{\mathcal W}(v)=(\ip{w_k}v)_{k<r}\in\bitset^r$. For $r,D,S\in\NN$, a family $\hat y$ that assigns
+$\hat y(\xi,\xi')\in\bitset^D$ to every pair $(\xi,\xi')\in(\bitset^r)^2$, and a function
+$\chi\colon\bitset^r\to\bitset$, let
+\[
+\score_S(\hat y,\chi)=\sum_{j\in[D]}\ \sum_{e\in\bitset^r}\Bigl|\sum_{\xi\in\bitset^r}
+\sgn\bigl(\hat y(\varpi_j(e,\xi))_j\bigr)\,\sgn(\chi(\xi))\Bigr|\in\ZZ,
+\qquad
+\varpi_j(e,\xi)=\begin{cases}(e,\xi),& j\in\Rblk_S,\\ (\xi,e),& j\notin\Rblk_S.\end{cases}
+\]
+\end{definition}
+% Lean: comb, score (B0003/Statements/Decoder.lean), tag (B0003/Decoder/Round.lean)
+
+\begin{definition}[one round]\label{def:round}
+Let $k\in[n]$ and let $\mathcal K=(v_1,\dots,v_\alpha)$ be a list of vectors in $\bitset^n$. The query
+algorithm $\Round_k(\mathcal K)$, with values in lists of vectors, does the following.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item It forms $\mathcal C=(v_1,\upd{v_1}k,v_2,\upd{v_2}k,\dots,v_\alpha,\upd{v_\alpha}k)$.
+\item It computes $\mathcal W=\ChooseMasks(\mathcal C,D^2)$ and lets $r=|\mathcal W|$.
+\item For every pair $(\xi,\xi')\in(\bitset^r)^2$ it asks the query $(\bar N,\mathcal
+G(\comb_{\mathcal W}(\xi),\comb_{\mathcal W}(\xi')))$, receives the answer $y_{\xi,\xi'}$ and puts
+$\hat y(\xi,\xi')=\cmp(y_{\xi,\xi'})$. The pairs are taken in the following order. The list $V_0$
+consists of the empty vector, and $V_{r+1}$ lists, for each $\xi$ in $V_r$ in turn, the vectors
+$(0,\xi)$ and $(1,\xi)$, the new bit being coordinate $0$. The pairs are $(\xi,\xi')$ with $\xi$
+running through $V_r$ and, for each $\xi$, $\xi'$ running through $V_r$.
+\item For $v$ in $\mathcal C$ let $\chi_v(\xi)=\ip{\comb_{\mathcal W}(\xi)}v$. It returns the sublist
+of $\mathcal C$ formed by the entries $v$ with $\score_S(\hat y,\chi_v)\ge(2^r)^2$.
+\end{enumerate}
+\end{definition}
+% Lean: allVecs, askAll, round (B0003/Statements/Decoder.lean)
+
+\begin{definition}[generic decoder]\label{def:generic}
+The query algorithm $\Dec[\bar N,D,S,\mathcal G,\cmp](F)$ sets $\mathcal K_0=(0)$, runs $\mathcal
+K_{k+1}=\Round_k(\mathcal K_k)$ for $k=0,1,\dots,n-1$ in this order, and returns the first entry of
+$\mathcal K_n$ that is a solution of $F$ on $n$ variables, or $\nil$ if there is none.
+\end{definition}
+% Lean: rounds, decodeWith (B0003/Statements/Decoder.lean)
+
+\subsection{Elementary facts}
+
+\begin{lemma}\label{lem:parity}
+Let $\phi,\phi',x,x',\delta,v\in\bitset^n$, $k\in[n]$, and let $\mathcal W$ be a list of $r$ vectors.
+The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The inner product satisfies $\ip{\phi\oplus\phi'}x=\ip\phi x\oplus\ip{\phi'}x$, $\ip\phi x=\ip x\phi$ and $\ip0x=0$.
+\item The unit vector satisfies $\ip{e_k}\delta=\delta_k$, and if $v_k=0$ then $\ip{\upd vk}\delta=\ip v\delta\oplus\delta_k$.
+\item If $x_i=x'_i$ for all $i\in\supp(\phi)$, then $\ip\phi x=\ip\phi{x'}$.
+\item Combinations and profiles satisfy $\ip{\comb_{\mathcal W}(\xi)}v=\ip\xi{\prof_{\mathcal W}(v)}$ for $\xi\in\bitset^r$.
+\end{enumerate}
+\end{lemma}
+% Lean: dot_xor_left, dot_comm, dot_zero_left, dot_single, dot_update, dot_congr_support, dot_comb (B0003/Parity.lean)
+
+\begin{proof}
+All identities hold in the field with two elements for $\ip\phi x=\sum_i\phi_ix_i$. Part (a) is
+bilinearity and symmetry. For (b), $\ip{e_k}\delta=\delta_k$, and if $v_k=0$ then $\upd vk=v\oplus e_k$,
+so (a) applies. For (c), the terms with $\phi_i=0$ vanish and the others agree. For (d),
+$\ip{\comb_{\mathcal W}(\xi)}v=\sum_i\bigl(\sum_k\xi_kw_{k,i}\bigr)v_i=\sum_k\xi_k\sum_iw_{k,i}v_i=
+\sum_k\xi_k\ip{w_k}v$.
+\end{proof}
+
+\begin{lemma}[surplus]\label{lem:surplus}
+Let $N$ be odd and $y,z\in\bitset^N$ with $\hd(y,z)\le\lfloor N/2\rfloor$. Then
+$\sum_{j\in[N]}\sgn(y_j)\sgn(z_j)\ge1$.
+\end{lemma}
+% Lean: surplus_of_close (B0003/Decoder/Fourier.lean)
+
+\begin{proof}
+The product $\sgn(y_j)\sgn(z_j)$ is $1$ if $y_j=z_j$ and $-1$ otherwise, so the sum is
+$N-2\hd(y,z)\ge N-2\lfloor N/2\rfloor=1$, because $N$ is odd.
+\end{proof}
+
+\begin{lemma}[runs]\label{lem:runs}
+Let $\mathcal P$ be a query algorithm, $O$ an oracle and $\mathfrak h$ a history. The following
+hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $\mathcal P$ is $\mathcal P_1$ followed by $\mathcal P'$, then $\mathrm{run}(\mathcal
+P,O,\mathfrak h)=\mathrm{run}(\mathcal P'(a_1),O,\mathfrak h_1)$, where $(a_1,\mathfrak
+h_1)=\mathrm{run}(\mathcal P_1,O,\mathfrak h)$.
+\item Let $O_{\mathfrak h}$ be the oracle with $O_{\mathfrak h}(\mathfrak h';N,G)=O(\mathfrak h\cdot\mathfrak
+h';N,G)$. If $\mathrm{run}(\mathcal P,O_{\mathfrak h},\varnothing)=(a,\mathfrak h')$, then
+$\mathrm{run}(\mathcal P,O,\mathfrak h)=(a,\mathfrak h\cdot\mathfrak h')$.
+\item In particular $\mathrm{run}(\mathcal P,O,\mathfrak h)=(a,\mathfrak h\cdot\mathfrak e)$ for some
+$a$ and some history $\mathfrak e$, the exchanges asked by $\mathcal P$.
+\end{enumerate}
+\end{lemma}
+% Lean: run_bind (B0003/Decoder/Prog.lean), run_shift0 (B0003/Isolation/Run.lean)
+
+\begin{proof}
+All three parts follow by induction on $\mathcal P$. For (a), if $\mathcal P_1=\mathsf{ret}(a_1)$ both
+sides equal $\mathrm{run}(\mathcal P'(a_1),O,\mathfrak h)$, and if $\mathcal P_1$ asks $(N,G)$, both
+sides first append $(N,G,O(\mathfrak h;N,G))$ and continue with the same subtree. For (b), the
+statement with every $\mathfrak h'$ in place of $\varnothing$ is proved by induction. If $\mathcal P$
+asks $(N,G)$ from the history $\mathfrak h\cdot\mathfrak h'$, the answer is $O(\mathfrak h\cdot\mathfrak
+h';N,G)=O_{\mathfrak h}(\mathfrak h';N,G)$, so both runs append the same exchange. Part (c) follows
+from (b).
+\end{proof}
+
+\subsection{Fourier lemmas}
+
+\begin{lemma}\label{lem:orth}
+For $\xi,\xi'\in\bitset^r$ the sum $\sum_{\zeta\in\bitset^r}\sgn(\ip\zeta\xi)\sgn(\ip\zeta{\xi'})$ is
+$2^r$ if $\xi=\xi'$ and $0$ otherwise.
+\end{lemma}
+% Lean: orth_sgn (B0003/Decoder/Fourier.lean)
+
+\begin{proof}
+If $\xi=\xi'$ every term is $\sgn(\cdot)^2=1$. Otherwise choose $k$ with $\xi_k\ne\xi'_k$. The map
+$\zeta\mapsto\zeta\oplus e_k$ is a bijection of $\bitset^r$, and by \cref{lem:parity} it changes
+$\ip\zeta\xi$ by $\xi_k$ and $\ip\zeta{\xi'}$ by $\xi'_k$. Exactly one of these is $1$, so each term
+changes sign. Hence the sum equals its own negative and vanishes.
+\end{proof}
+
+\begin{lemma}[list bound]\label{lem:listbound}
+Let $D,r,S\in\NN$, let $\hat y$ assign $\hat y(\xi,\xi')\in\bitset^D$ to every pair
+$(\xi,\xi')\in(\bitset^r)^2$, and let $\mathcal T\subseteq\bitset^r$ be a set such that
+$\score_S(\hat y,\xi\mapsto\ip\zeta\xi)\ge(2^r)^2$ for every $\zeta\in\mathcal T$. Then $|\mathcal
+T|\le D^2$.
+\end{lemma}
+% Lean: ListBound (B0003/Statements/Decoder.lean), ListBound_holds (B0003/Verify.lean), tags_bound, list_bound (B0003/Decoder/Fourier.lean)
+
+\begin{proof}
+Put $\mathcal H=\bitset^r$, $\mathcal J'=[D]\times\mathcal H$, so that $|\mathcal J'|=D2^r$,
+$Y_{j,e}(\xi)=\sgn(\hat y(\varpi_j(e,\xi))_j)\in\{\pm1\}$ and
+$\varrho_{j,e}(\zeta)=\sum_{\xi\in\mathcal H}\sgn(\ip\zeta\xi)Y_{j,e}(\xi)$. By definition
+$\score_S(\hat y,\xi\mapsto\ip\zeta\xi)=\sum_{(j,e)\in\mathcal J'}|\varrho_{j,e}(\zeta)|$. For each
+$(j,e)$, \cref{lem:orth} and $Y_{j,e}(\xi)^2=1$ give
+\[
+\sum_{\zeta\in\mathcal H}\varrho_{j,e}(\zeta)^2=\sum_{\xi,\xi'\in\mathcal H}Y_{j,e}(\xi)Y_{j,e}(\xi')
+\sum_{\zeta}\sgn(\ip\zeta\xi)\sgn(\ip\zeta{\xi'})=2^r\sum_{\xi}Y_{j,e}(\xi)^2=4^r.
+\]
+For $\zeta\in\mathcal T$ we have $0\le4^r\le\sum_{\mathcal J'}|\varrho_{j,e}(\zeta)|$, and by the
+Cauchy--Schwarz inequality
+$16^r\le\bigl(\sum_{\mathcal J'}|\varrho_{j,e}(\zeta)|\bigr)^2\le|\mathcal J'|\sum_{\mathcal
+J'}\varrho_{j,e}(\zeta)^2$. Summing over $\zeta\in\mathcal T$ and enlarging the sum to all
+$\zeta\in\mathcal H$,
+\[
+|\mathcal T|\,16^r\le|\mathcal J'|\sum_{\zeta\in\mathcal H}\sum_{(j,e)\in\mathcal J'}\varrho_{j,e}(\zeta)^2
+=|\mathcal J'|\cdot|\mathcal J'|\,4^r=D^2\,16^r .
+\]
+Hence $|\mathcal T|\le D^2$.
+\end{proof}
+
+\begin{lemma}[the true character scores]\label{lem:truetag}
+Let $D,r,S\in\NN$, let $\hat y$ be as in \cref{lem:listbound}, let $\chi\colon\bitset^r\to\bitset$,
+and let $\Omega(\xi,\xi'),\Omega_0(\xi'),\Omega_1(\xi)\in\bitset^D$ for $\xi,\xi'\in\bitset^r$ satisfy
+\[
+\Omega(\xi,\xi')_j=\chi(\xi)\oplus\Omega_0(\xi')_j\ \ (j\notin\Rblk_S),\qquad
+\Omega(\xi,\xi')_j=\chi(\xi')\oplus\Omega_1(\xi)_j\ \ (j\in\Rblk_S),
+\]
+and $\sum_{j\in[D]}\sgn(\hat y(\xi,\xi')_j)\sgn(\Omega(\xi,\xi')_j)\ge1$ for all $\xi,\xi'$. Then
+$\score_S(\hat y,\chi)\ge(2^r)^2$.
+\end{lemma}
+% Lean: TrueTagSurvives (B0003/Statements/Decoder.lean), TrueTagSurvives_holds (B0003/Verify.lean), score_true (B0003/Decoder/Fourier.lean)
+
+\begin{proof}
+Write $\Omega_j^\ast(\xi,\xi')=\sgn(\hat y(\xi,\xi')_j)\sgn(\Omega(\xi,\xi')_j)$. By hypothesis
+$(2^r)^2=\sum_{\xi,\xi'}1\le\sum_{\xi,\xi'}\sum_j\Omega_j^\ast(\xi,\xi')=\sum_j\sum_{\xi,\xi'}
+\Omega_j^\ast(\xi,\xi')$. Fix $j$. If $j\in\Rblk_S$, then
+$\sgn(\Omega(\xi,\xi')_j)=\sgn(\chi(\xi'))\sgn(\Omega_1(\xi)_j)$ and, since $\sgn(b)X\le|X|$ for
+$X\in\ZZ$,
+\[
+\sum_{\xi}\sum_{\xi'}\Omega_j^\ast(\xi,\xi')=\sum_\xi\sgn(\Omega_1(\xi)_j)\sum_{\xi'}
+\sgn(\hat y(\xi,\xi')_j)\sgn(\chi(\xi'))\le\sum_{e}\Bigl|\sum_{\xi'}\sgn(\hat
+y(e,\xi')_j)\sgn(\chi(\xi'))\Bigr|,
+\]
+which is the $j$-th summand of $\score_S(\hat y,\chi)$ because $\varpi_j(e,\xi)=(e,\xi)$ for
+$j\in\Rblk_S$. If $j\notin\Rblk_S$, then $\sgn(\Omega(\xi,\xi')_j)=\sgn(\chi(\xi))\sgn(\Omega_0(\xi')_j)$, and in the
+same way $\sum_{\xi'}\sgn(\Omega_0(\xi')_j)\sum_\xi\sgn(\hat y(\xi,\xi')_j)\sgn(\chi(\xi))\le
+\sum_e\bigl|\sum_\xi\sgn(\hat y(\xi,e)_j)\sgn(\chi(\xi))\bigr|$, the $j$-th summand for
+$\varpi_j(e,\xi)=(\xi,e)$. Summing over $j$ gives the claim.
+\end{proof}
+
+\subsection{Greedy masks and mask selection}
+
+\begin{lemma}[greedy mask]\label{lem:greedy}
+Let $\mathcal V$ be a list of non-zero vectors of $\bitset^n$ and $w=\GreedyMask(\mathcal V)$. Then
+$2\cdot|\{\delta\in\mathcal V:\ip w\delta=0\}|\le|\mathcal V|$, counting entries with multiplicity,
+and if $w_j=1$ then some entry $\delta$ of $\mathcal V$ has $\topi(\delta)=j$, in particular
+$\delta_j=1$.
+\end{lemma}
+% Lean: greedy_invariant, greedy_half, greedy_supp (B0003/Decoder/Masks.lean)
+
+\begin{proof}
+For $k\le n$ let $L_k$ be the number of entries $\delta$ with $\topi(\delta)<k$ and $Z_k$ the number of
+those with $\ip{v^{(k)}}\delta=0$. We show by induction on $k$ that $\supp(v^{(k)})\subseteq[k]$, that
+$2Z_k\le L_k$, and that $v^{(k)}_j=1$ implies that some entry has $\topi(\delta)=j$. For $k=0$ all
+three are clear, as $L_0=Z_0=0$. Let $k<n$ and write $v=v^{(k)}$, $a=\alpha_k$ and $b=\alpha'_k$ as in
+\cref{def:greedy}. Entries with $\topi(\delta)<k$ have $\delta_k=0$, entries with $\topi(\delta)=k$ have
+$\delta_k=1$, and $v_k=0$ by the first property. By \cref{lem:parity}(b), replacing $v$ by $\upd vk$
+leaves $\ip v\delta$ unchanged when $\topi(\delta)<k$ and changes it when $\topi(\delta)=k$. Also
+$L_{k+1}=L_k+a$. If $a<2b$, then $v^{(k+1)}=\upd vk$ and $Z_{k+1}=Z_k+(a-b)$, so
+$2Z_{k+1}\le L_k+2a-2b<L_k+2a-a=L_{k+1}$, and the third property holds for $j=k$ because $b>0$ gives
+an entry with top $k$. If $a\ge2b$, then $v^{(k+1)}=v$ and $Z_{k+1}=Z_k+b$, so $2Z_{k+1}\le
+L_k+a=L_{k+1}$. The first property is preserved in both cases. At $k=n$ every entry is non-zero and
+hence has a top smaller than $n$, so $L_n=|\mathcal V|$, and the second and third properties are the
+two claims.
+\end{proof}
+
+\begin{lemma}[pair differences]\label{lem:pd}
+For a list $\mathcal C$ of length $\ell$ we have $2|\PD(\mathcal C)|+\ell=\ell^2$. If the entries of
+$\mathcal C$ are pairwise distinct, every entry of $\PD(\mathcal C)$ is non-zero. If
+$\delta\in\PD(\mathcal C)$ and $\delta_j=1$, then some entry $v$ of $\mathcal C$ has $v_j=1$.
+\end{lemma}
+% Lean: pairDiffs_length, pairDiffs_nonzero, pairDiffs_supp (B0003/Decoder/Masks.lean)
+
+\begin{proof}
+We have $|\PD(\mathcal C)|=\binom{\ell}{2}$ and $2\binom{\ell}{2}+\ell=\ell^2$. An entry
+$v_\alpha\oplus v_{\alpha'}$ with $\alpha<\alpha'$ is zero only if $v_\alpha=v_{\alpha'}$. If
+$(v_\alpha\oplus v_{\alpha'})_j=1$ then $v_{\alpha,j}=1$ or $v_{\alpha',j}=1$.
+\end{proof}
+
+\begin{lemma}[mask selection]\label{lem:choose}
+Let $\mathcal C$ be a list of pairwise distinct vectors of $\bitset^n$, $\mathrm{cap}\in\NN$,
+$\mathcal W=\ChooseMasks(\mathcal C,\mathrm{cap})$ and $r=|\mathcal W|$. The following hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The list $\Coll_{\mathcal W}(\mathcal C)$ has at most $\mathrm{cap}$ entries.
+\item Either $r=0$ or $2^{r-1}(\mathrm{cap}+1)\le|\PD(\mathcal C)|$.
+\item For every entry $w$ of $\mathcal W$ and every $j$ with $w_j=1$ there is an entry $\delta$ of
+$\PD(\mathcal C)$ with $\delta_j=1$.
+\end{enumerate}
+\end{lemma}
+% Lean: chooseMasks_spec, colliding_snoc (B0003/Decoder/Masks.lean)
+
+\begin{proof}
+For a list $\mathcal W'$ and $u'\in\NN$ let $\mathrm{CM}_{u'}(\mathcal W')$ be the result of
+the loop of \cref{def:choose} started at $\mathcal W'$ with at most $u'$ steps, so that $\mathcal
+W=\mathrm{CM}_{|\PD(\mathcal C)|}(())$. The list $\Coll_{\mathcal W'w}(\mathcal C)$, for $\mathcal
+W'$ followed by $w$, is the sublist of $\Coll_{\mathcal W'}(\mathcal C)$ of the entries $\delta$ with
+$\ip w\delta=0$. We prove by induction on $u'$ that if $|\Coll_{\mathcal W'}(\mathcal C)|\le u'$,
+then $\mathrm{CM}_{u'}(\mathcal W')$ is $\mathcal W'$ followed by $r'$ vectors with three
+properties. First, $|\Coll_{\mathrm{CM}_{u'}(\mathcal W')}(\mathcal C)|\le\mathrm{cap}$. Second,
+$r'=0$ or $2^{r'-1}(\mathrm{cap}+1)\le|\Coll_{\mathcal W'}(\mathcal C)|$. Third, every appended
+vector $w$ with $w_j=1$ has some $\delta\in\PD(\mathcal C)$ with $\delta_j=1$.
+
+For $u'=0$ we have $|\Coll_{\mathcal W'}|=0\le\mathrm{cap}$ and $r'=0$. Let $u'\ge0$ and
+$|\Coll_{\mathcal W'}|\le u'+1$. If $|\Coll_{\mathcal W'}|\le\mathrm{cap}$ the loop stops at
+$\mathcal W'$. Otherwise $w=\GreedyMask(\Coll_{\mathcal W'})$ is appended. The entries of
+$\Coll_{\mathcal W'}$ are non-zero by \cref{lem:pd}, so \cref{lem:greedy} gives
+$2|\Coll_{\mathcal W'w}|\le|\Coll_{\mathcal W'}|\le u'+1$. Since $|\Coll_{\mathcal
+W'}|\ge\mathrm{cap}+1\ge1$, this yields $|\Coll_{\mathcal W'w}|\le u'$, and the induction
+hypothesis applies to $\mathcal W'w$ with $r''$ further vectors, so $r'=r''+1$. The first property is
+inherited. For the second, if $r''=0$ then $2^0(\mathrm{cap}+1)\le|\Coll_{\mathcal W'}|$, and if
+$r''\ge1$ then $2^{r''}(\mathrm{cap}+1)\le2|\Coll_{\mathcal W'w}|\le|\Coll_{\mathcal W'}|$. For the
+third, by \cref{lem:greedy} the condition $w_j=1$ gives an entry of $\Coll_{\mathcal
+W'}\subseteq\PD(\mathcal C)$ with $j$-th coordinate $1$, and the later vectors are handled by the
+induction hypothesis. Apply this with the empty list and $u'=|\PD(\mathcal C)|$, noting that
+$\Coll_{()}(\mathcal C)=\PD(\mathcal C)$.
+\end{proof}
+
+\begin{lemma}[profiles]\label{lem:tags}
+Let $\mathcal W$ be a list of vectors and $\mathcal S$ a list of vectors of $\bitset^n$. Then
+$|\mathcal S|\le|\{\prof_{\mathcal W}(v):v\in\mathcal S\}|+|\Coll_{\mathcal W}(\mathcal S)|$. If
+$\mathcal S$ is a sublist of $\mathcal C$, then $|\Coll_{\mathcal W}(\mathcal S)|\le|\Coll_{\mathcal
+W}(\mathcal C)|$.
+\end{lemma}
+% Lean: length_le_tags, colliding_sublist (B0003/Decoder/Round.lean)
+
+\begin{proof}
+We use induction on $\mathcal S$, the empty list being clear. For $\mathcal S=(v)\cdot\mathcal S'$,
+the list $\Coll_{\mathcal W}(\mathcal S)$ consists of the entries $v\oplus v'$ with $v'\in\mathcal S'$
+that are orthogonal to all of $\mathcal W$, followed by $\Coll_{\mathcal W}(\mathcal S')$. If
+$\prof_{\mathcal W}(v)=\prof_{\mathcal W}(v')$ for some $v'\in\mathcal S'$, then $\ip w{v\oplus
+v'}=\ip wv\oplus\ip w{v'}=0$ for every $w$ in $\mathcal W$, so the first part is non-empty and
+$|\Coll_{\mathcal W}(\mathcal S)|\ge1+|\Coll_{\mathcal W}(\mathcal S')|$, while the set of profiles is
+unchanged. Otherwise the set of profiles grows by one. In both cases the inequality for $\mathcal S'$
+gives the one for $\mathcal S$. For the second claim, if $\mathcal S$ is a sublist of $\mathcal C$
+then $\PD(\mathcal S)$ is a sublist of $\PD(\mathcal C)$, since each pair of positions of $\mathcal S$
+is a pair of positions of $\mathcal C$ in the same order, and filtering preserves this.
+\end{proof}
+
+\subsection{One round and the decoder}
+
+In this subsection $n$, $\bar N$, $S$, $D\ge1$, $F$, $\mathcal G$ and $\cmp$ are as in
+\cref{def:generic}. We use the following two hypotheses on a vector $x\in\bitset^n$, a family $\Xi$
+that assigns $\Xi(\phi,\psi)\in\bitset^D$ to every pair $\phi,\psi\in\bitset^n$, and a set $\mathfrak
+G$ of exchanges.
+\begin{enumerate}[label=(C\arabic*),leftmargin=*]
+\item For all $\phi,\psi$, $\Xi(\phi,\psi)_j=\ip\phi x\oplus\Xi(0,\psi)_j$ for $j\notin\Rblk_S$, and
+$\Xi(\phi,\psi)_j=\ip\psi x\oplus\Xi(\phi,0)_j$ for $j\in\Rblk_S$.
+\item For all $\phi,\psi$ and every exchange $(\bar N,\mathcal G(\phi,\psi),y)\in\mathfrak G$,
+$\sum_{j\in[D]}\sgn(\cmp(y)_j)\sgn(\Xi(\phi,\psi)_j)\ge1$.
+\end{enumerate}
+
+\begin{proposition}[one round]\label{prop:round}
+Let $k\in[n]$, let $\mathcal K$ be a list of pairwise distinct vectors with $\supp(v)\subseteq[k]$
+for every entry $v$ and $|\mathcal K|\le2D^2$, let $O$ be an oracle and $\mathfrak h$ a history, and
+let $\mathrm{run}(\Round_k(\mathcal K),O,\mathfrak h)=(\mathcal K',\mathfrak h\cdot\mathfrak e)$. The
+following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The history $\mathfrak e$ has length $(2^r)^2\le256D^4$, and every exchange of $\mathfrak e$ has the form $(\bar
+N,\mathcal G(\phi,\psi),y)$.
+\item The entries of $\mathcal K'$ are pairwise distinct and satisfy $\supp(v)\subseteq[k+1]$, and
+$|\mathcal K'|\le2D^2$.
+\item If $x$, $\Xi$ and $\mathfrak G$ satisfy (C1) and (C2), every exchange of $\mathfrak
+h\cdot\mathfrak e$ lies in $\mathfrak G$, and $x|_{<k}$ is an entry of $\mathcal K$, then
+$x|_{<k+1}$ is an entry of $\mathcal K'$.
+\end{enumerate}
+\end{proposition}
+% Lean: round_spec, cands_nodup, mem_allVecs, length_allVecs (B0003/Decoder/Round.lean), run_askAll (B0003/Decoder/Prog.lean)
+
+\begin{proof}
+Let $\mathcal C$, $\mathcal W$, $r$ and $\hat y$ be as in \cref{def:round}. Every $v\in\mathcal K$ has
+$v_k=0$ since $k\notin[k]$. Hence the entries of $\mathcal C$ are pairwise distinct. An entry $v$ differs from $\upd{v'}k$ at $k$, distinct entries of $\mathcal K$
+differ, and $\upd vk=\upd{v'}k$ would force $v=v'$, since $v$ and $v'$ also agree at $k$. Every entry of $\mathcal C$ has
+support in $[k+1]$, and $|\mathcal C|=2|\mathcal K|\le4D^2$.
+
+By \cref{lem:choose} with $\mathrm{cap}=D^2$ we have $|\Coll_{\mathcal W}(\mathcal C)|\le D^2$, and by
+\cref{lem:choose}(iii) together with \cref{lem:pd} every $w$ in $\mathcal W$ satisfies
+$\supp(w)\subseteq[k+1]$. Consequently $\supp(\comb_{\mathcal W}(\xi))\subseteq[k+1]$ for all $\xi$.
+
+The list $V_r$ has length $2^r$ and contains every vector of $\bitset^r$, both by induction on $r$,
+so it lists every vector exactly once, and step (3) asks exactly $(2^r)^2$ queries, one for each pair
+$(\xi,\xi')$, each of the form $(\bar N,\mathcal G(\comb_{\mathcal W}(\xi),\comb_{\mathcal W}(\xi')))$.
+The answer $y_{\xi,\xi'}$ is recorded in the exchange $(\bar N,\mathcal G(\comb_{\mathcal
+W}(\xi),\comb_{\mathcal W}(\xi')),y_{\xi,\xi'})$ of $\mathfrak e$. To bound $r$, note that $2^r=1\le16D^2$
+if $r=0$. If $r\ge1$, \cref{lem:choose}(ii) and \cref{lem:pd} give $2^{r-1}(D^2+1)\le|\PD(\mathcal
+C)|$ and $2|\PD(\mathcal C)|\le|\mathcal C|^2\le16D^4$, hence $2^r(D^2+1)\le16D^4\le16D^2(D^2+1)$ and
+$2^r\le16D^2$. Thus $|\mathfrak e|=(2^r)^2\le256D^4$, which proves (a).
+
+The list $\mathcal K'$ is a sublist of $\mathcal C$, so its entries are distinct with support in
+$[k+1]$. For $v\in\mathcal K'$, \cref{lem:parity}(d) gives $\chi_v(\xi)=\ip{\comb_{\mathcal
+W}(\xi)}v=\ip{\prof_{\mathcal W}(v)}\xi$, so every element $\zeta$ of $\{\prof_{\mathcal
+W}(v):v\in\mathcal K'\}$ satisfies $\score_S(\hat y,\xi\mapsto\ip\zeta\xi)\ge(2^r)^2$, and
+\cref{lem:listbound} bounds the number of profiles by $D^2$. By \cref{lem:tags},
+$|\mathcal K'|\le D^2+|\Coll_{\mathcal W}(\mathcal K')|\le D^2+|\Coll_{\mathcal W}(\mathcal C)|\le
+2D^2$, which proves (b).
+
+For (c) put $x'=x|_{<k+1}$. If $x_k=0$ then $x'=x|_{<k}$, and if $x_k=1$ then $x'=\upd{(x|_{<k})}k$,
+so in both cases $x'$ is an entry of $\mathcal C$. Since $\comb_{\mathcal W}(\xi)$ is supported in
+$[k+1]$, on which $x$ and $x'$ agree, \cref{lem:parity}(c) gives $\chi_{x'}(\xi)=\ip{\comb_{\mathcal
+W}(\xi)}x$. Apply \cref{lem:truetag} with $\chi=\chi_{x'}$,
+$\Omega(\xi,\xi')=\Xi(\comb_{\mathcal W}(\xi),\comb_{\mathcal W}(\xi'))$,
+$\Omega_0(\xi')=\Xi(0,\comb_{\mathcal W}(\xi'))$ and $\Omega_1(\xi)=\Xi(\comb_{\mathcal W}(\xi),0)$.
+Its structural hypotheses are (C1) with $\phi=\comb_{\mathcal W}(\xi)$ and $\psi=\comb_{\mathcal
+W}(\xi')$, because $\ip{\comb_{\mathcal W}(\xi)}x=\chi(\xi)$ and $\ip{\comb_{\mathcal
+W}(\xi')}x=\chi(\xi')$. Its correlation hypothesis is (C2) applied to the exchange $(\bar N,\mathcal
+G(\comb_{\mathcal W}(\xi),\comb_{\mathcal W}(\xi')),y_{\xi,\xi'})$, which lies in $\mathfrak e$ and hence
+in $\mathfrak G$, together with $\hat y(\xi,\xi')=\cmp(y_{\xi,\xi'})$. Therefore $\score_S(\hat
+y,\chi_{x'})\ge(2^r)^2$, and $x'$ is an entry of $\mathcal K'$.
+\end{proof}
+
+\begin{proposition}[the decoder]\label{prop:decoder}
+Let $O$ be an oracle and $\Dec=\Dec[\bar N,D,S,\mathcal G,\cmp](F)$. The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The algorithm $\Dec$ makes at most $n\cdot256D^4$ queries.
+\item Every exchange of the transcript has the form $(\bar N,\mathcal G(\phi,\psi),y)$ for some
+$\phi,\psi\in\bitset^n$.
+\item If the output is $y\ne\nil$, then $y$ is a solution of $F$ on $n$ variables.
+\item If $x$ is the unique solution of $F$ on $n$ variables, $\Xi$ and $\mathfrak G$ satisfy (C1) and
+(C2), and every exchange of the transcript lies in $\mathfrak G$, then the output is $x$.
+\end{enumerate}
+\end{proposition}
+% Lean: decodeWith_spec, rounds_spec (B0003/Decoder/Main.lean)
+
+\begin{proof}
+Let $\mathfrak h_0=\varnothing$ and, by \cref{lem:runs}(a), let $(\mathcal K_{k+1},\mathfrak
+h_{k+1})=\mathrm{run}(\Round_k(\mathcal K_k),O,\mathfrak h_k)$ for $k<n$. The transcript of $\Dec$ is
+$\mathfrak h_n$, since the final selection asks nothing. The list $\mathcal K_0=(0)$ consists of one
+vector with empty support, and $1\le2D^2$. By induction on $k$, \cref{prop:round}(b) shows that every
+$\mathcal K_k$ consists of distinct vectors supported in $[k]$ with $|\mathcal K_k|\le2D^2$, so
+\cref{prop:round} applies to every round. By part (a) of that proposition $\mathfrak h_{k+1}=\mathfrak
+h_k\cdot\mathfrak e_k$ with $|\mathfrak e_k|\le256D^4$ and all exchanges of $\mathfrak e_k$ of the form
+$(\bar N,\mathcal G(\phi,\psi),y)$. This gives (a) and (b). Claim (c) holds because the output is
+chosen among the entries of $\mathcal K_n$ that are solutions of $F$. For (d), every $\mathfrak
+h_{k+1}$ is a prefix of $\mathfrak h_n$, so every exchange of $\mathfrak h_{k+1}$ lies in $\mathfrak G$.
+Since $x|_{<0}=0\in\mathcal K_0$, \cref{prop:round}(c) and induction give $x|_{<k}\in\mathcal K_k$ for
+all $k\le n$, in particular $x=x|_{<n}\in\mathcal K_n$. So $\mathcal K_n$ has an entry that is a
+solution of $F$, the output is the first such entry $y$, and $y=x$ by uniqueness.
+\end{proof}
