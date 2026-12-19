@@ -1,8 +1,8 @@
 # math
 
 - [P0003](papers/P0003) A round hierarchy for cohomological k-consistency
-  - Formalisation: [clareLab/math](https://github.com/clareLab/math) batch B0010
+  - Formalisation: [papers/P0003/lean](papers/P0003/lean), which imports batch B0010 of [clareLab/math](https://github.com/clareLab/math)
 
-Each paper is a directory under `papers/`; `just build <paper>` builds its PDF.
+Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. `just lean <paper>` builds its Lean project: it first clones the required batches of clareLab/math at their pinned commit, since Lake does not fetch that SHA-256 repository by revision, and then runs `lake exe cache get` and `lake build`.
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
