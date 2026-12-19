@@ -64,19 +64,23 @@
 \begin{abstract}
 The cohomological $k$-consistency algorithm of \'O Conghaile strengthens $k$-consistency. It
 repeatedly discards every partial solution on which no integer-weighted family of surviving partial
-solutions with consistent marginals can be concentrated. On systems of linear equations over finite
-rings one such test suffices to reject every unsatisfiable instance, and the number of tests needed on
-other constraint languages was left open. We count rounds, where a round applies the integer test to
-all surviving partial solutions at once and then restores $k$-consistency. For all $k\ge5$, $t\ge2$
-and $N\ge1200k$ we construct unsatisfiable 3-CNF formulas with $\Theta(tN^2)$ variables and clauses,
-each variable occurring at most five times, on which round $t$ is empty and round $t-1$ is nonempty.
-For fixed $k$ the number of rounds can therefore grow linearly with the number of variables. The
-count is robust. Round $t-1$ stays nonempty after adding any clauses that define new variables as
-functions of at most $N/(1200k)$ original variables each, while suitable definitions over
-$\lceil N/(k-4)\rceil$ variables make the first round empty. The formulas encode $t$ layers of flow
-constraints on a sparse robust graph with moduli alternating between $2$ and $3$. The lower bound
-follows Lichter and Pago in combining local solutions modulo $2$ and modulo $3$ through B\'ezout's
-identity, here along a chain of $t$ levels. All results are formalised in Lean~4.
+solutions with consistent marginals can be concentrated. For systems of linear equations over a
+fixed finite ring, one such test suffices to reject every unsatisfiable instance when $k$ is at least
+the largest arity of an equation, and the number of tests needed on other constraint languages was
+left open. We count rounds, where a round applies the integer test to all surviving partial
+solutions at once and then restores $k$-consistency. For all $k\ge5$, $t\ge2$ and $N\ge1200k$ we
+construct unsatisfiable 3-CNF formulas with $\Theta(tN^2)$ variables and clauses, each variable
+occurring at most five times, on which round $t$ is empty and round $t-1$ is nonempty. For fixed $k$
+the number of rounds can therefore grow linearly with the number of variables. The count is robust.
+Round $t-1$ stays nonempty after adding arbitrary clauses that are valid under fixed definitions of
+new variables, each depending on at most $\lfloor N/(1200k)\rfloor$ original variables, while
+suitable definitions over $\lceil N/(k-4)\rceil$ variables make the first round empty. The formulas
+encode $t$ layers of flow constraints on a sparse robust graph with moduli alternating between $2$
+and $3$. The lower bound follows Lichter and Pago in combining local solutions modulo $2$ and modulo
+$3$ through B\'ezout's identity, here along a chain of $t$ levels. At each level it combines two
+compatible integer weightings of coprime total masses, obtained by counting circulations over
+$\Z_2$ and over $\Z_3$. The principal theorems and their supporting development are formalised in
+Lean~4.
 \end{abstract}
 
 \keywords{constraint satisfaction, local consistency, cohomological $k$-consistency, integer
@@ -87,7 +91,8 @@ relaxations, iteration number, formal verification}
 A constraint satisfaction problem asks for an assignment of values to variables that satisfies a
 given set of local constraints. Local consistency methods approach it through partial solutions.
 The $k$-consistency algorithm maintains a family of partial assignments on at most $k$ variables
-and deletes those that fail to extend by one more variable, until the family is stable
+and repeatedly enforces closure under restriction and the property that every member on fewer than
+$k$ variables extends to every further variable, until the family is stable
 \cite{feder1998computational,kolaitis2000game,atserias2007power}. Barto and Kozik characterised the
 constraint languages that it decides for some $k$, the languages of bounded width, as those that
 cannot simulate linear equations over a finite abelian group \cite{barto2014constraint}. Systems
@@ -102,27 +107,40 @@ sheaf-theoretic account of contextuality
 \cite{abramsky2022notes,abramsky2022cohomological}), combines local consistency with the integer
 relaxation. It keeps a partial assignment $s$ only if some integer-weighted family of surviving
 partial assignments has consistent marginals and is concentrated on $s$ at the variables of $s$,
-and it repeats this test until the family is stable. The algorithm runs in polynomial time, because each
-test is a system of linear equations over $\Z$ \cite{kannan1979polynomial} and each repetition
-deletes at least one partial assignment. It decides the solvability of systems of linear equations
-over finite rings \cite[Theorem~8]{oconghaile2022cohomology}. For these systems the proof shows
-that the first test already empties the family of an unsatisfiable instance, and the full version
-of \cite{oconghaile2022cohomology} leaves to future work whether several repetitions are needed on
-other constraint languages (Appendix~E.2 there).
+and it repeats this test until the family is stable. The algorithm runs in polynomial time for fixed
+$k$. There are polynomially many partial assignments on at most $k$ variables, each repetition
+requires polynomially many integer feasibility tests, each a system of linear equations over $\Z$
+\cite{kannan1979polynomial}, and every repetition except the last deletes at least one partial
+assignment. It decides the solvability of systems of linear equations over a fixed finite ring
+\cite[Theorem~8]{oconghaile2022cohomology}. For these systems, with $k$ at least the largest arity
+of an equation, the proof shows that the first test already empties the family of an unsatisfiable
+instance, and the full version of \cite{oconghaile2022cohomology} leaves to future work whether
+several repetitions are needed on other constraint languages (Appendix~E.2 there). Abramsky's notes
+\cite[Section~9]{abramsky2022notes} already index the successive families of the algorithm by the
+number of iterations and distinguish one-step from full cohomological $k$-consistency. Section~13
+there treats linear templates, on which one iteration suffices, and Section~18 asks which of the
+resulting implications between the relations can be reversed.
 
-The known limits of the algorithm concern the width $k$. Lichter and Pago
-\cite{lichter2025limitations}, Chan and Ng \cite{chan2025random} and Conneryd, Ghannane and Pang
-\cite{conneryd2026lower} construct unsatisfiable instances that carry a nonempty family stable under
-every repetition, for values of $k$ that grow with the number of variables. The only bound on the
-number of repetitions in the literature is the polynomial upper bound above.
+The known limits of the algorithm concern the width $k$. Chan and Ng \cite{chan2025random} and
+Conneryd, Ghannane and Pang \cite{conneryd2026lower} establish lower bounds on the width needed for
+rejection, with unsatisfiable instances on which the algorithm accepts for values of $k$ linear in
+the number of variables. Lichter and Pago state that there is an NP-complete constraint language on
+which the algorithm fails for every $k$ sublinear in the size of the instance
+\cite[Theorem~5.9]{lichter2025limitations}, and they develop the construction with moduli $2$ and $3$
+that motivates the present hierarchy. Ciardo and \v{Z}ivn\'y show that the lift-and-project
+hierarchy for the combination of linear programming and linear Diophantine equations does not solve
+approximate graph colouring \cite{ciardo2025crystal}. No previous unbounded lower bound on the number
+of rounds needed for rejection at fixed width is known to us, and the only bound on the number of
+repetitions in the literature is the polynomial upper bound above.
 
 This paper shows that the number of repetitions is unbounded for every fixed $k\ge4$. We count
 \emph{rounds}. Round $0$ is the largest $k$-consistent family of partial assignments on at most $k$
 variables that satisfy every clause they cover. Each further round applies the integer test to all
 members of the current round simultaneously and then passes to the largest $k$-consistent subfamily
 of the survivors. This is the schedule in which the algorithm is described in the full version of
-\cite[Section~5.4]{lichter2025limitations} and in \cite{conneryd2026lower}. A round thus counts one
-integer test, and all local propagation happens between the tests. \Cref{sec:rounds} gives the
+\cite[Section~5.4]{lichter2025limitations} and in \cite{conneryd2026lower}. One round thus counts a
+simultaneous batch of pinned integer feasibility tests followed by exhaustive local consistency
+propagation. \Cref{sec:rounds} gives the
 definitions, in which $\Rd_r(F,k)$ denotes round $r$ on the CNF formula $F$, and a $b$-bounded definitional
 extension of $F$ is a CNF formula $\Gamma$ on the variables of $F$ and new variables that is
 satisfied whenever each new variable equals a fixed function of at most $b$ variables of $F$.
@@ -147,7 +165,9 @@ The proof gives $c=2^{22}$.
 
 With $N=1200k$ the formula of \cref{thm:main} has at most $2^{22}\cdot1200^2\,k^2\,t$ variables, so
 for fixed $k$ the number of rounds on these formulas grows linearly with the number of variables.
-Items~1 to~4 also hold for $k=4$ (\cref{rem:ranges}). Three further results relate the theorem to
+Items~1 to~4 also hold for $k=4$ (\cref{rem:ranges}), so at width $4$ round $t-1$ is nonempty and
+round $t$ is empty. At width $3$ no round on these formulas is ever empty, so the procedure never
+rejects them at width $3$ (\cref{prop:width-three}). Three further results relate the theorem to
 the formulation in \cite{oconghaile2022cohomology}. First, some round is empty exactly when the
 algorithm rejects (\cref{thm:fixpoint}). Second, the algorithm is defined there as the greatest
 fixpoint of an operator that applies the one-step extension test and the integer test together,
@@ -169,10 +189,12 @@ suitable conjunctions of $\lceil N/(k-4)\rceil$ variables reduce the count to at
 whose satisfiability problem is NP-complete. Question~13 of \cite{oconghaile2022cohomology} asks
 whether the algorithm decides every constraint language with a weak near-unanimity polymorphism.
 Goel claims a positive answer for coset constraint languages over all finite solvable groups and
-over several families of simple groups \cite{goel2026expanded}, and Peng and Wu claim a positive
-answer for every language with a weak near-unanimity polymorphism \cite{peng2026permutation}.
-Whether a bounded number of rounds suffices on the languages where the algorithm is complete
-remains open.
+over several families of simple groups \cite{goel2026expanded}. Wu and Peng claim it for coset
+constraint languages over arbitrary finite groups of bounded order and bounded arity
+\cite{wu2026cosets}, and Peng and Wu claim a positive answer for every language with a weak
+near-unanimity polymorphism \cite{peng2026permutation}. Whether a bounded number of rounds suffices
+to reject the unsatisfiable instances of a language on which the algorithm is complete remains
+open.
 
 Lower bounds on the number of iterations are known for $k$-consistency, which the algorithm
 refines, and for Weisfeiler--Leman refinement, its counterpart for isomorphism. Berkholz determines
@@ -196,10 +218,11 @@ among its satisfying rows. Clauses are then padded to width three, and every occ
 variable receives its own copy (\cref{sec:system}).
 
 \paragraph{Upper bound.}
-Consider an integer weighting with consistent marginals on a $3$-consistent family that lies
-inside a $4$-consistent family respecting the clauses. On each exactly-one gadget it behaves like
-a distribution with integer weights, and its first moments satisfy the conservation constraints
-modulo the modulus of the level. If the current round forces all flags of level $i$, the moment of
+Consider a normalised integer weighting with consistent marginals on a $3$-consistent family that
+lies inside a $4$-consistent family respecting the clauses. On each exactly-one gadget the moments
+of the selectors give signed integer weights of the rows with total mass one. When all input flags
+of a level are forced true, the resulting first moments obey the flow equations of that level
+modulo its modulus. If the current round forces all flags of level $i$, the moment of
 every flag of level $i+1$ is congruent to $1$, so a partial assignment that sets such a flag to
 false fails the integer test. Each round forces one more level, and round $t$ is empty
 (\cref{sec:upper}).
@@ -211,17 +234,25 @@ graph left by the edges that the set reads. The circulations, that is the diverg
 that vanish on the edges read form a vector space over $\Z_{p}$ with $p\in\{2,3\}$ the modulus of
 level $i$, and translating by them yields a family of local views whose size is a power of $p$. A
 partial assignment that is plausible at level $i+1$ is plausible at level $i$ as well, which gives
-two such families, of sizes a power of $2$ and a power of $3$. A B\'ezout combination of the two
-counting weightings is an integer weighting concentrated on the given partial assignment. Hence the
-family of level $i+1$ passes the integer test inside the family of level $i$, and the chain of
-these families keeps round $t-1$ nonempty. The argument reads variables only through the sets of
+two such families, of sizes a power of $2$ and a power of $3$. The counting weightings of the two
+families are compatible integer weightings of coprime total masses, and a B\'ezout combination of
+them is an integer weighting concentrated on the given partial assignment. Hence the family of level
+$i+1$ passes the integer test inside the family of level $i$, and the chain of these families keeps
+round $t-1$ nonempty. In this argument the witnesses for a member of the family of level $i+1$ are
+required to be supported in the family of level $i$, and \cref{lem:native-atlas,lem:two-atlases}
+and \cref{lem:layer}(5) prove that they are. The argument reads variables only through the sets of
 system variables they depend on, so it tolerates added variables that depend on few original ones
-(\cref{sec:lower}). Combining a solution modulo $2$ and a solution modulo $3$ into an integer
-solution goes back to Berkholz and Grohe \cite[Lemma~2.1]{berkholz2017linear}, and Lichter and
-Pago use it with Tseitin systems over $\Z_2$ and $\Z_3$ to construct families that are stable under
-cohomological $k$-consistency for sublinear $k$ \cite{lichter2025limitations}. The new ingredient
-here is the chain of levels, in which the families of level $i+1$ supply the second modulus at
-level $i$.
+(\cref{sec:lower}). Combining solutions of coprime masses into an integer solution goes back to
+Berkholz and Grohe \cite{berkholz2017linear}. Their Lemma~2.1 obtains an integral solution of a
+linear system from a $p$-solution and a $q$-solution with $p,q$ coprime, where a $p$-solution is a
+rational solution whose nonzero values are powers of $p$, and their Section~4 builds such solutions
+from robust partial solutions of Tseitin-type systems on expanders. The present lower bound follows
+Lichter and Pago \cite{lichter2025limitations} in combining local solutions modulo $2$ and modulo
+$3$ through B\'ezout's identity. Their Corollary~4.13 provides, for a $p$-group, a $p$-solution of
+the width-$k$ system that takes the value $1$ at a given robustly consistent partial assignment and
+vanishes on all partial assignments that are not robustly consistent. It is the closest precursor
+of the pinned atlases of \cref{lem:native-atlas}. The new ingredient here is the chain of levels, in which the families of
+level $i+1$ supply the second modulus at level $i$.
 
 \paragraph{Collapse.}
 With conjunctions of the flags of a level along the residue classes modulo $k-4$, a single set of
@@ -231,10 +262,11 @@ a $3$-consistent family in which all flags of the level are forced, and the mome
 runs through all levels within the first round (\cref{sec:collapse}).
 
 \paragraph{Formal verification.}
-The results of this paper are formalised in Lean~4. \Cref{thm:main}, \cref{thm:fixpoint} and the
+The principal theorems of this paper and their supporting mathematical development are formalised
+in Lean~4. \Cref{thm:main}, \cref{thm:fixpoint} and the
 lemmas behind them form a batch of the repository \cite{clarelab2026math}. The statements that
 relate them to the operator formulation and to extensions are proved in the repository of this
-paper \cite{li2026math}, which imports that batch. \Cref{sec:formal} describes both parts, and
+paper \cite{li2026math}, which imports that batch. \Cref{sec:formal} describes both parts and their scope, and
 \cref{app:lean} lists the Lean declarations for each numbered statement.
 
 \section{Rounds}\label{sec:rounds}
@@ -256,7 +288,10 @@ $F$ is not cohomologically $k$-consistent.
 family of partial homomorphisms has all its members integer-extendable in it. Chan and Ng prove
 this equivalence for the schedule that deletes one partial assignment at a time, in Appendix~B of
 the full version of \cite{chan2025random}, and the preprints
-\cite{goel2026expanded,peng2026permutation} contain Lean proofs for related deletion schedules. We
+\cite{goel2026expanded,peng2026permutation} contain Lean proofs for related deletion schedules.
+Proposition~2.2 of \cite{peng2026permutation} shows that the rounds of a one-step deletion operator
+reach its greatest fixpoint and that a stable family exists exactly when this fixpoint is nonempty,
+which precedes the comparison with the operator formulation below. We
 record it for the rounds of \cref{def:rounds}, which are the unit of measurement in
 \cref{thm:main}.
 
@@ -324,9 +359,15 @@ $S\subseteq\Dop_k(S)$, hence $S\subseteq\Dop_k^m(\Loc_k(F))$ for all $m$ by (1),
 $S\subseteq S^*$. The last equivalence is \cref{thm:fixpoint}.
 \end{proof}
 
-The same argument shows that $\Dop_k(S)$ is closed under restriction for every family $S$ of
-partial assignments on at most $k$ variables, because a weighting that witnesses (ii) for $(C,s)$
-witnesses (i) and (ii) for every restriction of $(C,s)$.
+We also observe, without using it later, that $\Dop_k(S)$ is closed under restriction for every family
+$S$ of partial assignments on at most $k$ variables. Indeed, let $(C,s)\in\Dop_k(S)$, let $\rho$ be a
+$k$-compatible weighting supported in $S$ with $\rho_C=\Iv{\cdot=s}$ (\cref{lem:compatible}(2)), and
+let $U\subseteq C$. Then $\rho_U=\mrg CU(\rho_C)$ is the point mass at $\res sU$, so
+$(U,\res sU)\in S$ and $\rho$ witnesses (ii) for it. For $|U|<k$ and $x\in[n]$ the marginal of
+$\rho_{U\cup\{x\}}$ on $U$ is $\rho_U$, so some $s'$ with
+$\res{s'}U=\res sU$ has $\rho_{U\cup\{x\}}(s')\ne0$ and hence lies in $S$, which gives (i). The
+Lean development proves closure under restriction only for families $S\subseteq\Loc_k(F)$ with
+$S\subseteq\Dop_k(S)$, which is the case used in part~(3).
 
 \section{Weightings, forcing and atlases}\label{sec:tools}
 
@@ -415,6 +456,77 @@ $t\ge1$, \cref{prop:lower} needs $k\ge1$, $t\ge1$ and $N\ge1200k$, and only \cre
 needs $k\ge5$. Hence items~1 to~4 of \cref{thm:main} also hold for $k=4$ and for $t=1$.
 \end{remark}
 
+The width $4$ in \cref{prop:upper} cannot be lowered to $3$. The definitions of \cref{sec:system}
+apply verbatim to $t=0$, and the following proposition holds for every instance of the encoding,
+with no robustness hypothesis on $G$. In it a \emph{main triple} is the set of the three slots
+$(c,0),(c,1),(c,2)$ of a main clause.
+
+\begin{proposition}[width three]\label{prop:width-three}
+For all $t,N\in\N$, every two-cycle graph $G$ on $[N]$ and every $r\in\N$ we have
+$\Rd_r(F_{t,G},3)\neq\emptyset$.
+\end{proposition}
+% Lean: prop_width_three (P0003/WidthThree.lean)
+\begin{proof}
+Write $F=F_{t,G}$. We first show that the three slots of every main triple have distinct roles. By
+construction the roles of a main triple are the variables of the three literals of a padded clause
+$Q_c$. Every core clause has length $1$, $2$ or $3$, and in the formal definition the padding step
+drops clauses of any other length, so no such clause enters the formula. If $Q_c$ comes from a core clause of length $1$ or $2$, its padding variables are distinct from
+each other and from all core variables, and in the case of length $2$ it suffices that the two
+literals of the core clause have distinct variables. Core clauses of length $2$ are the edge clauses
+$(\Val_{i,j,e,0}\vee\Val_{i,j,e,1})$ for $p_i=2$ and $(\neg\Val_{i,j,e,c'}\vee\neg\Val_{i,j,e,c})$
+with $c'<c$, and the clauses $\neg a\vee p$, $\neg b\vee p$, $\neg a\vee\neg b$ and $\neg p\vee a$ of
+constraints $\operatorname{sum}(p,a,b)$ and $\operatorname{eq}(p,a)$ in a chain. If $Q_c$ is a core
+clause of length $3$, it is $(\Val_{i,j,e,0}\vee\Val_{i,j,e,1}\vee\Val_{i,j,e,2})$ or the clause
+$\neg p\vee a\vee b$ of a constraint $\operatorname{sum}(p,a,b)$ in a chain. It therefore suffices
+that $p$, $a$ and $b$ have pairwise distinct variables whenever $\operatorname{sum}(p,a,b)$ or
+$\operatorname{eq}(p,a)$ occurs in a chain $\operatorname{ch}_{\tau,\theta}(p_0,L)$ of a table
+constraint. Every list $L$ to which a chain is applied is a sublist of $L_\tau$ and so has no
+repetitions. For $L=[\rho]$ the constraint is $\operatorname{eq}(p,\Sel_{\tau,\rho})$, and $p$ is a
+$\Node$, $\Flag$ or $\Val$ literal. For $L=[\rho,\rho']$ it is
+$\operatorname{sum}(p,\Sel_{\tau,\rho},\Sel_{\tau,\rho'})$ with $\rho\ne\rho'$. For $L=\rho::L'$ with
+$|L'|\ge2$ it is $\operatorname{sum}(p,\Sel_{\tau,\rho},\Node_{\tau,\theta,L'})$, where $p$ is
+either the top literal $\Node_{\tau,\varnothing,L_\tau}$ or $\lambda(z,c)$, or the literal
+$\Node_{\tau,\theta,L}$ of the previous step. In the last case $L\ne L'$ as $|L|=|L'|+1$, and in the
+case of $\Node_{\tau,\varnothing,L_\tau}$ the list $L'$ is shorter than $L_\tau$. A literal
+$\lambda(z,c)$ is a $\Flag$ or $\Val$ literal. In all cases the variables are pairwise distinct.
+
+Let $S$ be the family of all pairs $(U,s)\in\Loc_3(F)$ such that $s(x)=s(y)$ whenever $x,y\in U$
+and $\role(x)=\role(y)$. Every link clause covered by $U$ joins two slots of equal role and is
+therefore satisfied by such an $s$. So $(U,s)$ with $|U|\le3$ and $s$ agreeing on slots of equal role
+lies in $S$ exactly if $s$ satisfies the main clause of every main triple contained in $U$. The family $S$ is clearly closed under restriction, and it contains the
+empty assignment. For the $3$-forth property let $(U,s)\in S$ with $|U|\le2$ and let $x$ be a slot
+not in $U$. A set of at most two slots contains no main triple, so the only main triple that
+$U\cup\{x\}$ can contain is $U\cup\{x\}$ itself. If $\role(x)=\role(u)$ for some $u\in U$, give $x$
+the value $s(u)$, which does not depend on the choice of $u$. Then the extension agrees on slots
+of equal role, and
+$U\cup\{x\}$ is not a main triple because it contains the two distinct slots $u,x$ of equal role.
+Otherwise every value of $x$ keeps the agreement on slots of equal role, and we choose the value that makes the
+literal of $x$ in its main clause true. This satisfies the main clause if $U\cup\{x\}$ is a main
+triple. In both cases the extension lies in $S$, so $S$ is $3$-consistent.
+
+We show that every $(C,s)\in S$ is $3$-integer-extendable in $S$. As $s$ agrees on slots of equal
+role, there is a total assignment $f$ of the slots that is constant on every set of slots of equal
+role and extends $s$. For $|U|\le3$ let $r_U(u)=\Iv{u=\res fU}$, and let $r_U=0$ for $|U|>3$. This
+weighting is $3$-compatible. Let $\mathcal T$ be the set of main triples whose main clause is
+falsified by $f$. For $U\in\mathcal T$ let $b_U=\res fU$, which is the unique assignment of $U$ that
+falsifies the main clause, and let $d(u,b_U)$ be the number of slots at which $u$ and $b_U$ differ.
+Define $r'$ by $r'_U(u)=\Iv{u=b_U}-(-1)^{d(u,b_U)}$ for $U\in\mathcal T$ and $r'_U=r_U$ otherwise.
+The difference $r'_U-r_U=-(-1)^{d(\cdot,b_U)}$ has zero marginal on every proper subset $W$ of
+$U\in\mathcal T$. Indeed, choose $y\in U\setminus W$. The assignments of $U$ that extend a given
+assignment of $W$ fall into pairs that differ only at $y$, and the two terms of a pair cancel. A
+proper subset of a main triple has at most two elements and is not in $\mathcal T$, and a set $U$
+of at most three slots contains a member of $\mathcal T$ only if it is that member. Hence $r'$ is
+$3$-compatible. It is supported in $S$. For $U\in\mathcal T$ we have $r'_U(b_U)=1-1=0$, every
+$u\ne b_U$ satisfies the main clause of $U$, and the three slots of $U$ have distinct roles, so
+$(U,u)\in S$. For $U\notin\mathcal T$ with $|U|\le3$ the assignment $\res fU$ agrees on equal roles,
+and it satisfies the main clause of $U$ if $U$ is a main triple. Finally $C\notin\mathcal T$,
+because $s=\res fC$ satisfies the main clause of $C$ if $C$ is a main triple, so
+$r'_C=\Iv{\cdot=s}$. By \cref{lem:compatible}(2), $(C,s)$ is $3$-integer-extendable in $S$.
+
+Applying \cref{lem:survives} to the constant sequence $A_r=S$ gives
+$\emptyset\ne S\subseteq\Rd_r(F,3)$ for every $r$.
+\end{proof}
+
 \section{Formalisation}\label{sec:formal}
 
 All numbered statements of this paper are formalised in Lean~4 (version 4.36.0) with Mathlib,
@@ -431,22 +543,24 @@ and \cref{thm:main} as the propositions \texttt{SynchronousRoundsAgree} and
 \texttt{B0010/Statements/Basic.lean}, and \texttt{B0010/Verify.lean} proves them under the names
 \texttt{R0034} and \texttt{R0035}. The batch contains the statements of
 \cref{sec:rounds,sec:tools,sec:graphs,sec:system,sec:upper,sec:lower,sec:collapse,sec:assembly}
-other than the three named below.
+other than the four named below.
 
 The second part is the Lake project
 \href{https://github.com/yifen9/math/tree/main/papers/P0003/lean}{\texttt{papers/P0003/lean}} of
 the repository of this paper \cite{li2026math}. It requires the batch at the commit above. Its
 file \texttt{P0003/Theorems.lean} derives \cref{thm:main} and \cref{thm:fixpoint} from the batch
 under the names \texttt{thm\_main} and \texttt{thm\_fixpoint}, and
-\texttt{P0003/Additions.lean} proves the statements that this paper adds, \cref{prop:operator},
-\cref{prop:monotone} and \cref{cor:exact}, as \texttt{prop\_operator}, \texttt{prop\_monotone}
-and \texttt{cor\_exact}. There the operator $\Dop_k$ is defined on families by conditions (i)
-and (ii), the greatest fixpoint is defined as the intersection of the iterates
-$\Dop_k^m(\Loc_k(F))$ and shown to be a fixpoint that contains every fixpoint inside
-$\Loc_k(F)$, and \cref{cor:exact} is stated for the formula $F_{t,G}$ of every
+\texttt{P0003/Additions.lean} proves the statements that this paper adds to the batch,
+\cref{prop:operator}, \cref{prop:monotone} and \cref{cor:exact}, as \texttt{prop\_operator},
+\texttt{prop\_monotone} and \texttt{cor\_exact}. The file \texttt{P0003/WidthThree.lean} proves
+\cref{prop:width-three} as \texttt{prop\_width\_three}, for every $t$, every $N$ and every
+two-cycle graph $G$. In \texttt{P0003/Additions.lean} the operator
+$\Dop_k$ is defined on families by conditions (i) and (ii), the greatest fixpoint is defined as the
+intersection of the iterates $\Dop_k^m(\Loc_k(F))$ and shown to be a fixpoint that contains every
+fixpoint inside $\Loc_k(F)$, and \cref{cor:exact} is stated for the formula $F_{t,G}$ of every
 $\lfloor N/100\rfloor$-robust two-cycle graph $G$. The file \texttt{P0003/Verify.lean} prints
-the axioms on which the five theorems depend, which are \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}.
+the axioms on which these six theorems depend. For each of them they are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 The Lean statements differ from the text in encoding only. A CNF is a list of lists of literals,
 so repeated clauses and literals are allowed and $|F|$ and the number of occurrences count
@@ -457,12 +571,33 @@ A definitional extension may contain any clauses, of any width, that hold under 
 \Cref{app:lean} gives the correspondence between the numbered statements and the Lean
 declarations.
 
+Some formal statements differ from the printed ones in strength or in form. The structure
+\texttt{Atlas} of \cref{def:atlas} allows atlases of size $0$, a harmless generalisation of the
+printed definition, which requires $m\ge1$. For \cref{prop:balance}, the theorem
+\texttt{table\_balance} proves the identity for $\Div\phi(v)$ at each vertex $v$, and
+\texttt{balance\_false} proves that the moment of $\rp(\Flag_{i+1,j})$ cannot be $0$. The congruence
+modulo $p_i$ displayed in the proof is obtained inside the proof of \texttt{balance\_false} and is
+not a separate theorem. The theorem \texttt{layerFamily\_start} proves part~(4) of \cref{lem:layer}
+for every layer $\mathcal P_i$ and not only for $\mathcal P_0$. In \texttt{B0010/Collapse.lean},
+\cref{prop:momentstep} and \cref{lem:units-forced} appear as the propositions \texttt{MomentStep}
+and \texttt{UnitsForced}, which the lemmas behind \cref{prop:collapse} take as hypotheses, and the
+theorems \texttt{momentStep} and \texttt{unitsForced} in \texttt{B0010/Upper/Steps.lean} prove them
+for $k\ge4$. So no hypothesis remains open. The theorem \texttt{cor\_exact} states part~(1) of
+\cref{cor:exact}, that round $t$ is the first empty round under every extension as in item~4 of
+\cref{thm:main}, and the nonemptiness of $\Dop_k^{t-1}(\Loc_k(F))$ for $F$ and for these
+extensions. That the iterates of the operator eventually reach the empty family follows separately
+from \cref{prop:operator}(3). The observation after \cref{prop:operator} that $\Dop_k(S)$ is closed
+under restriction for every family $S$ has no Lean counterpart. The theorem
+\texttt{downwardClosed\_of\_fixpoint} proves closure under restriction for families
+$S\subseteq\Loc_k(F)$ with $S\subseteq\Dop_k(S)$.
+
 \section{Open questions}\label{sec:open}
 
 \begin{enumerate}
-\item Is there a constraint language on which the algorithm is complete for some $k$ and on which
-the number of rounds is unbounded? For linear equations over finite rings one round suffices when
-$k$ is at least the arity of the equations \cite{oconghaile2022cohomology}.
+\item Is there a constraint language on which the algorithm is complete for some $k$, that is, rejects
+every unsatisfiable instance at width $k$, and on which the number of rounds needed to reject the
+unsatisfiable instances is unbounded? For linear equations over a fixed finite ring one round
+suffices when $k$ is at least the arity of the equations \cite{oconghaile2022cohomology}.
 \item For fixed $k$, \cref{thm:main} gives a number of rounds linear in the number $n$ of
 variables, and the number of rounds is at most the number of partial assignments on at most $k$
 variables. Can the number of rounds grow faster than linearly in $n$, as the propagation depth of
@@ -470,8 +605,6 @@ $k$-consistency \cite{berkholz2014propagation} and the iteration number of $k$-d
 Weisfeiler--Leman refinement \cite{grohe2025iteration} do?
 \item The count survives definitions over $N/(1200k)$ variables and collapses with definitions
 over $\lceil N/(k-4)\rceil$ variables. Where between the two does the transition lie?
-\item The upper bound uses $4$-consistency to reconstruct the constraints of the system from the
-clauses. Is round $t$ empty for $k=3$?
 \end{enumerate}
 
 \section*{Disclosure on AI Use}

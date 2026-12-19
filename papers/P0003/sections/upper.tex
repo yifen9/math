@@ -3,8 +3,9 @@ $T\models_U f$ for $(U,\res fU)\in T$. A \emph{representative map} is a map $\rp
 slots with $\role(\rp(c))=c$ for every core variable $c$ occurring in a core clause. It exists, because such a $c$
 occurs in a padded clause, hence is the role of a slot.
 % Lean: RepMap, exists_rep, exists_repMap (B0010/Upper/Local.lean:176,189,225)
-For a core literal $\ell=(c,b)$ we say $f$ \emph{makes $\ell$ true} if $f(\rp(c))=b$, and $T$
-\emph{forces $\ell$} if $T$ forces $\rp(c)$ to $b$.
+For a core literal $\ell=(c,b)$ we write $\rp(\ell)=\rp(c)$ for the representative of its variable,
+and call it the representative of $\ell$. We say $f$ \emph{makes $\ell$ true} if $f(\rp(c))=b$, and
+$T$ \emph{forces $\ell$} if $T$ forces $\rp(c)$ to $b$.
 
 \begin{lemma}[equal roles]\label{lem:same-role}
 Let $T\subseteq\Loc_k(F)$ be $k$-consistent with $k\ge3$. If $T\models_U f$, $z,w\in U$ and
@@ -13,8 +14,9 @@ $\role(w)=\role(z)$, there is $g$ with $T\models_{U\cup\{w\}}g$, $g=f$ on $U$ an
 \end{lemma}
 % Lean: same_role_pair, same_role_eq, transfer (B0010/Upper/Local.lean:79,111,124)
 \begin{proof}
-Restricting, we may assume $U=\{z,w\}$ with $z\le w$, and we induct on the number of slots between them. If
-$z=w$ we are done. Otherwise the next slot $u=z^+$ exists and $z<u\le w$. As $|U|\le2<k$, extend to $g$
+Restricting, we may assume $U=\{z,w\}$ with $z\le w$, and we induct on the difference of the indices of $w$ and $z$ in the order of the
+slots. If $z=w$ we are done. Otherwise the next slot $u=z^+$ exists and $z<u\le w$, so the
+difference for the pair $u,w$ is smaller. As $|U|\le2<k$, extend to $g$
 with $T\models_{\{z,w,u\}}g$. Both link clauses of $z$ are covered, so $g(u)=g(z)$. Restricting $g$ to
 $\{u,w\}$ and applying induction gives $g(u)=g(w)$, so $f(z)=g(z)=g(w)=f(w)$. For the consequence,
 extend $f$ to $U\cup\{w\}$ by the forth property and apply the first part to $z,w$.
@@ -42,7 +44,7 @@ literal of $K$ true.
 % Lean: core_holds (B0010/Upper/Local.lean:236)
 \begin{proof}
 Let $K=K_q$. If the length is $3$, then $K$ is a padded clause and we apply Lemma~\ref{lem:padded}
-with $z_q=\rp(\cdot)$. If the length is $2$, so that $K=\ell\vee\ell'$, a slot $w$ with role $\Pad_{q,0}$
+with $z_q=\rp(\ell_q)$ for the literals $\ell_0,\ell_1,\ell_2$ of $K$. If the length is $2$, so that $K=\ell\vee\ell'$, a slot $w$ with role $\Pad_{q,0}$
 exists. Restrict $f$ to the (at most two) representatives and extend by $w$ to $g$. The padded clause $\ell\vee\ell'\vee\Pad_{q,0}^{\epsilon}$
 with $\epsilon=1-g(w)$ exists. By Lemma~\ref{lem:padded} the assignment $g$ makes one of its literals true
 other than the padding literal, so $f$ makes $\ell$ or $\ell'$ true. If the length is $1$, so that
@@ -106,9 +108,14 @@ $T\subseteq R$, so Lemma~\ref{lem:local}(2) applied to any extension of $s$ give
 indicators term by term, and it remains to multiply by $\rho_W(s)$ and sum. (4) We argue by induction
 along the chain. For $L=[\,]$
 the core clause $(\neg p)$ is forced by Lemma~\ref{lem:local}(1), so $\LM(\neg p)=1$ and $\LM(p)=0$. The
-other cases follow from (3), using $\LM((\Sel_{\tau,\sigma},1))=m_\sigma$. (5) Each step of the chain
-contains the clause $\neg\Sel_{\tau,\sigma}\vee p$ for its first row $\sigma$ and, in the long case, $\neg\Node_{\tau,\theta,L'}\vee p$.
-Apply Lemma~\ref{lem:local}(3) and continue with $p:=\Node_{\tau,\theta,L'}$.
+other cases follow from (3), using $\LM((\Sel_{\tau,\sigma},1))=m_\sigma$. (5) For $L=[\rho]$ the constraint $\operatorname{eq}(p,\Sel_{\tau,\rho})$ contains the clause
+$\neg\Sel_{\tau,\rho}\vee p$. For $L=[\rho,\rho']$ the constraint
+$\operatorname{sum}(p,\Sel_{\tau,\rho},\Sel_{\tau,\rho'})$ contains both clauses
+$\neg\Sel_{\tau,\rho}\vee p$ and $\neg\Sel_{\tau,\rho'}\vee p$. For $L=\rho::L'$ with $|L'|\ge2$
+the constraint $\operatorname{sum}(p,\Sel_{\tau,\rho},\Node_{\tau,\theta,L'})$ contains
+$\neg\Sel_{\tau,\rho}\vee p$ and $\neg\Node_{\tau,\theta,L'}\vee p$. In each case
+Lemma~\ref{lem:local}(3) shows that $T$ forces the negation of each named $\Sel$ literal, and in the
+last case also $\neg\Node_{\tau,\theta,L'}$, after which we continue with $p:=\Node_{\tau,\theta,L'}$.
 \end{proof}
 
 \begin{lemma}[table identities]\label{lem:table}
