@@ -1,5 +1,7 @@
 # math
 
+- [P0002](papers/P0002) Time-space trade-offs for resolution and k-DNF resolution
+  - Formalisation: [papers/P0002/lean](papers/P0002/lean), which imports batches B0005, B0006 and B0009 of [clareLab/math](https://github.com/clareLab/math)
 - [P0003](papers/P0003) A round hierarchy for cohomological k-consistency
   - Formalisation: [papers/P0003/lean](papers/P0003/lean), which imports batch B0010 of [clareLab/math](https://github.com/clareLab/math)
 

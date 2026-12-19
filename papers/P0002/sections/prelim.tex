@@ -1,0 +1,223 @@
+Throughout, $\N=\{0,1,2,\dots\}$, all sets of variables, literals, terms, clauses and formulas are
+finite, and $x\mmd y=\max(x-y,0)$ denotes truncated subtraction on $\N$. For a statement $S$ we
+write $[S]\in\{0,1\}$ for its truth value.
+
+\subsection{Formulas}
+
+\begin{definition}[literals and assignments]\label{def:literal}
+The variables are the natural numbers. A \emph{literal} is a pair $\ell=(i,c)$ with $i\in\N$ and
+$c\in\{0,1\}$. We write $x_i=(i,1)$, $\neg x_i=(i,0)$, $\var(\ell)=i$, $\sgn(\ell)=c$, and
+$\neglit{\ell}=(i,1-c)$ for the complementary literal. An \emph{assignment} is a map
+$\alpha\colon\N\to\{0,1\}$, and it \emph{satisfies} $\ell$ if $\alpha(\var\ell)=\sgn\ell$.
+\end{definition}
+% Lean: Literal, Assignment, opposite (B0006/Statements/Basic.lean:11,12,36)
+
+\begin{definition}[terms, clauses and formulas]\label{def:formulas}
+A \emph{term} $t$ is a finite set of literals, read as their conjunction, so $\alpha\models t$ if
+$\alpha$ satisfies every $\ell\in t$. Its \emph{width} is $|t|$, and it is \emph{consistent} if it
+contains no pair $\ell,\neglit\ell$. A \emph{clause} $C$ is a finite set of literals, read as their
+disjunction, so $\alpha\models C$ if $\alpha$ satisfies some $\ell\in C$. A clause is \emph{proper}
+if it contains no pair $\ell,\neglit\ell$, and $\bot$ denotes the empty clause. A \emph{DNF formula},
+briefly a \emph{formula}, is a finite set $\varphi$ of terms, read as their disjunction, so
+$\alpha\models\varphi$ if $\alpha\models t$ for some $t\in\varphi$. It is a \emph{$k$-DNF} if every
+term has width at most $k$. The empty formula, also written $\bot$, is unsatisfiable. A clause $C$
+is identified with the formula $\dnf C=\{\{\ell\}:\ell\in C\}$ of unit terms, and
+$\alpha\models\dnf C$ if and only if $\alpha\models C$. A \emph{CNF formula} is a finite set of
+clauses. For a set $\Dc$ of formulas or of clauses, $\alpha\models\Dc$ means that $\alpha$ satisfies
+every member, and $\Dc\models\varphi$ means that every assignment satisfying $\Dc$ satisfies
+$\varphi$. We write $\Vars(\cdot)$ for the set of variables occurring in a literal, term, clause,
+formula or set of these.
+\end{definition}
+% Lean: Term, Clause, Fits, Holds, Models, ProperClause (B0006/Statements/Basic.lean:13,14,20,22,24,38), asDNF (B0006/Statements/Resolution.lean:11)
+
+\begin{lemma}\label{lem:consistent}
+A term is satisfiable if and only if it is consistent. A clause $C$ is proper if and only if some
+assignment falsifies every literal of $C$.
+\end{lemma}
+% Lean: consistent_iff_no_opposite, proper_iff (B0006/Precise.lean:12,31)
+\begin{proof}
+If $\alpha\models t$ then $t$ cannot contain both $\ell$ and $\neglit\ell$. Conversely, if $t$ is
+consistent let $\alpha(x)=[(x,1)\in t]$. For $(x,1)\in t$ we get $\alpha(x)=1$, and for $(x,0)\in t$
+we have $(x,1)\notin t$, so $\alpha(x)=0$. For clauses, apply this to the term
+$\{\neglit\ell:\ell\in C\}$, which is consistent if and only if $C$ is proper and is satisfied
+exactly by the assignments falsifying every literal of $C$.
+\end{proof}
+
+\subsection{Readouts, blocks and substitution}
+
+\begin{definition}[readouts]\label{def:readout}
+A \emph{readout} is a family $\rho=(\rho_i)_{i\in\N}$ of maps $\rho_i\colon\{0,1\}^{\N}\to\{0,1\}$,
+and $\rho(\alpha)$ denotes the assignment $i\mapsto\rho_i(\alpha)$. For a clause $C$, whose variables
+are now regarded as \emph{block indices}, we write $\alpha\models_\rho C$ if $\rho(\alpha)\models C$.
+For a CNF formula $G$, $\alpha\models_\rho G$ means $\alpha\models_\rho C$ for all $C\in G$, and for a
+set $\Dc$ of formulas $\Dc\models_\rho G$ means that $\alpha\models_\rho G$ for every
+$\alpha\models\Dc$. The \emph{identity readout} is $\mathrm{id}_i(\alpha)=\alpha(i)$, and
+$\models_{\mathrm{id}}$ is ordinary satisfaction.
+\end{definition}
+% Lean: Readout, Hit, Implies (B0006/Statements/Basic.lean:17,26,29)
+
+\begin{definition}[precise implication]\label{def:precise}
+A set $\Dc$ of formulas \emph{precisely implies} a CNF formula $G$ under $\rho$ if $\Dc\models_\rho G$
+and $\Dc\not\models_\rho \bigl(G\setminus\{C\}\bigr)\cup\{C\setminus\{\ell\}\}$ for every $C\in G$ and
+$\ell\in C$.
+\end{definition}
+% Lean: Precise (B0006/Statements/Basic.lean:32)
+
+By \cref{lem:precise-basic}(b) this is equivalent to the formulation of
+\cite{bensasson2011understanding,nordstrom2011minimal}: $\Dc\models_\rho G$ and $\Dc\not\models_\rho U$
+for every proper subclause $U\subsetneq C$ of every $C\in G$.
+
+\begin{definition}[blocks, exclusive or, non-authoritarian readouts, substitution]\label{def:blocks}
+A \emph{block map} is a map $B$ from $\N$ to finite subsets of $\N$. It is \emph{disjoint on}
+$J\subseteq\N$ if $B(i)\cap B(j)=\emptyset$ for distinct $i,j\in J$. For a finite $S\subseteq\N$ let
+$\parity_S(\alpha)=\bigl[\,|\{x\in S:\alpha(x)=1\}|\text{ is odd}\,\bigr]$. The \emph{exclusive-or
+readout} of $B$ is $(\oplus_B)_i=\parity_{B(i)}$. For $J\subseteq\N$, a readout $\rho$ is
+\emph{$k$-non-authoritarian on $J$ with respect to $B$} if for every $i\in J$ the following hold.
+\begin{enumerate}
+\item (locality) $\rho_i(\alpha)=\rho_i(\gamma)$ whenever $\alpha$ and $\gamma$ agree on $B(i)$.
+\item (freeness) For every $y\in\{0,1\}$, every $V\subseteq B(i)$ with $|V|\le k$ and every
+$\alpha$ there is $\gamma$ with $\rho_i(\gamma)=y$ and $\gamma|_V=\alpha|_V$.
+\end{enumerate}
+Let $F$ be a CNF formula. A map $A\mapsto \mathrm{ex}(A)$ from clauses to CNF formulas is a
+\emph{substitution for $F$ under $\rho$} if $\alpha\models_\rho A$ holds if and only if
+$\alpha\models\mathrm{ex}(A)$, for every $A\in F$ and every $\alpha$. The \emph{substituted formula}
+is $\bigcup_{A\in F}\mathrm{ex}(A)$.
+\end{definition}
+% Lean: Blocks, parity, xorRead (B0006/Statements/Basic.lean:18,42,45), NonAuthoritarian, Substitution (B0006/Statements/Resolution.lean:51,56)
+
+A readout given by one function $f$ on every block is $k$-non-authoritarian in this sense exactly
+when $f$ is $k$-non-authoritarian in the sense of \cite{bensasson2011understanding}. The definition
+allows a different function on every block.
+
+\begin{definition}[canonical encoding]\label{def:encoding}
+For a clause $A$ and a block map $B$ let $V_A=\bigcup_{\ell\in A}B(\var\ell)$. For $T\subseteq\N$ let
+$\mathbf 1_T$ be the assignment with $\mathbf 1_T(x)=[x\in T]$, and for finite $V$ let
+$\chi(V,T)=\{(x,1-\mathbf 1_T(x)):x\in V\}$, the unique clause on $V$ falsified exactly by the
+assignments that agree with $\mathbf 1_T$ on $V$. The \emph{canonical encoding} of $A$ under
+$(B,\rho)$ is
+\[
+\Enc_{B,\rho}(A)=\bigl\{\chi(V_A,T): T\subseteq V_A,\ \mathbf 1_T\not\models_\rho A\bigr\}.
+\]
+We write $A[\oplus_B]=\Enc_{B,\oplus_B}(A)$, and for a set $F$ of clauses
+$F[\oplus_B]=\bigcup_{A\in F}A[\oplus_B]$ is the \emph{XOR-substituted formula}.
+\end{definition}
+% Lean: bitSet, pattern, exclude, expansion, xorSubstitute (B0006/Statements/Pebbling.lean:39,41,43,46,49)
+
+For blocks of size $k+1$ this is the substitution with exclusive or of $k+1$ variables, each
+substituted clause being expanded canonically into CNF.
+
+\subsection{Derivations and proof systems}
+
+\begin{definition}[derivations]\label{def:derivation}
+A proof system is given by a set $\mathrm{Ax}$ of \emph{axioms}, an \emph{inference relation}
+$R(\Dc,\varphi)$ between configurations and lines, and an \emph{admissibility} predicate $\Ok$ on
+configurations, where a \emph{configuration} is a finite set of lines. A \emph{derivation} from
+$\Dc_0$ to $\Dc_T$ is a sequence $\Dc_0,\Dc_1,\dots,\Dc_T$ with $\Ok(\Dc_t)$ for all $t\le T$ in which
+each step is one of the following.
+\begin{itemize}
+\item An \emph{axiom download} $\Dc_t=\Dc_{t-1}\cup\{A\}$ with $A\in\mathrm{Ax}$.
+\item An \emph{inference} $\Dc_t=\Dc_{t-1}\cup\{\varphi\}$ with $R(\Dc_{t-1},\varphi)$.
+\item An \emph{erasure} $\Dc_t=\Dc_{t-1}\setminus\{\varphi\}$ with $\varphi\in\Dc_{t-1}$.
+\end{itemize}
+Its number of \emph{downloads} $d$ is the number of download steps, its \emph{length} $l$ is the
+number of download and inference steps, and its \emph{cumulative space} is
+$\zeta=\sum_{t=1}^{T}|\Dc_t|$, the sum over all steps, erasures included, of the number of lines in
+the configuration produced by the step.
+\end{definition}
+% Lean: Move, Trace (B0006/Statements/Resolution.lean:15,21), Volume (B0009/Statements/Basic.lean:62)
+
+Erasures are free in the length, so $d\le l$ in every derivation, and derivations can be
+concatenated, adding downloads and lengths.
+
+\begin{definition}[semantic and syntactic $\Res{k}$]\label{def:Rk}
+Let $Q$ be a CNF formula. Lines are formulas, $\mathrm{Ax}=\{\dnf A:A\in Q\}$, and $\Ok(\Dc)$ holds if
+and only if $|\Dc|\le s$ and every term of every formula of $\Dc$ has width at most $k$. The bound
+$s$ is the \emph{formula space}. In \emph{semantic $\Res{k}$} the inference relation is
+$\Dc\models\varphi$. In \emph{syntactic $\Res{k}$}, writing $T\vee B$ for $\{T\}\cup B$ and
+$\neg T=\{\{\neglit\ell\}:\ell\in T\}$, the inferences from $\Dc$ are the following.
+\begin{itemize}
+\item (cut) $B\cup C$, if $T\vee B\in\Dc$ and $\neg T\cup C\in\Dc$.
+\item ($\wedge$-introduction) $(T\cup U)\vee A$, if $T\vee A\in\Dc$ and $U\vee A\in\Dc$.
+\item ($\wedge$-elimination) $U\vee A$, if $T\vee A\in\Dc$ and $U\subseteq T$.
+\item (weakening) $B$, if $A\in\Dc$ and $A\subseteq B$.
+\end{itemize}
+A \emph{refutation} of $Q$ is a derivation from $\emptyset$ to a configuration containing the empty
+formula $\bot$. The phrase ``$Q$ has a semantic $\Res{k}$ refutation in formula space $s$ with $d$
+downloads, length $l$ and cumulative space $\zeta$'' refers to these exact counts.
+\end{definition}
+% Lean: Semantic, Within, Refutes (B0006/Statements/Resolution.lean:28,30,36), Syntactic (B0006/Statements/Gap.lean:9), Cumulative (B0009/Statements/Basic.lean:69)
+
+This is the system of \cite{krajicek2001weak} up to the form of $\wedge$-introduction, which differs
+by a weakening.
+
+\begin{remark}[syntactic $\Res{1}$]\label{rem:r1}
+Every syntactic step is sound, so every syntactic $\Res{k}$ derivation is a semantic one with the
+same counts, and a semantic or syntactic $\Res{k}$ derivation is one in $\Res{k'}$ for $k'\ge k$. For
+$k=1$ every line is a set of terms of width at most one, that is, a clause, possibly together with
+the empty term. A cut on a one-literal term $T=\{\ell\}$ between two clauses is the resolution rule,
+followed by a weakening when $T\in B$. The $\wedge$-rules only produce a premise, a weakening of a
+premise, or a line containing the empty term, and a cut on the empty term is a weakening.
+All syntactic $\Res{1}$ refutations constructed in this paper use only cuts on one-literal terms and
+weakenings, and every line in them is a clause. They are resolution refutations with weakening in
+clause space $s$.
+\end{remark}
+
+\begin{definition}[resolution in variable space]\label{def:resolution}
+Let $F$ be a CNF formula. Lines are clauses, $\mathrm{Ax}=F$, and $\Ok(G)$ holds if and only if
+$|\Vars(G)|\le s$. The bound $s$ is the \emph{variable space}. The only inference is the resolution
+rule: from $A,B\in G$ with $\ell\in A$ and $\neglit\ell\in B$ infer
+$(A\setminus\{\ell\})\cup(B\setminus\{\neglit\ell\})$, provided this resolvent is proper. A
+resolution refutation is a derivation from $\emptyset$ to a configuration containing $\bot$.
+\end{definition}
+% Lean: Resolve, Derive, Refutation (B0006/Statements/Resolution.lean:39,45,48)
+
+\subsection{Pebbling}
+
+\begin{definition}[graphs and the black-white pebble game]\label{def:pebbling}
+A \emph{graph} $G=(V,z,\pred)$ consists of a finite $V\subseteq\N$, a \emph{sink} $z\in V$ and sets
+$\pred(v)\subseteq V$ for $v\in V$ with $v\notin\pred(v)$. Acyclicity is not assumed. A \emph{pebble
+configuration} is a pair $(O,K)$ with $K\subseteq O\subseteq V$, where $O$ is the set of pebbled
+vertices, $K$ the set of black ones and $O\setminus K$ the set of white ones. With $s$ pebbles the
+moves are the following.
+\begin{enumerate}
+\item Place a white pebble on $v\in V\setminus O$, provided $|O\cup\{v\}|\le s$.
+\item Place a black pebble on $v\in V\setminus O$, provided $\pred(v)\subseteq O$ and
+$|O\cup\{v\}|\le s$.
+\item Remove a white pebble from $v\in O\setminus K$, provided $\pred(v)\subseteq O$.
+\item Remove a black pebble from $v\in K$.
+\end{enumerate}
+A \emph{complete pebbling of $G$ with $s$ pebbles in $t$ moves} is a sequence of $t$ moves leading
+from $(\emptyset,\emptyset)$ to $(\{z\},\{z\})$. The \emph{pebbling formula} of $G$ is
+$\Peb_G=\{\{\neg x_z\}\}\cup\{A_v:v\in V\}$ with $A_v=\{x_v\}\cup\{\neg x_u:u\in\pred(v)\}$.
+\end{definition}
+% Lean: Graph, Play, Complete, axiomAt, formula (B0006/Statements/Pebbling.lean:10,18,31,33,36)
+
+\begin{lemma}\label{lem:play-valid}
+Every pebble configuration $(O,K)$ reachable with $s$ pebbles satisfies $K\subseteq O\subseteq V$
+and $|O|\le s$.
+\end{lemma}
+% Lean: Statements.Play.valid (B0006/Pebbling.lean:12)
+\begin{proof}
+Induction on the moves. Placements check $|O\cup\{v\}|\le s$ and $v\in V$, removals shrink $O$, and
+a black removal also removes $v$ from $O$.
+\end{proof}
+
+\begin{definition}[black-white pebbling price]\label{def:bwpeb}
+The \emph{black-white pebbling price} $\BW(G)$ is the least $s$ such that $G$ has a complete
+pebbling with $s$ pebbles, and $\infty$ if $G$ has no complete pebbling.
+\end{definition}
+% Lean: bwPrice, bwPrice_le (P0002/Additions.lean)
+
+\begin{lemma}[ending with the empty configuration]\label{lem:bwpeb-note}
+If $G$ has a complete pebbling with $s$ pebbles in $t$ moves, then there is a sequence of $t+1$
+moves with $s$ pebbles that starts and ends with the empty configuration and has the sink pebbled
+at some point.
+\end{lemma}
+% Lean: note_bwpeb, Step, play_seq, extend_seq (P0002/Additions.lean)
+\begin{proof}
+Remove the last black pebble.
+\end{proof}
+
+Hence the black-white pebbling price in the sense of
+\cite{bensasson2011understanding,nordstrom2011minimal} is at most $\BW(G)$, so \cref{cor:bwpeb}
+also bounds that price.

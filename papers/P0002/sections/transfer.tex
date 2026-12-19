@@ -1,0 +1,407 @@
+\subsection{Prime-implicate projections}\label{sec:proj}
+
+Throughout this subsection fix a readout $\rho$ and a finite $J\subseteq\N$.
+
+\begin{definition}[prime-implicate projection]\label{def:proj}
+For a set $\Dc$ of formulas let $\Proj(\Dc)=\Proj^J_\rho(\Dc)$ be the set of proper clauses $C$ with
+$\Vars(C)\subseteq J$ such that $\Dc$ precisely implies $\{C\}$ under $\rho$, that is
+(\cref{lem:precise-basic}(b)) $\Dc\models_\rho C$ and $\Dc\not\models_\rho U$ for every
+$U\subsetneq C$. It is finite, as its clauses are subsets of $J\times\{0,1\}$.
+\end{definition}
+% Lean: projection, mem_projection, projected_blocks (B0006/Support.lean:13,17,23)
+
+\begin{lemma}\label{lem:proj-basic}
+The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $\Dc\models_\rho X$ then some $U\subseteq X$ is precisely implied, as $\{U\}$, by $\Dc$.
+\item $\Dc$ precisely implies $\Proj(\Dc)$.
+\item Suppose $P$ is such that for every $\alpha\models\Dc$ and every $y$ with
+$y_i=\rho_i(\alpha)$ for $i\in P$ there is $\gamma\models\Dc$ with $\rho_i(\gamma)=y_i$ for all
+$i\in J$. Then $\Vars(\Proj(\Dc))\subseteq P$.
+\item If $k,r\ge1$, $\Dc$ is a set of $k$-DNF formulas, $B$ is disjoint on $J$ with
+$|B(i)|\le r$, and $\rho$ is $k$-non-authoritarian on $J$, then
+$|\Vars(\Proj(\Dc))|\le\fan(r,k)^{k-1}|\Dc|^k$.
+\end{enumerate}
+\end{lemma}
+% Lean: min_prime, projection_precise, protects_iff, projection_support (B0006/Support.lean:33,29,83,99)
+\begin{proof}
+(a) Take $U\subseteq X$ of minimum size with $\Dc\models_\rho U$. No $V\subsetneq U$ is implied, so
+\cref{lem:precise-basic}(b) applies. (b) Each $C\in\Proj(\Dc)$ is implied, and each literal of $C$
+is private in $C$, since privacy refers to $C$ alone and $\Dc$ precisely implies $\{C\}$. Conclude
+by \cref{lem:precise-basic}(a). (c) If $i\in\Vars(\Proj(\Dc))\setminus P$, flipping the $i$-th value
+of $\rho(\alpha)$ for every $\alpha\models\Dc$ is realisable on $J\supseteq\Vars(\Proj(\Dc))$,
+contradicting \cref{lem:precise-basic}(c) applied to (b), as all clauses of $\Proj(\Dc)$ are proper.
+(d) Combine (c), \cref{lem:block-projection} and \cref{lem:bound-algebra}.
+\end{proof}
+
+\begin{lemma}[realisable values]\label{lem:realisable}
+Call $y\colon\N\to\{0,1\}$ \emph{realisable for $\Dc$} if some $\beta\models\Dc$ has
+$\rho_i(\beta)=y(i)$ for all $i\in J$. Then $y$ is realisable for $\Dc$ if and only if $y$ satisfies
+every clause of $\Proj(\Dc)$.
+\end{lemma}
+% Lean: projection_spec (B0006/Support.lean:52; B0009/PrimeSupport.lean:42)
+\begin{proof}
+If $\beta\models\Dc$ realises $y$ and $C\in\Proj(\Dc)$, then $\rho(\beta)$ satisfies $C$ and agrees
+with $y$ on $\Vars(C)\subseteq J$. Conversely let $y$ be not realisable and
+$C_y=\{(x,1-y(x)):x\in J\}$. Every $\beta\models\Dc$ has $\rho(\beta)\ne y$ somewhere on $J$, so
+$\Dc\models_\rho C_y$. Choose $U\subseteq C_y$ of least size with $\Dc\models_\rho U$. Then $U$ is
+falsified by $y$, hence proper (\cref{lem:consistent}), no proper subclause of $U$ is implied by
+minimality, so $U\in\Proj(\Dc)$, and $y$ falsifies $U$.
+\end{proof}
+
+\begin{lemma}\label{lem:proj-ends}
+Let $k,r\ge1$, let $B$ be disjoint on $J$ with $|B(i)|\le r$ and let $\rho$ be
+$k$-non-authoritarian on $J$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item A clause $C$ with $\Vars(C)\subseteq J$ is proper if and only if some $\alpha$ has
+$\alpha\not\models_\rho C$.
+\item $\Proj(\emptyset)=\emptyset$.
+\item For any readout, if $\bot\in\Dc$ then $\bot\in\Proj(\Dc)$.
+\end{enumerate}
+\end{lemma}
+% Lean: proper_iff_falsifiable (B0006/Support.lean:107), empty_projection, final_projection (B0006/Transfer.lean:20,30)
+\begin{proof}
+(a) If $\alpha\not\models_\rho C$, the values $\rho_i(\alpha)$ falsify every literal of $C$, so $C$
+is proper by \cref{lem:consistent}. Conversely, if $C$ is proper choose $v$ falsifying all literals
+of $C$ (\cref{lem:consistent}). \Cref{lem:block-projection} with $\Dc=\emptyset$ gives $P$ with
+$|P|\le0$, and applied to any $\alpha$ and $y=v$ it yields $\gamma$ with $\rho_i(\gamma)=v_i$ for
+$i\in J$, so $\gamma\not\models_\rho C$. (b) A clause of $\Proj(\emptyset)$ is proper and implied by
+$\emptyset$, that is, satisfied under $\rho$ by every assignment, contradicting (a). (c) The set $\Dc$ is
+unsatisfiable, so $\Dc\models_\rho\bot$, and $\bot$ is proper with no proper subclause.
+\end{proof}
+
+\begin{lemma}\label{lem:clause-count}
+A set $G$ of proper clauses has $|G|\le3^{|\Vars(G)|}$.
+\end{lemma}
+% Lean: clause_count (B0006/Step.lean:39)
+\begin{proof}
+Map $C\in G$ to the function on $\Vars(G)$ sending $i$ to $+$ if $x_i\in C$, to $-$ if
+$\neg x_i\in C$, and to $0$ otherwise. This is well defined as $C$ is proper, and $C$ is recovered
+from it.
+\end{proof}
+
+\begin{definition}[covering and tracking]\label{def:track}
+A set $G$ of clauses \emph{covers} a clause $C$ if some $U\in G$ has $U\subseteq C$. It covers a set
+$H$ if it covers every $C\in H$, and it \emph{tracks} $H$ if it covers $H$ and
+$\Vars(G)\subseteq\Vars(H)$. For clauses $A,C$ the condition $\Need_G(A,C)$ means that $A\cup C$ is
+proper and for every $\ell\in A\setminus C$ there is $U\in G$ with
+$\neglit\ell\in U\subseteq C\cup\{\neglit\ell\}$.
+\end{definition}
+% Lean: Covered, Covers, Tracks, Need (B0006/Step.lean:12,13,14,67)
+
+\begin{lemma}\label{lem:cover}
+Let $G$ cover $\Proj(\Dc)$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $C$ is proper, $\Vars(C)\subseteq J$ and $\Dc\models_\rho C$, then $G$ covers $C$.
+\item If every model of $\Dc$ is a model of $\Ec$, then $G$ covers $\Proj(\Ec)$.
+\item Let $\Vars(A)\subseteq J$, suppose every $\alpha\models\Dc$ with $\alpha\models_\rho A$
+satisfies $\Ec$, and let $C\in\Proj(\Ec)$ not be covered by $G$. Then $\Need_G(A,C)$ holds, and
+$\Vars(A)\subseteq\Vars(G)\cup\Vars(C)$.
+\end{enumerate}
+\end{lemma}
+% Lean: covers_subclause, relax_projection, need_of_download, Need.support (B0006/Step.lean:31,60,71,109)
+\begin{proof}
+(a) By \cref{lem:proj-basic}(a) some $U\subseteq C$ is precisely implied. This clause $U$ is proper and
+$\Vars(U)\subseteq J$, so $U\in\Proj(\Dc)$ and some $U'\in G$ has $U'\subseteq U\subseteq C$.
+(b) Each $C\in\Proj(\Ec)$ is proper, on $J$, and implied by $\Ec$, hence by $\Dc$. Apply (a).
+(c) Every model of $\Dc$ satisfying $A$ under $\rho$ satisfies $C$ under $\rho$, since $C$ is
+implied by $\Ec$. If $\Dc\models_\rho C$ then $G$ would cover $C$ by (a). So some $\alpha\models\Dc$
+has $\alpha\not\models_\rho C$, hence $\alpha\not\models_\rho A$, and the values $\rho_i(\alpha)$
+falsify all literals of $A\cup C$, which is therefore proper (\cref{lem:consistent}). Let
+$\ell\in A\setminus C$. The clause $C\cup\{\neglit\ell\}$ is proper, as $C$ is proper and
+$\ell\notin C$, it lies on $J$, and it is implied by $\Dc$: a model either falsifies $\ell$ under
+$\rho$, satisfying $\neglit\ell$, or satisfies $A$ and then $C$. By (a) some $U\in G$ has
+$U\subseteq C\cup\{\neglit\ell\}$, and $\neglit\ell\in U$ since otherwise $U\subseteq C$. Finally
+each $\ell\in A$ lies in $C$ or has $\var\ell=\var\neglit\ell\in\Vars(G)$.
+\end{proof}
+
+\subsection{Simulating a semantic refutation in variable space}\label{sec:simulate}
+
+In the next four lemmas a derivation is a resolution derivation from a fixed CNF formula $F$ in
+variable space $s$ (\cref{def:resolution}).
+
+\begin{lemma}[trimming]\label{lem:trim}
+If $G'\subseteq G$ and $|\Vars(G)|\le s$, there is a derivation from $G$ to $G'$ with no downloads
+and length $0$. If moreover $G$ covers $H$, there is such a derivation from $G$ to some
+$E\subseteq G$ that tracks $H$.
+\end{lemma}
+% Lean: erase_to, trim (B0006/Resolve.lean:12,25)
+\begin{proof}
+Erase the clauses of $G\setminus G'$ one at a time. All intermediate configurations lie between $G'$
+and $G$, so they have at most $s$ variables. For the second claim let $E$ be the set of $U\in G$
+that are contained in some clause of $H$. Every $C\in H$ is covered by a clause of $G$ contained in
+$C$, which lies in $E$, and $\Vars(E)\subseteq\Vars(H)$.
+\end{proof}
+
+\begin{lemma}[discharge]\label{lem:discharge}
+Assume $\Need_G(A,C)$, $\Vars(A\cup C)\subseteq V$ with $|V|\le s$, $G\subseteq T$,
+$\Vars(T)\subseteq V$, $R\in T$ and $R\subseteq A\cup C$. There is a derivation from $T$ to some
+$E\supseteq T$ with no downloads and length at most $|R\setminus C|$, with $\Vars(E)\subseteq V$ and
+$E$ covering $C$.
+\end{lemma}
+% Lean: discharge (B0006/Resolve.lean:37)
+\begin{proof}
+Induction on $|R\setminus C|$. If $R\subseteq C$, take $E=T$. Otherwise let $\ell\in R\setminus C$.
+Then $\ell\in A$, and there is $U\in G\subseteq T$ with $\neglit\ell\in U\subseteq C\cup\{\neglit\ell\}$.
+Resolve $R$ and $U$ on $\ell$ to get $Z=(R\setminus\{\ell\})\cup(U\setminus\{\neglit\ell\})$. Since
+$U\setminus\{\neglit\ell\}\subseteq C$ we get $Z\subseteq A\cup C$, so $Z$ is proper, being contained
+in the proper clause $A\cup C$. The step is a legal inference, $\Vars(T\cup\{Z\})\subseteq V$, and
+$Z\setminus C\subseteq(R\setminus C)\setminus\{\ell\}$, so $|Z\setminus C|<|R\setminus C|$. Apply the
+induction hypothesis to $T\cup\{Z\}$ and $Z$. The total length is at most
+$1+|Z\setminus C|\le|R\setminus C|$.
+\end{proof}
+
+\begin{lemma}[covering a whole projection]\label{lem:derive-all}
+Let $|V|\le s$, $\Vars(G\cup\{A\})\subseteq V$ and $\Vars(H)\subseteq V$, and suppose every $C\in H$
+is covered by $G$ or satisfies $\Need_G(A,C)$. There is a derivation from $G\cup\{A\}$ to some
+$E\supseteq G\cup\{A\}$ with no downloads and length at most $|H|\,|A|$, with $\Vars(E)\subseteq V$
+and $E$ covering $H$.
+\end{lemma}
+% Lean: derive_all (B0006/Resolve.lean:80)
+\begin{proof}
+Induction on $H$. For $H=\emptyset$ take $E=G\cup\{A\}$. For $H\cup\{C\}$ with $C\notin H$, let $E_0$
+be given for $H$. If $G$ covers $C$ so does $E_0$. Otherwise apply \cref{lem:discharge} with
+$T=E_0$ and $R=A$, using $\Vars(A\cup C)\subseteq V$, to get $E\supseteq E_0$ covering $C$ and $H$
+at extra length at most $|A\setminus C|\le|A|$.
+\end{proof}
+
+\begin{lemma}[simulating a download]\label{lem:download}
+Let $G$ track $\Proj(\Dc)$, let $A\in F$ with $\Vars(A)\subseteq J$, suppose every $\alpha\models\Dc$
+with $\alpha\models_\rho A$ satisfies $\Ec$, and let $|\Vars(G)\cup\Vars(\Proj(\Ec))|\le s$. There is
+a derivation from $G$ to some $T$ tracking $\Proj(\Ec)$ with at most one download and length at
+most $1+|\Proj(\Ec)|\,|A|$.
+\end{lemma}
+% Lean: download (B0006/Resolve.lean:111)
+\begin{proof}
+Let $H=\Proj(\Ec)$ and $V=\Vars(G)\cup\Vars(H)$. If $G$ covers $H$, \cref{lem:trim} finishes.
+Otherwise some $C\in H$ is not covered, and \cref{lem:cover}(c) gives
+$\Vars(A)\subseteq\Vars(G)\cup\Vars(C)\subseteq V$. Download $A$, so that the configuration
+$G\cup\{A\}$ has its variables in $V$, apply \cref{lem:derive-all}, which applies since each
+$C'\in H$ is covered by $G$ or satisfies $\Need_G(A,C')$ by \cref{lem:cover}(c), and trim with
+\cref{lem:trim}.
+\end{proof}
+
+\begin{lemma}[simulating one step]\label{lem:project-step}
+Let $F$ have clauses of width at most $c$, $J=\Vars(F)$, and let $Q$ be a CNF formula such that
+every $U\in Q$ has some $A\in F$ with $\alpha\models U$ whenever $\alpha\models_\rho A$. Let
+$\Dc\to\Ec$ be one step of a semantic derivation from $Q$ (\cref{def:Rk}) with $d_0$ downloads, let
+$|\Vars(\Proj(\Dc))|\le b$ and $|\Vars(\Proj(\Ec))|\le b$, and let $G$ track $\Proj(\Dc)$. Then there
+is a resolution derivation from $F$ in variable space $2b$, from $G$ to some $T$ tracking
+$\Proj(\Ec)$, with at most $d_0$ downloads and length at most $d_0(1+3^bc)$.
+\end{lemma}
+% Lean: project_step, Origin (B0006/Transfer.lean:35,10)
+\begin{proof}
+Note $|\Vars(G)|\le|\Vars(\Proj(\Dc))|\le b$. If the step is an inference $\Ec=\Dc\cup\{\varphi\}$
+with $\Dc\models\varphi$, or an erasure, then every model of $\Dc$ is a model of $\Ec$. By
+\cref{lem:cover}(b) $G$ covers $\Proj(\Ec)$, and \cref{lem:trim} gives $T$ with $d_0=0$ and length
+$0$. If it is a download of $\dnf U$ with $U\in Q$, choose $A\in F$ as in the hypothesis. A model of
+$\Dc$ satisfying $A$ under $\rho$ satisfies $U$, hence $\Ec=\Dc\cup\{\dnf U\}$. Since
+$|\Vars(G)\cup\Vars(\Proj(\Ec))|\le2b$, \cref{lem:download} gives $T$ with at most one download and
+length at most $1+|\Proj(\Ec)||A|\le1+3^bc$ by \cref{lem:clause-count}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:transfer}]
+Let $Q=\bigcup_{A\in F}\mathrm{ex}(A)$. If $U\in\mathrm{ex}(A)$ and $\alpha\models_\rho A$ then
+$\alpha\models\mathrm{ex}(A)$, so $\alpha\models U$. Thus the hypothesis of \cref{lem:project-step}
+holds. Every configuration $\Dc$ of the given semantic refutation has at most $s$ formulas, all in
+$k$-DNF, so \cref{lem:proj-basic}(d) gives $|\Vars(\Proj(\Dc))|\le\fan(r,k)^{k-1}s^k=b$. By induction
+along the refutation $\emptyset=\Dc_0,\dots,\Dc_T$ we build resolution derivations from $\emptyset$
+to $G_t$ in variable space $2b$ with $G_t$ tracking $\Proj(\Dc_t)$. For $t=0$, the set
+$\Proj(\emptyset)=\emptyset$ (\cref{lem:proj-ends}(b)) is tracked by $G_0=\emptyset$, and the step
+from $t-1$ to $t$ is \cref{lem:project-step}. Downloads and lengths add up to at most $d$ and
+$d(1+3^bc)$. Finally $\bot\in\Dc_T$, so $\bot\in\Proj(\Dc_T)$ (\cref{lem:proj-ends}(c)) and $G_T$
+contains a subclause of $\bot$, that is, $\bot\in G_T$.
+\end{proof}
+
+\subsection{From resolution in variable space to black-white pebbling}\label{sec:extract}
+
+The extraction follows Ben-Sasson \cite{bensasson2009size}. The potential function of
+\cref{def:paid} makes the bound on the number of moves explicit.
+
+\begin{lemma}[canonical encoding]\label{lem:encoding}
+Let $\rho$ be local on $J$ with respect to $B$ (condition~1 of \cref{def:blocks}) and let $F$ be a
+CNF formula with $\Vars(F)\subseteq J$. Then $\Enc_{B,\rho}$ is a substitution for $F$ under $\rho$.
+If $|A|\le c$ and $|B(\var\ell)|\le r$ for $\ell\in A$, then $|\Enc_{B,\rho}(A)|\le2^{cr}$ and every
+clause of $\Enc_{B,\rho}(A)$ is proper of width at most $cr$.
+\end{lemma}
+% Lean: exclude_iff, expansion_spec, expansion_size (B0006/Expansion.lean:13,23; B0006/Replay.lean:34)
+\begin{proof}
+An assignment falsifies $\chi(V,T)$ if and only if it agrees with $\mathbf 1_T$ on $V$. By locality,
+whether $\alpha\models_\rho A$ depends only on $\alpha|_{V_A}$. If $\alpha\models_\rho A$ and $\alpha$
+falsified some $\chi(V_A,T)\in\Enc(A)$, then $\alpha|_{V_A}=\mathbf 1_T|_{V_A}$ and so
+$\mathbf 1_T\models_\rho A$, contrary to the definition of $\Enc(A)$. If $\alpha$ satisfies all of
+$\Enc(A)$, let $T=\{x\in V_A:\alpha(x)=1\}$, so $\alpha|_{V_A}=\mathbf 1_T|_{V_A}$. If
+$\alpha\not\models_\rho A$ then $\mathbf 1_T\not\models_\rho A$, so $\chi(V_A,T)\in\Enc(A)$ is
+falsified by $\alpha$, a contradiction. For the sizes, $|V_A|\le cr$, there are at most $2^{cr}$
+sets $T\subseteq V_A$, and $\chi(V_A,T)$ has $|V_A|$ literals and is falsified by $\mathbf 1_T$, hence
+proper.
+\end{proof}
+
+\begin{definition}[affordable configurations]\label{def:paid}
+A pebble configuration $(O,K)$ is \emph{$d$-affordable with $s$ pebbles} if it is reachable from
+$(\emptyset,\emptyset)$ with $s$ pebbles in some number $t$ of moves with $t+2|K|\le4d+|O|$.
+\end{definition}
+% Lean: Paid (B0006/Pebbling.lean:28)
+
+\begin{lemma}[affordability]\label{lem:paid}
+Let $(O,K)$ be $d$-affordable with $s$ pebbles.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item It is $(d+1)$-affordable.
+\item If $W\subseteq V$ and $|O\cup W|\le s$, then $(O\cup W,K)$ is $d$-affordable.
+\item If $v\in V$, $\pred(v)\subseteq O$ and $|O\cup\{v\}|\le s$, then $(O\cup\{v\},K\cup\{v\})$
+is $(d+1)$-affordable.
+\item If $v\in K$, then $(O\setminus\{v\},K\setminus\{v\})$ is $d$-affordable.
+\end{enumerate}
+\end{lemma}
+% Lean: Paid.mono, Paid.fill, Paid.blacken, Paid.release (B0006/Pebbling.lean:31,34,48,68)
+\begin{proof}
+Let $t$ be the number of moves, with $t+2|K|\le4d+|O|$. (a) is clear. (b) Add the vertices of
+$W\setminus O$ one at a time with white placements. Each adds one move and one element of $O$.
+(c) If $v\in K$ nothing changes and (a) applies. If $v\in O\setminus K$, remove the white pebble,
+which is allowed as $\pred(v)\subseteq O$, and place a black one, which is allowed as
+$\pred(v)\subseteq O\setminus\{v\}$ by $v\notin\pred(v)$ and $|O|\le s$. Then
+$t+2+2(|K|+1)\le4(d+1)+|O|$. If $v\notin O$, place a black pebble, and
+$t+1+2(|K|+1)\le4d+|O|+3\le4(d+1)+|O\cup\{v\}|$. (d) Remove the black pebble. Then
+$t+1+2(|K|-1)\le4d+|O|-1=4d+|O\setminus\{v\}|$, using $v\in K\subseteq O$.
+\end{proof}
+
+\begin{definition}[reflection]\label{def:reflect}
+Let $G=(V,z,\pred)$ and let $\omega(i)=[i\ne z]$. A pebble configuration $(O,K)$ \emph{reflects} a
+set $X$ of clauses if $\Vars(X)\subseteq O\subseteq\Vars(X)\cup\{z\}$, every positive literal $x_i$
+occurring in $X$ has $i\in K$, and $\omega\models X$ if $z\notin K$. The set $X$ is
+\emph{$(s,d)$-reached} if some configuration that is $d$-affordable with $s$ pebbles reflects $X$.
+\end{definition}
+% Lean: test, Reflects, Reached (B0006/Extraction.lean:10,12,18)
+
+\begin{lemma}[downloading a pebbling axiom]\label{lem:reach-load}
+If $X$ is $(s+1,d)$-reached, $A\in\Peb_G$ and $|\Vars(X\cup\{A\})|\le s$, then $X\cup\{A\}$ is
+$(s+1,d+1)$-reached.
+\end{lemma}
+% Lean: Reached.load (B0006/Extraction.lean:26)
+\begin{proof}
+Let $(O,K)$ be $d$-affordable and reflect $X$. Then $O\subseteq\{z\}\cup\Vars(X\cup\{A\})$, a set of
+size at most $s+1$. If $A=\{\neg x_z\}$, then $(O\cup\{z\},K)$ is $d$-affordable by
+\cref{lem:paid}(b), hence $(d+1)$-affordable. It reflects $X\cup\{A\}$, since
+$\Vars(X\cup\{A\})=\Vars(X)\cup\{z\}$, $A$ has no positive literal, and $\omega(z)=0$ satisfies
+$\neg x_z$. If $A=A_v$, let $O'=O\cup\pred(v)\cup\{v\}\subseteq\{z\}\cup\Vars(X\cup\{A\})$. By
+\cref{lem:paid}(b) $(O\cup\pred(v),K)$ is $d$-affordable, and by (c) $(O',K\cup\{v\})$ is
+$(d+1)$-affordable. It reflects $X\cup\{A_v\}$. Indeed $\Vars(X\cup\{A_v\})\subseteq O'$ and
+$O'\subseteq\{z\}\cup\Vars(X\cup\{A_v\})$, the only positive literal of $A_v$ is $x_v$ and
+$v\in K\cup\{v\}$, and if $z\notin K\cup\{v\}$ then $v\ne z$, so $\omega$ satisfies $x_v\in A_v$, and
+$\omega\models X$ because $z\notin K$.
+\end{proof}
+
+\begin{lemma}[resolution step]\label{lem:reach-resolve}
+Let $p\in A$, $\neglit p\in A'$, and let $Z=(A\setminus\{p\})\cup(A'\setminus\{\neglit p\})$ be
+proper. If $X\cup\{A,A'\}$ is $(s,d)$-reached then $X\cup\{Z\}$ is $(s,d)$-reached.
+\end{lemma}
+% Lean: Reached.resolve, Statements.Resolve.sound (B0006/Extraction.lean:78; B0006/Expansion.lean:53)
+\begin{proof}
+Let $(O,K)$ reflect $X^{\mathrm{old}}=X\cup\{A,A'\}$ and put $X^{\mathrm{new}}=X\cup\{Z\}$. Every
+literal of $X^{\mathrm{new}}$ occurs in $X^{\mathrm{old}}$, so $\Vars(X^{\mathrm{new}})\subseteq O$ and
+its positive literals have variables in $K$. If $z\notin K$ then $\omega$ satisfies $A$ and $A'$,
+hence $Z$, by soundness of resolution. One of $p$, $\neglit p$ is positive and occurs in
+$X^{\mathrm{old}}$, so $\var p\in K$. Also
+$\Vars(X^{\mathrm{old}})\subseteq\{\var p\}\cup\Vars(X^{\mathrm{new}})$. If
+$\var p\in\{z\}\cup\Vars(X^{\mathrm{new}})$, then
+$O\subseteq\{z\}\cup\Vars(X^{\mathrm{old}})\subseteq\{z\}\cup\Vars(X^{\mathrm{new}})$ and $(O,K)$
+reflects $X^{\mathrm{new}}$. Otherwise $\var p\ne z$ and $\var p\notin\Vars(X^{\mathrm{new}})$. By
+\cref{lem:paid}(d), $(O\setminus\{\var p\},K\setminus\{\var p\})$ is $d$-affordable, and it reflects
+$X^{\mathrm{new}}$. The variable conditions follow from the above with $\var p$ removed, positive
+literals of $X^{\mathrm{new}}$ have variables in $K$ other than $\var p$, and
+$z\notin K\setminus\{\var p\}$ implies $z\notin K$.
+\end{proof}
+
+\begin{lemma}[invariant along a resolution derivation]\label{lem:requested}
+If there is a resolution derivation from $\Peb_G$ in variable space $s$ from $\emptyset$ to $H$ with
+$d$ downloads, then every $X\subseteq H$ is $(s+1,d)$-reached.
+\end{lemma}
+% Lean: requested, Reached.more (B0006/Extraction.lean:144,23)
+\begin{proof}
+Induction on the derivation, for all $X$ simultaneously. For $H=\emptyset$, $X=\emptyset$ is
+reflected by $(\emptyset,\emptyset)$, which is $0$-affordable. Consider a last step $H'\to H$ with
+$d'$ downloads before it. If it is an erasure, $X\subseteq H'$. If it downloads $A$ and $A\notin X$,
+then $X\subseteq H'$ and we use \cref{lem:paid}(a). If $A\in X$, then $X\setminus\{A\}\subseteq H'$
+is $(s+1,d')$-reached and $|\Vars(X)|\le|\Vars(H)|\le s$, so \cref{lem:reach-load} applies. If it
+infers the resolvent $Z$ of $A,A'\in H'$ and $Z\notin X$, then $X\subseteq H'$. Otherwise
+$(X\setminus\{Z\})\cup\{A,A'\}\subseteq H'$ is reached and \cref{lem:reach-resolve} gives $X$.
+\end{proof}
+
+\begin{lemma}[extraction]\label{lem:extract}
+If $\Peb_G$ has a resolution refutation in variable space $s$ with $d$ downloads, then $G$ has a
+complete pebbling with $s+1$ pebbles in $t$ moves for some $t$ with $t+1\le4d$.
+\end{lemma}
+% Lean: extract (B0006/Extraction.lean:173)
+\begin{proof}
+By \cref{lem:requested}, $\{\bot\}$ is reflected by a $d$-affordable $(O,K)$. As
+$\omega\not\models\bot$, $z\in K$, and $O\subseteq\Vars(\{\bot\})\cup\{z\}=\{z\}$. Hence $O=K=\{z\}$
+and $t+2\le4d+1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pebbling}]
+By \cref{lem:parity}, $\oplus_B$ is $k$-non-authoritarian on $J$, and by \cref{lem:encoding},
+$\Enc_{B,\oplus_B}$ is a substitution for $\Peb_G$ whose substituted formula is $\Peb_G[\oplus_B]$.
+\Cref{thm:transfer} with $r=k+1$ and $c$ the maximum clause width of $\Peb_G$ gives a resolution
+refutation of $\Peb_G$ in variable space $2b$, where $b=(1+k+k2^{k+1})^{k-1}s^k$, with $u\le d$
+downloads. \Cref{lem:extract} gives a complete pebbling with $2b+1$ pebbles in $t$ moves with
+$t+1\le4u\le4d$, and $d\le l$ because downloads never exceed length.
+\end{proof}
+
+\subsection{Consequences}\label{sec:consequences}
+
+For $k=1$ the bound of \cref{thm:pebbling} is $2(1+1+2^2)^0s+1=2s+1$.
+
+\begin{corollary}[pebbling from semantic $\Res{1}$]\label{cor:transfer1}
+Let $G$ be a graph and $B$ a block map that is disjoint on $\Vars(\Peb_G)$ with blocks of size $2$.
+If $\Peb_G[\oplus_B]$ has a semantic $\Res{1}$ refutation in formula space $s$ with $d$ downloads and
+length $l$, then $G$ has a complete pebbling with $2s+1$ pebbles in $t$ moves, where $t+1\le4d$ and
+$t+1\le4l$.
+\end{corollary}
+% Lean: xor_strategy (B0006/Replay.lean:57; B0009/PebbleTransfer.lean:25)
+
+\begin{proof}[Proof of \cref{cor:bwpeb}]
+A semantic $\Res{k}$ refutation of $\Peb_G[\oplus_B]$ in formula space $s$ gives, by
+\cref{thm:pebbling}, a complete pebbling of $G$ with $2(1+k+k2^{k+1})^{k-1}s^k+1$ pebbles, so
+$\BW(G)$ is at most this number by \cref{def:bwpeb}. Solving for $s$ gives
+$s\ge\bigl((\BW(G)-1)/(2(1+k+k2^{k+1})^{k-1})\bigr)^{1/k}$.
+\end{proof}
+
+For comparison, \cite[Theorem~6.5]{bensasson2011understanding} gives the formula space lower bound
+$\Omega\bigl(\BW(G)^{1/(k+1)}\bigr)$ for $\Res{k}$ on substituted pebbling formulas, and
+\cite[Open Problem~2]{nordstrom2011minimal} asks whether the formula space of $\Res{k}$ on
+$\Peb_G[\oplus_B]$ with blocks of size $k+1$ can be asymptotically below $\BW(G)$. \Cref{cor:bwpeb}
+leaves that question open. By \cite[Theorem~4.3]{nordstrom2011minimal}, for $k\ge2$ the bound of
+\cref{thm:xor},
+on which \cref{thm:transfer,thm:pebbling} rest, cannot be improved in the exponent of $|\Dc|$, so
+projections of this kind do not go below the $k$-th root.
+
+Ben-Sasson and Nordstr\"om prove their space hierarchy for $\Res{k}$ with the graphs $G_n$ of
+\cite[Section~7.2, proof of Theorem~2.5]{bensasson2011understanding}. These are acyclic with a unique
+sink and in-degree $2$, they have black-white pebbling price $\Theta(n/\log n)$, with $n$ as in
+\cite[Theorem~2.5]{bensasson2011understanding}, and the formulas are $\Peb_{G_n}[\oplus_{B_n}]$ with blocks of size $k+1$, whose
+lower bound comes from \cite[Theorem~6.5]{bensasson2011understanding}. Their pebble game and pebbling
+formulas \cite[Definitions~3.11 and~3.12]{bensasson2011understanding} agree with
+\cref{def:pebbling} on such graphs, and their substitution is the canonical encoding of
+\cref{def:encoding}. Replacing \cite[Theorem~6.5]{bensasson2011understanding} by \cref{cor:bwpeb}
+gives the following corollary.
+
+\begin{corollary}[space hierarchy]\label{cor:hierarchy}
+Let $k\ge1$. Semantic $\Res{k}$ needs formula space $\Omega\bigl((n/\log n)^{1/k}\bigr)$ on the
+formulas $\Peb_{G_n}[\oplus_{B_n}]$ of \cite[Theorem~2.5]{bensasson2011understanding}, which
+$\Res{k+1}$ refutes in constant formula space and linear length.
+\end{corollary}
+% Lean: rem_hierarchy (P0002/Additions.lean)
+\begin{proof}
+By \cref{cor:bwpeb}, a semantic $\Res{k}$ refutation of $\Peb_{G_n}[\oplus_{B_n}]$ in formula space
+$s$ gives $\BW(G_n)\le A s^k$ with $A=2(1+k+k2^{k+1})^{k-1}+1$, as $s\ge1$. With
+$\BW(G_n)\ge c\,n/\log n$ for some $c>0$ and all large $n$ this gives
+$s\ge(c/A)^{1/k}(n/\log n)^{1/k}$. The refutations in $\Res{k+1}$ are those of
+\cite[Theorem~2.5]{bensasson2011understanding}.
+\end{proof}
+
+The Lean theorem \texttt{rem\_hierarchy} proves the lower bound for every sequence of graphs $G_n$
+and block maps $B_n$ under two hypotheses taken from \cite[Section~7.2]{bensasson2011understanding}:
+that $B_n$ is disjoint on $\Vars(\Peb_{G_n})$ with blocks of size $k+1$, and that
+$\BW(G_n)\ge c\,n/\log n$ for some $c>0$ and all large $n$. The statement that $\Res{k+1}$ refutes
+these formulas in constant space and linear length is quoted from
+\cite[Theorem~2.5]{bensasson2011understanding}.

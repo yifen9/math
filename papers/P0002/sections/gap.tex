@@ -1,0 +1,398 @@
+The formulas of \cref{thm:gap} are XOR substitutions of pebbling formulas of ladder graphs. The
+lower bounds of items~3 and~5 combine \cref{thm:pebbling} with lower bounds on the number of moves
+of pebblings (\cref{sec:ladders}), and the upper bounds of items~4 and~6 replay pebbling strategies
+in a clausal subsystem of semantic $\Res{k}$ (\cref{sec:clausal}) that is then compiled into
+resolution with weakening (\cref{sec:compile}).
+
+\subsection{Ladder graphs and their pebbling time}\label{sec:ladders}
+
+\begin{definition}[windows]\label{def:window}
+Let $G=(V,z,\pred)$ be a graph. A set $E$ is \emph{closed relative to $W$} if $\pred(v)\subseteq E\cup W$
+for all $v\in E$. For sets $I,J,K,W,E$ of vertices we write $(I,J)\Rightarrow_E(K,W)$ if
+$K\subseteq I\cup E$, $J\subseteq W\cup E$, and $E$ is closed relative to $I\cup W$.
+\end{definition}
+% Lean: Frontier, Window (B0006/Window.lean:10,13)
+
+Here $(I,J)$ and $(K,W)$ are read as the pairs (black, white) at the start and at the end of an
+interval of moves, and $E$ as the set of vertices processed in it.
+
+\begin{lemma}[windows]\label{lem:window}
+The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $(I,J)\Rightarrow_\emptyset(I,J)$, and if $(I,J)\Rightarrow_E(K,W)$ and
+$(K,W)\Rightarrow_H(X,Y)$ then $(I,J)\Rightarrow_{E\cup H}(X,Y)$.
+\item If $(O,K)$ is reachable with $s$ pebbles in $t$ moves, then for every $n$ there are a
+configuration $(U,U_K)$ reachable with $s$ pebbles in $t\mmd n$ moves by the same play and a set $E$
+with $|E|\le n$ and $(U_K,U\setminus U_K)\Rightarrow_E(K,O\setminus K)$.
+\end{enumerate}
+\end{lemma}
+% Lean: Window.empty, Window.join, cut_step, Statements.Play.cut (B0006/Window.lean:20,23,41,50; B0009/PebbleWindow.lean:52)
+\begin{proof}
+(a) The first claim is trivial. For the second, $X\subseteq K\cup H\subseteq I\cup E\cup H$ and
+$J\subseteq W\cup E\subseteq Y\cup H\cup E$. For $v\in E$ we have
+$\pred(v)\subseteq E\cup I\cup W\subseteq E\cup I\cup Y\cup H$, and for $v\in H$ we have
+$\pred(v)\subseteq H\cup K\cup Y\subseteq H\cup I\cup E\cup Y$.
+
+(b) First, a single move from $(O',K')$ to $(O,K)$ gives
+$(K',O'\setminus K')\Rightarrow_H(K,O\setminus K)$ with $|H|\le1$. For a white placement or a black
+removal take $H=\emptyset$, since black pebbles only disappear and every old white pebble stays
+white. For a black placement on $v$ or a white removal from $v$ take $H=\{v\}$. In these two cases
+$\pred(v)\subseteq O'$, and every $x\in O'$ is in $K'$, equals $v$, or is white after the move (for a
+black placement $x\ne v$ as $v\notin O'$). The other two conditions are immediate. Now induct on
+$n$. For $n=0$ take $(U,U_K)=(O,K)$ and $E=\emptyset$. For $n+1$, if $t=0$ then
+$(O,K)=(\emptyset,\emptyset)$ and the same choice works. Otherwise apply the induction hypothesis to
+the configuration $(O',K')$ before the last move, reached in $t-1$ moves, obtaining $(U,U_K)$ at
+$(t-1)\mmd n=t\mmd(n+1)$ moves and $E$, and join with the window of the last move by (a).
+\end{proof}
+
+\begin{lemma}[phase counting]\label{lem:phase}
+Let $\mu\subseteq V$ and $L,p,q\in\N$ satisfy the following. (i) Every $E$ with $z\in E$ that is closed
+relative to $\emptyset$ contains $\mu$. (ii) For all $E,W$ with $|E|\le L$, $|W|\le2s$ and $E$ closed
+relative to $W$, $|\mu\cap E|\le q$. If $G$ has a complete pebbling with $s$ pebbles in $t\le pL$
+moves, then $|\mu|\le pq$.
+\end{lemma}
+% Lean: phase_bound (B0006/Window.lean:88; B0009/PebbleWindow.lean:90)
+\begin{proof}
+We show by induction on $n$ that if $(O,K)$ is reachable with $s$ pebbles in $u\le nL$ moves, there
+is $E$ with $(\emptyset,\emptyset)\Rightarrow_E(K,O\setminus K)$ and $|\mu\cap E|\le nq$. For $n=0$,
+$u=0$ and $E=\emptyset$. For $n+1$, apply \cref{lem:window}(b) with $L$ moves. This gives $(U,U_K)$
+at $u\mmd L\le nL$ moves and $H$ with $|H|\le L$ and $(U_K,U\setminus U_K)\Rightarrow_H(K,O\setminus K)$.
+By induction we get $E$ for $(U,U_K)$. Now $H$ is closed relative to $W=U_K\cup(O\setminus K)$, and
+$|W|\le|U|+|O|\le2s$ by \cref{lem:play-valid}, so $|\mu\cap H|\le q$ by (ii). Joining by
+\cref{lem:window}(a) gives $|\mu\cap(E\cup H)|\le(n+1)q$. Applied to the final configuration
+$(\{z\},\{z\})$ this gives $E$ with $z\in E$ and $E$ closed relative to $\emptyset$, so $\mu\subseteq E$
+by (i) and $|\mu|=|\mu\cap E|\le pq$.
+\end{proof}
+
+\begin{definition}[ladder graphs]\label{def:ladder}
+For $r,b,h\ge1$ the \emph{ladder graph} $L(r,b,h)$ has the $rb+hr$ distinct vertices $a_{i,j}$ for
+$i<r$ and $j<b$, which form the \emph{legs}, and $c_{j,i}$ for $j<h$ and $i<r$, which form the
+\emph{rows}. The predecessors are $\pred(a_{i,0})=\emptyset$, $\pred(a_{i,j})=\{a_{i,j-1}\}$ for
+$j\ge1$, and $\pred(c_{j,i})=\{a_{i,b-1}\}\cup\prv(j,i)$, where $\prv(0,0)=\emptyset$,
+$\prv(j,0)=\{c_{j-1,r-1}\}$ for $j\ge1$ and $\prv(j,i)=\{c_{j,i-1}\}$ for $i\ge1$. The sink is
+$z=c_{h-1,r-1}$. The \emph{top} of leg $i$ is $\bar a_i=a_{i,b-1}$, the \emph{end} of row $j$ is
+$\mu_j=c_{j,r-1}$, and $\mu=\{\mu_j:j<h\}$. The \emph{index} of a vertex is $\iota(a_{i,j})=i$ and
+$\iota(c_{j,i})=j$, and for a set $W$ we write $\iota(W)=\{\iota(v):v\in W\cap V\}$.
+\end{definition}
+% Lean: Shape, Shape.vertices, Shape.parents, Shape.prior, Shape.anchor, Shape.last, Shape.marks, index, Shape.graph (B0006/Chains.lean:11,58,84,81,60,59,61,23,141)
+
+The rows form one path $c_{0,0},\dots,c_{0,r-1},c_{1,0},\dots,c_{h-1,r-1}$ of $hr$ vertices that
+sweeps $h$ times over the tops of the $r$ legs. Leg and row indices share one copy of $\N$. The
+arguments only use $|\iota(W)|\le|W|$ and that a vertex $v\in W$ with $\iota(v)\ne i,j$ lies neither
+on leg $i$ nor in row $j$.
+
+\begin{lemma}\label{lem:ladder-edges}
+$L(r,b,h)$ is a graph in the sense of \cref{def:pebbling}, every vertex has at most two
+predecessors, $|\mu|=h$, and the number of vertices is $rb+hr$.
+\end{lemma}
+% Lean: Shape.edges, Shape.rank, Shape.marks_card, Shape.size, rect_card (B0006/Chains.lean:106,98,63,67,39)
+\begin{proof}
+With $\mathrm{rk}(a_{i,j})=j$ and $\mathrm{rk}(c_{j,i})=b+jr+i$, every predecessor is a vertex of
+strictly smaller rank, since $j-1<j$, $b-1<b+jr+i$, $b+jr+(i-1)<b+jr+i$ and $b+(j-1)r+(r-1)<b+jr$.
+Hence $v\notin\pred(v)$ and predecessors lie in $V$. The other claims are immediate.
+\end{proof}
+
+\begin{lemma}[closure in ladders]\label{lem:ladder-closure}
+Let $G=L(r,b,h)$ and let $E$ be closed relative to $W$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $\mu_j\in E$ and $j\notin\iota(W)$, then $c_{j,i}\in E$ for all $i<r$.
+\item If $\bar a_i\in E$ and $i\notin\iota(W)$, then $a_{i,j}\in E$ for all $j<b$.
+\item If $W=\emptyset$ and $z\in E$, then $\mu\subseteq E$.
+\item If $\mu_j\in E$, $j\notin\iota(W)$ and $|W|\le2s$, then $|E|\ge(r\mmd2s)\,b$.
+\item If $2s<r$, $|E|\le(r-2s)b-1$ and $|W|\le2s$, then $|\mu\cap E|\le2s$.
+\end{enumerate}
+\end{lemma}
+% Lean: Shape.closed_row, Shape.closed_leg, Shape.forced, Shape.row_cost, Shape.short_phase (B0006/Time.lean:14,26,36,47,67; B0009/RepeatedTime.lean:16,28,38,49,69)
+\begin{proof}
+(a) Downward induction on $i$ from $r-1$. If $c_{j,i+1}\in E$, its predecessor $c_{j,i}$ lies in
+$E\cup W$, and not in $W$ since $\iota(c_{j,i})=j$. (b) Likewise along the leg, since
+$\iota(a_{i,j})=i$. (c) Downward induction on $j$ from $h-1$, where $\mu_{h-1}=z$. If
+$\mu_{j+1}\in E$ then $c_{j+1,0}\in E$ by (a), and its predecessor $\mu_j$ lies in $E$. (d) Let
+$I=\{i<r\}\setminus\iota(W)$, so $|I|\ge r\mmd2s$. For $i\in I$, (a) gives $c_{j,i}\in E$. Its
+predecessor $\bar a_i$ is in $E$, and not in $W$ as $\iota(\bar a_i)=i\notin\iota(W)$, and (b) gives
+the whole leg $i$ in $E$. These $|I|b$ leg vertices are distinct. (e) If $\mu_j\in E$ then
+$j\in\iota(W)$, for otherwise (d) gives $|E|\ge(r-2s)b>(r-2s)b-1$, noting $(r-2s)b\ge1$. So
+$\mu\cap E\subseteq\{\mu_j:j\in\iota(W)\}$, which has at most $|W|\le2s$ elements.
+\end{proof}
+
+\begin{lemma}[pebbling time on ladders]\label{lem:ladder-time}
+Let $G=L(r,b,h)$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $2s<r$, $q\in\N$ and $2sq<h$, then every complete pebbling with $s$ pebbles takes more
+than $q\bigl((r-2s)b-1\bigr)$ moves.
+\item Every complete pebbling, with any number of pebbles, takes at least $h$ moves.
+\item For $L_{s,n}=L(2s+1,\,n+1,\,2sn+1)$, every complete pebbling with $s$ pebbles takes more
+than $n^2$ moves, and $L_{s,n}$ has at most $\bigl((2s+1)+(2s+1)^2\bigr)(n+1)$ vertices.
+\end{enumerate}
+\end{lemma}
+% Lean: Shape.time_lower (B0006/Time.lean:81; B0009/RepeatedTime.lean:83), Shape.compulsory (B0006/Cached.lean:88), instanceAt, quadratic, linear_size (B0006/Time.lean:92,100,104)
+\begin{proof}
+(a) If $t\le qL$ with $L=(r-2s)b-1$, \cref{lem:phase} with $p=q$ and with $2s$ in place of $q$,
+together with \cref{lem:ladder-closure}(c) and (e),
+gives $h=|\mu|\le 2sq$, a contradiction. (b) Apply \cref{lem:window}(b) with $n=t$ to the final
+configuration. The initial part is $(\emptyset,\emptyset)$, and there is $E$ with $|E|\le t$, $z\in E$
+and $E$ closed relative to $\emptyset$. By \cref{lem:ladder-closure}(c), $h=|\mu|\le|E|\le t$.
+(c) Take $q=n$ in (a), using $2s<2s+1$, $2sn<2sn+1$ and $(r-2s)b-1=n$. For the size,
+$rb+hr=(2s+1)(n+1)+(2sn+1)(2s+1)\le(2s+1)(n+1)+(2s+1)^2(n+1)$ since $2sn+1\le(2s+1)(n+1)$.
+\end{proof}
+
+\subsection{Clausal refutations of substituted ladder formulas}\label{sec:clausal}
+
+\begin{definition}[built configurations]\label{def:built}
+Fix a proof system as in \cref{def:derivation} in which the inference relation is monotone in the
+configuration and admissibility is inherited by subsets. For $l\in\N$ let $\Bt(l)$ be the set of
+configurations $H$ for which there is a derivation that starts at $\emptyset$, ends exactly at $H$,
+and has length at most $l$. When the proof system is syntactic $\Res{1}$ from a CNF formula $Q$ in
+formula space $s$ we write $\Bt_s(l)$.
+\end{definition}
+% Lean: Built (B0006/Batch.lean:15; B0009/SemanticBatch.lean:13)
+
+The semantic rule, the syntactic rules, and the clausal rule below are monotone, since enlarging the
+configuration keeps every premise, and the admissibility of \cref{def:Rk} is inherited by subsets.
+
+\begin{lemma}[calculus of built configurations]\label{lem:built}
+The following hold.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item $\emptyset\in\Bt(0)$, and $\Bt(l)\subseteq\Bt(l')$ for $l\le l'$.
+\item If $H\in\Bt(l)$ and $H'\subseteq H$ then $H'\in\Bt(l)$.
+\item If $H\in\Bt(l)$, $H\cup E$ is admissible, and every $X\in E$ is an axiom or can be inferred
+from $H$, then $H\cup E\in\Bt(l+|E|)$.
+\item If $H\in\Bt(l)$ and $\bot\in H$, then there is a refutation of length at most $l$.
+\item A syntactic $\Res{k}$ refutation in formula space $s$ is one in formula space $s'$ and width
+$k'$ for all $s'\ge s$ and $k'\ge k$, with the same downloads and length.
+\end{enumerate}
+\end{lemma}
+% Lean: Built.empty, Built.mono, Built.erase, Built.add_with, Built.add_clausal (B0006/Batch.lean:24,27,47,31,63), raise_bounds (B0006/Local.lean:180), Built.refute (B0009/SemanticBatch.lean:56), Built.line (B0009/LocalResolution.lean:20)
+\begin{proof}
+(1) is immediate. (2) Erase the members of $H\setminus H'$ one at a time. (3) Add the members of $E$
+one at a time by downloads or inferences. The intermediate configurations are subsets of $H\cup E$,
+hence admissible, and inferences from $H$ remain inferences from the larger configurations by
+monotonicity. (4) is immediate. (5) Admissibility is monotone in $s$ and $k$.
+\end{proof}
+
+Fix $k\ge1$ and a block map $B$ that is disjoint on $\N$ with $|B(v)|=k+1$ for all $v$. Write
+$\oplus=\oplus_B$, $w_k=3(k+1)$, $\kappa_1=2^{k+1}$, $\kappa_3=2^{3(k+1)}$, $\kappa=\kappa_1+\kappa_3$,
+$\room(m)=m\kappa_1+\kappa$ and $S_k=\room(2)$.
+
+\begin{definition}[clausal system and boards]\label{def:clausal}
+The \emph{clausal system} $\Cw_w$ is semantic $\Res{k}$ in which an inference of $\varphi$ from $\Dc$ is
+allowed only if moreover $\varphi=\dnf C$ for a proper clause $C$ with $|C|\le w$. For a set $V$ of
+vertices let $X_V=\{\{x_v\}:v\in V\}$ and $\Board(V)=X_V[\oplus]$. For a graph $G$ write
+$Q_G=\Peb_G[\oplus]$. In this subsection $\Bt(l)$ refers to $\Cw_{w_k}$ with axioms from $Q_G$, width
+$k$ and formula space $s$, and we say that $\Board(V)$ is \emph{reachable at cost $l$ in space $s$}
+if $\Board(V)\in\Bt(l)$.
+\end{definition}
+% Lean: Short, Clausal (B0006/Batch.lean:10,13), bundle, board, problem (B0006/Replay.lean:77,80,83), Stored (B0006/Replay.lean:114)
+
+\begin{lemma}\label{lem:bundle}
+(a) We have $|A[\oplus]|\le2^{|A|(k+1)}$, so $|\{x_v\}[\oplus]|\le\kappa_1$ and $|A[\oplus]|\le\kappa_3$ if
+$|A|\le3$, and $A[\oplus]$ consists of proper clauses of width at most $|A|(k+1)$.
+(b) An assignment $\alpha$ satisfies $A[\oplus]$ if and only if $\alpha\models_\oplus A$, and
+$\alpha\models\Board(V)$ if and only if $\oplus_v(\alpha)=1$ for all $v\in V$.
+\end{lemma}
+% Lean: count, unit_count, bundle_models, board_models, correct (B0006/Replay.lean:92,95,98,103,87)
+\begin{proof}
+Both parts follow from \cref{lem:encoding} with $c=|A|$, $r=k+1$ and the local readout $\oplus$,
+noting that $\{x_v\}[\oplus]$ expresses $\oplus_v=1$.
+\end{proof}
+
+\begin{lemma}[one axiom step]\label{lem:derive}
+Let $G$ be a graph, let $\Board(V)$ be reachable at cost $l$ in space $s$ with $|V|\le m$ and
+$\room(m)\le s$, let $A\in\Peb_G$ with $|A|\le3$, and let $\mathcal Y$ be a set of at most $\kappa_1$
+formulas of the form $\dnf C$ with $C$ proper and $|C|\le w_k$, such that every $\alpha$ with
+$\oplus_v(\alpha)=1$ for $v\in V$ and $\alpha\models_\oplus A$ satisfies $\mathcal Y$. Then
+$\Board(V)\cup A[\oplus]\cup\mathcal Y$ is reachable at cost $l+\kappa$ in space $s$.
+\end{lemma}
+% Lean: derive (B0006/Replay.lean:121)
+\begin{proof}
+All formulas involved are $1$-DNFs, hence of width at most $k$, and
+$|\Board(V)\cup A[\oplus]\cup\mathcal Y|\le m\kappa_1+\kappa_3+\kappa_1=\room(m)\le s$. The formulas
+of $A[\oplus]$ are downloads, since $A[\oplus]\subseteq Q_G$. Each $\varphi\in\mathcal Y$ is a legal
+$\Cw_{w_k}$ inference from $\Board(V)\cup A[\oplus]$ by \cref{lem:bundle}(b). \Cref{lem:built}(3)
+twice gives cost $l+|A[\oplus]|+|\mathcal Y|\le l+\kappa$.
+\end{proof}
+
+\begin{lemma}[placing a vertex]\label{lem:place}
+Let $\Board(V)$ be reachable at cost $l$ in space $s$ with $|V|\le m$ and $\room(m)\le s$, let $v$ be a
+vertex with $|\pred(v)|\le2$ and $\pred(v)\subseteq V$, and let $U\subseteq V$. Then
+$\Board(U\cup\{v\})$ is reachable at cost $l+\kappa$ in space $s$.
+\end{lemma}
+% Lean: place (B0006/Replay.lean:154)
+\begin{proof}
+Apply \cref{lem:derive} with $A=A_v$, which has $|A_v|\le3$, and $\mathcal Y=\{x_v\}[\oplus]$. If
+$\oplus_u(\alpha)=1$ for all $u\in\pred(v)$ and $\alpha\models_\oplus A_v$, the satisfied literal of
+$A_v$ must be $x_v$, so $\alpha\models\{x_v\}[\oplus]$. Then erase down to
+$\Board(U\cup\{v\})\subseteq\Board(V)\cup\{x_v\}[\oplus]$ (\cref{lem:built}(2)).
+\end{proof}
+
+\begin{lemma}[finishing]\label{lem:finish}
+If $\Board(\{z\})$ is reachable at cost $l$ in space $s\ge S_k$, then $Q_G$ has a $\Cw_{w_k}$
+refutation in formula space $s$ and width $k$ of length at most $l+\kappa$.
+\end{lemma}
+% Lean: finish_clausal (B0006/Replay.lean:184)
+\begin{proof}
+Apply \cref{lem:derive} with $m=2$, $A=\{\neg x_z\}$ and $\mathcal Y=\{\bot\}$, where $\bot=\dnf\emptyset$
+and $|\mathcal Y|=1\le\kappa_1$. No $\alpha$ has both $\oplus_z(\alpha)=1$ and
+$\alpha\models_\oplus\neg x_z$, so the condition is vacuous.
+\end{proof}
+
+\begin{lemma}[ladder strategies]\label{lem:ladder-upper}
+Let $G=L(r,b,h)$ and $Q=Q_G$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item (Legs) If $\Board(U)$ is reachable at cost $l$ in space $s$, $|U|\le m$,
+$\room(m+1)\le s$, $i<r$ and $j<b$, then $\Board(U\cup\{a_{i,j}\})$ is reachable at cost
+$l+(j+1)\kappa$.
+\item If $s\ge S_k$, then $Q$ has a $\Cw_{w_k}$ refutation in formula space $s$ of length at most
+$hr(b+1)\kappa+\kappa$.
+\item $Q$ has a $\Cw_{w_k}$ refutation in formula space $\room(r+1)$ of length at most
+$(rb+hr+1)\kappa$.
+\end{enumerate}
+\end{lemma}
+% Lean: Shape.leg, Shape.one_row, Shape.rowCost, Shape.upper_clausal, Shape.cache, Shape.warm, Shape.cached_row, Shape.cached_upper_clausal (B0006/Upper.lean:15,35,33,62; B0006/Cached.lean:17,22,37,63)
+\begin{proof}
+All vertices have at most two predecessors (\cref{lem:ladder-edges}).
+
+(a) Induction on $j$. For $j=0$ place $a_{i,0}$, which has no predecessors, from $V=U$ keeping $U$
+(\cref{lem:place} with $|U|\le m+1$). For $j+1$, from $\Board(U\cup\{a_{i,j}\})$, of size at most
+$m+1$, place $a_{i,j+1}$, whose predecessor $a_{i,j}$ is present, keeping $U$.
+
+(b) Note $\room(2)=S_k\le s$ and $|\prv(j,i)|\le1$. We show by induction on $i\le r$ that
+$\Board(\prv(j,i))$ is reachable at cost $l+i(b+1)\kappa$ whenever $j<h$ and $\Board(\prv(j,0))$ is
+reachable at cost $l$, where $\prv(j,r)$ is read as $\{c_{j,r-1}\}$. For $i<r$, (a) with $m=1$,
+$U=\prv(j,i)$ and $j'=b-1$ reaches $\Board(\prv(j,i)\cup\{\bar a_i\})$ at extra cost $b\kappa$. This
+set is exactly $\pred(c_{j,i})$, of size at most $2$, and placing $c_{j,i}$ keeping $\emptyset$
+reaches $\Board(\{c_{j,i}\})=\Board(\prv(j,i+1))$ at extra cost $\kappa$. Since $\prv(j,r)=\prv(j+1,0)$,
+induction on $j$ starting from $\Board(\prv(0,0))=\Board(\emptyset)=\emptyset$ at cost $0$ shows that
+$\Board(\{\mu_{h-1}\})=\Board(\{z\})$ is reachable at cost $hr(b+1)\kappa$, and \cref{lem:finish} adds
+$\kappa$.
+
+(c) Let $s=\room(r+1)$ and $\mathrm{cache}_i=\{\bar a_0,\dots,\bar a_{i-1}\}$. By (a) with $m=r$,
+$\Board(\mathrm{cache}_i)$ is reachable at cost $ib\kappa$ for $i\le r$. Then, for each row $j$ and
+$i<r$, place $c_{j,i}$ from $\prv(j,i)\cup\mathrm{cache}_r$, which has at most $r+1$ elements and
+contains $\pred(c_{j,i})$, keeping $\mathrm{cache}_r$. This reaches
+$\Board(\prv(j,i+1)\cup\mathrm{cache}_r)$ at extra cost $\kappa$. After all $h$ rows,
+$\Board(\{z\}\cup\mathrm{cache}_r)$ is reachable at cost $rb\kappa+hr\kappa$. Erase down to
+$\Board(\{z\})$ and apply \cref{lem:finish}, using $S_k=\room(2)\le\room(r+1)$.
+\end{proof}
+
+\begin{lemma}[size of substituted ladder formulas]\label{lem:ladder-size}
+Let $G=L(r,b,h)$. Every clause of $Q_G$ is proper of width at most $w_k$,
+$|Q_G|\le(rb+hr+1)\kappa_3$, and $rb+hr\le|\Vars(Q_G)|\le w_k|Q_G|$.
+\end{lemma}
+% Lean: Shape.parent_width, Shape.input_size (B0006/Upper.lean:78,84; B0009/RepeatedUpper.lean:15,21), Shape.variables (B0006/Quadratic.lean:14; B0009/QuadraticTradeoff.lean:15)
+\begin{proof}
+Each clause of $\Peb_G$ has at most $3$ literals, and $\Peb_G$ has at most $|V|+1$ clauses. Apply
+\cref{lem:encoding} with $c=3$ and $r=k+1$. For the lower bound fix one variable $e_v\in B(v)$ per
+vertex, distinct by disjointness. The clause $A_v$ is proper as $v\notin\pred(v)$, so by
+\cref{lem:proj-ends}(a), applied to $\oplus$, which is $k$-non-authoritarian by \cref{lem:parity},
+some $\alpha$ has $\alpha\not\models_\oplus A_v$. As $A_v[\oplus]$ is a substitution, $\alpha$
+falsifies some clause $\chi(V_{A_v},T)\in Q_G$, whose variable set is $V_{A_v}\ni e_v$.
+\end{proof}
+
+\subsection{Compiling clausal steps into resolution with weakening}\label{sec:compile}
+
+Let $\Nodes(0)=1$ and $\Nodes(n+1)=2\Nodes(n)+1$, so that $\Nodes(n)=2^{n+1}-1\ge1$. In this
+subsection $\Bt_s(l)$ refers to syntactic $\Res{1}$ derivations from a fixed CNF formula $Q$ in
+formula space $s$.
+
+\begin{lemma}[decision-tree simulation]\label{lem:local}
+Let $H\in\Bt_s(l)$, $\Dc\subseteq H$, let $C$ be a proper clause with $\Dc\models C$, and let $V$ be a
+set with $|V|\le n$ such that every member of $\Dc$ is $\dnf U$ for a clause $U$ with
+$\Vars(U)\subseteq V\cup\Vars(C)$. If $|H|+2n+1\le s$, then $H\cup\{\dnf C\}\in\Bt_s(l+\Nodes(n))$,
+by a derivation that uses only cuts on single literals, weakenings and erasures.
+\end{lemma}
+% Lean: resolve_local, base_case, binary_cut, Scoped (B0006/Local.lean:75,52,36,44; B0009/LocalResolution.lean:135,52,36), resolve_local_with (B0009/LocalResolution.lean:75)
+\begin{proof}
+\emph{Base case.} Suppose $V\setminus\Vars(C)=\emptyset$. Let $\alpha$ falsify every literal of $C$
+(\cref{lem:consistent}). As $\Dc\models C$, some $\dnf U\in\Dc$ is falsified by $\alpha$, with
+$\Vars(U)\subseteq\Vars(C)$. For $x\in U$ take $y\in C$ with $\var y=\var x$. Then $\alpha$ falsifies
+both, so $\sgn x=\sgn y$ and $x=y$. Thus $U\subseteq C$, and $\dnf C$ follows from $\dnf U\in H$ by
+one weakening. The new configuration has at most $|H|+1\le s$ formulas, all of width at most $1$.
+
+Induction on $n$. For $n=0$, $V=\emptyset$ and the base case costs $1=\Nodes(0)$. For $n+1$, if
+$V=\emptyset$ use the base case, as $1\le\Nodes(n+1)$. Otherwise pick $i\in V$. If $i\in\Vars(C)$,
+apply the induction hypothesis to $V\setminus\{i\}$. Otherwise, for $c\in\{0,1\}$ let
+$C_c=C\cup\{(i,c)\}$, a proper clause with $\Dc\models C_c$ and
+$V\cup\Vars(C)=(V\setminus\{i\})\cup\Vars(C_c)$. By induction, with $|V\setminus\{i\}|\le n$, derive
+$\dnf C_1$ from $H$ in space $|H|+2n+1$, and then $\dnf C_0$ from $H\cup\{\dnf C_1\}$ in space
+$|H|+1+2n+1$, at cost $2\Nodes(n)$. Cut on $x_i$, that is infer $\dnf C$ from $\{x_i\}\vee\dnf C$ and
+$\neg\{x_i\}\cup\dnf C$, in a configuration of size at most $|H|+3\le|H|+2(n+1)+1$. Erase $\dnf C_1$
+and $\dnf C_0$ unless they lie in $H\cup\{\dnf C\}$. The cost is $2\Nodes(n)+1=\Nodes(n+1)$.
+\end{proof}
+
+\begin{lemma}[compiling a clausal refutation]\label{lem:compile-clausal}
+Let every clause of $Q$ be proper of width at most $w$. If $Q$ has a $\Cw_w$ refutation in formula
+space $s$, with any width bound $k$, of length $l$, then $Q$ has a syntactic $\Res{1}$ refutation in
+formula space $s+2sw+1$ of length at most $l\,\Nodes(sw)$, which uses only cuts on single literals
+and weakenings.
+\end{lemma}
+% Lean: small_scope, syntaxSpace, compile_clausal, syntactic_replay (B0006/Local.lean:125,139,141,174)
+\begin{proof}
+Let $s^\ast=s+2sw+1$. By induction along the $\Cw_w$ refutation $\Dc_0=\emptyset,\dots,\Dc_T$ we
+show that every $\Dc_t$ consists of formulas $\dnf U$ with $U$ proper and $|U|\le w$, and is in
+$\Bt_{s^\ast}(t'\Nodes(sw))$, where $t'$ is the length of the first $t$ steps. A download of $\dnf A$
+is copied, with $|\Dc_t|\le s\le s^\ast$ and cost $1\le\Nodes(sw)$. An erasure is copied. An
+inference $\Dc_t=\Dc_{t-1}\cup\{\dnf C\}$ has $C$ proper, $|C|\le w$ and $\Dc_{t-1}\models C$. Let $V$
+be the set of variables of the formulas in $\Dc_{t-1}$, so $|V|\le|\Dc_{t-1}|w\le sw$, and apply
+\cref{lem:local} with $H=\Dc=\Dc_{t-1}$ and $n=sw$, using $|\Dc_{t-1}|+2sw+1\le s^\ast$.
+\end{proof}
+
+\subsection{Proof of the constant-space gap}\label{sec:gap-proof}
+
+\begin{remark}[explicit witnesses in \cref{thm:gap}]\label{rem:constants}
+Put $\beta(s)=(1+k+k2^{k+1})^{k-1}s^k$, $\pi(s)=2\beta(s)+1$, $R=2\pi(s)+1$ and
+$S'(s)=(R+1)\kappa_1+\kappa$. The proof gives the values
+\begin{gather*}
+s_0=(2w_k+1)S_k+1,\qquad s'=(2w_k+1)S'(s)+1,\qquad c_1=(R+R^2+1)\kappa_3,\\
+c_2=(2R^2+1)\,\kappa\,\Nodes(w_kS_k),\qquad c_3=(R+R^2+1)\,\kappa\,\Nodes(w_kS'(s)),
+\end{gather*}
+and $Q=Q_G$ for the ladder graph $G=L(R,\,n+1,\,2\pi(s)n+1)$ and any block map $B$ disjoint on $\N$
+with blocks of size $k+1$. The refutations of items~4 and~6 use only cuts on single literals and
+weakenings, and every line in them is a clause, so they are resolution refutations with weakening.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:gap}]
+Let $k\ge1$ and use the notation of \cref{rem:constants}, with $s_0=(2w_k+1)S_k+1$. Let $s\ge s_0$,
+$\pi=\pi(s)$ and $R=2\pi+1$, and for $n\in\N$ let $G=L_{\pi,n}=L(R,n+1,2\pi n+1)$ and $Q=Q_G$. Write
+$b_n=n+1$ and $h=2\pi n+1$, so the number of vertices is $Rb_n+hR\le(R+R^2)(n+1)$ by
+\cref{lem:ladder-time}(c).
+
+\emph{Items 1 and 2.} By \cref{lem:ladder-size}, the clauses are proper of width at most
+$w_k=3(k+1)$, $n+1\le Rb_n\le|\Vars(Q)|\le3(k+1)|Q|$, and
+$|Q|\le((R+R^2)(n+1)+1)\kappa_3\le(R+R^2+1)\kappa_3(n+1)=c_1(n+1)$.
+
+\emph{Item 3.} A semantic $\Res{k}$ refutation of $Q$ in formula space $s$ with $d$ downloads and
+length $l$ gives, by \cref{thm:pebbling}, a complete pebbling of $G$ with $2\beta(s)+1=\pi$ pebbles
+in $t$ moves with $t+1\le4d$. By \cref{lem:ladder-time}(c) with $\pi$ in place of $s$, $n^2<t<4d$, and
+$d\le l$.
+
+\emph{Item 5.} For any formula space the same argument gives a complete pebbling in $t$ moves with
+$t+1\le4d$, and \cref{lem:ladder-time}(b) gives $t\ge h=2\pi n+1\ge n+1$, so $n+1\le t<4d$.
+
+\emph{Item 4.} By \cref{lem:ladder-upper}(b) with space $S_k$, $Q$ has a $\Cw_{w_k}$ refutation in
+formula space $S_k$ of length at most $hR(b_n+1)\kappa+\kappa$. Since $h\le R(n+1)$, as
+$2\pi n+1\le(2\pi+1)(n+1)$, and $b_n+1\le2(n+1)$, this is at most
+$R(n+1)\cdot R\cdot2(n+1)\kappa+(n+1)^2\kappa=(2R^2+1)\kappa(n+1)^2$. \Cref{lem:compile-clausal}
+turns it into a syntactic $\Res{1}$ refutation in formula space $(2w_k+1)S_k+1=s_0\le s$
+(\cref{lem:built}(5)) of length at most $(2R^2+1)\kappa(n+1)^2\Nodes(w_kS_k)=c_2(n+1)^2$.
+
+\emph{Item 6.} By \cref{lem:ladder-upper}(c), $Q$ has a $\Cw_{w_k}$ refutation in formula space
+$\room(R+1)=S'(s)$ of length at most $(Rb_n+hR+1)\kappa\le(R+R^2+1)\kappa(n+1)$, and
+\cref{lem:compile-clausal} gives a syntactic $\Res{1}$ refutation in formula space
+$(2w_k+1)S'(s)+1=s'$ of length at most $(R+R^2+1)\kappa\Nodes(w_kS'(s))(n+1)=c_3(n+1)$.
+
+\emph{The inequality $s<s'$.} Since $s\le s^k$ for $k\ge1$ and $(1+k+k2^{k+1})^{k-1}\ge1$, we have
+$s\le\beta(s)$, so $s<2\pi+2=R+1\le(R+1)\kappa_1\le S'(s)<s'$.
+\end{proof}
+
+\begin{corollary}[tightness of the gap at space $s$]\label{cor:gap-tight}
+In \cref{thm:gap} the formula $Q$ also has a semantic $\Res{k}$ refutation in formula space $s$ of
+length at most $c_2(n+1)^2$. So at space $s$ the least number of downloads and the least length of
+semantic $\Res{k}$ refutations of $Q$ both lie between $n^2/4$ and $c_2(n+1)^2$.
+\end{corollary}
+% Lean: thm_gap_tight, syntactic_semantic, syntactic_sound, trace_mono (P0002/Additions.lean)
+\begin{proof}
+Every syntactic step is sound and every line of a syntactic $\Res{1}$ refutation has terms of width
+at most $1\le k$, so the refutation of item~4 is a semantic $\Res{k}$ refutation with the same
+counts. The rest is item~3.
+\end{proof}

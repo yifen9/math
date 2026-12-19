@@ -1,0 +1,378 @@
+We keep the notation of \cref{sec:curve}. The lower bounds of \cref{thm:cumulative} are proved
+directly on refutations, without passing through pebblings. Alwen, de Rezende, Nordstr\"om and
+Vinyals derive cumulative-space trade-offs from dispersion properties of the underlying graph via
+pebbling \cite[Section~2.3 and Theorem~13]{alwen2017cumulative}. Here the window argument is run
+directly on refutations because the transfer of \cref{cor:transfer1} does not control the
+cumulative space.
+
+\subsection{Download bills}\label{sec:bills}
+
+\begin{definition}[bills]\label{def:bill}
+For a function $f$ from configurations to $\N$, the \emph{$f$-bill} of a derivation
+$\Dc_0,\dots,\Dc_T$ is $\sum f(\Dc_{t-1})$, the sum over the download steps $\Dc_{t-1}\to\Dc_t$ of the
+fee of the configuration \emph{before} the download.
+\end{definition}
+% Lean: Resolution.Meter, Resolution.Billed (B0009/DownloadMeter.lean:12,19)
+
+\begin{lemma}[bills against cumulative space]\label{lem:bills}
+Consider a derivation in formula space $s$ from $\emptyset$ with $d$ downloads, length $l$ and
+cumulative space $\zeta$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $f(\Dc)\le|\Dc|$ for all $\Dc$, the $f$-bill is at most $\zeta$.
+\item If $f(\Dc)\le c$ for all configurations admissible in space $s$, the $f$-bill is at most $dc$.
+\item If $a\,f'(\Dc)\le b\,f(\Dc)+c$ for all configurations admissible in space $s$, and $Z,Z'$ are the
+$f$- and $f'$-bills, then $aZ'\le bZ+cd$.
+\item $\zeta\le2sl$.
+\end{enumerate}
+\end{lemma}
+% Lean: Volume.bill, Cumulative.bill (B0009/Cumulative.lean:14,28), Meter.bound, Billed.bound (B0009/DownloadMeter.lean:35,43), Meter.reprice, Billed.reprice (B0009/DownloadCost.lean:15,26), Volume.bound, Cumulative.bound (B0009/Cumulative.lean:52,71)
+\begin{proof}
+(1) A download $\Dc_{t-1}\to\Dc_t=\Dc_{t-1}\cup\{A\}$ contributes $f(\Dc_{t-1})\le|\Dc_{t-1}|\le|\Dc_t|$
+to the bill and $|\Dc_t|$ to $\zeta$, and other steps contribute $0$ to the bill and $|\Dc_t|\ge0$ to
+$\zeta$. (2) Each of the $d$ terms is at most $c$, since every $\Dc_{t-1}$ is admissible. (3) Sum
+$af'(\Dc_{t-1})\le bf(\Dc_{t-1})+c$ over the $d$ downloads.
+
+(4) We show $\zeta_t+s|\Dc_t|\le2sl_t$ for the counts $\zeta_t,l_t$ of the first $t$ steps. For $t=0$
+both sides vanish. A download or inference has $|\Dc_t|\le|\Dc_{t-1}|+1$ and $|\Dc_t|\le s$, so
+$\zeta_t+s|\Dc_t|\le \zeta_{t-1}+s+s|\Dc_{t-1}|+s\le2sl_{t-1}+2s=2sl_t$. An erasure has
+$|\Dc_t|=|\Dc_{t-1}|-1$ and $l_t=l_{t-1}$, so $\zeta_t+s|\Dc_t|=\zeta_{t-1}+s|\Dc_{t-1}|+|\Dc_t|-s\le2sl_t$.
+Finally drop $s|\Dc_T|\ge0$.
+\end{proof}
+
+\subsection{Realisable assignments and passes}\label{sec:passes}
+
+Fix a shape $p$. For a configuration $\Dc$ let $\Real(\Dc)$ be the set of assignments $\alpha$ that
+are realisable for $\Dc$ in the sense of \cref{lem:realisable} with $\rho=\oplus$ and $J=V_p$, that
+is, some $\beta\models\Dc$ has $\oplus_x(\beta)=\alpha(x)$ for all $x\in V_p$. The \emph{boundary} of
+$\Dc$ is $\bd\Dc=\Vars(\Proj^{V_p}_\oplus(\Dc))\subseteq V_p$.
+% Lean: Cost.live, Cost.boundary (B0009/DownloadWindow.lean:13; B0009/Reroute.lean:81)
+
+\begin{lemma}[boundary facts]\label{lem:boundary}
+Let $\Dc$ be a configuration.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $\alpha\in\Real(\Dc)$ and $\alpha'$ agrees with $\alpha$ on $\bd\Dc$, then
+$\alpha'\in\Real(\Dc)$.
+\item If $\Dc$ is admissible for $\Res{1}$ in some formula space, then $|\bd\Dc|\le|\Dc|$.
+\item If every assignment satisfies $\Dc$, then $\Real(\Dc)$ contains every assignment and
+$\bd\Dc=\emptyset$.
+\item If $\bot\in\Dc$, then $\Real(\Dc)=\emptyset$ and $\bd\Dc=\emptyset$.
+\end{enumerate}
+\end{lemma}
+% Lean: Cost.change_labels, Cost.boundary_bound (B0009/Reroute.lean:86,93), Cost.at_start, Cost.at_end (B0009/SlidingCharge.lean:50,65), empty_projection (B0009/SpaceTransfer.lean:22)
+\begin{proof}
+(1) By \cref{lem:realisable}, $\alpha$ satisfies every clause $C$ of $\Proj(\Dc)$, and $\alpha'$ agrees
+with $\alpha$ on $\Vars(C)\subseteq\bd\Dc$. So $\alpha'$ satisfies $\Proj(\Dc)$, and
+$\alpha'\in\Real(\Dc)$ by \cref{lem:realisable}. (2) By \cref{lem:parity}, $\oplus$ is
+$1$-non-authoritarian on $V_p$, and \cref{lem:proj-basic}(d) with $k=1$ and $r=2$ gives
+$|\bd\Dc|\le\fan(2,1)^0|\Dc|=|\Dc|$. (3) Given $\alpha$, choose $e_x\in B(x)$ for every $x$, and let
+$\beta(e_x)=\alpha(x)$ and $\beta(y)=0$ for all other $y$. As the blocks are disjoint and of size
+$2$, $\oplus(\beta)=\alpha$, and $\beta\models\Dc$. If $\Proj(\Dc)$ contained a clause $C$, then, $C$
+being proper, some $\alpha$ would falsify it (\cref{lem:consistent}), contradicting
+\cref{lem:realisable}. So $\Proj(\Dc)=\emptyset$. (4) The configuration $\Dc$ has no model. Hence $\Dc\models_\oplus U$
+for every clause $U$, in particular for $\bot$, so no clause with a literal is a prime implicate,
+and $\Proj(\Dc)\subseteq\{\bot\}$ has no variables.
+\end{proof}
+
+\begin{definition}[passes]\label{def:pass}
+For configurations $\Dc,\Ec$ and $d\in\N$, a \emph{pass from $\Dc$ to $\Ec$ of cost $d$} is a set
+$X\subseteq V_p$ with $|X|\le d$ such that every $\alpha\in\Real(\Dc)$ with $\alpha(z)=0$ which
+satisfies $A_v$ for every $v\in X$ belongs to $\Real(\Ec)$. We write $\Pass(\Dc,\Ec,d)$ if such an $X$
+exists.
+\end{definition}
+% Lean: Cost.Pass (B0009/DownloadWindow.lean:16)
+
+\begin{lemma}[composing passes]\label{lem:pass}
+The following hold.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item $\Pass(\Dc,\Dc,0)$, and if $\Pass(\Dc,\Ec,d)$ and $\Pass(\Ec,\Fc,d')$ then $\Pass(\Dc,\Fc,d+d')$.
+\item If every model of $\Dc$ is a model of $\Ec$ then $\Pass(\Dc,\Ec,0)$.
+\item If a semantic $\Res{1}$ step from $Q_p$ with $a\in\{0,1\}$ downloads turns $\Dc$ into $\Ec$,
+then $\Pass(\Dc,\Ec,a)$.
+\end{enumerate}
+\end{lemma}
+% Lean: Pass.id, Pass.join, Pass.free, Pass.one (B0009/DownloadWindow.lean:23,26,34,40)
+\begin{proof}
+(1) Take $X=\emptyset$, and for composition take $X\cup X'$. An $\alpha$ as required for $X\cup X'$ is
+in $\Real(\Ec)$ by the first pass and then in $\Real(\Fc)$ by the second. (2) Take $X=\emptyset$. A
+model realising $\alpha$ for $\Dc$ realises it for $\Ec$.
+
+(3) An inference adds $A$ with $\Dc\models A$, so $\Dc$ and $\Dc\cup\{A\}$ have the same models, and
+an erasure weakens. In both cases (2) applies. Let the step download $Y\in Q_p$, so $Y\in A[\oplus]$
+for some $A\in\Peb_{G_p}$, and let $\alpha\in\Real(\Dc)$ be realised by $\beta\models\Dc$. If $\alpha$
+satisfies $A$, then so does $\oplus(\beta)$, which agrees with $\alpha$ on $\Vars(A)\subseteq V_p$, so
+$\beta\models A[\oplus]$ by \cref{lem:encoding}, in particular $\beta\models Y$, and $\beta$ realises
+$\alpha$ for $\Dc\cup\{Y\}$. If $A=\{\neg x_z\}$ take $X=\emptyset$, since the hypothesis
+$\alpha(z)=0$ says that $\alpha$ satisfies $A$. If $A=A_v$ take $X=\{v\}$.
+\end{proof}
+
+\begin{lemma}[sampling a refutation at its downloads]\label{lem:samples}
+Let $\Dc_0=\emptyset,\dots,\Dc_T$ be a semantic $\Res{1}$ derivation from $Q_p$ in formula space $s$
+with $d$ downloads, and let $f$ be a fee function with $f$-bill $Z$. There are configurations
+$S_0,\dots,S_d$, all admissible in space $s$, such that $S_d=\Dc_T$, every assignment satisfies
+$S_0$, $\Pass(S_i,S_j,j-i)$ for $0\le i\le j\le d$, and $\sum_{i<d}f(S_i)=Z$.
+\end{lemma}
+% Lean: Cost.Samples, Cost.samples (B0009/DownloadWindow.lean:71,79)
+\begin{proof}
+For $i<d$ let $S_i$ be the configuration immediately before the $(i+1)$-st download, and $S_d=\Dc_T$.
+Then $\sum_{i<d}f(S_i)=Z$ by the definition of the bill, and all $S_i$ are admissible. The steps
+before the first download, all of them if $d=0$, are inferences and erasures starting from
+$\emptyset$. By induction every configuration reached by them is satisfied by every assignment,
+since a semantic inference from a configuration satisfied by all assignments yields a formula
+satisfied by all assignments. In particular this holds for $S_0$. For $i\le j$, the steps from $S_i$
+to $S_j$ contain exactly $j-i$ downloads, the $(i+1)$-st up to the $j$-th, so composing
+\cref{lem:pass}(3) over these steps with \cref{lem:pass}(1) gives $\Pass(S_i,S_j,j-i)$.
+\end{proof}
+
+\subsection{Rerouting through a leg}\label{sec:reroute}
+
+Fix a shape $p=(r,b,h)$. For $j,i,y\in\N$ define assignments $\tau_j$ and $\eta_{j,i,y}$ on the
+vertices by
+\begin{gather*}
+\tau_j(a_{i',y'})=1,\qquad \tau_j(c_{j',i'})=[j'<j],\\
+\eta_{j,i,y}(a_{i',y'})=[i'\ne i\text{ or }y'<y],\qquad
+\eta_{j,i,y}(c_{j',i'})=[j'<j\text{ or }(j'=j\text{ and }i'<i)],
+\end{gather*}
+and let both take the value $1$ on all variables that are not vertices. So $\tau_j$ makes the legs
+and the rows before $j$ true and the rows from $j$ on false, while $\eta_{j,i,y}$ makes leg $i$ false
+from height $y$ upwards, all other legs true, the rows before $j$ and the first $i$ vertices of row
+$j$ true, and the rest false.
+% Lean: Cost.testRow, Cost.route (B0009/Reroute.lean:12,15)
+
+\begin{lemma}[properties of the reroute]\label{lem:route}
+Let $j<h$, $i<r$ and $y<b$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $x$ is not a vertex of index $i$ or $j$, then $\eta_{j,i,y}(x)=\tau_j(x)$.
+\item $\eta_{j,i,y}(z)=0$.
+\item $\eta_{j,i,y}$ satisfies $A_v$ for every $v\in V_p\setminus\{a_{i,y}\}$.
+\end{enumerate}
+\end{lemma}
+% Lean: Cost.agrees, Cost.false_target, Cost.routed (B0009/Reroute.lean:22,38,45)
+\begin{proof}
+(1) For a leg vertex of index $i'\ne i$ both values are $1$. For a row vertex $c_{j',i'}$ with
+$j'\ne j$ both values are $[j'<j]$. Off the vertices both values are $1$.
+
+(2) The sink is $z=c_{h-1,r-1}$, and neither $h-1<j$ nor ($h-1=j$ and $r-1<i$) holds.
+
+(3) Write $\eta=\eta_{j,i,y}$ and assume all predecessors of $v$ are true under $\eta$. We show
+$\eta(v)=1$. Let first $v=a_{i',y'}$ be a leg vertex. If $i'\ne i$ then $\eta(v)=1$. If $i'=i$, then
+$y'\ne y$. Suppose $y'\ge y$, so $y'\ge y+1\ge1$ and $a_{i,y'-1}\in\pred(v)$ is true, that is
+$y'-1<y$, contradicting $y'\ge y+1$. Hence $y'<y$ and $\eta(v)=1$. Let now $v=c_{j',i'}$ be a row
+vertex. Its predecessor $\bar a_{i'}=a_{i',b-1}$ is true, and $b-1<y$ is false, so $i'\ne i$. We
+must show $j'<j$ or ($j'=j$ and $i'<i$). If $i'\ge1$, the predecessor $c_{j',i'-1}$ is true, so
+$j'<j$, or $j'=j$ and $i'-1<i$, which with $i'\ne i$ gives $i'<i$. If $i'=0$ and $j'=0$, then $j'<j$
+if $j>0$, and if $j=0$ then $j'=j$ and $0<i$ because $i\ne i'=0$. If $i'=0$ and $j'\ge1$, the
+predecessor $\mu_{j'-1}=c_{j'-1,r-1}$ is true. Since $r-1<i$ is impossible, $j'-1<j$, so $j'\le j$. If
+$j'<j$ we are done, and if $j'=j$ then $0<i$ because $i\ne0$.
+\end{proof}
+
+\begin{lemma}[losing a row costs a rectangle of downloads]\label{lem:required}
+Let $\Pass(\Dc,\Ec,d)$, $j<h$, $\tau_j\in\Real(\Dc)$ and $\tau_j\notin\Real(\Ec)$, and let
+$W\subseteq V_p$ be a set with $\bd\Dc\cup\bd\Ec\subseteq W$ and $j\notin\iota(W)$. Then
+$(r\mmd|W|)\,b\le d$.
+\end{lemma}
+% Lean: Cost.required (B0009/Reroute.lean:99)
+\begin{proof}
+Let $X$ be the pass and $I=\{i<r\}\setminus\iota(W)$, so $|I|\ge r-|\iota(W)|\ge r\mmd|W|$. We claim
+$a_{i,y}\in X$ for all $i\in I$ and $y<b$. Since these $|I|\,b$ vertices are distinct, this gives
+$(r\mmd|W|)b\le|I|b\le|X|\le d$. Suppose $a_{i,y}\notin X$ and let $\eta=\eta_{j,i,y}$. Every $x\in W$
+is a vertex of index different from $i$ and from $j$, so $\eta=\tau_j$ on $W$ by
+\cref{lem:route}(1). By \cref{lem:boundary}(1), as $\bd\Dc\subseteq W$, $\eta\in\Real(\Dc)$. Further
+$\eta(z)=0$ and $\eta$ satisfies $A_v$ for all $v\in X\subseteq V_p\setminus\{a_{i,y}\}$
+(\cref{lem:route}), so $\eta\in\Real(\Ec)$ by the pass. Again by \cref{lem:boundary}(1), as
+$\bd\Ec\subseteq W$, $\tau_j\in\Real(\Ec)$, a contradiction.
+\end{proof}
+
+\subsection{Sliding charges}\label{sec:sliding}
+
+For a configuration $\Dc$ let $\Lost(\Dc)=\{j<h:\tau_j\notin\Real(\Dc)\}$, so $|\Lost(\Dc)|\le h$.
+% Lean: Cost.lost, Cost.lost_le (B0009/SlidingCharge.lean:42,47)
+
+\begin{lemma}[progress over a short window]\label{lem:progress}
+Let $\Pass(\Dc,\Ec,d)$ with $2d<rb$, and put $x=|\bd\Dc|$ and $y=|\bd\Ec|$. Then
+$|\Lost(\Ec)|\le|\Lost(\Dc)|+x+y$ or $r<2(x+y)$.
+\end{lemma}
+% Lean: Cost.progress (B0009/SlidingCharge.lean:75)
+\begin{proof}
+Assume $r\ge2(x+y)$ and let $W=\bd\Dc\cup\bd\Ec$, so $|W|\le x+y\le r/2$ and $r\le2(r-|W|)$. We show
+$\Lost(\Ec)\subseteq\Lost(\Dc)\cup\iota(W)$, which gives the claim as $|\iota(W)|\le|W|\le x+y$. Let
+$j\in\Lost(\Ec)$ with $j\notin\Lost(\Dc)$ and $j\notin\iota(W)$. Then \cref{lem:required} gives
+$(r-|W|)b\le d$, whence $rb\le2(r-|W|)b\le2d<rb$, a contradiction.
+\end{proof}
+
+\begin{lemma}[sliding windows]\label{lem:slide}
+Let $d,L\in\N$ and $u,w\colon\N\to\N$ with $u(0)=0$, $w(0)=0$, $w(d)=0$, and $u(j)\le u(i)+w(i)+w(j)$
+whenever $i\le j\le d$ and $j-i\le L$. Then $L\,u(d)\le2\sum_{i<d}w(i)$.
+\end{lemma}
+% Lean: Cost.slide (B0009/SlidingCharge.lean:27)
+\begin{proof}
+For $0\le i<d+L$ put $i'=i\mmd L$ and $i''=\min(i,d)$. Then $i'\le i''\le d$ and $i''-i'\le L$. Indeed,
+if $i\ge L$ then $i''-i'\le i-(i-L)=L$, if $i<L$ then $i'=0$ and $i''\le i<L$, and $i\mmd L\le d$
+since $i<d+L$. Hence
+\[
+\sum_{i<d+L}u(i'')\le\sum_{i<d+L}u(i')+\sum_{i<d+L}w(i')+\sum_{i<d+L}w(i'').
+\]
+For any $g$ with $g(0)=0$ we have $\sum_{i<d+L}g(i\mmd L)=\sum_{i<L}g(0)+\sum_{i<d}g(i)=\sum_{i<d}g(i)$,
+and for any $g$ we have $\sum_{i<d+L}g(\min(i,d))=\sum_{i<d}g(i)+L\,g(d)$. Applying this to $u$ and
+$w$, using $u(0)=w(0)=0$ and $w(d)=0$, gives
+\[
+\sum_{i<d}u(i)+L\,u(d)\le\sum_{i<d}u(i)+\sum_{i<d}w(i)+\sum_{i<d}w(i),
+\]
+which is the claim.
+\end{proof}
+
+\begin{lemma}[integrating the progress]\label{lem:integrate}
+Let a semantic $\Res{1}$ refutation of $Q_p$ in formula space $s$ have $f$-bill $Z$. Let $L\in\N$ and
+let $\nu$ be a function from configurations to $\N$ such that $\nu(\Dc)=0$ whenever
+$\bd\Dc=\emptyset$, $\nu(\Dc)\le f(\Dc)$ for every $\Dc$ admissible in space $s$, and
+$|\Lost(\Ec)|\le|\Lost(\Dc)|+\nu(\Dc)+\nu(\Ec)$ whenever $\Pass(\Dc,\Ec,a)$ with $a\le L$ and $\Dc,\Ec$
+admissible in space $s$. Then $L\,h\le2Z$.
+\end{lemma}
+% Lean: Cost.integrate (B0009/SlidingCharge.lean:100)
+\begin{proof}
+Take $S_0,\dots,S_d$ from \cref{lem:samples} and put $u(i)=|\Lost(S_i)|$ and $w(i)=\nu(S_i)$. By
+\cref{lem:boundary}(3), $u(0)=0$ and $\bd S_0=\emptyset$, so $w(0)=0$. As $\bot\in S_d$,
+\cref{lem:boundary}(4) gives $u(d)=h$ and $w(d)=0$. For $i\le j\le d$ with $j-i\le L$ we have
+$\Pass(S_i,S_j,j-i)$, so $u(j)\le u(i)+w(i)+w(j)$. \Cref{lem:slide} gives
+$Lh\le2\sum_{i<d}w(i)\le2\sum_{i<d}f(S_i)=2Z$.
+\end{proof}
+
+\subsection{Pricing the boundary}\label{sec:pricing}
+
+Now let $p=(r,n,n)$ with $1\le r\le n$. Let $\rate(x)=n$ if $r<4x$ and $\rate(x)=x$ otherwise, and for
+configurations let $\toll(\Dc)=\rate(|\Dc|)$ and $\clip(\Dc)=\min(r,|\Dc|)$.
+% Lean: Cost.rate, Cost.toll, Cost.clipped (B0009/DownloadCost.lean:38,39,40)
+
+\begin{lemma}\label{lem:rate}
+$\rate$ is non-decreasing and $\rate(0)=0$.
+\end{lemma}
+% Lean: Cost.rate_mono (B0009/DownloadCost.lean:44)
+\begin{proof}
+Let $x\le y$. If $4y\le r$ then $4x\le r$ and the values are $x\le y$. If $r<4y$ and $4x\le r$, then
+$\rate(x)=x\le r\le n=\rate(y)$. If $r<4x$ both values are $n$. Also $\rate(0)=0$.
+\end{proof}
+
+\begin{lemma}[toll lower bound]\label{lem:toll}
+If $rn\ge3$, every semantic $\Res{1}$ refutation of $Q_{r,n}$ in formula space $s$ has $\toll$-bill
+$Z$ with $rn^2\le8Z$.
+\end{lemma}
+% Lean: Cost.toll_lower (B0009/DownloadCost.lean:48)
+\begin{proof}
+Let $L=\lfloor(rn-1)/2\rfloor$ and $\nu(\Dc)=\rate(|\bd\Dc|)$. We check the hypotheses of
+\cref{lem:integrate}, where $h=b=n$. If $\bd\Dc=\emptyset$ then $\nu(\Dc)=\rate(0)=0$. If $\Dc$ is
+admissible then $|\bd\Dc|\le|\Dc|$ (\cref{lem:boundary}(2)), so $\nu(\Dc)\le\toll(\Dc)$ by
+\cref{lem:rate}. Let $\Pass(\Dc,\Ec,a)$ with $a\le L$. Then $2a\le rn-1<rn=rb$, so
+\cref{lem:progress} applies with $x=|\bd\Dc|$ and $y=|\bd\Ec|$. If $r<4x$ then
+$\nu(\Dc)=n\ge|\Lost(\Ec)|$, and if $r<4y$ then $\nu(\Ec)=n\ge|\Lost(\Ec)|$. Otherwise $4x\le r$ and
+$4y\le r$, so $2(x+y)\le r$, the second alternative of \cref{lem:progress} fails, and
+$|\Lost(\Ec)|\le|\Lost(\Dc)|+x+y=|\Lost(\Dc)|+\nu(\Dc)+\nu(\Ec)$. Hence $Ln\le2Z$. Finally $rn\le4L$,
+since $L=1$ if $rn=3$ and $4L\ge2(rn-2)\ge rn$ if $rn\ge4$. So $rn^2\le4Ln\le8Z$.
+\end{proof}
+
+\begin{lemma}[clipped and restricted bills]\label{lem:clip}
+Let $rn\ge3$ and consider a semantic $\Res{1}$ refutation of $Q_{r,n}$ in formula space $s$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Its $\clip$-bill $Z$ satisfies $r^2n\le32Z$.
+\item If $4s\le r$, its bill $Z$ for the fee $f(\Dc)=|\Dc|$ satisfies $rn^2\le8Z$.
+\end{enumerate}
+\end{lemma}
+% Lean: Cost.clipped_lower, Cost.restricted (B0009/DownloadCost.lean:75,94)
+\begin{proof}
+(1) We claim $r\,\toll(\Dc)\le4n\,\clip(\Dc)$ for all $\Dc$. If $r<4|\Dc|$, then $\toll(\Dc)=n$ and
+$r\le4\min(r,|\Dc|)$, since both $r\le4r$ and $r<4|\Dc|$, so $rn\le4n\clip(\Dc)$. Otherwise
+$|\Dc|\le r/4\le r$, $\clip(\Dc)=|\Dc|=\toll(\Dc)$ and $r|\Dc|\le4n|\Dc|$ as $r\le n$. By
+\cref{lem:bills}(3) with $(a,b,c)=(r,4n,0)$ the $\toll$-bill $Z'$ satisfies $rZ'\le4nZ$, and
+\cref{lem:toll} gives $r\cdot rn^2\le8rZ'\le32nZ$. Divide by $n\ge1$.
+
+(2) For $\Dc$ admissible in space $s$, $4|\Dc|\le4s\le r$, so $\toll(\Dc)=|\Dc|$. \Cref{lem:bills}(3)
+with $(1,1,0)$ gives $Z'\le Z$ for the $\toll$-bill $Z'$, and \cref{lem:toll} gives
+$rn^2\le8Z'\le8Z$.
+\end{proof}
+
+\subsection{Proofs of the cumulative-space curve and the simultaneous gain}\label{sec:gain}
+
+\begin{lemma}[cumulative lower bounds]\label{lem:cumlower}
+Let $1\le r\le n$ and $rn\ge3$, and consider a semantic $\Res{1}$ refutation of $Q_{r,n}$ in formula
+space $s$ with $d$ downloads, length $l$ and cumulative space $\zeta$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item $r^2n\le32\zeta$, $2rn+1\le4d$ and $d\le l$.
+\item If $4s\le r$ then $rn^2\le8\zeta$, $rn^2\le8sd$ and $d\le l$.
+\end{enumerate}
+\end{lemma}
+% Lean: Cost.any_budget, Cost.low_budget (B0009/CumulativeCurve.lean:25,15)
+\begin{proof}
+(1) Since $\clip(\Dc)\le|\Dc|$, the $\clip$-bill $Z$ is at most $\zeta$ (\cref{lem:bills}(1)), and
+\cref{lem:clip}(1) gives $r^2n\le32Z\le32\zeta$. The rest is \cref{lem:baseline}. (2) Let $Z$ be the
+bill for the fee $|\Dc|$. Then $Z\le\zeta$ by \cref{lem:bills}(1) and $Z\le ds$ by \cref{lem:bills}(2)
+with $c=s$, and $rn^2\le8Z$ by \cref{lem:clip}(2). Downloads never exceed length.
+\end{proof}
+
+\Cref{lem:cumlower}(2) needs neither $s\ge C$ nor $12s\le r$. Together with the proofs of
+\cref{thm:curve,thm:cumulative}, which use the same formula, this gives the following corollary.
+
+\begin{corollary}[one formula for both curves]\label{cor:range}
+There are constants $C>0$ and $K$ such that for all integers $r,n$ with $1\le r\le n$ and $rn\ge3$
+there is a CNF formula $Q$, namely $Q_{r,n}$, that satisfies all items of \cref{thm:curve} and of
+\cref{thm:cumulative} with these constants, and such that for every $s$ with $4s\le r$ every
+semantic $\Res{1}$ refutation of $Q$ in formula space $s$ with $d$ downloads and length $l$
+satisfies $rn^2\le8sd$ and $d\le l$. The proof gives $C=549$ and $K=626\,430\,080\,640$.
+\end{corollary}
+% Lean: lem_cumlower_range (P0002/Additions.lean)
+\begin{proof}
+Take $Q=Q_{r,n}$, $C=\theta$ and the constant $K$ of the proof of \cref{thm:cumulative}, which is at
+least the constant of \cref{thm:curve}. The items of both theorems hold by their proofs, and the
+last claim is \cref{lem:cumlower}(2), since every refutation has a cumulative space.
+\end{proof}
+
+So the download bound $rn^2\le8sd$ holds for every $s$ with $4s\le r$, which improves both constants
+$192$ and $12$ in item~4(a) of \cref{thm:curve}.
+
+\begin{lemma}[cheap refutation at large peak space]\label{lem:cheap}
+For $r,n\ge1$, $Q_{r,n}$ has a syntactic $\Res{1}$ refutation in formula space $\theta r$ with length
+$l\le3\chi_0\,rn$ and cumulative space $\zeta\le6\theta\chi_0\,r^2n$.
+\end{lemma}
+% Lean: Cost.cheap (B0009/CumulativeCurve.lean:32)
+\begin{proof}
+Take the refutation of \cref{lem:upper}(2). Then $l\le(2rn+1)\chi_0\le3rn\chi_0$ as $rn\ge1$, and
+$\zeta\le2(\theta r)l\le6\theta\chi_0 r^2n$ by \cref{lem:bills}(4).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cumulative}]
+Let $C=\theta=549$ and $K=2\Phi_0+3\chi_0+6\theta\chi_0=626\,430\,080\,640$, and let $Q=Q_{r,n}$. Items~1
+and~2 are \cref{lem:dimensions}, and item~3 is \cref{lem:cumlower}(1). For item~4 let $\theta\le s$ and
+$4s\le r$. Part (a) is \cref{lem:cumlower}(2). Since $s\le r\le n$, \cref{lem:upper}(1) gives a
+syntactic refutation in formula space $s$ with $s\,l\le\Phi_0 rn^2\le K rn^2$, and its cumulative
+space satisfies $\zeta\le2sl\le2\Phi_0 rn^2\le Krn^2$ by \cref{lem:bills}(4). For item~5,
+\cref{lem:cheap} gives formula space $\theta r=Cr$, $l\le3\chi_0 rn\le Krn$ and
+$\zeta\le6\theta\chi_0 r^2n\le Kr^2n$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:gain}]
+Let $C=\theta=549$ and $K=2\Phi_0+3\chi_0+6\theta\chi_0$ as in the proof of \cref{thm:cumulative}. Given
+$s\ge C$ and $g,N$, put $r=4s$ and $n=8gKr+r+6N+3$. Then $1\le r\le n$ and $rn\ge n\ge3$. Let
+$Q=Q_{r,n}$, with the properties of \cref{thm:cumulative}. Since $r\ge4$,
+$6|Q|\ge2rn\ge8n\ge8(6N+3)>6N$, so $|Q|>N$, and the clauses are proper of width at most $6$. As
+$C\le s$ and $4s\le r$, item~4(b) gives a syntactic refutation in formula space $s$, and item~5 gives a
+syntactic refutation in formula space $Cr=4Cs$ with $l\le Krn$ and $\zeta\le Kr^2n$. Let a semantic
+refutation in formula space $s$ have $d',l',\zeta'$. By item~4(a), $rn^2\le8\zeta'$, $rn^2\le8sd'$ and
+$d'\le l'$. Since $8gKr<n$ and $rn>0$, $8gKr\cdot rn<rn^2$. Hence
+\[
+8g\zeta\le8gK\,r^2n=8gKr\cdot rn<rn^2\le8\zeta' ,
+\qquad
+8s\,gl\le8sgK\,rn\le8gKr\cdot rn<rn^2\le8sd',
+\]
+using $s\le r$. Dividing by $8$ and by $8s>0$ gives $g\zeta<\zeta'$ and $gl<d'$.
+\end{proof}
+
+The refutation in formula space $s$ in \cref{cor:gain} is the one of item~4(b) of
+\cref{thm:cumulative}, which bounds its length and cumulative space as follows.
+
+\begin{corollary}[the refutation in peak space $s$]\label{cor:gain-refutation}
+There are constants $C>0$ and $K$ such that for every $s\ge C$ and all $g,N\in\N$ there are $n\in\N$
+and a CNF formula $Q$ with the properties of \cref{cor:gain} in which the refutation in formula
+space $s$ has length $l$ and cumulative space $\zeta$ with $s\,l\le4K\,sn^2$ and $\zeta\le4K\,sn^2$.
+\end{corollary}
+% Lean: cor_gain_refutation (P0002/Additions.lean)
+\begin{proof}
+In the proof of \cref{cor:gain} take the refutation of item~4(b) of \cref{thm:cumulative} with
+$r=4s$, which has $s\,l\le K\,rn^2=4K\,sn^2$ and $\zeta\le4K\,sn^2$.
+\end{proof}

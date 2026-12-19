@@ -1,0 +1,88 @@
+All numbered statements of this paper are formalised in Lean~4 (version 4.36.0) with Mathlib,
+except \cref{rem:r1,rem:constants}, which describe the shape of the constructed refutations. The
+development has two parts. Both were produced under the author's direction, with the assistance
+described at the end of the paper.
+
+The first part consists of the batches
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0005}{\texttt{B0005}},
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0006}{\texttt{B0006}} and
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0009}{\texttt{B0009}} of the repository
+\cite{clarelab2026math}, published by the author, at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{5858ebd9}}. Each batch is a standalone Lake
+project. The statements are made in the files \texttt{B0005/Statements/Basic.lean},
+\texttt{B0006/Statements/*.lean} and \texttt{B0009/Statements/Curve.lean}, and the file
+\texttt{Verify.lean} of each batch proves them. In the repository the results carry the codes R0017
+(\cref{thm:mu}, together with \texttt{ExplicitBound\_holds} for the explicit bound), R0018
+(\cref{thm:xor}), R0019 (\cref{thm:transfer}), R0020 (\cref{thm:pebbling}), R0021 (\cref{thm:gap}),
+R0031 (\cref{thm:curve}), R0032 (\cref{thm:cumulative}) and R0033 (\cref{cor:gain}), and these are the
+names of the theorems in the files \texttt{Verify.lean}. Batch \texttt{B0006} does not import
+\texttt{B0005}, so the formal proofs of R0018 to R0021 do not use R0017. Batch \texttt{B0009} contains
+its own copies, with the same statements, of the declarations of \texttt{B0006} that it uses, and
+\cref{app:lean} lists both locations where a statement is used from both batches. The batches
+contain the statements of \cref{sec:prelim,sec:precise,sec:transfer,sec:gap,sec:curve,sec:cumulative}
+other than those named in the next paragraph.
+
+The second part is the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0002/lean}{\texttt{papers/P0002/lean}} of the
+repository of this paper \cite{li2026math}. It requires the three batches at the commit above. Its
+file \texttt{P0002/Theorems.lean} derives the theorems of the Introduction from the batches under the
+names \texttt{thm\_mu}, \texttt{thm\_xor}, \texttt{thm\_transfer}, \texttt{thm\_pebbling},
+\texttt{thm\_gap}, \texttt{thm\_curve}, \texttt{thm\_cumulative} and \texttt{cor\_gain}, together with
+\texttt{thm\_variable\_bound} (\cref{thm:variable-bound}) and \texttt{thm\_projection}
+(\cref{thm:projection}). The file \texttt{P0002/Additions.lean} proves the statements that this paper
+adds: \cref{cor:bwpeb} as \texttt{cor\_bwpeb} and, in the asymptotic form, \texttt{cor\_bwpeb\_root};
+\cref{lem:bwpeb-note} as \texttt{note\_bwpeb}; \cref{cor:hierarchy} as \texttt{rem\_hierarchy}, with
+the two facts taken from \cite{bensasson2011understanding} as hypotheses (\cref{sec:consequences});
+\cref{cor:gap-tight} as \texttt{thm\_gap\_tight}; \cref{cor:range} as \texttt{lem\_cumlower\_range},
+which also shows that one formula satisfies both \cref{thm:curve,thm:cumulative}; and
+\cref{cor:gain-refutation} as \texttt{cor\_gain\_refutation}. There the black-white pebbling price of
+\cref{def:bwpeb} is defined as \texttt{bwPrice}, an infimum in $\N\cup\{\infty\}$, and single moves
+of the pebble game as \texttt{Step}. The file \texttt{P0002/Verify.lean} prints the axioms on which
+these theorems depend, which are \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+
+The Lean definitions differ from the usual ones in the following points.
+\begin{itemize}
+\item Literals are pairs in $\N\times\mathrm{Bool}$, and terms, clauses, formulas and configurations
+are finite sets. Hence $|\Dc|$ and the formula space count distinct formulas. In \texttt{B0006} terms
+may be inconsistent, in \cref{thm:xor} and in the lines of semantic $\Res{k}$, while \cref{thm:mu}
+assumes consistency explicitly. In \cref{def:mu} a term may be replaced by any proper subterm, and the
+modified formula may coincide with another formula of $\Dc$. The proof uses only the subterms
+$t\setminus\{\ell\}$.
+\item Graphs need not be acyclic, need not have a unique sink, and in \cref{thm:pebbling} have
+unbounded in-degree. Every source $v$ contributes the unit clause $\{x_v\}$ to $\Peb_G$. The pebble
+game is the one of \cref{def:pebbling}: the pebble bound counts black and white pebbles together and
+is checked at placements, and a complete pebbling ends with exactly one black pebble, on the sink,
+and nothing else.
+\item Semantic $\Res{k}$ is defined by configurations with erasure, and the bound on formula space and
+width applies to every configuration, the initial one included. The semantic rule infers any
+formula implied by the whole current configuration. Systems that restrict the premises of a semantic
+inference, for instance to two formulas, are subsystems, so all lower bounds hold for them as well.
+\item The length counts downloads and inferences, and erasures are free. The cumulative space adds
+the size of the configuration after every step, erasures included, and the empty initial
+configuration contributes nothing. A refutation ends in a configuration that contains the empty
+formula, and nothing else is required of it.
+\item Resolution in \cref{thm:transfer} and in \cref{sec:simulate,sec:extract} has no weakening, the
+resolvent must be proper, axioms need not be proper, and space is variable space, the number of
+distinct variables in the configuration.
+\item Syntactic $\Res{k}$ reads $T\vee B$ as $\{T\}\cup B$, so $T$ may also occur in $B$, and for $k=1$ a
+line may contain the empty term. \Cref{thm:gap,thm:curve,thm:cumulative,cor:gain} speak of syntactic
+$\Res{1}$, and the refutations constructed are resolution refutations with weakening
+(\cref{rem:r1}).
+\item A block map is any map from $\N$ to finite sets, required to be disjoint and size-bounded only
+on the index set, and the readout may be a different function on each block. In
+\cref{thm:transfer} the substitution is any clause-wise equivalent CNF encoding, and only the
+direction from a true clause under $\rho$ to a true encoding is used. \Cref{thm:pebbling,thm:gap} and
+\cref{sec:curve,sec:cumulative} use the canonical encoding of \cref{def:encoding}.
+\item Vertices and the bits of the blocks are coded by Cantor pairing: in \texttt{B0006} the block of
+$v$ is $\{\langle v,j\rangle:j\le k\}$, and in \texttt{B0009} it is
+$\{\langle v,0\rangle,\langle v,1\rangle\}$. The test assignments $\tau_j$ and $\eta_{j,i,y}$ of
+\cref{sec:reroute} are defined in Lean on all variables through this coding. They agree with the
+assignments of \cref{sec:reroute} on the vertices, which is all that the arguments use, and the set
+$W$ of \cref{lem:required} is an arbitrary finite set of variables.
+\item The constants of \cref{thm:gap,thm:curve,thm:cumulative,cor:gain} are existentially quantified
+in Lean, and the values in \cref{rem:constants} and in the statements are the witnesses that the
+proofs supply. Lean never evaluates them, and the closed form $\Nodes(n)=2^{n+1}-1$ and the decimal
+values were computed by hand from the definitions.
+\end{itemize}
+\Cref{app:lean} gives the correspondence between the numbered statements and the Lean declarations.

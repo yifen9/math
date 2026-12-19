@@ -1,0 +1,337 @@
+Space in proof complexity measures how much of a proof has to be kept in memory at once. In
+resolution the space of a refutation is the largest number of clauses held at any time
+\cite{esteban2001space,alekhnovich2002space}, and in the $k$-DNF resolution systems $\Res{k}$ of
+Kraj\'{\i}\v{c}ek \cite{krajicek2001weak} it is the largest number of $k$-DNF formulas held
+\cite{esteban2004complexity}. Pebbling formulas of directed acyclic graphs
+\cite{bensasson2001short,bensasson2004near} connect space and length in these systems with the
+black-white pebble game \cite{cook1976storage}, and through this connection time-space trade-offs
+for pebbling \cite{paul1978time,lengauer1982asymptotically,carlson1982extreme} become length-space
+trade-offs for refutations
+\cite{bensasson2011understanding,nordstrom2012relative,nordstrom2013pebble}.
+
+This paper contains two groups of results. The first lowers from $k+1$ to $k$ the exponent with
+which the substitution technique of Ben-Sasson and Nordstr\"om \cite{bensasson2011understanding}
+loses space when it passes from $\Res{k}$ to resolution and to pebbling. The second gives a tight
+length-space curve and a tight cumulative-space curve for resolution. \Cref{sec:prelim} fixes the
+definitions. All proof systems are refutation systems in the configuration style, in which a
+refutation starts from the empty configuration and, by downloading axioms, inferring new lines and
+erasing lines, reaches a configuration that contains the empty formula. The \emph{length} counts
+downloads and inferences, and lower bounds are stated for the number $d$ of axiom downloads, which
+never exceeds the length.
+
+\subsection{\texorpdfstring{$k$}{k}-DNF resolution}
+
+Let $F$ be a CNF formula and let every variable $x$ of $F$ be replaced by a block $B(x)$ of fresh
+variables and a Boolean function of that block, the clauses of the result being expanded into CNF.
+Ben-Sasson and Nordstr\"om call the function \emph{$k$-non-authoritarian} if no assignment to $k$ of
+its variables fixes its value, and they show that a semantic $\Res{k}$ refutation of the substituted
+formula $F[f]$ in formula space $s$ projects onto a resolution refutation of $F$ in variable space
+of order $s^{k+1}$ \cite[Lemma~5.5 and Theorem~5.1]{bensasson2011understanding}. (Theorem numbers of
+\cite{bensasson2011understanding} refer to its full version, arXiv:1008.1789v1, and those of
+\cite{nordstrom2011minimal} to arXiv:0910.3127v2.) The exponent comes from a bound for precise
+implication. If a set of $m$ formulas in $k$-DNF precisely implies a CNF formula over blocks of $k+1$
+variables read through exclusive or, the blocks contain $O(m^{k+1})$ variables
+\cite[Theorem~4.2]{nordstrom2011minimal}, proved by a recursion over terms
+\cite[Claim~5.11 and Lemma~5.13]{bensasson2011understanding}, called a hitting tree in
+\cite{kolinhuang2026open}. Applied to pebbling formulas, the projection extracts from a semantic
+$\Res{k}$ refutation of $\Peb_G[f]$ in formula space $s$ a black-white pebbling of $G$ with
+$O(s^{k+1})$ pebbles \cite[Theorem~6.4]{bensasson2011understanding}, so the formula space of
+$\Res{k}$ on $\Peb_G[f]$ is $\Omega\bigl(\BW(G)^{1/(k+1)}\bigr)$
+\cite[Theorem~6.5]{bensasson2011understanding}. The same root appears in their space hierarchy for
+$\Res{k}$ and in their trade-offs for $\Res{k}$
+\cite[Theorems~2.5, 2.6, 7.4]{bensasson2011understanding}, and Nordstr\"om and Razborov point out
+that every improvement of the exponent $k+1$ in the bound for precise implication improves these
+results \cite[Section~4]{nordstrom2011minimal}. By their Theorem~4.3, for every $k\ge2$ there are
+sets of $m$ formulas in $k$-DNF that precisely imply such a CNF formula over at least
+$(k+1)[m(1-1/k)/(k+2)]^k$ block variables \cite[Theorem~4.3]{nordstrom2011minimal}, so the
+exponent of $m$ cannot go below $k$ (see also \cite[Theorems~5.11 and~5.12]{nordstrom2013pebble}).
+
+We reach the exponent $k$. The terminology is that of
+\cite{bensasson2011understanding,nordstrom2011minimal}, and \cref{sec:prelim} gives the precise
+definitions. A block map $B$ assigns a finite set $B(i)$ of variables to every index $i$, and
+$\oplus_B$ reads index $i$ as the parity of the variables in $B(i)$.
+
+\begin{theorem}[precise implication over exclusive-or blocks]\label{thm:xor}
+Let $k\ge1$, let $\Dc$ be a finite set of $k$-DNF formulas, let $G$ be a CNF formula in which no
+clause contains a pair of complementary literals, let $J=\Vars(G)$, and let $B$ be a block map that
+is disjoint on $J$ with $|B(i)|=k+1$ for all $i\in J$. If $\Dc$ precisely implies $G$ under
+$\oplus_B$, then
+\[
+\Bigl|\bigcup_{i\in J}B(i)\Bigr|\le (k+1)\bigl(1+k+k\,2^{k+1}\bigr)^{k-1}|\Dc|^{k}.
+\]
+\end{theorem}
+% Lean: XorBound (B0006/Statements/Basic.lean:52), R0018 (B0006/Verify.lean:36), xor_bound (B0006/Xor.lean:155), thm_xor (P0002/Theorems.lean)
+
+For $k\ge2$ the upper bound of \cref{thm:xor} and the lower bound of
+\cite[Theorem~4.3]{nordstrom2011minimal} have the same exponent of $m=|\Dc|$, so for this kind of
+projection the exponent $k$ is the limit. The projection behind \cref{thm:xor} works for every
+readout that is $k$-non-authoritarian on blocks of at most $r$ variables and gives the following
+transfer.
+
+\begin{theorem}[space transfer to resolution]\label{thm:transfer}
+Let $k,r\ge1$ and $s,c,d,l\in\N$. Let $F$ be a CNF formula whose clauses have at most $c$ literals,
+let $J=\Vars(F)$, let $B$ be a block map that is disjoint on $J$ with $|B(i)|\le r$ for $i\in J$,
+let $\rho$ be a readout that is $k$-non-authoritarian on $J$ with respect to $B$, and let
+$\mathrm{ex}$ be a substitution for $F$ under $\rho$. Put
+\[
+b=\bigl(1+k+k\,2^{r}\bigr)^{k-1}s^{k}.
+\]
+If $\bigcup_{A\in F}\mathrm{ex}(A)$ has a semantic $\Res{k}$ refutation in formula space $s$ with $d$
+axiom downloads and length $l$, then $F$ has a resolution refutation in variable space $2b$ with $u$
+downloads and length $v$ for some $u\le d$ and $v\le d\,(1+3^{b}c)$.
+\end{theorem}
+% Lean: ResolutionTransfer (B0006/Statements/Resolution.lean:65), R0019 (B0006/Verify.lean:41), resolution_transfer (B0006/Transfer.lean:119), thm_transfer (P0002/Theorems.lean)
+
+Compared with \cite[Theorem~5.1]{bensasson2011understanding}, which gives variable space at most
+$(2sk)^{k+1}4^{k^2r}$ for a function of arity $r$, the exponent of $s$ drops from $k+1$ to $k$, and
+the factor depending on the block size drops from $4^{k^2r}$ to $(1+k+k2^r)^{k-1}$. The resolution
+refutation of \cref{thm:transfer} uses no weakening, and its length is bounded as well. For pebbling
+formulas the transfer gives the following extraction.
+
+\begin{theorem}[black-white pebbling from semantic $\Res{k}$]\label{thm:pebbling}
+Let $k\ge1$, let $G$ be a graph, and let $B$ be a block map that is disjoint on $J=\Vars(\Peb_G)$
+with $|B(i)|=k+1$ for $i\in J$. If $\Peb_G[\oplus_B]$ has a semantic $\Res{k}$ refutation in formula
+space $s$ with $d$ axiom downloads and length $l$, then there is a complete black-white pebbling of
+$G$ with $2\bigl(1+k+k\,2^{k+1}\bigr)^{k-1}s^{k}+1$ pebbles in $t$ moves for some $t$ with
+$t+1\le 4d$ and $t+1\le 4l$.
+\end{theorem}
+% Lean: PebblingTransfer (B0006/Statements/Pebbling.lean:56), R0020 (B0006/Verify.lean:46), pebbling_transfer (B0006/Strategy.lean:23), thm_pebbling (P0002/Theorems.lean)
+
+\Cref{thm:pebbling} improves the space bound $O(s^{k+1})$ of
+\cite[Theorem~6.4]{bensasson2011understanding} to $O(s^k)$ for exclusive or of $k+1$ variables, and
+the number of moves is less than $4d$. Graphs in this paper need not be acyclic, and
+$\BW(G)$ denotes the least number of pebbles in a complete black-white pebbling of $G$
+(\cref{def:bwpeb}). Substituting \cref{thm:pebbling} for \cite[Theorem~6.4]{bensasson2011understanding}
+in the lower bound of \cite[Theorem~6.5]{bensasson2011understanding} gives the following corollary
+(\cref{sec:consequences}).
+
+\begin{corollary}[formula space of $\Res{k}$ on substituted pebbling formulas]\label{cor:bwpeb}
+Let $k\ge1$, let $G$ be a graph, and let $B$ be as in \cref{thm:pebbling}. Every semantic $\Res{k}$
+refutation of $\Peb_G[\oplus_B]$ in formula space $s$ satisfies
+\[
+\BW(G)\le2\bigl(1+k+k\,2^{k+1}\bigr)^{k-1}s^{k}+1,
+\]
+so the formula space of semantic $\Res{k}$ on $\Peb_G[\oplus_B]$ is
+$\Omega\bigl(\BW(G)^{1/k}\bigr)$ for fixed $k$.
+\end{corollary}
+% Lean: cor_bwpeb, cor_bwpeb_root, bwPrice (P0002/Additions.lean)
+
+Nordstr\"om and Razborov ask whether $\Res{k}$ can refute $\Peb_G[\oplus_B]$ with blocks of size
+$k+1$ in formula space asymptotically below $\BW(G)$, and record the lower bound
+$\Omega\bigl(\BW(G)^{1/(k+1)}\bigr)$ \cite[Open Problem~2]{nordstrom2011minimal}. \Cref{cor:bwpeb}
+raises the lower bound to the $k$-th root and leaves the problem open. Their Theorem~4.3 limits the
+projection technique and, as they stress, says nothing about what $\Res{k}$ can actually do. With
+the graphs that Ben-Sasson and Nordstr\"om use for their space hierarchy, \cref{cor:bwpeb} shows
+that $\Res{k}$ needs formula space $\Omega\bigl((n/\log n)^{1/k}\bigr)$ on formulas that
+$\Res{k+1}$ refutes in constant space and linear length (\cref{cor:hierarchy}), in place of the root
+$k+1$ of \cite[Theorem~2.5]{bensasson2011understanding}.
+
+For time-space trade-offs in $\Res{k}$, Ben-Sasson and Nordstr\"om show that every semantic
+$\Res{k}$ refutation in constant space of certain formulas of size $\Theta(n)$ has quadratic length,
+while refutations of linear length exist in resolution in space $\Theta(\sqrt n)$ and in $\Res{k+1}$
+in constant space \cite[Theorems~2.6 and~7.4]{bensasson2011understanding}. The following theorem
+separates two constant spaces within semantic $\Res{k}$, with the fast refutation in resolution.
+
+\begin{theorem}[constant-space gap for semantic $\Res{k}$]\label{thm:gap}
+For every $k\ge1$ there is $s_0\in\N$ such that for every $s\ge s_0$ there are
+$s',c_1,c_2,c_3\in\N$ with $s<s'$ such that for every $n\in\N$ there is a CNF formula $Q$ with the
+following properties.
+\begin{enumerate}
+\item $n+1\le 3(k+1)\,|Q|$ and $|Q|\le c_1(n+1)$.
+\item Every clause of $Q$ is free of complementary pairs and has width at most $3(k+1)$.
+\item Every semantic $\Res{k}$ refutation of $Q$ in formula space $s$ with $d$ downloads and length
+$l$ satisfies $n^2<4d$ and $d\le l$.
+\item The formula $Q$ has a syntactic $\Res{1}$ refutation in formula space $s$ of length at most
+$c_2(n+1)^2$.
+\item Every semantic $\Res{k}$ refutation of $Q$, in any formula space, with $d$ downloads and length
+$l$ satisfies $n+1\le 4d$ and $d\le l$.
+\item The formula $Q$ has a syntactic $\Res{1}$ refutation in formula space $s'$ of length at most
+$c_3(n+1)$.
+\end{enumerate}
+\end{theorem}
+% Lean: TimeSpaceGap (B0006/Statements/Gap.lean:24), R0021 (B0006/Verify.lean:51), time_space_gap (B0006/TimeSpace.lean:40), thm_gap (P0002/Theorems.lean)
+
+The proof gives explicit values of $s_0,s',c_1,c_2,c_3$ (\cref{rem:constants}), and the
+refutations of items~4 and~6 are resolution refutations with weakening. A syntactic $\Res{1}$
+refutation is a semantic $\Res{k}$ refutation, so item~3 is tight at space $s$ up to a constant
+factor depending on $k$ and $s$ (\cref{cor:gap-tight}).
+
+\paragraph{Minimally unsatisfiable $k$-DNF sets.}
+The combinatorial question behind the exponent concerns minimally unsatisfiable sets of DNF
+formulas, which are unsatisfiable and become satisfiable when any term of any formula is replaced
+by a proper subterm \cite[Definition~2.12]{bensasson2011understanding}
+(\cite[Definition~2.1]{nordstrom2011minimal}). Such a set of $m$ formulas in $k$-DNF has at most
+$(km)^{k+1}$ variables \cite[Theorem~2.14]{bensasson2011understanding} (recorded as
+\cite[Theorem~2.3]{nordstrom2011minimal}), there are such sets with more than $(m/8)^k$ variables for
+$k\ge2$ \cite[Theorem~3.1]{nordstrom2011minimal}, and Nordstr\"om and Razborov conjectured the upper
+bound $O(m)^k$ for fixed $k$ \cite[Conjecture~1]{nordstrom2011minimal}. A proof of the conjecture,
+with a Lean formalisation and an upper bound below $3k^{k-1}m^k$ for $k,m\ge2$, was posted in the
+repository \cite{kolinhuang2026open} on 28 November 2026 (UTC). That proof truncates the hitting
+tree at depth $k-1$ and bounds the remaining variables by a matching argument in the style of
+Tarsi's lemma \cite{aharoni1986minimal}. \Cref{sec:warmup} presents a proof of the bound $(km)^k$
+(\cref{thm:mu}), which for $k\ge4$ is weaker than theirs, as a warm-up for \cref{thm:xor}, since it
+shows the truncation of the hitting tree at depth $k-1$ in its simplest form. The theorem and the
+truncation idea are due to \cite{kolinhuang2026open}. The formal proofs of
+\cref{thm:xor,thm:transfer,thm:pebbling,thm:gap} do not import \cref{thm:mu}.
+
+\subsection{Resolution}
+
+Ben-Sasson and Nordstr\"om obtain a tight length-space trade-off of the form $\Theta((n/s)^2)$ for
+resolution in space $s=O(\sqrt n)$ from the black-white pebbling trade-offs of bit-reversal graphs
+\cite{lengauer1982asymptotically} and a simulation of black-white pebblings in resolution
+\cite[Theorem~7.4]{bensasson2011understanding} (see \cite{nordstrom2012relative} and
+\cite[Section~4]{nordstrom2013pebble}). For black-white pebbling, and hence for resolution, the
+trade-offs obtained from bit-reversal graphs have the shape $(n/s)^2$
+\cite{lengauer1982asymptotically,bensasson2011understanding} or $n^k/s^{2k-2}$
+\cite[Theorem~10]{alwen2017cumulative}. Superpolynomial trade-offs are known in sublinear space
+\cite[Theorems~2.8--2.10]{bensasson2011understanding} and in superlinear space
+\cite{beame2016time,beck2013some}, and supercritical trade-offs are studied in
+\cite{razborov2016new,razborov2018space,berkholz2020supercritical,derezende2025truly,buss2026simple}.
+Ladder graphs give the shape $1/s$, from constant space up to space $r/4$, and the length becomes
+linear at space $549r$. In the following theorems a lower bound holds for every semantic $\Res{1}$
+refutation, which includes every resolution refutation in clause space $s$, and the upper bounds
+are attained by resolution with weakening (\cref{rem:r1}).
+
+\begin{theorem}[length-space curve for resolution]\label{thm:curve}
+There are constants $C>0$ and $K$ such that for all integers $r,n$ with $1\le r\le n$ there is a
+CNF formula $Q$ with the following properties.
+\begin{enumerate}
+\item $2rn\le 6|Q|$ and $|Q|\le 64(2rn+1)$.
+\item Every clause of $Q$ is free of complementary pairs and has width at most $6$.
+\item For every $s$, every semantic $\Res{1}$ refutation of $Q$ in formula space $s$ with $d$
+axiom downloads and length $l$ satisfies $2rn+1\le 4d$ and $d\le l$.
+\item For every $s$ with $C\le s$ and $12s\le r$, the following hold.
+\begin{enumerate}
+\item Every semantic $\Res{1}$ refutation of $Q$ in formula space $s$ with $d$ downloads and length
+$l$ satisfies $rn^2\le 192\,s\,d$ and $d\le l$.
+\item Some syntactic $\Res{1}$ refutation of $Q$ in formula space $s$ has a length $l$ with
+$s\,l\le K\,rn^2$.
+\end{enumerate}
+\item Some syntactic $\Res{1}$ refutation of $Q$ in formula space $Cr$ has length at most
+$K(2rn+1)$.
+\end{enumerate}
+The proof gives $C=549$ and $K=257\,933\,902\,720$.
+\end{theorem}
+% Lean: ResolutionCurve (B0009/Statements/Curve.lean:14), R0031 (B0009/Verify.lean:51), Bounds.resolution_curve (B0009/ResolutionCurve.lean:51), thm_curve (P0002/Theorems.lean)
+
+So in formula space $s$ with $C\le s\le r/12$ the number of axiom downloads and the length are both
+$\Theta(rn^2/s)$, and in space $Cr$ the least length is $\Theta(rn)$, which is linear in the size of
+$Q$. By \cref{cor:range} the lower bound $rn^2\le8sd$ holds for every $s$ with $4s\le r$ when
+$rn\ge3$, so the range of item~4 extends to $C\le s\le r/4$ with the constant $8$ in place of $192$.
+
+Cumulative space was introduced into proof complexity by Alwen, de Rezende, Nordstr\"om and Vinyals
+\cite{alwen2017cumulative}, following the cumulative complexity of pebbling introduced for
+memory-hard functions \cite{alwen2015high} and studied in \cite{alwen2017depth}. Sustained space
+\cite{alwen2018sustained} is a related later measure. The cumulative space of a refutation is the
+sum, over all its steps, of the number of formulas held after the step. Alwen, de Rezende,
+Nordstr\"om and Vinyals construct CNF formulas of width $6$ and size $\Theta(N)$ such that for every
+$s=O(\sqrt N)$ there are refutations of length $O(N^2/s^2)$ in space $O(s)$, while every semantic
+refutation in space $s$ has cumulative space $\Omega(N^2/s)$ \cite[Theorem~16]{alwen2017cumulative}.
+In this range the least cumulative space is $\Theta(N^2/s)$ up to a constant factor in the peak
+space, so it decreases with the peak space, and multiplying the peak space by a constant changes it
+by a constant factor. On our formulas it is flat over a long range of peak space.
+
+\begin{theorem}[cumulative-space curve for resolution]\label{thm:cumulative}
+There are constants $C>0$ and $K$ such that for all integers $r,n$ with $1\le r\le n$ and $rn\ge3$
+there is a CNF formula $Q$ satisfying items~1 and~2 of \cref{thm:curve} and the following
+properties.
+\begin{enumerate}
+\setcounter{enumi}{2}
+\item For every $s$, every semantic $\Res{1}$ refutation of $Q$ in formula space $s$ with $d$
+downloads, length $l$ and cumulative space $\zeta$ satisfies $r^2n\le 32\zeta$, $2rn+1\le 4d$ and
+$d\le l$.
+\item For every $s$ with $C\le s$ and $4s\le r$, the following hold.
+\begin{enumerate}
+\item Every semantic $\Res{1}$ refutation of $Q$ in formula space $s$ with $d,l,\zeta$ as above
+satisfies $rn^2\le 8\zeta$, $rn^2\le 8sd$ and $d\le l$.
+\item Some syntactic $\Res{1}$ refutation of $Q$ in formula space $s$ has length $l$ and cumulative
+space $\zeta$ with $s\,l\le K\,rn^2$ and $\zeta\le K\,rn^2$.
+\end{enumerate}
+\item Some syntactic $\Res{1}$ refutation of $Q$ in formula space $Cr$ has length at most $K\,rn$
+and cumulative space at most $K\,r^2n$.
+\end{enumerate}
+The proof gives $C=549$ and $K=626\,430\,080\,640$.
+\end{theorem}
+% Lean: CumulativeCurve (B0009/Statements/Curve.lean:30), R0032 (B0009/Verify.lean:56), Cost.curve (B0009/CumulativeCurve.lean:52), thm_cumulative (P0002/Theorems.lean)
+
+One formula $Q$ satisfies both \cref{thm:curve,thm:cumulative} (\cref{cor:range}). Its least
+cumulative space is $\Theta(rn^2)$ at every peak space $s$ with $C\le s\le r/4$ and $\Theta(r^2n)$
+over all peak spaces, attained at peak space $Cr$. Taking $r=4s$ and $n$ large, a constant-factor
+relaxation of the peak space reduces the length and the cumulative space by an arbitrary factor
+simultaneously.
+
+\begin{corollary}[simultaneous gain from relaxing peak space]\label{cor:gain}
+There is a constant $C>0$ such that for every $s\ge C$ and all $g,N\in\N$ there is a CNF formula
+$Q$ with $|Q|>N$, all of whose clauses are free of complementary pairs and have width at most $6$,
+such that $Q$ has a syntactic $\Res{1}$ refutation in formula space $s$, and $Q$ has a syntactic
+$\Res{1}$ refutation in formula space $4Cs$ with length $l$ and cumulative space $\zeta$ such that
+every semantic $\Res{1}$ refutation of $Q$ in formula space $s$ with $d'$ downloads, length $l'$ and
+cumulative space $\zeta'$ satisfies
+\[
+g\,l<d',\qquad d'\le l',\qquad g\,\zeta<\zeta' .
+\]
+The proof gives $C=549$.
+\end{corollary}
+% Lean: SimultaneousGain (B0009/Statements/Curve.lean:50), R0033 (B0009/Verify.lean:61), Cost.simultaneous_gain (B0009/CumulativeGain.lean:13), cor_gain (P0002/Theorems.lean)
+
+The proof of \cref{cor:gain} applies \cref{thm:cumulative} with $r=4s$ and $n>8gKr$
+(\cref{sec:gain}). The Lean statements of \cref{thm:curve,thm:cumulative,cor:gain} assert the
+existence of the constants, and the proofs supply the values given. For peak space linear in the
+formula size, a constant-factor relaxation can even reduce the length exponentially
+\cite[Theorem~2.1]{nordstrom2009simplified}, and with it the cumulative space, which is at least the
+length. \Cref{cor:gain} gives this effect at constant peak space.
+
+\paragraph{Truncated trees.}
+Both \cref{thm:mu} and \cref{thm:xor} cover the terms of each formula by a tree of depth $k-1$ whose
+nodes branch over $O(mk)$ choices, so that every term extends a node of the tree by at most one
+literal. For \cref{thm:mu} the branching comes from cut sets of literals that every longer term must
+meet, and the remaining one-literal tails are bounded by a sign vector in the kernel of a linear
+map. For \cref{thm:xor} the tree is built over blocks. A node either already has a plan, which fixes
+at most $k$ blocks and avoids any $mk$ further blocks, or a set of at most $mk$ blocks meets every
+term and the node branches over these blocks and their values. The leaves of the trees of all
+formulas are then protected simultaneously by the deficiency argument behind Tarsi's lemma, and a
+greedy allocation selects one term per formula so that different terms meet only on a set $P$ of
+$O(m^k)$ blocks. Any change of block values outside $P$ can then be realised by a model of all
+formulas, so every block of a precisely implied clause lies in $P$ (\cref{sec:precise}).
+
+\paragraph{From configurations to resolution and pebbling.}
+For \cref{thm:transfer} each configuration of the semantic refutation is replaced by the set of its
+prime implicates over the original variables. These have $O(s^k)$ variables, and consecutive sets
+are connected by a short resolution derivation that keeps a subclause of every prime implicate and
+downloads at most one axiom per download. A resolution refutation of $\Peb_G$ in variable space
+$s$ then yields a black-white pebbling with $s+1$ pebbles. Black pebbles sit on the variables that
+occur positively and white pebbles on the other variables in use, as in \cite{bensasson2009size}
+(see \cite[Theorem~6.2]{bensasson2011understanding}), and a potential function bounds the number of
+moves by $4d$ (\cref{sec:transfer}).
+
+\paragraph{Ladder graphs.}
+All formulas of \cref{thm:gap,thm:curve,thm:cumulative} substitute pebbling formulas of one family
+of graphs. The ladder graph $L(r,b,h)$ has $r$ legs, each a path of $b$ vertices, and a path of $hr$
+row vertices that sweeps $h$ times over the tops of the legs. Ladder graphs resemble the graphs of Carlson and Savage \cite{carlson1982extreme} (see also
+\cite{nordstrom2012relative} and \cite[Lemma~7.5]{bensasson2011understanding}), with paths in the
+place of their pyramids, so that pebbling a leg again costs a number of moves linear in its length.
+A pebbling with $s<r/2$ pebbles cannot keep the tops of most legs,
+and every row forces it to climb again most legs whose index does not appear among the pebbles.
+Cutting a pebbling into windows gives a lower bound of order $hrb/s$ on the number of moves
+(\cref{sec:gap}). For the upper bounds a semantic step with few premises of bounded width is
+compiled into resolution with weakening by a decision tree. On $L(r,n,n)$ in space $s$ a batch of
+$\lfloor s/549\rfloor$ rows is advanced together, each leg being climbed once per batch, which gives
+length $O(rn^2/s)$ in space $s$. In space $549r$ all tops are cached and the length is linear
+(\cref{sec:curve}).
+
+\paragraph{Cumulative space.}
+The cumulative lower bounds of \cref{thm:cumulative} are proved directly on refutations. The
+refutation is sampled immediately before each download, and a test assignment $\tau_j$ is attached
+to every row $j$. If over a window of fewer than $rn/2$ downloads the assignment $\tau_j$ stops being
+realisable while the index $j$ avoids the boundaries of the two end configurations, then a
+rerouted assignment shows that the window downloads the axioms of whole legs. Hence the number of
+lost rows grows over every short window by at most the sizes of the boundaries at its ends, and a
+sliding-window inequality converts this into a lower bound on the sum of boundary sizes at the
+downloads, which is at most the cumulative space (\cref{sec:cumulative}).
+
+\paragraph{Formal verification.}
+The results of this paper are formalised in Lean~4. The theorems of the Introduction and the lemmas
+behind them form batches of the repository \cite{clarelab2026math}. The statements that this paper
+adds, among them \cref{cor:bwpeb,cor:hierarchy}, are proved in the repository of this paper
+\cite{li2026math}, which imports these batches. \Cref{sec:formal} describes both parts, and
+\cref{app:lean} lists the Lean declarations for each numbered statement.

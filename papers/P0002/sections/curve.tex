@@ -1,0 +1,340 @@
+From now on $k=1$. Fix a block map $B$ that is disjoint on $\N$ with $|B(x)|=2$ for every $x$, write
+$\oplus=\oplus_B$, and for a shape $p=(r,b,h)$ of positive integers let $G_p=L(r,b,h)$ with vertex set
+$V_p$ and $Q_p=\Peb_{G_p}[\oplus]$. For $1\le r\le n$ put $G_{r,n}=G_{(r,n,n)}$ and
+$Q_{r,n}=Q_{(r,n,n)}$. The formula of \cref{thm:curve,thm:cumulative} is $Q_{r,n}$. By
+\cref{lem:ladder-edges,lem:ladder-size} with $k=1$, $|V_p|=rb+hr$, every clause of $\Peb_{G_p}$ has
+width at most $3$, every clause of $Q_p$ is proper of width at most $6$, $|Q_p|\le64(|V_p|+1)$ and
+$|V_p|\le|\Vars(Q_p)|$. For a clause $A$ the clauses of $A[\oplus]$ have their variables in
+$V_A=\bigcup_{\ell\in A}B(\var\ell)$, and $|A[\oplus]|\le2^{2|A|}$ by \cref{lem:encoding}.
+
+\subsection{Lower bounds on axiom downloads}\label{sec:download-lower}
+
+\begin{lemma}[every vertex is forced]\label{lem:allforced}
+Let $p$ be a shape and $E\subseteq\N$ finite with $z\in E$ and $\pred(v)\subseteq E$ for all $v\in E$.
+Then $V_p\subseteq E$.
+\end{lemma}
+% Lean: Shape.all_forced (B0009/ResolutionCurve.lean:12)
+\begin{proof}
+Apply \cref{lem:ladder-closure} with $W=\emptyset$. By (c) every row end $\mu_j$ lies in $E$, and by
+(a) every row vertex $c_{j,i}$ does. For a leg $i$, $\bar a_i\in\pred(c_{0,i})$, so $\bar a_i\in E$,
+and (b) gives every $a_{i,j}\in E$.
+\end{proof}
+
+\begin{lemma}[one move per vertex]\label{lem:work}
+Every complete pebbling of $G_p$, with any number of pebbles, in $t$ moves satisfies $|V_p|\le t$.
+\end{lemma}
+% Lean: Shape.work (B0009/ResolutionCurve.lean:29)
+\begin{proof}
+Apply \cref{lem:window}(b) with $n=t$ at the final configuration $(\{z\},\{z\})$. The configuration
+after $t\mmd t=0$ moves is $(\emptyset,\emptyset)$, so we get $E$ with $|E|\le t$, $z\in E$ and
+$\pred(v)\subseteq E$ for $v\in E$. By \cref{lem:allforced}, $|V_p|\le|E|\le t$.
+\end{proof}
+
+\begin{lemma}[baseline]\label{lem:baseline}
+For $r,n\ge1$ and every $s$, every semantic $\Res{1}$ refutation of $Q_{r,n}$ in formula space $s$
+with $d$ downloads and length $l$ satisfies $2rn+1\le4d$ and $d\le l$.
+\end{lemma}
+% Lean: Bounds.baseline (B0009/ResolutionCurve.lean:42)
+\begin{proof}
+\Cref{cor:transfer1} gives a complete pebbling in $t$ moves with $t+1\le4d$, and \cref{lem:work}
+gives $2rn=|V_{(r,n,n)}|\le t$. Downloads never exceed length.
+\end{proof}
+
+\begin{lemma}[space-time product for pebbling]\label{lem:product}
+Let $s\ge1$ and $4s\le r\le n$, and let $G_{r,n}$ have a complete pebbling with $s$ pebbles in $t$
+moves. Then $rn^2\le16st$.
+\end{lemma}
+% Lean: Bounds.product (B0009/SpaceProduct.lean:26)
+\begin{proof}
+Let $q=\lfloor(n-1)/2s\rfloor$ and $L=(r-2s)n-1$. Then $2sq\le n-1<n$. Since $n-1\ge4s-1\ge2s$ we have
+$q\ge1$, and $n-1<2s(q+1)$ gives $n\le2s(q+1)\le4sq$. Since $4s\le r$ we have $r\le2(r-2s)$ and
+$r-2s\ge2s\ge2$, and $n\ge4$, so $2(r-2s)n\ge4$ and $4L=2(r-2s)n+(2(r-2s)n-4)\ge rn$. As $2s<r$ and
+$2sq<n=h$, \cref{lem:ladder-time}(a) gives $qL<t$. Therefore $rn^2=(rn)n\le4L\cdot4sq=16s\,(qL)\le16st$.
+\end{proof}
+
+\begin{lemma}[download lower bound]\label{lem:dlower}
+Let $s\ge1$ and $12s\le r\le n$. Every semantic $\Res{1}$ refutation of $Q_{r,n}$ in formula space
+$s$ with $d$ downloads and length $l$ satisfies $rn^2\le192\,s\,d$ and $d\le l$.
+\end{lemma}
+% Lean: Bounds.lower, Bounds.resolution_lower (B0009/SpaceProduct.lean:52,63)
+\begin{proof}
+\Cref{cor:transfer1} gives a complete pebbling with $2s+1$ pebbles in $t$ moves with $t+1\le4d$.
+Since $4(2s+1)=8s+4\le12s\le r$, \cref{lem:product} with $2s+1$ pebbles gives
+$rn^2\le16(2s+1)t\le64(2s+1)d\le192sd$, as $2s+1\le3s$. Downloads never exceed length.
+\end{proof}
+
+\subsection{Compiling sets of clauses}\label{sec:compile-sets}
+
+In this subsection and the next, $\Bt_s(l)$ refers to syntactic $\Res{1}$ derivations from $Q_p$ in
+formula space $s$ (\cref{def:built}).
+
+\begin{lemma}[compiling a set of clauses]\label{lem:compile-set}
+Let $H\in\Bt_s(l)$, let $F\subseteq H$ be a set of clauses with $\Vars(F)\subseteq V$ and $|V|\le n$,
+and let $Y$ be a set of proper clauses with $F\models Y$ and $|H\cup Y|+2n+1\le s$. Then
+$H\cup Y\in\Bt_s(l+|Y|\,\Nodes(n))$.
+\end{lemma}
+% Lean: Batch.compile_bundle (B0009/LocalBatch.lean:58)
+\begin{proof}
+Induction on $|Y|$. For $Y=\emptyset$ there is nothing to do. Let $Y=Y'\cup\{X\}$ with $X\notin Y'$.
+As $|H\cup Y'|\le|H\cup Y|$, the induction hypothesis gives $H\cup Y'\in\Bt_s(l+|Y'|\Nodes(n))$.
+Apply \cref{lem:local} to $H\cup Y'$, $\Dc=F\subseteq H\cup Y'$, $C=X$ and $V$. Indeed $F\models X$,
+the variables of $F$ lie in $V\subseteq V\cup\Vars(X)$, and $|H\cup Y'|+2n+1\le s$. This gives
+$H\cup Y\in\Bt_s(l+(|Y'|+1)\Nodes(n))$.
+\end{proof}
+
+\subsection{Upper bounds by replaying clause sets}\label{sec:replay}
+
+Fix a shape $p=(r,b,h)$ and put
+\[
+\chi_0=3\cdot64+64\,\Nodes(18)=33\,554\,560,\qquad \capa(m)=64m+293 .
+\]
+
+\begin{definition}[replayable clause sets]\label{def:run}
+For $m,l\in\N$, a set $\Dc$ of clauses is \emph{$m$-replayable at cost $l$}, written
+$\Dc\in\Rpl_m(l)$, if every clause of $\Dc$ has width at most $3$ and $\Dc[\oplus]\in\Bt_{\capa(m)}(l\chi_0)$.
+\end{definition}
+% Lean: Batch.Run, Batch.encode (B0009/LocalBatch.lean:78,15)
+
+\begin{lemma}[basic properties]\label{lem:run-basic}
+(i) $\emptyset\in\Rpl_m(0)$. (ii) If $\Dc\in\Rpl_m(l)$ and $\Dc'\subseteq\Dc$ then $\Dc'\in\Rpl_m(l)$.
+(iii) If $\Dc\in\Rpl_m(l)$ and $l\le l'$ then $\Dc\in\Rpl_m(l')$. (iv) If every clause of $\Dc$ has
+width at most $3$ then $|\Dc[\oplus]|\le64|\Dc|$.
+\end{lemma}
+% Lean: Run.empty, Run.erase, Run.mono, encode_count (B0009/LocalBatch.lean:82,85,88,29)
+\begin{proof}
+Part (i) holds as $\emptyset[\oplus]=\emptyset$. For (ii) we have $\Dc'[\oplus]\subseteq\Dc[\oplus]$, and
+\cref{lem:built}(2) applies.
+(iii) \Cref{lem:built}(1). (iv) $|A[\oplus]|\le2^6$ for $|A|\le3$.
+\end{proof}
+
+\begin{lemma}[one replay step]\label{lem:step}
+Let $\Dc\in\Rpl_m(l)$ with $|\Dc|\le m$. Let $P\subseteq\Dc\cup\Peb_{G_p}$ with $|P|\le3$, and let $X$
+be a clause of width at most $3$ such that every assignment satisfying all clauses of $P$ satisfies
+$X$. Then $\Dc\cup\{X\}\in\Rpl_m(l+1)$.
+\end{lemma}
+% Lean: Batch.Run.step (B0009/LocalBatch.lean:91)
+\begin{proof}
+All clauses of $P$ have width at most $3$. By \cref{lem:run-basic}(iv), $|\Dc[\oplus]|\le64m$,
+$|P[\oplus]|\le192$ and $|X[\oplus]|\le64$, so
+\begin{equation}\label{eq:room}
+|\Dc[\oplus]\cup P[\oplus]\cup X[\oplus]|+2\cdot18+1\le 64m+192+64+37=\capa(m).
+\end{equation}
+\emph{Step 1.} $\Dc[\oplus]\cup P[\oplus]\in\Bt_{\capa(m)}(l\chi_0+|P[\oplus]|)$ by \cref{lem:built}(3).
+Each $Y\in P[\oplus]$ lies in $A[\oplus]$ for some $A\in P$. If $A\in\Dc$ then $Y\in\Dc[\oplus]$ and
+$Y$ is inferred from itself by weakening. Otherwise $A\in\Peb_{G_p}$ and $Y\in Q_p$ is an axiom. The
+size condition follows from \eqref{eq:room}.
+
+\emph{Step 2.} Let $V=\bigcup_{A\in P}V_A$. Then $|V|\le3\cdot6=18$ and $\Vars(P[\oplus])\subseteq V$.
+If $\beta\models P[\oplus]$ then $\oplus(\beta)$ satisfies every $A\in P$ (\cref{lem:encoding}),
+hence satisfies $X$, hence $\beta\models X[\oplus]$. So $P[\oplus]\models X[\oplus]$, whose clauses
+are proper. By \cref{lem:compile-set}, with room from \eqref{eq:room},
+\[
+\Dc[\oplus]\cup P[\oplus]\cup X[\oplus]\in\Bt_{\capa(m)}\bigl(l\chi_0+|P[\oplus]|+|X[\oplus]|\Nodes(18)\bigr)
+\subseteq\Bt_{\capa(m)}\bigl(l\chi_0+3\cdot64+64\,\Nodes(18)\bigr)=\Bt_{\capa(m)}((l+1)\chi_0).
+\]
+\emph{Step 3.} $(\Dc\cup\{X\})[\oplus]=\Dc[\oplus]\cup X[\oplus]$ is a subset, so \cref{lem:built}(2)
+applies. The width condition on $\Dc\cup\{X\}$ holds.
+\end{proof}
+
+\begin{lemma}[closing a replay]\label{lem:close}
+If $\Dc\in\Rpl_m(l)$ and $\bot\in\Dc$, then $Q_p$ has a syntactic $\Res{1}$ refutation in formula
+space $\capa(m)$ of length at most $l\chi_0$.
+\end{lemma}
+% Lean: Batch.Run.close (B0009/LocalBatch.lean:151)
+\begin{proof}
+Here $V_\bot=\emptyset$, and for $T=\emptyset$ the assignment $\oplus(\mathbf 1_\emptyset)$ falsifies $\bot$,
+so $\bot[\oplus]=\{\bot\}$ and $\bot\in\Dc[\oplus]$. Apply \cref{lem:built}(4).
+\end{proof}
+
+For a finite $U\subseteq\N$ and a vertex $v$ write $\cond{U}{v}=\{x_v\}\cup\{\neg x_u:u\in U\}$, which
+is satisfied exactly when $v$ is true whenever all of $U$ is true, and recall
+$X_U=\{\{x_u\}:u\in U\}$. Note that $A_v=\cond{\pred(v)}{v}$.
+
+\begin{lemma}[producing vertices]\label{lem:produce}
+Let $\Dc\in\Rpl_m(l)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $|\Dc|\le m$, $v\in V_p$ and $X_{\pred(v)}\subseteq\Dc$, then $\Dc\cup\{\{x_v\}\}\in\Rpl_m(l+1)$.
+\item If $|\Dc|+1\le m$, $i<r$ and $j<b$, then $\Dc\cup\{\{x_{a_{i,j}}\}\}\in\Rpl_m(l+j+1)$. In
+particular $\Dc\cup\{\{x_{\bar a_i}\}\}\in\Rpl_m(l+b)$.
+\item If $|\Dc|\le m$ and $\{x_z\}\in\Dc$, then $Q_p$ has a syntactic $\Res{1}$ refutation in formula
+space $\capa(m)$ of length at most $(l+1)\chi_0$.
+\end{enumerate}
+\end{lemma}
+% Lean: Run.produce, Run.chain, Run.anchor, Run.finish (B0009/ConditionalRow.lean:42,55,69,74)
+\begin{proof}
+(1) Apply \cref{lem:step} with $P=\{A_v\}\cup X_{\pred(v)}$, which has $|P|\le3$, and $X=\{x_v\}$. An
+assignment satisfying $P$ makes all predecessors true, and $A_v$ then makes $v$ true.
+
+(2) Induction on $j$. For $j=0$, $\pred(a_{i,0})=\emptyset$ and (1) applies. For $j+1$, the induction
+hypothesis gives $\Dc_1=\Dc\cup\{\{x_{a_{i,j}}\}\}\in\Rpl_m(l+j+1)$ with $|\Dc_1|\le|\Dc|+1\le m$, and (1)
+gives $\Dc_1\cup\{\{x_{a_{i,j+1}}\}\}\in\Rpl_m(l+j+2)$. By \cref{lem:run-basic}(ii) so is the subset
+$\Dc\cup\{\{x_{a_{i,j+1}}\}\}$. The case $j=b-1$ gives the last claim.
+
+(3) Apply \cref{lem:step} with $P=\{\{x_z\},\{\neg x_z\}\}$ and $X=\bot$, which is possible as no
+assignment satisfies $P$, and then \cref{lem:close}.
+\end{proof}
+
+\paragraph{Conditional rows.} For $j\le h$ let $\Inc(j)=X_{\prv(j,0)}$, where $\prv(j,0)=\{c_{j-1,r-1}\}$
+for $j\ge1$, so that $\Inc(0)=\emptyset$, $\Inc(j)=\{\{x_{\mu_{j-1}}\}\}$ for $1\le j\le h$ and in
+particular $\Inc(h)=\{\{x_z\}\}$, and let $\Line(j,0)=\emptyset$ and
+$\Line(j,i)=\{\cond{\prv(j,0)}{c_{j,i-1}}\}$ for $i\ge1$. So $|\Inc(j)|\le1$, $|\Line(j,i)|\le1$, and
+$\Line(j,i)$ records that the first $i$ vertices of row $j$ are true if the row is entered.
+% Lean: Batch.incoming, Batch.line (B0009/ConditionalRow.lean:90,91)
+
+\begin{lemma}[advancing and linking rows]\label{lem:advance}
+Let $\Dc\in\Rpl_m(l)$ with $|\Dc|\le m$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $i<r$, $j<h$, $\{x_{\bar a_i}\}\in\Dc$ and $\Line(j,i)\subseteq\Dc$, then
+$\Line(j,i+1)\cup\Dc\in\Rpl_m(l+1)$.
+\item If $\Inc(j)\subseteq\Dc$ and $\Line(j,r)\subseteq\Dc$, then $\Inc(j+1)\cup\Dc\in\Rpl_m(l+1)$.
+\end{enumerate}
+\end{lemma}
+% Lean: Run.advance, Run.link, line_sound (B0009/ConditionalRow.lean:113,141,105)
+\begin{proof}
+(1) Take $P=\{A_{c_{j,i}},\{x_{\bar a_i}\}\}\cup\Line(j,i)$, so $|P|\le3$ and
+$P\subseteq\Dc\cup\Peb_{G_p}$, and $X=\cond{\prv(j,0)}{c_{j,i}}$, of width at most $2$, so that
+$\Line(j,i+1)=\{X\}$. Let $\gamma$ satisfy $P$ and make all of $\prv(j,0)$ true. Then $\gamma$ makes
+all of $\prv(j,i)$ true: for $i=0$ this is the assumption, and for $i\ge1$ the clause of $\Line(j,i)$
+gives $c_{j,i-1}$, while $\prv(j,i)=\{c_{j,i-1}\}$. Since $\gamma$ satisfies $\{x_{\bar a_i}\}$, all of
+$\pred(c_{j,i})=\{\bar a_i\}\cup\prv(j,i)$ is true, and $A_{c_{j,i}}$ gives $c_{j,i}$. Apply
+\cref{lem:step}.
+
+(2) Here $\Line(j,r)=\{\cond{\prv(j,0)}{\mu_j}\}$ as $r\ge1$, and $\Inc(j+1)=\{\{x_{\mu_j}\}\}$. Take
+$P=\Line(j,r)\cup\Inc(j)$, so $|P|\le2$, and $X=\{x_{\mu_j}\}$. An assignment satisfying $P$ makes
+$\prv(j,0)$ true and hence $\mu_j$. Apply \cref{lem:step}.
+\end{proof}
+
+\paragraph{Batches of rows.} For $j,w,i\in\N$ let $\Rows(j,w,i)=\bigcup_{a<w}\Line(j+a,i)$, so that
+$|\Rows(j,w,i)|\le w$, and put $\slots(w)=2w+2$ and $\bc(w)=r(b+w)+w$.
+% Lean: Batch.rows, Batch.slots, Batch.batchCost (B0009/BatchReplay.lean:12,13,14)
+
+\begin{lemma}[one column of a batch]\label{lem:column}
+If $\slots(w)\le m$, $j+w\le h$, $i<r$ and $\Rows(j,w,i)\cup\Inc(j)\in\Rpl_m(l)$, then
+$\Rows(j,w,i+1)\cup\Inc(j)\in\Rpl_m(l+b+w)$.
+\end{lemma}
+% Lean: Batch.column (B0009/BatchReplay.lean:30)
+\begin{proof}
+Let $\Dc=\Rows(j,w,i)\cup\Inc(j)$, so $|\Dc|\le w+1$ and $|\Dc|+1\le w+2\le m$. By
+\cref{lem:produce}(2), $\Fc=\Dc\cup\{\{x_{\bar a_i}\}\}\in\Rpl_m(l+b)$, and $|\Fc|\le w+2$. We claim
+$\Rows(j,a,i+1)\cup\Fc\in\Rpl_m(l+b+a)$ for $a\le w$. For $a=0$ this is $\Fc$. For $a+1\le w$, the
+configuration $\Rows(j,a,i+1)\cup\Fc$ has at most $a+w+2\le2w+1\le m$ clauses, it contains
+$\{x_{\bar a_i}\}$ and $\Line(j+a,i)\subseteq\Dc\subseteq\Fc$, and $j+a<h$. \Cref{lem:advance}(1)
+adds $\Line(j+a,i+1)$, giving $\Rows(j,a+1,i+1)\cup\Fc$ at cost $l+b+a+1$. For $a=w$, erase down to
+the subset $\Rows(j,w,i+1)\cup\Inc(j)$ (\cref{lem:run-basic}(ii)).
+\end{proof}
+
+\begin{lemma}[serving a batch]\label{lem:serve}
+Let $\slots(w)\le m$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $\Rows(j,w,r)\cup\Inc(j)\in\Rpl_m(l)$ then $\Inc(j+w)\in\Rpl_m(l+w)$.
+\item If $j+w\le h$ and $\Inc(j)\in\Rpl_m(l)$ then $\Inc(j+w)\in\Rpl_m(l+\bc(w))$.
+\end{enumerate}
+\end{lemma}
+% Lean: Batch.link_rows, Batch.serve (B0009/BatchReplay.lean:56,71)
+\begin{proof}
+(1) We show $\Rows(j,w,r)\cup\Inc(j+a)\in\Rpl_m(l+a)$ for $a\le w$. In the step from $a$ to $a+1$, for
+$a<w$, the configuration has at most $w+1\le m$ clauses and contains $\Inc(j+a)$ and
+$\Line(j+a,r)\subseteq\Rows(j,w,r)$. \Cref{lem:advance}(2) adds $\Inc(j+a+1)$, and then $\Inc(j+a)$
+is erased. Finally erase $\Rows(j,w,r)$.
+
+(2) Since $\Line(\cdot,0)=\emptyset$, we have $\Rows(j,w,0)\cup\Inc(j)=\Inc(j)$. \Cref{lem:column}
+applied for $i=0,\dots,r-1$ gives $\Rows(j,w,r)\cup\Inc(j)\in\Rpl_m(l+r(b+w))$, and (1) gives
+$\Inc(j+w)\in\Rpl_m(l+r(b+w)+w)$.
+\end{proof}
+
+\begin{lemma}[batched refutation]\label{lem:batched}
+Let $w,q\in\N$ with $h\le qw$. Then $Q_p$ has a syntactic $\Res{1}$ refutation in formula space
+$\capa(\slots(w))$ of length at most $(q\,\bc(w)+1)\chi_0$.
+\end{lemma}
+% Lean: Batch.serve_all, Batch.refute (B0009/BatchReplay.lean:84,106)
+\begin{proof}
+Put $m=\slots(w)$. We show by induction on $a$ that $\Inc(n')\in\Rpl_m(a\,\bc(w))$ whenever $n'\le h$
+and $n'\le aw$. For $a=0$, $n'=0$ and $\Inc(0)=\emptyset\in\Rpl_m(0)$. For $a+1$, let
+$\delta=\min(n',w)$. Then $n'-\delta\le aw$, since it is $0$ if $n'\le w$ and $n'-w\le aw$ otherwise,
+so $\Inc(n'-\delta)\in\Rpl_m(a\,\bc(w))$. Since $\slots(\delta)\le m$ and $(n'-\delta)+\delta\le h$,
+\cref{lem:serve}(2) with batch size $\delta$ gives
+$\Inc(n')\in\Rpl_m(a\,\bc(w)+\bc(\delta))\subseteq\Rpl_m((a+1)\bc(w))$, because $\bc$ is
+non-decreasing. With $a=q$ and $n'=h$ we get $\Inc(h)=\{\{x_{\mu_{h-1}}\}\}=\{\{x_z\}\}\in\Rpl_m(q\,\bc(w))$,
+and $|\Inc(h)|=1\le m$, so \cref{lem:produce}(3) finishes.
+\end{proof}
+
+\begin{lemma}[cached refutation]\label{lem:cached}
+$Q_p$ has a syntactic $\Res{1}$ refutation in formula space $\capa(r+1)$ of length at most
+$(|V_p|+1)\chi_0$.
+\end{lemma}
+% Lean: Batch.warm, Batch.use_row, Batch.cached (B0009/GrowingCache.lean:19,31,57), Shape.cache (B0009/CachedReplay.lean:17)
+\begin{proof}
+Let $\Tips=\{\{x_{\bar a_i}\}:i<r\}$ and $m=r+1$. First, $\{\{x_{\bar a_{i'}}\}:i'<i\}\in\Rpl_m(ib)$ for
+$i\le r$, by induction using \cref{lem:produce}(2), as the configuration has at most $i<r$ clauses
+and so $|\Dc|+1\le m$. Thus $\Tips\in\Rpl_m(rb)$.
+
+Next, for $j<h$, if $\Inc(j)\cup\Tips\in\Rpl_m(l)$ then $\Inc(j+1)\cup\Tips\in\Rpl_m(l+r)$. Indeed we
+show $X_{\prv(j,i)}\cup\Tips\in\Rpl_m(l+i)$ for $i\le r$, where $\prv(j,r)$ is read as $\{\mu_j\}$. For
+$i=0$ this is the hypothesis. The configuration has at most $1+r=m$ clauses and contains
+$X_{\pred(c_{j,i})}=X_{\{\bar a_i\}\cup\prv(j,i)}$. \Cref{lem:produce}(1) adds $\{x_{c_{j,i}}\}$, and
+erasing $X_{\prv(j,i)}$ leaves $X_{\prv(j,i+1)}\cup\Tips$ since $\prv(j,i+1)=\{c_{j,i}\}$. Finally
+$\prv(j,r)=\{\mu_j\}=\prv(j+1,0)$, so $X_{\prv(j,r)}=\Inc(j+1)$.
+
+Starting from $\Inc(0)\cup\Tips=\Tips$, after $h$ rows $\Inc(h)\cup\Tips\in\Rpl_m(rb+hr)=\Rpl_m(|V_p|)$.
+Erase $\Tips$ and apply \cref{lem:produce}(3) to $\Inc(h)=\{\{x_z\}\}$.
+\end{proof}
+
+From now on let $\theta=\capa(\slots(1))=\capa(4)=549$ and $\Phi_0=14\theta\chi_0=257\,900\,348\,160$.
+% Lean: Bounds.threshold, Bounds.factor (B0009/BatchBounds.lean:13,14)
+
+\begin{lemma}[space of a batch]\label{lem:slots}
+If $w\ge1$ then $\capa(\slots(w))\le w\theta$.
+\end{lemma}
+% Lean: Bounds.slots_fit (B0009/BatchBounds.lean:20)
+\begin{proof}
+We have $\capa(2w+2)=64(2w+6)+37\le64\cdot8w+37w=549w$, using $2w+6\le8w$ and $37\le37w$.
+\end{proof}
+
+\begin{lemma}[upper bounds on $Q_{r,n}$]\label{lem:upper}
+Let $r,n\ge1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $\theta\le s\le n$, then $Q_{r,n}$ has a syntactic $\Res{1}$ refutation in formula space $s$
+of length $l$ with $s\,l\le\Phi_0\,rn^2$.
+\item $Q_{r,n}$ has a syntactic $\Res{1}$ refutation in formula space $r\theta$ of length at most
+$(2rn+1)\chi_0$.
+\end{enumerate}
+\end{lemma}
+% Lean: Bounds.upper, Bounds.fast (B0009/BatchBounds.lean:28,76), Bounds.shape, Bounds.size (B0009/SpaceProduct.lean:15,20)
+\begin{proof}
+Here $p=(r,n,n)$ and $|V_p|=2rn$.
+
+(1) Let $w=\lfloor s/\theta\rfloor\ge1$ and $q=\lfloor n/w\rfloor+1$. Then $w\theta\le s$, so
+$w\le s\le n$. Writing $n=w\lfloor n/w\rfloor+(n\bmod w)$ with $n\bmod w<w$ gives $n\le qw$ and
+$qw=w\lfloor n/w\rfloor+w\le n+w\le2n$. Writing $s=\theta w+(s\bmod\theta)$ gives
+$s<\theta(w+1)\le2w\theta$. Moreover $\bc(w)=r(n+w)+w\le2rn+n\le3rn$ and
+\[
+w\bigl(q\,\bc(w)+1\bigr)=(qw)\bc(w)+w\le2n\cdot3rn+rn^2=7rn^2 .
+\]
+\Cref{lem:batched} with $h=n\le qw$ gives a refutation in formula space $\capa(\slots(w))\le w\theta\le s$
+(\cref{lem:slots,lem:built}(5)) of length $l\le(q\,\bc(w)+1)\chi_0$, and
+$s\,l\le2w\theta(q\,\bc(w)+1)\chi_0\le14\theta\chi_0\,rn^2$.
+
+(2) \Cref{lem:cached} gives formula space $\capa(r+1)\le\capa(2r+2)\le r\theta$ and length at most
+$(2rn+1)\chi_0$.
+\end{proof}
+
+\begin{lemma}[dimensions]\label{lem:dimensions}
+For $r,n\ge1$ we have $2rn\le6|Q_{r,n}|$ and $|Q_{r,n}|\le64(2rn+1)$, and every clause of $Q_{r,n}$ is
+proper of width at most $6$.
+\end{lemma}
+% Lean: Bounds.dimensions (B0009/BatchBounds.lean:87)
+\begin{proof}
+By \cref{lem:ladder-size} with $k=1$, $2rn=|V_{(r,n,n)}|\le|\Vars(Q_{r,n})|\le6|Q_{r,n}|$, since each
+clause has at most $6$ variables, $|Q_{r,n}|\le64(2rn+1)$, and the clauses are proper of width at most
+$6$.
+\end{proof}
+
+\subsection{Proof of the length-space curve}\label{sec:curve-proof}
+
+\begin{proof}[Proof of \cref{thm:curve}]
+Let $C=\theta=549$ and $K=\Phi_0+\chi_0=257\,933\,902\,720$, and let $Q=Q_{r,n}$ with $n\ge r\ge1$.
+Items~1 and~2 are \cref{lem:dimensions}, and item~3 is \cref{lem:baseline}. For item~4 let
+$\theta\le s$ and $12s\le r$. Then $s\ge1$ and $s\le r\le n$, so \cref{lem:dlower} gives (a), and
+\cref{lem:upper}(1) gives a refutation in formula space $s$ with $s\,l\le\Phi_0\,rn^2\le K\,rn^2$. For
+item~5, \cref{lem:upper}(2) gives formula space $\theta r=Cr$ and $l\le(2rn+1)\chi_0\le K(2rn+1)$.
+\end{proof}

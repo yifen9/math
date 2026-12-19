@@ -1,0 +1,478 @@
+\subsection{A warm-up: minimally unsatisfiable \texorpdfstring{$k$}{k}-DNF sets}\label{sec:warmup}
+
+This subsection proves \cref{thm:mu}, the conjecture of Nordstr\"om and Razborov
+\cite[Conjecture~1]{nordstrom2011minimal} with the bound $(km)^k$. A proof of the theorem, with a
+Lean formalisation and a bound that is sharper for $k\ge4$, was posted earlier in
+\cite{kolinhuang2026open}, and the truncation of the hitting tree at depth $k-1$ (\cref{lem:heads})
+is the idea of that proof. The remaining one-literal tails are bounded here by a sign vector in the
+kernel of a linear map (\cref{lem:balanced,lem:tail}) in place of the generalised Tarsi-Hall
+elimination of \cite{kolinhuang2026open}. The
+rest of the paper does not use this subsection. \Cref{sec:projection} carries the truncation over
+to blocks.
+
+\begin{definition}[minimal unsatisfiability]\label{def:mu}
+A finite set $\Dc$ of formulas is \emph{minimally unsatisfiable} if (i) no assignment satisfies
+every formula of $\Dc$, and (ii) for every $\varphi\in\Dc$, every $t\in\varphi$ and every term
+$u\subsetneq t$, the set $\bigl(\Dc\setminus\{\varphi\}\bigr)\cup\bigl\{(\varphi\setminus\{t\})\cup\{u\}\bigr\}$
+is satisfiable.
+\end{definition}
+% Lean: MinimallyUnsatisfiable (B0005/Statements/Basic.lean:23)
+
+\begin{theorem}[minimally unsatisfiable $k$-DNF sets]\label{thm:mu}
+Let $k\ge1$ and let $\Dc$ be a finite set of $k$-DNF formulas in which every term is consistent. If
+$\Dc$ is minimally unsatisfiable, then, with $m=|\Dc|$,
+\[
+|\Vars(\Dc)|\le k\,m\,\bigl(k(m\mmd1)+1\bigr)^{k-1}\le (km)^k .
+\]
+\end{theorem}
+% Lean: NordstromRazborov, ExplicitBound (B0005/Statements/Basic.lean:34,40), R0017, ExplicitBound_holds (B0005/Verify.lean:15,20), varSet_bound, varSet_explicit (B0005/Main.lean:40,31), thm_mu (P0002/Theorems.lean)
+
+\begin{definition}[deletion-critical family]\label{def:critical}
+A family $(\varphi_i)_{i\in I}$ of formulas indexed by a finite set $I$ is \emph{deletion-critical}
+if (a) every term of every $\varphi_i$ is satisfiable, (b) no assignment satisfies all $\varphi_i$,
+and (c) for every $i\in I$, $t\in\varphi_i$ and $\ell\in t$ there is an assignment $\alpha$ with
+$\alpha\models t\setminus\{\ell\}$ and $\alpha\models\varphi_j$ for every $j\ne i$.
+\end{definition}
+% Lean: Minimal (B0005/Basic.lean:17)
+
+\begin{lemma}\label{lem:mu-critical}
+Let $\Dc$ be minimally unsatisfiable with all terms consistent. Then the family
+$(\varphi)_{\varphi\in\Dc}$ is deletion-critical.
+\end{lemma}
+% Lean: minimal_of (B0005/Main.lean:12)
+\begin{proof}
+Condition (a) is \cref{lem:consistent} and (b) is part (i) of \cref{def:mu}. For (c) let
+$\varphi\in\Dc$, $t\in\varphi$, $\ell\in t$ and $u=t\setminus\{\ell\}\subsetneq t$. By part (ii)
+some $\alpha$ satisfies every formula of $(\Dc\setminus\{\varphi\})\cup\{\varphi'\}$ with
+$\varphi'=(\varphi\setminus\{t\})\cup\{u\}$. So $\alpha\models\psi$ for all $\psi\in\Dc$ with
+$\psi\ne\varphi$, and $\alpha\models v$ for some $v\in\varphi'$. If $v=u$ we are done. Otherwise
+$v\in\varphi$, so $\alpha$ satisfies all of $\Dc$, contradicting (i).
+\end{proof}
+
+\begin{lemma}[cut sets]\label{lem:cutset}
+Let $(\varphi_i)_{i\in I}$ be deletion-critical with $|I|=m$ and all terms of width at most $r$. For
+every $i\in I$ and every term $p$ there is a set $A$ of literals with $|A|\le(m\mmd1)r$ such that
+every $t\in\varphi_i$ with $p\subsetneq t$ contains a literal of $A\setminus p$.
+\end{lemma}
+% Lean: Minimal.cut (B0005/Cut.lean:15)
+\begin{proof}
+If no $t\in\varphi_i$ strictly contains $p$, take $A=\emptyset$. Otherwise fix such a $t$ and
+$\ell\in t\setminus p$, and let $\alpha$ be given by (c) for $(i,t,\ell)$. Since
+$p\subseteq t\setminus\{\ell\}$ we have $\alpha\models p$. For each $j\ne i$ choose $t_j\in\varphi_j$
+with $\alpha\models t_j$, and let $A=\{\neglit q: q\in t_j \text{ for some } j\ne i\}$. Then
+$|A|\le(m-1)r=(m\mmd1)r$, where $m\ge1$ as $i\in I$.
+
+Let $u\in\varphi_i$ and suppose that $u$ contains no literal of $A\setminus p$. Choose $\beta\models u$
+by (a) and define $\gamma(x)=\beta(x)$ for $x\in\Vars(u)$ and $\gamma(x)=\alpha(x)$ otherwise. Then
+$\gamma\models u$, hence $\gamma\models\varphi_i$. Let $j\ne i$ and $q\in t_j$. If
+$\var q\notin\Vars(u)$ then $\gamma(\var q)=\alpha(\var q)=\sgn q$. If $\var q=\var v$ for some
+$v\in u$, then $\gamma(\var q)=\sgn v$. If $\sgn v\ne\sgn q$ then $v=\neglit q\in A$, so by assumption
+$v\in p$, whence $\alpha(\var q)=\sgn v$ (as $\alpha\models p$) and also $\alpha(\var q)=\sgn q$ (as
+$\alpha\models t_j$), a contradiction. Hence $\gamma\models t_j$ for all $j\ne i$, and $\gamma$
+satisfies every $\varphi_j$, contradicting (b).
+\end{proof}
+
+\begin{lemma}[heads]\label{lem:heads}
+Let $\Phi$ be a set of terms and $b\in\N$, and suppose that for every term $p$ there is a set $A_p$
+of at most $b$ literals such that every $t\in\Phi$ with $p\subsetneq t$ contains a literal of
+$A_p\setminus p$. Then for every $j\in\N$ there is a set $H_j$ of at most $(b+1)^j$ terms, each of
+size at most $j$, such that every $t\in\Phi$ has some $p\in H_j$ with $p\subseteq t$ and ($p=t$ or
+$|p|=j$). Consequently, if $r\ge1$ and all terms of $\Phi$ have width at most $r$, there is a set
+$H$ of at most $(b+1)^{r-1}$ terms of size at most $r-1$ such that every $t\in\Phi$ has $p\in H$
+with $p\subseteq t$ and $|t\setminus p|\le1$.
+\end{lemma}
+% Lean: heads, last_heads (B0005/Heads.lean:16,48)
+\begin{proof}
+Induction on $j$. Take $H_0=\{\emptyset\}$. Given $H_j$, let
+$H_{j+1}=\bigcup_{p\in H_j}\bigl(\{p\}\cup\{p\cup\{\ell\}:\ell\in A_p\}\bigr)$. Each $p$ contributes
+at most $b+1$ terms, so $|H_{j+1}|\le(b+1)|H_j|\le(b+1)^{j+1}$, and all its terms have size at most
+$j+1$. Let $t\in\Phi$ and $p\in H_j$ with $p\subseteq t$ and ($p=t$ or $|p|=j$). If $p=t$ then
+$p\in H_{j+1}$ works. Otherwise $|p|=j$ and $p\subsetneq t$, so some $\ell\in A_p\cap t$ has
+$\ell\notin p$. Then $p\cup\{\ell\}\in H_{j+1}$, $p\cup\{\ell\}\subseteq t$ and $|p\cup\{\ell\}|=j+1$.
+For the consequence take $H=H_{r-1}$. If $p=t$ then $|t\setminus p|=0$, and if $|p|=r-1$ then
+$|t\setminus p|=|t|-(r-1)\le1$.
+\end{proof}
+
+\begin{lemma}[sign vector in a kernel]\label{lem:balanced}
+Let $\beta$ be a finite index set, $(\Lambda_e)_{e\in\beta}$ finite sets of literals, and $V$ a
+finite set of variables with $|\beta|<|V|$. There is $w\colon\N\to\Q$ with $w(x)=0$ for $x\notin V$
+and $w(x)\ne0$ for some $x\in V$ such that whenever $\Lambda_e$ contains a literal $\ell$ with
+$w(\var\ell)\ne0$, it contains a literal $(x,c)$ with $w(x)\ne0$ and $c=[w(x)>0]$.
+\end{lemma}
+% Lean: balanced (B0005/Balance.lean:14)
+\begin{proof}
+For $\ell=(x,c)$ put $\varepsilon(\ell)=+1$ if $c=1$ and $\varepsilon(\ell)=-1$ if $c=0$. Consider the
+$\Q$-linear map $L\colon\Q^V\to\Q^\beta$ given by
+$(Lv)_e=\sum_{\ell\in\Lambda_e}\varepsilon(\ell)\,v(\var\ell)$, where $v(x)$ is read as $0$ for
+$x\notin V$. As $\dim\Q^V=|V|>|\beta|=\dim\Q^\beta$, $L$ is not injective and there is $v\ne0$ with
+$Lv=0$. Let $w=v$ on $V$ and $w=0$ off $V$. If $\ell\in\Lambda_e$ has $w(\var\ell)\ne0$, then the
+summands $\varepsilon(\ell')w(\var\ell')$ for $\ell'\in\Lambda_e$ sum to $0$ and one of them is
+nonzero, so one of them is strictly positive, say for $\ell'=(x,c)$. Then $w(x)\ne0$. If $c=1$ then $w(x)>0$, and
+if $c=0$ then $w(x)<0$. In both cases $c=[w(x)>0]$.
+\end{proof}
+
+\begin{lemma}[tail bound]\label{lem:tail}
+Let $(\varphi_i)_{i\in I}$ be deletion-critical and let $(H_i)_{i\in I}$ be sets of terms such that
+every $t\in\varphi_i$ has some $p\in H_i$ with $p\subseteq t$ and $|t\setminus p|\le1$. Then
+\[
+\Bigl|\Vars\bigl((\varphi_i)_i\bigr)\setminus\Vars\bigl((H_i)_i\bigr)\Bigr|\le\sum_{i\in I}|H_i|.
+\]
+\end{lemma}
+% Lean: Minimal.tail_bound, bucket, mem_bucket (B0005/Bound.lean:40,17,20)
+\begin{proof}
+Let $V$ be the set on the left and suppose $|V|>\sum_i|H_i|$. Let
+$\beta=\{(i,p):i\in I,p\in H_i\}$, so $|\beta|=\sum_i|H_i|<|V|$, and for $(i,p)\in\beta$ let the
+\emph{bucket} be $\Lambda_{i,p}=\{\ell\notin p: p\cup\{\ell\}\in\varphi_i\}$. Let $w$ be given by
+\cref{lem:balanced}. Since $w$ vanishes outside $V$, every variable of every term in
+$\bigcup_iH_i$ has weight $0$.
+
+Choose $v\in V$ with $w(v)\ne0$. Then $v=\var\ell$ for some $\ell\in t\in\varphi_i$. Let $\alpha$ be
+given by (c) for $(i,t,\ell)$ and define $\gamma(x)=\alpha(x)$ if $w(x)=0$ and $\gamma(x)=[w(x)>0]$
+otherwise.
+
+\emph{Claim.} If $u\in\varphi_j$ and $\alpha(\var q)=\sgn q$ for every $q\in u$ with $w(\var q)=0$,
+then $\gamma\models\varphi_j$. If every $q\in u$ has $w(\var q)=0$ then $\gamma=\alpha$ on $\Vars(u)$
+and $\gamma\models u$. Otherwise let $q\in u$ with $w(\var q)\ne0$ and take $p\in H_j$ with
+$p\subseteq u$ and $|u\setminus p|\le1$. Variables of $p$ have weight $0$, so $q\notin p$, hence
+$u=p\cup\{q\}$ and $q\in\Lambda_{j,p}$. By \cref{lem:balanced} there is $y=(x,c)\in\Lambda_{j,p}$ with
+$w(x)\ne0$ and $c=[w(x)>0]$, so $\gamma$ satisfies $y$. Moreover $p\cup\{y\}\in\varphi_j$, and every
+$e\in p$ satisfies $w(\var e)=0$ and $e\in u$, so $\gamma(\var e)=\alpha(\var e)=\sgn e$. Hence
+$\gamma\models p\cup\{y\}$ and the claim follows.
+
+Apply the claim to $u=t$ for $j=i$. If $q\in t$ and $w(\var q)=0$ then $q\ne\ell$ (since
+$w(\var\ell)\ne0$), so $q\in t\setminus\{\ell\}$ and $\alpha$ satisfies $q$. For $j\ne i$ apply it
+to a term of $\varphi_j$ satisfied by $\alpha$. Thus $\gamma$ satisfies every $\varphi_j$,
+contradicting (b).
+\end{proof}
+
+\begin{theorem}[variable bound]\label{thm:variable-bound}
+Let $(\varphi_i)_{i\in I}$ be deletion-critical, $|I|=m$, $r\ge1$, and all terms of width at most
+$r$. Then $|\Vars((\varphi_i)_i)|\le r\,m\,\bigl((m\mmd1)r+1\bigr)^{r-1}$.
+\end{theorem}
+% Lean: Minimal.variable_bound (B0005/Bound.lean:88), thm_variable_bound (P0002/Theorems.lean)
+\begin{proof}
+By \cref{lem:cutset}, for each $i$ the set $\varphi_i$ satisfies the hypothesis of \cref{lem:heads}
+with $b=(m\mmd1)r$. Let $H_i$ be the resulting set. Then $|H_i|\le((m\mmd1)r+1)^{r-1}$, its terms
+have size at most $r-1$, and every $t\in\varphi_i$ has $p\in H_i$ with $p\subseteq t$ and
+$|t\setminus p|\le1$. Hence $|\Vars((H_i)_i)|\le(r-1)\sum_i|H_i|$, and by \cref{lem:tail}
+\[
+|\Vars((\varphi_i)_i)|\le\sum_i|H_i|+(r-1)\sum_i|H_i|=r\sum_i|H_i|\le r\,m\,((m\mmd1)r+1)^{r-1}.
+\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:mu}]
+By \cref{lem:mu-critical} the family indexed by $\Dc$ itself is deletion-critical, its variables are
+$\Vars(\Dc)$, and \cref{thm:variable-bound} with $r=k$ gives the first inequality. If $m=0$ both
+bounds equal $0$. If $m\ge1$ then $k(m-1)+1\le km$ because $k\ge1$, so
+$km(k(m-1)+1)^{k-1}\le km(km)^{k-1}=(km)^k$.
+\end{proof}
+
+\subsection{The projection lemma for \texorpdfstring{$k$}{k}-DNF formulas over cells}\label{sec:projection}
+
+This subsection proves the main tool for \cref{thm:xor,thm:transfer,thm:pebbling}, the projection
+lemma (\cref{thm:projection}). Variables are grouped into cells, and each cell carries a label
+computed from its variables, such as the parity of a block.
+
+\begin{definition}[cell partitions, support, agreement]\label{def:cells}
+A \emph{cell partition} consists of a set $\mathcal C$ of \emph{cell names} and a map
+$o\colon\N\to\mathcal C$ whose fibres $C_b=o^{-1}(b)$ are finite. For a term $t$ let
+$\sigma(t)=\{o(\var\ell):\ell\in t\}$ be its \emph{support}, so $|\sigma(t)|\le|t|$. For an
+assignment $\alpha$ and $S\subseteq\mathcal C$, the term $t$ \emph{agrees with $\alpha$ on $S$} if
+every $\ell\in t$ with $o(\var\ell)\in S$ is satisfied by $\alpha$. We write $\fan(r,M)=1+M+M2^r$.
+\end{definition}
+% Lean: Partition, Partition.support, Partition.Agrees, fanout (B0006/BlockTree.lean:12,25,29,17)
+
+\begin{definition}[plans and certificates]\label{def:plan}
+Let $\Phi$ be a set of terms, $\alpha$ an assignment, $P,R$ sets of cells and $k,M\in\N$. A
+\emph{$(k,M)$-plan for $\Phi$ at $\alpha$ relative to $(P,R)$} is a set $Z\subseteq P\cup R$ of at
+most $k$ cells such that for every set $Y$ of at most $M$ cells there is a consistent $t\in\Phi$ that
+agrees with $\alpha$ on $Z\cap P$ and satisfies $\sigma(t)\cap Y\subseteq Z$. Let $\Delta,\Gamma$ be
+sets of cells and $\Hc$ a finite set of sets of cells. The pair $(\Gamma,\Hc)$ is a
+\emph{$(k,M)$-certificate for $\Phi$ over $\Delta$} if there is a $(k,M)$-plan for $\Phi$ at
+$\alpha$ relative to $(P,R)$ for all $\alpha,P,R$ with the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item $\Delta\cup\Gamma\subseteq P$.
+\item Every $U\in\Hc$ satisfies $U\subseteq P$ or $(U\cap R)\setminus P\ne\emptyset$.
+\item Every term of $\Phi$ agrees with $\alpha$ on $\Delta$.
+\item $\alpha\models t$ for some $t\in\Phi$.
+\end{enumerate}
+\end{definition}
+% Lean: Partition.Plan, Partition.Covers (B0006/BlockTree.lean:32,53)
+
+A plan for $\Phi$ is also a plan for every $\Phi'\supseteq\Phi$. If $t\in\Phi$ is consistent,
+$|t|\le k$, $t$ agrees with $\alpha$ on $P$ and $\sigma(t)\subseteq P\cup R$, then $Z=\sigma(t)$ is a
+$(k,M)$-plan for every $M$, witnessed by $t$ itself for every $Y$.
+
+\begin{lemma}[leaf certificates]\label{lem:leaf}
+Let all terms of $\Phi$ be consistent of width at most $k$, and suppose $|\sigma(t)\setminus\Delta|\le1$
+for every $t\in\Phi$. Then $\bigl(\emptyset,\{U_\Phi\}\bigr)$ with
+$U_\Phi=\bigcup_{t\in\Phi}(\sigma(t)\setminus\Delta)$ is a $(k,M)$-certificate for $\Phi$ over
+$\Delta$, for every $M$.
+\end{lemma}
+% Lean: Partition.leaf (B0006/BlockTree.lean:58)
+\begin{proof}
+Let $\alpha,P,R$ satisfy (i)--(iv). If $U_\Phi\subseteq P$, let $t\in\Phi$ with $\alpha\models t$.
+Then $t$ agrees with $\alpha$ everywhere, and $\sigma(t)\subseteq \Delta\cup U_\Phi\subseteq P$, so
+$\sigma(t)$ is a plan. Otherwise there is $b\in U_\Phi\cap R$ with $b\notin P$, and
+$b\in\sigma(t')\setminus\Delta$ for some $t'\in\Phi$. As $|\sigma(t')\setminus\Delta|\le1$ we get
+$\sigma(t')\subseteq \Delta\cup\{b\}\subseteq P\cup R$. If $\ell\in t'$ has $o(\var\ell)\in P$ then
+$o(\var\ell)\ne b$, so $o(\var\ell)\in\Delta$ and $\alpha$ satisfies $\ell$ by (iii). So $t'$ agrees
+with $\alpha$ on $P$ and $\sigma(t')$ is a plan.
+\end{proof}
+
+\begin{lemma}[certificate tree]\label{lem:tree}
+Assume $|C_b|\le r$ for all cells $b$. Let $M,j\in\N$, let $\Delta$ be a set of cells and $\Phi$ a set
+of consistent terms of width at most $k$ with $|\Delta|+j\le k$ and $|\sigma(t)\setminus\Delta|\le j+1$
+for all $t\in\Phi$. Then there is a $(k,M)$-certificate $(\Gamma,\Hc)$ for $\Phi$ over $\Delta$ with
+$|\Gamma|+|\Hc|\le\fan(r,M)^j$.
+\end{lemma}
+% Lean: Partition.tree, Partition.child (B0006/BlockTree.lean:89,85)
+\begin{proof}
+Induction on $j$, for all $\Delta$ and $\Phi$. For $j=0$ use \cref{lem:leaf}, which gives
+$|\Gamma|+|\Hc|=1$. Let $j\ge0$ and assume the hypotheses for $j+1$.
+
+\emph{Case 1.} For every set $Y$ of at most $M$ cells some $t\in\Phi$ has
+$\sigma(t)\cap Y\subseteq \Delta$. Then $(\emptyset,\emptyset)$ is a certificate. Given (i)--(iv),
+$Z=\Delta$ is a plan, since $|\Delta|\le k-(j+1)\le k$, $\Delta\subseteq P$, and the term $t$ given
+for $Y$ is consistent, agrees with $\alpha$ on $\Delta\cap P=\Delta$ by (iii), and has
+$\sigma(t)\cap Y\subseteq\Delta$.
+
+\emph{Case 2.} There is a set $T$ of at most $M$ cells such that every $t\in\Phi$ has a cell in
+$(\sigma(t)\cap T)\setminus \Delta$. Let $\mathcal J=\{(b,S):b\in T\setminus \Delta,\ S\subseteq C_b\}$,
+so $|\mathcal J|\le M2^r$. For $u=(b,S)\in\mathcal J$ let $\Delta_u=\Delta\cup\{b\}$ and let $\Phi_u$
+consist of the $t\in\Phi$ with $b\in\sigma(t)$ such that every $\ell\in t$ with $o(\var\ell)=b$ has
+$\sgn\ell=[\var\ell\in S]$. For $t\in\Phi_u$ we have $b\in\sigma(t)\setminus \Delta$, so
+$|\sigma(t)\setminus \Delta_u|=|\sigma(t)\setminus \Delta|-1\le j+1$, and $|\Delta_u|+j\le|\Delta|+(j+1)\le k$.
+By induction there are certificates $(\Gamma_u,\Hc_u)$ for $\Phi_u$ over $\Delta_u$ with
+$|\Gamma_u|+|\Hc_u|\le\fan(r,M)^j$. Put $\Gamma=T\cup\bigcup_u\Gamma_u$ and $\Hc=\bigcup_u\Hc_u$.
+Writing $f=\fan(r,M)$ and using $f^j\ge1$,
+\[
+|\Gamma|+|\Hc|\le M+M2^r f^j\le f^j+Mf^j+M2^rf^j=f^{j+1}.
+\]
+Let $\alpha,P,R$ satisfy (i)--(iv) for $(\Gamma,\Hc)$ over $\Delta$, and let $t\in\Phi$ with
+$\alpha\models t$. Choose $b\in(\sigma(t)\cap T)\setminus \Delta$, put $S=\{x\in C_b:\alpha(x)=1\}$
+and $u=(b,S)$. Since $\alpha\models t$, every literal of $t$ in cell $b$ has sign
+$\alpha(\var\ell)=[\var\ell\in S]$, so $t\in\Phi_u$. We check (i)--(iv) for $(\Gamma_u,\Hc_u)$ over
+$\Delta_u$. First $\Delta_u\subseteq P$ since $b\in T\subseteq \Gamma\subseteq P$, and
+$\Gamma_u\subseteq \Gamma\subseteq P$. Next $\Hc_u\subseteq\Hc$. A term $y\in\Phi_u$ agrees with
+$\alpha$ on $\Delta$ by (iii) for $\Phi$, and on $\{b\}$ because its literals in cell $b$ have sign
+$[\var\ell\in S]=\alpha(\var\ell)$. Finally $\alpha\models t\in\Phi_u$. So there is a plan for
+$\Phi_u$, which is a plan for $\Phi\supseteq\Phi_u$.
+\end{proof}
+
+The proof of the next lemma is the deficiency argument behind Tarsi's lemma \cite{aharoni1986minimal},
+used in the same way in \cite[proof of Lemma~4.7]{bensasson2011understanding} and
+\cite{kolinhuang2026open}.
+
+\begin{lemma}[Hall protection]\label{lem:hall}
+Let $I$ be finite, $(U_i)_{i\in I}$ finite sets and $P_0$ a finite set. There are a set
+$P\supseteq P_0$ with $|P|\le|P_0|+|I|$ and pairwise disjoint sets $(R_i)_{i\in I}$ such that for
+every $i$, $U_i\subseteq P$ or $(U_i\cap R_i)\setminus P\ne\emptyset$.
+\end{lemma}
+% Lean: protect_buckets (B0006/Allocation.lean:14)
+\begin{proof}
+For $Y\subseteq I$ let $N(Y)=P_0\cup\bigcup_{i\in Y}U_i$ and $\mathrm{sc}(Y)=|Y|-|N(Y)|\in\mathbb Z$.
+Choose $Y$ maximising $\mathrm{sc}$ and put $P=N(Y)$. From $\mathrm{sc}(Y)\ge\mathrm{sc}(\emptyset)=
+-|P_0|$ we get $|P|\le|Y|+|P_0|\le|I|+|P_0|$. For $i\notin Y$ let $U_i'=U_i\setminus P$. For every
+$S\subseteq I\setminus Y$ we have $N(S\cup Y)\subseteq P\cup\bigcup_{i\in S}U'_i$, hence
+$|N(S\cup Y)|\le|P|+|\bigcup_SU_i'|$, while maximality gives $|S|+|Y|-|N(S\cup Y)|\le|Y|-|P|$.
+Together, $|S|\le|\bigcup_{i\in S}U_i'|$. By Hall's theorem there is an injective $f$ on
+$I\setminus Y$ with $f(i)\in U'_i$. Put $R_i=\{f(i)\}$ for $i\notin Y$ and $R_i=\emptyset$ for
+$i\in Y$. The $R_i$ are pairwise disjoint. For $i\in Y$ we have $U_i\subseteq N(Y)=P$, and for
+$i\notin Y$ we have $f(i)\in(U_i\cap R_i)\setminus P$.
+\end{proof}
+
+\begin{lemma}[allocation]\label{lem:allocate}
+Let $I$ be finite with $|I|=m$, let $Z_i$ for $i\in I$ be sets with $|Z_i|\le k$, and let
+$\mathrm{good}(i,X)$ be a predicate on $i\in I$ and finite sets $X$. Suppose that for every $i$ and
+every set $Y$ with $|Y|\le mk$ there is $X$ with $\mathrm{good}(i,X)$, $|X|\le k$ and
+$X\cap Y\subseteq Z_i$. Then there are $X_i$ with $\mathrm{good}(i,X_i)$ for all $i$ and
+$X_i\cap X_j\subseteq Z_i\cap Z_j$ for all $i\ne j$.
+\end{lemma}
+% Lean: allocate (B0006/Allocation.lean:75)
+\begin{proof}
+Enumerate $I=\{i_1,\dots,i_m\}$. We construct $(X^{(n)}_i)_{i\in I}$ for $n=0,\dots,m$ such that
+$|X^{(n)}_i|\le k$ for all $i$, $\mathrm{good}(i,X^{(n)}_i)$ for $i\in\{i_1,\dots,i_n\}$,
+$X^{(n)}_i=Z_i$ for the other $i$, and $X^{(n)}_i\cap X^{(n)}_j\subseteq Z_i\cap Z_j$ for $i\ne j$.
+Start with $X^{(0)}=Z$. Given $X^{(n)}$, let $i=i_{n+1}$ and $Y=\bigcup_{j}X^{(n)}_j$, so
+$|Y|\le mk$. Choose $X$ for $(i,Y)$ and replace $X^{(n)}_i=Z_i$ by $X$. Only pairs involving $i$
+change. If $j\ne i$ and $x\in X\cap X^{(n)}_j$, then $x\in Y$, so $x\in Z_i=X^{(n)}_i$, and the
+invariant for the old pair gives $x\in Z_i\cap Z_j$. Take $X_i=X^{(m)}_i$.
+\end{proof}
+
+\begin{lemma}[simultaneous plans]\label{lem:plans}
+Assume $|C_b|\le r$ for all cells. Let $k\ge1$ and let $(\varphi_i)_{i\in I}$ be $k$-DNF formulas,
+$|I|=m$ and $M=mk$. There are a set $P$ of cells with $|P|\le m\,\fan(r,mk)^{k-1}$ and pairwise
+disjoint sets of cells $(R_i)_{i\in I}$ such that for every assignment $\alpha$ satisfying all
+$\varphi_i$ and every $i$ there is a $(k,M)$-plan for $\varphi_i$ at $\alpha$ relative to
+$(P,R_i)$.
+\end{lemma}
+% Lean: Partition.plans (B0006/Labels.lean:49)
+\begin{proof}
+Let $\Phi_i$ be the set of consistent terms of $\varphi_i$. \Cref{lem:tree} with $\Delta=\emptyset$ and
+$j=k-1$ (note $|\sigma(t)|\le|t|\le k=(k-1)+1$) gives certificates $(\Gamma_i,\Hc_i)$ for $\Phi_i$
+over $\emptyset$ with $|\Gamma_i|+|\Hc_i|\le\fan(r,M)^{k-1}$. Apply \cref{lem:hall} to the family
+$(U)_{(i,U)}$ indexed by the pairs $(i,U)$ with $U\in\Hc_i$, and to $P_0=\bigcup_i\Gamma_i$. This
+gives $P$ and pairwise disjoint sets $S_{(i,U)}$. Put $R_i=\bigcup_{U\in\Hc_i}S_{(i,U)}$. These are
+pairwise disjoint, and
+$|P|\le|P_0|+\sum_i|\Hc_i|\le\sum_i(|\Gamma_i|+|\Hc_i|)\le m\fan(r,M)^{k-1}$. Given $\alpha$
+satisfying all $\varphi_i$ and given $i$, the conditions (i)--(iv) hold for $(\Gamma_i,\Hc_i)$,
+$\Delta=\emptyset$, $P$ and $R_i$. Indeed $\Gamma_i\subseteq P_0\subseteq P$, each $U\in\Hc_i$ has
+$U\subseteq P$ or an element of $S_{(i,U)}\subseteq R_i$ outside $P$, condition (iii) is vacuous,
+and a term of $\varphi_i$ satisfied by $\alpha$ is consistent, hence in $\Phi_i$. The resulting
+plan for $\Phi_i$ is a plan for $\varphi_i$.
+\end{proof}
+
+\begin{lemma}[selection]\label{lem:select}
+Let $(\varphi_i)_{i\in I}$ be $k$-DNF formulas, $|I|=m$, $P$ a set of cells, $(R_i)$ pairwise
+disjoint sets of cells and $\alpha$ an assignment, and suppose there is a $(k,mk)$-plan $Z_i$ for
+$\varphi_i$ at $\alpha$ relative to $(P,R_i)$ for every $i$. Then there are consistent terms
+$t_i\in\varphi_i$ such that for $i\ne j$, every $\ell\in t_i$ with $o(\var\ell)\in\sigma(t_j)$
+satisfies $o(\var\ell)\in P$ and is satisfied by $\alpha$.
+\end{lemma}
+% Lean: Partition.select (B0006/Labels.lean:94)
+\begin{proof}
+Let $\mathrm{good}(i,X)$ mean that there is a consistent $t\in\varphi_i$ agreeing with $\alpha$ on
+$Z_i\cap P$ with $\sigma(t)=X$. The plan $Z_i$ provides, for every $Y$ with $|Y|\le mk$, such a $t$
+with $|\sigma(t)|\le|t|\le k$ and $\sigma(t)\cap Y\subseteq Z_i$. \Cref{lem:allocate} yields terms
+$t_i$ with $\sigma(t_i)\cap\sigma(t_j)\subseteq Z_i\cap Z_j$ for $i\ne j$. If $\ell\in t_i$ and
+$b=o(\var\ell)\in\sigma(t_j)$, then $b\in Z_i\cap Z_j\subseteq(P\cup R_i)\cap(P\cup R_j)$. As
+$R_i\cap R_j=\emptyset$, $b\in P$, so $b\in Z_i\cap P$ and $\alpha$ satisfies $\ell$.
+\end{proof}
+
+\begin{definition}[labellings]\label{def:labels}
+A \emph{$k$-labelling} of a cell partition assigns to every cell $b$ a set $L_b$ and a map
+$\lambda_b\colon\{0,1\}^\N\to L_b$ that is \emph{local}, meaning $\lambda_b(\alpha)=\lambda_b(\gamma)$
+if $\alpha|_{C_b}=\gamma|_{C_b}$, and \emph{$k$-extendable}, meaning that for every $y\in L_b$, every
+$V\subseteq C_b$ with $|V|\le k$ and every $\alpha$ there is $\gamma$ with $\lambda_b(\gamma)=y$ and
+$\gamma|_V=\alpha|_V$.
+\end{definition}
+% Lean: Labels (B0006/Labels.lean:34)
+
+\begin{lemma}[rebuilding]\label{lem:rebuild}
+Let $(\lambda_b)$ be a $k$-labelling, $P$ a set of cells, $\alpha$ an assignment, and $(t_i)_{i\in I}$
+consistent terms of width at most $k$ such that for $i\ne j$ every $\ell\in t_i$ with
+$o(\var\ell)\in\sigma(t_j)$ has $o(\var\ell)\in P$ and is satisfied by $\alpha$. Let $(y_b)$ be labels
+with $y_b=\lambda_b(\alpha)$ for $b\in P$. Then there is $\gamma$ with $\gamma\models t_i$ for all
+$i$ and $\lambda_b(\gamma)=y_b$ for all cells $b$.
+\end{lemma}
+% Lean: Labels.rebuild (B0006/Labels.lean:129)
+\begin{proof}
+For each cell $b$ we choose $\gamma_b$ with $\lambda_b(\gamma_b)=y_b$ satisfying every literal of
+every $t_i$ that lies in cell $b$. If $b\in\sigma(t_i)\cap\sigma(t_j)$ for some $i\ne j$, then
+$b\in P$ by the hypothesis applied to a literal of $t_i$ in cell $b$. Take $\gamma_b=\alpha$, so
+$\lambda_b(\gamma_b)=y_b$. A literal of $t_q$ in cell $b$ is satisfied by $\alpha$, by the hypothesis
+for $(i,j)$ if $q=i$ and for $(q,i)$ if $q\ne i$. If $b$ lies in the support of exactly one $t_i$, let
+$\beta\models t_i$ (\cref{lem:consistent}) and $S=\Vars(t_i)\cap C_b$, so $|S|\le k$. Extendability
+gives $\gamma_b$ with $\lambda_b(\gamma_b)=y_b$ and $\gamma_b|_S=\beta|_S$, which satisfies the
+literals of $t_i$ in cell $b$, and no other $t_j$ has literals there. If $b$ lies in no support,
+extendability with $V=\emptyset$ gives $\gamma_b$. Let $\gamma(x)=\gamma_{o(x)}(x)$. Then
+$\gamma|_{C_b}=\gamma_b|_{C_b}$, so $\lambda_b(\gamma)=\lambda_b(\gamma_b)=y_b$ by locality, and every
+$\ell\in t_i$ is satisfied by $\gamma_{o(\var\ell)}$, hence by $\gamma$.
+\end{proof}
+
+\begin{theorem}[projection lemma]\label{thm:projection}
+Let a cell partition with $|C_b|\le r$ for all $b$ carry a $k$-labelling, $k\ge1$, and let
+$(\varphi_i)_{i\in I}$ be $k$-DNF formulas with $|I|=m$. There is a set $P$ of at most
+$m\,\fan(r,mk)^{k-1}$ cells such that for every $\alpha$ satisfying all $\varphi_i$ and all labels
+$(y_b)$ with $y_b=\lambda_b(\alpha)$ for $b\in P$, some $\gamma$ satisfies all $\varphi_i$ and has
+$\lambda_b(\gamma)=y_b$ for every cell $b$.
+\end{theorem}
+% Lean: projection_arity, Projects (B0006/Labels.lean:170,40), thm_projection (P0002/Theorems.lean)
+\begin{proof}
+Take $P$ and $(R_i)$ from \cref{lem:plans}. Given $\alpha$ and $(y_b)$, \cref{lem:select} gives terms
+$t_i\in\varphi_i$, and \cref{lem:rebuild} gives $\gamma$ satisfying each $t_i$, hence each
+$\varphi_i$, with the prescribed labels.
+\end{proof}
+
+\begin{lemma}\label{lem:bound-algebra}
+For $k\ge1$ and $r,m\in\N$ we have $m\,\fan(r,mk)^{k-1}\le\fan(r,k)^{k-1}m^k$.
+\end{lemma}
+% Lean: projectionBound_le (B0006/Labels.lean:12)
+\begin{proof}
+For $m=0$ the left side is $0$. For $m\ge1$, $\fan(r,mk)=1+mk+mk2^r\le m(1+k+k2^r)=m\fan(r,k)$, so the
+left side is at most $m\cdot m^{k-1}\fan(r,k)^{k-1}$.
+\end{proof}
+
+\subsection{Exclusive-or blocks and precise implication}\label{sec:xor}
+
+\begin{lemma}[parity extension]\label{lem:parity}
+If $V,S$ are finite with $|V|<|S|$, then for every $\alpha$ and $y\in\{0,1\}$ there is $\gamma$ with
+$\parity_S(\gamma)=y$ and $\gamma|_V=\alpha|_V$. Consequently, if $|B(i)|>k$ for all $i\in J$, then
+$\oplus_B$ is $k$-non-authoritarian on $J$ with respect to $B$.
+\end{lemma}
+% Lean: parity_local, parity_toggle, parity_extend, xor_free (B0006/Xor.lean:15,19,31,40)
+\begin{proof}
+If $\parity_S(\alpha)=y$ take $\gamma=\alpha$. Otherwise pick $x\in S\setminus V$ and let $\gamma$ be
+$\alpha$ with the value at $x$ flipped. The number of ones of $\gamma$ in $S$ changes by exactly one,
+so $\parity_S(\gamma)=1-\parity_S(\alpha)=y$, and $\gamma|_V=\alpha|_V$. Locality of
+$\parity_{B(i)}$ holds by definition, and freeness is the first part with $S=B(i)$ and $|V|\le k<|B(i)|$.
+\end{proof}
+
+\begin{lemma}[block projection]\label{lem:block-projection}
+Let $k,r\ge1$, let $\Dc$ be a finite set of $k$-DNF formulas with $m=|\Dc|$, $J\subseteq\N$ finite,
+$B$ a block map disjoint on $J$ with $|B(i)|\le r$ for $i\in J$, and $\rho$ a readout that is
+$k$-non-authoritarian on $J$ with respect to $B$. There is $P\subseteq J$ with
+$|P|\le m\,\fan(r,mk)^{k-1}$ such that for every $\alpha\models\Dc$ and every $y\colon\N\to\{0,1\}$
+with $y_i=\rho_i(\alpha)$ for $i\in P$, some $\gamma\models\Dc$ has $\rho_i(\gamma)=y_i$ for every
+$i\in J$.
+\end{lemma}
+% Lean: label_projection, XOR.partition, XOR.liftLabels, XOR.lift_small (B0006/Xor.lean:109,58,80,92)
+\begin{proof}
+Use the cell names $J\sqcup\N$. Put $o(x)=i$ if $x\in B(i)$ for some $i\in J$, which is unique by
+disjointness, and $o(x)=x'$, a copy of $x$, otherwise. So $C_i=B(i)$ for $i\in J$, while
+$C_{x'}=\{x\}$ if $x$ lies in no block $B(i)$ with $i\in J$ and $C_{x'}=\emptyset$ otherwise. All cells have size at most
+$r$, as $r\ge1$. Label block cells by $L_i=\{0,1\}$ and $\lambda_i=\rho_i$, and other cells by a
+one-point set. Locality and extendability of $\lambda_i$ are locality and freeness of $\rho$, and for
+one-point labels they are trivial. \Cref{thm:projection} for the family indexed by $\Dc$ gives a set
+$P'$ of cells, and we let $P=P'\cap J$ be the set of block cells in $P'$, so $|P|\le|P'|$. Given
+$\alpha$ and $y$, the labels $y_b=y_i$ for $b=i\in J$, and the unique label otherwise, agree with
+$\lambda(\alpha)$ on $P'$, and the theorem gives $\gamma$.
+\end{proof}
+
+\begin{lemma}[precise implication]\label{lem:precise-basic}
+Let $\Dc$ be a set of formulas, $\rho$ a readout and $G$ a CNF formula with $\Dc\models_\rho G$. For
+$C\in G$ and $\ell\in C$ say that $\ell$ is \emph{private in $C$} if some $\alpha\models\Dc$ has
+$\rho_{\var\ell}(\alpha)=\sgn\ell$ and $\rho_{\var q}(\alpha)\ne\sgn q$ for all
+$q\in C\setminus\{\ell\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $\Dc\not\models_\rho(G\setminus\{C\})\cup\{C\setminus\{\ell\}\}$ if and only if $\ell$ is
+private in $C$. Hence $\Dc$ precisely implies $G$ if and only if every literal of every clause of
+$G$ is private.
+\item The set $\Dc$ precisely implies $G$ if and only if $\Dc\not\models_\rho U$ for all
+$U\subsetneq C\in G$.
+\item If $\Dc$ precisely implies $G$ and all clauses of $G$ are proper, then for every
+$i\in\Vars(G)$ there is $\alpha\models\Dc$ such that no $\gamma\models\Dc$ satisfies
+$\rho_i(\gamma)\ne\rho_i(\alpha)$ and $\rho_j(\gamma)=\rho_j(\alpha)$ for all
+$j\in\Vars(G)\setminus\{i\}$.
+\end{enumerate}
+\end{lemma}
+% Lean: Private, deletion_iff, precise_iff, precise_iff_subclauses, Flippable, Statements.Precise.flippable_pair, Statements.Precise.essential (B0006/Precise.lean:26,48,66,71,96,103,115)
+\begin{proof}
+(a) If $\alpha\models\Dc$ falsifies some clause of $G'=(G\setminus\{C\})\cup\{C\setminus\{\ell\}\}$
+under $\rho$, that clause is not in $G\setminus\{C\}$, whose clauses are implied, so it is
+$C\setminus\{\ell\}$. As $\alpha\models_\rho C$, the satisfied literal of $C$ is $\ell$, and $\ell$ is
+private. Conversely a witness of privacy falsifies $C\setminus\{\ell\}\in G'$.
+
+(b) If all literals are private and $U\subsetneq C$, take $\ell\in C\setminus U$. Its witness
+falsifies every literal of $C$ other than $\ell$, so it falsifies $U$. Conversely, for $\ell\in C$
+the clause $C\setminus\{\ell\}\subsetneq C$ is falsified by some model of $\Dc$, which falsifies
+$G'$.
+
+(c) Let $i=\var\ell$ with $\ell\in C\in G$ and let $\alpha$ witness the privacy of $\ell$. Suppose
+$\gamma\models\Dc$ flips $\rho_i$ and keeps $\rho_j$ for $j\in\Vars(G)\setminus\{i\}$. Some $q\in C$
+has $\rho_{\var q}(\gamma)=\sgn q$. If $\var q=i$ then $\sgn q=\rho_i(\gamma)=1-\rho_i(\alpha)=1-\sgn\ell$,
+so $q=\neglit\ell\in C$, contradicting properness. Otherwise $q\ne\ell$ and
+$\rho_{\var q}(\alpha)=\rho_{\var q}(\gamma)=\sgn q$, contradicting privacy.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:xor}]
+By \cref{lem:parity}, $\oplus_B$ is $k$-non-authoritarian on $J=\Vars(G)$, since $|B(i)|=k+1$. Let
+$P\subseteq J$ be given by \cref{lem:block-projection} with $r=k+1$. Suppose some $i\in J$ is not
+in $P$. For every $\alpha\models\Dc$, the vector $y$ equal to $(\oplus_B)_j(\alpha)$ for $j\ne i$ and
+to $1-(\oplus_B)_i(\alpha)$ at $i$ agrees with $\oplus_B(\alpha)$ on $P$, so some $\gamma\models\Dc$
+realises $y$ on $J$, contradicting \cref{lem:precise-basic}(c). Thus $J\subseteq P$ and, by
+\cref{lem:bound-algebra}, $|J|\le m\fan(k+1,mk)^{k-1}\le(1+k+k2^{k+1})^{k-1}m^k$ with $m=|\Dc|$.
+Since the blocks are disjoint of size $k+1$, $|\bigcup_{i\in J}B(i)|=(k+1)|J|$.
+\end{proof}
