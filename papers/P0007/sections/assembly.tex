@@ -396,6 +396,103 @@ The map $R$ of this section has the properties (i) to (iii) by the proof of \cre
 
 \subsection{Polynomial-time approximators}\label{sec:szk}
 
+The proof of \cref{cor:szk} replaces the calls of the approximator by circuits. The replacement is
+formalised for an approximator that is given by circuits, in the following form.
+
+\begin{definition}[circuit families]\label{def:circuits}
+A circuit on $k$ inputs is a list of $\mathtt{const}$ and $\mathtt{nand}$ instructions whose $j$-th
+instruction, counted from $0$, reads positions below $k+j$ only. Run on an input word
+$x\in\bitset^k$, it appends the values of its instructions to $x$ as in \cref{def:sampler}. A
+circuit family $\Gamma$ for an approximator $A$ with coin polynomial $p$ assigns to every $N$ and
+every list of clauses $\mathcal C$ a number $K=K_{N,\mathcal C}$ of coin inputs, a circuit
+$\Gamma_{N,\mathcal C}$ on $|\mathcal C|+K$ inputs and $N$ output positions below
+$|\mathcal C|+K+|\Gamma_{N,\mathcal C}|$, with the following property. For a selector word
+$s\in\bitset^{|\mathcal C|}$ let $H_s$ be the list of the clauses of $\mathcal C$ whose selector bit
+is $1$, in the order of $\mathcal C$. Then $p(N+|\enc{H_s}|)\le K$, and for every
+$\omega\in\bitset^{K}$ the word computed by $\Gamma_{N,\mathcal C}$ on the input $s\omega$ carries
+at the $N$ output positions the bits of $A(N,H_s,\omega')$, where $\omega'$ consists of the first
+$p(N+|\enc{H_s}|)$ bits of $\omega$.
+\end{definition}
+% Lean: Plain, Reads, WellFormed, step, run, select, CircuitFamily (P0007/Circuits.lean)
+
+Every approximator has a circuit family, since every Boolean function of finitely many bits is
+computed by a circuit, and the content of a family is its size. This remark is not formalised.
+
+\begin{proposition}[elimination of $\mathtt{ask}$ instructions]\label{prop:compile}
+Let $\Gamma$ be a circuit family for an approximator $A$. For a sampler $C$ let $C^\Gamma$ be the
+sampler defined as follows. It begins with $\mathtt{const}\,0$, and it processes the instructions of
+$C$ in order while recording, for every position of the word of $C$, a position of its own word. A
+position of $C$ that has not been written yet is sent to position $0$. Instructions $\mathtt{coin}$
+and $\mathtt{const}\,b$ are copied, and $\mathtt{nand}\,i\,j$ is copied with $i$ and $j$ replaced by
+their recorded positions. An instruction $\mathtt{ask}\,N\,\mathcal B\,j_0$, where $\mathcal C$ is
+the list of the clauses of $\mathcal B$ and $K=K_{N,\mathcal C}$, is replaced by the instructions of
+$\Gamma_{N,\mathcal C}$, in which the $t$-th selector input reads the recorded position of the
+$t$-th selector position of $\mathcal B$, the $u$-th coin input reads the recorded position of
+$j_0+u$, and the value of an instruction of the circuit is read at the position where it is written.
+The $N$ bits appended by the $\mathtt{ask}$ instruction are recorded at the output positions of the
+circuit. The output positions of $C^\Gamma$ are the recorded positions of those of $C$. Then the
+following hold for all samplers $C$ and $D$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The sampler $C^\Gamma$ contains no $\mathtt{ask}$ instruction and has as many output positions
+as $C$.
+\item For every approximator $B$ and every word $y$, $C^\Gamma_B(y)=C_A(y)$. Consequently
+$\tvd_B(C^\Gamma,D^\Gamma)=\tvd_A(C,D)$.
+\item The number of instructions of $C^\Gamma$ is $1$ plus the sum, over the instructions of $C$, of
+$|\Gamma_{N,\mathcal C}|$ for an instruction $\mathtt{ask}\,N\,\mathcal B\,j_0$ with clause list
+$\mathcal C$ and of $1$ for every other instruction.
+\item Let $\sigma$ be a polynomial with coefficients in $\NN$ such that
+$|\Gamma_{N,\mathcal C}|\le\sigma(N+|\enc{\mathcal C}|)$ for all $N$ and $\mathcal C$, and let $n$ be
+the length of the encoding of the serialisation of $C$. Then $C^\Gamma$ has at most
+$1+n(1+\sigma(n))$ instructions, and the encoding of its serialisation has length at most $Q(n)$ for
+a polynomial $Q$ that depends on $\sigma$ only.
+\end{enumerate}
+\end{proposition}
+% Lean: relocG, wire, askInputs, askBlock, compOne, compAux, compile, cost, compile_askFree, compile_out_length, prop_compile, compile_tv, compile_length, compile_length_le, compile_size_le (P0007/Circuits.lean)
+
+\begin{proof}
+Call a word $w$ of $C$ and a word $w'$ of $C^\Gamma$ matched if $w'_0=0$ and every position $i$ of
+$w$ has a recorded position $\pi(i)$ in $w'$ with $w'_{\pi(i)}=w_i$. For matched words, the bit that
+$C$ reads at any position, which is $0$ beyond the end of $w$, equals the bit that $C^\Gamma$ reads
+at the corresponding position, which is position $0$ in that case. We show by induction on the
+instructions that $C$ run with $A$ and $C^\Gamma$ run with any approximator on the same coins keep
+matched words. This is immediate for $\mathtt{coin}$, $\mathtt{const}$ and $\mathtt{nand}$. For an
+instruction $\mathtt{ask}\,N\,\mathcal B\,j_0$ let $s$ be the word of the selector bits that $C$
+reads and $\omega$ the word of the bits that it reads at the positions $j_0,\dots,j_0+K-1$. The
+formula selected by the instruction is $H_s$, and its coin word consists of the first
+$p(N+|\enc{H_s}|)\le K$ bits of $\omega$. By the matching, the inputs of the relocated circuit read
+$s\omega$, and each of its instructions reads the same two bits as the corresponding instruction of
+$\Gamma_{N,\mathcal C}$ run on $s\omega$, so it appends the same value. By the defining property of
+$\Gamma$ the recorded output positions carry the bits of $A(N,H_s,\omega')$, which are the bits
+that $C$ appends. The final words are matched, so the two outputs agree for every sequence of
+coins. Both samplers toss the same number of coins, since circuits contain no $\mathtt{coin}$
+instruction, and (ii) follows. Statements (i) and (iii) are read off the construction. For (iv), an
+instruction $\mathtt{ask}\,N\,\mathcal B\,j_0$ of $C$ satisfies $N+|\enc{\mathcal C}|\le n$, because
+the encoding is unary and contains $N$ and the clauses of $\mathcal B$, and $C$ has at most $n$
+instructions, so (iii) gives the bound $1+n(1+\sigma(n))$. Every position that occurs in $C^\Gamma$
+is smaller than its number of instructions, which bounds the unary encoding of $C^\Gamma$ by a
+polynomial in $n$.
+\end{proof}
+
+\begin{corollary}[approximators given by circuits]\label{cor:circuit}
+For every real $c>\sqrt{\ln2}$, every $N_0\in\NN$ and every polynomial $p$ there is a map $R$ with
+the properties (i) to (iii) of \cref{thm:main} such that the following holds for every approximator
+$A$ that satisfies the hypothesis of \cref{thm:main}(iii) and every circuit family $\Gamma$ for $A$.
+For every CNF $G$ the samplers $R_1(G)^\Gamma$ and $R_2(G)^\Gamma$ contain no $\mathtt{ask}$
+instruction, and for every approximator $B$,
+$\tvd_B(R_1(G)^\Gamma,R_2(G)^\Gamma)\ge97/100$ if $G$ is satisfiable and
+$\tvd_B(R_1(G)^\Gamma,R_2(G)^\Gamma)\le3/100$ if $G$ is unsatisfiable. Moreover, for every polynomial
+$\sigma$ with coefficients in $\NN$ there is a polynomial $Q$ such that, whenever
+$|\Gamma_{N,\mathcal C}|\le\sigma(N+|\enc{\mathcal C}|)$ for all $N$ and $\mathcal C$, the samplers
+$R_1(G)^\Gamma$ and $R_2(G)^\Gamma$ have together at most $Q(|\enc G|)$ instructions and
+$|\enc{R_1(G)^\Gamma,R_2(G)^\Gamma}|\le Q(|\enc G|)$.
+\end{corollary}
+% Lean: cor_circuit, cor_circuit_size, compile_pair_size, compile_pair_enc (P0007/Circuits.lean)
+
+\begin{proof}
+Take the map $R$ of \cref{thm:main} and apply \cref{prop:compile} to $R_1(G)$ and $R_2(G)$, whose
+encodings have length at most $q(|\enc G|)$ by \cref{thm:main}(ii).
+\end{proof}
+
 \begin{proof}[Proof of \cref{cor:szk}]
 Let $A(N,H,\omega)=\mathcal A(N,\enc H;\omega)$ and let $q_{\mathcal A}$ be a polynomial bounding the
 running time of $\mathcal A$ in terms of $N+|\enc H|$. We compile every $\mathtt{ask}$ instruction of
@@ -416,19 +513,24 @@ circuit of size polynomial in $q_{\mathcal A}(N+\lambda)$ that computes the $N$ 
 $\mathcal A$ on inputs $(N,\enc H)$ with $|\enc H|=\lambda$ and coins $\omega$, and a multiplexer
 selects the output for the actual length. The resulting circuit computes $A(N,H,\omega)$ for every
 selection and every coin word, it has size polynomial in the length of the encoding of the sampler,
-and it is constructed in polynomial time. Replacing every $\mathtt{ask}$ instruction by its circuit,
-written with $\mathtt{const}$ and $\mathtt{nand}$ instructions and with the positions renumbered,
-gives samplers $R'_1(G)$ and $R'_2(G)$ without $\mathtt{ask}$ instructions. For every fixing of their
-coins they output the same words as $R_1(G)$ and $R_2(G)$ run with $A$, so their output distributions
-are those of $R_1(G)$ and $R_2(G)$ under $A$. By \cref{thm:main}(i) and (ii) the map
-$G\mapsto(R'_1(G),R'_2(G))$ is computable in polynomial time.
+and it is constructed in polynomial time. It depends on $N$ and $\mathcal C$ only. These circuits
+form a circuit family $\Gamma$ for $A$ in the sense of \cref{def:circuits}, with
+$K_{N,\mathcal C}=p(N+|\enc{\mathcal C}|)$ coin inputs and with $|\Gamma_{N,\mathcal C}|$ bounded by
+a polynomial in $N+|\enc{\mathcal C}|$. Let $R'_1(G)=R_1(G)^\Gamma$ and $R'_2(G)=R_2(G)^\Gamma$ be
+the samplers of \cref{prop:compile}, in which every $\mathtt{ask}$ instruction is replaced by its
+circuit with the positions renumbered. By \cref{cor:circuit} they contain no $\mathtt{ask}$
+instruction, the encoding of the pair has length polynomial in $|\enc G|$, and their total variation
+distance, which no longer depends on an approximator, is at least $97/100$ if $G$ is satisfiable
+and at most $3/100$ otherwise. The construction of \cref{prop:compile} is a single pass over the
+instructions, so by \cref{thm:main}(i) and (ii) the map $G\mapsto(R'_1(G),R'_2(G))$ is computable in
+polynomial time.
 
 Finally, an instance of SAT in the usual encoding, with variable indices written in binary, is mapped
 in polynomial time to a formula in the sense of \cref{def:cnf} by renumbering its variables
 consecutively from $0$. This preserves satisfiability, and the unary encoding of the result has
 length polynomial in the input length.
 
-By \cref{thm:main}(iii) the composed map sends satisfiable instances to pairs at distance at least
+By \cref{cor:circuit} the composed map sends satisfiable instances to pairs at distance at least
 $97/100$ and unsatisfiable instances to pairs at distance at most $3/100$. This is a polynomial-time
 reduction from SAT to $\SD^{97/100,3/100}$, and since $97/100\ge2/3$ and $3/100\le1/3$ it is also a
 reduction to $\SD^{2/3,1/3}$, which is complete for SZK \cite{SahaiVadhan2003}. The polarisation lemma
