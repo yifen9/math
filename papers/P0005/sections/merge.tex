@@ -1,0 +1,119 @@
+For distinct parties $u$ and $w$ define $\mu_{uw}\colon\Lbl\to\Lbl$ by $\mu_{uw}(\ast)=\ast$,
+$\mu_{uw}(uw)=\ast$, $\mu_{uw}(wv)=uv$ for $v\notin\{u,w\}$, and $\mu_{uw}(\eta)=\eta$ for every other
+edge $\eta$. For a multigraph $g$ and an edge $\eta'$ of the quotient,
+$(g/uw)(\eta')=\sum_{\eta\in\pairs:\,\mu_{uw}(\eta)=\eta'}g(\eta)$.
+
+\begin{definition}[equivalence for a pair of parties]\label{def:pairequiv}
+Let $u$ and $w$ be distinct parties. Tensors $S$ and $T$ on $I$ are \emph{$uw$-equivalent} if there
+are a permutation $\sigma_{uw}$ of $I\times I$ and permutations $\tau_i$ of $I$, for
+$i\notin\{u,w\}$, such that $T(x)=S(x')$ for all $x\in I^4$, where
+$(x'_u,x'_w)=\sigma_{uw}(x_u,x_w)$ and $x'_i=\tau_i(x_i)$ for $i\notin\{u,w\}$.
+\end{definition}
+% Lean: PairEquivalent, pairApply (B0021/Tensor/Grouping.lean)
+
+\begin{lemma}\label{lem:pairgroup}
+Every grouping $\chi$ satisfies $\chi(u)=\chi(w)$ for some distinct parties $u$ and $w$. If $S$ and
+$T$ are $uw$-equivalent and $\chi$ is a grouping with $\chi(u)=\chi(w)$, then $S$ and $T$ agree under
+$\chi$ up to a permutation of each group's local basis.
+\end{lemma}
+% Lean: exists_merge_of_not_injective, groupedEquivalent_of_pairEquivalent (B0021/Tensor/Grouping.lean)
+
+\begin{proof}
+The first claim holds because $\chi$ is not injective. For the group $\chi^{-1}(\gamma_0)$ with
+$\gamma_0=\chi(u)$, let $\sigma_{\gamma_0}$ act on $I^{\chi^{-1}(\gamma_0)}$ by $\sigma_{uw}$ on the coordinates $u$
+and $w$ and by $\tau_i$ on every other coordinate $i$ of the group. For every other $\gamma$ let
+$\sigma_\gamma$ act by $\tau_i$ on each coordinate $i\in\chi^{-1}(\gamma)$. Then the tuple $y$ of
+\cref{def:grouping} equals the tuple $x'$ of \cref{def:pairequiv}, so $T(x)=S(y)$.
+\end{proof}
+
+\begin{lemma}[merging rows]\label{lem:rowmerge}
+Let $\ell,\ell'\colon\Rows\to\Lbl$ and let $u$ and $w$ be distinct parties. If
+$|\{\rho:\mu_{uw}(\ell(\rho))=t\}|=|\{\rho:\mu_{uw}(\ell'(\rho))=t\}|$ for every $t\in\Lbl$, then
+$\RT\ell$ and $\RT{\ell'}$ are $uw$-equivalent.
+\end{lemma}
+% Lean: pairEquivalent_rowTensor, exists_slotPerm (private), merge_cases (private), slotShear, blank_slotShear (B0021/Tensor/RowPerm.lean)
+
+\begin{proof}
+Since the fibres of $\mu_{uw}\circ\ell$ and $\mu_{uw}\circ\ell'$ have equal sizes, there is a
+bijection $\varpi$ of $\Rows$ with $\mu_{uw}(\ell(\varpi\rho))=\mu_{uw}(\ell'(\rho))$ for every row
+$\rho$. Fix $\rho$ and put $t=\ell(\varpi\rho)$ and $t'=\ell'(\rho)$. If the common value of
+$\mu_{uw}(t)$ and $\mu_{uw}(t')$ is $\ast$, then $t,t'\in\{\ast,uw\}$. If it is $uv$ with
+$v\notin\{u,w\}$, then $t,t'\in\{uv,wv\}$, and if it is an edge $vv'$ disjoint from $\{u,w\}$, then
+$t=t'=vv'$. So one of four cases occurs. Either $t'=t$, or $t'$ is obtained from $t$ by exchanging
+$u$ and $w$, or $t=\ast$ and $t'=uw$, or $t=uw$ and $t'=\ast$. In each case we give a permutation
+$\varphi_\rho$ of $\Sigma\times\Sigma$ such that $\kappa_{t'}(z)=\kappa_t(z')$ for all
+$z\in\Sigma^4$, where $z'$ agrees with $z$ except that $(z'_u,z'_w)=\varphi_\rho(z_u,z_w)$.
+\begin{itemize}
+\item If $t'=t$, then $\varphi_\rho$ is the identity.
+\item If $t'$ is $t$ with $u$ and $w$ exchanged, let $\varphi_\rho(\xi,\xi')=(\xi',\xi)$. Then $z'$
+is $z$ composed with the transposition of $u$ and $w$, and \cref{lem:rowalg}(i) gives
+$\kappa_t(z')=\kappa_{t'}(z)$.
+\item If $t=\ast$ and $t'=uw$, let
+$\varphi_\rho((\xi_1,\xi_2),(\xi'_1,\xi'_2))=((\xi_1,\xi'_1-\xi_1),(\xi_2,\xi'_2-\xi_2))$, a
+permutation of $\Sigma\times\Sigma$, since $\xi'_1$ and $\xi'_2$ are determined by $\xi_1$, $\xi_2$,
+$\xi'_1-\xi_1$ and $\xi'_2-\xi_2$. Write
+$o(z)=\prod_{i\notin\{u,w\}}\beta(z_i)$. For $z_u=(\xi_1,\xi_2)$ and $z_w=(\xi'_1,\xi'_2)$,
+\[
+\kappa_\ast(z')=\beta(\xi_1,\xi'_1-\xi_1)\,\beta(\xi_2,\xi'_2-\xi_2)\,o(z)
+=\iv{\xi'_1=\xi_1}\,\iv{\xi'_2=\xi_2}\,o(z)=\iv{z_u=z_w}\,o(z)=\kappa_{uw}(z).
+\]
+\item If $t=uw$ and $t'=\ast$, then $\varphi_\rho$ is the inverse of the previous permutation. With
+$(z'_u,z'_w)=\varphi_\rho(z_u,z_w)$, the previous computation applied to $z'$ gives
+$\iv{z'_u=z'_w}=\beta(z_u)\beta(z_w)$, so $\kappa_{uw}(z')=\kappa_\ast(z)$.
+\end{itemize}
+Define $\sigma_{uw}$ on $\Sigma^\Rows\times\Sigma^\Rows$ by letting the pair of values of
+$\sigma_{uw}(x_u,x_w)$ at the row $\varpi\rho$ be $\varphi_\rho(x_u(\rho),x_w(\rho))$, and put
+$\tau_i(x_i)=x_i\circ\varpi^{-1}$. For $x'$ as in \cref{def:pairequiv}, reindexing the product by
+$\varpi$ gives
+\[
+\RT\ell(x')=\prod_\rho\kappa_{\ell(\varpi\rho)}\bigl(x'(\varpi\rho)\bigr)
+=\prod_\rho\kappa_{\ell'(\rho)}\bigl(x(\rho)\bigr)=\RT{\ell'}(x),
+\]
+where $x(\rho)$ denotes $(x_0(\rho),\dots,x_3(\rho))$.
+\end{proof}
+
+\begin{lemma}\label{lem:blockmerge}
+Let $g$ and $g'$ be multigraphs with all edge multiplicities at most $D$, and let $u$ and $w$ be distinct
+parties. If $g/uw=g'/uw$, then $B_g$ and $B_{g'}$ are $uw$-equivalent.
+\end{lemma}
+% Lean: count_mergedEdge_eq, count_formula (private), merged_cases (private) (B0021/Tensor/ListGrouped.lean), pairEquivalent_rowTensor (B0021/Tensor/RowPerm.lean)
+
+\begin{proof}
+For an edge $\eta'$ of the quotient, the number of rows $\rho$ with $\mu_{uw}(\ell_g(\rho))=\eta'$ is
+$\sum_{\eta:\mu_{uw}(\eta)=\eta'}g(\eta)=(g/uw)(\eta')$. No other edge is a value of
+$\mu_{uw}\circ\ell_g$, and the number of rows mapped to $\ast$ is $6D$ minus the sum of the other
+counts. All counts depend only on $g/uw$, so \cref{lem:rowmerge} applies.
+\end{proof}
+
+\begin{lemma}\label{lem:dsummerge}
+Let $(B_\phi)_{\phi\in F}$ and $(B'_\phi)_{\phi\in F}$ be tensors on $J$, let $\varpi$ be a
+permutation of $F$, and suppose that $B_\phi$ and $B'_{\varpi(\phi)}$ are $uw$-equivalent for every
+$\phi$. Then $\bigoplus_\phi B_\phi$ and $\bigoplus_\phi B'_\phi$ are $uw$-equivalent.
+\end{lemma}
+% Lean: pairEquivalent_flagSum (B0021/Tensor/Grouping.lean)
+
+\begin{proof}
+Let the permutations $\sigma^\phi_{uw}$ and $\tau^\phi_i$ realise $B'_{\varpi(\phi)}(z)=B_\phi(z')$.
+Define $\sigma_{uw}$ on $(F\times J)^2$ by
+$\sigma_{uw}((\phi,z),(\phi',z'))=((\varpi^{-1}\phi,\bar z),(\varpi^{-1}\phi',\bar z'))$, where
+$(\bar z,\bar z')=\sigma^{\varpi^{-1}\phi}_{uw}(z,z')$ if $\phi=\phi'$ and $(\bar z,\bar z')=(z,z')$
+otherwise, and put $\tau_i(\phi,z)=(\varpi^{-1}\phi,\tau^{\varpi^{-1}\phi}_i(z))$. Both are
+permutations. If all flags of $x=((\phi_i,z_i))_i$ equal $\phi$, then all flags of $x'$ equal
+$\varpi^{-1}\phi$, and
+$(\bigoplus B)(x')=B_{\varpi^{-1}\phi}(z')=B'_\phi(z)=(\bigoplus B')(x)$. Otherwise the flags
+$\varpi^{-1}\phi_i$ of $x'$ are not all equal, and both sides vanish.
+\end{proof}
+
+\begin{proposition}[agreement of list tensors]\label{prop:merge}
+Let $L=(g_k)_{k\in[N]}$ and $L'=(g'_k)_{k\in[N]}$ be lists of multigraphs with all edge multiplicities at most $D$ whose
+multisets are merge-equivalent. Then for every grouping $\chi$ the tensors $\LT L$ and $\LT{L'}$
+agree under $\chi$ up to a permutation of each group's local basis.
+\end{proposition}
+% Lean: listTensor_grouped (B0021/Tensor/ListGrouped.lean), exists_perm_of_map_eq (B0021/Tensor/Grouping.lean)
+
+\begin{proof}
+Choose distinct parties $u$ and $w$ with $\chi(u)=\chi(w)$ (\cref{lem:pairgroup}). The multisets
+$\{g_k/uw\}$ and $\{g'_k/uw\}$ coincide, so matching equal values fibre by fibre gives a permutation
+$\varpi$ of $[N]$ with $g'_{\varpi(k)}/uw=g_k/uw$ for every $k$. \Cref{lem:blockmerge},
+\cref{lem:dsummerge} and \cref{lem:pairgroup} conclude.
+\end{proof}

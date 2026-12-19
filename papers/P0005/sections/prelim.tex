@@ -1,0 +1,140 @@
+Throughout, $\KK$ is a field, $R$ is a commutative semiring, $\NN=\{0,1,2,\dots\}$,
+$[N]=\{0,1,\dots,N-1\}$ for $N\in\NN$, and $\iv P\in\{0,1\}$ is the indicator of a statement $P$.
+The four parties are labelled $0,1,2,3$.
+
+\subsection{Tensors}
+
+\begin{definition}[tensors, restriction, powers]\label{def:tensor}
+Let $I$ be a finite set. A \emph{tensor with local index set $I$} over $R$ is a map
+$T\colon I^4\to R$, identified with the element
+$\sum_xT(x)\,\mathbf e_{x_0}\otimes\mathbf e_{x_1}\otimes\mathbf e_{x_2}\otimes\mathbf e_{x_3}$ of $(R^I)^{\otimes4}$. A tensor
+with entries in $\NN$ is regarded as a tensor over $\KK$ through the canonical map $\NN\to\KK$.
+\begin{enumerate}[label=(\roman*)]
+\item For tensors $S$ on $I$ and $T$ on $J$ over $R$, $S$ \emph{restricts to} $T$, written $S\ge T$,
+if there are maps $A_0,\dots,A_3\colon J\times I\to R$ with
+\[
+T(y)=\sum_{x\in I^4}\Bigl(\prod_{i=0}^3A_i(y_i,x_i)\Bigr)S(x)\qquad(y\in J^4),
+\]
+that is, $T=(A_0\otimes A_1\otimes A_2\otimes A_3)S$.
+\item The \emph{tensor product} of $S$ on $I$ and $T$ on $J$ is the tensor $S\boxtimes T$ on
+$I\times J$ given by $(S\boxtimes T)((x_i,y_i)_i)=S(x)T(y)$. The $m$-th \emph{tensor power} of $S$
+is the tensor $S^{\otimes m}$ on $I^{[m]}$ given by
+$S^{\otimes m}(x)=\prod_{k\in[m]}S\bigl(x_0(k),x_1(k),x_2(k),x_3(k)\bigr)$ for $x_i\in I^{[m]}$. For
+$m=0$ it is the tensor with value $1$ on a one-point set. More generally, for tensors $S_k$ on $I$
+with $k\in[m]$, the tensor $\boxtimes_{k\in[m]}S_k$ on $I^{[m]}$ is given by
+$(\boxtimes_kS_k)(x)=\prod_{k\in[m]}S_k\bigl(x_0(k),x_1(k),x_2(k),x_3(k)\bigr)$.
+\item For a permutation $\pi$ in the group $\Sym$ of permutations of $\{0,1,2,3\}$, the
+\emph{relabelled} tensor $\pi\cdot S$ is given by
+$(\pi\cdot S)(x_0,x_1,x_2,x_3)=S(x_{\pi(0)},x_{\pi(1)},x_{\pi(2)},x_{\pi(3)})$. Party $i$ of $S$
+becomes party $\pi(i)$ of $\pi\cdot S$.
+\item Tensors $S$ on $I$ and $S'$ on $I'$ are \emph{isomorphic}, written $S\cong S'$, if there is a
+bijection $\iota\colon I\to I'$ with $S'(y)=S(\iota^{-1}(y_0),\dots,\iota^{-1}(y_3))$ for all $y$.
+\item Let $F$ and $J$ be finite sets and $(B_\phi)_{\phi\in F}$ tensors on $J$. Their \emph{direct
+sum} is the tensor on $F\times J$ given by
+\[
+\Bigl(\bigoplus_{\phi\in F}B_\phi\Bigr)\bigl((\phi_0,z_0),\dots,(\phi_3,z_3)\bigr)
+=\iv{\phi_0=\phi_1=\phi_2=\phi_3}\,B_{\phi_0}(z_0,z_1,z_2,z_3).
+\]
+We call $F$ the set of \emph{flags} and the $B_\phi$ the \emph{blocks} of the direct sum.
+\end{enumerate}
+\end{definition}
+% Lean: Tensor, Restricts, tensorPower, relabel, castTensor (B0021/Statements/Basic.lean), kronFamily (B0021/Tensor/Restrict.lean), flagSum (B0021/Tensor/Flag.lean)
+
+\begin{definition}[groupings]\label{def:grouping}
+A \emph{grouping} of the four parties into fewer groups is a map
+$\chi\colon\{0,1,2,3\}\to\{0,1,2,3\}$ that is not injective, and its \emph{groups} are the fibres
+$\chi^{-1}(\gamma)$. Tensors $S$ and $T$ on $I$ \emph{agree under $\chi$ up to a permutation of
+each group's local basis} if for every $\gamma\in\{0,1,2,3\}$ there is a permutation
+$\sigma_\gamma$ of $I^{\chi^{-1}(\gamma)}$ such that $T(x)=S(y)$ for all $x\in I^4$, where
+$y\in I^4$ is defined by $y|_{\chi^{-1}(\gamma)}=\sigma_\gamma(x|_{\chi^{-1}(\gamma)})$ for every
+$\gamma$.
+\end{definition}
+% Lean: GroupedEquivalent (B0021/Statements/Basic.lean)
+
+Equivalently, the tensors with one party for each nonempty group, obtained from $S$ and $T$ by
+merging each group $\chi^{-1}(\gamma)$ into one party with local index set $I^{\chi^{-1}(\gamma)}$, coincide
+after a permutation of the local basis of each merged party. For an empty group the set
+$I^{\chi^{-1}(\gamma)}$ has one element, and for a group with one element the permutation
+$\sigma_\gamma$ is a permutation of $I$.
+
+\begin{definition}[conversion rate]\label{def:rate}
+For tensors $S$ and $T$ over $\KK$ the \emph{conversion rate} is
+\[
+\rate_\KK(S,T)=\sup\Bigl\{\frac hm : m\ge1,\ h\ge0,\ S^{\otimes m}\ge T^{\otimes h}\Bigr\}
+\in[0,\infty],
+\]
+with the supremum of the empty set equal to $0$.
+\end{definition}
+% Lean: conversionRate (B0021/Statements/Basic.lean)
+
+\begin{definition}[flattenings, slice rank, matrix multiplication]\label{def:ranks}
+The following notions are used for the upper bounds.
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{$i$-th flattening} of a tensor $T$ on $I$ over $\KK$ is the
+$I\times I^{\{0,1,2,3\}\setminus\{i\}}$ matrix $\flt_i(T)$ with entries $T(x)$, whose row index is
+$x_i$ and whose column index is $(x_{i'})_{i'\ne i}$. Its rank $\rk\flt_i(T)$ is the \emph{$i$-th
+flattening rank}.
+\item A three-party tensor $U\colon\mathcal X_1\times\mathcal X_2\times\mathcal X_3\to\KK$ on finite sets $\mathcal X_1,\mathcal X_2,\mathcal X_3$ has
+\emph{slice rank at most $\delta$} if there are finite sets $K_1,K_2,K_3$ with
+$|K_1|+|K_2|+|K_3|\le\delta$ and functions $\theta_k\colon\mathcal X_1\to\KK$,
+$\zeta_k\colon\mathcal X_2\times\mathcal X_3\to\KK$, and similarly $\theta'_k,\zeta'_k$ and
+$\theta''_k,\zeta''_k$ on the corresponding sets, such that
+\[
+U(x,y,z)=\sum_{k\in K_1}\theta_k(x)\zeta_k(y,z)+\sum_{k\in K_2}\theta'_k(y)\zeta'_k(x,z)
++\sum_{k\in K_3}\theta''_k(z)\zeta''_k(x,y).
+\]
+The \emph{slice rank} $\slrk(U)$ is the least such $\delta$.
+\item For $q\ge1$ the \emph{matrix multiplication tensor} $\MaMu q$ is the three-party tensor on
+$[q]^2$ given by
+\[
+\MaMu q\bigl((i_1,i_2),(j_1,j_2),(k_1,k_2)\bigr)=\iv{i_2=j_1}\,\iv{j_2=k_2}\,\iv{i_1=k_1}.
+\]
+The \emph{padded matrix multiplication tensor} is the four-party tensor $\Pad_q$ on $[q]^2$ given by
+$\Pad_q(x)=\iv{x_0=(0,0)}\,\MaMu q(x_1,x_2,x_3)$, which is $\MaMu q$ on the parties $1,2,3$ with a
+trivial party $0$.
+\end{enumerate}
+\end{definition}
+% Lean: flatten (B0021/Tensor/Flatten.lean), SliceBound, matMul (B0021/Slice/Basic.lean), paddedMatMul (B0021/Bounds/Slice.lean)
+
+\subsection{Multigraphs on the four parties}
+
+\begin{definition}[multigraphs]\label{def:graph}
+Let $\pairs=\{01,02,03,12,13,23\}$ be the set of unordered pairs of parties, where $uw$ stands for
+$\{u,w\}$. A \emph{multigraph} is a map $g\colon\pairs\to\NN$, and $g(\eta)$ is the multiplicity of
+the edge $\eta$. Multigraphs are added pointwise, multiples such as $2g$ and $3g$ denote sums of copies of
+$g$, and $0$ is the empty multigraph.
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{degree} of a party $v$ is $\deg_v(g)=\sum_{\eta\ni v}g(\eta)$, and for a party $i$ we
+put $\lambda_i(g)=\sum_{v\ne i}\deg_v(g)$. Explicitly,
+\begin{align*}
+\lambda_0(g)&=g(01)+g(02)+g(03)+2g(12)+2g(13)+2g(23),\\
+\lambda_1(g)&=g(01)+2g(02)+2g(03)+g(12)+g(13)+2g(23).
+\end{align*}
+Each edge has an endpoint different from $i$, so $g(\eta)\le\lambda_i(g)$ for every edge $\eta$ and
+every party $i$.
+\item For $n\in\NN$ and a party $v$, the \emph{triangle} $\Tri nv$ has multiplicity $n$ on the three
+edges that do not contain $v$ and multiplicity $0$ on the others. The multigraph $\Anc n$ has
+$\Anc n(01)=2n$, $\Anc n(02)=n$ and multiplicity $0$ on the other edges, so that $\deg_0(\Anc n)=3n$.
+\item For $\pi\in\Sym$ the multigraph $\pi\cdot g$ is given by $(\pi\cdot g)(\pi(u)\pi(w))=g(uw)$.
+Then $\deg_v(\pi\cdot g)=\deg_{\pi^{-1}(v)}(g)$ and $\pi\cdot\Tri nv=\Tri n{\pi(v)}$.
+\item For distinct parties $u$ and $w$ let $v$ and $v'$ be the two other parties. The
+\emph{quotient} $g/uw$ is the multigraph on the three vertices $u,v,v'$, obtained by identifying
+$w$ with $u$ and deleting the edges $uw$, with
+\[
+(g/uw)(uv)=g(uv)+g(wv),\qquad(g/uw)(uv')=g(uv')+g(wv'),\qquad(g/uw)(vv')=g(vv').
+\]
+\end{enumerate}
+\end{definition}
+% Lean: Graph, degrees, leafSum, triangle, anchor, mapGraph, profile (B0021/Lists/Identity.lean)
+
+\begin{definition}[multisets of multigraphs]\label{def:multiset}
+All multisets are finite. For multisets $L$ and $L'$ of multigraphs, $L+L'$ is their sum, in which
+multiplicities add, $4\cdot\{g\}$ is the multiset that contains $g$ with multiplicity four, and
+$L\le L'$ means that every multigraph has multiplicity in $L$ at most its multiplicity in $L'$. The
+multiset $L\mink L'=\{g+g':g\in L,\ g'\in L'\}$ is counted with multiplicity, so that it has
+$|L|\cdot|L'|$ elements. The operation $\mink$ is commutative and associative, it distributes over
+$+$, and $L_1\le L'_1$ and $L_2\le L'_2$ imply $L_1\mink L_2\le L'_1\mink L'_2$. Two multisets $L$
+and $L'$ are \emph{merge-equivalent} if for every pair $uw$ of distinct parties the multisets
+$\{g/uw:g\in L\}$ and $\{g/uw:g\in L'\}$ coincide.
+\end{definition}
+% Lean: combine, MergeEquivalent (B0021/Lists/Identity.lean)

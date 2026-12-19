@@ -1,0 +1,118 @@
+The two main theorems, both corollaries and the correctness of the explicit construction are
+formalised in Lean~4 (version 4.36.0) with Mathlib. \Cref{app:lean} identifies the supporting
+declarations, including statements represented by specialised lemmas or combinations of
+declarations, and the differences are listed below. \Cref{rem:multiple} is not formalised, and no
+declaration proves it. The development has two parts. Both were produced under the author's direction, with the assistance described at the
+end of the paper.
+
+The first part is batch
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0021}{\texttt{B0021}} of the repository
+\cite{clarelab2026math}, published by the author, at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{cada2849}}. The batch is a standalone Lake
+project that depends only on Mathlib. Its file \texttt{B0021/Statements/Main.lean} states
+\cref{thm:bounds,thm:limit} as the propositions \texttt{RateBounds} and \texttt{RateLimit}, in terms
+of the definitions in \texttt{B0021/Statements/Basic.lean}. The file \texttt{B0021/Verify.lean}
+proves them under the names \texttt{R0059} and \texttt{R0060} and prints the axioms on which they
+depend. The proofs are \texttt{rateBounds} and \texttt{rateLimit} in \texttt{B0021/Main.lean}, where
+\texttt{rateLimit\_of\_rateBounds} derives \texttt{RateLimit} from \texttt{RateBounds}, as in the
+proof of \cref{thm:limit}. The batch contains the
+statements of
+\cref{sec:prelim,sec:construction,sec:restrict,sec:merge,sec:identity,sec:monotone,sec:rates} that
+do not involve the explicit lists, with the differences listed below. No single
+declaration states \cref{prop:tensors} for an arbitrary admissible pair. It is assembled from the
+four results named in \cref{app:lean} inside the proofs of \texttt{rateBounds} and of
+\texttt{thm\_explicit}.
+The batch does not write the lists $L^\pm_n$ down. It proves a degree certificate for $\Phi_n$, in
+which the polynomial is evaluated in a ring that records its images under the six substitutions
+\eqref{eq:subs}, turns the derivation into a pair of multisets with the merge-equivalence and the
+bounds of \cref{lem:balanced}, and proves the theorems for the lists built from this pair as in
+\cref{def:pair}. These steps are private to the batch, whose public statements
+\texttt{exists\_balanced\_lists} and \texttt{exists\_twoThirdsPair} assert only the existence of
+such pairs, so the batch proves \cref{thm:bounds} in its existential form.
+
+The second part is the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0005/lean}{\texttt{papers/P0005/lean}} of the
+repository of this paper \cite{li2026math}. It requires the batch at the commit above. Its file
+\texttt{P0005/Theorems.lean} derives \cref{thm:bounds} as \texttt{thm\_bounds} from \texttt{R0059}
+and \cref{thm:limit} as \texttt{thm\_limit} from \texttt{R0060}. The file
+\texttt{P0005/Additions.lean} proves the statements that this paper adds, namely \cref{cor:rates} as
+\texttt{cor\_rates} and \cref{cor:sequence} as \texttt{cor\_sequence}. Both follow from
+\texttt{R0059} by the argument of the proofs above, which uses the two inequalities of
+\cref{lem:ratebounds} (\texttt{le\_conversionRate} and \texttt{conversionRate\_le} of the batch). Like the
+theorems, \texttt{cor\_rates} and \texttt{cor\_sequence} state the entries in $\{0,1\}$ as natural
+number entries at most $1$. The file \texttt{P0005/Explicit.lean} formalises the explicit
+construction. It defines $\Phi_n$ of \cref{def:phi} as \texttt{Phi}, a polynomial in six variables
+over $\ZZ$ with the parts \texttt{geo}, \texttt{wSum}, \texttt{vSum}, \texttt{alpha},
+\texttt{hTerm}, \texttt{cTerm} and \texttt{mTerm}, the lists $L^+_n$ and $L^-_n$ of
+\cref{def:lists} as \texttt{Lplus} and \texttt{Lminus}, with multiplicities given by the positive and
+negative parts of the coefficients, the multisets of \cref{def:pair} as \texttt{spare}, \texttt{Zj},
+\texttt{Yj}, \texttt{Pj} and \texttt{Qj}, and the data of \cref{def:tensors} as \texttt{Nj},
+\texttt{Dj}, \texttt{sj} and \texttt{listT}, with $\lceil n/3\rceil$ written as
+\texttt{jOf n} $=\lfloor(n+2)/3\rfloor$. Since the certificate argument of the batch is private, the
+file proves again what the explicit lists need, namely the identities by which
+$\Gamma_n=(def)^n-(bcf)^n+\Phi_n$ vanishes under the six substitutions
+(\cref{lem:closed,lem:gamma,lem:six}), where $\Phi_n$ supplies the correction to the two triangle
+monomials, the bounds on the support of $\Phi_n$
+(\cref{lem:support}), merge-equivalence from the coefficients (\cref{lem:balanced,lem:card}), and
+the inclusions of \cref{lem:cube} for the multisets $\Spare(g)$, and it reuses the public part of the
+batch, namely the admissible pairs and their lemmas, the lemmas on list tensors and
+\texttt{budget\_mono}. Its theorem \texttt{twoThirds} is \cref{lem:admissible}, and
+\texttt{thm\_explicit} is \cref{prop:explicit}, from which \texttt{thm\_bounds\_of\_explicit}
+derives \cref{thm:bounds} again. In \texttt{thm\_explicit} the enumerations $p$ and $q$ of $P_j$ and
+$Q_j$ are hypotheses, since \cref{def:tensors} fixes arbitrary enumerations, and \texttt{Sj} and
+\texttt{Tj} are the tensors for one fixed enumeration. The file \texttt{P0005/Strict.lean} proves \cref{prop:strict}, for every admissible pair as \texttt{strict\_of\_twoThirds} and for the explicit pair as \texttt{prop\_strict}. Its route differs slightly from the proof in the text. It maps the blocks of $S^{\otimes3(k+1)}$ onto $k+1$ copies of the blocks of $T^{\otimes2k}$, dropping the surplus rows of the unused block directly, and concludes $S^{\otimes(3k+3)}\ge T^{\otimes(2k+3)}$. The file \texttt{P0005/Verify.lean} prints the axioms on which these
+theorems depend. For each of them they are \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+
+The Lean development differs from the text in the following points.
+\begin{itemize}
+\item The binary tensor product of tensors on different index sets and the relation of isomorphism
+of \cref{def:tensor}(ii) and (iv) are not separate Lean definitions. The development uses tensor
+powers, the products \texttt{kronFamily} of families on a common index set and reindexing by
+bijections (\texttt{reindex}), and \cref{lem:coord} is stated for these. The algebraic identities
+for $\mink$ recorded in \cref{def:multiset}, such as associativity, are used where needed and are
+not declared separately.
+\item The isomorphism of \cref{lem:powerform} is the private lemma \texttt{tensorPower\_listTensor},
+and the public declarations state the two restrictions. \Cref{lem:drop} is proved over $\NN$ and
+transferred to other semirings by \texttt{restricts\_cast}. \Cref{lem:blockmerge} combines the
+count equality \texttt{count\_mergedEdge\_eq} with \texttt{pairEquivalent\_rowTensor}, as done
+inside \texttt{listTensor\_grouped}. In \cref{lem:gamma}(ii) only the symmetries of $\Gamma_n$
+are formalised, and those of the intermediate polynomials appear only in the proof.
+\item A four-party tensor is a function from $\mathrm{Fin}\,4\to I$ to $\KK$, so all four parties
+share one local index set, and in \texttt{RateBounds} the tensors $S$ and $T$ share it as well. The
+tensors have entries in $\NN$ and are mapped to a field $\KK$ by \texttt{castTensor}, and $\KK$ may lie
+in any universe. The tensor power \texttt{tensorPower S m} has local index set
+$\mathrm{Fin}\,m\to I$, and \texttt{relabel} $\pi$ $S$ maps $x$ to $S(x\circ\pi)$, which is
+$\pi\cdot S$.
+\item A grouping is a function $\chi\colon\mathrm{Fin}\,4\to\mathrm{Fin}\,4$ that is not injective, and
+\texttt{GroupedEquivalent} asks for a permutation of the functions from $\chi^{-1}(\gamma)$ to $I$
+for every $\gamma\in\mathrm{Fin}\,4$, including empty groups and groups with one element, which is
+\cref{def:grouping}.
+\item The conversion rate \texttt{conversionRate} takes values in the extended non-negative reals,
+and the limits refer to the order topology of $[0,\infty]$. The maximum over $\Sym$ is written as a
+supremum.
+\item Direct sums are \texttt{flagSum}, with all blocks on one local index set. A flattening
+(\texttt{flatten}) has its columns indexed by all of $I^4$, with the $i$-th coordinate ignored,
+and its rank equals that of the flattening of \cref{def:ranks}. Slice rank appears only through the
+predicate \texttt{SliceBound}, which states that the slice rank is at most a given number.
+\item A multigraph is a function from $\mathrm{Fin}\,6$ to $\NN$, with the edges in the order
+$01,02,03,12,13,23$. The quotient $g/uw$ is a triple in a fixed order (\texttt{profile}), and
+\texttt{MergeEquivalent} compares the multisets of these triples. The empty label is
+\texttt{none}.
+\item In \texttt{P0005/Explicit.lean} the polynomial $V_n$ is written as the double sum of
+$a^kf^{k'}$ over $k<n-1$ and $k'<n-1-k$, multiples of multigraphs are written with scalar
+multiplication, and $L^\pm_n$ are defined for every $n$, while \cref{def:lists} takes $n\ge2$ and
+the construction uses $n=3j\ge3$.
+\item The Lean statement \texttt{ObstructionCase} $n$ $L$ $L'$ $\pi$ is the condition of
+\cref{def:obstruction} for the triple $(L,L',\pi^{-1})$, and \texttt{rateBounds} applies it to
+$\pi^{-1}$.
+\item The Lean version of \cref{lem:flat}(i) assumes that the local index set of the source is
+nonempty. The statement holds without this hypothesis, since an empty index set forces $T=0$.
+\item For a given $n$ the proof of \texttt{rateBounds} takes $j=\lfloor(n+2)/3\rfloor=\lceil n/3\rceil$,
+builds the tensors for $3j$ and weakens the bound by \texttt{budget\_mono}, which is
+\cref{lem:budget}(iii).
+\item The statement \texttt{RateLimit} asserts entries in $\NN$ only. The entries $0$ and $1$ and the
+explicit bounds are the content of \cref{cor:sequence}.
+\end{itemize}
+\Cref{app:lean} gives the correspondence between the formalised numbered statements and the Lean
+declarations.

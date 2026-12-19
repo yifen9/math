@@ -8,6 +8,8 @@
   - Formalisation: [papers/P0003/lean](papers/P0003/lean), which imports batch B0010 of [clareLab/math](https://github.com/clareLab/math)
 - [P0004](papers/P0004) A degree threshold for refuting random CNFs with products of low-degree polynomials
   - Formalisation: [papers/P0004/lean](papers/P0004/lean), which imports batch B0014 of [clareLab/math](https://github.com/clareLab/math)
+- [P0005](papers/P0005) Conversion rates between four-party tensors that agree under every grouping
+  - Formalisation: [papers/P0005/lean](papers/P0005/lean), which imports batch B0021 of [clareLab/math](https://github.com/clareLab/math)
 
 Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. `just lean <paper>` builds its Lean project (`just lean P0001 lean-solvers` for a second project of a paper): it first clones the required batches of clareLab/math at their pinned commit, since Lake does not fetch that SHA-256 repository by revision, and then runs `lake exe cache get` and `lake build`.
 
