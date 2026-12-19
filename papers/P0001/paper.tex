@@ -76,8 +76,8 @@
 \hypersetup{
   pdftitle={QBF with few existential variables at bounded alternation},
   pdfauthor={Yifeng Li},
-  pdfsubject={For quantified Boolean formulas with a CNF matrix of width d, parameterised by the number k of existential variables, we show that forall-exists-forall-exists d-QBF is decidable in time 2\textasciicircum O(k\textasciicircum e) times a polynomial, where e = 1+(d-1)(d-2), that this exponent is optimal under the Exponential Time Hypothesis, and that every fixed number of rounds admits a polynomial kernel in k.},
-  pdfkeywords={quantified Boolean formulas, parameterised complexity, existential variables, bounded alternation, exponential time hypothesis, kernelisation, formal verification}
+  pdfsubject={For quantified Boolean formulas with a CNF matrix of width d, parameterised by the number k of existential variables, we show that forall-exists-forall-exists d-QBF is decidable in time 2\textasciicircum O(k\textasciicircum e) times a polynomial, where e = 1+(d-1)(d-2), that under the Satisfiability Hypothesis this exponent cannot be lowered to e-eps for any eps > 0, and that every fixed number of rounds admits a polynomial kernel in k.},
+  pdfkeywords={quantified Boolean formulas, parameterised complexity, existential variables, bounded alternation, satisfiability hypothesis, kernelisation, formal verification}
 }
 
 \begin{document}
@@ -91,26 +91,29 @@ at bounded clause width. For every fixed $d\ge3$ we show that formulas with the 
 $\forall\exists\forall\exists$ can be decided in time $2^{O_d(k^e)}$ times a polynomial in the
 input length, where $e=1+(d-1)(d-2)$. We give a polynomial-time reduction that maps a 3-CNF formula
 with $M$ clauses to a four-block formula with $k^e=O_d(M)$ that is true exactly when the 3-CNF
-formula is unsatisfiable. Under the Exponential Time Hypothesis the exponent $e$ is therefore
-optimal. For every fixed $d\ge1$ and fixed number $t$ of rounds, the running time is
+formula is unsatisfiable. Hence, for nondecreasing $g$, a four-block algorithm with running time $2^{g(k^e)}$ times a
+polynomial gives a 3-SAT algorithm with running time $2^{g(O_d(n))}$ times a polynomial on formulas
+with $n$ variables and $O(n)$ clauses, and under the Satisfiability Hypothesis of Stearns and Hunt
+the exponent $e$ cannot be lowered to $e-\eps$ for any $\eps>0$. For every fixed $d\ge1$ and fixed number $t$ of rounds, the running time is
 $2^{O_{d,t}((k+1)^{d^t})}$ times a polynomial in the input length. A single reverse scan, the
 reduction rule of kernels for $d$-Hitting Set, retains $O_{d,t}((k+1)^{d^{t+1}})$ clauses and
 preserves truth under every prefix of $t$ rounds that covers all variables and has at most $k$
 existential variables. The proofs rest on small certificates. For the prefix $\forall\exists$, an
 outer assignment without an inner completion fails on a whole subcube fixed by at most
 $R_d(k)=\sum_{j<d}(d-j)\tbinom kj$ positions, which yields running time $2^{O_d(k^{d-1})}$ times a
-polynomial, optimal under the hypothesis for $d\ge3$. For fixed $d\ge3$, the least certificate size
+polynomial, and under the same hypothesis the exponent $d-1$ cannot be lowered to $d-1-\eps$ for
+$d\ge3$. For fixed $d\ge3$, the least certificate size
 that suffices for all four-block formulas with at most $k$ existential variables is
 $\Theta_d(k^e)$. The same bounds limit CNF encodings of disjunctions with auxiliary variables, and
 for $d\ge3$ matching encodings show that one more quantifier round raises the number of encodable
 inputs from $\Theta_d(k^{d-1})$ to $\Theta_d(k^e)$. The main structural results and the single-tape
 machine bounds are formalised in Lean~4. The four-block lower bound is formalised conditional on
-the sparse form of the hypothesis stated as Hypothesis (S). The derivation of (S) from the
+the sparse form of the hypothesis stated as Hypothesis (S'). The derivation of (S') from the
 hypothesis and the comparison with multi-tape machines are given in the text.
 \end{abstract}
 
 \keywords{quantified Boolean formulas, parameterised complexity, existential variables, bounded
-alternation, exponential time hypothesis, kernelisation, formal verification}
+alternation, satisfiability hypothesis, kernelisation, formal verification}
 
 \section{Introduction}
 
@@ -125,18 +128,38 @@ Eriksson et al.\ \cite{eriksson2024solving} showed that QBF is fixed-parameter t
 with running time $(2^kd)^{O(2^kd)}\abs\varphi$ \cite[Theorem~9]{eriksson2024solving}, and asked
 whether the running time can be brought down to $2^{O(k^c)}$ for some fixed $c$
 \cite[Section~6]{eriksson2024solving}. Without a bound on the width, $\forall\exists$-QBF is
-W[1]-hard in $k$, and under the Strong Exponential Time Hypothesis $\forall\exists$ 3-QBF has no
-$c^k\abs\varphi^{O(1)}$ algorithm \cite[Theorems~15 and~17]{eriksson2024solving}. Grigorjew and
-Lampis \cite{grigorjew2026dqbf} showed that under the Exponential Time Hypothesis (ETH) 4-QBF with
-$n$ variables has no $2^{2^{o(k)}}n^{O(1)}$ algorithm \cite[Theorem~1, p.~18:5]{grigorjew2026dqbf}.
-Their reduction uses roughly $\log\log n$ alternations \cite[Section~5]{grigorjew2026dqbf}. For the
-prefix $\forall\exists$ they showed that under ETH no algorithm runs in time
+W[1]-hard in $k$ \cite[Theorem~15]{eriksson2024solving}, and they proved under the Strong
+Exponential Time Hypothesis that $\forall\exists$ 3-QBF has no $c^k\abs\varphi^{O(1)}$ algorithm
+\cite[Theorem~17]{eriksson2024solving}. Grigorjew and Lampis \cite{grigorjew2026dqbf} proved under
+the Exponential Time Hypothesis (ETH) \cite{impagliazzo2001complexity} that 4-QBF with $n$ variables
+has no $2^{2^{o(k)}}n^{O(1)}$ algorithm \cite[Theorem~1, p.~18:5]{grigorjew2026dqbf}. Their
+reduction uses roughly $\log\log n$ alternations \cite[Section~5]{grigorjew2026dqbf}. For the
+prefix $\forall\exists$ they proved under ETH that no algorithm runs in time
 $2^{o(k^{d-1})}\abs\varphi^{O(1)}$ for $d\ge3$, and gave an upper bound $k^{O_d(k^{d-1})}$
-\cite[Theorems~2 and~3, pp.~18:7--18:8]{grigorjew2026dqbf}. An equivalent reduction is implicit in
-Calabro, Impagliazzo and Paturi \cite[Lemma~3 and Corollary~1]{calabro2013exact} combined with the
-sparsification lemma. Grigorjew and Lampis closed by asking what happens for a constant number of
-alternations, in particular whether double-exponential dependence on $k$ is necessary already for
-four quantifier blocks at bounded clause width \cite[Section~5, p.~18:12]{grigorjew2026dqbf}.
+\cite[Theorems~2 and~3, pp.~18:7--18:8]{grigorjew2026dqbf}. ETH has since been refuted
+\cite{openai2026eth,anthropic2026sat,mazor2026counting}, and with it the Strong Exponential Time
+Hypothesis, which implies ETH \cite{impagliazzo2001which}. The three lower bounds above are
+therefore historical, proved under hypotheses that are now known to be false. This paper uses
+instead the Satisfiability Hypothesis (SH) of Stearns and Hunt \cite{stearns1990power,mit2026eth},
+which states that for every $\eps>0$ CNF-SAT on inputs of length $L$ cannot be solved in time
+$O(2^{L^{1-\eps}})$. By the size formulation of the MIT Hardness Group \cite[Lemma~2.1]{mit2026eth}
+it is equivalent to the statement that for every $\eps>0$ no algorithm decides 3-SAT on formulas
+with $n$ variables and $m$ clauses in time $2^{O((n+m)^{1-\eps})}$. The reduction in the proof of
+Theorem~2 of Grigorjew and Lampis \cite[pp.~18:7--18:8]{grigorjew2026dqbf} is stated for 3-DNF
+formulas with $n$ variables and $m=O(n)$ terms, and it produces in polynomial time an equivalent
+$\forall\exists$ $d$-QBF with $O_d(m^{1/(d-1)})$ existential variables. The construction uses the
+bound on $m$ only where it pads the number of terms to a $(d-1)$-th power by repeating terms. For
+arbitrary $m\ge1$ this padding multiplies the number of terms by at most $2^{d-1}$, so the
+construction applies to every $m$ with the same bound on the number of existential variables. Applied to the negated clauses of a 3-CNF formula with $m$ clauses, it gives a
+$\forall\exists$ $d$-QBF that is true exactly when the formula is unsatisfiable. The same holds for
+the reduction of Calabro, Impagliazzo and Paturi \cite[Lemma~3 and Corollary~1]{calabro2013exact},
+which produces $O_d(m^{1/(d-1)})$ existential variables in polynomial time. With these reductions
+the exponent transfer theorem of the MIT Hardness Group \cite[Theorem~3.1]{mit2026eth}, applied with
+$b=1/(d-1)$, shows under SH that for every $d\ge3$ and every $\eps>0$ no algorithm decides
+$\forall\exists$ $d$-QBF in time $2^{O(k^{d-1-\eps})}\abs\varphi^{O(1)}$. Grigorjew and Lampis closed
+by asking what happens for a constant number of alternations, in particular whether
+double-exponential dependence on $k$ is necessary already for four quantifier blocks at bounded
+clause width \cite[Section~5, p.~18:12]{grigorjew2026dqbf}.
 
 \Cref{sec:prelim} fixes the notation. A prefix $P$ is a sequence of $t$ rounds $(U_i,E_i)$, read as
 $\forall U_1\exists E_1\cdots\forall U_t\exists E_t$, with existential variables
@@ -178,51 +201,63 @@ $2^{g(A_d\,c\,n)}P'(n)$ steps for a polynomial $P'$.
 
 Part~(1) is a polynomial-time many-one reduction from 3-UNSAT, the set of unsatisfiable 3-CNF
 formulas, to the truth of four-block formulas. Part~(2) is the corresponding transfer of running
-times to 3-SAT, in which the composed machine complements the answer of the solver. Part~(2) yields
-the matching lower bound relative to the following hypothesis. For
-$g,g'\colon\N\to\N$ we write $g(k)=o(g'(k))$ if for every positive $\varepsilon\in\N$ there is $K$
-with $\varepsilon\,g(k)\le g'(k)$ for all $k\ge K$.
+times to 3-SAT, in which the composed machine complements the answer of the solver. This transfer is
+unconditional. A machine that decides the four-block problem within $2^{g(k^e)}$ steps times a
+polynomial, for a nondecreasing $g$, gives a machine that decides 3-SAT on formulas with $n$
+variables and at most $cn$ clauses within $2^{g(A_dcn)}$ steps times a polynomial, so every faster
+four-block algorithm gives a correspondingly faster 3-SAT algorithm. Relative to the following
+hypothesis, Part~(2) yields a lower bound that matches \cref{thm:algorithm} up to an arbitrary
+$\eps>0$ in the exponent. For an integer $r\ge1$ and $g,f\colon\N\to\N$ we say that $g$ satisfies
+the \emph{power bound} $\mathrm{PB}_r(g,f)$ if there are $B,K\in\N$ with $g(n)^r\le B\,f(n)^{r-1}$
+for all $n\ge K$. For $f(n)=n^a$ with $a>0$ this says $g(n)=O(n^{a-a/r})$.
 
-\begin{definition}[sparse hypothesis]\label{def:sparse}
-\emph{Hypothesis (S)} states that there is $c\in\N$ such that for no function $g\colon\N\to\N$ with
-$g(n)=o(n)$ and no polynomial $P$ is there a deterministic single-tape Turing machine that, for all
-$n,M\in\N$ with $1\le M\le cn$ and every 3-CNF formula $\Phi$ with $n$ variables and $M$ clauses,
-halts on $\enc\Phi$ within $2^{g(n)}P(n)$ steps with answer $1$ if and only if $\Phi$ is
-satisfiable.
+\begin{definition}[sparse satisfiability hypothesis]\label{def:sparse}
+\emph{Hypothesis (S')} states that there is $c\in\N$ such that for no integer $r\ge1$, no function
+$g\colon\N\to\N$ with $\mathrm{PB}_r(g,n\mapsto n)$ and no polynomial $P$ is there a deterministic
+single-tape Turing machine that, for all $n,M\in\N$ with $1\le M\le cn$ and every 3-CNF formula
+$\Phi$ with $n$ variables and $M$ clauses, halts on $\enc\Phi$ within $2^{g(n)}P(n)$ steps with
+answer $1$ if and only if $\Phi$ is satisfiable.
 \end{definition}
-% Lean: SparseETH, LittleO (P0001/Statements.lean)
+% Lean: SparseSH, PowerBound (P0001/Statements.lean)
 
-The Exponential Time Hypothesis \cite{impagliazzo2001complexity} states that there is $\delta_0>0$
-such that no multi-tape Turing machine decides the satisfiability of 3-CNF formulas with $n$
-variables within $2^{\delta_0n}$ steps times a polynomial in the input length. It implies (S). Let
-$\varepsilon=\delta_0/3$. By the sparsification lemma \cite[Corollary~1]{impagliazzo2001which}
-there is a constant $c_0$ such that a 3-CNF formula $\Phi$ with $n$ variables, after the removal of
-repeated clauses, is equivalent to a disjunction of at most $2^{\varepsilon n}$ formulas over the
-same variables with at most $c_0n$ clauses each, computed within $2^{\varepsilon n}n^{O(1)}$ steps.
-Let $c=\lceil c_0\rceil$. An output formula that contains the empty clause is unsatisfiable and is
-discarded. If some output formula has no clauses, then $\Phi$ is satisfiable and is accepted at
-once. In every other output formula, each clause with one or two literals is padded to three
-literals by repeating one of its literals, and the result is read as a 3-CNF source with the $n$
-variables of $\Phi$ and between $1$ and $cn$ clauses. Running on each of these a single-tape machine
-of the kind that (S) excludes for this $c$, with $g(n)\le\varepsilon n$ for large $n$, would decide
-3-SAT within $2^{2\varepsilon n}$ steps times a polynomial in the input length, for large $n$.
+The Satisfiability Hypothesis implies (S') with $c=1$. By the size formulation
+\cite[Lemma~2.1]{mit2026eth} with $k=3$, SH says that for every $\eps>0$ no algorithm decides the
+satisfiability of 3-CNF formulas with $n$ variables and $m$ clauses in time
+$2^{O((n+m)^{1-\eps})}$, where $n$ counts unused variables and a clause has at most three distinct
+literals. Let $\Phi$ be such a formula. If $m=0$, then $\Phi$ is satisfiable, and if $\Phi$ contains
+the empty clause, it is unsatisfiable. Otherwise each clause with one or two literals is padded to
+three literals by repeating one of its literals, and the result is read as a 3-CNF source
+(\cref{sec:codes}) with $n'=\max\{n,m\}$ variables and $M=m$ clauses. A source only requires its
+literal indices to be below $n'$, and the variables from $n$ to $n'-1$ occur in no clause, so the
+source is satisfiable if and only if $\Phi$ is. We have $1\le M\le n'\le n+m$, and the word of the
+source is computed in time polynomial in $n+m$. Suppose that a single-tape machine of the kind that (S') excludes
+for $c=1$ exists, for some $r\ge1$, some $g$ with $g(n)^r\le Bn^{r-1}$ for $n\ge K$ and some
+polynomial $P$. Running it on the source decides the satisfiability of $\Phi$ within
+$2^{g(n')}P(n')$ steps, and $g(n')\le B(n+m)^{1-1/r}$ for $n'\ge K$. So 3-SAT is decided in time
+$2^{O((n+m)^{1-\eps})}$ with $\eps=1/\max\{r,2\}$, which contradicts SH.
 
-\begin{corollary}[four blocks, lower bound]\label{cor:eth}
-Assume Hypothesis (S) and let $d\ge3$. For every $\rho\colon\N\to\N$ with $\rho(k)=o(k^{e})$ there
-are no deterministic single-tape Turing machine and polynomial $P$ such that on every input
-$w\in\Bo^*$ the machine halts within $2^{\rho(\kappa(w))}P(\abs w)$ steps and accepts if and only if
-$w\in L_d$.
+\begin{corollary}[four blocks, lower bound]\label{cor:sh}
+Assume Hypothesis (S') and let $d\ge3$. For every integer $r\ge1$ and every $\rho\colon\N\to\N$ with
+$\mathrm{PB}_r(\rho,k\mapsto k^{e})$ there are no deterministic single-tape Turing machine and
+polynomial $P$ such that on every input $w\in\Bo^*$ the machine halts within
+$2^{\rho(\kappa(w))}P(\abs w)$ steps and accepts if and only if $w\in L_d$.
 \end{corollary}
-% Lean: cor_eth, FourBlockETH, four_block_eth, envelope, envelope_little, little_scale (P0001/Complexity.lean, P0001/Statements.lean, P0001/ETH.lean)
+% Lean: cor_sh, FourBlockSH, four_block_sh, envelope, envelope_power, power_scale (P0001/Complexity.lean, P0001/Statements.lean, P0001/SH.lean)
 
-A multi-tape machine that halts on $w$ within $T(w)$ steps is simulated by a single-tape machine
-within $O((\abs w+T(w))^2)$ steps, by the simulation argument of Hartmanis and Stearns
-\cite[Theorem~6]{hartmanis1965computational} (\cref{lem:simulation}), and $2\rho(k)=o(k^e)$, so
-the corollary also excludes multi-tape machines. So for every fixed $d\ge3$, $\forall\exists\forall\exists$
-$d$-QBF is decidable in time $2^{O(k^{e})}$ times a polynomial and, under ETH, not in time
-$2^{o(k^{e})}$ times a polynomial. This answers the question of Grigorjew and Lampis for four blocks
-at every fixed width. The problem is not double-exponential in $k$, and under ETH the exponent $e$
-cannot be lowered. At $d=4$, the width of their double-exponential lower bound, $e=7$. Their question
+The condition $\mathrm{PB}_r(\rho,k\mapsto k^e)$ says $\rho(k)=O(k^{e-e/r})$. For $\eps>0$ and
+$\rho(k)\le Ck^{e-\eps}$, it holds for every integer $r\ge e/\eps$, so the corollary excludes running
+time $2^{O(k^{e-\eps})}$ times a polynomial for every $\eps>0$. A multi-tape machine that halts on
+$w$ within $T(w)$ steps is simulated by a single-tape machine within $O((\abs w+T(w))^2)$ steps, by
+the simulation argument of Hartmanis and Stearns \cite[Theorem~6]{hartmanis1965computational}
+(\cref{lem:simulation}). For $T(w)\le2^{\rho(\kappa(w))}P(\abs w)$ this is at most
+$2^{2\rho(\kappa(w))}P_2(\abs w)$ for a polynomial $P_2$, and $(2\rho(k))^r\le2^rB\,k^{e(r-1)}$
+whenever $\rho(k)^r\le B\,k^{e(r-1)}$, so $\mathrm{PB}_r(2\rho,k\mapsto k^e)$ follows from
+$\mathrm{PB}_r(\rho,k\mapsto k^e)$ and the corollary also excludes multi-tape machines. So for every
+fixed $d\ge3$, $\forall\exists\forall\exists$ $d$-QBF is decidable in time $2^{O(k^{e})}$ times a
+polynomial and, under SH, not in time $2^{O(k^{e-\eps})}$ times a polynomial for any $\eps>0$. This
+answers the question of Grigorjew and Lampis for four blocks at every fixed width. The problem is
+not double-exponential in $k$, and under SH the exponent $e$ cannot be lowered to $e-\eps$ for any
+$\eps>0$. At $d=4$, the width of their double-exponential lower bound, $e=7$. Their question
 whether that lower bound extends to width~$3$ with unbounded alternation
 \cite[Section~5]{grigorjew2026dqbf} remains open, as do the exact exponents for more than two
 rounds. For every fixed number of rounds, however, the running time stays single-exponential in a
@@ -311,8 +346,12 @@ $\forall Y\exists X\colon F$ is true.
 \end{theorem}
 % Lean: thm_twoblock_time, TwoGameSolver, TwoBlocks, TwoGameTrue, TwoGameAccepts, R0061, solver, count_budget (P0001Solvers/Theorems.lean, B0022/Statements/Main.lean, B0022/Verify.lean, B0022/Game.lean)
 
-For every fixed $d\ge3$ this is optimal under ETH by the lower bound of Grigorjew and Lampis
-\cite[Theorem~2, p.~18:7]{grigorjew2026dqbf}, and it removes the factor $\log k$ from the exponent of
+For every fixed $d\ge3$ and every $\eps>0$, under SH no algorithm decides this problem in time
+$2^{O(k^{d-1-\eps})}$ times a polynomial, by the exponent transfer theorem
+\cite[Theorem~3.1]{mit2026eth} applied to the reduction of Calabro, Impagliazzo and Paturi
+\cite[Corollary~1]{calabro2013exact} or to the one in the proof of Theorem~2 of Grigorjew and Lampis
+\cite[pp.~18:7--18:8]{grigorjew2026dqbf}, who state their lower bound under ETH. The theorem
+removes the factor $\log k$ from the exponent of
 their upper bound $k^{O_d(k^{d-1})}$ \cite[Theorem~3, p.~18:8]{grigorjew2026dqbf}, which concerns the
 prefix $\forall\exists$ and is stated in their introduction for $d\ge3$.
 
@@ -430,12 +469,12 @@ into a four-block formula with $O(m)$ existential variables, so that $k^{e}=O(M)
 
 \paragraph{Formal verification.}
 The main structural results and the single-tape machine bounds are formalised in Lean~4. The
-four-block lower bound is formalised conditional on the sparse form of ETH stated as Hypothesis
-(S). The derivation of (S) from ETH and the comparison with multi-tape machines are given in the
+four-block lower bound is formalised conditional on the sparse form of SH stated as Hypothesis
+(S'). The derivation of (S') from SH and the comparison with multi-tape machines are given in the
 text. The theorems on certificates, cores, the kernel, encodings, the four-block algorithm and the
 reduction, with the lemmas behind them, form three batches of the repository
 \cite{clarelab2026math}, and \cref{thm:twoblock-time,thm:rounds} with their proofs form a fourth.
-\Cref{cor:eth} and the other statements that this paper adds are proved in the repository of this
+\Cref{cor:sh} and the other statements that this paper adds are proved in the repository of this
 paper \cite{li2026math}, which imports these batches. Three lemmas of the written running-time
 analysis are replaced in the formal proofs by another route, and the remarks are not formalised.
 \Cref{sec:formal} describes both parts and records the differences in generality, representation
@@ -520,12 +559,14 @@ width-three statements as \texttt{prop\_outer\_cert}, \texttt{cor\_width\_three\
 \cref{cor:width-three-general} as \texttt{thm\_or\_order}, \texttt{rem\_projection},
 \texttt{cor\_or\_upper}, \texttt{cor\_width\_three\_upper\_sum} and \texttt{rem\_width\_three}, and
 \cref{cor:minimal-pair} as \texttt{cor\_minimal\_pair}. The file \texttt{P0001/Complexity.lean}
-proves \cref{cor:eth} as \texttt{cor\_eth}, a theorem about Mathlib \texttt{TM0} machines in the
-encoding of \cref{thm:algorithm}, with its proof in \texttt{P0001/ETH.lean}. Its statement
-\texttt{FourBlockETH} is in \texttt{P0001/Statements.lean}, together with \texttt{SparseETH}, which is
-Hypothesis (S), \texttt{LittleO}, which is the notation $o$ of \cref{def:sparse}, and
-\texttt{MinimalPair}. The implication from ETH to Hypothesis (S) and the extension to multi-tape
-machines, explained after \cref{def:sparse} and \cref{cor:eth}, are not formalised. The project
+proves \cref{cor:sh} as \texttt{cor\_sh}, a theorem about Mathlib \texttt{TM0} machines in the
+encoding of \cref{thm:algorithm}, with its proof \texttt{four\_block\_sh} in \texttt{P0001/SH.lean},
+which also contains the envelope \texttt{envelope} and the bounds \texttt{envelope\_power} and
+\texttt{power\_scale}. Its statement \texttt{FourBlockSH} is in \texttt{P0001/Statements.lean},
+together with \texttt{SparseSH}, which is Hypothesis (S'), \texttt{PowerBound}, which is the power
+bound $\mathrm{PB}_r$ used in \cref{def:sparse}, and \texttt{MinimalPair}. The derivation of Hypothesis
+(S') from SH and the extension to multi-tape machines, explained after \cref{def:sparse} and
+\cref{cor:sh}, are not formalised. The project
 \href{https://github.com/yifen9/math/tree/main/papers/P0001/lean-solvers}{\texttt{papers/P0001/lean-solvers}}
 requires only the batch \texttt{B0022}, and its file \texttt{P0001Solvers/Theorems.lean} derives
 \cref{thm:twoblock-time,thm:rounds} from it as \texttt{thm\_twoblock\_time} and \texttt{thm\_rounds}.
@@ -612,10 +653,11 @@ of the theorems use nothing more.
 \item Does the double-exponential lower bound of Grigorjew and Lampis extend to width~$3$, as they
 conjecture \cite[Section~5]{grigorjew2026dqbf}?
 \item What is the exact exponent of $k$ for $t\ge3$ rounds at fixed width? For one round it is
-$d-1$ for $d\ge3$ (\cref{thm:twoblock-time} and \cite[Theorem~2]{grigorjew2026dqbf}), and for two
-rounds it is $e=1+(d-1)(d-2)$ (\cref{thm:algorithm,cor:eth}). For $t$ rounds \cref{thm:rounds} gives
-the upper bound $d^t$, and \cref{cor:eth}, applied after padding with empty rounds, excludes
-$2^{o(k^{e})}$ for every $t\ge2$.
+$d-1$ for $d\ge3$ under SH (\cref{thm:twoblock-time}, \cite[Corollary~1]{calabro2013exact},
+\cite[proof of Theorem~2]{grigorjew2026dqbf} and \cite[Theorem~3.1]{mit2026eth}), and for two rounds it is $e=1+(d-1)(d-2)$ under SH
+(\cref{thm:algorithm,cor:sh}). For $t$ rounds \cref{thm:rounds} gives the upper bound $d^t$, and
+\cref{cor:sh}, applied after padding with empty rounds, excludes $2^{O(k^{e-\eps})}$ for every
+$t\ge2$ and every $\eps>0$.
 \item Is there a kernel for $t$ rounds with a number of clauses polynomial in $k$ of a degree that
 does not grow with $t$? For $d\ge3$ the lower bound of Dell and van Melkebeek
 \cite{dell2014satisfiability} excludes $O(k^{d-\eps})$ bits.

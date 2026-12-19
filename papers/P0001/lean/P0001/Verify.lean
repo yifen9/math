@@ -19,5 +19,5 @@ import P0001.Complexity
 #print axioms P0001.cor_or_upper
 #print axioms P0001.cor_width_three_upper_sum
 #print axioms P0001.rem_width_three
-#print axioms P0001.cor_eth
+#print axioms P0001.cor_sh
 #print axioms P0001.cor_minimal_pair
