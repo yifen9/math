@@ -14,6 +14,8 @@
   - Formalisation: [papers/P0006/lean](papers/P0006/lean), which imports batch B0017 of [clareLab/math](https://github.com/clareLab/math)
 - [P0007](papers/P0007) Hamming approximation of unique 3-SAT solutions at half the length with inverse square root advantage
   - Formalisation: [papers/P0007/lean](papers/P0007/lean), which imports batch B0016 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0007/lean-decoder](papers/P0007/lean-decoder), which imports batch B0003
+- [P0008](papers/P0008) 3-SAT under small-bias promises on the distribution of satisfying assignments
+  - Formalisation: [papers/P0008/lean](papers/P0008/lean), which imports batch B0004 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0008/lean-grouped](papers/P0008/lean-grouped), which imports batch B0024
 
 Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. `just lean <paper>` builds its Lean project (`just lean P0001 lean-solvers` for a second project of a paper): it first clones the required batches of clareLab/math at their pinned commit, since Lake does not fetch that SHA-256 repository by revision, and then runs `lake exe cache get` and `lake build`.
 

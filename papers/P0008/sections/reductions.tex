@@ -1,0 +1,200 @@
+\subsection{Front ends}
+
+\begin{lemma}[3-CNF front end]\label{lem:satfront}
+For every 3-CNF instance $H$ with $m$ clauses, the system $P_H$ has width $3$ and $m$ constraints,
+and $P_H$ is satisfiable if and only if $H$ is.
+\end{lemma}
+% Lean: bits3, satCSP_len, bits3_spec, satCSP_sat (B0004/Front.lean)
+
+\begin{proof}
+If $x$ satisfies the constraint $i$ through $u\in W_i$ with $u<8$, then some $t$ has
+$\theta_{i,t}=\dig_t(u)=x(v_{i,t})$. Conversely, if $x(v_{i,t})=\theta_{i,t}$, then the number
+$u=x(v_{i,0})+2x(v_{i,1})+4x(v_{i,2})<8$ has $\dig_t(u)=x(v_{i,t})$ for all $t$ and lies in $W_i$.
+\end{proof}
+
+\begin{lemma}[clique front end]\label{lem:cliquefront}
+For every simple graph $G$ on $[N]$ and every $k\in\NN$, the system $P_{G,k}$ has width $2l$ and
+$k^2$ constraints, and $P_{G,k}$ is satisfiable if and only if $G$ has a $k$-clique.
+\end{lemma}
+% Lean: cliqueCSP_len, testBit_pair, eq_of_low_bits, lt_bits, cliqueCSP_sat (B0004/Front.lean)
+
+\begin{proof}
+For $p<2^l$ the number $p+2^lp'$ has $\dig_t(p+2^lp')=\dig_t(p)$ for $t<l$ and
+$\dig_t(p+2^lp')=\dig_{t-l}(p')$ for $t\ge l$, and two numbers below $2^l$ with the same low $l$
+bits are equal. Suppose that $x$ satisfies $P_{G,k}$. For $s\in[k]$ the constraint $(s,s)$ has a
+witness $u+2^lu$ with $u\in[N]$ whose low bits are $x(s,0),\dots,x(s,l-1)$. Let $\mathrm{vx}(s)$ be
+this $u$, which $x$ determines because $u<N<2^l$. For $s\ne s'$ the witness $p+2^lp'$ of the
+constraint $(s,s')$ has $p$ and $p'$ adjacent, its low bits give $p=\mathrm{vx}(s)$, and its high
+bits give $p'=\mathrm{vx}(s')$. So $\mathrm{vx}(s)$ and $\mathrm{vx}(s')$ are adjacent for $s\ne
+s'$. As $G$ has no loops, $\mathrm{vx}$ is injective and its image is a $k$-clique. Conversely, if
+the vertices $u_0<\dots<u_{k-1}$ form a $k$-clique, put $x(s,t)=\dig_t(u_s)$. The word
+$u_s+2^lu_{s'}<2^{2l}$ has the bits prescribed by the scope of $(s,s')$, and it lies in $W_{s,s}$ if
+$s=s'$ and in $W_{s,s'}$ if $s\ne s'$.
+\end{proof}
+
+\begin{lemma}[three inequalities]\label{lem:ineq}
+The following hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Let $\varepsilon>0$ and $a\in\NN$ with $\varepsilon a\ge1$, and let $Y\ge1$, $Q$ and $M$ be
+reals with $Y^a\le Q$ and $1\le M\le YQ$. Then $1/Q\le M^{-1+\varepsilon}$.
+\item Let $\Delta>0$ be real and $a,m,e,M\in\NN$ with $\Delta a\ge2048$, $m\ge1$, $am\le e$ and
+$2^e\le M\le1024(m+1)2^e$. Then $2^{-e}\le\Delta\log_2(M+2)/M$.
+\item Let $f:\NN\to\NN$ be non-decreasing and $m,e,M,M^\ast\in\NN$ with $f(M^\ast)\ge1024(m+1)$
+and $M^\ast<2^e\le M\le1024(m+1)2^e$. Then $2^{-e}\le f(M)/M$.
+\end{enumerate}
+\end{lemma}
+% Lean: rpow_bound, log_bound, slow_bound (B0004/Theorems.lean)
+
+\begin{proof}
+For (i), the hypothesis $\varepsilon a\ge1$ forces $a\ge1$, and $Q\ge Y^a\ge1$. If
+$\varepsilon\ge1$, then $M^{-1+\varepsilon}\ge1\ge1/Q$. If $\varepsilon<1$, then
+$Y=(Y^a)^{1/a}\le Q^{1/a}\le Q^\varepsilon$, using $Q\ge1$ and $1/a\le\varepsilon$, and therefore
+$M^{1-\varepsilon}\le(YQ)^{1-\varepsilon}\le YQ^{1-\varepsilon}\le Q^\varepsilon Q^{1-\varepsilon}=Q$.
+Taking reciprocals gives the claim. For (ii), $M\ge1$ and $M+2\ge2^e$, so $\log_2(M+2)\ge e$. Then
+$M\le1024(m+1)2^e\le2048m\,2^e\le\Delta am\,2^e\le\Delta e\,2^e\le\Delta\log_2(M+2)\,2^e$, and we divide by
+$M2^e$. For (iii), $M\ge2^e>M^\ast$, so $f(M)\ge f(M^\ast)\ge1024(m+1)$ and $M\le1024(m+1)2^e\le
+f(M)2^e$.
+\end{proof}
+
+\subsection{Proofs of the hardness theorems for biases}
+
+\begin{proof}[Proof of \cref{thm:sat}]
+Let $a=\lceil1/\varepsilon\rceil+1$, so that $\varepsilon a\ge\varepsilon(1/\varepsilon+1)\ge1$. Let
+$H$ have $m$ clauses, let $e=e^{\mathrm{sat}}_a(m)$, $F=\Phi^{\mathrm{sat}}_a(H)$, $M=|F|$ and
+$Y=1024(m+1)$. By \cref{lem:satfront}, $P_H$ has width $3$ and $m$ constraints, and $2\cdot3\le e$.
+\Cref{prop:compiler} gives (i), and together with \cref{lem:satfront} it gives (ii). For (iii)
+suppose first that $m=0$. Then $\beta(F)=0\le M^{-1+\varepsilon}$, where $M\ge1$ by
+\cref{cor:compiler}. If $m\ge1$, put $Q=2^e$. By inequality \eqref{eq:log},
+$Y^a\le2^{a(\ilog Y+1)}\le2^e=Q$, and \cref{prop:compiler} gives $1\le Q\le M\le YQ$ and
+$\beta(F)\le1/Q$, so \cref{lem:ineq}(i) gives $\beta(F)\le M^{-1+\varepsilon}$. For (iv),
+since $Y\ge1$, the definition of $\ilog Y$ gives $2^{\ilog Y}\le Y$, so $2^{\ilog Y+1}\le2Y=2^{11}(m+1)$
+and
+$Q=2^6(2^{\ilog Y+1})^a\le2^{6+11a}(m+1)^a$ and $M\le2^{10}(m+1)Q\le2^{16+11a}(m+1)^{a+1}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:clique}]
+Let $a=\lceil2048/\Delta\rceil$, so that $\Delta a\ge2048$. Let $l=\ilog N+1$, $e=4l+ak^2$,
+$F=\Phi^{\mathrm{cl}}_a(G,k)$ and $M=|F|$. By \cref{lem:cliquefront}, $P_{G,k}$ has width $2l$, so
+that twice the width is at most $e$, and $k^2$ constraints. \Cref{prop:compiler} and
+\cref{lem:cliquefront} give (i) and (ii). For (iii) suppose first that $k=0$. Then $\beta(F)=0$, and
+the right-hand side is non-negative. If $k\ge1$, \cref{prop:compiler} gives $\beta(F)\le2^{-e}$ and
+$2^e\le M\le1024(k^2+1)2^e$, and \cref{lem:ineq}(ii) with $m=k^2$ concludes, since $ak^2\le e$. For
+(iv), inequality \eqref{eq:log} gives $2^{4l}=(2^{\ilog N+1})^4\le(2(N+1))^4=16(N+1)^4$, so
+$M\le1024(k^2+1)\cdot16(N+1)^4\cdot2^{ak^2}=2^{14+ak^2}(k^2+1)(N+1)^4$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:slow}]
+Since $f$ is unbounded, $M^\ast_k=f^-(1024(k^2+1))$ exists and $f(M^\ast_k)\ge1024(k^2+1)$. Put
+$h(k)=2^{14}(k^2+1)2^{\ilog{M^\ast_k}+1}$. Let $l=\ilog N+1$, $e=4l+\ilog{M^\ast_k}+1$, $F=\Phi^f(G,k)$ and
+$M=|F|$. Twice the width of $P_{G,k}$ is $4l\le e$, and (i) and (ii) follow as before. For (iii)
+suppose first that $k=0$. Then $\beta(F)=0\le f(M)/M$. If $k\ge1$, then
+$M^\ast_k<2^{\ilog{M^\ast_k}+1}\le2^e\le M\le1024(k^2+1)2^e$ and $\beta(F)\le2^{-e}$ by
+\cref{prop:compiler}, and \cref{lem:ineq}(iii) with $m=k^2$ and $M^\ast=M^\ast_k$ concludes. For (iv),
+$M\le1024(k^2+1)\cdot16(N+1)^4\cdot2^{\ilog{M^\ast_k}+1}=h(k)(N+1)^4$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:budget}]
+The system $P_{G,k}$ has width $w=2l$ and $m=k^2$ constraints by \cref{lem:cliquefront}, and
+$e=4l=2w$. \Cref{prop:compiler} and \cref{lem:cliquefront} give (i). By \cref{prop:compiler} and
+inequality \eqref{eq:log}, $M\le1024(k^2+1)2^{4l}\le1024(k^2+1)\cdot16(N+1)^4=2^{14}(k^2+1)(N+1)^4$.
+\Cref{cor:compiler} gives $M\ge1$ and $\beta(F)\le1024(k^2+1)/M$, hence $M\beta(F)\le1024(k^2+1)$.
+\Cref{prop:daexc} gives (iii), since $18m=18k^2$.
+\end{proof}
+
+\subsection{The grouped encoding}
+
+The following construction packs the clauses of a 3-CNF into few constraints of large width.
+
+\begin{proposition}[grouped encoding]\label{prop:grouped}
+Let $H=(n;c_1,\dots,c_m)$ be a 3-CNF instance, let $b\ge1$, and put $g=\lceil m/b\rceil$. Let
+$P^{\mathrm{grp}}_b(H)$ be the constraint system on the $n$ variables of $H$ with width $3g$ and $b$
+constraints in which constraint $i\in[b]$ has $g$ slots. Slot $r\in[g]$ holds the clause $c_{1+q}$
+with $q=(ig+r)\bmod m$, so that short groups are filled by cyclic repetition. The scope of
+constraint $i$ sends $3r+t$ to the variable $v_{1+q,t}$ of the $t$-th literal of that clause, and its
+allowed words are the $u<2^{3g}$ such that for every slot $r$ some $t\in[3]$ has
+$\dig_{3r+t}(u)=\theta_{1+q,t}$. Let $\Phi^{\mathrm{grp}}_b(H)=\Phi_{P^{\mathrm{grp}}_b(H),6g}$. Then
+$P^{\mathrm{grp}}_b(H)$ is satisfiable if and only if $H$ is, and the formula
+$F=\Phi^{\mathrm{grp}}_b(H)$, with $M=|F|$ clauses, has the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $F$ is an exact 3-CNF.
+\item The formula $F$ is satisfiable if and only if $H$ is satisfiable.
+\item Its bias satisfies $M\beta(F)\le1024(b+1)$.
+\item Its size satisfies $M\le1024(b+1)2^{6g}$.
+\end{enumerate}
+\end{proposition}
+% Lean: Statements.GroupedReduction, R0064 (B0024/Statements/Main.lean, B0024/Verify.lean), groupSize, groupClause, groupScope, groupWords, groupCSP, reduceGrouped (B0024/Statements/Main.lean), grouped, groupCSP_sat (B0024/Grouping.lean), prop_grouped, prop_grouped_system (P0008Grouped/Theorems.lean)
+
+\begin{proof}
+An assignment $x\in\bits^n$ satisfies constraint $i$ if and only if the word $u<2^{3g}$ with
+$\dig_t(u)=x(\kappa_i(t))$ for all $t$ is allowed, that is, if and only if $x$ satisfies the clauses
+in all slots of the group. Every slot holds a clause of $H$. Conversely, if $m\ge1$, every
+$q\in[m]$ is $ig+r$ with $i=\lfloor q/g\rfloor<b$, since $q<m\le bg$, and $r=q\bmod g$, so every clause
+of $H$ occupies some slot. Hence $P^{\mathrm{grp}}_b(H)$ is satisfiable if and only if $H$ is, and
+for $m=0$ both are trivially satisfiable. The width is $w=3g$ and $6g=2w$, so \cref{prop:compiler}
+gives (i), (ii) and (iv), and \cref{cor:compiler} gives $M\ge1$ and $\beta(F)\le1024(b+1)/M$, which is
+(iii).
+\end{proof}
+
+The hypothesis $b\ge1$ is needed, since for $b=0$ the system has no constraints and is satisfiable.
+
+\subsection{The vector system}
+
+Let $I=(d;\cc_0,\dots,\cc_{D-1};\tau)$ and $k\in\NN$, and put $\cc'_0=0$ and $\cc'_{p+1}=\cc_p$ for
+$p\in[D]$.
+
+\begin{lemma}[logical solutions of the vector system]\label{lem:vec}
+The system $\Vsys(I,k)$ has the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item For every $\lambda\in\LSol(\Vsys(I,k))$ some $A\in[D+1]^k$ has $\lambda(\sy{sel}_{\iota,p})=\ind{p=A_\iota}$
+and $\lambda(\sy{pre}_{\iota,p})=\ind{A_\iota\le p}$ for all $\iota$ and $p$, and
+$\sum_{\iota\in[k]}\cc'_{A_\iota}=\tau$. Conversely, for every $A\in[D+1]^k$ with
+$\sum_\iota\cc'_{A_\iota}=\tau$ the assignment $\lambda_A$ given by $\sy{one}\mapsto1$,
+$\sy{sel}_{\iota,p}\mapsto\ind{p=A_\iota}$ and $\sy{pre}_{\iota,p}\mapsto\ind{A_\iota\le p}$ lies in
+$\LSol(\Vsys(I,k))$.
+\item The set $\LSol(\Vsys(I,k))$ is non-empty if and only if $I\in\Yes(k)$.
+\item Under every $\lambda\in\LSol(\Vsys(I,k))$ exactly $k$ gates are active.
+\end{enumerate}
+\end{lemma}
+% Lean: tgtEq, xor_sel, cval, cval_zmod (B0004/VectorLogic.lean), tgt_xor, vencode, parity_group, sum_S, vencode_logOK, vencode_gateOK, vdecode_side, vec_logSol_iff, vec_active (B0004/VectorMain.lean)
+
+\begin{proof}
+For (i), the equation $(\sy{one};1)$ gives $\lambda(\sy{one})=1$. For fixed $\iota$ the chain
+equations, the equation $(\sy{pre}_{\iota,D},\sy{one};0)$ and the gates satisfy the hypotheses of
+\cref{lem:onehot} with $Q'=D+1$, which gives $A_\iota$. Then
+$\bigoplus_\iota\bigoplus_{p:\cc_p(i)=1}\lambda(\sy{sel}_{\iota,p+1})=\bigoplus_\iota\cc'_{A_\iota}(i)$,
+so the equation of the row $i$ reads $1\oplus\bigoplus_\iota\cc'_{A_\iota}(i)=\nb{\tau_i}$, that is,
+$\bigoplus_\iota\cc'_{A_\iota}(i)=\tau_i$. Conversely, the chain equations and gates hold for $\lambda_A$
+exactly as in the proof of \cref{lem:decode}, the equation $(\sy{pre}_{\iota,D},\sy{one};0)$ holds
+because $A_\iota\le D$, and the row equations hold by the computation just made.
+
+For (ii), let $\lambda\in\LSol(\Vsys(I,k))$, take $A$ from (i), and let $S$ be the set of $p\in[D]$
+for which the number of $\iota$ with $A_\iota=p+1$ is odd. Then
+$\tau=\sum_\iota\cc'_{A_\iota}=\sum_{p\in S}\cc_p$ in $\FF^d$, and every $p\in S$ equals
+$A_\iota-1$ for some $\iota$, so $|S|\le k$. Conversely, let $S=\{p_0<\dots<p_{|S|-1}\}$ with $|S|\le k$
+and $\sum_{p\in S}\cc_p=\tau$. Put $A_\iota=p_\iota+1$ for $\iota<|S|$ and $A_\iota=0$ for
+$\iota\ge|S|$. Then $\sum_\iota\cc'_{A_\iota}=\tau$, and $\lambda_A\in\LSol(\Vsys(I,k))$ by (i).
+
+For (iii), the gate with activator $\sy{sel}_{\iota,p}$ is active exactly when $p=A_\iota$, so
+exactly one gate is active for each $\iota$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:vector}]
+Part (i) follows from \cref{lem:daok} and \cref{lem:size}(i). For (ii), by \cref{lem:bsol}(ii) and
+\cref{lem:fibre}(i) the formula $\Psi(I,k)$ is satisfiable if and only if
+$\LSol(\Vsys(I,k))\ne\emptyset$, and \cref{lem:vec}(ii) concludes. For (iii), if an assignment $x$ of the base and
+phase variables satisfies $\Psi(I,k)$ and $y$ is its restriction to the base variables, then $y\in\BSol(\Vsys(I,k))$ and
+$\lambda_y\in\LSol(\Vsys(I,k))$ by \cref{lem:bsol} and \cref{lem:fibre}(i), and $x$ has exactly
+$6k$ exceptional clauses by \cref{lem:vec}(iii) and \cref{lem:excompile}. For (iv), a satisfying
+assignment can exist only if $I\in\Yes(k)$, by (ii). Conversely, if $I\in\Yes(k)$, then (ii) gives a
+model of $\Psi(I,k)$, any extension of it to the base and phase variables satisfies $\Psi(I,k)$, and
+it has exactly $6k$ exceptional clauses by (iii).
+
+For (v), there are $k(D+1)$ gates, each with $8+|\vec s_\gamma|\le9$. The equations have total
+length at most $1+k(3(D+1)+2)+d(1+kD)$, since the equation of a row has length at most $1+kD$. With
+\cref{lem:size}(ii),
+\[
+|\Psi(I,k)|\le12\bigl(1+k(3D+5)+d+dkD+9k(D+1)\bigr)+6k(D+1)=12+150kD+174k+12d+12dkD.
+\]
+Expanding $(k+1)(D+2)(d+1)=dkD+2dk+dD+2d+kD+2k+D+2$ and comparing coefficients gives
+$|\Psi(I,k)|\le256(k+1)(D+2)(d+1)$.
+\end{proof}

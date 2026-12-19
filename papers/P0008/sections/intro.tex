@@ -1,0 +1,438 @@
+Pairwise independent hashing over $\FF$ is a classical tool in the study of satisfiability, most
+prominently in the isolation lemma of Valiant and Vazirani. Adding a random number of random linear
+constraints over $\FF$ to a satisfiable CNF formula on $n$ variables leaves exactly one satisfying
+assignment with probability at least $1/(4n)$ \cite[p.~87 and Theorem~2.4, p.~89]{ValiantVazirani1986},
+the constraints can be expressed by a CNF formula of polynomial size with auxiliary variables whose
+models correspond bijectively to the solutions \cite[Lemma~2.1, p.~88]{ValiantVazirani1986}, and the
+argument rests on universal hashing \cite{CarterWegman1979} \cite[p.~87]{ValiantVazirani1986}. For
+NP-complete problems, search reduces to decision by self-reducibility
+\cite[Section~1]{BellareGoldwasser1994}. The search procedure of this paper uses no oracle for
+satisfiability, only one that solves affine systems over $\FF$, and pairwise independence enters as
+a hypothesis on a distribution supported on the satisfying assignments of a given formula.
+
+We work with \emph{exact 3-CNFs}, CNF formulas in which every clause consists of exactly three
+literals on three distinct variables. These are the E3-CNF formulas of H{\aa}stad
+\cite[Definition~2.3, p.~804]{Hastad2001} with distinct variables in each clause. The name refers to
+the shape of the clauses, and the problem is ordinary satisfiability, where a clause is satisfied
+when at least one of its literals is true. It should not be confused with exact satisfiability,
+where exactly one literal of every clause must be true
+\cite{DahllofJonssonBeigel2004,ByskovMadsenSkjernaa2005}. A clause of an exact 3-CNF is satisfied by
+an assignment if and only if one, two or three of its literals are true. The assignments with an
+odd number of true literals form the solution set of one affine equation, and every solution of
+this equation satisfies the clause, a fact behind H{\aa}stad's encoding of parity equations by
+clauses \cite[proof of Theorem~6.1, p.~831]{Hastad2001}. The remaining satisfying patterns, with
+exactly two true literals, form after negation of all literals the one-in-three relation, whose
+satisfiability problem Schaefer proved NP-complete \cite[pp.~217--218]{Schaefer1978}. We call a
+clause with exactly two true literals \emph{exceptional}.
+
+Suppose that the models of an exact 3-CNF carry a distribution in which every variable is unbiased
+and every two variables are independent. For a single clause, the probability of exactly two true
+literals is then determined by the single and pairwise moments of its three variables, and it is
+zero. Our first theorem makes this robust. Small single and pairwise biases force a model with few
+exceptional clauses, and an algebraic search procedure finds a model by guessing the exceptional
+clauses and solving one affine system for each guess. The other theorems give the limits. For every
+computable non-decreasing unbounded function $f$, a polynomial-time algorithm under the promise
+$\beta(F)\le f(M)/M$ would imply FPT${}={}$W[1].
+
+\subsection{Main results}
+
+The definitions are given in \cref{sec:defs}. For a CNF formula $F$ we write $\vars(F)$ for its set
+of variables and $\Models(F)\subseteq\bits^{\vars(F)}$ for its set of models. A \emph{law} on the
+models of $F$ is a probability distribution $\mu$ on $\bits^{\vars(F)}$ supported on $\Models(F)$,
+and its bias $\beta(\mu)$ is the largest absolute value of a single moment $\Ex_\mu[(-1)^{x_i}]$ or
+of a pairwise moment $\Ex_\mu[(-1)^{x_i\oplus x_j}]$ with $i\ne j$ (\cref{def:law}). The bias
+$\beta(F)$ of $F$ is the bias of the uniform distribution on $\Models(F)$ if $F$ is satisfiable, and
+$0$ if $F$ is unsatisfiable (\cref{def:bias}). An oracle for affine systems on a set $V$ is an
+arbitrary map that assigns to every finite system of affine equations over $\FF$ on $V$ an
+assignment or the symbol $\bot$, and it is admissible if it returns a solution of every solvable
+system (\cref{def:oracle}). For $K\in\NN$ the procedure $\Alg_K$ evaluates the oracle on one affine
+system $\SysT(F,T)$ for each candidate $T\in\Cand_K(F)$, a set of at most $K$ clauses each paired
+with one of its literals, and it outputs the set $\Out_K(F,O)$ of oracle answers, restricted to
+$\vars(F)$, that satisfy $F$ (\cref{def:alg}). The empty formula, with $M=0$, is an exact 3-CNF; it
+is satisfiable and has bias $0$. Bias bounds such as $M^{-1+\varepsilon}$ are applied only for
+$M\ge1$, and all reductions below produce formulas with at least one clause.
+
+\begin{theorem}[search at bias $C/M$]\label{thm:search}
+Let $V$ be a set, let $F$ be a CNF formula over $V$ with $M$ clauses, let $C\in\NN$, and let $O$
+be an oracle for affine systems on $V$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every element of $\Out_{3C}(F,O)$ is a model of $F$.
+\item If $F$ is an exact 3-CNF, then
+\[
+|\Cand_{3C}(F)|\le\sum_{j=0}^{3C}\binom{3M}{j}.
+\]
+If moreover $F$ admits a law with
+biases at most $C/M$, read as $0$ when $M=0$, and $O$ is admissible, then
+$\Out_{3C}(F,O)\ne\emptyset$.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.SmallBiasSearch, R0015 (B0004/Statements/Algorithm.lean, B0004/Verify.lean), smallBiasSearch (B0004/AlgorithmA.lean), thm_search (P0008/Theorems.lean)
+
+The procedure evaluates the oracle once per candidate, so (ii) bounds the number of oracle calls.
+The formal statement bounds the number of candidates, and the identification with oracle calls rests
+on this description of the procedure. The exact number of candidates is
+$\sum_{j\le\min(3C,M)}\binom Mj3^j$ (\cref{prop:calls}). For a
+real constant $\Delta\ge0$ in place of $C$ the same holds with $3C$ replaced by
+$\lfloor3\Delta\rfloor$ (\cref{cor:real}), and the procedure finds a model of every exact 3-CNF
+that has a model with at most $K$ exceptional clauses (\cref{lem:complete}). Part (i) holds for
+every oracle, so the procedure never outputs a non-model. With Gaussian elimination as the oracle
+and a direct enumeration of the candidates, the procedure runs in time $(M+1)^{O(C+1)}$
+(\cref{rem:time}). By \cref{rem:uniform}, a satisfiable formula $F$ admits the law with biases at
+most $\beta(F)$ given by the uniform distribution on its models, so the theorem applies whenever
+$M\beta(F)\le C$.
+
+The hardness results start from three source problems. A 3-CNF instance $H$ is a list of $m$
+clauses of three literals over $n$ variables, with repetitions allowed (\cref{def:sat3}). A simple
+graph $G$ on $[N]$ has a $k$-clique if some set of exactly $k$ of its vertices consists of pairwise
+adjacent vertices. An instance $I=(d;\cc_0,\dots,\cc_{D-1};\tau)$ of binary Vector-Sum consists of
+columns and a target in $\FF^d$, and for $k\in\NN$ we write $I\in\Yes(k)$ if the target is the sum
+of at most $k$ columns (\cref{def:problems}). The maps $\Phi^{\mathrm{sat}}_a$,
+$\Phi^{\mathrm{cl}}_a$, $\Phi^f$ and $\Psi$ of the following theorems are the explicit
+constructions of \cref{def:frontends}.
+
+\begin{theorem}[3-SAT at bias $M^{-1+\varepsilon}$]\label{thm:sat}
+For every real $\varepsilon>0$ there is $a\in\NN$ such that for every 3-CNF instance $H$ with $m$
+clauses the formula $F=\Phi^{\mathrm{sat}}_a(H)$, with $M=|F|$ clauses, has the following
+properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $F$ is an exact 3-CNF.
+\item The formula $F$ is satisfiable if and only if $H$ is satisfiable.
+\item Its bias satisfies $\beta(F)\le M^{-1+\varepsilon}$.
+\item Its size satisfies $M\le2^{16+11a}(m+1)^{a+1}$.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.SmallBiasHardness, R0012 (B0004/Statements/Main.lean, B0004/Verify.lean), smallBiasHardness (B0004/Theorems.lean), thm_sat (P0008/Theorems.lean)
+
+\begin{theorem}[$k$-Clique at bias $\Delta\log_2(M+2)/M$]\label{thm:clique}
+For every real $\Delta>0$ there is $a\in\NN$ such that for every $N\in\NN$, every simple graph $G$
+on $[N]$ and every $k\in\NN$ the formula $F=\Phi^{\mathrm{cl}}_a(G,k)$, with $M=|F|$ clauses, has
+the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $F$ is an exact 3-CNF.
+\item The formula $F$ is satisfiable if and only if $G$ has a $k$-clique.
+\item Its bias satisfies $\beta(F)\le\Delta\log_2(M+2)/M$.
+\item Its size satisfies $M\le2^{14+ak^2}(k^2+1)(N+1)^4$.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.CliqueToLogBias, R0013 (B0004/Statements/Main.lean, B0004/Verify.lean), cliqueToLogBias (B0004/Theorems.lean), thm_clique (P0008/Theorems.lean)
+
+\begin{theorem}[$k$-Clique at bias $f(M)/M$]\label{thm:slow}
+Let $f:\NN\to\NN$ be non-decreasing and unbounded. There is a function $h:\NN\to\NN$ such that for
+every $N\in\NN$, every simple graph $G$ on $[N]$ and every $k\in\NN$ the formula $F=\Phi^f(G,k)$,
+with $M=|F|$ clauses, has the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $F$ is an exact 3-CNF.
+\item The formula $F$ is satisfiable if and only if $G$ has a $k$-clique.
+\item Its bias satisfies $\beta(F)\le f(M)/M$.
+\item Its size satisfies $M\le h(k)(N+1)^4$.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.CliqueToSlowBias, R0014 (B0004/Statements/Main.lean, B0004/Verify.lean), cliqueToSlowBias (B0004/Theorems.lean), thm_slow (P0008/Theorems.lean)
+
+The proofs supply $a=\lceil1/\varepsilon\rceil+1$ in \cref{thm:sat}, $a=\lceil2048/\Delta\rceil$ in
+\cref{thm:clique}, and $h(k)=2^{14}(k^2+1)2^{\ilog{M^\ast_k}+1}$ in \cref{thm:slow}, where
+$M^\ast_k$ is the least natural number at which $f$ takes a value at least $1024(k^2+1)$. The Lean
+statements quantify $a$ and $h$ existentially. In all three theorems the bound on $\beta(F)$
+restricts satisfiable formulas only, since unsatisfiable formulas have bias $0$ by definition. For
+satisfiable $F$ it bounds the single and pairwise biases of the uniform distribution on
+$\Models(F)$, so the formulas of \cref{thm:sat,thm:clique,thm:slow} satisfy the hypothesis of
+\cref{cor:real} with the real constant $M^\varepsilon$, $\Delta\log_2(M+2)$ and $f(M)$
+respectively. Hence $\Alg_K$ with $K=\lfloor3M^\varepsilon\rfloor$, $\lfloor3\Delta\log_2(M+2)\rfloor$
+and $3f(M)$ finds a model of every satisfiable one.
+
+The last theorem concerns exceptional clauses directly. For an assignment $x$ defined on a set
+containing the variables of a formula $F$, the number $\exc_F(x)$ counts the clauses of $F$ with
+exactly two true literals under $x$ (\cref{def:exc}).
+
+\begin{theorem}[binary Vector-Sum with $6k$ exceptional clauses]\label{thm:vector}
+For every instance $I=(d;\cc_0,\dots,\cc_{D-1};\tau)$ of binary Vector-Sum and every $k\in\NN$ the
+formula $F=\Psi(I,k)$ has the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $F$ is an exact 3-CNF.
+\item The formula $F$ is satisfiable if and only if $I\in\Yes(k)$.
+\item Every assignment of the base and phase variables of $\Vsys(I,k)$ that satisfies $F$ has
+exactly $6k$ exceptional clauses.
+\item Some assignment of these variables satisfies $F$ and has at most $6k$ exceptional clauses if
+and only if $I\in\Yes(k)$.
+\item Its size satisfies $|F|\le256(k+1)(D+2)(d+1)$.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.VectorToSparse, R0016 (B0004/Statements/Vector.lean, B0004/Verify.lean), vectorToSparse (B0004/VectorFinal.lean), thm_vector (P0008/Theorems.lean)
+
+The base and phase variables of a compiled system are defined in \cref{def:compile}. The number of
+exceptional clauses depends only on the values on $\vars(F)$. The theorem says nothing about the
+biases of $F$.
+
+The formal statements of \cref{thm:sat,thm:clique,thm:slow,thm:vector} are about the explicit maps
+\texttt{reduceSAT}, \texttt{reduceClique}, \texttt{reduceSlow} and \texttt{reduceVec} defined in
+the statement files of the batch, and only $a$ and $h$ are existentially quantified. They make no
+claim about running time. \Cref{lem:time} supplies the running times, and \cref{sec:complexity}
+derives the complexity consequences from the theorems together with this lemma.
+
+For the complexity statements we use promise problems (\cref{def:promise}). For a budget $C\in\NN$
+supplied with the formula, the NO instances are the pairs $(F,C)$ with $F$ an unsatisfiable exact
+3-CNF. The YES instances are the pairs with $F$ satisfiable and $M\beta(F)\le C$ in the
+\emph{uniform} version, and the pairs for which $F$ admits a law $\mu$ with $M\beta(\mu)\le C$ in the
+\emph{law} version. Every YES instance of the uniform version is one of the law version
+(\cref{rem:uniform}). The search procedure solves both promise problems. It does not decide
+membership in either set of YES instances, which would require the biases of the input.
+
+\begin{theorem}[the bias budget as a parameter]\label{thm:budget}
+Both versions of the budget promise problem, parameterised by $C$, lie in XP and are W[1]-hard
+under fpt-reductions. Consequently, an algorithm that solves either version in time $g(C)M^{O(1)}$
+for a computable $g$ would give FPT${}={}$W[1].
+\end{theorem}
+
+\Cref{thm:budget} rests on \cref{thm:search}, on the following corollary of the compiler, which
+is formalised, and on the construction-time \cref{lem:time}, which is not. The clique map with
+$a=0$ already produces formulas whose budget depends on $k$ only.
+
+\begin{corollary}[budget of the clique map]\label{cor:budget}
+For every $N\in\NN$, every simple graph $G$ on $[N]$ and every $k\in\NN$ the formula
+$F=\Phi^{\mathrm{cl}}_0(G,k)=\Phi_{P_{G,k},4l}$ with $l=\ilog N+1$, which is the clique map of
+\cref{thm:clique} at $a=0$, has the following properties, where $M=|F|$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $F$ is an exact 3-CNF, and it is satisfiable if and only if $G$ has a clique with
+exactly $k$ vertices.
+\item Its size satisfies $M\le2^{14}(k^2+1)(N+1)^4$, and its bias satisfies
+$M\beta(F)\le1024(k^2+1)$.
+\item Every assignment of the base and phase variables of $\DA(P_{G,k},4l)$ that satisfies $F$ has
+exactly $18k^2$ exceptional clauses.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_budget (P0008/Budget.lean)
+
+The same compiler gives lower bounds under the exponential time hypothesis. The grouped encoding of
+\cref{prop:grouped} packs an $m$-clause 3-CNF into $b$ constraints of width $3\lceil m/b\rceil$,
+which yields a budget of $1024(b+1)$ and a size of $1024(b+1)2^{6\lceil m/b\rceil}$. Under the
+hypothesis, no algorithm solves the budget promise problem in time $g(C)M^{o(C)}$ for a computable
+$g$ (\cref{cor:eth-budget}), and for every fixed $\Delta>0$ no algorithm solves the promise problem
+with $M\beta(F)\le\Delta\log_2(M+2)$ in time $2^{o((\log M)^2)}$ (\cref{cor:eth-log}).
+
+\subsection{What the theorems show}
+
+The relevant quantity is the budget $M\beta(F)$, the bias measured in units of $1/M$. Bounded
+values of $M\beta(F)$ give polynomial-time slices, since \cref{thm:search} finds a model with
+$(M+1)^{O(C+1)}$ work (\cref{rem:time}). When the bound is supplied as a parameter, the problem is
+W[1]-hard (\cref{thm:budget}), and under the exponential time hypothesis the linear dependence on
+$C$ in the exponent cannot be improved to $o(C)$ (\cref{cor:eth-budget}). For every computable
+non-decreasing unbounded allowance $f(M)$, polynomial-time solvability under the promise
+$M\beta(F)\le f(M)$ would collapse FPT and W[1] (\cref{cor:hard}).
+
+At budget $\Delta\log_2(M+2)$ the procedure decides satisfiability in quasi-polynomial time
+(\cref{rem:time}). The promise problem at this budget is therefore not NP-hard under polynomial-time
+many-one reductions unless NP is contained in quasi-polynomial time, and under the exponential time
+hypothesis the exponent $(\log M)^2$ is optimal (\cref{cor:eth-log}). At budget $M^\varepsilon$ the
+procedure takes time $2^{O(M^\varepsilon\log M)}$, and the problem is NP-hard by \cref{thm:sat}
+(\cref{cor:hard}). For fixed rational $\varepsilon\in(0,1)$, composing a polynomial-time reduction
+from 3-SAT to this promise problem with the procedure shows that, under the exponential time
+hypothesis, no such reduction has output size $M=O(m^{1/\varepsilon-\delta})$ on all instances with
+$m$ clauses for a fixed $\delta>0$, since the composition would decide 3-SAT in time
+$2^{O(m^{1-\varepsilon\delta}\log m)}$ \cite[Theorem~14.4, p.~471]{CyganEtAl2015}. The size bound
+of \cref{thm:sat} has degree $a+1$ with $(a+1)\varepsilon\ge1+2\varepsilon$, in accordance with
+this.
+
+The search procedure relies on its promise. On a satisfiable formula that violates it the procedure
+may return nothing, although by \cref{thm:search}(i) it never returns a non-model. The questions
+that remain open are stated in \cref{sec:open}.
+
+\subsection{Relation to earlier work}\label{sec:related}
+
+\paragraph{Pairwise independent distributions on satisfying assignments.}
+The predicate $x_1\vee x_2\vee x_3$ supports a balanced pairwise independent distribution, the
+uniform distribution on the assignments with an odd number of true literals. The predicate is
+approximation resistant \cite[Theorem~6.1]{Hastad2001}, and by the theorem of Austrin and Mossel
+every predicate that supports such a distribution is approximation resistant under the unique games
+conjecture \cite[Theorem~1.1]{AustrinMossel2009}. Chan proved NP-hardness of approximation without
+that conjecture for constraints given by balanced pairwise independent subgroups
+\cite[Theorem~1.1]{Chan2016}. Austrin and H{\aa}stad showed that, under the unique games
+conjecture, a predicate is useless, in the sense that even on almost satisfiable instances no
+algorithm beats a random assignment for any other predicate of its choice, exactly when its
+satisfying assignments support a balanced pairwise independent distribution
+\cite{AustrinHastad2013}. These results concern a predicate, that is, the class of all formulas
+built from it, while our hypothesis concerns the model set of a given formula. Austrin and
+H{\aa}stad also characterise the sets that support a pairwise or higher independent distribution
+with given marginals by convex hulls and by low-degree polynomials \cite[Theorem~3.2,
+p.~10]{AustrinHastad2011}. For the set $\Models(F)$, independence on pairs and uniform marginals
+this is the case $C=0$ of the hypothesis of \cref{thm:search}. In the terminology of Alon,
+Goldreich, H{\aa}stad and Peralta our hypothesis says that a law on the models is $C/M$-biased with
+respect to linear tests of size at most $2$ \cite[Definition~3]{AlonGoldreichHastadPeralta1992},
+which is much weaker than the small-bias property of Naor and Naor \cite{NaorNaor1993}.
+
+Unbiased single marginals alone do not help. Not-all-equal satisfiability on three literals is
+NP-complete by Schaefer's theorem \cite[Theorem~2.1]{Schaefer1978}, and its model sets are closed
+under complementing all variables, so the uniform distribution on the models of every instance
+has all single biases $0$. Each constraint expands into two complementary clauses with the same
+model set, and a repeated variable inside a constraint is removed by the identity
+$x\ne y\Leftrightarrow\mathrm{NAE}(x,y,z)\wedge\mathrm{NAE}(x,y,\neg z)$ with a fresh $z$. The
+pairwise moments of these formulas are not controlled, and \cref{lem:expect} needs them. The
+hypothesis must also speak about genuine distributions on genuine models. Locally consistent
+balanced pairwise independent distributions exist even on unsatisfiable random 3-CNFs
+\cite[Claim~4.2 and the proof of Theorem~4.3]{BenabbasGeorgiouMagenTulsiani2012}, see also
+\cite[Theorem~12]{Schoenebeck2008} and \cite{Tulsiani2009}, so relaxations of this kind cannot
+distinguish formulas that satisfy the hypothesis from unsatisfiable ones. In probabilistic
+satisfiability one asks whether given probabilities of clauses are consistent with a common
+distribution \cite{GeorgakopoulosKavvadiasPapadimitriou1988}. Here such a distribution is assumed
+to exist, and an ordinary satisfying assignment is sought.
+
+\paragraph{Robust satisfiability.}
+The closest earlier line concerns formulas in which partial assignments extend to models. Gottlob
+constructs formulas in which every assignment to a bounded number of variables extends to a
+solution, and uses them to show that minimal constraint networks cannot be computed in polynomial time
+unless P${}={}$NP
+\cite{Gottlob2012}. Ham and Jackson prove that it is NP-complete to distinguish unsatisfiable
+instances of 3-SAT from instances in which every assignment to two variables extends to a model
+(\cite[Remark~31 and Theorem~32]{HamJackson2017} in the numbering of the arXiv version). Our
+promise implies this extension property whenever $\beta(\mu)<1/3$, since every assignment to two
+variables $x_i,x_j$ has probability
+$\bigl(1\pm\Ex_\mu[\sigma(x_i)]\pm\Ex_\mu[\sigma(x_j)]\pm\Ex_\mu[\sigma(x_i)\sigma(x_j)]\bigr)/4
+\ge(1-3\beta(\mu))/4$ under $\mu$, with the signs determined by the assignment. The present promise
+replaces the qualitative extension property by quantitative control under one common
+distribution, and at budget $C$ it makes the problem polynomial.
+
+\paragraph{Promise satisfiability.}
+In a promise constraint satisfaction problem, as set up by Brakensiek and Guruswami
+\cite{BrakensiekGuruswami2018}, an instance is promised to be satisfiable for a stronger predicate,
+and an assignment that satisfies a weaker predicate is sought. In the problems of Austrin,
+Guruswami and H{\aa}stad a formula is promised to have an assignment that satisfies a stronger
+condition on every clause, and a satisfying assignment is sought \cite{AustrinGuruswamiHastad2017}.
+Austrin, H{\aa}stad and Martinsson call such problems Promise-SAT, where a $k$-CNF is promised to
+have a satisfying assignment whose literal values on every clause lie in a stronger predicate $A$.
+They show that Promise-SAT with the relaxation to ordinary satisfiability is tractable when some
+non-empty parity of the literal values is constantly one on $A$, and their criterion for
+promise-usefulness allows either constant after a change of the relaxation (Lemma~4.4 and
+Theorem~4.12 in the arXiv version of \cite{AustrinHastadMartinsson2025}, where the lemmas of
+Section~4.2 are described as folklore). For the direct relaxation the constant must be one. The
+predicate $A=\{(a,a,b,c):a\vee b\vee c\}$ has a constant even parity on its first two coordinates,
+and duplicating the first literal of every clause of a 3-CNF gives an NP-hard instance of the
+corresponding Promise-SAT problem. In all these problems the promise concerns each clause
+separately. A law with zero biases forces every clause to have an odd number of true literals in
+every model of its support (\cref{lem:expect}). The resulting affine search problem is classical and
+is covered by the odd-parity criterion for Promise-SAT. The parity equations of all clauses form an
+affine system that this model solves, and every solution satisfies every clause, so one Gaussian
+elimination finds a model, as in the affine case of Schaefer's theorem \cite[Theorem~2.1 and
+p.~218]{Schaefer1978}. The existence of a model in which every clause has an odd number of true
+literals is a weaker promise. The formula $(x\vee y\vee z)\wedge(x\vee y\vee w)$ has such models,
+but every one of them has $z=w$, so a law supported on them has pairwise bias $1$ on $z$ and $w$, and
+no law with zero biases exists. For $C\ge1$ our hypothesis is a promise on the whole distribution of
+the models. It implies a promise of the odd-parity kind for all but at most $3C$ clauses, whose
+exceptions the procedure enumerates, and the quantitative bound $3M\beta(\mu)$ on the expected
+number of exceptions is the elementary observation behind \cref{thm:search}.
+
+\paragraph{Affine formulas with few exceptions.}
+Enumerating a bounded set of exceptional constraints and solving the rest by Gaussian elimination
+places minimum-violation problems over $\FF$ in XP. Satisfying all but at most $K$ equations of a
+system over $\FF$ with exactly three variables per equation is W[1]-hard, even when every variable
+occurs in exactly three equations \cite[Theorem~1]{CrowstonGutinJonesYeo2013}, as is the
+corresponding problem for systems whose equations have at most $r$ variables, for every $r\ge3$,
+over every group with at least two elements
+\cite[Theorem~44]{DabrowskiJonssonOrdyniakOsipovWahlstrom2025}. The dichotomy of Kim, Kratsch,
+Pilipczuk and Wahlstr\"om classifies Boolean constraint languages by the parameterised complexity of
+deleting few constraints, and it allows mandatory constraints
+\cite[Theorem~1.1]{KimKratschPilipczukWahlstrom2025}. Deciding whether an exact 3-CNF has a model
+with at most $K$ exceptional clauses is a restricted problem of this kind, with a mandatory clause
+and a soft parity constraint on the same three literals, and the general dichotomy does not
+immediately settle such a restricted family. Its W[1]-hardness follows from the theorem of
+Crowston et al.\ by a short argument. Give every equation $\ell_i$ an error bit $s_i$, impose the
+affine equations $\ell_i\oplus s_i$ by exception-free parity clauses with auxiliary variables, and
+add the clause $s_i\vee u\vee\neg v$, where $u=v$ is enforced affinely. This clause is always
+satisfied, and it is exceptional exactly when $s_i=1$. \Cref{thm:vector} adds that NO instances are
+mapped to unsatisfiable formulas and that every model has the same number $6k$ of exceptional
+clauses. Eriksson et al.\ decide quantified formulas consisting of clauses and affine equations in
+time $O^*(2^K)$ when a clause-cover backdoor to affine formulas is given whose clauses contain $K$
+variables in total \cite[Theorem~4.4]{ErikssonEtAl2026}. In \cref{thm:search} the deletion set is
+unknown, and its size is bounded through the biases.
+
+\paragraph{Parameterised sources.}
+The problem $k$-Clique, which asks for a clique of exactly $k$ vertices, is W[1]-complete
+\cite{DowneyFellows1995} \cite[Theorem~13.25]{CyganEtAl2015}, and under the exponential time
+hypothesis it has no algorithm with running time $g(k)N^{o(k)}$ \cite{ChenHuangKanjXia2006}
+\cite[Theorem~14.21, p.~485]{CyganEtAl2015}. Binary Vector-Sum with solution weight at most $k$,
+parameterised by $k$, is the maximum-likelihood decoding problem, which Downey, Fellows, Vardy and
+Whittle proved W[1]-hard \cite{DowneyFellowsVardyWhittle1999}. Bhattacharyya, Gadekar, Ghoshal and
+Saket state it in this form, asking for a solution with at most $k$ non-zero coordinates
+\cite[Definition~1, p.~11:2]{BhattacharyyaGadekarGhoshalSaket2016}, and proved W[1]-hardness with
+$O(k\log n)$ rows by a reduction from $k$-Clique \cite[Theorem~5,
+p.~11:4]{BhattacharyyaGadekarGhoshalSaket2016}. Li, Lin and Liu show that under the exponential
+time hypothesis maximum-likelihood decoding over a fixed field has no algorithm with running time
+$n^{o(k)}$ \cite[Theorem~23, p.~107:15]{LiLinLiu2024}. Their YES instances have exactly $k$ columns
+summing to the target and their NO instances have no set of at most $k$ such columns, so the bound
+applies to binary Vector-Sum with solution weight at most $k$. Parameterised reductions require
+running time $g(k)|x|^{O(1)}$ for a computable $g$ \cite[Definition~13.1, p.~424]{CyganEtAl2015},
+which is why \cref{lem:time} states the running times.
+
+\paragraph{Encodings.}
+Unary selectors with prefix indicators are the sequential counters of Sinz \cite{Sinz2005}, and
+long parity constraints split into short ones with auxiliary variables are standard in the
+encoding of parity constraints into clauses \cite{GwynneKullmann2014}. What is distinctive here is
+the interleaving of three copies in every ring, the guarded $3\times3$ arrays and the
+double-address construction, which together control the moments of the auxiliary variables
+themselves.
+
+\paragraph{What is new.}
+Each ingredient of \cref{thm:search} is elementary or standard. The parity property of clauses goes
+back to H{\aa}stad's encoding, the affine search at $C=0$ is folklore and is covered by the
+odd-parity criterion of Austrin, H{\aa}stad and Martinsson, and the enumeration of exceptions is the
+natural XP approach. The new step is that biases at most $C/M$ force a model with at most $3C$
+exceptional clauses (\cref{lem:sparsemodel}), which turns the bias promise into a bound on the
+number of oracle calls. We found no published hardness or easiness result for a promise on the
+pairwise statistics of the whole solution distribution. \Cref{thm:sat,thm:clique,thm:slow},
+\cref{thm:budget} and \cref{cor:eth-budget,cor:eth-log} are such results. The hardness of the
+source problem of \cref{thm:vector} is due to Downey, Fellows, Vardy and Whittle, and the reduction
+is routine. \Cref{thm:vector} adds the exact count of $6k$ exceptional clauses in every model.
+
+\subsection{The proofs}
+
+\paragraph{Search.}
+Let a clause be satisfied, and let $\omega_i=1$ if its $i$-th literal is true and $\omega_i=-1$
+otherwise. Twice the indicator of exactly two true literals equals
+$\omega_1+\omega_2+\omega_3-\omega_1\omega_2-\omega_1\omega_3-\omega_2\omega_3$
+(\cref{lem:identity}). Taking expectations under a law on the models bounds the probability that a
+clause is exceptional by three times the bias (\cref{lem:expect}), so the expected number of
+exceptional clauses is at most $3M\beta(\mu)\le3C$, and some model has at most $3C$
+(\cref{lem:sparsemodel}). The candidate that lists these clauses with their false literals yields a
+solvable affine system, and every solution of it satisfies $F$ (\cref{lem:complete}).
+
+\paragraph{The compiler.}
+All hardness results come from one compiler. A parity-gate system consists of parity equations over
+symbols and of gates, each of which requires the parity of a list of symbols to vanish when its
+activator is true (\cref{def:system}). Every symbol receives three copies, whose parity is its value.
+Each equation becomes a ring of parity clauses with phase variables, written with the four-clause
+encoding of H{\aa}stad, and each gate becomes a $3\times3$ array of gate bits with parity rings for
+its rows and its last column and two clauses for each row (\cref{def:compile}). The models
+correspond to pairs of a solution on the base variables and a choice of phase constants, and the
+solutions on the base variables lie over the logical solutions with fibres of known size
+(\cref{lem:bsol,lem:fibre}). Copy and gate involutions control moments on base variables.
+Independent phase flips cancel single-phase and cross-ring moments. A pair of phases on the same ring
+reduces to an interval character, whose absolute expectation is bounded by the activation
+probability of a gate or vanishes by a copy flip. The bias of the compiled formula is therefore at
+most the largest probability that a gate is active (\cref{prop:moments,lem:bridge}). The rows of an active gate are $(0,0,1)$ or
+$(1,1,1)$, and these give exactly six exceptional clauses, while every other clause has one or three
+true literals (\cref{lem:excompile}).
+
+\paragraph{The double-address system.}
+A constraint system with $m$ constraints of width $w$ is encoded by giving each constraint two
+addresses in $[2^e]$, written in unary with prefix indicators, whose labels modulo $2^w$ combine by
+exclusive or into an allowed word that agrees with the assignment (\cref{def:da}). For $e\ge w$, and
+when a valid pair exists, each address is uniformly distributed on $[2^e]$, so every gate is active with probability $2^{-e}$ and
+the bias is at most $2^{-e}$, and for $e\ge2w$ the formula has at most $1024(m+1)2^e$ clauses
+(\cref{prop:compiler}). Every model has exactly $18m$ exceptional clauses (\cref{prop:daexc}). The
+theorems follow by choosing $e$. \Cref{thm:sat} takes $e$ of order $a\log_2 m$ for 3-CNF, and
+\cref{thm:clique,thm:slow} take $e=4l+ak^2$ or $e=4l+\ilog{M^\ast_k}+1$ for a constraint system that
+checks a $k$-clique with $k^2$ constraints on vertex names of $l=\ilog N+1$ bits.
+\Cref{thm:vector} uses a direct system with one unary selector of a column, or of none, for each of
+$k$ slots, and with exactly $k$ active gates in every logical solution. \Cref{cor:budget} is the case
+$a=0$ of the clique map, and the grouped encoding of \cref{prop:grouped} is one constraint per group
+of clauses with all locally satisfying words allowed.
+
+\paragraph{Formal verification.}
+The five main theorems, the compiler guarantees, the additional search and bias bounds, the
+numerical gate counts, \cref{cor:budget} and \cref{prop:grouped} are formalised in Lean~4. Several
+intermediate consequences of formalised declarations are derived in the text, and \cref{sec:formal}
+lists them. The running-time lemma and the complexity-class arguments of \cref{sec:complexity} are
+informal. \Cref{thm:search,thm:sat,thm:clique,thm:slow,thm:vector}, \cref{prop:compiler,prop:daexc}
+and the lemmas behind them form batch \texttt{B0004} of the repository \cite{clarelab2026math}, and
+\cref{prop:grouped} forms batch \texttt{B0024} of the same repository. The other statements that
+this paper adds are proved in the repository of this paper \cite{li2026math}, which imports the two
+batches. \Cref{sec:formal} describes both parts, and \cref{app:lean} lists the Lean
+declarations for each numbered statement.

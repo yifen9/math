@@ -1,0 +1,236 @@
+Throughout this section $P=(n,w;(\kappa_j,W_j)_{j\in[m]})$ is a constraint system, $e\in\NN$,
+$Q=2^e$ and $L=2^w$. We prove the two propositions on the formula $\Phi_{P,e}$ from which the main
+reductions follow.
+
+\begin{proposition}[the compiler]\label{prop:compiler}
+Let $P$ be a constraint system with width $w$ and $m$ constraints, and let $e\in\NN$ with $2w\le
+e$. Then $\Phi_{P,e}$ is an exact 3-CNF, it is satisfiable if and only if $P$ is satisfiable, and
+$\beta(\Phi_{P,e})\cdot2^e\le1$. If $m=0$, then $\beta(\Phi_{P,e})=0$. Moreover
+$|\Phi_{P,e}|\le1024(m+1)2^e$, and if $m\ge1$, then $|\Phi_{P,e}|\ge2^e$.
+\end{proposition}
+% Lean: Statements.CompilerCSP, CompilerCSP_holds (B0004/Statements/Main.lean, B0004/Verify.lean), compilerCSP, compiler_facts (B0004/Theorems.lean), compile_exact3 (B0004/SizeDA.lean), compile_moments, compile_beta, compile_beta_zero (B0004/Compiler.lean), prop_compiler (P0008/Theorems.lean)
+
+\begin{proposition}[exceptional clauses of the double-address formula]\label{prop:daexc}
+For every $e\in\NN$, every assignment of the base and phase variables of $\DA(P,e)$ that satisfies
+$\Phi_{P,e}$ has exactly $18m$ exceptional clauses.
+\end{proposition}
+% Lean: Statements.CompilerExceptions, CompilerExceptions_holds (B0004/Statements/Vector.lean, B0004/Verify.lean), compilerExceptions (B0004/DAExceptions.lean), prop_daexc (P0008/Theorems.lean)
+
+The two bounds of \cref{prop:compiler} combine into a single bound in terms of the size of the
+formula.
+
+\begin{corollary}[bias against size]\label{cor:compiler}
+Let $P$ be a constraint system with width $w$ and $m$ constraints, and let $e\in\NN$ with $2w\le
+e$. Then $|\Phi_{P,e}|\ge1$ and
+\[
+\beta(\Phi_{P,e})\le\frac{1024(m+1)}{|\Phi_{P,e}|}.
+\]
+\end{corollary}
+% Lean: cor_compiler (P0008/Additions.lean)
+
+\begin{proof}
+The equation $(\sy{one};1)$ of $\DA(P,e)$ gives a ring with one group, whose phase variables
+contribute ring clauses to $\Phi_{P,e}$, so $M=|\Phi_{P,e}|\ge1$. By \cref{prop:compiler},
+$\beta(\Phi_{P,e})\le2^{-e}$ and $M\le1024(m+1)2^e$, hence $2^{-e}\le1024(m+1)/M$.
+\end{proof}
+
+\subsection{Logical solutions}
+
+\begin{lemma}[well formed systems]\label{lem:daok}
+For every instance $I$ of binary Vector-Sum and every $k\in\NN$, the systems $\DA(P,e)$ and
+$\Vsys(I,k)$ are well formed.
+\end{lemma}
+% Lean: sysOK_da (B0004/Assembly.lean), sysOK_vec (B0004/VectorLogic.lean)
+
+\begin{proof}
+Every equation is non-empty. In (E2) the symbols $\sy{pre}_{j,b,p}$, $\sy{pre}_{j,b,p-1}$ and
+$\sy{sel}_{j,b,p}$ are distinct. In (E4) the symbols $\sy{sel}_{j,b,p}$ are indexed by distinct
+$p$, and in (E5) the symbols $\sy{bkt}_{j,b,u}$ are indexed by distinct pairs $(b,u)$. In (E6) the
+map $u'\mapsto u\oplus u'$ is injective. The gates of (G1) and (G2) have distinct symbols. The
+equations and gates of $\Vsys(I,k)$ are checked in the same way, and in the equation of a row $i$
+the symbols $\sy{sel}_{\iota,p+1}$ are indexed by distinct pairs $(\iota,p)$.
+\end{proof}
+
+\begin{lemma}[unary chains]\label{lem:onehot}
+Let $Q'\ge1$ and let $\xi,\zeta\in\bits^{[Q']}$ satisfy $\zeta_0=\xi_0$, $\zeta_{p+1}=\zeta_p\oplus
+\xi_{p+1}$ and the implication $\xi_{p+1}=1\Rightarrow\zeta_p=0$ for $p+1<Q'$, and $\zeta_{Q'-1}=1$.
+Then a unique $p_0\in[Q']$ has $\xi_p=\ind{p=p_0}$ and $\zeta_p=\ind{p_0\le p}$ for all $p\in[Q']$.
+\end{lemma}
+% Lean: one_hot (B0004/Logic.lean)
+
+\begin{proof}
+By induction $\zeta_p=\xi_0\oplus\dots\oplus\xi_p$. Since $\zeta_{Q'-1}=1$, some $\xi_p$ equals
+$1$, and we let $p_0$ be the least such $p$. Then $\xi_p=\zeta_p=0$ for $p<p_0$, and $\zeta_{p_0}=1$.
+If $\zeta_p=1$ for some $p\ge p_0$ with $p+1<Q'$, then $\xi_{p+1}=1$ would force $\zeta_p=0$, so
+$\xi_{p+1}=0$ and $\zeta_{p+1}=\zeta_p=1$. Induction gives $\xi_p=0$ and $\zeta_p=1$ for
+$p_0<p<Q'$. Uniqueness is clear.
+\end{proof}
+
+\begin{lemma}[encoding and decoding]\label{lem:decode}
+The map $\enc:\Val(P,e)\to\bits^{\Sym}$ is injective, and its image is $\LSol(\DA(P,e))$.
+\end{lemma}
+% Lean: encode_logOK, encode_gateOK, encode_inj (B0004/Logic.lean), decode_side, decode, logOK_one (B0004/Decode.lean), logSol_eq, encode_injOn (B0004/Assembly.lean)
+
+\begin{proof}
+For injectivity, $x(v)=\enc(x,A)(\sy{src}_v)$, and $A_j^b$ is the unique $p$ with
+$\enc(x,A)(\sy{sel}_{j,b,p})=1$.
+
+Next let $(x,A)$ be valid and $\lambda=\enc(x,A)$. We show $\lambda\in\LSol(\DA(P,e))$. Equation (E1)
+holds. For (E2) write $A=A_j^b$. For $p\ge1$ we have $\ind{A\le p}\oplus\ind{A\le p-1}=\ind{A=p}$,
+and for $p=0$ we have $\ind{A\le0}=\ind{A=0}$. Equation (E3) holds because $A\le Q-1$. For (E4),
+$\bigoplus_{\lab(p)=u}\ind{p=A}=\ind{\lab(A)=u}$. For (E5), the sum over the $u$ with $\dig_t(u)=1$
+of $\ind{\lab(A_j^b)=u}$ is $\dig_t(\lab(A_j^b))$, so the equation reads
+$x(\kappa_j(t))=\dig_t(\lab(A_j^0))\oplus\dig_t(\lab(A_j^1))=\dig_t(\wrd(A_j^0,A_j^1))$, which is
+part of validity. For (E6),
+$\bigoplus_{u'\in W_j\cap[L]}\ind{\lab(A_j^1)=u\oplus u'}=\ind{u\oplus\lab(A_j^1)\in W_j}$, because
+$u'\mapsto u\oplus u'$ is a bijection of $[L]$ and $u\oplus\lab(A_j^1)<L$. A gate
+$(\sy{sel}_{j,b,p};\sy{pre}_{j,b,p-1})$ is active only for $p=A_j^b$, and then
+$\lambda(\sy{pre}_{j,b,p-1})=\ind{A_j^b\le p-1}=0$. A gate
+$(\sy{sel}_{j,0,p};\sy{look}_{j,\lab(p)},\sy{one})$ is active only for $p=A_j^0$, and then
+$\lambda(\sy{look}_{j,\lab(p)})=\ind{\wrd(A_j^0,A_j^1)\in W_j}=1$, so its right-hand side has parity
+$1\oplus1=0$.
+
+Finally let $\lambda\in\LSol(\DA(P,e))$. Equation (E1) gives $\lambda(\sy{one})=1$. For fixed $j$ and $b$
+put $\xi_p=\lambda(\sy{sel}_{j,b,p})$ and $\zeta_p=\lambda(\sy{pre}_{j,b,p})$. The equations (E2) and
+(E3) and the gates (G1) give exactly the hypotheses of \cref{lem:onehot}, which yields $A_j^b\in[Q]$
+with $\lambda(\sy{sel}_{j,b,p})=\ind{p=A_j^b}$ and $\lambda(\sy{pre}_{j,b,p})=\ind{A_j^b\le p}$. Then
+(E4) gives $\lambda(\sy{bkt}_{j,b,u})=\ind{\lab(A_j^b)=u}$, and (E6), computed as above, gives
+$\lambda(\sy{look}_{j,u})=\ind{u\oplus\lab(A_j^1)\in W_j}$. The gate of (G2) with $p=A_j^0$ is active,
+so $\lambda(\sy{look}_{j,\lab(A_j^0)})=1$, that is, $\wrd(A_j^0,A_j^1)\in W_j$. Put
+$x(v)=\lambda(\sy{src}_v)$. Equation (E5) then gives $x(\kappa_j(t))=\dig_t(\wrd(A_j^0,A_j^1))$. So
+$(x,A)$ is valid, and the formulas just obtained show that $\lambda=\enc(x,A)$ on every symbol.
+\end{proof}
+
+\subsection{Counting addresses}
+
+\begin{lemma}[labels]\label{lem:label}
+Let $w\le e$. Every $u\in[L]$ has exactly $2^{e-w}$ preimages under $\lab:[Q]\to[L]$, namely the
+numbers $u+Li$ with $i\in[2^{e-w}]$. For $u\in[L]$ and $W'\subseteq[L]$ the number of $u'\in[L]$ with
+$u\oplus u'\in W'$ is $|W'|$. Moreover $\wrd(p,p')=\wrd(p',p)$.
+\end{lemma}
+% Lean: card_label, card_label_pred, card_xor_pred, word_eq, card_PrW_snd (B0004/Count.lean)
+
+\begin{proof}
+We have $Q=L\cdot2^{e-w}$, and every $p\in[Q]$ is uniquely $p=u+Li$ with $u=p\bmod L$ and
+$i\in[2^{e-w}]$. The map $u'\mapsto u\oplus u'$ is an involution of $[L]$. The last statement is the
+commutativity of $\oplus$.
+\end{proof}
+
+\begin{lemma}[address counting]\label{lem:addr}
+Let $w\le e$. For all $j_0\in[m]$, $b\in\bits$ and $p_0\in[Q]$,
+\[
+Q\cdot\bigl|\{(x,A)\in\Val(P,e):A_{j_0}^b=p_0\}\bigr|=|\Val(P,e)|.
+\]
+\end{lemma}
+% Lean: PrW, Pr, VSet, card_PrW_fst, card_PrW, valid_iff, card_piFinset_split, card_VSet_filter (B0004/Count.lean)
+
+\begin{proof}
+Fix $x$. Let $W_j(x)$ be the set of $u\in W_j\cap[L]$ with $\dig_t(u)=x(\kappa_j(t))$ for all
+$t\in[w]$, and let $\Pi_j(x)=\{(p,p')\in[Q]^2:\wrd(p,p')\in W_j(x)\}$. Since $\wrd(p,p')<L$, the pair
+$(x,A)$ is valid if and only if $(A_j^0,A_j^1)\in\Pi_j(x)$ for every $j$. For $p\in[Q]$,
+\cref{lem:label} gives
+\[
+\bigl|\{p':(p,p')\in\Pi_j(x)\}\bigr|=2^{e-w}\bigl|\{u'\in[L]:\lab(p)\oplus u'\in W_j(x)\}\bigr|
+=2^{e-w}|W_j(x)|,
+\]
+a number $\phi_j(x)$ that does not depend on $p$. By the symmetry of $\wrd$ the same number counts
+the $p'$ with $(p',p)\in\Pi_j(x)$, and summing over $p$ gives $|\Pi_j(x)|=Q\phi_j(x)$. Hence
+\[
+\bigl|\{A:(x,A)\in\Val(P,e),\ A_{j_0}^b=p_0\}\bigr|=\phi_{j_0}(x)\prod_{j\ne j_0}|\Pi_j(x)|
+=\frac1Q\prod_j|\Pi_j(x)|=\frac1Q\bigl|\{A:(x,A)\in\Val(P,e)\}\bigr|.
+\]
+Summing over $x$ proves the lemma.
+\end{proof}
+
+\begin{lemma}[active gates]\label{lem:active}
+For every $(x,A)\in\Val(P,e)$ exactly $3m$ gates of $\DA(P,e)$ are active under $\enc(x,A)$, namely
+for each $j$ and $b$ the gate of (G1) with $p=A_j^b$, and for each $j$ the gate of (G2) with
+$p=A_j^0$. Consequently every $\lambda\in\LSol(\DA(P,e))$ satisfies
+\[
+4^{|\Sym|}\prod_\gamma\cnt\bigl(\lambda(\act(\gamma)),\lambda[\vec s_\gamma]\bigr)=\Omega_{P,e},
+\qquad\text{where }\Omega_{P,e}=4^{|\Sym|}\bigl(8\cdot32^{Q-1}\bigr)^{3m}.
+\]
+\end{lemma}
+% Lean: da_active (B0004/DAExceptions.lean), gates_prod, K_const, Kda (B0004/Assembly.lean), lem_gate_counts (P0008/Budget.lean)
+
+\begin{proof}
+The activator of a gate of (G1) is $\sy{sel}_{j,b,p}$, that of a gate of (G2) is
+$\sy{sel}_{j,0,p}$, and $\enc(x,A)(\sy{sel}_{j,b,p})=\ind{p=A_j^b}$. This gives the first statement.
+There are $3Qm$ gates. By \cref{lem:decode}, $\lambda=\enc(x,A)$ for a valid $(x,A)$, and $\lambda$
+satisfies all gates, so every active gate contributes $\cnt(1,0)=8$ and every inactive gate
+$\cnt(0,\cdot)=32$ by \cref{lem:gate}(iii). The product is $8^{3m}32^{3m(Q-1)}$.
+\end{proof}
+
+\begin{lemma}[activation]\label{lem:ab}
+If $w\le e$, then $Q\cdot|\{y\in\BSol(\DA(P,e)):\lambda_y(\act(\gamma))=1\}|=|\BSol(\DA(P,e))|$ for
+every gate $\gamma$. In particular $\DA(P,e)$ satisfies $\AB(2^{-e})$.
+\end{lemma}
+% Lean: logSol_act, act_cases, card_logSol_filter, actBound (B0004/Assembly.lean)
+
+\begin{proof}
+The activator is $\sy{sel}_{j,b,p}$ for some $j$, $b$ and $p$. By \cref{lem:active} the hypothesis
+of \cref{lem:fibre}(ii) holds with $\Omega=\Omega_{P,e}$. By \cref{lem:fibre}(ii) and
+\cref{lem:decode},
+\[
+\bigl|\{y:\lambda_y(\sy{sel}_{j,b,p})=1\}\bigr|
+=\Omega\,\bigl|\{\lambda\in\LSol(\DA(P,e)):\lambda(\sy{sel}_{j,b,p})=1\}\bigr|
+=\Omega\,\bigl|\{(x,A)\in\Val(P,e):A_j^b=p\}\bigr|,
+\]
+and with $\mathcal P=\bits^{\Sym}$ also $|\BSol(\DA(P,e))|=\Omega|\LSol(\DA(P,e))|=\Omega|\Val(P,e)|$.
+\Cref{lem:addr} concludes.
+\end{proof}
+
+\subsection{Satisfiability and size}
+
+\begin{lemma}[satisfiability]\label{lem:dasat}
+If $w\le e$, then $\Phi_{P,e}$ is satisfiable if and only if $P$ is satisfiable.
+\end{lemma}
+% Lean: vset_nonempty_iff, Kda_pos, compile_sat (B0004/Compiler.lean)
+
+\begin{proof}
+By \cref{lem:bsol}(ii), \cref{lem:fibre}(i) and \cref{lem:decode}, $\Phi_{P,e}$ is satisfiable if
+and only if $\Val(P,e)\ne\emptyset$. If $(x,A)$ is valid, then $u_j=\wrd(A_j^0,A_j^1)$ lies in $W_j$,
+satisfies $u_j<L$ and has the bits of $x$ on the scope, so $x$ satisfies $P$. Conversely, if $x$
+satisfies $P$, choose for every $j$ a witness $u_j\in W_j$ with $u_j<L$. Since $L\le Q$, the pair
+$A_j=(0,u_j)$ lies in $[Q]^2$ and $\wrd(0,u_j)=u_j$, so $(x,A)$ is valid.
+\end{proof}
+
+\begin{lemma}[size]\label{lem:dasize}
+If $2w\le e$, then $|\Phi_{P,e}|\le1024(m+1)2^e$. If $m\ge1$, then $|\Phi_{P,e}|\ge2^e$.
+\end{lemma}
+% Lean: gates_length, gates_sum_le, prefix_len, bucket_len, payload_len, look_len, body_le, eqs_sum_le, compile_card_le, compile_card_ge (B0004/SizeDA.lean)
+
+\begin{proof}
+There are $3Qm$ gates, each with $8+|\vec s_\gamma|\le10$. The equation (E1) has length $1$. For
+each $j$ and $b$ there are $Q$ equations (E2) of length at most $3$, one equation (E3) of length
+$2$, and $L$ equations (E4) of length exactly $1+2^{e-w}$ by \cref{lem:label}. For each $j$ there
+are $w$ equations (E5) of length at most $1+2L$ and $L$ equations (E6) of length at most $1+L$.
+Since $L\cdot2^{e-w}=Q$, the total length for one $j$ is at most
+\[
+2\bigl(3Q+2+L+Q\bigr)+w(1+2L)+L(1+L)=8Q+4+3L+w+2wL+L^2\le19Q,
+\]
+because $w<2^w=L$, $L\le L^2\le Q$ by $2w\le e$, $wL\le L^2\le Q$ and $1\le Q$. With $\Lambda$ as in
+\cref{lem:size} we get $\Lambda\le1+19Qm+30Qm$, so
+$|\Phi_{P,e}|\le12(1+49Qm)+18Qm=12+606Qm\le1024(m+1)Q$. For the lower bound, \cref{lem:size}(iii)
+gives $27Qm\le|\vars(\Phi_{P,e})|\le3|\Phi_{P,e}|$, hence $|\Phi_{P,e}|\ge9Qm\ge Q$ when $m\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:compiler}]
+Exactness follows from \cref{lem:daok} and \cref{lem:size}(i), and satisfiability from
+\cref{lem:dasat}. By \cref{lem:ab}, \cref{prop:moments} applies with $\beta_0=2^{-e}$, and
+\cref{lem:bridge} with $V'=B_\Sigma\sqcup\Ph_\Sigma$ for $\Sigma=\DA(P,e)$ gives
+$\beta(\Phi_{P,e})\le2^{-e}$. If $m=0$, there are no gates, $\AB(0)$ holds vacuously, and the same
+argument gives $\beta(\Phi_{P,e})=0$. The size bounds are \cref{lem:dasize}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:daexc}]
+Let $x$ be an assignment of the base and phase variables of $\DA(P,e)$ that satisfies
+$\Phi_{P,e}$, and let $y$ be its restriction to the base variables. By
+\cref{lem:bsol}, $y\in\BSol(\DA(P,e))$, and by \cref{lem:fibre}(i) and \cref{lem:decode},
+$\lambda_y=\enc(x',A)$ for a valid pair $(x',A)$. By \cref{lem:active} exactly $3m$ gates are
+active, and \cref{lem:excompile} gives $6\cdot3m$ exceptional clauses. \Cref{lem:decode} uses no
+relation between $w$ and $e$.
+\end{proof}
+
+The hypothesis $2w\le e$ of \cref{prop:compiler} is used only for the size bound. The bias bound
+needs $w\le e$ only, through \cref{lem:addr}.

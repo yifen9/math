@@ -1,0 +1,203 @@
+This section derives the complexity consequences of the main theorems. Its results rest on the
+formalised statements together with \cref{lem:time}, whose proof is an informal analysis of
+algorithms and is not part of the formal development.
+
+\begin{definition}[promise problems]\label{def:promise}
+Let $\beta_\ast:\NN\to[0,\infty)$. In both problems below the NO instances are the unsatisfiable
+exact 3-CNFs. In the \emph{uniform} problem $\mathrm{SAT}_{\mathrm{unif}}[\beta_\ast]$ the YES
+instances are the satisfiable exact 3-CNFs $F$ with $\beta(F)\le\beta_\ast(|F|)$, and in the
+\emph{law} problem $\mathrm{SAT}_{\mathrm{law}}[\beta_\ast]$ they are the exact 3-CNFs $F$ that admit a
+law $\mu$ with $\beta(\mu)\le\beta_\ast(|F|)$. In the \emph{budget problems} the input is a pair $(F,C)$
+of an exact 3-CNF $F$ with $M$ clauses and a number $C\in\NN$, the parameter is $C$, and the NO
+instances are the pairs with $F$ unsatisfiable. The YES instances are the pairs with $F$ satisfiable
+and $M\beta(F)\le C$ in the uniform budget problem, and the pairs for which $F$ admits a law $\mu$ with
+$M\beta(\mu)\le C$ in the law budget problem. An algorithm \emph{solves} a promise problem if it
+answers yes on every YES instance and no on every NO instance.
+\end{definition}
+
+By \cref{rem:uniform} every YES instance of a uniform problem is a YES instance of the corresponding
+law problem, and the NO instances agree. Hardness of a uniform problem therefore implies hardness of
+the law problem, and an algorithm for a law problem solves the uniform problem. The algorithms below
+solve the promise problems. They do not decide membership in the sets of YES instances, which
+depends on the biases of the input.
+
+\subsection{Construction time}
+
+We use an ordinary encoding. Numbers are written in binary, a 3-CNF instance lists its clauses, a
+constraint system lists its scopes and its allowed words, a graph on $[N]$ is given by its adjacency
+matrix, an instance of binary Vector-Sum lists its columns, and the output formula lists its clauses
+with the occurring variables renumbered densely as $0,1,2,\dots$.
+
+\begin{lemma}[construction time, not formalised]\label{lem:time}
+The following running times hold, with absolute constants in the exponents.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item For a constraint system $P$ of width $w$ with $m$ constraints, encoded with length $|P|$, and
+for $e\ge2w$, the formula $\Phi_{P,e}$ is computable in time $\bigl(|P|+(m+1)2^e\bigr)^{O(1)}$.
+\item For fixed $a$, the map $H\mapsto\Phi^{\mathrm{sat}}_a(H)$ is computable in time polynomial in
+the length of $H$.
+\item The map $(G,k)\mapsto\Phi^{\mathrm{cl}}_a(G,k)$ is computable in time
+$\bigl(2^{ak^2}(k+1)(N+1)\bigr)^{O(1)}$.
+\item If $f$ is computable, then $(G,k)\mapsto\Phi^f(G,k)$ is computable in time
+$t_f(k)+\bigl(M^\ast_k(k+1)(N+1)\bigr)^{O(1)}$, where $t_f(k)$ is the time needed to compute
+$f(0),\dots,f(M^\ast_k)$.
+\item The map $(I,k)\mapsto\Psi(I,k)$ is computable in time polynomial in the length of $I$ and $k$.
+\item For a 3-CNF instance $H$ with $m$ clauses, $b\ge1$, $g=\lceil m/b\rceil$ and $e\ge6g$, the system
+$P^{\mathrm{grp}}_b(H)$ of \cref{prop:grouped} and the formula $\Phi_{P^{\mathrm{grp}}_b(H),e}$ are
+computable in time $\bigl(|H|+b\,2^{3g}+(b+1)2^e\bigr)^{O(1)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first compile a listed parity-gate system $\Sigma$ whose symbols have names of bit length at most
+$\nu_0$. With $\Lambda$ as in \cref{lem:size}, every equation of length $q$ yields a ring of $3q$
+positions and every gate yields four rings and six gate clauses, so the base variables, the phase
+variables and the at most $12\Lambda+6|\Gamma|$ clauses are emitted by one pass over the listing. The
+names of base variables consist of a symbol name and a copy index or of a gate index and two
+indices in $[3]$, and the names of phase variables consist of a ring index and a position, so all
+names have bit length $O(\nu_0+\log(\Lambda+2))$. Sorting the clauses, removing repetitions, and
+renumbering the occurring variables densely take $O(\Lambda\log(\Lambda+2))$ comparisons of such
+names. Hence $\Comp(\Sigma)$ is computable in time $(\Lambda+|\Gamma|+\nu_0+1)^{O(1)}$ from the listing.
+
+For (i) we list $\DA(P,e)$. We first read $P$ and build, for every constraint $j$, a table of length
+$L=2^w$ that marks the words of $W_j$ below $L$, ignoring the others. The equations (E1) to (E3) are
+written directly, with $O(Q)$ symbols for each $j$ and $b$. For (E4) we pass once over $p\in[Q]$ and
+append $\sy{sel}_{j,b,p}$ to the bucket list of $\lab(p)$, again $O(Q)$ work for each $j$ and $b$.
+The equations (E5) take $O(wL)$ symbols for each $j$, and the equations (E6) are enumerated with
+the table in $O(L^2)$ operations for each $j$. The gates take $O(Q)$ symbols for each $j$. Since
+$2w\le e$ gives $wL\le L^2\le Q$, the listing has $O((m+1)Q)$ symbol occurrences, in accordance with
+$\Lambda\le1+49Qm$ from the proof of \cref{lem:dasize}, and symbol names have bit length
+$O(\log(n+2)+\log((m+1)Q))$. Together with the first paragraph this gives (i), where $\log(n+2)$ is
+at most the length of $P$.
+
+For (ii), the system $P_H$ is computed in time linear in the length of $H$, with width $3$ and
+$m$ constraints, and $2^e\le2^{6+11a}(m+1)^a$ for $e=e^{\mathrm{sat}}_a(m)$ by \eqref{eq:log}, as in
+the proof of \cref{thm:sat}. For (iii), $l=\ilog N+1$ is computed directly, the system $P_{G,k}$
+has $k^2$ constraints with at most $N^2$ allowed words of $2l$ bits each, read off the adjacency
+matrix, and $2^e=2^{4l}2^{ak^2}\le16(N+1)^42^{ak^2}$. For (iv), $M^\ast_k$ is found by evaluating
+$f$ at $0,1,2,\dots$ until the value $1024(k^2+1)$ is reached, which takes time $t_f(k)$, and then
+$2^e\le16(N+1)^4\cdot2(M^\ast_k+1)$ by \eqref{eq:log}, while the system is the one of (iii). For
+(v), the system $\Vsys(I,k)$ has $1+2k(D+1)$ symbols, equations of total length
+$O(k(D+1)+d(1+kD))$, where the equation of a row is listed by scanning all columns for each slot,
+and $k(D+1)$ gates, and it is compiled as in the first paragraph. For (vi), each of the $b$
+constraints is computed by scanning the $2^{3g}$ words $u$ and testing $g$ clauses, so the
+system has length $O(b\,2^{3g}(g+1)+|H|)$ and is computed in time polynomial in $|H|+b\,2^{3g}$, and
+(i) applies with $2w=6g\le e$.
+\end{proof}
+
+\subsection{Hardness at large budgets}
+
+\begin{corollary}[NP-hardness and W[1]-hardness]\label{cor:hard}
+The following hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item For every fixed $\varepsilon>0$ the problems $\mathrm{SAT}_{\mathrm{unif}}[M^{-1+\varepsilon}]$
+and $\mathrm{SAT}_{\mathrm{law}}[M^{-1+\varepsilon}]$ are NP-hard under polynomial-time many-one
+reductions \cite[Definition~2.7]{AroraBarak2009}.
+\item For every fixed real $\Delta>0$, a polynomial-time algorithm for
+$\mathrm{SAT}_{\mathrm{unif}}[\Delta\log_2(M+2)/M]$ or for
+$\mathrm{SAT}_{\mathrm{law}}[\Delta\log_2(M+2)/M]$ would give FPT${}={}$W[1].
+\item For every computable non-decreasing unbounded $f:\NN\to\NN$, a polynomial-time algorithm for
+$\mathrm{SAT}_{\mathrm{unif}}[f(M)/M]$ or for $\mathrm{SAT}_{\mathrm{law}}[f(M)/M]$ would give
+FPT${}={}$W[1].
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (i), the map $H\mapsto\Phi^{\mathrm{sat}}_a(H)$ of \cref{thm:sat} is computable in polynomial time
+by \cref{lem:time}(ii). It sends satisfiable instances to YES instances of the uniform problem and
+unsatisfiable instances to NO instances, and its outputs have at least one clause. For (ii), the
+map $(G,k)\mapsto\Phi^{\mathrm{cl}}_a(G,k)$ of \cref{thm:clique} is computable in time
+$(2^{ak^2}(k+1)(N+1))^{O(1)}$ by \cref{lem:time}(iii), and its outputs have at most
+$2^{14+ak^2}(k^2+1)(N+1)^4$ clauses. An algorithm with running time $M^{O(1)}$ for either problem would
+therefore decide $k$-Clique in time $g(k)N^{O(1)}$ for a computable $g$. Since $k$-Clique is
+W[1]-complete \cite{DowneyFellows1995} \cite[Theorem~13.25, p.~444]{CyganEtAl2015}, this gives
+FPT${}={}$W[1]. Part (iii) follows in the same way from \cref{thm:slow} and \cref{lem:time}(iv),
+since $M^\ast_k$, $t_f(k)$ and $h(k)$ are computable functions of $k$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:budget}]
+For membership in XP, run $\Alg_{3C}$ with Gaussian elimination as the oracle and answer yes if and
+only if the output is non-empty. On a YES instance of the law budget problem, $F$ admits a law with
+biases at most $C/M$ if $M\ge1$, and with biases $0$ if $M=0$, so the output is non-empty by
+\cref{thm:search}(ii). On a NO instance it is empty by \cref{thm:search}(i). By \cref{rem:time} the
+running time is $(|F|+1)^{O(C+1)}$. The same algorithm solves the uniform budget problem.
+
+For W[1]-hardness, map an instance $(G,k)$ of $k$-Clique to $(\Phi^{\mathrm{cl}}_0(G,k),C)$ with
+$C=1024(k^2+1)$. By \cref{lem:time}(iii) with $a=0$ the map is computable in time
+$((k+1)(N+1))^{O(1)}$, and the new parameter is a computable function of $k$. By \cref{cor:budget},
+if $G$ has a $k$-clique, the formula is satisfiable and has $M\beta(F)\le C$, so the pair is a YES
+instance of the uniform budget problem and hence of the law budget problem. Otherwise the formula
+is unsatisfiable and the pair is a NO instance. This is an fpt-reduction from the W[1]-complete
+problem $k$-Clique \cite[Definition~13.1, p.~424]{CyganEtAl2015} to both budget problems. An
+algorithm with running time $g(C)M^{O(1)}$ would therefore decide $k$-Clique in fixed-parameter time,
+and FPT${}={}$W[1] would follow.
+\end{proof}
+
+\subsection{Lower bounds under the exponential time hypothesis}
+
+We use the exponential time hypothesis in the form that 3-SAT with $m$ clauses has no algorithm with
+running time $2^{o(m)}$, which follows from the hypothesis by the sparsification lemma of
+Impagliazzo, Paturi and Zane \cite[Corollary~1, p.~523]{ImpagliazzoPaturiZane2001}
+\cite[Theorem~14.4, p.~471]{CyganEtAl2015}. Clauses with fewer than three literals are written as
+3-CNF instances with repeated literals (\cref{def:sat3}).
+
+\begin{corollary}[the exponent of the budget]\label{cor:eth-budget}
+Assume the exponential time hypothesis. There are no computable function $g:\NN\to\NN$, no
+non-decreasing unbounded function $s:\NN\to(0,\infty)$ and no algorithm that solves the uniform
+budget problem in time $g(C)(M+2)^{C/s(C)}$ on every input $(F,C)$. The same holds for the law budget
+problem.
+\end{corollary}
+
+\begin{proof}
+Suppose that such $g$, $s$ and an algorithm exist. Let $H$ be a 3-CNF instance with $m\ge1$ clauses.
+Let $b=b(m)$ be the largest $b\in\{1,\dots,\lfloor\sqrt m\rfloor\}$ such that the values
+$g(1024(b'+1))$ for all $b'\le b$ can be computed within $m$ steps in total and are at most
+$2^{\sqrt m}$, and let $b=1$ if there is none. Then $b(m)$ is computable in time polynomial in $m$,
+and $b(m)$ tends to infinity, because for each fixed $B$ the conditions for $b=B$ hold for all
+large $m$. Put $g_m=\lceil m/b\rceil$, $C=1024(b+1)$ and $F=\Phi^{\mathrm{grp}}_b(H)$. By
+\cref{prop:grouped}, $F$ is satisfiable if and only if $H$ is, $M\beta(F)\le C$, and
+$M\le1024(b+1)2^{6g_m}$. So $(F,C)$ is a YES instance if $H$ is satisfiable and a NO instance
+otherwise, and running the algorithm on it decides $H$.
+
+By \cref{lem:time}(vi), $F$ is computed in time $(|H|+b\,2^{3g_m}+(b+1)2^{6g_m})^{O(1)}$, which is
+$2^{O(m/b)}|H|^{O(1)}$ because $b\le m$ and $g_m\le m/b+1$. The algorithm takes time
+$g(C)(M+2)^{C/s(C)}$, where $g(C)\le2^{\sqrt m}$ for all large $m$ by the choice of $b$, and
+\[
+\frac{C\log_2(M+2)}{s(C)}\le\frac{1024(b+1)\bigl(11+\log_2(b+1)+6g_m\bigr)}{s(1024(b+1))}.
+\]
+Here $(b+1)g_m\le(b+1)(m/b+1)\le4m$ and $(b+1)(11+\log_2(b+1))\le(\sqrt m+1)(12+\log_2m)$, so the
+numerator is at most $1024(24m+o(m))$. Since $b(m)$ tends to infinity and $s$ is non-decreasing and
+unbounded, the denominator tends to infinity, and the exponent is $o(m)$. Altogether 3-SAT with $m$
+clauses is decided in time $2^{o(m)}|H|^{O(1)}$, contrary to the hypothesis. An algorithm for the law budget
+problem solves the uniform one.
+\end{proof}
+
+\begin{corollary}[the exponent at logarithmic budget]\label{cor:eth-log}
+Assume the exponential time hypothesis and fix a real $\Delta>0$. There are no non-decreasing
+unbounded function $s:\NN\to(0,\infty)$ and no algorithm that solves
+$\mathrm{SAT}_{\mathrm{unif}}[\Delta\log_2(M+2)/M]$ in time $2^{(\log_2(M+2))^2/s(M)}$ on every input
+with $M$ clauses. The same holds for $\mathrm{SAT}_{\mathrm{law}}[\Delta\log_2(M+2)/M]$.
+\end{corollary}
+
+\begin{proof}
+Suppose that such $s$ and an algorithm exist, and let $H$ be a 3-CNF instance with $m\ge1$ clauses.
+Put $b=\lceil\sqrt m\rceil$, $g_m=\lceil m/b\rceil\le\sqrt m+1$, and $e=\max\{6g_m,1024(b+1)D\}$ with
+the fixed integer $D=\lceil1/\Delta\rceil$. The constraint system $P=P^{\mathrm{grp}}_b(H)$ of
+\cref{prop:grouped} has width $3g_m$ and $b\ge1$ constraints, and it is satisfiable if and only if
+$H$ is. Since $2\cdot3g_m\le e$, \cref{prop:compiler} shows that $F=\Phi_{P,e}$ is an exact 3-CNF,
+satisfiable if and only if $H$ is, with $\beta(F)\le2^{-e}$ and $2^e\le M\le1024(b+1)2^e$, and
+\cref{cor:compiler} gives $M\beta(F)\le1024(b+1)\le\Delta e$. As $M\ge2^e$, we have
+$e\le\log_2(M+2)$, so $\beta(F)\le\Delta\log_2(M+2)/M$, and $F$ is a YES instance if $H$ is
+satisfiable and a NO instance otherwise.
+
+By \cref{lem:time}(vi), $F$ is computed in time $2^{O(\sqrt m)}|H|^{O(1)}$, since $b\,2^{3g_m}$ and
+$(b+1)2^e$ are $2^{O(\sqrt m)}$ for fixed $\Delta$. Moreover $\log_2(M+2)\le11+\log_2(b+1)+e$ and
+$e=O(\sqrt m)$, so $(\log_2(M+2))^2\le c_\Delta m$ for a constant $c_\Delta$ and all $m\ge1$. Since
+$M\ge2^{6g_m}$ and $g_m\ge m/b$ tends to infinity, $s(M)$ tends to infinity, and the algorithm takes
+time $2^{c_\Delta m/s(M)}=2^{o(m)}$, and 3-SAT is decided in time $2^{o(m)}|H|^{O(1)}$. This contradicts the hypothesis, and an algorithm for the law
+problem solves the uniform one.
+\end{proof}
+
+By \cref{rem:time} the procedure decides $\mathrm{SAT}_{\mathrm{law}}[\Delta\log_2(M+2)/M]$ in time
+$2^{O((\log M)^2)}$ for fixed $\Delta$, so \cref{cor:eth-log} shows that this quasi-polynomial bound is
+optimal in the exponent up to the constant factor, and \cref{cor:eth-budget} shows that the linear
+dependence on $C$ of the exponent of $(M+1)^{O(C+1)}$ cannot be improved to $o(C)$.

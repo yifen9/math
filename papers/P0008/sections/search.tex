@@ -1,0 +1,205 @@
+This section proves \cref{thm:search}. Throughout, $F$ is a CNF formula over a set $V$ and $O$ is
+an oracle for affine systems on $V$.
+
+\begin{lemma}[soundness]\label{lem:sound}
+For every CNF formula $F$, every $K\in\NN$ and every oracle $O$, every element of $\Out_K(F,O)$ is
+a model of $F$.
+\end{lemma}
+% Lean: solveA_sound (B0004/AlgorithmA.lean)
+
+\begin{proof}
+An element of $\Out_K(F,O)$ has the form $y|_{\vars(F)}$ with $y\models F$. Satisfaction of $F$
+depends only on the values on $\vars(F)$, so $y|_{\vars(F)}\in\Models(F)$.
+\end{proof}
+
+\begin{lemma}[number of candidates]\label{lem:cand}
+If $F$ is an exact 3-CNF with $M$ clauses, then $|\Pairs(F)|\le3M$ and
+$|\Cand_K(F)|\le\sum_{j=0}^{K}\binom{3M}{j}$ for every $K\in\NN$.
+\end{lemma}
+% Lean: exceptionPairs_card, candidates_card (B0004/AlgorithmA.lean)
+
+\begin{proof}
+The set $\Pairs(F)$ is the union over $c\in F$ of the sets $\{(c,\ell):\ell\in c\}$, each of which
+has $|c|=3$ elements, so $|\Pairs(F)|\le3M$. Every candidate is a subset of $\Pairs(F)$ with at most
+$K$ elements, so $\Cand_K(F)$ is contained in the union over $j\le K$ of the families of $j$-element
+subsets of $\Pairs(F)$. Hence $|\Cand_K(F)|\le\sum_{j\le K}\binom{|\Pairs(F)|}{j}\le
+\sum_{j\le K}\binom{3M}{j}$, because binomial coefficients are non-decreasing in the upper argument.
+\end{proof}
+
+The bound of \cref{lem:cand} is the one in the Lean statement. The number of candidates, which is
+the number of oracle calls of $\Alg_K$, can also be given exactly.
+
+\begin{proposition}[exact number of candidates]\label{prop:calls}
+If $F$ is an exact 3-CNF with $M$ clauses, then for every $K\in\NN$
+\[
+|\Cand_K(F)|=\sum_{j=0}^{\min(K,M)}\binom Mj3^j.
+\]
+\end{proposition}
+% Lean: prop_calls (P0008/Additions.lean)
+
+\begin{proof}
+Send a candidate $T$ to the pair consisting of the set $F_T$ and the map that assigns to every
+$c\in F_T$ the unique literal $\ell$ with $(c,\ell)\in T$. The literal is unique because distinct
+elements of $T$ have distinct first coordinates, and for the same reason $|F_T|=|T|$. The
+candidate $T$ consists of the pairs formed by each clause of $F_T$ and its assigned literal, so the
+map is injective. Conversely, for every set $F'\subseteq F$ with $|F'|\le K$ and every choice of one
+literal in each clause of $F'$, the pairs formed by these clauses and literals constitute a
+candidate that is sent to this choice. Every clause has exactly three literals, so for each $j$
+there are $\binom Mj$ sets $F'$ with $|F'|=j$ and $3^j$ choices on each of them, and $|F'|$ ranges over
+$0,\dots,\min(K,M)$.
+\end{proof}
+
+\begin{lemma}[exact clauses]\label{lem:exactclause}
+Let $c=\{(v_1,\theta_1),(v_2,\theta_2),(v_3,\theta_3)\}$ with $v_1,v_2,v_3$ pairwise distinct, and
+let $y$ be defined on $\{v_1,v_2,v_3\}$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The assignment $y$ satisfies the equation $(\vars(c),\pi(c))$ if and only if $t_y(c)$ is
+odd.
+\item If $t_y(c)=2$, then exactly one literal of $c$ is not satisfied by $y$.
+\item For every literal $\ell_0$ some $\ell\in c$ differs from $\ell_0$.
+\item The number $t_y(c)$ is at most $3$, and $y$ satisfies $c$ if and only if $t_y(c)\ge1$.
+\end{enumerate}
+\end{lemma}
+% Lean: parity_triple, parity_iff, false_unique, other_lit, ntrue_le, ntrue_pos_iff (B0004/AlgorithmA.lean)
+
+\begin{proof}
+For (i), a literal $(v,\theta)$ is satisfied exactly when $1+y(v)+\theta$ is odd. Let $\mathrm{neg}(c)$
+be the number of negative literals of $c$, so that $\theta_1+\theta_2+\theta_3=3-\mathrm{neg}(c)$.
+Summing over the three literals gives $t_y(c)\equiv y(v_1)+y(v_2)+y(v_3)+\mathrm{neg}(c)\pmod2$.
+Hence $t_y(c)$ is odd if and only if $y(v_1)\oplus y(v_2)\oplus y(v_3)$ equals the parity of
+$1+\mathrm{neg}(c)$, which is $\pi(c)$. For
+(ii), the three literals are distinct because their variables are, so $t_y(c)=2$ leaves exactly
+one unsatisfied literal. Part (iii) holds because $c$ has three elements, and (iv) is immediate.
+\end{proof}
+
+\begin{lemma}[clause identity]\label{lem:identity}
+In the situation of \cref{lem:exactclause} let $\omega_i=\sigma(y(v_i))\sigma(\theta_i)$ for
+$i=1,2,3$. If $y$ satisfies $c$, then
+\[
+2\cdot\ind{t_y(c)=2}=\omega_1+\omega_2+\omega_3-(\omega_1\omega_2+\omega_1\omega_3+\omega_2\omega_3).
+\]
+\end{lemma}
+% Lean: identity_triple (B0004/AlgorithmA.lean)
+
+\begin{proof}
+The number $\omega_i$ is $1$ if the $i$-th literal is satisfied and $-1$ otherwise. With
+$t=t_y(c)$ we have $\omega_1+\omega_2+\omega_3=2t-3$ and, since $\omega_i^2=1$,
+$\omega_1\omega_2+\omega_1\omega_3+\omega_2\omega_3=((2t-3)^2-3)/2$. For $t=1$, $t=2$ and $t=3$
+the right-hand side equals $-1-(-1)=0$, $1-(-1)=2$ and $3-3=0$.
+\end{proof}
+
+\begin{lemma}[expected exceptional clauses]\label{lem:expect}
+Let $F$ be an exact 3-CNF and $\mu$ a law on the models of $F$. Every clause $c\in F$ satisfies
+\[
+\Ex_\mu\bigl[\ind{t_x(c)=2}\bigr]\le3\beta(\mu).
+\]
+\end{lemma}
+% Lean: exc_expect (B0004/AlgorithmA.lean)
+
+\begin{proof}
+Write $c=\{(v_1,\theta_1),(v_2,\theta_2),(v_3,\theta_3)\}$, where $v_1,v_2,v_3\in\vars(F)$ are
+pairwise distinct. If $\mu(x)\ne0$, then $x$ is a model and satisfies $c$, so \cref{lem:identity}
+applies to every $x$ in the support of $\mu$. Multiplying the identity by $\mu(x)$ and summing over
+$x$ gives
+\[
+2\,\Ex_\mu\bigl[\ind{t_x(c)=2}\bigr]=\sum_{i=1}^3\sigma(\theta_i)\Ex_\mu[\sigma(x_{v_i})]
+-\sum_{1\le i<i'\le3}\sigma(\theta_i)\sigma(\theta_{i'})\Ex_\mu[\sigma(x_{v_i})\sigma(x_{v_{i'}})].
+\]
+Each of the six terms has absolute value at most $\beta(\mu)$, because the signs have absolute
+value $1$. Hence the left-hand side is at most $6\beta(\mu)$.
+\end{proof}
+
+\begin{lemma}[a model with few exceptional clauses]\label{lem:sparsemodel}
+Let $F$ be an exact 3-CNF with $M$ clauses and $C\in\NN$, and suppose that $F$ admits a law $\mu$
+with $\beta(\mu)\le C/M$, read as $\beta(\mu)\le0$ if $M=0$. Then some $x\in\Models(F)$ has
+$\exc_F(x)\le3C$.
+\end{lemma}
+% Lean: exist_good (B0004/AlgorithmA.lean)
+
+\begin{proof}
+Summing \cref{lem:expect} over the clauses and exchanging the sums gives
+$\Ex_\mu[\exc_F(x)]\le3M\beta(\mu)\le3C$, and if $M=0$ the left-hand side is $0$. Suppose that every
+model $x$ had $\exc_F(x)>3C$. Since $\sum_x\mu(x)=1$ and $\mu\ge0$, some $x_0$ has $\mu(x_0)>0$, and
+$x_0$ is a model. Every $x$ with $\mu(x)\ne0$ is a model, so $\mu(x)\exc_F(x)\ge3C\mu(x)$ for all
+$x$, with strict inequality at $x_0$. Summing gives $\Ex_\mu[\exc_F(x)]>3C$, a contradiction.
+\end{proof}
+
+\begin{lemma}[completeness]\label{lem:complete}
+Let $F$ be an exact 3-CNF over $V$, let $K\in\NN$ and let $O$ be an admissible oracle. If some
+$x\in\Models(F)$ has $\exc_F(x)\le K$, then $\Out_K(F,O)\ne\emptyset$.
+\end{lemma}
+% Lean: lem_complete (P0008/Additions.lean)
+
+\begin{proof}
+For every exceptional clause $c$ of $x$ let $\ell_c$ be its unique unsatisfied literal
+(\cref{lem:exactclause}(ii)), and let $T=\{(c,\ell_c):c\in F,\ t_x(c)=2\}$. Distinct elements of
+$T$ have distinct first coordinates and $|T|=\exc_F(x)\le K$, so $T\in\Cand_K(F)$, and $F_T$ is the
+set of exceptional clauses of $x$. Extend $x$ to $\bar x:V\to\bits$ by $0$ outside $\vars(F)$. We
+check that $\bar x$ satisfies $\SysT(F,T)$. For $(c,\ell_c)\in T$ with $\ell_c=(v,\theta)$ the
+literal is unsatisfied, so $\bar x(v)=\nb\theta$. For $(c,\ell_c)\in T$ and $(v,\theta)\in c$ with
+$(v,\theta)\ne\ell_c$ the literal is satisfied, because $\ell_c$ is the only unsatisfied literal of
+$c$, so $\bar x(v)=\theta$. For $c\in F\setminus F_T$ the assignment $x$ satisfies $c$ and
+$t_x(c)\ne2$, so $t_x(c)\in\{1,3\}$ by \cref{lem:exactclause}(iv), and $\bar x$ satisfies
+$(\vars(c),\pi(c))$ by \cref{lem:exactclause}(i).
+
+Hence $\SysT(F,T)$ is solvable, and since $O$ is admissible, $y=O(\SysT(F,T))$ is an assignment that
+satisfies $\SysT(F,T)$. We show $y\models F$. Let $c\in F$. If $c\in F_T$ with $(c,\ell_c)\in T$,
+choose $\ell=(v,\theta)\in c$ with $\ell\ne\ell_c$ by \cref{lem:exactclause}(iii). The equation
+$(\{v\},\theta)$ belongs to $\SysT(F,T)$, so $y(v)=\theta$ and $c$ is satisfied. If $c\notin F_T$,
+then $y$ satisfies $(\vars(c),\pi(c))$, so $t_y(c)$ is odd, hence positive, and $c$ is satisfied.
+Therefore $y|_{\vars(F)}\in\Out_K(F,O)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:search}]
+Part (i) is \cref{lem:sound}. In part (ii) the bound on $|\Cand_{3C}(F)|$ is \cref{lem:cand} with
+$K=3C$. If $F$ admits a law with biases at most $C/M$, then \cref{lem:sparsemodel} gives a model
+with at most $3C$ exceptional clauses, and \cref{lem:complete} with $K=3C$ gives
+$\Out_{3C}(F,O)\ne\emptyset$.
+\end{proof}
+
+The proof of \cref{lem:sparsemodel} uses no integrality of $C$, while the number of exceptional
+clauses is an integer. For a real constant we write $\Delta$ in place of $C$.
+
+\begin{corollary}[real bias constants]\label{cor:real}
+Let $F$ be an exact 3-CNF over a set $V$ with $M$ clauses, let $\Delta\ge0$ be real, put $K=\lfloor3\Delta\rfloor$,
+and let $O$ be an oracle for affine systems on $V$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item If $F$ admits a law with biases at most $\Delta/M$, read as $0$ if $M=0$, and $O$ is
+admissible, then $\Out_K(F,O)\ne\emptyset$.
+\item The number of candidates satisfies $|\Cand_K(F)|\le\sum_{j=0}^{K}\binom{3M}j$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_real (P0008/Additions.lean)
+
+\begin{proof}
+For (i), the argument of \cref{lem:sparsemodel}, read with the real constant $\Delta$, gives a model
+$x$ with $\exc_F(x)\le3\Delta$. Since $\exc_F(x)$ is an integer, $\exc_F(x)\le K$, and
+\cref{lem:complete} gives $\Out_K(F,O)\ne\emptyset$. Part (ii) is \cref{lem:cand}.
+\end{proof}
+
+\begin{remark}[running time, not formalised]\label{rem:time}
+Assume an ordinary finite encoding of $F$ in which the occurring variables are renumbered densely,
+and include the reading of the input in the running time. An admissible oracle can be realised by
+Gaussian elimination over $\FF$ in polynomial time, and Gaussian elimination returns $\bot$ on
+unsolvable systems. Each system $\SysT(F,T)$ for $T\in\Cand_K(F)$ has at most $M+2K$ equations, each
+with at most three variables, on at most $3M$ variables, and each answer is checked against $F$ in
+$O(M)$ steps. Enumerating the candidates directly, by choosing at most $\min(K,M)$ clauses and one
+literal in each, the procedure $\Alg_K$ therefore runs in time
+$(|F|+1)^{O(1)}\sum_{j\le\min(K,M)}\binom Mj3^j\le(|F|+1)^{O(K+1)}$, which is polynomial for each
+fixed $K$. Since $\sum_{j\le K}\binom{3M}j\le\sum_{j\le K}(3M)^j\le(3M+1)^K$, the number of oracle
+calls in \cref{thm:search} is at most $(3M+1)^{3C}$.
+
+Let $\beta_\ast:\NN\to[0,\infty)$, and suppose that an integer $K(M)\ge3M\beta_\ast(M)$ with
+$K(M)=O(M\beta_\ast(M)+1)$ can be computed in time polynomial in $M$. On an exact 3-CNF $F$, run
+$\Alg_{K(M)}$ with Gaussian elimination as the oracle, and answer yes if and only if the output is
+non-empty. If $F$ admits a law $\mu$ with $\beta(\mu)\le\beta_\ast(M)$, which holds for satisfiable $F$
+with $\beta(F)\le\beta_\ast(M)$ by \cref{rem:uniform}, then the argument of \cref{cor:real} with
+$\Delta=M\beta_\ast(M)$ gives a model with at most
+$\lfloor3\Delta\rfloor\le K(M)$ exceptional clauses, and \cref{lem:complete} shows that the output is
+non-empty. If $F$ is unsatisfiable, the output is empty by \cref{lem:sound}. The running time is
+$(|F|+1)^{O(M\beta_\ast(M)+1)}$. For $\beta_\ast(M)=\Delta\log_2(M+2)/M$ with fixed real $\Delta>0$, the
+choice $K(M)=3\lceil\Delta\rceil\lceil\log_2(M+2)\rceil$ is computable and gives quasi-polynomial
+time. For $\beta_\ast(M)=M^{-1+\varepsilon}$ with fixed rational $\varepsilon>0$, the choice
+$K(M)=3\lceil M^\varepsilon\rceil$ is computable by integer root extraction and gives time
+$2^{O(M^\varepsilon\log M)}$.
+\end{remark}

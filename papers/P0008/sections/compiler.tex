@@ -1,0 +1,398 @@
+This section studies the compiled formula $\Comp(\Sigma)$ of a parity-gate system $\Sigma=(E,\Gamma)$
+over $\Sym$. It describes the models through the assignments of the base variables and the
+logical assignments $\lambda_y$, bounds the single and pairwise moments of the uniform distribution
+on the models when gates are rarely active (\cref{prop:moments}), and counts the exceptional clauses
+of every model (\cref{lem:excompile}).
+
+\subsection{Rings and gates}
+
+\begin{lemma}[parity clauses]\label{lem:xor}
+Let $v_1,v_2,v_3$ be variables, $r\in\bits$ and $x$ an assignment defined on $\{v_1,v_2,v_3\}$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The assignment $x$ satisfies $\Xcl(v_1,v_2,v_3;r)$ if and only if
+$x(v_1)\oplus x(v_2)\oplus x(v_3)=r$.
+\item The formula $\Xcl(v_1,v_2,v_3;r)$ has at most four clauses, and if $v_1,v_2,v_3$ are pairwise
+distinct, every clause of it consists of three literals on three distinct variables.
+\item If $v_1,v_2,v_3$ are pairwise distinct and $x(v_1)\oplus x(v_2)\oplus x(v_3)=r$, then no
+clause of $\Xcl(v_1,v_2,v_3;r)$ is exceptional for $x$.
+\end{enumerate}
+\end{lemma}
+% Lean: xorCNF_holds, xorCNF_card, xorCNF_exact (B0004/Local.lean), xor_clause_not_two (B0004/Exceptions.lean)
+
+\begin{proof}
+The clause indexed by $o$ is violated exactly when $(x(v_1),x(v_2),x(v_3))=o$, because its literal
+on $v_i$ is satisfied if and only if $x(v_i)\ne o_i$. So $x$ satisfies $\Xcl(v_1,v_2,v_3;r)$ if and
+only if $(x(v_1),x(v_2),x(v_3))$ is none of the triples whose parity differs from $r$, that is, if
+and only if its parity is $r$, which gives (i). Four triples $o$ have $o_1\oplus o_2\oplus o_3\ne r$, which gives the first part of
+(ii), and the second part is clear. For (iii), the number of satisfied literals of the clause
+indexed by $o$ is the number of coordinates in which $(x(v_1),x(v_2),x(v_3))$ differs from $o$. The two
+triples have different parities, so they differ in an odd number of coordinates, namely in $1$ or
+$3$, never in $2$.
+\end{proof}
+
+\begin{lemma}[ring solutions]\label{lem:ring}
+Let $\Rings$ be a finite list of rings over a set $B$, let the phase variables $\varphi_{\rho,j}$ be
+as in \cref{def:compile}, and let $y\in\bits^B$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Suppose that every ring of $\Rings$ has at least one group. An assignment $x=(y,\varphi)$ of $B$ and the phase variables satisfies all equations
+$\varphi_{\rho,j}\oplus y(\Pos_\rho(j))\oplus\varphi_{\rho,j^+}=r_\rho(j)$ if and only if
+$\mathrm{pf}_\rho(y,|\rho|)=r_\rho$ for every ring $\rho=(\dots;r_\rho)$ and some $\eta\in\bits^{\Rings}$ has
+$\varphi_{\rho,j}=\eta_\rho\oplus \mathrm{pf}_\rho(y,j)$ for all $\rho$ and $j$. In this case $\eta$ is
+unique, namely $\eta_\rho=\varphi_{\rho,0}$.
+\item Every ring $\rho=(g_0,\dots,g_{q-1};r)$, including a ring with $q=0$, satisfies
+$\mathrm{pf}_\rho(y,|\rho|)=\bigoplus_{i\in[q]}\bigl(y(g_i(0))\oplus y(g_i(1))\oplus y(g_i(2))\bigr)$.
+\end{enumerate}
+\end{lemma}
+% Lean: ringEqs_lift, ringEqs_phase, ringEqs_par, sum_lift (B0004/Rings.lean), pfx_len (B0004/Base.lean)
+
+\begin{proof}
+For (i) fix $\rho$, so that $|\rho|\ge3$, and write $u_j=y(\Pos_\rho(j))$. For $j<|\rho|-1$ the
+equation reads $\varphi_{\rho,j+1}=\varphi_{\rho,j}\oplus u_j$, and for $j=|\rho|-1$ it reads
+$\varphi_{\rho,0}=\varphi_{\rho,|\rho|-1}\oplus u_{|\rho|-1}\oplus r_\rho$. If all equations hold, induction
+on $j$ gives $\varphi_{\rho,j}=\varphi_{\rho,0}\oplus \mathrm{pf}_\rho(y,j)$ for $j\le |\rho|-1$, and the last
+equation becomes $\varphi_{\rho,0}=\varphi_{\rho,0}\oplus \mathrm{pf}_\rho(y,|\rho|)\oplus r_\rho$, that is
+$\mathrm{pf}_\rho(y,|\rho|)=r_\rho$. Conversely, suppose that $\mathrm{pf}_\rho(y,|\rho|)=r_\rho$ and
+$\varphi_{\rho,j}=\eta_\rho\oplus \mathrm{pf}_\rho(y,j)$. The equations for $j<|\rho|-1$ hold because
+$\mathrm{pf}_\rho(y,j+1)=\mathrm{pf}_\rho(y,j)\oplus u_j$, and the last one holds because
+$\eta_\rho\oplus \mathrm{pf}_\rho(y,|\rho|-1)\oplus u_{|\rho|-1}\oplus r_\rho=\eta_\rho\oplus \mathrm{pf}_\rho(y,|\rho|)\oplus
+r_\rho=\eta_\rho$. Uniqueness follows from $\mathrm{pf}_\rho(y,0)=0$. For (ii), the map
+$(i,\nu)\mapsto i+q\nu$ is a bijection from $[q]\times[3]$ to $[|\rho|]$ with
+$\Pos_\rho(i+q\nu)=g_i(\nu)$, so the parity over all positions is the parity over all entries of
+all groups.
+\end{proof}
+
+\begin{lemma}[gate condition]\label{lem:gate}
+The condition $\GL$ and the numbers $\cnt(b,b')$ have the following properties.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item If $b=0$, the row parities of $\GL(z;b,b')$ imply its clause conditions.
+\item If $\GL(z;1,b')$ holds, every row of $z$ is $(0,0,1)$ or $(1,1,1)$, and $b'=0$.
+\item The counts are $\cnt(0,0)=\cnt(0,1)=32$, $\cnt(1,0)=8$ and $\cnt(1,1)=0$. Exactly four
+triples in $\bits^3$ have parity $0$, and exactly four have parity $1$.
+\end{enumerate}
+\end{lemma}
+% Lean: even_clauses, gateLocal_true_true, cnt_false, cnt_true_true, cnt_false_pos, cnt_true_false_pos, pcnt_eq, pcnt_pos (B0004/Gate.lean), lem_gate_counts (P0008/Budget.lean)
+
+\begin{proof}
+The clause $z_{i,0}\vee\neg z_{i,1}\vee z_{i,2}$ is violated only by the row $(0,1,0)$, and the
+clause $\neg z_{i,0}\vee z_{i,1}\vee z_{i,2}$ only by $(1,0,0)$. Both rows are odd, which gives
+(i). The odd rows are $(1,0,0)$, $(0,1,0)$, $(0,0,1)$ and $(1,1,1)$, so under $\GL(z;1,b')$ every
+row is $(0,0,1)$ or $(1,1,1)$. Then $z_{0,2}=z_{1,2}=z_{2,2}=1$, the column condition reads
+$1=1\oplus b'$, and $b'=0$. This proves (ii) and $\cnt(1,1)=0$, and it gives $\cnt(1,0)=2^3=8$,
+since every choice of the three rows in $\{(0,0,1),(1,1,1)\}$ satisfies $\GL(z;1,0)$. For $b=0$
+every row is one of $(0,0,0)$, $(0,1,1)$, $(1,0,1)$ and $(1,1,0)$, the clause conditions hold by
+(i), and two of these rows end with $0$ and two with $1$. Each of the four choices of
+$(z_{0,2},z_{1,2},z_{2,2})$ with parity $b'$ has $2^3$ completions, so $\cnt(0,b')=32$. The last
+assertion is clear.
+\end{proof}
+
+\begin{lemma}[base solutions]\label{lem:bsol}
+Let $\Sigma=(E,\Gamma)$ be a parity-gate system.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item An assignment $y$ lies in $\BSol(\Sigma)$ if and only if $\lambda_y$ satisfies every equation
+of $\Sigma$ and $\GL\bigl(z^\gamma(y);\lambda_y(\act(\gamma)),\lambda_y[\vec s_\gamma]\bigr)$ holds
+for every gate $\gamma$.
+\item If $\Sigma$ is well formed, then the map
+\[
+\Theta:\BSol(\Sigma)\times\bits^{\Rings_\Sigma}\to\Sols(\Sigma),\qquad
+\Theta(y,\eta)=\bigl(y,(\eta_\rho\oplus \mathrm{pf}_\rho(y,j))_{\rho,j}\bigr)
+\]
+is a bijection with $\Theta(y,\eta)|_{B_\Sigma}=y$. Consequently, for every
+$g:\bits^{B_\Sigma}\to\RR$,
+\[
+|\Sols(\Sigma)|=2^{|\Rings_\Sigma|}|\BSol(\Sigma)|,\qquad
+\sum_{x\in\Sols(\Sigma)}g(x|_{B_\Sigma})=2^{|\Rings_\Sigma|}\sum_{y\in\BSol(\Sigma)}g(y).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: ringPar_iff, mem_BSol (B0004/Base.lean), compile_holds, sol_compile, sum_sol_split, sum_sol_base, card_sol_compile (B0004/Physical.lean)
+
+\begin{proof}
+For (i), by \cref{lem:ring}(ii) the parity of the ring of an equation $(s_1,\dots,s_q;b)$ is
+$\lambda_y(s_1)\oplus\dots\oplus\lambda_y(s_q)$, so its ring condition says that $\lambda_y$
+satisfies the equation. For a gate $\gamma$ the ring condition of $(\Row^\gamma_i,\cp(\act(\gamma));0)$
+says that row $i$ of $z^\gamma(y)$ has parity $\lambda_y(\act(\gamma))$, and that of the column ring
+says that the last column has parity $\lambda_y(\act(\gamma))\oplus\lambda_y[\vec s_\gamma]$. The
+gate clauses of $\gamma$ are the clause conditions of $\GL$. For (ii), by \cref{lem:xor}(i) an
+assignment satisfies the ring clauses exactly when it satisfies the parity equations of
+\cref{lem:ring}(i), and the gate clauses involve only base variables. So \cref{lem:ring}(i) says
+that $x\in\Sols(\Sigma)$ if and only if $x=\Theta(y,\eta)$ with $y=x|_{B_\Sigma}\in\BSol(\Sigma)$
+and a unique $\eta$. The two consequences follow because $\Theta$ is a bijection and the fibre of the projection
+$x\mapsto x|_{B_\Sigma}$ from $\Sols(\Sigma)$ to $\BSol(\Sigma)$ over each $y$ consists of the
+$2^{|\Rings_\Sigma|}$ elements $\Theta(y,\eta)$. Well-formed systems have rings with at least one group
+by \cref{lem:ringstructure}, which is all that the argument uses.
+\end{proof}
+
+\begin{lemma}[fibres over logical assignments]\label{lem:fibre}
+Let $\Sigma=(E,\Gamma)$ be a parity-gate system over $\Sym$ and let $\lambda\in\bits^{\Sym}$ satisfy
+every equation of $\Sigma$. Then
+\[
+\bigl|\{y\in\BSol(\Sigma):\lambda_y=\lambda\}\bigr|=4^{|\Sym|}\prod_{\gamma\in\Gamma}
+\cnt\bigl(\lambda(\act(\gamma)),\lambda[\vec s_\gamma]\bigr).
+\]
+Consequently the following hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The set $\{\lambda_y:y\in\BSol(\Sigma)\}$ equals $\LSol(\Sigma)$. In particular
+$\BSol(\Sigma)\ne\emptyset$ if and only if $\LSol(\Sigma)\ne\emptyset$.
+\item If some $\Omega$ equals $4^{|\Sym|}\prod_\gamma\cnt(\lambda(\act(\gamma)),\lambda[\vec s_\gamma])$
+for every $\lambda\in\LSol(\Sigma)$, then every set $\mathcal P\subseteq\bits^{\Sym}$ satisfies
+$|\{y\in\BSol(\Sigma):\lambda_y\in\mathcal P\}|=\Omega\cdot|\LSol(\Sigma)\cap\mathcal P|$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_fiber, logSol_of_bsol, card_BSol_filter (B0004/Fiber.lean), bsol_nonempty_iff (B0004/Exceptions.lean), lem_gate_counts (P0008/Budget.lean)
+
+\begin{proof}
+The base variables split into the copy triples $\cp(s)$ and the gate arrays $z^\gamma$. Since $\lambda$
+satisfies the equations, \cref{lem:bsol}(i) shows that $y\in\BSol(\Sigma)$ with $\lambda_y=\lambda$ if
+and only if every triple $\cp(s)$ has parity $\lambda(s)$, which allows four choices each by
+\cref{lem:gate}(iii), and every array satisfies $\GL(z^\gamma;\lambda(\act(\gamma)),\lambda[\vec
+s_\gamma])$, which allows $\cnt(\lambda(\act(\gamma)),\lambda[\vec s_\gamma])$ choices each, all
+independently. This is the formula. For (i), let $y\in\BSol(\Sigma)$. Then $\lambda_y$ satisfies the
+equations by \cref{lem:bsol}(i), and it satisfies every gate, because an active gate with
+$\lambda_y[\vec s_\gamma]=1$ would require $\GL(z^\gamma(y);1,1)$, which is impossible by
+\cref{lem:gate}(ii). Conversely, for $\lambda\in\LSol(\Sigma)$ every factor is $\cnt(0,\cdot)=32$ or,
+for an active gate with $\lambda[\vec s_\gamma]=0$, $\cnt(1,0)=8$, so the fibre is non-empty. For
+(ii), partition the set according to $\lambda_y$, which lies in $\LSol(\Sigma)\cap\mathcal P$ by
+(i). Each part has $\Omega$ elements.
+\end{proof}
+
+\subsection{Moments of compiled formulas}
+
+For $y\in\bits^{B_\Sigma}$ the variables of a set $U\subseteq B_\Sigma$ enter through $\chi_U(y)$.
+The \emph{owner} of a copy $(s,\nu)$ is the symbol $s$, and the owner of a gate bit
+$z^\gamma_{i,j}$ is the gate $\gamma$.
+
+\begin{lemma}[copy flip]\label{lem:shareflip}
+Let $U\subseteq B_\Sigma$, $s\in\Sym$ and $\nu_1\ne\nu_2$ with $(s,\nu_1)\in U$ and
+$(s,\nu_2)\notin U$. Then $\sum_{y\in\BSol(\Sigma)}\chi_U(y)=0$.
+\end{lemma}
+% Lean: lam_shareFlip, gz_shareFlip, sum_share_zero (B0004/Fiber.lean)
+
+\begin{proof}
+Let $y'$ be $y$ with the values at $(s,\nu_1)$ and $(s,\nu_2)$ flipped. Then $\lambda_{y'}=\lambda_y$
+and $z^\gamma(y')=z^\gamma(y)$ for all $\gamma$, so by \cref{lem:bsol}(i) the map $y\mapsto y'$ is
+an involution of $\BSol(\Sigma)$. Exactly one flipped variable lies in $U$, so
+$\chi_U(y')=-\chi_U(y)$, and the sum equals its own negative.
+\end{proof}
+
+\begin{lemma}[kernel]\label{lem:kernel}
+Let $\mathcal K$ be the set of $\delta\in\bits^{[3]\times[3]}$ whose rows and whose last column have
+parity $0$. For all $\alpha,\alpha'\in[3]\times[3]$ some $\delta\in\mathcal K$ has $\delta_\alpha=1$
+and, if $\alpha'\ne\alpha$, also $\delta_{\alpha'}=0$.
+\end{lemma}
+% Lean: Kern, kern_exists (B0004/Gate.lean)
+
+\begin{proof}
+For $i\in[3]$ let $Z_i$ have ones exactly at $(i,0)$ and $(i,1)$. For $i\ne i'$ and $\nu\in\{0,1\}$
+let $Z^\nu_{i,i'}$ have ones exactly at $(i,\nu)$, $(i,2)$, $(i',\nu)$ and $(i',2)$. These arrays
+lie in $\mathcal K$, since every row and the last column contain zero or two ones. Let
+$\alpha=(i,j)$. If $j\in\{0,1\}$ and $\alpha'\ne(i,1-j)$, take $Z_i$. If $j\in\{0,1\}$ and
+$\alpha'=(i,1-j)$, take $Z^j_{i,i'}$ for any $i'\ne i$. If $j=2$ and $\alpha'=(i,j')$ with
+$j'\in\{0,1\}$, take $Z^{1-j'}_{i,i'}$ for any $i'\ne i$. If $j=2$ and $\alpha'$ lies in a row
+$i''\ne i$, let $i'$ be the row different from $i$ and $i''$ and take $Z^0_{i,i'}$. If
+$\alpha'=\alpha$, take $Z_i$ if $j\in\{0,1\}$ and $Z^0_{i,i'}$ with $i'\ne i$ if $j=2$. In each case $\delta_\alpha=1$ and $\alpha'$ lies
+outside the support whenever $\alpha'\ne\alpha$.
+\end{proof}
+
+\begin{lemma}[gate flip]\label{lem:gateflip}
+Let $\gamma\in\Gamma$, let $\alpha,\alpha'\in[3]\times[3]$, and let $U\subseteq B_\Sigma$ contain
+$z^\gamma_\alpha$ and no gate bit of $\gamma$ other than $z^\gamma_\alpha$ and $z^\gamma_{\alpha'}$.
+Then
+\[
+\Bigl|\sum_{y\in\BSol(\Sigma)}\chi_U(y)\Bigr|\le
+\bigl|\{y\in\BSol(\Sigma):\lambda_y(\act(\gamma))=1\}\bigr|.
+\]
+\end{lemma}
+% Lean: gateLocal_flip (B0004/Gate.lean), sum_gate_bound (B0004/Fiber.lean)
+
+\begin{proof}
+Split $\BSol(\Sigma)$ into $\mathcal B_1=\{y:\lambda_y(\act(\gamma))=1\}$ and
+$\mathcal B_0=\{y:\lambda_y(\act(\gamma))=0\}$. Since $|\chi_U|=1$, the sum over $\mathcal B_1$ has
+absolute value at most $|\mathcal B_1|$. Take $\delta$ as in \cref{lem:kernel}, and let $y'$ agree
+with $y$ except that $y'(z^\gamma_{i,j})=y(z^\gamma_{i,j})\oplus\delta_{i,j}$. Then
+$\lambda_{y'}=\lambda_y$ and $z^{\gamma'}(y')=z^{\gamma'}(y)$ for $\gamma'\ne\gamma$. For
+$y\in\mathcal B_0$ the condition $\GL(z^\gamma(y);0,b')$ holds with $b'=\lambda_y[\vec s_\gamma]$.
+Adding $\delta$ keeps all row parities $0$ and the parity of the last column, and the clause
+conditions follow from \cref{lem:gate}(i). By \cref{lem:bsol}(i), $y\mapsto y'$ is therefore an
+involution of $\mathcal B_0$. Among the variables of $U$ only $z^\gamma_\alpha$ changes, because
+$\delta_{\alpha'}=0$ when $\alpha'\ne\alpha$. Hence $\chi_U(y')=-\chi_U(y)$, and the sum over
+$\mathcal B_0$ vanishes.
+\end{proof}
+
+\begin{definition}[rarely active gates]\label{def:actbound}
+For $\beta_0\ge0$ the system $\Sigma$ satisfies $\AB(\beta_0)$ if
+$|\{y\in\BSol(\Sigma):\lambda_y(\act(\gamma))=1\}|\le\beta_0|\BSol(\Sigma)|$ for every
+$\gamma\in\Gamma$.
+\end{definition}
+% Lean: ActBound (B0004/Bounds.lean)
+
+\begin{lemma}[small sets]\label{lem:small}
+If $\Sigma$ satisfies $\AB(\beta_0)$, then
+$|\sum_{y\in\BSol(\Sigma)}\chi_U(y)|\le\beta_0|\BSol(\Sigma)|$ for every $U\subseteq B_\Sigma$ with
+$1\le|U|\le2$.
+\end{lemma}
+% Lean: small_bound (B0004/Bounds.lean)
+
+\begin{proof}
+Pick $v\in U$. If $v=(s,\nu)$, at most two of the copies of $s$ lie in $U$, so some copy
+$(s,\nu_2)$ lies outside $U$, and the sum is $0$ by \cref{lem:shareflip}. If $v=z^\gamma_\alpha$,
+let $\alpha'$ be such that the other element of $U$ is $z^\gamma_{\alpha'}$ if it is a gate bit of
+$\gamma$, and let $\alpha'=\alpha$ otherwise. Then \cref{lem:gateflip} and $\AB(\beta_0)$ give the
+bound.
+\end{proof}
+
+\begin{lemma}[cut]\label{lem:cut}
+Let $q\ge1$ and $0\le j<j'<3q$. There are $i_0\in[q]$ and $\nu_1,\nu_2\in[3]$ with
+$j\le i_0+q\nu_1<j'$ and $i_0+q\nu_2\notin[j,j')$, and in particular $\nu_1\ne\nu_2$.
+\end{lemma}
+% Lean: cut_exists (B0004/Structure.lean)
+
+\begin{proof}
+If $j\ge q$, write $j=i_0+q\nu_1$ with $i_0=j\bmod q$ and $\nu_1=\lfloor j/q\rfloor\in\{1,2\}$, and
+take $\nu_2=0$. Then $i_0+q\nu_1=j\in[j,j')$ and $i_0<q\le j$. If $j<q$ and $j'\le j+2q$, take
+$i_0=j$, $\nu_1=0$ and $\nu_2=2$. Then $j\in[j,j')$ and $j+2q\ge j'$. If $j<q$ and $j'>j+2q$, take
+$i_0=j'-2q$, $\nu_1=1$ and $\nu_2=2$. Then $i_0<q$ because $j'<3q$, and $i_0>j\ge0$. The position
+$i_0+q=j'-q$ satisfies $j<j+q<j'-q<j'$, and the position $i_0+2q=j'$ lies outside $[j,j')$.
+\end{proof}
+
+\begin{lemma}[ring structure]\label{lem:ringstructure}
+Let $\Sigma$ be well formed and $\rho=(g_0,\dots,g_{q-1};r)\in\Rings_\Sigma$. Then $q\ge1$, every
+group is either $\cp(s)$ for a symbol $s$ or a triple of three distinct gate bits of one gate, all
+entries of a group have the same owner, which we call the owner of the group, distinct groups of
+$\rho$ have distinct owners, and $\Pos_\rho$ is injective.
+\end{lemma}
+% Lean: RingOK, rings_ok, ringOK_len_pos, comp_get, pos_inj (B0004/Structure.lean)
+
+\begin{proof}
+The ring of an equation has the groups $\cp(s_1),\dots,\cp(s_q)$ with $q\ge1$ and distinct $s_i$.
+The ring $(\Row^\gamma_i,\cp(\act(\gamma));0)$ has the owners $\gamma$ and $\act(\gamma)$. The column
+ring of $\gamma$ has the owners $\gamma$, $\act(\gamma)$ and the symbols of $\vec s_\gamma$, which
+are distinct since the symbols of a gate are. The triples $\Row^\gamma_i$ and $\Col^\gamma$
+consist of distinct gate bits. If $\Pos_\rho(i+q\nu)=\Pos_\rho(i'+q\nu')$, then $g_i(\nu)$ and
+$g_{i'}(\nu')$ are equal and have the same owner, so $i=i'$, and $\nu=\nu'$ because the entries of a
+group are distinct.
+\end{proof}
+
+\begin{lemma}[intervals]\label{lem:interval}
+Let $\Sigma$ be well formed and satisfy $\AB(\beta_0)$. For every $\rho\in\Rings_\Sigma$ and
+$0\le j<j'<|\rho|$,
+\[
+\Bigl|\sum_{y\in\BSol(\Sigma)}\ \prod_{i=j}^{j'-1}\sigma\bigl(y(\Pos_\rho(i))\bigr)\Bigr|
+\le\beta_0|\BSol(\Sigma)|.
+\]
+\end{lemma}
+% Lean: interval_bound (B0004/Bounds.lean)
+
+\begin{proof}
+Let $U=\{\Pos_\rho(i):j\le i<j'\}$. By \cref{lem:ringstructure} the product equals $\chi_U(y)$. Let
+$q$ be the number of groups, take $i_0,\nu_1,\nu_2$ from \cref{lem:cut}, and let $\nu_3$ be the
+third element of $[3]$. A base variable of $U$ with the owner of $g_{i_0}$ equals
+$\Pos_\rho(i)=g_{i'}(\nu')$ for some $i\in[j,j')$. Then $i'=i_0$, because distinct groups have
+distinct owners, and $i=i_0+q\nu'\in[j,j')$, so $\nu'\ne\nu_2$.
+
+If $g_{i_0}=\cp(s)$, then $(s,\nu_1)=\Pos_\rho(i_0+q\nu_1)\in U$, and $(s,\nu_2)\notin U$ by the
+preceding paragraph, so the sum vanishes by \cref{lem:shareflip}. If $g_{i_0}$ is a triple of gate
+bits of $\gamma$, the preceding paragraph shows that the gate bits of $\gamma$ in $U$ lie among
+$g_{i_0}(\nu_1)$ and $g_{i_0}(\nu_3)$, and $g_{i_0}(\nu_1)\in U$. \Cref{lem:gateflip} and
+$\AB(\beta_0)$ give the bound.
+\end{proof}
+
+\begin{proposition}[moments of compiled formulas]\label{prop:moments}
+Let $\Sigma$ be well formed and satisfy $\AB(\beta_0)$ for some $\beta_0\ge0$. Then all variables
+$v\ne v'$ of $B_\Sigma\sqcup\Ph_\Sigma$ satisfy
+\[
+\Bigl|\sum_{x\in\Sols(\Sigma)}\sigma(x_v)\Bigr|\le\beta_0|\Sols(\Sigma)|,\qquad
+\Bigl|\sum_{x\in\Sols(\Sigma)}\sigma(x_v)\sigma(x_{v'})\Bigr|\le\beta_0|\Sols(\Sigma)|.
+\]
+\end{proposition}
+% Lean: phase_zero, phys_moments (B0004/Physical.lean)
+
+\begin{proof}
+Write $R=|\Rings_\Sigma|$ and use the bijection $\Theta$ of \cref{lem:bsol}(ii), so that
+$|\Sols(\Sigma)|=2^R|\BSol(\Sigma)|$.
+
+\emph{Base variables only.} If $v\in B_\Sigma$, then
+$\sum_x\sigma(x_v)=2^R\sum_y\chi_{\{v\}}(y)$, and \cref{lem:small} gives the bound
+$2^R\beta_0|\BSol(\Sigma)|=\beta_0|\Sols(\Sigma)|$. The same argument with $\chi_{\{v,v'\}}$ applies
+when $v$ and $v'$ are distinct base variables.
+
+\emph{A phase variable and a function that does not depend on its ring.} Let $v=\varphi_{\rho,j}$
+and let $g$ be the constant function $1$, or $x\mapsto\sigma(x_{v'})$ with $v'\in B_\Sigma$, or
+$x\mapsto\sigma(x_{v'})$ with $v'=\varphi_{\rho',j'}$ and $\rho'\ne\rho$. For fixed $y$, flipping
+the coordinate $\eta_\rho$ is an involution of $\bits^{\Rings_\Sigma}$. It multiplies
+$\sigma(\Theta(y,\eta)_v)=\sigma(\eta_\rho)\sigma(\mathrm{pf}_\rho(y,j))$ by $-1$ and leaves
+$g(\Theta(y,\eta))$ unchanged. Hence $\sum_\eta\sigma(\Theta(y,\eta)_v)g(\Theta(y,\eta))=0$ for
+every $y$, and the sum over $\Sols(\Sigma)$ is $0$. This covers a single phase variable, a phase
+variable with a base variable, and two phase variables of different rings.
+
+\emph{Two phase variables of the same ring.} Let $v=\varphi_{\rho,j}$ and $v'=\varphi_{\rho,j'}$ with
+$j<j'<|\rho|$, which suffices because the product is symmetric. Then
+$\sigma(\Theta(y,\eta)_v)\sigma(\Theta(y,\eta)_{v'})=\sigma(\mathrm{pf}_\rho(y,j))\sigma(\mathrm{pf}_\rho(y,j'))
+=\prod_{i=j}^{j'-1}\sigma(y(\Pos_\rho(i)))$, which does not depend on $\eta$. So the sum over
+$\Sols(\Sigma)$ equals $2^R$ times the sum in \cref{lem:interval}, which gives the bound.
+\end{proof}
+
+\begin{lemma}[from all variables to models]\label{lem:bridge}
+Let $F$ be a CNF formula, let $V'\supseteq\vars(F)$ be finite and let $\beta_0\ge0$. Suppose that
+$|\sum_{x\in\Sols_{V'}(F)}\sigma(x_i)|\le\beta_0|\Sols_{V'}(F)|$ for every $i\in V'$ and
+$|\sum_{x\in\Sols_{V'}(F)}\sigma(x_i)\sigma(x_j)|\le\beta_0|\Sols_{V'}(F)|$ for all distinct
+$i,j\in V'$. Then $\beta(F)\le\beta_0$.
+\end{lemma}
+% Lean: sum_sol, card_sol, beta_le, beta_nonneg (B0004/Bridge.lean)
+
+\begin{proof}
+Restriction to $\vars(F)$ maps $\Sols_{V'}(F)$ onto $\Models(F)$ with fibres of size
+$2^{|V'\setminus\vars(F)|}$. Hence for $i,j\in\vars(F)$ the sums over $\Sols_{V'}(F)$ are
+$2^{|V'\setminus\vars(F)|}$ times the sums over $\Models(F)$, and so is the number of elements. If
+$F$ is satisfiable, dividing gives $|\beta_i(F)|\le\beta_0$ and $|\beta_{ij}(F)|\le\beta_0$ for $i\ne j$. If $F$
+is unsatisfiable, all biases are $0\le\beta_0$.
+\end{proof}
+
+\subsection{Exactness, size and exceptional clauses}
+
+\begin{lemma}[exactness and size]\label{lem:size}
+Let $\Sigma=(E,\Gamma)$ be a parity-gate system all of whose rings have at least one group, and let
+$\Lambda$ be the sum of the lengths of the equations of $\Sigma$ plus
+$\sum_{\gamma\in\Gamma}(8+|\vec s_\gamma|)$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The formula $\Comp(\Sigma)$ is an exact 3-CNF.
+\item There are $|\Ph_\Sigma|=3\Lambda$ phase variables, and $|\Comp(\Sigma)|\le12\Lambda+6|\Gamma|$.
+\item The formula $\Comp(\Sigma)$ has at least $9|\Gamma|$ variables, and every exact 3-CNF $F$ has
+$|\vars(F)|\le3|F|$.
+\end{enumerate}
+\end{lemma}
+% Lean: compile_exact, card_phase, ringLen_eq, card_compile_le, gatebits_le_vars, vars_card_le (B0004/Size.lean)
+
+\begin{proof}
+For (i), the three variables $\varphi_{\rho,j}$, $\Pos_\rho(j)$ and $\varphi_{\rho,j^+}$ of a ring
+clause are distinct. The middle one is a base variable, and $j\ne j^+$ because $|\rho|\ge3$. So
+\cref{lem:xor}(ii) applies, and the gate clauses have three distinct gate bits. For (ii), the ring
+of an equation has as many groups as the equation has symbols, the three row rings of a gate have
+two groups each, and the column ring has $2+|\vec s_\gamma|$ groups. So there are $\Lambda$ groups
+in total and $|\Ph_\Sigma|=\sum_\rho3q_\rho=3\Lambda$. Every phase variable contributes at most four
+ring clauses and every gate six gate clauses, so $|\Comp(\Sigma)|\le4\cdot3\Lambda+6|\Gamma|$. For
+(iii), every gate bit $z^\gamma_{i,j}$ occurs in the gate clause
+$z^\gamma_{i,0}\vee\neg z^\gamma_{i,1}\vee z^\gamma_{i,2}$, and every clause of an exact 3-CNF
+contributes three variables.
+\end{proof}
+
+\begin{lemma}[exceptional clauses of compiled formulas]\label{lem:excompile}
+Let $\Sigma$ be well formed and let $x$ be an assignment of $B_\Sigma\sqcup\Ph_\Sigma$ that
+satisfies $\Comp(\Sigma)$, with $y=x|_{B_\Sigma}$. Then
+\[
+\exc_{\Comp(\Sigma)}(x)=6\cdot\bigl|\{\gamma\in\Gamma:\lambda_y(\act(\gamma))=1\}\bigr|.
+\]
+\end{lemma}
+% Lean: gcl, gate_counts, gcl_inj, gcl_count, exceptions_compile (B0004/Exceptions.lean)
+
+\begin{proof}
+Ring clauses contain a phase variable and gate clauses do not, so the two sets of clauses are
+disjoint. The six gate clauses of a gate are pairwise distinct and distinct from those of other
+gates. By \cref{lem:xor}(i) and~(iii) and the distinctness shown in \cref{lem:size}(i), no ring
+clause is exceptional. By \cref{lem:bsol}, $y\in\BSol(\Sigma)$ and $\GL(z^\gamma(y);b,b')$ holds with
+$b=\lambda_y(\act(\gamma))$. For a row $(z_0,z_1,z_2)$ the two gate clauses have
+$\ind{z_0=1}+\ind{z_1=0}+\ind{z_2=1}$ and $\ind{z_0=0}+\ind{z_1=1}+\ind{z_2=1}$ satisfied literals.
+If $b=1$, the row is $(0,0,1)$ or $(1,1,1)$ by \cref{lem:gate}(ii), and both counts equal $2$. If
+$b=0$, the row is $(0,0,0)$, $(0,1,1)$, $(1,0,1)$ or $(1,1,0)$, and the pairs of counts are
+$(1,1)$, $(1,3)$, $(3,1)$ and $(1,1)$. Hence an active gate contributes exactly six exceptional
+clauses and an inactive gate none.
+\end{proof}

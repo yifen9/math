@@ -1,0 +1,318 @@
+We write $\NN=\{0,1,2,\dots\}$ and $[n]=\{0,1,\dots,n-1\}$. Truth values are $0$ and $1$, with
+$1$ meaning true. The symbol $\oplus$ denotes addition in $\FF$, and $\nb b=1\oplus b$. We put
+$\sigma(b)=(-1)^b$ for $b\in\bits$, so that $\sigma(b\oplus b')=\sigma(b)\sigma(b')$. For a statement
+$\Pi$ the Iverson bracket $\ind{\Pi}$ is $1$ if $\Pi$ holds and $0$ otherwise. For $u\in\NN$ and
+$t\in\NN$ we write $\dig_t(u)\in\bits$ for the $t$-th binary digit of $u$, so that
+$u=\sum_t\dig_t(u)2^t$, and for $u,u'\in\NN$ the number $u\oplus u'$ is their bitwise exclusive or.
+For an integer $Y\ge1$ let $\ilog Y$ be the largest $i$ with $2^i\le Y$, and put $\ilog0=0$. Then
+\begin{equation}\label{eq:log}
+Y<2^{\ilog Y+1}\le2(Y+1)\qquad\text{for all }Y\in\NN.
+\end{equation}
+For a finite sequence $\vec s=(s_1,\dots,s_q)$ and a map $\lambda$ into $\bits$ we write
+$\lambda[\vec s]=\lambda(s_1)\oplus\dots\oplus\lambda(s_q)$, with $\lambda[\,]=0$. For a finite set
+$U$ of variables and an assignment $y$ defined on $U$ we write $\chi_U(y)=\prod_{v\in U}\sigma(y(v))$.
+
+\subsection{Formulas, laws and biases}
+
+\begin{definition}[formulas]\label{def:cnf}
+Let $V$ be a set of variables. A \emph{literal} is a pair $(v,\theta)\in V\times\bits$. It is
+\emph{positive} if $\theta=1$ and \emph{negative} if $\theta=0$, and an assignment $x$ defined at
+$v$ satisfies it if $x(v)=\theta$. A \emph{clause} is a finite set of literals, and a \emph{CNF
+formula} over $V$ is a finite set $F$ of clauses. We write $|F|$ for the number of clauses,
+$\vars(c)=\{v:(v,\theta)\in c\}$ and $\vars(F)=\bigcup_{c\in F}\vars(c)$. An assignment $x$ defined
+on a set containing $\vars(F)$ satisfies $F$, written $x\models F$, if every clause of $F$ contains
+a literal satisfied by $x$. This depends only on the restriction of $x$ to $\vars(F)$. The set of
+\emph{models} of $F$ is $\Models(F)=\{x\in\bits^{\vars(F)}:x\models F\}$, and $F$ is
+\emph{satisfiable} if $\Models(F)\ne\emptyset$. For a finite set $V'\supseteq\vars(F)$ we write
+$\Sols_{V'}(F)=\{x\in\bits^{V'}:x\models F\}$.
+\end{definition}
+% Lean: Lit, Clause, CNF, CNF.Holds, CNF.Sat, CNF.vars, CNF.ext, CNF.models (B0004/Statements/Basic.lean), Sol (B0004/Bridge.lean)
+
+\begin{definition}[exact 3-CNF]\label{def:exact}
+A CNF formula $F$ is an \emph{exact 3-CNF} if every clause of $F$ consists of exactly three
+literals and the variables of these three literals are pairwise distinct.
+\end{definition}
+% Lean: CNF.Exact3 (B0004/Statements/Basic.lean)
+
+\begin{definition}[biases]\label{def:bias}
+Let $F$ be a CNF formula and $i,j\in\vars(F)$. If $F$ is satisfiable put
+\[
+\beta_i(F)=\frac1{|\Models(F)|}\sum_{x\in\Models(F)}\sigma(x_i),\qquad
+\beta_{ij}(F)=\frac1{|\Models(F)|}\sum_{x\in\Models(F)}\sigma(x_i)\sigma(x_j),
+\]
+and if $F$ is unsatisfiable put $\beta_i(F)=\beta_{ij}(F)=0$. The \emph{bias} of $F$ is
+\[
+\beta(F)=\max\Bigl(\{|\beta_i(F)|:i\in\vars(F)\}\cup\{|\beta_{ij}(F)|:i,j\in\vars(F),\ i\ne
+j\}\Bigr),
+\]
+where the maximum of the empty set is $0$.
+\end{definition}
+% Lean: sgn, CNF.corr1, CNF.corr2, CNF.beta (B0004/Statements/Basic.lean)
+
+For satisfiable $F$, the numbers $\beta_i(F)$ and $\beta_{ij}(F)$ are the expectations of
+$(-1)^{x_i}$ and $(-1)^{x_i\oplus x_j}$ when $x$ is uniformly distributed on $\Models(F)$. Thus
+$\beta(F)=0$ holds for a satisfiable formula if and only if, under the uniform distribution on its
+models, every variable is uniformly distributed and every two distinct variables are independent.
+The biases are uncentred moments. Every unsatisfiable formula has bias $0$ by
+convention, so a bound on $\beta(F)$ restricts satisfiable formulas only.
+
+\begin{definition}[laws]\label{def:law}
+Let $F$ be a CNF formula. A \emph{law on the models of $F$} is a map $\mu:\bits^{\vars(F)}\to\RR$
+with $\mu\ge0$, with $\mu(x)=0$ for $x\notin\Models(F)$ and with $\sum_x\mu(x)=1$. For
+$g:\bits^{\vars(F)}\to\RR$ we write $\Ex_\mu[g]=\sum_x\mu(x)g(x)$. The bias of $\mu$ is
+\[
+\beta(\mu)=\max\Bigl(\{|\Ex_\mu[\sigma(x_i)]|:i\in\vars(F)\}\cup
+\{|\Ex_\mu[\sigma(x_i)\sigma(x_j)]|:i,j\in\vars(F),\ i\ne j\}\Bigr),
+\]
+again with $\max\emptyset=0$. The formula $F$ \emph{admits a law with biases at most $\beta_0$} if
+some law $\mu$ on the models of $F$ has $\beta(\mu)\le\beta_0$.
+\end{definition}
+% Lean: CNF.IsLaw, CNF.lawBeta, CNF.NearYes (B0004/Statements/Algorithm.lean)
+
+\begin{remark}[not formalised]\label{rem:uniform}
+If $F$ is satisfiable, the uniform distribution on $\Models(F)$ is a law with bias $\beta(F)$, so
+$F$ admits a law with biases at most $\beta(F)$. This is immediate from the definitions and serves
+only to compare \cref{thm:search} with the other main theorems.
+\end{remark}
+
+\begin{definition}[exceptional clauses]\label{def:exc}
+For a clause $c$ and an assignment $x$ defined on $\vars(c)$ let $t_x(c)$ be the number of literals
+of $c$ satisfied by $x$. For a CNF formula $F$ and an assignment $x$ defined on a set containing
+$\vars(F)$, a clause $c\in F$ is \emph{exceptional} for $x$ if $t_x(c)=2$, and $\exc_F(x)$ is the
+number of exceptional clauses of $F$ for $x$. It depends only on the restriction of $x$ to
+$\vars(F)$.
+\end{definition}
+% Lean: ntrue (B0004/AlgorithmA.lean), CNF.exceptions, CNF.SparseSat (B0004/Statements/Vector.lean)
+
+\subsection{Affine systems and the search procedure}
+
+\begin{definition}[affine systems and oracles]\label{def:oracle}
+An \emph{affine equation} over $\FF$ on a set $V$ is a pair $(X,b)$ with $X\subseteq V$ finite and
+$b\in\bits$, and an assignment $y:V\to\bits$ satisfies it if $\bigoplus_{v\in X}y(v)=b$. An
+\emph{affine system} is a finite set of affine equations, and it is \emph{solvable} if some
+assignment satisfies all its equations. An \emph{oracle for affine systems on $V$} is an arbitrary
+map $O$ that assigns to every affine system $\SysT$ either the symbol $\bot$ or an assignment
+$O(\SysT)\in\bits^V$. The oracle is \emph{admissible} if for every solvable system $\SysT$ the value
+$O(\SysT)$ is an assignment that satisfies $\SysT$. Nothing is required of $O$ on unsolvable
+systems.
+\end{definition}
+% Lean: EqHolds, Admissible (B0004/Statements/Algorithm.lean)
+
+\begin{definition}[the procedure $\Alg_K$]\label{def:alg}
+Let $F$ be a CNF formula over $V$, let $K\in\NN$ and let $O$ be an oracle for affine systems on
+$V$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Let $\Pairs(F)=\{(c,\ell):c\in F,\ \ell\in c\}$.
+\item The family $\Cand_K(F)$ of \emph{candidates} consists of the sets $T\subseteq\Pairs(F)$ with
+$|T|\le K$ in which distinct elements have distinct first coordinates. For such $T$ let
+$F_T=\{c:(c,\ell)\in T\text{ for some }\ell\}$.
+\item For a clause $c$ let $\pi(c)=1$ if the number of negative literals of $c$ is even and
+$\pi(c)=0$ otherwise.
+\item For $T\in\Cand_K(F)$ the affine system $\SysT(F,T)$ consists of the equations
+\begin{align*}
+&(\{v\},\nb\theta)&&\text{for }(c,(v,\theta))\in T,\\
+&(\{v\},\theta)&&\text{for }(c,\ell_0)\in T\text{ and }(v,\theta)\in c\text{ with }
+(v,\theta)\ne\ell_0,\\
+&(\vars(c),\pi(c))&&\text{for }c\in F\setminus F_T.
+\end{align*}
+\item The output of the procedure is
+\[
+\Out_K(F,O)=\bigl\{y|_{\vars(F)}:T\in\Cand_K(F),\ O(\SysT(F,T))=y\ne\bot,\ y\models F\bigr\}.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: exceptionPairs, candidates, parityRHS, system, solveA (B0004/Statements/Algorithm.lean)
+
+The procedure evaluates $O$ once on $\SysT(F,T)$ for every candidate $T$, so it makes exactly
+$|\Cand_K(F)|$ oracle calls. The formal definition is a union over the candidates, and this count of
+calls refers to the implementation just described. Apart from the oracle calls it forms the systems $\SysT(F,T)$ and tests
+whether the answers satisfy $F$. When $F$ is an exact 3-CNF, a candidate prescribes, for each clause
+of $F_T$, one literal that is to be false and two that are to be true, and it asks every other clause
+for an odd number of true literals (\cref{lem:exactclause}). For clauses with repeated variables the
+equation $(\vars(c),\pi(c))$ loses multiplicities and has no such meaning.
+
+\subsection{Source problems}
+
+\begin{definition}[3-CNF instances]\label{def:sat3}
+A \emph{3-CNF instance} is $H=(n;c_1,\dots,c_m)$ where every $c_i$ is a sequence
+$((v_{i,0},\theta_{i,0}),(v_{i,1},\theta_{i,1}),(v_{i,2},\theta_{i,2}))$ of three literals over
+$[n]$. Repetitions are allowed, both inside a clause and among the clauses. The instance $H$ is
+satisfiable if some $x\in\bits^n$ has, for every $i$, some $t\in[3]$ with $x(v_{i,t})=\theta_{i,t}$.
+\end{definition}
+% Lean: SAT3, SAT3.Sat (B0004/Statements/Basic.lean)
+
+\begin{definition}[constraint systems]\label{def:csp}
+A \emph{constraint system} is $P=(n,w;(\kappa_j,W_j)_{j\in[m]})$ with $n,w\in\NN$, scopes
+$\kappa_j:[w]\to[n]$, possibly with repetitions, and finite sets $W_j\subseteq\NN$ of allowed
+words. An assignment $x\in\bits^n$ satisfies the constraint $j$ if some $u\in W_j$ has $u<2^w$ and
+$\dig_t(u)=x(\kappa_j(t))$ for all $t\in[w]$. The system $P$ is satisfiable if some $x$ satisfies
+all constraints. We call $w$ the width and $m$ the number of constraints of $P$.
+\end{definition}
+% Lean: CSP, CSP.Sat (B0004/Statements/Construction.lean)
+
+\begin{definition}[$k$-Clique and binary Vector-Sum]\label{def:problems}
+A simple graph $G$ on $[N]$ \emph{has a $k$-clique} if some set of exactly $k$ vertices consists
+of pairwise adjacent vertices. An instance of binary Vector-Sum is
+$I=(d;\cc_0,\dots,\cc_{D-1};\tau)$ with a finite sequence of columns $\cc_p\in\FF^d$, in which
+repetitions are allowed, and a target $\tau\in\FF^d$. For $k\in\NN$ we write $I\in\Yes(k)$ if some
+$S\subseteq[D]$ with $|S|\le k$ satisfies $\sum_{p\in S}\cc_p=\tau$.
+\end{definition}
+% Lean: HasClique (B0004/Statements/Basic.lean), VecInst, VecInst.Yes (B0004/Statements/Vector.lean)
+
+\subsection{Parity-gate systems and their compilation}
+
+\begin{definition}[parity-gate systems]\label{def:system}
+Let $\Sym$ be a finite set of symbols. A \emph{parity-gate system} $\Sigma=(E,\Gamma)$ over $\Sym$
+consists of a finite sequence $E$ of \emph{equations} $(s_1,\dots,s_q;b)$ with $s_i\in\Sym$ and
+$b\in\bits$, and a finite sequence $\Gamma$ of \emph{gates} $\gamma=(\act(\gamma);\vec s_\gamma)$
+with an \emph{activator} $\act(\gamma)\in\Sym$ and a finite sequence $\vec s_\gamma$ of symbols. An
+assignment $\lambda\in\bits^{\Sym}$ satisfies the equation $(s_1,\dots,s_q;b)$ if
+$\lambda[s_1,\dots,s_q]=b$, and it satisfies $\gamma$ if $\lambda(\act(\gamma))=1$ implies
+$\lambda[\vec s_\gamma]=0$. The gate $\gamma$ is \emph{active} under $\lambda$ if
+$\lambda(\act(\gamma))=1$. Let $\LSol(\Sigma)$ be the set of assignments that satisfy all equations and
+all gates. The system $\Sigma$ is \emph{well formed} if every equation has $q\ge1$ pairwise distinct
+symbols and for every gate the symbols $\act(\gamma),\vec s_\gamma$ are pairwise distinct.
+\end{definition}
+% Lean: Gate, System (B0004/Statements/Construction.lean), xorL, LogOK, GateOK (B0004/Base.lean), LogSol (B0004/Fiber.lean), SysOK (B0004/Structure.lean)
+
+\begin{definition}[rings]\label{def:ring}
+Let $B$ be a set. A \emph{ring} over $B$ is $\rho=(g_0,\dots,g_{q-1};r)$ with $r\in\bits$ and
+\emph{groups} $g_i=(g_i(0),g_i(1),g_i(2))\in B^3$. Its \emph{length} is $|\rho|=3q$. Every $j\in[|\rho|]$
+is uniquely $j=i+q\nu$ with $i\in[q]$ and $\nu\in[3]$, and we put $\Pos_\rho(j)=g_i(\nu)$. The
+positions thus list first the entries $g_i(0)$, then the entries $g_i(1)$, then the entries
+$g_i(2)$. For $j\in[|\rho|]$ let $j^+=j+1\bmod |\rho|$, and let $r_\rho(j)=r$ if $j=|\rho|-1$ and
+$r_\rho(j)=0$ otherwise. For variables $v_1,v_2,v_3$ and $r\in\bits$ let
+\[
+\Xcl(v_1,v_2,v_3;r)=\bigl\{\{(v_1,\nb{o_1}),(v_2,\nb{o_2}),(v_3,\nb{o_3})\}:o\in\bits^3,\
+o_1\oplus o_2\oplus o_3\ne r\bigr\}.
+\]
+For $y\in\bits^B$ and $0\le j\le|\rho|$ let $\mathrm{pf}_\rho(y,j)=y[\Pos_\rho(0),\dots,\Pos_\rho(j-1)]$
+be the parity of the first $j$ positions.
+\end{definition}
+% Lean: ParityRing, ParityRing.len, ParityRing.pos, ParityRing.next, ParityRing.rhsAt, xorCNF (B0004/Statements/Construction.lean), uAt, pfx (B0004/Rings.lean)
+
+The formula $\Xcl(v_1,v_2,v_3;r)$ is the encoding of a parity equation by four clauses that
+H{\aa}stad uses in the proof of his Theorem~6.1 \cite[p.~831]{Hastad2001}.
+
+\begin{definition}[compilation]\label{def:compile}
+Let $\Sigma=(E,\Gamma)$ be a parity-gate system over $\Sym$. The \emph{base variables} are
+\[
+B_\Sigma=(\Sym\times[3])\sqcup([|\Gamma|]\times[3]\times[3]),
+\]
+where gates are indexed by their place in $\Gamma$, namely three \emph{copies} $(s,0),(s,1),(s,2)$ of every symbol and nine \emph{gate bits}
+$z^\gamma_{i,j}$ with $i,j\in[3]$ for every gate. For $y\in\bits^{B_\Sigma}$ let
+$\lambda_y(s)=y(s,0)\oplus y(s,1)\oplus y(s,2)$, and let $z^\gamma(y)\in\bits^{[3]\times[3]}$ be the
+array $(y(z^\gamma_{i,j}))_{i,j}$ with row $i$ and column $j$. Put $\cp(s)=((s,0),(s,1),(s,2))$,
+$\Row^\gamma_i=(z^\gamma_{i,0},z^\gamma_{i,1},z^\gamma_{i,2})$ and
+$\Col^\gamma=(z^\gamma_{0,2},z^\gamma_{1,2},z^\gamma_{2,2})$. The ring list $\Rings_\Sigma$
+consists of the ring $(\cp(s_1),\dots,\cp(s_q);b)$ for every equation $(s_1,\dots,s_q;b)$, and of
+the three rings $(\Row^\gamma_i,\cp(\act(\gamma));0)$ with $i\in[3]$ and the \emph{column ring}
+$(\Col^\gamma,\cp(\act(\gamma)),\cp(\vec s_\gamma);0)$ for every gate $\gamma$, where
+$\cp(\vec s_\gamma)$ lists the triples $\cp(s)$ of the symbols of $\vec s_\gamma$ in order. Rings are indexed by their place in this list. The
+\emph{phase variables} form the set
+$\Ph_\Sigma=\{\varphi_{\rho,j}:\rho\in\Rings_\Sigma,\ j\in[|\rho|]\}$. The compiled formula
+$\Comp(\Sigma)$ is the CNF formula over $B_\Sigma\sqcup\Ph_\Sigma$ that consists of the \emph{ring
+clauses}
+\[
+\Xcl(\varphi_{\rho,j},\Pos_\rho(j),\varphi_{\rho,j^+};r_\rho(j))\qquad(\rho\in\Rings_\Sigma,\
+j\in[|\rho|])
+\]
+and of the \emph{gate clauses} $z^\gamma_{i,0}\vee\neg z^\gamma_{i,1}\vee z^\gamma_{i,2}$ and
+$\neg z^\gamma_{i,0}\vee z^\gamma_{i,1}\vee z^\gamma_{i,2}$ for $\gamma\in\Gamma$ and $i\in[3]$.
+We write $\Sols(\Sigma)=\Sols_{B_\Sigma\sqcup\Ph_\Sigma}(\Comp(\Sigma))$ and let $\BSol(\Sigma)$
+be the set of $y\in\bits^{B_\Sigma}$ that satisfy all gate clauses and have
+$y[\Pos_\rho(0),\dots,\Pos_\rho(|\rho|-1)]=r$ for every ring $\rho=(\dots;r)$ of $\Rings_\Sigma$.
+\end{definition}
+% Lean: Base, master, gbit, System.rings, Phase, ringCNF, System.gateCNF, System.compile (B0004/Statements/Construction.lean), lam, gz, BSol (B0004/Base.lean)
+
+\begin{definition}[gate condition]\label{def:GL}
+For $z\in\bits^{[3]\times[3]}$ and $b,b'\in\bits$ the condition $\GL(z;b,b')$ means that every row
+has parity $z_{i,0}\oplus z_{i,1}\oplus z_{i,2}=b$, that the last column has parity
+$z_{0,2}\oplus z_{1,2}\oplus z_{2,2}=b\oplus b'$, and that every row satisfies the two clauses
+$z_{i,0}\vee\neg z_{i,1}\vee z_{i,2}$ and $\neg z_{i,0}\vee z_{i,1}\vee z_{i,2}$. Let
+$\cnt(b,b')$ be the number of $z$ with $\GL(z;b,b')$.
+\end{definition}
+% Lean: par3, gv, ClauseOK, GateLocal, cnt, pcnt (B0004/Gate.lean)
+
+\subsection{The double-address system}
+
+\begin{definition}[double-address system]\label{def:da}
+Let $P=(n,w;(\kappa_j,W_j)_{j\in[m]})$ be a constraint system and $e\in\NN$. Put $Q=2^e$ and
+$L=2^w$, and let $\lab(p)=p\bmod L$ for $p\in[Q]$ and $\wrd(p,p')=\lab(p)\oplus\lab(p')$ for
+$p,p'\in[Q]$, so that $\wrd(p,p')<L$. The symbols are $\sy{one}$, $\sy{src}_v$ for $v\in[n]$,
+$\sy{sel}_{j,b,p}$ and $\sy{pre}_{j,b,p}$ for $j\in[m]$, $b\in\bits$ and $p\in[Q]$,
+$\sy{bkt}_{j,b,u}$ for $u\in[L]$, and $\sy{look}_{j,u}$ for $u\in[L]$. The system $\DA(P,e)$ has
+the following equations.
+\begin{enumerate}[label=(E\arabic*),leftmargin=*]
+\item The equation $(\sy{one};1)$.
+\item For $j\in[m]$ and $b\in\bits$, the equations $(\sy{pre}_{j,b,0},\sy{sel}_{j,b,0};0)$ and
+$(\sy{pre}_{j,b,p},\sy{pre}_{j,b,p-1},\sy{sel}_{j,b,p};0)$ for $1\le p<Q$.
+\item For $j\in[m]$ and $b\in\bits$, the equation $(\sy{pre}_{j,b,Q-1},\sy{one};0)$.
+\item For $j\in[m]$, $b\in\bits$ and $u\in[L]$, the equation that contains $\sy{bkt}_{j,b,u}$ and
+the symbols $\sy{sel}_{j,b,p}$ for all $p\in[Q]$ with $\lab(p)=u$, with right-hand side $0$.
+\item For $j\in[m]$ and $t\in[w]$, the equation that contains $\sy{src}_{\kappa_j(t)}$ and the
+symbols $\sy{bkt}_{j,b,u}$ for all $b\in\bits$ and $u\in[L]$ with $\dig_t(u)=1$, with right-hand
+side $0$.
+\item For $j\in[m]$ and $u\in[L]$, the equation that contains $\sy{look}_{j,u}$ and the symbols
+$\sy{bkt}_{j,1,u\oplus u'}$ for all $u'\in W_j\cap[L]$, with right-hand side $0$.
+\end{enumerate}
+Its gates are, for $j\in[m]$, the following.
+\begin{enumerate}[label=(G\arabic*),leftmargin=*]
+\item For $b\in\bits$, the gate $(\sy{sel}_{j,b,0};\,)$ with empty right-hand side, and the gates
+$(\sy{sel}_{j,b,p};\sy{pre}_{j,b,p-1})$ for $1\le p<Q$.
+\item For $p\in[Q]$, the gate $(\sy{sel}_{j,0,p};\sy{look}_{j,\lab(p)},\sy{one})$.
+\end{enumerate}
+In (E4) the symbols $\sy{sel}_{j,b,p}$ are listed in increasing order of $p$, in (E5) the symbols
+$\sy{bkt}_{j,b,u}$ are listed with $b=0$ before $b=1$ and in increasing order of $u$, and in (E6) the
+symbols are listed in increasing order of $u'$. This order fixes the rings of the compiled formula
+and does not affect the meaning of the equations. We write $\Phi_{P,e}=\Comp(\DA(P,e))$. A pair $(x,A)$ with $x\in\bits^n$ and
+$A=(A_j^0,A_j^1)_{j\in[m]}\in([Q]\times[Q])^m$ is \emph{valid} if for every $j$ the word
+$\wrd(A_j^0,A_j^1)$ lies in $W_j$ and has $\dig_t(\wrd(A_j^0,A_j^1))=x(\kappa_j(t))$ for all
+$t\in[w]$. Let $\Val(P,e)$ be the set of valid pairs, and let $\enc(x,A)\in\bits^{\Sym}$ be given by
+\begin{gather*}
+\sy{one}\mapsto1,\quad\sy{src}_v\mapsto x(v),\quad\sy{sel}_{j,b,p}\mapsto\ind{p=A_j^b},\quad
+\sy{pre}_{j,b,p}\mapsto\ind{A_j^b\le p},\\
+\sy{bkt}_{j,b,u}\mapsto\ind{\lab(A_j^b)=u},\quad
+\sy{look}_{j,u}\mapsto\ind{u\oplus\lab(A_j^1)\in W_j}.
+\end{gather*}
+\end{definition}
+% Lean: Sym, label, bxor, predPos, lastPos, prefixEq, prefixGate, daSystem, reduceCSP (B0004/Statements/Construction.lean), encode, word, Valid (B0004/Address.lean)
+
+The symbols $\sy{sel}_{j,b,p}$ and $\sy{pre}_{j,b,p}$ encode an address $A_j^b\in[Q]$ in unary and
+by its prefix indicators. The two addresses of the constraint $j$ select a word through the
+exclusive or of their labels. When $w\le e$ and a valid pair exists, each address is uniformly distributed on
+$[Q]$ under the uniform distribution on valid pairs (\cref{lem:addr}), and this makes every gate active with
+probability $1/Q$.
+
+\subsection{Front ends}
+
+\begin{definition}[front ends]\label{def:frontends}
+The four maps of the main theorems are the following.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item For a 3-CNF instance $H=(n;c_1,\dots,c_m)$ let $P_H=(n,3;(\kappa_i,W_i)_i)$ with
+$\kappa_i(t)=v_{i,t}$, and let $W_i$ be the set of $u\in[8]$ with $\dig_t(u)=\theta_{i,t}$ for some
+$t\in[3]$. For
+$a\in\NN$ put $e^{\mathrm{sat}}_a(m)=6+a\bigl(\ilog{(1024(m+1))}+1\bigr)$ and
+$\Phi^{\mathrm{sat}}_a(H)=\Phi_{P_H,e^{\mathrm{sat}}_a(m)}$.
+\item For a simple graph $G$ on $[N]$ and $k\in\NN$ let $l=\ilog N+1$, so that $N<2^l$. The
+constraint system $P_{G,k}$ has the $kl$ variables $(s,t)\in[k]\times[l]$, width $2l$, and one
+constraint for every ordered pair $(s,s')\in[k]^2$. Its scope sends $t$ to $(s,t)$ for $t<l$ and to
+$(s',t-l)$ for $l\le t<2l$, and its allowed words are $W_{s,s}=\{u+2^lu:u\in[N]\}$ and, for
+$s\ne s'$, $W_{s,s'}=\{p+2^lp':p,p'\in[N]\text{ adjacent in }G\}$. For $a\in\NN$ put
+$\Phi^{\mathrm{cl}}_a(G,k)=\Phi_{P_{G,k},\,4l+ak^2}$.
+\item Let $f:\NN\to\NN$ be unbounded, so that $f$ takes values at least $c$ for every $c\in\NN$. Let
+$f^-(c)$ be the least natural number at which $f$ takes a value at least $c$, and let
+$\Phi^f(G,k)=\Phi_{P_{G,k},\,4l+\ilog{M^\ast_k}+1}$ with $M^\ast_k=f^-(1024(k^2+1))$.
+\item For an instance $I=(d;\cc_0,\dots,\cc_{D-1};\tau)$ of binary Vector-Sum and $k\in\NN$ the
+parity-gate system $\Vsys(I,k)$ has the symbols $\sy{one}$, $\sy{sel}_{\iota,p}$ and
+$\sy{pre}_{\iota,p}$ for $\iota\in[k]$ and $p\in[D+1]$. Its equations are $(\sy{one};1)$, for every
+$\iota$ the equations $(\sy{pre}_{\iota,0},\sy{sel}_{\iota,0};0)$,
+$(\sy{pre}_{\iota,p},\sy{pre}_{\iota,p-1},\sy{sel}_{\iota,p};0)$ for $1\le p\le D$ and
+$(\sy{pre}_{\iota,D},\sy{one};0)$, and for every $i\in[d]$ the equation that contains $\sy{one}$
+and the symbols $\sy{sel}_{\iota,p+1}$ for all $\iota\in[k]$ and $p\in[D]$ with $\cc_p(i)=1$, with
+right-hand side $\nb{\tau_i}$. Its gates are $(\sy{sel}_{\iota,0};\,)$ and
+$(\sy{sel}_{\iota,p};\sy{pre}_{\iota,p-1})$ for $\iota\in[k]$ and $1\le p\le D$. Put
+$\Psi(I,k)=\Comp(\Vsys(I,k))$.
+\end{enumerate}
+\end{definition}
+% Lean: satCSP, satLevel, reduceSAT, bitsFor, pairScope, unaryWords, edgeWords, cliqueCSP, cliqueLevel, reduceClique, slowLevel, reduceSlow (B0004/Statements/Construction.lean), VSym, vPrefixEq, vPrefixGate, vecSystem, reduceVec (B0004/Statements/Vector.lean)
