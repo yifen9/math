@@ -1,0 +1,72 @@
+\subsection{Refutations with few products}
+
+\Cref{thm:upper} is implicit in the balanced-tree construction of Alekseev et al.\
+\cite[Proposition~6.15 and Corollary~6.16]{AGIPRT26} when clause axiom lines are free. The chain
+below is a convenient implementation.
+
+\begin{proof}[Proof of \cref{thm:upper}]
+Write $C_i=C_i^{S,\sigma}$. Unsatisfiability forces $m\ge1$. For $0\le j<m$ let
+$\Pi_j=\prod_{i\le j}(1+C_i)$, and let $\Core=\{1\}\cup\{\Pi_j:j<m\}$. Each factor $1+C_i$ has
+degree at most $b$ by \cref{lem:anf}(iii) and~(iv), and $1$ is the empty product, so
+$\Core\subseteq\Prods b$. Since every $x$ has some $C_i(x)=1$, some factor $1+C_i(x)$ vanishes, and
+$\Pi_{m-1}=0$. Hence the nonzero members of $\Core$ lie in $\{1\}\cup\{\Pi_j:j<m-1\}$, and
+$\size\Core\le m$.
+
+The refutation consists of the clause axiom lines $C_0,\dots,C_{m-1}$, followed by the lines $1+\Pi_j$ for $j=0,\dots,m-1$. Each of these lies in
+$\Span\Core$. The line $1+\Pi_0=1+(1+C_0)$ vanishes wherever $C_0$ vanishes, so it follows from one
+premise. For $0\le j<m-1$, if $(1+\Pi_j)(x)=0$ and $C_{j+1}(x)=0$, then $\Pi_j(x)=1$ and
+$\Pi_{j+1}(x)=\Pi_j(x)(1+0)=1$, so $(1+\Pi_{j+1})(x)=0$, and $1+\Pi_{j+1}$ follows from two earlier lines
+with $Q=\emptyset$. The last line is $1+\Pi_{m-1}=1$.
+\end{proof}
+
+Factor degree $1$ suffices for every unsatisfiable system, at the cost of exponentially many
+products.
+
+\begin{proposition}[completeness at factor degree $1$]\label{prop:complete}
+For all $n,b,m\ge0$, every $S\in\Omega(n,b,m)$ and every sign sequence $\sigma$, if
+$(C_i^{S,\sigma})_i$ is unsatisfiable, then some finite $\Core\subseteq\Fun$ supports a binary
+scalar refutation of $(C_i^{S,\sigma})_i$ with factor degree $1$ and $\size\Core\le2^n$.
+\end{proposition}
+% Lean: LinearFactorsComplete (B0014/Statements/Main.lean:63), LinearFactorsComplete_holds (B0014/Verify.lean:42), linearFactorsComplete, refutes_points, refutes_chain, pointInd, isProduct_pointInd, scalarSpan_pointInd (B0014/Completeness.lean), prop_complete (P0004/Theorems.lean)
+
+\begin{proof}
+For $\rho\in\Cube$ let $\mathbf e_\rho\in\Fun$ be the indicator of the point $\rho$. It is the product
+of the $n$ functions $x\mapsto[x_i=\rho_i]$, each of degree at most $1$ by \cref{lem:anf}(iv), so
+$\mathbf e_\rho\in\Prods1$. Let $\Core=\{\mathbf e_\rho:\rho\in\Cube\}$, so that $\size\Core\le2^n$.
+Every $f\in\Fun$ equals $\sum_\rho f(\rho)\mathbf e_\rho$ and lies in $\Span\Core$. Enumerate the
+points as $\rho_0,\dots,\rho_{2^n-1}$, and let $\mathbf e_{\le j}$ be the indicator of
+$\{\rho_0,\dots,\rho_j\}$. The refutation consists of the clause axiom lines $C_0,\dots,C_{m-1}$,
+followed by the lines $\mathbf e_{\rho_0},\dots,\mathbf e_{\rho_{2^n-1}}$, followed by the lines
+$\mathbf e_{\le 0},\dots,\mathbf e_{\le 2^n-1}$. For each $j$ choose $i$ with $C_i(\rho_j)\ne0$. If $C_i(x)=0$, then
+$x\ne\rho_j$ and $\mathbf e_{\rho_j}(x)=0$, so $\mathbf e_{\rho_j}$ follows from one premise. The line
+$\mathbf e_{\le 0}=\mathbf e_{\rho_0}$ follows from $\mathbf e_{\rho_0}$. If $\mathbf e_{\le j}(x)=0$ and $\mathbf e_{\rho_{j+1}}(x)=0$,
+then $x\notin\{\rho_0,\dots,\rho_{j+1}\}$, so $\mathbf e_{\le j+1}(x)=0$. The last line is $\mathbf e_{\le 2^n-1}=1$.
+\end{proof}
+
+\subsection{Unsatisfiability and the dichotomy}
+
+\begin{proof}[Proof of \cref{prop:unsat}]
+Let $n\ge b$, put $m=\lfloor\alpha n\rfloor$ and $\bar q=1-2^{-b}$, and fix $x\in\Cube$. For every
+scope $S_i$, exactly a fraction $2^{-b}$ of the points $\sigma_i\in\Cube$ agree with $x$ on $S_i$,
+so $C_i^{S,\sigma}(x)=0$ with probability $\bar q$, independently for $i\in[m]$. Hence $x$
+satisfies all clauses with probability $\bar q^m$, and by the union bound over the $2^n$ points
+the system is satisfiable with probability at most
+\[
+2^n\bar q^m=\exp(n\log2+m\log\bar q)\le\exp(-\log\bar q)\exp(\varkappa n),
+\]
+where $\varkappa=\log2+\alpha\log\bar q$ and we used $m>\alpha n-1$ and $\log\bar q<0$. The
+hypothesis $\alpha>\alpha_b=\log2/(-\log\bar q)$ gives $\varkappa<0$, so the bound tends to $0$,
+and the argument of \cref{lem:whpfacts}(W3) concludes the proof.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:dichotomy}]
+Let $c$ be as in \cref{thm:lower}, let $m=\lfloor\alpha n\rfloor$, let $\Omega'_n$ be the set of $S\in\Omega_n$ for which some sign sequence
+makes the system unsatisfiable, and let $\Sigma_n=(\Cube)^m$, a set with $2^{nm}\ge1$ elements. By
+\cref{prop:unsat} there are reals $\varepsilon_n\to0$ such that at least
+$(1-\varepsilon_n)|\Omega_n||\Sigma_n|$ pairs $(S,\sigma)$ give an unsatisfiable system. Only
+scope sequences in $\Omega'_n$ occur in these pairs, each with at most $|\Sigma_n|$ sign sequences, so
+$|\Omega'_n||\Sigma_n|\ge(1-\varepsilon_n)|\Omega_n||\Sigma_n|$, and $\Omega'_n$ holds with high probability.
+By \cref{lem:whpfacts}(W2) the intersection of $\Omega'_n$ with the event of \cref{thm:lower} holds with high probability.
+For $S$ in the intersection and every $\sigma$ that makes the system unsatisfiable, property (b)
+is \cref{thm:lower} and property (a) is \cref{thm:upper} with $m=\lfloor\alpha n\rfloor$.
+\end{proof}

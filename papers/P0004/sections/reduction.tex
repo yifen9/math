@@ -1,0 +1,254 @@
+The operator of this section is the operator of Alekhnovich and Razborov \cite{AlekhnovichRazborov03}
+in the form of Mik\v{s}a and Nordstr\"om \cite{MiksaNordstrom24}, as used in
+\cite[Definition~5.2 and Lemma~5.3]{AGIPRT26}. It maps a monomial $x_A$ to its normal form modulo
+the satisfying set of the closure of $A$. One distinction matters. \Cref{lem:redmul} proves the
+multiplication identity $\Red(x_i\Red(f))=\Red(x_if)$ under the condition $\deg f+1\le B$, whereas
+the closure condition of \cite[Definition~4.1]{AGIPRT26} is formulated under the possibly weaker
+condition $\deg(x_if)\le B$. We prove exactly the property that the later argument uses.
+
+\subsection{Boundaries, closures and locality of normal forms}
+
+\begin{lemma}\label{lem:support}
+Let $S$ be a scope sequence, $J,K\subseteq[m]$ and $A\subseteq[n]$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item If $J\subseteq K$, $v\in\partial K$ and $v\in\Var(J)$, then $v\in\partial J$.
+\item If $\partial J\subseteq A$ and $\partial K\subseteq A$, then $\partial(J\cup K)\subseteq A$.
+\item If $\partial J\subseteq A$ and every $v\in\partial K$ lies in $A$ or in $\Var(J)$, then
+$\partial(J\cup K)\subseteq A$.
+\item If $J\subseteq K$, $\partial J\subseteq A$ and $\partial K\not\subseteq A$, then there is
+$v\in\partial K\setminus A$ with $v\notin\Var(J)$.
+\end{enumerate}
+\end{lemma}
+% Lean: persists, union_closed, absorb, fresh_leaf (B0014/Support.lean), mem_boundary_iff, boundary_subset_iff (B0014/Reduction.lean)
+
+\begin{proof}
+For (i), the unique clause of $K$ that contains $v$ is the clause of $J$ that contains $v$, and no
+other clause of $J\subseteq K$ contains $v$. For (iii), let $v\in\partial(J\cup K)$. If
+$v\in\Var(J)$, then $v\in\partial J\subseteq A$ by (i). Otherwise the unique clause containing $v$
+lies in $K$, so $v\in\partial K$ by (i), and $v\in A$ by hypothesis. Part (ii) is a special case of
+(iii). For (iv), take $v\in\partial K\setminus A$. If $v\in\Var(J)$, then $v\in\partial J\subseteq A$
+by (i), a contradiction.
+\end{proof}
+
+\begin{lemma}[closure]\label{lem:closure}
+Let $s,B\ge0$ be integers, let $S$ be $(s,\xi)$-expanding, $B+1\le\xi s/2$ and $|A|\le B+1$. Then
+$2|\Cl_s(A)|\le s$ and
+$\partial\Cl_s(A)\subseteq A$. Moreover $\Cl_s$ is monotone, and every $K$ with $|K|\le s$ and
+$\partial K\subseteq A$ satisfies $K\subseteq\Cl_s(A)$.
+\end{lemma}
+% Lean: boundaryClosure_spec, card_mul_two_le, subset_boundaryClosure, boundaryClosure_subset (B0014/Reduction.lean)
+
+\begin{proof}
+The last two claims are immediate from the definition. Since $B+1\ge1$, we have $\xi>0$. If
+$J\neq\emptyset$, $|J|\le s$ and $\partial J\subseteq A$, then
+$\xi|J|\le|\partial J|\le|A|\le B+1\le\xi s/2$, so $2|J|\le s$, and this holds trivially for
+$J=\emptyset$. The closure $\Cl_s(A)$ is the union of the finitely many $J$ with $|J|\le s$ and
+$\partial J\subseteq A$. If $J_1$ and $J_2$ satisfy $2|J_1|\le s$, $2|J_2|\le s$,
+$\partial J_1\subseteq A$ and $\partial J_2\subseteq A$, then $|J_1\cup J_2|\le s$ and
+$\partial(J_1\cup J_2)\subseteq A$ by \cref{lem:support}(ii), so $2|J_1\cup J_2|\le s$ by what we
+have just shown. Induction over the union gives the claim, and the empty union satisfies it.
+\end{proof}
+
+From now on a sign sequence $\sigma$ is fixed, and $C_i$ and $\Sat$ refer to $(S,\sigma)$.
+
+\begin{lemma}[leaf substitution]\label{lem:leaf}
+Let $A\subseteq[n]$ and $J_0\subseteq[m]$ with $\partial J_0\subseteq A$ be such that every $K$ with
+$|K|\le s$ and $\partial K\subseteq A$ satisfies $K\subseteq J_0$. For every $K\supseteq J_0$ with
+$|K|\le s$ there are $V\subseteq[n]$ with $V\cap(A\cup\Var(J_0))=\emptyset$ and $\rho\in\Cube$ such
+that $\Subst xV\rho\in\Sat(K)$ for every $x\in\Sat(J_0)$.
+\end{lemma}
+% Lean: exists_leaf_substitution (B0014/Reduction.lean)
+
+\begin{proof}
+We use induction on $|K\setminus J_0|$. If $K=J_0$, take $V=\emptyset$. Otherwise
+$\partial K\not\subseteq A$, since $\partial K\subseteq A$ would give $K\subseteq J_0$. By
+\cref{lem:support}(iv) there is $v\in\partial K\setminus A$ with $v\notin\Var(J_0)$. Let $i\in K$
+be the unique clause of $K$ with $v\in S_i$, so that $i\notin J_0$. Apply the induction hypothesis
+to $K'=K\setminus\{i\}\supseteq J_0$ to obtain $V'$ and $\rho'$, set $V=V'\cup\{v\}$, and let $\rho$
+agree with $\rho'$ except that $\rho_v=1-\sigma_i(v)$. For $x\in\Sat(J_0)$ let $y=\Subst xV\rho$.
+Then $y_v\neq\sigma_i(v)$, so $C_i(y)=0$. For $j\in K'$ we have $v\notin S_j$, and $y$ agrees with
+$\Subst x{V'}{\rho'}\in\Sat(K')$ on $S_j$, so $C_j(y)=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:nfsupport}
+For $A\subseteq[n]$ and $J\subseteq[m]$, every member of $\Supp\NF_{\Sat(J)}(x_A)$ is a subset of
+$A\cup\Var(J)$.
+\end{lemma}
+% Lean: support_normalOn_mono, normalOn_notMem, anfCoeff_update (B0014/Reduction.lean)
+
+\begin{proof}
+Let $v\notin A\cup\Var(J)$, $X=\Sat(J)$, $g=\NF_X(x_A)$ and $g'(x)=g(\Subst x{\{v\}}{0})$. By the
+definition of coefficients, $\Coef{g'}G=\sum_{\tau\subseteq G}g(\mathbf 1_{\tau\setminus\{v\}})$,
+which equals $\Coef gG$ if $v\notin G$ and vanishes if $v\in G$, by pairing $\tau$ with
+$\tau\triangle\{v\}$. So $\Supp g'\subseteq\Supp g\subseteq\Ret(X)$. The clauses of $J$ do not
+involve $v$, so $X$ is closed under $x\mapsto\Subst x{\{v\}}0$, and $x_A$ is invariant under this
+map. Hence $g'(x)=x_A(\Subst x{\{v\}}0)=x_A(x)$ for $x\in X$. By the uniqueness in \cref{lem:nf},
+$g'=g$, so no member of $\Supp g$ contains $v$.
+\end{proof}
+
+\begin{lemma}\label{lem:substret}
+Let $X,Y\subseteq\Cube$, $V\subseteq[n]$ and $\rho\in\Cube$ with $\Subst xV\rho\in Y$ for all
+$x\in X$. If $G\cap V=\emptyset$ and $G\in\Ret(X)$, then $G\in\Ret(Y)$.
+\end{lemma}
+% Lean: retainedOn_of_subst, mono_subst (B0014/Reduction.lean)
+
+\begin{proof}
+Suppose that $x_G|_Y=\sum_{\kappa(E)<\kappa(G)}z_Ex_E|_Y$, and evaluate at $\Subst xV\rho$ for
+$x\in X$. We have $x_G(\Subst xV\rho)=x_G(x)$ as $G\cap V=\emptyset$, and
+$x_E(\Subst xV\rho)=x_{E\cap V}(\rho)\,x_{E\setminus V}(x)$. So $x_G|_X$ is a combination of the
+restrictions $x_{E\setminus V}|_X$, where $\kappa(E\setminus V)\le\kappa(E)<\kappa(G)$ by (K3), and
+$G\notin\Ret(X)$.
+\end{proof}
+
+\begin{lemma}[locality]\label{lem:local}
+Let $S$ be $(s,\xi)$-expanding, $B+1\le\xi s/2$, $|A|\le B+1$, $\Cl_s(A)\subseteq K$ and
+$|K|\le s$. Then $\NF_{\Sat(K)}(x_A)=\NF_{\Sat(\Cl_s(A))}(x_A)$.
+\end{lemma}
+% Lean: normalOn_local (B0014/Reduction.lean)
+
+\begin{proof}
+Let $J_0=\Cl_s(A)$. By \cref{lem:closure}, $J_0$ satisfies the hypotheses of \cref{lem:leaf}, and
+we take $V$ and $\rho$ for $K$. Let $g=\NF_{\Sat(J_0)}(x_A)$. Each $G\in\Supp g$ is a subset of
+$A\cup\Var(J_0)$ by \cref{lem:nfsupport}, hence $G\cap V=\emptyset$, and $G\in\Ret(\Sat(J_0))$, so
+$G\in\Ret(\Sat(K))$ by \cref{lem:substret}. As $\Sat(K)\subseteq\Sat(J_0)$, the function $g$ agrees
+with $x_A$ on $\Sat(K)$, and the uniqueness in \cref{lem:nf} gives the claim.
+\end{proof}
+
+\subsection{The operator}
+
+\begin{definition}[pseudo-reduction operator]\label{def:reduction}
+For a scope sequence $S$, a sign sequence $\sigma$ and integers $s,B\ge0$, the linear map
+$\Red=\Red_{S,\sigma,s,B}\colon\Fun\to\Fun$ is
+\[
+\Red(f)=\sum_{|A|\le B}\Coef fA\;\NF_{\Sat(\Cl_s(A))}(x_A).
+\]
+\end{definition}
+% Lean: reduce (B0014/Defs.lean)
+
+\begin{lemma}[identity on boundary-free sets]\label{lem:redid}
+Let $S$ be any scope sequence, $\sigma$ any sign sequence and $s,B\ge0$ any integers. If $|A|\le B$
+and no member of $\Bfam(S,s)$ is a subset of $A$, then $\Red(x_A)=x_A$.
+\end{lemma}
+% Lean: boundaryClosure_eq_empty, count_le_rank (B0014/Reduction.lean)
+
+\begin{proof}
+We show that $\Cl_s(A)=\emptyset$. Then \cref{def:reduction} and \cref{lem:nf} give
+$\Red(x_A)=\NF_{\Cube}(x_A)=x_A$.
+Otherwise some nonempty $Q\subseteq[m]$ has $|Q|\le s$ and $\partial Q\subseteq A$, and we choose
+such a $Q$ of minimum size. If $Q$ were not connected, there would be $I$ with
+$\emptyset\ne I\subsetneq Q$ such that no clause of $I$ shares a variable with a clause of
+$Q\setminus I$. Then $\partial I\subseteq\partial Q$. Indeed, let $v\in\partial I$ lie in $S_i$
+with $i\in I$, and let $v\in S_j$ with $j\in Q$. If $j\in I$ then $j=i$, and $j\notin I$ is
+impossible. So $I$ would be a smaller set with the same properties. Hence $Q$ is connected,
+$\partial Q\in\Bfam(S,s)$ and $\partial Q\subseteq A$, a contradiction.
+\end{proof}
+
+In the rest of this section $S$, $\sigma$, the integers $s,B$ and a real $\xi$ are fixed such that
+$S$ is $(s,\xi)$-expanding and $B+1\le\xi s/2$.
+
+\begin{lemma}\label{lem:redbasic}
+The map $\Red$ is linear, $\Red(x_A)=\NF_{\Sat(\Cl_s(A))}(x_A)$ if $|A|\le B$, $\Red(x_A)=0$ if
+$|A|>B$, and $\Red(f)=\sum_A\Coef fA\Red(x_A)$. If $\deg f\le B$ and $K\subseteq[m]$ satisfies
+$\NF_{\Sat(\Cl_s(G))}(x_G)=\NF_{\Sat(K)}(x_G)$ for all $G\in\Supp f$, then
+$\Red(f)=\NF_{\Sat(K)}(f)$.
+\end{lemma}
+% Lean: reduce_add, reduce_smul, reduce_mono, reduce_eq_sum, reduce_eq_normalOn (B0014/Reduction.lean)
+
+\begin{proof}
+Linearity and the formula for $x_A$ follow from \cref{lem:anf}(i) and~(ii). For the last claim,
+$f=\sum_{G\in\Supp f}\Coef fG\,x_G$ with $|G|\le B$ for all these $G$, and $\NF_{\Sat(K)}$ is
+linear.
+\end{proof}
+
+\begin{lemma}[axioms reduce to zero]\label{lem:redaxiom}
+If $b\le B$, then $\Red(C_i)=0$ for every $i\in[m]$.
+\end{lemma}
+% Lean: reduce_axiom (B0014/Reduction.lean)
+
+\begin{proof}
+We have $s\ge1$, since $s=0$ would give $B+1\le0$. Let $K=\Cl_s(S_i)$. As $|S_i|=b\le B+1$,
+\cref{lem:closure} gives $|K|\le s/2$. Since $\partial\{i\}=S_i$ and $1\le s$, we have $i\in K$. By
+\cref{lem:anf}(iv), $\deg C_i\le b\le B$ and every $G\in\Supp C_i$ satisfies $G\subseteq S_i$, hence
+$|G|\le B+1$ and $\Cl_s(G)\subseteq K$, and \cref{lem:local} gives
+$\NF_{\Sat(\Cl_s(G))}(x_G)=\NF_{\Sat(K)}(x_G)$. By \cref{lem:redbasic},
+$\Red(C_i)=\NF_{\Sat(K)}(C_i)=\NF_{\Sat(K)}(0)=0$, since $C_i$ vanishes on $\Sat(K)$.
+\end{proof}
+
+\begin{lemma}[multiplication]\label{lem:redmul}
+The following hold for every $i\in[n]$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item If $|A|+1\le B$, then $\Red(x_i\Red(x_A))=\Red(x_ix_A)$.
+\item If $\deg f+1\le B$, then $\Red(x_i\Red(f))=\Red(x_if)$.
+\end{enumerate}
+\end{lemma}
+% Lean: reduce_mono_mul_reduce, reduce_mono_mul_reduce_of_degree (B0014/Reduction.lean)
+
+\begin{proof}
+For (i), let $g=\Red(x_A)=\NF_{\Sat(\Cl_s(A))}(x_A)$ and $K=\Cl_s(\{i\}\cup A)$. By
+\cref{lem:closure}, $\partial\Cl_s(A)\subseteq A$, $2|\Cl_s(A)|\le s$ and $2|K|\le s$. By
+\cref{lem:nf,lem:nfsupport}, every $G\in\Supp g$ satisfies $G\subseteq A\cup\Var(\Cl_s(A))$ and
+$|G|\le|A|$. Every $E\in\Supp(x_ig)$ has the form $\{i\}\cup G$ with $G\in\Supp g$, by the proof of
+\cref{lem:anf}(iii), so $|E|\le B$. Let $U=\Cl_s(A)\cup\Cl_s(E)$. Both parts have at most $s/2$
+elements, the second by \cref{lem:closure} since $|E|\le B$, so $|U|\le s$. Moreover
+$\partial U\subseteq\{i\}\cup A$ by \cref{lem:support}(iii), because $\partial\Cl_s(A)\subseteq A$
+and each $v\in\partial\Cl_s(E)$ lies in $E=\{i\}\cup G$ and hence equals $i$, lies in $A$, or lies
+in $\Var(\Cl_s(A))$. So $U\subseteq K$, in particular $\Cl_s(E)\subseteq K$, and \cref{lem:local}
+gives $\NF_{\Sat(\Cl_s(E))}(x_E)=\NF_{\Sat(K)}(x_E)$. Since $\deg(x_ig)\le|A|+1\le B$,
+\cref{lem:redbasic} gives $\Red(x_ig)=\NF_{\Sat(K)}(x_ig)$. Also
+$\Red(x_ix_A)=\Red(x_{\{i\}\cup A})=\NF_{\Sat(K)}(x_ix_A)$. Finally $\Cl_s(A)\subseteq K$, so
+$\Sat(K)\subseteq\Sat(\Cl_s(A))$, where $g=x_A$. Thus $x_ig=x_ix_A$ on $\Sat(K)$, and the two normal
+forms coincide.
+
+For (ii), $x_i\Red(f)=\sum_A\Coef fA\,x_i\Red(x_A)$ and $x_if=\sum_A\Coef fA\,x_ix_A$. Apply $\Red$
+and (i) to each $A\in\Supp f$, which has $|A|+1\le B$.
+\end{proof}
+
+\begin{lemma}[ideal property]\label{lem:redideal}
+If $\Red(f)=0$ and $\deg g+\deg f\le B$, then $\Red(gf)=0$.
+\end{lemma}
+% Lean: reduce_mono_mul_eq_zero, reduce_mul_zero (B0014/Reduction.lean)
+
+\begin{proof}
+First, $\Red(x_Ef)=0$ for every $E$ with $|E|+\deg f\le B$, by induction on $|E|$. The case
+$E=\emptyset$ is the hypothesis. For $E'=E\cup\{i\}$ with $i\notin E$ we have
+$\deg(x_Ef)+1\le|E|+\deg f+1\le B$, so \cref{lem:redmul}(ii) gives
+$\Red(x_{E'}f)=\Red(x_i\cdot x_Ef)=\Red(x_i\Red(x_Ef))=\Red(0)=0$. Then
+$gf=\sum_E\Coef gE\,x_Ef$, and each $E\in\Supp g$ has $|E|+\deg f\le B$.
+\end{proof}
+
+\subsection{Masking a refutation}
+
+\begin{lemma}[cover]\label{lem:cover}
+Let $(F_j)_{j\in J}$ be a finite family in $\Fun$ with $\Red(F_j)=0$ for all $j$, and let $F\in\Fun$
+be such that $F_j(x)\neq0$ for some $j\in J$ whenever $F(x)\neq0$, and
+$\deg F+\sum_{j\in J}\deg F_j\le B$. Then $\Red(F)=0$.
+\end{lemma}
+% Lean: reduce_of_cover (B0014/Finite.lean)
+
+\begin{proof}
+We use induction on $|J|$, for all $F$ simultaneously. If $J=\emptyset$, then $F=0$. Otherwise pick
+$i\in J$. Pointwise in $\FF$ we have $F=FF_i+(1+F_i)F$, as one checks for $F_i(x)\in\{0,1\}$.
+\Cref{lem:redideal} with $g=F$ and $f=F_i$ gives $\Red(FF_i)=0$. Put $F'=(1+F_i)F$. Then
+$\deg F'\le\deg F_i+\deg F$, so $\deg F'+\sum_{j\in J\setminus\{i\}}\deg F_j\le B$. If
+$F'(x)\ne0$, then $F(x)\ne0$ and $F_i(x)=0$, so $F_j(x)\neq0$ for some $j\in J\setminus\{i\}$. By
+induction $\Red(F')=0$, and $\Red(F)=0$ by linearity.
+\end{proof}
+
+\begin{lemma}[mask]\label{lem:mask}
+Assume $b\le B$. Let $f\in\Fun$, $\Lines\subseteq\Fun$ and integers $a,t,\Delta$ be such that
+$\deg(fC_i)\le\Delta$ and $\Red(fC_i)=0$ for every $i$, $\deg(fg)\le\Delta$ for every $g\in\Lines$,
+and $(a+1)\Delta+bt\le B$. If an $(a,t,\Lines)$-refutation of $(C_i)$ exists, then $\Red(f)=0$.
+\end{lemma}
+% Lean: mask_refutes (B0014/Finite.lean)
+
+\begin{proof}
+Let $L_0,\dots,L_\ell$ be the refutation. We show by strong induction on $j$ that
+$\deg(fL_j)\le\Delta$ and $\Red(fL_j)=0$. For a clause axiom line this is the hypothesis. Let $L_j$
+be an admissible line with sets $P$ and $Q$. Then $L_j\in\Lines$ gives the degree bound. We apply
+\cref{lem:cover} to $F=fL_j$ and to the family consisting of the functions $fL_p$ for $p\in P$ and
+$C_q$ for $q\in Q$, indexed by the disjoint union of $P$ and $Q$. These functions satisfy $\Red=0$
+by induction and by \cref{lem:redaxiom}. If $f(x)L_j(x)\ne0$, then $f(x)\neq0$ and $L_j(x)\neq0$,
+so by the semantic condition some $L_p(x)$ is nonzero, and then $f(x)L_p(x)\neq0$, or some $C_q(x)$
+is nonzero. The degree sum is at most $\Delta+|P|\Delta+|Q|b\le(a+1)\Delta+bt\le B$ by
+\cref{lem:anf}(iv). Hence $\Red(fL_j)=0$. For $j=\ell$, $L_\ell=1$ gives $\Red(f)=0$.
+\end{proof}

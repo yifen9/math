@@ -1,0 +1,124 @@
+This section follows the approximation of Alekseev et al.\
+\cite[Lemma~4.9, Lemma~4.11 and Claim~4.12]{AGIPRT26}, and \cref{prop:approx} is their Lemma~4.9
+without background axioms. \Cref{lem:iterate} is the induction in its proof, and \cref{lem:binom}
+contains the two binomial estimates at its end \cite[pp.~33--34]{AGIPRT26}. Pang's Lemmas~4.1
+and~4.2 \cite[Section~4]{Pang26} are closely related results on normalised ranks and rank
+decrements in a different quotient setting. For a product $T$ of functions of degree at most $w$ it
+constructs a correction $\Xi$ of degree at most $rw$ such that multiplication by $T+\Xi$ has small
+rank on $\Pol k$.
+
+\begin{lemma}[halving]\label{lem:half}
+Let $W\le\Fun$ be a subspace and let $(\phi_y)_{y\in\Idx}$ be a finite family in $\Fun$ such that
+$|\Idx|\le2\,|\{y\in\Idx:\phi_y(x)=1\}|$ for every $f\in W$ and every $x$ with $f(x)\neq0$. Then
+\[
+|\Idx|\dim W\le2\sum_{y\in\Idx}\dim(\phi_y\cdot W).
+\]
+\end{lemma}
+% Lean: half_rank (B0014/Approx.lean)
+
+\begin{proof}
+We use induction on $d=\dim W$, and $d=0$ is trivial. If $d\ge1$, pick $f\in W\setminus\{0\}$ and
+$x$ with $f(x)=1$, and let $W'=\{g\in W:g(x)=0\}$. Then $W=W'\oplus\FF f$, $\dim W'=d-1$, and $W'$
+satisfies the hypothesis. For $y$ with $\phi_y(x)=1$, every element of $\phi_yW'$ vanishes at $x$
+while $(\phi_yf)(x)=1$, so $\dim(\phi_yW)\ge\dim(\phi_yW')+1$. For the other $y$,
+$\dim(\phi_yW)\ge\dim(\phi_yW')$. Summing, and using the hypothesis at $(f,x)$ and the induction
+hypothesis,
+\[
+2\sum_y\dim(\phi_yW)\ge2\sum_y\dim(\phi_yW')+2|\{y:\phi_y(x)=1\}|\ge|\Idx|(d-1)+|\Idx|=|\Idx|d.
+\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:halfcount}
+If $g_1,\dots,g_\varsigma\in\Fun$ and $g_j(x)=1$ for some $j$, then exactly half of the vectors
+$y\in\FF^\varsigma$ satisfy $\sum_iy_ig_i(x)=1$.
+\end{lemma}
+% Lean: card_half (B0014/Approx.lean)
+
+\begin{proof}
+Changing the $j$-th coordinate of $y$ is an involution of $\FF^\varsigma$ that adds $g_j(x)=1$ to $\sum_iy_ig_i(x)$, so it
+exchanges the two classes.
+\end{proof}
+
+\begin{lemma}[one round]\label{lem:oneround}
+Let $w\le k$, let $g_1,\dots,g_\varsigma\in\Fun$ have degree at most $w$, let $T=g_1\cdots g_\varsigma$, and let
+$h\in\Fun$ be such that $T(x)=0$ whenever $h(x)=1$. Then there is $\phi\in\Fun$ with
+$\deg\phi\le w$ such that $T(x)=0$ whenever $\phi(x)=1$, and
+\[
+\Rk_k\bigl(h(1+\phi)\bigr)\le\Bigl(1-\frac{\Nle n{k-w}}{2\Nle nk}\Bigr)\Rk_k(h).
+\]
+\end{lemma}
+% Lean: one_round (B0014/Approx.lean)
+
+\begin{proof}
+For $y\in\Idx=\FF^\varsigma$ let $\phi_y=\sum_jy_j(1+g_j)$, so that $\deg\phi_y\le w$, and let
+$W=h\cdot\Pol{k-w}$. If $f=hf'\in W$ and $f(x)\ne0$, then $h(x)=1$, so $T(x)=0$, so $g_j(x)=0$ and
+$(1+g_j)(x)=1$ for some $j$, and by \cref{lem:halfcount} exactly $|\Idx|/2$ of the vectors $y$
+satisfy $\phi_y(x)=1$. \Cref{lem:half} gives $|\Idx|\dim W\le2\sum_y\dim(\phi_yW)$, so some $y$ has
+$\dim W\le2\dim(\phi_yW)$, and we put $\phi=\phi_y$. If $g_j(x)\ne0$ for all $j$, then
+$(1+g_j)(x)=0$ for all $j$ and $\phi(x)=0$, which is the second property. Let $V=h\cdot\Pol k$,
+$U'=\phi\cdot W$ and $\Phi(f)=(1+\phi)f$. Then $U'\subseteq V$, since $\phi\cdot hf'=h\cdot(\phi
+f')$ with $\deg(\phi f')\le k$, and $U'\subseteq\ker\Phi$, since $(1+\phi)\phi=0$ pointwise in
+$\FF$. Rank--nullity for $\Phi|_V$ gives
+$\dim\Phi(V)\le\dim V-\dim U'\le\dim V-\tfrac12\dim W$. Finally $\Phi(V)=h(1+\phi)\cdot\Pol k$,
+$\dim V=\Rk_k(h)$, and $\dim W=\Rk_{k-w}(h)\ge\frac{\Nle n{k-w}}{\Nle nk}\Rk_k(h)$ by
+\cref{lem:ratio}.
+\end{proof}
+
+\begin{lemma}[iteration]\label{lem:iterate}
+Let $w\le k$, let $g_1,\dots,g_\varsigma\in\Fun$ have degree at most $w$, let $T=\prod_jg_j$, let
+$\theta=\Nle n{k-w}/(2\Nle nk)$ and let $r\ge0$. There is $\Xi\in\Fun$ with $\deg\Xi\le rw$ such that
+$T(x)=0$ whenever $(T+\Xi)(x)=1$, and $\Rk_k(T+\Xi)\le(1-\theta)^r\Nle nk$.
+\end{lemma}
+% Lean: product_approx_aux (B0014/Approx.lean)
+
+\begin{proof}
+For $r=0$ take $\Xi=1$, of degree $0$. If $T(x)+1=1$ then $T(x)=0$, and $\Rk_k(T+1)\le\dim\Pol k=\Nle nk$. Given
+$\Xi$ for $r$, apply \cref{lem:oneround} to $h=T+\Xi$, obtain $\phi$, and put
+$\Xi'=\Xi(1+\phi)$, of degree at most $rw+w$. Pointwise $T+\Xi(1+\phi)=(T+\Xi)(1+\phi)$. Indeed, if
+$\phi(x)=1$ both sides equal $T(x)=0$, and if $\phi(x)=0$ both sides equal $(T+\Xi)(x)$. If
+$(T+\Xi')(x)=1$, then $(T+\Xi)(x)=1$, so $T(x)=0$. Finally
+\[
+\Rk_k(T+\Xi')=\Rk_k\bigl((T+\Xi)(1+\phi)\bigr)\le(1-\theta)\Rk_k(T+\Xi)\le(1-\theta)^{r+1}\Nle nk,
+\]
+where $0\le1-\theta$ because $\Nle n{k-w}\le\Nle nk$.
+\end{proof}
+
+\begin{lemma}\label{lem:binom}
+The following bounds hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item If $3k\le n$, then $\Nle nk\le2\binom nk$.
+\item If $n\ge1$ and $2w\le k\le n$, then $\bigl(\frac k{2n}\bigr)^w\binom nk\le\binom n{k-w}$.
+\end{enumerate}
+\end{lemma}
+% Lean: binomSum_le_nat, choose_sub_ratio (B0014/Approx.lean)
+
+\begin{proof}
+Part (i) follows by induction on $k$ from
+$\Nle n{k+1}=\Nle nk+\binom n{k+1}\le2\binom nk+\binom n{k+1}\le2\binom n{k+1}$. The last step
+holds because $2\binom nk(k+1)\le\binom nk(n-k)=\binom n{k+1}(k+1)$ when $2(k+1)\le n-k$, which
+follows from $3(k+1)\le n$. Part (ii) follows by induction on $w$. With $i=k-(w+1)$ we have
+$i+1=k-w\ge k/2$, so $k(n-i)\le kn\le2n(i+1)$. Multiplying by $\binom n{i+1}$ and using
+$\binom n{i+1}(i+1)=\binom ni(n-i)$ gives $\frac k{2n}\binom n{i+1}\le\binom ni$. Hence
+\[
+\Bigl(\frac k{2n}\Bigr)^{w+1}\binom nk\le\frac k{2n}\binom n{k-w}=\frac k{2n}\binom n{i+1}\le
+\binom n{k-w-1}.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}[product approximation]\label{prop:approx}
+Let $n\ge1$, $2w\le k$, $3k\le n$, $r\ge0$ and $T\in\Prods w$. There is $\Xi\in\Fun$ with $\deg\Xi\le rw$ and
+\[
+\Rk_k(T+\Xi)\le2\binom nk\exp\Bigl(-\frac r4\Bigl(\frac k{2n}\Bigr)^w\Bigr).
+\]
+\end{proposition}
+% Lean: product_approx (B0014/Approx.lean)
+
+\begin{proof}
+Take $\Xi$ from \cref{lem:iterate}, and let $\beta=(k/2n)^w$. By \cref{lem:binom},
+\[
+\frac\beta4\cdot2\Nle nk\le\frac\beta4\cdot4\binom nk=\beta\binom nk\le\binom n{k-w}\le\Nle n{k-w},
+\]
+so $\theta\ge\beta/4$, and $\theta\le1$. Then $(1-\theta)^r\le e^{-r\theta}\le e^{-r\beta/4}$, and
+$\Nle nk\le2\binom nk$.
+\end{proof}

@@ -1,0 +1,343 @@
+In this section $b\ge3$ and $\alpha>0$ are fixed, $m=\lfloor\alpha n\rfloor$ and $M=\max\{1,\alpha\}$,
+so that $m\le Mn$. The counting definition of high probability (\cref{def:whp}) applies to all
+$n$, while probabilities and expectations refer to the uniform measure on $\Omega_n=\Omega(n,b,m)$
+and are computed only for $n\ge b$, where $\Omega_n$ is nonempty. The expansion arguments follow
+\cite{BenSassonWigderson01,AlekhnovichRazborov03,Alekhnovich11}. We first collect elementary facts, then prove expansion and the bound on
+the boundary weight, and finally choose the parameters.
+
+\subsection{Elementary facts}
+
+\begin{lemma}\label{lem:whpfacts}
+Families of events $Z_n\subseteq\Omega_n$ have the following properties.
+\begin{enumerate}[label=(W\arabic*),leftmargin=*]
+\item If $Z_n$ holds with high probability and $Z_n\subseteq Z'_n$ for all large $n$, then $Z'_n$
+holds with high probability.
+\item If $Z_n$ and $Z'_n$ hold with high probability, then so does $Z_n\cap Z'_n$.
+\item If $\Pr[\Omega_n\setminus Z_n]\le\delta_n$ for all large $n$ with $\delta_n\to0$, or if for
+every $\varepsilon>0$ the bound $\Pr[\Omega_n\setminus Z_n]\le\varepsilon$ holds for all large
+$n$, then $Z_n$ holds with high probability.
+\end{enumerate}
+\end{lemma}
+% Lean: WithHighProb.mono, WithHighProb.and, withHighProb_of_bad (B0014/Counting.lean), withHighProb_of_eps (B0014/Boundaries.lean)
+
+\begin{proof}
+For (W1), keep $\varepsilon_n$ for the large $n$ at which the inclusion holds and put
+$\varepsilon_n=1$ for the finitely many other $n$. For (W2), add the two sequences. For (W3), take
+$\varepsilon_n=\Pr[\Omega_n\setminus Z_n]$, and $\varepsilon_n=1$ where $\Omega_n=\emptyset$. Under
+either hypothesis this sequence tends to $0$.
+\end{proof}
+
+\begin{lemma}\label{lem:probfacts}
+For $n\ge b$ the uniform measure on $\Omega_n$ has the following properties.
+\begin{enumerate}[label=(P\arabic*),leftmargin=*]
+\item Events that depend on disjoint sets of coordinates $S_i$ are independent.
+\item If an event $Z$ does not depend on $S_l$ and an event $Z'$ satisfies $\Pr_{S_l}[Z']\le p_0$
+for every value of the other coordinates, then $\Pr[Z\cap Z']\le p_0\Pr[Z]$.
+\item For a fixed $U\subseteq[n]$, a uniformly random scope meets $U$ with probability at most
+$b|U|/n$.
+\item For $z\le n$, $\binom zb/\binom nb\le(z/n)^b$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_pi_indep, card_scope_meets, choose_div_choose_le (B0014/Counting.lean), card_filter_and_update_le (B0014/Trees.lean)
+
+\begin{proof}
+Parts (P1) and (P2) hold because the uniform measure on $\Omega_n$ is the product of the uniform
+measures on the coordinates. For (P3), a given $v\in[n]$ lies in a uniformly random scope with
+probability $1-\binom{n-1}b/\binom nb=b/n$, and we apply the union bound over $v\in U$. For (P4),
+the inequality $\binom zb\,n^b\le\binom nb\,z^b$ follows by induction on $b$ from
+$(z-b)n\le(n-b)z$.
+\end{proof}
+
+\subsection{Expansion}
+
+\begin{lemma}[expansion]\label{lem:expansion}
+Let $\chi=b\,(e^{b+1}Mb)^8$ and $\gamma=1/(2\chi)$. Then $\gamma b\le1$, and with high probability $S$ is
+$(\lfloor\gamma n\rfloor,b-\frac94)$-expanding. For $n\ge\max\{1,b\}$ the failure probability is at
+most $480\chi/n$.
+\end{lemma}
+% Lean: expansion, bad_count_le, term_le, term_ratio_le, natCard_not_expanding_le, mem_of_not_expanding, boundary_ge, two_mul_card_vars_le, sum_Icc_mul_geom_le (B0014/Expansion.lean)
+
+\begin{proof}
+We have $\gamma b=b/(2\chi)\le1$ as $\chi\ge b$. Let $\psi=e^{b+1}Mb\ge1$ and $s=\lfloor\gamma n\rfloor$,
+so that $2\chi s\le n$ and hence $bs\le n$. For every $J\subseteq[m]$ we have
+$\sum_{v\in\Var(J)}|\{i\in J:v\in S_i\}|=b|J|$, and every $v\in\Var(J)\setminus\partial J$ lies in
+at least two clauses of $J$, so $2|\Var(J)|\le|\partial J|+b|J|$. If
+$8b|J|\le8|\Var(J)|+9|J|$, then $|\partial J|\ge2|\Var(J)|-b|J|\ge(b-\frac94)|J|$. So if $S$ is not
+expanding, there is $J$ with $1\le|J|=j\le s$ and $|\Var(J)|\le z_j$, where
+$z_j=\lfloor(8bj-9j)/8\rfloor\le bj\le n$, and then all $S_i$ with $i\in J$ lie in some
+$U\subseteq[n]$ with $|U|=z_j$. By the union bound and (P4),
+\[
+\Pr[S\text{ is not expanding}]\le\sum_{j=1}^{s}\binom mj\binom n{z_j}\Bigl(\frac{z_j}n\Bigr)^{bj}.
+\]
+Fix $j$ with $1\le j\le\min(s,m)$, as the terms with $j>m$ vanish. Then $2\chi j\le n$. Put
+$h_j=\lfloor(j+7)/8\rfloor=\lceil j/8\rceil\ge1$. Since $z_j=bj-j-\lceil j/8\rceil$, we have
+$z_j+j+h_j=bj$ and $j\le8h_j$. Now $\binom n{z_j}(z_j/n)^{z_j}\le z_j^{z_j}/z_j!\le e^{z_j}\le
+e^{bj}$, further $(z_j/n)^{bj-z_j}=(z_j/n)^{j+h_j}\le(bj/n)^{j+h_j}$ as $z_j\le bj\le n$, and
+$\binom mj(bj/n)^j\le\frac{(Mn)^j}{j!}\frac{(bj)^j}{n^j}\le(eMb)^j$. Hence the $j$-th term is at
+most $\psi^j(bj/n)^{h_j}\le(\psi^8bj/n)^{h_j}$, as $\psi\ge1$ and $j\le8h_j$. With
+$y_j=\psi^8bj/n=\chi j/n\le\frac12$,
+\[
+y_j^{h_j}\le y_j\bigl(\tfrac12\bigr)^{h_j-1}=2y_j\bigl(\tfrac12\bigr)^{h_j}\le2y_j\bigl(\tfrac{15}{16}
+\bigr)^{j},
+\]
+because $\frac12\le(\frac{15}{16})^8$ and $8h_j\ge j$. Since $\sum_{j\ge1}j(\frac{15}{16})^j=240$,
+the sum is at most $2\chi\cdot240/n$, and \cref{lem:whpfacts}(W3) concludes the proof.
+\end{proof}
+
+\subsection{Connected sets and the boundary weight}
+
+\begin{definition}[connected sets and exceptional pairs]\label{def:counts}
+For a scope sequence $S$ and $j\ge0$, let $\cc_j(S)$ be the number of connected $J\subseteq[m]$
+with $|J|=j$, and let $\pc(S)$ be the number of $J\subseteq[m]$ with $|J|=2$ and $|\partial J|<b$.
+\end{definition}
+% Lean: connectedCount (B0014/Defs.lean), pairCount (B0014/Boundaries.lean)
+
+\begin{lemma}[spanning trees]\label{lem:trees}
+For $J\subseteq[m]$ with $|J|=j\ge1$,
+\[
+\Pr[J\text{ is connected}]\le j^{j-1}\bigl(b^2/n\bigr)^{j-1}.
+\]
+Consequently $\Ex\cc_j\le n\zeta^j$ for $j\ge1$, where $\zeta=eMb^2\ge1$.
+\end{lemma}
+% Lean: card_connected_le, exists_tree, layer_covers, card_tree_le, choose_tree_le, sum_connectedCount_le (B0014/Trees.lean)
+
+\begin{proof}
+Fix $i_0\in J$, and define layers $\mathcal D_0=\{i_0\}$ and
+$\mathcal D_{h+1}=\mathcal D_h\cup\{i\in J:S_i\cap S_l\ne\emptyset\text{ for some }l\in\mathcal
+D_h\}$. If $J$ is connected, every $i\in J$ lies in some layer, since otherwise the set of
+clauses reached would be a proper nonempty subset of $J$ that shares no variable with its
+complement. Let $\dpt(i)$ be the least index of a layer containing $i$. For $i\in J\setminus\{i_0\}$
+there is $\prt(i)\in\mathcal D_{\dpt(i)-1}$ with $S_i\cap S_{\prt(i)}\ne\emptyset$, and
+$\dpt(\prt(i))<\dpt(i)$. Call a map $\prt\colon J\setminus\{i_0\}\to J$ admissible if some
+function $\dpt\colon J\to\mathbb N$ satisfies $\dpt(\prt(i))<\dpt(i)$ for all
+$i\in J\setminus\{i_0\}$. There are at most $j^{j-1}$ such maps, and if $J$ is connected, then for
+some admissible $\prt$ the set $S_i$ meets $S_{\prt(i)}$ for every $i\in J\setminus\{i_0\}$. For an
+admissible $\prt$ and $D\subseteq J\setminus\{i_0\}$ we show by induction on $|D|$ that the
+probability that $S_i\cap S_{\prt(i)}\ne\emptyset$ for all $i\in D$
+is at most $(b^2/n)^{|D|}$. Pick $l\in D$ with $\dpt(l)$ maximal. Then $\prt(l)\ne l$, and every
+$i\in D\setminus\{l\}$ satisfies $i\neq l$ and $\prt(i)\ne l$, as
+$\dpt(\prt(i))<\dpt(i)\le\dpt(l)$. The event for $D\setminus\{l\}$ does not depend on $S_l$, and for
+fixed other coordinates $S_l$ meets $S_{\prt(l)}$ with probability at most $b^2/n$ by (P3), so
+(P2) completes the induction. This proves the first claim. Then
+\[
+\Ex\cc_j\le\binom mj j^{j-1}\Bigl(\frac{b^2}n\Bigr)^{j-1}\le\frac{(Mn)^j}{j!}\,j^j\,
+\frac{(b^2)^j}{n^{j-1}}\le n(eMb^2)^j,
+\]
+using $j^j/j!\le e^j$ and $b^2\ge1$.
+\end{proof}
+
+\begin{lemma}\label{lem:Xwhp}
+With high probability $\cc_j(S)\le n(2\zeta)^j$ for all $j\ge0$.
+\end{lemma}
+% Lean: connectedCount_whp, card_bad_le, card_large_markov, card_large_cheb, variance_le, sq_connectedCount_le, card_mul_sum_disjoint_le, connected_union, connectedCount_pos (B0014/Boundaries.lean), markov_count, chebyshev_count (B0014/Counting.lean)
+
+\begin{proof}
+If $J$ and $K$ are connected and $J\cap K\neq\emptyset$, then $J\cup K$ is connected. Indeed, let
+$\emptyset\ne I\subsetneq J\cup K$. If $I\cap J$ is a nonempty proper subset of $J$, or $I\cap K$ a
+nonempty proper subset of $K$, the connectivity of $J$ or of $K$ gives the required pair.
+Otherwise each of $J$ and $K$ is contained in $I$ or disjoint from it, and a common element of
+$J\cap K$ forces $J\cup K\subseteq I$ or $I=\emptyset$, both of which are excluded.
+
+The square $\cc_j^2$ counts the pairs $(J,K)$ of connected $j$-sets. By (P1) the expected number of
+disjoint pairs is $\sum_{J\cap K=\emptyset}\Pr[J\text{ connected}]\Pr[K\text{ connected}]\le(\Ex\cc_j)^2$.
+For an intersecting pair the union $J\cup K$ is connected with $1\le|J\cup K|\le2j$, and each
+connected set $U$ arises from at most $3^{|U|}\le4^{|U|}$ pairs, since each element of $U$ lies in
+$J$ only, in $K$ only, or in both, so the number of intersecting pairs is at
+most $\sum_{l=1}^{2j}4^l\cc_l$. Hence, by \cref{lem:trees}, for $j\ge1$
+\[
+\operatorname{Var}\cc_j=\Ex\cc_j^2-(\Ex\cc_j)^2\le\sum_{l=1}^{2j}4^ln\zeta^l\le2j\,n\,16^j\zeta^{2j},
+\]
+since $4\zeta\ge1$. If $\cc_j>n(2\zeta)^j$, then $\cc_j>0$, so $1\le j\le m$. By Markov's
+inequality, $\Pr[\cc_j>n(2\zeta)^j]\le\Ex\cc_j/(n(2\zeta)^j)\le2^{-j}$. By Chebyshev's inequality,
+since $n(2\zeta)^j=2^jn\zeta^j\ge\Ex\cc_j+n\zeta^j$,
+\[
+\Pr\bigl[\cc_j>n(2\zeta)^j\bigr]\le\Pr\bigl[|\cc_j-\Ex\cc_j|\ge n\zeta^j\bigr]\le\frac{2j\,16^j}n.
+\]
+Thus for every integer $j_0$,
+\[
+\Pr\bigl[\cc_j>n(2\zeta)^j\text{ for some }j\bigr]\le\frac1n\sum_{j=1}^{j_0}2j\,16^j
++\sum_{j>j_0}2^{-j}\le\frac1n\sum_{j=1}^{j_0}2j\,16^j+2^{-j_0}.
+\]
+Given $\varepsilon>0$, choose $j_0$ with $2^{-j_0}<\varepsilon/2$. The bound is then below
+$\varepsilon$ for large $n$, and \cref{lem:whpfacts}(W3) concludes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:Ywhp}
+With high probability $\pc(S)\le\sqrt n$.
+\end{lemma}
+% Lean: pairCount_whp, sum_pairCount_le, card_scopes_overlap, card_overlap_mul_le, card_superset_eq, card_boundary_pair (B0014/Boundaries.lean)
+
+\begin{proof}
+Let $i\ne l$. If $|S_i\cap S_l|\le1$, then $S_i\setminus S_l$ and $S_l\setminus S_i$ are disjoint
+subsets of $\partial\{i,l\}$ of total size at least $2b-2\ge b$. So $|\partial\{i,l\}|<b$ implies
+$|S_i\cap S_l|\ge2$. For fixed $S_l$, a uniformly random scope contains a given pair of elements of
+$S_l$ with probability $\binom{n-2}{b-2}/\binom nb=\binom b2/\binom n2$, and by the union bound and
+(P2), $\Pr[|S_i\cap S_l|\ge2]\le\binom b2^2/\binom n2$. For $n\ge2$ we have
+$\binom m2\le2M^2\binom n2$, as $m(m-1)\le M^2n^2\le2M^2n(n-1)$. So $\Ex\pc\le2M^2\binom b2^2$, and
+by Markov's inequality $\Pr[\pc>\sqrt n]\le2M^2\binom b2^2/\sqrt n\to0$.
+\end{proof}
+
+\begin{lemma}[deterministic weight bound]\label{lem:weight}
+Let $n\ge1$, let $S\in\Omega(n,b,m)$ be $(s,b-\frac94)$-expanding, let $\Lambda\ge1$ be real with
+$\cc_j(S)\le n\Lambda^j$ for all $j$ and $\pc(S)\le\sqrt n$, and let $n^{-1/2}\le q\le1$ with
+$(2\Lambda)^4q^b\le1$. Then
+\[
+\Wt_q(S,s)\le\bigl(2(2\Lambda)^7+1\bigr)\,n\,q^b.
+\]
+\end{lemma}
+% Lean: weight_le, geom_term_le, boundary_exponent, card_boundary_singleton, expanding_nat (B0014/Boundaries.lean)
+
+\begin{proof}
+Since $\Bfam(S,s)$ is the image of the map $J\mapsto\partial J$ on connected sets $J$ with
+$|J|\le s$, we have $\Wt_q(S,s)\le\sum_Jq^{|\partial J|}$ over these $J$. Expansion gives
+$4b|J|\le4|\partial J|+9|J|$ for $1\le|J|\le s$. Call $J$ \emph{exceptional} if $|J|=2$ and
+$|\partial J|<b$. We claim that every connected $J$ with $|J|\le s$ that is not exceptional
+satisfies $|\partial J|\ge b\max(1,\lfloor|J|/4\rfloor)$. For $|J|=1$, the boundary $\partial J$ is
+a scope and has $b$ elements, and for $|J|=2$ the claim is the definition. For $j=|J|=3$ we get
+$4|\partial J|\ge12b-27\ge4b-3$, so $|\partial J|\ge b$. For $j\ge4$ write $j=4\upsilon+\varrho$
+with $0\le\varrho<4$. Then $4|\partial J|\ge16b\upsilon+4b\varrho-36\upsilon-9\varrho\ge4b\upsilon$
+as $b\ge3$. For exceptional $J$ the inequality $8b\le4|\partial J|+18\le4(b-1)+18$ forces $b=3$, and
+then $4|\partial J|\ge6$, so $|\partial J|\ge2$ and $q^{|\partial J|}\le q^2$.
+
+Since $q\le1$, a non-exceptional $J$ has $q^{|\partial J|}\le(q^b)^{\max(1,\lfloor|J|/4\rfloor)}$,
+so the non-exceptional sets contribute at most
+$\sum_{j\ge0}\cc_j\,(q^b)^{\max(1,\lfloor j/4\rfloor)}\le\sum_jn\Lambda^j(q^b)^{\max(1,\lfloor
+j/4\rfloor)}$. Writing $\max(1,\lfloor j/4\rfloor)=\iota+1$, we have $j\le4\iota+7$ and
+\[
+\Lambda^j(q^b)^{\iota+1}=(2\Lambda)^j2^{-j}(q^b)^{\iota+1}\le(2\Lambda)^{4\iota+7}(q^b)^{\iota+1}
+2^{-j}=q^b(2\Lambda)^7\bigl((2\Lambda)^4q^b\bigr)^\iota2^{-j}\le q^b(2\Lambda)^72^{-j},
+\]
+so their contribution is at most $2(2\Lambda)^7nq^b$. Exceptional sets exist only for $b=3$, there
+are at most $\pc(S)\le\sqrt n$ of them, and $\sqrt n\le nq$ because $q\sqrt n\ge1$. They contribute
+at most $\sqrt nq^2\le nq^3=nq^b$.
+\end{proof}
+
+\begin{proposition}[random scopes]\label{prop:random}
+Let $\gamma$ be as in \cref{lem:expansion}, $\zeta=eMb^2$, $q_0=(4\zeta)^{-4}$ and
+$\nu=2(4\zeta)^7+1$, so that $\gamma>0$, $\gamma b\le1$, $0<q_0\le1$ and $\nu>0$. With high
+probability $S$ is $(\lfloor\gamma n\rfloor,b-\frac94)$-expanding and
+$\Wt_q(S,\lfloor\gamma n\rfloor)\le\nu nq^b$ for all $q$ with $n^{-1/2}\le q\le q_0$.
+\end{proposition}
+% Lean: random_scopes, boundary_weight (B0014/Boundaries.lean)
+
+\begin{proof}
+Intersect the events of \cref{lem:expansion,lem:Xwhp,lem:Ywhp} by \cref{lem:whpfacts}(W2) and restrict to $n\ge1$ by
+\cref{lem:whpfacts}(W1). For $q\le q_0\le1$ we have $q^b\le q\le q_0$, so $(4\zeta)^4q^b\le1$, and \cref{lem:weight}
+with $s=\lfloor\gamma n\rfloor$ and $\Lambda=2\zeta\ge1$ gives the claim.
+\end{proof}
+
+\subsection{Choice of parameters}
+
+\begin{lemma}\label{lem:cube}
+Let $y,z\ge0$ and $\eta$ be reals with $y^3\le z$ and $1\le64\eta^6z$. Then $y^2\le4\eta^2z$.
+\end{lemma}
+% Lean: sq_le_of_cube_le (B0014/Main.lean)
+
+\begin{proof}
+Otherwise $(y^2)^3>(4\eta^2z)^3=64\eta^6z\cdot z^2\ge z^2\ge(y^3)^2$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:shared}]
+Take $\gamma$, $q_0$ and $\nu$ from \cref{prop:random}, and set $\mu=\gamma/(16b)$,
+$\eta=\mu q_0/(64(\nu+1)8^{b-1})$ and $c=\mu(\eta/4)^{b-1}/16$. Then $\mu\le1$ and $\eta\le\mu$.
+Further $16\eta\le\gamma$, as $\mu\le\gamma/48$, and $4\eta\le q_0$, as
+$4\mu\le64(\nu+1)8^{b-1}$. Moreover
+\begin{equation}\label{eq:nu}
+4\nu\eta\cdot16\cdot8^{b-1}=\mu\,\frac{\nu q_0}{\nu+1}\le\mu.
+\end{equation}
+Let $Z_n$ be the event of \cref{prop:random}. By \cref{lem:whpfacts}(W1) it suffices to prove the conclusion for every
+$S\in Z_n$ and every $n$ with
+\begin{equation}\label{eq:nlarge}
+1024b^2\le\gamma^2n,\qquad4\le\mu^2n,\qquad16b^2\le\eta^2n,\qquad1\le64\eta^6n.
+\end{equation}
+Fix such $n$ and $S$, a sign sequence $\sigma$, an integer $a\ge2$ with $a^b\le n$, and a core
+$\Core$ that supports a shared refutation with arity $a$, $\lfloor\mu n\rfloor$ side axioms,
+factor degree $b-1$ and coefficient degree $\lfloor\mu n/a\rfloor$. Since $b\ge3$, we have
+$a^2\le a^3\le n$, so $n>0$, and \eqref{eq:nlarge} gives
+\begin{equation}\label{eq:arity}
+32ab\le\gamma n,\qquad4ab\le\eta n,\qquad2a\le\mu n,\qquad a^2\le4\eta^2n.
+\end{equation}
+The first three follow by squaring, for instance $(32ab)^2\le1024b^2n\le(\gamma n)^2$, and the last
+follows from \cref{lem:cube} with $y=a$ and $z=n$. Put
+\[
+s=\lfloor\gamma n\rfloor,\quad k=\lfloor\eta n/a\rfloor,\quad r=\lfloor\mu n/a\rfloor,\quad
+t=\lfloor\mu n\rfloor,\quad B=\lfloor3s/8\rfloor-1,\quad w=b-1,\quad u=r.
+\]
+
+We first check the ranges of the integer parameters. By \eqref{eq:arity}, $\eta n/a\ge4b\ge2$ and
+$\mu n/a\ge2$, hence $\frac{\eta n}{2a}\le k\le\frac{\eta n}a$ and
+$\frac{\mu n}{2a}\le r\le\frac{\mu n}a$. Also $t\le\mu n$. Since $k>\eta n/a-1\ge4b-1$, we have
+$k\ge1$ and $2(b-1)\le k$, and $4k\le2\eta n\le n$ as $\eta\le1/48$. Further
+$s>\gamma n-1\ge32ab-1\ge191$, so $\lfloor3s/8\rfloor\ge1$, $8(B+1)\le3s\le8B+15$, and
+$B+1\le\frac38s\le(b-\frac94)\frac s2$.
+
+Next we check the degree budget. We have $k+u+rw=k+rb$ and $\max(k+b,k+rb)\le k+rb+b$. Using
+$(a+1)/a\le3/2$, $b\mu=\gamma/16$ and $\eta\le\gamma/16$, we get
+$(a+1)(k+rb)\le\frac32(\eta+b\mu)n\le\frac{3\gamma n}{16}$, further
+$(a+1)b\le\frac32ab\le\frac{3\gamma n}{64}$ and $bt\le b\mu n=\frac{\gamma n}{16}$. Hence
+$(a+1)\max(k+b,k+u+rw)+bt\le\frac{19}{64}\gamma n$. As $8B\ge3s-15>3\gamma n-18$ and
+$\gamma n\ge192$, we obtain $\frac{19}{64}\gamma n\le\frac{3\gamma n-18}8<B$. Also
+$b\le(a+1)(k+rb+b)\le B$.
+
+Next we bound the weight. Let $q=4k/n$. Then $\frac{2\eta}a\le q\le\frac{4\eta}a\le2\eta$, so
+$q\le q_0$ and $q\le1$. By \eqref{eq:arity}, $a\le2\eta\sqrt n$, so $n^{-1/2}\le2\eta/a\le q$.
+Since $S\in Z_n$, we have $\Wt_q(S,s)\le\nu nq^b$. By \eqref{eq:nu} and $qa\le4\eta$,
+$\nu qa\cdot16\cdot8^{b-1}\le\mu$, so
+\begin{equation}\label{eq:spare}
+\nu q\le\frac{\mu}{16a8^{b-1}}\le\frac1{32}.
+\end{equation}
+Since $q^{b-1}\le q$, this gives $\Wt_q(S,s)\le\nu q\cdot nq^{b-1}\le\frac1{32}nq=\frac k8\le
+\frac k2$.
+
+Finally, \cref{prop:finite} applies with $\xi=b-\frac94>0$ and gives, with $k/(2n)=q/8$,
+\[
+\frac r4\Bigl(\frac q8\Bigr)^{b-1}-\Wt_q(S,s)\le\log\bigl(2\size\Core\bigr).
+\]
+Let $\varpi=\mu nq^{b-1}/(16a8^{b-1})$. By \eqref{eq:spare},
+$\Wt_q(S,s)\le\nu q\,nq^{b-1}\le\varpi$. Since $r/4\ge\mu n/(8a)$, we have
+$2\varpi\le\frac r4(q/8)^{b-1}$. Since $q\ge2\eta/a=8(\eta/4)/a$, we have
+$\varpi\ge\mu n(\eta/4)^{b-1}/(16a^b)=cn/a^b$. Therefore
+$cn/a^b\le\varpi\le2\varpi-\Wt_q(S,s)\le\log(2\size\Core)$.
+\end{proof}
+
+\begin{lemma}\label{lem:monotone}
+If $\Core$ supports a binary scalar refutation with factor degree $d$, then for all integers
+$a\ge2$, $t\ge0$ and $u\ge0$ it supports a shared refutation with arity $a$, $t$ side axioms,
+factor degree $d$ and coefficient degree $u$.
+\end{lemma}
+% Lean: BinaryScalarRefutation.toShared, refutes_mono, scalarSpan_coefficientSpan (B0014/Monotone.lean)
+
+\begin{proof}
+We have $\Span\Core\subseteq\Span_u\Core$, because constant coefficients have degree $0$, and a rule
+with $|P|\le2$ and $Q=\emptyset$ is admissible under the bounds $a\ge2$ and $t\ge0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:lower}]
+Take $\mu$ and $c$ from \cref{thm:shared} and put $c'=c/2^{b+1}$. By \cref{lem:whpfacts}(W1) it suffices to treat $n$
+with $n\ge2^b$ and $c'n\ge1$ and scope sequences $S$ in the event of \cref{thm:shared}. Let $\Core$
+support a binary scalar refutation with factor degree $b-1$. By \cref{lem:monotone} it supports a
+shared refutation with arity $2$, which is admissible since $2^b\le n$, with $\lfloor\mu n\rfloor$
+side axioms and coefficient degree $\lfloor\mu n/2\rfloor$. With $y=c'n$, \cref{thm:shared} gives
+$2y=cn/2^b\le\log(2\size\Core)$. As $y\ge1$, we have $2\size\Core\ge e^{2y}$, and
+$e^y\ge1+y\ge2$ gives $2\size\Core\ge e^y\cdot e^y\ge2e^y$, that is, $\size\Core\ge e^{c'n}$. With
+the value of $c$ from \cref{thm:shared}, $c'=\mu(\eta/4)^{b-1}/2^{b+5}$.
+\end{proof}
+
+\begin{remark}\label{rem:constants}
+The constants of \cref{thm:lower,thm:shared} are explicit but very small. Already $\gamma=1/(2\chi)$
+contains the factor $e^{-8b}$. The expansion part of the failure probability is $O(1/n)$ and the
+pair count contributes $O(n^{-1/2})$. The dependence
+$n/a^b$ comes from $k$ and $r$ being of order $n/a$, which the degree budget $(a+1)\Delta\le B$
+forces, and the factor $\frac12$ comes from $\Nle nk\le2\binom nk$.
+\end{remark}
+
+\begin{remark}\label{rem:arity}
+The hypothesis $a^b\le n$ of \cref{thm:shared} serves the proof only. Every core $\Core$ that
+supports a refutation has a nonzero member, since the last line $1$ is not a clause axiom, because
+$C_i=1$ would need $S_i=\emptyset$, and hence lies in $\Span_u\Core$. So
+$\log(2\size\Core)\ge\log2$, while the value of $c$ supplied by the proof satisfies $c\le1/16<\log2$.
+For $a^b>n$ we get $cn/a^b<c<\log2\le\log(2\size\Core)$, and the inequality holds trivially. The
+proof uses $a^b\le n$ only through $a^2\le a^3\le n$, which gives \eqref{eq:arity}, and in
+particular $a\le2\eta\sqrt n$, so that $q=4k/n\ge n^{-1/2}$ lies in the range of
+\cref{prop:random}. The Lean statement keeps the hypothesis.
+\end{remark}

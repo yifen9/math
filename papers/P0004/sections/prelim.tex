@@ -1,0 +1,170 @@
+Throughout, $n$, $m$ and $b$ are non-negative integers. The variables are the elements of
+$[n]=\{0,1,\dots,n-1\}$, and clauses are indexed by $[m]=\{0,\dots,m-1\}$. For a set
+$\tau\subseteq[n]$ we write $\mathbf 1_\tau\in\Cube$ for its indicator point. For points
+$x,\rho\in\Cube$ and a set $V\subseteq[n]$, the point $\Subst xV\rho$ agrees with $\rho$ on $V$ and
+with $x$ outside $V$. Logarithms are natural, and binomial coefficients $\binom pq$ with $q>p$ are
+$0$.
+
+\subsection{Functions and degree}
+
+\begin{definition}[functions, monomials and degree]\label{def:functions}
+Let $\Fun$ be the $\FF$-vector space of all functions $\Cube\to\FF$, an $\FF$-algebra under
+pointwise multiplication. For $A\subseteq[n]$ the \emph{monomial} $x_A\in\Fun$ is the function with
+$x_A(x)=1$ if $x_i=1$ for all $i\in A$ and $x_A(x)=0$ otherwise, so that $x_\emptyset=1$. The
+\emph{coefficient} of $f\in\Fun$ at $A$ is
+\[
+\Coef fA=\sum_{\tau\subseteq A}f(\mathbf 1_\tau)\in\FF ,
+\]
+the \emph{support} of $f$ is $\Supp f=\{A:\Coef fA\neq0\}$, and the \emph{degree} of $f$ is
+$\deg f=\max\{|A|:A\in\Supp f\}$, with $\deg 0=0$. For $k\ge0$ let
+$\Pol k=\{f\in\Fun:\deg f\le k\}$ and $\Nle nk=\sum_{i=0}^{k}\binom ni$. For $h\in\Fun$ and $k\ge0$
+the \emph{restricted rank} of $h$ is
+\[
+\Rk_k(h)=\dim_{\FF}\bigl(h\cdot\Pol k\bigr),\qquad\text{where } h\cdot\Pol k=\{hf:f\in\Pol k\}.
+\]
+\end{definition}
+% Lean: anfCoeff, degree, pointOf (B0014/Statements/Basic.lean), mono, degLE, binomSum, restrictRank (B0014/Defs.lean)
+
+By \cref{lem:anf}, $\Coef fA$ is the coefficient of $x_A$ in the unique multilinear polynomial over
+$\FF$ that represents $f$, so $\deg f$ is the usual multilinear degree.
+
+\begin{lemma}\label{lem:anf}
+The following hold for all $f,g\in\Fun$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item For all $A,G\subseteq[n]$, $\Coef{x_A}G=1$ if $A=G$ and $\Coef{x_A}G=0$ otherwise.
+\item The function $f$ equals $\sum_{A}\Coef fA\,x_A$. The monomials form a basis of $\Fun$, and the
+map $f\mapsto\Coef fA$ is linear.
+\item The degree satisfies $\deg(f+g)\le\max(\deg f,\deg g)$ and $\deg(fg)\le\deg f+\deg g$. Constants have degree $0$,
+and $\deg x_A=|A|$.
+\item If $U\subseteq[n]$ and $f(x)=f(y)$ for all points $x,y$ that agree on $U$, then every member
+of $\Supp f$ is a subset of $U$, so $\deg f\le|U|$.
+\item The space $\Pol k$ is spanned by the monomials $x_A$ with $|A|\le k$, and
+$\dim\Pol k=\Nle nk$.
+\end{enumerate}
+\end{lemma}
+% Lean: anfCoeff_mono, eq_sum_anfCoeff, ext_anfCoeff, linearIndependent_mono, degree_add_le, degree_mul_le, degree_const, degree_mono, anfCoeff_subset_of_depends, degree_clauseAxiom, mem_degLE, finrank_degLE (B0014/Anf.lean)
+
+\begin{proof}
+For $A,G\subseteq[n]$ the number of sets $\tau$ with $A\subseteq\tau\subseteq G$ is
+$2^{|G\setminus A|}$ if $A\subseteq G$ and zero otherwise, and in $\FF$ this number equals $1$
+exactly when $A=G$. Since $x_A(\mathbf 1_\tau)=1$ if and only if $A\subseteq\tau$, the coefficient
+$\Coef{x_A}G=\sum_{\tau\subseteq G}x_A(\mathbf 1_\tau)$ is this number, which proves (i). For (ii),
+every point $x$ has the form $\mathbf 1_{\tau_x}$ with $\tau_x=\{i:x_i=1\}$, and
+\[
+\sum_A\Coef fA\,x_A(\mathbf 1_{\tau_x})=\sum_{A\subseteq\tau_x}\sum_{\tau\subseteq A}f(\mathbf 1_\tau)
+=\sum_{\tau\subseteq\tau_x}f(\mathbf 1_\tau)\sum_{\tau\subseteq A\subseteq\tau_x}1=f(\mathbf 1_{\tau_x}).
+\]
+If $\sum_Az_Ax_A=0$ with $z_A\in\FF$, then (i) and linearity give $z_G=0$ for all $G$. Hence the
+$2^n$ monomials are linearly independent and form a basis, and the coefficients in (ii) are unique.
+In (iii) the claims on sums, constants and monomials follow from linearity and (i). For products,
+$x_Ax_G=x_{A\cup G}$ gives $fg=\sum_{A,G}\Coef fA\Coef gG\,x_{A\cup G}$, so every member of
+$\Supp(fg)$ has the form $A\cup G$ with $A\in\Supp f$ and $G\in\Supp g$ and has at most
+$\deg f+\deg g$ elements. For (iv), let $i\in A\setminus U$. The involution
+$\tau\mapsto\tau\triangle\{i\}$ of the subsets of $A$ has no fixed points and preserves
+$f(\mathbf 1_\tau)$, so the terms of $\Coef fA$ cancel in pairs. Part (v) follows from (ii) and
+(iii).
+\end{proof}
+
+\begin{definition}[products]\label{def:products}
+For $d\ge0$, the set $\Prods d\subseteq\Fun$ consists of all finite products $g_1g_2\cdots g_\varsigma$ with
+$\varsigma\ge0$ and $\deg g_j\le d$ for every $j$. The empty product is $1$.
+\end{definition}
+% Lean: IsProduct (B0014/Statements/Basic.lean)
+
+\subsection{Clause axioms and refutations}
+
+\begin{definition}[scopes, signs and clause axioms]\label{def:cnf}
+A \emph{scope} is a $b$-element subset of $[n]$. A \emph{scope sequence} is a sequence
+$S=(S_0,\dots,S_{m-1})$ of scopes, and $\Omega(n,b,m)$ is the set of all scope sequences, so that
+$|\Omega(n,b,m)|=\binom nb^m$. A \emph{sign sequence} is a sequence
+$\sigma=(\sigma_0,\dots,\sigma_{m-1})$ of points of $\Cube$. The \emph{clause axiom}
+$C_i=C_i^{S,\sigma}\in\Fun$ is the function with $C_i(x)=1$ if $x_v=\sigma_i(v)$ for all $v\in S_i$
+and $C_i(x)=0$ otherwise. The system $(C_i)_{i\in[m]}$ is \emph{unsatisfiable} if for every
+$x\in\Cube$ some $C_i(x)$ is nonzero. For $J\subseteq[m]$ put
+$\Sat(J)=\{x\in\Cube: C_i(x)=0\text{ for all }i\in J\}$, so that $\Sat(\emptyset)=\Cube$.
+\end{definition}
+% Lean: Scopes, Signing, clauseAxiom, axioms, Unsatisfiable (B0014/Statements/Basic.lean), Sat (B0014/Defs.lean)
+
+The clause axiom $C_i$ is the indicator of the set of assignments that falsify the clause
+$\bigvee_{v\in S_i}(x_v\neq\sigma_i(v))$, and only the restriction of $\sigma_i$ to $S_i$ matters.
+A clause axiom vanishes at $x$ if and only if $x$ satisfies its clause, and the system is
+unsatisfiable if and only if the CNF formula of its clauses is. By \cref{lem:anf}(iv),
+$\deg C_i\le b$ and every member of $\Supp C_i$ is a subset of $S_i$.
+
+\begin{definition}[semantic refutations]\label{def:refutation}
+Fix functions $C_0,\dots,C_{m-1}\in\Fun$, integers $a,t\ge0$ and a set $\Lines\subseteq\Fun$ of
+admissible lines. An \emph{$(a,t,\Lines)$-refutation} is a finite sequence
+$L_0,\dots,L_\ell\in\Fun$ with $\ell\ge0$ and $L_\ell=1$ in which every line $L_j$ satisfies one of
+the following two conditions.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The line is a \emph{clause axiom line}, that is, $L_j=C_i$ for some $i\in[m]$.
+\item The line is admissible, $L_j\in\Lines$, and there are sets $P\subseteq\{0,\dots,j-1\}$ with
+$|P|\le a$ and $Q\subseteq[m]$ with $|Q|\le t$ such that $L_j(x)=0$ for every $x\in\Cube$ with
+$L_p(x)=0$ for all $p\in P$ and $C_q(x)=0$ for all $q\in Q$.
+\end{enumerate}
+For a finite set $\Core\subseteq\Fun$, the \emph{core}, and an integer $u\ge0$ let
+\[
+\Span\Core=\Bigl\{\sum_{T\in\Core}z_TT: z_T\in\FF\Bigr\},\qquad
+\Span_u\Core=\Bigl\{\sum_{T\in\Core}H_TT: H_T\in\Fun,\ \deg H_T\le u\Bigr\}.
+\]
+The core $\Core$ \emph{supports a binary scalar refutation of $(C_i)$ with factor degree $d$} if
+$\Core\subseteq\Prods d$ and a $(2,0,\Span\Core)$-refutation exists. It \emph{supports a shared
+refutation with arity $a$, $t$ side axioms, factor degree $d$ and coefficient degree $u$} if
+$\Core\subseteq\Prods d$ and an $(a,t,\Span_u\Core)$-refutation exists. The \emph{size}
+$\size\Core$ of $\Core$ is the number of its nonzero members.
+\end{definition}
+% Lean: Refutes, ScalarSpan, CoefficientSpan, BinaryScalarRefutation, SharedRefutation, productCount (B0014/Statements/Basic.lean)
+
+\begin{lemma}[monotonicity in the factor degree]\label{lem:degmono}
+Let $d\le d'$. Then $\Prods d\subseteq\Prods{d'}$. Hence a core that supports a binary scalar
+refutation with factor degree $d$ supports one with factor degree $d'$, and a core that supports a
+shared refutation with arity $a$, $t$ side axioms, factor degree $d$ and coefficient degree $u$
+supports one with factor degree $d'$ and the same other parameters.
+\end{lemma}
+% Lean: lem_degmono (P0004/Additions.lean)
+
+\begin{proof}
+A factor of degree at most $d$ has degree at most $d'$. The refutation itself does not depend on
+the factor degree.
+\end{proof}
+
+\begin{remark}\label{rem:depth4}
+Every $g\in\Fun$ is a multilinear polynomial, so a member of $\Prods d$ is a product of polynomials
+of degree at most $d$, and a line in $\Span\Core$ is a $\Sigma\Pi\Sigma\Pi$ expression of bottom
+degree $d$ whose product gates are taken from the shared set $\Core$. The size $\size\Core$ counts
+the distinct nonzero product gates. It counts neither lines nor factors nor monomials, and the
+number of lines and the number of factors of each product are unbounded. Clause axiom lines need
+not lie in the span of the core. The semantic rule with $|P|\le a$ is the semantic polynomial
+calculus rule with $a$ premises, and the clause axioms indexed by $Q$ enter only as additional
+premises.
+\end{remark}
+
+\begin{definition}[random scopes]\label{def:whp}
+Fix $b$ and a real $\alpha>0$, put $m=m(n)=\lfloor\alpha n\rfloor$ and $\Omega_n=\Omega(n,b,m)$, and
+give $\Omega_n$ the uniform probability measure, under which the scopes $S_i$ are independent and
+uniform among the $\binom nb$ scopes. A family of events $Z_n\subseteq\Omega_n$ holds \emph{with high
+probability} if there are reals $\varepsilon_n$ with $\varepsilon_n\to0$ and
+$|Z_n|\ge(1-\varepsilon_n)|\Omega_n|$ for every $n$. The same definition applies to the uniform
+measure on the pairs $(S,\sigma)\in\Omega_n\times(\Cube)^m$.
+\end{definition}
+% Lean: WithHighProb, clauseCount (B0014/Statements/Main.lean)
+
+For $n<b$ and $m\ge1$ the set $\Omega_n$ is empty, and for finitely many $n$ the condition holds trivially with $\varepsilon_n=1$.
+
+\subsection{Boundaries and closures}
+
+\begin{definition}[boundaries, expansion and closures]\label{def:boundary}
+Let $S$ be a scope sequence. For $J\subseteq[m]$ let $\Var(J)=\bigcup_{i\in J}S_i$, and let the
+\emph{boundary} $\partial J$ be the set of $v\in[n]$ that lie in $S_i$ for exactly one $i\in J$.
+The set $J$ is \emph{connected} if $J\neq\emptyset$ and for every $I$ with
+$\emptyset\neq I\subsetneq J$ there are $i\in I$ and $j\in J\setminus I$ with
+$S_i\cap S_j\neq\emptyset$. For a real $\xi$ and an integer $s\ge0$, the sequence $S$ is
+\emph{$(s,\xi)$-expanding} if $|\partial J|\ge\xi|J|$ for all $J$ with $1\le|J|\le s$. The
+\emph{boundary family} is $\Bfam(S,s)=\{\partial J: J\text{ connected},\ |J|\le s\}$, and its
+\emph{weight} at $q\ge0$ is $\Wt_q(S,s)=\sum_{Y\in\Bfam(S,s)}q^{|Y|}$, a sum over distinct sets.
+The \emph{closure} of $A\subseteq[n]$ is
+\[
+\Cl_s(A)=\bigcup\bigl\{J\subseteq[m]: |J|\le s,\ \partial J\subseteq A\bigr\}.
+\]
+\end{definition}
+% Lean: vars, boundary, Connected, Expanding, boundaryFamily, boundaryClosure (B0014/Defs.lean), weight (B0014/Deletion.lean)

@@ -1,0 +1,170 @@
+This section proves the deterministic core of the lower bounds. \Cref{lem:rank} bounds the rank of
+the operator below through a count of sets that avoid a family of sets, and \cref{prop:finite}
+combines it with the product approximation and the masking lemma.
+
+\subsection{Counting sets that avoid a family}
+
+Let $U$ be a finite set with $|U|=N$ and let $\Hyp$ be a family of nonempty subsets of $U$. For
+$i\ge0$ let $\Good_i$ be the set of $i$-element subsets of $U$ that contain no member of $\Hyp$.
+For reals $\vartheta,q\ge0$ put
+\[
+\lambda(\vartheta)=\sum_{Y\in\Hyp}|Y|\vartheta^{|Y|-1},\qquad\Wt_q(\Hyp)=\sum_{Y\in\Hyp}q^{|Y|}.
+\]
+In this notation $\Wt_q(S,s)=\Wt_q(\Bfam(S,s))$. For a random set containing each element of $U$
+independently with probability $q$, the Harris--Kleitman inequality bounds the probability of
+containing no member of $\Hyp$ below by $\prod_{Y\in\Hyp}(1-q^{|Y|})$ \cite{Harris60,Kleitman66}.
+\Cref{lem:deletion} is a version of this bound for sets of fixed size. The hypergeometric FKG
+inequality of Balogh, Morris, Samotij and Warnke \cite[Lemma~3.2]{BMSW13} gives a prior route to the
+same conclusion. We keep the direct proof over layers because it is the one that is formalised.
+
+\begin{lemma}\label{lem:delstep}
+The count $|\Good_0|$ equals $1$, and for $0\le i\le N$,
+\[
+(N-i)|\Good_i|\le(i+1)|\Good_{i+1}|+\sum_{Y\in\Hyp,\,|Y|\le i+1}|Y|\,|\Good_{i+1-|Y|}|.
+\]
+\end{lemma}
+% Lean: LayerDeletion.zero, LayerDeletion.step, LayerDeletion.step_real (B0014/Deletion.lean)
+
+\begin{proof}
+The empty set contains no nonempty set. Count the pairs $(A,v)$ with $A\in\Good_i$ and
+$v\in U\setminus A$, of which there are $(N-i)|\Good_i|$. If $A\cup\{v\}\in\Good_{i+1}$, the pair
+is $(A'\setminus\{v\},v)$ with $A'\in\Good_{i+1}$ and $v\in A'$, and there are at most
+$(i+1)|\Good_{i+1}|$ such pairs. Otherwise some $Y\in\Hyp$ satisfies $Y\subseteq A\cup\{v\}$. As
+$A$ contains no member of $\Hyp$, we have $v\in Y$ and $|Y|\le i+1$, the set
+$G=(A\cup\{v\})\setminus Y\subseteq A$ belongs to $\Good_{i+1-|Y|}$, and $A=G\cup(Y\setminus\{v\})$.
+Such pairs are therefore determined by triples $(Y,G,v)$ with $v\in Y$, and there are at most
+$\sum_Y|Y|\,|\Good_{i+1-|Y|}|$ of them.
+\end{proof}
+
+\begin{lemma}\label{lem:dellevel}
+Let $\vartheta,\delta\ge0$ with $\lambda(\vartheta)\le N\delta/2$, and let $4i\le N$ be such that
+$|\Good_j|\le\vartheta|\Good_{j+1}|$ for all $j<i$. Then
+$(N-i)(1-\delta)|\Good_i|\le(i+1)|\Good_{i+1}|$.
+\end{lemma}
+% Lean: LayerDeletion.one_level, LayerDeletion.back (B0014/Deletion.lean)
+
+\begin{proof}
+Iterating the hypothesis gives $|\Good_{i-l}|\le\vartheta^l|\Good_i|$ for $l\le i$. For $Y\in\Hyp$
+with $|Y|\le i+1$ this yields $|\Good_{i+1-|Y|}|\le\vartheta^{|Y|-1}|\Good_i|$, so the sum in
+\cref{lem:delstep} is at most $\lambda(\vartheta)|\Good_i|\le\frac{N\delta}2|\Good_i|\le
+(N-i)\delta|\Good_i|$, as $i\le N/2$. Rearranging gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:deletion}
+Let $k\ge1$ with $4k\le N$, let $q>0$ with $qN=4k$, and suppose that $\Wt_q(\Hyp)\le k/2$. Then
+\[
+|\Good_k|\ge\binom Nk e^{-\Wt_q(\Hyp)}.
+\]
+\end{lemma}
+% Lean: LayerDeletion.backward, LayerDeletion.layers, LayerDeletion.charge, LayerDeletion.exp_loss, LayerDeletion.weighted (B0014/Deletion.lean)
+
+\begin{proof}
+Write $\omega=\Wt_q(\Hyp)$, $\delta=\omega/(2k)\in[0,\frac14]$ and $\vartheta=q/2$, so that
+$2k=\vartheta N$. For each $Y\in\Hyp$,
+$2\vartheta|Y|\vartheta^{|Y|-1}=2|Y|\vartheta^{|Y|}\le(2\vartheta)^{|Y|}$ because
+$|Y|\le2^{|Y|-1}$. Hence $q\lambda(\vartheta)\le\omega$ and
+$\lambda(\vartheta)\le\omega/q=N\omega/(4k)=N\delta/2$.
+
+We show first that $|\Good_i|\le\vartheta|\Good_{i+1}|$ for $i<k$, by strong induction on $i$. By the
+induction hypothesis \cref{lem:dellevel} applies at $i$, since $4i\le N$, and it gives
+$(N-i)(1-\delta)|\Good_i|\le(i+1)|\Good_{i+1}|$. Since $N-i\ge\frac34N$ and $1-\delta\ge\frac34$, we
+have $(N-i)(1-\delta)\ge N/2$, so $i+1\le k=\vartheta N/2\le\vartheta(N-i)(1-\delta)$. Thus
+$(i+1)|\Good_i|\le\vartheta(N-i)(1-\delta)|\Good_i|\le\vartheta(i+1)|\Good_{i+1}|$.
+
+Next we show that $|\Good_i|\ge\binom Ni(1-\delta)^i$ for $i\le k$. For $i=0$ this is
+$|\Good_0|=1$. For $i<k$, \cref{lem:dellevel} together with the first claim and the identity
+$(i+1)\binom N{i+1}=(N-i)\binom Ni$ gives
+\[
+(i+1)|\Good_{i+1}|\ge(N-i)(1-\delta)\binom Ni(1-\delta)^i=(i+1)\binom N{i+1}(1-\delta)^{i+1}.
+\]
+Finally $e^{-2\delta}\le1-\delta$ for $0\le\delta\le\frac14$, since
+$(1-\delta)e^{2\delta}\ge(1-\delta)(1+2\delta)=1+\delta-2\delta^2\ge1$. So
+$(1-\delta)^k\ge e^{-2\delta k}=e^{-\omega}$.
+\end{proof}
+
+\subsection{The rank of the operator}
+
+The following lemma is the new ingredient of the lower bounds. In \cite{clarelab2026math} its
+content is part of the proof of the finite inequality, and the repository of this paper states and
+proves it separately.
+
+\begin{lemma}[rank of the operator]\label{lem:rank}
+Let $\xi>0$, let $S$ be $(s,\xi)$-expanding, let $\sigma$ be a sign sequence, and let $k$ and $B$ be
+integers with $1\le k\le B$ and $4k\le n$ such that $\Wt_{4k/n}(S,s)\le k/2$. Then the restriction
+of $\Red=\Red_{S,\sigma,s,B}$ to $\Pol k$ has rank at least $\binom nk\exp\bigl(-\Wt_{4k/n}(S,s)\bigr)$.
+\end{lemma}
+% Lean: lem_rank (P0004/Additions.lean), count_le_rank (B0014/Reduction.lean), boundaryFamily_card_pos (B0014/Finite.lean), LayerDeletion.weighted (B0014/Deletion.lean)
+
+\begin{proof}
+Every member of $\Bfam(S,s)$ is nonempty, since $|\partial J|\ge\xi|J|>0$ for every connected $J$
+with $|J|\le s$. \Cref{lem:deletion} with $U=[n]$, $\Hyp=\Bfam(S,s)$ and $q=4k/n$ gives at least
+$\binom nk\exp(-\Wt_{4k/n}(S,s))$ sets $A$ of size $k$ that contain no member of $\Bfam(S,s)$. For
+each of them $\Red(x_A)=x_A$ by \cref{lem:redid}, since $k\le B$, and these monomials lie in
+$\Pol k$ and are linearly independent. They lie in the image of $\Pol k$ under $\Red$.
+\end{proof}
+
+\Cref{lem:rank} needs no relation between $B$ and $s$, since \cref{lem:redid} holds for all
+$S$, $\sigma$, $s$ and $B$.
+
+\subsection{The rank budget and the finite inequality}
+
+\begin{lemma}[rank budget {\cite[Lemma~4.8]{AGIPRT26}}]\label{lem:budget}
+Let $V_0$ be a finite-dimensional vector space, and let $\Phi_0\colon V_0\to W_0$ and
+$\Phi_j\colon V_0\to W_j$ for $j$ in a finite set $\Idx$ be linear maps with
+$\bigcap_{j\in\Idx}\ker\Phi_j\subseteq\ker\Phi_0$. Then
+$\operatorname{rank}\Phi_0\le\sum_{j\in\Idx}\operatorname{rank}\Phi_j$.
+\end{lemma}
+% Lean: RankBudget.rank_budget, RankBudget.exponent (B0014/RankBudget.lean)
+
+\begin{proof}
+Let $\Phi=(\Phi_j)_{j\in\Idx}\colon V_0\to\prod_j\Phi_j(V_0)$. Then $\ker\Phi\subseteq\ker\Phi_0$,
+so
+$\operatorname{rank}\Phi_0=\dim V_0-\dim\ker\Phi_0\le\dim V_0-\dim\ker\Phi=\operatorname{rank}\Phi
+\le\sum_j\operatorname{rank}\Phi_j$.
+\end{proof}
+
+\begin{proposition}[finite inequality]\label{prop:finite}
+Let $S\in\Omega(n,b,m)$, let $\sigma$ be a sign sequence, let $s,B,k,r,w,u,a,t\ge0$ be integers and
+let $\xi>0$ be real. Suppose that the following conditions hold.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The sequence $S$ is $(s,\xi)$-expanding.
+\item The integers $s$ and $B$ satisfy $B+1\le\xi s/2$ and $b\le B$.
+\item The integer $k$ satisfies $2w\le k$, $4k\le n$ and $k\ge1$.
+\item The degree budget $(a+1)\max(k+b,\,k+u+rw)+bt\le B$ holds.
+\item The weight satisfies $\Wt_{4k/n}(S,s)\le k/2$.
+\end{enumerate}
+If $\Core$ supports a shared refutation of $(C_i^{S,\sigma})_i$ with arity $a$, $t$ side axioms,
+factor degree $w$ and coefficient degree $u$, then
+\[
+\frac r4\Bigl(\frac k{2n}\Bigr)^w-\Wt_{4k/n}(S,s)\le\log\bigl(2\size\Core\bigr).
+\]
+\end{proposition}
+% Lean: finite_inequality, boundaryFamily_card_pos, degree_axioms_le, degree_sum_le (B0014/Finite.lean)
+
+\begin{proof}
+Let $\Core^*$ be the set of nonzero members of $\Core$, let $\Delta=\max(k+b,k+u+rw)$,
+$\beta=(k/2n)^w$ and $\omega=\Wt_{4k/n}(S,s)$, and let $\Red=\Red_{S,\sigma,s,B}$. Condition (iv)
+gives $k\le\Delta\le B$.
+
+For $T\in\Core\subseteq\Prods w$, \cref{prop:approx}, which applies since $3k\le n$, gives a
+function $\Xi_T$ with $\deg\Xi_T\le rw$ and $\Rk_k(T+\Xi_T)\le2\binom nke^{-r\beta/4}$. For
+$T\in\Core^*$ let $\Phi_T\colon\Pol k\to\Fun$ be the map $f\mapsto(T+\Xi_T)f$, whose rank is
+$\Rk_k(T+\Xi_T)$.
+
+Let $f\in\Pol k$ satisfy $\Phi_T(f)=0$ for all $T\in\Core^*$. We check the hypotheses of
+\cref{lem:mask} with this $\Delta$. For every $i$, $\deg(fC_i)\le k+b\le\Delta$, and
+$\Red(fC_i)=0$ by \cref{lem:redideal}, as $\deg f+\deg C_i\le k+b\le B$, and \cref{lem:redaxiom}.
+Let $g=\sum_{T\in\Core}H_TT\in\Span_u\Core$. If $T=0$, then $fH_TT=0$. If $T\ne0$, then
+$(T+\Xi_T)f=0$ gives $fT=f\Xi_T$ pointwise in $\FF$, so
+$\deg(H_TfT)=\deg(H_Tf\Xi_T)\le u+k+rw\le\Delta$. Hence $\deg(fg)\le\Delta$, and (iv) gives
+$(a+1)\Delta+bt\le B$. So $\Red(f)=0$. By \cref{lem:budget} applied to the restriction of $\Red$ to
+$\Pol k$ and the maps $\Phi_T$ with $T\in\Core^*$,
+\[
+\operatorname{rank}(\Red|_{\Pol k})\le\sum_{T\in\Core^*}\Rk_k(T+\Xi_T)\le
+\size\Core\cdot2\binom nke^{-r\beta/4}.
+\]
+\Cref{lem:rank}, which applies by (i), (iii), (v) and $k\le B$, gives
+$\operatorname{rank}(\Red|_{\Pol k})\ge\binom nke^{-\omega}$. Combining the two bounds,
+$\binom nke^{-\omega}\le2\size\Core\binom nke^{-r\beta/4}$, so
+$2\size\Core\ge e^{r\beta/4-\omega}>0$, and taking logarithms gives the claim.
+\end{proof}

@@ -1,0 +1,110 @@
+For a set $X\subseteq\Cube$ we write $f|_X$ for the restriction of $f\in\Fun$ to $X$. Normal forms
+modulo $X$ are taken with respect to a fixed order of the monomials.
+
+\begin{definition}[keys and retained sets]\label{def:retained}
+The \emph{key} of $A\subseteq[n]$ is $\kappa(A)=|A|\,2^{n}+\sum_{i\in A}2^{i}$. For
+$X\subseteq\Cube$, a set $A\subseteq[n]$ is \emph{$X$-retained} if
+$x_A|_X\notin\Span\{x_G|_X:\kappa(G)<\kappa(A)\}$, and $\Ret(X)$ is the set of $X$-retained sets.
+\end{definition}
+% Lean: monoKey, retained, RetainedOn (B0014/Defs.lean)
+
+\begin{lemma}\label{lem:key}
+The key has the following properties for all $A,A',G\subseteq[n]$ and $j\in[n]$.
+\begin{enumerate}[label=(K\arabic*),leftmargin=*]
+\item The map $\kappa$ is injective.
+\item If $|A|<|A'|$, then $\kappa(A)<\kappa(A')$.
+\item If $A\subseteq A'$, then $\kappa(A)\le\kappa(A')$.
+\item If $j\notin A\cup G$ and $\kappa(G)<\kappa(A)$, then $\kappa(G\cup\{j\})<\kappa(A\cup\{j\})$.
+\end{enumerate}
+\end{lemma}
+% Lean: monoKey_injective, monoKey_lt_of_card_lt, monoKey_insert_lt (B0014/NormalForm.lean), monoKey_le_of_subset (B0014/Reduction.lean)
+
+\begin{proof}
+Property (K2) holds because $\sum_{i\in A}2^i\le 2^n-1$. Property (K1) follows from (K2) and the
+uniqueness of binary expansions, and (K3) is clear. In (K4) both keys increase by $2^n+2^j$.
+\end{proof}
+
+\begin{lemma}\label{lem:retained}
+The following hold for every $X\subseteq\Cube$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The restrictions $x_A|_X$ with $A\in\Ret(X)$ are linearly independent.
+\item For every $A\subseteq[n]$, the restriction $x_A|_X$ lies in
+$\Span\{x_G|_X: G\in\Ret(X),\ \kappa(G)\le\kappa(A)\}$, and all these $G$ satisfy $|G|\le|A|$.
+\item Every subset of $[n]$ is $\Cube$-retained.
+\item The set $\Ret(X)$ is closed under taking subsets.
+\end{enumerate}
+\end{lemma}
+% Lean: linearIndependent_retained, mem_span_retained, retainedOn_univ (B0014/NormalForm.lean), retainedOn_of_insert, retainedOn_of_subset (B0014/Downset.lean)
+
+\begin{proof}
+For (i), suppose that $\sum_{A}z_Ax_A|_X=0$ over retained sets $A$ with some $z_A\neq0$, and let
+$A$ have the largest key among the sets with $z_A\neq0$. Then $x_A|_X$ lies in the span of
+restrictions of monomials with smaller keys, which contradicts retention. Part (ii) follows by
+strong induction on $\kappa(A)$. If $A$ is retained there is nothing to prove. Otherwise $x_A|_X$
+is a combination of restrictions $x_G|_X$ with $\kappa(G)<\kappa(A)$, and each of these lies in the
+required span by induction. The bound $|G|\le|A|$ follows from (K2). For (iii), a relation
+$x_A=\sum_{\kappa(G)<\kappa(A)}z_Gx_G$ on $\Cube$ would give $1=0$ by comparing the coefficients at
+$A$ (\cref{lem:anf}(ii)). For (iv) it suffices to show that $A\cup\{j\}\in\Ret(X)$ with $j\notin A$
+implies $A\in\Ret(X)$. If $x_A|_X=\sum_{\kappa(G)<\kappa(A)}z_Gx_G|_X$, multiplication by $x_j|_X$
+gives $x_{A\cup\{j\}}|_X=\sum z_Gx_{G\cup\{j\}}|_X$. Here
+$\kappa(G\cup\{j\})<\kappa(A\cup\{j\})$. Indeed, if $j\in G$ then $G\cup\{j\}=G$ and
+$\kappa(G)<\kappa(A)<\kappa(A\cup\{j\})$ by (K2), and if $j\notin G$ this is (K4). So
+$A\cup\{j\}$ is not retained.
+\end{proof}
+
+\begin{lemma}[normal form]\label{lem:nf}
+For $X\subseteq\Cube$ and $f\in\Fun$ there is a unique $g=\NF_X(f)\in\Fun$ with
+$\Supp g\subseteq\Ret(X)$ and $g|_X=f|_X$. The map $\NF_X$ is linear, $\NF_X(f)$ depends only on
+$f|_X$, and $\deg\NF_X(f)\le\deg f$. Moreover $\NF_X(x_A)=x_A$ for $A\in\Ret(X)$, and
+$\NF_{\Cube}(x_A)=x_A$ for every $A\subseteq[n]$.
+\end{lemma}
+% Lean: exists_normal, eq_of_retained, normalOn_spec, normalOn_unique, normalOn_add, normalOn_smul, degree_normalOn_le, normalOn_mono_of_retained (B0014/NormalForm.lean), normalOn_congr, normalOn_zero (B0014/Reduction.lean)
+
+\begin{proof}
+We have $f|_X=\sum_A\Coef fA\,x_A|_X$, and by \cref{lem:retained}(ii) each $x_A|_X$ with
+$A\in\Supp f$ is a combination of restrictions $x_G|_X$ with $G\in\Ret(X)$ and
+$|G|\le|A|\le\deg f$. Writing $f|_X=\sum_Gz_Gx_G|_X$ accordingly, the function $g=\sum_Gz_Gx_G$ has
+the required properties and degree at most $\deg f$. If $g$ and $g'$ both have the properties,
+then $g-g'$ has support in $\Ret(X)$ and vanishes on $X$, so all its coefficients vanish by
+\cref{lem:retained}(i), and $g=g'$ by \cref{lem:anf}(ii). The remaining claims follow from
+uniqueness, the degree bound because the unique $g$ is the one constructed, and the last claim
+together with \cref{lem:retained}(iii).
+\end{proof}
+
+\begin{lemma}\label{lem:rkcount}
+Let $h\in\Fun$ and $X_h=\{x:h(x)=1\}$. Then $\Rk_k(h)$ is the number of sets $A\in\Ret(X_h)$ with
+$|A|\le k$.
+\end{lemma}
+% Lean: restrictRank_eq, mulLeft_eq_comp, extendByZero_injective (B0014/Downset.lean)
+
+\begin{proof}
+Since $h$ takes values in $\FF=\{0,1\}$, the function $hf$ is the extension by zero of $f|_{X_h}$,
+and extension by zero is injective. Hence $\Rk_k(h)=\dim(\Pol k|_{X_h})$. By \cref{lem:anf}(v) and
+\cref{lem:retained}(ii), the space $\Pol k|_{X_h}$ is spanned by the restrictions $x_G|_{X_h}$ with
+$G\in\Ret(X_h)$ and $|G|\le k$, which are linearly independent by \cref{lem:retained}(i).
+\end{proof}
+
+\begin{lemma}[ratio monotonicity {\cite[Lemma~4.11]{AGIPRT26}}]\label{lem:ratio}
+For $h\in\Fun$ and $i\le j$,
+\[
+\frac{\Rk_j(h)}{\Nle nj}\le\frac{\Rk_i(h)}{\Nle ni}.
+\]
+\end{lemma}
+% Lean: restrictRank_ratio_antitone, downset_ratio_antitone, local_lym, weighted_ratio_antitone (B0014/Downset.lean)
+
+\begin{proof}
+Let $D=\Ret(X_h)$, a down-set by \cref{lem:retained}(iv), and let $d_l$ be the number of members of
+$D$ with $l$ elements. For $l\ge1$ count the pairs $(A,G)$ with $A\in D$, $|A|=l$, $G\subset A$ and
+$|G|=l-1$. Each $A$ gives $l$ pairs, all with $G\in D$, and each such $G$ lies in at most $n-l+1$
+sets $A$ of size $l$. Hence $l\,d_l\le(n-l+1)d_{l-1}$. Put $\rho_l=d_l/\binom nl$ for $l\le n$ and
+$\rho_l=0$ for $l>n$. For $l<n$ the inequality $(l+1)d_{l+1}\le(n-l)d_l$ and the identity
+$(l+1)\binom n{l+1}=(n-l)\binom nl$ give $d_{l+1}\binom nl\le d_l\binom n{l+1}$, that is,
+$\rho_{l+1}\le\rho_l$. For $l\ge n$ this is trivial since $d_{l+1}=0$. By \cref{lem:rkcount},
+$\Rk_j(h)=\sum_{l\le j}\rho_l\binom nl$, and $\Nle nj=\sum_{l\le j}\binom nl$. The inequality
+\[
+\frac{\sum_{l\le j+1}\rho_l\binom nl}{\Nle n{j+1}}\le\frac{\sum_{l\le j}\rho_l\binom nl}{\Nle nj}
+\]
+is equivalent to $\rho_{j+1}\binom n{j+1}\Nle nj\le\binom n{j+1}\sum_{l\le j}\rho_l\binom nl$,
+which holds
+because $\rho_{j+1}\le\rho_l$ for $l\le j$. Induction on $j-i$ concludes the proof.
+\end{proof}
