@@ -1,6 +1,6 @@
 Write $F=F_{t,G}$. For a family $T$ on $[n]$, a set $U$ and a total $f\colon[n]\to\{0,1\}$ we write
 $T\models_U f$ for $(U,\res fU)\in T$. A \emph{representative map} is a map $\rp$ from core variables to
-slots with $\role(\rp(c))=c$ for every core variable $c$ occurring in a core clause. It exists: such a $c$
+slots with $\role(\rp(c))=c$ for every core variable $c$ occurring in a core clause. It exists, because such a $c$
 occurs in a padded clause, hence is the role of a slot.
 % Lean: RepMap, exists_rep, exists_repMap (B0010/Upper/Local.lean:176,189,225)
 For a core literal $\ell=(c,b)$ we say $f$ \emph{makes $\ell$ true} if $f(\rp(c))=b$, and $T$
@@ -13,7 +13,7 @@ $\role(w)=\role(z)$, there is $g$ with $T\models_{U\cup\{w\}}g$, $g=f$ on $U$ an
 \end{lemma}
 % Lean: same_role_pair, same_role_eq, transfer (B0010/Upper/Local.lean:79,111,124)
 \begin{proof}
-Restricting, we may assume $U=\{z,w\}$ with $z\le w$; induct on the number of slots between them. If
+Restricting, we may assume $U=\{z,w\}$ with $z\le w$, and we induct on the number of slots between them. If
 $z=w$ we are done. Otherwise the next slot $u=z^+$ exists and $z<u\le w$. As $|U|\le2<k$, extend to $g$
 with $T\models_{\{z,w,u\}}g$. Both link clauses of $z$ are covered, so $g(u)=g(z)$. Restricting $g$ to
 $\{u,w\}$ and applying induction gives $g(u)=g(w)$, so $f(z)=g(z)=g(w)=f(w)$. For the consequence,
@@ -28,9 +28,9 @@ $z_0,z_1,z_2\in U$, then $f(z_q)=b_q$ for some $q$.
 % Lean: padded_holds (B0010/Upper/Local.lean:133)
 \begin{proof}
 Let $Q=Q_c$ and $w_q=(c,q)$, so $\role(w_q)=r_q$. Restrict $f$ to $\{z_0,z_1,z_2\}$. Apply
-Lemma~\ref{lem:same-role} three times (each time the current set has at most $3<k$ elements): transfer
-$z_0$ to $w_0$ and restrict to $\{w_0,z_1,z_2\}$; transfer $z_1$ to $w_1$ and restrict to
-$\{w_0,w_1,z_2\}$; transfer $z_2$ to $w_2$, obtaining $g$ with $T\models_{\{w_0,w_1,w_2,z_2\}}g$ and
+Lemma~\ref{lem:same-role} three times (each time the current set has at most $3<k$ elements). First transfer
+$z_0$ to $w_0$ and restrict to $\{w_0,z_1,z_2\}$. Then transfer $z_1$ to $w_1$ and restrict to
+$\{w_0,w_1,z_2\}$. Finally transfer $z_2$ to $w_2$, obtaining $g$ with $T\models_{\{w_0,w_1,w_2,z_2\}}g$ and
 $g(w_q)=f(z_q)$ for every $q$. The main clause of $Q_c$ is covered by this set, so some $g(w_q)=b_q$.
 \end{proof}
 
@@ -41,16 +41,18 @@ literal of $K$ true.
 \end{lemma}
 % Lean: core_holds (B0010/Upper/Local.lean:236)
 \begin{proof}
-Let $K=K_q$. Length $3$: $K$ is a padded clause; apply Lemma~\ref{lem:padded} with $z_q=\rp(\cdot)$.
-Length $2$, $K=\ell\vee\ell'$: a slot $w$ with role $\Pad_{q,0}$ exists; restrict $f$ to the (at most two)
-representatives and extend by $w$ to $g$. The padded clause $\ell\vee\ell'\vee\Pad_{q,0}^{\epsilon}$
-with $\epsilon=1-g(w)$ exists; by Lemma~\ref{lem:padded} $g$ makes one of its literals true, not the
-padding literal, so $f$ makes $\ell$ or $\ell'$ true. Length $1$, $K=(\ell)$: likewise extend by slots
+Let $K=K_q$. If the length is $3$, then $K$ is a padded clause and we apply Lemma~\ref{lem:padded}
+with $z_q=\rp(\cdot)$. If the length is $2$, so that $K=\ell\vee\ell'$, a slot $w$ with role $\Pad_{q,0}$
+exists. Restrict $f$ to the (at most two) representatives and extend by $w$ to $g$. The padded clause $\ell\vee\ell'\vee\Pad_{q,0}^{\epsilon}$
+with $\epsilon=1-g(w)$ exists. By Lemma~\ref{lem:padded} the assignment $g$ makes one of its literals true
+other than the padding literal, so $f$ makes $\ell$ or $\ell'$ true. If the length is $1$, so that
+$K=(\ell)$, we likewise extend by slots
 $w_1,w_2$ of roles $\Pad_{q,0},\Pad_{q,1}$ (sets of size at most $3<k$) and use the padded clause with
 signs $1-g(w_1),1-g(w_2)$.
 \end{proof}
 
-From now on fix the following situation, a \emph{frame}: $R\subseteq\Loc_k(F)$ is $k$-consistent,
+From now on fix the following situation, called a \emph{frame}. The family $R\subseteq\Loc_k(F)$ is
+$k$-consistent,
 $k\ge4$, $\rp$ is a representative map, and $T\subseteq R$ is $3$-consistent. (With $k\ge4$, $T=R$ is a
 frame.)
 % Lean: Setting, Frame, Frame.of_setting (B0010/Upper/Local.lean:320; B0010/UpperBound.lean:104,110)
@@ -61,19 +63,19 @@ In a frame:
 \item if $(\ell)$ is a core clause, $R$ (hence $T$) forces $\ell$;
 \item if $\operatorname{sum}(p,a,b)$ is a core constraint, $R\models_Uf$ and the representatives of
 $p,a,b$ lie in $U$, then $\Iv{f\text{ makes }p\text{ true}}=\Iv{f\text{ makes }a\text{
-true}}+\Iv{f\text{ makes }b\text{ true}}$ in $\Z$; for $\operatorname{eq}(p,a)$ the two indicators of
+true}}+\Iv{f\text{ makes }b\text{ true}}$ in $\Z$, and for $\operatorname{eq}(p,a)$ the two indicators of
 $p$ and $a$ agree;
 \item if $\neg a\vee p$ is a core clause and $T$ forces $\neg p$, then $T$ forces $\neg a$.
 \end{enumerate}
 \end{lemma}
 % Lean: forced_unit, clause_two, clause_three, sum_bits, equal_bits, Frame.forced_imp (B0010/Upper/Local.lean:337,345,355,379,392; B0010/UpperBound.lean:116)
 \begin{proof}
-(1) and (2) follow from Lemma~\ref{lem:core-holds}: in (2) the four clauses give: if $a$ is true then
-$p$ is true and $b$ false; if $a$ is false and $b$ true then $p$ is true; if both are false then $p$ is
-false. For $\operatorname{eq}$ the two clauses give $p\Leftrightarrow a$. (3) Let $T\models_Uf$ with
-$\rp(a)\in U$; restrict to $\{\rp(a)\}$ and extend in $T$ (3-consistency) by $\rp(p)$ to $g$; then $R\models g$
-on a set of size at most $2$, the clause gives $g$ makes $\neg a$ or $p$ true, and $p$ is false under
-$g$; so $f(\rp(a))=g(\rp(a))$ makes $\neg a$ true.
+(1) and (2) follow from Lemma~\ref{lem:core-holds}. In (2) the four clauses show that if $a$ is true then
+$p$ is true and $b$ false, that if $a$ is false and $b$ true then $p$ is true, and that if both are false
+then $p$ is false. For $\operatorname{eq}$ the two clauses give $p\Leftrightarrow a$. (3) Let $T\models_Uf$ with
+$\rp(a)\in U$. Restrict to $\{\rp(a)\}$ and extend in $T$ (3-consistency) by $\rp(p)$ to $g$. Then $R\models g$
+on a set of size at most $2$, the clause shows that $g$ makes $\neg a$ or $p$ true, and $p$ is false under
+$g$. Hence $f(\rp(a))=g(\rp(a))$ makes $\neg a$ true.
 \end{proof}
 
 A \emph{witness} is a weighting $\rho$ supported in $T$, $3$-compatible and normalised. For a core
@@ -86,7 +88,7 @@ In a frame with a witness $\rho$:
 \begin{enumerate}
 \item if $|W|\le3$ and $\rp(c)\in W$ then $\LM((c,b))=\sum_{s\in\{0,1\}^W}\rho_W(s)\Iv{s(\rp(c))=b}$;
 \item if $T$ forces $\ell$ then $\LM(\ell)=1$;
-\item for a core constraint $\operatorname{sum}(p,a,b)$, $\LM(p)=\LM(a)+\LM(b)$; for
+\item for a core constraint $\operatorname{sum}(p,a,b)$, $\LM(p)=\LM(a)+\LM(b)$, and for
 $\operatorname{eq}(p,a)$, $\LM(p)=\LM(a)$;
 \item if all constraints of $\operatorname{ch}_{\tau,\theta}(p,L)$ are core constraints, then
 $\LM(p)=\sum_{\sigma\in L}m_\sigma$;
@@ -96,37 +98,38 @@ every $\sigma\in L$.
 \end{lemma}
 % Lean: litMoment_eq_sum, litMoment_forced, litMoment_add, litMoment_equal, chain_moment, chain_forced (B0010/UpperBound.lean:77,137,151,168,181,220)
 \begin{proof}
-(1) For $b=1$ this is Lemma~\ref{lem:compatible}(6); for $b=0$ the sum is
+(1) For $b=1$ this is Lemma~\ref{lem:compatible}(6), and for $b=0$ the sum is
 $\mass_W(\rho)-\Mom_\rho(\rp(c))=1-\Mom_\rho(\rp(c))$ by Lemma~\ref{lem:compatible}(4). (2) Take $W=\{\rp(c)\}$
-in (1): every $s$ with $\rho_W(s)\ne0$ lies in $T$, so $\Iv{s(\rp(c))=b}=1$, and the sum is the mass $1$.
-(3) Take $W$ the set of the (at most three) representatives in (1); each $s$ with $\rho_W(s)\ne0$ lies in
+in (1). Every $s$ with $\rho_W(s)\ne0$ lies in $T$, so $\Iv{s(\rp(c))=b}=1$, and the sum is the mass $1$.
+(3) Take for $W$ the set of the (at most three) representatives in (1). Each $s$ with $\rho_W(s)\ne0$ lies in
 $T\subseteq R$, so Lemma~\ref{lem:local}(2) applied to any extension of $s$ gives the identity of
-indicators term by term; multiply by $\rho_W(s)$ and sum. (4) Induction along the chain: for $L=[\,]$
-the core clause $(\neg p)$ is forced by Lemma~\ref{lem:local}(1), so $\LM(\neg p)=1$ and $\LM(p)=0$; the
+indicators term by term, and it remains to multiply by $\rho_W(s)$ and sum. (4) We argue by induction
+along the chain. For $L=[\,]$
+the core clause $(\neg p)$ is forced by Lemma~\ref{lem:local}(1), so $\LM(\neg p)=1$ and $\LM(p)=0$. The
 other cases follow from (3), using $\LM((\Sel_{\tau,\sigma},1))=m_\sigma$. (5) Each step of the chain
-contains the clause $\neg\Sel_{\tau,\sigma}\vee p$ for its first row $\sigma$ and, in the long case, $\neg\Node_{\tau,\theta,L'}\vee p$;
-apply Lemma~\ref{lem:local}(3) and continue with $p:=\Node_{\tau,\theta,L'}$.
+contains the clause $\neg\Sel_{\tau,\sigma}\vee p$ for its first row $\sigma$ and, in the long case, $\neg\Node_{\tau,\theta,L'}\vee p$.
+Apply Lemma~\ref{lem:local}(3) and continue with $p:=\Node_{\tau,\theta,L'}$.
 \end{proof}
 
 \begin{lemma}[table identities]\label{lem:table}
 In a frame with a witness, for every table $\tau=(i,j,v)$:
 \begin{enumerate}
 \item $\sum_{\sigma\in\Rows(\tau)}m_\sigma=1$;
-\item for $z\in X_\tau$ and $c<d(z)$: $\LM(\lambda(z,c))=\sum_{\sigma\in\Rows(\tau),\ \sigma(z)=c}m_\sigma$;
+\item for $z\in X_\tau$ and $c<d(z)$, we have $\LM(\lambda(z,c))=\sum_{\sigma\in\Rows(\tau),\ \sigma(z)=c}m_\sigma$;
 \item if $T$ forces $\Flag_{i,v}$ to $1$ and $\sigma\in\Rows(\tau)$ has $\sigma(x_{i,v})=0$, then
 $m_\sigma=0$;
-\item for $z\in X_\tau$ and any commutative ring $A$:
+\item for $z\in X_\tau$ and any commutative ring $A$, we have
 $\sum_{\sigma\in\Rows(\tau)}m_\sigma\,\sigma(z)=\sum_{c<d(z)}c\cdot\LM(\lambda(z,c))$ in $A$.
 \end{enumerate}
 \end{lemma}
 % Lean: total_moment, value_moment, idle_rows, code_moment (B0010/UpperBound.lean:285,299,307,320)
 \begin{proof}
-(1) The root clause gives $\LM(\Node_{\tau,\varnothing,L_\tau})=1$ (Lemma~\ref{lem:moments}(2)); apply
-Lemma~\ref{lem:moments}(4) to the top chain; $L_\tau$ lists $\Rows(\tau)$ once each. (2) Apply
+(1) The root clause gives $\LM(\Node_{\tau,\varnothing,L_\tau})=1$ (Lemma~\ref{lem:moments}(2)). Apply
+Lemma~\ref{lem:moments}(4) to the top chain, noting that $L_\tau$ lists $\Rows(\tau)$ once each. (2) Apply
 Lemma~\ref{lem:moments}(4) to the value chain of $(z,c)$. (3) The value chain of $(x_{i,v},0)$ has top
-literal $(\Flag_{i,v},0)$, whose complement is forced; by Lemma~\ref{lem:moments}(5) $T$ forces
-$\neg\Sel_{\tau,\sigma}$, so $1-m_\sigma=\LM(\neg\Sel_{\tau,\sigma})=1$. (4) Every row has $\sigma(z)<d(z)$;
-group the left side by the value $c=\sigma(z)$ and use (2).
+literal $(\Flag_{i,v},0)$, whose complement is forced. By Lemma~\ref{lem:moments}(5) $T$ forces
+$\neg\Sel_{\tau,\sigma}$, so $1-m_\sigma=\LM(\neg\Sel_{\tau,\sigma})=1$. (4) Every row has $\sigma(z)<d(z)$,
+so we may group the left side by the value $c=\sigma(z)$ and use (2).
 \end{proof}
 
 \begin{lemma}[row divergence]\label{lem:row-div}
@@ -143,7 +146,7 @@ $x_{i+1,j}\in X_\tau$ and $\sigma(x_{i+1,j})=a(x_{i+1,j})$.
 
 \begin{proposition}[balance]\label{prop:balance}
 In a frame with a witness $\rho$, let $i\in[t]$ and suppose $T$ forces $\Flag_{i,v}$ to $1$ for every
-$v\in V$. Then $\Mom_\rho(\rp(\Flag_{i+1,j}))\equiv1\pmod{p_i}$ for every $j$; in particular it is not $0$.
+$v\in V$. Then $\Mom_\rho(\rp(\Flag_{i+1,j}))\equiv1\pmod{p_i}$ for every $j$, and in particular it is not $0$.
 \end{proposition}
 % Lean: meanFlow, table_balance, balance_false (B0010/UpperBound.lean:365,370,408)
 \begin{proof}
@@ -157,7 +160,7 @@ $m_\sigma=0$),
 \Div\phi(v)=\sum_{\sigma}m_\sigma\,\Div\bar\sigma(v)=\Iv{v=0}\Bigl(\sum_\sigma m_\sigma-\sum_\sigma
 m_\sigma\,\sigma(x_{i+1,j})\Bigr).
 \]
-For $v=0$, $x_{i+1,j}\in X_\tau$; by Lemma~\ref{lem:table}(1),(4) (with $d=2$ and
+For $v=0$ we have $x_{i+1,j}\in X_\tau$, and by Lemma~\ref{lem:table}(1),(4) (with $d=2$ and
 $\lambda(x_{i+1,j},1)=(\Flag_{i+1,j},1)$) this is $1-(0\cdot\LM(\lambda(x_{i+1,j},0))+1\cdot
 \Mom_\rho(\rp(\Flag_{i+1,j})))$. Summing over $v$, $0=\sum_v\Div\phi(v)=1-\Mom_\rho(\rp(\Flag_{i+1,j}))$ in
 $\Z_p$.
@@ -168,14 +171,14 @@ For every $k\ge4$, $\Rd_t(F_{t,G},k)=\emptyset$. Consequently $F_{t,G}$ is unsat
 \end{proposition}
 % Lean: layer_step, flags_forced, rejectsWithin_formula, unsatisfiable_formula (B0010/UpperBound.lean:416,452,488,504)
 \begin{proof}
-Fix a representative map $\rp$; for every $r$, $(\Rd_r,\Rd_r)$ is a frame. We show by induction on
+Fix a representative map $\rp$. For every $r$ the pair $(\Rd_r,\Rd_r)$ is a frame. We show by induction on
 $r\le t$ that $\Rd_r$ forces $\Flag_{\ell,v}$ to $1$ for all $\ell\le r$ and all $v$. For $r=0$ this is
 Lemma~\ref{lem:local}(1) applied to the units. For $r+1\le t$, levels $\ell\le r$ are inherited from
 $\Rd_{r+1}\subseteq\Rd_r$. Let $x=\rp(\Flag_{r+1,v})$ and suppose $\Rd_{r+1}\models_Uf$ with $x\in U$ and
 $f(x)=0$. Restricting, $(\{x\},s_0)\in\Rd_{r+1}\subseteq\Ifil_k(\Rd_r)$ where $s_0(x)=0$, so by
 Lemma~\ref{lem:compatible}(2) there is a $k$-compatible $\rho$ supported in $\Rd_r$ with
 $\rho_{\{x\}}=\Iv{\cdot=s_0}$. It is normalised (Lemma~\ref{lem:compatible}(5)), $3$-compatible, and
-$\Mom_\rho(x)=0$; it is a witness for the frame $(\Rd_r,\Rd_r)$, and $\Rd_r$ forces all flags at level $r$,
+$\Mom_\rho(x)=0$. It is a witness for the frame $(\Rd_r,\Rd_r)$, and $\Rd_r$ forces all flags at level $r$,
 contradicting Proposition~\ref{prop:balance} with $i=r$.
 
 Now let $(U,s)\in\Rd_t$. Restrict to $\emptyset$ and extend (as $0<k$) to $\{x\}$ with
