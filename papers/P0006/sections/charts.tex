@@ -1,0 +1,231 @@
+Throughout the rest of the paper $W=(\ZZ/4)^3$. In this section and the next, $E$ is an abelian
+group with $2e=0$ for every $e\in E$.
+
+\subsection{Digits and charts}
+
+\begin{definition}[coordinates]\label{def:coords}
+Let $\Wb=(\ZZ/2)^3$. We write an element $(x_1,x_2,x_3)$ of $\Wb$ as the integer
+$x_1+2x_2+4x_3\in\{0,\dots,7\}$, so that addition in $\Wb$ is the bitwise exclusive or, written $+$.
+The coordinatewise product $u\ast v$ is the bitwise conjunction, and the dot product $u\cdot
+v\in\ZZ/2$ is the parity of $u\ast v$. For a nonzero $\nu\in\Wb$ let $P_\nu=\{x\in\Wb:\nu\cdot x=0\}$.
+These are the seven subgroups of order $4$ of $\Wb$, the \emph{planes}, and $\nu$ is the
+\emph{normal} of $P_\nu$. Every $y\in\ZZ/4$ is written uniquely as $y=\Lo(y)+2\Hi(y)$ with
+$\Lo(y),\Hi(y)\in\{0,1\}$, read in $\ZZ/2$, and $\Lo,\Hi\colon W\to\Wb$ act coordinatewise. Let
+$\iota\colon\Wb\to W$ be the map $\iota(v)=2v$, with coordinates $0$ or $2$. Let
+$\pi\colon W\times E\to\Wb$ be the map $\pi(y,e)=\Lo(y)$, and for a subgroup $H\le W\times E$ let
+$\Sh(H)=\pi(H)$ be the \emph{shadow} of $H$. Put $\hat\iota(v)=(\iota(v),0)\in W\times E$.
+\end{definition}
+% Lean: Threshold.low, Threshold.high, Threshold.up, Threshold.plane (B0017/Charts.lean), Threshold.proj, Threshold.shadow (B0017/BinaryImage.lean), Threshold.lift (B0017/Toggle.lean)
+
+\begin{lemma}[digits]\label{lem:digits}
+For $y,y'\in W$ and $v\in\Wb$ we have $\Lo(y+y')=\Lo(y)+\Lo(y')$,
+$\Hi(y+y')=\Hi(y)+\Hi(y')+\Lo(y)\ast\Lo(y')$, $\Hi(y+\iota v)=\Hi(y)+v$, $\Lo(\iota v)=0$ and
+$\iota(\Lo(y))=2y$, and $\iota$ is a homomorphism. The map $y\mapsto(\Lo y,\Hi y)$ is a bijection
+$W\to\Wb\times\Wb$, and $\pi$ is a surjective homomorphism.
+\end{lemma}
+% Lean: Threshold.low_add, Threshold.high_add, Threshold.high_up, Threshold.low_up, Threshold.double, Threshold.twice, Threshold.chart_bijective (B0017/Charts.lean), Threshold.lift (B0017/Toggle.lean), Threshold.proj_onto (B0017/ModelLog.lean)
+
+\begin{proof}
+In each coordinate this is the addition of two-digit binary numbers modulo $4$. The low digits add
+modulo $2$, the high digit receives the carry $\Lo(y)\Lo(y')$, adding $2v$ changes only the high
+digit, and $2y=2\Lo(y)$. The bijectivity of $y\mapsto(\Lo y,\Hi y)$ is the case $\nu=7$ of
+\texttt{Threshold.chart\_bijective}, since $\alpha_7=0$ in \cref{def:charts}.
+\end{proof}
+
+\begin{definition}[charts]\label{def:charts}
+For a nonzero $\nu\in\Wb$ let $\alpha_\nu\colon\Wb\to\Wb$ be the map that vanishes except at the
+following arguments, written as integers as in \cref{def:coords}:
+\[
+\alpha_1(6)=1,\quad \alpha_2(5)=2,\quad \alpha_3(6)=\alpha_3(7)=2,\quad \alpha_4(3)=4,\quad
+\alpha_5(6)=2,\quad \alpha_5(7)=3,\quad \alpha_6(6)=2,
+\]
+and $\alpha_7=0$. Define $\chi_\nu\colon W\to\Wb\times\Wb$ by
+$\chi_\nu(y)=(\Lo y,\ \Hi y+\alpha_\nu(\Lo y))$, the \emph{carry term}
+$\theta_\nu(u,v)=u\ast v+\alpha_\nu(u+v)+\alpha_\nu(u)+\alpha_\nu(v)$ for $u,v\in\Wb$, and the
+\emph{chart} $\kappa_\nu=\chi_\nu\times\mathrm{id}_E\colon W\times E\to(\Wb\times\Wb)\times E$.
+\end{definition}
+% Lean: Threshold.adjust, Threshold.chart, Threshold.defect (B0017/Charts.lean), Threshold.code (B0017/BinaryImage.lean)
+
+\begin{lemma}[charts are corrected homomorphisms]\label{lem:chart}
+The map $\chi_\nu$ is a bijection with $\chi_\nu(0)=0$, and
+\[
+\chi_\nu\bigl(y+y'+\iota\,\theta_\nu(\Lo y,\Lo y')\bigr)=\chi_\nu(y)+\chi_\nu(y')
+\qquad\text{for all }y,y'\in W.
+\]
+Consequently $\kappa_\nu(x+x'+\hat\iota\,\theta_\nu(\pi x,\pi x'))=\kappa_\nu(x)+\kappa_\nu(x')$ for all
+$x,x'\in W\times E$.
+\end{lemma}
+% Lean: Threshold.chart_bijective, Threshold.chart_add (B0017/Charts.lean), Threshold.coded_sum (B0017/Patch.lean)
+
+\begin{proof}
+The map $\chi_\nu$ is $(\Lo,\Hi)$ followed by the bijection $(u,w)\mapsto(u,w+\alpha_\nu(u))$ of
+$\Wb\times\Wb$, and $\alpha_\nu(0)=0$. Put $u=\Lo y$ and $u'=\Lo y'$. By \cref{lem:digits}, the
+first coordinate of the left-hand side is $u+u'$, and the second is
+$\Hi y+\Hi y'+u\ast u'+\theta_\nu(u,u')+\alpha_\nu(u+u')=(\Hi y+\alpha_\nu(u))+(\Hi
+y'+\alpha_\nu(u'))$, since every element of $\Wb$ has order at most $2$.
+\end{proof}
+
+\subsection{The carry term}
+
+\begin{lemma}[carry term]\label{lem:defect}
+Let $\nu,u,v\in\Wb$ with $\nu\neq0$. Then $\theta_\nu(u,v)\notin\Spn{u,v}$ if and only if $u$ and
+$v$ are linearly independent and $\Spn{u,v}=P_\nu$. In that case $\theta_\nu(u,v)\notin P_\nu$.
+\end{lemma}
+% Lean: Threshold.defect_plane (B0017/Charts.lean, forward implication only; the converse has no declaration)
+
+\begin{proof}
+If $u=0$ then $\theta_\nu(0,v)=\alpha_\nu(v)+\alpha_\nu(0)+\alpha_\nu(v)=0$, and the case $v=0$ is
+the same. If $u=v$ then $\theta_\nu(u,u)=u\ast u+\alpha_\nu(0)=u$. In these cases
+$\theta_\nu(u,v)\in\Spn{u,v}$.
+
+Let $u,v$ be independent and $P=\Spn{u,v}=\{0,u,v,u+v\}$, a subgroup of order $4$, so that
+$P=P_\mu$ for exactly one $\mu$. Since $u\ast(u+v)=u+u\ast v$ and $v\ast(u+v)=v+u\ast v$, the class
+of $u\ast v$ in $\Wb/P\cong\ZZ/2$ is the same for the three pairs of distinct nonzero elements of
+$P$, and we call it $\varepsilon(P)$. The sum $A_\nu(P)=\alpha_\nu(u)+\alpha_\nu(v)+\alpha_\nu(u+v)$
+is the sum of $\alpha_\nu$ over $P\setminus\{0\}$, and we write $a_\nu(P)$ for its class in $\Wb/P$.
+Then $\theta_\nu(u,v)\notin P$ if and only if $\varepsilon(P)+a_\nu(P)=1$.
+
+The planes are
+\begin{gather*}
+P_1=\{0,2,4,6\},\quad P_2=\{0,1,4,5\},\quad P_3=\{0,3,4,7\},\quad P_4=\{0,1,2,3\},\\
+P_5=\{0,2,5,7\},\quad P_6=\{0,1,6,7\},\quad P_7=\{0,3,5,6\}.
+\end{gather*}
+For the first two listed nonzero
+elements the product $u\ast v$ is $0$ in the planes $P_1,\dots,P_6$, and in $P_7$ it is
+$3\ast5=1\notin P_7$. So $\varepsilon(P)=1$ exactly for $P=P_7$.
+
+If $\alpha_\nu$ vanishes on $P\setminus\{0\}$ then $a_\nu(P)=0$. \Cref{tab:defect} lists, for each
+$\nu$, the planes that meet the support of $\alpha_\nu$ in a nonzero element, together with
+$A_\nu(P)$ and whether it lies in $P$. In each row $\varepsilon(P_7)=1$ and $a_\nu(P_7)=1$ for
+$\nu\neq7$, every other plane has $\varepsilon=0$, and $P_\nu$ is the only plane with $a_\nu=1$
+among $P_1,\dots,P_6$. Hence $P_\nu$ is the unique plane with $\varepsilon(P)+a_\nu(P)=1$. If
+$\theta_\nu(u,v)\notin\Spn{u,v}$, then $u$ and $v$ are independent by the first paragraph and
+$\Spn{u,v}=P_\nu$ by what was just shown. Conversely, if $u$ and $v$ are independent and
+$\Spn{u,v}=P_\nu$, then $\varepsilon(P_\nu)+a_\nu(P_\nu)=1$, so $\theta_\nu(u,v)\notin P_\nu=\Spn{u,v}$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{The planes that meet the support of $\alpha_\nu$, with the value $A_\nu(P)$ and whether
+it lies in $P$.}\label{tab:defect}
+\begin{tabular}{@{}cllll@{}}
+\toprule
+$\nu$ & $P_1,P_2,P_3$ & $P_4,P_5,P_6$ & $P_7$ & $P$ with $\varepsilon(P)+a_\nu(P)=1$\\
+\midrule
+$1$ & $P_1$: $1\notin P_1$ & $P_6$: $1\in P_6$ & $1\notin P_7$ & $P_1$\\
+$2$ & $P_2$: $2\notin P_2$ & $P_5$: $2\in P_5$ & $2\notin P_7$ & $P_2$\\
+$3$ & $P_1$: $2\in P_1$, $P_3$: $2\notin P_3$ & $P_5$: $2\in P_5$, $P_6$: $0\in P_6$ & $2\notin P_7$ & $P_3$\\
+$4$ & $P_3$: $4\in P_3$ & $P_4$: $4\notin P_4$ & $4\notin P_7$ & $P_4$\\
+$5$ & $P_1$: $2\in P_1$, $P_3$: $3\in P_3$ & $P_5$: $3\notin P_5$, $P_6$: $1\in P_6$ & $2\notin P_7$ & $P_5$\\
+$6$ & $P_1$: $2\in P_1$ & $P_6$: $2\notin P_6$ & $2\notin P_7$ & $P_6$\\
+$7$ & none & none & none & $P_7$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The declaration \texttt{Threshold.defect\_plane} proves the forward implication of \cref{lem:defect}.
+The converse has no declaration of its own. It is used only in the proof of \cref{lem:corrected},
+which the Lean proof decides directly.
+
+\begin{corollary}[closed subgroups]\label{cor:repair}
+Let $Q\le\Wb$ be a subgroup with $Q\neq P_\nu$ and let $u,v\in Q$. Then $\theta_\nu(u,v)\in Q$.
+\end{corollary}
+% Lean: Threshold.repair (B0017/BinaryImage.lean)
+
+\begin{proof}
+Otherwise $\theta_\nu(u,v)\notin\Spn{u,v}$, since $\Spn{u,v}\le Q$, so $\Spn{u,v}=P_\nu\le Q$ by
+\cref{lem:defect}. As $P_\nu$ has index $2$ and $Q\neq\Wb$, because $Q$ misses $\theta_\nu(u,v)$, this
+gives $Q=P_\nu$, a contradiction.
+\end{proof}
+
+\subsection{Binary images and at most six subgroups}
+
+The group $(\Wb\times\Wb)\times E$ has exponent $2$, so it is a $\GF2$-vector space in a unique way,
+and its subgroups are exactly its subspaces.
+
+\begin{lemma}[doubles]\label{lem:double}
+If $H\le W\times E$ and $u\in\Sh(H)$, then $\hat\iota(u)\in H$.
+\end{lemma}
+% Lean: Threshold.double_mem (B0017/BinaryImage.lean)
+
+\begin{proof}
+Take $x=(y,e)\in H$ with $\Lo y=u$. Then $x+x=(2y,2e)=(\iota u,0)$ by \cref{lem:digits}.
+\end{proof}
+
+\begin{lemma}[binary images]\label{lem:binary}
+If $H\le W\times E$ and $\Sh(H)\neq P_\nu$, then $\kappa_\nu(H)$ is a subgroup of
+$(\Wb\times\Wb)\times E$.
+\end{lemma}
+% Lean: Threshold.binary, Threshold.code_mem (B0017/BinaryImage.lean)
+
+\begin{proof}
+The image contains $\kappa_\nu(0)=0$. For $x,x'\in H$ we have $\pi x,\pi x'\in\Sh(H)$, so
+$\theta_\nu(\pi x,\pi x')\in\Sh(H)$ by \cref{cor:repair}, and $\hat\iota\,\theta_\nu(\pi x,\pi x')\in H$ by
+\cref{lem:double}. By \cref{lem:chart},
+$\kappa_\nu(x)+\kappa_\nu(x')=\kappa_\nu(x+x'+\hat\iota\,\theta_\nu(\pi x,\pi x'))\in\kappa_\nu(H)$.
+Negation is the identity in the target.
+\end{proof}
+
+\begin{proposition}[one chart]\label{prop:onechart}
+Let $(H_i)_{i\in I}$ be subgroups of $W\times E$, and suppose that there is a nonzero $\nu\in\Wb$
+with $\Sh(H_i)\neq P_\nu$ for every $i$. Then $\kappa_\nu$ is a bijection
+$W\times E\to(\Wb\times\Wb)\times E$ and every $\kappa_\nu(H_i)$ is a subgroup.
+\end{proposition}
+% Lean: Threshold.missing (B0017/SixSubgroups.lean, which concludes the existence of a recoding), Threshold.code, Threshold.binary, Threshold.code_mem (B0017/BinaryImage.lean)
+
+\begin{proof}
+This follows from \cref{lem:chart,lem:binary}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:six}]
+The seven planes $P_\nu$ are pairwise distinct. If every plane were the shadow of some $H_i$,
+choosing such an index for each plane would give an injection of a set of seven elements into $I$,
+which contradicts $|I|\le6$. So some $P_\nu$ is the shadow of no $H_i$. We apply
+\cref{prop:onechart} and identify $\Wb\times\Wb$ with $(\ZZ/2)^6$.
+\end{proof}
+
+\begin{corollary}[recoded profiles]\label{cor:recode}
+Let $E$ be finite and $(H_i)_{i\in I}$ subgroups of $W\times E$. If there are subgroups $U_i$ of
+$(\Wb\times\Wb)\times E$ with $|H_s|=|U_s|$ for every finite $s\subseteq I$, then
+$\Prof_2(H)=\Prof_2(U)$ is a $\GF2$-profile. This applies in particular when a bijection
+$f\colon W\times E\to(\Wb\times\Wb)\times E$ with $f(H_i)=U_i$ for every $i$ exists, since then
+$f(H_s)=U_s$.
+\end{corollary}
+% Lean: Threshold.binary_of_counts, Threshold.recoding_profile, Threshold.of_exponent (B0017/SevenSubgroups.lean), Threshold.recoding_intersections (B0017/SixSubgroups.lean)
+
+\begin{proof}
+For $s=\emptyset$ the hypothesis gives $|W\times E|=|(\Wb\times\Wb)\times E|$, so the profiles agree
+by \cref{def:profile}. A finite group of exponent $2$ is a $\GF2$-vector space whose subgroups are
+subspaces.
+\end{proof}
+
+The argument of \cref{lem:binary} needs only that the chart turns addition into addition up to a
+correction by a multiple of the modulus. The following general form is not used in the proof of
+\cref{thm:main}.
+
+\begin{theorem}[carry charts]\label{thm:carry}
+Let $p\ge1$ be an integer and $\Gamma,B,E'$ abelian groups with $B$ and $E'$ finite, and let
+$f\colon\Gamma\to B$ be a bijection with $pB=0$, $pE'=0$ and $f(0)=0$ such that for all
+$x,y\in\Gamma$ there are $j_1,j_2\in\NN$ with $f(x+y+p(j_1x+j_2y))=f(x)+f(y)$. Then for every set
+$I$ and every family $(H_i)_{i\in I}$ of subgroups of $\Gamma\times E'$, the $p$-profile $\Prof_p(H)$
+is a $\ZZ/p$-profile.
+\end{theorem}
+% Lean: CarryChart_holds (B0017/Verify.lean), Statements.CarryChart (B0017/Statements/Main.lean), Threshold.Chart.with_tail (B0017/DigitChart.lean), thm_carry (P0006/Theorems.lean)
+
+\begin{proof}
+The map $F=f\times\mathrm{id}_{E'}\colon\Gamma\times E'\to B\times E'$ is a bijection with $F(0)=0$ and
+$p(B\times E')=0$. For $x=(g,e)$ and $x'=(g',e')$, with $j_1,j_2$ chosen for $g,g'$, we have
+$F(x+x'+p(j_1x+j_2x'))=F(x)+F(x')$, since $p(j_1e+j_2e')=0$. For a subgroup $L\le\Gamma\times E'$,
+the image $F(L)$ contains $0$, and for $x,x'\in L$ the sum $F(x)+F(x')=F(x+x'+p(j_1x+j_2x'))$ lies in
+$F(L)$. For $z\in F(L)$ the element $-z=(p-1)z$ is a sum of copies of $z$, or $0$, hence in
+$F(L)$. So $F(L)$ is a subgroup. As $F$ is a bijection, $F(H_s)=\bigcap_{i\in s}F(H_i)$,
+$|H_s|=|F(H)_s|$ and $|\Gamma\times E'|=|B\times E'|$, so $\Prof_p(H)=\Prof_p(F(H))$. A finite abelian
+group of exponent dividing $p$ is a $\ZZ/p$-module whose subgroups are submodules.
+\end{proof}
+
+For $p=2$ and $f=\chi_\nu$, let $y,y'\in W$ have low digits $u,v$ that do not span $P_\nu$. Then
+$\theta_\nu(u,v)=j_1u+j_2v$ for some $j_1,j_2\in\NN$ by \cref{lem:defect}, so
+$\iota\,\theta_\nu(u,v)=2(j_1y+j_2y')$ by \cref{lem:digits}, and \cref{lem:chart} gives the additive
+condition of \cref{thm:carry} for the pair $y,y'$. In this sense \cref{thm:carry} is the abstract
+form of \cref{lem:binary}.

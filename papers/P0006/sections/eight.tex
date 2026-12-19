@@ -1,0 +1,408 @@
+The separation in this section is due to AxelHu \cite[Theorem~1]{AxelHu2026RankGap}, who uses the
+same eight observations on three independent uniform elements of $\ZZ/4$, proves an integer
+inequality valid over every division ring that they violate by one bit, and gives the balanced form
+\cite[Section~5.1]{AxelHu2026RankGap}. We give a second derivation with a different functional,
+formalised in batch \texttt{B0017}, because \cref{thm:main}(ii) rests on it.
+
+\subsection{The functional and the example}
+
+\begin{definition}[the functional $T$]\label{def:T}
+Let $N=\{\sv A,\sv B,\sv C,\sv D,\sv E,\sv F,\sv G,\sv X\}$ and $\sv S=\sv{DEF}$. For a function $h$
+on $2^N$, with the notation of \cref{def:terms}, put
+\begin{align*}
+T(h)=\hc{\sv X}{\sv{GC}}-\bigl[\,&\hc{\sv X}{\sv{AB}}+\hc{\sv X}{\sv C}-h(\sv X)+\Ih{\sv{AB}}{\sv C}
++2\hc{\sv X}{\sv S}+\hc{\sv G}{\sv X}-\hc{\sv G}{\sv S}\\
+&+\hc{\sv D}{\sv{AB}}+\hc{\sv E}{\sv{AC}}+\hc{\sv F}{\sv{BC}}
++h(\sv{AC})+h(\sv{BC})-h(\sv{ABC})-h(\sv C)\\
+&+\hc{\sv D}{\sv{GC}}+\hc{\sv E}{\sv{GB}}+\hc{\sv F}{\sv{GA}}+\Ih{\sv G}{\sv{AB}}
++\hc{\sv G}{\sv{DC}}+\hc{\sv G}{\sv{EB}}+\hc{\sv G}{\sv{FA}}\\
+&+\Ih{\sv X}{\sv A}+\Ih{\sv G}{\sv C}+\Ih{\sv B}{\sv{AC}}+\hc{\sv B}{\sv{GAC}}\,\bigr].
+\end{align*}
+This is a linear functional on $\RR^{2^N}$. Its \emph{balanced form} is
+$T'(g)=T(g)-\sum_{i\in N}T(\delta_i)\,\Delta_i(g)$.
+\end{definition}
+% Lean: Statements.score, Statements.setScore, Statements.balancedScore (B0017/Statements/Basic.lean)
+
+After collecting terms, $T$ has $29$ nonzero coefficients.
+
+\begin{definition}[the example]\label{def:witness}
+Write the elements of $W$ as $(a,b,c)$. Define homomorphisms $\varphi_i\colon W\to(\ZZ/4)^2$ for
+$i\in N$ by
+\begin{gather*}
+\varphi_{\sv A}=(a,0),\quad \varphi_{\sv B}=(b,0),\quad \varphi_{\sv C}=(c,0),\quad
+\varphi_{\sv D}=(a+b,0),\\
+\varphi_{\sv E}=(a+c,0),\quad \varphi_{\sv F}=(b+c,0),\quad
+\varphi_{\sv G}=(a+b+c,0),\quad \varphi_{\sv X}=(a-b,2c).
+\end{gather*}
+For $(a,b,c)$ uniformly distributed on $W$ and $s\subseteq N$, let $h_W(s)$ be the Shannon entropy in
+bits of the joint random variable $(\varphi_i)_{i\in s}$.
+\end{definition}
+% Lean: Statements.witnessVar, Statements.witnessEntropy, Statements.entropy (B0017/Statements/Basic.lean)
+
+\begin{theorem}[eight-variable separation; AxelHu {\cite[Theorem~1]{AxelHu2026RankGap}}]\label{thm:escape}
+With $N$, $T$ and $h_W$ as in \cref{def:T,def:witness}, the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item For every division ring $K$, every finite-dimensional vector space $V$ over $K$ and all
+subspaces $(V_i)_{i\in N}$ of $V$, the function $h(s)=\dim_K\sum_{i\in s}V_i$ satisfies $T(h)\le0$.
+\item We have $T(g)\le0$ for every $g\in\LinCone_8$.
+\item We have $T(h_W)=1$, and consequently $h_W\notin\LinCone_8$.
+\item The cone $\FFCone_8$ is strictly contained in $\AbCone_8$.
+\end{enumerate}
+\end{theorem}
+% Lean: R0049 (B0017/Verify.lean), Statements.AbelianEntropyEscapes (B0017/Statements/Main.lean), abelianEntropyEscapes (B0017/Main.lean), thm_escape (P0006/Theorems.lean)
+
+\begin{theorem}[balanced separation; compare {\cite[Section~5.1]{AxelHu2026RankGap}}]\label{thm:balanced}
+With $T'$ as in \cref{def:T}, we have $T'(\delta_i)=0$ and $h_W(N\setminus\{i\})=h_W(N)$ for every
+$i\in N$, $T'(g)\le0$ for every $g\in\LinCone_8$, and $T'(h_W)=1$. Hence
+\[
+h_W\notin\overline{\Bigl\{\,v-\textstyle\sum_{i\in N}\mu_i\delta_i\;:\;v\in\LinCone_8,\ \mu\in\RR^N\Bigr\}}.
+\]
+\end{theorem}
+% Lean: R0050 (B0017/Verify.lean), Statements.BalancedSeparation, Statements.shiftedCone (B0017/Statements/Main.lean, B0017/Statements/Basic.lean), balancedSeparation (B0017/Main.lean), thm_balanced (P0006/Theorems.lean)
+
+\subsection{Inequalities in the subspace lattice}
+
+Throughout this subsection $K$ is a division ring, $V$ is a finite-dimensional vector space over $K$,
+and all letters denote subspaces of $V$. We use the modular law
+\begin{equation}\label{eq:modular}
+d(X+Y)+d(X\cap Y)=d(X)+d(Y),
+\end{equation}
+which gives $\cd{X}{Y}=d(X)-d(X\cap Y)\ge0$ and $\mi{X}{Y}=d(X\cap Y)\ge0$.
+
+\begin{lemma}[basic inequalities]\label{lem:basic}
+For all subspaces $X,Y,Z,U,U'$ the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item If $Y\le Z$ then $\cd{X}{Z}\le\cd{X}{Y}$, and if $X\le Y$ then $\cd{X}{Z}\le\cd{Y}{Z}$.
+\item We have $\cd{X}{Z}\le\cd{X}{Y}+\cd{Y}{Z}$, hence $\tau(X,Y,Z)\ge0$.
+\item We have $\cd{X+Y}{Z}\le\cd{X}{Z}+\cd{Y}{Z}$ and $\cd{X+Y}{U+U'}\le\cd{X}{U}+\cd{Y}{U'}$.
+\item We have $\cd{X}{Y\cap Z}\le\cd{X}{Y}+\cd{X}{Z}$, $\cd{X}{X\cap Z}=\cd{X}{Z}$ and
+$\cd{X}{X\cap Y\cap Z}\le\cd{X}{Y}+\cd{X}{Z}$.
+\item We have $\cd{X\cap Z}{Y\cap Z}\le\cd{X}{Y}$.
+\item We have $\gamma(X,Y,Z)=\cd{(Y+Z)\cap(X+Z)}{Z}$.
+\item We have $\sigma(X;U,Z)\ge0$.
+\end{enumerate}
+\end{lemma}
+% Lean: right, left, triangle, triangle_nn, join_bound, join_move, meet_bound, stay, trim, meet_move, cond_eq, split_nn (B0017/Rank.lean)
+
+\begin{proof}
+(a) If $Y\le Z$ then $X\cap Y\le X\cap Z$, so $d(X)-d(X\cap Z)\le d(X)-d(X\cap Y)$. If $X\le Y$ then
+$d(X+Z)\le d(Y+Z)$.
+(b) By (a), $\cd{X}{Z}\le\cd{X+Y}{Z}=\cd{X}{Y+Z}+\cd{Y}{Z}\le\cd{X}{Y}+\cd{Y}{Z}$.
+(c) The first inequality follows from $\cd{X+Y}{Z}=\cd{X}{Y+Z}+\cd{Y}{Z}$ and (a). The second follows
+from the first and (a), since $U,U'\le U+U'$.
+(d) Since $X\cap Y+X\cap Z\le X$, the modular law gives
+$d(X\cap Y\cap Z)\ge d(X\cap Y)+d(X\cap Z)-d(X)$, which is the first inequality. The equality holds
+because $X\cap(X\cap Z)=X\cap Z$. The third inequality is the first applied to $X\cap Y$ and $Z$,
+followed by the equality.
+(e) By (a), $\cd{X\cap Z}{Y\cap Z}=d(X\cap Z)-d(X\cap Z\cap Y)=\cd{X\cap Z}{Y}\le\cd{X}{Y}$.
+(f) The subspace $Q=(Y+Z)\cap(X+Z)$ contains $Z$, so $\cd{Q}{Z}=d(Q)-d(Z)$, and by the modular law
+$d(Q)=d(Y+Z)+d(X+Z)-d(X+Y+Z)$.
+(g) By the modular law, $\sigma(X;U,Z)=d(X)-d(X\cap U)-d(X\cap Z)+d(U\cap Z)$. Since
+$(X\cap U)\cap(X\cap Z)\le U\cap Z$ and $X\cap U+X\cap Z\le X$, this gives
+$\sigma(X;U,Z)\ge d(X)-d(X\cap U+X\cap Z)\ge0$.
+\end{proof}
+
+\begin{lemma}[even bound]\label{lem:evenbound}
+For all subspaces $X,Y,Z,S,U$ we have
+$\cd{X}{Y+Z}\le\sigma(X;U,Z)+\cd{X}{S}+\cd{S\cap U}{Y+Z}$.
+\end{lemma}
+% Lean: even_bound (B0017/RankScore.lean)
+
+\begin{proof}
+Since $X\cap Z+X\cap U\cap(Y+Z)\le X\cap(Y+Z)$ and $(X\cap Z)\cap(X\cap U\cap(Y+Z))\le U\cap Z$, the
+modular law gives $d(X\cap(Y+Z))\ge d(X\cap Z)+d(X\cap U\cap(Y+Z))-d(U\cap Z)$. With the formula for
+$\sigma$ in the proof of \cref{lem:basic}(g) this yields
+\[
+\cd{X}{Y+Z}\le d(X)-d(X\cap Z)-d(X\cap U\cap(Y+Z))+d(U\cap Z)=\sigma(X;U,Z)+\cd{X\cap U}{Y+Z}.
+\]
+By \cref{lem:basic}(b) and (e),
+$\cd{X\cap U}{Y+Z}\le\cd{X\cap U}{S\cap U}+\cd{S\cap U}{Y+Z}\le\cd{X}{S}+\cd{S\cap U}{Y+Z}$.
+\end{proof}
+
+In the rest of this subsection sans-serif letters denote subspaces, so that the subspaces assigned to
+the labels of $N$ carry the names of the labels.
+
+\begin{lemma}[odd bound]\label{lem:oddbound}
+For all subspaces $\sv A,\sv B,\sv C,\sv G,\sv X,S$ we have
+\begin{multline*}
+\cd{\sv X}{\sv G+\sv C}+\mi{\sv A+\sv B}{\sv C}\le\sigma(\sv X;\sv A+\sv B,\sv C)+\tau(\sv G,\sv X,S)
++\cd{\sv G}{S}\\
++\mi{\sv X}{\sv A}+\mi{\sv G}{\sv C}+\mi{\sv B}{\sv A+\sv C}+\cd{\sv B}{\sv G+\sv A+\sv C}.
+\end{multline*}
+\end{lemma}
+% Lean: odd_bound (B0017/RankScore.lean)
+
+\begin{proof}
+The term $\mi{\sv A+\sv B}{\sv C}$ occurs in $\sigma(\sv X;\sv A+\sv B,\sv C)$. Subtracting it and
+writing out $\tau$, the claim becomes
+\[
+\cd{\sv X}{\sv G+\sv C}\le\cd{\sv X}{\sv A+\sv B}+\cd{\sv X}{\sv C}-d(\sv X)+\cd{\sv G}{\sv X}
++\cd{\sv X}{S}+\mi{\sv X}{\sv A}+\mi{\sv G}{\sv C}+\mi{\sv B}{\sv A+\sv C}
++\cd{\sv B}{\sv G+\sv A+\sv C}.
+\]
+By \cref{lem:basic}(a), $\cd{\sv G}{\sv X+\sv C}\le\cd{\sv G}{\sv X}$, so
+$d(\sv X+\sv G+\sv C)\le d(\sv X+\sv C)+\cd{\sv G}{\sv X}$, and therefore
+$\cd{\sv X}{\sv G+\sv C}\le\cd{\sv X}{\sv C}+\cd{\sv G}{\sv X}+\mi{\sv G}{\sv C}-d(\sv G)$. Since
+$\cd{\sv X}{\sv A+\sv B}-d(\sv X)=-\mi{\sv X}{\sv A+\sv B}$, it remains to show
+\[
+-d(\sv G)\le-\mi{\sv X}{\sv A+\sv B}+\mi{\sv X}{\sv A}+\cd{\sv X}{S}+\mi{\sv B}{\sv A+\sv C}
++\cd{\sv B}{\sv G+\sv A+\sv C}.
+\]
+First, $d(\sv X+\sv A)\le d(\sv X+\sv A+\sv B)$ and $\mi{\sv A}{\sv B}\ge0$ give
+$\mi{\sv X}{\sv A+\sv B}\le\mi{\sv X}{\sv A}+d(\sv B)$. Second, $d(\sv B+\sv A+\sv C)\le
+d(\sv B+\sv G+\sv A+\sv C)$ and $\mi{\sv G}{\sv A+\sv C}\ge0$ give
+$d(\sv B)\le\mi{\sv B}{\sv A+\sv C}+d(\sv G)+\cd{\sv B}{\sv G+\sv A+\sv C}$. Adding these two
+inequalities and $\cd{\sv X}{S}\ge0$ gives the claim.
+\end{proof}
+
+\begin{lemma}[inclusions]\label{lem:inclusions}
+For subspaces $\sv A,\dots,\sv G$ put
+\begin{align*}
+\mathcal S&=\bigl(\sv D\cap(\sv A+\sv B)\cap(\sv G+\sv C)\bigr)+\bigl(\sv E\cap(\sv A+\sv C)\cap(\sv G+\sv B)\bigr)
++\bigl(\sv F\cap(\sv B+\sv C)\cap(\sv G+\sv A)\bigr),\\
+\mathcal O&=\sv G\cap\bigl(\sv D\cap(\sv A+\sv B)+\sv C\bigr)\cap\bigl(\sv E\cap(\sv A+\sv C)+\sv B\bigr)
+\cap\bigl(\sv F\cap(\sv B+\sv C)+\sv A\bigr).
+\end{align*}
+Then the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item If $2=0$ in $K$, then
+$\mathcal S\cap(\sv A+\sv B)\le\bigl((\sv B+\sv C)\cap\bigl((\sv A+\sv C)+\sv G\cap(\sv A+\sv B)\bigr)\bigr)+(\sv G+\sv C)$.
+\item If $2\neq0$ in $K$, then
+$\mathcal O\le(\sv D+\sv E+\sv F)+(\sv A+\sv B)\cap(\sv B+\sv C)\cap(\sv A+\sv C)$.
+\end{enumerate}
+\end{lemma}
+% Lean: sides, core, even_inclusion, odd_inclusion (B0017/Inclusion.lean)
+
+\begin{proof}
+(a) Let $x\in\mathcal S\cap(\sv A+\sv B)$ and write $x=x_D+x_E+x_F$ with
+$x_D\in\sv D\cap(\sv A+\sv B)\cap(\sv G+\sv C)$, $x_E\in\sv E\cap(\sv A+\sv C)\cap(\sv G+\sv B)$ and
+$x_F\in\sv F\cap(\sv B+\sv C)\cap(\sv G+\sv A)$. Write $x_E=y+x_B$ with $y\in\sv G$ and $x_B\in\sv B$, and
+$x_F=z+x_A$ with $z\in\sv G$ and $x_A\in\sv A$. Since $2=0$, we have $-y=y$. Now
+$z-y=z+y=x-x_D-(x_A+x_B)\in\sv A+\sv B$, so $z-y\in\sv G\cap(\sv A+\sv B)$. Moreover $x_B+x_F\in\sv B+\sv C$
+and $x_B+x_F=(x_E+x_A)+(z-y)\in(\sv A+\sv C)+\sv G\cap(\sv A+\sv B)$, while $x_D+y\in\sv G+\sv C$, and
+$x=(x_B+x_F)+(x_D+y)$.
+(b) Let $x\in\mathcal O$ and write $x=x_D+x_C=x_E+x_B=x_F+x_A$ with $x_D\in\sv D\cap(\sv A+\sv B)$, $x_C\in\sv C$,
+$x_E\in\sv E\cap(\sv A+\sv C)$, $x_B\in\sv B$, $x_F\in\sv F\cap(\sv B+\sv C)$ and $x_A\in\sv A$. Then
+$x_A+x_B+x_C-x$ equals $x_A+x_B-x_D\in\sv A+\sv B$, $x_B+x_C-x_F\in\sv B+\sv C$ and $x_A+x_C-x_E\in\sv A+\sv C$, so it lies in
+$Q=(\sv A+\sv B)\cap(\sv B+\sv C)\cap(\sv A+\sv C)$. Also
+$2x=(x_D+x_C)+(x_E+x_B)+(x_F+x_A)-x=(x_D+x_E+x_F)+(x_A+x_B+x_C-x)\in(\sv D+\sv E+\sv F)+Q$. As $2$ is invertible in $K$, the
+element $x$ lies in $(\sv D+\sv E+\sv F)+Q$.
+\end{proof}
+
+\begin{lemma}[costs]\label{lem:costs}
+With $\mathcal S$ and $\mathcal O$ as in \cref{lem:inclusions}, let
+\begin{align*}
+\Xi&=\cd{\sv D}{\sv A+\sv B}+\cd{\sv D}{\sv G+\sv C}+\cd{\sv E}{\sv A+\sv C}+\cd{\sv E}{\sv G+\sv B}
++\cd{\sv F}{\sv B+\sv C}+\cd{\sv F}{\sv G+\sv A},\\
+\Xi'&=\cd{\sv G}{\sv D+\sv C}+\cd{\sv D}{\sv A+\sv B}+\cd{\sv G}{\sv E+\sv B}+\cd{\sv E}{\sv A+\sv C}
++\cd{\sv G}{\sv F+\sv A}+\cd{\sv F}{\sv B+\sv C}.
+\end{align*}
+Then the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item We have $\cd{\sv D+\sv E+\sv F}{\mathcal S}\le\Xi$ and $\cd{\sv G}{\mathcal O}\le\Xi'$.
+\item If $2=0$ in $K$, then
+$\cd{(\sv D+\sv E+\sv F)\cap(\sv A+\sv B)}{\sv G+\sv C}\le\Xi+\mi{\sv G}{\sv A+\sv B}+\gamma(\sv A,\sv B,\sv C)$.
+\item If $2\neq0$ in $K$, then
+$\cd{\sv G}{\sv D+\sv E+\sv F}\le\Xi'+\mi{\sv A+\sv B}{\sv C}+\gamma(\sv A,\sv B,\sv C)$.
+\end{enumerate}
+\end{lemma}
+% Lean: side_cost, core_cost, even_cost, odd_cost (B0017/Costs.lean)
+
+\begin{proof}
+(a) By \cref{lem:basic}(c) applied twice, $\cd{\sv D+\sv E+\sv F}{\mathcal S}$ is at most the sum of
+$\cd{\sv D}{\sv D\cap(\sv A+\sv B)\cap(\sv G+\sv C)}$ and the two analogous terms for $\sv E$ and
+$\sv F$, and each term is bounded by \cref{lem:basic}(d), for example
+$\cd{\sv D}{\sv D\cap(\sv A+\sv B)\cap(\sv G+\sv C)}\le\cd{\sv D}{\sv A+\sv B}+\cd{\sv D}{\sv G+\sv C}$.
+For the second inequality we first show $\cd{\sv G}{P\cap U+Y}\le\cd{\sv G}{P+Y}+\cd{P}{U}$ for all
+subspaces $P,U,Y$. By \cref{lem:basic}(b), (c) and (d),
+$\cd{\sv G}{P\cap U+Y}\le\cd{\sv G}{P+Y}+\cd{P+Y}{P\cap U+Y}\le\cd{\sv G}{P+Y}+\cd{P}{P\cap U}
+=\cd{\sv G}{P+Y}+\cd{P}{U}$. Write $\mathcal O=\sv G\cap Y_1\cap Y_2\cap Y_3$ with
+$Y_1=\sv D\cap(\sv A+\sv B)+\sv C$, $Y_2=\sv E\cap(\sv A+\sv C)+\sv B$ and
+$Y_3=\sv F\cap(\sv B+\sv C)+\sv A$. The first inequality of \cref{lem:basic}(d), applied twice, gives
+$\cd{\sv G}{\mathcal O}\le\cd{\sv G}{Y_1}+\cd{\sv G}{Y_2}+\cd{\sv G}{Y_3}$, and the auxiliary inequality
+gives $\cd{\sv G}{Y_1}\le\cd{\sv G}{\sv D+\sv C}+\cd{\sv D}{\sv A+\sv B}$ and similarly for $Y_2$ and
+$Y_3$.
+
+(b) Let $Q=(\sv B+\sv C)\cap(\sv A+\sv C)$ and
+$Q'=(\sv B+\sv C)\cap\bigl((\sv A+\sv C)+\sv G\cap(\sv A+\sv B)\bigr)$. Intersecting with
+$\sv B+\sv C$, \cref{lem:basic}(e) gives
+$\cd{Q'}{Q}\le\cd{(\sv A+\sv C)+\sv G\cap(\sv A+\sv B)}{\sv A+\sv C}=\cd{\sv G\cap(\sv A+\sv B)}{\sv A+\sv C}
+\le\mi{\sv G}{\sv A+\sv B}$. By \cref{lem:basic}(a), (b) and (f),
+$\cd{Q'+(\sv G+\sv C)}{\sv G+\sv C}=\cd{Q'}{\sv G+\sv C}\le\cd{Q'}{\sv C}\le\cd{Q'}{Q}+\cd{Q}{\sv C}
+\le\mi{\sv G}{\sv A+\sv B}+\gamma(\sv A,\sv B,\sv C)$. By \cref{lem:basic}(b),
+\[
+\cd{(\sv D+\sv E+\sv F)\cap(\sv A+\sv B)}{\sv G+\sv C}\le
+\cd{(\sv D+\sv E+\sv F)\cap(\sv A+\sv B)}{\mathcal S\cap(\sv A+\sv B)}+\cd{\mathcal S\cap(\sv A+\sv B)}{\sv G+\sv C}.
+\]
+The first term is at most $\cd{\sv D+\sv E+\sv F}{\mathcal S}$ by \cref{lem:basic}(e), hence at most
+$\Xi$ by (a). By \cref{lem:inclusions}(a) and \cref{lem:basic}(a), the second is at most
+$\cd{Q'+(\sv G+\sv C)}{\sv G+\sv C}$.
+
+(c) With $Q$ as in (b), \cref{lem:basic}(a) and (f) give
+$d((\sv A+\sv B)\cap Q)-d((\sv A+\sv B)\cap Q\cap\sv C)=\cd{(\sv A+\sv B)\cap Q}{\sv C}\le\cd{Q}{\sv C}
+=\gamma(\sv A,\sv B,\sv C)$, and $d((\sv A+\sv B)\cap Q\cap\sv C)\le\mi{\sv A+\sv B}{\sv C}$, so
+$d((\sv A+\sv B)\cap Q)\le\mi{\sv A+\sv B}{\sv C}+\gamma(\sv A,\sv B,\sv C)$. By
+\cref{lem:basic}(b), $\cd{\sv G}{\sv D+\sv E+\sv F}\le\cd{\sv G}{\mathcal O}+\cd{\mathcal O}{\sv D+\sv E+\sv F}$.
+The first term is at most $\Xi'$ by (a). By \cref{lem:inclusions}(b) and \cref{lem:basic}(a), the
+second is at most
+$\cd{(\sv D+\sv E+\sv F)+(\sv A+\sv B)\cap Q}{\sv D+\sv E+\sv F}\le d((\sv A+\sv B)\cap Q)$.
+\end{proof}
+
+\begin{proposition}[the rank inequality]\label{prop:rankineq}
+Let $K$ be a division ring, $V$ a finite-dimensional vector space over $K$ and $(V_i)_{i\in N}$
+subspaces of $V$. Then the function $h(s)=d(\sum_{i\in s}V_i)$ satisfies $T(h)\le0$.
+\end{proposition}
+% Lean: rank_score_nonpos (B0017/RankScore.lean), rank_function_nonpos (B0017/MixedCone.lean)
+
+\begin{proof}
+We write $\sv A$ for $V_{\sv A}$ and similarly for the other labels, and put
+$S=\sv D+\sv E+\sv F$. Then $T(h)=\cd{\sv X}{\sv G+\sv C}-\mathcal B$, where
+\begin{multline*}
+\mathcal B=\sigma(\sv X;\sv A+\sv B,\sv C)+\cd{\sv X}{S}+\tau(\sv G,\sv X,S)+\Xi+\gamma(\sv A,\sv B,\sv C)
++\mi{\sv G}{\sv A+\sv B}+\cd{\sv G}{\sv D+\sv C}+\cd{\sv G}{\sv E+\sv B}\\
++\cd{\sv G}{\sv F+\sv A}+\mi{\sv X}{\sv A}+\mi{\sv G}{\sv C}+\mi{\sv B}{\sv A+\sv C}
++\cd{\sv B}{\sv G+\sv A+\sv C}
+\end{multline*}
+with $\Xi$ as in \cref{lem:costs}. This is a regrouping of the bracket in \cref{def:T}. If $2=0$ in
+$K$, \cref{lem:evenbound} with $Y=\sv G$, $Z=\sv C$ and $U=\sv A+\sv B$, together with
+\cref{lem:costs}(b), gives
+$\cd{\sv X}{\sv G+\sv C}\le\sigma(\sv X;\sv A+\sv B,\sv C)+\cd{\sv X}{S}+\Xi+\mi{\sv G}{\sv A+\sv B}
++\gamma(\sv A,\sv B,\sv C)$, and the remaining terms of $\mathcal B$ are nonnegative by
+\cref{lem:basic}. If $2\neq0$ in $K$, \cref{lem:oddbound,lem:costs}(c) give
+\[
+\cd{\sv X}{\sv G+\sv C}\le\sigma(\sv X;\sv A+\sv B,\sv C)+\tau(\sv G,\sv X,S)+\Xi'+\gamma(\sv A,\sv B,\sv C)
++\mi{\sv X}{\sv A}+\mi{\sv G}{\sv C}+\mi{\sv B}{\sv A+\sv C}+\cd{\sv B}{\sv G+\sv A+\sv C},
+\]
+and $\mathcal B$ minus the right-hand side equals
+$\cd{\sv X}{S}+\cd{\sv D}{\sv G+\sv C}+\cd{\sv E}{\sv G+\sv B}+\cd{\sv F}{\sv G+\sv A}+\mi{\sv G}{\sv A+\sv B}\ge0$.
+\end{proof}
+
+\subsection{The values of the example}
+
+\begin{lemma}[values of the example]\label{lem:witnessvalues}
+For every $s\subseteq N$, $h_W(s)=\log_2|\{(\varphi_i(y))_{i\in s}:y\in W\}|=6-\log_2|\bigcap_{i\in
+s}\ker\varphi_i|$, an integer. In particular $h_W=\Prof_2((\ker\varphi_i)_{i\in N})$, and
+$h_W(N)=h_W(N\setminus\{i\})=6$ for every $i\in N$.
+\end{lemma}
+% Lean: Witness.joint, Witness.size, Witness.bits, Witness.size_pow, Witness.prob, Witness.witnessEntropy_eq (B0017/Witness.lean), Subgroups.witness (B0017/Subgroups.lean), Threshold.profile_kernels (B0017/Threshold.lean), Witness.score_bits (B0017/Separation.lean), Balanced.drop_witness (B0017/Balanced.lean)
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Values of $h_W$ on the sets of labels that occur in the terms of $T$.}\label{tab:witness}
+\begin{tabular}{@{}cl@{}}
+\toprule
+$h_W$ & sets of labels\\
+\midrule
+$2$ & $\sv A$, $\sv B$, $\sv C$, $\sv G$\\
+$3$ & $\sv X$\\
+$4$ & $\sv{AB}$, $\sv{AC}$, $\sv{BC}$, $\sv{GC}$, $\sv{GB}$, $\sv{GA}$, $\sv{XC}$, $\sv{GX}$, $\sv{DC}$,
+$\sv{EB}$, $\sv{FA}$, $\sv{DAB}$, $\sv{EAC}$, $\sv{FBC}$, $\sv{DGC}$, $\sv{EGB}$, $\sv{FGA}$\\
+$5$ & $\sv{XGC}$, $\sv{XAB}$, $\sv{XA}$, $\sv{DEF}$, $\sv{XDEF}$\\
+$6$ & $\sv{ABC}$, $\sv{GAB}$, $\sv{GAC}$, $\sv{BGAC}$, $\sv{GDEF}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+The map $\Phi_s=(\varphi_i)_{i\in s}$ is a homomorphism on $W$, so each value in its image is taken
+on a coset of $\ker\Phi_s=\bigcap_{i\in s}\ker\varphi_i$, and the image of the uniform distribution
+is uniform on $\Phi_s(W)$, a set of $64/|\ker\Phi_s|$ elements. Hence
+$h_W(s)=\log_2(64/|\ker\Phi_s|)=\log_2[W:\bigcap_{i\in s}\ker\varphi_i]$, an integer because
+$|\ker\Phi_s|$ divides $64$.
+
+We list the kernels, which give the values of \cref{tab:witness}. The kernel of $\varphi_{\sv A}$ is $\{a=0\}$, with $16$ elements, and likewise
+for $\sv C$ and for $\sv G$, where $c=-a-b$. The kernel of $\varphi_{\sv X}$ is $\{a=b,\ 2c=0\}$, with
+$8$ elements. For each set in the row $4$ of \cref{tab:witness} the kernel has $4$ elements. For
+example, $\sv{AB}$ gives $a=b=0$, $\sv{GC}$ gives $c=0$ and $b=-a$, and $\sv{GX}$ forces $a=b$,
+$2c=0$ and $2a+c=0$, so $c=2a$ with $a$ free. The sets $\sv{DAB}$ and $\sv{DGC}$ give the same
+kernels as $\sv{AB}$ and $\sv{GC}$ because $\varphi_{\sv D}=\varphi_{\sv A}+\varphi_{\sv B}$ and
+$\varphi_{\sv D}=\varphi_{\sv G}-\varphi_{\sv C}$, and the other sets of this row are similar. For
+$\sv{XGC}$ the kernel is $\{c=0,\ a=b,\ 2a=0\}$, with two elements, and for $\sv{XAB}$ and $\sv{XA}$
+it is $\{a=b=0,\ 2c=0\}$, with two elements. For $\sv{DEF}$, the equations $a+b=a+c=b+c=0$ force
+$b=c=-a$ and $2a=0$, two elements, and $\sv{XDEF}$ has the same kernel since $a-b=(a+c)-(b+c)$ and
+$2c=(a+c)+(b+c)-(a+b)$ show that $\varphi_{\sv X}$ is determined by $\varphi_{\sv D},\varphi_{\sv
+E},\varphi_{\sv F}$. In the row $6$ the equations force $a=b=c=0$, for $\sv{GDEF}$ through $b=c=-a$,
+$2a=0$ and $a+b+c=-a=0$. The full set $N$ has trivial kernel, and so has $N\setminus\{i\}$ for every
+$i$. Removing one of $\sv D,\sv E,\sv F,\sv G,\sv X$ leaves $\sv{ABC}$, removing $\sv A$ leaves $\sv B$
+and $\sv D$, which determine $a$, removing $\sv B$ leaves $\sv A$ and $\sv D$, and removing $\sv C$
+leaves $\sv A$ and $\sv E$.
+\end{proof}
+
+\subsection{Proofs of the separation theorems}
+
+\begin{proof}[Proof of \cref{thm:escape}]
+(i) This is \cref{prop:rankineq}.
+(ii) A linear rank function on $N$ is a function $h$ as in (i), so $T\le0$ on the generators of
+$\LinCone_8$, and hence on $\LinCone_8$ by continuity.
+(iii) By \cref{lem:witnessvalues}, $\hc{\sv X}{\sv{GC}}=5-4=1$. The first seven terms of the
+bracket in \cref{def:T} take the values
+\begin{gather*}
+\hc{\sv X}{\sv{AB}}=5-4,\quad \hc{\sv X}{\sv C}=4-2,\quad h(\sv X)=3,\quad \Ih{\sv{AB}}{\sv C}=4+2-6,\\
+\hc{\sv X}{\sv S}=5-5,\quad \hc{\sv G}{\sv X}=4-3,\quad \hc{\sv G}{\sv S}=6-5,
+\end{gather*}
+so together they contribute $1+2-3+0+0+1-1=0$. Each of the nine conditional terms
+$\hc{\sv D}{\sv{AB}}$, $\hc{\sv E}{\sv{AC}}$, $\hc{\sv F}{\sv{BC}}$, $\hc{\sv D}{\sv{GC}}$,
+$\hc{\sv E}{\sv{GB}}$, $\hc{\sv F}{\sv{GA}}$, $\hc{\sv G}{\sv{DC}}$, $\hc{\sv G}{\sv{EB}}$ and
+$\hc{\sv G}{\sv{FA}}$ equals $4-4=0$, and the other terms vanish as well, since
+\begin{gather*}
+h(\sv{AC})+h(\sv{BC})-h(\sv{ABC})-h(\sv C)=4+4-6-2,\qquad
+\Ih{\sv G}{\sv{AB}}=\Ih{\sv B}{\sv{AC}}=2+4-6,\\
+\Ih{\sv X}{\sv A}=3+2-5,\qquad \Ih{\sv G}{\sv C}=2+2-4,\qquad \hc{\sv B}{\sv{GAC}}=6-6.
+\end{gather*}
+The bracket therefore vanishes, and $T(h_W)=1$. By (ii),
+$h_W\notin\LinCone_8$.
+(iv) Every generator of $\FFCone_8$ is a generator of $\AbCone_8$, so $\FFCone_8\subseteq\AbCone_8$. For
+subspaces $(U_i)_{i\in N}$ of a finite-dimensional vector space over a finite field with $q$
+elements, $\Prof_2(U)$ is $\log_2q$ times a linear rank function by the remark after \eqref{eq:dual},
+so $T(\Prof_2(U))\le0$ by (i), and $T\le0$ on $\FFCone_8$ by continuity. By
+\cref{lem:witnessvalues}, $h_W=\Prof_2((\ker\varphi_i)_{i})$ is a generator of $\AbCone_8$, while
+$T(h_W)=1$. Hence $h_W\in\AbCone_8\setminus\FFCone_8$.
+\end{proof}
+
+\begin{lemma}[pruning]\label{lem:prune}
+Let $r$ be a linear rank function on $N$ and $i\in N$. Then $r-\Delta_i(r)\,\delta_i$ is a
+linear rank function on $N$. Moreover $\Delta_j(g-\Delta_i(g)\,\delta_i)=\Delta_j(g)$ for every
+function $g$ on $2^N$ and every $j\neq i$.
+\end{lemma}
+% Lean: Balanced.prune, Balanced.prune_rank, Balanced.drop_other (B0017/Balanced.lean)
+
+\begin{proof}
+Write $r(s)=d(\sum_{j\in s}V_j)$ for subspaces $V_j$ of a vector space $V$ over $K$. Let
+$U=\sum_{j\neq i}V_j$, replace $V_i$ by $V_i\cap U$ and keep the other subspaces, and call the
+new rank function $r'$. If $i\notin s$ then $r'(s)=r(s)$. If $i\in s$, put
+$Y=\sum_{j\in s\setminus\{i\}}V_j\le U$. Then $(V_i\cap U)\cap Y=V_i\cap Y$, and the modular law
+gives $r'(s)=d(V_i\cap U)+d(Y)-d(V_i\cap Y)$ and $r(s)=d(V_i)+d(Y)-d(V_i\cap Y)$. Thus
+$r(s)-r'(s)=d(V_i)-d(V_i\cap U)=d(V_i+U)-d(U)=\Delta_i(r)$. The new rank function is defined over the same $K$ and $V$. For the second claim,
+$\Delta_j(\delta_i)=1-1=0$ when $j\neq i$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:balanced}]
+Since $\Delta_j(\delta_i)$ is $1$ if $j=i$ and $0$ otherwise, $T'(\delta_i)=T(\delta_i)-T(\delta_i)=0$. Explicitly, the values
+\[
+T(\delta_{\sv A})=T(\delta_{\sv C})=0,\quad T(\delta_{\sv B})=-1,\quad
+T(\delta_{\sv D})=T(\delta_{\sv E})=T(\delta_{\sv F})=T(\delta_{\sv X})=-2,\quad T(\delta_{\sv G})=-3
+\]
+give
+\[
+T'(g)=T(g)+\Delta_{\sv B}(g)+2\Delta_{\sv D}(g)+2\Delta_{\sv E}(g)+2\Delta_{\sv F}(g)+3\Delta_{\sv G}(g)
++2\Delta_{\sv X}(g).
+\]
+We show by induction on $|s|$ that $T(r)-\sum_{i\in s}T(\delta_i)\Delta_i(r)\le0$ for every
+$s\subseteq N$ and every linear rank function $r$ on $N$. For $s=\emptyset$ this is
+\cref{thm:escape}(i). For $s\cup\{i\}$ with $i\notin s$, apply the induction hypothesis to the linear
+rank function $r'=r-\Delta_i(r)\delta_i$ of \cref{lem:prune}. Since $\Delta_j(r')=\Delta_j(r)$ for
+$j\in s$ and $T(r')=T(r)-\Delta_i(r)T(\delta_i)$, this gives
+$T(r)-\sum_{j\in s\cup\{i\}}T(\delta_j)\Delta_j(r)\le0$. Taking $s=N$ gives $T'(r)\le0$, and
+continuity gives $T'\le0$ on $\LinCone_8$. By \cref{lem:witnessvalues},
+$h_W(N\setminus\{i\})=6=h_W(N)$, so $\Delta_i(h_W)=0$ and $T'(h_W)=T(h_W)=1$. Finally $T'$ is
+continuous and balanced, so $T'(v-\sum_i\mu_i\delta_i)=T'(v)\le0$ for $v\in\LinCone_8$ and
+$\mu\in\RR^N$. Hence $T'\le0$ on the closure of this set, which therefore does not contain $h_W$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}(ii)]
+Let $H_i=\ker\varphi_i\times E\le W\times E$ for $i\in N$, with $\varphi_i$ as in \cref{def:witness},
+and number the labels by $1,\dots,8$. Then $\bigcap_{i\in s}H_i=(\bigcap_{i\in s}\ker\varphi_i)\times E$,
+so $\Prof_2(H)=\Prof_2((\ker\varphi_i)_i)=h_W$ by \cref{lem:witnessvalues}, and $h_W\notin\LinCone_8$
+by \cref{thm:escape}(iii).
+\end{proof}

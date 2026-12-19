@@ -1,0 +1,452 @@
+\subsection{Shifts and patched charts}
+
+\begin{definition}[shifts]\label{def:shift}
+For $w,t\in\Wb$ let $b_{w,t}\colon\Wb\to\Wb$ be the map with $b_{w,t}(w)=t$ and $b_{w,t}(u)=0$ for
+$u\neq w$, and let $\lambda_{w,t}\colon W\times E\to W\times E$ be the map
+$\lambda_{w,t}(g)=g+\hat\iota\,b_{w,t}(\pi g)$.
+\end{definition}
+% Lean: Threshold.bump, Threshold.shift (B0017/Toggle.lean)
+
+\begin{lemma}[shifts]\label{lem:shift}
+Let $w,t,t'\in\Wb$ and $H\le W\times E$. Then the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item We have $\pi\circ\lambda_{w,t}=\pi$ and $\lambda_{w,t}\circ\lambda_{w,t}=\mathrm{id}$.
+\item If $w\notin\Sh(H)$ or $t\in\Sh(H)$, then $\lambda_{w,t}(g)\in H$ if and only if $g\in H$.
+\item If $t+t'\in\Sh(H)$, then $\lambda_{w,t}(\lambda_{w,t'}(g))\in H$ if and only if $g\in H$.
+\end{enumerate}
+\end{lemma}
+% Lean: Threshold.proj_shift, Threshold.shift_twice, Threshold.shift_mem, Threshold.shift_swap (B0017/Toggle.lean)
+
+\begin{proof}
+(a) The composite $\pi\hat\iota$ vanishes and $b_{w,t}+b_{w,t}=0$.
+(b) Let $g\in H$. If $\pi g=w$ then $w\in\Sh(H)$, so $t\in\Sh(H)$ and $\hat\iota(t)\in H$ by
+\cref{lem:double}, whence $\lambda_{w,t}(g)\in H$. Otherwise $\lambda_{w,t}(g)=g$. The converse follows
+because $\lambda_{w,t}$ is an involution.
+(c) Since $\pi\circ\lambda_{w,t'}=\pi$ and $b_{w,t}+b_{w,t'}=b_{w,t+t'}$, we have
+$\lambda_{w,t}\circ\lambda_{w,t'}=\lambda_{w,t+t'}$, and (b) applies to $t+t'$.
+\end{proof}
+
+\begin{lemma}[corrected carry]\label{lem:corrected}
+Let $\nu,w,t,u,v\in\Wb$ with $\nu\neq0$, $w\neq0$, $w\in P_\nu$, $t\notin P_\nu$ and $u,v\in P_\nu$. Then
+\[
+\bar\theta(u,v)=b_{w,t}(u)+b_{w,t}(v)+\theta_\nu(u,v)+b_{w,t}(u+v)\in P_\nu .
+\]
+\end{lemma}
+% Lean: Threshold.errorAt, Threshold.corrected (B0017/Toggle.lean)
+
+\begin{proof}
+If $u$ and $v$ are independent, then $\{u,v,u+v\}=P_\nu\setminus\{0\}$ contains $w$ exactly once, so the
+three terms $b_{w,t}$ add up to $t\notin P_\nu$, while $\theta_\nu(u,v)\notin P_\nu$ by the converse of
+\cref{lem:defect} stated after its proof. As $P_\nu$ has index $2$, the sum lies in $P_\nu$. If $u$
+and $v$ are dependent, the multiset $\{u,v,u+v\}$ is $\{0,x,x\}$ for some $x$, so the terms
+$b_{w,t}$ cancel, since $b_{w,t}(0)=0$ as $w\neq0$, and $\theta_\nu(u,v)\in\Spn{u,v}\le P_\nu$ by
+\cref{lem:defect}.
+\end{proof}
+
+\begin{lemma}[patched charts]\label{lem:patch}
+Let $L\le W\times E$ with $\Sh(L)=P_\nu$, and let $w,t\in\Wb$ with $w\neq0$, $w\in P_\nu$ and
+$t\notin P_\nu$. Then $\kappa_\nu(\lambda_{w,t}(L))=\{c:\lambda_{w,t}(\kappa_\nu^{-1}c)\in L\}$ is a subgroup of
+$(\Wb\times\Wb)\times E$.
+\end{lemma}
+% Lean: Threshold.patch (B0017/Patch.lean), Threshold.shift_add (B0017/Toggle.lean)
+
+\begin{proof}
+Since $w\neq0$ we have $\lambda_{w,t}(0)=0$, and $\kappa_\nu(0)=0$. Let $g,g'\in W\times E$ with
+$\lambda_{w,t}(g)\in L$ and $\lambda_{w,t}(g')\in L$. Then $\pi g=\pi\lambda_{w,t}(g)\in P_\nu$ and
+$\pi g'\in P_\nu$. By \cref{lem:chart}, $\kappa_\nu(g)+\kappa_\nu(g')=\kappa_\nu(g'')$ with
+$g''=g+g'+\hat\iota\,\theta_\nu(\pi g,\pi g')$. Since $\pi g''=\pi g+\pi g'$ and $\hat\iota$ is additive,
+\[
+\lambda_{w,t}(g'')=\lambda_{w,t}(g)+\lambda_{w,t}(g')+\hat\iota\,\bar\theta(\pi g,\pi g'),
+\]
+with $\bar\theta$ as in \cref{lem:corrected}. By that lemma $\bar\theta(\pi g,\pi g')\in P_\nu=\Sh(L)$, so
+its image under $\hat\iota$ lies in $L$ by \cref{lem:double}, and $\lambda_{w,t}(g'')\in L$. Negation is
+the identity in the target.
+\end{proof}
+
+\subsection{The Fano plane of shadows}
+
+We identify the seven planes with their normals, the nonzero elements $1,\dots,7$ of $\Wb$, and call
+these the \emph{labels}. The \emph{lines} are the triples $\{x,y,x+y\}$ of distinct labels, namely
+\[
+\{1,2,3\},\quad\{1,4,5\},\quad\{1,6,7\},\quad\{2,4,6\},\quad\{2,5,7\},\quad\{3,4,7\},\quad\{3,5,6\}.
+\]
+For distinct
+labels $x,y$ let $\ell(x,y)=\{x,y,x+y\}$, and let $w(x,y)$ be the unique nonzero element of
+$P_x\cap P_y$.
+
+\begin{lemma}[Fano plane]\label{lem:fano}
+Let $x\neq y$ be labels. Then the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item We have $|P_x|=4$, $P_x\neq P_y$ and $P_x\cap P_y=\{0,w(x,y)\}$.
+\item For a label $z$, $w(x,y)\in P_z$ if and only if $z\in\ell(x,y)$. Hence
+$\bigcap_{z\in\ell(x,y)}P_z=\{0,w(x,y)\}$.
+\item There is a label outside $\ell(x,y)$, there is an element $t\in P_x\setminus P_y$, and if
+$t,t'\notin P_y$ then $t+t'\in P_y$.
+\end{enumerate}
+\end{lemma}
+% Lean: Threshold.point, Threshold.on_line, Threshold.on_both, Threshold.plane_size, Threshold.line_size, Threshold.third, Threshold.outside (B0017/FanoPlane.lean), Threshold.distinct (B0017/Charts.lean), Threshold.transverse, Threshold.parallel (B0017/Patch.lean)
+
+\begin{proof}
+(a) The plane $P_x$ is the kernel of the nonzero functional $u\mapsto x\cdot u$, and two such kernels
+coincide only for equal functionals over $\GF2$. The intersection $P_x\cap P_y$ is the kernel of two
+independent functionals on $\Wb$ and has order $2$.
+(b) The element $w=w(x,y)$ satisfies $x\cdot w=y\cdot w=0$, hence $(x+y)\cdot w=0$. The set of labels
+$z$ with $z\cdot w=0$ is $P_w\setminus\{0\}$, which has three elements, so it equals $\ell(x,y)$. The
+second assertion follows with (a).
+(c) Four labels lie outside $\ell(x,y)$, the planes $P_x\neq P_y$ have the same order, and $P_y$ has
+index $2$.
+\end{proof}
+
+\begin{definition}[aligned families and retention]\label{def:aligned}
+A family $(H_x)_x$ of subgroups of $W\times E$ indexed by the labels is \emph{aligned} if
+$\Sh(H_x)=P_x$ for every label $x$. It has \emph{full pairs} if $w(x,y)\in\Sh(H_x\cap H_y)$ for all
+labels $x\neq y$. Its \emph{retention} is the function $\rho$ on lines with $\rho(\ell)=1$ if
+$\Sh(\bigcap_{z\in\ell}H_z)\neq0$ and $\rho(\ell)=0$ otherwise. For labels $x\neq y$ and a label $z$
+we say that $z$ is \emph{$\rho$-accepted by $(x,y)$} if $z\in\{x,y\}$, or if $z\in\ell(x,y)$ and
+$\rho(\ell(x,y))=1$.
+\end{definition}
+% Lean: Threshold.Aligned, Threshold.FullPairs, Threshold.retained (B0017/Shadows.lean), Threshold.Accept (B0017/FanoPlane.lean)
+
+For an aligned family, $\Sh(\bigcap_{z\in\ell}H_z)\le\bigcap_{z\in\ell}P_z=\{0,w\}$ by
+\cref{lem:fano}(b), where $w$ is the common nonzero element. So $\rho(\ell)=1$ if and only if
+$w\in\Sh(\bigcap_{z\in\ell}H_z)$.
+
+\begin{lemma}[shadow orders]\label{lem:shadowsize}
+Let $H$ be aligned with full pairs and retention $\rho$, let $s$ be a set of labels and let $x\neq y$
+be elements of $s$. Then $|\Sh(H_s)|=2$ if every $z\in s$ is $\rho$-accepted by $(x,y)$, and
+$|\Sh(H_s)|=1$ otherwise. Moreover $|\Sh(H_\emptyset)|=8$ and $|\Sh(H_{\{x\}})|=4$.
+\end{lemma}
+% Lean: Threshold.projected, Threshold.retained_iff, Threshold.shadow_card (B0017/Shadows.lean), Threshold.top_shadow (B0017/ModelLog.lean)
+
+\begin{proof}
+The last sentence holds because $\pi$ is onto and $H$ is aligned. Let $w=w(x,y)$ and
+$\ell=\ell(x,y)$. Since $\Sh(H_s)\le\bigcap_{z\in s}P_z\le P_x\cap P_y=\{0,w\}$, it suffices to show
+that $w\in\Sh(H_s)$ if and only if every $z\in s$ is accepted. Suppose that $w\in\Sh(H_s)$ and
+$z\in s\setminus\{x,y\}$. Then $w\in P_z$, so $z\in\ell$ by \cref{lem:fano}(b) and
+$\ell=\{x,y,z\}\subseteq s$. Thus $H_s\le\bigcap_{z'\in\ell}H_{z'}$ and $w$ lies in the shadow of the
+latter, which means $\rho(\ell)=1$. Conversely, suppose that every $z\in s$ is accepted. If
+$\rho(\ell)=1$ then $s\subseteq\ell$, so $\bigcap_{z'\in\ell}H_{z'}\le H_s$ and $w\in\Sh(H_s)$. If
+$\rho(\ell)=0$ then $s=\{x,y\}$, and $w\in\Sh(H_x\cap H_y)$ by full pairs.
+\end{proof}
+
+\subsection{Rank-three models}
+
+\begin{definition}[models]\label{def:model}
+Let $\rho$ be a function on the seven lines with values in $\{0,1\}$ and let $\mathbb{F}$ be a field. A
+\emph{$\rho$-model over $\mathbb{F}$} is a map $v$ from the labels to $\mathbb{F}^3$, $x\mapsto v_x$, such that for all
+labels $x\neq y$ and $z$, the determinant $\det(v_x,v_y,v_z)$ vanishes if and only if $z$ is
+$\rho$-accepted by $(x,y)$. For a label $x$ let $Z_x=\{\xi\in \mathbb{F}^3:v_x\cdot\xi=0\}$, where $\cdot$
+denotes the standard dot product of $\mathbb{F}^3$.
+\end{definition}
+% Lean: Threshold.Triple, Threshold.det, Threshold.Model, Threshold.zeros (B0017/PlaneModel.lean)
+
+Equivalently, for three distinct labels $x,y,z$ the determinant $\det(v_x,v_y,v_z)$ vanishes if and
+only if $\{x,y,z\}$ is a line $\ell$ with $\rho(\ell)=1$. A $\rho$-model therefore represents over $\mathbb{F}$
+the matroid of rank three on the seven labels whose dependent triples are the lines with
+$\rho(\ell)=1$.
+
+\begin{lemma}[model orders]\label{lem:modelsize}
+Let $v$ be a $\rho$-model over a finite field $\mathbb{F}$ with $q$ elements, let $s$ be a set of labels and
+let $x\neq y$ be elements of $s$. Then $|Z_x|=q^2$ and $|Z_x\cap Z_y|=q$, and
+$|Z_s|=|\bigcap_{z\in s}Z_z|$ is $q$ if every $z\in s$ is $\rho$-accepted by $(x,y)$ and $1$
+otherwise.
+\end{lemma}
+% Lean: Threshold.Model.basis, Threshold.Model.follows, Threshold.collapse, Threshold.coords, Threshold.cramer (B0017/PlaneModel.lean), Threshold.Model.one, Threshold.Model.pair, Threshold.Model.size (B0017/ModelCount.lean)
+
+\begin{proof}
+By \cref{lem:fano}(c) some label $z$ is not accepted by $(x,y)$, so $\det(v_x,v_y,v_z)\neq0$. Then
+$v_x,v_y$ are independent, and $\xi\mapsto(v_x\cdot\xi,v_y\cdot\xi,v_z\cdot\xi)$ is a bijection
+$\mathbb{F}^3\to \mathbb{F}^3$. This gives $|Z_x|=q^2$, for which any $y\neq x$ may be chosen, and $|Z_x\cap Z_y|=q$.
+If every $z\in s$ is accepted, then $\det(v_x,v_y,v_z)=0$, so $v_z$ is a linear combination of $v_x$
+and $v_y$ and $Z_x\cap Z_y\le Z_z$, hence $Z_s=Z_x\cap Z_y$. If some $z\in s$ is not accepted, then
+$v_x,v_y,v_z$ is a basis and $Z_s\le Z_x\cap Z_y\cap Z_z=0$.
+\end{proof}
+
+\begin{proposition}[existence of models]\label{prop:models}
+If $\rho=1$ on every line, the map that sends $x$ to its binary digits $(x_1,x_2,x_3)\in\GF2^3$ is a
+$\rho$-model over $\GF2$. For every other $\rho$ there are integer vectors $v_x\in\ZZ^3$ such that,
+for all labels $x\neq y$ and $z$, the determinant $\det(v_x,v_y,v_z)$ vanishes if $z$ is
+$\rho$-accepted by $(x,y)$ and is otherwise a nonzero integer whose prime factors lie in
+$\{2,3,5\}$. Their reductions modulo any prime $p\ge7$ form a $\rho$-model over $\GF p$, in
+particular over $\GF7$.
+\end{proposition}
+% Lean: Threshold.full_model, Threshold.partial_models, Threshold.models, Threshold.words, Threshold.columns (B0017/FanoModels.lean), Threshold.Sorted, Threshold.Sorted.checked (B0017/SortedTriples.lean), int_models, prime_models (P0006/Additions.lean, with other integer vectors than those of the table)
+
+\begin{proof}
+For $\rho=1$, three distinct nonzero vectors of $\GF2^3$ are dependent if and only if they add up to
+$0$, which means that they form a line.
+
+The group $\mathrm{GL}_3(\GF2)$ acts on the labels and maps lines to lines, hence acts on the sets
+$R$ of lines. Identify $\rho$ with the set $R=\rho^{-1}(1)$ of kept lines. If $v$ is a model for $R$
+and $g\in\mathrm{GL}_3(\GF2)$, then $v\circ g^{-1}$ is a model for $gR$ by the description after
+\cref{def:model}, and it has the same determinants as $v$ up to the relabelling of the triples. If
+$v$ consists of integer vectors, so does $v\circ g^{-1}$, with the same set of determinants. It
+therefore suffices to treat one set in each orbit.
+
+For a line $\ell$ let $w(\ell)$ be the nonzero element with $x\cdot w(\ell)=0$ for all $x\in\ell$. By
+\cref{lem:fano}(b) this is a bijection from the lines onto the nonzero elements of $\Wb$, and
+$w(g\ell)=g'w(\ell)$ with $g'$ the inverse of the transpose of $g$. Since $g\mapsto g'$ is a bijection of
+$\mathrm{GL}_3(\GF2)$, the orbits on sets of lines correspond to the orbits on sets of nonzero
+elements. Two distinct nonzero elements are independent, and $\mathrm{GL}_3(\GF2)$ acts transitively
+on ordered bases, so there is one orbit of sets of each size $0$, $1$ and $2$. A set of three nonzero
+elements is a basis or has the form $\{u,u',u+u'\}$, which gives two orbits of three-element sets,
+of sizes $28$ and $7$. Taking
+complements commutes with the action, so the orbits of sets of four, five, six and seven elements
+correspond to those of three, two, one and zero elements. There are ten orbits, and nine of them
+consist of sets of lines other than the set of all lines. Under the bijection $w$, the three lines
+through one label correspond to a set $\{u,u',u+u'\}$. The nine sets $R$ in the first column of
+\cref{tab:models} are the empty set, one line, two lines, the three lines through the label $1$, a
+triangle of lines through no common label, the complements of the last two sets, the complement of
+two lines and the complement of one line. They lie in the nine orbits.
+
+For each of these nine sets let $v_1=(1,0,0)$, $v_2=(0,1,0)$, $v_4=(0,0,1)$ and let $v_3,v_5,v_6,v_7$
+be the integer vectors in \cref{tab:models}. A computation of the $35$ determinants of each row shows
+that $\det(v_x,v_y,v_z)=0$ for every line $\{x,y,z\}\in R$, and that for every other triple of distinct
+labels the determinant is a nonzero integer whose prime factors lie in $\{2,3,5\}$. Such an
+integer is not divisible by any prime $p\ge7$, so reduction modulo $p$ preserves the vanishing and
+the nonvanishing of every determinant and gives a $\rho$-model over $\GF p$. The determinant is
+alternating in its three arguments, so the condition for distinct labels covers all labels $x\neq y$
+and $z$, the determinant vanishing when $z\in\{x,y\}$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Integer models. The lines are written as strings of labels, and in every row
+$v_1=(1,0,0)$, $v_2=(0,1,0)$ and $v_4=(0,0,1)$.}\label{tab:models}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Kept lines $R$ & $v_3$ & $v_5$ & $v_6$ & $v_7$\\
+\midrule
+none & $(-1,-1,-1)$ & $(-1,1,2)$ & $(-1,2,1)$ & $(1,2,3)$\\
+$123$ & $(-1,-1,0)$ & $(-1,1,-1)$ & $(-1,2,1)$ & $(-1,3,2)$\\
+$123,145$ & $(-1,-1,0)$ & $(-1,0,-1)$ & $(-1,1,1)$ & $(1,2,3)$\\
+$123,145,167$ & $(-1,-1,0)$ & $(-1,0,-1)$ & $(-1,1,1)$ & $(-1,2,2)$\\
+$123,145,246$ & $(-1,-1,0)$ & $(-1,0,-1)$ & $(0,-1,-1)$ & $(-1,1,3)$\\
+$246,257,347,356$ & $(-1,-1,-1)$ & $(-1,1,3)$ & $(0,1,2)$ & $(-1,-1,3)$\\
+$167,257,347,356$ & $(-1,-1,-1)$ & $(-1,3,1)$ & $(3,-1,1)$ & $(-1,-1,1)$\\
+$167,246,257,347,356$ & $(-1,-1,-1)$ & $(1,3,-1)$ & $(0,-1,1)$ & $(-1,-1,1)$\\
+all lines except $123$ & $(-1,-1,-1)$ & $(2,0,1)$ & $(0,2,1)$ & $(2,2,1)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}\label{rem:table}
+The Lean proof does not use the action of $\mathrm{GL}_3(\GF2)$. For each of the $127$ sets $R$ other
+than the set of all lines it lists a model over $\GF7$ with $v_1=(1,0,0)$, $v_2=(0,1,0)$,
+$v_4=(0,0,1)$ and $v_7=(1,1,1)$, and checks the $35$ determinants modulo $7$, after reducing to
+increasing triples of labels.
+\end{remark}
+
+\subsection{Splitting off the shadows}
+
+\begin{proposition}[splitting]\label{prop:split}
+Let $E$ be finite, let $H$ be aligned with full pairs and retention $\rho$, and let $v$ be a
+$\rho$-model over a finite field $\mathbb{F}$ with $q$ elements. Let $G_0=\ker\pi=\{(y,e):\Lo y=0\}$. Then for
+every set $s$ of labels
+\[
+\Prof_2(H)(s)=\Prof_2(H\cap G_0)(s)+\Prof_q(Z)(s),
+\]
+where $H\cap G_0=(H_x\cap G_0)_x$ is a family of subgroups of $G_0$ and $Z=(Z_x)_x$ a family of
+subgroups of $\mathbb{F}^3$. The first summand is a $\GF2$-profile, and the second is a $\GF q$-profile when
+$q$ is prime.
+\end{proposition}
+% Lean: Threshold.ground, Threshold.kernel_card, Threshold.ground_card, Threshold.ground_exponent, Threshold.ground_log, Threshold.split_profile (B0017/KernelSplit.lean), Threshold.corresponding, Threshold.model_log, Threshold.units_pow (B0017/ModelLog.lean), Threshold.of_exponent (B0017/SevenSubgroups.lean)
+
+\begin{proof}
+For a subgroup $L\le W\times E$ we have $|L|=|\pi(L)|\cdot|L\cap\ker\pi|$. With $L=H_s$ this gives
+$|H_s|=|\Sh(H_s)|\cdot|(H\cap G_0)_s|$. By \cref{lem:shadowsize,lem:modelsize}, for every $s$ there is
+$j\in\{0,1,2,3\}$ with $|\Sh(H_s)|=2^j$ and $|Z_s|=q^j$. Here $j=3$ for $s=\emptyset$, $j=2$ for
+$|s|=1$, and for $|s|\ge2$ the same acceptance condition decides between $j=1$ and $j=0$. Hence
+$\log_2|H_s|=\log_q|Z_s|+\log_2|(H\cap G_0)_s|$. For $s=\emptyset$ this reads
+$\log_2|W\times E|=3+\log_2|G_0|$, and subtracting gives the identity. The group $G_0$ has exponent
+$2$, because $2y=\iota\Lo y=0$ and $2e=0$ for $(y,e)\in G_0$, and $\mathbb{F}^3$ is a $\GF q$-vector space in
+which each $Z_x$ is a subspace.
+\end{proof}
+
+A similar splitting holds for any subgroup of index two, with the shadow replaced by a single bit.
+
+\begin{theorem}[index-two splitting]\label{thm:indextwo}
+Let $I$ be a set, $\Gamma$ a finite abelian group, $\beta\colon\Gamma\to\ZZ/2$ a surjective
+homomorphism with kernel $\Gamma_0$, and $(H_i)_{i\in I}$ subgroups of $\Gamma$. For a finite set
+$s\subseteq I$ let $\omega(s)=0$ if $\beta(H_s)\neq0$ and $\omega(s)=1$ if $H_s\le\Gamma_0$. Then
+\[
+\Prof_2(H)(s)=\Prof_2(H\cap\Gamma_0)(s)+\omega(s)\qquad\text{for every finite }s\subseteq I,
+\]
+where $\Prof_2(H\cap\Gamma_0)$ is the $2$-profile of the subgroups $H_i\cap\Gamma_0$ of $\Gamma_0$.
+\end{theorem}
+% Lean: IndexTwoSplit_holds (B0017/Verify.lean), Statements.IndexTwoSplit, Statements.kernelPart, Statements.oddCharge (B0017/Statements/Main.lean, B0017/Statements/Basic.lean), Threshold.coset_charge (B0017/IndexTwo.lean), thm_indextwo (P0006/Theorems.lean)
+
+\begin{proof}
+For a finite $s$ we have $|H_s|=|\beta(H_s)|\cdot|H_s\cap\Gamma_0|$ and
+$H_s\cap\Gamma_0=(H\cap\Gamma_0)_s$. The subgroup $\beta(H_s)$ of $\ZZ/2$ has order $2^{1-\omega(s)}$.
+Since $\beta$ is onto, $|\Gamma|=2|\Gamma_0|$. Therefore
+$\Prof_2(H)(s)=1+\log_2|\Gamma_0|-(1-\omega(s))-\log_2|(H\cap\Gamma_0)_s|=\Prof_2(H\cap\Gamma_0)(s)+\omega(s)$.
+\end{proof}
+
+\subsection{A vacant pair}
+
+\begin{proposition}[a vacant pair]\label{prop:vacant}
+Let $E$ be finite and let $H$ be aligned without full pairs. Then there are subgroups $U_x$ of
+$(\Wb\times\Wb)\times E$, indexed by the labels, with $|H_s|=|U_s|$ for every set $s$ of labels, and
+$\Prof_2(H)$ is a $\GF2$-profile.
+\end{proposition}
+% Lean: Threshold.vacant (B0017/MissingPair.lean), Threshold.replacement, Threshold.replacement_mem, Threshold.transverse, Threshold.parallel (B0017/Patch.lean), Threshold.binary_of_counts (B0017/SevenSubgroups.lean)
+
+\begin{proof}
+Choose labels $x\neq y$ with $w=w(x,y)\notin\Sh(H_x\cap H_y)$, and let $z=x+y$ be the third label of
+$\ell=\ell(x,y)$, so that $w\in P_z$ and $w\neq0$. Choose $t\in P_x\setminus P_z$ and
+$t'\in P_y\setminus P_z$ by \cref{lem:fano}(c). Put
+\[
+U_z=\kappa_z(\lambda_{w,t}(H_z))\qquad\text{and}\qquad U_j=\kappa_z(H_j)\quad\text{for labels }j\neq z.
+\]
+These are subgroups by \cref{lem:patch}, as $\Sh(H_z)=P_z$, and by \cref{lem:binary}, as
+$\Sh(H_j)=P_j\neq P_z$. Note that $\kappa_z(g)\in U_z$ if and only if $\lambda_{w,t}(g)\in H_z$, and
+$\kappa_z(g)\in U_j$ if and only if $g\in H_j$ for $j\neq z$. Fix $s$. We give a bijection
+$H_s\to U_s$ in three cases.
+
+\emph{Case $x,y\in s$.} We claim that $\kappa_z$ maps $H_s$ onto $U_s$. Let $g$ lie in $H_j$ for all
+$j\in s\setminus\{z\}$. Then $g\in H_x\cap H_y$, so $\pi g\neq w$ and $\lambda_{w,t}(g)=g$. For such $g$
+the conditions $g\in H_z$ and $\kappa_z(g)\in U_z$ therefore agree, and the claim follows.
+
+\emph{Case $y\in s$ and $x\notin s$.} We claim that $g\mapsto\kappa_z(\lambda_{w,t'}(g))$ maps $H_s$ onto
+$U_s$. If $z\in s$, then $\kappa_z(\lambda_{w,t'}(g))\in U_z$ if and only if
+$\lambda_{w,t}(\lambda_{w,t'}(g))\in H_z$, which holds if and only if $g\in H_z$ by
+\cref{lem:shift}(c), because $t+t'\in P_z=\Sh(H_z)$ by \cref{lem:fano}(c). For $j\in s\setminus\{z\}$, the element
+$\kappa_z(\lambda_{w,t'}(g))$ lies in $U_j$ if and only if $\lambda_{w,t'}(g)\in H_j$, which holds if and
+only if $g\in H_j$ by \cref{lem:shift}(b), provided that $w\notin P_j$ or $t'\in P_j$. If $w\in P_j$,
+then $j\in\ell=\{x,y,z\}$ by \cref{lem:fano}(b), so $j=y$, and $t'\in P_y$.
+
+\emph{Case $y\notin s$.} The same argument applies to $g\mapsto\kappa_z(\lambda_{w,t}(g))$. Now
+$\lambda_{w,t}\circ\lambda_{w,t}=\mathrm{id}$ handles the label $z$, and if $j\in s\setminus\{z\}$ with
+$w\in P_j$ then $j=x$ and $t\in P_x$.
+
+Each of these ambient bijections restricts to a bijection $H_s\to U_s$, which gives $|H_s|=|U_s|$,
+and for $s=\emptyset$ this is $|W\times E|=|(\Wb\times\Wb)\times E|$. \Cref{cor:recode} gives the last assertion.
+\end{proof}
+
+\subsection{Proof of the main theorem}
+
+\begin{lemma}[relabelling]\label{lem:relabel}
+Let $\psi\colon J\to I$ be a bijection. If $h$ is a $\ZZ/p$-profile, or a $(2,7)$-profile, on the
+finite subsets of $I$, then $s\mapsto h(\psi(s))$ is a $\ZZ/p$-profile, or a $(2,7)$-profile, on the
+finite subsets of $J$.
+\end{lemma}
+% Lean: Threshold.linear_pull, Threshold.mixed_pull (B0017/SevenSubgroups.lean)
+
+\begin{proof}
+Replace $(U_i)_{i\in I}$ by $(U_{\psi(j)})_{j\in J}$, whose intersections over $s$ are those of
+$(U_i)_{i\in I}$ over $\psi(s)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}(i)]
+Let $n\le7$ and let $H_1,\dots,H_n$ be subgroups of $W\times E$. The following cases are exhaustive,
+since each split is into a property and its negation.
+
+\emph{Case A, some plane $P_\nu$ is the shadow of no $H_i$.} By \cref{prop:onechart} the single
+bijection $\kappa_\nu$ maps every $H_i$ onto a subgroup of $(\Wb\times\Wb)\times E$, and by
+\cref{cor:recode} the profile $\Prof_2(H)$ is a $\GF2$-profile.
+
+\emph{Case B, every plane is a shadow.} Choosing for each plane $P_x$ an index $i(x)$ with
+$\Sh(H_{i(x)})=P_x$ gives an injection from the seven labels into $\{1,\dots,n\}$, which is a bijection
+since $n\le7$. The $2$-profile of the relabelled family at $s$ is $\Prof_2(H)$ at the image of $s$,
+since both are computed from the same intersection, so by \cref{lem:relabel} we may assume that
+$H=(H_x)_x$ is aligned.
+
+\emph{Case B1, $H$ does not have full pairs.} By \cref{prop:vacant}, $\Prof_2(H)$ is a
+$\GF2$-profile.
+
+\emph{Case B2, $H$ has full pairs.} Let $\rho$ be its retention. By \cref{prop:models} there is a
+$\rho$-model over $\GF2$ if $\rho=1$ on every line and over $\GF7$ otherwise, and \cref{prop:split}
+writes $\Prof_2(H)=f+g$ with $f$ a $\GF2$-profile and $g$ a $\GF2$-profile or a $\GF7$-profile,
+respectively.
+\end{proof}
+
+Part (ii) of \cref{thm:main} is proved at the end of \cref{sec:eight}.
+
+\begin{proof}[Proof of \cref{cor:rank}]
+(i) By \cref{thm:main}(i) it suffices to show that the sum of two $\GF2$-profiles on the same index
+set is a $\GF2$-profile. Let $f=\Prof_2(U)$ and $g=\Prof_2(U')$ for subspaces $U_i\le M$ and
+$U'_i\le M'$ of finite $\GF2$-vector spaces. The subspaces $U_i\times U'_i$ of $M\times M'$ satisfy
+$\bigcap_{i\in s}(U_i\times U'_i)=U_s\times U'_s$, and indices multiply, so
+$\Prof_2(U\times U')=f+g$.
+(ii) By \eqref{eq:dual}, a $\GF2$-profile is the rank function of the annihilators of its subspaces,
+a family of subspaces of a finite-dimensional $\GF2$-vector space, and the same holds for
+$\GF7$-profiles over $\GF7$. In the first case of (i) we take $V_7=0$. The sum of two linear rank
+functions lies in the convex cone that they generate.
+\end{proof}
+
+The field $\GF7$ in \cref{thm:main}(i) is the field of the models in \cref{prop:models}, and the
+integer models of \cref{tab:models} work over larger prime fields as well.
+
+\begin{corollary}[larger prime fields]\label{cor:primes}
+Let $W$ and $E$ be as in \cref{thm:main}, let $p\ge7$ be a prime, let $n\le7$ and let
+$H_1,\dots,H_n$ be subgroups of $W\times E$. Then $\Prof_2(H)$ is a $\GF2$-profile or the sum of a
+$\GF2$-profile and a $\GF p$-profile.
+\end{corollary}
+% Lean: cor_primes (P0006/Additions.lean)
+
+\begin{proof}
+We follow the proof of \cref{thm:main}(i). In Cases A and B1, and in Case B2 when $\rho=1$ on every
+line, the profile is a $\GF2$-profile by that proof and by the proof of \cref{cor:rank}(i). In Case
+B2 with $\rho\neq1$ on some line, \cref{prop:models} gives a $\rho$-model over $\GF p$, and
+\cref{prop:split} with $q=p$ writes $\Prof_2(H)$ as the sum of a $\GF2$-profile and a
+$\GF p$-profile.
+\end{proof}
+
+\subsection{Seven subgroups that need two characteristics}
+
+The second summand in \cref{thm:main}(i) cannot be dropped. Let $\varphi_{\sv A},\dots,\varphi_{\sv G}$
+be the first seven homomorphisms of \cref{def:witness}, given by $a$, $b$, $c$, $a+b$, $a+c$, $b+c$ and
+$a+b+c$, and let $K_i=\ker\varphi_i\le W$ for $i\in\{\sv A,\dots,\sv G\}$.
+
+\begin{proposition}[seven subgroups need two characteristics]\label{prop:seven-mixed}
+The $2$-profile of the seven subgroups $(K_i)_{i\in\{\sv A,\dots,\sv G\}}$ of $W$ is not a
+$\GF2$-profile. For every finite abelian group $E'$, the $2$-profile of the seven subgroups
+$(K_i\times E')_i$ of $W\times E'$ is not a $\GF2$-profile either.
+\end{proposition}
+% Lean: prop_seven_mixed, prop_seven_mixed_prod (P0006/SevenMixed.lean)
+
+\begin{proof}
+Since $\bigcap_{i\in s}(K_i\times E')=(\bigcap_{i\in s}K_i)\times E'$ and $|W\times E'|=|W|\,|E'|$, the
+two profiles are equal, and it suffices to treat the first. By \cref{lem:witnessvalues} it is the
+restriction $h$ of $h_W$ to the subsets of $\{\sv A,\dots,\sv G\}$. Suppose that $h=\Prof_2(U)$ for
+subspaces $U_i$ of a finite $\GF2$-vector space $M$. By \eqref{eq:dual}, $h(s)=\dim\sum_{i\in s}V_i$
+with $V_i=U_i^0\le M^\ast$. We use the following values of $h_W$. Each of the seven kernels has $16$
+elements, so $\dim V_i=2$ for every $i$. By \cref{tab:witness},
+$h_W(\sv{AB})=h_W(\sv{AC})=h_W(\sv{BC})=h_W(\sv{DC})=h_W(\sv{EB})=h_W(\sv{GA})=4$, and
+$h_W(\sv{DE})=4$ because the equations $a+b=a+c=0$ leave $a$ free and force $b=c=-a$. Again by
+\cref{tab:witness}, $h_W(\sv{ABC})=6$, $h_W(\sv{DEF})=5$, and the six triples $\sv{ABD}$, $\sv{ACE}$,
+$\sv{BCF}$, $\sv{CDG}$, $\sv{BEG}$ and $\sv{AGF}$ have value $4$.
+
+Since $\dim(V_{\sv A}+V_{\sv B}+V_{\sv C})=6$ is the sum of the three dimensions, the sum
+$S=V_{\sv A}+V_{\sv B}+V_{\sv C}$ is direct. A triple of value $4$ whose first two labels form a
+pair of value $4$ shows that the third subspace lies in the sum of the first two. This gives
+\[
+V_{\sv D}\le V_{\sv A}+V_{\sv B},\quad V_{\sv E}\le V_{\sv A}+V_{\sv C},\quad
+V_{\sv F}\le V_{\sv B}+V_{\sv C},\quad V_{\sv G}\le V_{\sv C}+V_{\sv D},\quad
+V_{\sv G}\le V_{\sv B}+V_{\sv E},\quad V_{\sv F}\le V_{\sv A}+V_{\sv G},
+\]
+so all seven subspaces lie in $S$. We show $V_{\sv F}\le V_{\sv D}+V_{\sv E}$. Let $f\in V_{\sv F}$.
+Since $V_{\sv F}\le V_{\sv A}+V_{\sv G}$, we can write $f=x_{\sv A}+g$ with $x_{\sv A}\in V_{\sv A}$ and
+$g\in V_{\sv G}$. The two containments of $V_{\sv G}$ give $g=x_{\sv C}+d=x_{\sv B}+e$ with
+$x_{\sv C}\in V_{\sv C}$, $d\in V_{\sv D}$, $x_{\sv B}\in V_{\sv B}$ and $e\in V_{\sv E}$. Write
+$d=d_{\sv A}+d_{\sv B}$ and $e=e_{\sv A}+e_{\sv C}$ with components in the summands indicated by the
+indices. Comparing components of $x_{\sv C}+d_{\sv A}+d_{\sv B}=x_{\sv B}+e_{\sv A}+e_{\sv C}$ in the
+direct sum $S$ gives $d_{\sv A}=e_{\sv A}$, $d_{\sv B}=x_{\sv B}$ and $x_{\sv C}=e_{\sv C}$. The
+component of $f=x_{\sv A}+d_{\sv A}+d_{\sv B}+x_{\sv C}$ in $V_{\sv A}$ vanishes, since
+$f\in V_{\sv B}+V_{\sv C}$, so $f=d_{\sv B}+e_{\sv C}$. In characteristic two,
+$d+e=2d_{\sv A}+d_{\sv B}+e_{\sv C}=d_{\sv B}+e_{\sv C}$, hence $f=d+e\in V_{\sv D}+V_{\sv E}$. It
+follows that $\dim(V_{\sv D}+V_{\sv E}+V_{\sv F})=\dim(V_{\sv D}+V_{\sv E})=h_W(\sv{DE})=4$, while
+$h_W(\sv{DEF})=5$, a contradiction.
+\end{proof}
+
+Taking $E'=E$ with $2E=0$, \cref{prop:seven-mixed} shows that for seven subgroups of $W\times E$ the
+$\GF7$-summand of \cref{thm:main}(i) cannot be dropped, so a second characteristic is needed. It does
+not show that the prime $7$ itself is needed, since \cref{cor:primes} allows every prime $p\ge7$. By
+\cref{cor:recode}, no bijection as in \cref{thm:six} exists for the seven subgroups
+$(K_i\times E)_i$ when $E$ is finite, so six is the largest number of subgroups for which
+\cref{thm:six} holds. These seven observations form the subfamily of the example that omits
+$\sv X$, for which AxelHu's decomposition writes the profile as the sum of rank functions over $\GF2$
+and over the rationals \cite[Section~1]{AxelHu2026RankGap}.
+

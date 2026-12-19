@@ -1,0 +1,140 @@
+Every numbered definition, lemma, proposition, theorem and corollary of this paper has
+corresponding declarations in Lean~4 (version 4.36.0) with Mathlib, listed in \cref{app:lean}. The
+correspondence is exact except for the differences listed in this section. \Cref{rem:table}
+describes the Lean proof and is not a statement. The development has two parts. Both were produced under the author's direction, with the
+assistance described at the end of the paper.
+
+\subsection{The batch}
+
+The first part is batch
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0017}{\texttt{B0017}} of the repository
+\cite{clarelab2026math}, published by the author, at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{cada2849}}. The batch is a standalone Lake
+project that depends only on Mathlib. Its file \texttt{B0017/Statements/Main.lean} states
+\cref{thm:escape,thm:balanced,thm:family,thm:main} as the propositions
+\texttt{AbelianEntropyEscapes}, \texttt{BalancedSeparation}, \texttt{RankInequalityFamily} and
+\texttt{EightThreshold}, and \cref{thm:torsion,thm:six,thm:carry,thm:indextwo} as
+\texttt{TorsionCount}, \texttt{SixRecode}, \texttt{CarryChart} and \texttt{IndexTwoSplit}, in terms
+of the definitions in \texttt{B0017/Statements/Basic.lean}. In the result numbering of the
+repository, \cref{thm:escape,thm:balanced,thm:family,thm:main} are the results \texttt{R0049},
+\texttt{R0050}, \texttt{R0051} and \texttt{R0052}. The file \texttt{B0017/Verify.lean} proves the
+eight propositions under the names \texttt{R0049}, \texttt{R0050}, \texttt{R0051}, \texttt{R0052},
+\texttt{TorsionCount\_holds}, \texttt{SixRecode\_holds}, \texttt{CarryChart\_holds} and
+\texttt{IndexTwoSplit\_holds}, and prints the axioms on which they depend. The proofs are assembled
+in \texttt{B0017/Main.lean} from the files listed in \cref{app:lean}. The batch contains the
+statements of \cref{sec:prelim,sec:charts,sec:seven,sec:eight,sec:family} other than
+\cref{cor:rank,cor:primes,prop:family-two,prop:seven-mixed}, and it proves \cref{prop:models} for $p=7$ only. The
+cone $\LinCone_8$, the linear rank functions of \cref{def:lincone}, the cones of \cref{def:cones},
+and the atoms and balancing of \cref{def:balanced} are defined in the batch only for eight labels
+$N=\{0,\dots,7\}$, and some notation of \cref{def:terms} is implemented separately in the files that use
+it.
+
+The Lean definitions differ from the text in encoding only.
+\begin{itemize}
+\item The $p$-profile is $(\ln|\Gamma|-\ln|H_s|)/\ln p$ with cardinalities as natural numbers, and
+the intersection over the empty set is the whole group. For $p=1$ the division by $\ln1=0$ returns
+$0$, which is the convention of \cref{sec:prelim}. It matters only for \cref{thm:carry} with $p=1$,
+where $B$ is trivial.
+\item A $\ZZ/p$-profile is defined through a finite additive group with a $\ZZ/p\ZZ$-module
+structure and submodules. For $p=2$ and $p=7$ this is a $\GF p$-vector space. A mixed profile is the
+disjunction of \cref{def:profile}, called a $(2,7)$-profile here. In \cref{thm:main}(i) the index set is $\{0,\dots,n-1\}$ with
+$n\le7$, the case $n=0$ included, and the batch proves the same statement for every finite index
+set of size at most $7$ (\texttt{Threshold.at\_most\_seven}).
+\item The closed cone of a property is the closure, in $\RR^{2^N}$ with the product topology and
+$N=\{0,\dots,7\}$, of the finite nonnegative combinations of functions with the property. Linear rank
+functions are quantified over division rings and modules in the lowest universe with finite
+dimension, and the dimension is the left dimension. The generators of $\FFCone_8$ are $2$-profiles
+of subspaces of a finite-dimensional vector space over a finite field, and those of $\AbCone_8$ are
+$2$-profiles of eight subgroups of a finite abelian group.
+\item The functional $T$ is \texttt{score}, defined on a join semilattice with $h$ applied to joins,
+and \texttt{setScore} evaluates it on the singletons $\{0\},\dots,\{7\}$, which stand for
+$\sv A,\dots,\sv G,\sv X$ in this order. \Cref{thm:escape}(i) is stated for eight subspaces with
+\texttt{score} applied to the dimension.
+\item The entropy is $\sum_\omega|\Omega|^{-1}\bigl(-\log_2(|U^{-1}(U\omega)|/|\Omega|)\bigr)$, the Shannon
+entropy of a map $U$ on a finite set $\Omega$ with the uniform measure. The entropy of $s$ in
+\cref{def:witness} is computed for the map that sends $y$ to the family equal to $\varphi_i(y)$ for
+$i\in s$ and to $0$ otherwise, which has the same entropy as $(\varphi_i)_{i\in s}$.
+\item In \cref{thm:six} the target is $((\ZZ/2)^3\times(\ZZ/2)^3)\times E$ with some
+$\ZZ/2\ZZ$-module structure, which exists and is unique because the group has exponent $2$. The
+statement asks for a bijection $f$ and submodules $U_i$ with $f(x)\in U_i$ if and only if $x\in H_i$.
+\item In \cref{thm:family} the multiplier of the case split is $(|I|-1)\cdot1_K$. In
+\cref{thm:torsion} the cardinality of an infinite set is $0$, and the sets $S_1,S_2,S_3$ are the sums
+of the families annihilated by explicit additive maps.
+\item The labels of \cref{sec:charts,sec:seven} are the elements of $\{0,\dots,6\}$, where $i$ has the
+normal $i+1$. The retention is indexed by the pole of a line, the nonzero element orthogonal to the
+normals of its labels, as in the proof of \cref{prop:models}.
+\end{itemize}
+
+The Lean proofs settle every finite fact by kernel evaluation, and the paper replaces these
+computations by arguments that can be checked by hand.
+\begin{itemize}
+\item The forward implication of \cref{lem:defect} is decided over all $7\cdot8\cdot8$ triples
+(\texttt{Threshold.defect\_plane}), and the paper proves both directions with \cref{tab:defect}. The
+converse has no declaration. Its only use is the proof of \cref{lem:corrected} in the text, and Lean
+decides \cref{lem:corrected} directly (\texttt{Threshold.corrected}).
+\item \Cref{prop:models} is proved in Lean by $127$ explicit models over $\GF7$ and one over $\GF2$,
+checked by computation (\cref{rem:table}). The reduction to nine orbits and the integer models of
+\cref{tab:models} are not part of the Lean proof.
+\item The values of $h_W$ and the value $T(h_W)=1$ are computed in Lean, and the paper derives them
+from the kernels in \cref{lem:witnessvalues} and \cref{tab:witness}.
+\item The facts on the Fano plane in \cref{lem:fano}, the digit identities of \cref{lem:digits} and
+the bijectivity of the charts in \cref{lem:chart} are decided in Lean and receive conceptual proofs
+here.
+\item \Cref{prop:vacant} chooses a bijection for each set $s$ according to the case, and both the
+Lean statement and the paper conclude only the equality of the orders of all intersections. The
+declaration \texttt{Threshold.vacant} states this equality with \texttt{Nat.card}, which is $0$ for
+infinite sets, so it is the printed statement only for finite $E$, the case stated in the text.
+\item \Cref{prop:onechart} is stated in Lean by \texttt{Threshold.missing}, which concludes the
+existence of a recoding. That the chart $\kappa_\nu$ itself works is the content of
+\texttt{Threshold.binary} and \texttt{Threshold.code\_mem}.
+\item The count of $29$ nonzero coefficients of $T$ and the individual entries of \cref{tab:witness}
+are not asserted by separate declarations. The batch proves the formula for $h_W$, the value
+$T(h_W)=1$ and the equalities $h_W(N\setminus\{i\})=h_W(N)$.
+\item In \cref{lem:prune} the second claim uses the coefficient $\Delta_i(g)$, which is the case
+proved by \texttt{Balanced.drop\_other}. The declaration \texttt{Balanced.prune\_rank} concludes
+that the pruned function is a linear rank function, without naming the division ring and the space.
+\end{itemize}
+
+\subsection{The repository of this paper}
+
+The second part is the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0006/lean}{\texttt{papers/P0006/lean}} of the
+repository of this paper \cite{li2026math}. It requires the batch at the commit above. Its file
+\texttt{P0006/Theorems.lean} derives \cref{thm:main} as \texttt{thm\_main} from \texttt{R0052},
+\cref{thm:six} as \texttt{thm\_six} from \texttt{SixRecode\_holds}, \cref{thm:escape} as
+\texttt{thm\_escape} from \texttt{R0049}, \cref{thm:balanced} as \texttt{thm\_balanced} from
+\texttt{R0050}, \cref{thm:family} as \texttt{thm\_family} from \texttt{R0051},
+\cref{thm:indextwo} as \texttt{thm\_indextwo} from \texttt{IndexTwoSplit\_holds},
+\cref{thm:carry} as \texttt{thm\_carry} from \texttt{CarryChart\_holds}, and \cref{thm:torsion} as
+\texttt{thm\_torsion} from \texttt{TorsionCount\_holds}. The files \texttt{P0006/Additions.lean} and
+\texttt{P0006/SevenMixed.lean} prove the statements that this paper adds.
+\begin{itemize}
+\item \Cref{cor:rank} is \texttt{cor\_rank}, for the index set $\{0,\dots,n-1\}$. Part (ii) is
+derived from part (i) by dual annihilators, as in \eqref{eq:dual}. Part (iii) is the membership of
+the profile in \texttt{rankCone n}, the set of nonnegative finite combinations of rank functions over
+division rings on the subsets of $\{0,\dots,n-1\}$, which is the set $\mathcal R_n$ of the
+introduction.
+\item \Cref{cor:primes} is \texttt{cor\_primes}, for every prime $p\ge7$. Its proof does not use the
+nine integer models of \cref{tab:models}. It uses $127$ integer models, one for each set of kept
+lines other than the set of all lines, with coordinates in $\{-3,\dots,3\}$ and with every nonzero
+determinant of three distinct labels dividing $360$ (\texttt{int\_models}), checked by kernel
+computation and then reduced modulo $p$ (\texttt{prime\_models}). These declarations also give the
+integer part of \cref{prop:models}, with other vectors than those of \cref{tab:models}. The proof by
+nine orbit representatives stays the proof in the text.
+\item \Cref{prop:family-two} is \texttt{prop\_family\_two}, the equation
+\texttt{familyTwo witnessEntropy = 1}, where \texttt{familyTwo} is the left-hand side minus the
+right-hand side of the member of \cref{thm:family} with the assignment of
+\cref{prop:family-two}. This specialisation to $k=2$ is written out separately in Lean, and no
+declaration identifies it with \texttt{RankInequalityFamily} by substitution. The value is computed
+by kernel evaluation on the integer values of the entropy.
+\item \Cref{prop:seven-mixed} is \texttt{prop\_seven\_mixed} and \texttt{prop\_seven\_mixed\_prod}
+in the module \texttt{P0006/SevenMixed.lean}. The first states that the $2$-profile of the kernels of
+the first seven observations, the batch family \texttt{kernels} restricted to the indices $0$ to $6$,
+is not a $\GF2$-profile. The second states the same for their products with any finite abelian
+group. The formal proof follows the argument in the text.
+\end{itemize}
+The file \texttt{P0006/Verify.lean} prints the axioms of these thirteen theorems. Each depends only on
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and no native computation is
+used.
+
+\Cref{app:lean} gives the correspondence between the numbered statements and the Lean declarations.
