@@ -1,0 +1,526 @@
+\subsection{Tagged instances, codes and machines}\label{sec:codes}
+
+A \emph{tag} is one of $\mathtt Y,\mathtt X,\mathtt U,\mathtt V$, identified with the bit pairs
+$00,01,10,11$. A \emph{tagged instance} is a pair $p=(\tau,F)$ of a list $\tau=(\tau_0,\dots,\tau_{N-1})$
+of tags and a CNF formula $F$. Its blocks $Y_\tau=\{i<N:\tau_i=\mathtt Y\}$, $X_\tau$, $U_\tau$ and
+$V_\tau$ partition $[N]$. The instance is \emph{legal for width $d$}, written $\Legal_d(p)$, if $F$
+has width at most $d$ and indices below $N$. It is \emph{true}, written $\GT(p)$, if for every
+$\eta$ there is $\xi$ such that for every $\beta$ there is $\gamma$ with
+$\ov{\ov{\ov{\ov{\mathbf 0}{Y_\tau}{\eta}}{X_\tau}{\xi}}{U_\tau}{\beta}}{V_\tau}{\gamma}\models F$, where
+$\mathbf0$ is the all-zero assignment and $\eta,\xi,\beta,\gamma$ range over assignments. Its number
+of existential variables is $k(p)=\abs{X_\tau}+\abs{V_\tau}$, which counts tags whether or not the
+corresponding variables occur in $F$. If $p$ is legal, $\GT(p)$ is the truth value of the closed QBF
+$\forall Y_\tau\exists X_\tau\forall U_\tau\exists V_\tau\colon F$.
+
+\paragraph{Codes.}
+For a map $\mathrm{put}\colon A\to\Bo^*$ and a list $(a_1,\dots,a_r)$ over $A$ let
+\[
+\frm_{\mathrm{put}}(a_1,\dots,a_r)=1\,\mathrm{put}(a_1)\,1\,\mathrm{put}(a_2)\cdots1\,\mathrm{put}(a_r)\,0 .
+\]
+For $n\in\N$ let $\bin(n)$ be the binary expansion of $n$ with the least significant bit first and no
+trailing zeros, so $\bin(0)$ is empty, and let $\blen(n)=\abs{\bin(n)}$. Then $\blen(0)=0$ and
+$2^{\blen(n)-1}\le n<2^{\blen(n)}$ for $n\ge1$. Define
+\begin{align*}
+\enc n&=\frm_{b\mapsto b}(\bin n), & \enc{(i,b)}&=\enc i\,b,
+& \enc C&=\frm_{\enc\cdot}(C), & \enc F&=\frm_{\enc\cdot}(F),\\
+\enc\tau&=\frm_{t\mapsto t}(\tau), & \enc p&=\enc\tau\,\enc F,
+\end{align*}
+for a number $n$, a literal $(i,b)$, a clause $C$, a CNF formula $F$, a list of tags $\tau$, in which
+each tag takes two bits, and an instance $p=(\tau,F)$. Thus $\abs{\enc n}=2\blen(n)+1$ and
+$\abs{\enc\tau}=3N+1$. Let $L_d=\{\enc p:\Legal_d(p)\text{ and }\GT(p)\}$. For $w\in\Bo^*$ let
+$\kappa(w)=k(p)$ if $w=\enc p$, which determines $p$ by \cref{lem:codes}, and $\kappa(w)=0$ if $w$ is
+the code of no instance.
+
+\begin{definition}[round instances]\label{def:round-instance}
+A \emph{round instance} is a pair $p=(\tau,F)$ of a list $\tau=(\tau_0,\dots,\tau_{N-1})$ of natural
+numbers and a CNF formula $F$, with code $\enc p=\frm_{\enc\cdot}(\tau)\,\enc F$. For $t\in\N$ its
+prefix is $(U_1,E_1)\cdots(U_t,E_t)$ with $U_{j+1}=\{i<N:\tau_i=2j\}$ and
+$E_{j+1}=\{i<N:\tau_i=2j+1\}$; blocks may be empty. It is \emph{legal for $d$ and $t$} if every tag is
+below $2t$, $F$ has width at most $d$, and every variable of $F$ is below $N$. It is \emph{true for
+$t$} if $\mathbf 0\notin\Fal_{(U_1,E_1)\cdots(U_t,E_t)}(\Cl(F))$. For $w\in\Bo^*$ let
+$\kappa_\circ(w)$ be the number of odd entries of $\tau$ if $w$ is the code of a round instance
+$(\tau,F)$, and $0$ otherwise.
+\end{definition}
+% Lean: LabelledInstance, labelledWord, labelBlock, labelPrefix, LabelLegal, RoundGameTrue, oddLabels, decodedOdd, RoundGameAccepts (B0022/Statements/Main.lean)
+
+\paragraph{3-CNF sources.}
+A \emph{3-CNF source} with $n$ variables and $M$ clauses is a map $\Phi\colon[M]\times[3]\to[n]\times\Bo$,
+and clause $i$ consists of the literals $\Phi(i,0),\Phi(i,1),\Phi(i,2)$, repetitions allowed. It is
+\emph{satisfiable}, $\Sat(\Phi)$, if some $y\colon[n]\to\Bo$ satisfies every clause. Its CNF formula
+is the list $\mathrm{src}(\Phi)$ of its $M$ clauses in order, and its \emph{word} is
+$\enc\Phi=\frm_{b\mapsto b}(0^n)\,\enc{\mathrm{src}(\Phi)}=(10)^n0\,\enc{\mathrm{src}(\Phi)}$, so $n$ is
+written in unary and indices in binary.
+
+\begin{lemma}[codes are uniquely decodable]\label{lem:codes}
+Every code above is prefix-free: if $\enc x\,w=\enc{x'}\,w'$ for objects $x,x'$ of the same kind,
+then $x=x'$ and $w=w'$. In particular $p\mapsto\enc p$ is injective. An algorithm decides in time
+polynomial in $\abs w$ whether $w=\enc p$ for some instance $p$ and, if so, outputs $p$. The same
+holds for the words $\enc\Phi$.
+\end{lemma}
+% Lean: Bits.Format.get_put, decode_eq_some, encode_injective, Raw.encode_eq (B0013/Binary.lean, B0013/Raw.lean)
+\begin{proof}
+By induction on the kind of object. A framed list is read item by item: a leading $0$ ends the list,
+and a leading $1$ is followed by the code of an item, which by induction is determined together with
+the rest of the word. For $\enc n$ the items are bits, and a word of bits has the form $\bin n$ if
+and only if it is empty or ends with $1$. Pairs are decoded component by component. The procedure is
+a single left-to-right pass, and $w$ is a code if and only if the pass succeeds and consumes all of
+$w$.
+\end{proof}
+
+\paragraph{Machines.}
+We use deterministic single-tape Turing machines in the form of the type \texttt{TM0} of Mathlib
+\cite{mathlib2020lean}. Such a machine $\mathsf m$ consists of a finite tape alphabet $\Gamma$ with a
+blank, a finite set of states with an initial state, a partial transition function that in each step
+either moves the head or writes a symbol, an injective \emph{input map} $\iota\colon\Bo\to\Gamma$ whose
+values are not blank, and an \emph{answer map} from states to $\Bo$. On input $w\in\Bo^*$ the machine
+starts in the initial state with $\iota(w)$ on the tape, the head on its first symbol and all other
+cells blank. A configuration \emph{halts} if the transition function is undefined on its state and
+scanned symbol. We write $\Halts(\mathsf m,w,b,T)$ if, started on $w$, the machine reaches after at
+most $T$ steps a halting configuration whose state has answer $b$, and $\Outputs(\mathsf m,x,y,T)$
+if, started on $x$, it reaches after at most $T$ steps a halting configuration whose tape is the
+initial tape for $y$, that is, $\iota(y)$ with the head on its first symbol and every other cell
+blank.
+
+\subsection{Universal sets}\label{sec:universal}
+
+\begin{definition}[universal sets]\label{def:universal}
+A set $\mathcal S$ of assignments is \emph{$(N,R)$-universal} if for every $I\subseteq[N]$ with
+$\abs I\le R$ and every assignment $\alpha$ some $\beta\in\mathcal S$ agrees with $\alpha$ on $I$.
+\end{definition}
+% Lean: UniversalOn (B0007/TestFamily.lean, B0013/Radii.lean)
+
+In this subsection $\mathbb F$ is a finite field of characteristic $2$, regarded as a vector space over
+$\Ftwo$, linear means $\Ftwo$-linear, and $\mathbb F^*$ is the set of linear maps $\mathbb F\to\Ftwo$.
+
+\begin{lemma}[a good evaluation point]\label{lem:good}
+Let $N,R\in\N$, $I\subseteq[N]$ with $\abs I\le R$, and suppose $2^RN<\abs{\mathbb F}$. Then there is
+$a\in\mathbb F$ with $\sum_{i\in S}a^i\neq0$ for every nonempty $S\subseteq I$.
+\end{lemma}
+% Lean: exists_good, nonzero (B0007/Universal.lean, B0013/Powers.lean)
+\begin{proof}
+For nonempty $S\subseteq I$ the polynomial $\sum_{i\in S}X^i$ is nonzero of degree at most $N-1$, so
+it has fewer than $N$ roots. The at most $2^{\abs I}-1$ such polynomials have at most
+$2^RN<\abs{\mathbb F}$ roots altogether, and any other $a$ works.
+\end{proof}
+
+\begin{lemma}\label{lem:independent}
+If $a\in\mathbb F$ satisfies $\sum_{i\in S}a^i\neq0$ for every nonempty $S\subseteq I$, then
+$(a^i)_{i\in I}$ is linearly independent.
+\end{lemma}
+% Lean: independent_of_good, Powers.exists_independent (B0007/Universal.lean, B0013/Powers.lean)
+\begin{proof}
+A relation $\sum_{i\in I}g_ia^i=0$ with $g_i\in\Ftwo$ gives $\sum_{i\in S}a^i=0$ for
+$S=\{i:g_i=1\}$, so $S=\emptyset$.
+\end{proof}
+
+\begin{lemma}[interpolation]\label{lem:interpolate}
+If $(v_i)_{i\in I}$ is linearly independent in $\mathbb F$ and $b\in\Ftwo^I$, there is
+$\mu\in\mathbb F^*$ with $\mu(v_i)=b_i$ for all $i\in I$.
+\end{lemma}
+% Lean: interpolate (B0007/Universal.lean, B0013/Powers.lean)
+\begin{proof}
+Extend $(v_i)_{i\in I}$ to a basis and define $\mu$ by its values $b_i$ on the $v_i$ and $0$ on the
+added basis vectors.
+\end{proof}
+
+\begin{lemma}[every functional is a scaled one]\label{lem:scaled}
+Let $\varphi\in\mathbb F^*$ be nonzero. Every $\mu\in\mathbb F^*$ has the form $\mu(x)=\varphi(bx)$ for
+some $b\in\mathbb F$.
+\end{lemma}
+% Lean: scaled_surjective (B0007/Universal.lean)
+\begin{proof}
+The map $\Pi\colon\mathbb F\to\mathbb F^*$, $\Pi(b)=(x\mapsto\varphi(bx))$, is injective: if
+$\Pi(b)=\Pi(c)$ with $b\neq c$, then $\varphi(x)=\varphi(b w)-\varphi(c w)=0$ for $w=(b-c)^{-1}x$
+and every $x$, so $\varphi=0$. As $\mathbb F$ and $\mathbb F^*$ have the same finite dimension, $\Pi$
+is a bijection.
+\end{proof}
+
+\begin{lemma}[a universal family of words]\label{lem:family}
+If $2^RN<\abs{\mathbb F}$, there is a set $\mathcal W\subseteq\Ftwo^{N}$ with
+$\abs{\mathcal W}\le\abs{\mathbb F}^2$ such that for every $I\subseteq[N]$ with $\abs I\le R$ and every
+$b\in\Ftwo^I$ some $w\in\mathcal W$ has $w_i=b_i$ for all $i\in I$.
+\end{lemma}
+% Lean: exists_family, row, rows (B0007/Universal.lean)
+\begin{proof}
+By \cref{lem:interpolate} there is $\varphi\in\mathbb F^*$ with $\varphi(1)=1$. Let
+$\mathcal W=\{(\varphi(c\,a^i))_{i\in[N]}:(a,c)\in\mathbb F^2\}$. Given $I$ and $b$,
+\cref{lem:good,lem:independent,lem:interpolate} give $a$ and $\mu\in\mathbb F^*$ with
+$\mu(a^i)=b_i$ for $i\in I$, and by \cref{lem:scaled} $\mu=\varphi(c\,\cdot)$ for some $c$. The word
+of $(a,c)$ has $i$-th entry $\mu(a^i)=b_i$ for $i\in I$.
+\end{proof}
+
+\begin{proposition}[universal sets of quadratic size]\label{prop:test-family}
+For all $N,R\in\N$ there is an $(N,R)$-universal set $T$ with $\abs T\le\bigl(2(2^RN+1)\bigr)^2$.
+\end{proposition}
+% Lean: test_family, asAssignment (B0007/TestFamily.lean)
+\begin{proof}
+Let $q=2^RN+1$, $s=\lfloor\log_2q\rfloor+1$ and let $\mathbb F$ be the field with $2^s$ elements, so
+that $q<\abs{\mathbb F}\le2q$. With $\mathcal W$ from \cref{lem:family}, let $T$ consist of the
+assignments $\alpha_w$ with $\alpha_w(i)=w_i$ for $i<N$ and $\alpha_w(i)=0$ for $i\ge N$.
+\end{proof}
+
+\begin{theorem}[test sets for two blocks]\label{thm:testsets}
+For every finite $V\subseteq\N$ and all $d,N\in\N$ there is a set $T$ of assignments with
+$\abs{T}\le\bigl(2\,(2^{R_d(\abs{V})}N+1)\bigr)^2$ such that for every CNF formula $F$ of width at
+most $d$ with indices below $N$, every assignment has a $V$-completion in $F$ if and only if every
+$\alpha\in T$ has one.
+\end{theorem}
+% Lean: thm_testsets, TwoBlocks, R0023, two_blocks (P0001/Theorems.lean, B0007/Statements/Basic.lean, B0007/Verify.lean, B0007/TwoBlocks.lean)
+\begin{proof}
+Let $T$ be the $(N,R_d(\abs V))$-universal set of \cref{prop:test-family}. Suppose every member of
+$T$ has a $V$-completion but some $\alpha$ has none. \Cref{thm:twoblock} gives
+$I\subseteq\vars(F)\setminus V\subseteq[N]$ with $\abs I\le R_d(\abs V)$ such that no assignment of
+$\Cube(\alpha,I)$ has a $V$-completion, and some member of $T$ lies in $\Cube(\alpha,I)$.
+\end{proof}
+
+The set $T$ depends only on $R_d(\abs V)$ and $N$. The universal sets of Naor, Schulman and
+Srinivasan \cite{naor1995splitters} have size $2^RR^{O(\log R)}\log N$ and are smaller, so with them the test set of
+\cref{thm:testsets} has $2^{R}R^{O(\log R)}\log N$ members for $R=R_d(\abs V)$. We keep the
+explicit family because it is simple to verify formally. Both this family and the shift-register
+streams of \cref{def:lfsr} are of the kind that Alon, Goldreich, H\aa stad and Peralta
+\cite{alon1992simple} use for almost $k$-wise independent random variables, and the streams are their
+construction from linear feedback shift registers; we prove universality directly. The algorithm
+of \cref{sec:solve} uses the streams, whose members can be computed bit by bit.
+
+\begin{definition}[shift-register streams]\label{def:lfsr}
+Let $s\ge1$ and $c,v\in\Bo^s$. The \emph{stream} $\varsigma_{c,v}\colon\N\to\Bo$ is given by
+$\varsigma_{c,v}(t)=v_t$ for $t<s$ and $\varsigma_{c,v}(t+s)=\bigoplus_{i<s}c_i\,\varsigma_{c,v}(t+i)$.
+Equivalently, it is read off the first entry of a window $\mathbf w\in\Bo^s$ that starts at $v$
+and is shifted left with the new entry $\bigoplus_ic_i\mathbf w(i)$. Let
+$\mathcal L_s=\{\varsigma_{c,v}:c,v\in\Bo^s\}$, a set of at most $4^s$ assignments.
+\end{definition}
+% Lean: Register.dot, Register.advance, Register.read, Register.stream, Register.family (B0013/RegisterBits.lean, B0013/RegisterWords.lean)
+
+\begin{lemma}[shift registers follow their recurrence]\label{lem:lfsr}
+Let $s\ge1$, $c\in\Ftwo^s$ and $\varpi\colon\N\to\Ftwo$ with $\varpi(t+s)=\sum_{i<s}c_i\varpi(t+i)$ for
+all $t$. Then $\varsigma_{c,v}=\varpi$ for $v=(\varpi(0),\dots,\varpi(s-1))$.
+\end{lemma}
+% Lean: Register.follows, Register.dot_eq (B0013/RegisterCover.lean, B0013/RegisterBits.lean)
+\begin{proof}
+By induction on $t$ the window at time $t$ is $(\varpi(t),\dots,\varpi(t+s-1))$, since its new last
+entry is $\sum_ic_i\varpi(t+i)=\varpi(t+s)$.
+\end{proof}
+
+\begin{lemma}[linear recurrence of powers]\label{lem:recurrence}
+Let $\mathbb F$ have $2^s$ elements and $a\in\mathbb F$. Then $a^s=\sum_{i<s}c_ia^i$ for some
+$c\in\Ftwo^s$.
+\end{lemma}
+% Lean: Register.recurrence (B0013/RegisterSpan.lean)
+\begin{proof}
+As $\dim\mathbb F=s$, the elements $1,a,\dots,a^s$ are dependent, so there is a least $j\le s$ with
+$a^j\in\mathrm{span}(a^0,\dots,a^{j-1})$. Multiplying by $a^{s-j}$ gives
+$a^s\in\mathrm{span}(a^{s-j},\dots,a^{s-1})\subseteq\mathrm{span}(a^0,\dots,a^{s-1})$.
+\end{proof}
+
+\begin{lemma}[shift-register streams are universal]\label{lem:realize}
+If $s\ge1$ and $2^RN<2^s$, then $\mathcal L_s$ is $(N,R)$-universal.
+\end{lemma}
+% Lean: Register.realize, Register.rows, Register.generated (B0013/RegisterCover.lean, B0013/RegisterWords.lean)
+\begin{proof}
+Let $I\subseteq[N]$ with $\abs I\le R$, let $\alpha$ be an assignment and let $\mathbb F$ have $2^s$
+elements. \Cref{lem:good,lem:independent,lem:interpolate} give $a\in\mathbb F$ and
+$\mu\in\mathbb F^*$ with $\mu(a^i)=\alpha(i)$ for $i\in I$. Put $\varpi(t)=\mu(a^t)$. With $c$ from
+\cref{lem:recurrence}, $\varpi(t+s)=\mu(a^ta^s)=\sum_ic_i\varpi(t+i)$, so $\varpi=\varsigma_{c,v}$ for
+some $v$ by \cref{lem:lfsr}, and $\varpi$ agrees with $\alpha$ on $I$.
+\end{proof}
+
+\subsection{A finite test}
+
+\begin{lemma}[outer rows]\label{lem:outer-rows}
+Let $F$ be a CNF formula of width at most $d$ with indices below $N$, let $Y,X,U,V$ be finite with
+$\abs{X\cup V}\le k$, and let $\mathcal Y$ be $(N,\theta_d(k,\abs V))$-universal. For every assignment
+$\alpha$, some $\eta$ has $\ov\alpha Y\eta\in\Fails_{X,U,V}(\Cl(F))$ if and only if some
+$\eta\in\mathcal Y$ has this property.
+\end{lemma}
+% Lean: outer_rows (B0013/Radii.lean)
+\begin{proof}
+Let $\ov\alpha Y\eta\in\Fails_{X,U,V}(\Cl(F))$. \Cref{prop:outer-pins} gives
+$I\subseteq\vars(F)\subseteq[N]$ with $\abs I\le\theta_d(k,\abs V)$ and
+$\Cube(\ov\alpha Y\eta,I)\subseteq\Fails_{X,U,V}(\Cl(F))$. Universality gives $\eta'\in\mathcal Y$
+agreeing with $\eta$ on $I$, and then $\ov\alpha Y{\eta'}$ agrees with $\ov\alpha Y\eta$ on $I$.
+\end{proof}
+
+\begin{lemma}[inner rows]\label{lem:inner-rows}
+Let $F$ have width at most $d$ and indices below $N$, let $U,V$ be finite, and let $\mathcal U$ be
+$(N,R_d(\abs V))$-universal. For every assignment $\alpha$, some $\beta$ has
+$\ov{\ov\alpha U\beta}V\gamma\not\models F$ for all $\gamma$ if and only if some $\beta\in\mathcal U$
+has this property.
+\end{lemma}
+% Lean: inner_rows (B0013/Radii.lean)
+\begin{proof}
+If $\beta$ has the property, then $\ov\alpha U\beta$ has no $V$-completion in $F$, and
+\cref{thm:twoblock} gives $I\subseteq\vars(F)\subseteq[N]$ with $\abs I\le R_d(\abs V)$ such that no
+assignment agreeing with $\ov\alpha U\beta$ on $I$ has one. Take $\beta'\in\mathcal U$ agreeing with
+$\beta$ on $I$.
+\end{proof}
+
+\begin{proposition}[two radii]\label{prop:two-radii}
+Let $F$ have width at most $d$ and indices below $N$, let $Y,X,U,V$ be finite with $\abs{X\cup V}\le
+k$, let $\mathcal Y$ be $(N,\theta_d(k,\abs V))$-universal and $\mathcal U$ be
+$(N,R_d(\abs V))$-universal. For every $\alpha$, some $\eta$ has
+$\ov\alpha Y\eta\in\Fails_{X,U,V}(\Cl(F))$ if and only if
+\[
+\exists\eta\in\mathcal Y\ \forall\xi\ \exists\beta\in\mathcal U\ \forall\gamma\colon\
+\ov{\ov{\ov{\ov\alpha Y\eta}X\xi}U\beta}V\gamma\not\models F .
+\]
+\end{proposition}
+% Lean: two_radii, Four, four_semantics (B0013/Radii.lean)
+\begin{proof}
+Apply \cref{lem:outer-rows}, and then, for fixed $\eta$ and $\xi$, \cref{lem:inner-rows} with base
+assignment $\ov{\ov\alpha Y\eta}X\xi$.
+\end{proof}
+
+\begin{lemma}[replies]\label{lem:reply}
+If $\mathcal S$ is $(N,r)$-universal, $A\subseteq[N]$ and $\abs A\le r$, then for every assignment
+$\xi$ there is $\xi'\in\mathcal S$ with $\ov\alpha A{\xi'}=\ov\alpha A\xi$ for every $\alpha$. Hence a
+statement $\forall\xi\,\Xi(\ov\alpha A\xi)$ is equivalent to $\forall\xi\in\mathcal S\,\Xi(\ov\alpha
+A\xi)$.
+\end{lemma}
+% Lean: Register.reply, Register.ordinary (B0013/RegisterGame.lean)
+\begin{proof}
+Universality with $I=A$ gives $\xi'\in\mathcal S$ agreeing with $\xi$ on $A$.
+\end{proof}
+
+For $d\ge3$ and $k\in\N$ define the \emph{strength} $\sigma_d(k)=(C_d+d+1)\,(k+1)^{e_d}$ and, for an
+instance $p=(\tau,F)$ with $N=\abs\tau$, the \emph{depth} $s_d(p)=\sigma_d(k(p))+2\blen(N)+1$.
+
+\begin{lemma}[sufficient strength]\label{lem:sufficient}
+Let $d\ge3$ and $b\le k$. Then $\theta_d(k,b)$, $R_d(b)$ and $k$ are at most $\sigma_d(k)$. Moreover
+$s_d(p)\ge1$ and $2^{\sigma_d(k(p))}N<2^{s_d(p)}$.
+\end{lemma}
+% Lean: Register.sufficient, Register.enough (B0013/RegisterBudget.lean)
+\begin{proof}
+By \cref{lem:outer-order}, $\theta_d(k,b)\le C_d(k+1)^{e_d}$. Since $d-1\le e_d$,
+\cref{cor:radius-order} gives $R_d(b)\le d(k+1)^{e_d}$, and $k<(k+1)^{e_d}$. Finally
+$N<2^{\blen(N)}\le2^{2\blen(N)+1}$.
+\end{proof}
+
+\begin{definition}\label{def:miss}
+For an instance $p=(\tau,F)$ and a set $\mathcal S$ of assignments let $\Misses(\mathcal S,p)$ be the
+statement
+\[
+\exists\eta\in\mathcal S\ \forall\xi\in\mathcal S\ \exists\beta\in\mathcal S\ \forall\gamma\in\mathcal S\colon\
+\ov{\ov{\ov{\ov{\mathbf 0}{Y_\tau}\eta}{X_\tau}\xi}{U_\tau}\beta}{V_\tau}\gamma\not\models F .
+\]
+\end{definition}
+% Lean: Register.Misses (B0013/RegisterGame.lean)
+
+\begin{proposition}[finite test]\label{prop:complete}
+Let $d\ge3$ and let $p$ be an instance with $\Legal_d(p)$. Then $\GT(p)$ holds if and only if
+$\Misses(\mathcal L_{s_d(p)},p)$ fails.
+\end{proposition}
+% Lean: Register.complete (B0013/RegisterGame.lean)
+\begin{proof}
+Write $p=(\tau,F)$, $N=\abs\tau$, $k=k(p)$ and $s=s_d(p)$. By
+\cref{lem:sufficient,lem:realize}, $\mathcal L_s$ is $(N,\sigma_d(k))$-universal, hence
+$(N,r)$-universal for $r$ equal to $\theta_d(k,\abs{V_\tau})$, $R_d(\abs{V_\tau})$, $\abs{X_\tau}$ and
+$\abs{V_\tau}$. As $p$ is legal, $F$ has width at most $d$ and indices below $N$.
+\Cref{prop:two-radii} with $\mathcal Y=\mathcal U=\mathcal L_s$ shows that $\GT(p)$ fails if and only
+if the displayed statement there holds for $\alpha=\mathbf 0$, and \cref{lem:reply} restricts
+$\forall\xi$ and $\forall\gamma$ to $\mathcal L_s$, since $X_\tau,V_\tau\subseteq[N]$.
+\end{proof}
+
+\subsection{The algorithm}\label{sec:solve}
+
+\begin{definition}[algorithm $\mathrm{SOLVE}_d$]\label{def:solve}
+On input $w\in\Bo^*$:
+\begin{enumerate}
+\item Decode $w$ (\cref{lem:codes}). If $w$ is not the code of an instance, reject. Otherwise let
+$p=(\tau,F)$ with $w=\enc p$.
+\item If $\Legal_d(p)$ fails, reject.
+\item Compute $N=\abs\tau$, $k=k(p)$, $\sigma=\sigma_d(k)$ and $s=\sigma+2\blen(N)+1$.
+\item Write down the list $\mathcal Z$ of all seeds $(c,v)\in\Bo^s\times\Bo^s$.
+\item For seeds $z_{\mathtt Y},z_{\mathtt X},z_{\mathtt U},z_{\mathtt V}\in\mathcal Z$ let the leaf
+value be $1$ if $F$ is satisfied by the assignment $i\mapsto\varsigma_{z_{\tau_i}}(i)$ for $i<N$.
+Evaluate $\exists z_{\mathtt Y}\,\forall z_{\mathtt X}\,\exists z_{\mathtt U}\,\forall
+z_{\mathtt V}$ over $\mathcal Z$ of the statement that the leaf value is $0$, by nested loops, and
+accept if and only if it is false.
+\end{enumerate}
+\end{definition}
+% Lean: Register.load, Register.solve, Register.check, Register.judge, Register.challenge, Register.leaf, Register.atBit, Register.level, Register.pairs (B0013/RegisterRun.lean, B0013/RegisterJudge.lean, B0013/RegisterLeaf.lean, B0013/RegisterWords.lean)
+
+\begin{lemma}[correctness]\label{lem:solve-correct}
+For $d\ge3$, $\mathrm{SOLVE}_d$ halts on every input and accepts $w$ if and only if $w\in L_d$.
+\end{lemma}
+% Lean: Register.solve_iff, Register.judge_iff, Register.challenge_iff, Register.leaf_ok, Raw.language_iff (B0013/RegisterRun.lean, B0013/RegisterJudge.lean, B0013/RegisterLeaf.lean, B0013/Raw.lean)
+\begin{proof}
+All loops are finite. If $w$ is not a code or encodes an illegal instance, then $w\notin L_d$ and the
+algorithm rejects. Let $p$ be legal. Each $i<N$ lies in exactly the block named by $\tau_i$, so the
+assignment of step~5 agrees on $[N]\supseteq\vars(F)$ with
+$\ov{\ov{\ov{\ov{\mathbf 0}{Y_\tau}{\varsigma_{z_{\mathtt Y}}}}{X_\tau}{\varsigma_{z_{\mathtt X}}}}{U_\tau}{\varsigma_{z_{\mathtt U}}}}{V_\tau}{\varsigma_{z_{\mathtt V}}}$.
+As $z$ ranges over $\mathcal Z$, $\varsigma_z$ ranges over $\mathcal L_s$. Hence the algorithm accepts
+if and only if $\Misses(\mathcal L_s,p)$ fails, which is $\GT(p)$ by \cref{prop:complete}.
+\end{proof}
+
+\begin{lemma}[running time]\label{lem:solve-time}
+For each $d\ge3$ there is a polynomial $P_0$ such that $\mathrm{SOLVE}_d$, implemented on a
+multi-tape Turing machine, runs on input $w$ in at most $P_0(\abs w+2^{s(w)})$ steps, where
+$s(w)=s_d(p)$ if $w=\enc p$ and $s(w)=\sigma_d(0)+1$ otherwise.
+\end{lemma}
+\begin{proof}
+Let $n=\abs w$. Step~1 takes time polynomial in $n$ by \cref{lem:codes}. If $w=\enc p$, then
+$3N+1\le n$ and every literal index is written with at most $n$ bits, so step~2 takes time polynomial
+in $n$. In step~3, $k\le N$, and $\sigma=(C_d+d+1)(k+1)^{e_d}$ is computed in binary in time
+polynomial in $n$, because $\log_2\sigma=O(\log n)$ with a constant depending on $d$. Step~4 writes
+$4^s$ words of length $2s$ in time $O(s\,4^s)$. In step~5 the nested loops visit $2^{8s}$ quadruples,
+and keeping the four current seeds on separate tapes, the bookkeeping costs time polynomial in $2^s$
+per quadruple. The four loops are nested, and each level keeps its current seed and a one-bit
+accumulator on its own tape, so a leaf is followed by $O(s)$ work at each of the four levels. A leaf scans the at most $n$ literals $(i,b)$ of $F$, and for each of them the tag $\tau_i$ is
+found in time $O(n^2)$ by counting along $\enc\tau$ with a binary counter, and the bit $\varsigma_{z_{\tau_i}}(i)$ is obtained by running the shift register
+for $i<N\le n$ steps of time $O(s)$ each. So a leaf costs time polynomial in $n+s$, and the total is
+polynomial in $n+2^s$ with coefficients depending only on $d$.
+\end{proof}
+
+\begin{lemma}[polynomial scaling]\label{lem:scale}
+For every polynomial $P$ there is $a\in\N$ with $P(bx)\le b^{a}P(x)$ for all $b\ge1$ and $x\in\N$.
+\end{lemma}
+% Lean: Register.scale_poly (B0013/RegisterUpper.lean)
+\begin{proof}
+If $P=\sum_ia_iX^i$ with $a_i\in\N$, then $P(bx)=\sum_ia_ib^ix^i\le b^{\deg P}P(x)$.
+\end{proof}
+
+\begin{lemma}[absorbing the logarithmic part]\label{lem:scale-word}
+For $d\ge3$ and every $w$, $\abs w+2^{s(w)}\le2^{\sigma_d(\kappa(w))}\bigl(\abs w+8(\abs w+3)^2\bigr)$.
+\end{lemma}
+% Lean: Register.scale_word, Register.digits, count_eq (B0013/RegisterUpper.lean, B0013/Results.lean)
+\begin{proof}
+In both cases $s(w)=\sigma_d(\kappa(w))+2\blen(N)+1$ with $N\le\abs w$, where $N=0$ for words that are
+no code. As $2^{\blen(N)}\le2(N+1)$, we get $2^{2\blen(N)+1}\le8(N+1)^2\le8(\abs w+3)^2$.
+\end{proof}
+
+\begin{lemma}[single-tape simulation]\label{lem:simulation}
+For every multi-tape Turing machine that halts on every input $w$ within $T(w)$ steps and decides a
+language $L$, or computes a function $\Upsilon\colon\Bo^*\to\Bo^*$, there are a \texttt{TM0} machine
+$\mathsf m$ and a polynomial $q$ such that for every $w$ there is $b$ with
+$\Halts(\mathsf m,w,b,q(\abs w+T(w)))$ and $b=1$ if and only if $w\in L$, or
+$\Outputs(\mathsf m,w,\Upsilon(w),q(\abs w+T(w)))$.
+\end{lemma}
+\begin{proof}
+This is the classical simulation of several tapes on one tape with several tracks, with quadratic
+overhead \cite[Theorem~6]{hartmanis1965computational}. A step that writes and moves is split into two steps, the decision is recorded in the
+halting state, and for functions the simulation ends by erasing the work tracks, copying the output
+to the beginning of the tape in the input alphabet and returning the head to its first symbol.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:algorithm}]
+Let $P_0$ be as in \cref{lem:solve-time}, $a$ as in \cref{lem:scale} for $P_0$, and
+$P_1(x)=P_0(x+8(x+3)^2)$. For every $w$, with $n=\abs w$ and $\sigma=\sigma_d(\kappa(w))$,
+\cref{lem:solve-time,lem:scale-word,lem:scale} bound the running time of $\mathrm{SOLVE}_d$ by
+$T(w)\le P_0\bigl(2^{\sigma}(n+8(n+3)^2)\bigr)\le2^{a\sigma}P_1(n)$. Let $\mathsf m$ and $q$ be given by
+\cref{lem:simulation} for $\mathrm{SOLVE}_d$, which decides $L_d$ by \cref{lem:solve-correct}, and let
+$a'$ be as in \cref{lem:scale} for $q$. Then $\mathsf m$ halts on $w$ with the correct answer within
+\[
+q\bigl(n+2^{a\sigma}P_1(n)\bigr)\le q\bigl(2^{a\sigma}(n+P_1(n))\bigr)\le2^{aa'\sigma}\,q\bigl(n+P_1(n)\bigr)
+\]
+steps. Since $\sigma=(C_d+d+1)(\kappa(w)+1)^{e_d}$, the theorem holds with $c=aa'(C_d+d+1)$ and
+$P(x)=q(x+P_1(x))$.
+\end{proof}
+
+\subsection{Two blocks}\label{sec:two-time}
+
+For $d\ge2$ and $k\in\N$ let $\sigma'_d(k)=(d+1)(k+1)^{d-1}$, and for an instance $p=(\tau,F)$ with
+$N=\abs\tau$ let $s'_d(p)=\sigma'_d(k(p))+2\blen(N)+1$.
+
+\begin{lemma}\label{lem:sufficient-two}
+Let $d\ge2$ and $b\le k$. Then $R_d(b)\le\sigma'_d(k)$ and $k\le\sigma'_d(k)$. Moreover $s'_d(p)\ge1$
+and $2^{\sigma'_d(k(p))}N<2^{s'_d(p)}$.
+\end{lemma}
+% Lean: twoStrength, twoStrength_le, depth_enough (B0022/Game.lean)
+\begin{proof}
+By \cref{cor:radius-order}, $R_d(b)\le d(b+1)^{d-1}\le\sigma'_d(k)$, and $k<k+1\le(k+1)^{d-1}$ because
+$d\ge2$. The last claim follows from $N<2^{\blen(N)}$.
+\end{proof}
+
+\begin{lemma}[one round]\label{lem:complete-two}
+Let $d\ge2$ and let $p=(\tau,F)$ be an instance that is legal for width $d$ and has only the tags
+$\mathtt Y$ and $\mathtt X$. Then $\Misses(\mathcal L_{s'_d(p)},p)$ holds if and only if
+$\forall Y_\tau\exists X_\tau\colon F$ is false.
+\end{lemma}
+% Lean: misses_iff, tail_step, reply, ordinary (B0022/Game.lean)
+\begin{proof}
+Write $N=\abs\tau$, $k=k(p)=\abs{X_\tau}$ and $\mathcal S=\mathcal L_{s'_d(p)}$. By
+\cref{lem:sufficient-two,lem:realize}, $\mathcal S$ is $(N,\sigma'_d(k))$-universal, hence
+$(N,R_d(\abs{X_\tau}))$-universal and $(N,\abs{X_\tau})$-universal. As $U_\tau$ and $V_\tau$ are empty,
+the overrides on them change nothing, and since $\mathcal S$ is not empty, $\Misses(\mathcal S,p)$ says
+that some $\eta\in\mathcal S$ has $\ov{\ov{\mathbf0}{Y_\tau}\eta}{X_\tau}\xi\not\models F$ for every
+$\xi\in\mathcal S$. By \cref{lem:reply}, the quantifier over $\xi$ may range over all assignments.
+By \cref{lem:inner-rows}, applied with the blocks $Y_\tau$ and $X_\tau$ in the roles of $U$ and $V$,
+the quantifier over $\eta$ may range over all assignments. The resulting statement says that
+$\forall Y_\tau\exists X_\tau\colon F$ is false.
+\end{proof}
+
+\begin{definition}[algorithm $\mathrm{SOLVE}'_d$]\label{def:solve-two}
+The algorithm $\mathrm{SOLVE}'_d$ is $\mathrm{SOLVE}_d$ with two changes: step~2 also rejects instances
+with a tag $\mathtt U$ or $\mathtt V$, and step~3 uses $\sigma=\sigma'_d(k)$.
+\end{definition}
+% Lean: twoJudge, twoBlocks, spread, solve, machine, accepts_iff (B0022/Game.lean, B0022/Driver.lean)
+
+\begin{proof}[Proof of \cref{thm:twoblock-time}]
+By \cref{lem:complete-two} and the argument of \cref{lem:solve-correct}, $\mathrm{SOLVE}'_d$ accepts
+exactly the codes described in the theorem. The running time is bounded as in
+\cref{lem:solve-time,lem:scale-word}, with $\sigma'_d$ in place of $\sigma_d$, and the proof of
+\cref{thm:algorithm} then gives a single-tape machine with running time
+$2^{aa'\sigma'_d(\kappa(w))}q(n+P_1(n))$. As $\sigma'_d(\kappa(w))=(d+1)(\kappa(w)+1)^{d-1}$, the theorem
+holds with $c=aa'(d+1)$.
+\end{proof}
+
+\subsection{Bounded rounds}\label{sec:rounds-time}
+
+For a prefix $P$ of at most $t$ rounds with $\abs{\exb(P)}\le k$, a clause set $K$ of width at most
+$d$ and a set $\mathcal S$ of assignments, let $\Fal_P^{\mathcal S}(K)$ be defined as $\Fal_P(K)$ in
+\cref{def:prefix}, but with $\beta$ and $\gamma$ ranging over $\mathcal S$.
+
+\begin{lemma}[restricted moves]\label{lem:lose-on}
+Let $\sigma\ge d\,B_t(k,d)$ and $\sigma\ge k$, let all blocks of $P$ lie in $[N]$, and let $\mathcal S$
+be $(N,\sigma)$-universal. Then $\Fal_P^{\mathcal S}(K)=\Fal_P(K)$.
+\end{lemma}
+% Lean: Alternation.LoseOn, Alternation.lose_on_iff, Alternation.bound_mono (B0022/Prefix.lean)
+\begin{proof}
+Induction on $\abs P$, the case $P=\eps$ being trivial. Let $P=(U,E)P'$. If
+$\alpha\in\Fal^{\mathcal S}_P(K)$ with witness $\beta\in\mathcal S$, let $\gamma$ be any assignment.
+Universality gives $\gamma'\in\mathcal S$ that agrees with $\gamma$ on $E$, because
+$\abs E\le k\le\sigma$, and then $\ov{\ov\alpha U\beta}E{\gamma'}=\ov{\ov\alpha U\beta}E\gamma$, so the
+induction hypothesis gives $\alpha\in\Fal_P(K)$. Conversely, let $\beta$ witness
+$\alpha\in\Fal_P(K)$. \Cref{thm:cores}(b) gives $I\subseteq U$ with
+$\abs I\le d\,B_{\abs{P'}+1}(k,d)\le d\,B_t(k,d)\le\sigma$, as $B_s(k,d)$ is nondecreasing in $s$, such that
+every $\beta'\in\Cube(\beta,I)$ wins against every reply. Universality gives such a $\beta'$ in
+$\mathcal S$, and the induction hypothesis turns the replies of $\mathcal S$ into all replies.
+\end{proof}
+
+\begin{lemma}\label{lem:bound-le}
+Let $C(d,0)=1$ and $C(d,t+1)=(2+2d\,C(d,t))^d$. For $d\ge1$ and all $k,t$,
+$B_t(k,d)\le C(d,t)\,(k+1)^{d^t}$.
+\end{lemma}
+% Lean: Alternation.growth, Alternation.bound_le (B0022/Prefix.lean)
+\begin{proof}
+Induction on $t$. With $k+1\le(k+1)^{d^t}$ and the induction hypothesis,
+$2(k+dB_t(k,d))+1\le(2+2dC(d,t))(k+1)^{d^t}$, and raising to the power $d$ gives the claim.
+\end{proof}
+
+For a round instance $p$ legal for $d$ and $t$, with $k$ odd tags below $2t$ and $N$ tags, let
+$\sigma^\circ(p)=d\,B_t(k,d)+k$ and $s^\circ(p)=\sigma^\circ(p)+2\blen(N)+1$.
+
+\begin{definition}[algorithm $\mathrm{SOLVE}^\circ_{d,t}$]\label{def:solve-rounds}
+On input $w$, decode $w$ as a round instance $p=(\tau,F)$ and reject if this fails or if $p$ is not
+legal for $d$ and $t$. Compute $s=s^\circ(p)$ and the list $\mathcal Z$ of seeds in $\Bo^s\times\Bo^s$.
+Evaluate the $2t$ quantifiers $\exists z_1\forall z'_1\cdots\exists z_t\forall z'_t$ over $\mathcal Z$ by
+nested loops, where the leaf value is $1$ if $F$ is falsified by the assignment that takes at
+$i<N$ the value $\varsigma_{z_{j+1}}(i)$ if $\tau_i=2j$ and $\varsigma_{z'_{j+1}}(i)$ if $\tau_i=2j+1$.
+Accept if and only if the evaluated statement is false.
+\end{definition}
+% Lean: Alternation.verdict, Alternation.admits, Alternation.reach, Alternation.sweep, Alternation.accepts_iff, Alternation.sweep_lose (B0022/Alternation.lean, B0022/Sweep.lean)
+
+\begin{proof}[Proof of \cref{thm:rounds}]
+For a legal round instance the blocks of $P=(U_1,E_1)\cdots(U_t,E_t)$ are disjoint and lie in $[N]$,
+$\abs{\exb(P)}\le k$, and the evaluated statement says that $\mathbf 0\in\Fal_P^{\mathcal L_s}(\Cl(F))$.
+As in \cref{lem:sufficient}, $2^{\sigma^\circ(p)}N<2^{s}$, so $\mathcal L_s$ is
+$(N,\sigma^\circ(p))$-universal by \cref{lem:realize}, and \cref{lem:lose-on} shows that
+$\mathrm{SOLVE}^\circ_{d,t}$ accepts exactly the codes described in the theorem. The running time is
+bounded as in \cref{lem:solve-time,lem:scale-word}, with $2t$ nested loops in place of four and
+$\sigma^\circ$ in place of $\sigma_d$; here $\sigma^\circ(p)$ is computed in time polynomial in the
+input length, because $B_t(k,d)$ is a fixed polynomial in $k$ for fixed $d$ and $t$. The proof of
+\cref{thm:algorithm} then gives a single-tape machine with running time
+$2^{aa'\sigma^\circ}q(n+P_1(n))$ for some $a,a'$ and polynomials $q,P_1$. By \cref{lem:bound-le},
+$\sigma^\circ(p)\le(d\,C(d,t)+1)(\kappa_\circ(w)+1)^{d^t}$, and the theorem holds with
+$c=aa'(d\,C(d,t)+1)$.
+\end{proof}

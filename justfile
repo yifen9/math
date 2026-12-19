@@ -13,6 +13,6 @@ clean paper:
 all:
     for p in papers/P*; do just build "$(basename "$p")"; done
 
-lean paper:
-    python3 -I tools/leanfetch.py papers/{{paper}}/lean
-    cd papers/{{paper}}/lean && lake exe cache get && lake build
+lean paper dir="lean":
+    python3 -I tools/leanfetch.py papers/{{paper}}/{{dir}}
+    cd papers/{{paper}}/{{dir}} && lake exe cache get && lake build

@@ -1,0 +1,151 @@
+Fix $d\ge3$, and put $h=d-2\ge1$ and $e=(h+1)h+1=e_d$. Recall $\psi(h)=7h^2+8h+5$ and
+$A_d=(2\psi(d-2))^{e_d}$.
+
+\begin{lemma}[side length]\label{lem:side}
+For $M\ge1$ let $m_M=1+\max\{j\le M:j^e<M\}$. Then $m_M\ge1$, $M\le m_M^{\,e}$ and
+$m_M^{\,e}\le2^eM$.
+\end{lemma}
+% Lean: Wide.side, Wide.side_pos, Wide.capacity, Wide.padding (B0013/WideReduction.lean)
+\begin{proof}
+The set contains $0$. Let $l=m_M-1$, so $l^e<M$. If $m_M^e<M$, then $m_M\le m_M^e<M$ and $j=m_M$ would be
+admissible, so $m_M\le l$, which is false. Hence $M\le m_M^e$. If $l=0$ then $m_M^e=1\le2^eM$, and
+otherwise $m_M\le2l$ and $m_M^e\le2^el^e<2^eM$.
+\end{proof}
+
+\begin{definition}[negated payload]\label{def:negate}
+Let $\Phi$ be a 3-CNF source with $n$ variables and $M\ge1$ clauses, and let $m=m_M$. Fix a
+bijection $\mathrm{ix}\colon\Keys\to[m^e]$ and define the \emph{clause index}
+$\chi(\lambda)=\mathrm{ix}(\lambda)\bmod M$, which maps onto $[M]$ because $M\le m^e$. The \emph{negated payload}
+is $\omega_\Phi(\lambda,\ell)=\bigl(\Phi(\chi(\lambda),\ell)_1,\ 1-\Phi(\chi(\lambda),\ell)_2\bigr)$.
+\end{definition}
+% Lean: Wide.index, Wide.onto, Wide.negate (B0013/WideReduction.lean)
+
+\begin{lemma}[negation]\label{lem:negation}
+$\DNF_{\omega_\Phi}(y)$ holds for every $y\colon[n]\to\Bo$ if and only if $\Phi$ is unsatisfiable.
+\end{lemma}
+% Lean: Wide.negation (B0013/WideReduction.lean)
+\begin{proof}
+For fixed $y$, $\DNF_{\omega_\Phi}(y)$ says that some key $\lambda$ has $y$ falsifying all three
+literals of clause $\chi(\lambda)$. As $\chi$ maps onto $[M]$, this says that $y$ falsifies some clause
+of $\Phi$.
+\end{proof}
+
+\begin{definition}[the instance]\label{def:instance}
+Let $f_\Phi=f_{\omega_\Phi}$ be the numbered gadget of \cref{sec:gadget} with parameters $(h,m,n)$,
+let $N_\Phi=\nv(h,m,n)$, and let $\tau^\Phi$ be the list of length $N_\Phi$ whose $i$-th tag is
+$\mathtt Y,\mathtt X,\mathtt U$ or $\mathtt V$ according as $\nu^{-1}(i)$ lies in $\Inp,\Ch,\Tb$ or
+$\Pf$. Put $p_\Phi=(\tau^\Phi,f_\Phi)$.
+\end{definition}
+% Lean: Wide.colour, Wide.labels, Wide.packet (B0013/WidePacket.lean)
+
+\begin{lemma}[properties of the instance]\label{lem:instance}
+$\Legal_d(p_\Phi)$ holds, $\GT(p_\Phi)$ holds if and only if $\Phi$ is unsatisfiable,
+$k(p_\Phi)=\cost(h,m)$, and $k(p_\Phi)^{e}\le A_d\,M$.
+\end{lemma}
+% Lean: Wide.valid, Wide.heads, Wide.tails, Wide.packet_budget, exponent_cost (B0013/WidePacket.lean, B0013/WideBits.lean)
+\begin{proof}
+The blocks of $\tau^\Phi$ are the sets $Y,X,U,V$ of \cref{lem:bridge}, which gives width at most
+$h+2=d$ and indices below $N_\Phi$, and shows that $\GT(p_\Phi)$ holds if and only if
+$\DNF_{\omega_\Phi}(y)$ for every $y$, which is the unsatisfiability of $\Phi$ by
+\cref{lem:negation}. Next $k(p_\Phi)=\abs X+\abs V=\cost(h,m)\le\psi(h)m$ by \cref{lem:gadget-count},
+so \cref{lem:side} gives $k(p_\Phi)^e\le\psi(h)^e2^eM=A_dM$.
+\end{proof}
+
+\begin{lemma}[size of the instance]\label{lem:reduction-size}
+Let $S_h=(\psi(h)+h+3)2^e+1$ and $\bar N=S_h(n+M)$. Then $N_\Phi\le\bar N$, $f_\Phi$ has at most $\bar N$
+clauses, and $\abs{\enc{p_\Phi}}\le Q(n+M)$ for
+$Q(x)=3S_hx+2+S_hx\,(2+d(2S_hx+3))$.
+\end{lemma}
+% Lean: Wide.dimension, Wide.clause_bits, Wide.formula_bits, Wide.packet_bits, Wide.scale, Wide.charge, Raw.bit_length (B0013/WideBits.lean, B0013/Raw.lean)
+\begin{proof}
+By \cref{lem:gadget-count} and $m^e\le2^eM$, both $N_\Phi=n+\cost(h,m)+hm^{h+1}$ and
+$\price(h,m)$ are at most $n+(\psi(h)+h+3)2^eM\le\bar N$. For a literal $(i,b)$ with $i<N$ we have
+$\blen(i)\le N$, so $\abs{\enc{(i,b)}}\le2N+2$. Hence a clause with indices below $N$ has a code of
+length at most $1+\abs C(2N+3)$, and a CNF formula $G$ of width at most $d$ with indices below $N$ has
+$\abs{\enc G}\le1+\abs G\,(2+d(2N+3))$. With $\abs{\enc\tau}=3\abs\tau+1$ we get
+$\abs{\enc{p_\Phi}}\le3\bar N+1+1+\bar N(2+d(2\bar N+3))=Q(n+M)$.
+\end{proof}
+
+\begin{definition}[algorithm $\mathrm{RED}_d$]\label{def:red}
+On input $\enc\Phi$, decode $n$, $M$ and $\Phi$ (\cref{lem:codes}) and compute $m=m_M$ by testing
+$j=0,1,\dots,M$. Output $\enc{\tau^\Phi}$ by listing, for $i<N_\Phi$, the tag of the interval
+containing $i$. Then output the clauses of $G_{\omega_\Phi}$ in the order of \cref{def:gadget}, with
+each variable replaced by its number under $\nu$. For the clauses (D), compute $\mathrm{ix}(\lambda)\bmod M$
+and look up the corresponding clause of $\Phi$.
+\end{definition}
+% Lean: Wide.Uniform.implementation, emitProgram (B0013/UniformCompiler.lean, B0013/UniformData.lean)
+
+\begin{lemma}[the reduction is polynomial]\label{lem:red-time}
+There is a polynomial $P_2$, depending on $d$, such that $\mathrm{RED}_d$ outputs $\enc{p_\Phi}$ on
+input $\enc\Phi$ within $P_2(\abs{\enc\Phi})$ steps of a multi-tape Turing machine.
+\end{lemma}
+\begin{proof}
+We have $n+M\le\abs{\enc\Phi}$. All numbers involved, $m\le M$, $m^e\le2^eM$ and the variable numbers
+below $N_\Phi\le\bar N$, are bounded by a polynomial in $n+M$, and each variable is numbered by
+mixed-radix arithmetic on such numbers. The output has length at most $Q(n+M)$ by
+\cref{lem:reduction-size}, and each output clause or tag is produced in time polynomial in $n+M$.
+\end{proof}
+
+\begin{lemma}[composition of machines]\label{lem:compose}
+Let $\mathsf m_1,\mathsf m_2$ be \texttt{TM0} machines. There is a \texttt{TM0} machine $\mathsf m$ such
+that $\Outputs(\mathsf m_1,x,y,T_1)$ and $\Halts(\mathsf m_2,y,b,T_2)$ imply $\Halts(\mathsf
+m,x,b,T_1+1+T_2)$, and the machine $\bar{\mathsf m}$ obtained from $\mathsf m$ by replacing the answer
+map $q\mapsto\mathrm{ans}(q)$ with $q\mapsto1-\mathrm{ans}(q)$ halts with answer $1-b$ in the same
+number of steps.
+\end{lemma}
+% Lean: SingleTape.Handoff.join, SingleTape.compose (B0013/TapeHandoff.lean)
+\begin{proof}
+Let $\mathsf m_j$ have alphabet $\Gamma_j$ with blank $\square_j$ and input map $\iota_j$. Let
+$\mu_{12}\colon\Gamma_1\to\Gamma_2$ map $\iota_1(b)$ to $\iota_2(b)$ and every other symbol to
+$\square_2$, and define $\mu_{21}$ symmetrically. Since input symbols are not blank, blanks go to
+blanks. The machine $\mathsf m$ has alphabet $\Gamma_1\times\Gamma_2$ with blank $(\square_1,\square_2)$,
+input map $b\mapsto(\iota_1b,\iota_2b)$, the disjoint union of the two state sets with the initial
+state of $\mathsf m_1$, and the answer map of $\mathsf m_2$. In a state of $\mathsf m_1$ scanning
+$(a_1,a_2)$, $\mathsf m$ moves as $\mathsf m_1$ does on $a_1$, writes $(a_1',\mu_{12}(a_1'))$ when
+$\mathsf m_1$ writes $a_1'$, and enters the initial state of $\mathsf m_2$, rewriting $(a_1,a_2)$, when
+$\mathsf m_1$ halts. In a state of $\mathsf m_2$ it follows $\mathsf m_2$ on the second components,
+writing $(\mu_{21}(a_2'),a_2')$ when $\mathsf m_2$ writes $a_2'$. During the first phase every cell
+holds a pair $(a,\mu_{12}(a))$, and the first components evolve as $\mathsf m_1$ on $x$. When
+$\mathsf m_1$ halts with tape $\iota_1(y)$ and the head on its first symbol, the second components form
+the initial tape of $\mathsf m_2$ on $y$ (by the definition of $\Outputs$ every other cell holds
+$\square_1$, which $\mu_{12}$ maps to $\square_2$), and after one more step $\mathsf m_2$ is simulated step by
+step. States of $\mathsf m_1$ never halt in $\mathsf m$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:reduction}]
+(1) Let $\mathsf m$ and $q$ be given by \cref{lem:simulation} for $\mathrm{RED}_d$, made to halt on every
+word by aborting on words that are not of the form $\enc\Phi$ with $M\ge1$. By \cref{lem:red-time}
+it outputs $\enc{p_\Phi}$ on $\enc\Phi$ within $q(x+P_2(x))$ steps, where $x=\abs{\enc\Phi}$. Take
+$P(x)=q(x+P_2(x))$, $Q$ as in \cref{lem:reduction-size} and $p=p_\Phi$. Then
+\cref{lem:instance,lem:reduction-size} give the remaining properties.
+
+(2) Let $\mathsf m_{\mathrm R},P,Q$ be as in (1), let $\mathsf m_{\mathrm S},S$ be the assumed solver,
+and let $\mathsf m'$ be the negated composition $\bar{\mathsf m}$ of $\mathsf m_{\mathrm R}$ and
+$\mathsf m_{\mathrm S}$ from \cref{lem:compose}. Let $1\le M\le cn$ and let $\Phi$ have $n$ variables
+and $M$ clauses, with instance $p=p_\Phi$. By the bound for codes of formulas in the proof of
+\cref{lem:reduction-size}, $\abs{\enc\Phi}\le2n+2+M(2+3(2n+3))\le P_{\mathrm{src}}(n)$ for
+$P_{\mathrm{src}}(n)=2n+2+cn(2+3(2n+3))$. The solver halts on $\enc p$ with an answer $b$ that is $1$
+if and only if $\GT(p)$, that is, if and only if $\Phi$ is unsatisfiable, within
+$2^{g(k(p)^{e})}S(\abs{\enc p})$ steps. As $k(p)^e\le A_dM\le A_dcn$ and $g$ is nondecreasing,
+$g(k(p)^e)\le g(A_dcn)$, and $\abs{\enc p}\le Q(n+cn)$. By \cref{lem:compose}, $\mathsf m'$ halts on
+$\enc\Phi$ with answer $1-b$, which is $1$ if and only if $\Phi$ is satisfiable, within
+\[
+P(P_{\mathrm{src}}(n))+1+2^{g(A_dcn)}S(Q(n+cn))\le2^{g(A_dcn)}\bigl(P(P_{\mathrm{src}}(n))+1+S(Q(n+cn))\bigr)
+\]
+steps, and we take $P'(x)=P(P_{\mathrm{src}}(x))+1+S(Q(x+cx))$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:eth}]
+Let $c$ be the constant of Hypothesis (S), and suppose that a single-tape machine $\mathsf m$ and a
+polynomial $P$ decide $L_d$ within $2^{\rho(\kappa(w))}P(\abs w)$ steps, where $\rho(k)=o(k^e)$. Let
+$g(x)=\max\{\rho(k):k\le x,\ k^{e}\le x\}$ be the nondecreasing envelope of $\rho$. Since $e\ge1$,
+$\rho(k)\le g(k^e)$ for every $k$. Moreover $g(x)=o(x)$: for positive $\varepsilon\in\N$ take $K$ with
+$\varepsilon\rho(k)\le k^e$ for $k\ge K$; then $\varepsilon\rho(k)\le x$ for every $k\ge K$ with
+$k^e\le x$, and $\varepsilon\rho(k)\le x$ for $k<K$ as soon as $x\ge\varepsilon\sum_{j<K}\rho(j)$.
+For an instance $p$ that is legal for width $d$, $\kappa(\enc p)=k(p)$ and $\enc p\in L_d$ holds if and
+only if the formula of $p$ is true, because codes are injective (\cref{lem:codes}). So $\mathsf m$
+decides the truth of every such $p$ within $2^{g(k(p)^e)}P(\abs{\enc p})$ steps, and
+\cref{thm:reduction}(2) yields a single-tape machine that decides the satisfiability of every 3-CNF
+formula with $n$ variables and $1\le M\le cn$ clauses within $2^{g(A_dcn)}P'(n)$ steps. The function
+$n\mapsto g(A_dcn)$ is $o(n)$, because $g$ is. This contradicts Hypothesis (S).
+\end{proof}

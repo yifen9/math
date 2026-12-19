@@ -1,0 +1,111 @@
+Throughout, $\N=\{0,1,2,\dots\}$, $\Bo=\{0,1\}$ with $1$ meaning true, and $[n]=\{0,1,\dots,n-1\}$.
+For $a,b\in\N$ we write $a\monus b=\max(a-b,0)$ for truncated subtraction, and $[\varphi]\in\Bo$
+is the truth value of a statement $\varphi$. A polynomial is an element of $\N[X]$, and such
+polynomials are monotone on $\N$.
+
+\begin{definition}[assignments, literals, clauses, formulas]\label{def:basic}
+Variables are natural numbers. An \emph{assignment} is a total map $\alpha\colon\N\to\Bo$. A
+\emph{literal} is a pair $\ell=(i,s)\in\N\times\Bo$ with \emph{variable} $\vr(\ell)=i$, and the
+assignment $\alpha$ \emph{satisfies} $\ell$ if $\alpha(i)=s$. Thus $(i,1)$ is the positive literal
+$x_i$ and $(i,0)$ the negative literal $\neg x_i$, and the \emph{complement} of $(i,s)$ is
+$(i,1-s)$. A \emph{clause} is a finite sequence $C=(\ell_1,\dots,\ell_r)$ of literals. Its
+\emph{length} is $\abs C=r$, repetitions counted, $\lit(C)=\{\ell_1,\dots,\ell_r\}$ is its set of
+literals and $\vars(C)=\{\vr(\ell):\ell\in\lit(C)\}$. An assignment satisfies $C$ if it satisfies
+some literal of $C$, and otherwise \emph{falsifies} $C$. The empty clause is falsified by every
+assignment. A clause is \emph{tautology-free} if $\lit(C)$ contains no literal together with its
+complement. A \emph{CNF formula} is a finite sequence $F=(C_1,\dots,C_m)$ of clauses, with set of
+clauses $\Cl(F)=\{C_1,\dots,C_m\}$ and $\vars(F)=\bigcup_j\vars(C_j)$. An assignment satisfies $F$,
+written $\alpha\models F$, if it satisfies every $C_j$. A \emph{clause set} is a finite set $K$ of
+clauses, with $\vars(K)=\bigcup_{C\in K}\vars(C)$. A formula or clause set has \emph{width at most
+$d$} if every clause in it has length at most $d$, and a formula has \emph{indices below $N$} if
+$\vars(F)\subseteq[N]$.
+\end{definition}
+% Lean: Literal, CNF, Assignment, eval, Width, Holds, ClauseSet, vars, Miss (B0013/Statements/Basic.lean)
+
+Satisfaction of $F$ depends only on $\Cl(F)$. The order of the clauses matters only for the kernel
+of \cref{def:kernel} and for the codes of \cref{sec:algorithm}.
+
+\begin{definition}[overriding, subcubes]\label{def:override}
+For assignments $\alpha,\beta$ and a set $S\subseteq\N$, the assignment $\ov{\alpha}{S}{\beta}$ takes
+the value $\beta(i)$ for $i\in S$ and $\alpha(i)$ for $i\notin S$. Repeated overrides are read from
+left to right. Two assignments \emph{agree on} $S$ if they coincide at every $i\in S$, and
+\emph{agree off} $S$ if they coincide at every $i\notin S$. For a finite set $I\subseteq\N$, the
+\emph{subcube of $\alpha$ fixed by $I$} is $\Cube(\alpha,I)=\{\beta:\beta\text{ agrees with }\alpha
+\text{ on }I\}$.
+\end{definition}
+% Lean: put, step (B0013/Statements/Basic.lean)
+
+\begin{definition}[inner completions]\label{def:completion}
+Let $F$ be a CNF formula and $V\subseteq\N$ finite, the \emph{inner block}. The variables outside
+$V$ are \emph{outer}. An assignment $\alpha$ has a \emph{$V$-completion in $F$} if some assignment
+agrees with $\alpha$ off $V$ and satisfies $F$.
+\end{definition}
+% Lean: Completes (B0007/Statements/Basic.lean)
+
+The formula $\forall(\text{outer variables})\,\exists V\colon F$ is true exactly when every
+assignment has a $V$-completion in $F$.
+
+\begin{definition}[the radius]\label{def:radius}
+For $k,d\in\N$ let $R_d(k)=\sum_{j=0}^{d-1}(d-j)\binom{k}{j}$.
+\end{definition}
+% Lean: radius (B0007/Statements/Basic.lean)
+
+\begin{definition}[prefixes and their evaluation game]\label{def:prefix}
+A \emph{round} is a pair $(U,E)$ of finite subsets of $\N$, the \emph{universal block} $U$ and the
+\emph{existential block} $E$. A \emph{prefix} is a finite sequence
+$P=(U_1,E_1)(U_2,E_2)\cdots(U_t,E_t)$ of rounds. Its length is $\abs P=t$, $\eps$ is the empty prefix,
+and $(U,E)P$ is the prefix obtained by putting the round $(U,E)$ in front of $P$. We set
+\[
+\scope(P)=\bigcup_{i=1}^{t}(U_i\cup E_i),\qquad \exb(P)=\bigcup_{i=1}^{t}E_i .
+\]
+For a clause set $K$ define the set $\Fal_P(K)$ of assignments recursively by
+\begin{align*}
+\Fal_\eps(K)&=\{\alpha:\alpha\text{ falsifies some }C\in K\},\\
+\Fal_{(U,E)P}(K)&=\{\alpha:\exists\beta\ \forall\gamma\ \
+  \ov{\ov{\alpha}{U}{\beta}}{E}{\gamma}\in\Fal_P(K)\},
+\end{align*}
+where $\beta,\gamma$ range over all assignments. For $\alpha\in\Fal_P(K)$ we say that \emph{the QBF
+$P\colon K$ is false at $\alpha$}. An assignment that agrees with $\alpha$ off $\scope(P)$ is an
+\emph{$\alpha$-leaf of $P$}.
+\end{definition}
+% Lean: Block, scope, exist, Lose (B0012/Statements/Basic.lean)
+
+Read as a game, the universal player moves first on $U_1$ (the values of $\beta$ on $U_1$), the
+existential player replies on $E_1$, and so on. The universal player wins if the final assignment
+falsifies a clause of $K$. Variables outside $\scope(P)$ are free and keep their values under
+$\alpha$, and every final assignment of a play from $\alpha$ is an $\alpha$-leaf of $P$.
+
+\begin{remark}\label{rem:semantics}
+Blocks need not be disjoint, and a later move overrides an earlier one on common variables. When
+the $2t$ blocks of $P$ are pairwise disjoint, $\alpha\in\Fal_P(K)$ says exactly that the closed
+formula $\forall U_1\exists E_1\cdots\forall U_t\exists E_t\bigwedge K$, with the variables outside
+$\scope(P)$ fixed by $\alpha$, is false. A QBF in prenex form with a CNF matrix of width at most $d$
+is a \emph{$d$-QBF}. A prefix that starts with an existential block or ends with a universal block
+is covered by empty blocks. No result below assumes disjoint blocks unless this is stated.
+\end{remark}
+
+\begin{definition}[failed first moves]\label{def:fails}
+For finite sets $X,U,V\subseteq\N$ and a clause set $K$ let
+\[
+\Fails_{X,U,V}(K)=\{\alpha:\forall\xi\ \ \ov{\alpha}{X}{\xi}\in\Fal_{(U,V)}(K)\}.
+\]
+Thus $\alpha\in\Fails_{X,U,V}(K)$ says that every move $\xi$ on $X$ loses, that is, for each $\xi$ some
+$\beta$ makes $\ov{\ov{\ov{\alpha}{X}{\xi}}{U}{\beta}}{V}{\gamma}$ falsify a clause of $K$ for every
+$\gamma$. We then say that \emph{$\exists X\,\forall U\,\exists V\colon K$ is false at $\alpha$}.
+\end{definition}
+% Lean: remaining, Fails (B0013/Statements/Basic.lean)
+
+\begin{definition}[certificate budgets]\label{def:budget}
+Finite sets $Y,X,U,V$ are \emph{in block order} if $Y\cap(X\cup U\cup V)=\emptyset$,
+$X\cap(U\cup V)=\emptyset$ and $U\cap V=\emptyset$. For $d,k,s\in\N$ let $\Budget_d(k,s)$ be the
+statement: for every CNF formula $F$ of width at most $d$, all $Y,X,U,V$ in block order with
+$\vars(F)\subseteq Y\cup X\cup U\cup V$ and $\abs X+\abs V\le k$, and every
+$\alpha\in\Fails_{X,U,V}(\Cl(F))$, there is $I\subseteq Y$ with $\abs I\le s$ and
+$\Cube(\alpha,I)\subseteq\Fails_{X,U,V}(\Cl(F))$.
+\end{definition}
+% Lean: Ordered, Budget (B0013/Statements/Basic.lean)
+
+So $\Budget_d(k,s)$ says that in closed width-$d$ games $\forall Y\exists X\forall U\exists V\colon F$
+with at most $k$ existential variables, every losing first move of the universal player keeps
+losing on a subcube fixed by at most $s$ positions of $Y$, whatever $\abs Y$, $\abs U$ and the number
+of clauses. In block order $\abs{X\cup V}=\abs X+\abs V$.

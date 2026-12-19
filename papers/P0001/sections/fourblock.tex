@@ -1,0 +1,552 @@
+\subsection{Certificates for failed first moves}
+
+Throughout this subsection $X,U,V$ are finite sets, $W=X\cup U\cup V$, and $\Fails=\Fails_{X,U,V}$.
+Since $\ov{\ov\alpha\emptyset\beta}X\xi=\ov\alpha X\xi$, we have $\alpha\in\Fails(K)$ if and only if
+$\alpha\in\Fal_{(\emptyset,X)(U,V)}(K)$, a two-round prefix with $\exb=X\cup V$ and $\scope=W$.
+
+\begin{lemma}[obstruction for the last round]\label{lem:last-obstruction}
+Let $K$ have width at most $d$ and $\alpha\in\Fal_{(U,V)}(K)$. Then there is $R\subseteq K$ with
+$\alpha\in\Fal_{(U,V)}(R)$ and $\abs{\vars(R)\setminus V}\le R_d(\abs V)$.
+\end{lemma}
+% Lean: last_obstruction (B0012/Outer.lean, B0013/Outer.lean)
+\begin{proof}
+Let $\beta$ witness $\alpha\in\Fal_{(U,V)}(K)$ and $\alpha_0=\ov\alpha U\beta$, and regard $K$ as a CNF
+formula. Then $\alpha_0$ has no $V$-completion in $K$, since a completion $\delta$ would satisfy
+$\delta=\ov{\alpha_0}V\delta$. \Cref{lem:obstruction} gives a $(V,\alpha_0)$-obstruction $R$ for $K$,
+and \cref{lem:sharp} gives $\abs{\vars(R)\setminus V}\le R_d(\abs V)$. For every $\gamma$ the
+assignment $\delta=\ov{\alpha_0}V\gamma$ falsifies $\inn CV$ for some $C\in R$ by (O3), and its
+literals outside $V$ are falsified by $\alpha_0$ by (O2), hence by $\delta$. So $\beta$ witnesses
+$\alpha\in\Fal_{(U,V)}(R)$.
+\end{proof}
+
+\begin{definition}[critical sets]\label{def:critical}
+A clause set $K$ is \emph{critical} for $\alpha$ if $\alpha\in\Fails(K)$ and for every $c\in K$ there
+is $\xi_c$ with $\ov\alpha X{\xi_c}\notin\Fal_{(U,V)}(K\setminus\{c\})$.
+\end{definition}
+% Lean: Critical (B0012/Outer.lean, B0013/Outer.lean)
+
+\begin{lemma}\label{lem:dead}
+If $K$ is critical for $\alpha$ and $c\in K$, some assignment $z_c$ falsifies $c$ and agrees with
+$\alpha$ off $W$.
+\end{lemma}
+% Lean: Critical.dead (B0012/Outer.lean, B0013/Outer.lean)
+\begin{proof}
+Apply \cref{lem:witness} to $\ov\alpha X{\xi_c}\in\Fal_{(U,V)}(K)$. The leaf it provides agrees with
+$\ov\alpha X{\xi_c}$ off $U\cup V$, hence with $\alpha$ off $W$.
+\end{proof}
+
+\begin{lemma}\label{lem:touches}
+If $K$ is critical for $\alpha$ and $\abs K\ge2$, every $c\in K$ has a literal whose variable lies in
+$X\cup V$.
+\end{lemma}
+% Lean: Critical.touches (B0012/Outer.lean, B0013/Outer.lean)
+\begin{proof}
+Suppose $c\in K$ has no such literal, let $z=z_c$ and pick $c'\in K\setminus\{c\}$. We show
+$\ov\alpha X{\xi_{c'}}\in\Fal_{(U,V)}(K\setminus\{c'\})$ with the universal move $z$, contradicting
+criticality. Let $\gamma$ be arbitrary, $\delta=\ov{\ov{\ov\alpha X{\xi_{c'}}}Uz}V\gamma$ and
+$(i,s)\in\lit(c)$. Then $i\notin X\cup V$. If $i\in U$ then $\delta(i)=z(i)$, and otherwise
+$\delta(i)=\alpha(i)=z(i)$. So $\delta$ falsifies $c\in K\setminus\{c'\}$.
+\end{proof}
+
+For $k,b,d\in\N$ put
+\[
+\theta_d(k,b)=\bigl(1+2k\,(2(k+R_d(b))+1)^{d\monus2}\bigr)\,d.
+\]
+
+\begin{lemma}[barriers for critical sets]\label{lem:critical-barriers}
+Let $K$ be critical for $\alpha$, of width at most $d$, with $\abs{X\cup V}\le k$. There are sets
+$T_c$ of literals, for $c\in K$, with $\abs{T_c}\le2(k+R_d(\abs V))$, $T_c\cap\litW cW=\emptyset$, and
+$T_c\cap\litW{c'}W\neq\emptyset$ for all $c\neq c'$ in $K$.
+\end{lemma}
+% Lean: Critical.barriers (B0012/Outer.lean, B0013/Outer.lean)
+\begin{proof}
+For $c\in K$, \cref{lem:last-obstruction} gives $R_c\subseteq K$ with
+$\ov\alpha X{\xi_c}\in\Fal_{(U,V)}(R_c)$ and $\abs{\vars(R_c)\setminus V}\le R_d(\abs V)$. Apply
+\cref{lem:barrier} to the round $(\emptyset,X)$, the prefix $(U,V)$, the assignments
+$\alpha,\beta=\alpha,\gamma=\xi_c$, the sets $R_c\subseteq K$ and the clause $c$. Here
+$\alpha'=\ov\alpha X{\xi_c}$ and the set $W$ of that lemma is $X\cup U\cup V$. Condition (B1) holds by the
+choice of $R_c$ and $\xi_c$, and (B2) by \cref{lem:dead}. Let $T_c=\Theta$, built from
+$\Gamma_c=X\cup V\cup\vars(R_c)\subseteq(X\cup V)\cup(\vars(R_c)\setminus V)$. Then
+$\abs{T_c}\le2(k+R_d(\abs V))$, and the other two properties are the definition of $\Theta$ and the
+conclusion of \cref{lem:barrier}.
+\end{proof}
+
+Call $c\in K$ \emph{mixed} if $\vars(c)\not\subseteq W$, and let $\mathrm{Mix}(K)$ be the set of mixed clauses
+of $K$.
+
+\begin{lemma}[groups]\label{lem:group}
+Under the hypotheses of \cref{lem:critical-barriers}, for every literal $\ell$,
+\[
+\abs{\{c\in \mathrm{Mix}(K):\ell\in\litW cW\}}\le\bigl(2(k+R_d(\abs V))+1\bigr)^{d\monus2}.
+\]
+\end{lemma}
+% Lean: group_bound, mixed (B0012/Outer.lean, B0013/Outer.lean)
+\begin{proof}
+Let $J$ be the set on the left, and for $c\in J$ put $S_c=\litW cW\setminus\{\ell\}$ with $T_c$ from
+\cref{lem:critical-barriers}. As $c$ is mixed, $\abs{\litW cW}<\abs{\lit(c)}\le d$, and with
+$\ell\in\litW cW$ this gives $\abs{S_c}\le d-2$. Also $S_c\cap T_c=\emptyset$, and for $c\neq c'$ in
+$J$ an element $\tau\in T_c\cap\litW{c'}W$ differs from $\ell$, because $\ell\in\litW cW$ is not in
+$T_c$, so $\tau\in T_c\cap S_{c'}$. \Cref{lem:bunch} gives the bound.
+\end{proof}
+
+\begin{lemma}[outer pin count]\label{lem:pin-count}
+Under the hypotheses of \cref{lem:critical-barriers}, $\abs{\vars(K)\setminus W}\le\theta_d(k,\abs V)$.
+\end{lemma}
+% Lean: Critical.pin_count, outerRadius (B0012/Outer.lean, B0013/Outer.lean)
+\begin{proof}
+Let $G=(2(k+R_d(\abs V))+1)^{d\monus2}$. We first show $\abs{\mathrm{Mix}(K)}\le1+2kG$, which is clear if
+$\abs K\le1$. If $\abs K\ge2$, by \cref{lem:touches} each $c\in \mathrm{Mix}(K)$ has a literal in
+$\litW cW\cap((X\cup V)\times\Bo)$. This set of literals has at most $2k$ elements, and by
+\cref{lem:group} each of them lies in $\litW cW$ for at most $G$ mixed clauses $c$. Only mixed clauses
+have variables outside $W$, at most $d$ each, so $\abs{\vars(K)\setminus W}\le d\abs{\mathrm{Mix}(K)}\le
+\theta_d(k,\abs V)$.
+\end{proof}
+
+\begin{proposition}[outer certificates]\label{prop:outer-pins}
+Let $F$ have width at most $d$, $\abs{X\cup V}\le k$ and $\alpha\in\Fails(\Cl(F))$. Then there is
+$I\subseteq\vars(F)\setminus W$ with $\abs I\le\theta_d(k,\abs V)$ and
+$\Cube(\alpha,I)\subseteq\Fails(\Cl(F))$.
+\end{proposition}
+% Lean: outer_pins (B0012/Outer.lean, B0013/Outer.lean)
+\begin{proof}
+Choose $K\subseteq\Cl(F)$ of minimum cardinality with $\alpha\in\Fails(K)$. Then $K$ is critical for
+$\alpha$, for if some $c\in K$ had $\ov\alpha X\xi\in\Fal_{(U,V)}(K\setminus\{c\})$ for all $\xi$, then
+$\alpha\in\Fails(K\setminus\{c\})$. Let $I=\vars(K)\setminus W$, so $\abs I\le\theta_d(k,\abs V)$ by
+\cref{lem:pin-count}. For $\beta\in\Cube(\alpha,I)$ and every $\xi$, the assignments $\ov\alpha X\xi$
+and $\ov\beta X\xi$ agree on $\vars(K)\setminus(U\cup V)$, so $\ov\beta X\xi\in\Fal_{(U,V)}(K)$ by
+\cref{lem:outside} and $\ov\beta X\xi\in\Fal_{(U,V)}(\Cl(F))$ by \cref{cor:lift}.
+\end{proof}
+
+For $d\ge2$ let $e_d=1+(d-1)(d-2)$ and $C_d=\bigl(1+2(2d+3)^{d-2}\bigr)\,d$.
+
+\begin{lemma}[order estimate]\label{lem:outer-order}
+If $d\ge2$ and $b\le k$, then $\theta_d(k,b)\le C_d\,(k+1)^{e_d}$.
+\end{lemma}
+% Lean: outer_order (B0012/Cubic.lean, B0013/OuterOrder.lean)
+\begin{proof}
+Let $\Lambda=(k+1)^{d-1}\ge k+1$. By \cref{cor:radius-order}, $R_d(b)\le d(b+1)^{d-1}\le d\Lambda$, and
+as $2k+1<3\Lambda$ we get $2(k+R_d(b))+1\le(2d+3)\Lambda$. Using $1\le\Lambda^{d-2}(k+1)$ and $k\le k+1$,
+\[
+\theta_d(k,b)\le\bigl(\Lambda^{d-2}(k+1)+2(k+1)(2d+3)^{d-2}\Lambda^{d-2}\bigr)d
+=C_d\,(k+1)\Lambda^{d-2}=C_d\,(k+1)^{e_d}. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[certificates without block order]\label{prop:outer-cert}
+Let $d\ge2$, let $F$ be a CNF formula of width at most $d$, let $X,U,V\subseteq\N$ be finite with
+$\abs{X\cup V}\le k$, and let $\alpha\in\Fails_{X,U,V}(\Cl(F))$. Then there is
+$I\subseteq\vars(F)\setminus(X\cup U\cup V)$ with $\abs{I}\le C_d\,(k+1)^{e_d}$ and
+$\Cube(\alpha,I)\subseteq\Fails_{X,U,V}(\Cl(F))$.
+\end{proposition}
+% Lean: prop_outer_cert, FailedMoves, R0039, outer_certificates (P0001/Theorems.lean, B0012/Statements/Basic.lean, B0012/Verify.lean, B0012/Cubic.lean)
+\begin{proof}
+Combine \cref{prop:outer-pins} with \cref{lem:outer-order} for $b=\abs V\le k$.
+\end{proof}
+
+\begin{lemma}[ceiling]\label{lem:ceiling}
+For all $d\ge3$ and $k\in\N$, $\Budget_d\bigl(k,C_d(k+1)^{e_d}\bigr)$ holds.
+\end{lemma}
+% Lean: Wide.ceiling (B0013/WideSharp.lean)
+\begin{proof}
+Let $F,Y,X,U,V,\alpha$ be as in \cref{def:budget}. As $\abs{X\cup V}\le\abs X+\abs V\le k$,
+\cref{prop:outer-cert} gives $I\subseteq\vars(F)\setminus(X\cup U\cup V)$ with the required
+properties, and $I\subseteq Y$ because $\vars(F)\subseteq Y\cup X\cup U\cup V$.
+\end{proof}
+
+\subsection{Ladders}
+
+Ladders are the OR chains of Calabro, Impagliazzo and Paturi \cite[Lemma~3]{calabro2013exact}, and
+the pointer gadget extends the block addressing of \cite{calabro2013exact} and
+\cite[Theorem~2]{grigorjew2026dqbf} by a universal table move.
+
+For $m\in\N$ let $\mathcal T_m=\{p_0,\dots,p_{m-1}\}\sqcup\{c_0,\dots,c_m\}$, the \emph{track}, whose
+elements are \emph{items} and \emph{rungs}. For $z\colon\mathcal T_m\to\Bo$ let $\lad(z)$ mean that
+$z(c_m)=0$ and, for all $a<m$, $z(c_a)=0$ or $z(p_a)=1$ or $z(c_{a+1})=1$. Let $\sel(z)$ mean
+$z(c_0)=1$ and $\lad(z)$. For $g<m$ the \emph{pointer} $\pi_g\colon\mathcal T_m\to\Bo$ is given by
+$\pi_g(p_a)=[a=g]$ and $\pi_g(c_a)=[a\le g]$.
+
+\begin{lemma}[ladders and pointers]\label{lem:ladder}
+\leavevmode
+\begin{enumerate}
+\item If $\sel(z)$, then $z(p_a)=1$ for some $a<m$.
+\item For $g<m$, $\sel(\pi_g)$ holds, and the all-zero map satisfies $\lad$.
+\end{enumerate}
+\end{lemma}
+% Lean: Address.chain, Address.select, Address.reach, Address.point, Address.chosen, Address.has_point (B0012/AddressTiny.lean, B0012/AddressGame.lean, B0013/Address.lean)
+\begin{proof}
+(1) If no item is true, induction gives $z(c_a)=1$ for all $a\le m$, contradicting $z(c_m)=0$.
+(2) $\pi_g(c_0)=1$ and $\pi_g(c_m)=0$ since $g<m$. Let $a<m$. If $a>g$ then $\pi_g(c_a)=0$, if $a=g$
+then $\pi_g(p_a)=1$, and if $a<g$ then $\pi_g(c_{a+1})=1$. The zero map satisfies the first
+disjunct of every ladder condition.
+\end{proof}
+
+\subsection{The pointer gadget}\label{sec:gadget}
+
+Fix $h\ge1$ and $m,n\in\N$, and let $e=(h+1)h+1$, so that $e=e_{h+2}$. Put
+\[
+\Cell=[m]^{[h+1]},\qquad \Keys=[m]\times\Cell^{[h]},\qquad \abs{\Keys}=m\cdot m^{(h+1)h}=m^{e}.
+\]
+A key $(g,\zeta)$ consists of a \emph{group} $g\in[m]$ and a \emph{pick} $\zeta$, which selects for
+each \emph{table} $t\in[h]$ a cell $\zeta(t)\in\Cell$. The set of \emph{digits} is
+$\Delta=\{\star\}\sqcup([h]\times[h+1])$, and we write $\slot(t,j)$ for the digit $(t,j)$. The
+variables of the gadget form four disjoint sets:
+\begin{itemize}
+\item inputs $\Inp=\{y_i:i\in[n]\}$;
+\item choice variables $\Ch=\{x_{\delta,\tau}:\delta\in\Delta,\ \tau\in\mathcal T_m\}$, with
+$\abs{\Ch}=(1+h(h+1))(2m+1)$;
+\item table variables $\Tb=\{u_{t,z}:t\in[h],\ z\in\Cell\}$, with $\abs{\Tb}=h\,m^{h+1}$;
+\item proof variables $\Pf=\{\dis_g:g\in[m]\}\cup\{\esc\}\cup\{\usev_t,\ \axv_{t,j},\ \dig_{t,j,\tau}:
+t\in[h],\,j\in[h+1],\,\tau\in\mathcal T_m\}$, with $\abs{\Pf}=(m+1)+h\bigl(1+(h+1)(2m+2)\bigr)$.
+\end{itemize}
+A \emph{payload} is a map $\omega\colon\Keys\times[3]\to[n]\times\Bo$. It describes the 3-DNF
+$\DNF_\omega(y)$, which holds if some key $\lambda$ has $y(\omega(\lambda,\ell)_1)=\omega(\lambda,\ell)_2$
+for all $\ell\in[3]$. For $(i,b)\in[n]\times\Bo$ let $\mathbf y_{(i,b)}$ be the literal $y_i$ if $b=1$
+and $\neg y_i$ if $b=0$.
+
+\begin{definition}[pointer gadget]\label{def:gadget}
+The CNF formula $G_\omega$ over $\Inp\cup\Ch\cup\Tb\cup\Pf$ consists of the following clauses, in this
+order.
+\begin{enumerate}[leftmargin=3em]
+\item[(S)] For each $\delta\in\Delta$: $(x_{\delta,c_0})$, $(\neg x_{\delta,c_m})$, and for $a<m$
+the clause $(\neg x_{\delta,c_a}\vee x_{\delta,p_a}\vee x_{\delta,c_{a+1}})$.
+\item[(G)] $(\neg\esc\vee\usev_0\vee\dots\vee\usev_{h-1})$, and for each $t\in[h]$ the following.
+ \begin{enumerate}[leftmargin=3em]
+ \item[(T1)] $(\neg\usev_t\vee\axv_{t,0}\vee\dots\vee\axv_{t,h})$.
+ \item[(W)] For each $j\in[h+1]$: $(\neg\usev_t\vee\dig_{t,j,c_0})$, $(\neg\dig_{t,j,c_m})$, for
+ $a<m$ the clause $(\neg\dig_{t,j,c_a}\vee\dig_{t,j,p_a}\vee\dig_{t,j,c_{a+1}})$, and for $a<m$ the
+ clause $(\neg\axv_{t,j}\vee\neg\dig_{t,j,p_a}\vee\neg x_{\slot(t,j),p_a})$.
+ \item[(T2)] For each $z\in\Cell$:
+ $(u_{t,z}\vee\neg\dig_{t,0,p_{z(0)}}\vee\dots\vee\neg\dig_{t,h,p_{z(h)}})$.
+ \end{enumerate}
+\item[(R)] For each $g\in[m]$: $(\neg x_{\star,p_g}\vee\neg\dis_g\vee\esc)$.
+\item[(D)] For each key $\lambda=(g,\zeta)$ and $\ell\in[3]$:
+$(\mathbf y_{\omega(\lambda,\ell)}\vee\dis_g\vee\neg u_{0,\zeta(0)}\vee\dots\vee\neg u_{h-1,\zeta(h-1)})$.
+\end{enumerate}
+\end{definition}
+% Lean: Wide.startRows, Wide.guardRows, Wide.tableRows, Wide.witnessRows, Wide.groupRows, Wide.dataRows, Wide.emit, Wide.Wire, Wide.Choice, Wide.Tables, Wide.Proof (B0013/WideEmit.lean, B0013/WideGame.lean)
+
+Write an assignment of the gadget variables as $(y,x,u,v)$ with $y\colon\Inp\to\Bo$ and so on, and
+write $x_\delta$ for the map $\tau\mapsto x_{\delta,\tau}$ on $\mathcal T_m$ and $v_{t,j}$ for
+$\tau\mapsto\dig_{t,j,\tau}$. Reading off the clauses, $(y,x,u,v)\models G_\omega$ holds if and only if
+\begin{enumerate}[leftmargin=3em]
+\item[(S)] $\sel(x_\delta)$ for every $\delta\in\Delta$;
+\item[(E0)] $\esc=0$ or $\usev_t=1$ for some $t$;
+\item[(E1)] for each $t$, $\usev_t=0$ or $\axv_{t,j}=1$ for some $j$;
+\item[(E2)] for each $t,j$, $\usev_t=0$ or $\dig_{t,j,c_0}=1$, and $\lad(v_{t,j})$;
+\item[(E3)] for each $t,j$ and $a<m$, $\axv_{t,j}=0$ or $\dig_{t,j,p_a}=0$ or $x_{\slot(t,j),p_a}=0$;
+\item[(E4)] for each $t$ and $z\in\Cell$, $u_{t,z}=1$ or $\dig_{t,j,p_{z(j)}}=0$ for some $j$;
+\item[(R)] for each $g$, $x_{\star,p_g}=0$ or $\dis_g=0$ or $\esc=1$;
+\item[(D)] for each $\lambda=(g,\zeta)$ and $\ell$, $y$ satisfies $\mathbf y_{\omega(\lambda,\ell)}$, or
+$\dis_g=1$, or $u_{t,\zeta(t)}=0$ for some $t$.
+\end{enumerate}
+
+In the intended play the existential player names a key $(g,\zeta)$ in pointer code, and the
+universal player marks cells of the tables. If some marked cell differs from the named cell
+$\zeta(t)$ in a coordinate $j$, the second existential move escapes by exhibiting this cell and
+coordinate. Otherwise it disables all groups other than $g$, and the clauses (D) force the term of
+the key $(g,\zeta)$ to be true.
+
+\begin{lemma}[pointer game]\label{lem:pointer-game}
+For every payload $\omega$ and every $y\colon\Inp\to\Bo$,
+\[
+\exists x\ \forall u\ \exists v\colon\ (y,x,u,v)\models G_\omega \iff \DNF_\omega(y).
+\]
+\end{lemma}
+% Lean: Wide.game, Wide.win, Wide.certify, Wide.sound, Wide.Check, Wide.Ready, Wide.Explain, Wide.sat_emit (B0013/WideTruth.lean, B0013/WideGame.lean, B0013/WideEmit.lean)
+\begin{proof}
+($\Leftarrow$) Let $\lambda^*=(g^*,\zeta^*)$ be a key with $y\models\mathbf y_{\omega(\lambda^*,\ell)}$ for
+all $\ell$. Put $x_\star=\pi_{g^*}$ and $x_{\slot(t,j)}=\pi_{\zeta^*(t)(j)}$. Then (S) holds by
+\cref{lem:ladder}(2). Let $u$ be arbitrary.
+
+\emph{Case 1: there are $t^*\in[h]$, $z^*\in\Cell$ and $j^*\in[h+1]$ with $u_{t^*,z^*}=1$ and
+$z^*(j^*)\ne\zeta^*(t^*)(j^*)$.} Let $v$ set $\dis_g=1$ for all $g$, $\esc=1$, $\usev_{t^*}=1$,
+$\axv_{t^*,j}=[j=j^*]$, $v_{t^*,j}=\pi_{z^*(j)}$ for every $j$, and every variable
+$\usev_t,\axv_{t,j},\dig_{t,j,\tau}$ with $t\ne t^*$ to $0$. Then (E0) holds via $\usev_{t^*}$. For
+$t=t^*$, (E1) holds via $\axv_{t^*,j^*}$, and (E2) holds since $\pi_{z^*(j)}(c_0)=1$ and pointers satisfy
+$\lad$. For (E3), if $j\ne j^*$ then $\axv_{t^*,j}=0$. If $j=j^*$ and $a\ne z^*(j^*)$ then
+$\dig_{t^*,j^*,p_a}=0$, and if $a=z^*(j^*)$ then $x_{\slot(t^*,j^*),p_a}=\pi_{\zeta^*(t^*)(j^*)}(p_a)=0$.
+For (E4), $u_{t^*,z^*}=1$, and for $z\ne z^*$ there is $j$ with $z(j)\ne z^*(j)$, whence
+$\dig_{t^*,j,p_{z(j)}}=0$. For $t\ne t^*$, (E1) to (E4) hold because $\usev_t$, $\axv_{t,j}$ and all
+$\dig_{t,j,\tau}$ are $0$ and the zero map satisfies $\lad$. (R) holds as $\esc=1$, and (D) as all
+$\dis_g=1$.
+
+\emph{Case 2: otherwise}, so $u_{t,z}=1$ implies $z=\zeta^*(t)$. Let $v$ set $\dis_g=[g\ne g^*]$ and
+every other proof variable to $0$. Then (E0) to (E4) hold as in Case~1 for $t\neq t^*$. For (R), if
+$g=g^*$ then $\dis_{g}=0$, and if $g\ne g^*$ then $x_{\star,p_g}=\pi_{g^*}(p_g)=0$. For (D), let
+$\lambda=(g,\zeta)$. If $g\ne g^*$ then $\dis_g=1$. If $g=g^*$ and $u_{t,\zeta(t)}=1$ for all $t$, then
+$\zeta=\zeta^*$, so $\lambda=\lambda^*$ and $y$ satisfies $\mathbf y_{\omega(\lambda^*,\ell)}$.
+
+($\Rightarrow$) Let $x$ be such that for every $u$ some $v$ gives $(y,x,u,v)\models G_\omega$.
+Taking $u\equiv0$ shows (S), which concerns $x$ only. By \cref{lem:ladder}(1) there are $g^*\in[m]$
+with $x_{\star,p_{g^*}}=1$ and, for all $t,j$, values $\zeta^*(t)(j)\in[m]$ with
+$x_{\slot(t,j),p_{\zeta^*(t)(j)}}=1$. Let $u^*_{t,z}=[z=\zeta^*(t)]$ and choose $v$ with
+$(y,x,u^*,v)\models G_\omega$. Suppose $\esc=1$. Then (E0) gives $t$ with $\usev_t=1$ and (E1) gives
+$j_0$ with $\axv_{t,j_0}=1$. For every $j$, (E2) gives $\sel(v_{t,j})$, so \cref{lem:ladder}(1) gives
+$z(j)\in[m]$ with $\dig_{t,j,p_{z(j)}}=1$. By (E4) for this $z\in\Cell$, $u^*_{t,z}=1$, that is,
+$z=\zeta^*(t)$. Now (E3) for $(t,j_0,a=z(j_0))$ gives $x_{\slot(t,j_0),p_{\zeta^*(t)(j_0)}}=0$, a
+contradiction. So $\esc=0$, and (R) at $g^*$ gives $\dis_{g^*}=0$. Finally (D) at
+$\lambda^*=(g^*,\zeta^*)$, where $u^*_{t,\zeta^*(t)}=1$ for all $t$, shows that $y$ satisfies
+$\mathbf y_{\omega(\lambda^*,\ell)}$ for all $\ell$, so $\DNF_\omega(y)$.
+\end{proof}
+
+For $h\in\N$ let $\psi(h)=7h^2+8h+5$.
+
+\begin{lemma}[gadget counts]\label{lem:gadget-count}
+Let $\cost(h,m)=\abs{\Ch}+\abs{\Pf}$, $\nv(h,m,n)=\abs{\Inp}+\abs{\Ch}+\abs{\Tb}+\abs{\Pf}$, and let
+$\price(h,m)$ be the number of clauses of $G_\omega$. Then $G_\omega$ has width at most $h+2$ and
+\begin{align*}
+\cost(h,m)&=(4h^2+4h+3)\,m+3h^2+4h+2,\qquad \nv(h,m,n)=n+\cost(h,m)+h\,m^{h+1},\\
+\price(h,m)&=(3h^2+3h+2)\,m+(4h^2+5h+3)+h\,m^{h+1}+3\,m^{e}.
+\end{align*}
+If $m\ge1$, then $\cost(h,m)\le\psi(h)\,m$ and $\price(h,m)\le(\psi(h)+h+3)\,m^{e}$.
+\end{lemma}
+% Lean: Wide.emit_cost, Wide.costs, Wide.nvars_eq, Wide.rows, Wide.linear, Wide.row_bound (B0013/WideSize.lean, B0013/WideCount.lean)
+\begin{proof}
+Clauses of (S) and (W) have at most $3\le h+2$ literals, the first clause of (G) has $h+1$, and
+clauses of (T1), (T2), (R), (D) have $h+2$, $h+2$, $3$ and $h+2$. Next,
+$\cost=(h^2+h+1)(2m+1)+(m+1)+h+h(h+1)(2m+2)$, with coefficient of $m$ equal to
+$2(h^2+h+1)+1+2h(h+1)=4h^2+4h+3$ and constant term $3h^2+4h+2$. The clause count is $\abs\Delta(m+2)$
+for (S), $1+h\bigl(1+(h+1)(2m+2)+m^{h+1}\bigr)$ for (G), $m$ for (R) and $3m^e$ for (D). Since
+$\abs\Delta=h^2+h+1$, the coefficient of $m$ is $3h^2+3h+2$ and the constant is $4h^2+5h+3$. For
+$m\ge1$, the bound on $\cost$ is immediate, and the bound on $\price$ follows from $m\le m^e$,
+$1\le m^e$ and $m^{h+1}\le m^e$.
+\end{proof}
+
+\paragraph{Numbering.}
+Fix a bijection $\nu$ from $\Inp\sqcup\Ch\sqcup\Tb\sqcup\Pf$ onto $[\nv(h,m,n)]$ in which the inputs
+receive $[n]$ with $\nu(y_i)=i$ and the choice, table and proof variables receive consecutive
+intervals. Any numbering of this shape that is computable in time polynomial in $n+m^{e}$ will do,
+for instance the lexicographic order of the index tuples within each kind, and the formalisation
+fixes one (\texttt{Wide.Wire}). Let $f_\omega$ be the CNF formula obtained
+from $G_\omega$ by renaming each variable $w$ to $\nu(w)$, keeping signs and order, and let
+$Y=\nu(\Inp)$, $X=\nu(\Ch)$, $U=\nu(\Tb)$ and $V=\nu(\Pf)$.
+
+\begin{lemma}[indexing the gadget]\label{lem:bridge}
+The sets $Y,X,U,V$ are in block order and partition $[\nv(h,m,n)]$, $\abs Y=n$ and
+$\abs X+\abs V=\cost(h,m)$, and $f_\omega$ has width at most $h+2$ and indices below $\nv(h,m,n)$. For
+every assignment $\alpha$,
+\[
+\alpha\notin\Fails_{X,U,V}(\Cl(f_\omega))\iff\DNF_\omega\bigl(i\mapsto\alpha(i)\bigr),
+\]
+and $\ov\alpha Y\eta\notin\Fails_{X,U,V}(\Cl(f_\omega))$ for every assignment $\eta$ if and only if
+$\DNF_\omega(y)$ for every $y\colon[n]\to\Bo$.
+\end{lemma}
+% Lean: Wide.ordered, Wide.scope_eq, Wide.closed, Wide.within, Wide.region_card, Wide.charged, Wide.lift, Wide.projection, Wide.suffix, Wide.fails, Wide.four (B0013/WideIndex.lean, B0013/WideCount.lean, B0013/WideBridge.lean)
+\begin{proof}
+The first assertions hold because $\nu$ is a bijection and renaming preserves clause lengths. For
+assignments $\beta_1,\dots,\beta_4$, the assignment $\ov{\ov{\ov{\beta_1}X{\beta_2}}U{\beta_3}}V{\beta_4}$
+takes at $\nu(w)$ the value $\beta_1(\nu(w))$ for $w\in\Inp$ and $\beta_2(\nu(w))$, $\beta_3(\nu(w))$,
+$\beta_4(\nu(w))$ for $w$ in $\Ch,\Tb,\Pf$ respectively. Hence it satisfies $f_\omega$ if and only if
+the restrictions of $\beta_1\circ\nu,\dots,\beta_4\circ\nu$ to the four sets satisfy $G_\omega$. As
+$\nu$ is injective, every map on one of the four sets has the form $\beta\circ\nu$ for some
+assignment $\beta$. So quantifying over assignments on $X$, $U$, $V$ is the same as quantifying over
+maps on $\Ch$, $\Tb$, $\Pf$, and the first equivalence follows from \cref{lem:pointer-game}, because
+$\alpha\notin\Fails_{X,U,V}(\Cl(f_\omega))$ says that some $\xi$ has a reply $\gamma$ to every $\beta$
+with $\ov{\ov{\ov\alpha X\xi}U\beta}V\gamma\models f_\omega$. The second equivalence follows from the
+first, as every $y\colon[n]\to\Bo$ is the restriction of some $\eta$ to $[n]=Y$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:or}(2)]
+Let $h\ge1$ and $m\in\N$, let $n=m^e$, fix a bijection $\mathrm{ix}\colon\Keys\to[m^e]$ and let
+$\omega_\vee(\lambda,\ell)=(\mathrm{ix}(\lambda),1)$ for all $\ell$. Take $F=f_{\omega_\vee}$ and $Y,X,U,V$ as
+above. By \cref{lem:bridge,lem:gadget-count}, $F$ has width at most $h+2$, the sets are in block
+order, $\vars(F)\subseteq Y\cup X\cup U\cup V$, $\abs Y=m^{1+h(h+1)}$ and
+$\abs X+\abs V=(4h^2+4h+3)m+3h^2+4h+2$. Finally $\DNF_{\omega_\vee}(i\mapsto\alpha(i))$ holds if and
+only if $\alpha(i)=1$ for some $i\in[n]=Y$, and \cref{lem:bridge} gives the claim.
+\end{proof}
+
+\begin{lemma}[floor]\label{lem:floor}
+Let $h\ge1$, $m\ge1$ and $k\ge\psi(h)\,m$, and suppose $\Budget_{h+2}(k,s)$. Then $m^{(h+1)h+1}\le s$.
+\end{lemma}
+% Lean: Wide.floor (B0013/WideSharp.lean)
+\begin{proof}
+Let $F,Y,X,U,V$ be the instance from the proof of \cref{thm:or}(2). It has width at most $h+2$, is in
+block order, $\vars(F)\subseteq Y\cup X\cup U\cup V$, and $\abs X+\abs V=\cost(h,m)\le\psi(h)m\le k$
+by \cref{lem:gadget-count}. The zero assignment lies in $\Fails_{X,U,V}(\Cl(F))$, since no input is
+true, so $\Budget_{h+2}(k,s)$ provides $I\subseteq Y$ with $\abs I\le s$ and
+$\Cube(\mathbf 0,I)\subseteq\Fails_{X,U,V}(\Cl(F))$. If some $i\in Y$ were not in $I$, the indicator
+$\chi_i$ of $\{i\}$ would lie in $\Cube(\mathbf 0,I)$ and have $\chi_i(i)=1$, contradicting
+\cref{thm:or}(2). Hence $Y\subseteq I$ and $m^{e}=\abs Y\le s$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:fourblock}]
+Part (1) is \cref{lem:ceiling}. For (2) we show that $\Budget_d(k,s)$ implies $k^{e_d}\le A_d\,s$. Let
+$h=d-2\ge1$, so that $h+2=d$ and $(h+1)h+1=e_d$, and let $m=\lfloor k/\psi(h)\rfloor$, which is at
+least $1$ because $k\ge\psi(h)$. Then $\psi(h)m\le k$, so \cref{lem:floor} gives $m^{e_d}\le s$.
+Moreover $k<(m+1)\psi(h)\le2m\psi(h)$, hence $k^{e_d}\le(2\psi(h))^{e_d}m^{e_d}\le A_d\,s$.
+\end{proof}
+
+\Cref{lem:ceiling} shows that part (1) of \cref{thm:fourblock} holds for every $k$. The hypothesis
+$k\ge\psi(d-2)$ is used only in part (2). The argument of \cref{lem:floor}, run with
+\cref{prop:outer-cert} in place of a budget, bounds the inputs of an encoding with three blocks.
+
+\begin{corollary}\label{cor:or-upper}
+Let $d\ge2$, let $F$ be a CNF formula of width at most $d$ and let $Y,X,U,V\subseteq\N$ be finite with
+$\abs{X\cup V}\le k$. If $\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds exactly when $\alpha(i)=1$ for some
+$i\in Y$, then $\abs Y\le C_d(k+1)^{e_d}$.
+\end{corollary}
+% Lean: cor_or_upper (P0001/Additions.lean)
+\begin{proof}
+The zero assignment lies in $\Fails_{X,U,V}(\Cl(F))$, and \cref{prop:outer-cert} gives $I$ with
+$\abs I\le C_d(k+1)^{e_d}$ and $\Cube(\mathbf0,I)\subseteq\Fails_{X,U,V}(\Cl(F))$. As in the proof of
+\cref{lem:floor}, the indicator of any $i\in Y\setminus I$ would lie in this subcube, so
+$Y\subseteq I$.
+\end{proof}
+
+\subsection{Width three}\label{sec:width-three}
+
+At width $3$ the statements above take the following explicit form, with a separate construction for
+the lower bound. In block order $\abs{X\cup V}=\abs X+\abs V$, so $\Budget_3(k,s)$ says that $s$
+positions suffice in every closed width-$3$ game $\forall Y\exists X\forall U\exists V$ with
+$\abs{X\cup V}\le k$.
+
+\begin{corollary}\label{cor:width-three-upper}
+For every $k\in\N$, $\Budget_3\bigl(k,57(k+1)^3\bigr)$ holds.
+\end{corollary}
+% Lean: cor_width_three_upper_sum, cor_width_three_upper, FailedMoves, R0039, width_three, upper, cubic (P0001/Additions.lean, P0001/Theorems.lean, B0012/Statements/Basic.lean, B0012/Verify.lean, B0012/Cubic.lean)
+\begin{proof}
+This is \cref{lem:ceiling} at $d=3$, where $e_3=3$ and $C_3=57$.
+\end{proof}
+
+\begin{lemma}\label{lem:radius-three}
+For every $k\in\N$, $R_3(k)=3+2k+\binom k2=(k^2+3k+6)/2$, and $k^2+3k+6$ is even.
+\end{lemma}
+% Lean: radius_three (B0012/Sharp.lean)
+\begin{proof}
+By definition, $R_3(k)=3+2k+k(k-1)/2$, and $k(k-1)$ is even.
+\end{proof}
+
+\begin{definition}[the address formula]\label{def:address}
+Fix $m\in\N$ and the track $\mathcal T_m$. The variable symbols are inputs $y_{g,i,j}$ for
+$(g,i,j)\in[m]^3$, selectors $x_{l,\tau}$ for $l\in\{0,1,2\}$ and $\tau\in\mathcal T_m$, table
+symbols $u_{i,j}$ for $(i,j)\in[m]^2$, and answer symbols $\mathit{mk}_g$ for $g\in[m]$, $r_{b,\tau}$
+for $b\in\Bo$ and $\tau\in\mathcal T_m$, $\esc$ and $\axv$. Fix an injection $\nu_{\mathrm A}$ of
+these symbols into $\N$ and let $Y,X,U,V$ be the images of the input, selector, table and answer
+symbols. They are pairwise disjoint, $\abs Y=m^3$, $\abs X=6m+3$, $\abs U=m^2$ and $\abs V=5m+4$, so
+$\abs X+\abs V=11m+7$. We write a symbol $w$ also for the literal $(\nu_{\mathrm A}(w),1)$ and $\neg w$ for
+$(\nu_{\mathrm A}(w),0)$. The \emph{address formula} $\mathrm{Adr}_m$ has the following clauses, in any order.
+\begin{enumerate}[leftmargin=3em]
+\item[(A1)] For $l\in\{0,1,2\}$: $(x_{l,c_0})$, $(\neg x_{l,c_m})$, and
+$(\neg x_{l,c_a}\vee x_{l,p_a}\vee x_{l,c_{a+1}})$ for $a\in[m]$.
+\item[(A2)] For $b\in\Bo$: $(\neg\esc\vee r_{b,c_0})$, $(\neg r_{b,c_m})$, and
+$(\neg r_{b,c_a}\vee r_{b,p_a}\vee r_{b,c_{a+1}})$ for $a\in[m]$.
+\item[(A3)] $(\neg r_{0,p_i}\vee\neg r_{1,p_j}\vee u_{i,j})$ for $i,j\in[m]$.
+\item[(A4)] $(\neg r_{0,p_i}\vee\neg x_{1,p_i}\vee\axv)$ for $i\in[m]$.
+\item[(A5)] $(\neg r_{1,p_j}\vee\neg x_{2,p_j}\vee\neg\axv)$ for $j\in[m]$.
+\item[(A6)] $(\neg x_{0,p_g}\vee\esc\vee\neg\mathit{mk}_g)$ for $g\in[m]$.
+\item[(A7)] $(y_{g,i,j}\vee\neg u_{i,j}\vee\mathit{mk}_g)$ for $g,i,j\in[m]$.
+\end{enumerate}
+\end{definition}
+% Lean: Addr, Track, Early, Cell, Late, Var, chain, select, early, challenge, check, input, first, table, last (B0012/AddressMatrix.lean)
+
+So $\mathrm{Adr}_m$ has width at most $3$ and $\vars(\mathrm{Adr}_m)\subseteq Y\cup X\cup U\cup V$.
+We write maps on the symbols as $(y,x,u,v)$ by kind and $\Chk(y,x,u,v)$ for the statement that they
+satisfy all clauses. The existential player names an address $(g,i,j)$ on three tracks and the
+universal player writes a table $u$. The existential player then either points to a $1$ of $u$
+outside the cell $(i,j)$, setting $\esc=1$ with the two answer tracks naming that cell and
+$\axv$ recording which coordinate differs, or reads the input $y_{g,i,j}$ through (A7).
+
+\begin{lemma}[the address game]\label{lem:address-game}
+For every $y$, some $x$ has, for every $u$, some $v$ with $\Chk(y,x,u,v)$ if and only if
+$y(g,i,j)=1$ for some $(g,i,j)$.
+\end{lemma}
+% Lean: yes, only, bypass_ok, bypass, normal, point, chosen, location, loc (B0012/AddressGame.lean)
+\begin{proof}
+($\Leftarrow$) Let $y(g,i,j)=1$ and put $x_0=\pi_g$, $x_1=\pi_i$, $x_2=\pi_j$, writing $x_l$ for
+$\tau\mapsto x_{l,\tau}$. Then (A1) holds by \cref{lem:ladder}(2). Let $u$ be given.
+
+\emph{Case 1: $u(a,b)=1$ for some $(a,b)\neq(i,j)$.} Let $v$ set all $\mathit{mk}_{g'}$ to $1$,
+$r_{0,\cdot}=\pi_a$, $r_{1,\cdot}=\pi_b$, $\esc=1$ and $\axv=[a=i]$. Then (A2) holds by
+\cref{lem:ladder}(2). In (A3) at $(i',j')$, if $i'\neq a$ then $r_{0,p_{i'}}$ is false, if $i'=a$ and
+$j'\neq b$ then $r_{1,p_{j'}}$ is false, and $u_{a,b}$ is true. In (A4) at $i'$, if $r_{0,p_{i'}}$
+and $x_{1,p_{i'}}$ are true, then $i'=a=i$ and $\axv$ is true. In (A5) at $j'$, if
+$r_{1,p_{j'}}$, $x_{2,p_{j'}}$ and $\axv$ were all true, then $j'=b=j$ and $a=i$, which is
+excluded. (A6) and (A7) hold because $\esc$ and all $\mathit{mk}_{g'}$ are true.
+
+\emph{Case 2: $u(a,b)=1$ implies $(a,b)=(i,j)$.} Let $v$ set $\mathit{mk}_{g'}=[g'\neq g]$ and all other
+answer symbols to $0$. The clauses (A2) to (A5) contain a negated $r$ or $\neg\esc$, which is
+true. For (A6) at $g'$, $x_{0,p_{g'}}=[g'=g]$ and $\mathit{mk}_{g'}=[g'\neq g]$. In (A7) at
+$(g',a,b)$, if $g'\neq g$ then $\mathit{mk}_{g'}$ is true, if $u(a,b)=0$ then $\neg u_{a,b}$ is true,
+and otherwise $(g',a,b)=(g,i,j)$ and $y(g,i,j)=1$.
+
+($\Rightarrow$) Taking $u\equiv0$ shows (A1), and \cref{lem:ladder}(1) gives $g,i,j$ with
+$x_{0,p_g}=x_{1,p_i}=x_{2,p_j}=1$. Let $u(a,b)=[(a,b)=(i,j)]$ and take $v$ with $\Chk(y,x,u,v)$.
+Suppose $\esc=1$. By (A2) and \cref{lem:ladder}(1) there are $a,b$ with
+$r_{0,p_a}=r_{1,p_b}=1$, and (A3) gives $u(a,b)=1$, so $(a,b)=(i,j)$. Then (A4) at $i$ gives
+$\axv=1$ and (A5) at $j$ gives $\axv=0$, a contradiction. Hence $\esc=0$, (A6) at
+$g$ gives $\mathit{mk}_g=0$, and (A7) at $(g,i,j)$ gives $y(g,i,j)=1$.
+\end{proof}
+
+\begin{lemma}[evaluation of the address formula]\label{lem:build}
+For every assignment $\alpha$: $\alpha\in\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$ if and only if
+$\alpha(i)=0$ for all $i\in Y$.
+\end{lemma}
+% Lean: build, read_matrix, lift, encoded, one, two, three, every, tag, injective, outerBits, selectors, query, inputs, cost, separate, ordered (B0012/AddressLower.lean, B0012/AddressIndex.lean, B0012/AddressMatrix.lean, B0012/AddressTiny.lean, B0012/Sharp.lean)
+\begin{proof}
+As in the proof of \cref{lem:bridge}, the sets $Y,X,U,V$ are pairwise disjoint and $\nu_{\mathrm A}$ is
+injective, so $\ov{\ov{\ov\alpha X\xi}U\beta}V\gamma\models\mathrm{Adr}_m$ holds if and only if
+$\Chk(\alpha\circ\nu_{\mathrm A},\xi\circ\nu_{\mathrm A},\beta\circ\nu_{\mathrm A},\gamma\circ\nu_{\mathrm A})$, each map restricted to its kind of
+symbols, and every map on one kind of symbols has the form $\beta\circ\nu_{\mathrm A}$. Hence
+$\alpha\notin\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$ if and only if the left-hand side of
+\cref{lem:address-game} holds for $y=\alpha\circ\nu_{\mathrm A}$, and the claim follows from that lemma.
+\end{proof}
+
+\begin{lemma}\label{lem:necessary}
+The all-zero assignment lies in $\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$, and every $I$ with
+$\Cube(\mathbf0,I)\subseteq\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$ satisfies $\abs I\ge m^3$. Consequently,
+if $11m+7\le k$ and $\Budget_3(k,s)$ holds, then $m^3\le s$.
+\end{lemma}
+% Lean: lower, Address.necessary (B0012/AddressLower.lean, B0012/Sharp.lean)
+\begin{proof}
+The first claim is \cref{lem:build}. If $i\in Y\setminus I$, the indicator $\chi_i$ lies in
+$\Cube(\mathbf0,I)$, hence vanishes on $Y$ by \cref{lem:build}, which is false. So $Y\subseteq I$. The
+formula $\mathrm{Adr}_m$ with $Y,X,U,V$ satisfies the hypotheses of \cref{def:budget} with
+$\abs X+\abs V=11m+7\le k$, so the budget provides such an $I$ with $\abs I\le s$.
+\end{proof}
+
+\begin{proposition}\label{prop:width-three-lower}
+For all $k,s\in\N$ with $k\ge36$ and $22^3 s<k^3$, $\Budget_3(k,s)$ fails.
+\end{proposition}
+% Lean: prop_width_three_lower, FailedMoves, R0039, cubic_sharp, failed_moves (P0001/Theorems.lean, B0012/Statements/Basic.lean, B0012/Verify.lean, B0012/Sharp.lean)
+\begin{proof}
+Let $k\ge36$, suppose $\Budget_3(k,s)$, and let $m=\lfloor k/22\rfloor+1$. Write $k=22q+r$ with
+$0\le r<22$, so $11m+7=11q+18$ and $q\ge1$. If $q=1$ then $r\ge14$ and $k-(11m+7)=11q+r-18\ge7$, and if
+$q\ge2$ then $k-(11m+7)\ge4$. So $11m+7\le k$, and \cref{lem:necessary} gives $m^3\le s$. As $k<22m$,
+$k^3<22^3m^3\le22^3s$.
+\end{proof}
+
+\begin{proposition}\label{prop:width-three-or}
+\leavevmode
+\begin{enumerate}[leftmargin=3em]
+\item[(a)] For every $m\in\N$ there are a CNF formula $F$ of width at most $3$ and finite sets
+$Y,X,U,V$ in block order with $\vars(F)\subseteq Y\cup X\cup U\cup V$, $\abs{Y}=m^3$ and
+$\abs{X}+\abs{V}\le 11m+7$, such that $\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds if and only if
+$\alpha(i)=1$ for some $i\in Y$.
+\item[(b)] If $F$ has width at most $3$, $V,Y\subseteq\N$ are finite, $k=\abs V$, and an assignment has
+a $V$-completion in $F$ exactly when it is $1$ somewhere on $Y$, then $\abs{Y}\le(k^2+3k+6)/2$.
+\end{enumerate}
+\end{proposition}
+% Lean: prop_width_three_or, OrEncoding, R0040, or_encoding (P0001/Theorems.lean, B0012/Statements/Basic.lean, B0012/Verify.lean, B0012/Sharp.lean)
+\begin{proof}
+(a) Take $F=\mathrm{Adr}_m$ and apply \cref{lem:build}. (b) Apply \cref{thm:or}(1) with $d=3$ and
+\cref{lem:radius-three}.
+\end{proof}
+
+\begin{corollary}\label{cor:width-three-general}
+\leavevmode
+\begin{enumerate}[leftmargin=3em]
+\item[(a)] For all $k,s\in\N$ with $k\ge20$ and $40^3s<k^3$, $\Budget_3(k,s)$ fails.
+\item[(b)] For every $m\in\N$ there are a CNF formula $F$ of width at most $3$ and finite sets
+$Y,X,U,V$ in block order with $\vars(F)\subseteq Y\cup X\cup U\cup V$, $\abs Y=m^3$ and
+$\abs X+\abs V=11m+9$, such that $\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds if and only if
+$\alpha(i)=1$ for some $i\in Y$.
+\end{enumerate}
+\end{corollary}
+% Lean: rem_width_three (P0001/Additions.lean)
+\begin{proof}
+Part (a) is \cref{thm:fourblock}(2) at $d=3$, where $\psi(1)=20$ and $A_3=40^3$, and part (b) is
+\cref{thm:or}(2) at $h=1$.
+\end{proof}
+
+\Cref{prop:width-three-lower} and \cref{prop:width-three-or}(a) rest on the address formula, which
+is a different construction from the pointer gadget at $h=1$, with different constants.

@@ -1,0 +1,391 @@
+\subsection{The evaluation game}
+
+Two facts are used repeatedly. If $\alpha'=\ov{\ov\alpha U\beta}E\gamma$, then $\alpha'$ agrees with
+$\ov\alpha U\beta$ off $E$ and with $\alpha$ off $U\cup E$, so every $\alpha'$-leaf of $P$ is an
+$\alpha$-leaf of $(U,E)P$. Whether an assignment falsifies a clause $C$ depends only on its values on
+$\vars(C)$.
+
+\begin{lemma}[masking]\label{lem:mask}
+Let $P$ be a prefix, $K,L$ clause sets, $D\subseteq\N$ finite with $D\cap\exb(P)=\emptyset$, and
+$z,\alpha,\alpha'$ assignments such that
+\begin{enumerate}[leftmargin=3em]
+\item[(M1)] $\alpha$ and $\alpha'$ agree off $D$;
+\item[(M2)] $\alpha'(i)=z(i)$ for every $i\in D\setminus\scope(P)$;
+\item[(M3)] for every $\alpha$-leaf $f$ of $P$ that falsifies a clause of $K$, the assignment
+$\ov fDz$ falsifies a clause of $L$.
+\end{enumerate}
+If $\alpha\in\Fal_P(K)$, then $\alpha'\in\Fal_P(L)$.
+\end{lemma}
+% Lean: mask, step_off (B0012/Game.lean, B0013/Game.lean)
+\begin{proof}
+Induction on $\abs P$, for all $\alpha,\alpha'$ simultaneously. If $P=\eps$, then $\ov\alpha Dz=\alpha'$
+by (M1) and (M2), and (M3) applied to the leaf $\alpha$ shows that $\alpha'$ falsifies a clause of $L$.
+
+Let $P=(U,E)P'$ and let $\beta$ witness $\alpha\in\Fal_P(K)$. In the second game the universal player
+plays $\beta'=\ov\beta Dz$. Fix $\gamma$ and put $\alpha_1=\ov{\ov\alpha U\beta}E\gamma$ and
+$\alpha_1'=\ov{\ov{\alpha'}U{\beta'}}E\gamma$, so that $\alpha_1\in\Fal_{P'}(K)$. We check the
+hypotheses for $P',\alpha_1,\alpha_1'$. First, $D\cap\exb(P')=\emptyset$. For (M1) let $i\notin D$. If
+$i\in E$ both values are $\gamma(i)$, if $i\in U\setminus E$ they are $\beta(i)=\beta'(i)$, and
+otherwise they are $\alpha(i)=\alpha'(i)$. For (M2) let $i\in D\setminus\scope(P')$. Then $i\notin E$
+because $E\subseteq\exb(P)$. If $i\in U$ then $\alpha_1'(i)=\beta'(i)=z(i)$. Otherwise
+$i\notin\scope(P)$ and $\alpha_1'(i)=\alpha'(i)=z(i)$ by (M2) for $P$. Condition (M3) holds because
+every $\alpha_1$-leaf of $P'$ is an $\alpha$-leaf of $P$. By the induction hypothesis
+$\alpha_1'\in\Fal_{P'}(L)$, and as $\gamma$ was arbitrary, $\beta'$ witnesses $\alpha'\in\Fal_P(L)$.
+\end{proof}
+
+\begin{corollary}[leaf transfer]\label{cor:lift}
+If every $\alpha$-leaf of $P$ that falsifies a clause of $K$ also falsifies a clause of $L$, then
+$\alpha\in\Fal_P(K)$ implies $\alpha\in\Fal_P(L)$. In particular $\Fal_P(K)\subseteq\Fal_P(L)$
+whenever $K\subseteq L$.
+\end{corollary}
+% Lean: lift_loss, monotone (B0012/Game.lean, B0013/Game.lean)
+\begin{proof}
+Apply \cref{lem:mask} with $D=\emptyset$ and $\alpha'=\alpha$.
+\end{proof}
+
+\begin{lemma}[witness of a needed clause]\label{lem:witness}
+If $\alpha\in\Fal_P(K)$ and $\alpha\notin\Fal_P(K\setminus\{c\})$, then some $\alpha$-leaf of $P$
+falsifies $c$.
+\end{lemma}
+% Lean: witness (B0012/Game.lean, B0013/Game.lean)
+\begin{proof}
+Otherwise every $\alpha$-leaf of $P$ that falsifies a clause of $K$ falsifies a clause of
+$K\setminus\{c\}$, and \cref{cor:lift} gives $\alpha\in\Fal_P(K\setminus\{c\})$.
+\end{proof}
+
+\begin{lemma}[copying]\label{lem:copy}
+If $K\subseteq L$ and $\alpha,\alpha'$ agree on $\vars(K)$, then $\alpha\in\Fal_P(K)$ implies
+$\alpha'\in\Fal_P(L)$.
+\end{lemma}
+% Lean: copy_loss, mem_vars (B0012/Game.lean, B0013/Game.lean)
+\begin{proof}
+Induction on $\abs P$. For $P=\eps$, a clause of $K$ falsified by $\alpha$ is falsified by $\alpha'$
+and lies in $L$. For $P=(U,E)P'$ the witness $\beta$ for $\alpha$ also works for $\alpha'$, since
+$\ov{\ov\alpha U\beta}E\gamma$ and $\ov{\ov{\alpha'}U\beta}E\gamma$ agree on $\vars(K)$ for every
+$\gamma$.
+\end{proof}
+
+\begin{lemma}[only outer values on the formula matter]\label{lem:outside}
+If $\alpha,\alpha'$ agree on $\vars(K)\setminus\scope(P)$, then $\alpha\in\Fal_P(K)$ if and only if
+$\alpha'\in\Fal_P(K)$.
+\end{lemma}
+% Lean: outside (B0012/Game.lean, B0013/Game.lean)
+\begin{proof}
+Induction on $\abs P$. For $P=\eps$ apply \cref{lem:copy} with $L=K$ in both directions. For
+$P=(U,E)P'$ and all $\beta,\gamma$, the assignments $\ov{\ov\alpha U\beta}E\gamma$ and
+$\ov{\ov{\alpha'}U\beta}E\gamma$ coincide on $U\cup E$ and agree on
+$\vars(K)\setminus\scope(P)$, hence on $\vars(K)\setminus\scope(P')$, and the induction hypothesis
+applies for each $\beta$ and $\gamma$.
+\end{proof}
+
+For $W\subseteq\N$ and $P=(U_1,E_1)\cdots(U_t,E_t)$ let
+$P|_W=(U_1\cap W,E_1\cap W)\cdots(U_t\cap W,E_t\cap W)$, and let
+$\plays(P)=\prod_{i=1}^{t}2^{\abs{U_i}}2^{\abs{E_i}}$ be the number of complete plays when each move
+is a choice of values on its block.
+
+\begin{lemma}[restricting the prefix]\label{lem:trim}
+Let $W=\vars(K)$. If $\alpha,\alpha'$ agree on $W$, then $\alpha\in\Fal_P(K)$ if and only if
+$\alpha'\in\Fal_{P|_W}(K)$.
+\end{lemma}
+% Lean: Kernel.trim_iff (B0012/Kernel.lean)
+\begin{proof}
+Induction on $\abs P$. For $P=\eps$ falsification of a clause of $K$ depends only on the values on
+$W$. For $P=(U,E)P'$ and all $\beta,\gamma$, the assignments $\ov{\ov\alpha U\beta}E\gamma$ and
+$\ov{\ov{\alpha'}{U\cap W}\beta}{E\cap W}\gamma$ agree on $W$: at $i\in W\cap E$ both are $\gamma(i)$,
+at $i\in W\cap U\setminus E$ both are $\beta(i)$, and at the other $i\in W$ they are
+$\alpha(i)=\alpha'(i)$. The induction hypothesis gives the equivalence for each $(\beta,\gamma)$.
+\end{proof}
+
+\subsection{Crossing pairs}
+
+\begin{lemma}[crossing pairs]\label{lem:bunch}
+Let $J$ be a finite set and $(S_j,T_j)_{j\in J}$ pairs of finite sets with $\abs{S_j}\le p$,
+$\abs{T_j}\le h$ and $S_j\cap T_j=\emptyset$ for all $j$, and $T_i\cap S_j\neq\emptyset$ for all
+$i\neq j$ in $J$. Then $\abs J\le(h+1)^p$.
+\end{lemma}
+% Lean: bunch (B0012/Core.lean, B0013/Core.lean)
+\begin{proof}
+Induction on $p$. If $p=0$, all $S_j$ are empty and $J$ has at most one element. Assume the claim for
+$p$ and consider a family with $\abs{S_j}\le p+1$ and $J\neq\emptyset$. Fix $i\in J$, and for
+$\ell\in T_i$ let $J_\ell=\{j\in J:\ell\in S_j\}$. The family $(S_j\setminus\{\ell\},T_j)_{j\in J_\ell}$
+satisfies the hypotheses with $p$: the sets $S_j\setminus\{\ell\}$ have at most $p$ elements, and for
+$j\neq j'$ in $J_\ell$ an element $\tau\in T_j\cap S_{j'}$ differs from $\ell$ because $\ell\in S_j$ is
+not in $T_j$. Hence $\abs{J_\ell}\le(h+1)^p$. Every $j\in J\setminus\{i\}$ has $S_j$ meeting $T_i$, so
+$\abs J\le1+h(h+1)^p\le(h+1)^{p+1}$.
+\end{proof}
+
+The hypotheses of \cref{lem:bunch} are those of Bollob\'as's set-pair inequality
+\cite{bollobas1965generalized}, which bounds $\abs J$ by $\binom{h+p}{p}$. The weaker bound suffices
+for the exponents in this paper and is the one we formalised.
+
+\subsection{Small false cores}
+
+For a clause $C$ and a set $W$ let $\litW CW=\{\ell\in\lit(C):\vr(\ell)\in W\}$.
+
+\begin{lemma}\label{lem:vars-bound}
+If $K$ has width at most $d$, then $\abs{\vars(K)}\le d\abs K$.
+\end{lemma}
+% Lean: vars_bound (B0012/Core.lean)
+\begin{proof}
+Each $C\in K$ has $\abs{\vars(C)}\le\abs C\le d$.
+\end{proof}
+
+\begin{lemma}[barrier]\label{lem:barrier}
+Let $(U,E)$ be a round, $P$ a prefix and $W=E\cup\scope(P)$. Let $\alpha,\beta,\gamma$ be assignments
+and $\alpha'=\ov{\ov\alpha U\beta}E\gamma$, let $R\subseteq K$ be clause sets and $c$ a clause, and
+assume
+\begin{enumerate}[leftmargin=3em]
+\item[(B1)] $\alpha'\in\Fal_P(R)$ and $\alpha'\notin\Fal_P(K\setminus\{c\})$;
+\item[(B2)] for every $c'\in K$ there is an assignment $z_{c'}$ that falsifies $c'$ and agrees with
+$\ov\alpha U\beta$ off $W$.
+\end{enumerate}
+Let $\Gamma=E\cup\exb(P)\cup\vars(R)$ and $\Theta=(\Gamma\times\Bo)\setminus\litW cW$. Then
+$\Theta\cap\litW{c'}W\neq\emptyset$ for every $c'\in K\setminus\{c\}$.
+\end{lemma}
+% Lean: private_barrier, front, base, barrier (B0012/Core.lean, B0013/Core.lean)
+\begin{proof}
+Suppose $c'\in K\setminus\{c\}$ has $\Theta\cap\litW{c'}W=\emptyset$, and let $z=z_{c'}$ and
+$D=\scope(P)\setminus\Gamma$, so that $D\cap\exb(P)=\emptyset$. We apply \cref{lem:mask} to $P$, the
+clause sets $R$ and $K\setminus\{c\}$, the set $D$, $z$, and $\alpha'$ in both roles. (M1) is trivial
+and (M2) is vacuous because $D\subseteq\scope(P)$. For (M3) let $f$ be an $\alpha'$-leaf of $P$
+falsifying some $q\in R$, and $g=\ov fDz$.
+
+If $q\neq c$, then $q\in K\setminus\{c\}$ and $\vars(q)\subseteq\Gamma$ is disjoint from $D$, so $g$
+falsifies $q$. If $q=c$, we show that $g$ falsifies $c'$. Let $\ell=(i,s)\in\lit(c')$ and suppose that
+$g$ satisfies $\ell$. Since $z$ falsifies $c'$, $z(i)\neq s$. If $i\in D$, then $g(i)=z(i)$, a
+contradiction. If $i\notin D$ and $i\in W$, then $i\in\Gamma$, so $\ell\in\litW{c'}W$ and
+$\ell\in\Gamma\times\Bo$. As $\ell\notin\Theta$, we get $\ell\in\litW cW$, and $f$ satisfies $\ell$
+because $f(i)=g(i)$, so $f$ satisfies $c=q$, a contradiction. If $i\notin W$, then $f(i)=\alpha'(i)$
+because $i\notin\scope(P)$, and $\alpha'(i)=(\ov\alpha U\beta)(i)=z(i)$ by (B2) because $i\notin E$.
+Also $g(i)=f(i)$, so $g(i)=z(i)\neq s$, a contradiction.
+
+So (M3) holds, and \cref{lem:mask} turns $\alpha'\in\Fal_P(R)$ into
+$\alpha'\in\Fal_P(K\setminus\{c\})$, contradicting (B1).
+\end{proof}
+
+\begin{lemma}\label{lem:barrier-bound}
+In \cref{lem:barrier}, if $R$ has width at most $d$ and $\abs R\le n$, then
+$\abs\Theta\le2(\abs{\exb((U,E)P)}+dn)$.
+\end{lemma}
+% Lean: barrier_bound (B0012/Core.lean)
+\begin{proof}
+By \cref{lem:vars-bound}, $\abs\Theta\le2\abs\Gamma\le2(\abs{E\cup\exb(P)}+\abs{\vars(R)})\le2(\abs{\exb((U,E)P)}+dn)$.
+\end{proof}
+
+\begin{definition}[the core bound]\label{def:bound}
+For $k,d\in\N$ let $B_0(k,d)=1$ and $B_{t+1}(k,d)=\bigl(2(k+d\,B_t(k,d))+1\bigr)^d$.
+\end{definition}
+% Lean: bound (B0012/Statements/Basic.lean)
+
+For fixed $d\ge1$ and $t\ge1$, $B_t(k,d)$ is a polynomial in $k$ of degree $d^t$. A prefix $P$ has
+\emph{core bound $n$ at width $d$} if for every clause set $K$ of width at most $d$ and every
+$\alpha\in\Fal_P(K)$ there is $R\subseteq K$ with $\abs R\le n$ and $\alpha\in\Fal_P(R)$.
+
+\begin{proposition}[adding a round]\label{prop:extend-core}
+If $P$ has core bound $n$ at width $d$, then $(U,E)P$ has core bound
+$\bigl(2(\abs{\exb((U,E)P)}+dn)+1\bigr)^d$ at width $d$.
+\end{proposition}
+% Lean: extend_core, CoreBound (B0012/Core.lean)
+\begin{proof}
+Let $K_0$ have width at most $d$ and $\alpha\in\Fal_{(U,E)P}(K_0)$. Choose $K\subseteq K_0$ of minimum
+cardinality with $\alpha\in\Fal_{(U,E)P}(K)$. It suffices to bound $\abs K$. Fix $\beta$ witnessing
+$\alpha\in\Fal_{(U,E)P}(K)$ and write $\alpha_\gamma=\ov{\ov\alpha U\beta}E\gamma$.
+
+For $c\in K$, minimality gives $\alpha\notin\Fal_{(U,E)P}(K\setminus\{c\})$, so there is $\gamma_c$
+with $\alpha_{\gamma_c}\notin\Fal_P(K\setminus\{c\})$, while $\alpha_{\gamma_c}\in\Fal_P(K)$. By
+\cref{lem:witness} some $\alpha_{\gamma_c}$-leaf $z_c$ of $P$ falsifies $c$, and it agrees with
+$\ov\alpha U\beta$ off $E\cup\scope(P)$. By the hypothesis on $P$ there is $R_c\subseteq K$ with
+$\abs{R_c}\le n$ and $\alpha_{\gamma_c}\in\Fal_P(R_c)$.
+
+Let $W=E\cup\scope(P)$, $S_c=\litW cW$, and let $T_c$ be the set $\Theta$ of \cref{lem:barrier} for
+$c$, $\gamma=\gamma_c$ and $R=R_c$. Then $\abs{S_c}\le d$,
+$\abs{T_c}\le2(\abs{\exb((U,E)P)}+dn)$ by \cref{lem:barrier-bound}, $S_c\cap T_c=\emptyset$ by
+definition, and $T_c\cap S_{c'}\neq\emptyset$ for $c\neq c'$ in $K$ by \cref{lem:barrier}, whose
+hypotheses were verified above. \Cref{lem:bunch} bounds $\abs K$.
+\end{proof}
+
+\begin{proposition}[small cores]\label{prop:small-core}
+If $\abs{\exb(P)}\le k$, then $P$ has core bound $B_{\abs P}(k,d)$ at width $d$.
+\end{proposition}
+% Lean: small_core (B0012/Core.lean)
+\begin{proof}
+Induction on $\abs P$. If $P=\eps$ and $\alpha$ falsifies $C\in K$, take $R=\{C\}$. If $P=(U,E)P'$, then
+$P'$ has core bound $B_{\abs{P'}}(k,d)$ by induction, and \cref{prop:extend-core} gives the core bound
+$(2(\abs{\exb(P)}+dB_{\abs{P'}}(k,d))+1)^d\le B_{\abs P}(k,d)$.
+\end{proof}
+
+\begin{theorem}[small false cores]\label{thm:cores}
+Let $d,k\in\N$.
+\begin{enumerate}[leftmargin=3em]
+\item[(a)] Let $K$ be a clause set of width at most $d$, $P$ a prefix with $\abs{\exb(P)}\le k$, and
+$\alpha\in\Fal_P(K)$. Then there is $R\subseteq K$ with $\abs{R}\le B_{\abs{P}}(k,d)$ and
+$\alpha\in\Fal_P(R)$.
+\item[(b)] Let $K$ be a clause set of width at most $d$, $(U,E)$ a round, $P$ a prefix with
+$\abs{\exb((U,E)P)}\le k$, and $\alpha,\beta$ assignments such that
+$\ov{\ov{\alpha}{U}{\beta}}{E}{\gamma}\in\Fal_P(K)$ for every $\gamma$. Then there is $I\subseteq U$
+with $\abs{I}\le d\,B_{\abs{P}+1}(k,d)$ such that $\ov{\ov{\alpha}{U}{\beta'}}{E}{\gamma}\in\Fal_P(K)$
+for every $\beta'\in\Cube(\beta,I)$ and every $\gamma$.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_cores, SmallCores, R0037, small_cores, shared_pins (P0001/Theorems.lean, B0012/Statements/Basic.lean, B0012/Verify.lean, B0012/Core.lean)
+
+In (b) the prefix $(U,E)P$ has $t=\abs P+1$ rounds, and a first move $\beta$ that loses against every
+reply on $E$ keeps losing on the subcube of $\beta$ fixed by at most $d\,B_t(k,d)$ positions of $U$.
+
+\begin{proof}
+Part (a) is \cref{prop:small-core}. For (b) let $P_0=(\emptyset,E)P$ and $\alpha_0=\ov\alpha U\beta$.
+For all $\beta_0,\gamma$ we have $\ov{\ov{\alpha_0}{\emptyset}{\beta_0}}E\gamma
+=\ov{\ov\alpha U\beta}E\gamma\in\Fal_P(K)$, so $\alpha_0\in\Fal_{P_0}(K)$. Since
+$\exb(P_0)=\exb((U,E)P)$ and $\abs{P_0}=\abs P+1$, \cref{prop:small-core} yields $R\subseteq K$ with
+$\abs R\le B_{\abs P+1}(k,d)$ and $\ov{\ov\alpha U\beta}E\gamma\in\Fal_P(R)$ for every $\gamma$. Let
+$I=\vars(R)\cap U$, so $\abs I\le d\abs R$ by \cref{lem:vars-bound}. For $\beta'\in\Cube(\beta,I)$ and
+every $\gamma$, the assignments $\ov{\ov\alpha U\beta}E\gamma$ and $\ov{\ov\alpha U{\beta'}}E\gamma$
+agree on $\vars(R)$, and \cref{lem:copy} with $R\subseteq K$ gives the claim.
+\end{proof}
+
+\subsection{The kernel}\label{sec:kernel}
+
+\begin{definition}[capped packing and the kernel]\label{def:kernel}
+Let $d,H\in\N$. For a clause set $L$ and a finite set $A$ of literals put
+$\Sp_L(A)=\{D\in L: A\subseteq\lit(D)\}$. A clause $C$ is \emph{$(d,H)$-acceptable for $L$} if
+$\abs{\Sp_L(A)}<(H+1)^{d\monus\abs{A}}$ for every $A\subseteq\lit(C)$. For a CNF formula
+$F=(C_1,\dots,C_m)$ let $L_{m+1}=\emptyset$ and, for $j=m,m-1,\dots,1$, let $L_j=L_{j+1}\cup\{C_j\}$ if
+$C_j$ is tautology-free and $(d,H)$-acceptable for $L_{j+1}$, and $L_j=L_{j+1}$ otherwise. Set
+$\pack_{d,H}(F)=L_1$. Thus $F$ is scanned from its last clause to its first. For $k,t\in\N$ the
+\emph{kernel} is $\Ker_{k,d,t}(F)=\pack_{d,H}(F)$ with $H=2(k+d\,B_t(k,d))$.
+\end{definition}
+% Lean: Plain, accept, pack, reduce, trim, plays (B0012/Statements/Basic.lean)
+
+This is the one-pass rule of Fafianie and Kratsch for $d$-Hitting Set
+\cite[Section~3]{fafianie2014streaming}, which stores an incoming set unless one of its
+subsets $C$ already lies in $(d-\abs C)!\,(k+1)^{d-\abs C}$ stored sets, used without the factorial as
+in the bound $(k+1)^d$ of Bannach, Skambath and Tantau
+\cite[Section~3.1, after Theorem~3.11]{bannach2020kernelizing}, and with $H$ in
+place of $k$. A clause set $L$ is \emph{$(d,H)$-capped} if $\abs{\Sp_L(A)}\le(H+1)^{d\monus\abs A}$ for
+every finite set $A$ of literals.
+
+\begin{lemma}[insertion]\label{lem:cap-insert}
+If $L$ is $(d,H)$-capped and $C$ is $(d,H)$-acceptable for $L$, then $L\cup\{C\}$ is $(d,H)$-capped.
+\end{lemma}
+% Lean: Kernel.Cap.inserted, Kernel.supersets, Kernel.Cap (B0012/Pack.lean)
+\begin{proof}
+If $A\subseteq\lit(C)$, then $\abs{\Sp_{L\cup\{C\}}(A)}\le\abs{\Sp_L(A)}+1\le(H+1)^{d\monus\abs A}$ by
+acceptability. Otherwise $\Sp_{L\cup\{C\}}(A)=\Sp_L(A)$.
+\end{proof}
+
+\begin{lemma}\label{lem:cap-size}
+A $(d,H)$-capped clause set $L$ has at most $(H+1)^d$ clauses.
+\end{lemma}
+% Lean: Kernel.Cap.size (B0012/Pack.lean)
+\begin{proof}
+By definition, $\Sp_L(\emptyset)=L$.
+\end{proof}
+
+\begin{lemma}[a clause avoiding few literals]\label{lem:cap-free}
+Let $L$ be $(d,H)$-capped of width at most $d$, and let $A,Z$ be finite sets of literals with
+$A\cap Z=\emptyset$, $\abs Z\le H$ and $\abs{\Sp_L(A)}\ge(H+1)^{d\monus\abs A}$. Then some $D\in L$
+has $\lit(D)\cap Z=\emptyset$.
+\end{lemma}
+% Lean: Kernel.Cap.free (B0012/Pack.lean)
+\begin{proof}
+Suppose that every $D\in L$ meets $Z$. There is $D\in\Sp_L(A)$. It contains some $\eta\in Z$, and
+$\eta\notin A$, so $\abs A<\abs{\lit(D)}\le d$ and $d\monus\abs A=d-\abs A\ge1$. Every
+$D\in\Sp_L(A)$ lies in $\Sp_L(A\cup\{\eta\})$ for some $\eta\in Z$, so by the cap
+\[
+(H+1)^{d-\abs A}\le\abs{\Sp_L(A)}\le\sum_{\eta\in Z}\abs{\Sp_L(A\cup\{\eta\})}
+\le H\,(H+1)^{d-\abs A-1}<(H+1)^{d-\abs A},
+\]
+a contradiction.
+\end{proof}
+
+\begin{lemma}[rejected clauses are replaceable]\label{lem:discarded}
+Let $L$ be $(d,H)$-capped of width at most $d$ and $C$ a clause that is not $(d,H)$-acceptable for $L$.
+If $Z$ is a set of literals with $\abs Z\le H$ and $\lit(C)\cap Z=\emptyset$, then some $D\in L$ has
+$\lit(D)\cap Z=\emptyset$.
+\end{lemma}
+% Lean: Kernel.discarded (B0012/Pack.lean)
+\begin{proof}
+Non-acceptability gives $A\subseteq\lit(C)$ with $\abs{\Sp_L(A)}\ge(H+1)^{d\monus\abs A}$, and
+$A\cap Z=\emptyset$. Apply \cref{lem:cap-free}.
+\end{proof}
+
+\begin{lemma}\label{lem:plain}
+A clause is tautology-free if and only if some assignment falsifies it.
+\end{lemma}
+% Lean: Kernel.plain_iff (B0012/Pack.lean)
+\begin{proof}
+If $C$ is tautology-free, the assignment $z(i)=[(i,0)\in\lit(C)]$ falsifies every literal of $C$. If
+$z$ falsifies $C$, then $C$ cannot contain both $(i,0)$ and $(i,1)$.
+\end{proof}
+
+A clause set $L$ \emph{$(d,H)$-represents} the formula $F$ if
+\begin{enumerate}[leftmargin=3em]
+\item[(R1)] $L\subseteq\Cl(F)$;
+\item[(R2)] every clause of $L$ is falsified by some assignment;
+\item[(R3)] $L$ is $(d,H)$-capped;
+\item[(R4)] for every tautology-free $C\in\Cl(F)$ and every set $Z$ of literals with
+$\abs Z\le H$ and $\lit(C)\cap Z=\emptyset$, some $D\in L$ has $\lit(D)\cap Z=\emptyset$.
+\end{enumerate}
+
+\begin{lemma}[packing represents]\label{lem:represents}
+If $F$ has width at most $d$, then $\pack_{d,H}(F)$ $(d,H)$-represents $F$.
+\end{lemma}
+% Lean: Kernel.represents, Kernel.Represents (B0012/Pack.lean)
+\begin{proof}
+With the notation of \cref{def:kernel} let $F_j=(C_j,\dots,C_m)$. We show by downward induction on $j$
+that $L_j$ represents $F_j$. For $j=m+1$ all conditions hold trivially. Let $j\le m$ and assume that
+$L_{j+1}$ represents $F_{j+1}$. By (R1) it has width at most $d$. If $C_j$ is tautology-free and
+acceptable, then $L_j=L_{j+1}\cup\{C_j\}$. Here (R1) is clear, (R2) holds for $C_j$ by \cref{lem:plain},
+(R3) holds by \cref{lem:cap-insert}, and for (R4) the clause $C_j$ serves for $C=C_j$, while for the
+other clauses the hypothesis applies. Otherwise $L_j=L_{j+1}$ and (R1)--(R3) are inherited. For (R4)
+with $C=C_j$ tautology-free, $C_j$ is not acceptable for $L_{j+1}$, and \cref{lem:discarded} applies.
+\end{proof}
+
+For a prefix $P$, a clause set $K$ and a clause $c$ let
+$\forb_P(K,c)=\bigl((\exb(P)\cup\vars(K))\times\Bo\bigr)\setminus\lit(c)$.
+
+\begin{lemma}[swapping a clause]\label{lem:swap}
+Let $\alpha\in\Fal_P(K)$, let $c$ be a clause, and let $c'$ be a clause with
+$\vars(c')\subseteq\scope(P)$ that is falsified by some assignment and satisfies
+$\lit(c')\cap\forb_P(K,c)=\emptyset$. Then $\alpha\in\Fal_P\bigl((K\setminus\{c\})\cup\{c'\}\bigr)$.
+\end{lemma}
+% Lean: Kernel.swap, Kernel.forbidden (B0012/Kernel.lean)
+\begin{proof}
+Let $z$ falsify $c'$ and $D=\scope(P)\setminus(\exb(P)\cup\vars(K))$, so $D\cap\exb(P)=\emptyset$.
+Apply \cref{lem:mask} with the clause sets $K$ and $K'=(K\setminus\{c\})\cup\{c'\}$, the set $D$, $z$,
+and $\alpha$ in both roles. Condition (M1) is trivial and (M2) is vacuous. For (M3) let $f$ falsify $q\in K$ and
+$g=\ov fDz$. If $q\neq c$, then $q\in K'$ and $g$ agrees with $f$ on $\vars(q)$, so $g$ falsifies
+$q$. If $q=c$, let $\ell=(i,s)\in\lit(c')$ with $g(i)=s$. If $i\in D$ then $z(i)=s$, contradicting
+the choice of $z$. Otherwise $i\in\exb(P)\cup\vars(K)$, and $\ell\notin\forb_P(K,c)$ gives
+$\ell\in\lit(c)$. As $f(i)=g(i)=s$, $f$ satisfies $c=q$, a contradiction. So $g$ falsifies $c'\in K'$.
+\end{proof}
+
+\begin{lemma}[shrinking into the kernel]\label{lem:shrink}
+Let $F$ have width at most $d$ and $\vars(F)\subseteq\scope(P)$, let $L$ $(d,H)$-represent $F$, and
+let $n\in\N$ with $2(\abs{\exb(P)}+dn)\le H$. If $K\subseteq\Cl(F)$, $\abs K\le n$ and
+$\alpha\in\Fal_P(K)$, then $\alpha\in\Fal_P(L)$.
+\end{lemma}
+% Lean: Kernel.shrink (B0012/Kernel.lean)
+\begin{proof}
+Strong induction on $\abs{K\setminus L}$. If $K\subseteq L$, apply \cref{cor:lift}. Otherwise pick
+$c\in K\setminus L$. If $\alpha\in\Fal_P(K\setminus\{c\})$, apply the induction hypothesis to
+$K\setminus\{c\}$. Otherwise \cref{lem:witness} gives an assignment falsifying $c$, so $c$ is
+tautology-free by \cref{lem:plain}. By \cref{lem:vars-bound},
+$\abs{\forb_P(K,c)}\le2(\abs{\exb(P)}+dn)\le H$, and $\lit(c)\cap\forb_P(K,c)=\emptyset$. By (R4) there
+is $c'\in L$ with $\lit(c')\cap\forb_P(K,c)=\emptyset$. By (R1) $\vars(c')\subseteq\scope(P)$, and by
+(R2) $c'$ is falsifiable. \Cref{lem:swap} gives $\alpha\in\Fal_P(K')$ for
+$K'=(K\setminus\{c\})\cup\{c'\}$. Now $K'\subseteq\Cl(F)$, $\abs{K'}\le n$ and
+$K'\setminus L\subsetneq K\setminus L$, so the induction hypothesis applies to $K'$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:kernel}]
+Let $H=2(k+dB_t(k,d))$, so that $L=\pack_{d,H}(F)$ and $(H+1)^d=B_{t+1}(k,d)$. By
+\cref{lem:represents}, $L$ $(d,H)$-represents $F$. (1) By (R3) and \cref{lem:cap-size},
+$\abs L\le B_{t+1}(k,d)$. (2) By \cref{lem:vars-bound} and (1), $\abs W\le d\abs L\le dB_{t+1}(k,d)$.
+(3) If $\alpha\in\Fal_P(L)$ then $\alpha\in\Fal_P(\Cl(F))$ by \cref{cor:lift}. Conversely,
+\cref{prop:small-core} gives $R\subseteq\Cl(F)$ with $\abs R\le B_t(k,d)$ and $\alpha\in\Fal_P(R)$,
+and since $2(\abs{\exb(P)}+dB_t(k,d))\le H$, \cref{lem:shrink} gives $\alpha\in\Fal_P(L)$. Finally
+\cref{lem:trim} with $K=L$ gives $\alpha\in\Fal_P(L)$ if and only if $\alpha\in\Fal_{P|_W}(L)$.
+(4) The number of plays is $\plays(P|_W)=\prod_{i=1}^t2^{\abs{U_i\cap W}+\abs{E_i\cap W}}\le2^{2t\abs W}$, and (2) applies.
+\end{proof}
+

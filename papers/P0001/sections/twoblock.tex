@@ -1,0 +1,236 @@
+\subsection{Counting identities}
+
+\begin{lemma}[layer form of the radius]\label{lem:layers}
+For all $k,d\in\N$, $\sum_{r=0}^{d-1}\sum_{j=0}^{r}\binom{k}{j}=R_d(k)$.
+\end{lemma}
+% Lean: layers, layers_eq (B0007/Layers.lean, B0012/Layers.lean, B0013/Layers.lean)
+\begin{proof}
+The left-hand side is the sum of $\binom kj$ over all pairs $(r,j)$ with $0\le j\le r\le d-1$. For
+fixed $j\le d-1$ the admissible values of $r$ are $j,j+1,\dots,d-1$, which are $d-j$ values.
+\end{proof}
+
+\begin{lemma}[layer count]\label{lem:layer-count}
+Let $S$ be a finite set, $\lambda\colon S\to\N$ and $d\in\N$. Then
+$\sum_{c\in S}(d\monus\lambda(c))=\sum_{r=0}^{d-1}\abs{\{c\in S:\lambda(c)\le r\}}$.
+\end{lemma}
+% Lean: layer_count (B0007/Layers.lean, B0012/Layers.lean, B0013/Layers.lean)
+\begin{proof}
+For every $\ell\in\N$ the number of $r\in[d]$ with $\ell\le r$ is $d\monus\ell$. Both sides count the
+pairs $(c,r)\in S\times[d]$ with $\lambda(c)\le r$, the left-hand side by first fixing $c$ and the
+right-hand side by first fixing $r$.
+\end{proof}
+
+\begin{lemma}\label{lem:layer-bound}
+For all $k,r\in\N$, $\sum_{j=0}^{r}\binom kj\le(k+1)^r$.
+\end{lemma}
+% Lean: layer_bound (B0012/Layers.lean, B0013/Layers.lean)
+\begin{proof}
+Induction on $r$, the case $r=0$ being an equality. Since $\binom{k}{r+1}$ is at most the number of
+sequences of length $r+1$ over a $k$-element set, $\binom{k}{r+1}\le k\cdot k^r\le k(k+1)^r$, and
+$\sum_{j=0}^{r+1}\binom kj\le(k+1)^r+k(k+1)^r=(k+1)^{r+1}$.
+\end{proof}
+
+\begin{corollary}\label{cor:radius-order}
+For all $k,d\in\N$, $R_d(k)\le d\,(k+1)^{d\monus 1}$.
+\end{corollary}
+% Lean: count_order (B0012/Layers.lean, B0013/Layers.lean)
+\begin{proof}
+By \cref{lem:layers}, $R_d(k)$ is a sum of $d$ terms $\sum_{j\le r}\binom kj$ with $r\le d-1$, and by
+\cref{lem:layer-bound} each is at most $(k+1)^{r}\le(k+1)^{d\monus1}$.
+\end{proof}
+
+\subsection{Isolated clause families}
+
+The next lemma is the counting core of the certificates. Its proof is the independence criterion of
+the linear-algebra method \cite[Lemma~13.11]{jukna2011extremal}, applied in the space of multilinear
+polynomials of degree at most $r$ \cite[Section~13.4]{jukna2011extremal}. Read for a
+minimally unsatisfiable clause set over $V$, it bounds the number of its clauses of length at most
+$r$ by the number of multilinear monomials of degree at most $r$ in $\abs V$ variables.
+
+\begin{lemma}[isolated clause families]\label{lem:private-rows}
+Let $V\subseteq\N$ be finite, $r\in\N$, and let $S$ be a finite set of clauses such that every $C\in S$
+has $\abs{C}\le r$ and $\vars(C)\subseteq V$. Suppose that for every $C\in S$ there is an assignment
+$y_C$ that falsifies $C$ and satisfies every clause of $S\setminus\{C\}$. Then
+$\abs{S}\le\sum_{j=0}^{r}\binom{\abs V}{j}$.
+\end{lemma}
+% Lean: private_rows_bound, row, monomials, row_mem, supports (B0007/PrivateRows.lean, B0012/PrivateRows.lean, B0013/PrivateRows.lean)
+\begin{proof}
+Work in the $\Q$-vector space $\Q^S$. For a finite set $s\subseteq\N$ and a clause $C$ define
+$\mathbf r(s,C)\in\Q^S$ by
+\[
+\mathbf r(s,C)_D=\bigl[\,y_D(t)=1\text{ for all }t\in s,\text{ and }y_D\text{ falsifies }C\,\bigr]
+\qquad(D\in S).
+\]
+Let $\mathcal M$ be the subspace spanned by the vectors $\mathbf r(s,\emptyset)$, where $\emptyset$ is the empty
+clause and $s\subseteq V$ has $\abs{s}\le r$. There are at most $\sum_{j=0}^r\binom{\abs V}{j}$ such
+sets, so $\dim \mathcal M\le\sum_{j=0}^r\binom{\abs V}{j}$.
+
+\emph{Claim: if $\vars(C)\subseteq V$, $s\subseteq V$ and $\abs{s}+\abs{C}\le r$, then
+$\mathbf r(s,C)\in \mathcal M$.} We argue by induction on $\abs C$. If $C$ is empty, $\mathbf r(s,C)$ is a spanning
+vector. Otherwise write $C=(\ell,C')$ with $\ell=(t,b)$ and $t\in V$. An assignment falsifies $C$ if
+and only if it falsifies $\ell$ and $C'$. If $b=0$, then $y_D$ falsifies $\ell$ exactly when
+$y_D(t)=1$, so $\mathbf r(s,C)=\mathbf r(s\cup\{t\},C')$ with $\abs{s\cup\{t\}}+\abs{C'}\le r$, and the
+induction hypothesis applies. If $b=1$, then $y_D$ falsifies $\ell$ exactly when $y_D(t)=0$, and
+$\mathbf r(s,C)=\mathbf r(s,C')-\mathbf r(s\cup\{t\},C')$, where both terms lie in $\mathcal M$ by the induction
+hypothesis.
+
+Now let $C\in S$. For $D\in S$, $\mathbf r(\emptyset,C)_D=1$ if and only if $y_D$ falsifies $C$, which
+holds for $D=C$ by the choice of $y_C$ and fails for $D\neq C$ because $y_D$ satisfies
+$C\in S\setminus\{D\}$. So $\mathbf r(\emptyset,C)$ is the unit vector $\mathbf 1_C$, and $\mathbf 1_C\in \mathcal M$ by the
+claim. Thus $\mathcal M=\Q^S$ and $\abs S=\dim \mathcal M\le\sum_{j=0}^r\binom{\abs V}{j}$.
+\end{proof}
+
+Calabro, Impagliazzo and Paturi call a pair $(F,G)$ of CNF formulas minimally unsatisfiable if
+$F\cup G$ is unsatisfiable and $F'\cup G$ is satisfiable for every proper subset $F'$ of $F$. They
+construct such pairs in which $F$ is a $(q-1)$-CNF formula with at least $m$ clauses on
+$O(m^{1/(q-1)})$ variables, and they state as an open question whether other constructions use
+fewer variables \cite[Lemma~3 and p.~821]{calabro2013exact}.
+
+\begin{corollary}[minimally unsatisfiable pairs]\label{cor:minimal-pair}
+Let $V\subseteq\N$ be finite, $r\in\N$, and let $F$ and $G$ be finite sets of clauses such that
+every $C\in F$ has $\abs{C}\le r$ and $\vars(C)\subseteq V$. Suppose that no assignment satisfies
+all clauses of $F\cup G$ and that for every proper subset $F'$ of $F$ some assignment satisfies all
+clauses of $F'\cup G$. Then $\abs{F}\le\sum_{j=0}^{r}\binom{\abs V}{j}$.
+\end{corollary}
+% Lean: cor_minimal_pair, MinimalPair (P0001/Additions.lean, P0001/Statements.lean)
+\begin{proof}
+Let $C\in F$. Some assignment satisfies all clauses of $(F\setminus\{C\})\cup G$. It falsifies
+$C$, since no assignment satisfies all clauses of $F\cup G$, and it satisfies every clause of
+$F\setminus\{C\}$. \Cref{lem:private-rows} applies to $F$.
+\end{proof}
+
+With $r=q-1$, a minimally unsatisfiable pair with $m$ clauses in $F$ needs
+$\Omega_q(m^{1/(q-1)})$ variables in $F$ alone. The construction of
+\cite{calabro2013exact} therefore uses the least number of variables up to a factor depending on
+$q$.
+
+\subsection{Obstructions and certificates}\label{sec:obstructions}
+
+For a clause $C$ and a finite set $V$ let $\inn CV$ be the subsequence of the literals of $C$ whose
+variable lies in $V$, the \emph{inner part}, and $\out CV$ the subsequence of the remaining
+literals, so $\abs C=\abs{\inn CV}+\abs{\out CV}$. For a clause set $O$ put
+$\pins_V(O)=\vars(O)\setminus V$.
+
+\begin{definition}[obstruction]\label{def:obstruction}
+Let $F$ be a CNF formula, let $V$ be finite and let $\alpha$ be an assignment. A clause set $O$ is a
+\emph{$(V,\alpha)$-obstruction for $F$} if
+\begin{enumerate}[leftmargin=3em]
+\item[(O1)] $O\subseteq\Cl(F)$;
+\item[(O2)] every $C\in O$ is \emph{$\alpha$-dead outside $V$}: $\alpha$ falsifies every literal of
+$C$ whose variable is not in $V$;
+\item[(O3)] for every assignment $\beta$ there is $C\in O$ such that $\beta$ falsifies $\inn CV$;
+\item[(O4)] for every $C\in O$ there is an assignment satisfying $\inn DV$ for every
+$D\in O\setminus\{C\}$.
+\end{enumerate}
+\end{definition}
+% Lean: Obstruction, Active, Impossible, inner, outer, pins (B0007/Cylinder.lean)
+
+Conditions (O3) and (O4) say that the inner parts form a minimally unsatisfiable clause set
+over $V$.
+
+\begin{lemma}[existence of obstructions]\label{lem:obstruction}
+If $\alpha$ has no $V$-completion in $F$, then a $(V,\alpha)$-obstruction for $F$ exists.
+\end{lemma}
+% Lean: obstruction (B0007/Cylinder.lean)
+\begin{proof}
+Let $A$ be the set of clauses of $F$ that are $\alpha$-dead outside $V$. We show that $A$ satisfies
+(O3). Suppose some $\beta$ satisfies $\inn CV$ for every $C\in A$, and let
+$\delta=\ov\alpha V\beta$. Let $C\in\Cl(F)$. If $C\in A$, then $\beta$ satisfies a literal $\ell$ of
+$\inn CV$, and so does $\delta$ because $\vr(\ell)\in V$. If $C\notin A$, then $\alpha$ satisfies a
+literal $\ell$ of $C$ with $\vr(\ell)\notin V$, and so does $\delta$. So $\delta\models F$ is a
+$V$-completion of $\alpha$, which is impossible. Now let $O\subseteq A$ be a subset of minimum
+cardinality satisfying (O3). Properties (O1) and (O2) hold because $O\subseteq A$. If (O4) failed for
+some $C\in O$, then $O\setminus\{C\}$ would satisfy (O3), contradicting minimality.
+\end{proof}
+
+\begin{lemma}[unique tests]\label{lem:unique-test}
+Let $O$ be a $(V,\alpha)$-obstruction for $F$.
+\begin{enumerate}[leftmargin=3em]
+\item[(a)] For every $C\in O$ there is an assignment $\beta_C$ that falsifies $\inn CV$ and satisfies
+$\inn DV$ for all $D\in O\setminus\{C\}$.
+\item[(b)] The map $C\mapsto\inn CV$ is injective on $O$.
+\end{enumerate}
+\end{lemma}
+% Lean: Obstruction.unique_test, Obstruction.injective (B0007/Cylinder.lean)
+\begin{proof}
+(a) Take $\beta$ from (O4). By (O3) some $D\in O$ has $\inn DV$ falsified by $\beta$, and this $D$ is
+$C$. (b) If $C\neq D$ had $\inn CV=\inn DV$, then $\beta_C$ would satisfy $\inn DV=\inn CV$.
+\end{proof}
+
+\begin{lemma}[blocking]\label{lem:blocks}
+Let $O$ be a $(V,\alpha)$-obstruction for $F$. Then $\pins_V(O)\subseteq\vars(F)\setminus V$, and no
+assignment agreeing with $\alpha$ on $\pins_V(O)$ has a $V$-completion in $F$.
+\end{lemma}
+% Lean: Obstruction.outside, Obstruction.blocks (B0007/Cylinder.lean)
+\begin{proof}
+The inclusion follows from (O1). Let $\beta$ agree with $\alpha$ on $\pins_V(O)$, and suppose that
+$\delta$ agrees with $\beta$ off $V$ and satisfies $F$. By (O3) some $C\in O$ has $\inn CV$ falsified
+by $\delta$. As $\delta$ satisfies $C$, it satisfies a literal $\ell$ of $C$ with $\vr(\ell)\notin V$.
+Then $\vr(\ell)\in\pins_V(O)$, so $\delta(\vr\ell)=\beta(\vr\ell)=\alpha(\vr\ell)$, and $\alpha$
+satisfies $\ell$, contrary to (O2).
+\end{proof}
+
+\begin{lemma}[pin count]\label{lem:sharp}
+Let $F$ have width at most $d$ and let $O$ be a $(V,\alpha)$-obstruction for $F$. Then
+$\abs{\pins_V(O)}\le R_d(\abs V)$.
+\end{lemma}
+% Lean: Obstruction.sharp, pins_le_sum, split_length, projectRows (B0007/Failed.lean, B0007/PinBound.lean)
+\begin{proof}
+Each $C\in O$ contributes at most $\abs{\out CV}\le d\monus\abs{\inn CV}$ outer variables, so by
+\cref{lem:layer-count} with $\lambda(C)=\abs{\inn CV}$,
+\[
+\abs{\pins_V(O)}\le\sum_{C\in O}\bigl(d\monus\abs{\inn CV}\bigr)=\sum_{r=0}^{d-1}\abs{O_r},\qquad
+O_r=\{C\in O:\abs{\inn CV}\le r\}.
+\]
+Fix $r<d$ and let $S_r=\{\inn CV:C\in O_r\}$. By \cref{lem:unique-test}(b), $\abs{S_r}=\abs{O_r}$.
+Every element of $S_r$ has length at most $r$ and variables in $V$, and the assignment $\beta_C$ of
+\cref{lem:unique-test}(a) falsifies $\inn CV$ and satisfies every other element of $S_r$. By
+\cref{lem:private-rows}, $\abs{O_r}\le\sum_{j=0}^r\binom{\abs V}j$. Summing over $r<d$ and applying
+\cref{lem:layers} gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:twoblock}]
+By \cref{lem:obstruction} there is a $(V,\alpha)$-obstruction $O$ for $F$. The set $I=\pins_V(O)$ lies
+in $\vars(F)\setminus V$, no assignment of $\Cube(\alpha,I)$ has a $V$-completion by
+\cref{lem:blocks}, and $\abs I\le R_d(k)$ by \cref{lem:sharp}.
+\end{proof}
+
+\begin{corollary}[elimination]\label{cor:projection}
+Let $F$ be a CNF formula of width at most $d$ and $V\subseteq\N$ finite. There is a CNF formula $G$
+of width at most $R_d(\abs V)$ whose variables lie in $\vars(F)\setminus V$ such that an assignment
+satisfies $G$ if and only if it has a $V$-completion in $F$.
+\end{corollary}
+% Lean: rem_projection (P0001/Additions.lean)
+\begin{proof}
+For every set $I\subseteq\vars(F)\setminus V$ with $\abs I\le R_d(\abs V)$ and every assignment
+$\sigma$ of $I$ such that no assignment agreeing with $\sigma$ on $I$ has a $V$-completion, let $G$
+contain the clause falsified exactly by the assignments that agree with $\sigma$ on $I$. An
+assignment with a $V$-completion satisfies every such clause. An assignment $\alpha$ without one
+falsifies the clause of the set $I$ given by \cref{thm:twoblock} and of $\sigma=\alpha|_I$.
+\end{proof}
+
+So eliminating $\abs V$ existential variables from a CNF formula of width $d$ leaves a CNF formula of
+width at most $R_d(\abs V)$, and the function $\alpha\mapsto[\alpha\text{ has a }V\text{-completion}]$
+has $0$-certificate complexity at most $R_d(\abs V)$.
+
+\subsection{OR encodings with one existential block}
+
+\begin{proof}[Proof of \cref{thm:or}(1)]
+The all-zero assignment $\mathbf0$ has no $V$-completion, so \cref{thm:twoblock} gives $I$ with
+$\abs I\le R_d(\abs V)$ such that no assignment vanishing on $I$ has a $V$-completion. If some
+$i\in Y$ were not in $I$, the assignment $\chi_i$ with $\chi_i(j)=[j=i]$ would vanish on $I$ and have
+no $V$-completion, although $\chi_i(i)=1$ with $i\in Y$. Hence $Y\subseteq I$.
+\end{proof}
+
+\begin{corollary}\label{cor:or-order}
+Under the hypotheses of \cref{thm:or}(1), $\abs Y\le d\,(\abs V+1)^{d-1}$.
+\end{corollary}
+% Lean: thm_or_order (P0001/Additions.lean)
+\begin{proof}
+Combine \cref{thm:or}(1) with \cref{cor:radius-order}.
+\end{proof}
+
+So a width-$d$ encoding of the OR of $n$ inputs with one existential block needs
+$\Omega_d(n^{1/(d-1)})$ auxiliary variables. For $d\ge3$ the construction of Calabro, Impagliazzo and
+Paturi \cite[Lemmas~2 and~3]{calabro2013exact} encodes the OR of $n$ inputs in this sense with
+$O(n^{1/(d-1)})$ auxiliary variables, so the bound is tight up to a factor depending on $d$.
