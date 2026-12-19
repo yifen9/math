@@ -54,8 +54,7 @@ written in unary and indices in binary.
 \begin{lemma}[codes are uniquely decodable]\label{lem:codes}
 Every code above is prefix-free: if $\enc x\,w=\enc{x'}\,w'$ for objects $x,x'$ of the same kind,
 then $x=x'$ and $w=w'$. In particular $p\mapsto\enc p$ is injective. An algorithm decides in time
-polynomial in $\abs w$ whether $w=\enc p$ for some instance $p$ and, if so, outputs $p$. The same
-holds for the words $\enc\Phi$.
+polynomial in $\abs w$ whether $w=\enc p$ for some instance $p$ and, if so, outputs $p$.
 \end{lemma}
 % Lean: Bits.Format.get_put, decode_eq_some, encode_injective, Raw.encode_eq (B0013/Binary.lean, B0013/Raw.lean)
 \begin{proof}
@@ -66,6 +65,14 @@ and only if it is empty or ends with $1$. Pairs are decoded component by compone
 a single left-to-right pass, and $w$ is a code if and only if the pass succeeds and consumes all of
 $w$.
 \end{proof}
+
+Words of 3-CNF sources are recognised in the same way. This is used only in the multi-tape analysis
+of \cref{lem:red-time}, which is not formalised. A word $w$ equals $\enc\Phi$ for some 3-CNF source
+$\Phi$ if and only if it splits as $\frm_{b\mapsto b}(u)\,\enc G$ for a bit word $u$ and a CNF formula
+$G$ such that $u$ consists of zero bits only, every clause of $G$ has exactly three literals, and
+every literal index in $G$ is below $\abs u$. Framing alone does not ensure the last three
+properties, so the decoder tests them explicitly. Then $n=\abs u$, $M$ is the number of clauses of
+$G$ and $\Phi$ is determined by $G$, and all tests take time polynomial in $\abs w$.
 
 \paragraph{Machines.}
 We use deterministic single-tape Turing machines in the form of the type \texttt{TM0} of Mathlib
@@ -84,7 +91,7 @@ blank.
 \subsection{Universal sets}\label{sec:universal}
 
 \begin{definition}[universal sets]\label{def:universal}
-A set $\mathcal S$ of assignments is \emph{$(N,R)$-universal} if for every $I\subseteq[N]$ with
+A finite set $\mathcal S$ of assignments is \emph{$(N,R)$-universal} if for every $I\subseteq[N]$ with
 $\abs I\le R$ and every assignment $\alpha$ some $\beta\in\mathcal S$ agrees with $\alpha$ on $I$.
 \end{definition}
 % Lean: UniversalOn (B0007/TestFamily.lean, B0013/Radii.lean)
@@ -174,12 +181,14 @@ $\Cube(\alpha,I)$ has a $V$-completion, and some member of $T$ lies in $\Cube(\a
 \end{proof}
 
 The set $T$ depends only on $R_d(\abs V)$ and $N$. The universal sets of Naor, Schulman and
-Srinivasan \cite{naor1995splitters} have size $2^RR^{O(\log R)}\log N$ and are smaller, so with them the test set of
-\cref{thm:testsets} has $2^{R}R^{O(\log R)}\log N$ members for $R=R_d(\abs V)$. We keep the
-explicit family because it is simple to verify formally. Both this family and the shift-register
-streams of \cref{def:lfsr} are of the kind that Alon, Goldreich, H\aa stad and Peralta
-\cite{alon1992simple} use for almost $k$-wise independent random variables, and the streams are their
-construction from linear feedback shift registers; we prove universality directly. The algorithm
+Srinivasan \cite[Theorem~6]{naor1995splitters} have size $2^RR^{O(\log R)}\log N$ and are smaller,
+so with them the test set of \cref{thm:testsets} has $2^{R}R^{O(\log R)}\log N$ members for
+$R=R_d(\abs V)$. We keep the explicit family because it is simple to verify formally. The family of
+\cref{lem:family} is a variant of the powering construction of Alon, Goldreich, H\aa stad and
+Peralta \cite[Construction~3]{alon1992simple} for almost $k$-wise independent random variables.
+Their construction from linear feedback shift registers \cite[Construction~1]{alon1992simple} uses
+only irreducible feedback polynomials, and the streams of \cref{def:lfsr} enumerate every feedback
+vector, so they form a superset of that construction. We prove universality directly. The algorithm
 of \cref{sec:solve} uses the streams, whose members can be computed bit by bit.
 
 \begin{definition}[shift-register streams]\label{def:lfsr}
@@ -364,8 +373,11 @@ in $n$. In step~3, $k\le N$, and $\sigma=(C_d+d+1)(k+1)^{e_d}$ is computed in bi
 polynomial in $n$, because $\log_2\sigma=O(\log n)$ with a constant depending on $d$. Step~4 writes
 $4^s$ words of length $2s$ in time $O(s\,4^s)$. In step~5 the nested loops visit $2^{8s}$ quadruples,
 and keeping the four current seeds on separate tapes, the bookkeeping costs time polynomial in $2^s$
-per quadruple. The four loops are nested, and each level keeps its current seed and a one-bit
-accumulator on its own tape, so a leaf is followed by $O(s)$ work at each of the four levels. A leaf scans the at most $n$ literals $(i,b)$ of $F$, and for each of them the tag $\tau_i$ is
+per quadruple, which is all that the lemma needs. More precisely, each of the four levels keeps its
+current seed as a binary counter of $2s$ bits and a one-bit accumulator on its own tape and
+enumerates its seeds by incrementing the counter, in the order of the list $\mathcal Z$. Incrementing
+a counter and returning its head cost $O(s)$ steps, so a leaf is followed by $O(s)$ steps at each of
+the four levels. A leaf scans the at most $n$ literals $(i,b)$ of $F$, and for each of them the tag $\tau_i$ is
 found in time $O(n^2)$ by counting along $\enc\tau$ with a binary counter, and the bit $\varsigma_{z_{\tau_i}}(i)$ is obtained by running the shift register
 for $i<N\le n$ steps of time $O(s)$ each. So a leaf costs time polynomial in $n+s$, and the total is
 polynomial in $n+2^s$ with coefficients depending only on $d$.
@@ -396,10 +408,19 @@ $\Halts(\mathsf m,w,b,q(\abs w+T(w)))$ and $b=1$ if and only if $w\in L$, or
 $\Outputs(\mathsf m,w,\Upsilon(w),q(\abs w+T(w)))$.
 \end{lemma}
 \begin{proof}
-This is the classical simulation of several tapes on one tape with several tracks, with quadratic
-overhead \cite[Theorem~6]{hartmanis1965computational}. A step that writes and moves is split into two steps, the decision is recorded in the
-halting state, and for functions the simulation ends by erasing the work tracks, copying the output
-to the beginning of the tape in the input alphabet and returning the head to its first symbol.
+Hartmanis and Stearns \cite[Theorem~6]{hartmanis1965computational} state the simulation for the
+computation of infinite sequences, and its argument gives the following version for a finite
+input $w$. Let the multi-tape machine have $r$ tapes and put $T=T(w)$. The single-tape machine keeps
+the $r$ tapes on $r$ tracks of one tape, with a marker for each head. It first rewrites $w$ into
+this track form in $O(\abs w^2)$ steps. During the simulation every track has at most $\abs w+T+1$
+visited cells, and one simulated step is carried out by a sweep over this region that reads the
+marked symbols and a second sweep that performs the writes and head moves, in $O(\abs w+T)$ steps.
+A step that writes and moves is split into two \texttt{TM0} steps. So the simulation of $T$ steps
+takes $O((\abs w+T)^2)$ steps. For a language, the decision is recorded in the halting state. For a
+function, the output has length at most $\abs w+T$, and the simulation ends by erasing the work
+tracks, copying the output to the beginning of the tape in the input alphabet and returning the
+head to its first symbol, again in $O((\abs w+T)^2)$ steps. Hence $q(x)=c_0(x+1)^2$ works for a
+constant $c_0$ that depends on the multi-tape machine.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:algorithm}]
@@ -467,12 +488,14 @@ holds with $c=aa'(d+1)$.
 \subsection{Bounded rounds}\label{sec:rounds-time}
 
 For a prefix $P$ of at most $t$ rounds with $\abs{\exb(P)}\le k$, a clause set $K$ of width at most
-$d$ and a set $\mathcal S$ of assignments, let $\Fal_P^{\mathcal S}(K)$ be defined as $\Fal_P(K)$ in
+$d$ and a finite list $\ell$ of seeds, let $\mathcal S=\{\varsigma_z:z\in\ell\}$ be the set of their
+streams (\cref{def:lfsr}) and let $\Fal_P^{\mathcal S}(K)$ be defined as $\Fal_P(K)$ in
 \cref{def:prefix}, but with $\beta$ and $\gamma$ ranging over $\mathcal S$.
 
 \begin{lemma}[restricted moves]\label{lem:lose-on}
-Let $\sigma\ge d\,B_t(k,d)$ and $\sigma\ge k$, let all blocks of $P$ lie in $[N]$, and let $\mathcal S$
-be $(N,\sigma)$-universal. Then $\Fal_P^{\mathcal S}(K)=\Fal_P(K)$.
+Let $\sigma\ge d\,B_t(k,d)$ and $\sigma\ge k$, let all blocks of $P$ lie in $[N]$, and let
+$\mathcal S=\{\varsigma_z:z\in\ell\}$ for a finite list $\ell$ of seeds be $(N,\sigma)$-universal.
+Then $\Fal_P^{\mathcal S}(K)=\Fal_P(K)$.
 \end{lemma}
 % Lean: Alternation.LoseOn, Alternation.lose_on_iff, Alternation.bound_mono (B0022/Prefix.lean)
 \begin{proof}

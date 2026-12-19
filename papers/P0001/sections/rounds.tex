@@ -120,6 +120,10 @@ for the exponents in this paper and is the one we formalised.
 
 \subsection{Small false cores}
 
+For a single round, minimal false clause sets are the minimal false subformulas through which
+Bubeck and Kleine B\"uning \cite[Lemma~4]{bubeck2010auxiliary} describe quantified CNF formulas.
+This subsection bounds their size for every fixed number of rounds.
+
 For a clause $C$ and a set $W$ let $\litW CW=\{\ell\in\lit(C):\vr(\ell)\in W\}$.
 
 \begin{lemma}\label{lem:vars-bound}
@@ -229,8 +233,8 @@ for every $\beta'\in\Cube(\beta,I)$ and every $\gamma$.
 \end{theorem}
 % Lean: thm_cores, SmallCores, R0037, small_cores, shared_pins (P0001/Theorems.lean, B0012/Statements/Basic.lean, B0012/Verify.lean, B0012/Core.lean)
 
-In (b) the prefix $(U,E)P$ has $t=\abs P+1$ rounds, and a first move $\beta$ that loses against every
-reply on $E$ keeps losing on the subcube of $\beta$ fixed by at most $d\,B_t(k,d)$ positions of $U$.
+In (b) the prefix $(U,E)P$ has $t=\abs P+1$ rounds, and a first move $\beta$ of the universal player
+that wins against every reply on $E$ keeps winning on the subcube of $\beta$ fixed by at most $d\,B_t(k,d)$ positions of $U$.
 
 \begin{proof}
 Part (a) is \cref{prop:small-core}. For (b) let $P_0=(\emptyset,E)P$ and $\alpha_0=\ov\alpha U\beta$.
@@ -251,17 +255,21 @@ $\Sp_L(A)=\{D\in L: A\subseteq\lit(D)\}$. A clause $C$ is \emph{$(d,H)$-acceptab
 $\abs{\Sp_L(A)}<(H+1)^{d\monus\abs{A}}$ for every $A\subseteq\lit(C)$. For a CNF formula
 $F=(C_1,\dots,C_m)$ let $L_{m+1}=\emptyset$ and, for $j=m,m-1,\dots,1$, let $L_j=L_{j+1}\cup\{C_j\}$ if
 $C_j$ is tautology-free and $(d,H)$-acceptable for $L_{j+1}$, and $L_j=L_{j+1}$ otherwise. Set
-$\pack_{d,H}(F)=L_1$. Thus $F$ is scanned from its last clause to its first. For $k,t\in\N$ the
-\emph{kernel} is $\Ker_{k,d,t}(F)=\pack_{d,H}(F)$ with $H=2(k+d\,B_t(k,d))$.
+$\pack_{d,H}(F)=L_1$. For $k,t\in\N$ the \emph{kernel} is $\Ker_{k,d,t}(F)=\pack_{d,H}(F)$ with $H=2(k+d\,B_t(k,d))$.
 \end{definition}
 % Lean: Plain, accept, pack, reduce, trim, plays (B0012/Statements/Basic.lean)
 
-This is the one-pass rule of Fafianie and Kratsch for $d$-Hitting Set
+Thus $F$ is scanned once, from its last clause to its first, and $H$ is determined by $k$, $d$
+and $t$, which must be known before the scan begins. A forward streaming implementation applies the
+same rule to the reversed list $(C_m,\dots,C_1)$, which has the same clause set. As
+\cref{lem:represents} and \cref{thm:kernel} hold for every order of the clauses, they hold for this
+variant as well. This is the one-pass rule of Fafianie and Kratsch for $d$-Hitting Set
 \cite[Section~3]{fafianie2014streaming}, which stores an incoming set unless one of its
-subsets $C$ already lies in $(d-\abs C)!\,(k+1)^{d-\abs C}$ stored sets, used without the factorial as
-in the bound $(k+1)^d$ of Bannach, Skambath and Tantau
-\cite[Section~3.1, after Theorem~3.11]{bannach2020kernelizing}, and with $H$ in
-place of $k$. A clause set $L$ is \emph{$(d,H)$-capped} if $\abs{\Sp_L(A)}\le(H+1)^{d\monus\abs A}$ for
+subsets $C$ already lies in $(d-\abs C)!\,(k+1)^{d-\abs C}$ stored sets, used with the
+factorial-free threshold $(k+1)^{d-\abs C}$ of their linear-time kernel \cite[Section~8,
+Algorithm~4, Observation~4 and Theorem~6 of the arXiv version]{fafianie2015shortcut}, whose bound
+$(k+1)^d$ Bannach, Skambath and Tantau also report \cite[Section~3.1, after
+Theorem~3.11]{bannach2020kernelizing}, and with $H$ in place of $k$. A clause set $L$ is \emph{$(d,H)$-capped} if $\abs{\Sp_L(A)}\le(H+1)^{d\monus\abs A}$ for
 every finite set $A$ of literals.
 
 \begin{lemma}[insertion]\label{lem:cap-insert}
@@ -389,3 +397,14 @@ and since $2(\abs{\exb(P)}+dB_t(k,d))\le H$, \cref{lem:shrink} gives $\alpha\in\
 (4) The number of plays is $\plays(P|_W)=\prod_{i=1}^t2^{\abs{U_i\cap W}+\abs{E_i\cap W}}\le2^{2t\abs W}$, and (2) applies.
 \end{proof}
 
+\begin{remark}\label{rem:kernel-bits}
+\Cref{thm:kernel} bounds the number of clauses and of active variables of the kernel. It says
+nothing about bit size or construction time, and the following complements are not formalised. Let
+$d$ and $t$ be fixed and let $P$ cover $\vars(F)$. Renumber the variables of $W$ densely as
+$0,\dots,\abs W-1$ and encode $L$ together with the tags in $[2t]$ that the restricted prefix $P|_W$
+gives to these variables. By (1) and (2) this takes $O_{d,t}(B_{t+1}(k,d)\log(k+2))$ bits, the
+renamed instance has at most $k$ existential variables, and by (3) it is true if and only if the
+QBF $P\colon\Cl(F)$ is true. The kernel is computed in time polynomial in the input length, since
+each incoming clause has at most $2^d$ subsets $A$ of its literals, and the scan keeps the counts
+$\abs{\Sp_L(A)}$ of these subsets and updates them when it inserts a clause.
+\end{remark}

@@ -155,9 +155,12 @@ properties, and $I\subseteq Y$ because $\vars(F)\subseteq Y\cup X\cup U\cup V$.
 
 \subsection{Ladders}
 
-Ladders are the OR chains of Calabro, Impagliazzo and Paturi \cite[Lemma~3]{calabro2013exact}, and
-the pointer gadget extends the block addressing of \cite{calabro2013exact} and
-\cite[Theorem~2]{grigorjew2026dqbf} by a universal table move.
+Ladders are the OR chains of Calabro, Impagliazzo and Paturi \cite[Lemma~3]{calabro2013exact}. The
+pointer gadget extends the block addressing of \cite{calabro2013exact} and
+\cite[Theorem~2]{grigorjew2026dqbf} by a universal table move. Universal address variables with an
+existential escape for incorrect universal settings already occur in the recursive reduction behind
+Theorem~1 of Grigorjew and Lampis \cite[pp.~18:5--18:7]{grigorjew2026dqbf}, which uses a number of
+alternations that grows with the input. The gadget below realises the escape with four blocks.
 
 For $m\in\N$ let $\mathcal T_m=\{p_0,\dots,p_{m-1}\}\sqcup\{c_0,\dots,c_m\}$, the \emph{track}, whose
 elements are \emph{items} and \emph{rungs}. For $z\colon\mathcal T_m\to\Bo$ let $\lad(z)$ mean that
@@ -169,16 +172,18 @@ $\pi_g(p_a)=[a=g]$ and $\pi_g(c_a)=[a\le g]$.
 \leavevmode
 \begin{enumerate}
 \item If $\sel(z)$, then $z(p_a)=1$ for some $a<m$.
-\item For $g<m$, $\sel(\pi_g)$ holds, and the all-zero map satisfies $\lad$.
+\item For $g<m$, $\sel(\pi_g)$ holds.
 \end{enumerate}
 \end{lemma}
 % Lean: Address.chain, Address.select, Address.reach, Address.point, Address.chosen, Address.has_point (B0012/AddressTiny.lean, B0012/AddressGame.lean, B0013/Address.lean)
 \begin{proof}
 (1) If no item is true, induction gives $z(c_a)=1$ for all $a\le m$, contradicting $z(c_m)=0$.
 (2) $\pi_g(c_0)=1$ and $\pi_g(c_m)=0$ since $g<m$. Let $a<m$. If $a>g$ then $\pi_g(c_a)=0$, if $a=g$
-then $\pi_g(p_a)=1$, and if $a<g$ then $\pi_g(c_{a+1})=1$. The zero map satisfies the first
-disjunct of every ladder condition.
+then $\pi_g(p_a)=1$, and if $a<g$ then $\pi_g(c_{a+1})=1$.
 \end{proof}
+
+The all-zero map satisfies $\lad$, since it satisfies $z(c_m)=0$ and the first disjunct of every
+condition for $a<m$.
 
 \subsection{The pointer gadget}\label{sec:gadget}
 
@@ -243,8 +248,10 @@ $\dis_g=1$, or $u_{t,\zeta(t)}=0$ for some $t$.
 In the intended play the existential player names a key $(g,\zeta)$ in pointer code, and the
 universal player marks cells of the tables. If some marked cell differs from the named cell
 $\zeta(t)$ in a coordinate $j$, the second existential move escapes by exhibiting this cell and
-coordinate. Otherwise it disables all groups other than $g$, and the clauses (D) force the term of
-the key $(g,\zeta)$ to be true.
+coordinate. Otherwise, if every named cell $\zeta(t)$ is marked, it disables all groups other than
+$g$, and the clauses (D) force the term of the key $(g,\zeta)$ to be true. If some named cell is
+unmarked, the clauses (D) can all be satisfied without any condition on the input, so the universal
+player marks the named cells.
 
 \begin{lemma}[pointer game]\label{lem:pointer-game}
 For every payload $\omega$ and every $y\colon\Inp\to\Bo$,
@@ -292,12 +299,12 @@ $\mathbf y_{\omega(\lambda^*,\ell)}$ for all $\ell$, so $\DNF_\omega(y)$.
 For $h\in\N$ let $\psi(h)=7h^2+8h+5$.
 
 \begin{lemma}[gadget counts]\label{lem:gadget-count}
-Let $\cost(h,m)=\abs{\Ch}+\abs{\Pf}$, $\nv(h,m,n)=\abs{\Inp}+\abs{\Ch}+\abs{\Tb}+\abs{\Pf}$, and let
-$\price(h,m)$ be the number of clauses of $G_\omega$. Then $G_\omega$ has width at most $h+2$ and
-\begin{align*}
-\cost(h,m)&=(4h^2+4h+3)\,m+3h^2+4h+2,\qquad \nv(h,m,n)=n+\cost(h,m)+h\,m^{h+1},\\
-\price(h,m)&=(3h^2+3h+2)\,m+(4h^2+5h+3)+h\,m^{h+1}+3\,m^{e}.
-\end{align*}
+Let $\cost(h,m)=\abs{\Ch}+\abs{\Pf}$, $\nv(h,m,n)=\abs{\Inp}+\abs{\Ch}+\abs{\Tb}+\abs{\Pf}$ and
+$\price(h,m)=(3h^2+3h+2)\,m+(4h^2+5h+3)+h\,m^{h+1}+3\,m^{e}$. Then $G_\omega$ has width at most
+$h+2$ and at most $\price(h,m)$ clauses, and
+\[
+\cost(h,m)=(4h^2+4h+3)\,m+3h^2+4h+2,\qquad \nv(h,m,n)=n+\cost(h,m)+h\,m^{h+1}.
+\]
 If $m\ge1$, then $\cost(h,m)\le\psi(h)\,m$ and $\price(h,m)\le(\psi(h)+h+3)\,m^{e}$.
 \end{lemma}
 % Lean: Wide.emit_cost, Wide.costs, Wide.nvars_eq, Wide.rows, Wide.linear, Wide.row_bound (B0013/WideSize.lean, B0013/WideCount.lean)
@@ -305,8 +312,8 @@ If $m\ge1$, then $\cost(h,m)\le\psi(h)\,m$ and $\price(h,m)\le(\psi(h)+h+3)\,m^{
 Clauses of (S) and (W) have at most $3\le h+2$ literals, the first clause of (G) has $h+1$, and
 clauses of (T1), (T2), (R), (D) have $h+2$, $h+2$, $3$ and $h+2$. Next,
 $\cost=(h^2+h+1)(2m+1)+(m+1)+h+h(h+1)(2m+2)$, with coefficient of $m$ equal to
-$2(h^2+h+1)+1+2h(h+1)=4h^2+4h+3$ and constant term $3h^2+4h+2$. The clause count is $\abs\Delta(m+2)$
-for (S), $1+h\bigl(1+(h+1)(2m+2)+m^{h+1}\bigr)$ for (G), $m$ for (R) and $3m^e$ for (D). Since
+$2(h^2+h+1)+1+2h(h+1)=4h^2+4h+3$ and constant term $3h^2+4h+2$. The number of clauses is
+$\abs\Delta(m+2)$ for (S), $1+h\bigl(1+(h+1)(2m+2)+m^{h+1}\bigr)$ for (G), $m$ for (R) and $3m^e$ for (D). Since
 $\abs\Delta=h^2+h+1$, the coefficient of $m$ is $3h^2+3h+2$ and the constant is $4h^2+5h+3$. For
 $m\ge1$, the bound on $\cost$ is immediate, and the bound on $\price$ follows from $m\le m^e$,
 $1\le m^e$ and $m^{h+1}\le m^e$.
@@ -382,8 +389,8 @@ $k\ge\psi(d-2)$ is used only in part (2). The argument of \cref{lem:floor}, run 
 
 \begin{corollary}\label{cor:or-upper}
 Let $d\ge2$, let $F$ be a CNF formula of width at most $d$ and let $Y,X,U,V\subseteq\N$ be finite with
-$\abs{X\cup V}\le k$. If $\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds exactly when $\alpha(i)=1$ for some
-$i\in Y$, then $\abs Y\le C_d(k+1)^{e_d}$.
+$\abs{X\cup V}\le k$. If for every assignment $\alpha$, $\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds
+exactly when $\alpha(i)=1$ for some $i\in Y$, then $\abs Y\le C_d(k+1)^{e_d}$.
 \end{corollary}
 % Lean: cor_or_upper (P0001/Additions.lean)
 \begin{proof}
@@ -409,12 +416,14 @@ This is \cref{lem:ceiling} at $d=3$, where $e_3=3$ and $C_3=57$.
 \end{proof}
 
 \begin{lemma}\label{lem:radius-three}
-For every $k\in\N$, $R_3(k)=3+2k+\binom k2=(k^2+3k+6)/2$, and $k^2+3k+6$ is even.
+For every $k\in\N$, $R_3(k)=3+2k+\binom k2=\lfloor(k^2+3k+6)/2\rfloor$.
 \end{lemma}
 % Lean: radius_three (B0012/Sharp.lean)
 \begin{proof}
-By definition, $R_3(k)=3+2k+k(k-1)/2$, and $k(k-1)$ is even.
+By definition, $R_3(k)=3+2k+k(k-1)/2$, and $k^2+3k+6=k(k-1)+2(2k+3)$.
 \end{proof}
+
+As $k(k-1)$ is even, so is $k^2+3k+6$, and the division in \cref{lem:radius-three} is exact.
 
 \begin{definition}[the address formula]\label{def:address}
 Fix $m\in\N$ and the track $\mathcal T_m$. The variable symbols are inputs $y_{g,i,j}$ for
@@ -422,8 +431,9 @@ $(g,i,j)\in[m]^3$, selectors $x_{l,\tau}$ for $l\in\{0,1,2\}$ and $\tau\in\mathc
 symbols $u_{i,j}$ for $(i,j)\in[m]^2$, and answer symbols $\mathit{mk}_g$ for $g\in[m]$, $r_{b,\tau}$
 for $b\in\Bo$ and $\tau\in\mathcal T_m$, $\esc$ and $\axv$. Fix an injection $\nu_{\mathrm A}$ of
 these symbols into $\N$ and let $Y,X,U,V$ be the images of the input, selector, table and answer
-symbols. They are pairwise disjoint, $\abs Y=m^3$, $\abs X=6m+3$, $\abs U=m^2$ and $\abs V=5m+4$, so
-$\abs X+\abs V=11m+7$. We write a symbol $w$ also for the literal $(\nu_{\mathrm A}(w),1)$ and $\neg w$ for
+symbols. They are pairwise disjoint and $\abs Y=m^3$. There are $6m+3$ selector symbols and $5m+4$
+answer symbols, so $\abs X+\abs V\le11m+7$. Any injection will do, and the formalisation fixes one
+(\texttt{Address.tag}). We write a symbol $w$ also for the literal $(\nu_{\mathrm A}(w),1)$ and $\neg w$ for
 $(\nu_{\mathrm A}(w),0)$. The \emph{address formula} $\mathrm{Adr}_m$ has the following clauses, in any order.
 \begin{enumerate}[leftmargin=3em]
 \item[(A1)] For $l\in\{0,1,2\}$: $(x_{l,c_0})$, $(\neg x_{l,c_m})$, and
@@ -478,12 +488,14 @@ $g$ gives $\mathit{mk}_g=0$, and (A7) at $(g,i,j)$ gives $y(g,i,j)=1$.
 \end{proof}
 
 \begin{lemma}[evaluation of the address formula]\label{lem:build}
-For every assignment $\alpha$: $\alpha\in\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$ if and only if
-$\alpha(i)=0$ for all $i\in Y$.
+There is a CNF formula $F$ of width at most $3$ with $\vars(F)\subseteq Y\cup X\cup U\cup V$ such that
+for every assignment $\alpha$, $\alpha\in\Fails_{X,U,V}(\Cl(F))$ if and only if $\alpha(i)=0$ for all
+$i\in Y$.
 \end{lemma}
 % Lean: build, read_matrix, lift, encoded, one, two, three, every, tag, injective, outerBits, selectors, query, inputs, cost, separate, ordered (B0012/AddressLower.lean, B0012/AddressIndex.lean, B0012/AddressMatrix.lean, B0012/AddressTiny.lean, B0012/Sharp.lean)
 \begin{proof}
-As in the proof of \cref{lem:bridge}, the sets $Y,X,U,V$ are pairwise disjoint and $\nu_{\mathrm A}$ is
+We show that $F=\mathrm{Adr}_m$ has this property. As in the proof of \cref{lem:bridge}, the sets
+$Y,X,U,V$ are pairwise disjoint and $\nu_{\mathrm A}$ is
 injective, so $\ov{\ov{\ov\alpha X\xi}U\beta}V\gamma\models\mathrm{Adr}_m$ holds if and only if
 $\Chk(\alpha\circ\nu_{\mathrm A},\xi\circ\nu_{\mathrm A},\beta\circ\nu_{\mathrm A},\gamma\circ\nu_{\mathrm A})$, each map restricted to its kind of
 symbols, and every map on one kind of symbols has the form $\beta\circ\nu_{\mathrm A}$. Hence
@@ -492,16 +504,18 @@ $\alpha\notin\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$ if and only if the left-hand s
 \end{proof}
 
 \begin{lemma}\label{lem:necessary}
-The all-zero assignment lies in $\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$, and every $I$ with
-$\Cube(\mathbf0,I)\subseteq\Fails_{X,U,V}(\Cl(\mathrm{Adr}_m))$ satisfies $\abs I\ge m^3$. Consequently,
-if $11m+7\le k$ and $\Budget_3(k,s)$ holds, then $m^3\le s$.
+There is a CNF formula $F$ of width at most $3$ with $\vars(F)\subseteq Y\cup X\cup U\cup V$ such that
+the all-zero assignment lies in $\Fails_{X,U,V}(\Cl(F))$ and every $I$ with
+$\Cube(\mathbf0,I)\subseteq\Fails_{X,U,V}(\Cl(F))$ satisfies $\abs I\ge m^3$. Consequently, if
+$11m+7\le k$ and $\Budget_3(k,s)$ holds, then $m^3\le s$.
 \end{lemma}
 % Lean: lower, Address.necessary (B0012/AddressLower.lean, B0012/Sharp.lean)
 \begin{proof}
-The first claim is \cref{lem:build}. If $i\in Y\setminus I$, the indicator $\chi_i$ lies in
-$\Cube(\mathbf0,I)$, hence vanishes on $Y$ by \cref{lem:build}, which is false. So $Y\subseteq I$. The
-formula $\mathrm{Adr}_m$ with $Y,X,U,V$ satisfies the hypotheses of \cref{def:budget} with
-$\abs X+\abs V=11m+7\le k$, so the budget provides such an $I$ with $\abs I\le s$.
+Let $F$ be given by \cref{lem:build}. Then the all-zero assignment lies in $\Fails_{X,U,V}(\Cl(F))$.
+If $i\in Y\setminus I$, the indicator $\chi_i$ lies in $\Cube(\mathbf0,I)$, hence vanishes on $Y$ by
+\cref{lem:build}, which is false. So $Y\subseteq I$. The formula $F$ with $Y,X,U,V$ satisfies the
+hypotheses of \cref{def:budget} with $\abs X+\abs V\le11m+7\le k$, so the budget provides such an
+$I$ with $\abs I\le s$.
 \end{proof}
 
 \begin{proposition}\label{prop:width-three-lower}
@@ -520,15 +534,16 @@ $k^3<22^3m^3\le22^3s$.
 \begin{enumerate}[leftmargin=3em]
 \item[(a)] For every $m\in\N$ there are a CNF formula $F$ of width at most $3$ and finite sets
 $Y,X,U,V$ in block order with $\vars(F)\subseteq Y\cup X\cup U\cup V$, $\abs{Y}=m^3$ and
-$\abs{X}+\abs{V}\le 11m+7$, such that $\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds if and only if
-$\alpha(i)=1$ for some $i\in Y$.
-\item[(b)] If $F$ has width at most $3$, $V,Y\subseteq\N$ are finite, $k=\abs V$, and an assignment has
-a $V$-completion in $F$ exactly when it is $1$ somewhere on $Y$, then $\abs{Y}\le(k^2+3k+6)/2$.
+$\abs{X}+\abs{V}\le 11m+7$, such that for every assignment $\alpha$,
+$\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds if and only if $\alpha(i)=1$ for some $i\in Y$.
+\item[(b)] If $F$ has width at most $3$, $V,Y\subseteq\N$ are finite, $k=\abs V$, and every assignment
+has a $V$-completion in $F$ exactly when it is $1$ somewhere on $Y$, then
+$\abs{Y}\le\lfloor(k^2+3k+6)/2\rfloor$.
 \end{enumerate}
 \end{proposition}
 % Lean: prop_width_three_or, OrEncoding, R0040, or_encoding (P0001/Theorems.lean, B0012/Statements/Basic.lean, B0012/Verify.lean, B0012/Sharp.lean)
 \begin{proof}
-(a) Take $F=\mathrm{Adr}_m$ and apply \cref{lem:build}. (b) Apply \cref{thm:or}(1) with $d=3$ and
+(a) Take $F$ from \cref{lem:build}, with $\abs X+\abs V\le11m+7$ by \cref{def:address}. (b) Apply \cref{thm:or}(1) with $d=3$ and
 \cref{lem:radius-three}.
 \end{proof}
 
@@ -538,8 +553,8 @@ a $V$-completion in $F$ exactly when it is $1$ somewhere on $Y$, then $\abs{Y}\l
 \item[(a)] For all $k,s\in\N$ with $k\ge20$ and $40^3s<k^3$, $\Budget_3(k,s)$ fails.
 \item[(b)] For every $m\in\N$ there are a CNF formula $F$ of width at most $3$ and finite sets
 $Y,X,U,V$ in block order with $\vars(F)\subseteq Y\cup X\cup U\cup V$, $\abs Y=m^3$ and
-$\abs X+\abs V=11m+9$, such that $\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds if and only if
-$\alpha(i)=1$ for some $i\in Y$.
+$\abs X+\abs V=11m+9$, such that for every assignment $\alpha$,
+$\alpha\notin\Fails_{X,U,V}(\Cl(F))$ holds if and only if $\alpha(i)=1$ for some $i\in Y$.
 \end{enumerate}
 \end{corollary}
 % Lean: rem_width_three (P0001/Additions.lean)

@@ -86,23 +86,27 @@
 \begin{abstract}
 We study quantified Boolean formulas in prenex form whose matrix is a CNF formula with clauses of at
 most $d$ literals, parameterised by the number $k$ of existential variables. Grigorjew and Lampis
-asked whether deciding formulas with the prefix $\forall\exists\forall\exists$ already takes time
-double-exponential in $k$. For every fixed $d\ge3$ we show that $\forall\exists\forall\exists$
-formulas can be decided in time $2^{O(k^e)}$ times a polynomial in the input length, where
-$e=1+(d-1)(d-2)$, and we give a polynomial-time reduction from 3-SAT with $M$ clauses to such
-formulas with $k^e=O(M)$. Under the Exponential Time Hypothesis the exponent $e$ is therefore
-optimal. With $t$ quantifier rounds the running time is $2^{O(k^{d^t})}$ times a polynomial, and a
-one-pass reduction rule taken from kernels for $d$-Hitting Set yields a kernel with
-$O(k^{d^{t+1}})$ clauses that preserves the value under every prefix of $t$ rounds. The proofs rest
-on small certificates. For the prefix $\forall\exists$, an outer assignment without an inner
-completion fails on a whole subcube fixed by at most $R_d(k)=\sum_{j<d}(d-j)\tbinom kj$ positions,
-which yields running time $2^{O(k^{d-1})}$ times a polynomial, optimal under the hypothesis for
-$d\ge3$. With four blocks the certificates have size $\Theta(k^e)$. The same bounds limit CNF
-encodings of disjunctions with auxiliary variables, and for $d\ge3$ matching encodings show that one
-more quantifier round raises the number of encodable inputs from $\Theta(k^{d-1})$ to
-$\Theta(k^e)$. All theorems, propositions and corollaries are formalised in Lean~4, the algorithms
-as statements about single-tape Turing machines and the lower bounds relative to a sparsified form
-of the hypothesis.
+asked whether double-exponential dependence on $k$ is necessary already for four quantifier blocks
+at bounded clause width. For every fixed $d\ge3$ we show that formulas with the prefix
+$\forall\exists\forall\exists$ can be decided in time $2^{O_d(k^e)}$ times a polynomial in the
+input length, where $e=1+(d-1)(d-2)$. We give a polynomial-time reduction that maps a 3-CNF formula
+with $M$ clauses to a four-block formula with $k^e=O_d(M)$ that is true exactly when the 3-CNF
+formula is unsatisfiable. Under the Exponential Time Hypothesis the exponent $e$ is therefore
+optimal. For every fixed $d\ge1$ and fixed number $t$ of rounds, the running time is
+$2^{O_{d,t}((k+1)^{d^t})}$ times a polynomial in the input length. A single reverse scan, the
+reduction rule of kernels for $d$-Hitting Set, retains $O_{d,t}((k+1)^{d^{t+1}})$ clauses and
+preserves truth under every prefix of $t$ rounds that covers all variables and has at most $k$
+existential variables. The proofs rest on small certificates. For the prefix $\forall\exists$, an
+outer assignment without an inner completion fails on a whole subcube fixed by at most
+$R_d(k)=\sum_{j<d}(d-j)\tbinom kj$ positions, which yields running time $2^{O_d(k^{d-1})}$ times a
+polynomial, optimal under the hypothesis for $d\ge3$. For fixed $d\ge3$, the least certificate size
+that suffices for all four-block formulas with at most $k$ existential variables is
+$\Theta_d(k^e)$. The same bounds limit CNF encodings of disjunctions with auxiliary variables, and
+for $d\ge3$ matching encodings show that one more quantifier round raises the number of encodable
+inputs from $\Theta_d(k^{d-1})$ to $\Theta_d(k^e)$. The main structural results and the single-tape
+machine bounds are formalised in Lean~4. The four-block lower bound is formalised conditional on
+the sparse form of the hypothesis stated as Hypothesis (S). The derivation of (S) from the
+hypothesis and the comparison with multi-tape machines are given in the text.
 \end{abstract}
 
 \keywords{quantified Boolean formulas, parameterised complexity, existential variables, bounded
@@ -131,8 +135,8 @@ $2^{o(k^{d-1})}\abs\varphi^{O(1)}$ for $d\ge3$, and gave an upper bound $k^{O_d(
 \cite[Theorems~2 and~3, pp.~18:7--18:8]{grigorjew2026dqbf}. An equivalent reduction is implicit in
 Calabro, Impagliazzo and Paturi \cite[Lemma~3 and Corollary~1]{calabro2013exact} combined with the
 sparsification lemma. Grigorjew and Lampis closed by asking what happens for a constant number of
-alternations, in particular whether deciding $\forall\exists\forall\exists$-QBF already takes time
-double-exponential in $k$ \cite[Section~5, p.~18:12]{grigorjew2026dqbf}.
+alternations, in particular whether double-exponential dependence on $k$ is necessary already for
+four quantifier blocks at bounded clause width \cite[Section~5, p.~18:12]{grigorjew2026dqbf}.
 
 \Cref{sec:prelim} fixes the notation. A prefix $P$ is a sequence of $t$ rounds $(U_i,E_i)$, read as
 $\forall U_1\exists E_1\cdots\forall U_t\exists E_t$, with existential variables
@@ -172,7 +176,10 @@ $2^{g(A_d\,c\,n)}P'(n)$ steps for a polynomial $P'$.
 \end{theorem}
 % Lean: thm_reduction, TapeReduction, R0044, tape_reduction, SingleTape.transfer, SingleTape.transducer (P0001/Theorems.lean, B0013/Statements/Basic.lean, B0013/Verify.lean, B0013/Results.lean, B0013/TapeRate.lean, B0013/BitsToTape.lean)
 
-Part~(2) yields the matching lower bound relative to the following hypothesis. For
+Part~(1) is a polynomial-time many-one reduction from 3-UNSAT, the set of unsatisfiable 3-CNF
+formulas, to the truth of four-block formulas. Part~(2) is the corresponding transfer of running
+times to 3-SAT, in which the composed machine complements the answer of the solver. Part~(2) yields
+the matching lower bound relative to the following hypothesis. For
 $g,g'\colon\N\to\N$ we write $g(k)=o(g'(k))$ if for every positive $\varepsilon\in\N$ there is $K$
 with $\varepsilon\,g(k)\le g'(k)$ for all $k\ge K$.
 
@@ -188,13 +195,17 @@ satisfiable.
 The Exponential Time Hypothesis \cite{impagliazzo2001complexity} states that there is $\delta_0>0$
 such that no multi-tape Turing machine decides the satisfiability of 3-CNF formulas with $n$
 variables within $2^{\delta_0n}$ steps times a polynomial in the input length. It implies (S). Let
-$\varepsilon=\delta_0/3$ and let $c$ be given by the sparsification lemma
-\cite[Corollary~1]{impagliazzo2001which}, by which a 3-CNF formula with $n$ variables, after the
-removal of repeated clauses, is equivalent to a disjunction of at most $2^{\varepsilon n}$ formulas
-with at most $cn$ clauses each, computed within $2^{\varepsilon n}n^{O(1)}$ steps. Padding short
-clauses by repeating a literal and running on each formula a single-tape machine of the kind that
-(S) excludes for this $c$ would decide 3-SAT within $2^{2\varepsilon n}$ steps times a polynomial in
-the input length, for large $n$.
+$\varepsilon=\delta_0/3$. By the sparsification lemma \cite[Corollary~1]{impagliazzo2001which}
+there is a constant $c_0$ such that a 3-CNF formula $\Phi$ with $n$ variables, after the removal of
+repeated clauses, is equivalent to a disjunction of at most $2^{\varepsilon n}$ formulas over the
+same variables with at most $c_0n$ clauses each, computed within $2^{\varepsilon n}n^{O(1)}$ steps.
+Let $c=\lceil c_0\rceil$. An output formula that contains the empty clause is unsatisfiable and is
+discarded. If some output formula has no clauses, then $\Phi$ is satisfiable and is accepted at
+once. In every other output formula, each clause with one or two literals is padded to three
+literals by repeating one of its literals, and the result is read as a 3-CNF source with the $n$
+variables of $\Phi$ and between $1$ and $cn$ clauses. Running on each of these a single-tape machine
+of the kind that (S) excludes for this $c$, with $g(n)\le\varepsilon n$ for large $n$, would decide
+3-SAT within $2^{2\varepsilon n}$ steps times a polynomial in the input length, for large $n$.
 
 \begin{corollary}[four blocks, lower bound]\label{cor:eth}
 Assume Hypothesis (S) and let $d\ge3$. For every $\rho\colon\N\to\N$ with $\rho(k)=o(k^{e})$ there
@@ -204,9 +215,10 @@ $w\in L_d$.
 \end{corollary}
 % Lean: cor_eth, FourBlockETH, four_block_eth, envelope, envelope_little, little_scale (P0001/Complexity.lean, P0001/Statements.lean, P0001/ETH.lean)
 
-A multi-tape machine with running time $T$ is simulated by a single-tape machine within
-$O(T^2)$ steps \cite[Theorem~6]{hartmanis1965computational}, and $2\rho(k)=o(k^e)$, so the
-corollary also excludes multi-tape machines. So for every fixed $d\ge3$, $\forall\exists\forall\exists$
+A multi-tape machine that halts on $w$ within $T(w)$ steps is simulated by a single-tape machine
+within $O((\abs w+T(w))^2)$ steps, by the simulation argument of Hartmanis and Stearns
+\cite[Theorem~6]{hartmanis1965computational} (\cref{lem:simulation}), and $2\rho(k)=o(k^e)$, so
+the corollary also excludes multi-tape machines. So for every fixed $d\ge3$, $\forall\exists\forall\exists$
 $d$-QBF is decidable in time $2^{O(k^{e})}$ times a polynomial and, under ETH, not in time
 $2^{o(k^{e})}$ times a polynomial. This answers the question of Grigorjew and Lampis for four blocks
 at every fixed width. The problem is not double-exponential in $k$, and under ETH the exponent $e$
@@ -246,22 +258,35 @@ $\alpha\in\Fal_P(\Cl(F))$ if and only if $\alpha\in\Fal_{P|_W}(L)$;
 
 Here $B_0(k,d)=1$ and $B_{t+1}(k,d)=(2(k+dB_t(k,d))+1)^d$, a polynomial in $k$ of degree $d^{t+1}$.
 The prefix $P|_W$ is $P$ with every block intersected with $W$, and $\plays(P|_W)$ is the number of
-complete plays on $P|_W$. The kernel depends on the prefix only through its number $t$ of rounds.
+complete plays on $P|_W$. The kernel depends on the prefix only through its number $t$ of rounds,
+and its construction needs $k$, $d$ and $t$ before the first clause is processed. The theorem bounds
+the number of clauses and of active variables. The bit size of an encoding of the kernel and the
+time needed to compute it are discussed in \cref{rem:kernel-bits}, which is not part of the
+formalised theorem.
 
-The reduction rule behind $\Ker_{k,d,t}$ is the streaming kernel rule for $d$-Hitting Set of
-Fafianie and Kratsch \cite[Section~3 and Observation~1 of the arXiv version]{fafianie2014streaming},
-with the factorial-free threshold for which Bannach, Skambath and Tantau report the bound $(k+1)^d$
-\cite[Section~3.1, after Theorem~3.11]{bannach2020kernelizing}, applied with the hitting-set
-parameter $H=2(k+dB_t(k,d))$. The new part is the step from small false cores (\cref{thm:cores}) to
+The reduction rule behind $\Ker_{k,d,t}$ is the kernel rule for $d$-Hitting Set of Fafianie and
+Kratsch. Their streaming kernel stores an incoming set unless one of its subsets already lies in
+$(d-\abs C)!\,(k+1)^{d-\abs C}$ stored sets \cite[Section~3 and Observation~1 of the arXiv
+version]{fafianie2014streaming}. The factorial-free threshold $(k+1)^{d-\abs C}$ used here appears
+in their linear-time kernel \cite[Section~8, Algorithm~4, Observation~4 and Theorem~6 of the arXiv
+version]{fafianie2015shortcut}, and Bannach, Skambath and Tantau report the resulting bound
+$(k+1)^d$ \cite[Section~3.1, after Theorem~3.11]{bannach2020kernelizing}. We apply the rule with
+the hitting-set parameter $H=2(k+dB_t(k,d))$. The new part is the step from small false cores (\cref{thm:cores}) to
 the equivalence of the QBF under every prefix of $t$ rounds. Plain $d$-SAT is the case without
 universal variables, where $k$ is the number of variables, and for $d\ge3$ Dell and van Melkebeek
 \cite{dell2014satisfiability} showed that it has no compression to $O(k^{d-\eps})$ bits for any
 $\eps>0$ unless $\mathrm{coNP}\subseteq\mathrm{NP/poly}$. For $t\ge1$ rounds with unboundedly many
 universal variables, \cref{thm:kernel} gives $O(k^{d^{t+1}})$ clauses, and the gap to this lower
-bound is open (\cref{sec:open}). Without a bound on the width no polynomial kernel exists even with
-an NP oracle unless $\Pi_2^{\mathrm P}\subseteq\Sigma_2^{\mathrm P}/\mathrm{poly}$
-\cite[Theorem~8]{molter2025kernelization}, and Eriksson et al.\
-\cite[Theorem~6]{eriksson2024solving} use a sunflower kernel inside their algorithm.
+bound is open (\cref{sec:open}). Without a bound on the width, Molter and Zehavi
+\cite[Theorem~8]{molter2025kernelization} show that $\exists\forall$-DNF parameterised by the number
+of all variables has no polynomial kernel computable in polynomial time with an NP oracle unless
+$\Pi_2^{\mathrm P}\subseteq\Sigma_2^{\mathrm P}/\mathrm{poly}$. Negation turns such a formula into a
+$\forall\exists$ formula with a CNF matrix of unbounded width, and the number of all variables bounds
+the number $k$ of existential variables, so the same holds for $\forall\exists$-QBF parameterised
+by $k$. For kernels whose output may have more rounds, the stronger conclusion obtained in the proof
+of their Theorem~4, which excludes such compressions into any problem, gives the same
+consequence. Eriksson et al.\ use a sunflower kernel for an intermediate problem, Clause-Graph
+Independent Set, inside their algorithm \cite[Theorem~6]{eriksson2024solving}.
 
 The proofs rest on certificates of false positions. For the prefix $\forall\exists$ they have the
 following form, where an assignment $\alpha$ has a \emph{$V$-completion} in $F$ if changing it on
@@ -291,15 +316,28 @@ For every fixed $d\ge3$ this is optimal under ETH by the lower bound of Grigorje
 their upper bound $k^{O_d(k^{d-1})}$ \cite[Theorem~3, p.~18:8]{grigorjew2026dqbf}, which concerns the
 prefix $\forall\exists$ and is stated in their introduction for $d\ge3$.
 
-The count behind \cref{thm:twoblock} is an application of the linear-algebra method of extremal
-combinatorics \cite[Lemma~13.11 and Section~13.4]{jukna2011extremal} (\cref{lem:private-rows}).
-The same count shows that the minimally unsatisfiable pairs constructed by Calabro, Impagliazzo and
-Paturi use the least number of variables up to a factor depending on the width, which settles a
-question they left open \cite{calabro2013exact} (\cref{cor:minimal-pair}). For
-four blocks the certificate size grows to the order $k^{e}$, and this is tight. We write
-$\Budget_d(k,s)$ for the statement that in every closed game $\forall Y\exists X\forall U\exists
-V\colon F$ of width at most $d$ with disjoint blocks and $\abs X+\abs V\le k$, every first move on $Y$
-that loses keeps losing on the subcube fixed by at most $s$ of its positions (\cref{def:budget}).
+The count behind \cref{thm:twoblock} (\cref{lem:private-rows}) is the bound of Aharoni and Holzman
+on irredundant families of subcubes, in the form with a polynomial proof presented by Ellis
+\cite[Proposition~2]{ellis2011irredundant}. The assignments of $V$ that falsify a clause of length
+at most $r$ form a subcube of codimension at most $r$, and the private assignment of the clause is a
+vertex of this subcube that lies in no other subcube of the family. Meshulam's sharper bound
+\cite[Theorem~4]{ellis2011irredundant} applies in the same setting. We give the proof by the
+linear-algebra method \cite[Lemma~13.11 and Section~13.4]{jukna2011extremal}. Bubeck and Kleine
+B\"uning \cite[Lemma~4]{bubeck2010auxiliary} already express a quantified CNF formula through the
+minimal false subformulas of its bound parts and the associated free literals. Our obstructions and
+false cores add quantitative bounds in terms of the width and the number of rounds. The same count
+applies to the minimally unsatisfiable pairs of Calabro, Impagliazzo and Paturi
+\cite[Lemma~3]{calabro2013exact}, whose construction follows Chen
+\cite[Proposition~3.2]{chen2009existentially} and was obtained independently in almost identical
+form by Lee \cite{lee2009size}. This proves that the variable count in the construction of Calabro,
+Impagliazzo and Paturi has optimal order for every fixed width (\cref{cor:minimal-pair}). The optimal
+leading constant remains a separate question, so their question whether other constructions use
+fewer variables \cite[p.~821]{calabro2013exact} is not settled as literally phrased. For four blocks
+the certificate size grows to the order $k^{e}$, and this is tight. We write $\Budget_d(k,s)$ for
+the statement that in every closed game $\forall Y\exists X\forall U\exists V\colon F$ of width at
+most $d$ with disjoint blocks and $\abs X+\abs V\le k$, every first move on $Y$ that wins for the
+universal player keeps winning on the subcube fixed by at most $s$ of its positions
+(\cref{def:budget}).
 
 \begin{theorem}[four blocks, certificates]\label{thm:fourblock}
 Let $d\ge3$ and $k\ge\psi(d-2)$. Then
@@ -323,14 +361,14 @@ If every assignment $\alpha$ has a $V$-completion in $F$ exactly when $\alpha(i)
 then $\abs{Y}\le R_d(\abs{V})$.
 \item For all $h\ge1$ and $m\in\N$ there are a CNF formula $F$ of width at most $h+2$ and finite sets
 $Y,X,U,V$ in block order with $\vars(F)\subseteq Y\cup X\cup U\cup V$,
-$\abs Y=m^{1+h(h+1)}$ and $\abs X+\abs V=(4h^2+4h+3)\,m+3h^2+4h+2$, such that
-$\exists X\forall U\exists V\colon F$ is true at $\alpha$ if and only if $\alpha(i)=1$ for some
-$i\in Y$.
+$\abs Y=m^{1+h(h+1)}$ and $\abs X+\abs V=(4h^2+4h+3)\,m+3h^2+4h+2$, such that for every
+assignment $\alpha$, $\exists X\forall U\exists V\colon F$ is true at $\alpha$ if and only if
+$\alpha(i)=1$ for some $i\in Y$.
 \end{enumerate}
 \end{theorem}
 % Lean: thm_or, OrBound, R0024, or_lower, WideOr, R0042, wide_or, Wide.disjunction, Wide.disjunction_spec (P0001/Theorems.lean, B0007/Statements/Basic.lean, B0007/Verify.lean, B0007/OrBound.lean, B0013/Statements/Basic.lean, B0013/Verify.lean, B0013/Results.lean, B0013/WideSharp.lean)
 
-Hence one existential block of $k$ variables combines at most $R_d(k)\le d(k+1)^{d-1}$ inputs
+Hence one existential block of $k$ variables combines at most $R_d(k)\le d(k+1)^{d\monus1}$ inputs
 (\cref{cor:or-order}). For $d\ge3$ the construction of Calabro, Impagliazzo and Paturi
 \cite[Lemmas~2 and~3]{calabro2013exact} combines $n$ inputs with $O(n^{1/(d-1)})$ auxiliary
 variables, so the bound is tight up to a factor depending on $d$. With the blocks
@@ -353,20 +391,26 @@ clause set. For each clause $c$ some reply of the existential player defeats the
 small core for the remaining rounds exists by induction, and a masking argument on the game shows that
 every other clause meets a set of few literals that is disjoint from $c$. \Cref{lem:bunch} counts these
 crossing pairs. The kernel keeps, for every set of at most $H$ forbidden literals, a clause that
-avoids them whenever $F$ has one, which lets a small false core be exchanged clause by clause into the
-kernel (\cref{sec:kernel}). The same cores bound the positions of $U_1$ on which a losing first move
-keeps losing, which drives the algorithm of \cref{thm:rounds}.
+avoids them whenever $F$ has a tautology-free one, which lets a small false core be exchanged clause by clause into the
+kernel (\cref{sec:kernel}). The same cores bound the positions of $U_1$ on which a winning first move of the universal player
+keeps winning, which drives the algorithm of \cref{thm:rounds}.
 
 \paragraph{Four blocks.}
-For a failed first move, a minimal failing clause set is critical, so each clause $c$ has a move on
-$X$ that defeats the set without $c$. Applying \cref{thm:twoblock} to the last two blocks after that
-move gives a small losing subfamily, whose existential and outer variables yield a barrier of
-$O(k^{d-1})$ literals for $c$. Grouping the clauses with outer variables by one of their literals on
+For a winning first move of the universal player on $Y$, a minimal failing clause set is critical, so each clause $c$ has a move on
+$X$ that defeats the set without $c$. After that move, the last-round obstruction lemma
+(\cref{lem:last-obstruction}) supplies a losing subfamily involving at most $R_d(\abs V)$ variables
+outside $V$, and these variables together with $X\cup V$ yield a barrier of $O(k^{d-1})$ literals
+for $c$. Grouping the clauses with outer variables by one of their literals on
 $X\cup V$ and counting crossing pairs inside each group gives $O(k\cdot k^{(d-1)(d-2)})$ outer
 positions. The lower bound comes from a pointer gadget. The existential player names a key in a
 table of $m^{e}$ keys through pointers on $1+h(h+1)$ ladders of length $O(m)$, the universal player
 marks cells of $h$ tables, and the second existential move either exhibits a marked cell that
-differs from the named one or reads the input of the key.
+differs from the named one or reads the input of the key. Universal address variables that the
+universal player should set according to the address named by the existential player, and an
+existential escape when it sets them incorrectly, already occur in the recursive reduction behind
+Theorem~1 of Grigorjew and Lampis \cite[pp.~18:5--18:7]{grigorjew2026dqbf}. The pointer gadget
+implements this mechanism with a fixed number of blocks and $O(m)$ existential variables, and the
+upper bound shows that its exponent cannot be improved.
 
 \paragraph{The algorithms.}
 By the certificates, the first universal move can be restricted to any family of assignments that
@@ -385,14 +429,18 @@ holds everywhere. With $m^{e}\ge M$ keys, each pointing to a clause, the pointer
 into a four-block formula with $O(m)$ existential variables, so that $k^{e}=O(M)$.
 
 \paragraph{Formal verification.}
-The results of this paper are formalised in Lean~4. The theorems on certificates, cores, the kernel,
-encodings, the four-block algorithm and the reduction, with the lemmas behind them, form three
-batches of the repository \cite{clarelab2026math}, and \cref{thm:twoblock-time,thm:rounds} with their
-proofs form a fourth. \Cref{cor:eth} and the other statements that this paper adds are proved in the
-repository of this paper \cite{li2026math}, which imports these batches. Every theorem, proposition, corollary and lemma has a
-Lean counterpart, except three lemmas of the written running-time analysis that the formal proofs
-replace by their own route, and the remarks are commentary. \Cref{sec:formal} describes both parts,
-and \cref{app:lean} lists the Lean declarations for each formalised statement.
+The main structural results and the single-tape machine bounds are formalised in Lean~4. The
+four-block lower bound is formalised conditional on the sparse form of ETH stated as Hypothesis
+(S). The derivation of (S) from ETH and the comparison with multi-tape machines are given in the
+text. The theorems on certificates, cores, the kernel, encodings, the four-block algorithm and the
+reduction, with the lemmas behind them, form three batches of the repository
+\cite{clarelab2026math}, and \cref{thm:twoblock-time,thm:rounds} with their proofs form a fourth.
+\Cref{cor:eth} and the other statements that this paper adds are proved in the repository of this
+paper \cite{li2026math}, which imports these batches. Three lemmas of the written running-time
+analysis are replaced in the formal proofs by another route, and the remarks are not formalised.
+\Cref{sec:formal} describes both parts and records the differences in generality, representation
+and numerical bounds between the written statements and their formal counterparts, and
+\cref{app:lean} lists the Lean declarations that support each written statement.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -422,9 +470,10 @@ and \cref{app:lean} lists the Lean declarations for each formalised statement.
 
 All theorems, propositions, corollaries and lemmas of this paper are formalised in Lean~4 (version
 4.36.0) \cite{demoura2021lean} with Mathlib \cite{mathlib2020lean}, except the three lemmas on
-multi-tape machines discussed below, and so are the definitions listed in \cref{app:lean}. The only
-remark that is not formalised is \cref{rem:semantics}, which compares the game of
-\cref{def:prefix} with the usual semantics. The remark after \cref{lem:bunch} and the comparisons
+multi-tape machines discussed below, and so are the definitions listed in \cref{app:lean}. The
+remarks are not formalised. \Cref{rem:semantics} compares the game of \cref{def:prefix} with the
+usual semantics, \cref{rem:radius-strict} sharpens \cref{thm:or}(1) by one, and
+\cref{rem:kernel-bits} adds bit size and construction time to \cref{thm:kernel}. The remark after \cref{lem:bunch} and the comparisons
 with other papers are commentary. The development has two parts. Both were produced by AI systems
 working under the author's direction, as described in the disclosure at the end of the paper, and both
 are published by the author.
@@ -491,9 +540,33 @@ sets are finite sets of lists, so two clauses that differ in the order of their 
 different clauses. The predicate \texttt{Lose} is $\Fal_P$, with a prefix a list of pairs of finite
 sets. Blocks need not be disjoint, and later moves override earlier ones. In \texttt{B0012} the budget
 for width~$3$ is stated with $\abs{X\cup V}\le k$, which equals $\abs X+\abs V$ in block order.
-\Cref{prop:width-three-or}(a) is stated with $\abs X+\abs V\le11m+7$, and equality holds.
-\Cref{prop:width-three-or}(b) uses division of natural numbers, which is exact by
-\cref{lem:radius-three}.
+
+\paragraph{Differences of generality and representation.}
+The following differences between the written statements and their formal counterparts remain. In
+\cref{def:obstruction} the declaration \texttt{outer} of \texttt{B0007} is the finite set of
+variables of the outer part $\out CV$, not the subsequence itself, and the subsequence enters the
+formal length argument through the filter in \texttt{split\_length}. The formal proof of
+\cref{lem:build} does not use the clause list of \cref{def:address}. It obtains a CNF formula from a
+general translation of the conditions (A1) to (A7) into clauses of width~$3$
+(\texttt{Address.encoded}, \texttt{Address.read\_matrix}), for the injection \texttt{Address.tag},
+and the bound $\abs X+\abs V\le11m+7$ is \texttt{Address.cost}. The division in
+\cref{lem:radius-three} and \cref{prop:width-three-or}(b) is division of natural numbers, and its
+exactness is the observation after \cref{lem:radius-three}. The bijection $\mathrm{ix}$ of
+\cref{def:negate} is \texttt{Wide.addr}, built from the Mathlib equivalences
+\texttt{finProdFinEquiv} and \texttt{finFunctionFinEquiv}. The finite sets of assignments of
+\cref{def:universal} are \texttt{Finset}s, and the set $\mathcal S$ of \cref{lem:lose-on} is given
+by a list of seeds with a coverage hypothesis (\texttt{Alternation.lose\_on\_iff}). The recognition
+of words of 3-CNF sources described after \cref{lem:codes} is not formalised. The formal programs for
+\cref{def:solve,def:solve-two,def:solve-rounds} implement equivalent tests with combinators and
+fallback decoders. In particular the program for \cref{thm:rounds} computes the number
+\texttt{Alternation.oddCount}~$t$ of tags that are odd and below $2t$, whereas the parameter of the
+theorem is the number \texttt{oddLabels} of odd tags, and the formal proof establishes the required
+inequality between them (\texttt{Alternation.oddCount\_le}), also on illegal inputs. The answer complementation of \cref{lem:compose}
+is carried out inside \texttt{SingleTape.transfer} in \texttt{TapeRate.lean}, not in the composition
+theorem \texttt{SingleTape.Handoff.compose} itself.
+\Cref{thm:kernel} states the bounds on clauses and active variables, the equivalence and the number
+of plays, which are the conclusions of \texttt{PolyKernel}. Bit size and construction time are the
+subject of \cref{rem:kernel-bits} only.
 
 \paragraph{Machines and codes.}
 The machine theorems are stated for a structure that packages a Mathlib
@@ -526,7 +599,8 @@ machine is simulated by a \texttt{TM0} machine with alphabet $(\texttt{Option Bo
 $i$ holds the $i$-th symbols of the four stacks (\texttt{SingleTape.model}). One stack step costs a
 number of tape steps linear in the height of the stacks. The reduction is compiled in the same way
 into a \texttt{TM0} machine that leaves its output on the tape (\texttt{SingleTape.transducer}), and
-the composition of \cref{lem:compose} is \texttt{SingleTape.Handoff.join}. Accordingly
+the composition of \cref{lem:compose} is \texttt{SingleTape.Handoff.join}, with the step bound
+\texttt{SingleTape.Handoff.compose}. Accordingly
 \cref{def:solve,def:red,def:solve-two,def:solve-rounds}, \cref{lem:solve-correct} and the complexity
 claim of \cref{lem:codes} are formalised for the combinator programs named in \cref{app:lean}, not
 for the multi-tape descriptions. Both routes give bounds of the form $q(\abs w+T(w))$, and the proofs
@@ -545,8 +619,10 @@ $2^{o(k^{e})}$ for every $t\ge2$.
 \item Is there a kernel for $t$ rounds with a number of clauses polynomial in $k$ of a degree that
 does not grow with $t$? For $d\ge3$ the lower bound of Dell and van Melkebeek
 \cite{dell2014satisfiability} excludes $O(k^{d-\eps})$ bits.
-\item The constants of \cref{thm:fourblock} are far apart, and \cref{thm:or}(1) leaves open whether
-$R_d(k)$ inputs can be attained exactly. What are the exact extremal values?
+\item What is the exact maximum number of inputs of an OR encoding as in \cref{thm:or}(1) with $k$
+auxiliary variables at width $d$? By \cref{rem:radius-strict} it is at most $R_d(k)-1$ for $d\ge2$ and
+$k\ge1$. The constants of \cref{thm:fourblock} are also far apart, and their exact values are
+open.
 \end{enumerate}
 
 \section*{Disclosure on AI Use}
