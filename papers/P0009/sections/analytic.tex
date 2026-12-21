@@ -1,0 +1,296 @@
+\begin{theorem}\label{thm:analytic}
+Let $n\in\mathbb N$ and let $f\colon\mathbb C\to\mathbb C$ be entire with
+\begin{align}
+|f(z)|&\le\exp\Bigl(n\,\frac{(\log3)^2}4(\operatorname{Re}z)^2\Bigr)&&\text{for all }z\in\mathbb C,\label{eq:G}\\
+|f(\tfrac14+iy)|&\le e^{n/4000}&&\text{for all }y\in\mathbb R,\label{eq:Q}\\
+|f(it)|&\le e^{-9n/1000}&&\text{for all }t\in\mathbb R\text{ with }15\le e^{-4\pi t}\le65537.\label{eq:A}
+\end{align}
+Then $|f(0)|\le e^{-n/4000000}$.
+\end{theorem}
+% Lean: analytic_core (B0031/Analytic/Core.lean), lem_analytic (P0009/Theorems.lean)
+
+Throughout this section $f$ is as in \cref{thm:analytic}, $C=\frac{(\log3)^2}4$ and
+\[
+\varepsilon=\frac{9}{1000}\cdot\frac1{1000000}\cdot\frac1\pi=\frac{9}{10^9\pi}.
+\]
+
+\subsection{Maximum modulus and bounded functions on a strip}
+
+\emph{Maximum modulus principle.} Let $G\subset\mathbb C$ be a nonempty bounded open set and let $g$
+be continuous on the closure $\overline G$ and complex differentiable on $G$. If $|g|\le C_0$ on the
+frontier $\overline G\setminus G$, then $|g|\le C_0$ on $\overline G$. We apply it with $G$ the open
+disc $\{|z|<r\}$, whose frontier is the circle $\{|z|=r\}$, and with open rectangles.
+
+\begin{lemma}[bounded functions on a vertical strip]\label{lem:pl}
+Let $a<b$ be real, $S=\{z:a<\operatorname{Re}z<b\}$ and $\overline S=\{z:a\le\operatorname{Re}z\le b\}$,
+and let $g$ be continuous and bounded on $\overline S$ and complex differentiable on $S$. If
+$|g(z)|\le C_0$ whenever $\operatorname{Re}z=a$ or $\operatorname{Re}z=b$, then $|g(z)|\le C_0$ for
+every $z\in\overline S$.
+\end{lemma}
+% Lean: strip_bound (B0031/Analytic/Strip.lean; the case a = 0, b = 1/4, with differentiability on the closed strip, is the private strip_max, obtained from the Mathlib declaration PhragmenLindelof.vertical_strip, and is used in the proof of strip_bound)
+
+\begin{proof}
+The boundary lines are nonempty, so $C_0\ge0$. If $C_0=0$, apply the case $C_0>0$ to every positive $C_0'$ and let $C_0'\to0$. Let
+$C_0>0$; replacing $g$ by $g/C_0$ we may take $C_0=1$. Let $M\ge1$ with $|g|\le M$ on $\overline S$,
+fix $z_0=x_0+iy_0\in S$ and $\eta>0$, and put $g_\eta(z)=g(z)\exp(\eta(z-z_0)^2)$. For
+$z=x+iy\in\overline S$,
+\[
+|\exp(\eta(z-z_0)^2)|=\exp\bigl(\eta((x-x_0)^2-(y-y_0)^2)\bigr)\le\exp\bigl(\eta(b-a)^2-\eta(y-y_0)^2\bigr).
+\]
+Choose $Y>0$ with $\eta Y^2\ge\log M$ and let $Z$ be the open rectangle
+$\{a<\operatorname{Re}z<b,\ |\operatorname{Im}z-y_0|<Y\}$. Then $g_\eta$ is continuous on
+$\overline Z\subseteq\overline S$ and complex differentiable on $Z$. On the vertical sides of $Z$,
+$|g_\eta|\le e^{\eta(b-a)^2}$ by the hypothesis, and on the horizontal sides
+$|g_\eta|\le Me^{\eta(b-a)^2-\eta Y^2}\le e^{\eta(b-a)^2}$. The maximum modulus principle on $Z$
+gives $|g(z_0)|=|g_\eta(z_0)|\le e^{\eta(b-a)^2}$, and letting $\eta\to0$ gives $|g(z_0)|\le1$. On the
+two boundary lines the bound is the hypothesis.
+\end{proof}
+
+We also use: $\operatorname{Log}$ is complex differentiable at every $w$ with $\operatorname{Re}w>0$ or
+$\operatorname{Im}w\ne0$; $\operatorname{Im}\operatorname{Log}w=\arg w$; $|e^w|=e^{\operatorname{Re}w}$;
+for $w\ne0$, $|w|\sin(\arg w)=\operatorname{Im}w$, $\arg w\ge0$ if and only if $\operatorname{Im}w\ge0$,
+$|\arg w|<\frac\pi2$ if and only if $\operatorname{Re}w>0$, and then $\tan(\arg w)=\operatorname{Im}w/\operatorname{Re}w$;
+$\theta\le\tan\theta$ for $0\le\theta<\frac\pi2$ (the difference $\tan\theta-\theta$ vanishes at $0$ and
+has derivative $\tan^2\theta\ge0$).
+
+\subsection{Constants}
+
+\begin{lemma}[constants]\label{lem:constants}
+\begin{enumerate}[label=(\alph*)]
+\item $C=\frac{(\log3)^2}4\le\frac{31}{100}$.
+\item $\varepsilon<3\cdot10^{-9}$.
+\item With $\rho=\frac{4\pi}{500}$,
+\[
+\frac9{4000}\le\frac{4\cdot\frac9{1000}\cdot65520\,(1-\rho)(1-\rho^2/6)}{\bigl(15+2\rho+10^{-6}\bigr)\bigl(65535+2\rho+10^{-6}\bigr)} .
+\]
+\item $\frac1{4000000}\le\frac{63}{200000000}-\varepsilon$.
+\end{enumerate}
+\end{lemma}
+% Lean: log3_sq_le, eps_lt, arg_mob_slope_ge, disc_exponent_ge (B0031/Analytic/Constants.lean), num_log3, num_eps, num_slope, num_disc_exponent (P0009/Theorems.lean)
+
+\begin{proof}
+(a) $0<\log3<1.0986122888$ gives $\frac{(\log3)^2}4<\frac{1.0986122888^2}4=0.30173724\ldots\le0.31$.
+(b) $\varepsilon<3\cdot10^{-9}$ is equivalent to $9\cdot10^{-9}<3\cdot10^{-9}\pi$, that is, to $\pi>3$.
+(c) Here $2\rho=\frac{8\pi}{500}$. From $\pi<3.1416$, $0\le\rho<0.0251328$ and $2\rho<0.0502656$.
+The numerator is decreasing in $\rho$ on $[0,1]$ and the denominator increasing, so the right-hand
+side is at least
+\[
+\begin{aligned}
+\frac{2358.72\cdot0.9748672\cdot(1-0.0251328^2/6)}{15.0502666\cdot65535.0502666}
+&=\frac{2358.72\cdot0.9748672\cdot0.99989472372736}{986319.9781567\ldots}\\
+&=\frac{2299.19668564\ldots}{986319.9781567\ldots}=0.00233108\ldots,
+\end{aligned}
+\]
+where $4\cdot\frac9{1000}\cdot65520=2358.72$, and $\frac9{4000}=0.00225$. Equivalently,
+$\frac9{4000}\cdot986319.9781567\ldots=2219.2199508\ldots\le2299.19668564\ldots$.
+(d) $\frac{63}{200000000}=3.15\cdot10^{-7}$ and by (b) the right-hand side exceeds
+$3.12\cdot10^{-7}\ge2.5\cdot10^{-7}=\frac1{4000000}$.
+\end{proof}
+
+\subsection{The Möbius map}
+
+\begin{definition}\label{def:mob}
+For $z\in\mathbb C$ let $\zeta(z)=e^{4\pi iz}$ and $w(z)=\zeta(z)+10^{-6}\,i$, and let
+$U=\{z\in\mathbb C:\operatorname{Im}w(z)>0\}$, an open set since $z\mapsto\operatorname{Im}w(z)$ is
+continuous. For $z\in U$, $w(z)-16\ne0$, and
+\[
+Q(z)=\frac{w(z)-65536}{w(z)-16}.
+\]
+\end{definition}
+% Lean: zq, wq, mob, mob_eq (B0031/Analytic/Moebius.lean; mob is defined on all of the complex plane, with the value 0 where the denominator vanishes, and agrees with Q on U)
+
+\begin{lemma}[values of $\zeta$ and $w$]\label{lem:zeta}
+Let $z=x+iy\in\mathbb C$ and $t,y'\in\mathbb R$.
+\begin{enumerate}[label=(\alph*)]
+\item $\operatorname{Re}w(z)=\operatorname{Re}\zeta(z)$ and $\operatorname{Im}w(z)=\operatorname{Im}\zeta(z)+10^{-6}$.
+\item $\operatorname{Im}\zeta(z)=e^{-4\pi y}\sin(4\pi x)$.
+\item $\zeta(it)=e^{-4\pi t}$, a positive real number, and $\zeta(\frac14+iy')=-e^{-4\pi y'}$.
+\item If $0\le x\le\frac14$, then $\operatorname{Im}w(z)\ge10^{-6}$.
+\end{enumerate}
+\end{lemma}
+% Lean: re_wq, im_wq, im_zq, zq_left, zq_right, im_wq_ge (B0031/Analytic/Moebius.lean)
+
+\begin{proof}
+(a) is the definition. (b) $4\pi iz=-4\pi y+i\,4\pi x$, so $\zeta(z)=e^{-4\pi y}(\cos4\pi x+i\sin4\pi x)$.
+(c) $4\pi i\cdot it=-4\pi t$, and $4\pi i(\frac14+iy')=\pi i-4\pi y'$ with $e^{\pi i}=-1$.
+(d) $0\le4\pi x\le\pi$, so $\sin(4\pi x)\ge0$, and (a), (b) apply.
+\end{proof}
+
+\begin{lemma}[the Möbius map]\label{lem:mobius}
+Let $w\in\mathbb C$ with $\operatorname{Im}w>0$ and let $s_1<s_2$ be real. Put
+$Q=\frac{w-s_2}{w-s_1}$ and $\theta=\arg Q$. Then $w-s_1\ne0$, $w-s_2\ne0$, and
+\begin{equation}\label{eq:mobformulas}
+\begin{gathered}
+\operatorname{Im}Q\,|w-s_1|^2=(s_2-s_1)\operatorname{Im}w,\qquad|Q|\,|w-s_1|=|w-s_2|,\\
+\operatorname{Re}Q\,|w-s_1|^2=(\operatorname{Re}w-s_1)(\operatorname{Re}w-s_2)+(\operatorname{Im}w)^2.
+\end{gathered}
+\end{equation}
+Moreover:
+\begin{enumerate}[label=(\alph*)]
+\item $\operatorname{Im}Q>0$, so $0\le\theta\le\pi$ and $Q$ is not a nonpositive real number;
+\item $\theta\ge\dfrac{(s_2-s_1)\operatorname{Im}w}{|w-s_1|\,|w-s_2|}$;
+\item if $D:=(\operatorname{Re}w-s_1)(\operatorname{Re}w-s_2)+(\operatorname{Im}w)^2>0$, then
+$\theta\le\dfrac{(s_2-s_1)\operatorname{Im}w}{D}$.
+\end{enumerate}
+\end{lemma}
+% Lean: sub_real_ne_zero, im_moebius_pos, arg_moebius_ge, arg_moebius_le (B0031/Analytic/Moebius.lean), strip_bound (B0031/Analytic/Strip.lean; the three displayed formulas are the private mob_im_mul, mob_re_mul and mob_norm_mul, and the consequences of Im Q > 0 in part a are steps of these proofs)
+
+\begin{proof}
+$\operatorname{Im}(w-s_k)=\operatorname{Im}w>0$, so $w-s_k\ne0$. Write $w=w_1+iw_2$. Then
+$Q|w-s_1|^2=(w-s_2)\overline{(w-s_1)}=(w_1-s_2+iw_2)(w_1-s_1-iw_2)$, whose real part is
+$(w_1-s_1)(w_1-s_2)+w_2^2$ and whose imaginary part is $w_2(w_1-s_1)-w_2(w_1-s_2)=(s_2-s_1)w_2$.
+The formula for $|Q|$ is $|Q|=|w-s_2|/|w-s_1|$.
+(a) $\operatorname{Im}Q=(s_2-s_1)w_2/|w-s_1|^2>0$; hence $\theta\ge0$, and $\theta\le\pi$ always.
+(b) Using $|Q|\sin\theta=\operatorname{Im}Q$ and \eqref{eq:mobformulas},
+$(s_2-s_1)w_2=\operatorname{Im}Q\,|w-s_1|^2=\sin\theta\,|Q||w-s_1|\,|w-s_1|=\sin\theta\,|w-s_1||w-s_2|$.
+Since $\theta\ge0$, $\sin\theta\le\theta$, and the claim follows after division by $|w-s_1||w-s_2|>0$.
+(c) $\operatorname{Re}Q=D/|w-s_1|^2>0$, so $|\theta|<\frac\pi2$, and with (a), $0\le\theta<\frac\pi2$.
+Then $\theta\le\tan\theta=\operatorname{Im}Q/\operatorname{Re}Q=(s_2-s_1)w_2/D$.
+\end{proof}
+
+We apply \cref{lem:mobius} with $s_1=16$, $s_2=65536$, $s_2-s_1=65520$.
+
+\begin{lemma}[small angle at offset $10^{-6}$]\label{lem:offset}
+If $\operatorname{Im}w=10^{-6}$ and $(\operatorname{Re}w-16)(\operatorname{Re}w-65536)\ge65521$, then
+$\arg\frac{w-65536}{w-16}\le10^{-6}$.
+\end{lemma}
+% Lean: strip_bound (B0031/Analytic/Strip.lean; the lemma is the private arg_moebius_le_offset, used in the proof of strip_bound)
+
+\begin{proof}
+Here $D=(\operatorname{Re}w-16)(\operatorname{Re}w-65536)+10^{-12}\ge65521>0$, and \cref{lem:mobius}(c) gives
+$\arg\le\frac{65520\cdot10^{-6}}{D}\le\frac{65520}{65521}10^{-6}\le10^{-6}$.
+\end{proof}
+
+\subsection{The strip}
+
+\begin{proposition}[three-lines estimate on the strip]\label{prop:strip}
+For every $z$ with $0\le\operatorname{Re}z\le\frac14$, which lies in $U$ by \cref{lem:zeta}(d),
+\[
+|f(z)|\le\exp\Bigl(n\Bigl(\frac{\operatorname{Re}z}{1000}-\frac9{1000\pi}\arg Q(z)+\varepsilon\Bigr)\Bigr).
+\]
+\end{proposition}
+% Lean: strip_bound (B0031/Analytic/Strip.lean), lem_strip (P0009/Theorems.lean)
+
+\begin{proof}
+Let $\overline S=\{0\le\operatorname{Re}z\le\frac14\}$ and $S$ its interior. By \cref{lem:zeta}(d),
+the open set $U$ of \cref{def:mob} contains $\overline S$, because $\operatorname{Im}w(z)\ge10^{-6}>0$
+there. For $z\in U$, $Q(z)$ is defined, and $\operatorname{Im}Q(z)>0$ by
+\cref{lem:mobius}(a), so $Q(z)\ne0$. For $z\in U$ put
+\[
+E(z)=n\Bigl(-\frac z{1000}+\frac9{1000\pi}\bigl(-i\operatorname{Log}Q(z)\bigr)\Bigr),\qquad W(z)=f(z)\,e^{E(z)}.
+\]
+Only values on $\overline S\subset U$ are used below.
+
+\emph{Regularity.} Let $z\in U$. Since $\zeta$ is entire and $w(z)-16\ne0$, $Q$ is complex
+differentiable at $z$. Since $\operatorname{Im}Q(z)>0$, $\operatorname{Log}$ is complex differentiable at
+$Q(z)$. Hence $W$ is holomorphic on the open set $U$; as $\overline S\subset U$, it is complex
+differentiable on $S$ and continuous on $\overline S$.
+
+\emph{Modulus.} Since $\operatorname{Re}(-i\operatorname{Log}Q)=\operatorname{Im}\operatorname{Log}Q=\arg Q$,
+\begin{equation}\label{eq:Wmod}
+|W(z)|=|f(z)|\exp\Bigl(n\Bigl(-\frac{\operatorname{Re}z}{1000}+\frac9{1000\pi}\arg Q(z)\Bigr)\Bigr).
+\end{equation}
+Since $\arg\le\pi$ and $n\ge0$, $\frac{9}{1000\pi}\arg Q(z)\le\frac9{1000}$.
+
+\emph{Bound on $S$.} For $0<\operatorname{Re}z<\frac14$ we have $(\operatorname{Re}z)^2\le1$, so by \eqref{eq:G}
+$|f(z)|\le e^{nC}$, and since $-\operatorname{Re}z/1000<0$ the exponent in \eqref{eq:Wmod} is at most $\frac{9n}{1000}$. So
+$|W(z)|\le e^{nC}e^{9n/1000}$ on $S$.
+
+\emph{The line $\operatorname{Re}z=0$.} Let $z=it$ and $\xi=e^{-4\pi t}>0$, so $w(it)=\xi+10^{-6}i$ by
+\cref{lem:zeta}(c),(a). We have the identity
+\begin{equation}\label{eq:xi}
+(\xi-16)(\xi-65536)=65521+(15-\xi)(65537-\xi),
+\end{equation}
+since both sides equal $\xi^2-65552\,\xi+1048576$ ($16\cdot65536=1048576$, $15\cdot65537=983055$,
+$983055+65521=1048576$). If $15\le\xi\le65537$, then \eqref{eq:A} and \eqref{eq:Wmod} give
+$|W(it)|\le e^{-9n/1000}e^{9n/1000}=1\le e^{n\varepsilon}$. If $\xi<15$ or $\xi>65537$, then
+$(15-\xi)(65537-\xi)>0$, so $(\xi-16)(\xi-65536)>65521$ by \eqref{eq:xi}, and \cref{lem:offset} gives
+$\arg Q(it)\le10^{-6}$; with \eqref{eq:G} at $\operatorname{Re}z=0$, $|f(it)|\le1$, and
+\eqref{eq:Wmod} gives $|W(it)|\le\exp(n\frac9{1000\pi}10^{-6})=e^{n\varepsilon}$.
+
+\emph{The line $\operatorname{Re}z=\frac14$.} Let $z=\frac14+iy$ and $A=e^{-4\pi y}>0$. By
+\cref{lem:zeta}, $w(z)=-A+10^{-6}i$, and $(-A-16)(-A-65536)=(A+16)(A+65536)\ge16\cdot65536\ge65521$. By
+\cref{lem:offset}, $\arg Q(z)\le10^{-6}$. With \eqref{eq:Q} and \eqref{eq:Wmod},
+$|W(z)|\le e^{n/4000}\exp(n(-\frac1{4000}+\frac9{1000\pi}10^{-6}))=e^{n\varepsilon}$.
+
+\emph{Conclusion.} \Cref{lem:pl} applies to $W$ with $a=0$, $b=\frac14$ and $C_0=e^{n\varepsilon}$,
+since $W$ is continuous on $\overline S$, complex differentiable on $S$, and bounded on $\overline S$
+by $\max\{e^{nC}e^{9n/1000},e^{n\varepsilon}\}$. Hence
+$|W(z)|\le e^{n\varepsilon}$ on $\overline S$, and dividing by the exponential factor in \eqref{eq:Wmod}
+gives the claim.
+\end{proof}
+
+\subsection{The disc}
+
+\begin{lemma}[the angle on the right half of the circle]\label{lem:angle}
+Let $r=\frac1{500}$, $|z|=r$ and $x=\operatorname{Re}z\ge0$. Then
+\[
+\frac9{4000}\,x\le\frac9{1000\pi}\arg Q(z).
+\]
+\end{lemma}
+% Lean: arg_mob_lower (B0031/Analytic/Disc.lean)
+
+\begin{proof}
+Write $z=x+iy$ and $\rho=\frac{4\pi}{500}$. Then $0\le x\le r$ and $|y|\le r$, so $0\le x\le\frac14$ and
+\cref{lem:zeta}(d) gives $\operatorname{Im}w(z)\ge10^{-6}>0$. From $\pi<3.1416$, $\rho\le0.0251328\le\frac1{16}$,
+so $1-\rho^2/6\ge0$.
+\begin{enumerate}[label=(\arabic*)]
+\item $e^{-4\pi y}\ge1-4\pi y\ge1-\rho$, since $y\le r$.
+\item $\sin(4\pi x)\ge4\pi x(1-\rho^2/6)$: for $x=0$ both sides vanish; for $x>0$ put $u=4\pi x\in(0,\rho]$,
+then by \eqref{eq:sincube} $\sin u\ge u-u^3/6=u(1-u^2/6)\ge u(1-\rho^2/6)$.
+\item By \cref{lem:zeta}(a),(b), (1), (2) and $4\pi x(1-\rho^2/6)\ge0$,
+$\operatorname{Im}w(z)\ge e^{-4\pi y}\sin(4\pi x)\ge(1-\rho)\,4\pi x\,(1-\rho^2/6)$.
+\item $|\zeta(z)-1|\le2\rho$. Indeed $|4\pi iz|=4\pi r=\rho\le1$, and for $|u|\le1$,
+$|e^u-1|=|\sum_{k\ge1}u^k/k!|\le|u|\sum_{k\ge1}1/k!=|u|(e-1)\le2|u|$.
+\item For $s\ge1$, $w(z)-s=(\zeta(z)-1)+10^{-6}i-(s-1)$, so $|w(z)-s|\le2\rho+10^{-6}+s-1$. Thus
+$|w(z)-16|\le15+2\rho+10^{-6}$ and $|w(z)-65536|\le65535+2\rho+10^{-6}$; let $D_0$ be the product
+of these two bounds, so $|w(z)-16|\,|w(z)-65536|\le D_0$.
+\item By \cref{lem:mobius}(b), $65520\operatorname{Im}w(z)\le\arg Q(z)\,|w(z)-16||w(z)-65536|\le\arg Q(z)\,D_0$,
+using $\arg Q(z)\ge0$.
+\item By \cref{lem:constants}(c), $\frac9{4000}D_0\le4\cdot\frac9{1000}\cdot65520(1-\rho)(1-\rho^2/6)$.
+Multiplying by $\pi x\ge0$ and using (3) and (6),
+\[
+\frac9{4000}\pi x\,D_0\le\frac9{1000}\cdot65520\,(1-\rho)\,4\pi x\,(1-\rho^2/6)\le\frac9{1000}\cdot65520\operatorname{Im}w(z)\le\frac9{1000}\arg Q(z)\,D_0 .
+\]
+\end{enumerate}
+Dividing by $\pi D_0>0$ gives the claim.
+\end{proof}
+
+\begin{proposition}[maximum modulus with a quadratic majorant]\label{prop:disc}
+$|f(0)|\le\exp\bigl(n\bigl(-\frac{63}{200000000}+\varepsilon\bigr)\bigr)$.
+\end{proposition}
+% Lean: disc_bound (B0031/Analytic/Disc.lean; it takes the bound of the strip proposition as a hypothesis, which analytic_core supplies from strip_bound), lem_disc (P0009/Theorems.lean)
+
+\begin{proof}
+Let $r=\frac1{500}$, so $r^2=\frac1{250000}$, and let
+\[
+P(z)=-\frac{187}{200000}z-\frac{63}{800}\Bigl(\frac1{250000}+z^2\Bigr)+\varepsilon,\qquad W_2(z)=f(z)\,e^{-nP(z)} .
+\]
+$W_2$ is entire and $|W_2(z)|=|f(z)|e^{-n\operatorname{Re}P(z)}$ with
+$\operatorname{Re}P(z)=-\frac{187}{200000}x-\frac{63}{800}(\frac1{250000}+x^2-y^2)+\varepsilon$, where
+$z=x+iy$. Let $|z|=r$. Then $x^2+y^2=\frac1{250000}$, so $\frac1{250000}+x^2-y^2=2x^2$ and
+\[
+\operatorname{Re}P(z)=-\frac{187}{200000}x-\frac{63}{400}x^2+\varepsilon,\qquad-r\le x\le r .
+\]
+We show $|f(z)|\le e^{n\operatorname{Re}P(z)}$, that is, $|W_2(z)|\le1$.
+
+If $x\ge0$: since $x\le r\le\frac14$, \cref{prop:strip} and \cref{lem:angle} give
+$|f(z)|\le\exp(n(\frac x{1000}-\frac{9x}{4000}+\varepsilon))=\exp(n(-\frac{250x}{200000}+\varepsilon))$. Now
+\[
+\operatorname{Re}P(z)-\Bigl(-\frac{250x}{200000}+\varepsilon\Bigr)=\frac{63x}{200000}-\frac{63}{400}x^2=\frac{63}{400}\,x\Bigl(\frac1{500}-x\Bigr)\ge0 .
+\]
+If $x<0$: by \eqref{eq:G} and \cref{lem:constants}(a), $|f(z)|\le e^{nCx^2}\le e^{n\frac{31}{100}x^2}$, and
+\[
+\operatorname{Re}P(z)-\frac{31}{100}x^2=-\frac{187}{200000}x-\frac{187}{400}x^2+\varepsilon=\frac{187}{400}(-x)\Bigl(x+\frac1{500}\Bigr)+\varepsilon\ge0,
+\]
+because $\frac{31}{100}+\frac{63}{400}=\frac{187}{400}$, $-\frac1{500}\le x<0$ and $\varepsilon\ge0$.
+
+In both cases $|W_2|\le1$ on the circle $|z|=r$, and $n\ge0$ was used to multiply the exponent
+inequalities by $n$. The maximum modulus principle on the disc $\{|z|<r\}$ gives $|W_2(0)|\le1$, that
+is, $|f(0)|\le e^{nP(0)}$ with $P(0)=-\frac{63}{800\cdot250000}+\varepsilon=-\frac{63}{200000000}+\varepsilon$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:analytic}]
+By \cref{prop:disc} and \cref{lem:constants}(d), multiplied by $n\ge0$,
+$|f(0)|\le\exp(-n(\frac{63}{200000000}-\varepsilon))\le e^{-n/4000000}$.
+\end{proof}

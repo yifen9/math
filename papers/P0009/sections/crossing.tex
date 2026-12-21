@@ -1,0 +1,243 @@
+Throughout this section $\Lambda$ is a finite set, whose elements are called parties, and every
+party holds one qubit. For $Q\subseteq\Lambda$ let $\mathsf C_Q=\{0,1\}^Q$ be the set of
+configurations of the parties in $Q$, and for $n\in\mathbb N$ let $\mathsf C_{Q,n}$ be the set of maps
+$[n]\to\mathsf C_Q$; an element $u\in\mathsf C_{Q,n}$ has the configuration $u_k$ in copy $k$. For
+$S\subseteq\Lambda$, $u\in\mathsf C_S$ and $v\in\mathsf C_{\Lambda\setminus S}$ let
+$u\sqcup v\in\mathsf C_\Lambda$ be the configuration that agrees with $u$ on $S$ and with $v$ on
+$\Lambda\setminus S$, and for $u\in\mathsf C_{S,n}$ and $v\in\mathsf C_{\Lambda\setminus S,n}$ let
+$(u\sqcup v)_k=u_k\sqcup v_k$. The map $(u,v)\mapsto u\sqcup v$ is a bijection
+$\mathsf C_{S,n}\times\mathsf C_{\Lambda\setminus S,n}\to\mathsf C_{\Lambda,n}$.
+
+\begin{definition}[marginals and the embedded vector]\label{def:crossing}
+Let $n\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item For a matrix $\sigma$ on $\mathsf C_{\Lambda,n}$ and $S\subseteq\Lambda$, the marginal of $\sigma$
+on $S$ is the matrix $\sigma_S$ on $\mathsf C_{S,n}$ with
+\[
+\sigma_S(u,u')=\sum_{v\in\mathsf C_{\Lambda\setminus S,n}}\sigma(u\sqcup v,u'\sqcup v).
+\]
+\item For parties $a,b,c,d\in\Lambda$, the vector $\widehat\Omega\in\mathbb C^{\mathsf C_\Lambda}$ has the
+entries
+\[
+\widehat\Omega(x)=\begin{cases}\Omega\bigl(x(a)\,x(b)\,x(c)\,x(d)\bigr)&\text{if }x(i)=0\text{ for every party }i\notin\{a,b,c,d\},\\
+0&\text{otherwise}.\end{cases}
+\]
+We put
+$\widehat\Omega_n(x)=\prod_{k\in[n]}\widehat\Omega(x_k)$ for $x\in\mathsf C_{\Lambda,n}$.
+\end{enumerate}
+\end{definition}
+% Lean: Statements.Config, Statements.glue, Statements.marginalOn, Statements.embedded, Statements.embeddedPow (B0036/Statements/Main.lean), marginalOn_posSemidef (B0036/Marginal.lean; it states the positivity of the marginal noted after the definition), lem_marginal_psd (P0009Crossing/Theorems.lean)
+
+The formula in (b) makes sense for any parties $a,b,c,d$. If they are pairwise distinct, as they are
+under the hypotheses of \cref{thm:crossing} by \cref{lem:place}(a), then in $\widehat\Omega$ the parties $a$, $b$, $c$, $d$ carry the vector $\Omega$ of \cref{def:omega}, as the qubits $A$, $B$,
+$C$, $D$ in this order, and every other party carries the basis vector $e_0\in\mathbb C^{\{0,1\}}$ with
+label $0$; $\widehat\Omega_n$ is its $n$-th tensor power. The basis of $n$ copies of all
+parties is indexed by $\mathsf C_{\Lambda,n}$, and $x\in\mathsf C_{\Lambda,n}$ corresponds to the
+family $(k\mapsto x_k(i))_{i\in\Lambda}$; so $\mathbb C^{\mathsf C_{\Lambda,n}}$ is the tensor product,
+over the parties $i\in\Lambda$, of the spaces $\mathbb C^{\{0,1\}^{[n]}}$ of dimension $2^n$, in which the $n$ copies of
+the qubit of $i$ are merged into one party. In this picture $\sigma_S$ is the partial trace of
+$\sigma$ over the parties outside $S$. In the notation of \cref{def:margof}, $\sigma_S=M_e(\sigma)$
+for the bijection $e(u,v)=u\sqcup v$, so by \cref{lem:marg} the marginal $\sigma_S$ is positive
+semidefinite if $\sigma$ is, and $\operatorname{Tr}\sigma_S=\operatorname{Tr}\sigma$.
+
+For a matrix $\sigma$ on $\mathsf C_{\Lambda,n}$ and sets $S,T\subseteq\Lambda$, the purity tests are
+$\operatorname{Re}\operatorname{Tr}(\sigma_S\sigma_S)\le e^{-nR}$ and
+$\operatorname{Re}\operatorname{Tr}(\sigma_T\sigma_T)\le e^{-nR}$, and the operator tests require
+$e^{-nR}I-\sigma_S$ and $e^{-nR}I-\sigma_T$ to be positive semidefinite, with $R$ as in
+\cref{def:omega}.
+
+These are the tests in \cref{thm:crossing}, stated in the introduction.
+
+\begin{remark}[four parties]\label{rem:four}
+Let $\Lambda=\{A,B,C,D\}$, $a,b,c,d=A,B,C,D$, $S=\{A,B\}$ and $T=\{A,C\}$. Identify
+$x\in\mathsf C_{\Lambda,n}$ with the element $k\mapsto x_k(A)x_k(B)x_k(C)x_k(D)$ of $\mathsf W_n$,
+$u\in\mathsf C_{S,n}$ with $k\mapsto u_k(A)u_k(B)$ in $\mathsf P_n$, and $u\in\mathsf C_{T,n}$ with
+$k\mapsto u_k(A)u_k(C)$ in $\mathsf P_n$. Then $\widehat\Omega_n=\Omega_n$, $\sigma_S=\sigma_{AB}$ and
+$\sigma_T=\sigma_{AC}$ in the notation of \cref{def:copies}, and \cref{thm:crossing} becomes
+\cref{thm:main}. The proof below derives \cref{thm:crossing} from \cref{thm:main} by compressing
+$\sigma$ to the configurations in which every party other than $a$, $b$, $c$, $d$ has the label $0$.
+\end{remark}
+% Lean: specialises (B0036/Specialise.lean), readN_placeN (B0036/Embed.lean), trace_submatrix_eq, purity_submatrix_eq, operator_back (B0036/Order.lean), inN_bijective, cut_eq_of_bij (B0036/Marginal.lean), thm_specialises (P0009Crossing/Theorems.lean)
+
+\subsection{Principal submatrices}
+
+For finite sets $V$, $V'$, an injective map $f\colon V'\to V$ and a matrix $\sigma$ on $V$, the
+principal submatrix $\sigma^f$ is the matrix on $V'$ with $\sigma^f(s,s')=\sigma(f(s),f(s'))$. For
+$u\in\mathbb C^{V'}$ let $f_*u\in\mathbb C^V$ be the vector with $(f_*u)(f(s))=u(s)$ for $s\in V'$ and
+$(f_*u)(t)=0$ for $t\notin f(V')$; it is well defined because $f$ is injective.
+
+\begin{lemma}\label{lem:principal}
+Let $f\colon V'\to V$ be injective and $\sigma$ a matrix on $V$.
+\begin{enumerate}[label=(\alph*)]
+\item $\langle f_*u,\sigma f_*u'\rangle=\langle u,\sigma^fu'\rangle$ for all $u,u'\in\mathbb C^{V'}$.
+\item If $\sigma$ is positive semidefinite, then $\sigma^f$ is positive semidefinite and
+$\operatorname{Re}\operatorname{Tr}\sigma^f\le\operatorname{Re}\operatorname{Tr}\sigma$.
+\item If $\sigma$ is Hermitian, then $\sigma^f$ is Hermitian and
+$\operatorname{Re}\operatorname{Tr}(\sigma^f\sigma^f)\le\operatorname{Re}\operatorname{Tr}(\sigma\sigma)$.
+\item For every real $l$, $(lI-\sigma)^f=lI-\sigma^f$.
+\end{enumerate}
+\end{lemma}
+% Lean: trace_submatrix_le, purity_pass, operator_pass (B0036/Order.lean), overlap_eq (B0036/Embed.lean), lem_trace_submatrix, lem_purity_pass, lem_operator_pass, lem_overlap_eq (P0009Crossing/Theorems.lean; part a for a general injective map is not stated, and its special case for the map placeN and the vector of the theorem is part of the proof of overlap_eq; part b is trace_submatrix_le with the Mathlib declaration Matrix.PosSemidef.submatrix; part c is the private purity_submatrix_le, part of the proof of purity_pass; part d is the private submatrix_smul_one_sub, part of the proof of operator_pass)
+
+\begin{proof}
+(a) Since $f_*u$ vanishes outside $f(V')$,
+\[
+\langle f_*u,\sigma f_*u'\rangle=\sum_{s,s'\in V'}\overline{u(s)}\,\sigma(f(s),f(s'))\,u'(s')=\langle u,\sigma^fu'\rangle .
+\]
+
+(b) and (c) If $\sigma$ is Hermitian, then
+$\overline{\sigma^f(s',s)}=\overline{\sigma(f(s'),f(s))}=\sigma(f(s),f(s'))=\sigma^f(s,s')$, so
+$\sigma^f$ is Hermitian. If $\sigma$ is positive semidefinite, (a) gives
+$\langle u,\sigma^fu\rangle=\langle f_*u,\sigma f_*u\rangle\ge0$. Each diagonal entry
+$\sigma(t,t)=\langle\delta_t,\sigma\delta_t\rangle$, with $\delta_t$ the basis vector at $t$, is then a
+real number $\ge0$, so $\operatorname{Tr}\sigma^f=\sum_{s\in V'}\sigma(f(s),f(s))$ is a sum over the
+subset $f(V')$ of the nonnegative terms of $\operatorname{Tr}\sigma=\sum_{t\in V}\sigma(t,t)$. For a
+Hermitian $\sigma$, \cref{lem:purity}(a) gives
+\[
+\operatorname{Re}\operatorname{Tr}(\sigma^f\sigma^f)=\sum_{s,s'\in V'}|\sigma(f(s),f(s'))|^2
+\le\sum_{t,t'\in V}|\sigma(t,t')|^2=\operatorname{Re}\operatorname{Tr}(\sigma\sigma),
+\]
+because $(s,s')\mapsto(f(s),f(s'))$ is injective and the terms are nonnegative.
+
+(d) $I(f(s),f(s'))=1$ if and only if $f(s)=f(s')$, that is, if and only if $s=s'$.
+\end{proof}
+
+\begin{lemma}\label{lem:order}
+Let $M$ and $N$ be matrices on a finite set such that $M$ and $N-M$ are positive semidefinite.
+\begin{enumerate}[label=(\alph*)]
+\item $\operatorname{Re}\operatorname{Tr}(MM)\le\operatorname{Re}\operatorname{Tr}(NN)$.
+\item If $l\in\mathbb R$ and $lI-N$ is positive semidefinite, then $lI-M$ is positive semidefinite.
+\end{enumerate}
+\end{lemma}
+% Lean: purity_pass, operator_pass (B0036/Order.lean), lem_purity_pass, lem_operator_pass (P0009Crossing/Theorems.lean; part a is the private purity_mono, part of the proof of purity_pass, and part b is part of the proof of operator_pass)
+
+\begin{proof}
+A sum of positive semidefinite matrices is positive semidefinite. Hence $N=M+(N-M)$ is positive
+semidefinite, and in (b) $lI-M=(lI-N)+(N-M)$ is positive semidefinite.
+
+For (a) we show that $\operatorname{Re}\operatorname{Tr}(XY)\ge0$ for positive semidefinite $X$, $Y$
+on the same finite set. By \cref{lem:factor}, $X=G^*G$ for a rectangular matrix $G$. The matrix
+$GYG^*$ is Hermitian and $\langle u,GYG^*u\rangle=\langle G^*u,YG^*u\rangle\ge0$, so it is positive
+semidefinite, and its trace is real and $\ge0$ by \cref{lem:psd}(a). Since the trace of a product of
+two rectangular matrices does not depend on their order,
+$\operatorname{Tr}(XY)=\operatorname{Tr}(G^*(GY))=\operatorname{Tr}(GYG^*)$. Now
+\[
+NN-MM=(N-M)N+M(N-M),
+\]
+and both terms on the right have a trace with nonnegative real part, by the claim applied to the
+pairs $(N-M,N)$ and $(M,N-M)$. This gives (a).
+\end{proof}
+
+\subsection{Compression to four parties}
+
+In this subsection $\Lambda$, $a$, $b$, $c$, $d$, $S$, $T$ and $\widehat\Omega$ are as in
+\cref{thm:crossing}. We write words $w\in\mathsf W$ as $w=w_Aw_Bw_Cw_D$. Let
+$\iota\colon\mathsf W\to\mathsf C_\Lambda$ be the map with $\iota(w)(a)=w_A$, $\iota(w)(b)=w_B$,
+$\iota(w)(c)=w_C$, $\iota(w)(d)=w_D$ and $\iota(w)(i)=0$ for every other party $i$, and let
+$\iota_n\colon\mathsf W_n\to\mathsf C_{\Lambda,n}$ be the map $\iota_n(w)_k=\iota(w_k)$.
+
+\begin{lemma}\label{lem:place}
+\begin{enumerate}[label=(\alph*)]
+\item The parties $a$, $b$, $c$, $d$ are pairwise distinct.
+\item The maps $\iota$ and $\iota_n$ are injective, $\widehat\Omega_n(\iota_n(w))=\Omega_n(w)$ for
+$w\in\mathsf W_n$, and $\widehat\Omega_n(x)=0$ for $x\notin\iota_n(\mathsf W_n)$; that is,
+$\widehat\Omega_n=(\iota_n)_*\Omega_n$.
+\item For every matrix $\sigma$ on $\mathsf C_{\Lambda,n}$,
+$\langle\widehat\Omega_n,\sigma\widehat\Omega_n\rangle=\langle\Omega_n,\sigma^{\iota_n}\Omega_n\rangle$.
+\end{enumerate}
+\end{lemma}
+% Lean: Distinct, place, placeN, readN_placeN, placeN_injective, overlap_eq (B0036/Embed.lean), crossing_marginals (B0036/Main.lean), lem_place_injective, lem_overlap_eq (P0009Crossing/Theorems.lean; part a is derived in the proof of crossing_marginals and recorded in Distinct; the values of the embedded vector in part b are the private embeddedPow_placeN and embeddedPow_eq_zero, part of the proof of overlap_eq)
+
+\begin{proof}
+(a) $a\ne b$ since $a\in T$ and $b\notin T$; $a\ne c$, $a\ne d$, $b\ne c$ and $b\ne d$ since $a$ and
+$b$ lie in $S$ while $c$ and $d$ do not; $c\ne d$ since $c\in T$ and $d\notin T$.
+
+(b) By (a), the word $w$ is read off $\iota(w)$ at the parties $a$, $b$, $c$, $d$, so $\iota$ is
+injective, and then so is $\iota_n$. A configuration $x\in\mathsf C_\Lambda$ with $x(i)=0$ for every
+$i\notin\{a,b,c,d\}$ equals $\iota(w)$ for $w=x(a)x(b)x(c)x(d)$, and then
+$\widehat\Omega(x)=\Omega(w)$; every other configuration lies outside $\iota(\mathsf W)$ and has
+$\widehat\Omega(x)=0$. Hence $\widehat\Omega(\iota(w))=\Omega(w)$ for $w\in\mathsf W$ and
+$\widehat\Omega(x)=0$ for $x\notin\iota(\mathsf W)$. Taking products over the copies,
+$\widehat\Omega_n(\iota_n(w))=\prod_k\Omega(w_k)=\Omega_n(w)$. If $x\notin\iota_n(\mathsf W_n)$, some
+$x_k$ lies outside $\iota(\mathsf W)$, since otherwise $x=\iota_n(w)$ with $\iota(w_k)=x_k$ for every
+$k$; then the factor $\widehat\Omega(x_k)$ vanishes and $\widehat\Omega_n(x)=0$.
+
+(c) This is \cref{lem:principal}(a) with $f=\iota_n$ and $u=u'=\Omega_n$, by (b).
+\end{proof}
+
+Let $\alpha_S\colon\mathsf P\to\mathsf C_S$ and $\beta_S\colon\mathsf P\to\mathsf C_{\Lambda\setminus S}$ be
+the maps with $\alpha_S(p)(a)=p(0)$, $\alpha_S(p)(b)=p(1)$, $\beta_S(q)(c)=q(0)$,
+$\beta_S(q)(d)=q(1)$, and the value $0$ at every other party of $S$, respectively of
+$\Lambda\setminus S$. Let $\alpha_T\colon\mathsf P\to\mathsf C_T$ and
+$\beta_T\colon\mathsf P\to\mathsf C_{\Lambda\setminus T}$ be the maps with $\alpha_T(p)(a)=p(0)$,
+$\alpha_T(p)(c)=p(1)$, $\beta_T(q)(b)=q(0)$, $\beta_T(q)(d)=q(1)$, and the value $0$ at every other
+party of $T$, respectively of $\Lambda\setminus T$. These maps are well defined because $a,b\in S$,
+$c,d\notin S$, $a,c\in T$ and $b,d\notin T$, and they are injective by \cref{lem:place}(a). Let
+$\alpha_{S,n}$, $\beta_{S,n}$, $\alpha_{T,n}$, $\beta_{T,n}$ act copy by copy, for instance
+$\alpha_{S,n}(p)_k=\alpha_S(p_k)$ for $p\in\mathsf P_n$; they are injective as well.
+
+\begin{lemma}\label{lem:cutmarg}
+Let $\sigma$ be a positive semidefinite matrix on $\mathsf C_{\Lambda,n}$ and $\sigma'=\sigma^{\iota_n}$.
+\begin{enumerate}[label=(\alph*)]
+\item $\iota(e_{AB}(p,q))=\alpha_S(p)\sqcup\beta_S(q)$ and
+$\iota(e_{AC}(p,q))=\alpha_T(p)\sqcup\beta_T(q)$ for all $p,q\in\mathsf P$.
+\item Let $M_S=\sigma'_{AB}$ and $N_S=(\sigma_S)^{\alpha_{S,n}}$. Then $M_S$ and $N_S-M_S$ are positive
+semidefinite.
+\item Let $M_T=\sigma'_{AC}$ and $N_T=(\sigma_T)^{\alpha_{T,n}}$. Then $M_T$ and $N_T-M_T$ are positive
+semidefinite.
+\end{enumerate}
+\end{lemma}
+% Lean: twoBits, inN, outN, inN_injective, marginalOn_posSemidef, cut_facts, place_cutAB, place_cutAC (B0036/Marginal.lean), sub_partial_posSemidef (B0036/Order.lean), lem_marginal_psd, lem_cut_facts, lem_place_cutAB, lem_place_cutAC, lem_partial_psd (P0009Crossing/Theorems.lean; parts b and c are the two instances of the single lemma cut_facts, with the identities of part a from place_cutAB and place_cutAC as hypotheses)
+
+\begin{proof}
+(a) By \cref{def:cuts}, $e_{AB}(p,q)$ is the word with the letters $p(0)$, $p(1)$, $q(0)$, $q(1)$ at
+$A$, $B$, $C$, $D$. So $\iota(e_{AB}(p,q))$ takes the values $p(0)$, $p(1)$, $q(0)$, $q(1)$ at $a$,
+$b$, $c$, $d$ and $0$ elsewhere, and so does $\alpha_S(p)\sqcup\beta_S(q)$, since $a,b\in S$ and
+$c,d\notin S$. Likewise $e_{AC}(p,q)$ has the letters $p(0)$, $q(0)$, $p(1)$, $q(1)$ at $A$, $B$,
+$C$, $D$, and $\alpha_T(p)\sqcup\beta_T(q)$ takes the values $p(0)$, $q(0)$, $p(1)$, $q(1)$ at $a$,
+$b$, $c$, $d$ and $0$ elsewhere, since $a,c\in T$ and $b,d\notin T$.
+
+(b) For $v\in\mathsf C_{\Lambda\setminus S,n}$ let $f_v\colon\mathsf P_n\to\mathsf C_{\Lambda,n}$,
+$f_v(p)=\alpha_{S,n}(p)\sqcup v$, and $G_v=\sigma^{f_v}$. The map $f_v$ is injective, because
+$\alpha_{S,n}$ is injective and $\sqcup$ is a bijection, so $G_v$ is positive semidefinite by
+\cref{lem:principal}(b). By \cref{def:crossing},
+\[
+N_S(p,p')=\sigma_S(\alpha_{S,n}(p),\alpha_{S,n}(p'))=\sum_{v\in\mathsf C_{\Lambda\setminus S,n}}G_v(p,p').
+\]
+By (a) applied in every copy, $\iota_n(e^n_{AB}(p,q))=\alpha_{S,n}(p)\sqcup\beta_{S,n}(q)$, so by
+\cref{def:copies}
+\[
+M_S(p,p')=\sum_{q\in\mathsf P_n}\sigma\bigl(\iota_n(e^n_{AB}(p,q)),\iota_n(e^n_{AB}(p',q))\bigr)
+=\sum_{q\in\mathsf P_n}G_{\beta_{S,n}(q)}(p,p').
+\]
+Hence $M_S$ is a sum of positive semidefinite matrices, and since $\beta_{S,n}$ is injective,
+$N_S-M_S=\sum_{v\notin\beta_{S,n}(\mathsf P_n)}G_v$ is one as well.
+
+(c) The same argument with $T$, $\alpha_T$, $\beta_T$ and $e_{AC}$ in place of $S$, $\alpha_S$,
+$\beta_S$ and $e_{AB}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:crossing}]
+Let $\sigma'=\sigma^{\iota_n}$, a matrix on $\mathsf W_n$. By \cref{lem:principal}(b), $\sigma'$ is
+positive semidefinite and $\operatorname{Re}\operatorname{Tr}\sigma'\le\operatorname{Re}\operatorname{Tr}\sigma\le1$.
+Let $l=e^{-nR}$ and let $M_S,N_S,M_T,N_T$ be as in \cref{lem:cutmarg}. We show that $\sigma'$
+satisfies the hypothesis of \cref{thm:main}.
+
+Suppose (ii). The matrix $lI-\sigma_S$ is positive semidefinite, so by \cref{lem:principal}(b),(d)
+its principal submatrix $(lI-\sigma_S)^{\alpha_{S,n}}=lI-N_S$ is positive semidefinite, and by
+\cref{lem:order}(b) and \cref{lem:cutmarg}(b) so is $lI-M_S=lI-\sigma'_{AB}$. In the same way
+$lI-\sigma'_{AC}$ is positive semidefinite. So $\sigma'$ satisfies (ii) of \cref{thm:main}.
+
+Suppose (i). The marginal $\sigma_S$ is positive semidefinite, in particular Hermitian. By
+\cref{lem:order}(a) with \cref{lem:cutmarg}(b), and by \cref{lem:principal}(c),
+\[
+\operatorname{Re}\operatorname{Tr}(\sigma'_{AB}\sigma'_{AB})\le\operatorname{Re}\operatorname{Tr}(N_SN_S)
+\le\operatorname{Re}\operatorname{Tr}(\sigma_S\sigma_S)\le l,
+\]
+and in the same way $\operatorname{Re}\operatorname{Tr}(\sigma'_{AC}\sigma'_{AC})\le l$. So $\sigma'$
+satisfies (i) of \cref{thm:main}.
+
+By \cref{thm:main}, $\langle\Omega_n,\sigma'\Omega_n\rangle$ is a real number in
+$[0,e^{-n/2000000}]$, and by \cref{lem:place}(c) it equals
+$\langle\widehat\Omega_n,\sigma\widehat\Omega_n\rangle$.
+\end{proof}

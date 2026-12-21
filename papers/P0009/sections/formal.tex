@@ -1,0 +1,228 @@
+\Cref{thm:main} is formalised in Lean~4, version 4.36.0, and so is the content of the definitions,
+lemmas, propositions and theorems of \cref{sec:setting,sec:single,sec:copies,sec:analytic,sec:proof}:
+most of them are public declarations, and the others are private declarations or steps of proofs, in
+some cases only in the special case that the proof uses, as stated below and in \cref{app:lean}. Mathlib
+is at revision \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. \Cref{thm:crossing}
+is formalised in a second development described in \cref{sec:formal-crossing}. The statements that
+are not formalised are listed in \cref{sec:formal-not}. Both developments have two parts, and they were produced under the author's direction, with the
+assistance described at the end of the paper.
+
+\subsection{\texorpdfstring{\Cref{thm:main}}{Theorem 1.3}}\label{sec:formal-main}
+
+The first part is batch
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0031}{\texttt{B0031}} of the repository
+\cite{clarelab2026math}, published by the author, at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{68fc04ba}}. The batch is a standalone Lake
+project. Its file \texttt{B0031/Statements/Main.lean} defines the words, the pairs, the two cuts
+\texttt{cutAB} and \texttt{cutAC}, the cube root of unity \texttt{cubeRoot}, the vector \texttt{state},
+its powers \texttt{statePow}, the rate \texttt{rate} and the marginal \texttt{marginal}, and states
+\cref{thm:main} as the proposition \texttt{NoSimultaneousSmoothing}. In the result numbering of the
+repository, \cref{thm:main} is the result \texttt{R0072}. The file \texttt{B0031/Verify.lean} proves the
+proposition under the name \texttt{R0072} from the proof \texttt{no\_simultaneous\_smoothing} of
+\texttt{B0031/Main.lean}. The definitions and lemmas of \cref{sec:setting,sec:single,sec:copies}
+are in the files \texttt{B0031/Data.lean}, \texttt{B0031/PSD.lean}, \texttt{B0031/SingleCopy.lean},
+\texttt{B0031/Products.lean}, \texttt{B0031/CutHolder.lean}, \texttt{B0031/Bounds.lean} and
+\texttt{B0031/Numerics.lean}, and those of \cref{sec:analytic} in the directory
+\texttt{B0031/Analytic} and those of \cref{sec:proof} in \texttt{B0031/Main.lean}, as listed in
+\cref{app:lean}.
+
+The second part is the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0009/lean}{\texttt{papers/P0009/lean}} of the
+repository of this paper \cite{li2026math}. It requires the batch at the commit above and uses the
+same versions of Lean and Mathlib. Its file \texttt{P0009/Theorems.lean} derives, each by a one-line
+derivation, \cref{thm:main} as \texttt{thm\_main} from \texttt{R0072}, \cref{prop:overlap} as
+\texttt{lem\_overlap} from \texttt{overlap\_bound}, \cref{lem:purity}(c) as \texttt{lem\_purity} from
+\texttt{purity\_le}, \cref{lem:marg}(a) and (b) as \texttt{lem\_marg\_psd} and \texttt{lem\_marg\_trace}
+from \texttt{margOf\_posSemidef} and \texttt{trace\_margOf}, \cref{thm:analytic} as
+\texttt{lem\_analytic} from \texttt{analytic\_core}, \cref{prop:strip} as \texttt{lem\_strip} from
+\texttt{strip\_bound}, \cref{prop:disc} as \texttt{lem\_disc} from \texttt{disc\_bound},
+\cref{lem:growth,lem:quarter,lem:axis} as \texttt{lem\_growth}, \texttt{lem\_quarter} and
+\texttt{lem\_axis} from \texttt{norm\_ovl\_le\_growth}, \texttt{norm\_ovl\_quarter\_le} and
+\texttt{norm\_ovl\_axis\_le}, and the four parts of \cref{lem:constants} as \texttt{num\_log3},
+\texttt{num\_eps}, \texttt{num\_slope} and \texttt{num\_disc\_exponent} from \texttt{log3\_sq\_le},
+\texttt{eps\_lt}, \texttt{arg\_mob\_slope\_ge} and \texttt{disc\_exponent\_ge}. The file
+\texttt{P0009/Verify.lean} prints the axioms on which these fifteen theorems depend.
+
+The Lean definitions differ from the text in encoding only.
+\begin{itemize}
+\item The set $[n]$ is \texttt{Fin n}, the set $\mathsf W_n$ is the function type from \texttt{Fin n} to
+\texttt{Word}, and matrices are Mathlib matrices. Positive semidefiniteness is Mathlib's
+\texttt{PosSemidef}.
+\item The overlap of \cref{thm:main} is the dot product of \texttt{star (statePow n)} with the
+product of $\sigma$ and \texttt{statePow n}, and the statement that it is a real number in $[0,e^{-n/2000000}]$ is the conjunction of the vanishing of its
+imaginary part with the two bounds on its real part.
+\item The map \texttt{mob} is defined on all of $\mathbb C$, with the Lean convention that division by
+zero gives $0$; on the set $U$ of \cref{def:mob}, on which $Q$ is defined, it is $Q$.
+\item The marginal \texttt{marginal cutAB} is $\sigma_{AB}$ of \cref{def:copies} entry by entry, and
+likewise for $AC$; \texttt{marginal\_cutAB} and \texttt{marginal\_cutAC} identify them with
+$M_{e^n_{AB}}(\sigma)$ and $M_{e^n_{AC}}(\sigma)$ of \cref{def:margof}; the first is
+written \texttt{margOf (cutEquiv eAB n)}. Indexing the basis by $\mathsf W_n$ and $\mathsf P_n$ instead of by
+tensor products of the merged parties preserves positivity, the trace, the identity, the largest
+eigenvalue and $\operatorname{Tr}(M^2)$.
+\end{itemize}
+
+Several statements of the text are steps of the proofs of public declarations of the batch and have
+no public declaration of their own; for these \cref{app:lean} lists the declarations in whose proofs
+they appear. \Cref{lem:factor} is the private
+lemma \texttt{exists\_gram\_factor}, used in the proofs listed for it. Part (a) of \cref{lem:Phi} is
+the private \texttt{phi\_concave} and \texttt{phi\_le\_quarter}, used in the proof of
+\texttt{phi\_anti}, which states \cref{lem:Phi}(b). The three formulas \eqref{eq:mobformulas} of \cref{lem:mobius} are the private
+\texttt{mob\_im\_mul}, \texttt{mob\_re\_mul} and \texttt{mob\_norm\_mul}, and the consequences of
+$\operatorname{Im}Q>0$ in \cref{lem:mobius}(a) are derived inside the proofs of
+\texttt{arg\_moebius\_ge}, \texttt{arg\_moebius\_le} and \texttt{strip\_bound}. \Cref{lem:offset} is
+the private \texttt{arg\_moebius\_le\_offset} and \cref{prop:reduction} is derived inside
+\texttt{no\_simultaneous\_smoothing} through the private \texttt{purity\_le\_bound}. The private \texttt{strip\_max} is the case $a=0$, $b=\frac14$ of \cref{lem:pl}
+with complex differentiability at every point of the closed strip in place of continuity there, and
+with boundedness required only inside the strip; the function $W$ of the proof of \cref{prop:strip}
+satisfies these hypotheses. The declaration \texttt{disc\_bound} for \cref{prop:disc}
+takes the bound of \cref{prop:strip} as a hypothesis, which \texttt{analytic\_core} supplies from
+\texttt{strip\_bound}. \Cref{lem:products}(e) is stated for the real part of the inner product,
+which is what \texttt{re\_normSq\_dvecPow} proves.
+
+\begingroup\def\UrlBreaks{\do\/\do\.\do\_}%
+The text proves by hand some facts that the Lean proofs take from Mathlib: the decomposition of a
+positive semidefinite matrix in \cref{lem:factor} (\path{Matrix.posSemidef_iff_eq_sum_vecMulVec}),
+Bessel's inequality in \cref{lem:purity}(b) (\path{Orthonormal.sum_inner_products_le}), the bound
+$\cosh u\le e^{u^2/2}$ (\path{Real.cosh_le_exp_half_sq}), the bound \eqref{eq:sincube}
+(\path{Real.sin_gt_sub_cube}), the bound $|e^u-1|\le2|u|$ for $|u|\le1$
+(\path{Complex.norm_exp_sub_one_le}), and \cref{lem:pl}, which the Lean proofs obtain from the more
+general principle of Phragmén and Lindelöf on a vertical strip, \path{PhragmenLindelof.vertical_strip}.
+The maximum modulus principle quoted in \cref{sec:analytic} and the inequalities of Hölder and
+Cauchy and Schwarz are the Mathlib declarations
+\path{Complex.norm_le_of_forall_mem_frontier_norm_le}, \path{Real.inner_le_Lp_mul_Lq_of_nonneg},
+\path{Real.sum_mul_le_sqrt_mul_sqrt} and \path{Finset.sum_mul_sq_le_sq_mul_sq}, the concavity used in
+\cref{lem:Phi} is \path{Real.concaveOn_rpow}, and $e^u\ge1+u$ is \path{Real.add_one_le_exp}. The
+numerical enclosures of \cref{sec:copies,sec:analytic} are \path{Real.pi_gt_d4}, \path{Real.pi_lt_d4},
+\path{Real.log_two_lt_d9}, \path{Real.log_three_gt_d9}, \path{Real.log_three_lt_d9},
+\path{Real.log_five_gt_d9} and \path{Real.pi_gt_three}. \Cref{rem:spectra} and the sentence on the
+entropy in \cref{sec:setting} after the restatement of \cref{thm:main} are not used in the proof and
+are not formalised.\par\endgroup
+
+\subsection{\texorpdfstring{\Cref{thm:crossing}}{Theorem 1.4}}\label{sec:formal-crossing}
+
+The first part is batch
+\href{https://github.com/clareLab/math/tree/\crossrev/batches/\crossbatch}{\texttt{\crossbatch}} of
+\cite{clarelab2026math} at commit
+\href{https://github.com/clareLab/math/tree/\crossrev}{\texttt{\StrLeft{\crossrev}{8}}}. The batch is a
+standalone Lake project that depends only on Mathlib. Its directory \texttt{B0031} contains verbatim
+copies of the files of batch \texttt{B0031} that the files of \texttt{\crossbatch} import directly or
+indirectly, as recorded in its file \texttt{NOTICE}. Its file \texttt{B0036/Statements/Main.lean}
+defines the configurations \texttt{Config}, the embedded vector \texttt{embedded} and its powers
+\texttt{embeddedPow}, the gluing \texttt{glue} and the marginal \texttt{marginalOn}, and states
+\cref{thm:crossing} as the proposition \texttt{CrossingMarginals}, with the words, the vector
+\texttt{state} and the rate \texttt{rate} of batch \texttt{B0031}. In the result numbering of the
+repository, \cref{thm:crossing} is the result \texttt{\crossresult}. The file
+\texttt{B0036/Verify.lean} proves the proposition under the name \texttt{\crossresult} from the proof
+\texttt{crossing\_marginals} of \texttt{B0036/Main.lean} and prints the axioms on which it depends.
+That proof applies the proof \texttt{no\_simultaneous\_smoothing} of \cref{thm:main} to the compressed
+matrix \texttt{$\sigma$.submatrix (placeN a b c d) (placeN a b c d)}, as the proof in \cref{sec:crossing}
+does. The lemmas of \cref{sec:crossing} are in the files \texttt{B0036/Embed.lean},
+\texttt{B0036/Order.lean} and \texttt{B0036/Marginal.lean}, as listed in \cref{app:lean}. The file
+\texttt{B0036/Specialise.lean} proves, as \texttt{specialises}, that \texttt{CrossingMarginals}
+implies the proposition \texttt{NoSimultaneousSmoothing} of batch \texttt{B0031}; this is the formal
+counterpart of \cref{rem:four}.
+
+The second part is the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0009/lean-crossing}{\texttt{papers/P0009/lean-crossing}}
+of \cite{li2026math}. It requires batch \texttt{\crossbatch} at the commit above and no other batch,
+and uses Lean~4, version 4.36.0, and Mathlib at revision
+\texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}, as the batch does. Its file
+\texttt{P0009Crossing/Theorems.lean} derives, each by a one-line derivation, \cref{thm:crossing} as
+\texttt{thm\_crossing} from \texttt{\crossresult}, the implication of \cref{rem:four} as
+\texttt{thm\_specialises} from \texttt{specialises}, the trace bound of \cref{lem:principal}(b) as
+\texttt{lem\_trace\_submatrix} from \texttt{trace\_submatrix\_le}, \cref{lem:principal}(c) combined with
+\cref{lem:order}(a) and \cref{lem:principal}(d) combined with \cref{lem:order}(b) as
+\texttt{lem\_purity\_pass} and \texttt{lem\_operator\_pass} from \texttt{purity\_pass} and
+\texttt{operator\_pass}, the positivity of $N_S-M_S$ in the proof of \cref{lem:cutmarg}(b) as
+\texttt{lem\_partial\_psd} from \texttt{sub\_partial\_posSemidef}, the injectivity of $\iota_n$ in
+\cref{lem:place}(b) as \texttt{lem\_place\_injective} from \texttt{placeN\_injective},
+\cref{lem:place}(c) as \texttt{lem\_overlap\_eq} from \texttt{overlap\_eq}, the positivity of $\sigma_S$
+stated after \cref{def:crossing} as \texttt{lem\_marginal\_psd} from \texttt{marginalOn\_posSemidef},
+\cref{lem:cutmarg}(b) and (c) as \texttt{lem\_cut\_facts} from \texttt{cut\_facts}, and
+\cref{lem:cutmarg}(a) as \texttt{lem\_place\_cutAB} and \texttt{lem\_place\_cutAC} from
+\texttt{place\_cutAB} and \texttt{place\_cutAC}. The file \texttt{P0009Crossing/Verify.lean} prints the
+axioms on which these twelve theorems depend.
+
+The Lean definitions differ from the text of \cref{sec:crossing} as follows.
+\begin{itemize}
+\item The finite set $\Lambda$ of parties is a type $\kappa$ with instances \texttt{Fintype} and
+\texttt{DecidableEq}, and the sets $S$ and $T$ are terms of \texttt{Finset}~$\kappa$. The hypotheses
+on $a$, $b$, $c$, $d$, $S$ and $T$ are the eight membership conditions of \cref{thm:crossing} in the
+same order. The distinctness of \cref{lem:place}(a) is derived inside \texttt{crossing\_marginals}
+and recorded in the structure \texttt{Distinct}.
+\item A configuration in $\mathsf C_\Lambda$ is a function from $\kappa$ to \texttt{Fin 2}, a term of
+\texttt{Config}~$\kappa$. The configurations in $\mathsf C_S$ and $\mathsf C_{\Lambda\setminus S}$ are
+functions to \texttt{Fin 2} on the subtypes of the parties in $S$ and of the parties outside $S$, and $\mathsf C_{Q,n}$ is the
+function type from \texttt{Fin n} to these. The configuration $u\sqcup v$ is \texttt{glue S u v}, and
+the marginal applies it copy by copy.
+\item The marginal \texttt{marginalOn S $\sigma$} is $\sigma_S$ of \cref{def:crossing}(a) entry by entry, as
+the sum over $v$. The Lean does not identify it with $M_e(\sigma)$ of \cref{def:margof}; its
+positivity \texttt{marginalOn\_posSemidef} is proved as a sum of principal submatrices, and the
+equality $\operatorname{Tr}\sigma_S=\operatorname{Tr}\sigma$ is not formalised and not used.
+\item The value \texttt{embedded a b c d x} is defined by the condition that \texttt{x i = 0} for
+every \texttt{i} different from \texttt{a}, \texttt{b}, \texttt{c} and \texttt{d}, with the value
+\texttt{state (x a, x b, x c, x d)}; a word of $\mathsf W$ is a quadruple in
+the product of four copies of \texttt{Fin 2}. \texttt{embeddedPow} is the product over \texttt{Fin n}.
+\item The map $\iota$ is \texttt{place a b c d}, defined for all parties by testing \texttt{i = a},
+\texttt{i = b}, \texttt{i = c}, \texttt{i = d} in this order, and injective under \texttt{Distinct};
+$\iota_n$ is \texttt{placeN a b c d}, with the left inverse \texttt{readN a b c d}, and $\sigma^{\iota_n}$
+is \texttt{$\sigma$.submatrix (placeN a b c d) (placeN a b c d)}. The vectors $f_*u$ and
+\cref{lem:principal}(a) for a general injective $f$ are not stated; the case $f=\iota_n$,
+$u=u'=\Omega_n$ is proved inside \texttt{overlap\_eq} by reindexing the sums along $\iota_n$.
+\item The maps $\alpha_S$, $\beta_S$, $\alpha_T$, $\beta_T$ are \texttt{twoBits a b}, \texttt{twoBits c d},
+\texttt{twoBits a c} and \texttt{twoBits b d} on the subtypes of $S$, $\Lambda\setminus S$, $T$ and
+$\Lambda\setminus T$; \texttt{twoBits x y} is defined for any two parties and is $0$ at every other
+party. The maps $\alpha_{S,n}$, $\beta_{S,n}$, $\alpha_{T,n}$, $\beta_{T,n}$ are \texttt{inN S a b},
+\texttt{outN S c d}, \texttt{inN T a c} and \texttt{outN T b d}.
+\item The matrix $M_S$ is \texttt{marginal cutAB} of the compressed matrix, with the marginal of batch
+\texttt{B0031}, and $N_S$ is \texttt{(marginalOn S $\sigma$).submatrix (inN S a b) (inN S a b)}; likewise for
+$T$ with \texttt{cutAC}. One lemma \texttt{cut\_facts} covers \cref{lem:cutmarg}(b) and (c); it takes
+the identity of \cref{lem:cutmarg}(a) as a hypothesis, which \texttt{place\_cutAB} and
+\texttt{place\_cutAC} supply.
+\item \Cref{lem:principal}(c) and \cref{lem:order}(a) enter only through \texttt{purity\_pass}, and
+\cref{lem:principal}(d) and \cref{lem:order}(b) only through \texttt{operator\_pass}, each of which
+states the composite bound for a principal submatrix along an injective map. The positivity of a
+principal submatrix in \cref{lem:principal}(b) is Mathlib's \path{Matrix.PosSemidef.submatrix}, and
+the claim $\operatorname{Re}\operatorname{Tr}(XY)\ge0$ in the proof of \cref{lem:order} is proved from
+\path{Matrix.posSemidef_iff_eq_sum_vecMulVec} in place of \cref{lem:factor}.
+\item The identifications of \cref{rem:four} are made in \texttt{specialises} by the bijections
+\texttt{placeN 0 1 2 3} and \texttt{inN}, through \texttt{trace\_submatrix\_eq},
+\texttt{purity\_submatrix\_eq}, \texttt{operator\_back} and \texttt{cut\_eq\_of\_bij}.
+\item As for \cref{thm:main}, the overlap is the dot product of \texttt{star (embeddedPow a b c d n)}
+with the product of $\sigma$ and \texttt{embeddedPow a b c d n}, the trace condition is
+$\operatorname{Re}\operatorname{Tr}\sigma\le1$, written \texttt{$\sigma$.trace.re}~$\le1$, and the conclusion is the conjunction of the vanishing of the imaginary part
+with the two bounds on the real part.
+\end{itemize}
+
+Several statements of \cref{sec:crossing} are steps of the proofs of public declarations of the batch
+and have no public declaration of their own. \Cref{lem:principal}(c) is the private
+\texttt{purity\_submatrix\_le} and \cref{lem:order}(a) the private \texttt{purity\_mono}, with the
+claim in its proof the private \texttt{trace\_mul\_re\_nonneg}, all used in the proof of
+\texttt{purity\_pass}; \cref{lem:principal}(d) is the private \texttt{submatrix\_smul\_one\_sub}, used in
+the proof of \texttt{operator\_pass}. The values of $\widehat\Omega_n$ in \cref{lem:place}(b) are the
+private \texttt{embeddedPow\_placeN} and \texttt{embeddedPow\_eq\_zero}, used in the proof of
+\texttt{overlap\_eq}, and \cref{lem:place}(a) is derived inside \texttt{crossing\_marginals}. The
+private \texttt{slice} is the matrix on $\mathsf C_{S,n}$ with the entries $\sigma(u\sqcup v,u'\sqcup v)$
+for a fixed $v$, and the matrix $G_v$ in the proof of \cref{lem:cutmarg}(b) is its principal
+submatrix along $\alpha_{S,n}$; the two sums in that proof are the private
+\texttt{submatrix\_marginalOn} and \texttt{marginal\_eq\_sum}, and all three are used in the proof of
+\texttt{cut\_facts}.
+
+\subsection{What is not formalised}\label{sec:formal-not}
+
+The formal statements are the test forms: \cref{thm:main,thm:crossing} bound the overlap of an
+operator that passes the purity tests or the operator tests, and they do not mention smooth
+min-entropies. Nothing in \cref{sec:smoothing,sec:classification} is formalised except the statements of
+\cref{thm:main,thm:crossing} that these sections use. In particular the passage from the tests to smooth
+min-entropies (\cref{lem:domin,lem:onecopy,lem:trunc,lem:pure,lem:compl}), the extension
+\cref{lem:ext}, \cref{lem:clip} and \cref{prop:laminar}, which write out the construction of
+\cite[Theorem~VI.4]{drescher2013a} and \cite[Theorem~5.4]{drescher2013b}, \cref{lem:reroot}, the
+sufficiency parts of \cref{thm:all,thm:pure}, which rest on \cref{prop:laminar}, the derivations of
+the necessity parts from \cref{thm:crossing}, and \cref{cor:df,cor:mixed,cor:dutil} and \cref{rem:cw}
+are proved in the text. No statement quoted from the literature is formalised, including the
+standard facts \eqref{eq:DP}, \eqref{eq:mono} and \eqref{eq:DF}.
+
+\Cref{app:lean} gives the correspondence between the numbered statements of
+\cref{sec:setting,sec:single,sec:copies,sec:analytic,sec:proof,sec:crossing} and the Lean declarations
+of both developments; \cref{thm:main} is the result \texttt{R0072} and \cref{thm:crossing} is the
+result \texttt{\crossresult}.

@@ -4,6 +4,8 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0009](papers/P0009) A characterisation of simultaneous min-entropy smoothing
+  - Formalisation: [papers/P0009/lean](papers/P0009/lean), which imports batch B0031 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0009/lean-crossing](papers/P0009/lean-crossing), which imports batch B0036
 - [P0008](papers/P0008) 3-SAT under small-bias promises on the distribution of satisfying assignments
   - Formalisation: [papers/P0008/lean](papers/P0008/lean), which imports batch B0004 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0008/lean-grouped](papers/P0008/lean-grouped), which imports batch B0024
 - [P0007](papers/P0007) Hamming approximation of unique 3-SAT solutions at half the length with inverse square root advantage
