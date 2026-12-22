@@ -22,6 +22,32 @@ theorem score_coefficients :
   congr 1
   exact filter_congr fun s _ => by rw [setScore_ite (· = s), Int.cast_ne_zero]
 
+theorem setScore_eq {R : Type*} [AddCommGroup R] (h : Subsets → R) :
+    setScore h = 3 • h {0, 1, 2} + h {7} + h {0, 5} + h {0, 6} + h {0, 7} + h {1, 4} +
+      h {1, 6} + h {2, 3} + h {2, 6} + h {0, 1, 6} + h {0, 2, 6} + h {2, 6, 7} + h {3, 4, 5} +
+      h {3, 4, 5, 6} - h {0} - h {1} - h {0, 2} - h {2, 7} - h {6, 7} - h {0, 1, 3} -
+      h {0, 1, 7} - h {0, 2, 4} - h {1, 2, 5} - h {0, 1, 2, 6} -
+      2 • (h {6} + h {0, 5, 6} + h {1, 4, 6} + h {2, 3, 6} + h {3, 4, 5, 7}) := by
+  have e : ({6} ⊔ {2} : Subsets) = {2, 6} ∧ ({7} ⊔ {2, 6} : Subsets) = {2, 6, 7} ∧
+      ({0} ⊔ {1} : Subsets) = {0, 1} ∧ ({7} ⊔ {0, 1} : Subsets) = {0, 1, 7} ∧
+      ({7} ⊔ {2} : Subsets) = {2, 7} ∧ ({0, 1} ⊔ {2} : Subsets) = {0, 1, 2} ∧
+      ({3} ⊔ {4} : Subsets) = {3, 4} ∧ ({3, 4} ⊔ {5} : Subsets) = {3, 4, 5} ∧
+      ({7} ⊔ {3, 4, 5} : Subsets) = {3, 4, 5, 7} ∧ ({6} ⊔ {7} : Subsets) = {6, 7} ∧
+      ({6} ⊔ {3, 4, 5} : Subsets) = {3, 4, 5, 6} ∧ ({3} ⊔ {0, 1} : Subsets) = {0, 1, 3} ∧
+      ({0} ⊔ {2} : Subsets) = {0, 2} ∧ ({4} ⊔ {0, 2} : Subsets) = {0, 2, 4} ∧
+      ({1} ⊔ {2} : Subsets) = {1, 2} ∧ ({5} ⊔ {1, 2} : Subsets) = {1, 2, 5} ∧
+      ({3} ⊔ {2, 6} : Subsets) = {2, 3, 6} ∧ ({6} ⊔ {1} : Subsets) = {1, 6} ∧
+      ({4} ⊔ {1, 6} : Subsets) = {1, 4, 6} ∧ ({6} ⊔ {0} : Subsets) = {0, 6} ∧
+      ({5} ⊔ {0, 6} : Subsets) = {0, 5, 6} ∧ ({6} ⊔ {0, 1} : Subsets) = {0, 1, 6} ∧
+      ({3} ⊔ {2} : Subsets) = {2, 3} ∧ ({6} ⊔ {2, 3} : Subsets) = {2, 3, 6} ∧
+      ({4} ⊔ {1} : Subsets) = {1, 4} ∧ ({6} ⊔ {1, 4} : Subsets) = {1, 4, 6} ∧
+      ({5} ⊔ {0} : Subsets) = {0, 5} ∧ ({6} ⊔ {0, 5} : Subsets) = {0, 5, 6} ∧
+      ({7} ⊔ {0} : Subsets) = {0, 7} ∧ ({1} ⊔ {0, 2} : Subsets) = {0, 1, 2} ∧
+      ({6} ⊔ {0, 2} : Subsets) = {0, 2, 6} ∧ ({1} ⊔ {0, 2, 6} : Subsets) = {0, 1, 2, 6} := by
+    decide +kernel
+  simp only [setScore, score, e]
+  abel
+
 theorem lem_witnessvalues :
     (∀ s : Subsets,
       witnessEntropy s = Real.log (Nat.card (Witness.joint s).range) / Real.log 2 ∧

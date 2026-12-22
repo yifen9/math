@@ -6,6 +6,8 @@ import P0006.FanoPlane
 import P0006.Scores
 import P0006.Balancing
 import P0006.SubgroupCount
+import P0006.FrameScore
+import P0006.Collineations
 
 #print axioms P0006.thm_main
 #print axioms P0006.thm_six
@@ -81,3 +83,25 @@ import P0006.SubgroupCount
 #print axioms P0006.IntModel.isIntegerModel
 #print axioms P0006.lines_list
 #print axioms P0006.planes_list
+#print axioms P0006.setScore_eq
+#print axioms P0006.frameScore_cast
+#print axioms P0006.frameScore_add
+#print axioms P0006.frameScore_coefficients
+#print axioms P0006.frameScore_witness
+#print axioms P0006.profile_binaryKernels
+#print axioms P0006.dim_binaryKernels
+#print axioms P0006.binaryArrangement_scores
+#print axioms P0006.exists_setScore_eq_one_frameScore_eq_zero
+#print axioms P0006.exists_setScore_eq_zero_frameScore_eq_neg_one
+#print axioms P0006.exists_collineation_tableKeep
+#print axioms P0006.accept_comp
+#print axioms P0006.IsIntegerModel.comp
+#print axioms P0006.exists_tableColumns_model
+#print axioms P0006.le_sup_of_fano_incidences_of_two_eq_zero
+#print axioms P0006.le_sup_of_nonfano_incidences
+#print axioms P0006.seven_not_rank
+#print axioms P0006.exists_smul_of_isProfile
+#print axioms P0006.inf_eq_bot_of_finrank_sup_eq
+#print axioms P0006.le_of_finrank_sup_eq
+#print axioms P0006.profile_kernels_castSucc
+#print axioms P0006.profile_prod_top

@@ -116,6 +116,10 @@ theorem profile_prime_eq {I M : Type} {p : ℕ} [Fact p.Prime] [AddCommGroup M] 
   have h := profile_card_eq U s
   rwa [Nat.card_zmod] at h
 
+theorem log_four_eq_two_mul_log_two : Real.log 4 = 2 * Real.log 2 := by
+  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+  norm_num
+
 theorem zmod_four_profile :
     (∃ h : Finset (Fin 1) → ℝ, IsProfile 4 h ∧ h {0} = 1 / 2) ∧
     ∀ {I K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V],
@@ -127,11 +131,8 @@ theorem zmod_four_profile :
   simp only [profile, inf_singleton, AddSubgroup.toZModSubmodule_toAddSubgroup]
   rw [Nat.card_zmultiples, addOrderOf_eq_prime (p := 2) (x := (2 : ZMod 4)) (by decide +kernel)
     (by decide +kernel), Nat.card_zmod]
-  have h4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-    norm_num
   simp only [Nat.cast_ofNat]
-  rw [h4, div_eq_iff (mul_pos two_pos log_two_pos).ne']
+  rw [log_four_eq_two_mul_log_two, div_eq_iff (mul_pos two_pos log_two_pos).ne']
   ring
 
 theorem exists_rank_of_isProfile {I : Type} {q : ℕ} [Fact q.Prime] {h : Finset I → ℝ}

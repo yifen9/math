@@ -114,16 +114,9 @@ theorem IntModel.isIntegerModel {n : ℤ} {keep : Label → Bool} {v : Label →
   rw [det_castTriple, ZMod.intCast_zmod_eq_zero_iff_dvd]
   exact dvd
 
-theorem prop_models (t : Label → Bool) :
-    (t = (fun _ => true) → Model t fullColumns) ∧
-    (t ≠ (fun _ => true) → ∃ v, IsIntegerModel t v) := by
-  have full : mask 127 = fun _ => true := by
-    funext i
-    revert i
-    decide +kernel
-  refine ⟨fun h => ?_, fun ht => ?_⟩
-  · rw [h, ← full]
-    exact full_model
+theorem exists_mask_eq (t : Label → Bool) (ht : t ≠ fun _ => true) :
+    ∃ m : Fin 127, mask m.castSucc = t := by
+  have full : mask 127 = fun _ => true := by decide +kernel
   let pack (u : Label → Bool) := ∑ i, (u i).toNat * 2 ^ i.val
   have eq : ∀ m : Fin 128, pack (mask m) = m.val := by
     unfold pack
@@ -135,7 +128,17 @@ theorem prop_models (t : Label → Bool) :
     by_contra big
     apply ht
     rw [show m = 127 by omega, full]
-  exact ⟨_, (int_models ⟨m.val, small⟩).isIntegerModel ⟨2, by norm_num⟩⟩
+  exact ⟨⟨m.val, small⟩, rfl⟩
+
+theorem prop_models (t : Label → Bool) :
+    (t = (fun _ => true) → Model t fullColumns) ∧
+    (t ≠ (fun _ => true) → ∃ v, IsIntegerModel t v) := by
+  have full : mask 127 = fun _ => true := by decide +kernel
+  refine ⟨fun h => ?_, fun ht => ?_⟩
+  · rw [h, ← full]
+    exact full_model
+  obtain ⟨m, rfl⟩ := exists_mask_eq t ht
+  exact ⟨_, (int_models m).isIntegerModel ⟨2, by norm_num⟩⟩
 
 theorem prime_models {p : ℕ} [Fact p.Prime] (seven : 7 ≤ p) (t : Label → Bool) :
     (∃ v : Label → Triple (ZMod 2), Model t v) ∨ (∃ v : Label → Triple (ZMod p), Model t v) := by
