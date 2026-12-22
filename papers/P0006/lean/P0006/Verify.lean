@@ -8,6 +8,7 @@ import P0006.Balancing
 import P0006.SubgroupCount
 import P0006.FrameScore
 import P0006.Collineations
+import P0006.AbelianFamily
 
 #print axioms P0006.thm_main
 #print axioms P0006.thm_six
@@ -105,3 +106,14 @@ import P0006.Collineations
 #print axioms P0006.le_of_finrank_sup_eq
 #print axioms P0006.profile_kernels_castSucc
 #print axioms P0006.profile_prod_top
+#print axioms P0006.profile_eq_profile
+#print axioms P0006.nsmulRange_nsmulKernel_eq
+#print axioms P0006.thm_abelian_family
+#print axioms P0006.familyDefect_apply
+#print axioms P0006.rankDefect_map
+#print axioms P0006.rankDefect_dim
+#print axioms P0006.familyDefect_rank_nonpos
+#print axioms P0006.familyDefect_cone_nonpos
+#print axioms P0006.outside_of_defect_pos
+#print axioms P0006.cor_abelian_family
+#print axioms P0006.familyTwo_eq

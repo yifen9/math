@@ -13,7 +13,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0007](papers/P0007) Hamming approximation of unique 3-SAT solutions at half the length with inverse square root advantage
   - Formalisation: [papers/P0007/lean](papers/P0007/lean), which imports batch B0016 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0007/lean-decoder](papers/P0007/lean-decoder), which imports batch B0003
 - [P0006](papers/P0006) Entropy functions of at most seven subgroups of (Z/4)^3 x (Z/2)^r are sums of rank functions over GF(2) and GF(7)
-  - Formalisation: [papers/P0006/lean](papers/P0006/lean), which imports batch B0017 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0006/lean](papers/P0006/lean), which imports batches B0017 and B0045 of [clareLab/math](https://github.com/clareLab/math)
 - [P0005](papers/P0005) Conversion rates between four-party tensors that agree under every grouping
   - Formalisation: [papers/P0005/lean](papers/P0005/lean), which imports batch B0021 of [clareLab/math](https://github.com/clareLab/math)
 - [P0004](papers/P0004) A degree threshold for refuting random CNFs with products of low-degree polynomials
