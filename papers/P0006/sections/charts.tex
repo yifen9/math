@@ -15,7 +15,7 @@ $\iota\colon\Wb\to W$ be the map $\iota(v)=2v$, with coordinates $0$ or $2$. Let
 $\pi\colon W\times E\to\Wb$ be the map $\pi(y,e)=\Lo(y)$, and for a subgroup $H\le W\times E$ let
 $\Sh(H)=\pi(H)$ be the \emph{shadow} of $H$. Put $\hat\iota(v)=(\iota(v),0)\in W\times E$.
 \end{definition}
-% Lean: Threshold.low, Threshold.high, Threshold.up, Threshold.plane (B0017/Charts.lean), Threshold.proj, Threshold.shadow (B0017/BinaryImage.lean), Threshold.lift (B0017/Toggle.lean)
+% Lean: Threshold.low, Threshold.high, Threshold.up, Threshold.plane (B0017/Charts.lean), Threshold.proj, Threshold.shadow (B0017/BinaryImage.lean), Threshold.lift (B0017/Toggle.lean), planes_subgroups (P0006/FanoPlane.lean)
 
 \begin{lemma}[digits]\label{lem:digits}
 For $y,y'\in W$ and $v\in\Wb$ we have $\Lo(y+y')=\Lo(y)+\Lo(y')$,
@@ -23,13 +23,13 @@ $\Hi(y+y')=\Hi(y)+\Hi(y')+\Lo(y)\ast\Lo(y')$, $\Hi(y+\iota v)=\Hi(y)+v$, $\Lo(\i
 $\iota(\Lo(y))=2y$, and $\iota$ is a homomorphism. The map $y\mapsto(\Lo y,\Hi y)$ is a bijection
 $W\to\Wb\times\Wb$, and $\pi$ is a surjective homomorphism.
 \end{lemma}
-% Lean: Threshold.low_add, Threshold.high_add, Threshold.high_up, Threshold.low_up, Threshold.double, Threshold.twice, Threshold.chart_bijective (B0017/Charts.lean), Threshold.lift (B0017/Toggle.lean), Threshold.proj_onto (B0017/ModelLog.lean)
+% Lean: Threshold.low_add, Threshold.high_add, Threshold.high_up, Threshold.low_up, Threshold.double, Threshold.twice, Threshold.chart_bijective (B0017/Charts.lean), Threshold.lift (B0017/Toggle.lean), Threshold.proj_onto (B0017/ModelLog.lean), lem_digits, up_add (P0006/Charts.lean)
 
 \begin{proof}
 In each coordinate this is the addition of two-digit binary numbers modulo $4$. The low digits add
 modulo $2$, the high digit receives the carry $\Lo(y)\Lo(y')$, adding $2v$ changes only the high
-digit, and $2y=2\Lo(y)$. The bijectivity of $y\mapsto(\Lo y,\Hi y)$ is the case $\nu=7$ of
-\texttt{Threshold.chart\_bijective}, since $\alpha_7=0$ in \cref{def:charts}.
+digit, and $2y=2\Lo(y)$. The map $y\mapsto(\Lo y,\Hi y)$ is a bijection because every element of
+$\ZZ/4$ is written uniquely as $\Lo(y)+2\Hi(y)$.
 \end{proof}
 
 \begin{definition}[charts]\label{def:charts}
@@ -55,7 +55,7 @@ The map $\chi_\nu$ is a bijection with $\chi_\nu(0)=0$, and
 Consequently $\kappa_\nu(x+x'+\hat\iota\,\theta_\nu(\pi x,\pi x'))=\kappa_\nu(x)+\kappa_\nu(x')$ for all
 $x,x'\in W\times E$.
 \end{lemma}
-% Lean: Threshold.chart_bijective, Threshold.chart_add (B0017/Charts.lean), Threshold.coded_sum (B0017/Patch.lean)
+% Lean: Threshold.chart_bijective, Threshold.chart_add (B0017/Charts.lean), Threshold.coded_sum (B0017/Patch.lean), lem_chart (P0006/Charts.lean)
 
 \begin{proof}
 The map $\chi_\nu$ is $(\Lo,\Hi)$ followed by the bijection $(u,w)\mapsto(u,w+\alpha_\nu(u))$ of
@@ -69,9 +69,10 @@ y'+\alpha_\nu(u'))$, since every element of $\Wb$ has order at most $2$.
 
 \begin{lemma}[carry term]\label{lem:defect}
 Let $\nu,u,v\in\Wb$ with $\nu\neq0$. Then $\theta_\nu(u,v)\notin\Spn{u,v}$ if and only if $u$ and
-$v$ are linearly independent and $\Spn{u,v}=P_\nu$. In that case $\theta_\nu(u,v)\notin P_\nu$.
+$v$ are nonzero and distinct, that is, linearly independent, and $\Spn{u,v}=P_\nu$. In that case
+$\theta_\nu(u,v)\notin P_\nu$.
 \end{lemma}
-% Lean: Threshold.defect_plane (B0017/Charts.lean, forward implication only; the converse has no declaration)
+% Lean: Threshold.defect_plane (B0017/Charts.lean), lem_defect, defect_table, adjustSum, defectTable, planes_list (P0006/Charts.lean)
 
 \begin{proof}
 If $u=0$ then $\theta_\nu(0,v)=\alpha_\nu(v)+\alpha_\nu(0)+\alpha_\nu(v)=0$, and the case $v=0$ is
@@ -124,10 +125,6 @@ $7$ & none & none & none & $P_7$\\
 \end{tabular}
 \end{table}
 
-The declaration \texttt{Threshold.defect\_plane} proves the forward implication of \cref{lem:defect}.
-The converse has no declaration of its own. It is used only in the proof of \cref{lem:corrected},
-which the Lean proof decides directly.
-
 \begin{corollary}[closed subgroups]\label{cor:repair}
 Let $Q\le\Wb$ be a subgroup with $Q\neq P_\nu$ and let $u,v\in Q$. Then $\theta_\nu(u,v)\in Q$.
 \end{corollary}
@@ -157,7 +154,7 @@ Take $x=(y,e)\in H$ with $\Lo y=u$. Then $x+x=(2y,2e)=(\iota u,0)$ by \cref{lem:
 If $H\le W\times E$ and $\Sh(H)\neq P_\nu$, then $\kappa_\nu(H)$ is a subgroup of
 $(\Wb\times\Wb)\times E$.
 \end{lemma}
-% Lean: Threshold.binary, Threshold.code_mem (B0017/BinaryImage.lean)
+% Lean: Threshold.binary, Threshold.code_mem (B0017/BinaryImage.lean), binary_space (P0006/Charts.lean)
 
 \begin{proof}
 The image contains $\kappa_\nu(0)=0$. For $x,x'\in H$ we have $\pi x,\pi x'\in\Sh(H)$, so
@@ -172,7 +169,7 @@ Let $(H_i)_{i\in I}$ be subgroups of $W\times E$, and suppose that there is a no
 with $\Sh(H_i)\neq P_\nu$ for every $i$. Then $\kappa_\nu$ is a bijection
 $W\times E\to(\Wb\times\Wb)\times E$ and every $\kappa_\nu(H_i)$ is a subgroup.
 \end{proposition}
-% Lean: Threshold.missing (B0017/SixSubgroups.lean, which concludes the existence of a recoding), Threshold.code, Threshold.binary, Threshold.code_mem (B0017/BinaryImage.lean)
+% Lean: Threshold.missing (B0017/SixSubgroups.lean), Threshold.code, Threshold.binary, Threshold.code_mem (B0017/BinaryImage.lean)
 
 \begin{proof}
 This follows from \cref{lem:chart,lem:binary}.
@@ -192,7 +189,7 @@ $\Prof_2(H)=\Prof_2(U)$ is a $\GF2$-profile. This applies in particular when a b
 $f\colon W\times E\to(\Wb\times\Wb)\times E$ with $f(H_i)=U_i$ for every $i$ exists, since then
 $f(H_s)=U_s$.
 \end{corollary}
-% Lean: Threshold.binary_of_counts, Threshold.recoding_profile, Threshold.of_exponent (B0017/SevenSubgroups.lean), Threshold.recoding_intersections (B0017/SixSubgroups.lean)
+% Lean: Threshold.binary_of_counts, Threshold.recoding_profile, Threshold.of_exponent (B0017/SevenSubgroups.lean), Threshold.recoding_intersections (B0017/SixSubgroups.lean), cor_recode (P0006/Charts.lean)
 
 \begin{proof}
 For $s=\emptyset$ the hypothesis gives $|W\times E|=|(\Wb\times\Wb)\times E|$, so the profiles agree
@@ -211,7 +208,7 @@ $x,y\in\Gamma$ there are $j_1,j_2\in\NN$ with $f(x+y+p(j_1x+j_2y))=f(x)+f(y)$. T
 $I$ and every family $(H_i)_{i\in I}$ of subgroups of $\Gamma\times E'$, the $p$-profile $\Prof_p(H)$
 is a $\ZZ/p$-profile.
 \end{theorem}
-% Lean: CarryChart_holds (B0017/Verify.lean), Statements.CarryChart (B0017/Statements/Main.lean), Threshold.Chart.with_tail (B0017/DigitChart.lean), thm_carry (P0006/Theorems.lean)
+% Lean: CarryChart_holds (B0017/Verify.lean), Statements.CarryChart (B0017/Statements/Main.lean), Threshold.Chart.with_tail (B0017/DigitChart.lean), thm_carry (P0006/Theorems.lean), chart_pair (P0006/Charts.lean)
 
 \begin{proof}
 The map $F=f\times\mathrm{id}_{E'}\colon\Gamma\times E'\to B\times E'$ is a bijection with $F(0)=0$ and
