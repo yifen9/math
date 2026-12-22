@@ -1,0 +1,370 @@
+A round tests all members of the current family at once. This section counts tests of single
+members instead: a run tests one member at a time, keeps the family if the member passes the integer
+test and otherwise removes the member and restores $k$-consistency. \Cref{thm:tests} bounds the
+number of failed tests of the runs that end in the empty family from below, and for $k\ge3$ it gives
+a run with at most $(t-1)N+1$ tests that ends there.
+
+\begin{definition}[test runs]\label{def:testrun}
+Let $k\in\N$ and let $T_0$ be a family on $[n]$. The triples \emph{reachable by test runs of width $k$
+from $T_0$} form the least set of triples $(T,q,f)$ of a family $T$ on $[n]$ and $q,f\in\N$ with the
+following properties.
+\begin{enumerate}
+\item The triple $(T_0,0,0)$ is reachable.
+\item If $(T,q,f)$ is reachable, $(C,s)\in T$ and $(C,s)$ is $k$-integer-extendable in $T$, then
+$(T,q+1,f)$ is reachable. We say that the test of $(C,s)$ \emph{passes}.
+\item If $(T,q,f)$ is reachable, $(C,s)\in T$ and $(C,s)$ is not $k$-integer-extendable in $T$, then
+$(\Cl_k(T\setminus\{(C,s)\}),q+1,f+1)$ is reachable. We say that the test of $(C,s)$ \emph{fails}.
+\end{enumerate}
+A triple is \emph{reachable by a test run of width $k$ on} an $n$-variable CNF $F$ if it is reachable
+by test runs of width $k$ from $\Rd_0(F,k)$. A reachable triple $(T,q,f)$ with $T=\emptyset$
+describes a run that \emph{ends in the empty family} after $q$ tests, $f$ of which failed.
+\end{definition}
+% Lean: TestRun, testRun_iff (P0003Tests/Theorems.lean), TestRun (B0054/Statements/Main.lean)
+
+In a deletion as in \cref{prop:deletion} the deleted member fails (i) or (ii) of $\Dop_k$ and no
+closure follows. In a test run a failed member is removed and the largest $k$-consistent subfamily of
+the remaining members is kept, and a passed test leaves the family unchanged.
+
+For $k,b\ge1$ and $N\in\N$ let $h_b=\max\bigl(\lfloor\lfloor N/100\rfloor/(6kb)\rfloor-1,0\bigr)$,
+where $k$ and $N$ will be clear from the context.
+
+\begin{theorem}[adaptive single tests]\label{thm:tests}
+For all integers $k\ge1$, $t\ge1$ and $N\ge1200k$ there are $n\in\N$ and an $n$-variable CNF formula
+$F$ of width at most $3$, in which every variable occurs at most $5$ times, with
+$tN^2\le n\le2^{18}tN^2$, such that the following hold.
+\begin{enumerate}
+\item For every $b\in\N$ with $1\le b\le\lfloor N/(1200k)\rfloor$ we have $h_b\ge1$, and for every
+$m\in\N$, every $b$-bounded definitional extension $\Gamma$ of $F$ by $m$ variables and every triple
+$(T,q,f)$ reachable by a test run of width $k$ on $F\wedge\Gamma$ with $T=\emptyset$ we have
+$f\ge(t-1)h_b+1$.
+\item We have $N\le4800k\,h_1$.
+\item If $k\ge3$, then for every $m\in\N$ and every $(n+m)$-variable CNF $\Gamma$ there are a family
+$T$ and $q\in\N$ such that $(T,q,q)$ is reachable by a test run of width $k$ on $F\wedge\Gamma$,
+$T=\emptyset$ and $q\le(t-1)N+1$.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_tests, AdaptiveSingleTestBounds, adaptiveSingleTestBounds_iff, testRun_iff, rounds_eq_b0054, localHom_eq_b0054, consistencyClosure_eq_b0054, integerExtendable_iff_b0054, vanishes_iff_b0054, widthAtMost_iff_b0054, occurrencesAtMost_iff_b0054, extend_eq_b0054, boundedDefinitions_iff_b0054 (P0003Tests/Theorems.lean), AdaptiveSingleTests, TestRun (B0054/Statements/Main.lean), R0115 (B0054/Verify.lean), adaptive_single_tests (B0054/Main.lean)
+
+In item~3 all $q$ tests of the run fail. In the proof the formula is $\Ft_{t,G}$ for an
+$\lfloor N/100\rfloor$-robust permutation graph $G$ on $[N]$. The lower bound follows the chain of
+families of \cref{sec:lower}. A failed test removes a member outside the family of the next level,
+and the families of \cref{def:fixing} below keep track, in a set $D$ of native variables, of what the
+failed tests have read. The upper bound runs the forcing argument of \cref{prop:upper3} one test at
+a time.
+
+\subsection{Failed tests}
+
+\begin{lemma}[runs]\label{lem:runs}
+Let $k\in\N$, let $T_0$ be a family on $[n]$ and let $(T,q,f)$ be reachable by test runs of width
+$k$ from $T_0$. Then $T\subseteq T_0$, and if $f=0$ then $T=T_0$.
+\end{lemma}
+% Lean: testRun_sub, testRun_eq_of_zero (B0054/LowerBound.lean)
+\begin{proof}
+We argue by induction along the definition of reachability. Both claims hold for $(T_0,0,0)$, and
+a passed test changes neither $T$ nor $f$. After a failed test the family is
+$\Cl_k(T\setminus\{(C,s)\})\subseteq T\setminus\{(C,s)\}\subseteq T\subseteq T_0$ by
+\cref{lem:closure}, and the count of failed tests is $f+1\ne0$.
+\end{proof}
+
+For the rest of this subsection let $G$ be a permutation graph on $[N]$, $t\in\N$, $F=\Ft_{t,G}$ with
+$n$ variables, $k,m\in\N$ and $b\ge1$. Let $B_0,\dots,B_{m-1}\subseteq[n]$ be sets with $|B_j|\le b$
+and $f_j\colon\{0,1\}^n\to\{0,1\}$ maps such that $f_j(x)$ depends only on $\res x{B_j}$, and let
+$H\in\N$ with $6kb\le H$. As in the proof of \cref{prop:lower3}, $\dep$ is extended to $[n+m]$ by
+$\dep(n+j)=\bigcup_{x\in B_j}\dep(x)$, $\sdep(U)=\bigcup_{z\in U}\dep(z)$ for $U\subseteq[n+m]$,
+$\Lambda^+(a)=(\Lambda^3(a),f_0(\Lambda^3(a)),\dots,f_{m-1}(\Lambda^3(a)))$ for native assignments
+$a$, and $\mathcal P_i$ for $i\in[t]$ is the family of the pairs $(U,\res{\Lambda^+(a)}U)$ with
+$U\subseteq[n+m]$, $|U|\le k$ and $a$ $i$-plausible on $\sdep(U)$ (\cref{def:layer}). The value of
+$\Lambda^+(a)$ at $z$ depends only on $\res a{\dep(z)}$, and $\dep(z)\subseteq\sdep(U)$ for $z\in U$.
+An assignment that agrees on $D$ with an assignment $i$-plausible on $D$ is itself $i$-plausible on
+$D$, by \cref{def:real}.
+
+\begin{definition}[fixing families]\label{def:fixing}
+For $i,i'\in[t]$ and a set $D$ of native variables let $\mathcal Q_{i,i',D}$ be the family of the
+pairs $(U,\res{\Lambda^+(a)}U)$ with $U\subseteq[n+m]$, $|U|\le k$ and $a$ a native assignment that
+is $i$-plausible on $D\cup\sdep(U)$ and $i'$-plausible on $D$.
+\end{definition}
+% Lean: layerFamilyFixing (B0054/Families.lean)
+
+\begin{lemma}[fixing families]\label{lem:fixing}
+Let $i,i'\in[t]$, let $D$ be a set of native variables and $R\in\N$.
+\begin{enumerate}
+\item We have $\mathcal Q_{i,i',D}\subseteq\mathcal P_i$.
+\item For every $U\subseteq[n+m]$ with $|U|\le k$ we have $|D\cup\sdep(U)|\le|D|+H$.
+\item If $G$ is $R$-robust and $|D|+H\le R$, then $\mathcal Q_{i,i',D}$ is $k$-consistent.
+\item If $G$ is $R$-robust, $2R\le N$, $i'=i+1$ and $|D|+H\le R$, then
+$\mathcal P_{i'}\subseteq\mathcal Q_{i,i',D}$.
+\item If $G$ is $R$-robust, $2R\le N$, $i'=i+1$ and $|D|+2H\le R$, then every member of
+$\mathcal P_{i'}$ is $k$-integer-extendable in $\mathcal Q_{i,i',D}$.
+\item Under the hypotheses of~(5), let $T$ be a family on $[n+m]$ with
+$\mathcal Q_{i,i',D}\subseteq T$, let $C\subseteq[n+m]$ with $|C|\le k$ and let $s\in\{0,1\}^C$ be
+such that $(C,s)$ is not $k$-integer-extendable in $T$. Then
+$\mathcal Q_{i,i',D\cup\sdep(C)}\subseteq\Cl_k(T\setminus\{(C,s)\})$.
+\item If $G$ is $2H$-robust and $4H\le N$, then $\mathcal P_i\ne\emptyset$.
+\end{enumerate}
+\end{lemma}
+% Lean: layerFamilyFixing_subset_layerFamily, card_union_scopeDep, layerFamilyFixing_consistent, layerFamily_succ_subset_layerFamilyFixing, layerFamilyFixing_ext, AssignmentFamily.toIntegerFamily, layerFamilyFixing_failure, locallyAdmissible_congr (B0054/Families.lean), layerFamily_nonempty_all (B0054/LowerBound.lean)
+\begin{proof}
+(1) If $a$ is $i$-plausible on $D\cup\sdep(U)$, it is $i$-plausible on $\sdep(U)$ by
+\cref{lem:defective}(1).
+
+(2) Every $z\in[n+m]$ has $|\dep(z)|\le6b$, as $|\dep(x)|\le6$ for $x\in[n]$ by
+\cref{lem:lift3}(1) and $b\ge1$. Hence $|\sdep(U)|\le6b|U|\le6kb\le H$, and
+$|D\cup\sdep(U)|\le|D|+|\sdep(U)|$.
+
+(3) Let $(W,\res{\Lambda^+(a)}W)\in\mathcal Q_{i,i',D}$ and $U\subseteq W$. Then $|U|\le|W|\le k$ and
+$D\cup\sdep(U)\subseteq D\cup\sdep(W)$, so $a$ is $i$-plausible on $D\cup\sdep(U)$ by
+\cref{lem:defective}(1), and $(U,\res{\Lambda^+(a)}U)\in\mathcal Q_{i,i',D}$. For the $k$-forth
+property let $(U,\res{\Lambda^+(a)}U)\in\mathcal Q_{i,i',D}$ with $|U|<k$, let $x\in[n+m]$ and
+$W=U\cup\{x\}$. Then $|W|\le k$, and $|D\cup\sdep(W)|\le|D|+H\le R$ by~(2). By
+\cref{lem:defective}(2) applied to $D\cup\sdep(U)\subseteq D\cup\sdep(W)$ there is $c$ that is
+$i$-plausible on $D\cup\sdep(W)$ and agrees with $a$ on $D\cup\sdep(U)$. As $c$ agrees with $a$ on
+$D$, it is $i'$-plausible on $D$. So $(W,\res{\Lambda^+(c)}W)\in\mathcal Q_{i,i',D}$, and its
+restriction to $U$ is $\res{\Lambda^+(c)}U=\res{\Lambda^+(a)}U$, since $c$ and $a$ agree on
+$\sdep(U)$.
+
+(4) Let $(U,\res{\Lambda^+(a)}U)\in\mathcal P_{i'}$, so $|U|\le k$ and $a$ is $i'$-plausible on
+$\sdep(U)$. As $|D\cup\sdep(U)|\le R$ by~(2), \cref{lem:defective}(2) gives $c$ that is
+$i'$-plausible on $D\cup\sdep(U)$ and agrees with $a$ on $\sdep(U)$. As
+$2|D\cup\sdep(U)|\le2R\le N$ and $i'=i+1<t$, \cref{lem:defective}(3) shows that $c$ is $i$-plausible
+on $D\cup\sdep(U)$, and $c$ is $i'$-plausible on $D$ by \cref{lem:defective}(1). Hence
+$(U,\res{\Lambda^+(c)}U)\in\mathcal Q_{i,i',D}$, and $\res{\Lambda^+(c)}U=\res{\Lambda^+(a)}U$.
+
+(5) Let $(C,\res{\Lambda^+(a_0)}C)\in\mathcal P_{i'}$, so $|C|\le k$ and $a_0$ is $i'$-plausible on
+$\sdep(C)$. Let $P=D\cup\sdep(C)$, so $|P|\le|D|+H\le R$ by~(2). By \cref{lem:defective}(2) there is
+$a$ that is $i'$-plausible on $P$ and agrees with $a_0$ on $\sdep(C)$, so
+$\res{\Lambda^+(a)}C=\res{\Lambda^+(a_0)}C$. \Cref{lem:two-atlases} with bound $R$ gives native atlases
+$(V_{D'}(r))$ of sizes $p_i^{m_1}$ and $p_{i'}^{m_2}$ with bound $R$ pinned at $(P,a)$ for the
+property ``$i$-plausible on $D'$''. The assignment $a$ is $i'$-plausible on $D\subseteq P$ by
+\cref{lem:defective}(1). For each of the two atlases let $v_U(r)=\res{\Lambda^+(V_{\sdep(U)}(r))}U$
+for $U\subseteq[n+m]$. These views form a $k$-atlas for $(C,\res{\Lambda^+(a)}C)$ in
+$\mathcal Q_{i,i',D}$ of the same size. Supported: if $|U|\le k$, then $|P\cup\sdep(U)|\le|P|+H\le
+|D|+2H\le R$ by~(2), so $V_{\sdep(U)}(r)$ is $i$-plausible on $P\cup\sdep(U)$, hence on
+$D\cup\sdep(U)$, and it agrees with $a$ on $P\supseteq D$, hence is $i'$-plausible on $D$. Pinned:
+$V_{\sdep(C)}(r)$ agrees with $a$ on $P\supseteq\sdep(C)$, so $v_C(r)=\res{\Lambda^+(a)}C$.
+Transport: if $U\subseteq W$ and $|W|\le k$, then $\sdep(U)\subseteq\sdep(W)$ and
+$|P\cup\sdep(W)|\le R$, so there is a bijection $\pi$ with $V_{\sdep(U)}(r)=V_{\sdep(W)}(\pi(r))$ on
+$\sdep(U)$, and then $v_U(r)=\res{v_W(\pi(r))}U$. The sizes $p_i^{m_1}$ and $p_{i'}^{m_2}$ are coprime,
+as $\{p_i,p_{i'}\}=\{2,3\}$, and \cref{lem:bezout} concludes.
+
+(6) If $(C,s)$ were in $\mathcal P_{i'}$, it would be $k$-integer-extendable in
+$\mathcal Q_{i,i',D}$ by~(5), hence in $T$ by \cref{lem:rounds-basic}. So
+$(C,s)\notin\mathcal P_{i'}$. Let $D'=D\cup\sdep(C)$. Then $|D'|+H\le|D|+2H\le R$ by~(2), so
+$\mathcal Q_{i,i',D'}$ is $k$-consistent by~(3). Let $(U,\res{\Lambda^+(a)}U)\in\mathcal Q_{i,i',D'}$.
+As $D\cup\sdep(U)\subseteq D'\cup\sdep(U)$ and $D\subseteq D'$, the assignment $a$ is $i$-plausible on
+$D\cup\sdep(U)$ and $i'$-plausible on $D$ by \cref{lem:defective}(1), so the pair lies in
+$\mathcal Q_{i,i',D}\subseteq T$. It is not $(C,s)$, since otherwise $U=C$ and $a$ would be
+$i'$-plausible on $\sdep(C)\subseteq D'$, which gives $(C,s)\in\mathcal P_{i'}$. Hence
+$\mathcal Q_{i,i',D'}\subseteq T\setminus\{(C,s)\}$, and \cref{lem:closure} gives the claim.
+
+(7) By \cref{lem:layer}(3) for $\Ft_{t,G}$ (proof of \cref{prop:lower3}), $\mathcal P_{t-1}$ is
+nonempty, and $\mathcal P_{i+1}\subseteq\mathcal P_i$ for $i+1<t$ by \cref{lem:layer}(2). Descending
+induction on $i$ gives the claim.
+\end{proof}
+
+\begin{lemma}[the quotients]\label{lem:quotient}
+Let $k\ge1$ and $N\in\N$.
+\begin{enumerate}
+\item If $b\ge1$ and $b\le\lfloor N/(1200k)\rfloor$, then $\lfloor\lfloor N/100\rfloor/(6kb)\rfloor\ge2$.
+\item If $N\ge1200k$, then $N\le4800k\,h_1$.
+\end{enumerate}
+\end{lemma}
+% Lean: two_le_quotient (B0054/LowerBound.lean), le_mul_floor_quotient (B0054/Main.lean)
+\begin{proof}
+(1) We have $1200kb\le N$, so $2\cdot6kb\le\lfloor N/100\rfloor$, which is the claim.
+
+(2) Let $y=\lfloor\lfloor N/100\rfloor/(6k)\rfloor$. By the argument of~(1) with $b=1$ we have
+$y\ge2$, so $h_1=y-1\ge1$. Division with remainder gives $\lfloor N/100\rfloor\le6ky+6k-1$ and
+$N\le100\lfloor N/100\rfloor+99$, so $N\le600k(y+1)-1$. As $y\ge2$, we have $y+1\le8(y-1)$, and
+$N\le4800k(y-1)=4800k\,h_1$.
+\end{proof}
+
+\begin{proposition}[failed tests]\label{prop:failures}
+Let $k\ge1$, $b\ge1$ with $b\le\lfloor N/(1200k)\rfloor$, let $G$ be an $\lfloor N/100\rfloor$-robust
+permutation graph on $[N]$, let $t\ge1$ and $F=\Ft_{t,G}$, with $n$ variables, and let $\Gamma$ be a
+$b$-bounded definitional extension of $F$ by $m$ variables. If $(T,q,g)$ is reachable by a test run
+of width $k$ on $F\wedge\Gamma$ and $T=\emptyset$, then $g\ge(t-1)h_b+1$.
+\end{proposition}
+% Lean: failures_ge (B0054/LowerBound.lean)
+\begin{proof}
+Let $B_j$ and $f_j$ be the sets and maps of the definitional extension $\Gamma$, let $F^+=F\wedge\Gamma$,
+$R=\lfloor N/100\rfloor$, $H=6kb$ and $h=h_b$. By \cref{lem:quotient}(1), $\lfloor R/H\rfloor\ge2$, so
+$2H\le R$, $h=\lfloor R/H\rfloor-1\ge1$ and $(h+1)H\le R$. Moreover $2R\le N$, $N\ge2$, $4H\le N$,
+and $G$ is $2H$-robust, as robustness is inherited by smaller bounds. Let $T_0=\Rd_0(F^+,k)$. For
+every $i\in[t]$, $\mathcal P_i\subseteq\Loc_k(F^+)$ by \cref{lem:layer}(4) and $\mathcal P_i$ is
+$k$-consistent by \cref{lem:layer}(1), for $\Ft_{t,G}$ (proof of \cref{prop:lower3}), so
+$\mathcal P_i\subseteq T_0$ by \cref{lem:closure}. Every member $(C,s)$ of $T_0$ has $|C|\le k$, and
+every $\mathcal P_i$ is nonempty by \cref{lem:fixing}(7).
+
+Suppose that $g\le(t-1)h$. If $t=1$, then $g=0$, so $T=T_0$ by \cref{lem:runs}, and $T$ contains the
+nonempty family $\mathcal P_0$, a contradiction. Let $t\ge2$. In the invariant below, $\nu$ is the
+level the run has reached, $c$ counts the failed tests spent at level $\nu$, and $D$ collects the
+sets $\sdep(C)$ of these tests, of at most $H$ elements each. When $c$ has reached $h$, the next
+failed test starts level $\nu+1$, and $D$ is then the set $\sdep(C)$ of this test alone. By
+\cref{lem:fixing}(4), the family $\mathcal P_{\nu+1}$ stays inside the current family. We show, by
+induction along the definition of reachability, that for every triple $(T',q',g')$ reachable by a test run of width $k$
+on $F^+$ with $g'\le(t-1)h$ there are $\nu,c\in\N$ with $\nu+1<t$ and a set $D$ of native variables
+such that $g'=\nu h+c$, $c\le h$, $|D|\le cH$ and $\mathcal Q_{\nu,\nu+1,D}\subseteq T'$.
+
+For $(T_0,0,0)$ take $\nu=c=0$ and $D=\emptyset$, as $\mathcal Q_{0,1,\emptyset}\subseteq\mathcal P_0
+\subseteq T_0$ by \cref{lem:fixing}(1). A passed test changes neither the family nor the count of
+failed tests. Let the test of $(C,s)\in T'$ fail at $(T',q',g')$, so that the next triple is
+$(\Cl_k(T'\setminus\{(C,s)\}),q'+1,g'+1)$ with $g'+1\le(t-1)h$. The induction hypothesis gives
+$\nu,c,D$ for $(T',q',g')$, and $|C|\le k$ as $(C,s)\in T'\subseteq T_0$ by \cref{lem:runs}.
+\begin{itemize}
+\item If $c<h$, then $|D|+2H\le(c+2)H\le(h+1)H\le R$, and \cref{lem:fixing}(6) gives
+$\mathcal Q_{\nu,\nu+1,D\cup\sdep(C)}\subseteq\Cl_k(T'\setminus\{(C,s)\})$. Take $\nu$, $c+1$ and
+$D\cup\sdep(C)$, which has at most $|D|+H\le(c+1)H$ elements by \cref{lem:fixing}(2).
+\item If $c=h$, then $g'+1=(\nu+1)h+1\le(t-1)h$ gives $\nu+2<t$. As $|D|+H\le(h+1)H\le R$,
+\cref{lem:fixing}(4) and~(1) give
+$\mathcal Q_{\nu+1,\nu+2,\emptyset}\subseteq\mathcal P_{\nu+1}\subseteq\mathcal Q_{\nu,\nu+1,D}
+\subseteq T'$. As $2H\le R$, \cref{lem:fixing}(6) with $\emptyset$ in place of $D$ gives
+$\mathcal Q_{\nu+1,\nu+2,\sdep(C)}\subseteq\Cl_k(T'\setminus\{(C,s)\})$. Take $\nu+1$, $1$ and
+$\sdep(C)$, which has at most $H$ elements by \cref{lem:fixing}(2), as $g'+1=(\nu+1)h+1$ and
+$1\le h$.
+\end{itemize}
+Applied to $(T,q,g)$ this gives $\nu,c,D$ with $\mathcal Q_{\nu,\nu+1,D}\subseteq T$ and
+$|D|+H\le(h+1)H\le R$. By \cref{lem:fixing}(4), $\mathcal P_{\nu+1}\subseteq T=\emptyset$, which
+contradicts $\mathcal P_{\nu+1}\ne\emptyset$. Hence $g\ge(t-1)h+1$.
+\end{proof}
+
+\subsection{A run of \texorpdfstring{$(t-1)N+1$}{(t-1)N+1} failed tests}
+
+For this subsection let $k\in\N$, let $G$ be a permutation graph on $[N]$, $t\in\N$, $F=\Ft_{t,G}$
+with $n$ variables, $m\in\N$, $\Gamma$ an $(n+m)$-variable CNF, $F^+=F\wedge\Gamma$, and let
+$e\colon[n]\to[n+m]$ be the inclusion, under which every clause of $F$ is a clause of $F^+$. A
+\emph{copy variable} of a core variable $c$ is a variable $c_q$ of $F$ with $(q,c)$ a copy. For
+$\ell\in\N$, a family $T$ on $[n+m]$ \emph{forces the flags below $\ell$} if $T$ forces $e(x)$ to
+$1$ for all $i\in[t+1]$ with $1\le i<\ell$, all $v\in V$ and all copy variables $x$ of
+$\Flag_{i,v}$. Forcing, and hence forcing the flags below $\ell$, is inherited by subfamilies. For
+$y\in[n+m]$ we write $(\{y\},0)$ for the pair of $\{y\}$ and the assignment with value $0$ at $y$.
+
+\begin{lemma}[steps of a short run]\label{lem:refute}
+Let $T$ be a family on $[n+m]$ with $T\subseteq\Loc_k(F^+)$.
+\begin{enumerate}
+\item If $k\ge3$ and $(C,s)\in T$ is $k$-integer-extendable in $T$, then there is a $3$-witness $\rho$ on $e^*T$
+with $\Mom_\rho(y)=s(e(y))$ for every $y\in[n]$ with $e(y)\in C$.
+\item Let $k\ge3$ and $i\in[t]$, suppose that $T$ forces the flags below $i+1$, and let $(C,s)\in T$ be
+$k$-integer-extendable in $T$. Then $s(e(x))=1$ for every $v\in V$ and every copy variable $x$ of
+$\Flag_{i+1,v}$ with $e(x)\in C$.
+\item If $k\ge3$, $t\ge1$ and $T$ forces the flags below $t$, then no member of $T$ is $k$-integer-extendable
+in $T$.
+\item Let $k\ge2$, let $T$ be $k$-consistent, and let $x$ and $x'$ be copy variables of the same core variable. If
+$T$ forces $e(x)$ to $1$, then $T$ forces $e(x')$ to $1$.
+\item Let $k\ge3$, let $T_0$ be a family on $[n+m]$, let $(T,q,q)$ be reachable by test runs of width $k$ from
+$T_0$, let $T$ be $k$-consistent, let $i\in[t]$, suppose that $T$ forces the flags below $i+1$, and
+let $v\in V$. Then there are a $k$-consistent family $T'\subseteq T$ and $q'\le q+1$ such that
+$(T',q',q')$ is reachable by test runs of width $k$ from $T_0$ and $T'$ forces $e(x)$ to $1$ for
+every copy variable $x$ of $\Flag_{i+1,v}$.
+\item Under the hypotheses of~(5) except the choice of $v$, there are a $k$-consistent family
+$T'\subseteq\Loc_k(F^+)$ and $q'\le q+N$ such that $(T',q',q')$ is reachable by test runs of width
+$k$ from $T_0$ and $T'$ forces the flags below $i+2$.
+\item There is $y\in[n]$ such that $((y,0))$ is a clause of $F$, and for every such $y$ every
+$(C,u)\in T$ with $e(y)\in C$ has $u(e(y))=0$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_integerSolution_pullback, moment_pullSystem, clause_mem_extend, lower_flags_forced, flag_true_of_extendable, not_extendable_last, forces_of_clause, forces_equivalenceClauses, forces_copy_iff_usedVar, forces_copies, forces_of_not_mem, forces_mono, FlagsForced, FlagsForced.mono, vertex_step, level_step, exists_unit_last, unit_false (B0054/UpperBound.lean)
+\begin{proof}
+(1) By \cref{lem:compatible}(2) there is a $k$-compatible weighting $r$ supported in $T$ with
+$r_C=\Iv{\cdot=s}$, and $|C|\le k$ as $(C,s)\in T\subseteq\Loc_k(F^+)$, so $r$ is normalised by
+\cref{lem:compatible}(5). Let $\rho=e^*r$. Every member of $e^*T\subseteq e^*\Loc_k(F^+)\subseteq
+\Loc_k(F)$ respects $F$ by \cref{lem:pullback}, and by the same lemma $\rho$ is supported in $e^*T$,
+$k$-compatible, hence $3$-compatible by \cref{lem:compatible}(3), and normalised. So $\rho$ is a
+$3$-witness on $e^*T$. For $y\in[n]$ with $e(y)\in C$, \cref{lem:pullback} and
+\cref{lem:compatible}(6) with $W=C$ give $\Mom_\rho(y)=\Mom_r(e(y))=\sum_ur_C(u)\,u(e(y))=s(e(y))$.
+
+(2) Take $\rho$ from~(1). If $i\ge1$, then $T$ forces $e(x)$ to $1$ for every $v\in V$ and every copy
+variable $x$ of $\Flag_{i,v}$, so $e^*T$ forces $x$ to $1$ by \cref{lem:pullback}. Hence
+\cref{prop:balance3}(2) applies to $\rho$, $S=e^*T$ and $i$, and gives
+$\Mo(\Flag_{i+1,v})\equiv1\pmod{p_i}$. By \cref{lem:copies} and~(1),
+$s(e(x))=\Mom_\rho(x)=\Mo(\Flag_{i+1,v})$. As $s(e(x))\in\{0,1\}$ and $0\not\equiv1\pmod{p_i}$, we get
+$s(e(x))=1$.
+
+(3) Suppose that $(C,s)\in T$ is $k$-integer-extendable in $T$, and take $\rho$ from~(1). As in~(2)
+with $i=t-1$, \cref{prop:balance3}(2) gives $\Mo(\Flag_{t,0})\equiv1\pmod{p_{t-1}}$. The unit
+$(\neg\Flag_{t,0})$ forms the block $((\neg\Flag_{t,0}))$, so $1-\Mo(\Flag_{t,0})=1$ by
+\cref{lem:blocks3}(2), and $\Mo(\Flag_{t,0})=0$, a contradiction.
+
+(4) Let $\alpha,\beta$ be variables of $F$ such that $(\neg\alpha\vee\beta)$ is a clause of $F$. Its
+image $(\neg e(\alpha)\vee e(\beta))$ is a clause of $F^+$, and every member of $T$ respects $F^+$.
+If $T$ forces $e(\alpha)$ to $1$, then \cref{lem:forces-clause} with $w=k\ge2$ and $y=e(\beta)$ shows
+that $T$ forces $e(\beta)$ to $1$. Applied to the three connector clauses of a copy $(q,c)$, this
+shows that $T$ forces $e(\pre(q,c))$, $e(c_q)$ and $e(c'_q)$ to $1$ either all or none. We show by
+strong induction on $q$ that $T$ forces $e(c_q)$ to $1$ if and only if it forces $e(c^\circ)$ to $1$.
+If $\pre(q,c)=c^\circ$, this is the previous sentence. Otherwise $\pre(q,c)=c'_{q''}$ with $q''<q$, and
+$T$ forces $e(c'_{q''})$ to $1$ if and only if it forces $e(c_{q''})$ to $1$, which by the induction
+hypothesis holds if and only if it forces $e(c^\circ)$ to $1$. The claim follows, as $x$ and $x'$
+are copy variables of the same core variable $c$.
+
+(5) If $\Flag_{i+1,v}$ has no copy variable, take $T'=T$ and $q'=q$. Otherwise let $x$ be a copy
+variable of $\Flag_{i+1,v}$. If $(\{e(x)\},0)\in T$, then this member is not $k$-integer-extendable
+in $T$ by~(2), so its test fails and $(T',q+1,q+1)$ is reachable for
+$T'=\Cl_k(T\setminus\{(\{e(x)\},0)\})$. By \cref{lem:closure}, $T'$ is $k$-consistent and contained in
+$T\setminus\{(\{e(x)\},0)\}$. If some $(U,s)\in T'$ had $e(x)\in U$ and $s(e(x))=0$, then its
+restriction $(\{e(x)\},0)$ would lie in $T'$, as $T'$ is closed under restriction. So $T'$ forces
+$e(x)$ to $1$. If $(\{e(x)\},0)\notin T$, then in the same way $T$ forces $e(x)$ to $1$, and we take
+$T'=T$ and $q'=q$. In both cases $T'\subseteq T\subseteq\Loc_k(F^+)$ is $k$-consistent and $k\ge2$, so by~(4)
+$T'$ forces $e(x')$ to $1$ for every copy variable $x'$ of $\Flag_{i+1,v}$.
+
+(6) We show by induction on $j\le N$ that there are a $k$-consistent family $T_j\subseteq T$ and
+$q_j\le q+j$ such that $(T_j,q_j,q_j)$ is reachable from $T_0$ and $T_j$ forces $e(x)$ to $1$ for every
+$v<j$ and every copy variable $x$ of $\Flag_{i+1,v}$. For $j=0$ take $T$ and $q$. Given $T_j$ with
+$j<N$, the family $T_j\subseteq\Loc_k(F^+)$ forces the flags below $i+1$, as $T_j\subseteq T$, and~(5)
+with $v=j$ gives $T_{j+1}\subseteq T_j$ and $q_{j+1}\le q_j+1$. The family $T_{j+1}$ forces the copy
+variables of $\Flag_{i+1,v}$ for $v<j$, as $T_{j+1}\subseteq T_j$, and those of $\Flag_{i+1,j}$ by~(5).
+Then $T'=T_N$ forces the flags below $i+1$, as $T_N\subseteq T$, and the flags of level $i+1$, so it
+forces the flags below $i+2$.
+
+(7) The unit $(\neg\Flag_{t,0})$ forms a block $K_q=((\neg\Flag_{t,0}))$, whose block clause is
+$((y,0))$ for the copy variable $y=(\Flag_{t,0})_q$. If $((y,0))$ is a clause of $F$ and
+$(C,u)\in T$ with $e(y)\in C$, then the clause $((e(y),0))$ of $F^+$ is covered by $C$, and $u$
+respects it, so $u(e(y))=0$.
+\end{proof}
+
+\begin{proposition}[a short run]\label{prop:refute}
+Let $k\ge3$ and $t\ge1$. Then there are a family $T$ on $[n+m]$ and $q\in\N$ such that $(T,q,q)$ is reachable by a
+test run of width $k$ on $F^+$, $T=\emptyset$ and $q\le(t-1)N+1$.
+\end{proposition}
+% Lean: exists_refuting_run (B0054/UpperBound.lean)
+\begin{proof}
+Let $T_0=\Rd_0(F^+,k)$. We show by induction on $j$ with $j+1\le t$ that there are a family $T_j$ and
+$q_j\le jN$ such that $(T_j,q_j,q_j)$ is reachable from $T_0$, $T_j\subseteq\Loc_k(F^+)$, $T_j$ is
+$k$-consistent and $T_j$ forces the flags below $j+1$. For $j=0$ take $T_0$ and $q_0=0$: the family
+$T_0$ is $k$-consistent and contained in $\Loc_k(F^+)$ by \cref{lem:closure}, and there are no flags
+below $1$ to force. If $j+2\le t$, \cref{lem:refute}(6) with $i=j$ gives $T_{j+1}$ and
+$q_{j+1}\le q_j+N\le(j+1)N$.
+
+Let $T=T_{t-1}$ and $q=q_{t-1}\le(t-1)N$. If $T=\emptyset$, we are done. Otherwise take $y$ from
+\cref{lem:refute}(7). A member $(U,u)$ of $T$ restricts to a member on $\emptyset$, and as $|\emptyset|<k$
+the $k$-forth property gives a member $(\{e(y)\},s_0)$ of $T$. It is not $k$-integer-extendable in $T$
+by \cref{lem:refute}(3), so its test fails, and $(T^*,q+1,q+1)$ is reachable for
+$T^*=\Cl_k(T\setminus\{(\{e(y)\},s_0)\})$. If $T^*$ had a member, then in the same way, as $T^*$ is
+$k$-consistent by \cref{lem:closure}, it would have a member $(\{e(y)\},u')$. As
+$T^*\subseteq T\subseteq\Loc_k(F^+)$, \cref{lem:refute}(7) gives $u'(e(y))=0=s_0(e(y))$, so $u'=s_0$,
+while $T^*\subseteq T\setminus\{(\{e(y)\},s_0)\}$. Hence $T^*=\emptyset$, and $q+1\le(t-1)N+1$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:tests}}{the theorem}}
+
+\begin{proof}[Proof of \cref{thm:tests}]
+Let $k\ge1$, $t\ge1$ and $N\ge1200k$. Then $N\ge64$, and \cref{lem:robust-perm} gives an
+$\lfloor N/100\rfloor$-robust permutation graph $G$ on $[N]$. Let $F=\Ft_{t,G}$, with $n$ variables.
+Width and occurrences are \cref{lem:size3}(2), and $tN^2\le n\le2^{18}tN^2$ is \cref{lem:size3}(3). In
+item~1, $h_b\ge1$ by \cref{lem:quotient}(1), and the bound on $f$ is \cref{prop:failures}. Item~2 is
+\cref{lem:quotient}(2), and item~3 is \cref{prop:refute}.
+\end{proof}
+
+\begin{corollary}[single tests without extensions]\label{cor:tests}
+For all integers $k\ge3$, $t\ge1$ and $N\ge1200k$ there are $n\in\N$ and an $n$-variable CNF formula
+$F$ of width at most $3$, in which every variable occurs at most $5$ times, with
+$tN^2\le n\le2^{18}tN^2$, such that $(t-1)N<4800k\,f$ for every triple $(T,q,f)$ reachable by a test
+run of width $k$ on $F$ with $T=\emptyset$, and such that some triple $(T,q,q)$ with $T=\emptyset$
+and $q\le(t-1)N+1$ is reachable by a test run of width $k$ on $F$.
+\end{corollary}
+% Lean: cor_tests, thm_tests, extend_nil, boundedDefinitions_nil (P0003Tests/Theorems.lean)
+\begin{proof}
+Take $n$ and $F$ from \cref{thm:tests}. As $N\ge1200k$, we may take $b=1$ in item~1, and we take
+$m=0$ and the empty CNF $\Gamma$, which is a $1$-bounded definitional extension of $F$ by $0$
+variables, with $F\wedge\Gamma=F$. Item~1 gives $f\ge(t-1)h_1+1$, and with item~2,
+$(t-1)N\le4800k(t-1)h_1<4800k\bigl((t-1)h_1+1\bigr)\le4800k\,f$. Item~3 with $m=0$ and the empty CNF
+gives the run.
+\end{proof}

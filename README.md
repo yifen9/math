@@ -32,7 +32,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
   - Formalisation: [papers/P0004/lean](papers/P0004/lean), which imports batch B0014 of [clareLab/math](https://github.com/clareLab/math)
 - [P0003](papers/P0003) A round hierarchy for cohomological k-consistency
   - Preprint: [doi:10.5281/zenodo.25402489](https://doi.org/10.5281/zenodo.25402489)
-  - Formalisation: [papers/P0003/lean](papers/P0003/lean), which imports batches B0010 and B0046 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0003/lean](papers/P0003/lean), which imports batches B0010, B0046 and B0053 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0003/lean-tests](papers/P0003/lean-tests), which imports batches B0010 and B0054
 - [P0002](papers/P0002) Time-space trade-offs for resolution and k-DNF resolution
   - Preprint: [doi:10.5281/zenodo.25402495](https://doi.org/10.5281/zenodo.25402495)
   - Formalisation: [papers/P0002/lean](papers/P0002/lean), which imports batches B0005, B0006 and B0009 of [clareLab/math](https://github.com/clareLab/math)

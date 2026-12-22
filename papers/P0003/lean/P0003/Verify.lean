@@ -6,6 +6,7 @@ import P0003.Instance
 import P0003.Deletion
 import P0003.Collapse
 import P0003.Stabilisation
+import P0003.ThresholdThree
 
 #print axioms P0003.thm_fixpoint
 #print axioms P0003.prop_operator
@@ -26,7 +27,6 @@ import P0003.Stabilisation
 #print axioms P0003.thm_main_const
 #print axioms P0003.prop_ranges
 #print axioms P0003.rounds_unbounded
-#print axioms P0003.linear_rounds
 #print axioms P0003.prop_width_three
 #print axioms P0003.bezout_mulVec
 #print axioms P0003.localHoms_cnfInstance
@@ -77,3 +77,31 @@ import P0003.Stabilisation
 #print axioms P0003.sum_choose_le
 #print axioms P0003.cor_stabilise
 #print axioms P0003.cor_bounds_instances
+#print axioms P0003.localHom_eq_b0053
+#print axioms P0003.consistencyClosure_eq_b0053
+#print axioms P0003.integerFilter_eq_b0053
+#print axioms P0003.integerExtendable_iff_b0053
+#print axioms P0003.vanishes_iff_b0053
+#print axioms P0003.rounds_eq_b0053
+#print axioms P0003.operator_eq_b0053
+#print axioms P0003.unsatisfiable_iff_b0053
+#print axioms P0003.widthAtMost_iff_b0053
+#print axioms P0003.occurrencesAtMost_iff_b0053
+#print axioms P0003.extend_eq_b0053
+#print axioms P0003.boundedDefinitions_iff_b0053
+#print axioms P0003.pullback_eq_b0053
+#print axioms P0003.forces_iff_b0053
+#print axioms P0003.compatible_iff_b0053
+#print axioms P0003.supported_iff_b0053
+#print axioms P0003.normalized_iff_b0053
+#print axioms P0003.moment_eq_b0053
+#print axioms P0003.robust_toCycleUnion_iff
+#print axioms P0003.exists_robust_cycleUnion
+#print axioms P0003.roundHierarchyWidthThree_iff
+#print axioms P0003.thm_hierarchy
+#print axioms P0003.cor_hierarchy_conghaile
+#print axioms P0003.cor_linear_three
+#print axioms P0003.localHom_downwardClosed
+#print axioms P0003.iterate_downwardClosed
+#print axioms P0003.prop_monotone_operator
+#print axioms P0003.ranges_of_hierarchy

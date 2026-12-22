@@ -131,13 +131,6 @@ theorem rounds_unbounded (k : ℕ) (hk : 4 ≤ k) (t : ℕ) (ht : 1 ≤ t) :
   obtain ⟨n, F, hu, hw, -, -, -, -, -, he, -⟩ := prop_ranges k t (1200 * k) hk ht le_rfl
   exact ⟨n, F, hu, hw, he⟩
 
-theorem linear_rounds (k : ℕ) (hk : 4 ≤ k) (t : ℕ) (ht : 2 ≤ t) :
-    ∃ (n : ℕ) (F : CNF n), Unsatisfiable F ∧ RejectsInExactly F k t ∧
-      n ≤ 2 ^ 22 * 1200 ^ 2 * k ^ 2 * t ∧ t * (1200 * k) ^ 2 ≤ 2 ^ 22 * n := by
-  obtain ⟨n, F, hu, -, -, h, hn, -, -, he, -⟩ := prop_ranges k t (1200 * k) hk (by omega) le_rfl
-  refine ⟨n, F, hu, he, hn.trans (le_of_eq ?_), h⟩
-  ring
-
 theorem length_edgeConstraints_eq {t N : ℕ} (i : Fin t) (j : Fin N) (e : Fin (2 * N)) :
     (edgeConstraints i j e).length = if i.val % 2 = 0 then 2 else 4 := by
   unfold edgeConstraints modulus

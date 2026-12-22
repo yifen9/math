@@ -1,0 +1,401 @@
+This section proves \cref{thm:hierarchy}. The flow system of \cref{sec:system} is kept, the
+second Hamiltonian cycle is replaced by an arbitrary permutation, and the CNF is built so that the
+clauses of every constraint lie on at most three variables.
+
+\subsection{Permutation graphs and the CNF \texorpdfstring{$\Ft_{t,G}$}{F3}}
+
+\begin{definition}[permutation graph]\label{def:permgraph}
+Let $N\ge1$ and let $\pi$ be a permutation of $V=[N]$. The \emph{permutation graph of $\pi$} is the
+directed multigraph with vertex set $V$, root $0$ and $2N$ labelled directed edges $E=[2N]$, where
+$\src(e)=e$ and $\dst(e)=\rot(e)$ for $e<N$, and $\src(N+w)=w$ and $\dst(N+w)=\pi(w)$ for $w\in V$.
+The sets $\Inc(v)$, adjacency and joining in $G-D$, the components $K_D(v)$, the set $\Gnt(D)$ and
+$B$-robustness are defined by the formulas of \cref{def:twocycle}. For a permutation graph $G$ and
+$t\in\N$, the native variables, native assignments, divergence, tables, scopes $X_\tau$, the
+conditions that $a$ satisfies $\tau$ and the units, row codes, the sets $\Rows(\tau)$ and their
+enumerations $L_\tau$ are defined by the formulas of \cref{def:native}, and the sets
+$\Rde_{i,j}(D)$, defective and plausible assignments by those of \cref{sec:lower} and
+\cref{def:real}. If $\pi$ is an $N$-cycle moving every vertex, then the permutation graph of $\pi$ is
+$B$-robust if and only if the two-cycle graph $G_\pi$ of \cref{def:twocycle} is.
+\end{definition}
+% Lean: CycleUnion, root, edgeSrc, edgeDst, incident, Adjacent, Joined, majorityComponent, IsComponent, Robust (B0053/Graph/Defs.lean), modulus, FlowVar, Value, FlowAssignment, code, domainSize, divergence, tableScope, TableHolds, UnitsHold, rowCode, rows, edgesIn, AdmissibleAt, Admissible (B0053/FlowVars/Defs.lean), LocallyAdmissible (B0053/FlowVars.lean), rowList (B0053/Encoding/Base/Defs.lean), toCycleUnion, robust_toCycleUnion_iff (P0003/ThresholdThree.lean)
+
+\begin{lemma}[robust permutation graphs]\label{lem:robust-perm}
+For every $N\ge64$ there is a permutation $\pi$ of $[N]$ such that the permutation graph of $\pi$ is
+$\lfloor N/100\rfloor$-robust.
+\end{lemma}
+% Lean: exists_robust_cycleUnion, robust_toCycleUnion_iff (P0003/ThresholdThree.lean), exists_robust (B0010/Graph/Exists.lean), exists_robust (B0053/Graph/Exists.lean)
+\begin{proof}
+By \cref{prop:robust-exists} there is an $N$-cycle $\pi$ such that the two-cycle graph $G_\pi$ is
+$\lfloor N/100\rfloor$-robust, and by the last sentence of \cref{def:permgraph} so is the
+permutation graph of $\pi$.
+\end{proof}
+
+\begin{definition}[the CNF $\Ft_{t,G}$]\label{def:encoding3}
+Let $t\in\N$ and let $G$ be a permutation graph on $V=[N]$. The core variables, the value literals
+$\lambda(z,c)$, the constraints $\operatorname{sum}(p,a,b)$ and $\operatorname{eq}(p,a)$, the chains
+$\operatorname{ch}_{\tau,\theta}(p,L)$ and the core constraints (units, edge constraints and table
+constraints) are defined by the formulas of \cref{def:encoding}. A \emph{block} is a finite sequence
+of clauses over core variables. For a table $\tau=(i,j,v)$ and $\sigma\in\Rows(\tau)$ with
+$\sigma(x_{i,v})=0$, the \emph{selector blocks} of $(\tau,\sigma)$ are the block whose only clause
+is $(\neg\Sel_{\tau,\sigma}\vee\neg\Flag_{i,v})$ and, if $i=0$, the block whose only clause is
+$(\neg\Sel_{\tau,\sigma})$. The \emph{blocks of $\tau$} are, first, for every table constraint of
+$\tau$ in the order of \cref{def:encoding}, the block of its clauses, and then, for every $\sigma$
+of $L_\tau$ with $\sigma(x_{i,v})=0$ in the order of $L_\tau$, the selector blocks of
+$(\tau,\sigma)$. The list $K_0,\dots,K_{M-1}$ of blocks consists of the block of the clause of every
+unit, in the order of \cref{def:encoding}, then for every $(i,j,e)\in[t]\times V\times E$ in
+lexicographic order the block of all clauses of the edge constraints of $(i,j,e)$, and then for every
+table $\tau$ in lexicographic order the blocks of $\tau$. From here on, a block always means one of
+the blocks $K_0,\dots,K_{M-1}$: `$K$ is a block' and `the clauses of a constraint form a block' mean
+that $K$, respectively the sequence of these clauses, is $K_q$ for some $q\in[M]$.
+
+A \emph{copy} is a pair $(q,c)$ with $q\in[M]$ and $c$ a core variable occurring in $K_q$, and a
+core variable is \emph{used} if it occurs in some block. The variables of $\Ft_{t,G}$ are a symbol
+$c_q$ and a symbol $c'_q$ for every copy $(q,c)$ and a symbol $c^\circ$ for every used core
+variable $c$. The \emph{predecessor} $\pre(q,c)$ of a copy $(q,c)$ is $c'_{q'}$ for the largest
+$q'<q$ such that $c$ occurs in $K_{q'}$, and $c^\circ$ if there is no such $q'$. The \emph{block
+clauses} are, for $q=0,\dots,M-1$ and for every clause of $K_q$ in its order, the clause obtained by
+replacing every literal $(c,b)$ by $(c_q,b)$. The \emph{connector clauses} of a copy $(q,c)$ are
+\[
+\neg\pre(q,c)\vee c_q,\qquad \neg c_q\vee c'_q,\qquad \neg c'_q\vee\pre(q,c).
+\]
+For each core variable $c$, the variables $c^\circ$, $c_{q_1}$, $c'_{q_1}$, $c_{q_2}$,
+$c'_{q_2},\dots$, for the blocks $K_{q_1},K_{q_2},\dots$ containing $c$ in increasing order, are thus
+joined by a chain of cycles of three implications, so that all of them have the same moment under a
+$3$-witness (\cref{lem:copies}). Only $c_q$ occurs in a block clause, and $c'_q$ links $K_q$ to the
+next block containing $c$, which keeps every variable in at most five clauses (\cref{lem:size3}).
+The CNF $\Ft_{t,G}$ is the list of the block clauses followed by the connector clauses of all
+copies in a fixed order, read over $[n]$, where $n$ is the number of variables, through a fixed
+bijection of the variables with $[n]$. The \emph{lift} $\Lambda^3(a)$ of a native assignment $a$
+gives $c_q$, $c'_q$ and $c^\circ$ the value of $c$ under the rule of the lift $\Lambda$ in
+\cref{sec:system}: $\Flag_{\ell,v}\mapsto a(x_{\ell,v})$, $\Val_{i,j,e,\gamma}\mapsto\Iv{\text{code of
+}a(y_{i,j,e})=\gamma}$, $\Sel_{\tau,\sigma}\mapsto\Iv{\rc_\tau(a)=\sigma}$ and
+$\Node_{\tau,\theta,L}\mapsto\Iv{\rc_\tau(a)\in L}$. The \emph{dependency set} of $c_q$, $c'_q$ and
+$c^\circ$ is $\{x_{\ell,v}\}$ if $c=\Flag_{\ell,v}$, $\{y_{i,j,e}\}$ if $c=\Val_{i,j,e,\gamma}$, and
+$X_\tau$ if $c=\Sel_{\tau,\sigma}$ or $c=\Node_{\tau,\theta,L}$.
+\end{definition}
+% Lean: BaseVar, Constraint, valueLit, chain, rowList, tableConstraints, edgeConstraints, unitConstraints, baseConstraints, baseClauses, baseValue, baseDep (B0053/Encoding/Base/Defs.lean), Block, flagZeroRows, selectorBlocks, tableBlocks, edgeBlock, blocks, blockVars, block, Copy, allVars, UsedVar, Var, before, previous, copyLiteral, blockClauses, equivalenceClauses, connectorClauses, numVars, varIndex, formula, lift, dep (B0053/Encoding/Defs.lean)
+
+\begin{lemma}[size, width, occurrences]\label{lem:size3}
+Let $t\in\N$, let $G$ be a permutation graph on $[N]$ and let $F=\Ft_{t,G}$, with $n$ variables.
+\begin{enumerate}
+\item Every block has at most $4$ clauses, each of length at most $3$, has at most $3$ variables, and
+every variable occurs at most $3$ times in it.
+\item The CNF $F$ has width at most $3$, and every variable occurs at most $5$ times in $F$.
+\item If $t\ge1$, then $tN^2\le n\le2^{18}tN^2$ and $tN^2\le|F|\le2^{18}tN^2$.
+\end{enumerate}
+\end{lemma}
+% Lean: blocks_bounded, BoundedBlock, varCount, chain_bounded, table_bounded, edge_bounded, unit_bounded, selectorBlocks_bounded (B0053/Encoding/Blocks.lean), width_le_three, occurrences_le_five, previous_injective, varCount_blockClauses_inl, varCount_blockClauses_inr, varCount_connectorClauses (B0053/Encoding/Formula.lean), numVars_bounds, length_formula_bounds, length_blocks_le, length_tableBlocks_le, length_selectorBlocks_le, card_copy, card_copy_le, card_usedVar_le_copy, le_card_usedVar, numVars_eq, length_blockClauses_le, length_connectorClauses (B0053/Encoding/Size.lean), card_rows_le, length_tableConstraints_le (B0053/Encoding/Base.lean), widthAtMost_iff_b0053, occurrencesAtMost_iff_b0053 (P0003/ThresholdThree.lean)
+\begin{proof}
+(1) The block of a unit and a selector block consist of one clause of length at most $2$. The block
+of an edge constraint triple is $(\Val_{i,j,e,0}\vee\Val_{i,j,e,1})$,
+$(\neg\Val_{i,j,e,0}\vee\neg\Val_{i,j,e,1})$ if $p_i=2$, and the clause
+$(\Val_{i,j,e,0}\vee\Val_{i,j,e,1}\vee\Val_{i,j,e,2})$ followed by the three clauses
+$(\neg\Val_{i,j,e,\gamma'}\vee\neg\Val_{i,j,e,\gamma})$ with $\gamma'<\gamma<3$ if $p_i=3$, so every variable occurs at
+most $3$ times. The block of a table constraint that is a clause is a clause of length $1$ (the
+root clause and the clause $(\neg p)$ of a chain over the empty list). The block of
+$\operatorname{eq}(p,a)$ has $2$ clauses of length $2$, and that of $\operatorname{sum}(p,a,b)$ has
+$4$ clauses of length at most $3$ in which each of $p,a,b$ occurs $3$ times. It remains that $p,a$
+are distinct in every $\operatorname{eq}(p,a)$, and $p,a,b$ pairwise distinct in every
+$\operatorname{sum}(p,a,b)$, of a chain of a table constraint. This is shown in the first paragraph
+of the proof of \cref{prop:width-three}, which uses only the definition of the chains: the lists $L$
+are sublists of $L_\tau$ and have no repetitions, the selectors of distinct rows are distinct, a
+literal $\lambda(z,c)$ is a $\Flag$ or $\Val$ literal, and the node literal of the next step carries
+a shorter list.
+
+(2) A block clause of $K_q$ has the length of the clause of $K_q$ it comes from, hence at most $3$ by
+(1), and connector clauses have length $2$. Let $(q,c)$ be a copy. The variable $c_q$ occurs in the
+block clauses of $K_q$ exactly as often as $c$ occurs in $K_q$, that is at most $3$ times, and in no
+other block clause. In the connector clauses it occurs twice in those of $(q,c)$ and nowhere else,
+since predecessors are of the form $c'_{q'}$ or $c^\circ$. So $c_q$ occurs at most $5$ times. The
+variables $c'_q$ and $c^\circ$ occur in no block clause, $c'_q$ occurs twice in the connector clauses
+of $(q,c)$, and each of them occurs twice in the connector clauses of every copy whose predecessor it
+is. The map $\pre$ is injective. Indeed, if $\pre(q,c)=\pre(q',c')$, then $c=c'$, as the predecessor
+of a copy of $c$ is a variable for $c$, and if $q<q'$, then $q$ is a candidate in the definition of
+$\pre(q',c)$, so $\pre(q',c)=c'_{q''}$ with $q''\ge q$, while $\pre(q,c)$ is $c^\circ$ or
+$c'_{q'''}$ with $q'''<q$. Hence $c'_q$ occurs at most $4$ times and $c^\circ$ at most $2$ times.
+
+(3) Let $X=tN^2$. A table has at most $16384$ table constraints (the count in the proof of
+\cref{lem:size}) and at most $2|\Rows(\tau)|\le2\cdot729=1458$ selector blocks, hence at most $17842$
+blocks. There are $N+1$ units, $t\cdot N\cdot2N=2X$ edge constraint triples and $X$ tables. As
+$1\le N$ (from $G$) and $t\ge1$, we have $N+1\le2N\le2X$, and so $M\le2X+2X+17842X=17846X$. Let $\kappa$
+be the number of copies and $u$ the number of used core variables. Then $\kappa$ is the sum over $q$
+of the number of variables of $K_q$, so $\kappa\le3M$ by (1), and $u\le\kappa$ as every used
+variable occurs in some block. The variables $\Node_{\tau,\varnothing,L_\tau}$ occur in the blocks
+of the root clauses and are distinct for distinct tables, so $X\le u$. Now $n=2\kappa+u$, so
+$X\le n\le3\kappa\le9\cdot17846X=160614X\le2^{18}X$. There are at most $4M$ block clauses by (1) and
+exactly $3\kappa$ connector clauses, so $X\le u\le3\kappa\le|F|\le4M+9M\le13\cdot17846X=231998X\le
+2^{18}X$.
+\end{proof}
+
+\begin{lemma}[falsified clauses under the lift]\label{lem:lift3}
+Let $G$ be a permutation graph, $F=\Ft_{t,G}$ and $a$ a native assignment.
+\begin{enumerate}
+\item Every variable $x$ of $F$ has $|\dep(x)|\le6$, and $\Lambda^3(b)(x)=\Lambda^3(a)(x)$ for every
+native assignment $b$ that agrees with $a$ on $\dep(x)$.
+\item If a clause $C$ of $F$ is falsified by $\Lambda^3(a)$, then either $a$ violates the units, or
+some table $\tau$ is violated by $a$ and $C$ contains a literal on a variable $x$ with
+$\dep(x)=X_\tau$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_dep_le, lift_congr, lift_sat_local, selectorClause_sat, flag_false_of_select, baseClauses_of_block, mem_flagZeroRows (B0053/Encoding/Lift.lean), base_violated, table_sat, edge_sat, table_clause_dep, unit_violated, card_baseDep_le, baseValue_congr (B0053/Encoding/Base.lean)
+\begin{proof}
+(1) The dependency sets are $\{x_{\ell,v}\}$, $\{y_{i,j,e}\}$ or $X_\tau$ with $|X_\tau|\le6$, and
+each value of the rule reads only the variables of the corresponding set (for $\Sel$ and $\Node$,
+the row code $\rc_\tau(a)$ depends only on $\res a{X_\tau}$).
+
+(2) The three variables $\pre(q,c)$, $c_q$, $c'_q$ of the connector clauses of a copy $(q,c)$
+receive the same value, so these clauses are satisfied. Let $C$ be the block clause of a clause $C_0$
+of $K_q$, and let $f$ be the assignment of the core variables by the rule of \cref{def:encoding3}.
+As $\Lambda^3(a)(c_q)=f(c)$, the clause $C_0$ is falsified by $f$. If $K_q$ is the block of a core
+constraint, then $C_0$ is a core clause, and the arguments of the proof of
+\cref{lem:lift} from its fourth sentence on, which concern only core clauses under the rule, show that $C_0$ is not an edge
+clause, that $a$ violates the units if $C_0$ is a unit clause, and that otherwise $C_0$ belongs to
+the table constraints of a table $\tau$ violated by $a$ and has a literal on a $\Sel_{\tau,\cdot}$ or
+$\Node_{\tau,\cdot,\cdot}$ variable $c$, so that $C$ has the literal on $c_q$ with
+$\dep(c_q)=X_\tau$. If $C_0=(\neg\Sel_{\tau,\sigma}\vee\neg\Flag_{i,v})$ is a selector clause with
+$\tau=(i,j,v)$ and $\sigma(x_{i,v})=0$, then $f(\Sel_{\tau,\sigma})=1$ means $\rc_\tau(a)=\sigma$,
+so the code of $a(x_{i,v})$ is $0$ and $f(\Flag_{i,v})=0$, and $C_0$ is satisfied. If
+$C_0=(\neg\Sel_{\tau,\sigma})$ with $i=0$ is falsified, then in the same way $a(x_{0,v})=0$, and $a$
+violates the units.
+\end{proof}
+
+\subsection{Moments of blocks}
+
+\begin{definition}[$3$-witness]\label{def:witness3}
+Let $G$ be a permutation graph, $F=\Ft_{t,G}$ with $n$ variables, and $S$ a family on $[n]$. A
+weighting $\rho$ on $[n]$ is a \emph{$3$-witness on $S$} if every member of $S$ respects $F$, $\rho$
+is supported in $S$, $3$-compatible and normalised. For a core variable $c$ let
+$\Mo_\rho(c)=\Mom_\rho(c^\circ)$ if $c$ is used and $\Mo_\rho(c)=0$ otherwise, and for a core literal
+let $\LM((c,1))=\Mo_\rho(c)$ and $\LM((c,0))=1-\Mo_\rho(c)$. We write $\Mo$ for $\Mo_\rho$ when $\rho$
+is clear, and $m_\sigma=\Mo(\Sel_{\tau,\sigma})$ when $\tau$ is clear.
+\end{definition}
+% Lean: IntegerSolution, baseMoment, litMoment (B0053/Moments.lean), compatible_iff_b0053, supported_iff_b0053, normalized_iff_b0053, moment_eq_b0053 (P0003/ThresholdThree.lean)
+
+\begin{lemma}[copies]\label{lem:copies}
+Let $\rho$ be a $3$-witness on $S$. For every copy $(q,c)$ we have
+$\Mom_\rho(\pre(q,c))=\Mom_\rho(c_q)=\Mom_\rho(c'_q)$, and $\Mom_\rho(c_q)=\Mom_\rho(c'_q)=\Mo(c)$.
+\end{lemma}
+% Lean: moment_congr, moment_equivalenceClauses, copy_moment, moment_copy (B0053/Moments.lean)
+\begin{proof}
+Let $W=\{\pre(q,c),c_q,c'_q\}$, so $|W|\le3$. Every $w\in\{0,1\}^W$ that respects $F$ satisfies the
+three connector clauses of $(q,c)$, which form a cycle of implications, so $w$ is constant on $W$.
+If $\rho_W(w)\ne0$, then $S(W,w)$ and $w$ respects $F$. By \cref{lem:compatible}(6),
+$\Mom_\rho(x)=\sum_w\rho_W(w)\,w(x)$ for $x\in W$, and the three moments agree. The second statement
+follows by strong induction on $q$: the predecessor $\pre(q,c)$ is either $c^\circ$, whose moment is
+$\Mo(c)$ as $c$ is used, or $c'_{q'}$ with $q'<q$, whose moment is $\Mo(c)$ by the induction
+hypothesis.
+\end{proof}
+
+\begin{lemma}[block identities]\label{lem:blocks3}
+Let $\rho$ be a $3$-witness on $S$.
+\begin{enumerate}
+\item Let $K$ be a block, let $(z_1,l_1),\dots,(z_r,l_r)$ be pairs of an integer and a core literal
+such that each $l_h$ is a literal of a clause of $K$, and let $d\in\Z$. If
+$\sum_{h}z_h\Iv{f\text{ makes }l_h\text{ true}}=d$ for every map $f$ from the core variables to
+$\{0,1\}$ that satisfies every clause of $K$, then $\sum_hz_h\LM(l_h)=d$. Here $f$ makes $(c,b)$
+true if $f(c)=b$.
+\item If $((l))$ is a block, then $\LM(l)=1$. If the clauses of $\operatorname{sum}(p,a,b)$ form a
+block, then $\LM(p)=\LM(a)+\LM(b)$, and if those of $\operatorname{eq}(p,a)$ form a block, then
+$\LM(p)=\LM(a)$.
+\item For a table $\tau$, a tag $\theta$, a list $L$ and a literal $p$ such that the clauses of every
+constraint of $\operatorname{ch}_{\tau,\theta}(p,L)$ form a block, $\LM(p)=\sum_{\sigma\in L}m_\sigma$.
+\item For every table $\tau$, $\sum_{\sigma\in\Rows(\tau)}m_\sigma=1$. For $z\in X_\tau$ and
+$c<d(z)$, $\LM(\lambda(z,c))=\sum_{\sigma\in\Rows(\tau),\,\sigma(z)=c}m_\sigma$. For $z\in X_\tau$ and
+every commutative ring $A$, $\sum_{\sigma\in\Rows(\tau)}m_\sigma\,\sigma(z)=\sum_{c<d(z)}c\cdot
+\LM(\lambda(z,c))$ in $A$.
+\end{enumerate}
+\end{lemma}
+% Lean: blockScope, card_blockScope_le, blockValue, block_sat, litMoment_block, litMoment_neg, block_identity, bits_sum, bits_equal, litMoment_unit, litMoment_sum, litMoment_equal (B0053/Moments.lean), chain_moment, value_chain_mem, total_moment, value_moment, code_moment (B0053/Balance.lean), row_lt (B0053/Encoding/Base.lean)
+\begin{proof}
+(1) Let $K=K_q$ and $W=\{c_q:c\text{ occurs in }K_q\}$, so $|W|\le3$ by \cref{lem:size3}(1). For a
+variable $c$ of $K_q$ and $b\in\{0,1\}$ we have
+$\LM((c,b))=\sum_{w\in\{0,1\}^W}\rho_W(w)\Iv{w(c_q)=b}$: for $b=1$ by \cref{lem:copies} and
+\cref{lem:compatible}(6), and for $b=0$ because $\sum_w\rho_W(w)=1$ by \cref{lem:compatible}(4).
+Exchanging the finite sums,
+$\sum_hz_h\LM(l_h)=\sum_w\rho_W(w)\sum_hz_h\Iv{w\text{ makes the copy of }l_h\text{ true}}$. If
+$\rho_W(w)\ne0$, then $w$ respects $F$, and the block clauses of $K_q$ have all their variables in
+$W$, so the map $f_w$ that sends a variable $c$ of $K_q$ to $w(c_q)$ and every other core variable to
+$0$ satisfies every clause of $K_q$. The inner sum is then $d$, and $\sum_w\rho_W(w)\,d=d$.
+
+(2) Apply (1) with the pairs $(1,l)$ and $d=1$, with $(1,p),(-1,a),(-1,b)$ and $d=0$, and with
+$(1,p),(-1,a)$ and $d=0$. The four clauses of $\operatorname{sum}(p,a,b)$ imply
+$\Iv{p}=\Iv{a}+\Iv{b}$ for the truth values of the three literals, and the two clauses of
+$\operatorname{eq}(p,a)$ imply $\Iv{p}=\Iv{a}$.
+
+(3) We argue by induction on the length of $L$, as in \cref{lem:moments}(4). For $L=[\,]$ the block
+$((\neg p))$ gives $\LM(\neg p)=1$ by (2), and $\LM(\neg p)=1-\LM(p)$. For $L=[\sigma]$ and
+$L=[\sigma,\sigma']$ use (2) and $\LM((\Sel_{\tau,\sigma},1))=m_\sigma$. For $L=\sigma::L'$ with
+$|L'|\ge2$, (2) gives $\LM(p)=m_\sigma+\LM(\Node_{\tau,\theta,L'})$, and the induction hypothesis
+applies to the rest of the chain.
+
+(4) All table constraints of $\tau$ are blocks. The block of the root clause gives
+$\LM(\Node_{\tau,\varnothing,L_\tau})=1$ by (2), and (3) applied to the top chain, together with
+the fact that $L_\tau$ lists $\Rows(\tau)$ once each, gives the first identity. The second is (3)
+applied to the value chain of $(z,c)$. For the third, every row has $\sigma(z)<d(z)$, so we group the
+left side by $c=\sigma(z)$ and use the second.
+\end{proof}
+
+\begin{lemma}[selectors]\label{lem:selector}
+Let $\rho$ be a $3$-witness on $S$, let $\tau=(i,j,v)$ be a table and $\sigma\in\Rows(\tau)$ with
+$\sigma(x_{i,v})=0$. Suppose that $i=0$, or that $S$ forces $c_q$ to $1$ for every copy $(q,c)$ with
+$c=\Flag_{i,v}$. Then $m_\sigma=0$.
+\end{lemma}
+% Lean: moment_select_flagZero (B0053/Balance.lean), moment_selector (B0053/Moments.lean), selectorClause_mem_blocks, selectorUnit_mem_blocks (B0053/Encoding/Blocks.lean), forces_iff_b0053 (P0003/ThresholdThree.lean)
+\begin{proof}
+If $i=0$, then $((\neg\Sel_{\tau,\sigma}))$ is a block, so $1-m_\sigma=\LM(\neg\Sel_{\tau,\sigma})=1$
+by \cref{lem:blocks3}(2). Otherwise let $K_q=((\neg\Sel_{\tau,\sigma}\vee\neg\Flag_{i,v}))$ and
+$W=\{c_q:c\text{ occurs in }K_q\}$. As in the proof of \cref{lem:blocks3}(1),
+$m_\sigma=\sum_w\rho_W(w)\Iv{w((\Sel_{\tau,\sigma})_q)=1}$. If $\rho_W(w)\ne0$, then $w$ lies in $S$,
+so it gives $(\Flag_{i,v})_q$ the value $1$, and it respects $F$, so it satisfies the block clause
+$\neg(\Sel_{\tau,\sigma})_q\vee\neg(\Flag_{i,v})_q$ and gives $(\Sel_{\tau,\sigma})_q$ the value $0$.
+Hence $m_\sigma=0$.
+\end{proof}
+
+\subsection{Iterate \texorpdfstring{$t$}{t} is empty}
+
+\begin{proposition}[balance in width three]\label{prop:balance3}
+Let $\rho$ be a $3$-witness on $S$ and $i\in[t]$, let $p=p_i$, and let
+$\phi(e)=\sum_{c<p}c\,\Mo(\Val_{i,j,e,c})\in\Z_p$ for $j\in V$ and $e\in E$.
+\begin{enumerate}
+\item Let $j,v\in V$, and suppose that $i=0$, or that $S$ forces $c_q$ to $1$ for every copy $(q,c)$
+with $c=\Flag_{i,v}$. Then $\Div\phi(v)=\Iv{v=0}\bigl(1-\Mo(\Flag_{i+1,j})\bigr)$ in $\Z_p$.
+\item Suppose that $i=0$, or that $S$ forces $c_q$ to $1$ for every $v\in V$ and every copy
+$(q,c)$ with $c=\Flag_{i,v}$. Then $\Mo(\Flag_{i+1,j})\equiv1\pmod{p}$ for every $j\in V$.
+\end{enumerate}
+\end{proposition}
+% Lean: table_balance, balance, meanFlow, row_divergence, divergence_congr, divergence_sum, sum_divergence (B0053/Balance.lean)
+\begin{proof}
+(1) Let $\tau=(i,j,v)$. For $e\in\Inc(v)$ we have $y_{i,j,e}\in X_\tau$ and
+$\lambda(y_{i,j,e},c)=(\Val_{i,j,e,c},1)$, so \cref{lem:blocks3}(4) with $A=\Z_p$ gives
+$\phi(e)=\sum_\sigma m_\sigma\bar\sigma(e)$, where $\bar\sigma(e)=\sigma(y_{i,j,e})\bmod p$. As
+$\Div$ at $v$ only reads $\Inc(v)$ and is linear, $\Div\phi(v)=\sum_\sigma m_\sigma\Div\bar\sigma(v)$.
+Rows with $\sigma(x_{i,v})=0$ have $m_\sigma=0$ by \cref{lem:selector}, and every other row has
+$\Div\bar\sigma(v)=\Iv{v=0}(1-\sigma(x_{i+1,j}))$ by \cref{lem:row-div}, whose proof uses only the
+definitions and applies verbatim to permutation graphs. Hence
+$\Div\phi(v)=\Iv{v=0}\bigl(\sum_\sigma m_\sigma-\sum_\sigma m_\sigma\sigma(x_{i+1,j})\bigr)$. For
+$v=0$ we have $x_{i+1,j}\in X_\tau$, and by \cref{lem:blocks3}(4) the first sum is $1$ and the second
+is $0\cdot\LM(\lambda(x_{i+1,j},0))+1\cdot\LM((\Flag_{i+1,j},1))=\Mo(\Flag_{i+1,j})$.
+
+(2) Every edge contributes $\phi(e)-\phi(e)$ to $\sum_v\Div\phi(v)$, so by (1),
+$0=\sum_v\Div\phi(v)=1-\Mo(\Flag_{i+1,j})$ in $\Z_p$.
+\end{proof}
+
+\begin{proposition}[iterate $t$ is empty]\label{prop:upper3}
+Let $k\ge3$, let $G$ be a permutation graph on $[N]$ and let $F=\Ft_{t,G}$, with $n$ variables.
+\begin{enumerate}
+\item For every $i\in[t]$, every $v\in V$ and every copy $(q,c)$ with $c=\Flag_{i+1,v}$, the family
+$\Dop_k^{i+1}(\Loc_k(F))$ forces $c_q$ to $1$.
+\item If $r+1=t$, there is no $3$-witness on $\Dop_k^r(\Loc_k(F))$.
+\item If $t\ge1$, then for every $m\in\N$ and every $(n+m)$-variable CNF $\Gamma$ we have
+$\Dop_k^t(\Loc_k(F\wedge\Gamma))=\emptyset$ and $\Rd_t(F\wedge\Gamma,k)=\emptyset$.
+\end{enumerate}
+\end{proposition}
+% Lean: forces_levels, forces_step, no_integerSolution, operator_vanishes_extend, rounds_vanish_extend, exists_integerSolution, moment_pinned, bit_of_balance (B0053/UpperBound.lean), operator_iterate_sub, rounds_sub_operator_iterate, pullback_operator_iterate (B0053/Operator.lean), pullSystem_compatible, pullSystem_normalized, pullSystem_supported (B0053/Pullback.lean), operator_eq_b0053, localHom_eq_b0053, rounds_eq_b0053, extend_eq_b0053, vanishes_iff_b0053, forces_iff_b0053, integerExtendable_iff_b0053 (P0003/ThresholdThree.lean)
+\begin{proof}
+(1) We argue by induction on $i$. Let $i\in[t]$, and assume the claim for $i-1$ if $i\ge1$. Write $T=\Dop_k^i(\Loc_k(F))$, which is contained in $\Loc_k(F)$ as the
+iterates decrease. Let $(U,s)\in\Dop_k^{i+1}(\Loc_k(F))=\Dop_k(T)$ with $c_q\in U$. Then
+$(U,s)\in T$, so $|U|\le k$, and $(U,s)$ is $k$-integer-extendable in $T$. By
+\cref{lem:compatible}(2) there is a $k$-compatible weighting $\rho$ supported in $T$ with
+$\rho_U=\Iv{\cdot=s}$. It is normalised by \cref{lem:compatible}(5) and $3$-compatible by
+\cref{lem:compatible}(3) as $k\ge3$, and every member of $T$ respects $F$, so $\rho$ is a $3$-witness
+on $T$. For $i=0$, and for $i\ge1$ by the claim for $i-1$, $T$ satisfies the hypothesis of
+\cref{prop:balance3}(2), which gives $\Mo(\Flag_{i+1,v})\equiv1\pmod{p_i}$. By \cref{lem:copies},
+$\Mom_\rho(c_q)=\Mo(\Flag_{i+1,v})$, and by \cref{lem:compatible}(6) with $W=U$,
+$\Mom_\rho(c_q)=\sum_u\rho_U(u)\,u(c_q)=s(c_q)$. As $0\not\equiv1\pmod{p_i}$, we get $s(c_q)=1$.
+
+(2) For $r=0$, and for $r\ge1$ by (1) with $i=r-1$, a $3$-witness $\rho$ on $\Dop_k^r(\Loc_k(F))$
+satisfies the hypothesis of \cref{prop:balance3}(2) with $i=r$, which gives
+$\Mo(\Flag_{t,0})\equiv1\pmod{p_r}$. The block $((\neg\Flag_{t,0}))$ gives
+$1-\Mo(\Flag_{t,0})=1$ by \cref{lem:blocks3}(2), so $\Mo(\Flag_{t,0})=0$, a contradiction.
+
+(3) Let $t=r+1$, write $F^+=F\wedge\Gamma$ and suppose that $(U,s)\in\Dop_k^t(\Loc_k(F^+))$. Then
+$(U,s)$ is $k$-integer-extendable in $T^+=\Dop_k^r(\Loc_k(F^+))$, and $|U|\le k$. Take a
+$k$-compatible weighting $\rho$ supported in $T^+$ with $\rho_U=\Iv{\cdot=s}$, which is normalised
+by \cref{lem:compatible}(5). Let $e\colon[n]\to[n+m]$ be the inclusion, under which every clause of $F$
+is a clause of $F^+$. By \cref{lem:pullback}, $e^*\rho$ is $k$-compatible, normalised and supported
+in $e^*T^+$, and $e^*T^+\subseteq\Dop_k^r(\Loc_k(F))$ by \cref{cor:monotone-operator}. As $k\ge3$
+and every member of $\Dop_k^r(\Loc_k(F))\subseteq\Loc_k(F)$ respects $F$, the weighting $e^*\rho$ is a
+$3$-witness on $\Dop_k^r(\Loc_k(F))$, contradicting (2). Finally
+$\Rd_t(F^+,k)\subseteq\Dop_k^t(\Loc_k(F^+))$ by \cref{prop:operator}(2).
+\end{proof}
+
+\subsection{Round \texorpdfstring{$t-1$}{t-1} survives}
+
+\begin{proposition}[lower bound in width three]\label{prop:lower3}
+Let $k\ge1$, $t\ge1$ and $N\ge1200k$, let $G$ be an $\lfloor N/100\rfloor$-robust permutation graph
+on $[N]$, let $F=\Ft_{t,G}$, with $n$ variables, and let $\Gamma$ be an $\lfloor
+N/(1200k)\rfloor$-bounded definitional extension of $F$ by $m$ variables. Then
+$\Rd_{t-1}(F\wedge\Gamma,k)\ne\emptyset$.
+\end{proposition}
+% Lean: lower_bound, rounds_nonempty_extend, extDep, extLift, scopeDep, layerFamily, layerFamily_consistent, layerFamily_nest, layerFamily_nonempty, layerFamily_start, layerFamily_ext, not_mem_majorityComponent_of_incident, card_extDep_le, extLift_congr (B0053/LowerBound.lean), admissibleAt_move, admissibleAt_mono, admissible_extend, admissible_nested, admissible_top (B0053/FlowVars.lean), AssignmentFamily, exists_assignmentFamily, two_assignmentFamilies, modulus_coprime (B0053/AssignmentFamily.lean), IntegerFamily, integerExtendable_of_integerFamilies, rounds_nonempty_of_chain (B0053/IntegerFamily.lean), exists_pathFlow, circulations, card_circulations (B0053/Flows.lean), rounds_eq_b0053, boundedDefinitions_iff_b0053, extend_eq_b0053 (P0003/ThresholdThree.lean)
+\begin{proof}
+The proof is that of \cref{prop:lower}, with $\Ft_{t,G}$, $\Lambda^3$ and the dependency sets of
+\cref{def:encoding3} in place of $F_{t,G}$, $\Lambda$ and the dependency sets of slots.
+\Cref{lem:pathflow}, \cref{lem:move}, \cref{lem:defective}, \cref{lem:native-atlas},
+\cref{lem:two-atlases} and \cref{lem:bezout} hold for permutation graphs with the same proofs, since
+these use only the flow system, $B$-robustness and, for $\Gnt(\emptyset)=V$, the edges $e<N$, and
+never that $\pi$ is a cycle. The extended dependency sets $\dep(n+j)$, the sets $\sdep(U)$, the lift
+$\Lambda^+$ and the families $\mathcal P_i$ of \cref{def:layer} are defined by the same formulas, and
+items (1), (2), (3) and (5) of \cref{lem:layer} keep their proofs, which read the CNF only through
+the two properties of \cref{lem:lift3}(1). For item (4), let $a$ be $i$-defective relative to
+$\sdep(U)$ with commodity $j$ and defect $h$. A clause of $\Gamma$ is satisfied by $\Lambda^+(a)$ by
+definition. If a clause of $F$ covered by $U$ were falsified by $\Lambda^3(a)$, then by
+\cref{lem:lift3}(2), as $a$ satisfies the units by (D1) and (D7), the violated table is $(i,j,h)$ by
+(D6), and the clause has a literal on some $x\in U$ with $\dep(x)=X_{(i,j,h)}\subseteq\sdep(U)$. Then
+$\Inc(h)\subseteq\Rde_{i,j}(\sdep(U))$, so $h$ is isolated in $G-\Rde_{i,j}(\sdep(U))$ and
+$h\notin\Gnt(\Rde_{i,j}(\sdep(U)))$ as $N\ge2$, contradicting (D4). The computation of the
+constants and the application of \cref{lem:survives} are those of the proof of \cref{prop:lower}.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:hierarchy}}{the theorem}}
+
+\begin{proof}[Proof of \cref{thm:hierarchy}]
+Let $k\ge3$, $t\ge1$ and $N\ge1200k$. Then $N\ge64$, and \cref{lem:robust-perm} gives an
+$\lfloor N/100\rfloor$-robust permutation graph $G$ on $[N]$. Let $F=\Ft_{t,G}$, with $n$ variables.
+Item~4 for the rounds is \cref{prop:lower3}, and for the iterates it follows by
+\cref{prop:operator}(2) with $r=t-1$. Item~5 is \cref{prop:upper3}(3). Item~3 is the case $m=0$ and
+$\Gamma=[\,]$ of items~4 and~5, as the empty CNF is a $b$-bounded definitional extension of $F$ by $0$
+variables for every $b$ and $F\wedge[\,]=F$. In item~1, $F$ is unsatisfiable by $\Rd_t(F,k)=\emptyset$
+and \cref{lem:sound}, and width and occurrences are \cref{lem:size3}(2). Item~2 is
+\cref{lem:size3}(3).
+\end{proof}
+
+For a CNF $F$ and $k\in\N$ let $\Homk_k(F)$ be the family of the pairs $(U,s)$ with $|U|\le k$ and
+$s$ a partial homomorphism on $U$ of the constraint satisfaction instance of
+\cref{prop:conghaile}.
+
+\begin{corollary}[the operator of \'O Conghaile in width three]\label{cor:hierarchy-conghaile}
+For all integers $k\ge3$, $t\ge1$ and $N\ge1200k$ there are $n\in\N$ and an unsatisfiable
+$n$-variable CNF $F$ of width at most $3$, in which every variable occurs at most $5$ times, with
+$tN^2\le n\le2^{18}tN^2$, such that $\mathrm{O}_k^{t-1}(\Homk_k(F))\ne\emptyset$ and
+$\mathrm{O}_k^t(\Homk_k(F))=\emptyset$. Moreover
+$\mathrm{O}_k^{t-1}(\Homk_k(F\wedge\Gamma))\ne\emptyset$ for every $m\in\N$ and every
+$\lfloor N/(1200k)\rfloor$-bounded definitional extension $\Gamma$ of $F$ by $m$ variables, and
+$\mathrm{O}_k^t(\Homk_k(F\wedge\Gamma))=\emptyset$ for every $m\in\N$ and every $(n+m)$-variable CNF
+$\Gamma$.
+\end{corollary}
+% Lean: cor_hierarchy_conghaile (P0003/ThresholdThree.lean), localHoms_cnfInstance, conghaileOperator_iterate_eq (P0003/Instance.lean)
+\begin{proof}
+Take $n$ and $F$ from \cref{thm:hierarchy}. By \cref{prop:conghaile}(1),
+$\Homk_k(F')=\Loc_k(F')$ for every CNF $F'$. Every iterate $\Dop_k^r(\Loc_k(F'))$ is contained in
+$\Loc_k(F')$, so all its members have at most $k$ variables, and induction on $r$ with
+\cref{prop:conghaile}(2) gives $\mathrm{O}_k^r(\Loc_k(F'))=\Dop_k^r(\Loc_k(F'))$ for every $r$. Items~3, 4 and~5 of \cref{thm:hierarchy} give the claims.
+\end{proof}
+
+The last paragraph of Appendix~E of the full version of \cite{oconghaile2022cohomology} states that
+a future version will investigate whether multiple iterations of the loop are required for other
+constraint satisfaction domains. By \cref{cor:hierarchy-conghaile}, on CNF formulas of width at most
+three, for every $k\ge3$ and $t\ge1$ there are formulas on which exactly $t$ iterations of the
+operator are needed.
+
+\begin{corollary}[linearly many rounds]\label{cor:linear-three}
+For all integers $k\ge3$ and $t\ge1$ there are $n\in\N$ and an unsatisfiable $n$-variable CNF $F$ of
+width at most $3$ with $\Rd_{t-1}(F,k)\ne\emptyset$, $\Rd_t(F,k)=\emptyset$,
+$\Dop_k^{t-1}(\Loc_k(F))\ne\emptyset$, $\Dop_k^t(\Loc_k(F))=\emptyset$,
+$1200^2k^2t\le n\le2^{18}\cdot1200^2k^2t$ and $t\le1+\sum_{j<k}\binom nj\le kn^{k-1}+1$.
+\end{corollary}
+% Lean: cor_linear_three (P0003/ThresholdThree.lean), rejectsInExactly_le, sum_choose_le (P0003/Stabilisation.lean)
+\begin{proof}
+Apply \cref{thm:hierarchy} with $N=1200k$. Then $n\ge t(1200k)^2\ge1$, and
+\cref{cor:stabilise}(2) and~(5) give the last two inequalities.
+\end{proof}
