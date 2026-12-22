@@ -9,6 +9,7 @@ import P0006.SubgroupCount
 import P0006.FrameScore
 import P0006.Collineations
 import P0006.AbelianFamily
+import P0006.OddPrimes
 
 #print axioms P0006.thm_main
 #print axioms P0006.thm_six
@@ -117,3 +118,10 @@ import P0006.AbelianFamily
 #print axioms P0006.outside_of_defect_pos
 #print axioms P0006.cor_abelian_family
 #print axioms P0006.familyTwo_eq
+#print axioms P0006.logIndex_eq_profile
+#print axioms P0006.isRepresentable_eq_isProfile
+#print axioms P0006.thm_oddseven
+#print axioms P0006.oddseven_space
+#print axioms P0006.oddseven_in_mixed
+#print axioms P0006.oddseven_rank
+#print axioms P0006.not_linearizable_two
