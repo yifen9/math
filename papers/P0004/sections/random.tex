@@ -55,7 +55,7 @@ Let $\chi=b\,(e^{b+1}Mb)^8$ and $\gamma=1/(2\chi)$. Then $\gamma b\le1$, and wit
 $(\lfloor\gamma n\rfloor,b-\frac94)$-expanding. For $n\ge\max\{1,b\}$ the failure probability is at
 most $480\chi/n$.
 \end{lemma}
-% Lean: expansion, bad_count_le, term_le, term_ratio_le, natCard_not_expanding_le, mem_of_not_expanding, boundary_ge, two_mul_card_vars_le, sum_Icc_mul_geom_le (B0014/Expansion.lean)
+% Lean: lem_expansion, chiConst, gammaConst (P0004/Constants.lean), bad_count_le (B0014/Expansion.lean)
 
 \begin{proof}
 We have $\gamma b=b/(2\chi)\le1$ as $\chi\ge b$. Let $\psi=e^{b+1}Mb\ge1$ and $s=\lfloor\gamma n\rfloor$,
@@ -218,7 +218,7 @@ $\nu=2(4\zeta)^7+1$, so that $\gamma>0$, $\gamma b\le1$, $0<q_0\le1$ and $\nu>0$
 probability $S$ is $(\lfloor\gamma n\rfloor,b-\frac94)$-expanding and
 $\Wt_q(S,\lfloor\gamma n\rfloor)\le\nu nq^b$ for all $q$ with $n^{-1/2}\le q\le q_0$.
 \end{proposition}
-% Lean: random_scopes, boundary_weight (B0014/Boundaries.lean)
+% Lean: prop_random, zetaConst, q0Const, nuConst (P0004/Constants.lean), weight_le, connectedCount_whp, pairCount_whp (B0014/Boundaries.lean)
 
 \begin{proof}
 Intersect the events of \cref{lem:expansion,lem:Xwhp,lem:Ywhp} by \cref{lem:whpfacts}(W2) and restrict to $n\ge1$ by
@@ -323,21 +323,49 @@ $e^y\ge1+y\ge2$ gives $2\size\Core\ge e^y\cdot e^y\ge2e^y$, that is, $\size\Core
 the value of $c$ from \cref{thm:shared}, $c'=\mu(\eta/4)^{b-1}/2^{b+5}$.
 \end{proof}
 
-\begin{remark}\label{rem:constants}
-The constants of \cref{thm:lower,thm:shared} are explicit but very small. Already $\gamma=1/(2\chi)$
-contains the factor $e^{-8b}$. The expansion part of the failure probability is $O(1/n)$ and the
-pair count contributes $O(n^{-1/2})$. The dependence
-$n/a^b$ comes from $k$ and $r$ being of order $n/a$, which the degree budget $(a+1)\Delta\le B$
-forces, and the factor $\frac12$ comes from $\Nle nk\le2\binom nk$.
-\end{remark}
+The constants of \cref{thm:lower,thm:shared} are explicit but very small.
 
-\begin{remark}\label{rem:arity}
-The hypothesis $a^b\le n$ of \cref{thm:shared} serves the proof only. Every core $\Core$ that
-supports a refutation has a nonzero member, since the last line $1$ is not a clause axiom, because
-$C_i=1$ would need $S_i=\emptyset$, and hence lies in $\Span_u\Core$. So
-$\log(2\size\Core)\ge\log2$, while the value of $c$ supplied by the proof satisfies $c\le1/16<\log2$.
-For $a^b>n$ we get $cn/a^b<c<\log2\le\log(2\size\Core)$, and the inequality holds trivially. The
-proof uses $a^b\le n$ only through $a^2\le a^3\le n$, which gives \eqref{eq:arity}, and in
-particular $a\le2\eta\sqrt n$, so that $q=4k/n\ge n^{-1/2}$ lies in the range of
-\cref{prop:random}. The Lean statement keeps the hypothesis.
-\end{remark}
+\begin{proposition}[size of the constants]\label{prop:constants}
+Let $\chi$ and $\gamma$ be as in \cref{lem:expansion}. Then $\gamma=1/(2\chi)\le e^{-8b}$. For
+$n\ge\max\{1,b\}$ the probability that $S$ is not $(\lfloor\gamma n\rfloor,b-\frac94)$-expanding is
+at most $480\chi/n$, and for $n\ge2$ the probability that $\pc(S)>\sqrt n$ is at most
+$2M^2\binom b2^2/\sqrt n$.
+\end{proposition}
+% Lean: prop_constants (P0004/Constants.lean)
+
+\begin{proof}
+Since $eMb\ge1$, we have $\chi\ge(e^b)^8=e^{8b}$, so $\gamma\le e^{-8b}$. The two bounds on
+probabilities are shown in the proofs of \cref{lem:expansion,lem:Ywhp}.
+\end{proof}
+
+The dependence $n/a^b$ comes from $k$ and $r$ being of order $n/a$, which the degree budget
+$(a+1)\Delta\le B$ forces, and the factor $\frac12$ comes from $\Nle nk\le2\binom nk$.
+
+With the values of $\mu$ and $c$ given in \cref{thm:shared}, the hypothesis $a^b\le n$ can be
+dropped.
+
+\begin{proposition}[arbitrary arity]\label{prop:arity}
+Let $\mu$ and $c$ be the values given in \cref{thm:shared}.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Let $b\ge1$, $S\in\Omega(n,b,m)$, $\sigma$ a sign sequence and $a,t,u\ge0$. Every finite
+$\Core\subseteq\Fun$ for which an $(a,t,\Span_u\Core)$-refutation of $(C_i^{S,\sigma})_i$ exists has
+a nonzero member.
+\item We have $c\le1/16<\log2$, and with high probability over
+$S\in\Omega(n,b,\lfloor\alpha n\rfloor)$, for every $\sigma$, every integer $a\ge2$ and every finite
+$\Core\subseteq\Fun$ that supports a shared refutation of $(C_i^{S,\sigma})_i$ with arity $a$,
+$\lfloor\mu n\rfloor$ side axioms, factor degree $b-1$ and coefficient degree
+$\lfloor\mu n/a\rfloor$, we have $\size\Core\ge1$ and $cn/a^b\le\log(2\size\Core)$.
+\end{enumerate}
+\end{proposition}
+% Lean: productCount_pos_of_refutes, prop_arity (P0004/Theorems.lean)
+
+\begin{proof}
+For (i), the last line $1$ is not a clause axiom, because $C_i=1$ would need $S_i=\emptyset$, and
+hence lies in $\Span_u\Core$, so some member of $\Core$ is nonzero. For (ii), $c\le1/16$ follows
+from $\mu\le1$ and $\eta\le4$, and $1/16<1/2\le\log2$. If $a^b\le n$, \cref{thm:shared} applies.
+For $a^b>n$, part (i) gives $\log(2\size\Core)\ge\log2$, and $cn/a^b<c<\log2\le\log(2\size\Core)$.
+\end{proof}
+
+The proof of \cref{thm:shared} uses $a^b\le n$ only through $a^2\le a^3\le n$, which gives
+\eqref{eq:arity}, and in particular $a\le2\eta\sqrt n$, so that $q=4k/n\ge n^{-1/2}$ lies in the
+range of \cref{prop:random}.

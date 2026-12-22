@@ -25,9 +25,6 @@ the \emph{restricted rank} of $h$ is
 \end{definition}
 % Lean: anfCoeff, degree, pointOf (B0014/Statements/Basic.lean), mono, degLE, binomSum, restrictRank (B0014/Defs.lean)
 
-By \cref{lem:anf}, $\Coef fA$ is the coefficient of $x_A$ in the unique multilinear polynomial over
-$\FF$ that represents $f$, so $\deg f$ is the usual multilinear degree.
-
 \begin{lemma}\label{lem:anf}
 The following hold for all $f,g\in\Fun$.
 \begin{enumerate}[label=(\roman*),leftmargin=*]
@@ -42,7 +39,7 @@ of $\Supp f$ is a subset of $U$, so $\deg f\le|U|$.
 $\dim\Pol k=\Nle nk$.
 \end{enumerate}
 \end{lemma}
-% Lean: anfCoeff_mono, eq_sum_anfCoeff, ext_anfCoeff, linearIndependent_mono, degree_add_le, degree_mul_le, degree_const, degree_mono, anfCoeff_subset_of_depends, degree_clauseAxiom, mem_degLE, finrank_degLE (B0014/Anf.lean)
+% Lean: anfCoeff_mono, eq_sum_anfCoeff, ext_anfCoeff, linearIndependent_mono, degree_add_le, degree_mul_le, degree_const, degree_mono, anfCoeff_add, anfCoeff_smul, anfCoeff_subset_of_depends, degree_le_of_depends, mem_degLE, finrank_degLE (B0014/Anf.lean)
 
 \begin{proof}
 For $A,G\subseteq[n]$ the number of sets $\tau$ with $A\subseteq\tau\subseteq G$ is
@@ -90,6 +87,7 @@ $\bigvee_{v\in S_i}(x_v\neq\sigma_i(v))$, and only the restriction of $\sigma_i$
 A clause axiom vanishes at $x$ if and only if $x$ satisfies its clause, and the system is
 unsatisfiable if and only if the CNF formula of its clauses is. By \cref{lem:anf}(iv),
 $\deg C_i\le b$ and every member of $\Supp C_i$ is a subset of $S_i$.
+% Lean: clause_axiom_semantics, ClauseSat (P0004/Theorems.lean), degree_clauseAxiom (B0014/Anf.lean)
 
 \begin{definition}[semantic refutations]\label{def:refutation}
 Fix functions $C_0,\dots,C_{m-1}\in\Fun$, integers $a,t\ge0$ and a set $\Lines\subseteq\Fun$ of
@@ -121,23 +119,44 @@ refutation with factor degree $d$ supports one with factor degree $d'$, and a co
 shared refutation with arity $a$, $t$ side axioms, factor degree $d$ and coefficient degree $u$
 supports one with factor degree $d'$ and the same other parameters.
 \end{lemma}
-% Lean: lem_degmono (P0004/Additions.lean)
+% Lean: lem_degmono (P0004/Theorems.lean)
 
 \begin{proof}
 A factor of degree at most $d$ has degree at most $d'$. The refutation itself does not depend on
 the factor degree.
 \end{proof}
 
-\begin{remark}\label{rem:depth4}
-Every $g\in\Fun$ is a multilinear polynomial, so a member of $\Prods d$ is a product of polynomials
-of degree at most $d$, and a line in $\Span\Core$ is a $\Sigma\Pi\Sigma\Pi$ expression of bottom
-degree $d$ whose product gates are taken from the shared set $\Core$. The size $\size\Core$ counts
-the distinct nonzero product gates. It counts neither lines nor factors nor monomials, and the
-number of lines and the number of factors of each product are unbounded. Clause axiom lines need
+\begin{proposition}[multilinear polynomials]\label{prop:depth4}
+Let $f\in\Fun$ and $d\ge0$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The polynomial $\sum_A\Coef fA\prod_{i\in A}X_i$ is the unique multilinear polynomial over
+$\FF$ whose evaluation on $\Cube$ is $f$.
+\item Its coefficient at $\prod_{i\in A}X_i$ is $\Coef fA$, and its total degree is $\deg f$.
+\item Every member of $\Prods d$ is the evaluation of a product of polynomials of total degree at
+most $d$.
+\item If $\Core\subseteq\Prods d$ is finite, every member of $\Span\Core$ is the evaluation of
+$\sum_{T\in\Core}z_T\prod_jP_{T,j}$ with $z_T\in\FF$ and polynomials $P_{T,j}$ of total degree at
+most $d$ such that $T$ is the evaluation of $\prod_jP_{T,j}$ for every $T\in\Core$, a
+$\Sigma\Pi\Sigma\Pi$ expression of bottom degree $d$ whose product gates are taken from $\Core$.
+\end{enumerate}
+\end{proposition}
+% Lean: prop_depth4, evalHom, IsMultilinear, anfPoly, polyOf, indic (P0004/Multilinear.lean)
+
+\begin{proof}
+The polynomial $\prod_{i\in A}X_i$ evaluates to $x_A$, so (i) for existence follows from
+\cref{lem:anf}(ii). A multilinear polynomial is an $\FF$-combination of the $\prod_{i\in A}X_i$,
+and its evaluation determines the coefficients because the monomials $x_A$ form a basis of $\Fun$,
+which gives uniqueness. In (ii) the coefficient is read off, and the total degree is the largest
+$|A|$ with $\Coef fA\ne0$, which is $\deg f$. For (iii), write each factor $g_j$ of a member of
+$\Prods d$ as its multilinear polynomial, of total degree $\deg g_j\le d$ by (ii). Part (iv)
+applies (iii) to every member of $\Core$.
+\end{proof}
+
+The size $\size\Core$ counts the distinct nonzero product gates. It counts neither lines nor
+factors nor monomials, and the number of lines and the number of factors of each product are unbounded. Clause axiom lines need
 not lie in the span of the core. The semantic rule with $|P|\le a$ is the semantic polynomial
 calculus rule with $a$ premises, and the clause axioms indexed by $Q$ enter only as additional
 premises.
-\end{remark}
 
 \begin{definition}[random scopes]\label{def:whp}
 Fix $b$ and a real $\alpha>0$, put $m=m(n)=\lfloor\alpha n\rfloor$ and $\Omega_n=\Omega(n,b,m)$, and
@@ -149,7 +168,10 @@ measure on the pairs $(S,\sigma)\in\Omega_n\times(\Cube)^m$.
 \end{definition}
 % Lean: WithHighProb, clauseCount (B0014/Statements/Main.lean)
 
-For $n<b$ and $m\ge1$ the set $\Omega_n$ is empty, and for finitely many $n$ the condition holds trivially with $\varepsilon_n=1$.
+For $n<b$ and $m\ge1$ the set $\Omega(n,b,m)$ is empty. If $|Z_n|\ge(1-\varepsilon_n)|\Omega_n|$
+holds for all large $n$ with $\varepsilon_n\to0$, then $Z_n$ holds with high probability, with
+$\varepsilon_n=1$ for the finitely many other $n$.
+% Lean: scopes_isEmpty_withHighProb_of_card (P0004/Theorems.lean)
 
 \subsection{Boundaries and closures}
 

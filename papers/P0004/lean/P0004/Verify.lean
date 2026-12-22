@@ -1,12 +1,52 @@
-import P0004.Theorems
-import P0004.Additions
+import P0004
 
 #print axioms P0004.thm_lower
 #print axioms P0004.thm_upper
-#print axioms P0004.thm_shared
 #print axioms P0004.prop_unsat
 #print axioms P0004.prop_complete
-#print axioms P0004.whp_exists
 #print axioms P0004.cor_dichotomy
-#print axioms P0004.lem_rank
+#print axioms P0004.dichotomy_all_signings
+#print axioms P0004.unsatisfiable_of_refutes
+#print axioms P0004.whp_exists
+#print axioms P0004.thm_shared
 #print axioms P0004.lem_degmono
+#print axioms P0004.lem_rank
+#print axioms P0004.lem_redid
+#print axioms P0004.lem_redbasic
+#print axioms P0004.lem_budget
+#print axioms P0004.clause_axiom_semantics
+#print axioms P0004.scopes_isEmpty_withHighProb_of_card
+#print axioms P0004.lower_all_w
+#print axioms P0004.upper_all_d
+#print axioms P0004.consecutive_degrees
+#print axioms P0004.formats_complete
+#print axioms P0004.coefficientSpan_one
+#print axioms P0004.productCount_pos_of_refutes
+#print axioms P0004.thm_shared_exp_form
+#print axioms P0004.no_refutation_core_one
+#print axioms P0004.lem_expansion
+#print axioms P0004.prop_random
+#print axioms P0004.rank_random
+#print axioms P0004.thm_shared_explicit
+#print axioms P0004.thm_lower_explicit
+#print axioms P0004.prop_arity
+#print axioms P0004.prop_constants
+#print axioms P0004.prop_depth4
+#print axioms P0004.odd_char_counterexample
+#print axioms P0004.balanced_tree_core
+#print axioms P0004.upper_balanced_tree
+#print axioms P0004.prop_pr
+#print axioms P0004.pr_lower
+#print axioms P0004.resPC_lower
+#print axioms P0004.lt_one_of_one_sub_div_pos
+#print axioms P0004.tendsto_div_zero_of_clauseCount_mul_rpow_lt_one
+#print axioms P0004.exp_mul_choose_le_sub_pow_div_factorial
+#print axioms P0004.finrank_range_le_two_mul_choose
+#print axioms P0004.one_lt_div_mul_exp_iff
+#print axioms P0004.div_four_mul_pow_le
+#print axioms P0004.card_scopes_mul_pow_le_weight
+#print axioms P0004.resLineFun_eq_zero_iff
+#print axioms P0004.degree_evalHom_le
+#print axioms P0004.exists_binaryScalarRefutation_of_semanticSPSP
+#print axioms P0004.exists_semanticSPSP_of_unsatisfiable
+#print axioms P0004.exists_binaryScalarRefutation_of_semanticResPC
