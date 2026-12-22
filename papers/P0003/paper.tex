@@ -40,6 +40,7 @@
 \newcommand{\rp}{\operatorname{rp}}
 \newcommand{\rpmin}{\operatorname{rp}_{\min}}
 \newcommand{\rev}{5858ebd99af1fac89012b04a66b74898995209cc95cec0fdee77c133f31ce9ac}
+\newcommand{\revB}{94f32bac0e8c91828e8681d40698bea1b3e2df22d3fcc79103cdb0357c4d9c95}
 
 \title{A round hierarchy for cohomological $k$-consistency}
 
@@ -55,7 +56,7 @@
 \hypersetup{
   pdftitle={A round hierarchy for cohomological k-consistency},
   pdfauthor={Yifeng Li},
-  pdfsubject={The cohomological k-consistency algorithm strengthens k-consistency by an integer test on families of partial solutions. For all k >= 4 and t >= 2 we construct unsatisfiable CNF formulas of width at most three on which the algorithm rejects in round t and round t-1 is nonempty, robustly under definitional extensions over few variables.},
+  pdfsubject={The cohomological k-consistency algorithm strengthens k-consistency by an integer test on families of partial solutions. For all k >= 4 and t >= 2 we construct unsatisfiable CNF formulas of width at most three on which the algorithm rejects in round t and round t-1 is nonempty, robustly under definitional extensions over few variables. On every CNF formula on n variables the rounds are constant from round 1 + sum over j < k of C(n,j) on.},
   pdfkeywords={constraint satisfaction, local consistency, cohomological k-consistency, integer relaxations, iteration number, formal verification}
 }
 
@@ -72,7 +73,10 @@ several iterations are needed on other templates was left to future work. We cou
 solutions at once and then restores $k$-consistency. For all $k\ge4$, $t\ge2$ and $N\ge1200k$ we
 construct unsatisfiable CNF formulas of width at most three with $\Theta(tN^2)$ variables and clauses, each variable
 occurring at most five times, on which round $t$ is empty and round $t-1$ is nonempty. For fixed $k\ge4$
-the number of rounds can therefore grow linearly with the number of variables. The count is robust.
+the number of rounds can therefore grow linearly with the number of variables. In the other direction, on every
+CNF formula with $n$ variables the rounds, and the iterates of the operator through which \'O
+Conghaile defines the algorithm, are constant from index $1+\sum_{j<k}\binom nj$ on, which is at
+most $kn^{k-1}+1$ for $n\ge1$. The lower bound is robust.
 Round $t-1$ stays nonempty after adding arbitrary clauses that are valid under fixed definitions of
 new variables, each depending on at most $\lfloor N/(1200k)\rfloor$ original variables, while
 suitable definitions of new variables, each depending on at most $\lceil N/(k-3)\rceil$ original
@@ -138,9 +142,11 @@ full version of \cite{lichter2025limitations}, while the conference version, The
 for every constant $k$), and they develop the construction with moduli $2$ and $3$
 that motivates the present hierarchy. Ciardo and \v{Z}ivn\'y show that the lift-and-project
 hierarchy for the combination of linear programming and linear Diophantine equations does not solve
-approximate graph colouring \cite{ciardo2025crystal}. For general fixed templates we are not aware of
-an upper bound on the number of rounds that improves on the number of available partial assignments
-below, or of an unbounded lower bound on the number of rounds needed for rejection at fixed width.
+approximate graph colouring \cite{ciardo2025crystal}. Abramsky's notes state a bound of
+$|A|^k|B|^k$, in the notation there, on the number of rounds on every finite constraint
+satisfaction problem \cite[Sections~9 and~17]{abramsky2022notes}, and Section~17 there states the
+same bound on the number of iterations of the operator. For general fixed templates we are not aware
+of an unbounded lower bound on the number of rounds needed for rejection at fixed width.
 One-round rejection is known for linear templates (Appendix~E.2 of the full version of
 \cite{oconghaile2022cohomology}) and, from the proof of Theorem~5.8 in the full version of
 \cite{lichter2025limitations}, for unsatisfiable instances of their tractable OR templates of
@@ -156,9 +162,10 @@ version of \cite{lichter2025limitations} and in Section~2 of the arXiv version o
 \cite{conneryd2026lower}: $k$-consistency is enforced, then all pinned integer tests are applied to
 the current family, and failing members are removed before the next pass. One round thus counts a
 simultaneous batch of pinned integer feasibility tests followed by exhaustive local consistency
-propagation. If some round is empty, then so is the round whose index is the number of partial
-assignments on at most $k$ variables.
-% Lean: rounds_bound (P0003/Operator.lean)
+propagation. On every $n$-variable CNF the rounds are constant from round $1+\sum_{j<k}\binom nj$
+on, and round $1+\sum_{j<k}\binom nj$ is empty exactly when some round is
+(\cref{thm:stabilise,cor:stabilise}); for $n\ge1$ this index is at most $kn^{k-1}+1$.
+% Lean: thm_stabilise, cor_stabilise (P0003/Stabilisation.lean)
 \Cref{sec:rounds} gives the
 definitions, in which $\Rd_r(F,k)$ denotes round $r$ on the CNF formula $F$, and a $b$-bounded definitional
 extension of $F$ is a CNF formula $\Gamma$ on the variables of $F$ and new variables that is
@@ -186,6 +193,10 @@ whose number $n$ of variables satisfies $1200^2\,k^2\,t\le2^{22}n$ and
 $n\le2^{22}\cdot1200^2\,k^2\,t$, on which round $t-1$ is nonempty and round $t$ is empty, so for
 fixed $k$ the number of rounds on these formulas grows linearly with the number of variables.
 % Lean: linear_rounds (P0003/Hierarchy.lean)
+On the formulas $F_{t,G}$ constructed for \cref{thm:main}, with $n$ variables, we have $n\ge1$ and
+the number $t$ of rounds thus satisfies $tN^2\le2^{22}n$, while \cref{cor:stabilise} bounds it by
+$\sum_{j<k}\binom nj+1\le kn^{k-1}+1$ (\cref{cor:bounds-instances}).
+% Lean: cor_bounds_instances (P0003/Stabilisation.lean)
 Items~1 to~4 also hold for $t=1$ (\cref{prop:ranges}). At width $3$ no round on these formulas is ever empty, so the procedure never
 rejects them at width $3$ (\cref{prop:width-three}). Three further results relate the theorem to
 the formulation in \cite{oconghaile2022cohomology}. First, some round is empty exactly when the
@@ -204,8 +215,11 @@ $r$-fold application of $\Dop_k$ to the initial family, and for $r=0$ the second
 strict (\cref{prop:operator,prop:sandwich}). Testing integer extendability only on sets of exactly $k$
 variables and then passing to the largest $k$-consistent subfamily produces the same rounds on every
 instance with at least $k$ variables (\cref{prop:maximal}). On the formulas $F_{t,G}$ constructed
-for \cref{thm:main} with $k\ge4$, some iterate $\Dop_k^m$ of the initial family is empty, and every
-such $m$ satisfies $m\ge t$. Third, adding variables and clauses to a formula keeps empty rounds
+for \cref{thm:main} with $k\ge4$, some iterate $\Dop_k^m$ of the initial family is empty, every
+such $m$ satisfies $m\ge t$, and $m=1+\sum_{j<k}\binom nj$ is such an index, where $n$ is the number
+of variables (\cref{cor:exact,cor:bounds-instances}).
+% Lean: cor_exact_operator, operator_reaches (P0003/Operator.lean), cor_bounds_instances (P0003/Stabilisation.lean)
+Third, adding variables and clauses to a formula keeps empty rounds
 empty (\cref{prop:monotone}), so for $k\ge4$ under every extension as in item~4 round $t-1$ is
 nonempty and round $t$ is empty (\cref{cor:exact}).
 
@@ -245,7 +259,10 @@ Weisfeiler--Leman refinement on graphs with $n$ vertices is in $\Omega(n^{k/2})$
 \cite{grohe2023compressing}, and D\"oring and Neuen prove that classical ($2$-dimensional)
 Weisfeiler--Leman refinement stabilises after at most $5(n-1)$ iterations
 \cite{doring2026classical}.
-\Cref{thm:main} is a statement of this kind for the integer test.
+\Cref{thm:main} is a statement of this kind for the integer test, and \cref{thm:stabilise} is an
+upper bound of this kind, with index $1+\sum_{j<k}\binom nj$, which is at most $kn^{k-1}+1$ on
+formulas with $n\ge1$ variables (\cref{cor:stabilise}).
+% Lean: thm_stabilise, cor_stabilise, sum_choose_le (P0003/Stabilisation.lean)
 
 \paragraph{The construction.}
 Fix a directed multigraph $G$ on $N$ vertices that is the union of two Hamiltonian cycles and keeps a connected
@@ -261,7 +278,7 @@ contradictory. Each constraint reads at most six variables and is written as an 
 among its satisfying rows. Clauses are then padded to width three, and every occurrence of a
 variable receives its own copy (\cref{sec:system}).
 
-\paragraph{Upper bound.}
+\paragraph{Round $t$ is empty.}
 Consider a normalised integer weighting with consistent marginals on a $3$-consistent family that
 lies inside a $4$-consistent family respecting the clauses. On each exactly-one gadget the moments
 of the selectors give signed integer weights of the rows with total mass one. When all input flags
@@ -271,7 +288,7 @@ every flag of level $i+1$ is congruent to $1$, so a partial assignment that sets
 false fails the integer test. Each round forces at least the next level, and round $t$ is empty
 (\cref{sec:upper}).
 
-\paragraph{Lower bound.}
+\paragraph{Round $t-1$ survives.}
 An assignment of the system that violates exactly one constraint, at level $i$, looks like a
 solution to every set of $k$ variables as long as the violation sits in the large component of the
 graph left by the edges that the set reads. The circulations, that is the divergence-free flows,
@@ -314,9 +331,13 @@ The results of this paper are formalised in Lean~4 with Mathlib. \Cref{thm:fixpo
 \href{https://github.com/clareLab/math/tree/\rev/batches/B0010}{\texttt{B0010}} of the repository
 \cite{clarelab2026math}, published by the author, at commit
 \href{https://github.com/clareLab/math/tree/\rev}{\texttt{5858ebd9}}, where \cref{thm:fixpoint} is
-the result \texttt{R0034} and the form of \cref{thm:main} is the result \texttt{R0035}. The Lake project
+the result \texttt{R0034} and the form of \cref{thm:main} is the result \texttt{R0035}.
+\Cref{thm:stabilise} is the pair of results \texttt{R0102} and \texttt{R0103} of batch
+\href{https://github.com/clareLab/math/tree/\revB/batches/B0046}{\texttt{B0046}} of the same
+repository at commit \href{https://github.com/clareLab/math/tree/\revB}{\texttt{94f32bac}}, which
+states them for its own copies of the definitions of \cref{sec:rounds}. The Lake project
 \href{https://github.com/yifen9/math/tree/main/papers/P0003/lean}{\texttt{papers/P0003/lean}} of the
-repository of this paper \cite{li2026math} restates these results from the batch and extends them
+repository of this paper \cite{li2026math} restates these results from the batches and extends them
 by the remaining statements of the paper; \cref{app:lean} lists the declarations of each numbered
 statement.
 
@@ -339,7 +360,7 @@ $F$ is not cohomologically $k$-consistent.
 family of partial homomorphisms has all its members integer-extendable in it. Chan and Ng prove
 this equivalence for the schedule that deletes one partial assignment at a time, in Appendix~B of
 the full version of \cite{chan2025random}, and the preprints
-\cite{goel2026expanded,peng2026permutation} contain Lean proofs for related deletion schedules.
+\cite{goel2026expanded,peng2026permutation} prove it for related deletion schedules.
 Proposition~2.2 of \cite{peng2026permutation} shows that the rounds of a one-step deletion operator
 reach its greatest fixpoint and that a stable family exists exactly when this fixpoint is nonempty,
 which precedes the comparison with the operator formulation below. We
@@ -579,6 +600,10 @@ lies in $\Dop_k(T)\subseteq T$, so $\Dop_k(T)=T$ and
 $T\subseteq S^*$ by \cref{prop:operator}(3). The last statement is \cref{prop:operator}(3).
 \end{proof}
 
+\subsection{Stabilisation}
+
+\input{sections/stabilisation}
+
 \section{Weightings, forcing and atlases}\label{sec:tools}
 
 \subsection{Compatible weightings}
@@ -665,6 +690,20 @@ and part~(1), $\Rd_{t-1}(F^\circ,k)\neq\emptyset$ and $\Rd_t(F^\circ,k)=\emptyse
 \cref{prop:operator}(3) the greatest fixpoint $S^*(F^\circ,k)$ is empty, and it equals
 $\Dop_k^m(\Loc_k(F^\circ))$ for every large $m$. If $\Dop_k^m(\Loc_k(F^\circ))=\emptyset$ with $m<t$,
 then $\Dop_k^{t-1}(\Loc_k(F^\circ))\subseteq\Dop_k^m(\Loc_k(F^\circ))$ is empty, a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:bounds-instances}
+Let $k\ge4$, $t\ge2$ and $N\ge1200k$, let $G$ be an $\lfloor N/100\rfloor$-robust two-cycle graph
+on $[N]$, let $F=F_{t,G}$, with $n$ variables, and let $D=\sum_{j<k}\binom nj$. Then
+$tN^2\le2^{22}n$, $t\le D+1$, $D+1\le kn^{k-1}+1$ and $\Dop_k^{D+1}(\Loc_k(F))=\emptyset$.
+\end{corollary}
+% Lean: cor_bounds_instances (P0003/Stabilisation.lean)
+\begin{proof}
+The first inequality is part of \cref{lem:size}. As $t\ge2$ and $N\ge1$, it gives $n\ge1$. By
+\cref{prop:lower} and \cref{prop:upper}, $\Rd_{t-1}(F,k)\neq\emptyset$ and $\Rd_t(F,k)=\emptyset$,
+so $t\le D+1$ by \cref{cor:stabilise}(2), and $D\le kn^{k-1}$ by \cref{cor:stabilise}(5). As
+$\Rd_t(F,k)=\emptyset$, the formula $F$ is not cohomologically $k$-consistent by
+\cref{thm:fixpoint}, and \cref{thm:stabilise}(2) gives $\Dop_k^{D+1}(\Loc_k(F))=\emptyset$.
 \end{proof}
 
 \begin{proposition}[ranges of the parameters]\label{prop:ranges}
@@ -757,12 +796,13 @@ every unsatisfiable instance at width $k$, and on which the number of rounds nee
 unsatisfiable instances is unbounded? By \cite[Theorem~8]{oconghaile2022cohomology}, for every
 template with a ring representation there is a $k$ for which the algorithm decides its constraint
 satisfaction problem.
-\item For fixed $k$, \cref{thm:main} gives a number of rounds linear in the number $n$ of
-variables, and if some round is empty, then so is the round whose index is the number of partial
-assignments on at most $k$ variables. Can the number of rounds grow faster than linearly in $n$, as the propagation depth of
-$k$-consistency \cite{berkholz2014propagation} and the iteration number of $k$-dimensional
-Weisfeiler--Leman refinement \cite{grohe2025iteration} do?
-% Lean: rounds_bound (P0003/Operator.lean)
+\item For fixed $k\ge4$, \cref{thm:main} gives formulas $F_{t,G}$ with $n$ variables on which $t$ rounds are needed and
+$tN^2\le2^{22}n$, while by \cref{thm:stabilise,cor:stabilise} on every CNF formula with $n$ variables some round is
+empty only if round $D+1$ is empty, where $D=\sum_{j<k}\binom nj$, and $D\le kn^{k-1}$ if $n\ge1$. Can the number of rounds grow faster than linearly in $n$, as the propagation depth
+of $k$-consistency \cite{berkholz2014propagation} and the iteration number of $k$-dimensional
+Weisfeiler--Leman refinement \cite{grohe2025iteration} do? Is the bound of \cref{thm:stabilise}
+attained up to a constant factor for some fixed $k$?
+% Lean: thm_stabilise, cor_stabilise, cor_bounds_instances, sum_choose_le (P0003/Stabilisation.lean)
 \item The count survives definitions over $N/(1200k)$ variables and collapses with definitions
 over $\lceil N/(k-3)\rceil$ variables. Where between the two does the transition lie?
 \end{enumerate}
@@ -784,7 +824,9 @@ for all content.
 
 Each row lists the declarations that state the numbered result, and the files that contain them.
 A path such as \texttt{B0010/Main.lean} denotes the file \texttt{batches/B0010/B0010/Main.lean} of
-\cite{clarelab2026math} at commit \texttt{5858ebd9}, a path such as \texttt{P0003/Operator.lean}
+\cite{clarelab2026math} at commit \texttt{5858ebd9}, a path such as \texttt{B0046/Main.lean}
+denotes the file \texttt{batches/B0046/B0046/Main.lean} of \cite{clarelab2026math} at commit
+\texttt{94f32bac}, a path such as \texttt{P0003/Operator.lean}
 denotes the file \texttt{papers/P0003/lean/P0003/Operator.lean} of \cite{li2026math}, and the
 names omit their namespace prefixes.
 

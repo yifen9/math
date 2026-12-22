@@ -5,6 +5,7 @@ import P0003.Bezout
 import P0003.Instance
 import P0003.Deletion
 import P0003.Collapse
+import P0003.Stabilisation
 
 #print axioms P0003.thm_fixpoint
 #print axioms P0003.prop_operator
@@ -13,7 +14,6 @@ import P0003.Collapse
 #print axioms P0003.operator_reaches
 #print axioms P0003.cor_exact_operator
 #print axioms P0003.operator_downwardClosed
-#print axioms P0003.rounds_bound
 #print axioms P0003.twoCycle_two_le
 #print axioms P0003.tableHolds_congr
 #print axioms P0003.native_unsat
@@ -55,3 +55,25 @@ import P0003.Collapse
 #print axioms P0003.iterate_anti
 #print axioms P0003.iterate_mono
 #print axioms P0003.rounds_sub_iterate_rounds
+#print axioms P0003.localHom_eq_partialSolutions
+#print axioms P0003.consistencyClosure_eq_b0046
+#print axioms P0003.integerFilter_eq_b0046
+#print axioms P0003.cohomologicallyConsistent_iff_b0046
+#print axioms P0003.vanishes_iff_b0046
+#print axioms P0003.rounds_eq_b0046
+#print axioms P0003.operator_eq_b0046
+#print axioms P0003.restrict_eq_b0046
+#print axioms P0003.marginal_eq_b0046
+#print axioms P0003.compatible_iff_b0046
+#print axioms P0003.supported_iff_b0046
+#print axioms P0003.integerExtendable_iff_b0046
+#print axioms P0003.stable_of_filter_step
+#print axioms P0003.thm_stabilise
+#print axioms P0003.exists_rejectsWithin_iff
+#print axioms P0003.rejectsInExactly_le
+#print axioms P0003.greatestFixpoint_eq_iterate
+#print axioms P0003.conghaileOperator_iterate_stable
+#print axioms P0003.maximalRounds_stable
+#print axioms P0003.sum_choose_le
+#print axioms P0003.cor_stabilise
+#print axioms P0003.cor_bounds_instances

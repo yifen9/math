@@ -1,0 +1,285 @@
+For $n,k\in\N$ let $\mathcal N_k$ be the set of all $A\subseteq[n]$ with $|A|<k$, and let
+$D_{n,k}=\sum_{j<k}\binom nj$, which is the cardinality of $\mathcal N_k$ by \cref{lem:span-step}(4) below.
+This subsection shows that the rounds and the iterates of $\Dop_k$ stop changing after
+$D_{n,k}+1$ steps, a number that depends only on $n$ and $k$.
+
+\begin{theorem}[stabilisation after $D_{n,k}+1$ steps]\label{thm:stabilise}
+Let $F$ be an $n$-variable CNF, let $k\in\N$ and let $D=D_{n,k}$.
+\begin{enumerate}
+\item We have $\Rd_r(F,k)=\Rd_{D+1}(F,k)$ for every $r\ge D+1$, and $\Rd_{D+1}(F,k)$ is empty if
+and only if $F$ is not cohomologically $k$-consistent.
+\item We have $\Dop_k^r(\Loc_k(F))=\Dop_k^{D+1}(\Loc_k(F))$ for every $r\ge D+1$, and
+$\Dop_k^{D+1}(\Loc_k(F))$ is empty if and only if $F$ is not cohomologically $k$-consistent.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_stabilise, localHom_eq_partialSolutions, consistencyClosure_eq_b0046, integerFilter_eq_b0046, cohomologicallyConsistent_iff_b0046, vanishes_iff_b0046, rounds_eq_b0046, operator_eq_b0046 (P0003/Stabilisation.lean), SynchronousRoundsStabilise, OperatorIteratesStabilise (B0046/Statements/Main.lean:87,101), R0102, R0103 (B0046/Verify.lean:10,13), synchronous_rounds_stabilise, operator_iterates_stabilise, rounds_stable, rounds_sub_partialSolutions, rounds_consistent, sub_rounds, operator_sub, operator_fix, operator_iterate_sub_partialSolutions, sub_operator_iterate, consistent_of_operator_fix (B0046/Main.lean:39,86,30,14,19,23,49,52,59,66,78), closure_sub, closure_greatest, closure_consistent, integerExtendable_mono (B0046/Closure.lean:14,18,22,31), mem_of_integerExtendable, exists_extension_of_integerExtendable (B0046/Weighting.lean:118,126)
+
+For all finite constraint satisfaction problems, Abramsky states a bound of $|A|^k|B|^k$, in the
+notation of \cite{abramsky2022notes}, on the number of rounds
+\cite[Sections~9 and~17]{abramsky2022notes} and the same bound on the number of iterations
+\cite[Section~17]{abramsky2022notes}.
+
+\begin{corollary}\label{cor:stabilise}
+Let $F$ be an $n$-variable CNF, let $k\in\N$ and let $D=D_{n,k}$.
+\begin{enumerate}
+\item Some round $\Rd_r(F,k)$ is empty if and only if $\Rd_{D+1}(F,k)$ is empty.
+\item If $t\ge1$, $\Rd_{t-1}(F,k)\neq\emptyset$ and $\Rd_t(F,k)=\emptyset$, then $t\le D+1$.
+\item We have $S^*(F,k)=\Dop_k^{D+1}(\Loc_k(F))$, and
+$\mathrm{O}_k^r(\Loc_k(F))=\mathrm{O}_k^{D+1}(\Loc_k(F))$ for every $r\ge D+1$.
+\item If $k\le n$, then $\Rd^{=}_r(F,k)=\Rd^{=}_{D+1}(F,k)$ for every $r\ge D+1$.
+\item If $n\ge1$, then $D\le kn^{k-1}$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_stabilise, exists_rejectsWithin_iff, rejectsInExactly_le, greatestFixpoint_eq_iterate, conghaileOperator_iterate_stable, maximalRounds_stable, sum_choose_le (P0003/Stabilisation.lean)
+
+The proof of \cref{thm:stabilise} assigns to every family a vector space of dimension at most
+$D_{n,k}$, and the dimension decreases at every step after which the sequence still changes. As in
+\cref{sec:tools}, a weighting $r$ is \emph{$k$-compatible} if $\mrg WU(r_W)=r_U$ whenever
+$U\subseteq W\subseteq[n]$ and $|W|\le k$, and by \cref{lem:compatible}(2) a pair
+$(C,s)$ is $k$-integer-extendable in $S$ if and only if some $k$-compatible weighting $r$ supported
+in $S$ has $r_C=\Iv{\cdot=s}$. For $U\subseteq[n]$ let $\mathbf 1_U\in\{0,1\}^U$ be the constant
+assignment $1$, and for $u\in\{0,1\}^U$ and $i\in U$ let $u^{(i)}\in\{0,1\}^U$ agree with $u$ except
+at $i$, where $u^{(i)}(i)=1-u(i)$. The \emph{moment vector} of a weighting $r$ is
+$\theta_k(r)\in\Z^{\mathcal N_k}$ with $\theta_k(r)_A=r_A(\mathbf 1_A)$ for $A\in \mathcal N_k$, and for a family $S$
+we let
+\[
+  \Lambda_k(S)=\{\theta_k(r): r \text{ is $k$-compatible and supported in } S\}\subseteq\Z^{\mathcal N_k}
+\]
+and let $V_k(S)$ be the $\mathbb Q$-linear span of $\Lambda_k(S)$ in $\mathbb Q^{\mathcal N_k}$.
+
+\begin{lemma}[low levels are determined by moments]\label{lem:low-moments}
+Let $k\in\N$.
+\begin{enumerate}
+\item For $U\subseteq[n]$, $f\colon\{0,1\}^U\to\Z$, $i\in U$ and $u\in\{0,1\}^U$ we have
+$\mrg{U}{U\setminus\{i\}}(f)(\res u{U\setminus\{i\}})=f(u)+f(u^{(i)})$.
+\item Let $U\subseteq[n]$, $c\in\Z$, $f\colon\{0,1\}^U\to\Z$ and $u_0\in\{0,1\}^U$. If $c$ divides
+$f(u_0)$ and divides $f(u)+f(u^{(i)})$ for all $i\in U$ and $u\in\{0,1\}^U$, then $c$ divides $f(u)$
+for every $u\in\{0,1\}^U$.
+\item If $r$ is $k$-compatible, $|U|\le k$, $i\in U$ and $u\in\{0,1\}^U$, then
+$r_U(u)+r_U(u^{(i)})=r_{U\setminus\{i\}}(\res u{U\setminus\{i\}})$.
+\item If $r$ is $k$-compatible, $c\in\Z$ and $c$ divides $\theta_k(r)_A$ for every $A\in \mathcal N_k$, then
+$c$ divides $r_U(u)$ for every $U\subseteq[n]$ with $|U|<k$ and every $u\in\{0,1\}^U$.
+\item If $r$ and $r'$ are $k$-compatible and $\theta_k(r)=\theta_k(r')$, then $r_U=r'_U$ for every
+$U\subseteq[n]$ with $|U|<k$.
+\end{enumerate}
+\end{lemma}
+% Lean: marginal_eq_b0046, restrict_eq_b0046, compatible_iff_b0046 (P0003/Stabilisation.lean), marginal_erase, dvd_of_flipAt, flipAt, flipAt_flipAt, restrict_flipAt, eq_or_eq_flipAt (B0046/Parity.lean:56,109,12,18,26,35), add_flipAt_eq, dvd_of_moment, eq_of_moment_eq, moment (B0046/Lattice.lean:18,23,38,12), Compatible, Compatible.sub (B0046/Weighting.lean:15,99)
+\begin{proof}
+(1) An assignment $w\in\{0,1\}^U$ with $\res w{U\setminus\{i\}}=\res u{U\setminus\{i\}}$ agrees
+with $u$ outside $i$, so $w=u$ or $w=u^{(i)}$. Both have this restriction, and they differ at $i$.
+Hence the sum defining the marginal at $\res u{U\setminus\{i\}}$ has exactly the two terms $f(u)$
+and $f(u^{(i)})$.
+
+(2) We show that $c$ divides $f(u)$ by induction on the number $d$ of $y\in U$ with $u(y)\ne u_0(y)$.
+For $d=0$ we have $u=u_0$. If $u$ differs from $u_0$ at $d+1$ elements, choose such an element $i$.
+Then $u^{(i)}$ differs from $u_0$ at $d$ elements, so $c$ divides $f(u^{(i)})$, and as $c$ divides
+$f(u)+f(u^{(i)})$, it divides $f(u)$.
+
+(3) As $|U|\le k$, compatibility gives $r_{U\setminus\{i\}}=\mrg{U}{U\setminus\{i\}}(r_U)$, and
+(1) evaluates the right-hand side at $\res u{U\setminus\{i\}}$.
+
+(4) We argue by strong induction on $m=|U|<k$. We apply (2) to $f=r_U$ with $u_0=\mathbf 1_U$.
+Here $c$ divides $r_U(\mathbf 1_U)=\theta_k(r)_U$. For $i\in U$ and $u\in\{0,1\}^U$, (3) gives
+$r_U(u)+r_U(u^{(i)})=r_{U\setminus\{i\}}(\res u{U\setminus\{i\}})$, and $c$ divides this by the
+induction hypothesis, since $|U\setminus\{i\}|=m-1<m$.
+
+(5) The weighting $r-r'$ is $k$-compatible by \cref{lem:compatible}(3), and all its moments
+$\theta_k(r-r')_A=\theta_k(r)_A-\theta_k(r')_A$ are $0$, so they are divisible by $0$. By (4) with
+$c=0$, the integer $0$ divides $r_U(u)-r'_U(u)$ for $|U|<k$, that is, $r_U(u)=r'_U(u)$.
+\end{proof}
+
+For $U\subseteq[n]$ let $\chi_U\colon\{0,1\}^U\to\Z$ be the parity function
+$\chi_U(u)=\prod_{y\in U}\varepsilon_y(u)$, where $\varepsilon_y(u)=1$ if $u(y)=1$ and
+$\varepsilon_y(u)=-1$ if $u(y)=0$.
+
+\begin{lemma}[saturation]\label{lem:saturated}
+Let $k\in\N$ and let $S$ be a family on $[n]$.
+\begin{enumerate}
+\item For $U\subseteq[n]$ we have $\chi_U(u^{(i)})=-\chi_U(u)$ for all $i\in U$ and
+$u\in\{0,1\}^U$, we have $\chi_U(\mathbf 1_U)=1$, and $\mrg UV(\chi_U)=0$ for every $V\subsetneq U$.
+\item If $c\in\Z$, $c\ne0$, $y\in\Z^{\mathcal N_k}$ and $cy\in\Lambda_k(S)$, then $y\in\Lambda_k(S)$.
+\end{enumerate}
+\end{lemma}
+% Lean: marginal_eq_b0046, restrict_eq_b0046, compatible_iff_b0046, supported_iff_b0046 (P0003/Stabilisation.lean), parity_flipAt, parity_top, marginal_parity, parity (B0046/Parity.lean:74,87,90,15), mem_momentSet_of_smul, momentSet, card_lt_of_ssubset (B0046/Lattice.lean:53,15,49), Supported, marginal_self, marginal_sub, marginal_const_mul (B0046/Weighting.lean:18,36,44,49)
+\begin{proof}
+(1) Flipping $u$ at $i$ changes the sign of the factor $\varepsilon_i$ and leaves the other factors
+unchanged, and all factors of $\chi_U(\mathbf 1_U)$ are $1$. Let $V\subsetneq U$, choose
+$y\in U\setminus V$ and let $v\in\{0,1\}^V$. The map $u\mapsto u^{(y)}$ is an involution of
+$\{0,1\}^U$ that preserves the restriction to $V$, as $y\notin V$, and changes the sign of
+$\chi_U$. Hence the sum $\sigma=\mrg UV(\chi_U)(v)$ of $\chi_U(u)$ over all $u$ with
+$\res uV=v$ satisfies $\sigma=-\sigma$, so $\sigma=0$.
+
+(2) Take a $k$-compatible weighting $r$ supported in $S$ with $\theta_k(r)=cy$, that is,
+$r_A(\mathbf 1_A)=cy_A$ for $A\in \mathcal N_k$. By \cref{lem:low-moments}(4), $c$ divides $r_U(u)$ whenever
+$|U|<k$. Call $U$ \emph{full} if $|U|=k$ and $S(U,t)$ for every $t\in\{0,1\}^U$. Define a weighting
+$z$ by $z_U=0$ if $|U|>k$, by $z_U(u)=r_U(u)-r_U(\mathbf 1_U)\chi_U(u)$ if $U$ is full, and by
+$z_U=r_U$ otherwise.
+
+If $|U|=k$, $i\in U$ and $u\in\{0,1\}^U$, then $c$ divides $r_U(u)+r_U(u^{(i)})$, because this
+equals $r_{U\setminus\{i\}}(\res u{U\setminus\{i\}})$ by \cref{lem:low-moments}(3) and
+$|U\setminus\{i\}|=k-1<k$.
+
+Next, $c$ divides $z_U(u)$ for all $U$ and $u$. For $|U|<k$ this holds as $z_U=r_U$, and for
+$|U|>k$ as $z_U=0$. Let $|U|=k$. If $U$ is full, then
+$z_U(\mathbf 1_U)=r_U(\mathbf 1_U)-r_U(\mathbf 1_U)=0$ by~(1), and
+$z_U(u)+z_U(u^{(i)})=r_U(u)+r_U(u^{(i)})$ because the parity terms cancel by~(1), so
+\cref{lem:low-moments}(2) with $u_0=\mathbf 1_U$ applies. If $U$ is not full, there is $t_0$ with
+$(U,t_0)\notin S$, so $r_U(t_0)=0$ as $r$ is supported in $S$, and \cref{lem:low-moments}(2) with
+$u_0=t_0$ applies to $z_U=r_U$.
+
+The weighting $z$ is $k$-compatible. Let $U\subseteq W$ with $|W|\le k$. For $U=W$ the marginal is
+the identity. Otherwise $|U|<|W|\le k$, so $z_U=r_U$. If $W$ is full, then
+$\mrg WU(z_W)=\mrg WU(r_W)-r_W(\mathbf 1_W)\mrg WU(\chi_W)=r_U$ by linearity of marginals,
+compatibility of $r$ and~(1). Otherwise $z_W=r_W$ and $\mrg WU(r_W)=r_U$.
+
+Let $r'_U(u)=z_U(u)/c$, an integer, so that $z=cr'$. Then $r'$ is $k$-compatible, since
+$c\,\mrg WU(r'_W)=\mrg WU(z_W)=z_U=c\,r'_U$ for $U\subseteq W$ with $|W|\le k$, and $c\ne0$. It is
+supported in $S$. Indeed, if $r'_U(t)\ne0$ then $z_U(t)\ne0$, so $|U|\le k$. If $U$ is full, then
+$S(U,t)$ by the definition of full, and otherwise $z_U=r_U$ and $S(U,t)$ as $r$ is supported in $S$.
+Finally, for $A\in \mathcal N_k$ we have $z_A=r_A$, so $r'_A(\mathbf 1_A)=cy_A/c=y_A$. Hence
+$y=\theta_k(r')\in\Lambda_k(S)$.
+\end{proof}
+
+\begin{lemma}[lifting witnesses]\label{lem:moment-lift}
+Let $k\in\N$, let $S$ and $T$ be families on $[n]$ with $\Lambda_k(S)\subseteq\Lambda_k(T)$, and
+let $C\subseteq[n]$ and $s\in\{0,1\}^C$ with $T(C,s)$. If $(C,s)$ is $k$-integer-extendable in $S$,
+then it is $k$-integer-extendable in $T$.
+\end{lemma}
+% Lean: compatible_iff_b0046, supported_iff_b0046, integerExtendable_iff_b0046 (P0003/Stabilisation.lean), integerExtendable_lift (B0046/Lattice.lean:156), integerExtendable_iff (B0046/Weighting.lean:85)
+\begin{proof}
+Let $r$ be a $k$-compatible weighting supported in $S$ with $r_C=\Iv{\cdot=s}$. As
+$\theta_k(r)\in\Lambda_k(S)\subseteq\Lambda_k(T)$, there is a $k$-compatible weighting $r'$
+supported in $T$ with $\theta_k(r')=\theta_k(r)$, and $r'_U=r_U$ for all $U$ with $|U|<k$ by
+\cref{lem:low-moments}(5). Let $r''_C=r_C=\Iv{\cdot=s}$ and $r''_U=r'_U$ for $U\ne C$. The weighting
+$r''$ is supported in $T$, because $r'$ is, and $r''_C$ is nonzero only at $s$, where $T(C,s)$. It is $k$-compatible:
+let $U\subseteq W$ with $|W|\le k$. If $U=W$, the marginal is the identity. If $W=C\ne U$, then
+$|U|<k$ and $\mrg CU(r''_C)=\mrg CU(r_C)=r_U=r'_U=r''_U$. If $U=C\ne W$, then $|C|<k$ and
+$\mrg WC(r''_W)=\mrg WC(r'_W)=r'_C=r_C=r''_C$. In the remaining case $r''_U=r'_U$ and
+$r''_W=r'_W$. As $r''_C=\Iv{\cdot=s}$, the pair $(C,s)$ is $k$-integer-extendable in $T$.
+\end{proof}
+
+\begin{lemma}[rank and stabilisation]\label{lem:span-step}
+Let $k\in\N$ and $D=D_{n,k}$.
+\begin{enumerate}
+\item For every family $S$, the set $\Lambda_k(S)$ is closed under addition and under
+multiplication by integers.
+\item For every family $S$ and every $v\in V_k(S)$ there are $c\in\Z$ with $c\neq0$ and
+$y\in\Lambda_k(S)$ with $cv=y$.
+\item If $S\subseteq S'$ are families and $\Lambda_k(S')\not\subseteq\Lambda_k(S)$, then
+$V_k(S)\subsetneq V_k(S')$.
+\item The set $\mathcal N_k$ has $D$ elements, and $\dim_{\mathbb Q}V_k(S)\le D$ for every family $S$.
+\item Let $\Phi$ map families on $[n]$ to families on $[n]$ such that $\Phi(T)\subseteq\Ifil_k(T)$
+for every $T$, and $\Phi(\Phi(T))=\Phi(T)$ for every $T$ such that every member of $\Phi(T)$ is
+$k$-integer-extendable in $\Phi(T)$. If $S_0,S_1,\dots$ are families with $S_{r+1}=\Phi(S_r)$ for
+every $r$, then $S_r=S_{D+1}$ for every $r\ge D+1$.
+\end{enumerate}
+\end{lemma}
+% Lean: stable_of_filter_step, integerFilter_eq_b0046, integerExtendable_iff_b0046, compatible_iff_b0046, supported_iff_b0046 (P0003/Stabilisation.lean), add_mem_momentSet, smul_mem_momentSet, exists_smul_of_mem_momentSpan, momentSpan_lt, card_finset_card_lt, finrank_momentSpan_le, stable_of_step, momentSpan (B0046/Rank.lean:16,26,37,65,76,91,95,34)
+\begin{proof}
+(1) Sums and integer multiples of $k$-compatible weightings are $k$-compatible
+(\cref{lem:compatible}(3)). If $r$ and $r'$ are supported in $S$, so are $r+r'$ and $cr$, since a
+nonzero value of $r_U+r'_U$ at $t$ needs a nonzero value of $r_U$ or of $r'_U$ at $t$. The moment
+vector is additive and homogeneous.
+
+(2) We argue by induction over the span. A generator $y\in\Lambda_k(S)$ is handled by $c=1$. For
+$v=0$ take $c=1$ and $y=0$, the moment vector of the zero weighting, which is $k$-compatible and
+supported in every family. If $cv=y$ and $c'v'=y'$ with $c,c'\ne0$, then
+$cc'(v+v')=c'y+cy'\in\Lambda_k(S)$ by~(1). If $cv=y$ and $q\in\mathbb Q$ has numerator $a$ and
+denominator $b\ge1$, then $cb\ne0$ and $cb(qv)=a(cv)=ay\in\Lambda_k(S)$ by~(1).
+
+(3) Every weighting supported in $S$ is supported in $S'$, so $\Lambda_k(S)\subseteq\Lambda_k(S')$
+and $V_k(S)\subseteq V_k(S')$. Suppose $V_k(S)=V_k(S')$ and let $y\in\Lambda_k(S')$. Then $y$ lies in
+$V_k(S)$, so by~(2) there are $c\ne0$ and $y'\in\Lambda_k(S)$ with $cy=y'$, and $y\in\Lambda_k(S)$
+by \cref{lem:saturated}(2). This contradicts $\Lambda_k(S')\not\subseteq\Lambda_k(S)$.
+
+(4) For $j<k$ the sets $A\subseteq[n]$ with $|A|=j$ are $\binom nj$ in number, and every $A\in \mathcal N_k$
+has $|A|=j$ for exactly one $j<k$. So $|\mathcal N_k|=D$, and $V_k(S)$ is a subspace of $\mathbb Q^{\mathcal N_k}$,
+which has dimension $D$.
+
+(5) Write $d_r=\dim_{\mathbb Q}V_k(S_r)$. As $\Ifil_k(T)\subseteq T$, we have
+$S_{r+1}\subseteq\Ifil_k(S_r)\subseteq S_r$ for every $r$.
+
+We claim that $S_{r+2}\ne S_{r+1}$ implies $d_{r+1}<d_r$. By~(3), applied to
+$S_{r+1}\subseteq S_r$, it suffices to show $\Lambda_k(S_r)\not\subseteq\Lambda_k(S_{r+1})$,
+since a strictly smaller subspace has strictly smaller dimension. Suppose
+$\Lambda_k(S_r)\subseteq\Lambda_k(S_{r+1})$. Every member $(U,s)$ of $S_{r+1}=\Phi(S_r)$ lies in
+$\Ifil_k(S_r)$, so it is $k$-integer-extendable in $S_r$, and by \cref{lem:moment-lift} it is
+$k$-integer-extendable in $S_{r+1}=\Phi(S_r)$. The hypothesis on $\Phi$ with $T=S_r$ gives
+$S_{r+2}=\Phi(\Phi(S_r))=\Phi(S_r)=S_{r+1}$, a contradiction.
+
+Next, some $r_0\le D+1$ has $S_{r_0+1}=S_{r_0}$. Otherwise we show $d_m+m\le d_0$ for all
+$m\le D+1$ by induction on $m$. This is clear for $m=0$, and if it holds for $m<D+1$, then
+$S_{m+2}\ne S_{m+1}$ as $m+1\le D+1$, so $d_{m+1}<d_m$ by the claim and $d_{m+1}+m+1\le d_0$. For
+$m=D+1$ this gives $d_0\ge D+1$, contradicting~(4).
+
+Finally, by induction on $r\ge r_0$ we have $S_r=S_{r_0}$, because
+$S_{r+1}=\Phi(S_r)=\Phi(S_{r_0})=S_{r_0+1}=S_{r_0}$. For $r\ge D+1\ge r_0$ this gives
+$S_r=S_{r_0}=S_{D+1}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:stabilise}]
+Write $D=D_{n,k}$.
+
+(1) Let $\Phi(T)=\Cl_k(\Ifil_k(T))$, so that $\Rd_{r+1}=\Phi(\Rd_r)$ for every $r$. By
+\cref{lem:closure}, $\Phi(T)\subseteq\Ifil_k(T)$. Suppose every member of $\Phi(T)$ is
+$k$-integer-extendable in $\Phi(T)$. Then $\Phi(T)\subseteq\Ifil_k(\Phi(T))$, and $\Phi(T)$ is
+$k$-consistent, so $\Phi(T)\subseteq\Cl_k(\Ifil_k(\Phi(T)))=\Phi(\Phi(T))$ by \cref{lem:closure},
+while $\Phi(\Phi(T))\subseteq\Ifil_k(\Phi(T))\subseteq\Phi(T)$. So $\Phi$ satisfies the hypotheses of
+\cref{lem:span-step}(5), and $\Rd_r=\Rd_{D+1}$ for every $r\ge D+1$.
+
+If $F$ is cohomologically $k$-consistent, witnessed by $T$, then the constant sequence $A_r=T$
+satisfies the hypotheses of \cref{lem:survives}, so $\emptyset\ne T\subseteq\Rd_{D+1}$. Conversely,
+suppose $\Rd_{D+1}\neq\emptyset$. The family $\Rd_{D+1}$ is $k$-consistent and contained in
+$\Loc_k(F)$ by \cref{lem:rounds-basic}, and
+$\Rd_{D+1}=\Rd_{D+2}\subseteq\Ifil_k(\Rd_{D+1})$ by the first part, so every member of $\Rd_{D+1}$
+is $k$-integer-extendable in $\Rd_{D+1}$. Hence $\Rd_{D+1}$ witnesses that $F$ is cohomologically
+$k$-consistent.
+
+(2) Let $\Phi=\Dop_k$. By condition~(ii), $\Dop_k(T)\subseteq\Ifil_k(T)$. Suppose every member of
+$\Dop_k(T)$ is $k$-integer-extendable in $\Dop_k(T)$. Clearly
+$\Dop_k(\Dop_k(T))\subseteq\Dop_k(T)$. Conversely let $(C,s)\in\Dop_k(T)$. It is
+$k$-integer-extendable in $\Dop_k(T)$, which is condition~(ii) in $\Dop_k(T)$. For condition~(i),
+let $|C|<k$ and $x\in[n]$, and put $W=C\cup\{x\}$, so $|W|\le k$. Let $\rho$ be a $k$-compatible
+weighting supported in $\Dop_k(T)$ with $\rho_C=\Iv{\cdot=s}$. Then $\mrg WC(\rho_W)(s)=\rho_C(s)=1$, so
+some $w\in\{0,1\}^W$ with $\res wC=s$ has $\rho_W(w)\ne0$, and $(W,w)\in\Dop_k(T)$. Hence
+$(C,s)\in\Dop_k(\Dop_k(T))$. By \cref{lem:span-step}(5) with $S_r=\Dop_k^r(\Loc_k(F))$, we get
+$\Dop_k^r(\Loc_k(F))=\Dop_k^{D+1}(\Loc_k(F))$ for every $r\ge D+1$.
+
+Let $T$ witness that $F$ is cohomologically $k$-consistent. We show $T\subseteq\Dop_k^r(\Loc_k(F))$
+by induction on $r$. For $r=0$ this is $T\subseteq\Loc_k(F)$. If $T\subseteq\Dop_k^r(\Loc_k(F))$ and
+$(C,s)\in T$, then $(C,s)$ lies in $\Dop_k^r(\Loc_k(F))$, it is $k$-integer-extendable there by
+monotonicity (\cref{lem:rounds-basic}), and condition~(i) there follows from the $k$-forth property
+of $T$. So $(C,s)\in\Dop_k^{r+1}(\Loc_k(F))$. In particular
+$\emptyset\ne T\subseteq\Dop_k^{D+1}(\Loc_k(F))$.
+
+Conversely, suppose $T=\Dop_k^{D+1}(\Loc_k(F))$ is nonempty. By the first part,
+$\Dop_k(T)=\Dop_k^{D+2}(\Loc_k(F))=T$, and $T\subseteq\Loc_k(F)$, as the iterates decrease. Every
+member of $T=\Dop_k(T)$ is $k$-integer-extendable in $T$ and satisfies condition~(i) in $T$, so $T$
+has the $k$-forth property. It is closed under restriction: let $(W,t)\in T$ and $U\subseteq W$. Then
+$|W|\le k$, as $T\subseteq\Loc_k(F)$, and for a $k$-compatible weighting $\rho$ supported in $T$ with
+$\rho_W=\Iv{\cdot=t}$ we get $\rho_U(\res tU)=\mrg WU(\rho_W)(\res tU)=1$, so $(U,\res tU)\in T$. Hence $T$
+witnesses that $F$ is cohomologically $k$-consistent.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:stabilise}]
+Write $D=D_{n,k}$.
+(1) By \cref{thm:fixpoint}, some round is empty if and only if $F$ is not cohomologically
+$k$-consistent, which by \cref{thm:stabilise}(1) holds if and only if $\Rd_{D+1}$ is empty.
+
+(2) Suppose $t>D+1$. Then $t-1\ge D+1$, so $\Rd_t=\Rd_{D+1}=\Rd_{t-1}$ by \cref{thm:stabilise}(1),
+which contradicts $\Rd_{t-1}\ne\emptyset=\Rd_t$.
+
+(3) The family $S^*(F,k)$ is the intersection of all $\Dop_k^m(\Loc_k(F))$, so it is contained in
+$\Dop_k^{D+1}(\Loc_k(F))$. Conversely, $\Dop_k^{D+1}(\Loc_k(F))$ is contained in
+$\Dop_k^m(\Loc_k(F))$ for $m\le D+1$, as the iterates decrease, and equal to it for $m\ge D+1$ by
+\cref{thm:stabilise}(2). Every iterate $\Dop_k^m(\Loc_k(F))$ is contained in $\Loc_k(F)$, so its
+members have at most $k$ variables, and \cref{prop:conghaile}(2) and induction on $m$ give
+$\mathrm{O}_k^m(\Loc_k(F))=\Dop_k^m(\Loc_k(F))$ for every $m$. So the second statement follows from
+\cref{thm:stabilise}(2).
+
+(4) By \cref{prop:maximal}(3), $\Rd^{=}_m(F,k)=\Rd_m(F,k)$ for every $m$, and
+\cref{thm:stabilise}(1) applies.
+
+(5) For $j<k$ we have $\binom nj\le n^j\le n^{k-1}$, as $n\ge1$. Summing over the $k$ values of $j$
+gives $D\le kn^{k-1}$.
+\end{proof}

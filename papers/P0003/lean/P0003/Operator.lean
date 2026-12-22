@@ -317,24 +317,6 @@ theorem cor_exact_operator {k t N : ℕ} (hk : 4 ≤ k) (ht : 2 ≤ t) (hN : 120
     fun m G' hd => operator_reaches (lowerBound G (by omega) hN hG (by omega) G' hd)
       ((cor_exact hk ht hN G hG).1 m G')⟩
 
-theorem rounds_bound (F : CNF n) (k : ℕ) (h : ∃ r, RejectsWithin F k r) :
-    RejectsWithin F k (sectionSet (localHom F k)).card ∧
-      RejectsWithin F k
-        (sectionSet fun (U : Finset (Fin n)) (_ : Partial U) => U.card ≤ k).card := by
-  obtain ⟨r, hr⟩ := h
-  obtain ⟨m, hm, hsub⟩ := exists_stable_le (rounds F k) (rounds_antitone F k)
-  have hm' : RejectsWithin F k m := fun U s hs => not_consistent_of_rejects hr
-    ⟨rounds F k m, rounds_sub_localHom F k m, ⟨U, s, hs⟩, rounds_consistent F k m,
-      fun V w hw => by
-        have h1 := hsub V w hw
-        rw [rounds_succ] at h1
-        exact (closure_sub k _ V w h1).2⟩
-  have hL : RejectsWithin F k (sectionSet (localHom F k)).card := fun U s hs => hm' U s
-    (rounds_anti F k
-      (hm.trans (Finset.card_le_card (sectionSet_mono (rounds_sub_localHom F k 0)))) U s hs)
-  exact ⟨hL, fun U s hs => hL U s (rounds_anti F k
-    (Finset.card_le_card (sectionSet_mono fun _ _ hw => hw.1)) U s hs)⟩
-
 def maximalIntegerFilter (k : ℕ) (S : Family n) : Family n :=
   fun U s => S U s ∧ (U.card = k → IntegerExtendable k S U s)
 

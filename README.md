@@ -19,7 +19,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0004](papers/P0004) A degree threshold for refuting random CNFs with products of low-degree polynomials
   - Formalisation: [papers/P0004/lean](papers/P0004/lean), which imports batch B0014 of [clareLab/math](https://github.com/clareLab/math)
 - [P0003](papers/P0003) A round hierarchy for cohomological k-consistency
-  - Formalisation: [papers/P0003/lean](papers/P0003/lean), which imports batch B0010 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0003/lean](papers/P0003/lean), which imports batches B0010 and B0046 of [clareLab/math](https://github.com/clareLab/math)
 - [P0002](papers/P0002) Time-space trade-offs for resolution and k-DNF resolution
   - Formalisation: [papers/P0002/lean](papers/P0002/lean), which imports batches B0005, B0006 and B0009 of [clareLab/math](https://github.com/clareLab/math)
 - [P0001](papers/P0001) QBF with few existential variables at bounded alternation

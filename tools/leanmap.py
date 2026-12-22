@@ -32,7 +32,7 @@ def parse(comment):
             files.append(f)
     bare = re.sub(r"\([^()]*\)", " ", comment)
     names = []
-    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_.'\u2080-\u2089\u03b1-\u03c9]*", bare):
+    for tok in re.findall(r"[A-Za-z_\u0391-\u03a9\u03b1-\u03c9\u2113][A-Za-z0-9_.'\u2080-\u2089\u0391-\u03a9\u03b1-\u03c9\u2113]*", bare):
         tok = tok.rstrip(".")
         if tok.lower() in STOP or not tok:
             continue
@@ -43,15 +43,17 @@ def parse(comment):
 
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "varepsilon", "ι": "iota",
          "κ": "kappa", "λ": "lambda", "μ": "mu", "π": "pi", "ρ": "rho", "σ": "sigma", "τ": "tau",
-         "φ": "varphi", "ψ": "psi", "ω": "omega"}
+         "φ": "varphi", "ψ": "psi", "ω": "omega", "ζ": "zeta", "η": "eta", "θ": "theta", "ν": "nu",
+         "ξ": "xi", "υ": "upsilon", "χ": "chi", "ℓ": "ell", "Γ": "Gamma", "Δ": "Delta", "Θ": "Theta",
+         "Λ": "Lambda", "Π": "Pi", "Σ": "Sigma", "Φ": "Phi", "Ψ": "Psi", "Ω": "Omega"}
 
 
 def fmt(name):
-    if not re.search("[\u2080-\u2089\u03b1-\u03c9]", name):
+    if not re.search("[\u2080-\u2089\u0391-\u03a9\u03b1-\u03c9\u2113]", name):
         return r"\path{%s}" % name
     out = name.replace("_", r"\_")
     out = re.sub("[\u2080-\u2089]", lambda m: r"\textsubscript{%d}" % (ord(m.group(0)) - 0x2080), out)
-    out = re.sub("[\u03b1-\u03c9]", lambda m: r"$\%s$" % GREEK.get(m.group(0), "ast"), out)
+    out = re.sub("[\u0391-\u03a9\u03b1-\u03c9\u2113]", lambda m: r"$\%s$" % GREEK.get(m.group(0), "ast"), out)
     return r"\texttt{%s}" % out
 
 
