@@ -1,0 +1,835 @@
+This section proves \cref{cor:hierarchy}. \Cref{sec:const-space} gives syntactic $\Res{k+1}$
+refutations of $\Peb_G[\oplus_B]$ with blocks of size $k+1$ in constant formula space and linear
+length, for all graphs of in-degree at most $2$ that admit a rank function. \Cref{sec:runs,sec:gt}
+prove a lower bound on the black-white pebbling price of the graphs of Gilbert and Tarjan
+\cite{gilbert1978variations}, built from an arbitrary $\nu$-family of superconcentrators with $\nu\ge172$, following the
+presentation of their method in \cite[Sections~3, 5 and~7]{nordstromwine}. \Cref{sec:quadratic}
+builds the graphs from superconcentrators of quadratic size and proves \cref{cor:hierarchy}.
+Throughout, $\langle\cdot,\cdot\rangle$ is the pairing of \cref{def:ladder}, and $\Nlt n=\{j\in\N:j<n\}$.
+
+\subsection{Constant-space refutations in \texorpdfstring{$\Res{k+1}$}{R(k+1)}}\label{sec:const-space}
+
+Ben-Sasson and Nordstr\"om state that $\Res{k+1}$ refutes the formulas of their space hierarchy in
+constant formula space and linear length \cite[Theorem~2.5]{bensasson2011understanding}. The
+refutation below keeps one formula $\Lambda_S$, which lists for a set $S$ of vertices the full terms
+on the blocks $B(v)$, $v\in S$, of even parity, and it sweeps the vertices in order of decreasing
+rank, replacing $S$ by $(S\setminus\{v\})\cup\pred(v)$.
+
+In \cref{def:derivable,lem:derivable,lem:distribute,lem:cut-terms,lem:parity-build} fix a CNF
+formula $Q$ and $K,s\in\N$, and let $\Bt(l)$ be as in \cref{def:built} for the axioms of $Q$, the
+syntactic $\Res{K}$ rule, width $K$ and formula space $s$. Recall $T\vee A=\{T\}\cup A$ and
+$\neg T=\{\{\neglit\ell\}:\ell\in T\}$ for a term $T$ and a formula $A$ (\cref{def:Rk}). For a
+literal $y$ we write $y\vee A=\{\{y\}\}\cup A$ and $y\wedge A=\{t\cup\{y\}:t\in A\}$.
+
+\begin{definition}[derivable formulas]\label{def:derivable}
+Let $w,c\in\N$. A formula $X$ is \emph{$(w,c)$-derivable} if $H\cup\{X\}\in\Bt(l+c)$ for every
+$l\in\N$ and every configuration $H\in\Bt(l)$ with $|H|+w\le s$.
+\end{definition}
+% Lean: Derivable (P0002/Parity.lean)
+
+\begin{lemma}\label{lem:derivable}
+The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Let $H\in\Bt(l)$ with $|H|+1\le s$, and let $X$ be a formula whose terms have width at most $K$
+such that $X=\dnf A$ for some $A\in Q$ or $X$ is a syntactic $\Res{K}$ inference from $H$. Then
+$H\cup\{X\}\in\Bt(l+1)$.
+\item Every term of every formula of a configuration in $\Bt(l)$ has width at most $K$.
+\item If $X$ is $(w,c)$-derivable, $w\le w'$ and $c\le c'$, then $X$ is $(w',c')$-derivable.
+\item If $A\in Q$ and every term of $\dnf A$ has width at most $K$, then $\dnf A$ is
+$(1,1)$-derivable.
+\end{enumerate}
+\end{lemma}
+% Lean: Built.extend, Built.narrow, Derivable.mono, derivable_of_mem (P0002/Parity.lean)
+\begin{proof}
+(b) holds because the last configuration of a derivation is admissible. (a) is \cref{lem:built}(3)
+with $E=\{X\}$, as $H\cup\{X\}$ has at most $|H|+1\le s$ formulas, all of whose terms have width at
+most $K$ by (b). (c) If $|H|+w'\le s$ then $|H|+w\le s$, and $\Bt(l+c)\subseteq\Bt(l+c')$ by
+\cref{lem:built}(1). (d) follows from (a).
+\end{proof}
+
+\begin{definition}[parity formulas]\label{def:parity-formula}
+For finite $b,T\subseteq\N$ let $m_b(T)=\{(i,[i\in T]):i\in b\}$, the full term on $b$ whose positive
+literals are those on $T\cap b$. For $p\in\{0,1\}$ let
+$\Pf_p(b)=\{m_b(T):T\subseteq b,\ [|T|\text{ is odd}]=p\}$.
+\end{definition}
+% Lean: minterm, parityDNF (P0002/Parity.lean)
+
+Thus $\Pf_0(B(v))$ consists of the full terms on $B(v)$ with an even number of positive literals, and
+$\Pf_1(B(v))$ of those with an odd number.
+
+\begin{lemma}\label{lem:parity-formula}
+Let $b,T\subseteq\N$ be finite and $p\in\{0,1\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $\{\neglit\ell:\ell\in m_b(T)\}=\chi(b,T)$, so $\neg m_b(T)=\dnf{\chi(b,T)}$.
+\item If $i\notin b$, then $\Pf_p(b\cup\{i\})=(\neg x_i\wedge\Pf_p(b))\cup(x_i\wedge\Pf_{1-p}(b))$.
+\item $\Pf_p(\{i\})=\{\{(i,p)\}\}$ for every $i\in\N$.
+\item Every term of $\Pf_p(b)$ has width at most $|b|$, and $|\Pf_p(b)|\le2^{|b|}$.
+\end{enumerate}
+\end{lemma}
+% Lean: minterm_image_opposite, minterm_insert, parityDNF_insert, parityDNF_singleton, card_le_of_mem_parityDNF, card_parityDNF_le (P0002/Parity.lean)
+\begin{proof}
+(a) Both sides are $\{(i,1-[i\in T]):i\in b\}$ (\cref{def:encoding}). (b) Split the sets
+$T\subseteq b\cup\{i\}$ according to whether $i\in T$. In both cases
+$m_{b\cup\{i\}}(T)=m_b(T\setminus\{i\})\cup\{(i,[i\in T])\}$, and the parity of $|T|$ is that of
+$|T\setminus\{i\}|$ if $i\notin T$ and the opposite one if $i\in T$. (c) is (b) with $b=\emptyset$,
+since $\Pf_0(\emptyset)=\{\emptyset\}$ and $\Pf_1(\emptyset)=\emptyset$. (d) $|m_b(T)|\le|b|$, and
+$b$ has $2^{|b|}$ subsets.
+\end{proof}
+
+\begin{lemma}[distributing a literal]\label{lem:distribute}
+Let $y$ be a literal and let $W,N,R$ be formulas with $R\subseteq N$ and $|t\cup\{y\}|\le K$ for all
+$t\in W$. If $H\cup\{W\cup N\}\in\Bt(l)$, $y\vee R\in H$ and $|H|+3\le s$, then
+$H\cup\{(y\wedge W)\cup N\}\in\Bt(l+2|W|)$.
+\end{lemma}
+% Lean: Built.distribute (P0002/Parity.lean)
+\begin{proof}
+Induction on $W$. For $W=\emptyset$ there is nothing to do. Let $W=W'\cup\{a\}$ with $a\notin W'$.
+Since $W\cup N=W'\cup(N\cup\{a\})$ and $R\subseteq N\cup\{a\}$, the induction hypothesis gives
+$H\cup\{a\vee M\}\in\Bt(l+2|W'|)$ with $M=(y\wedge W')\cup N$. Infer $y\vee M$ from $y\vee R\in H$ by
+weakening, as $R\subseteq M$; the term $\{y\}$ has width at most $K$ by \cref{lem:derivable}(b).
+Then $\wedge$-introduction infers $(a\cup\{y\})\vee M=(y\wedge W)\cup N$ from $a\vee M$ and
+$y\vee M$. Both inferences cost one each by \cref{lem:derivable}(a), which applies as $|H|+3\le s$, and
+erasing $a\vee M$ and $y\vee M$ (\cref{lem:built}(2)) leaves
+$H\cup\{(y\wedge W)\cup N\}$ at cost $l+2|W'|+2=l+2|W|$.
+\end{proof}
+
+\begin{lemma}[cutting terms]\label{lem:cut-terms}
+Let $W,N,C$ be formulas with $C\subseteq N$. If $H\cup\{W\cup N\}\in\Bt(l)$, the formula
+$\neg a\cup C$ is $(w,c)$-derivable for every $a\in W$, and $|H|+w+3\le s$, then
+$H\cup\{N\}\in\Bt(l+|W|(c+1))$.
+\end{lemma}
+% Lean: Built.cut_terms (P0002/Parity.lean)
+\begin{proof}
+Induction on $W$. For $W=W'\cup\{a\}$ with $a\notin W'$, the induction hypothesis applied to
+$N\cup\{a\}\supseteq C$ gives $H\cup\{a\vee N\}\in\Bt(l+|W'|(c+1))$. As $|H\cup\{a\vee N\}|+w\le s$,
+the formula $\neg a\cup C$ can be added at cost $c$. The cut on $a$ between $a\vee N$ and
+$\neg a\cup C$ infers $N\cup C=N$ at cost $1$ by \cref{lem:derivable}(a), as $|H|+3\le s$. Erasing
+$a\vee N$ and $\neg a\cup C$ leaves $H\cup\{N\}$ at cost $l+|W|(c+1)$.
+\end{proof}
+
+\begin{lemma}[parity build]\label{lem:parity-build}
+For all $n,w,c\in\N$ there are $w',c'\in\N$ such that for every CNF formula $Q$, all $K,s\in\N$,
+every finite $b\subseteq\N$ with $|b|=n+1\le K$, every $p\in\{0,1\}$ and every formula $C$ whose
+terms have width at most $K$ the following holds. If $\neg\sigma\cup C$ is $(w,c)$-derivable for
+every $\sigma\in\Pf_{1-p}(b)$, then $\Pf_p(b)\cup C$ is $(w',c')$-derivable.
+\end{lemma}
+% Lean: exists_derivable_parityDNF, asDNF_insert_union (P0002/Parity.lean)
+\begin{proof}
+Induction on $n$. For $n=0$ we have $b=\{i\}$, and by \cref{lem:parity-formula}(c) the only
+$\sigma\in\Pf_{1-p}(b)$ is $\{(i,1-p)\}$, with $\neg\sigma\cup C=\{\{(i,p)\}\}\cup C=\Pf_p(b)\cup C$.
+Take $w'=w$ and $c'=c$.
+
+For the step let $(w_1,c_1)$ be given by the induction hypothesis for $n$, and put
+$w'=w_1+w+5$ and $c'=2c_1+2^{n+1}(c+5)+2$. Write $b=b_0\cup\{i\}$ with $i\notin b_0$ and
+$|b_0|=n+1$, and $\Pf_q=\Pf_q(b_0)$ for $q\in\{0,1\}$. By \cref{lem:parity-formula}(b), $\sigma\cup\{x_i\}\in\Pf_{1-p}(b)$ for
+$\sigma\in\Pf_p$ and $\sigma\cup\{\neg x_i\}\in\Pf_{1-p}(b)$ for $\sigma\in\Pf_{1-p}$. Since
+$\neg(\sigma\cup\{y\})\cup C=\neg\sigma\cup(\neglit y\vee C)$, the hypothesis says that
+\[
+\neg\sigma\cup(\neg x_i\vee C)\ \ (\sigma\in\Pf_p)\qquad\text{and}\qquad
+\neg\sigma\cup(x_i\vee C)\ \ (\sigma\in\Pf_{1-p})
+\]
+are $(w,c)$-derivable. Let $H\in\Bt(l)$ with $|H|+w'\le s$. The following steps add formulas to $H$ and
+erase them again, and the conditions on $|H|$ in the lemmas they use hold as $|H|+w'\le s$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item The induction hypothesis for $b_0$, parity $1-p$ and the formula $\neg x_i\vee C$ adds
+$L_1=\neg x_i\vee\Pf_{1-p}\cup C$ at cost $c_1$, and for parity $p$ and $x_i\vee C$ it adds
+$L_2=x_i\vee\Pf_p\cup C$ at cost $c_1$.
+\item Weaken $L_1$ to $\Pf_{1-p}\cup N$ with $N=\neg x_i\vee\Pf_p\cup C$ and erase $L_1$. Since
+$L_2=x_i\vee R$ with $R=\Pf_p\cup C\subseteq N$, \cref{lem:distribute} gives
+$Z=(x_i\wedge\Pf_{1-p})\cup N$ at cost at most $2\cdot2^{n+1}$ (\cref{lem:parity-formula}(d)).
+\item The cut on the term $\{x_i\}$ between $L_2$ and
+$Z=\neg\{x_i\}\cup\bigl((x_i\wedge\Pf_{1-p})\cup\Pf_p\cup C\bigr)$ infers
+$Y=\Pf_p\cup(x_i\wedge\Pf_{1-p})\cup C$. Erase $L_2$.
+\item Now $Z=\Pf_p\cup N'$ with $N'=(x_i\wedge\Pf_{1-p})\cup(\neg x_i\vee C)$, and $\neg x_i\vee C\subseteq N'$.
+\Cref{lem:cut-terms}, applied to $H\cup\{Y\}$ with the derivable formulas
+$\neg\sigma\cup(\neg x_i\vee C)$ for $\sigma\in\Pf_p$, replaces $Z$ by
+$X=\neg x_i\vee(x_i\wedge\Pf_{1-p})\cup C$ at cost at most $2^{n+1}(c+1)$.
+\item Since $Y=\Pf_p\cup R'$ and $X=\neg x_i\vee R'$ with $R'=(x_i\wedge\Pf_{1-p})\cup C$,
+\cref{lem:distribute} gives $(\neg x_i\wedge\Pf_p)\cup(x_i\wedge\Pf_{1-p})\cup C$ at cost at most
+$2\cdot2^{n+1}$, and this is $\Pf_p(b)\cup C$ by \cref{lem:parity-formula}(b). Erase $X$.
+\end{enumerate}
+All terms have width at most $|b|\le K$ or are terms of $C$, and the total cost is at most
+$2c_1+2+2^{n+1}(c+1)+4\cdot2^{n+1}=c'$.
+\end{proof}
+
+\begin{lemma}[axioms of the substituted formula]\label{lem:xor-axiom}
+The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Let $F$ be a CNF formula, let $B$ be a block map that is disjoint on $\Vars(F)$, let $A\in F$,
+and let $f$ map $\N$ to finite subsets of $\N$ such that, for every literal $(i,c)\in A$,
+$f(i)\subseteq B(i)$, and $|f(i)|$ is odd if and only if $c=0$. Then
+$\bigcup_{i\in\Vars(A)}\chi(B(i),f(i))\in F[\oplus_B]$.
+\item Let $G=(V,z,\pred)$ be a graph. Then $V\subseteq\Vars(\Peb_G)$, and
+$\Vars(A_v)=\{v\}\cup\pred(v)$ for every $v\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: mem_xorSubstitute, mem_blocks_formula, image_fst_axiomAt (P0002/ConstantSpace.lean)
+\begin{proof}
+(a) Let $T=\bigcup_{i\in\Vars(A)}f(i)\subseteq V_A$. Since $B$ is disjoint on $\Vars(A)$, we have
+$T\cap B(i)=f(i)$ for $i\in\Vars(A)$. So $\oplus_B$ reads the variable $i$ of a literal $(i,c)\in A$
+under $\mathbf 1_T$ as $[|f(i)|\text{ is odd}]=1-c$, and $\mathbf 1_T$ falsifies $A$ under $\oplus_B$.
+Hence $\chi(V_A,T)\in A[\oplus_B]$ (\cref{def:encoding}), and
+$\chi(V_A,T)=\bigcup_{i\in\Vars(A)}\chi(B(i),T\cap B(i))=\bigcup_{i\in\Vars(A)}\chi(B(i),f(i))$.
+(b) $A_v$ contains $x_v$ and the literals $\neg x_u$, $u\in\pred(v)$ (\cref{def:pebbling}).
+\end{proof}
+
+For a block map $B$ and a finite $S\subseteq\N$ let $\Lambda_S=\bigcup_{x\in S}\Pf_0(B(x))$, so that
+$\Lambda_\emptyset=\bot$.
+
+\begin{lemma}[several blocks]\label{lem:parity-blocks}
+For all $k,m,w,c\in\N$ there are $w',c'\in\N$ such that for every CNF formula $Q$, every $s$, every
+block map $B$, every finite $P\subseteq\N$ with $|P|\le m$ and $|B(u)|=k+1$ for $u\in P$, and every
+formula $C$ whose terms have width at most $k+1$, the following holds for derivability with respect
+to $Q$, $K=k+1$ and $s$. If the formula $\bigcup_{u\in P}\dnf{\chi(B(u),f(u))}\cup C$ is
+$(w,c)$-derivable for every map $f$ from $\N$ to finite subsets of $\N$ with $f(u)\subseteq B(u)$ and
+$|f(u)|$ odd for all $u\in P$, then $\Lambda_P\cup C$ is $(w',c')$-derivable.
+\end{lemma}
+% Lean: exists_derivable_biUnion_parityDNF (P0002/ConstantSpace.lean)
+\begin{proof}
+Induction on $m$. For $m=0$ we have $P=\emptyset$, and the hypothesis for any $f$ says that $C$ is
+$(w,c)$-derivable. For the step let $(w_1,c_1)$ be given for $m$, let $(w_2,c_2)$ be given by
+\cref{lem:parity-build} for $n=k$ and $(w_1,c_1)$, and put $w'=w_1+w_2$ and $c'=c_1+c_2$. If
+$|P|\le m$ the claim follows from the induction hypothesis and \cref{lem:derivable}(c). Otherwise
+$P=P_0\cup\{u\}$ with $u\notin P_0$ and $|P_0|=m$. Let $\sigma=m_{B(u)}(T)\in\Pf_1(B(u))$, so
+$|T|$ is odd and $\neg\sigma=\dnf{\chi(B(u),T)}$ (\cref{lem:parity-formula}(a)). The induction
+hypothesis for $P_0$ and the formula $\dnf{\chi(B(u),T)}\cup C$, whose terms have width at most
+$k+1$, applies: for $f$ odd on $P_0$, the map $f'$ that agrees with $f$ except $f'(u)=T$ is odd on
+$P$, and the hypothesis for $f'$ is the required one. So $\neg\sigma\cup(\Lambda_{P_0}\cup C)$ is
+$(w_1,c_1)$-derivable for every $\sigma\in\Pf_1(B(u))$, and \cref{lem:parity-build} for $b=B(u)$,
+$p=0$ and the formula $\Lambda_{P_0}\cup C$ shows that $\Pf_0(B(u))\cup\Lambda_{P_0}\cup C
+=\Lambda_P\cup C$ is $(w_2,c_2)$-derivable.
+\end{proof}
+
+\begin{lemma}[one vertex]\label{lem:vertex-step}
+For every $k\in\N$ there are $w,c\in\N$ such that the following holds for every $s$, every graph
+$G=(V,z,\pred)$, every block map $B$ that is disjoint on $J=\Vars(\Peb_G)$ with $|B(i)|=k+1$ for
+$i\in J$, every configuration $H$, every $l\in\N$, every $v\in\N$ and every $S$ with $v\in S\subseteq
+V$, $|\pred(v)|\le2$ and $|H|+w\le s$, where $\Bt(l)$ refers to the axioms of $\Peb_G[\oplus_B]$,
+the syntactic $\Res{k+1}$ rule, width $k+1$ and formula space $s$. If $H\cup\{\Lambda_S\}\in\Bt(l)$,
+then $H\cup\{\Lambda_{(S\setminus\{v\})\cup\pred(v)}\}\in\Bt(l+c)$.
+\end{lemma}
+% Lean: exists_built_biUnion_erase_union_parents (P0002/ConstantSpace.lean)
+\begin{proof}
+Let $(w_0,c_0)$ be given by \cref{lem:parity-blocks} for $k$, $m=2$ and $w=c=1$, and put $w=w_0+3$
+and $c=1+2^{k+1}(c_0+1)$. Every $x\in V$ lies in $J$ by \cref{lem:xor-axiom}(b), so $|B(x)|=k+1$.
+
+First, for $\tau=m_{B(v)}(T)\in\Pf_0(B(v))$ the formula $\neg\tau\cup\Lambda_{\pred(v)}$ is
+$(w_0,c_0)$-derivable. Indeed $\neg\tau=\dnf{\chi(B(v),T)}$ with $|T|$ even, and we apply
+\cref{lem:parity-blocks} with $P=\pred(v)\subseteq V$ and $C=\neg\tau$. For $f$ odd on $\pred(v)$ let
+$f'$ agree with $f$ except $f'(v)=T$, which changes no value on $\pred(v)$ as $v\notin\pred(v)$. The
+literals of $A_v$ are $(v,1)$, with $|f'(v)|$ even, and $(u,0)$ for $u\in\pred(v)$, with $|f'(u)|$
+odd, so by \cref{lem:xor-axiom} the clause
+$\bigcup_{u\in\pred(v)}\chi(B(u),f(u))\cup\chi(B(v),T)$ belongs to $\Peb_G[\oplus_B]$, and its
+formula $\bigcup_{u\in\pred(v)}\dnf{\chi(B(u),f(u))}\cup\neg\tau$ is $(1,1)$-derivable by
+\cref{lem:derivable}(d).
+
+Now let $H\cup\{\Lambda_S\}\in\Bt(l)$. Since $\Lambda_S=\Pf_0(B(v))\cup\Lambda_{S\setminus\{v\}}$,
+weakening infers $\Pf_0(B(v))\cup N$ with $N=\Lambda_{S\setminus\{v\}}\cup\Lambda_{\pred(v)}$, and we
+erase $\Lambda_S$. \Cref{lem:cut-terms} with $W=\Pf_0(B(v))$ and $C=\Lambda_{\pred(v)}\subseteq N$
+gives $H\cup\{N\}\in\Bt(l+1+|W|(c_0+1))$, and $|W|\le2^{k+1}$ by \cref{lem:parity-formula}(d). Finally
+$N=\Lambda_{(S\setminus\{v\})\cup\pred(v)}$.
+\end{proof}
+
+\begin{lemma}[sweep]\label{lem:sweep}
+Let $Q$ be a CNF formula, $K,s,c\in\N$, $H$ a configuration, $G=(V,z,\pred)$ a graph,
+$E$ a map from $\N$ to formulas and $\mathrm{rank}\colon\N\to\N$ with
+$\mathrm{rank}(u)<\mathrm{rank}(v)$ for $v\in V$ and $u\in\pred(v)$, and write
+$E_S=\bigcup_{x\in S}E(x)$. Let $\Bt(l)$ refer to $Q$, the syntactic $\Res{K}$ rule, width $K$ and
+formula space $s$, and suppose that $H\cup\{E_S\}\in\Bt(l)$ implies
+$H\cup\{E_{(S\setminus\{v\})\cup\pred(v)}\}\in\Bt(l+c)$ for all $l$, $v$ and $S$ with $v\in
+S\subseteq V$. Then for every $U\subseteq V$ with $\pred(x)\subseteq U$ for all $x\in U$, every
+$S\subseteq U$ and every $l$, if $H\cup\{E_S\}\in\Bt(l)$ then $H\cup\{\bot\}\in\Bt(l+|U|c)$.
+\end{lemma}
+% Lean: built_insert_empty_of_biUnion (P0002/ConstantSpace.lean)
+\begin{proof}
+Induction on $U$, adding an element of largest rank: every finite set is obtained from $\emptyset$ by
+adding elements $a$ one at a time, each time with $\mathrm{rank}(x)\le\mathrm{rank}(a)$ for the
+elements $x$ already present. If $U=\emptyset$ then $S=\emptyset$ and $E_S=\bot$. Let $U=U'\cup\{a\}$ with
+$a\notin U'$ and $\mathrm{rank}(x)\le\mathrm{rank}(a)$ for $x\in U'$. Then $U'$ is closed under
+predecessors: a predecessor $y$ of $x\in U'$ lies in $U$ and has $\mathrm{rank}(y)<\mathrm{rank}(x)\le
+\mathrm{rank}(a)$, so $y\ne a$. If $a\in S$, the hypothesis gives
+$H\cup\{E_{S'}\}\in\Bt(l+c)$ with $S'=(S\setminus\{a\})\cup\pred(a)\subseteq U'$, since
+$a\notin\pred(a)$. The induction hypothesis gives cost $l+c+|U'|c=l+|U|c$. If $a\notin S$, then
+$S\subseteq U'$ and the induction hypothesis gives cost $l+|U'|c\le l+|U|c$.
+\end{proof}
+
+\begin{theorem}[constant-space refutations]\label{thm:constant-space}
+For every $k\in\N$ there are $S,L\in\N$ such that for every graph $G=(V,z,\pred)$, every block map
+$B$ and every map $\mathrm{rank}\colon\N\to\N$ the following holds. If $B$ is disjoint on
+$J=\Vars(\Peb_G)$ with $|B(i)|=k+1$ for $i\in J$, $|\pred(v)|\le2$ for all $v\in V$, and
+$\mathrm{rank}(u)<\mathrm{rank}(v)$ for all $v\in V$ and $u\in\pred(v)$, then $\Peb_G[\oplus_B]$ has
+a syntactic $\Res{k+1}$ refutation in formula space $S$ of length at most $L(|V|+1)$.
+\end{theorem}
+% Lean: exists_refutes_xorSubstitute_formula (P0002/ConstantSpace.lean)
+\begin{proof}
+Let $(w_0,c_0)$ be given by \cref{lem:parity-blocks} for $k$, $m=1$ and $w=c=1$, let $(w,c)$ be given
+by \cref{lem:vertex-step} for $k$, and put $S=w_0+w$ and $L=c_0+c$. Let $\Bt(l)$ refer to
+$\Peb_G[\oplus_B]$, the syntactic $\Res{k+1}$ rule, width $k+1$ and formula space $S$. For $f$ with
+$f(z)\subseteq B(z)$ and $|f(z)|$ odd, \cref{lem:xor-axiom}(a) applied to the clause $\{\neg x_z\}$
+shows $\chi(B(z),f(z))\in\Peb_G[\oplus_B]$, so $\dnf{\chi(B(z),f(z))}$ is $(1,1)$-derivable. By
+\cref{lem:parity-blocks} with $P=\{z\}$ and $C=\emptyset$, $\Lambda_{\{z\}}$ is $(w_0,c_0)$-derivable,
+and as $\emptyset\in\Bt(0)$ we get $\{\Lambda_{\{z\}}\}\in\Bt(c_0)$. \Cref{lem:vertex-step} with
+$H=\emptyset$ gives the hypothesis of \cref{lem:sweep} for $E(x)=\Pf_0(B(x))$, and \cref{lem:sweep}
+with $U=V$, which is closed under predecessors by \cref{def:pebbling}, and $\{z\}\subseteq V$ gives
+$\{\bot\}\in\Bt(c_0+|V|c)$. By \cref{lem:built}(4) there is a refutation of length at most
+$c_0+|V|c\le L(|V|+1)$.
+\end{proof}
+
+\subsection{Pebbling sequences and superconcentrators}\label{sec:runs}
+
+\begin{definition}[pebbling sequences]\label{def:peb-seq}
+Let $G=(V,z,\pred)$ be a graph and $s,T\in\N$. A \emph{pebbling sequence of $G$ of length $T$ with
+$s$ pebbles} is a sequence of pairs $c_t=(O_t,K_t)$ of finite subsets of $\N$, $t\in\N$, such that
+$K_t\subseteq O_t$ for $t\le T$ and $c_{t+1}$ arises from $c_t$ by one of the moves of
+\cref{def:pebbling} with $s$ pebbles for $t<T$. For a sequence $c$ of pairs, a number $v$ is
+\emph{pebbled during $[a,b]$} if $v\in O_t$ for some $t$ with $a\le t\le b$. For $u\colon\N\to\N$ and
+finite $I\subseteq\N$ let $\hit_{a,b}(u,I)$ be the set of $j\in I$ such that $u(j)$ is pebbled during
+$[a,b]$. For a map $\pi$ from $\N$ to finite subsets of $\N$ and a finite $X\subseteq\N$, a \emph{path
+from $x$ to $y$ avoiding $X$ for $\pi$} is a sequence $x=v_0,\dots,v_m=y$ with $m\ge0$,
+$v_{r-1}\in\pi(v_r)$ for $1\le r\le m$ and $v_r\notin X$ for $r\le m$.
+\end{definition}
+% Lean: IsPebbling, PebbledDuring, indicesPebbledDuring, Reach (P0002/Pebbling/Run.lean), Step (P0002/Corollaries.lean)
+
+For $u\colon\N\to\N$ and $n\in\N$ we write $u_{+n}$ for the map $j\mapsto u(n+j)$.
+
+\begin{lemma}\label{lem:hit}
+Let $c$ be a sequence of pairs of finite subsets of $\N$, $u\colon\N\to\N$ and $I\subseteq\N$ finite.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $a'\le a$ and $b\le b'$, then $\hit_{a,b}(u,I)\subseteq\hit_{a',b'}(u,I)$.
+\item If $b<a$, then $\hit_{a,b}(u,I)=\emptyset$.
+\item $\hit_{a,b}(u,I)\subseteq\hit_{a,m}(u,I)\cup\hit_{m+1,b}(u,I)$ for every $m\in\N$.
+\item $|\hit_{a,b}(u,\Nlt{2n})|=|\hit_{a,b}(u,\Nlt n)|+|\hit_{a,b}(u_{+n},\Nlt n)|$ for every $n\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: indicesPebbledDuring_subset, card_indicesPebbledDuring_le, indicesPebbledDuring_eq_empty, indicesPebbledDuring_subset_union (P0002/Pebbling/Run.lean), card_indicesPebbledDuring_range_add (P0002/Pebbling/GilbertTarjan.lean)
+\begin{proof}
+(a) to (c) are immediate from the definition, and (d) splits $\Nlt{2n}$ into $\Nlt n$ and
+$\{n+j:j<n\}$.
+\end{proof}
+
+\begin{lemma}\label{lem:peb-seq}
+Let $G=(V,z,\pred)$ be a graph.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $G$ has a complete pebbling with $s$ pebbles in $t$ moves, then $G$ has a pebbling sequence
+$c$ of length $t+1$ with $s$ pebbles such that $c_0=c_{t+1}=(\emptyset,\emptyset)$, $|O_r|\le s$ for
+$r\le t+1$, and $z\in O_r$ for some $r\le t+1$.
+\item For every pebbling sequence of $G$ of length $T$, every finite $R\subseteq\N$ and every $t<T$,
+$|O_{t+1}\cap R|\le|O_t\cap R|+1$ and $|O_t\cap R|\le|O_{t+1}\cap R|+1$.
+\end{enumerate}
+\end{lemma}
+% Lean: isPebbling_of_complete, Step.invariant, IsPebbling.card_inter, Step.card_inter (P0002/Pebbling/Run.lean)
+\begin{proof}
+(a) \Cref{lem:bwpeb-note} gives the moves, and $K_r\subseteq O_r$ and $|O_r|\le s$ follow by
+induction on $r$, as in \cref{lem:play-valid}. (b) Every move adds or removes one vertex.
+\end{proof}
+
+The following lemma is the path lemma of Gilbert and Tarjan in the form of
+\cite[Lemma~3.11]{nordstromwine}.
+
+\begin{lemma}[path lemma]\label{lem:path}
+Let $c$ be a pebbling sequence of a graph $G=(V,z,\pred)$ of length $T$ with $s$ pebbles, and let
+$b\le T$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $a\le t\le b$, $w\notin O_a$, $w\notin O_b$, $w\in O_t$ and $u\in\pred(w)$, then $u$ is
+pebbled during $[a,b]$.
+\item If there is a path from $x$ to $y$ avoiding $O_a\cup O_b$ for $\pred$ and $y$ is pebbled during
+$[a,b]$, then $x$ is pebbled during $[a,b]$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsPebbling.pebbledDuring_of_mem_parents, IsPebbling.pebbledDuring_of_reach, Step.parents_subset_of_notMem, Step.parents_subset_of_mem_black, exists_lt_not_succ, exists_ge_succ_not (P0002/Pebbling/Run.lean)
+\begin{proof}
+(a) Since $w\in O_t$ and $w\notin O_b$, there is $r$ with $t\le r<b$, $w\in O_r$ and $w\notin
+O_{r+1}$. If $w\notin K_r$, the move from $c_r$ to $c_{r+1}$ removes a white pebble from $w$, which
+requires $\pred(w)\subseteq O_r$. If $w\in K_r$, then, as $w\notin K_a\subseteq O_a$, there is $r'$
+with $a\le r'<r$, $w\notin K_{r'}$ and $w\in K_{r'+1}$. The move from $c_{r'}$ to $c_{r'+1}$ places a
+black pebble on $w$, which requires $\pred(w)\subseteq O_{r'}$. In both cases $u$ is pebbled at a time
+in $[a,b]$. (b) Induction on the length of the path, from its end, using (a) for each edge.
+\end{proof}
+
+\begin{lemma}[windows]\label{lem:windows}
+The following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Let $f\colon\N\to\N$ with $f(t+1)\le f(t)+1$ and $f(t)\le f(t+1)+1$ for $t<T$, and let
+$a\le u\le v\le b\le T$ and $L,m\in\N$ with $f(a)\le L$, $f(b)\le L$ and $m\le f(t)$ for $u\le t\le
+v$. Then there are $\sigma,\tau$ with $a\le\sigma\le u$, $v\le\tau\le b$, $f(\sigma)\le L$,
+$f(\tau)\le L$, $\min(m,L)\le f(t)$ for $\sigma\le t\le\tau$, and $\min(m,L+1)\le f(t)$ for
+$\sigma<t<\tau$.
+\item Let $f\colon\N\to\N$, let $c$ be a sequence of pairs of finite subsets of $\N$, let
+$u\colon\N\to\N$, $I\subseteq\N$ finite, and $a,b,m,L\in\N$ with $m>0$ and
+$2m\le|\hit_{a,b}(u,I)|$, and suppose that for all $\alpha\le\beta$ in $[a,b]$ with
+$m\le|\hit_{\alpha,\beta}(u,I)|$ there is $t\in[\alpha,\beta]$ with $f(t)<L$. Then there are
+$\sigma,\tau$ with $a\le\sigma\le\tau\le b$, $f(\sigma)<L$, $f(\tau)<L$ and
+$|\hit_{a,b}(u,I)|<|\hit_{\sigma,\tau}(u,I)|+2m$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_window_of_le, exists_window_card_lt (P0002/Pebbling/Run.lean)
+\begin{proof}
+(a) Let $\sigma$ be the largest $t\in[a,u]$ with $f(t)\le L$ and $\tau$ the least $t\ge v$ with
+$f(t)\le L$, so $\tau\le b$. Then $f(t)>L$ for $\sigma<t\le u$ and for $v\le t<\tau$, and $f(t)\ge
+m$ for $u\le t\le v$, which gives the bound for $\sigma<t<\tau$. At $t=\sigma$, either $\sigma=u$
+and $f(\sigma)\ge m$, or $\sigma<u$ and $f(\sigma)\ge f(\sigma+1)-1\ge L$. The case $t=\tau$ is
+symmetric.
+
+(b) Let $t_1$ be the least $t$ with $m\le|\hit_{a,t}(u,I)|$, so $a\le t_1\le b$ by
+\cref{lem:hit}(a,b), and let $t_2$ be the largest $t\le b$ with $m\le|\hit_{t,b}(u,I)|$, so
+$a\le t_2$. The hypothesis gives $\sigma\in[a,t_1]$ and $\tau\in[t_2,b]$ with $f(\sigma)<L$ and
+$f(\tau)<L$. By \cref{lem:hit}(c) and the choice of $t_1$, $|\hit_{a,b}(u,I)|\le
+|\hit_{\sigma,b}(u,I)|+m-1$, since $|\hit_{a,\sigma-1}(u,I)|<m$ if $\sigma>a$. Likewise
+$|\hit_{\sigma,b}(u,I)|\le|\hit_{\sigma,\tau}(u,I)|+m-1$. Then $\sigma\le\tau$, since otherwise
+$\hit_{\sigma,\tau}(u,I)=\emptyset$ and $|\hit_{a,b}(u,I)|\le2m-2$, and
+$|\hit_{a,b}(u,I)|\le|\hit_{\sigma,\tau}(u,I)|+2m-2$ gives the claim.
+\end{proof}
+
+Following \cite[Definition~5.1]{nordstromwine}, superconcentrators are defined by vertex-disjoint
+paths.
+
+\begin{definition}[superconcentrators and linkage]\label{def:superconcentrator}
+Let $\pi$ map $\N$ to finite subsets of $\N$, let $W\subseteq\N$ be finite, $x,y\colon\N\to\N$ and
+$n\in\N$. A \emph{path of length $\ell$ for $\pi$} is a map $p\colon\N\to\N$ with
+$p(r)\in\pi(p(r+1))$ for $r<\ell$. The tuple $(\pi,W,x,y,n)$ is a \emph{superconcentrator} if for
+all $I,J\subseteq\Nlt n$ with $|I|=|J|$ there are, for every $i\in I$, an index $f(i)\in J$ and a
+path $p_i$ of some length $\ell_i$ for $\pi$ with $p_i(0)=x(i)$, $p_i(\ell_i)=y(f(i))$ and
+$p_i(r)\in W$ for $r\le\ell_i$, such that $p_i(r)=p_{i'}(r')$ with $i,i'\in I$, $r\le\ell_i$ and
+$r'\le\ell_{i'}$ implies $i=i'$. For finite $I,J\subseteq\N$, we say that \emph{$x$ on $I$ is linked
+within $W$ to $y$ on $J$} (for $\pi$) if for every finite $X\subseteq\N$ and all $I'\subseteq I$ and
+$J'\subseteq J$ with $|X\cap W|<|I'|$ and $|X\cap W|<|J'|$ there are $i\in I'$, $j\in J'$ and a path
+from $x(i)$ to $y(j)$ avoiding $X$ for $\pi$.
+\end{definition}
+% Lean: IsPath, Superconcentrator, IsLinked (P0002/Pebbling/Superconcentrator.lean)
+
+\begin{lemma}[linkage]\label{lem:linked}
+Let $\pi$ map $\N$ to finite subsets of $\N$, $W\subseteq\N$ finite and $x,y\colon\N\to\N$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $(\pi,W,x,y,n)$ is a superconcentrator, then $x$ on $\Nlt n$ is linked within $W$ to $y$ on
+$\Nlt n$.
+\item If $(\pi,W,x,y,n)$ is a superconcentrator, $e\colon\N\to\N$ is injective on $W$, and
+$e(u)\in\pi'(e(v))$ for all $v\in W$ and $u\in\pi(v)$, then $(\pi',e(W),e\circ x,e\circ y,n)$ is a
+superconcentrator.
+\item If $x$ on $I$ is linked within $W$ to $y$ on $J$ and $W\subseteq W'$, then $x$ on $I$ is linked
+within $W'$ to $y$ on $J$.
+\item Let $x$ on $I$ be linked within $W$ to $y$ on $J$, and let $a,b\colon\N\to\N$ be injective on
+$I$ and on $J$ respectively, with $a(i)\in\pi(x(i))$ for $i\in I$, $y(j)\in\pi(b(j))$ for $j\in J$,
+and $a(I)\cap W=b(J)\cap W=\emptyset$. Then $a$ on $I$ is linked within $W\cup a(I)\cup b(J)$ to $b$
+on $J$.
+\end{enumerate}
+\end{lemma}
+% Lean: Superconcentrator.isLinked, IsPath.reach, Superconcentrator.map, IsLinked.mono, IsLinked.extend, card_filter_mem_le (P0002/Pebbling/Superconcentrator.lean)
+\begin{proof}
+(a) Let $X$, $I'$ and $J'$ be as in \cref{def:superconcentrator}. Choose $I''\subseteq I'$ and
+$J''\subseteq J'$ with $|I''|=|J''|=|X\cap W|+1$, and disjoint paths $p_i$ for $i\in I''$ as in the
+definition. If some $p_i$ has no vertex in $X$, it is a path from $x(i)$ to $y(f(i))$ avoiding $X$,
+with $f(i)\in J''$. Otherwise choose for every $i\in I''$ a vertex of $p_i$ in $X$. These vertices lie
+in $X\cap W$ and are distinct, so $|I''|\le|X\cap W|$, a contradiction. (b) Map the paths by $e$;
+they stay disjoint as $e$ is injective on $W$. (c) $|X\cap W|\le|X\cap W'|$. (d) Let $X$, $I'$, $J'$
+be given with $|X\cap W^*|<|I'|$ and $|X\cap W^*|<|J'|$, where $W^*=W\cup a(I)\cup b(J)$, and let
+$I''=\{i\in I':a(i)\notin X\}$ and $J''=\{j\in J':b(j)\notin X\}$. As $a$ is injective,
+$|I'\setminus I''|\le|X\cap a(I)|$, and $|X\cap W|+|X\cap a(I)|\le|X\cap W^*|$ as $a(I)\cap
+W=\emptyset$, so $|X\cap W|<|I''|$, and likewise $|X\cap W|<|J''|$. The linkage gives $i\in I''$,
+$j\in J''$ and a path from $x(i)$ to $y(j)$ avoiding $X$, and adding $a(i)$ in front and $b(j)$ at
+the end gives a path from $a(i)$ to $b(j)$ avoiding $X$.
+\end{proof}
+
+\begin{definition}[edge matchings and heavy windows]\label{def:heavy}
+Let $G=(V,z,\pred)$ be a graph, $R\subseteq\N$ finite and $n\in\N$. Maps $u,w\colon\N\to\N$ form an
+\emph{edge matching $(u,w)$ of size $n$ in $R$} if $u(j)\in\pred(w(j))$ for $j<n$, $u$ and $w$ are
+injective on $\Nlt n$, $u(\Nlt n)\cap w(\Nlt n)=\emptyset$, and $u(\Nlt n)\cup w(\Nlt n)\subseteq R$.
+Let $c$ be a sequence of pairs $(O_t,K_t)$, $x,y\colon\N\to\N$ and $M\in\N$. An interval $[a,b]$ is
+\emph{$(R,x,n,M)$-heavy} if $M\le|O_t\cap R|$ for $a\le t\le b$ and
+$160M\le|\hit_{a,b}(x,\Nlt n)|$. We write $\HW_c(T,R,x,y,n,M)$ if for all $a\le b\le T$ with
+$|O_a\cap R|\le3M$, $|O_b\cap R|\le3M$ and $80M\le|\hit_{a,b}(y,\Nlt n)|$ there is an
+$(R,x,n,M)$-heavy interval $[a',b']$ with $a\le a'\le b'\le b$.
+\end{definition}
+% Lean: IsEdgeMatching, IsHeavyWindow, HasHeavyWindow (P0002/Pebbling/GilbertTarjan.lean)
+
+In the application $R$ is the vertex set of a copy of a subgraph, $x$ lists its sources and $y$ its
+sinks. Part (a) of the following lemma is a form of the bound of \cite[Lemma~5.4]{nordstromwine} on the sources
+pebbled during an interval in which more sinks are pebbled than there are pebbles at its two ends.
+
+\begin{lemma}[pebbles through a linkage]\label{lem:blba}
+Let $c$ be a pebbling sequence of a graph $G=(V,z,\pred)$ of length $T$ with $s$ pebbles, and let
+$b\le T$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $x$ on $I$ is linked within $W$ to $y$ on $J$ for $\pred$, $|O_a\cap W|\le p$, $|O_b\cap
+W|\le q$ and $p+q<|\hit_{a,b}(y,J)|$, then $|I|\le|\hit_{a,b}(x,I)|+p+q$.
+\item Let $u,w\colon\N\to\N$ be injective on a finite $I\subseteq\N$, with $u(i)\in\pred(w(i))$ for
+$i\in I$, $u(I)\cap w(I)=\emptyset$ and $u(I)\cup w(I)\subseteq R$. Then
+$|\hit_{a,b}(w,I)|\le|\hit_{a,b}(u,I)|+|O_a\cap R|+|O_b\cap R|$.
+\item If $(u,w)$ is an edge matching of size $n$ in $R$, then
+$|\hit_{a,b}(w,\Nlt n)|\le|\hit_{a,b}(u,\Nlt n)|+|O_a\cap R|+|O_b\cap R|$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsPebbling.card_le_of_isLinked, IsPebbling.card_le_of_mem_parents, card_union_inter_le (P0002/Pebbling/Superconcentrator.lean), IsPebbling.card_le_of_isEdgeMatching (P0002/Pebbling/GilbertTarjan.lean)
+\begin{proof}
+(a) Let $X=O_a\cup O_b$, so $|X\cap W|\le p+q$, and let $I_0$ be the set of $i\in I$ for which $x(i)$
+is not pebbled during $[a,b]$. If $|I_0|>p+q$, the linkage with $I'=I_0$ and $J'=\hit_{a,b}(y,J)$
+gives $i\in I_0$, $j\in J'$ and a path from $x(i)$ to $y(j)$ avoiding $X$. As $y(j)$ is pebbled
+during $[a,b]$, so is $x(i)$ by \cref{lem:path}(b), a contradiction. Hence $|I|\le
+|\hit_{a,b}(x,I)|+|I_0|\le|\hit_{a,b}(x,I)|+p+q$. (b) Let $i\in\hit_{a,b}(w,I)$. If neither $u(i)$
+nor $w(i)$ lies in $O_a\cup O_b$, then $u(i),w(i)$ is a path avoiding $O_a\cup O_b$, and
+$i\in\hit_{a,b}(u,I)$ by \cref{lem:path}(b). The other indices number at most
+$|(O_a\cup O_b)\cap u(I)|+|(O_a\cup O_b)\cap w(I)|\le|(O_a\cup O_b)\cap R|\le|O_a\cap R|+|O_b\cap
+R|$, by injectivity and as $u(I)$ and $w(I)$ are disjoint subsets of $R$. (c) is (b) with
+$I=\Nlt n$.
+\end{proof}
+
+\Cref{lem:special,lem:gt-induction,lem:gt-base} follow the main lemma of Gilbert and Tarjan as
+presented in \cite[Lemma~7.4, Proposition~7.5 and Lemmas~7.6 to~7.9]{nordstromwine}, with
+different constants. In these three lemmas let $c$ be a pebbling sequence of a graph $G=(V,z,\pred)$ of length $T$
+with $s$ pebbles, let $R\subseteq\N$ be finite, and write $f(t)=|O_t\cap R|$, so that $f$ changes by
+at most one per step by \cref{lem:peb-seq}(b). Linkages are for $\pred$.
+
+\begin{lemma}[special cases]\label{lem:special}
+Let $n,M\in\N$ with $172M\le n$, and let $x,x_1\colon\N\to\N$ be such that $x$ on $\Nlt n$ and $x_{+n}$
+on $\Nlt n$ are both linked within $R$ to $x_1$ on $\Nlt n$. Let $a\le u\le v\le b\le T$ with
+$f(a)\le6M$, $f(b)\le6M$ and $3M\le f(t)$ for $u\le t\le v$. In each of the following cases there
+is an $(R,x,2n,2M)$-heavy interval $[a',b']$ with $a\le a'\le b'\le b$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $12M<|\hit_{u,v}(x_1,\Nlt n)|$.
+\item $(y_1,x_2)$ and $(x_1,y_1)$ are edge matchings of size $n$ in $R$ for some maps $y_1,x_2$, and
+$36M<|\hit_{u,v}(x_2,\Nlt n)|$.
+\item $M>0$, and for some maps $y_1,x_2,y,y_2$ the pairs $(y_1,x_2)$, $(x_1,y_1)$ and $(x_2,y_2)$
+are edge matchings of size $n$ in $R$, $y_2$ on $\Nlt n$ is linked within $R$ to $y$ on $\Nlt n$ and
+to $y_{+n}$ on $\Nlt n$, and $24M<|\hit_{u,v}(y,\Nlt{2n})|$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_heavy_window_of_isLinked, exists_heavy_window_of_isEdgeMatching, exists_heavy_window_of_card_sinks (P0002/Pebbling/GilbertTarjan.lean)
+\begin{proof}
+In each case \cref{lem:windows}(a) with $L=6M$ and $m=3M$ gives $\sigma,\tau$ with
+$a\le\sigma\le u\le v\le\tau\le b$, $f(\sigma)\le6M$, $f(\tau)\le6M$ and $f(t)\ge3M$ for
+$\sigma\le t\le\tau$, and $\hit_{u,v}\subseteq\hit_{\sigma,\tau}$ by \cref{lem:hit}(a).
+
+(a) As $12M<|\hit_{\sigma,\tau}(x_1,\Nlt n)|$, \cref{lem:blba}(a) with $p=q=6M$ applied to both
+linkages gives $n\le|\hit_{\sigma,\tau}(x,\Nlt n)|+12M$ and $n\le|\hit_{\sigma,\tau}(x_{+n},\Nlt
+n)|+12M$. By \cref{lem:hit}(d), $|\hit_{\sigma,\tau}(x,\Nlt{2n})|\ge2n-24M\ge320M$, and $f(t)\ge3M\ge2M$
+on $[\sigma,\tau]$. So $[\sigma,\tau]$ is $(R,x,2n,2M)$-heavy.
+
+(b) \Cref{lem:blba}(c) for the two edge matchings gives $|\hit_{\sigma,\tau}(x_2,\Nlt n)|\le
+|\hit_{\sigma,\tau}(y_1,\Nlt n)|+12M\le|\hit_{\sigma,\tau}(x_1,\Nlt n)|+24M$, so
+$12M<|\hit_{\sigma,\tau}(x_1,\Nlt n)|$, and (a) applies with $[\sigma,\tau]$ in place of $[u,v]$.
+
+(c) As $24M<|\hit_{\sigma,\tau}(y,\Nlt{2n})|$, \cref{lem:hit}(d) shows that $y$ or $y_{+n}$ has more than
+$12M$ indices in $\hit_{\sigma,\tau}(\cdot,\Nlt n)$, and \cref{lem:blba}(a) with $p=q=6M$ applied to the
+corresponding linkage gives $n\le|\hit_{\sigma,\tau}(y_2,\Nlt n)|+12M$. With \cref{lem:blba}(c) for
+$(x_2,y_2)$ we get $|\hit_{\sigma,\tau}(x_2,\Nlt n)|\ge n-24M\ge148M>36M$, as $M>0$, and (b) applies
+with $[\sigma,\tau]$ in place of $[u,v]$.
+\end{proof}
+
+\begin{lemma}[induction step]\label{lem:gt-induction}
+Let $R_1,R_2\subseteq R$ be disjoint, let $n,M\in\N$ with $M>0$ and $172M\le n$, and let
+$x,y,x_1,y_1,x_2,y_2\colon\N\to\N$ be such that $x$ on $\Nlt n$ and $x_{+n}$ on $\Nlt n$ are linked
+within $R$ to $x_1$ on $\Nlt n$, $y_2$ on $\Nlt n$ is linked within $R$ to $y$ on $\Nlt n$ and to
+$y_{+n}$ on $\Nlt n$, and $(y_1,x_2)$, $(x_1,y_1)$ and $(x_2,y_2)$ are edge matchings of size $n$ in
+$R$. If $\HW_c(T,R_1,x_1,y_1,n,M)$ and $\HW_c(T,R_2,x_2,y_2,n,M)$, then $\HW_c(T,R,x,y,2n,2M)$.
+\end{lemma}
+% Lean: hasHeavyWindow_of_halves (P0002/Pebbling/GilbertTarjan.lean), card_inter_add_card_inter_le (P0002/Pebbling/Superconcentrator.lean)
+\begin{proof}
+Let $a\le b\le T$ with $f(a)\le6M$, $f(b)\le6M$ and $160M\le|\hit_{a,b}(y,\Nlt{2n})|$, and suppose that
+no $(R,x,2n,2M)$-heavy interval lies in $[a,b]$. Then \cref{lem:special}(c), (b) and (a), applied
+with $u,v$ for which $f\ge3M$ on $[u,v]$, show for all $a\le u\le v\le b$:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item if $24M+1\le|\hit_{u,v}(y,\Nlt{2n})|$, then $f(t)<3M$ for some $t\in[u,v]$;
+\item if $36M+1\le|\hit_{u,v}(x_2,\Nlt n)|$, then $f(t)<3M$ for some $t\in[u,v]$;
+\item if $12M+1\le|\hit_{u,v}(x_1,\Nlt n)|$, then $f(t)<3M$ for some $t\in[u,v]$.
+\end{enumerate}
+We now find a heavy interval in $[a,b]$, a contradiction. All intervals below are nested, and
+$|O_t\cap R_i|\le f(t)$ for $i=1,2$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item \Cref{lem:windows}(b) with (i), $m=24M+1$ and $L=3M$ gives $[\sigma_1,\tau_1]\subseteq[a,b]$
+with $f(\sigma_1),f(\tau_1)<3M$ and $|\hit_{\sigma_1,\tau_1}(y,\Nlt{2n})|>112M-2\ge12M$. As in the proof of
+\cref{lem:special}(c), \cref{lem:blba}(a) with $p=q=3M$ gives
+$|\hit_{\sigma_1,\tau_1}(y_2,\Nlt n)|\ge n-6M\ge80M$.
+\item $\HW_c(T,R_2,x_2,y_2,n,M)$ gives an $(R_2,x_2,n,M)$-heavy interval
+$[\sigma_2,\tau_2]\subseteq[\sigma_1,\tau_1]$.
+\item \Cref{lem:windows}(b) with (ii), $m=36M+1$ and $L=3M$ gives
+$[\sigma_3,\tau_3]\subseteq[\sigma_2,\tau_2]$ with $f(\sigma_3),f(\tau_3)<3M$ and
+$|\hit_{\sigma_3,\tau_3}(x_2,\Nlt n)|>88M-2$. \Cref{lem:blba}(c) for $(y_1,x_2)$ gives
+$|\hit_{\sigma_3,\tau_3}(y_1,\Nlt n)|>82M-2\ge80M$.
+\item $\HW_c(T,R_1,x_1,y_1,n,M)$ gives an $(R_1,x_1,n,M)$-heavy interval
+$[\sigma_4,\tau_4]\subseteq[\sigma_3,\tau_3]$.
+\item \Cref{lem:windows}(b) with (iii), $m=12M+1$ and $L=3M$ gives
+$[\sigma_5,\tau_5]\subseteq[\sigma_4,\tau_4]$ with $f(\sigma_5),f(\tau_5)<3M$ and
+$|\hit_{\sigma_5,\tau_5}(x_1,\Nlt n)|>136M-2\ge6M$. \Cref{lem:blba}(a) with $p=q=3M$ for both linkages to
+$x_1$ and \cref{lem:hit}(d) give $|\hit_{\sigma_5,\tau_5}(x,\Nlt{2n})|\ge2n-12M\ge320M$.
+\end{enumerate}
+For $t\in[\sigma_5,\tau_5]$ we have $|O_t\cap R_1|\ge M$ by (4) and $|O_t\cap R_2|\ge M$ by (2), so
+$f(t)\ge2M$ as $R_1,R_2$ are disjoint subsets of $R$. So $[\sigma_5,\tau_5]$ is
+$(R,x,2n,2M)$-heavy.
+\end{proof}
+
+\begin{lemma}[base case]\label{lem:gt-base}
+Let $n\ge166$ and $x,y\colon\N\to\N$ such that $x$ on $\Nlt n$ is linked within $R$ to $y$ on $\Nlt
+n$ and $x(j),y(j)\in R$ for $j<n$. Then $\HW_c(T,R,x,y,n,1)$.
+\end{lemma}
+% Lean: hasHeavyWindow_of_isLinked (P0002/Pebbling/GilbertTarjan.lean)
+\begin{proof}
+Let $a\le b\le T$ with $f(a)\le3$, $f(b)\le3$ and $80\le|\hit_{a,b}(y,\Nlt n)|$. If some $[u,v]\subseteq
+[a,b]$ has $f\ge1$ on $[u,v]$ and $|\hit_{u,v}(y,\Nlt n)|>6$, \cref{lem:windows}(a) with $L=3$ and
+$m=1$ gives $[\sigma,\tau]\supseteq[u,v]$ in $[a,b]$ with $f(\sigma),f(\tau)\le3$ and $f\ge1$ on
+$[\sigma,\tau]$, and \cref{lem:blba}(a) with $p=q=3$ gives $|\hit_{\sigma,\tau}(x,\Nlt n)|\ge n-6\ge
+160$. Otherwise every $[u,v]\subseteq[a,b]$ with $|\hit_{u,v}(y,\Nlt n)|\ge7$ contains $t$ with
+$f(t)=0$, and \cref{lem:windows}(b) with $m=7$ and $L=1$ gives $[\sigma,\tau]\subseteq[a,b]$ with
+$f(\sigma)=f(\tau)=0$ and $|\hit_{\sigma,\tau}(y,\Nlt n)|>66$. Take $j$ in this set and $t\in
+[\sigma,\tau]$ with $y(j)\in O_t$, so $f(t)\ge1$. \Cref{lem:windows}(a) with $L=0$, $m=1$ and
+$u=v=t$ gives $\sigma\le\sigma'\le t\le\tau'\le\tau$ with $f(\sigma')=f(\tau')=0$ and $f\ge1$ on
+$(\sigma',\tau')$, so $\sigma'<t<\tau'$. \Cref{lem:blba}(a) with $p=q=0$ gives
+$|\hit_{\sigma',\tau'}(x,\Nlt n)|\ge n\ge160$. No $x(i)\in R$ is pebbled at the times $\sigma'$ and
+$\tau'$, so $\hit_{\sigma',\tau'}(x,\Nlt n)=\hit_{\sigma'+1,\tau'-1}(x,\Nlt n)$, and
+$[\sigma'+1,\tau'-1]$ is $(R,x,n,1)$-heavy.
+\end{proof}
+
+\subsection{The graphs of Gilbert and Tarjan}\label{sec:gt}
+
+\begin{definition}[superconcentrator families]\label{def:scfamily}
+Let $\nu\in\N$ and $N_i=\nu2^i$. A \emph{$\nu$-family of superconcentrators} $\mathcal F$ consists of,
+for every $i\in\N$, a finite set $V_i\subseteq\N$, a map $\pi_i$ from $\N$ to finite subsets of $\N$,
+maps $\src_i,\snk_i,r_i\colon\N\to\N$ and a number $h_i\in\N$ such that $(\pi_i,V_i,\src_i,\snk_i,
+N_i)$ is a superconcentrator, $\src_i(j),\snk_i(j)\in V_i$ for $j<N_i$, $\src_i$ is injective on
+$\Nlt{N_i}$, $\pi_i(\src_i(j))=\emptyset$ for $j<N_i$, $\pi_i(v)\subseteq V_i$ and $|\pi_i(v)|\le2$
+for $v\in V_i$, $r_i(u)<r_i(v)$ for $v\in V_i$ and $u\in\pi_i(v)$, and $r_i(v)<h_i$ for $v\in V_i$.
+For a finite $V\subseteq\N$ and maps $P,P'$ from $\N$ to finite subsets of $\N$, an \emph{embedding of
+$(V,P)$ into $P'$} is a map $e\colon\N\to\N$ that is injective on $V$ with $e(u)\in P'(e(v))$ for all
+$v\in V$ and $u\in P(v)$.
+\end{definition}
+% Lean: SuperconcentratorFamily, IsDigraphEmbedding (P0002/Pebbling/GilbertTarjanGraph.lean)
+
+\begin{definition}[graphs of Gilbert and Tarjan]\label{def:gt-graph}
+Let $\mathcal F$ be a $\nu$-family of superconcentrators. Define finite sets $V(\Xi_i)\subseteq\N$,
+maps $\pred_i$ from $\N$ to finite subsets of $\N$, maps $\varrho_i\colon\N\to\N$ and numbers
+$\eta_i$ by recursion on $i$, where every number is written uniquely as $\langle t,w\rangle$ and
+$\pred_i(v)=\emptyset$ and $\varrho_i(v)=0$ for the numbers $v$ not covered below. First
+\begin{gather*}
+V(\Xi_0)=\{\langle2,w\rangle:w\in V_0\}\cup\{\langle4,j\rangle,\langle5,j\rangle:j<N_0\},\\
+\pred_0\langle2,w\rangle=\{\langle2,u\rangle:u\in\pi_0(w)\}\cup\{\langle4,j\rangle:j<N_0,\
+\src_0(j)=w\},\qquad\pred_0\langle5,j\rangle=\{\langle4,j\rangle,\langle2,\snk_0(j)\rangle\},
+\end{gather*}
+$\eta_0=2+h_0$, $\varrho_0\langle2,w\rangle=1+r_0(w)$ and $\varrho_0\langle5,j\rangle=1+h_0$. Then
+\begin{gather*}
+V(\Xi_{i+1})=\{\langle0,w\rangle,\langle1,w\rangle:w\in V(\Xi_i)\}\cup
+\{\langle2,w\rangle,\langle3,w\rangle:w\in V_i\}\cup\{\langle4,j\rangle,\langle5,j\rangle:j<N_{i+1}\},\\
+\pred_{i+1}\langle0,w\rangle=\{\langle0,u\rangle:u\in\pred_i(w)\}\cup
+\{\langle2,\snk_i(j)\rangle:w=\langle4,j\rangle\},\\
+\pred_{i+1}\langle1,w\rangle=\{\langle1,u\rangle:u\in\pred_i(w)\}\cup
+\{\langle0,\langle5,j\rangle\rangle:w=\langle4,j\rangle\},\\
+\pred_{i+1}\langle2,w\rangle=\{\langle2,u\rangle:u\in\pi_i(w)\}\cup
+\{\langle4,j\rangle,\langle4,N_i+j\rangle:j<N_i,\ \src_i(j)=w\},\\
+\pred_{i+1}\langle3,w\rangle=\{\langle3,u\rangle:u\in\pi_i(w)\}\cup
+\{\langle1,\langle5,j\rangle\rangle:j<N_i,\ \src_i(j)=w\},\\
+\pred_{i+1}\langle5,j\rangle=\{\langle4,j\rangle,\langle3,\snk_i(j\bmod N_i)\rangle\},
+\end{gather*}
+$\eta_{i+1}=2+2h_i+2\eta_i$, and $\varrho_{i+1}\langle0,w\rangle=1+h_i+\varrho_i(w)$,
+$\varrho_{i+1}\langle1,w\rangle=1+h_i+\eta_i+\varrho_i(w)$, $\varrho_{i+1}\langle2,w\rangle=1+r_i(w)$,
+$\varrho_{i+1}\langle3,w\rangle=1+h_i+2\eta_i+r_i(w)$ and $\varrho_{i+1}\langle5,j\rangle=1+2h_i+2\eta_i$.
+The \emph{sources} of $\Xi_i$ are $\langle4,j\rangle$ and its \emph{sinks} are $\langle5,j\rangle$,
+$j<N_i$.
+\end{definition}
+% Lean: GilbertTarjan.vertices, GilbertTarjan.parents, GilbertTarjan.rank, GilbertTarjan.height (P0002/Pebbling/GilbertTarjanGraph.lean)
+
+So $\Xi_0$ joins its sources to the sources of a copy $\langle2,\cdot\rangle$ of $(\pi_0,V_0)$ and
+its sinks to the sinks of that copy, with a bypass edge from $\langle4,j\rangle$ to
+$\langle5,j\rangle$. The graph $\Xi_{i+1}$ consists of copies $\langle0,\cdot\rangle$ and
+$\langle1,\cdot\rangle$ of $\Xi_i$ and copies $\langle2,\cdot\rangle$ and $\langle3,\cdot\rangle$ of
+$(\pi_i,V_i)$, connected in the order sources, $\langle2,\cdot\rangle$, $\langle0,\cdot\rangle$,
+$\langle1,\cdot\rangle$, $\langle3,\cdot\rangle$, sinks, where the sources $\langle4,j\rangle$ and
+$\langle4,N_i+j\rangle$ both enter the $j$-th source of $\langle2,\cdot\rangle$, the $j$-th sink of
+$\langle3,\cdot\rangle$ enters both $\langle5,j\rangle$ and $\langle5,N_i+j\rangle$, and the bypass
+edges of the copies of $\Xi_i$ remain.
+
+\begin{lemma}[embedded copies]\label{lem:gt-embed}
+Let $\mathcal F$ be a $\nu$-family of superconcentrators, $G=(V^G,z,\pred)$ a graph, and $e$ an
+embedding of $(V,P)$ into $\pred$ for a finite $V$ and a map $P$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $(V,P)=(V(\Xi_{i+1}),\pred_{i+1})$ and $t\in\{0,1\}$, then $w\mapsto e\langle t,w\rangle$
+is an embedding of $(V(\Xi_i),\pred_i)$ into $\pred$. This holds for every map in place of $\pred$.
+\item Let $i,t\in\N$ with $\langle t,w\rangle\in V$ for $w\in V_i$ and $\langle t,u\rangle\in
+P\langle t,w\rangle$ for $w\in V_i$ and $u\in\pi_i(w)$, and let $a,b\colon\N\to\N$ be injective on
+$\Nlt{N_i}$ such that for $j<N_i$ we have $a(j),b(j)\in V$, $a(j)\in P\langle t,\src_i(j)\rangle$,
+$\langle t,\snk_i(j)\rangle\in P(b(j))$, and neither $a(j)$ nor $b(j)$ is of the form $\langle
+t,w\rangle$. Then $e\circ a$ on $\Nlt{N_i}$ is linked within $e(V)$ to $e\circ b$ on $\Nlt{N_i}$
+for $\pred$.
+\item Let $u,w\colon\N\to\N$ be injective on $\Nlt n$ with $u(j),w(j)\in V$ and $u(j)\in P(w(j))$
+for $j<n$, and $u(j)\ne w(j')$ for all $j,j'<n$. Then $(e\circ u,e\circ w)$ is an edge matching of
+size $n$ in $e(V)$.
+\end{enumerate}
+\end{lemma}
+% Lean: GilbertTarjan.isDigraphEmbedding_pair, GilbertTarjan.isLinked_of_isDigraphEmbedding, GilbertTarjan.isEdgeMatching_of_isDigraphEmbedding (P0002/Pebbling/GilbertTarjanGraph.lean)
+\begin{proof}
+(a) $\langle t,w\rangle\in V(\Xi_{i+1})$ for $w\in V(\Xi_i)$, $\langle t,u\rangle\in
+\pred_{i+1}\langle t,w\rangle$ for $u\in\pred_i(w)$, and the pairing is injective. (b) By
+\cref{lem:linked}(b) with the map $w\mapsto e\langle t,w\rangle$, which is injective on $V_i$,
+the tuple $(\pred,W,j\mapsto e\langle t,\src_i(j)\rangle,j\mapsto e\langle t,\snk_i(j)\rangle,N_i)$ with
+$W=\{e\langle t,w\rangle:w\in V_i\}$ is a superconcentrator, so by \cref{lem:linked}(a) its sources
+on $\Nlt{N_i}$ are linked within $W$ to its sinks on $\Nlt{N_i}$. The images $e(a(\Nlt{N_i}))$ and
+$e(b(\Nlt{N_i}))$ are disjoint from $W$, as $e$ is injective on $V$ and $a(j),b(j)$ are not of the form $\langle
+t,w\rangle$. \Cref{lem:linked}(d) and (c) conclude. (c) Apply $e$, which is injective on $V$ and
+maps the edges of $P$ to edges of $\pred$.
+\end{proof}
+
+\begin{lemma}[main lemma]\label{lem:gt-main}
+Let $\nu\ge172$, let $\mathcal F$ be a $\nu$-family of superconcentrators, let $c$ be a pebbling
+sequence of a graph $G=(V^G,z,\pred)$ of length $T$ with $s$ pebbles, let $i\in\N$, and let $e$ be an
+embedding of $(V(\Xi_i),\pred_i)$ into $\pred$. Then
+$\HW_c\bigl(T,e(V(\Xi_i)),j\mapsto e\langle4,j\rangle,j\mapsto e\langle5,j\rangle,N_i,2^i\bigr)$.
+\end{lemma}
+% Lean: GilbertTarjan.hasHeavyWindow (P0002/Pebbling/GilbertTarjanGraph.lean)
+\begin{proof}
+Induction on $i$, for all embeddings $e$. For $i=0$, \cref{lem:gt-embed}(b) with $t=2$, $a(j)=\langle
+4,j\rangle$ and $b(j)=\langle5,j\rangle$ shows that the sources of $\Xi_0$, mapped by $e$, are linked
+to its sinks within $e(V(\Xi_0))$, and \cref{lem:gt-base} with $n=N_0=\nu\ge166$ applies.
+
+For the step let $R=e(V(\Xi_{i+1}))$, $n=N_i$ and $M=2^i$, so $172M\le n$, $N_{i+1}=2n$ and
+$2^{i+1}=2M$. Let $x(j)=e\langle4,j\rangle$, $y(j)=e\langle5,j\rangle$, and for $t\in\{0,1\}$ let
+$x_{t+1}(j)=e\langle t,\langle4,j\rangle\rangle$, $y_{t+1}(j)=e\langle t,\langle5,j\rangle\rangle$ and
+$R_{t+1}=\{e\langle t,w\rangle:w\in V(\Xi_i)\}$. By \cref{lem:gt-embed}(b) with $t=2$, the maps
+$j\mapsto\langle4,j\rangle$ and $j\mapsto\langle4,N_i+j\rangle$ in place of $a$ and
+$b(j)=\langle0,\langle4,j\rangle\rangle$, both $x$ and $x_{+n}$ on $\Nlt n$ are linked within $R$ to
+$x_1$ on $\Nlt n$. By \cref{lem:gt-embed}(b) with $t=3$, $a(j)=\langle1,\langle5,j\rangle\rangle$, and
+$b(j)=\langle5,j\rangle$ or $b(j)=\langle5,N_i+j\rangle$, $y_2$ on $\Nlt n$ is linked within $R$ to
+$y$ and to $y_{+n}$ on $\Nlt n$. By \cref{lem:gt-embed}(c), $(y_1,x_2)$ is an edge matching of size
+$n$ in $R$, as $\langle0,\langle5,j\rangle\rangle\in\pred_{i+1}\langle1,\langle4,j\rangle\rangle$,
+and so are $(x_1,y_1)$ and $(x_2,y_2)$, by the bypass edges $\langle4,j\rangle\in
+\pred_i\langle5,j\rangle$ inside the two copies. The sets $R_1,R_2\subseteq R$ are disjoint as $e$ is
+injective on $V(\Xi_{i+1})$, and the induction hypothesis for the embeddings of
+\cref{lem:gt-embed}(a) gives $\HW_c(T,R_1,x_1,y_1,n,M)$ and $\HW_c(T,R_2,x_2,y_2,n,M)$.
+\Cref{lem:gt-induction} gives $\HW_c(T,R,x,y,2n,2M)$.
+\end{proof}
+
+\begin{lemma}[shape]\label{lem:gt-shape}
+Let $\mathcal F$ be a $\nu$-family of superconcentrators, $i\in\N$ and $v\in V(\Xi_i)$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $\nu>0$, then $\pred_i(v)\subseteq V(\Xi_i)$.
+\item $|\pred_i(v)|\le2$.
+\item $\varrho_i(v)<\eta_i$, and $\varrho_i(u)<\varrho_i(v)$ for every $u\in\pred_i(v)$.
+\end{enumerate}
+Moreover $|V(\Xi_0)|\le|V_0|+2\nu$ and $|V(\Xi_{i+1})|\le2|V(\Xi_i)|+2|V_i|+2N_{i+1}$.
+\end{lemma}
+% Lean: GilbertTarjan.parents_subset_vertices, GilbertTarjan.card_parents_le, GilbertTarjan.rank_lt, GilbertTarjan.card_vertices_zero_le, GilbertTarjan.card_vertices_succ_le, GilbertTarjan.filter_src_eq, GilbertTarjan.lt_of_pair_four_mem_vertices (P0002/Pebbling/GilbertTarjanGraph.lean)
+\begin{proof}
+All three claims are proved by induction on $i$ and inspection of the cases of
+\cref{def:gt-graph}. (a) uses $\snk_i(j)\in V_i$, $j\bmod N_i<N_i$ for $\nu>0$, and $j<N_i$ when
+$\langle4,j\rangle\in V(\Xi_i)$. (b) For $v=\langle2,w\rangle$ or $v=\langle3,w\rangle$, either
+$w=\src_i(j)$ for exactly one $j<N_i$, as $\src_i$ is injective, and then $\pi_i(w)=\emptyset$ and
+$v$ has the at most two predecessors coming from $j$, or $v$ has the at most two predecessors coming
+from $\pi_i(w)$. For $v=\langle0,\langle4,j\rangle\rangle$ and $v=\langle1,\langle4,j\rangle\rangle$
+we use $\pred_i\langle4,j\rangle=\emptyset$. (c) uses $r_i(w)<h_i$ and the inequalities of
+\cref{def:scfamily}. The size bounds count the parts of \cref{def:gt-graph}.
+\end{proof}
+
+\begin{definition}[single-target graphs]\label{def:gt-target}
+Let $\mathcal F$ be a $\nu$-family of superconcentrators with $\nu>0$ and $i\in\N$. The graph
+$\Gamma_i(\mathcal F)$ has the vertex set $V(\Xi_i)\cup\{\langle6,m\rangle:m<N_i\}$, the target
+$\langle6,N_i-1\rangle$, and the predecessors $\pred\langle6,0\rangle=\{\langle5,0\rangle\}$,
+$\pred\langle6,m\rangle=\{\langle6,m-1\rangle,\langle5,m\rangle\}$ for $m\ge1$, and
+$\pred(v)=\pred_i(v)$ for the numbers $v$ not of the form $\langle6,m\rangle$. Its rank function
+maps $\langle6,m\rangle$ to $\eta_i+m$ and every other $v$ to $\varrho_i(v)$.
+\end{definition}
+% Lean: GilbertTarjan.graph, GilbertTarjan.graphVertices, GilbertTarjan.graphParents, GilbertTarjan.graphRank, GilbertTarjan.graphParents_subset, GilbertTarjan.graphRank_lt (P0002/Pebbling/GilbertTarjanPrice.lean)
+
+This is a graph in the sense of \cref{def:pebbling}. Its target is a vertex as $N_i\ge1$, the
+predecessors of its vertices are vertices by \cref{lem:gt-shape}(a) and as $\langle5,m\rangle\in
+V(\Xi_i)$ for $m<N_i$, and $v\notin\pred(v)$ for its vertices $v$ as the rank decreases along every
+edge (\cref{lem:gt-target}).
+
+\begin{lemma}\label{lem:gt-target}
+Let $\mathcal F$ be a $\nu$-family of superconcentrators with $\nu>0$ and $i\in\N$, and let
+$\Gamma_i(\mathcal F)=(V,z,\pred)$ with rank function $\varrho$. Then $|\pred(v)|\le2$ and
+$\varrho(u)<\varrho(v)$ for all $v\in V$ and $u\in\pred(v)$, and $|V|\le|V(\Xi_i)|+N_i$.
+\end{lemma}
+% Lean: GilbertTarjan.card_graph_parents_le, GilbertTarjan.graphRank_lt, GilbertTarjan.card_graph_vertices_le, GilbertTarjan.graphParents_of_mem_vertices (P0002/Pebbling/GilbertTarjanPrice.lean)
+\begin{proof}
+For $v\in V(\Xi_i)$, whose first component is at most $5$, $\pred(v)=\pred_i(v)$ and
+\cref{lem:gt-shape} applies. For $v=\langle6,m\rangle$ the predecessors are $\langle6,m-1\rangle$, of
+rank $\eta_i+m-1$, and $\langle5,m\rangle\in V(\Xi_i)$, of rank less than $\eta_i$.
+\end{proof}
+
+\begin{theorem}[pebbling price of the graphs of Gilbert and Tarjan]\label{thm:gt-price}
+Let $\nu\ge172$, let $\mathcal F$ be a $\nu$-family of superconcentrators and $i\in\N$. Every
+complete pebbling of $\Gamma_i(\mathcal F)$ with $s$ pebbles satisfies $2^i\le s$. Hence
+$2^i\le\BW(\Gamma_i(\mathcal F))$.
+\end{theorem}
+% Lean: GilbertTarjan.pow_le_of_complete, GilbertTarjan.pow_le_bwPrice (P0002/Pebbling/GilbertTarjanPrice.lean)
+\begin{proof}
+Let a complete pebbling with $s$ pebbles in $t$ moves be given, and let $c$ be the pebbling sequence
+of length $t+1$ of \cref{lem:peb-seq}(a), with $c_0=c_{t+1}=(\emptyset,\emptyset)$. The identity is
+an embedding of $(V(\Xi_i),\pred_i)$ into the predecessor map of $\Gamma_i(\mathcal F)$, which agrees
+with $\pred_i$ on $V(\Xi_i)$. For $j<N_i$, the sequence $\langle5,j\rangle,\langle6,j\rangle,\langle
+6,j+1\rangle,\dots,\langle6,N_i-1\rangle$ is a path to the target avoiding $O_0\cup O_{t+1}=
+\emptyset$, and the target is pebbled during $[0,t+1]$, so $\langle5,j\rangle$ is pebbled during
+$[0,t+1]$ by \cref{lem:path}(b). Hence $|\hit_{0,t+1}(\langle5,\cdot\rangle,\Nlt{N_i})|=N_i\ge80\cdot
+2^i$, while $O_0=O_{t+1}=\emptyset$. \Cref{lem:gt-main} gives an interval $[a',b']$ with
+$2^i\le|O_{a'}\cap V(\Xi_i)|\le|O_{a'}|\le s$. The bound on $\BW$ follows by \cref{def:bwpeb}.
+\end{proof}
+
+\subsection{Quadratic superconcentrators and the hierarchy}\label{sec:quadratic}
+
+\begin{definition}[chain superconcentrators]\label{def:chain}
+For $n\in\N$ let $C_n=\{\langle0,j\rangle:j<n\}\cup\{\langle r+1,q\rangle:r,q<n\}$, and define
+$\pi^C$ and $r^C$ by $\pi^C\langle0,q\rangle=\emptyset$, $\pi^C\langle t,0\rangle=\{\langle0,0\rangle\}$
+for $t\ge1$, and $\pi^C\langle t,q\rangle=\{\langle t,q-1\rangle,\langle0,q\rangle\}$ for $t,q\ge1$, and
+$r^C\langle0,q\rangle=0$ and $r^C\langle t,q\rangle=q+1$ for $t\ge1$. For $\nu\in\N$ the
+\emph{chain family} $\mathcal C^\nu$ has $V_i=C_{N_i}$, $\pi_i=\pi^C$, $\src_i(j)=\langle0,j\rangle$,
+$\snk_i(r)=\langle r+1,N_i-1\rangle$, $r_i=r^C$ and $h_i=N_i+1$.
+\end{definition}
+% Lean: chainVertices, chainParents, chainRank, chainFamily (P0002/Pebbling/ChainSuperconcentrator.lean)
+
+So every sink $\langle r+1,n-1\rangle$ is the end of a private path $\langle r+1,0\rangle,\dots,\langle
+r+1,n-1\rangle$, whose vertex $\langle r+1,q\rangle$ also has the source $\langle0,q\rangle$ as a
+predecessor. The set $C_n$ has at most $n+n^2$ elements.
+
+\begin{lemma}[chains]\label{lem:chain}
+Let $n\in\N$. Then $(\pi^C,C_n,j\mapsto\langle0,j\rangle,r\mapsto\langle r+1,n-1\rangle,n)$ is a
+superconcentrator, and for every $v\in C_n$ we have $\pi^C(v)\subseteq C_n$, $|\pi^C(v)|\le2$,
+$r^C(v)<n+1$ and $r^C(u)<r^C(v)$ for $u\in\pi^C(v)$. Moreover $|C_n|\le n+n^2$, and
+$\mathcal C^\nu$ is a $\nu$-family of superconcentrators for every $\nu\in\N$.
+\end{lemma}
+% Lean: superconcentrator_chain, chainPath, chainPath_mem_chainParents, chainParents_subset, card_chainParents_le, chainRank_lt, card_chainVertices_le, chainFamily (P0002/Pebbling/ChainSuperconcentrator.lean)
+\begin{proof}
+Let $I,J\subseteq\Nlt n$ with $|I|=|J|$, and let $f\colon I\to J$ be a bijection. For $i\in I$ take
+the path $\langle0,i\rangle,\langle f(i)+1,i\rangle,\langle f(i)+1,i+1\rangle,\dots,\langle
+f(i)+1,n-1\rangle$ of length $n-i$. It is a path, as $\langle0,i\rangle\in\pi^C\langle f(i)+1,i
+\rangle$ both for $i=0$ and for $i\ge1$, and it ends at the sink $\langle f(i)+1,n-1\rangle$. Paths
+for distinct $i$ are disjoint: their first vertices $\langle0,i\rangle$ differ, and the other
+vertices of the path for $i$ have the first component $f(i)+1\ge1$, where $f$ is injective. The other claims follow from the
+definitions, and the conditions of \cref{def:scfamily} hold with $\pi^C\langle0,j\rangle=\emptyset$
+and $r^C(v)<N_i+1=h_i$.
+\end{proof}
+
+\begin{definition}[quadratic graphs]\label{def:quadratic}
+For $n\in\N$ let $G_n=\Gamma_n(\mathcal C^{172})$.
+\end{definition}
+% Lean: GilbertTarjan.quadraticGraph (P0002/Pebbling/ChainSuperconcentrator.lean)
+
+\begin{lemma}\label{lem:quadratic}
+For all $\nu,i\in\N$ the graph $\Xi_i$ of $\mathcal C^\nu$ has $|V(\Xi_i)|\le(\nu^2+3\nu)4^i$. Let
+$n\in\N$ and $G_n=(V_n,z_n,\pred)$. Then $|\pred(v)|\le2$ for $v\in V_n$, there is a
+map $\mathrm{rank}\colon\N\to\N$ with $\mathrm{rank}(u)<\mathrm{rank}(v)$ for all $v\in V_n$ and
+$u\in\pred(v)$, $2^n\le|V_n|\le30272\cdot4^n$, $2^n\le\BW(G_n)$, and
+$\bigl\lfloor\sqrt{\lfloor|V_n|/30272\rfloor}\bigr\rfloor\le\BW(G_n)$.
+\end{lemma}
+% Lean: GilbertTarjan.card_vertices_chainFamily_le, GilbertTarjan.card_quadraticGraph_parents_le, GilbertTarjan.quadraticGraph_rank_lt, GilbertTarjan.pow_le_card_quadraticGraph_vertices, GilbertTarjan.card_quadraticGraph_vertices_le, GilbertTarjan.pow_le_bwPrice_quadraticGraph, GilbertTarjan.sqrt_le_bwPrice_quadraticGraph (P0002/Pebbling/ChainSuperconcentrator.lean)
+\begin{proof}
+By \cref{lem:gt-shape,lem:chain}, $|V(\Xi_0)|\le\nu+\nu^2+2\nu$, and
+\[
+|V(\Xi_{i+1})|\le2(\nu^2+3\nu)4^i+2(\nu2^i+\nu^24^i)+4\nu2^i\le(\nu^2+3\nu)4^{i+1}.
+\]
+In-degree and rank are \cref{lem:gt-target}. The $172\cdot2^n$ vertices $\langle6,m\rangle$ give
+$2^n\le|V_n|$, and $|V_n|\le(172^2+3\cdot172)4^n+172\cdot2^n\le30272\cdot4^n$ by
+\cref{lem:gt-target}. \Cref{thm:gt-price} with $\nu=172$ gives $2^n\le\BW(G_n)$, and
+$\lfloor|V_n|/30272\rfloor\le4^n=(2^n)^2$ gives the last bound.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:hierarchy}]
+Let $S,L$ be given by \cref{thm:constant-space} for $k$. By \cref{cor:bwpeb} there is $c_0>0$
+such that every semantic $\Res{k}$ refutation in formula
+space $s$ of $\Peb_G[\oplus_{B'}]$, for any graph $G$ and any block map $B'$ that is disjoint on
+$\Vars(\Peb_G)$ with blocks of size $k+1$ there, comes with $p\in\N$ such that $\BW(G)=p$ and
+$c_0p^{1/k}\le s$, namely $c_0=(2(1+k+k2^{k+1})^{k-1}+1)^{-1/k}$, as $s\ge1$ because the last configuration of a refutation contains $\bot$. Put $c=c_0/30272^{1/(2k)}$. The block map $B$
+is disjoint on $\N$ with $|B(v)|=k+1$ for all $v$.
+
+Item~1 is \cref{lem:quadratic}. For item~2, every clause of $\Peb_{G_n}$ has at most $3$ literals
+as $|\pred(v)|\le2$, so \cref{lem:encoding} with $c=3$ and $r=k+1$ shows that every clause of
+$Q_n$ is proper of width at most $3(k+1)$. Item~3 is \cref{thm:constant-space} with the in-degree
+and the rank function of \cref{lem:quadratic}. For item~4, a semantic $\Res{k}$ refutation of $Q_n$
+in formula space $s$ gives $p=\BW(G_n)$ with $c_0p^{1/k}\le s$, and $2^n\le p$ by
+\cref{lem:quadratic}. Then $|V_n|\le30272\cdot4^n\le30272\,p^2$, so
+$|V_n|^{1/(2k)}\le30272^{1/(2k)}p^{1/k}$ and $c\,|V_n|^{1/(2k)}\le c_0p^{1/k}\le s$.
+\end{proof}

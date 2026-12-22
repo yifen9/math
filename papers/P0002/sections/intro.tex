@@ -11,7 +11,9 @@ trade-offs for refutations
 
 This paper contains two groups of results. The first lowers from $k+1$ to $k$ the exponent with
 which the substitution technique of Ben-Sasson and Nordstr\"om \cite{bensasson2011understanding}
-loses space when it passes from $\Res{k}$ to resolution and to pebbling. The second gives a tight
+loses space when it passes from $\Res{k}$ to resolution and to pebbling, and with constant-space
+refutations in $\Res{k+1}$ and a lower bound on black-white pebbling it gives a space hierarchy for
+$\Res{k}$ on explicit formulas of constant width. The second gives a tight
 length-space curve and a tight cumulative-space curve for resolution. \Cref{sec:prelim} fixes the
 definitions. All proof systems are refutation systems in the configuration style, in which a
 refutation starts from the empty configuration and, by downloading axioms, inferring new lines and
@@ -28,8 +30,7 @@ its variables fixes its value, and they show that a semantic $\Res{k}$ refutatio
 formula $F[f]$ in formula space $s$ projects onto a resolution refutation of $F$ in variable space
 of order $s^{k+1}$ \cite[Lemma~5.5 and Theorem~5.1]{bensasson2011understanding}. (Theorem numbers of
 \cite{bensasson2011understanding} refer to its full version, arXiv:1008.1789v1. Those of Nordstr\"om
-and Razborov refer to the preprint \cite{nordstrom2009minimal}, arXiv:0910.3127v2, whose Theorem~4.3
-is Theorem~7 of the conference version \cite{nordstrom2011minimal}.) The exponent comes from a bound for precise
+and Razborov refer to the preprint \cite{nordstrom2009minimal}, arXiv:0910.3127v2.) The exponent comes from a bound for precise
 implication. If a set of $m$ formulas in $k$-DNF precisely implies a CNF formula over blocks of $k+1$
 variables read through exclusive or, the blocks contain $O(m^{k+1})$ variables
 \cite[Theorem~4.2]{nordstrom2009minimal}, proved by a recursion over terms
@@ -42,12 +43,7 @@ $\Res{k}$ on $\Peb_G[f]$ is $\Omega\bigl(\BW(G)^{1/(k+1)}\bigr)$
 $\Res{k}$ and in their trade-offs for $\Res{k}$
 \cite[Theorems~2.5, 2.6, 7.4]{bensasson2011understanding}, and Nordstr\"om and Razborov point out
 that every improvement of the exponent $k+1$ in the bound for precise implication improves these
-results \cite[Section~4]{nordstrom2009minimal}. By their Theorem~4.3, for every $k\ge2$ there are
-sets of $m$ formulas in $k$-DNF that precisely imply such a CNF formula over at least
-$(k+1)[m(1-1/k)/(k+2)]^k$ block variables \cite[Theorem~4.3]{nordstrom2009minimal}, so the
-exponent of $m$ cannot go below $k$ (see also \cite[Theorem~5.12]{nordstrom2013pebble}). The index
-ranges of the selectors in this construction are given correctly in display~(8) of the conference
-version \cite{nordstrom2011minimal}.
+results \cite[Section~4]{nordstrom2009minimal}.
 
 We reach the exponent $k$. The terminology is that of
 \cite{bensasson2011understanding,nordstrom2009minimal}, and \cref{sec:prelim} gives the precise
@@ -65,13 +61,24 @@ $\oplus_B$, then
 \end{theorem}
 % Lean: XorBound (B0006/Statements/Basic.lean:52), R0018 (B0006/Verify.lean:36), xor_bound (B0006/Xor.lean:155), thm_xor (P0002/Theorems.lean)
 
-The hypothesis that the clauses of $G$ are proper cannot be dropped. The empty set of formulas
-precisely implies the CNF formula $\{\{x_i,\neg x_i\}:i\in J\}$ under $\oplus_B$ for every finite $J$
-and every block map $B$ disjoint on $J$ with blocks of size $k+1$, so $J$ can be arbitrarily large
-while $|\Dc|=0$. For $k\ge2$ the upper bound of \cref{thm:xor} and the lower bound of
-\cite[Theorem~4.3]{nordstrom2009minimal} have the same exponent of $m=|\Dc|$. So the exponent $k$ is
-optimal for the worst-case support size of the full precise-implicate projection. This does not show
-that every transfer from $\Res{k}$ to resolution must lose a factor $s^k$. The projection behind
+The hypothesis that the clauses of $G$ are proper cannot be dropped.
+
+\begin{proposition}[tautological clauses]\label{prop:proper-needed}
+Let $k\in\N$, let $J\subseteq\N$ be finite, and let $B$ be a block map with $|B(i)|=k+1$ for all
+$i\in J$. The empty set of formulas precisely implies the CNF formula
+$\{\{x_i,\neg x_i\}:i\in J\}$ under $\oplus_B$. In particular the bound of \cref{thm:xor} fails
+without the hypothesis that the clauses of $G$ are proper.
+\end{proposition}
+% Lean: precise_tautologies, not_forall_card_xorVars_le (P0002/Rules.lean)
+\begin{proof}
+Every assignment satisfies every clause $\{x_i,\neg x_i\}$ under every readout. Removing $x_i$ or
+$\neg x_i$ from such a clause leaves a unit clause on the block index $i$, and $\oplus_B$ takes both
+values on $B(i)$, which is nonempty, so some assignment falsifies it. For the second claim take $k=1$,
+$\Dc=\emptyset$, a block map that is disjoint on $J$ with blocks of size $2$, and $|J|\ge1$. Then the
+left-hand side of \cref{thm:xor} is $2|J|$ and the right-hand side is $0$.
+\end{proof}
+
+So $J$ can be arbitrarily large while $|\Dc|=0$. The projection behind
 \cref{thm:xor} works for every readout that is $k$-non-authoritarian on blocks of at most $r$ variables and gives the following
 transfer.
 
@@ -91,14 +98,26 @@ downloads and length $v$ for some $u\le d$ and $v\le d\,(1+3^{b}c)$.
 
 Compared with \cite[Theorem~5.1]{bensasson2011understanding}, which gives variable space at most
 $(2sk)^{k+1}4^{k^2r}$ for a function of arity $r$, the exponent of $s$ drops from $k+1$ to $k$, and
-the factor depending on the block size drops from $4^{k^2r}$ to $(1+k+k2^r)^{k-1}$. For $k=1$ a
-linear bound with a better constant was known, since by \cite[Theorem~2.1]{bensasson2011understanding}
-the variable space of the projected resolution refutation is strictly smaller than the clause space
-of the substituted one. The projection itself and the preservation of downloads are those of
+the factor depending on the block size drops from $4^{k^2r}$ to $(1+k+k2^r)^{k-1}$.
+
+\begin{proposition}[comparison with the earlier transfer]\label{prop:bn-compare}
+For all $k\in\N$ and $r\ge1$ we have $(1+k+k2^r)^{k-1}\le4^{k^2r}$, and for all $k,r,s\ge1$ the
+variable space $2b$ of \cref{thm:transfer} satisfies
+$2(1+k+k2^r)^{k-1}s^k\le(2sk)^{k+1}4^{k^2r}$.
+\end{proposition}
+% Lean: fanout_pow_le_four_pow, price_bound_le_four_pow (P0002/Constants.lean)
+\begin{proof}
+For $k=0$ the left-hand side of the first inequality is $1$. For $k\ge1$ we have
+$1+k+k2^r\le2^{k+r+1}$, since $k+1\le2^k$, and $(k-1)(k+r+1)\le2k^2r$ for $r\ge1$, so
+$(1+k+k2^r)^{k-1}\le2^{2k^2r}=4^{k^2r}$. For the second inequality multiply the first by
+$2s^k\le2^{k+1}s^{k+1}\le(2sk)^{k+1}$.
+\end{proof}
+
+For $k=1$, \cite[Theorem~2.1]{bensasson2011understanding} states that the variable space of the
+projected resolution refutation is strictly smaller than the clause space of the substituted one. The projection itself and the preservation of downloads are those of
 \cite[Definition~5.3 and Lemma~5.4]{bensasson2011understanding}, and weakening can be eliminated
-without increasing these resources \cite[Proposition~3.6]{bensasson2011understanding}. What
-\cref{thm:transfer} adds is the support bound of order $s^k$ for $k\ge2$, readouts that may differ
-from block to block, and the explicit bound on the length. For pebbling formulas the transfer gives
+without increasing these resources \cite[Proposition~3.6]{bensasson2011understanding}. \Cref{thm:transfer} gives a support bound of order $s^k$, allows readouts that differ from block to
+block, and bounds the length explicitly. For pebbling formulas the transfer gives
 the following extraction.
 
 \begin{theorem}[black-white pebbling from semantic $\Res{k}$]\label{thm:pebbling}
@@ -119,8 +138,7 @@ in-degree. The extraction from resolution in variable space (\cref{lem:extract})
 \cite{bensasson2009size}, by a count of moves that does not depend on the in-degree. Graphs in this
 paper need not be acyclic, and
 $\BW(G)$ denotes the least number of pebbles in a complete black-white pebbling of $G$
-(\cref{def:bwpeb}). Substituting \cref{thm:pebbling} for \cite[Theorem~6.4]{bensasson2011understanding}
-in the lower bound of \cite[Theorem~6.5]{bensasson2011understanding} gives the following corollary
+(\cref{def:bwpeb}). \Cref{thm:pebbling} and \cref{def:bwpeb} give the following corollary
 (\cref{sec:consequences}).
 
 \begin{corollary}[formula space of $\Res{k}$ on substituted pebbling formulas]\label{cor:bwpeb}
@@ -132,24 +150,49 @@ refutation of $\Peb_G[\oplus_B]$ in formula space $s$ satisfies
 so the formula space of semantic $\Res{k}$ on $\Peb_G[\oplus_B]$ is
 $\Omega\bigl(\BW(G)^{1/k}\bigr)$ for fixed $k$.
 \end{corollary}
-% Lean: cor_bwpeb, cor_bwpeb_root, bwPrice (P0002/Additions.lean)
+% Lean: cor_bwpeb, cor_bwpeb_root, bwPrice (P0002/Corollaries.lean)
 
 Nordstr\"om and Razborov ask whether $\Res{k}$ can refute $\Peb_G[\oplus_B]$ with blocks of size
 $k+1$ in formula space asymptotically below $\BW(G)$, and record the lower bound
 $\Omega\bigl(\BW(G)^{1/(k+1)}\bigr)$ \cite[Open Problem~2]{nordstrom2009minimal}. \Cref{cor:bwpeb}
-raises the lower bound to the $k$-th root and leaves the problem open. Their Theorem~4.3 limits the
-projection technique and, as they stress, says nothing about what $\Res{k}$ can actually do. With
-the graphs that Ben-Sasson and Nordstr\"om use for their space hierarchy, \cref{cor:bwpeb} shows
-that $\Res{k}$ needs formula space $\Omega\bigl((n/\log n)^{1/k}\bigr)$ on formulas that
-$\Res{k+1}$ refutes in constant space and linear length (\cref{cor:hierarchy}), in place of the root
-$k+1$ of \cite[Theorem~2.5]{bensasson2011understanding}. For $k\ge2$ this improves the known
-hierarchy lower bound on these formulas. For $k=1$ the bound $\Omega(n/\log n)$ for resolution,
-without a root, follows from \cite[Theorems~6.2 and~6.5(5)]{bensasson2011understanding} and is
-recorded after the proof of \cite[Theorem~2.5]{bensasson2011understanding}. The graphs, of
-black-white pebbling price $\Theta(n/\log n)$, are due to Gilbert and Tarjan
-\cite{gilbert1978variations} (see \cite[Lemma~7.1]{bensasson2011understanding}), the hierarchy first
-appeared in the report \cite{bensasson2009space}, and Esteban, Galesi and Messner
-\cite{esteban2004complexity} had earlier proved a space hierarchy for tree-like $\Res{k}$.
+raises the lower bound to the $k$-th root and leaves the problem open.
+
+Ben-Sasson and Nordstr\"om prove a space hierarchy for $\Res{k}$
+\cite[Theorem~2.5]{bensasson2011understanding}, which first appeared in the report
+\cite{bensasson2009space}. They state that $\Res{k+1}$ refutes exclusive-or pebbling formulas of
+graphs of Gilbert and Tarjan \cite{gilbert1978variations}, of black-white pebbling price
+$\Theta(n/\log n)$ \cite[Lemma~7.1]{bensasson2011understanding}, in constant formula space and linear
+length, while $\Res{k}$ needs formula space $\Omega\bigl((n/\log n)^{1/(k+1)}\bigr)$ on them. Esteban,
+Galesi and Messner \cite{esteban2004complexity} had earlier proved a space hierarchy for tree-like
+$\Res{k}$. We prove a space hierarchy on explicit graphs $G_n$ (\cref{def:quadratic}) from
+\cref{cor:bwpeb}, from constant-space refutations in syntactic $\Res{k+1}$
+(\cref{thm:constant-space}), and from a lower bound on the black-white pebbling price of the graphs of
+Gilbert and Tarjan built from any $\nu$-family of superconcentrators with $\nu\ge172$ (\cref{thm:gt-price}). The lower bound
+follows the method of Gilbert and Tarjan \cite{gilbert1978variations}, who proved lower bounds on the
+black-white pebbling price of the graphs of Paul, Tarjan and Celoni \cite{paul1977space}, as it is
+presented in Nordstr\"om's survey \cite[Sections~3, 5 and~7]{nordstromwine}. Our graphs $G_n$ are built from the
+superconcentrators of quadratic size of \cref{def:chain}: $G_n$ has black-white pebbling price at
+least $2^n$ and at most $30272\cdot4^n$ vertices, so the lower bound is in terms of the square root of
+the number of vertices. The pairing
+$\langle\cdot,\cdot\rangle$ below is that of \cref{def:ladder}.
+
+\begin{corollary}[space hierarchy]\label{cor:hierarchy}
+Let $k\ge1$ and let $B$ be the block map $B(v)=\{\langle v,j\rangle:j\le k\}$. There are a real number $c>0$ and $S,L\in\N$ such that for every $n\in\N$ the graph
+$G_n$ of \cref{def:quadratic}, with vertex set $V_n$, and the formula $Q_n=\Peb_{G_n}[\oplus_B]$
+have the following properties.
+\begin{enumerate}
+\item $2^n\le|V_n|\le30272\cdot4^n$.
+\item Every clause of $Q_n$ is free of complementary pairs and has width at most $3(k+1)$.
+\item The formula $Q_n$ has a syntactic $\Res{k+1}$ refutation in formula space $S$ of length at
+most $L(|V_n|+1)$.
+\item Every semantic $\Res{k}$ refutation of $Q_n$ in formula space $s$ satisfies
+$c\,|V_n|^{1/(2k)}\le s$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_hierarchy (P0002/Hierarchy.lean)
+
+So $\Res{k+1}$ refutes $Q_n$ in constant formula space and in length linear in $|V_n|$, while semantic
+$\Res{k}$ needs formula space $\Omega(|V_n|^{1/(2k)})$.
 
 For time-space trade-offs in $\Res{k}$, \cite[Theorem~7.4]{bensasson2011understanding} gives
 formulas of size $\Theta(n)$ on which every semantic $\Res{k}$ refutation in constant space has
@@ -157,9 +200,8 @@ quadratic length, while resolution refutes them in linear length in space $O(\sq
 $\Res{k+1}$ in linear length in constant space. The resolution upper bounds rest on the simulation
 of bounded labelled pebblings by Nordstr\"om \cite[Theorem~1.4 and Lemma~2.5]{nordstrom2012relative}.
 Theorems~2.6 and~7.4(5) of \cite{bensasson2011understanding} state the lower bound for semantic
-$\Res{k}$ in space $s$ as $\Omega((n/s^{1/(k+1)})^2)$. The exponent of $s$ is reversed there, since
-the extraction gives $\Omega((n/s^{k+1})^2)$, as stated in \cite[Theorem~4.15]{nordstrom2013pebble},
-and the consequence for constant space, which is the one used here, is unaffected. The following
+$\Res{k}$ in space $s$ as $\Omega((n/s^{1/(k+1)})^2)$, and \cite[Theorem~4.15]{nordstrom2013pebble}
+states it as $\Omega((n/s^{k+1})^2)$. The following
 theorem has a different quantifier pattern. For each prescribed constant space $s$ that is large
 enough, one formula family has least length of quadratic order at space $s$ and of linear order at
 a larger constant space $s'$, and both upper bounds are attained in resolution with weakening.
@@ -183,13 +225,10 @@ $c_3(n+1)$.
 \end{theorem}
 % Lean: TimeSpaceGap (B0006/Statements/Gap.lean:24), R0021 (B0006/Verify.lean:51), time_space_gap (B0006/TimeSpace.lean:40), thm_gap (P0002/Theorems.lean)
 
-The proof gives explicit values of $s_0,s',c_1,c_2,c_3$ (\cref{rem:constants}), and the
+The proof gives explicit values of $s_0,s',c_1,c_2,c_3$ (\cref{prop:constants}), and the
 refutations of items~4 and~6 are resolution refutations with weakening. A syntactic $\Res{1}$
 refutation is a semantic $\Res{k}$ refutation, so item~3 is tight at space $s$ up to a constant
-factor depending on $k$ and $s$ (\cref{cor:gap-tight}). The qualitative separation of two constant
-spaces would also follow from the exponent $k+1$ of \cite[Theorem~6.4]{bensasson2011understanding}
-and the ladder argument of \cref{sec:gap} with more legs, so the improved exponent is not needed for
-it and enters only the constants.
+factor depending on $k$ and $s$ (\cref{cor:gap-tight}).
 
 \paragraph{Minimally unsatisfiable $k$-DNF sets.}
 The combinatorial question behind the exponent concerns minimally unsatisfiable sets of DNF
@@ -205,7 +244,8 @@ kolinhuang0427 on 28 November 2026 \cite{kolinhuang2026open}. With $B=k(m-1)$ th
 \[
 m\sum_{j=1}^{k-1}B^j+\max\bigl(0,mB^{k-1}-1\bigr),
 \]
-with $0^0=1$, which is smaller than the bound $km(k(m-1)+1)^{k-1}$ proved here (\cref{thm:mu}) for all $k,m\ge1$.
+with $0^0=1$, which is smaller than the bound $km(k(m-1)+1)^{k-1}$ proved here (\cref{thm:mu}) for
+all $k,m\ge1$ (\cref{prop:kh-compare}).
 Their proof truncates the hitting tree at depth $k-1$ and bounds the remaining variables by a
 matching argument in the style of Tarsi's lemma \cite{aharoni1986minimal}. \Cref{sec:warmup} gives
 an alternative proof of the weaker bound, included because it introduces the truncation argument
@@ -213,8 +253,7 @@ used for precise implication in \cref{thm:xor}. Its treatment of the one-literal
 application of balanced linear autarkies in the sense of Kullmann
 \cite[Section~7.1 and Lemma~7.1]{kullmann2006constraint}. The consistency hypothesis cannot be
 dropped. Without it the single formula $\bigvee_{i=1}^{N}(x_i\wedge\neg x_i)$ is minimally
-unsatisfiable for every $N$ and has $N$ variables. The formal proofs of
-\cref{thm:xor,thm:transfer,thm:pebbling,thm:gap} do not import \cref{thm:mu}.
+unsatisfiable for every $N$ and has $N$ variables (\cref{prop:consistency-needed}).
 
 \subsection{Resolution}
 
@@ -231,8 +270,8 @@ bound for resolution from it. Superpolynomial trade-offs are known in sublinear 
 \cite{razborov2016new,razborov2018space,berkholz2020supercritical,derezende2025truly,buss2026simple}.
 Ladder graphs give the shape $1/s$, from constant space up to space $r/4$, and the length becomes
 linear at space $549r$. In the following theorems a lower bound holds for every semantic $\Res{1}$
-refutation, which includes every resolution refutation in clause space $s$, and the upper bounds
-are attained by resolution with weakening (\cref{rem:r1}).
+refutation, which includes every resolution refutation in clause space $s$ (\cref{prop:clause-space}),
+and the upper bounds are attained by resolution with weakening (\cref{lem:r1-clean}).
 
 \begin{theorem}[length-space curve for resolution]\label{thm:curve}
 There are constants $C>0$ and $K$ such that for all integers $r,n$ with $1\le r\le n$ there is a
@@ -254,12 +293,13 @@ $K(2rn+1)$.
 \end{enumerate}
 The proof gives $C=549$ and $K=257\,933\,902\,720$.
 \end{theorem}
-% Lean: ResolutionCurve (B0009/Statements/Curve.lean:14), R0031 (B0009/Verify.lean:51), Bounds.resolution_curve (B0009/ResolutionCurve.lean:51), thm_curve (P0002/Theorems.lean)
+% Lean: ResolutionCurve (B0009/Statements/Curve.lean:14), R0031 (B0009/Verify.lean:51), Bounds.resolution_curve (B0009/ResolutionCurve.lean:51), thm_curve (P0002/Theorems.lean), thm_curve_explicit (P0002/Constants.lean)
 
 So in formula space $s$ with $C\le s\le r/12$ the number of axiom downloads and the length are both
 $\Theta(rn^2/s)$, and in space $Cr$ the least length is $\Theta(rn)$, which is linear in the size of
 $Q$. By \cref{cor:range} the lower bound $rn^2\le8sd$ holds for every $s$ with $4s\le r$ when
-$rn\ge3$, so the range of item~4 extends to $C\le s\le r/4$ with the constant $8$ in place of $192$.
+$rn\ge3$, so in that case item~4 holds for $C\le s\le r/4$ with $8$ in place of $192$ and with
+$K=626\,430\,080\,640$.
 
 Cumulative space was introduced into proof complexity by Alwen, de Rezende, Nordstr\"om and Vinyals
 \cite{alwen2017cumulative}, following the cumulative complexity of pebbling introduced for
@@ -269,9 +309,7 @@ sum, over all its steps, of the number of formulas held after the step. Alwen, d
 Nordstr\"om and Vinyals construct CNF formulas of width $6$ and size $\Theta(N)$ such that for every
 $s=O(\sqrt N)$ there are refutations of length $O(N^2/s^2)$ in space $O(s)$, while every semantic
 refutation in space $s$ has cumulative space $\Omega(N^2/s)$ \cite[Theorem~16]{alwen2017cumulative}.
-In this range the least cumulative space is $\Theta(N^2/s)$ up to a constant factor in the peak
-space, so it decreases with the peak space, and multiplying the peak space by a constant changes it
-by a constant factor. On our formulas it is flat over a long range of peak space.
+On our formulas it is flat over a long range of peak space.
 
 \begin{theorem}[cumulative-space curve for resolution]\label{thm:cumulative}
 There are constants $C>0$ and $K$ such that for all integers $r,n$ with $1\le r\le n$ and $rn\ge3$
@@ -294,7 +332,7 @@ and cumulative space at most $K\,r^2n$.
 \end{enumerate}
 The proof gives $C=549$ and $K=626\,430\,080\,640$.
 \end{theorem}
-% Lean: CumulativeCurve (B0009/Statements/Curve.lean:30), R0032 (B0009/Verify.lean:56), Cost.curve (B0009/CumulativeCurve.lean:52), thm_cumulative (P0002/Theorems.lean)
+% Lean: CumulativeCurve (B0009/Statements/Curve.lean:30), R0032 (B0009/Verify.lean:56), Cost.curve (B0009/CumulativeCurve.lean:52), thm_cumulative (P0002/Theorems.lean), thm_cumulative_explicit (P0002/Constants.lean)
 
 One formula $Q$ satisfies both \cref{thm:curve,thm:cumulative} (\cref{cor:range}). Its least
 cumulative space is $\Theta(rn^2)$ at every peak space $s$ with $C\le s\le r/4$. The unrestricted
@@ -316,17 +354,17 @@ g\,l<d',\qquad d'\le l',\qquad g\,\zeta<\zeta' .
 \]
 The proof gives $C=549$.
 \end{corollary}
-% Lean: SimultaneousGain (B0009/Statements/Curve.lean:50), R0033 (B0009/Verify.lean:61), Cost.simultaneous_gain (B0009/CumulativeGain.lean:13), cor_gain (P0002/Theorems.lean)
+% Lean: SimultaneousGain (B0009/Statements/Curve.lean:50), R0033 (B0009/Verify.lean:61), Cost.simultaneous_gain (B0009/CumulativeGain.lean:13), cor_gain (P0002/Theorems.lean), cor_gain_explicit (P0002/Constants.lean)
 
 The proof of \cref{cor:gain} applies \cref{thm:cumulative} with $r=4s$ and $n>8gKr$
-(\cref{sec:gain}). The Lean statements of \cref{thm:curve,thm:cumulative,cor:gain} assert the
-existence of the constants, and the proofs supply the values given. Nordstr\"om proved that formulas
+(\cref{sec:gain}). Nordstr\"om proved that formulas
 of size $\Theta(N)$ can require length $\exp(\Omega(N^{1/3}))$ at minimum clause space
 $\Theta(N^{1/3})$, while admitting refutations of linear length within a constant factor of that
 space \cite[Theorem~3.1]{nordstrom2009simplified}. Our separation occurs at constant clause space.
-Qualitatively, \cref{cor:gain} also follows from the case $k=1$ of \cref{thm:gap} with $s'=O(s)$,
-possibly with a different threshold, since $l\le\zeta\le2sl$ for every refutation in peak space $s$.
-What \cref{thm:cumulative} adds is the uniform dependence on both parameters.
+The case $k=1$ of \cref{thm:gap} also gives \cref{cor:gain}, with threshold $989$ in place of $C$
+and formula space $210s$ in place of $4Cs$ (\cref{prop:gain-gap}). For $k=1$, \cref{prop:constants}
+gives $s_0=989$ and $s'=208s+1093\le210s$, and $l\le\zeta\le2sl$ for every refutation in peak space
+$s$. What \cref{thm:cumulative} adds is the uniform dependence on both parameters.
 
 \paragraph{Truncated trees.}
 Both \cref{thm:mu} and \cref{thm:xor} cover the terms of each formula by a tree of depth $k-1$ whose
@@ -350,6 +388,19 @@ $s$ then yields a black-white pebbling with $s+1$ pebbles. Black pebbles sit on 
 occur positively and white pebbles on the other variables in use, as in \cite{bensasson2009size}
 (see \cite[Theorem~6.2]{bensasson2011understanding}), and a potential function bounds the number of
 moves by $4d$ (\cref{sec:transfer}).
+
+\paragraph{Space hierarchy.}
+The refutations of \cref{thm:constant-space} keep a single formula $\Lambda_S$, the disjunction of the
+full terms of even parity on the blocks of the vertices in a set $S$, starting from the target and
+replacing a vertex by its predecessors in order of decreasing rank. Each replacement cuts the
+$2^k$ terms of the block of the vertex out of $\Lambda_S$, with premises built from the axioms by a
+recursion over the variables of the blocks that uses cuts, $\wedge$-introductions and weakenings
+only, in a formula space that depends only on $k$. The lower bound of \cref{thm:gt-price} combines the path lemma, a counting bound for
+pebbles that block vertex-disjoint paths, and an induction over the recursive
+structure of the graphs: if few pebbles lie on a copy of $\Xi_i$ at the ends of an interval in which
+many of its sinks are pebbled, then a subinterval keeps $2^i$ pebbles on the copy throughout and
+pebbles many of its sources. The graphs $G_n$ use superconcentrators of quadratic size, built from
+paths, and \cref{cor:hierarchy} follows with \cref{cor:bwpeb} (\cref{sec:hierarchy}).
 
 \paragraph{Ladder graphs.}
 All formulas of \cref{thm:gap,thm:curve,thm:cumulative} substitute pebbling formulas of one family
@@ -378,16 +429,6 @@ whenever this sum is at most $r/2$. Larger boundaries are handled by a separate 
 sliding-window inequality converts this into a lower bound on the sum of boundary sizes at the
 downloads, which is at most the cumulative space (\cref{sec:cumulative}).
 
-\paragraph{Formal verification.}
-The main quantitative bounds are formalised in Lean~4. The hierarchy application uses external
-graph and refutation results. Some auxiliary statements are presented in greater generality than
-their formal counterparts, and numerical witnesses are evaluated separately. The theorems of the
-Introduction and the lemmas behind them form batches of the repository \cite{clarelab2026math}. The
-statements that this paper adds, among them \cref{cor:bwpeb} and the conditional lower bound of
-\cref{cor:hierarchy}, are proved in the repository of this paper \cite{li2026math}, which imports
-these batches. \Cref{sec:formal} describes both parts and lists the differences between printed
-and formal statements, and \cref{app:lean} lists the Lean declarations for each numbered statement.
-
 \paragraph{Related recent work.}
 In December 2026 Seth formalised in the CSLib Frontier repository, for configurations of clauses over two-bit exclusive-or
 substitutions, a support bound by Hall's theorem and a characterisation of realisable assignments
@@ -405,3 +446,22 @@ pebblings \cite{kolinhuang2026bounded}. Jaser and Tor\'an show that the prices o
 equal the variable space of Nullstellensatz, monomial calculus and polynomial calculus refutations
 of pebbling formulas \cite[Section~4]{jaser2026pebble}. A stronger claim in their earlier report
 \cite{jaser2024pebble} was withdrawn by the authors.
+
+\paragraph{Formal verification.}
+The results of this paper are formalised in Lean~4 with Mathlib.
+\Cref{thm:mu,thm:xor,thm:transfer,thm:pebbling,thm:gap,thm:curve,thm:cumulative,cor:gain} and the
+lemmas behind them form the batches
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0005}{\texttt{B0005}},
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0006}{\texttt{B0006}} and
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0009}{\texttt{B0009}} of the repository
+\cite{clarelab2026math}, published by the author, at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{5858ebd9}}, where the bound $(km)^k$ of
+\cref{thm:mu} is the result \texttt{R0017}, \cref{thm:xor,thm:transfer,thm:pebbling,thm:gap} are the
+results \texttt{R0018} to \texttt{R0021}, and \cref{thm:curve,thm:cumulative,cor:gain} are the results
+\texttt{R0031} to \texttt{R0033}. The Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0002/lean}{\texttt{papers/P0002/lean}} of the
+repository of this paper \cite{li2026math} restates these results from the batches and extends them
+by the remaining statements of the paper, among them
+\cref{thm:constant-space,thm:gt-price,cor:hierarchy} and the lemmas of \cref{sec:hierarchy}, which are
+proved there; \cref{app:lean} lists the declarations of
+each numbered statement.

@@ -3,15 +3,29 @@
 This subsection proves \cref{thm:mu}, the conjecture of Nordstr\"om and Razborov
 \cite[Conjecture~1]{nordstrom2009minimal} with the bound $(km)^k$. The conjecture was proved and
 formalised in Lean by kolinhuang0427 on 28 November 2026 \cite{kolinhuang2026open}, with a bound
-that is smaller than that of \cref{thm:mu} for all $k,m\ge1$, and the truncation of the hitting tree
+that is smaller than that of \cref{thm:mu} for all $k,m\ge1$ (\cref{prop:kh-compare}), and the truncation of the hitting tree
 at depth $k-1$ (\cref{lem:heads}) is the idea of their proof. The proof given here is an alternative
 route, included because it introduces the truncation argument that \cref{sec:projection} carries
 over to blocks for precise implication. The remaining one-literal tails are bounded here by a sign
 vector in the kernel of a linear map (\cref{lem:balanced,lem:tail}) in place of the generalised
-Tarsi-Hall elimination of \cite{kolinhuang2026open}. Such a vector is a balanced linear autarky in
-the sense of Kullmann \cite[Section~7.1 and Lemma~7.1]{kullmann2006constraint}, and the contribution
-here is its application to the buckets of \cref{lem:tail}. The rest of the paper does not use this
-subsection.
+Tarsi-Hall elimination of \cite{kolinhuang2026open}. The vector $w$ of \cref{lem:balanced} satisfies
+$\sum_{\ell\in\Lambda_e}(2\sgn(\ell)-1)\,w(\var\ell)=0$ for every bucket $\Lambda_e$, that is, it is a
+balanced linear autarky of the clause set formed by the buckets in the sense of Kullmann
+\cite[Section~7.1 and Lemma~7.1]{kullmann2006constraint}, and the contribution here is its application
+to the buckets of \cref{lem:tail}. The rest of the paper does not use this subsection.
+
+\begin{proposition}[comparison of the bounds]\label{prop:kh-compare}
+For all $k,m\ge1$, with $B=k(m-1)$ and $0^0=1$,
+\[
+m\sum_{j=1}^{k-1}B^j+\max\bigl(0,mB^{k-1}-1\bigr)<km\bigl(k(m-1)+1\bigr)^{k-1}.
+\]
+\end{proposition}
+% Lean: sum_pow_lt_card_mul_pow (P0002/Constants.lean)
+\begin{proof}
+Each $B^j$ with $1\le j\le k-1$ is at most $(B+1)^{k-1}$, so the sum is at most $m(k-1)(B+1)^{k-1}$.
+Moreover $\max(0,mB^{k-1}-1)<m(B+1)^{k-1}$, since $m(B+1)^{k-1}\ge1$ and $m(B+1)^{k-1}\ge mB^{k-1}$.
+Adding gives the claim, as $k(m-1)+1=B+1$.
+\end{proof}
 
 \begin{definition}[minimal unsatisfiability]\label{def:mu}
 A finite set $\Dc$ of formulas is \emph{minimally unsatisfiable} if (i) no assignment satisfies
@@ -30,11 +44,21 @@ $\Dc$ is minimally unsatisfiable, then, with $m=|\Dc|$,
 \end{theorem}
 % Lean: NordstromRazborov, ExplicitBound (B0005/Statements/Basic.lean:34,40), R0017, ExplicitBound_holds (B0005/Verify.lean:15,20), varSet_bound, varSet_explicit (B0005/Main.lean:40,31), thm_mu (P0002/Theorems.lean)
 
-The consistency hypothesis cannot be dropped. For every $N$ the set consisting of the single
-formula $\bigl\{\{x_i,\neg x_i\}:1\le i\le N\bigr\}$, the disjunction of the terms
-$x_i\wedge\neg x_i$, is unsatisfiable, and replacing any of its terms by a proper subterm makes it
-satisfiable. So it is minimally unsatisfiable in the sense of \cref{def:mu}, with $m=1$ and $N$
-variables.
+The consistency hypothesis cannot be dropped.
+
+\begin{proposition}[inconsistent terms]\label{prop:consistency-needed}
+For every $N\in\N$ the set consisting of the single formula $\bigl\{\{x_i,\neg x_i\}:1\le i\le N\bigr\}$
+is minimally unsatisfiable and has $N$ variables. Consequently neither inequality of \cref{thm:mu}
+holds for all $k\ge1$ and all minimally unsatisfiable sets of $k$-DNF formulas without the hypothesis
+that every term is consistent.
+\end{proposition}
+% Lean: tautologyTerms, minimallyUnsatisfiable_tautologyTerms, not_forall_card_varSet_le (P0002/Rules.lean)
+\begin{proof}
+The formula, the disjunction of the terms $x_i\wedge\neg x_i$, is unsatisfiable, and replacing any of
+its terms by a proper subterm makes it satisfiable. So it is minimally unsatisfiable in the sense of
+\cref{def:mu}, with $m=1$ and $N$ variables. For $k=2$ and $N=5$ the two bounds of \cref{thm:mu} are
+$2$ and $4$, both less than $5$.
+\end{proof}
 
 \begin{definition}[deletion-critical family]\label{def:critical}
 A family $(\varphi_i)_{i\in I}$ of formulas indexed by a finite set $I$ is \emph{deletion-critical}
@@ -105,16 +129,18 @@ $|t\setminus p|=|t|-(r-1)\le1$.
 \begin{lemma}[sign vector in a kernel]\label{lem:balanced}
 Let $\beta$ be a finite index set, $(\Lambda_e)_{e\in\beta}$ finite sets of literals, and $V$ a
 finite set of variables with $|\beta|<|V|$. There is $w\colon\N\to\Q$ with $w(x)=0$ for $x\notin V$
-and $w(x)\ne0$ for some $x\in V$ such that whenever $\Lambda_e$ contains a literal $\ell$ with
-$w(\var\ell)\ne0$, it contains a literal $(x,c)$ with $w(x)\ne0$ and $c=[w(x)>0]$.
+and $w(x)\ne0$ for some $x\in V$ and $\sum_{\ell\in\Lambda_e}(2\sgn(\ell)-1)\,w(\var\ell)=0$ for every
+$e\in\beta$, such that whenever $\Lambda_e$ contains a literal $\ell$ with $w(\var\ell)\ne0$, it contains
+a literal $(x,c)$ with $w(x)\ne0$ and $c=[w(x)>0]$.
 \end{lemma}
-% Lean: balanced (B0005/Balance.lean:14)
+% Lean: balanced (B0005/Balance.lean:14), BalancedLinearAutarky, balanced_autarky (P0002/Rules.lean)
 \begin{proof}
 For $\ell=(x,c)$ put $\varepsilon(\ell)=+1$ if $c=1$ and $\varepsilon(\ell)=-1$ if $c=0$. Consider the
 $\Q$-linear map $L\colon\Q^V\to\Q^\beta$ given by
 $(Lv)_e=\sum_{\ell\in\Lambda_e}\varepsilon(\ell)\,v(\var\ell)$, where $v(x)$ is read as $0$ for
 $x\notin V$. As $\dim\Q^V=|V|>|\beta|=\dim\Q^\beta$, $L$ is not injective and there is $v\ne0$ with
-$Lv=0$. Let $w=v$ on $V$ and $w=0$ off $V$. If $\ell\in\Lambda_e$ has $w(\var\ell)\ne0$, then the
+$Lv=0$. Let $w=v$ on $V$ and $w=0$ off $V$. As $\varepsilon(\ell)=2\sgn(\ell)-1$, the sum
+$\sum_{\ell\in\Lambda_e}(2\sgn(\ell)-1)\,w(\var\ell)$ is $(Lv)_e=0$ for every $e\in\beta$. If $\ell\in\Lambda_e$ has $w(\var\ell)\ne0$, then the
 summands $\varepsilon(\ell')w(\var\ell')$ for $\ell'\in\Lambda_e$ sum to $0$ and one of them is
 nonzero, so one of them is strictly positive, say for $\ell'=(x,c)$. Then $w(x)\ne0$. If $c=1$ then $w(x)>0$, and
 if $c=0$ then $w(x)<0$. In both cases $c=[w(x)>0]$.

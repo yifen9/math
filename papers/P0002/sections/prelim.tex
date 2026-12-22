@@ -85,9 +85,25 @@ is $\bigcup_{A\in F}\mathrm{ex}(A)$.
 \end{definition}
 % Lean: Blocks, parity, xorRead (B0006/Statements/Basic.lean:18,42,45), NonAuthoritarian, Substitution (B0006/Statements/Resolution.lean:51,56)
 
-A readout given by one function $f$ on every block is $k$-non-authoritarian in this sense exactly
-when $f$ is $k$-non-authoritarian in the sense of \cite{bensasson2011understanding}. The definition
-allows a different function on every block.
+\begin{proposition}[one function on every block]\label{prop:nonauth}
+Let $k,r\in\N$, let $J\subseteq\N$ be finite and nonempty, let $f\colon\{0,1\}^r\to\{0,1\}$, let $B$
+be a block map with $|B(i)|=r$ and a bijection $e_i$ from $\{1,\dots,r\}$ to $B(i)$ for every
+$i\in\N$, and let $\rho_i(\alpha)=f(\alpha\circ e_i)$. Then $\rho$ is $k$-non-authoritarian on $J$
+with respect to $B$ if and only if no assignment to at most $k$ of the $r$ inputs of $f$ fixes its
+value, that is, for every set $V$ of at most $k$ inputs, every $\gamma\in\{0,1\}^r$ and every
+$y\in\{0,1\}$ there is $x\in\{0,1\}^r$ with $f(x)=y$ and $x|_V=\gamma|_V$. If $k\le r$, this holds
+if and only if the same holds for every set $V$ of exactly $k$ inputs.
+\end{proposition}
+% Lean: NonAuthoritarianFun, nonAuthoritarian_iff, NonAuthoritarianFunExact, nonAuthoritarian_iff_exact (P0002/Rules.lean)
+\begin{proof}
+Locality holds since $\rho_i(\alpha)$ depends only on $\alpha$ on $B(i)$. Freeness at one $i\in J$
+transfers to $f$ and back along $e_i$, and $J$ is nonempty. For $k\le r$ every set of at most $k$
+inputs lies in a set of exactly $k$ inputs, and a condition for the larger set implies it for the
+smaller one.
+\end{proof}
+
+The second condition is the definition of a $k$-non-authoritarian function in
+\cite{bensasson2011understanding}. The definition allows a different function on every block.
 
 \begin{definition}[canonical encoding]\label{def:encoding}
 For a clause $A$ and a block map $B$ let $V_A=\bigcup_{\ell\in A}B(\var\ell)$. For $T\subseteq\N$ let
@@ -150,21 +166,67 @@ downloads, length $l$ and cumulative space $\zeta$'' refers to these exact count
 \end{definition}
 % Lean: Semantic, Within, Refutes (B0006/Statements/Resolution.lean:28,30,36), Syntactic (B0006/Statements/Gap.lean:9), Cumulative (B0009/Statements/Basic.lean:69)
 
-This is the system of \cite{krajicek2001weak} up to the form of $\wedge$-introduction, which differs
-by a weakening.
+\begin{proposition}[restricted semantic systems]\label{prop:subsystem}
+Let $R$ be an inference relation such that $R(\Dc,\varphi)$ implies $\Dc\models\varphi$. Every
+refutation of $Q$ with inference relation $R$ and with the axioms and the admissibility of
+\cref{def:Rk} for $k$ and $s$ is a semantic $\Res{k}$ refutation of $Q$ in formula space $s$ with the same downloads,
+length and cumulative space. This holds in particular for the relation that infers $\varphi$ from
+$\Dc$ if $\{A,B\}\models\varphi$ for some $A,B\in\Dc$.
+\end{proposition}
+% Lean: source_subsystem, refutes_subsystem, TwoPremise, twoPremise_semantic (P0002/Rules.lean), move_subsystem, refutes_subsystem', cumulative_subsystem (P0002/Resolution.lean)
+\begin{proof}
+Every step of such a refutation is a step of semantic $\Res{k}$. If $\{A,B\}\models\varphi$ with
+$A,B\in\Dc$, then $\Dc\models\varphi$.
+\end{proof}
 
-\begin{remark}[syntactic $\Res{1}$]\label{rem:r1}
-Every syntactic step is sound, so every syntactic $\Res{k}$ derivation is a semantic one with the
-same counts, and a semantic or syntactic $\Res{k}$ derivation is one in $\Res{k'}$ for $k'\ge k$. For
-$k=1$ every line is a set of terms of width at most one, that is, a clause, possibly together with
-the empty term. A cut on a one-literal term $T=\{\ell\}$ between two clauses is the resolution rule,
-followed by a weakening when $T\in B$. The $\wedge$-rules only produce a premise, a weakening of a
-premise, or a line containing the empty term, and a cut on the empty term is a weakening.
-All syntactic $\Res{1}$ refutations constructed in this paper use only cuts on one-literal terms and
-weakenings, and every line in them is a clause. They are resolution refutations with weakening in
-clause space $s$. This restricted form is read off the constructions and is not part of the formal
-statements (\cref{sec:formal}).
-\end{remark}
+So all lower bounds below hold for such systems. In the system of \cite{krajicek2001weak},
+$\wedge$-introduction infers $(T\cup U)\vee A\vee B$ from $T\vee A$ and $U\vee B$.
+
+\begin{proposition}[the system of Kraj\'{\i}\v{c}ek]\label{prop:krajicek}
+Call an inference from $\Dc$ a \emph{Kraj\'{\i}\v{c}ek inference} if it is a cut, a
+$\wedge$-elimination or a weakening of syntactic $\Res{k}$, or $(T\cup U)\vee(A\cup B)$ with
+$T\vee A\in\Dc$ and $U\vee B\in\Dc$. Every syntactic inference from $\Dc$ is a Kraj\'{\i}\v{c}ek
+inference from $\Dc$. Every Kraj\'{\i}\v{c}ek inference $\varphi$ from $\Dc$ is a syntactic inference
+from $\Dc$, or there are syntactic inferences $X$ and $Y$ from $\Dc$ such that $\varphi$ is a
+syntactic inference from $\Dc\cup\{X,Y\}$.
+\end{proposition}
+% Lean: Krajicek, syntactic_krajicek, krajicek_syntactic (P0002/Rules.lean)
+\begin{proof}
+Syntactic $\wedge$-introduction is the case $A=B$. For the converse take the weakenings
+$X=T\vee(A\cup B)$ of $T\vee A$ and $Y=U\vee(A\cup B)$ of $U\vee B$, from which
+$\wedge$-introduction infers $(T\cup U)\vee(A\cup B)$.
+\end{proof}
+
+\begin{lemma}[syntactic $\Res{1}$]\label{lem:r1}
+Let $Q$ be a CNF formula, $k\le k'$ and $s\le s'$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Every syntactic $\Res{k}$ derivation in formula space $s$ is a semantic $\Res{k}$ derivation in
+formula space $s$ with the same counts, and every semantic or syntactic $\Res{k}$ derivation in
+formula space $s$ is a semantic, respectively syntactic, $\Res{k'}$ derivation in formula space $s'$
+with the same counts. The same holds for refutations.
+\item If every term of a formula $\varphi$ has width at most $1$, then $\varphi=\dnf C$ or
+$\varphi=\dnf C\cup\{\emptyset\}$ for a clause $C$. In particular this holds for every line of a
+configuration that is admissible for $\Res{1}$.
+\item Let every term of every formula of $\Dc$ and of $\varphi$ have width at most $1$, and let
+$\varphi$ be a syntactic inference from $\Dc$. Then $\varphi=B\cup C$ with $\{\ell\}\vee B\in\Dc$ and
+$\neg\{\ell\}\cup C\in\Dc$ for a literal $\ell$, or $A\subseteq\varphi$ for some $A\in\Dc$, or
+$\emptyset\in\varphi$.
+\item If $\{\ell\}\vee B=\dnf A$ and $\neg\{\ell\}\cup C=\dnf{A'}$ for clauses $A,A'$, then
+$B\cup C=\dnf X$ for a clause $X$ with
+$(A\setminus\{\ell\})\cup(A'\setminus\{\neglit\ell\})\subseteq X\subseteq
+(A\setminus\{\ell\})\cup(A'\setminus\{\neglit\ell\})\cup\{\ell,\neglit\ell\}$.
+\end{enumerate}
+\end{lemma}
+% Lean: rem_r1_derivations, rem_r1_refutations, source_mono, refutes_mono, res1_line_eq_asDNF, res1_lines_eq_asDNF, res1_rule_cases, res1_cut_eq_resolvent (P0002/Rules.lean)
+\begin{proof}
+(1) Every syntactic inference is sound, and the admissibility of \cref{def:Rk} is monotone in $k$ and
+$s$. (2) Every term of $\varphi$ is empty or a single literal. (3) A cut on a term $T$ of width at
+most $1$ is the first case if $|T|=1$, and if $T=\emptyset$ its conclusion contains the premise
+$\neg T\cup C=C$. A $\wedge$-introduction or $\wedge$-elimination either has a conclusion with the
+empty term or reproduces a premise, since all terms involved have width at most $1$. A weakening
+contains its premise. (4) The literals of $B\cup C$ are those of $A$ and $A'$, except that $\ell$ is
+kept only if $\{\ell\}\in B$ and $\neglit\ell$ only if $\{\neglit\ell\}\in C$.
+\end{proof}
 
 \begin{definition}[resolution in variable space]\label{def:resolution}
 Let $F$ be a CNF formula. Lines are clauses, $\mathrm{Ax}=F$, and $\Ok(G)$ holds if and only if
@@ -174,6 +236,57 @@ $(A\setminus\{\ell\})\cup(B\setminus\{\neglit\ell\})$, provided this resolvent i
 resolution refutation is a derivation from $\emptyset$ to a configuration containing $\bot$.
 \end{definition}
 % Lean: Resolve, Derive, Refutation (B0006/Statements/Resolution.lean:39,45,48)
+
+Resolution in clause space $s$ has the same rule with $\Ok(G)$ if and only if $|G|\le s$.
+
+\begin{proposition}[resolution in clause space]\label{prop:clause-space}
+Every resolution refutation of $Q$ in clause space $s$ with $d$ downloads, length $l$ and cumulative
+space $\zeta$ gives, by replacing every clause $C$ with $\dnf C$, a semantic $\Res{1}$ refutation of $Q$
+in formula space $s$ with $d$ downloads, length $l$ and cumulative space $\zeta$. In particular, for
+all $r,n$ with $1\le r\le n$ there is a CNF formula $Q$ with items~1 and~2 of \cref{thm:curve} for
+which items~3 and~4(a) of \cref{thm:curve} hold with $C=549$ for resolution refutations of $Q$ in
+clause space $s$ in place of semantic $\Res{1}$ refutations in formula space $s$, and if moreover
+$rn\ge3$ the same holds for items~3 and~4(a) of \cref{thm:cumulative}.
+\end{proposition}
+% Lean: ClauseRefutation, ClauseVolume, ClauseCumulative, clause_refutes, clause_cumulative, curve_resolution_lower, cumulative_resolution_lower (P0002/Resolution.lean)
+\begin{proof}
+The map $C\mapsto\dnf C$ is injective and preserves the number of lines, a resolvent is implied by its
+premises, and every term of $\dnf C$ has width $1$.
+\end{proof}
+
+\begin{definition}[resolution with weakening]\label{def:resweak}
+\emph{Resolution with weakening} has the axioms and the admissibility of $\Res{1}$, and its
+inferences from $\Dc$ are $\dnf{B\cup C}$ if $\dnf{B\cup\{\ell\}}\in\Dc$ and
+$\dnf{C\cup\{\neglit\ell\}}\in\Dc$, a \emph{cut on one literal} between two clauses, and $\dnf B$ if
+$\dnf A\in\Dc$ and $A\subseteq B$, a \emph{weakening}, for clauses $A,B,C$ and a literal $\ell$.
+\end{definition}
+% Lean: ResWeak, ResWeak.syntactic, resWeak_sound, resWeak_lines (P0002/Compile.lean)
+
+Every inference of resolution with weakening is a syntactic $\Res{1}$ inference, and every line of a
+derivation from $\emptyset$ in it is $\dnf C$ for a clause $C$.
+
+\begin{lemma}[removing the empty term]\label{lem:r1-clean}
+Every syntactic $\Res{1}$ refutation of $Q$ in formula space $s$ with $d$ downloads, length $l$ and
+cumulative space $\zeta$ can be turned into a refutation of $Q$ in resolution with weakening, in which
+every line is a clause and every inference is a cut on one literal between two clauses or a
+weakening, in formula space $s$ with $d$ downloads, length at most $l$ and cumulative space at most
+$\zeta$. In particular the upper bounds of \cref{thm:gap,thm:curve,thm:cumulative,cor:gain,cor:range}
+are attained by resolution with weakening.
+\end{lemma}
+% Lean: syntax_resWeak_refutes, syntax_resWeak_cumulative, syntactic_resWeak_refutes, syntax_move_resWeak (P0002/Weakening.lean), rem_constants (P0002/Compile.lean), thm_curve_resWeak, thm_cumulative_resWeak, cor_gain_resWeak, cor_range_resWeak (P0002/Weakening.lean)
+\begin{proof}
+Erase from every configuration the lines that contain the empty term. Configurations do not grow, so
+the formula space and the cumulative space do not increase. Downloads $\dnf A$ do not contain the
+empty term, and neither does $\bot$, so all downloads and the final $\bot$ are kept. A step whose line
+contains the empty term is dropped together with its erasure, and it is not a download. By
+\cref{lem:r1}(2) every remaining line is $\dnf C$ for a clause $C$. By \cref{lem:r1}(3) every remaining
+inference $\varphi$ either is a cut on a one-literal term $\{\ell\}$ whose premises
+$\{\ell\}\vee B$ and $\neg\{\ell\}\cup C$ are free of the empty term because $\varphi=B\cup C$ is,
+and then it is a cut on one literal between two clauses, or contains a premise $A$, which is then free
+of the empty term, and then it is a weakening of $A$. The upper bounds of the named results are
+attained by syntactic $\Res{1}$ refutations, and of \cref{thm:gap} also directly by
+\cref{prop:constants}.
+\end{proof}
 
 \subsection{Pebbling}
 
@@ -199,9 +312,25 @@ $\Peb_G=\{\{\neg x_z\}\}\cup\{A_v:v\in V\}$ with $A_v=\{x_v\}\cup\{\neg x_u:u\in
 % Lean: Graph, Play, Complete, axiomAt, formula (B0006/Statements/Pebbling.lean:10,18,31,33,36)
 
 On cyclic graphs the pebbling formula can be satisfiable, and then every statement about its
-refutations is vacuous. This happens when the target depends on a directed cycle. For instance, if
-$V=\{z,u\}$, $\pred(z)=\{u\}$ and $\pred(u)=\{z\}$, the assignment that makes every variable false
-satisfies $\Peb_G$.
+refutations is vacuous. This happens when the target depends on a directed cycle.
+
+\begin{proposition}[satisfiable pebbling formulas]\label{prop:cyclic}
+Let $G=(V,z,\pred)$ be a graph and let $S\subseteq\N$ be a finite set with $z\in S$ such that every
+$v\in S$ has a predecessor $u\in\pred(v)\cap S$. Then the assignment that makes $x_v$ false exactly for
+$v\in S$ satisfies $\Peb_G$. If some assignment satisfies a CNF formula $Q$, then for all $k,s$ and
+every inference relation $R$ such that $R(\Dc,\varphi)$ implies $\Dc\models\varphi$, $Q$ has no
+refutation with inference relation $R$ and the axioms and the admissibility of \cref{def:Rk} for $k$
+and $s$. For
+instance, for $V=\{z,u\}$, $\pred(z)=\{u\}$ and $\pred(u)=\{z\}$ the assignment that makes every
+variable false satisfies $\Peb_G$, and $\Peb_G$ has no semantic $\Res{k}$ refutation.
+\end{proposition}
+% Lean: formula_satisfiable_of_cycle, satisfiable_no_refutation, twoCycle, twoCycle_satisfiable, twoCycle_no_refutation (P0002/Rules.lean)
+\begin{proof}
+The clause $\{\neg x_z\}$ is satisfied as $z\in S$. For $v\in S$ the clause $A_v$ is satisfied by
+$\neg x_u$ for a predecessor $u\in S$ of $v$, and for $v\notin S$ by $x_v$. Every line of a
+refutation as in the second claim is satisfied by the given assignment, by induction along the
+derivation, while $\bot$ is not. In the example take $S=V$.
+\end{proof}
 
 \begin{lemma}\label{lem:play-valid}
 Every pebble configuration $(O,K)$ reachable with $s$ pebbles satisfies $K\subseteq O\subseteq V$
@@ -217,21 +346,31 @@ a black removal also removes $v$ from $O$.
 The \emph{black-white pebbling price} $\BW(G)$ is the least $s$ such that $G$ has a complete
 pebbling with $s$ pebbles, and $\infty$ if $G$ has no complete pebbling.
 \end{definition}
-% Lean: bwPrice, bwPrice_le (P0002/Additions.lean)
+% Lean: bwPrice, bwPrice_le (P0002/Corollaries.lean)
 
 \begin{lemma}[ending with the empty configuration]\label{lem:bwpeb-note}
 If $G$ has a complete pebbling with $s$ pebbles in $t$ moves, then there is a sequence of $t+1$
 moves with $s$ pebbles that starts and ends with the empty configuration and has the target
 pebbled at some point.
 \end{lemma}
-% Lean: note_bwpeb, Step, play_seq, extend_seq (P0002/Additions.lean)
+% Lean: exists_step_seq_of_complete, Step, play_seq, extend_seq (P0002/Corollaries.lean)
 \begin{proof}
 Remove the last black pebble.
 \end{proof}
 
 The pebble game of \cite[Definition~3.11]{bensasson2011understanding} also starts from the empty
-configuration and ends with a single black pebble on the target and nothing else, so on the graphs
-considered there its black-white pebbling price equals $\BW(G)$. \Cref{lem:bwpeb-note} concerns the
-convention of \cite[Definition~1]{alwen2017cumulative}, in which a pebbling starts and ends with the
-empty configuration and pebbles the target at some point. By the lemma the price in that convention
-is at most $\BW(G)$, so \cref{cor:bwpeb} also bounds it.
+configuration and ends with a single black pebble on the target and nothing else. In the convention
+of \cite[Definition~1]{alwen2017cumulative} a pebbling starts and ends with the empty configuration
+and pebbles the target at some point. Let $\BW^\circ(G)$ be the least $s$ such that there is a
+sequence of moves with $s$ pebbles that starts and ends with the empty configuration and has the
+target pebbled at some point, and $\infty$ if there is none.
+
+\begin{corollary}[pebblings that end empty]\label{cor:bwpeb-roundtrip}
+For every graph $G$ we have $\BW^\circ(G)\le\BW(G)$. If $k\ge1$, $B$ is as in \cref{thm:pebbling}
+and $\Peb_G[\oplus_B]$ has a semantic $\Res{k}$ refutation in formula space $s$, then
+$\BW^\circ(G)\le2\bigl(1+k+k\,2^{k+1}\bigr)^{k-1}s^{k}+1$.
+\end{corollary}
+% Lean: bwPriceRoundTrip, bwPriceRoundTrip_le, cor_bwpeb_roundTrip (P0002/Rules.lean)
+\begin{proof}
+The first claim is \cref{lem:bwpeb-note}, and the second follows with \cref{cor:bwpeb}.
+\end{proof}

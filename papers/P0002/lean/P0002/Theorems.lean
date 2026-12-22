@@ -1,6 +1,10 @@
-import B0005.Verify
-import B0006.Verify
-import B0009.Verify
+module
+
+public import B0005.Verify
+public import B0006.Verify
+public import B0009.Verify
+
+@[expose] public section
 
 namespace P0002
 

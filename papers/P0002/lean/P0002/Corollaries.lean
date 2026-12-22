@@ -1,8 +1,12 @@
-import P0002.Theorems
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.ENat.Lattice
-import Mathlib.Tactic.Ring
+module
+
+public import P0002.Theorems
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.ENat.Lattice
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 namespace P0002
 
@@ -28,7 +32,7 @@ inductive Step (g : Graph) (s : ℕ) : Finset ℕ × Finset ℕ → Finset ℕ �
 theorem extend_seq {g : Graph} {s t : ℕ} {x y : Finset ℕ × Finset ℕ}
     (ih : ∃ c : ℕ → Finset ℕ × Finset ℕ, c 0 = (∅, ∅) ∧ c t = x ∧
       ∀ i < t, Step g s (c i) (c (i + 1)))
-    (step : Step g s x y) :
+    (mv : Step g s x y) :
     ∃ c : ℕ → Finset ℕ × Finset ℕ, c 0 = (∅, ∅) ∧ c t = x ∧ c (t + 1) = y ∧
       ∀ i < t + 1, Step g s (c i) (c (i + 1)) := by
   obtain ⟨c, h0, ht, hs⟩ := ih
@@ -38,27 +42,23 @@ theorem extend_seq {g : Graph} {s t : ℕ} {x y : Finset ℕ × Finset ℕ}
   · have h1 : i ≤ t := hi.le
     have h2 : i + 1 ≤ t := hi
     simpa [h1, h2] using hs i hi
-  · simpa [ht] using step
+  · simpa [ht] using mv
 
 theorem play_seq {g : Graph} {s : ℕ} {O B : Finset ℕ} {t : ℕ} (h : Play g s O B t) :
     ∃ c : ℕ → Finset ℕ × Finset ℕ, c 0 = (∅, ∅) ∧ c t = (O, B) ∧
       ∀ i < t, Step g s (c i) (c (i + 1)) := by
   induction h with
   | start => exact ⟨fun _ => (∅, ∅), rfl, rfl, fun i hi => absurd hi (Nat.not_lt_zero i)⟩
-  | white _ vertex free room ih =>
-    obtain ⟨c, h0, -, ht, hs⟩ := extend_seq ih (Step.white vertex free room)
-    exact ⟨c, h0, ht, hs⟩
-  | black _ vertex free ready room ih =>
-    obtain ⟨c, h0, -, ht, hs⟩ := extend_seq ih (Step.black vertex free ready room)
-    exact ⟨c, h0, ht, hs⟩
-  | removeWhite _ there white ready ih =>
-    obtain ⟨c, h0, -, ht, hs⟩ := extend_seq ih (Step.removeWhite there white ready)
-    exact ⟨c, h0, ht, hs⟩
-  | removeBlack _ there ih =>
-    obtain ⟨c, h0, -, ht, hs⟩ := extend_seq ih (Step.removeBlack there)
-    exact ⟨c, h0, ht, hs⟩
+  | white _ v f r ih =>
+    have ⟨c, h0, _, ht, hs⟩ := extend_seq ih (Step.white v f r); exact ⟨c, h0, ht, hs⟩
+  | black _ v f p r ih =>
+    have ⟨c, h0, _, ht, hs⟩ := extend_seq ih (Step.black v f p r); exact ⟨c, h0, ht, hs⟩
+  | removeWhite _ a w p ih =>
+    have ⟨c, h0, _, ht, hs⟩ := extend_seq ih (Step.removeWhite a w p); exact ⟨c, h0, ht, hs⟩
+  | removeBlack _ a ih =>
+    have ⟨c, h0, _, ht, hs⟩ := extend_seq ih (Step.removeBlack a); exact ⟨c, h0, ht, hs⟩
 
-theorem note_bwpeb {g : Graph} {s t : ℕ} (h : Complete g s t) :
+theorem exists_step_seq_of_complete {g : Graph} {s t : ℕ} (h : Complete g s t) :
     ∃ c : ℕ → Finset ℕ × Finset ℕ, c 0 = (∅, ∅) ∧ c (t + 1) = (∅, ∅) ∧
       (∀ i < t + 1, Step g s (c i) (c (i + 1))) ∧ ∃ i ≤ t + 1, g.target ∈ (c i).1 := by
   have last : Step g s ({g.target}, {g.target}) (∅, ∅) := by
@@ -114,28 +114,18 @@ theorem cor_bwpeb_root (k : ℕ) (hk : 0 < k) : ∃ c : ℝ, 0 < c ∧
           (by positivity)
     _ = s := Real.pow_rpow_inv_natCast (Nat.cast_nonneg _) hk.ne'
 
-theorem rem_hierarchy (k : ℕ) (hk : 0 < k) (G : ℕ → Graph) (B : ℕ → Blocks)
-    (substituted : ∀ n, (blocks (formula (G n)) : Set ℕ).PairwiseDisjoint (B n) ∧
-      ∀ i ∈ blocks (formula (G n)), (B n i).card = k + 1)
-    (price : ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ p : ℕ, bwPrice (G n) = p →
-      c * ((n : ℝ) / Real.log n) ≤ p) :
-    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ s d l : ℕ,
-      Refutes (xorSubstitute (formula (G n)) (B n)) k s Semantic d l →
-      c * ((n : ℝ) / Real.log n) ^ ((k : ℝ)⁻¹) ≤ s := by
-  obtain ⟨c, cpos, n₀, hn⟩ := price
-  obtain ⟨c₁, c₁pos, root⟩ := cor_bwpeb_root k hk
-  refine ⟨c₁ * c ^ ((k : ℝ)⁻¹), mul_pos c₁pos (Real.rpow_pos_of_pos cpos _), n₀, ?_⟩
-  intro n hn' s d l h
-  obtain ⟨p, hp, bound⟩ := root s d l (G n) (B n) (substituted n).1 (substituted n).2 h
-  have x0 : (0 : ℝ) ≤ (n : ℝ) / Real.log n :=
-    div_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)
-  calc c₁ * c ^ ((k : ℝ)⁻¹) * ((n : ℝ) / Real.log n) ^ ((k : ℝ)⁻¹)
-      = c₁ * (c * ((n : ℝ) / Real.log n)) ^ ((k : ℝ)⁻¹) := by
-        rw [Real.mul_rpow cpos.le x0, mul_assoc]
-    _ ≤ c₁ * (p : ℝ) ^ ((k : ℝ)⁻¹) :=
-        mul_le_mul_of_nonneg_left
-          (Real.rpow_le_rpow (mul_nonneg cpos.le x0) (hn n hn' p hp) (by positivity)) c₁pos.le
-    _ ≤ s := bound
+theorem cor_transfer1 {g : Graph} {B : Blocks} {s d l : ℕ}
+    (disj : (blocks (formula g) : Set ℕ).PairwiseDisjoint B)
+    (size : ∀ i ∈ blocks (formula g), (B i).card = 2)
+    (h : Refutes (xorSubstitute (formula g) B) 1 s Semantic d l) :
+    ∃ t, Complete g (2 * s + 1) t ∧ t + 1 ≤ 4 * d ∧ t + 1 ≤ 4 * l := by
+  simpa using B0006.R0020 1 s d l g B one_pos disj size h
+
+end Pebbling
+
+section Soundness
+
+open B0006.Statements
 
 theorem syntactic_sound {D : Family} {A : Formula} (h : Syntactic D A) : Semantic D A := by
   intro a ha
@@ -184,7 +174,7 @@ theorem trace_mono {α : Type} [DecidableEq α] {F : Finset α} {rule rule' : Fi
     {D E : Finset α} {d l : ℕ} (h : Trace F rule ok D E d l) : Trace F rule' ok' D E d l := by
   induction h with
   | idle space => exact Trace.idle (ho _ space)
-  | next _ step space ih => exact Trace.next ih (move_mono hr step) (ho _ space)
+  | next _ mv space ih => exact Trace.next ih (move_mono hr mv) (ho _ space)
 
 theorem syntactic_semantic {Q : BlockCNF} {k s d l : ℕ} (hk : 0 < k)
     (h : Refutes Q 1 s Syntactic d l) : Refutes Q k s Semantic d l := by
@@ -211,65 +201,11 @@ theorem thm_gap_tight : ∀ k : ℕ, 0 < k →
   obtain ⟨Q, i1, i2, i3, ⟨d, l, ref, len⟩, i5, i6⟩ := h n
   exact ⟨Q, i1, i2, i3, ⟨d, l, ref, len⟩, i5, i6, d, l, syntactic_semantic hk ref, len⟩
 
-end Pebbling
+end Soundness
 
 section Curve
 
 open B0009.Statements B0009.Pebbling B0009.Pebbling.Repeated
-
-theorem lem_cumlower_range : ∃ C K : ℕ, 0 < C ∧ ∀ r n : ℕ, 0 < r → r ≤ n → 3 ≤ r * n →
-    ∃ Q : BlockCNF,
-      (2*r*n ≤ Q.card * 6 ∧ Q.card ≤ (2*r*n+1) * 64) ∧
-      (∀ A ∈ Q, ProperClause A ∧ A.card ≤ 6) ∧
-      (∀ s d l, Refutes Q 1 s Semantic d l → 2*r*n+1 ≤ 4*d ∧ d ≤ l) ∧
-      (∀ s, C ≤ s → 12*s ≤ r →
-        (∀ d l, Refutes Q 1 s Semantic d l → r*n*n ≤ 192*s*d ∧ d ≤ l) ∧
-        (∃ d l, Refutes Q 1 s Syntax d l ∧ s*l ≤ K * (r*n*n))) ∧
-      (∃ d l, Refutes Q 1 (C*r) Syntax d l ∧ l ≤ K * (2*r*n+1)) ∧
-      (∀ s d l z, Cumulative Q 1 s Semantic d l z →
-        r*r*n ≤ 32*z ∧ 2*r*n+1 ≤ 4*d ∧ d ≤ l) ∧
-      (∀ s, C ≤ s → 4*s ≤ r →
-        (∀ d l z, Cumulative Q 1 s Semantic d l z →
-          r*n*n ≤ 8*z ∧ r*n*n ≤ 8*(s*d) ∧ d ≤ l) ∧
-        (∃ d l z, Cumulative Q 1 s Syntax d l z ∧
-          s*l ≤ K * (r*n*n) ∧ z ≤ K * (r*n*n))) ∧
-      (∃ d l z, Cumulative Q 1 (C*r) Syntax d l z ∧
-        l ≤ K * (r*n) ∧ z ≤ K * (r*r*n)) ∧
-      (∀ s, 4*s ≤ r →
-        (∀ d l z, Cumulative Q 1 s Semantic d l z → r*n*n ≤ 8*(s*d) ∧ d ≤ l) ∧
-        (∀ d l, Refutes Q 1 s Semantic d l → r*n*n ≤ 8*(s*d) ∧ d ≤ l)) := by
-  let K := 2 * Bounds.factor 1 + 3 * Batch.charge 1 + 6 * Bounds.threshold 1 * Batch.charge 1
-  refine ⟨Bounds.threshold 1, K, Bounds.threshold_pos 1, ?_⟩
-  intro r n hr tall large
-  have hn := hr.trans_le tall
-  obtain ⟨lo, hi, width⟩ := Bounds.dimensions (by decide : 0 < 1) hr hn
-  refine ⟨Replay.problem (Bounds.shape r n hr hn).graph 1, ⟨lo, hi⟩, width,
-    fun _ _ _ => Bounds.baseline (by decide), ?_, ?_,
-    fun _ _ _ _ => Cost.any_budget tall large, ?_, ?_, ?_⟩
-  · intro s room wide
-    have pos := (Bounds.threshold_pos 1).trans_le room
-    obtain ⟨d, l, path, bound⟩ := Bounds.upper (hr := hr) (hn := hn) (by omega) room
-    exact ⟨fun _ _ => Bounds.resolution_lower pos wide tall, d, l, path,
-      bound.trans (Nat.mul_le_mul_right _ (by unfold K; omega))⟩
-  · obtain ⟨d, l, h, bound⟩ := Bounds.fast 1 hr hn
-    rw [Nat.mul_comm r] at h
-    rw [Nat.mul_comm] at bound
-    exact ⟨d, l, h, bound.trans (Nat.mul_le_mul_right _ (by unfold K; omega))⟩
-  · intro s room small
-    obtain ⟨d, l, path, bound⟩ := Bounds.upper (hr := hr) (hn := hn) (by omega) room
-    obtain ⟨z, bill⟩ := path.cumulative
-    refine ⟨fun _ _ _ => Cost.low_budget tall large small, d, l, z, bill,
-      bound.trans (Nat.mul_le_mul_right _ (by unfold K; omega)), ?_⟩
-    have le := bill.bound.trans (Nat.mul_le_mul_left 2 bound)
-    rw [← Nat.mul_assoc] at le
-    exact le.trans (Nat.mul_le_mul_right _ (by unfold K; omega))
-  · obtain ⟨d, l, z, bill, len, vol⟩ := Cost.cheap hr hn
-    exact ⟨d, l, z, bill, len.trans (Nat.mul_le_mul_right _ (by unfold K; omega)),
-      vol.trans (Nat.mul_le_mul_right _ (by unfold K; omega))⟩
-  · intro s small
-    refine ⟨fun _ _ _ h => (Cost.low_budget tall large small h).2, fun _ _ h => ?_⟩
-    obtain ⟨z, h'⟩ := h.cumulative
-    exact (Cost.low_budget tall large small h').2
 
 theorem cor_gain_refutation (s : ℕ) (hs : 549 ≤ s) (g N : ℕ) :
     let n := 32*g*626430080640*s + 4*s + 6*N + 3
