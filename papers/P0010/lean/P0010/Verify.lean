@@ -3,6 +3,7 @@ module
 public import P0010.Theorems
 public import P0010.Consequences
 public import P0010.Presentations
+public import P0010.OneSided
 
 #print axioms P0010.thm_main
 #print axioms P0010.thm_seq
@@ -45,6 +46,7 @@ public import P0010.Presentations
 #print axioms P0010.lift_lieBracketRelation
 #print axioms P0010.rank_commutatorElement_sub_one
 #print axioms P0010.exists_commute_units_of_rank_commutator_lt
+#print axioms P0010.thm_main_complex
 #print axioms P0010.cor_question
 #print axioms P0010.laurent_rank_same_size
 #print axioms P0010.laurent_rank_uniform
@@ -78,3 +80,10 @@ public import P0010.Presentations
 #print axioms P0010.lieQuotientLieBracketRelationEquiv_mkQ_of
 #print axioms P0010.prop_delta
 #print axioms P0010.cor_delta
+#print axioms P0010.thm_fixed_a
+#print axioms P0010.thm_fixed_b
+#print axioms P0010.prop_fixed_unstable
+#print axioms P0010.choose_two_le_choose_three
+#print axioms P0010.cor_fixed_bounded
+#print axioms P0010.le_four_mul_choose_minpoly_shiftUnipotent
+#print axioms P0010.cor_regimes

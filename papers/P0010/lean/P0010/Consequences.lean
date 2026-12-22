@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Field.ULift
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.Algebra.Lie.Free
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Mathlib.Basic.Complex.Basic
 
 @[expose] public section
 
@@ -250,6 +251,14 @@ theorem exists_commute_units_of_rank_commutator_lt : ∀ ε : ℝ, 0 < ε → �
   fun ε hε => (thm_main ε hε).imp fun _ ⟨hδ, h⟩ => ⟨hδ, fun K _ n A B hAB =>
     let ⟨_, _, hc, hA, hB, uA, uB⟩ := h K n A B hAB
     ⟨(uA A.isUnit).unit, (uB B.isUnit).unit, Units.ext hc, hA, hB⟩⟩
+
+theorem thm_main_complex : ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+    ∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), ((A * B - B * A).rank : ℝ) < δ * n →
+      ∃ A' B' : Matrix (Fin n) (Fin n) ℂ, A' * B' = B' * A' ∧
+        ((A - A').rank : ℝ) < ε * n ∧ ((B - B').rank : ℝ) < ε * n :=
+  fun ε hε => (thm_main.{0} ε hε).imp fun _ ⟨hδ, h⟩ => ⟨hδ, fun n A B hAB =>
+    let ⟨A', B', hc, hA, hB, _, _⟩ := h ℂ n A B hAB
+    ⟨A', B', hc, hA, hB⟩⟩
 
 theorem cor_question : ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
     ∀ (K : Type u) [Field K] (n : ℕ), 1 ≤ n → ∀ A B : (Matrix (Fin n) (Fin n) K)ˣ,

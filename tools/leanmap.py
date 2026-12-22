@@ -34,7 +34,7 @@ def parse(comment):
     names = []
     for tok in re.findall(r"[A-Za-z_\u0391-\u03a9\u03b1-\u03c9\u2113][A-Za-z0-9_.'\u2080-\u2089\u0391-\u03a9\u03b1-\u03c9\u2113]*", bare):
         tok = tok.rstrip(".")
-        if tok.lower() in STOP or not tok:
+        if tok in STOP or not tok:
             continue
         if tok not in names:
             names.append(tok)
