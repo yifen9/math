@@ -1,0 +1,298 @@
+% The canonical section
+
+This section builds from the greedy chain and the short generators a set of representatives $S_i$
+of $\Z^d/H_i$ with the reduction $\rho_i\colon\Z^d\to S_i$ (\cref{def:section}): $S_{i+1}$ keeps, in
+every orbit $\{\rho_i(z+kh_i):k\in\Z\}$, the first point with nonnegative $p_i$-coordinate
+(\cref{prop:fundamental}). It then bounds the size $\ms_i$ of the cell above and below by products
+of the chain lengths (\cref{prop:ms-le,prop:ms-ge,cor:ms-step,lem:ms-prod}).
+
+Throughout this section and \cref{sec:seam}, $d\ge1$ unless stated otherwise, $\Lambda\le\Z^d$ is a
+subgroup, and the objects of \cref{def:chain,def:elim,def:height,def:section,def:cells} are those of
+$\Lambda$, the elimination data being those of the sequence $v=(v_i)_i$ of chain vectors. We write
+$\lambda_i(z)$ for $\lambda_i(\iota(z))$, and we use that $\iota(H_i)\subseteq W_i$
+(\cref{lem:chain}(e)) and $W_i=V_i(v)$ (\cref{lem:chain-good}(a)).
+
+\subsection{The function \texorpdfstring{$\tau$}{tau} and the conditions SecOK}\label{sec:section-secok}
+
+\begin{lemma}\label{lem:tau}
+For all $i,j\in\N$:
+\begin{enumerate}[label=(\alph*)]
+\item $\tau(i)\le\tau(i+1)$;
+\item if $i\le j$ then $\tau(i)\le\tau(j)$;
+\item $1\le\tau(i)$;
+\item $2^i+2\,(2^i-1)\,\tau(i\tm1)\le\tau(i)$, as an inequality of rational numbers.
+\end{enumerate}
+\end{lemma}
+% Lean: tau_le_succ, tau_mono, tau_step (B0041/Section/Canon.lean), one_le_tau (B0041/Section/Enum.lean)
+
+\begin{proof}
+Parts (a) and (c) are read off the recursion $\tau(i+1)=2^{i+1}+2^{i+2}\tau(i)$ with $\tau(0)=1$,
+and (b) follows from (a) by induction. For (d), both sides equal $1$ when $i=0$, and for $i=m+1$
+the left side is $2^{m+1}+(2^{m+2}-2)\tau(m)\le\tau(m+1)$.
+\end{proof}
+
+The properties of $(S_i,\rho_i)$ that the construction propagates from level $i$ to level $i+1$ are
+collected in the following definition.
+
+\begin{definition}\label{def:secok}
+Let $i\in\N$. The condition $\SecOK(i)$ holds if the following five statements hold.
+\begin{enumerate}[label=(\arabic*)]
+\item $\rho_i(z)-z\in H_i$ for every $z\in\Z^d$.
+\item $\rho_i(z)\in S_i$ for every $z\in\Z^d$.
+\item For all $z,z'\in S_i$ with $z'-z\in H_i$ we have $z=z'$.
+\item For every $z\in S_i$ and every $f\in\Z^d$ with $f_{p_j}=0$ for all $j<i$ we have $z+f\in S_i$.
+\item For every $z\in S_i$ and every $j<i$ we have $0\le z_{p_j}$ and $z_{p_j}\le\tau(j)\ell_j$.
+\end{enumerate}
+By \cref{def:section}, $z\in S_{i+1}$ if and only if $z\in S_i$, $0\le z_{p_i}$, and
+$\rho_i(z+kh_i)_{p_i}<0$ for every integer $k<0$.
+\end{definition}
+% Lean: SecOK, mem_canS_succ (B0041/Section/Canon.lean)
+
+Conditions (1) to (3) say that $S_i$ is a set of representatives of $\Z^d/H_i$ and that $\rho_i$ is
+the reduction to it; condition (4) says that membership in $S_i$ depends only on the pivot
+coordinates $p_j$, $j<i$; condition (5) bounds these coordinates.
+
+\subsection{Algebra of the reduction}\label{sec:section-algebra}
+
+\begin{lemma}\label{lem:rho-algebra}
+Let $i\in\N$ and assume $\SecOK(i)$. Let $z,z',\eta,f,a,c,w\in\Z^d$.
+\begin{enumerate}[label=(\alph*)]
+\item If $z\in S_i$ then $\rho_i(z)=z$.
+\item If $\eta\in H_i$ then $\rho_i(z+\eta)=\rho_i(z)$.
+\item If $z'-z\in H_i$ then $\rho_i(z')=\rho_i(z)$.
+\item If $f_{p_j}=0$ for all $j<i$, then $z+f\in S_i$ if and only if $z\in S_i$.
+\item If $f_{p_j}=0$ for all $j<i$, then $\rho_i(z+f)=\rho_i(z)+f$.
+\item $\rho_i(\rho_i(a)+c)=\rho_i(a+c)$.
+\item If $O_i$ holds, $w\in S_i$ and $j<i$, then $\abs{w_{p_j}}\le\tau(i\tm1)\,\ell_i$.
+\end{enumerate}
+\end{lemma}
+% Lean: SecOK.red_eq_self, SecOK.red_add, SecOK.red_congr, SecOK.shift_iff, SecOK.red_shift, SecOK.red_red, SecOK.abs_piv_le (B0041/Section/Canon.lean)
+
+\begin{proof}
+Parts (a), (b) and (e) apply condition (3) to two points of $S_i$ whose difference is a sum of
+reduction errors $\rho_i(\cdot)-(\cdot)\in H_i$ (condition (1)), plus $\eta$ in (b): the points are
+$z$ and $\rho_i(z)$, then $\rho_i(z)$ and $\rho_i(z+\eta)$, then $\rho_i(z+f)$ and $\rho_i(z)+f$,
+the last in $S_i$ by (4). Parts (c) and (f) follow from (b), and (d) is condition (4) applied to $f$
+and to $-f$. For (g), condition (5) gives $0\le w_{p_j}\le\tau(j)\ell_j$, and
+$\tau(j)\le\tau(i\tm1)$ by \cref{lem:tau}(b) and $\ell_j\le\ell_i$ by \cref{lem:chain}(b).
+\end{proof}
+
+\subsection{The section is a fundamental domain}\label{sec:section-fundamental}
+
+\begin{lemma}[Orbit lemma]\label{lem:orbit}
+Let $i\in\N$ and assume $\SecOK(i)$ and $O_i$. Then for every $z\in\Z^d$ and every $k\in\Z$,
+\[
+\bigl\lvert\rho_i(z+kh_i)_{p_i}-\lambda_i(z)-k\,a_i\bigr\rvert\le\varepsilon_i .
+\]
+\end{lemma}
+% Lean: SecOK.orbit (B0041/Section/Canon.lean)
+
+\begin{proof}
+By \cref{prop:height}(d) and \cref{lem:elim-id}(h), $\Good(v,i)$ holds. Put $w=\rho_i(z+kh_i)$. Since
+$w-(z+kh_i)\in H_i$ (condition (1)), $\lambda_i$ vanishes on $V_i(v)$ (\cref{lem:elim-good}(f)) and
+$\lambda_i(h_i)=a_i$ (\cref{prop:short-gen}), we have $\lambda_i(w)=\lambda_i(z)+ka_i$. As $w\in S_i$,
+\cref{lem:rho-algebra}(g) gives $\abs{w_{p_j}}\le\tau(i\tm1)\ell_i$ for $j<i$, so by
+\cref{lem:elim-growth}(b) every coordinate of $\iota(w)-E_i(\iota(w))$ is at most
+$(2^i-1)\tau(i\tm1)\ell_i=\varepsilon_i$ in absolute value; its $p_i$-coordinate is
+$w_{p_i}-\lambda_i(w)=w_{p_i}-\lambda_i(z)-ka_i$.
+\end{proof}
+
+\begin{lemma}\label{lem:kstar}
+Let $i\in\N$ and assume $\SecOK(i)$ and $O_i$. For every $z\in\Z^d$ there is $k\in\Z$ with
+$0\le\rho_i(z+kh_i)_{p_i}$ such that $k\le k'$ for every $k'\in\Z$ with $0\le\rho_i(z+k'h_i)_{p_i}$.
+\end{lemma}
+% Lean: SecOK.exists_kstar (B0041/Section/Canon.lean)
+
+\begin{proof}
+Put $\lambda=\lambda_i(z)$, $\varepsilon=\varepsilon_i$, and recall $a_i>0$ (\cref{prop:height}(c)).
+By \cref{lem:orbit}, every admissible $k$ satisfies $k\ge-(\lambda+\varepsilon)/a_i$, and
+$k_0=\lceil(\varepsilon-\lambda)/a_i\rceil$ is admissible, since
+$\rho_i(z+k_0h_i)_{p_i}\ge\lambda+k_0a_i-\varepsilon\ge0$; so a least admissible $k$ exists.
+\end{proof}
+
+By \cref{lem:layers}, $H_{i+1}$ is generated by $H_i$ and $h_i$, so a class of $\Z^d/H_{i+1}$ is
+represented at level $i$ by the points $\rho_i(z+kh_i)$, $k\in\Z$, whose $p_i$-coordinates grow like
+$ka_i$ up to $\pm\varepsilon_i$ (\cref{lem:orbit}). The first of them with a nonnegative coordinate
+exists by this growth, it is the only point of the class kept in $S_{i+1}$, and its coordinate is
+less than $a_i+2\varepsilon_i$ because the preceding one has a negative coordinate. The orbit lemma
+controls these coordinates only up to $\pm\varepsilon_i$, so they are not known to grow
+monotonically; this is why $S_{i+1}$ asks for negative coordinates at all earlier translates and not
+only at the preceding one.
+
+\begin{proposition}[The section is a fundamental domain]\label{prop:fundamental}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item $\SecOK(0)$ holds.
+\item Let $i\in\N$. If $\SecOK(i)$ and $O_i$ hold, then $\SecOK(i+1)$ holds.
+\item Let $i\in\N$. If $O_m$ holds for every $m<i$, then $\SecOK(i)$ holds.
+\item Let $r\in\N$ and $i\le\lev(\Lambda,r)$. Then $\SecOK(i)$ holds.
+\end{enumerate}
+\end{proposition}
+% Lean: secOK_zero, SecOK.succ, secOK, secOK_lev (B0041/Section/Canon.lean)
+
+\begin{proof}
+(a) Here $S_0=\Z^d$, $\rho_0=\mathrm{id}$ and $H_0=0$, since $W_0=0$ and $\iota$ is injective; the
+five conditions are immediate.
+
+(b) We use $H_i\subseteq H_{i+1}$ (\cref{lem:chain}(e)) and $h_i\in H_{i+1}$
+(\cref{prop:short-gen}).
+
+Conditions (1) and (2). Let $z\in\Z^d$, let $k$ be the integer of \cref{lem:kstar} for $z$, and put
+$w=\rho_i(z+kh_i)$. Then $w\in S_{i+1}$: we have $w\in S_i$ and $0\le w_{p_i}$; and for $k'<0$,
+\cref{lem:rho-algebra}(f) gives $\rho_i(w+k'h_i)=\rho_i(z+(k+k')h_i)$, whose $p_i$-coordinate is
+negative by the minimality of $k$. Moreover $w-z=\bigl(w-(z+kh_i)\bigr)+kh_i\in H_{i+1}$. So the set
+$\{w\in S_{i+1}:w-z\in H_{i+1}\}$ is nonempty, and its chosen element $\rho_{i+1}(z)$ satisfies (1)
+and (2).
+
+Condition (3). Let $z,z'\in S_{i+1}$ with $z'-z\in H_{i+1}$. By \cref{lem:layers} there is
+$k\in\Z$ with $z'-z-kh_i\in H_i$, and, as $z,z'\in S_i$, \cref{lem:rho-algebra}(a),(c) give $\rho_i(z+kh_i)=z'$ and
+$\rho_i(z'-kh_i)=z$. If $k<0$, the membership $z\in S_{i+1}$ gives $z'_{p_i}<0$; if $k>0$, the
+membership $z'\in S_{i+1}$ gives $z_{p_i}<0$. Both contradict the definition of $S_{i+1}$, so $k=0$,
+$z'-z\in H_i$, and $z=z'$ by (3) at level $i$.
+
+Condition (4). Let $z\in S_{i+1}$ and let $f$ vanish at $p_j$ for every $j\le i$. Then $z+f\in S_i$
+by (4) at level $i$, $(z+f)_{p_i}=z_{p_i}\ge0$, and for $k<0$ \cref{lem:rho-algebra}(e) gives
+$\rho_i(z+f+kh_i)_{p_i}=\rho_i(z+kh_i)_{p_i}<0$.
+
+Condition (5). Let $z\in S_{i+1}$; then $z\in S_i$. For $j<i$ this is (5) at level $i$. For $j=i$, $0\le z_{p_i}$ by definition. Since
+$\rho_i(z)=z$, \cref{lem:orbit} with $k=0$ gives $z_{p_i}\le\lambda_i(z)+\varepsilon_i$, and with
+$k=-1$ it gives $\lambda_i(z)-a_i-\varepsilon_i\le\rho_i(z-h_i)_{p_i}<0$. Hence
+$z_{p_i}<a_i+2\varepsilon_i\le2^i\ell_i+2(2^i-1)\tau(i\tm1)\ell_i\le\tau(i)\ell_i$, by
+\cref{lem:height-le} and by \cref{lem:tau}(d) multiplied by $\ell_i$.
+
+(c) follows from (a) and (b) by induction, and (d) from (c) and \cref{lem:chain}(d).
+\end{proof}
+
+\subsection{Pivots and cells}\label{sec:section-cells}
+
+\begin{lemma}\label{lem:pivots-cells}
+Let $i,j\in\N$ and $z,a,b,u,w\in\Z^d$.
+\begin{enumerate}[label=(\alph*)]
+\item If $j<i$ then $p_j\in\Piv_i$. For $t\in\nset d$, $t\in\Piv_i$ if and only if $p_j=t$ for some
+  $j<i$.
+\item If $j<i$ then $\pi_i(z)_{p_j}=z_{p_j}$. For every $j<i$, $(z-\pi_i(z))_{p_j}=0$. Further
+  $\pi_i(z)+(z-\pi_i(z))=z$, and if $z_t=0$ for every $t\notin\Piv_i$ then $\pi_i(z)=z$.
+\item $\pi_i(a+b)=\pi_i(a)+\pi_i(b)$. If $i\le j$ then $\Piv_i\subseteq\Piv_j$ and
+  $\pi_i(\pi_j(z))=\pi_i(z)$.
+\item If $z\in S_{i+1}$ then $z\in S_i$. For $t\in\nset d$, $t\in\Piv_{i+1}$ if and only if
+  $t\in\Piv_i$ or $t=p_i$.
+\item If $\Good(v,i)$ holds, then $\card{\Piv_i}=i$ and the number of free coordinates at level $i$
+  is $\card{\nset d\setminus\Piv_i}=d\tm i$.
+\item If $\Good(v,i+1)$ holds, then $p_i\notin\Piv_i$; and if moreover $u_t=0$ for every
+  $t\notin\Piv_{i+1}$, then $u=\pi_i(u)+u_{p_i}\,e_{p_i}$.
+\item Assume $\SecOK(i)$. Then $z\in S_i$ if and only if $\pi_i(z)\in S_i$;
+  $\rho_i(z)=\rho_i(\pi_i(z))+(z-\pi_i(z))$; $u\in\cell_i$ if and only if $u\in S_i$ and $u_t=0$ for
+  every $t\notin\Piv_i$; if $z\in S_i$ then $\pi_i(z)\in\cell_i$; for every $y\in\Z^d$,
+  $\nu_i(y)\in H_i$; and $\nu_i(z)=\nu_i(\pi_i(z))$.
+\item Assume $\SecOK(i)$ and $\Good(v,i+1)$. Then $\rho_i(w+t\,e_{p_i})=\rho_i(w)+t\,e_{p_i}$ for every
+  $t\in\Z$.
+\item Assume $\SecOK(i)$ and $\SecOK(i+1)$. If $u\in\cell_{i+1}$ then $\pi_i(u)\in\cell_i$.
+\end{enumerate}
+\end{lemma}
+% Lean: pv_mem_pivots, mem_pivots, pp_apply_piv, free_sub_pp, pp_add_sub, pp_eq_self, SecOK.mem_iff_pp, SecOK.red_pp, mem_cell (B0041/Section/Size.lean), pp_add, pivots_mono, pp_pp_of_le, pv_notMem_pivots, mem_pivots_succ, eq_pp_add_single, SecOK.nuS_mem, SecOK.nuS_pp, SecOK.red_single, canS_succ_sub, pp_mem_cell (B0041/Section/Seam.lean), card_pivots, card_free, pp_mem_cell_of_canS (B0041/Closure/Product.lean)
+
+\begin{proof}
+Parts (a) to (d) are checked coordinate by coordinate from the definitions of $\Piv_i$, $\pi_i$ and
+$S_{i+1}$. Under $\Good(v,i+1)$ the pivots $p_0,\dots,p_i$ are pairwise distinct
+(\cref{lem:elim-good}(i) with \cref{lem:elim-id}(h)), and likewise $p_0,\dots,p_{i-1}$ under
+$\Good(v,i)$; this gives (e), the first statement of (f) and, comparing coordinates, the second;
+in (h) it shows that $t\,e_{p_i}$ vanishes at every $p_j$ with $j<i$, so that
+\cref{lem:rho-algebra}(e) applies. For (g), $f=z-\pi_i(z)$ vanishes at the $p_j$ with $j<i$, so
+\cref{lem:rho-algebra}(d),(e) give the first two statements; the third follows from condition (5),
+since $\tau(j)\ell_j\le\pbd_i$ for $j<i$; the fourth follows from the first and the third;
+$\nu_i(y)\in H_i$ is condition (1); and $\nu_i(z)=\nu_i(\pi_i(z))$ follows from the second
+statement. Part (i) follows from (d) and the fourth statement of (g).
+\end{proof}
+
+\subsection{The size of the cell}\label{sec:section-size}
+
+\begin{proposition}\label{prop:ms-le}
+Let $i\in\N$ and assume $\SecOK(i)$. Then $\ms_i\le\prod_{j<i}\bigl(\tau(j)\ell_j+1\bigr)$.
+\end{proposition}
+% Lean: ms_le (B0041/Section/Size.lean)
+
+\begin{proof}
+By condition (5) the map $u\mapsto(u_{p_j})_{j<i}$ sends $\cell_i$ into
+$\prod_{j<i}\{0,1,\dots,\tau(j)\ell_j\}$, and it is injective there, because points of $\cell_i$
+vanish off $\Piv_i=\{p_j:j<i\}$.
+\end{proof}
+
+The lower bound for $\ms_i$ rests on the minimality of the chain vectors: a nonzero vector of
+$H_i$ whose pivot coordinates are small compared with the chain lengths would be shorter than the
+chain vector it must compete with.
+
+\begin{lemma}\label{lem:small-zero}
+Let $i\in\N$ and assume that $O_m$ holds for every $m<i$. Let $\delta\in H_i$ and let
+$N\colon\N\to\N$ be a function such that
+\begin{enumerate}[label=(\roman*)]
+\item $2^d\,(N_j\tm1)<\ell_j$ for every $j<i$;
+\item $N_j\le N_k$ for all $j\le k<i$;
+\item $\abs{\delta_{p_j}}\le N_j-1$ for every $j<i$, as an inequality of rational numbers;
+\item $1\le N_j$ for every $j<i$.
+\end{enumerate}
+Then $\delta=0$.
+\end{lemma}
+% Lean: eq_zero_of_small (B0041/Section/Size.lean)
+
+\begin{proof}
+By \cref{lem:chain-good}(b), $\Good(v,i)$ holds, and $\iota(\delta)\in V_i(v)$, so
+$E_i(\iota(\delta))=0$ (\cref{lem:elim-good}(e)) and $\iota(\delta)=\sum_{j<i}\lambda_j(\delta)\,g_j$
+(\cref{lem:elim-id}(b)). Suppose that some $\lambda_j(\delta)$ is nonzero, and let $k_0$ be the
+largest such $j$. Then $\iota(\delta)\in V_{k_0+1}(v)$, as $g_j\in V_{j+1}(v)$
+(\cref{lem:elim-id}(c),(f)), and $\iota(\delta)\notin W_{k_0}$, as $\lambda_{k_0}$ vanishes on
+$W_{k_0}=V_{k_0}(v)$ (\cref{lem:elim-good}(f)); so the minimality of $v_{k_0}$ (\cref{lem:chain}(a)) gives
+$\ell_{k_0}\le\nrm\delta$. On the other hand, by (ii) to (iv), the pivot coordinates $p_j$, $j\le k_0$,
+of $\delta$ are at most $N_{k_0}-1\ge0$ in absolute value, so \cref{lem:elim-growth}(b) with
+$\Good(v,k_0+1)$ and $k_0<d$ (\cref{lem:chain}(a), as $O_{k_0}$ holds) gives $\nrm\delta\le(2^{k_0+1}-1)(N_{k_0}-1)\le2^d(N_{k_0}\tm1)$,
+which is less than $\ell_{k_0}$ by (i). Hence all $\lambda_j(\delta)$ vanish, and $\delta=0$.
+\end{proof}
+
+\begin{proposition}\label{prop:ms-ge}
+Let $i\in\N$. For $y\colon\{0,\dots,i-1\}\to\N$ put $\emb_i(y)=\sum_{j<i}y_j\,e_{p_j}\in\Z^d$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\Good(v,i)$ holds, then $\emb_i(y)_{p_j}=y_j$ for every $y$ and every $j<i$.
+\item If $O_m$ holds for every $m<i$, then
+  \[
+  \prod_{j<i}\Bigl(1+\fl{(\ell_j\tm1)/2^d}\Bigr)\le\ms_i .
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: emb, emb_piv, prod_le_ms (B0041/Section/Size.lean)
+
+\begin{proof}
+(a) Under $\Good(v,i)$ the pivots $p_j$, $j<i$, are pairwise distinct (\cref{lem:elim-good}(i) with
+\cref{lem:elim-id}(h)).
+
+(b) Here $\SecOK(i)$ and $\Good(v,i)$ hold (\cref{prop:fundamental}(c), \cref{lem:chain-good}(b)).
+Put $N_j=1+\fl{(\ell_j\tm1)/2^d}$; conditions (i), (ii) and (iv) of \cref{lem:small-zero} hold since
+$\ell_j\ge1$ for $j<i$ and the $\ell_j$ are nondecreasing (\cref{lem:chain}(a),(b)). For $y$ in
+$P=\prod_{j<i}\{0,\dots,N_j-1\}$ put $f(y)=\pi_i(\rho_i(\emb_i(y)))\in\cell_i$
+(\cref{lem:pivots-cells}(g)); it suffices that $f$ is injective. If $f(y)=f(y')$, the difference
+$\delta\in H_i$ of the reduction errors of $\emb_i(y)$ and $\emb_i(y')$ (condition (1)) has
+$\delta_{p_j}=y_j-y'_j$ for $j<i$, by (a) and \cref{lem:pivots-cells}(b), which is condition (iii);
+so $\delta=0$ by \cref{lem:small-zero}, and $y=y'$.
+\end{proof}
+
+\begin{corollary}\label{cor:ms-step}
+Let $i\in\N$ and assume that $O_m$ holds for every $m<i+1$. Then $\ms_i\,\ell_i\le\cmu\,\ms_{i+1}$.
+\end{corollary}
+% Lean: ms_mul_cl_le (B0041/Section/Enum.lean)
+
+\begin{proof}
+By \cref{lem:ms-prod}, $\ms_i\le(2\tau(d))^i\prod_{j<i}\ell_j$. Since
+$\ell_j\le2^d\bigl(1+\fl{(\ell_j\tm1)/2^d}\bigr)$, \cref{prop:ms-ge}(b) at level $i+1$ gives
+$\prod_{j\le i}\ell_j\le(2^d)^{i+1}\ms_{i+1}$. Multiply, using $i+1\le d$ (\cref{lem:chain}(a)) and
+$2\tau(d)\ge1$.
+\end{proof}
+
+\begin{lemma}\label{lem:ms-prod}
+Let $b\in\N$ and assume that $O_m$ holds for every $m<b$. Then, as an inequality of rational
+numbers, $\ms_b\le(2\tau(d))^b\prod_{j<b}\ell_j$.
+\end{lemma}
+% Lean: ms_le_prod (B0041/Centre/Volume.lean)
+
+\begin{proof}
+By \cref{prop:fundamental}(c) and \cref{prop:ms-le}, $\ms_b\le\prod_{j<b}(\tau(j)\ell_j+1)$, and
+each factor is at most $2\tau(d)\ell_j$ since $b\le d$ (\cref{lem:chain}(c)), $\ell_j\ge1$ and
+$1\le\tau(j)\le\tau(d)$ (\cref{lem:tau}).
+\end{proof}

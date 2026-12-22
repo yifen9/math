@@ -1,0 +1,412 @@
+This section restates \cref{thm:main} in the normalised Hamming distance, shows that the exponent
+$1/d$ of the normalised form of \cref{thm:main}(a) cannot be increased, and determines the order of
+the stability rate and the degree of polynomial stability of the commutator relators of $\Z^d$ in the
+sense of Becker and Mosheiff \cite{BeckerMosheiff2021}. Everything is derived from \cref{thm:main}.
+
+In this section $\mathbb R$ is the field of real numbers, and division by $0$ gives $0$, so that
+$r/0=0$ for every $r\in\mathbb R$. For real numbers $x>0$ and $e$ we write $x^e=\exp(e\log x)$, and
+$0^e=0$ for every real $e\ne0$; for real $x$, $\lceil x\rceil$ is the least integer at least $x$.
+
+\subsection{Normalised distances}\label{sec:consequences-normalised}
+
+\begin{definition}\label{def:hamming}
+Let $X$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item For $f,g\in\Sym(X)$ the \emph{normalised Hamming distance} is
+  \[
+  d_H(f,g)=\frac{\card{\{x\in X : f(x)\ne g(x)\}}}{\card X}.
+  \]
+\item For a finite set $S$ and maps $\Phi,\Psi\colon S\to\Sym(X)$ we put
+  $d_H(\Phi,\Psi)=\sum_{a\in S}d_H(\Phi(a),\Psi(a))$. In particular, for $d\in\N$ and
+  $s,t\in\Sym(X)^d$, which are maps $\nset d\to\Sym(X)$, $d_H(s,t)=\sum_{i\in\nset d}d_H(s_i,t_i)$.
+\item For $d\in\N$ and $s\in\Sym(X)^d$ the \emph{commutator defect} of $s$ is
+  \[
+  \delta(s)=\sum_{i<j}d_H(s_is_j,s_js_i),
+  \]
+  the sum over the pairs $(i,j)\in\nset d\times\nset d$ with $i<j$.
+\end{enumerate}
+\end{definition}
+% Lean: normalizedHammingDist, assignmentDist, commDefect (P0012/Stability.lean)
+
+For $X=\nset n$ with $n\ge1$, the distances of (a) and (b) are the distances $d_n$ of Becker and
+Mosheiff \cite[Definition~1.2]{BeckerMosheiff2021}. The definition also admits $X=\emptyset$; the
+stability rate of \cref{def:stability} uses only the sets $X=\nset n$ with $n\ge1$.
+
+\begin{lemma}\label{lem:hamming}
+Let $X$ and $Y$ be finite sets.
+\begin{enumerate}[label=(\alph*)]
+\item For all $f,g\in\Sym(X)$, $0\le d_H(f,g)\le1$.
+\item For every bijection $\beta\colon X\to Y$ and all $f,g\in\Sym(X)$,
+  $d_H(\beta f\beta^{-1},\beta g\beta^{-1})=d_H(f,g)$.
+\item For every finite set $S$ and all maps $\Phi,\Psi\colon S\to\Sym(X)$, $d_H(\Phi,\Psi)\ge0$.
+\end{enumerate}
+\end{lemma}
+% Lean: normalizedHammingDist_nonneg, normalizedHammingDist_le_one, normalizedHammingDist_permCongr, assignmentDist_nonneg (P0012/Stability.lean)
+
+\begin{proof}
+(a) holds because the numerator counts a subset of $X$, and (c) follows from (a). For (b), the
+bijection $\beta$ maps $\{x : f(x)\ne g(x)\}$ onto $\{y : \beta f\beta^{-1}(y)\ne\beta
+g\beta^{-1}(y)\}$, and $\card X=\card Y$.
+\end{proof}
+
+\begin{lemma}\label{lem:normalised-counts}
+Let $X$ be a finite set, $d\in\N$ and $s,t\in\Sym(X)^d$.
+\begin{enumerate}[label=(\alph*)]
+\item $\chg(s,t)=\sum_{i\in\nset d}\card{\{x\in X : s_i(x)\ne t_i(x)\}}$ and
+  $d_H(s,t)=\chg(s,t)/\card X$.
+\item $\dfct(s)=\sum_{i<j}\card{\{x\in X : s_is_j(x)\ne s_js_i(x)\}}$, the sum over the pairs
+  $(i,j)\in\nset d\times\nset d$ with $i<j$, and $\delta(s)=\dfct(s)/\card X$.
+\end{enumerate}
+\end{lemma}
+% Lean: changeCount_eq_sum, assignmentDist_eq_changeCount_div, defectCount_eq_sum, commDefect_eq_defectCount_div (P0012/Stability.lean)
+
+\begin{proof}
+The first identities are \cref{lem:counts}(b) and, after dropping the zero terms,
+\cref{lem:counts}(a). Since division by
+$\card X$ is additive, also when $\card X=0$, dividing them by $\card X$ gives the second identities
+by \cref{def:hamming}.
+\end{proof}
+
+\begin{corollary}\label{cor:normalised}
+For every $d\in\N$ with $d\ge2$ there is $C\in\N$ such that for every $n\in\N$ with $n\ge1$ and
+every $s\in\Sym(\nset n)^d$ there is a pairwise commuting $t\in\Sym(\nset n)^d$ with
+\[
+d_H(s,t)^d\le C\,\delta(s).
+\]
+\end{corollary}
+% Lean: cor_normalised, assignmentDist_eq_changeCount_div, commDefect_eq_defectCount_div (P0012/Stability.lean), thm_upper (P0012/Theorems.lean)
+
+\begin{proof}
+Let $C$ and $t$ be given by \cref{thm:main}(a). By \cref{lem:normalised-counts} and as $n\ge1$,
+$d_H(s,t)^d=\chg(s,t)^d/n^d\le C\,n^{d-1}\dfct(s)/n^d=C\,\delta(s)$.
+\end{proof}
+
+\begin{corollary}\label{cor:example}
+Let $d,k\in\N$ with $d\ge2$ and $k\ge2$, and let $P=\{x\in(\Zm k)^d : x\ne0\}$. Then
+$\card P=k^d-1$. Put $N=k^d-1$. There is $s\in\Sym(P)^d$ with $s_i(x)=\skp_i(x)$ for all
+$i\in\nset d$ and $x\in P$, with
+\[
+\delta(s)=\frac{3d(d-1)}{2N},
+\]
+and such that every pairwise commuting $t\in\Sym(P)^d$ satisfies
+\[
+d_H(s,t)\ge\frac{k^{d-1}}{8(d+1)N}.
+\]
+\end{corollary}
+% Lean: cor_example, natCard_ne_zero_fun_zmod, four_le_pow, commDefect_eq_defectCount_div, assignmentDist_eq_changeCount_div (P0012/Stability.lean), thm_lower (P0012/Theorems.lean)
+
+\begin{proof}
+The set $P$ omits one of the $k^d$ elements of $(\Zm k)^d$, so $\card P=N\ge k^2-1\ge3$. Take the
+tuple $s$ of \cref{thm:main}(b). By \cref{lem:normalised-counts},
+$\delta(s)=\dfct(s)/N=3\binom d2/N$, and for pairwise commuting $t$,
+$d_H(s,t)=\chg(s,t)/N\ge k^{d-1}/(8(d+1)N)$.
+\end{proof}
+
+The next lemma moves these permutations to $\nset N$ and records how the two sides of
+\cref{cor:example} behave as $k$ grows.
+
+\begin{lemma}\label{lem:example-limit}
+Let $d\in\N$ with $d\ge2$. For $k\in\N$ put $N_k=k^d\tm1$ and $\delta_k=3d(d-1)/(2N_k)$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $k\in\N$ with $k\ge2$ there is $s\in\Sym(\nset{N_k})^d$ with $\delta(s)=\delta_k$
+  such that every pairwise commuting $t\in\Sym(\nset{N_k})^d$ satisfies
+  $d_H(s,t)\ge k^{d-1}/(8(d+1)N_k)$.
+\item For every real number $e>1/d$ and every real number $C$ there is $k_0\in\N$ such that
+  \[
+  C\,\delta_k^{\,e}<\frac{k^{d-1}}{8(d+1)N_k}
+  \]
+  for every $k\in\N$ with $k\ge k_0$.
+\item For every real number $\varepsilon>0$ there is $k_0\in\N$ such that $0<\delta_k<\varepsilon$
+  for every $k\in\N$ with $k\ge k_0$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_perm_fin_commDefect_eq, eventually_mul_rpow_lt, tendsto_div_pow_sub_one_nhdsGT, four_le_pow, normalizedHammingDist_permCongr (P0012/Stability.lean)
+
+\begin{proof}
+For $k\ge2$ we have $k^d\ge\max(4,k+1)$, so $N_k\ge\max(3,k)$ and $2N_k\ge k^d$. Put
+$A=3d(d-1)>0$.
+
+(a) Transport the tuple of \cref{cor:example} along a bijection $\beta\colon P\to\nset{N_k}$.
+Conjugation by $\beta$ preserves products, hence commutation in both directions, and by
+\cref{lem:hamming}(b) it preserves every summand of $\delta$ and of $d_H$.
+
+(b) Since $de-1>0$, there is $k_0\ge2$ with $k^{de-1}>8(d+1)\max(C,0)A^e$ for every $k\ge k_0$.
+For such $k$, as $x\mapsto x^e$ is nondecreasing on $[0,\infty)$ and $k^d/2\le N_k\le k^d$,
+\[
+C\,\delta_k^{\,e}\le\max(C,0)\Bigl(\frac A{k^d}\Bigr)^e
+=\frac{\max(C,0)A^e}{k^{de-1}k}<\frac1{8(d+1)k}=\frac{k^{d-1}}{8(d+1)k^d}
+\le\frac{k^{d-1}}{8(d+1)N_k}.
+\]
+
+(c) For $k\ge2$ we have $0<\delta_k\le A/(2k)$, so any integer $k_0\ge2$ with
+$k_0>A/(2\varepsilon)$ works.
+\end{proof}
+
+\begin{corollary}\label{cor:optimal}
+For every $d\in\N$ with $d\ge2$ and every real number $e>1/d$ there is no real number $C$ such that
+for every $n\in\N$ with $n\ge1$ and every $s\in\Sym(\nset n)^d$ there is a pairwise commuting
+$t\in\Sym(\nset n)^d$ with
+\[
+d_H(s,t)\le C\,\delta(s)^e.
+\]
+\end{corollary}
+% Lean: cor_optimal, eventually_mul_rpow_lt, exists_perm_fin_commDefect_eq, four_le_pow (P0012/Stability.lean)
+
+\begin{proof}
+Suppose that such a $C$ exists. By \cref{lem:example-limit}(b) there is $k\ge2$ with
+$C\,\delta_k^{\,e}<k^{d-1}/(8(d+1)N_k)$. For the tuple $s$ of \cref{lem:example-limit}(a) the
+assumption gives a pairwise commuting $t$ with $d_H(s,t)\le C\,\delta_k^{\,e}<k^{d-1}/(8(d+1)N_k)$,
+contradicting \cref{lem:example-limit}(a).
+\end{proof}
+
+\subsection{The degree of polynomial stability}\label{sec:consequences-degree}
+
+We now recall the stability rate and the degree of polynomial stability of Becker and Mosheiff
+\cite[Definitions~1.3, 1.4, 1.13 and~1.15]{BeckerMosheiff2021}. For a set $S$ let $\mathcal F(S)$
+be the free group on $S$. For a set $X$, a map $\Phi\colon S\to\Sym(X)$ and $w\in\mathcal F(S)$ we
+write $\Phi(w)$ for the image of $w$ under the homomorphism $\mathcal F(S)\to\Sym(X)$ that extends
+$\Phi$. The supremum and the infimum of a set of real numbers are its least upper bound and its
+greatest lower bound if the set is nonempty and bounded above, respectively bounded below, and $0$
+otherwise.
+
+\begin{definition}\label{def:stability}
+Let $S$ be a finite set and $E\subseteq\mathcal F(S)$ a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item For a finite set $X$ and $\Phi\colon S\to\Sym(X)$, the \emph{local defect} of $\Phi$ is
+  $L_E(\Phi)=\sum_{w\in E}d_H(\Phi(w),1)$.
+\item For a set $X$, a map $\Psi\colon S\to\Sym(X)$ is an \emph{$E$-solution} if $\Psi(w)=1$ for
+  every $w\in E$.
+\item For a finite set $X$ and $\Phi\colon S\to\Sym(X)$, the \emph{global defect} of $\Phi$ is
+  the infimum $G_E(\Phi)$ of the set of the numbers $d_H(\Phi,\Psi)$, where $\Psi\colon S\to\Sym(X)$ is an $E$-solution.
+\item The \emph{stability rate} of $E$ is the function $\mathrm{SR}_E\colon\mathbb R\to\mathbb R$
+  such that $\mathrm{SR}_E(\delta)$ is the supremum of the set of the numbers $G_E(\Phi)$, where
+  $n\in\N$, $n\ge1$, $\Phi\colon S\to\Sym(\nset n)$ and $L_E(\Phi)\le\delta$.
+\end{enumerate}
+\end{definition}
+% Lean: localDefect, IsSolution, globalDefect, stabilityRate (P0012/Stability.lean)
+
+These are the quantities of Becker and Mosheiff \cite[Definitions~1.3 and~1.4]{BeckerMosheiff2021},
+except that they write the global defect as a minimum and define the stability rate only on
+$(0,\card E]$, with values in $[0,\infty)$.
+
+\begin{definition}\label{def:degree}
+Let $F,g\colon\mathbb R\to\mathbb R$.
+\begin{enumerate}[label=(\alph*)]
+\item $F=O(g)$ as $\delta\to0^+$ if there are real numbers $c$ and $\varepsilon>0$ such that
+  $\abs{F(\delta)}\le c\,\abs{g(\delta)}$ for every $\delta$ with $0<\delta<\varepsilon$, and
+  $F=\Theta(g)$ as $\delta\to0^+$ if $F=O(g)$ and $g=O(F)$ as $\delta\to0^+$. For a real number $k$
+  we write $F=O(\delta^{1/k})$, respectively $F=\Theta(\delta^{1/k})$, as $\delta\to0^+$ if
+  $F=O(g)$, respectively $F=\Theta(g)$, for a function $g$ with $g(\delta)=\delta^{1/k}$ for every
+  $\delta>0$.
+\item The \emph{degree} $\deg(F)\in[-\infty,+\infty]$ of $F$ is the infimum in $[-\infty,+\infty]$
+  of the set of the real numbers $k\ge1$ such that $F=O(\delta^{1/k})$ as $\delta\to0^+$; it is
+  $+\infty$ if this set is empty.
+\item For a finite set $S$ and a finite set $E\subseteq\mathcal F(S)$, the \emph{degree of
+  polynomial stability} of $E$ is $\deg(\mathrm{SR}_E)$.
+\item For $d\in\N$ let $x_0,\dots,x_{d-1}$ be the free generators of $\mathcal F(\nset d)$. Then
+  $E^d_{\mathrm{comm}}=\{x_ix_jx_i^{-1}x_j^{-1} : i,j\in\nset d,\ i<j\}\subseteq\mathcal F(\nset d)$.
+\end{enumerate}
+\end{definition}
+% Lean: rateDegree, polynomialStabilityDegree, commEquations (P0012/Stability.lean)
+
+Part (b) is the degree of Becker and Mosheiff \cite[Definition~1.13]{BeckerMosheiff2021}, defined
+there for functions $(0,\card E]\to[0,\infty)$ without saying over which numbers $k$ ranges; here
+$k$ ranges over the real numbers (over the natural numbers in \cref{cor:degree-integer}). Parts (c)
+and (d) are their degree of polynomial stability \cite[Definition~1.15]{BeckerMosheiff2021}
+evaluated at $\mathrm{SR}_E$ itself and their relators of $\Z^d$ \cite[(1.2)]{BeckerMosheiff2021},
+indexed from $0$. They define the degree through the class of the monotone functions equivalent to
+$\mathrm{SR}_E$ \cite[Definitions~1.10, 1.12, 1.13 and~1.15, Remark~1.14 and
+Proposition~1.11]{BeckerMosheiff2021}; \cref{cor:degree-class} covers every $F$ that is nonnegative
+for $\delta>0$, monotone or not, and satisfies the two inequalities of their Definition~1.10 for
+every $\delta>0$.
+
+\begin{lemma}\label{lem:comm-relators}
+Let $d\in\N$ and let $X$ be a set.
+\begin{enumerate}[label=(\alph*)]
+\item For every $\Phi\in\Sym(X)^d$ and all $i,j\in\nset d$,
+  $\Phi(x_ix_jx_i^{-1}x_j^{-1})=\Phi_i\Phi_j\Phi_i^{-1}\Phi_j^{-1}$.
+\item If $X$ is finite, then $d_H(aba^{-1}b^{-1},1)=d_H(ab,ba)$ for all $a,b\in\Sym(X)$.
+\item For all $i,j\in\nset d$ with $i\ne j$, the reduced word of $x_ix_jx_i^{-1}x_j^{-1}$ is the
+  word $x_i\,x_j\,x_i^{-1}\,x_j^{-1}$ of length $4$.
+\item The map $(i,j)\mapsto x_ix_jx_i^{-1}x_j^{-1}$ is injective on the set of pairs
+  $(i,j)\in\nset d\times\nset d$ with $i<j$.
+\item If $X$ is finite, then $L_{E^d_{\mathrm{comm}}}(s)=\delta(s)$ for every $s\in\Sym(X)^d$.
+\item In every group, $aba^{-1}b^{-1}=1$ if and only if $ab=ba$.
+\item A tuple $t\in\Sym(X)^d$ is an $E^d_{\mathrm{comm}}$-solution if and only if it is pairwise
+  commuting.
+\end{enumerate}
+\end{lemma}
+% Lean: normalizedHammingDist_commutator, toWord_commutator, commutator_injOn, localDefect_commEquations, isSolution_commEquations_iff (P0012/Stability.lean)
+
+\begin{proof}
+(a) The extension of $\Phi$ is a homomorphism sending $x_i$ to $\Phi_i$. (b) Writing $x=ba(y)$, we
+have $aba^{-1}b^{-1}(x)=ab(y)$, so $x\mapsto(ba)^{-1}(x)$ maps the points moved by
+$aba^{-1}b^{-1}$ onto the points where $ab$ and $ba$ differ. (c) No two adjacent letters are inverse
+to each other, as $i\ne j$. (d) By (c), the first two letters of the reduced word determine $(i,j)$.
+(e) By (d), $L_{E^d_{\mathrm{comm}}}(s)$ is the sum over the pairs $i<j$ of
+$d_H(s(x_ix_jx_i^{-1}x_j^{-1}),1)$, which is $d_H(s_is_j,s_js_i)$ by (a) and (b). (f) Multiply on the
+right by $b$ and then by $a$. (g) By (a) and (f), $t$ sends $x_ix_jx_i^{-1}x_j^{-1}$ to $1$ if and
+only if $t_it_j=t_jt_i$, and commutation for the pairs $i<j$ gives it for all pairs.
+\end{proof}
+
+\begin{lemma}\label{lem:global-defect}
+Let $d\in\N$ and $E=E^d_{\mathrm{comm}}$.
+\begin{enumerate}[label=(\alph*)]
+\item For every finite set $S$, every finite set $E'\subseteq\mathcal F(S)$, every finite set $X$
+  and every $\Phi\colon S\to\Sym(X)$, $G_{E'}(\Phi)\ge0$.
+\item Let $X$ be a finite set and $s,t\in\Sym(X)^d$. If $t$ is pairwise commuting, then
+  $G_E(s)\le d_H(s,t)$.
+\item Let $X$ be a finite set, $s\in\Sym(X)^d$ and $c\in\mathbb R$. If $c\le d_H(s,t)$ for every
+  pairwise commuting $t\in\Sym(X)^d$, then $c\le G_E(s)$.
+\item For every $n\in\N$ and every $\Phi\in\Sym(\nset n)^d$, $G_E(\Phi)\le d$.
+\item For every $\delta\in\mathbb R$, $\mathrm{SR}_E(\delta)\ge0$.
+\end{enumerate}
+\end{lemma}
+% Lean: globalDefect_nonneg, globalDefect_commEquations_le, le_globalDefect_commEquations, globalDefect_commEquations_le_natCast, stabilityRate_nonneg (P0012/Stability.lean)
+
+\begin{proof}
+In (a) and (e) every element of the defining set is at least $0$, by \cref{lem:hamming}(c) and by
+(a), and the convention gives $0$ in the degenerate cases. By \cref{lem:comm-relators}(g), the
+$E$-solutions are the pairwise commuting tuples, among them $t=1$; this gives (b), since the
+defining set of $G_E(s)$ is bounded below by $0$, and (c), since that set is nonempty. Finally (d)
+follows from (b) with $t=1$ and \cref{lem:hamming}(a).
+\end{proof}
+
+\begin{lemma}\label{lem:rate-bounds}
+Let $d\in\N$ with $d\ge2$ and $E=E^d_{\mathrm{comm}}$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a real number $C\ge0$ such that $\mathrm{SR}_E(\delta)\le C\,\delta^{1/d}$ for every
+  real number $\delta\ge0$.
+\item $\mathrm{SR}_E=O(\delta^{1/d})$ as $\delta\to0^+$.
+\item If $k$ is a real number with $k\ge1$ and $\mathrm{SR}_E=O(\delta^{1/k})$ as $\delta\to0^+$,
+  then $d\le k$.
+\end{enumerate}
+\end{lemma}
+% Lean: stabilityRate_commEquations_le, stabilityRate_commEquations_isBigO, natCast_le_of_stabilityRate_isBigO (P0012/Stability.lean)
+
+\begin{proof}
+(a) Let $C_0$ be given by \cref{cor:normalised} and $C=C_0^{1/d}$. Let $\delta\ge0$, $n\ge1$ and
+$\Phi\in\Sym(\nset n)^d$ with $L_E(\Phi)\le\delta$. By \cref{cor:normalised} and
+\cref{lem:comm-relators}(e) there is a pairwise commuting $t$ with
+$d_H(\Phi,t)^d\le C_0\,\delta(\Phi)=C_0L_E(\Phi)\le C_0\delta$, so
+$G_E(\Phi)\le d_H(\Phi,t)\le C\,\delta^{1/d}$ by \cref{lem:global-defect}(b). As $C\,\delta^{1/d}\ge0$,
+the supremum $\mathrm{SR}_E(\delta)$ is at most $C\,\delta^{1/d}$.
+
+(b) follows from (a) and \cref{lem:global-defect}(e), with $c=C$ and $\varepsilon=1$.
+
+(c) Suppose that $k<d$, so that $1/k>1/d$, and let $c$ and $\varepsilon$ be as in
+\cref{def:degree}(a). By \cref{lem:example-limit}(b) and (c) there is $m\ge2$ with
+$0<\delta_m<\varepsilon$ and $c\,\delta_m^{1/k}<b$, where $b=m^{d-1}/(8(d+1)N_m)$. For the tuple
+$s$ of \cref{lem:example-limit}(a), \cref{lem:global-defect}(c) gives $b\le G_E(s)$. Since
+$L_E(s)=\delta_m$ (\cref{lem:comm-relators}(e)) and the defining set of $\mathrm{SR}_E(\delta_m)$
+is bounded above by $d$ (\cref{lem:global-defect}(d)), $G_E(s)\le\mathrm{SR}_E(\delta_m)$, and
+$\mathrm{SR}_E(\delta_m)\le c\,\delta_m^{1/k}<b$ by \cref{lem:global-defect}(e), a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:rate-lower}
+Let $d\in\N$ and $E=E^d_{\mathrm{comm}}$.
+\begin{enumerate}[label=(\alph*)]
+\item For all real numbers $\delta\le\delta'$, $\mathrm{SR}_E(\delta)\le\mathrm{SR}_E(\delta')$.
+\item Let $d\ge2$, and let $N_k$ and $\delta_k$ be as in \cref{lem:example-limit}. For every
+  $k\in\N$ with $k\ge2$,
+  \[
+  \frac{k^{d-1}}{8(d+1)N_k}\le\mathrm{SR}_E(\delta_k).
+  \]
+\item Let $d\ge2$. There are real numbers $c>0$ and $\delta_0>0$ such that
+  $c\,\delta^{1/d}\le\mathrm{SR}_E(\delta)$ for every real number $\delta$ with
+  $0<\delta\le\delta_0$.
+\end{enumerate}
+\end{lemma}
+% Lean: stabilityRate_commEquations_mono, le_stabilityRate_commEquations, stabilityRate_commEquations_ge (P0012/Stability.lean)
+
+\begin{proof}
+(a) If the defining set of $\mathrm{SR}_E(\delta)$ is empty, then $\mathrm{SR}_E(\delta)=0$, which is
+at most $\mathrm{SR}_E(\delta')$ by \cref{lem:global-defect}(e). Otherwise it is a nonempty subset
+of the defining set of $\mathrm{SR}_E(\delta')$, which is bounded above by $d$
+(\cref{lem:global-defect}(d)), so its supremum is at most that of the larger set.
+
+(b) For the tuple $s$ of \cref{lem:example-limit}(a), \cref{lem:global-defect}(c) gives
+$k^{d-1}/(8(d+1)N_k)\le G_E(s)$, and $G_E(s)\le\mathrm{SR}_E(\delta_k)$ as in the proof of
+\cref{lem:rate-bounds}(c).
+
+(c) Put $A=3d(d-1)>0$, $\delta_0=A/2$ and $c=1/(24(d+1)A^{1/d})$. Let $0<\delta\le\delta_0$ and
+$x=(A/\delta)^{1/d}$, so that $x^d=A/\delta\ge2$, $x\ge1$ and $\delta^{1/d}=A^{1/d}/x$. Let
+$k=\lceil x\rceil+1$; then $k\ge2$ and $x\le k<x+2\le3x$. Since $k^d\ge x^d=A/\delta$ and
+$k^d/2\le N_k\le k^d$, we have $\delta_k=A/(2N_k)\le A/k^d\le\delta$. By (b) and (a),
+\[
+c\,\delta^{1/d}=\frac1{24(d+1)x}\le\frac1{8(d+1)k}=\frac{k^{d-1}}{8(d+1)k^d}
+\le\frac{k^{d-1}}{8(d+1)N_k}\le\mathrm{SR}_E(\delta_k)\le\mathrm{SR}_E(\delta).\qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:rate}
+Let $d\in\N$ with $d\ge2$. Then $\mathrm{SR}_{E^d_{\mathrm{comm}}}=\Theta(\delta^{1/d})$ as
+$\delta\to0^+$.
+\end{corollary}
+% Lean: cor_rate (P0012/Stability.lean)
+
+\begin{proof}
+Write $\mathrm{SR}=\mathrm{SR}_{E^d_{\mathrm{comm}}}$. By \cref{lem:rate-bounds}(b),
+$\mathrm{SR}=O(\delta^{1/d})$. Let $c$ and $\delta_0$ be as in \cref{lem:rate-lower}(c). For
+$0<\delta<\delta_0$, by \cref{lem:global-defect}(e),
+$\abs{\delta^{1/d}}=\delta^{1/d}\le c^{-1}\mathrm{SR}(\delta)=c^{-1}\abs{\mathrm{SR}(\delta)}$, so the
+function $\delta\mapsto\delta^{1/d}$ is $O(\mathrm{SR})$ with the constant $c^{-1}$ and
+$\varepsilon=\delta_0$.
+\end{proof}
+
+\begin{lemma}\label{lem:transfer}
+Let $F,G\colon\mathbb R\to\mathbb R$ and let $k$ and $C$ be real numbers with $k\ge1$ and $C>0$.
+Suppose that $G(\delta)\ge0$ and $G(\delta)\le F(C\delta)+C\delta$ for every $\delta>0$, and that
+$F=O(\delta^{1/k})$ as $\delta\to0^+$. Then $G=O(\delta^{1/k})$ as $\delta\to0^+$.
+\end{lemma}
+% Lean: isBigO_of_le_comp_mul_add (P0012/Stability.lean)
+
+\begin{proof}
+Let $c$ and $\varepsilon$ be as in \cref{def:degree}(a) for $F$, and let
+$0<\delta<\min(\varepsilon/C,1)$. Then $\abs{F(C\delta)}\le c\,C^{1/k}\delta^{1/k}$, and
+$\delta\le\delta^{1/k}$ as $0<\delta<1$ and $0<1/k\le1$. Hence
+$\abs{G(\delta)}=G(\delta)\le(c\,C^{1/k}+C)\,\delta^{1/k}$.
+\end{proof}
+
+\begin{corollary}\label{cor:degree}
+Let $d\in\N$ with $d\ge2$. Then $\deg(\mathrm{SR}_{E^d_{\mathrm{comm}}})=d$, and $d$ is the least
+element of the set of the real numbers $k\ge1$ such that $\mathrm{SR}_{E^d_{\mathrm{comm}}}=O(\delta^{1/k})$
+as $\delta\to0^+$.
+\end{corollary}
+% Lean: cor_degree (P0012/Stability.lean)
+
+\begin{proof}
+By \cref{lem:rate-bounds}(b) and (c), $d$ belongs to this set and is at most each of its elements.
+So $d$ is its least element and its infimum in $[-\infty,+\infty]$, which is the degree by
+\cref{def:degree}(b).
+\end{proof}
+
+\begin{corollary}\label{cor:degree-integer}
+Let $d\in\N$ with $d\ge2$. Then $d$ is the least element of the set of the natural numbers $k\ge1$
+such that $\mathrm{SR}_{E^d_{\mathrm{comm}}}=O(\delta^{1/k})$ as $\delta\to0^+$.
+\end{corollary}
+% Lean: cor_degree_nat (P0012/Stability.lean)
+
+\begin{proof}
+This set consists of the natural numbers in the set of \cref{cor:degree} and contains $d$, the
+least element of that set.
+\end{proof}
+
+\begin{corollary}\label{cor:degree-class}
+Let $d\in\N$ with $d\ge2$, and let $F\colon\mathbb R\to\mathbb R$ satisfy $F(\delta)\ge0$ for every
+$\delta>0$. Suppose that there is a real number $C>0$ such that for every $\delta>0$
+\[
+F(\delta)\le\mathrm{SR}_{E^d_{\mathrm{comm}}}(C\delta)+C\delta\quad\text{and}\quad
+\mathrm{SR}_{E^d_{\mathrm{comm}}}(\delta)\le F(C\delta)+C\delta.
+\]
+Then $\deg(F)=d$, and $d$ is the least element of the set of the real numbers $k\ge1$ such that
+$F=O(\delta^{1/k})$ as $\delta\to0^+$.
+\end{corollary}
+% Lean: cor_degree_equiv, isBigO_of_le_comp_mul_add (P0012/Stability.lean)
+
+\begin{proof}
+For real $k\ge1$, \cref{lem:transfer} applied in both directions, with the nonnegativity of
+$\mathrm{SR}_{E^d_{\mathrm{comm}}}$ from \cref{lem:global-defect}(e), shows that
+$F=O(\delta^{1/k})$ if and only if $\mathrm{SR}_{E^d_{\mathrm{comm}}}=O(\delta^{1/k})$. So the set of
+the statement is that of \cref{cor:degree}, whose least element and infimum is $d$.
+\end{proof}

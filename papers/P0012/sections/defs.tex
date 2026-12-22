@@ -1,0 +1,296 @@
+This section fixes the conventions of the paper and defines the objects on which the proof of
+\cref{thm:main} is built: vectors and boxes in $\Z^d$, the greedy chain of a subgroup of $\Z^d$,
+Gaussian elimination along the chain, heights and short generators, the canonical section, its
+pivots, cells and prisms, closures of finite sets, atoms, words and charts of a $d$-tuple of
+permutations, and the constants of the proof. All further definitions are made where they are
+used.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $d\in\N$ we write $\nset d=\{0,1,\dots,d-1\}$; tuples
+and coordinates are indexed from $0$, so a $d$-tuple is $s=(s_0,\dots,s_{d-1})$. For $a,b\in\N$
+we write $a\tm b=\max(a-b,0)$ for truncated subtraction and $\fl{a/b}$ for the quotient of $a$ by
+$b$ in $\N$, with $\fl{a/0}=0$; where $b\le a$ is evident we write $a-b$. For $x\in\Q$, $\fl x$
+is the greatest integer at most $x$ and $\lceil x\rceil$ the least integer at least $x$; for
+$a,b\in\N$ with $b\ne0$ the two meanings of $\fl{a/b}$ agree. For integers $a$ and
+$b\ne0$, $a\bmod b$ is the remainder of $a$ modulo $b$ in $\{0,1,\dots,\abs b-1\}$, and
+$a\bmod0=a$. For a rational number $x$ we put $0^{-1}=0$, so that $x^{-1}$ is defined for every
+$x\in\Q$. The cardinality of a finite set $A$ is $\card A$, and $\binom d2=d(d-1)/2$.
+
+For a set $X$, $\Sym(X)$ is the group of permutations of $X$, with product $(fg)(x)=f(g(x))$; so
+in a product of permutations the rightmost factor acts first. Thus $s_is_j(x)=s_i(s_j(x))$.
+In counting defects we use the condition $s_is_j(x)\ne s_js_i(x)$, which for finite $X$ gives the
+same count as the support of the commutator $s_is_js_i^{-1}s_j^{-1}$ (\cref{lem:comm-relators}(b)
+and its proof).
+
+Several objects are defined by choosing an element of a set of admissible candidates. For this we
+use one fixed choice operator $\cho$ (Hilbert's $\varepsilon$-operator): for every nonempty ambient
+set $U$ in which a choice is made below ($\Z^d$, $\Q$, $\nset d$ with $d\ge1$, $\N$, and the sets
+of finite subsets of $\Z^d$ and of $X$), it assigns to every subset $A\subseteq U$ an element
+$\cho(A)\in U$, with $\cho(A)\in A$ whenever $A\ne\emptyset$ and an arbitrary value otherwise. The
+value $\cho(A)$ depends only on the set $A$, which is what makes the constructions below depend
+only on the sets of candidates. The sets $X$ and $Y$ need not be nonempty: a choice of an element
+of $X$ or of $Y$ is made only from a set of candidates that has been shown to be nonempty before
+the choice (as in the proof of \cref{lem:transport}, where the choice is made only for $p\in g(R)$),
+so that the ambient set is nonempty at that point.
+
+\subsection{Vectors}\label{sec:vectors}
+
+\begin{definition}\label{def:vectors}
+Let $d\in\N$. We write $\Z^d$ and $\Q^d$ for the sets of functions $\nset d\to\Z$ and
+$\nset d\to\Q$, with coordinatewise addition, and $v_t$ or $v(t)$ for the value of $v$ at $t$. The
+map $\iota\colon\Z^d\to\Q^d$, $\iota(v)_t=v_t$, is the coordinatewise inclusion; it is an injective
+additive map. For $v\in\Z^d$ the \emph{sup norm} $\nrm v$ and the \emph{$\ell^1$ norm} $\lone v$
+are the natural numbers
+\[
+\nrm v=\max_{t\in\nset d}\abs{v_t}\quad(\text{with }\nrm v=0\text{ if }d=0),\qquad
+\lone v=\sum_{t\in\nset d}\abs{v_t}.
+\]
+For $t\in\nset d$ and $m\in\Z$, $m e_t\in\Z^d$ is the vector with $t$-coordinate $m$ and all
+other coordinates $0$; $e_t=1e_t$ is the $t$-th unit vector. For $R\in\N$ the \emph{box} of radius
+$R$ is the finite set $\bx(R)=\{v\in\Z^d : -R\le v_t\le R\text{ for all }t\in\nset d\}$.
+\end{definition}
+% Lean: l1, nrm, box (B0041/Basic/Vec.lean), toQ, toQ_injective (B0041/Basic/QVec.lean)
+
+\subsection{The greedy chain}\label{sec:greedy}
+
+\begin{definition}\label{def:chain}
+Let $\Lambda\le\Z^d$ be a subgroup and $W\subseteq\Q^d$ a $\Q$-linear subspace.
+\begin{enumerate}[label=(\alph*)]
+\item $\Out(\Lambda,W)$ holds if some $u\in\Lambda$ satisfies $\iota(u)\notin W$.
+\item $\MinOut(\Lambda,W,u)$ holds for $u\in\Z^d$ if $u\in\Lambda$, $\iota(u)\notin W$, and
+  $\nrm u\le\nrm w$ for every $w\in\Lambda$ with $\iota(w)\notin W$. We put
+  $\operatorname{next}(\Lambda,W)=\cho(\{u\in\Z^d : \MinOut(\Lambda,W,u)\})$.
+\item The \emph{chain spans} $W_i=W_i(\Lambda)$, $i\in\N$, are the subspaces of $\Q^d$ defined by
+  $W_0=0$ and $W_{i+1}=W_i+\Q\,\iota(\operatorname{next}(\Lambda,W_i))$.
+\item The \emph{chain vectors} and \emph{chain lengths} are $v_i=v_i(\Lambda)=
+  \operatorname{next}(\Lambda,W_i)\in\Z^d$ and $\ell_i=\ell_i(\Lambda)=\nrm{v_i}\in\N$.
+\item For $r\in\N$, the \emph{level} $\lev(\Lambda,r)$ is the least $i\in\N$ such that
+  $\Out(\Lambda,W_i)$ fails or $r<\ell_i$; such an $i$ exists by \cref{lem:chain}(d).
+\item The \emph{chain groups} are $H_i=H_i(\Lambda)=\{h\in\Lambda : \iota(h)\in W_i\}$, subgroups of
+  $\Lambda$.
+\end{enumerate}
+We write $O_i$ for $\Out(\Lambda,W_i)$, and $O_{<i}$ for the statement that $O_m$ holds for every
+$m<i$.
+\end{definition}
+% Lean: MinOut, Out, nextv, chainSpan, cv, cl, lev, chainGroup (B0041/Lattice/Chain.lean)
+
+\subsection{Gaussian elimination with maximal pivots}\label{sec:elimination}
+
+\begin{definition}\label{def:elim}
+Let $d\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item For $y\in\Q^d$, $\piv(y)=\cho(\{k\in\nset d : \abs{y_{k'}}\le\abs{y_k}\text{ for all }
+  k'\in\nset d\})$, a coordinate at which $\abs y$ is maximal.
+\item Let $v=(v_i)_{i\in\N}$ be a sequence in $\Z^d$. The spans are
+  $V_i=V_i(v)=\spn_\Q\{\iota(v_k) : k<i\}$. The \emph{elimination maps} $E_i=E_i(v)$ are the
+  $\Q$-linear maps $\Q^d\to\Q^d$, and the vectors $y_i\in\Q^d$, pivots $p_i\in\nset d$, vectors
+  $g_i\in\Q^d$ and linear forms $\lambda_i\colon\Q^d\to\Q$ are defined by the simultaneous
+  recursion
+  \[
+  E_0=\mathrm{id},\quad y_i=E_i(\iota(v_i)),\quad p_i=\piv(y_i),\quad
+  \lambda_i(z)=E_i(z)_{p_i},\quad g_i=(y_i)_{p_i}^{-1}\,y_i,\quad
+  E_{i+1}(z)=E_i(z)-\lambda_i(z)\,g_i.
+  \]
+\item $\Good(v,i)$ holds if $y_m\ne0$ for every $m<i$.
+\end{enumerate}
+For a subgroup $\Lambda\le\Z^d$ these objects are taken for the chain vectors $v=(v_i(\Lambda))_i$
+of \cref{def:chain} unless another sequence is named; then $p_i$, $\lambda_i$, $g_i$ and $E_i$ refer
+to $\Lambda$.
+\end{definition}
+% Lean: spanBelow, piv, abs_le_piv, elimMap, yv, pv, gv, lam, Good (B0041/Lattice/Elim.lean)
+
+\subsection{Heights and short generators}\label{sec:heightdef}
+
+\begin{definition}\label{def:height}
+Let $d\ge1$, $\Lambda\le\Z^d$ a subgroup and $i\in\N$, with $\lambda_i$, $H_i$ and $\ell_i$ as in
+\cref{def:chain,def:elim}.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{height} $a_i=a_i(\Lambda)\in\Q$ is $\cho(A_i)$, where $A_i$ is the set of
+  $a\in\Q$ with $a>0$ such that for every $h\in H_{i+1}$ there is $k\in\Z$ with
+  $\lambda_i(\iota(h))=ka$, and some $h\in H_{i+1}$ satisfies $\lambda_i(\iota(h))=a$.
+\item The \emph{short generator} $h_i=h_i(\Lambda)\in\Z^d$ is $\cho(G_i)$, where $G_i$ is the set
+  of $h\in H_{i+1}$ with $\lambda_i(\iota(h))=a_i$ and $\nrm h\le2^{i+1}\ell_i$.
+\end{enumerate}
+\end{definition}
+% Lean: ht, hv (B0041/Lattice/Heights.lean)
+
+\subsection{The canonical section}\label{sec:secdef}
+
+\begin{definition}\label{def:section}
+Let $d\ge1$ and $\Lambda\le\Z^d$ a subgroup, with $p_i$, $H_i$, $\ell_i$ and $h_i$ as above.
+\begin{enumerate}[label=(\alph*)]
+\item The function $\tau\colon\N\to\N$ is defined by $\tau(0)=1$ and
+  $\tau(i+1)=2^{i+1}+2^{i+2}\tau(i)$.
+\item The \emph{sections} $S_i\subseteq\Z^d$ and \emph{reductions} $\rho_i\colon\Z^d\to\Z^d$ are
+  defined by recursion on $i$: $S_0=\Z^d$, $\rho_0=\mathrm{id}$, and
+  \begin{gather*}
+  S_{i+1}=\{z\in S_i : z_{p_i}\ge0\text{ and }\rho_i(z+kh_i)_{p_i}<0\text{ for every integer }
+  k<0\},\\
+  \rho_{i+1}(z)=\cho(\{w\in S_{i+1} : w-z\in H_{i+1}\}).
+  \end{gather*}
+\item The \emph{orbit error} at level $i$ is the rational number
+  $\varepsilon_i=(2^i-1)\,\tau(i\tm1)\,\ell_i$.
+\end{enumerate}
+\end{definition}
+% Lean: tau, sec, canS, redS, eps (B0041/Section/Canon.lean)
+
+\begin{definition}\label{def:cells}
+Let $d\ge1$, $\Lambda\le\Z^d$ a subgroup and $i\in\N$, with $p_j$, $\ell_j$, $S_i$ and $\rho_i$ as
+above.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{pivot set} is $\Piv_i=\{p_j : j<i\}\subseteq\nset d$. A coordinate
+  $t\notin\Piv_i$ is \emph{free} at level $i$.
+\item The \emph{pivot projection} $\pi_i\colon\Z^d\to\Z^d$ is given by $\pi_i(z)_t=z_t$ for
+  $t\in\Piv_i$ and $\pi_i(z)_t=0$ for $t\notin\Piv_i$.
+\item The \emph{pivot bound} is $\pbd_i=\sum_{j<i}\tau(j)\ell_j\in\N$.
+\item The \emph{cell} is the finite set $\cell_i=\{u\in S_i : 0\le u_t\le\pbd_i\text{ for }
+  t\in\Piv_i,\ u_t=0\text{ for }t\notin\Piv_i\}$, and $\ms_i=\card{\cell_i}$.
+\item The \emph{reduction error} is $\nu_i(y)=y-\rho_i(y)$ for $y\in\Z^d$, and the \emph{seam} of
+  $e\in\Z^d$ is the natural number $\seam_i(e)=\sum_{u\in\cell_i}\nrm{\nu_i(u+\pi_i(e))}$.
+\item For $lo,hi\in\Z^d$ the \emph{prism} is the finite set
+  \[
+  \prism_i(lo,hi)=\{z\in S_i : 0\le z_t\le\pbd_i\text{ for }t\in\Piv_i,\
+  lo_t\le z_t\le hi_t\text{ for }t\notin\Piv_i\}.
+  \]
+\item The \emph{steps} at level $i$ are the maps $\stp_i(j,\cdot)\colon\Z^d\to\Z^d$,
+  $\stp_i(j,z)=\rho_i(z+e_j)$, for $j\in\nset d$.
+\end{enumerate}
+When the subgroup must be named we write $S_i(\Lambda)$, $\rho_i(\Lambda)$, $\Piv_i(\Lambda)$,
+$\cell_i(\Lambda)$, $\ms(\Lambda,i)$, $\prism_i(\Lambda;lo,hi)$ and so on.
+\end{definition}
+% Lean: pivots, pp, pbd, cell, ms (B0041/Section/Size.lean), nuS, seam (B0041/Section/Seam.lean), prism (B0041/Closure/Product.lean), stepS (B0041/Closure/Glue.lean)
+
+The formulas for $\tau$ in \cref{def:section}(a), for $\varepsilon_i$ in \cref{def:section}(c) and
+for $\pbd_i$ in \cref{def:cells}(c) involve no pivot coordinate, and they define these numbers for
+every $d\in\N$; they are used in this generality in \cref{def:constants}, \cref{lem:eps} and
+\cref{prop:locality}(c). The definitions that involve a pivot coordinate require $d\ge1$.
+
+\subsection{Closures}\label{sec:closuredef}
+
+\begin{definition}\label{def:closure}
+Let $Y$ be a set, $d\in\N$, $T=(T_0,\dots,T_{d-1})$ a $d$-tuple of maps $Y\to Y$ and $R\subseteq Y$
+a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{closure} of $R$ is a $d$-tuple $t=(t_0,\dots,t_{d-1})$ of maps $Y\to Y$ such that
+  for all $j,k\in\nset d$: $t_j(z)\in R$ for $z\in R$, $t_j$ is injective on $R$, and
+  $t_j(t_k(z))=t_k(t_j(z))$ for $z\in R$.
+\item The \emph{cost} of a $d$-tuple $t$ of maps $Y\to Y$ on $R$ is
+  $\cost(T,t,R)=\sum_{j\in\nset d}\card{\{z\in R : t_j(z)\ne T_j(z)\}}$.
+\item For $c\in\N$, $\Closable(T,R,c)$ holds if some closure $t$ of $R$ satisfies
+  $\cost(T,t,R)\le c$; we then say that $R$ is \emph{closable} for $T$ at cost $c$.
+\end{enumerate}
+\end{definition}
+% Lean: IsClosure, cost, Closable (B0041/Closure/Glue.lean)
+
+\subsection{Atoms}\label{sec:atomdef}
+
+\begin{definition}\label{def:atoms}
+Let $d\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item An \emph{atom} is a triple $a=(\beta,q,c)\in\Z^d\times\nset d\times\Z$.
+\item For a subgroup $\Lambda\le\Z^d$, $i\in\N$ and $z\in\Z^d$, the atom $a=(\beta,q,c)$
+  \emph{holds} at $z$ at level $i$, written $\Holds_i(a,z)$, if $c\le\rho_i(z+\beta)_q$.
+\item Let $P,R\subseteq\Z^d$ be finite, $A$ a finite set of atoms and $\mathrm{ev}$ a relation
+  between atoms and vectors. Then $\Sat(P,A,\mathrm{ev},R)$ holds if $R\subseteq P$ and for all
+  $z,z'\in P$ such that $\mathrm{ev}(a,z)$ holds if and only if $\mathrm{ev}(a,z')$ holds, for
+  every $a\in A$, $z\in R$ implies $z'\in R$.
+\end{enumerate}
+\end{definition}
+% Lean: Atom, Sat, AtomHolds (B0041/Closure/Descent.lean)
+
+Thus $\Sat(P,A,\mathrm{ev},R)$ says that $R\subseteq P$ is a union of classes of the equivalence
+relation on $P$ under which $z$ and $z'$ are equivalent when every atom of $A$ has the same truth
+value at $z$ and at $z'$. With $\mathrm{ev}=\Holds_i$, the atom $(\beta,q,c)$ is the threshold
+condition $c\le\rho_i(z+\beta)_q$ on one coordinate of a reduced translate of $z$.
+
+\subsection{Words, charts and bad points}\label{sec:worddef}
+
+\begin{definition}\label{def:words}
+Let $X$ be a set, $d\in\N$ and $s=(s_0,\dots,s_{d-1})\in\Sym(X)^d$.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{letter} is a pair $(k,+)$ or $(k,-)$ with $k\in\nset d$, its \emph{index}. It acts
+  on $X$ by $\wrd{(k,+)}=s_k$ and $\wrd{(k,-)}=s_k^{-1}$, and its vector is $e_k$ or $-e_k$,
+  respectively.
+\item A \emph{word} is a finite sequence $\omega=\xi_1\xi_2\cdots\xi_m$ of letters, of
+  length $m$; $\omega\omega'$ is the concatenation. The word acts by
+  $\wrd\omega=\wrd{\xi_1}\,\wrd{\xi_2}\cdots\wrd{\xi_m}\in\Sym(X)$, so its last letter is
+  applied first, and the empty word acts by the identity. Its \emph{exponent sum} $\wsum(\omega)\in\Z^d$
+  is the sum of the vectors of its letters.
+\item For $k\in\nset d$ and $m\in\Z$, $\blk(k,m)$ is the word of $\abs m$ letters, each equal to
+  $(k,+)$ if $m\ge0$ and to $(k,-)$ if $m<0$. For $v\in\Z^d$ the \emph{canonical word} is
+  $\canon(v)=\blk(0,v_0)\,\blk(1,v_1)\cdots\blk(d-1,v_{d-1})$.
+\item The \emph{chart} at $y\in X$ is the map $\chart y\colon\Z^d\to X$,
+  $\chart y(v)=\wrd{\canon(v)}(y)=s_0^{v_0}s_1^{v_1}\cdots s_{d-1}^{v_{d-1}}(y)$.
+\end{enumerate}
+\end{definition}
+% Lean: letter, wordPerm, lvec, wsum, blk, canon, chart (B0041/Action/Chart.lean)
+
+\begin{definition}\label{def:bad}
+Let $X$ be a set, $d\in\N$ and $s\in\Sym(X)^d$, with words as in \cref{def:words}.
+\begin{enumerate}[label=(\alph*)]
+\item A point $y\in X$ is \emph{bad} if there are $k<k'$ in $\nset d$ and letters $\xi$ of index
+  $k$ and $\xi'$ of index $k'$ with
+  $\wrd\xi(\wrd{\xi'}(y))\ne\wrd{\xi'}(\wrd\xi(y))$, that is,
+  $s_k^{\epsilon}s_{k'}^{\epsilon'}(y)\ne s_{k'}^{\epsilon'}s_k^{\epsilon}(y)$ for some
+  signs $\epsilon,\epsilon'\in\{+,-\}$, read as $\pm1$ in exponents; otherwise it is \emph{good}. We
+  write $\Bad(s)$ for the set of bad
+  points and, when $X$ is finite, $B=\card{\Bad(s)}$.
+\item For $l\in\N$, $\Clean(y,l)$ holds if $\wrd\omega(y)$ is good for every word $\omega$ of length
+  at most $l$.
+\item For $y,z\in X$ and $l\in\N$, $\Near(y,z,l)$ holds if $\wrd\omega(y)=z$ for some word $\omega$ of
+  length at most $l$.
+\item For $l\in\N$, the \emph{ball} is the finite set
+  $\ball(y,l)=\{\wrd\omega(y) : \omega\text{ a word of length at most }l\}$.
+\end{enumerate}
+\end{definition}
+% Lean: IsBad, Clean, Near, ball (B0041/Action/Chart.lean)
+
+\subsection{Constants}\label{sec:constants}
+
+\begin{definition}\label{def:constants}
+Let $d\in\N$ and $\tau$ as in \cref{def:section}. The following natural numbers depend only on $d$
+and on the arguments written; in all of them $d$ is fixed and suppressed from the notation.
+\begin{align*}
+\cgam&=1+2^{2d+1}\,2^{d^2+1}, &
+\cbet&=2^d\,2^{d^2+1}\,\cgam^{\,d},\\
+\calp&=2^{d^2+1}, &
+\cmu&=(2\tau(d))^d\,2^{d^2},\\
+\cQ&=\calp\,\tau(d)\,(1+2^{d+1}), &
+\ctwo&=2^d\,(2\tau(d)+1)\,(2^d+1),\\
+\cK&=\calp\,2^d\,(2\tau(d)+1), &
+\csg&=3\cdot2^d\,\tau(d),\\
+\ckD&=\calp\,\tau(d)\,(1+3\cdot2^d), &
+\cnD N&=N\,(2\ckD+1)\,(\cQ+3)+\cQ,\\
+\crad\rho&=4d\,(2d+1)\,\rho, &
+\czero&=2^d\,(1+\tau(d)),\\
+\cone&=d\,\czero, &
+\ckap&=6\czero+6\cone+4d,\\
+\caB&=\crad{\ckap}+10\cone, &
+\ckX Y&=\calp\,(\tau(d)+2^dY+2^d\tau(d)),\\
+\cys Y&=Y+(\ckX Y+\cQ)\,2^{d+1}, &
+\cyB&=\mathrm y^{(d)}(3\czero+6\cone),\\
+\ckP&=\ckX{\cyB}, &
+\cnNb&=2\,(6d\,\cone+1)^d,\\
+\cvol&=(2\tau(d))^d\,(6d)^d\,(2\cbet+6d)^d, &
+\cD&=4\,(2\cC)^d,
+\end{align*}
+where $N,Y,\rho\in\N$ and $\mathrm y^{(d)}$ is the $d$-fold iterate of the map
+$Y\mapsto\cys Y$; further
+\begin{align*}
+\cnTot&=2d\,(4\czero+1)^d+\cnNb\cdot\bigl(2d\,(6\czero+6\cone+1)^d\,((2\ckP+1)(\cQ+3))^d\bigr),\\
+\csum&=\sum_{i=0}^{d}\ccl i{\cnTot}{2\czero+1},\qquad
+\cC=\csum\,\cvol\,\bigl(1+(4\caB+3)^d\bigr)+d\,(2\caB+1)^d,
+\end{align*}
+the \emph{seam constants} $\cseam i$, $i\in\N$, are defined by $\cseam0=0$ and
+\[
+\cseam{i+1}=\cmu\,\bigl(2\tau(d)\,\cseam i+\ctwo\,(\cK+1)\,(1+\cseam i)\bigr),
+\]
+and the \emph{closure constants} $\ccl iN\lambda$, $i,N,\lambda\in\N$, by recursion on $i$:
+\begin{align*}
+\ccl0N\lambda&=4^N\,d\,\bigl(2d\,(1+\cseam d)\,\lambda^{d\tm1}\bigr),\\
+\ccl{i+1}N\lambda&=4^N\,(d\tm(i+1))\,\Bigl(2d\,(1+\cseam d)\,\lambda^{(d\tm(i+1))\tm1}\\
+&\qquad+(2\csg+1)\,(\lambda+1)^{(d\tm(i+1))\tm1}\,\cmu\,\ccl i{\cnD N}{2\tau(d)}\Bigr).
+\end{align*}
+\end{definition}
+% Lean: tau (B0041/Section/Canon.lean), gammaB, betaB (B0041/Lattice/Count.lean), alphaB, muB, qB (B0041/Section/Enum.lean), c2B, kB, seamB (B0041/Section/Seam.lean), sgB, kD, nD (B0041/Closure/Descent.lean), ccl (B0041/Closure/Tiles.lean), chartRad (B0041/Action/Local.lean), c0B, c1B, kRho, aB (B0041/Centre/Chart.lean), kX, ystep (B0041/Centre/Neighbour.lean), yB, kP, nNb, nTot (B0041/Centre/Region.lean), vBar (B0041/Centre/Volume.lean), cBar, cC, cD (B0041/Cover/Assemble.lean)

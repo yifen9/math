@@ -1,0 +1,44 @@
+module
+
+public import P0012.Stability
+
+#print axioms P0012.thm_main
+#print axioms P0012.thm_upper
+#print axioms P0012.thm_lower
+#print axioms P0012.normalizedHammingDist_nonneg
+#print axioms P0012.normalizedHammingDist_le_one
+#print axioms P0012.normalizedHammingDist_permCongr
+#print axioms P0012.assignmentDist_nonneg
+#print axioms P0012.changeCount_eq_sum
+#print axioms P0012.assignmentDist_eq_changeCount_div
+#print axioms P0012.defectCount_eq_sum
+#print axioms P0012.commDefect_eq_defectCount_div
+#print axioms P0012.cor_normalised
+#print axioms P0012.natCard_ne_zero_fun_zmod
+#print axioms P0012.four_le_pow
+#print axioms P0012.cor_example
+#print axioms P0012.exists_perm_fin_commDefect_eq
+#print axioms P0012.eventually_mul_rpow_lt
+#print axioms P0012.cor_optimal
+#print axioms P0012.normalizedHammingDist_commutator
+#print axioms P0012.toWord_commutator
+#print axioms P0012.commutator_injOn
+#print axioms P0012.localDefect_commEquations
+#print axioms P0012.isSolution_commEquations_iff
+#print axioms P0012.globalDefect_nonneg
+#print axioms P0012.globalDefect_commEquations_le
+#print axioms P0012.le_globalDefect_commEquations
+#print axioms P0012.globalDefect_commEquations_le_natCast
+#print axioms P0012.stabilityRate_nonneg
+#print axioms P0012.stabilityRate_commEquations_le
+#print axioms P0012.stabilityRate_commEquations_isBigO
+#print axioms P0012.tendsto_div_pow_sub_one_nhdsGT
+#print axioms P0012.natCast_le_of_stabilityRate_isBigO
+#print axioms P0012.stabilityRate_commEquations_mono
+#print axioms P0012.le_stabilityRate_commEquations
+#print axioms P0012.stabilityRate_commEquations_ge
+#print axioms P0012.cor_rate
+#print axioms P0012.cor_degree
+#print axioms P0012.cor_degree_nat
+#print axioms P0012.isBigO_of_le_comp_mul_add
+#print axioms P0012.cor_degree_equiv

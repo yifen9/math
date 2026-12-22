@@ -4,6 +4,8 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0012](papers/P0012) Almost commuting permutations are close to commuting permutations with the optimal exponent
+  - Formalisation: [papers/P0012/lean](papers/P0012/lean), which imports batch B0041 of [clareLab/math](https://github.com/clareLab/math)
 - [P0011](papers/P0011) Operator solutions of linear systems over odd moduli detect nontrivial words in finitely presented groups
   - Preprint: [doi:10.5281/zenodo.25534010](https://doi.org/10.5281/zenodo.25534010)
   - Formalisation: [papers/P0011/lean](papers/P0011/lean), which imports batch B0040 of [clareLab/math](https://github.com/clareLab/math)

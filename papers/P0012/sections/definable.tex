@@ -1,0 +1,349 @@
+% Definable sets and their closure
+This section proves the closure theorem \cref{thm:closable-sat} by induction on the level $i$. A set
+cut out of a prism of level $i+1$ by atoms at level $i+1$ is, inside a prism of level $i$, cut out
+by boundedly many atoms at level $i$ (\cref{prop:descent}); the prism is cut along the strips in which
+the atoms are not determined by the free coordinates, and the strips are tiled by cubes of side
+$\ell_i$ on which the induction hypothesis applies. Throughout, $d\ge1$, $\Lambda\le\Z^d$ is a
+subgroup, the notation of \cref{sec:closure} is in force, $\Holds_i$ also denotes the relation
+$(a,z)\mapsto\Holds_i(a,z)$, and $q$ is the \emph{coordinate} of an atom $a=(\beta,q,c)$.
+
+\subsection{Atoms and their descent}\label{sec:definable-descent}
+
+\begin{definition}\label{def:descent}
+Let $i,K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{normalisation} of an atom $a=(\beta,q,c)$ at level $i$ is
+  $\nrmA_i(a)=(\rho_i(\beta),q,c)$.
+\item For $y\in\Z^d$, $\CanAt_i(y)$ holds if $0\le\rho_i(y)_{p_i}\le\tau(d)\ell_i$ and
+  $\rho_i(y-q'h_i)_{p_i}<0$ for every $q'\in\N$ with $1\le q'\le\cQ$.
+\item The \emph{expansion} of an atom $a=(\beta,q,c)$ is the finite set of atoms
+  \begin{multline*}
+  \expand_i^K(a)=\bigcup_{\substack{k\in\Z\\-K\le k\le K}}\Bigl(\bigl\{(\beta+kh_i,q,c),\,
+  (\beta+kh_i,p_i,0),\,(\beta+kh_i,p_i,\tau(d)\ell_i+1)\bigr\}\\
+  \cup\bigl\{(\beta+kh_i-q'h_i,p_i,0): q'\in\N,\ 1\le q'\le\cQ\bigr\}\Bigr).
+  \end{multline*}
+\item The \emph{base atoms} are $\baseA_i=\{(-q'h_i,p_i,0):q'\in\N,\ 1\le q'\le\cQ\}$.
+\item For a finite set $A$ of atoms, the \emph{descent} of $A$ is
+  \[
+  \descA_i(A)=\bigcup_{a'\in\{\nrmA_{i+1}(a):a\in A\}}\expand_i^{\ckD}(a')\;\cup\;\baseA_i .
+  \]
+\end{enumerate}
+\end{definition}
+% Lean: nrmA, CanAt, expand, baseA, descA (B0041/Closure/Descent.lean)
+
+\begin{lemma}\label{lem:descent-count}
+Let $i,K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $\card{\expand_i^K(a)}\le(2K+1)(\cQ+3)$ for every atom $a$.
+\item $\card{\descA_i(A)}\le\cnD{\card A}$ for every finite set $A$ of atoms.
+\item If $N\le N'$, then $\cnD N\le\cnD{N'}$.
+\item If $b\in\expand_i^K(a)$, then the coordinate of $b$ is the coordinate of $a$ or $p_i$.
+\item If $\Good(v,i+1)$ holds for the chain vectors and every atom of $A$ has its coordinate outside
+  $\Piv_{i+1}$, then every atom of $\descA_i(A)$ has its coordinate outside $\Piv_i$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_expand_le, card_descA_le, nD_mono, mem_expand_snd, descA_free (B0041/Closure/Descent.lean)
+
+\begin{proof}
+Parts (a) to (d) are read off \cref{def:descent,def:constants}: the expansion has at most $\cQ+3$
+atoms, of coordinate $q$ or $p_i$, for each of the $2K+1$ values of $k$, and the descent adds the
+$\cQ$ base atoms to at most $\card A$ expansions with $K=\ckD$. For (e), normalisation keeps the
+coordinate, and $p_i\notin\Piv_i\subseteq\Piv_{i+1}$ (\cref{lem:pivots-cells}(f),(c)).
+\end{proof}
+
+The next lemma says that at level $i$ an atom is, up to a strip of width proportional to the
+chain lengths, the half-space $\{z: z_q\ge c-\rho_i(\beta)_q\}$ of $S_i$.
+
+\begin{lemma}\label{lem:strip}
+Let $i\in\N$ with $\SecOK(i)$.
+\begin{enumerate}[label=(\alph*)]
+\item $\rho_i(w)_t=w_t-\nu_i(\pi_i(w))_t$ for all $w\in\Z^d$ and $t\in\nset d$.
+\item $\rho_i(w+\rho_i(\beta))=\rho_i(w+\beta)$ for all $w,\beta\in\Z^d$.
+\item $\Holds_i(\nrmA_i(a),w)$ holds if and only if $\Holds_i(a,w)$ holds, for every atom $a$ and
+  $w\in\Z^d$.
+\end{enumerate}
+In the remaining parts assume also $O_{<i}$, and let $L\in\N$ with $\ell_j\le L$ for every $j<i$.
+\begin{enumerate}[label=(\alph*),resume]
+\item Let $w\in\Z^d$ and $V\in\Q$ with $V\ge0$ and $\abs{w_{p_j}}\le V$ for every $j<i$. Then
+  $\abs{\nu_i(w)_t}\le(2^i-1)(V+\tau(d)L)$ for every $t\in\nset d$.
+\item For all $\beta\in\Z^d$, $z\in S_i$ and $q\in\nset d$,
+  $\abs{\rho_i(z+\beta)_q-z_q-\rho_i(\beta)_q}\le\csg L$.
+\item Let $a=(\beta,q,c)$ be an atom and $z\in S_i$. If $c-\rho_i(\beta)_q+\csg L\le z_q$, then
+  $\Holds_i(a,z)$.
+\item Let $a=(\beta,q,c)$ be an atom and $z\in S_i$. If $z_q<c-\rho_i(\beta)_q-\csg L$, then
+  $\Holds_i(a,z)$ fails.
+\end{enumerate}
+\end{lemma}
+% Lean: SecOK.red_apply, SecOK.red_add_red, SecOK.atomHolds_nrmA, SecOK.abs_nuS_le_of, SecOK.atom_strip, SecOK.atom_true, SecOK.atom_false (B0041/Closure/Descent.lean)
+
+\begin{proof}
+(a) is \cref{lem:pivots-cells}(g), (b) is \cref{lem:rho-algebra}(f), and (c) follows from (b).
+(d) The vector $\nu_i(w)$ lies in $H_i$ (\cref{def:secok}(1)), hence in $V_i$ (\cref{lem:chain}(e),
+\cref{lem:chain-good}(a)), and its pivot coordinates $w_{p_j}-\rho_i(w)_{p_j}$ are at most $V+\tau(d)L$
+in absolute value, as $0\le\rho_i(w)_{p_j}\le\tau(j)\ell_j\le\tau(d)L$ (\cref{def:secok}(2),(5),
+\cref{lem:tau}(b), and $j<i\le d$ by \cref{lem:chain}(c)); \cref{lem:elim-growth}(b) concludes, as
+$\Good(v,i)$ holds by \cref{lem:chain-good}(b).
+
+(e) By (b), (a) and \cref{lem:pivots-cells}(c), $\rho_i(z+\beta)_q=z_q+\rho_i(\beta)_q-\nu_i(x)_q$
+with $x=\pi_i(z)+\pi_i(\rho_i(\beta))$, whose pivot coordinates lie in $[0,2\tau(d)L]$ as
+$z,\rho_i(\beta)\in S_i$ (\cref{def:secok}(5), \cref{lem:tau}). Part (d) with $V=2\tau(d)L$ gives
+$\abs{\nu_i(x)_q}\le(2^i-1)\,3\tau(d)L\le\csg L$. Parts (f) and (g) follow from (e).
+\end{proof}
+
+The next lemma expresses $\rho_{i+1}$ through $\rho_i$: it is the only point of $S_{i+1}$ among
+boundedly many translates $\rho_i(y+kh_i)$, and membership in $S_{i+1}$ is decided by atoms.
+
+\begin{lemma}\label{lem:canat}
+Let $i\in\N$. In (a), (b) and (c) assume $\SecOK(i)$ and $O_i$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $y\in\Z^d$, $\CanAt_i(y)$ holds if and only if $\rho_i(y)\in S_{i+1}$.
+\item Let $y\in\Z^d$ and $K\in\N$ be such that every $k\in\Z$ with $\rho_i(y+kh_i)\in S_{i+1}$
+  satisfies $\abs k\le K$. Then for all $q\in\nset d$ and $c\in\Z$: $c\le\rho_{i+1}(y)_q$ if and
+  only if there is $k\in\Z$ with $-K\le k\le K$, $\CanAt_i(y+kh_i)$ and $c\le\rho_i(y+kh_i)_q$.
+\item If $z,\beta\in S_{i+1}$, $k\in\Z$ and $\rho_i(z+\beta+kh_i)\in S_{i+1}$, then $\abs k\le\ckD$.
+\item For all $w,\beta\in\Z^d$ and $k\in\Z$, $\CanAt_i(w+\beta+kh_i)$ holds if and only if
+  $\Holds_i((\beta+kh_i,p_i,0),w)$ holds, $\Holds_i((\beta+kh_i,p_i,\tau(d)\ell_i+1),w)$ fails, and
+  $\Holds_i((\beta+kh_i-q'h_i,p_i,0),w)$ fails for every $q'\in\N$ with $1\le q'\le\cQ$. Consequently,
+  let $K\in\N$, $z,z',\beta\in\Z^d$, $q\in\nset d$ and $c\in\Z$ be such that
+  $\Holds_i(b,z)\Leftrightarrow\Holds_i(b,z')$ for every $b\in\expand_i^K((\beta,q,c))$; then there is
+  $k\in[-K,K]$ with $\CanAt_i(z+\beta+kh_i)$ and $c\le\rho_i(z+\beta+kh_i)_q$ if and only if there is
+  $k\in[-K,K]$ with $\CanAt_i(z'+\beta+kh_i)$ and $c\le\rho_i(z'+\beta+kh_i)_q$.
+\end{enumerate}
+\end{lemma}
+% Lean: SecOK.canAt_iff, SecOK.red_succ_iff, SecOK.abs_k_le_kD, canAt_iff_atoms, expand_iff (B0041/Closure/Descent.lean)
+
+\begin{proof}
+In (a) to (c), $i<d$ (\cref{lem:chain}(a)), $\SecOK(i+1)$ holds (\cref{prop:fundamental}), and
+$\rho_i(\rho_i(y)-qh_i)=\rho_i(y-qh_i)$ by \cref{lem:rho-algebra}(f). (a) Every point of $S_{i+1}$
+has $p_i$-coordinate in $[0,\tau(i)\ell_i]\subseteq[0,\tau(d)\ell_i]$ (\cref{def:secok}(5) at level
+$i+1$, \cref{lem:tau}). If $\rho_i(y)$, a point of $S_i$, has $p_i$-coordinate in this range,
+\cref{lem:level-step}(d) says that $\rho_i(y)\in S_{i+1}$ if and only
+if $\rho_i(y-qh_i)_{p_i}<0$ for $1\le q\le\cQ$, which is the rest of $\CanAt_i(y)$.
+
+(b) By \cref{lem:level-step}(a),(b), $\rho_{i+1}(y)=\rho_i(y+k_0h_i)$ for the only integer $k_0$ with
+$\rho_i(y+k_0h_i)\in S_{i+1}$; by hypothesis $\abs{k_0}\le K$, and by (a) the condition
+$\CanAt_i(y+kh_i)$ singles out $k=k_0$.
+
+(c) With $y=z+\beta$, $\abs{y_{p_j}}\le2\tau(d)\ell_i$ for $j\le i$ by \cref{def:secok}(5) at level
+$i+1$, \cref{lem:tau} and $\ell_j\le\ell_i$ (\cref{lem:chain}(b)). \Cref{lem:level-step}(c), $i<d$
+and \cref{lem:eps} give $\abs k\,a_i\le\tau(i)\ell_i+2^i\cdot2\tau(d)\ell_i+\varepsilon_i
+\le\tau(d)(1+3\cdot2^d)\ell_i$. As $a_i>0$ and $\ell_i\le\calp a_i$
+(\cref{prop:height,prop:height-min}), $\abs k\,\ell_i\le\calp\,\tau(d)(1+3\cdot2^d)\,\ell_i=\ckD\,\ell_i$
+(\cref{def:constants}), and $\ell_i\ge1$ (\cref{lem:chain}(a)).
+
+(d) By \cref{def:atoms}, the three kinds of atoms express the three conditions of
+$\CanAt_i(w+\beta+kh_i)$. Hence, for each $k\in[-K,K]$, both conditions on $z$ in the consequence
+are one boolean combination of truth values at $z$ of atoms of $\expand_i^K((\beta,q,c))$, the second
+being $\Holds_i((\beta+kh_i,q,c),z)$, and the same combination expresses those on $z'$.
+\end{proof}
+
+\begin{proposition}\label{prop:descent}
+Let $i\in\N$ with $O_{<i+1}$, and let $lo,hi,lo',hi'\in\Z^d$ with $lo_t\le lo'_t$ and
+$hi'_t\le hi_t$ for every $t\notin\Piv_{i+1}$. Let $A$ be a finite set of atoms and $R\subseteq\Z^d$
+finite with $\Sat(\prism_{i+1}(lo,hi),A,\Holds_{i+1},R)$. Let $lo''$ agree with $lo'$ except that
+$lo''_{p_i}=0$, and $hi''$ agree with $hi'$ except that $hi''_{p_i}=\tau(i)\ell_i$. Then
+\[
+\Sat\bigl(\prism_i(lo'',hi''),\,\descA_i(A),\,\Holds_i,\,\{z\in R:\InBox_{F}(lo',hi')(z)\}\bigr),
+\qquad F=\nset d\setminus\Piv_{i+1}.
+\]
+\end{proposition}
+% Lean: sat_descend (B0041/Closure/Descent.lean)
+
+\begin{proof}
+We have $O_i$, $\SecOK(i)$, $\SecOK(i+1)$ (\cref{prop:fundamental}), $\Good(v,i+1)$
+(\cref{lem:chain-good}(b)) and $i<d$, so $\Piv_{i+1}=\Piv_i\cup\{p_i\}$ with $p_i\notin\Piv_i$
+(\cref{lem:pivots-cells}(f),(d)): the coordinates free at level $i+1$ are those free at level $i$
+other than $p_i$. Put $P'=\prism_i(lo'',hi'')$ and $R'=\{z\in R:\InBox_F(lo',hi')(z)\}$. The idea is
+that the coordinate $p_i$, free at level $i$, is confined to $[0,\tau(i)\ell_i]$, where the base
+atoms detect membership in $S_{i+1}$, and that the expansions of the normalised atoms of $A$ evaluate
+$\rho_{i+1}$ through $\rho_i$.
+
+Step 1. For $z\in P'$, $z\in S_{i+1}$ if and only if no atom of $\baseA_i$ holds at $z$: by
+\cref{lem:wrap}(a) and \cref{lem:tau}, $z\in S_i$ and $0\le z_{p_i}\le\tau(d)\ell_i$, so
+\cref{lem:level-step}(d) applies, and $\Holds_i((-qh_i,p_i,0),z)$ says $0\le\rho_i(z-qh_i)_{p_i}$.
+
+Step 2. $R'\subseteq P'$: a point $z\in R'$ lies in $\prism_{i+1}(lo,hi)$, hence in
+$S_{i+1}\subseteq S_i$ (\cref{lem:wrap}(a), \cref{lem:pivots-cells}(d)), so
+$0\le z_{p_i}\le\tau(i)\ell_i$ (\cref{def:secok}(5) at level $i+1$); its other free coordinates
+lie in $[lo'_t,hi'_t]$, so $z\in P'$ by \cref{lem:wrap}(a).
+
+Step 3. Let $z\in R'$ and $z'\in P'$ have the same truth values of all atoms of $\descA_i(A)$. As
+$\baseA_i\subseteq\descA_i(A)$ and $z\in P'\cap S_{i+1}$ (Step 2), Step 1 applied to $z$ and to $z'$
+gives $z'\in S_{i+1}$, and the free
+coordinates of $z'$ at level $i+1$ lie in $[lo'_t,hi'_t]\subseteq[lo_t,hi_t]$; so
+$\InBox_F(lo',hi')(z')$ and $z'\in\prism_{i+1}(lo,hi)$ (\cref{lem:wrap}(a)). By the hypothesis
+$\Sat(\prism_{i+1}(lo,hi),A,\Holds_{i+1},R)$, $z'\in R'$ follows once every $a\in A$ has the same
+truth value at level $i+1$ at $z$ and $z'$. By \cref{lem:strip}(c) we may replace $a$ by
+$\nrmA_{i+1}(a)=(\beta,q,c)$, with $\beta\in S_{i+1}$. For $w\in\{z,z'\}$, \cref{lem:canat}(c) bounds
+by $\ckD$ every $k$ with $\rho_i(w+\beta+kh_i)\in S_{i+1}$, so by \cref{lem:canat}(b),
+$c\le\rho_{i+1}(w+\beta)_q$ if and only if some $k\in[-\ckD,\ckD]$ satisfies
+$\CanAt_i(w+\beta+kh_i)$ and $c\le\rho_i(w+\beta+kh_i)_q$. As
+$\expand_i^{\ckD}((\beta,q,c))\subseteq\descA_i(A)$, these statements for $w=z$ and $w=z'$ are
+equivalent by \cref{lem:canat}(d).
+\end{proof}
+
+\subsection{The closure theorem}\label{sec:definable-tiles}
+
+\begin{definition}\label{def:subbox}
+Let $d\in\N$ and $F\subseteq\nset d$.
+\begin{enumerate}[label=(\alph*)]
+\item For $lo',hi',lo,hi\in\Z^d$, $\SubBox_F(lo',hi';lo,hi)$ holds if $lo_t\le lo'_t$ and
+  $hi'_t\le hi_t$ for every $t\in F$.
+\item For a finite set $\mathcal K\subseteq\nset d\times\Z$ of \emph{cuts} and $lo,hi\in\Z^d$,
+  $\Unsplit_F(\mathcal K;lo,hi)$ holds if every $(t,\theta)\in\mathcal K$ with $t\in F$ satisfies
+  $\theta\le lo_t$ or
+  $hi_t<\theta$.
+\end{enumerate}
+\end{definition}
+% Lean: SubBox, Unsplit (B0041/Closure/Tiles.lean)
+
+We write $R\cap\InBox_F(lo,hi)$ for $\{z\in R:\InBox_F(lo,hi)(z)\}$.
+
+\begin{lemma}\label{lem:cut}
+Let $d\in\N$, $T$ a $d$-tuple of maps $\Z^d\to\Z^d$, $F\subseteq\nset d$, $R\subseteq\Z^d$ finite,
+$c\in\N$ and $\mathcal K\subseteq\nset d\times\Z$ finite. For all $lo,hi\in\Z^d$: if
+$\Closable(T,R\cap\InBox_F(lo',hi'),c)$ holds for all $lo',hi'\in\Z^d$ with $\SubBox_F(lo',hi';lo,hi)$
+and $\Unsplit_F(\mathcal K;lo',hi')$, then $\Closable(T,R\cap\InBox_F(lo,hi),2^{\card{\mathcal
+K}}c)$ holds.
+\end{lemma}
+% Lean: closable_split (B0041/Closure/Tiles.lean)
+
+\begin{proof}
+Induction on $\mathcal K$, for all $lo,hi$ at once; for $\mathcal K=\emptyset$ take
+$(lo',hi')=(lo,hi)$. Let $\mathcal K=\mathcal K_0\cup\{(t,\theta)\}$ with $(t,\theta)\notin\mathcal
+K_0$. If $t\in F$ and $lo_t<\theta\le hi_t$, split the box into its parts with $z_t\le\theta-1$ and
+$z_t\ge\theta$; their sub-boxes unsplit by $\mathcal K_0$ are unsplit by $\mathcal K$, so each part
+costs $2^{\card{\mathcal K_0}}c$ by induction, and \cref{lem:cost-calculus}(b) adds the costs.
+Otherwise every sub-box unsplit by $\mathcal K_0$ is unsplit by $\mathcal K$, and induction and
+\cref{lem:cost-calculus}(a) conclude.
+\end{proof}
+
+\begin{lemma}\label{lem:tiles}
+Let $d\in\N$, $T$ a $d$-tuple of maps $\Z^d\to\Z^d$, $F\subseteq\nset d$, $R\subseteq\Z^d$ finite,
+$lo,hi\in\Z^d$, $l\in\N$ with $l\ge1$, $M\colon\nset d\to\N$ with $hi_t-lo_t+1\le M_tl$ for every
+$t\in F$, and $c\in\N$. Suppose that for every $k\in\Z^d$ with $0\le k_t<M_t$ for all $t\in F$,
+\[
+\Closable\Bigl(T,\,R\cap\InBox_F\bigl((lo_t+k_tl)_t,\,(\min(hi_t,lo_t+k_tl+l-1))_t\bigr),\,c\Bigr).
+\]
+Then $\Closable\bigl(T,R\cap\InBox_F(lo,hi),(\prod_{t\in F}M_t)\,c\bigr)$.
+\end{lemma}
+% Lean: closable_tiles (B0041/Closure/Tiles.lean)
+
+\begin{proof}
+Apply \cref{lem:cost-calculus}(c) to the tile index $f(z)_t=\fl{(z_t-lo_t)/l}$ for $t\in F$ and
+$f(z)_t=0$ otherwise. On $R\cap\InBox_F(lo,hi)$ it takes values in a set of $\prod_{t\in F}M_t$
+vectors, as $hi_t-lo_t+1\le M_tl$, and its fibres are the sets of the hypothesis.
+\end{proof}
+
+\begin{lemma}\label{lem:tile-arith}
+\begin{enumerate}[label=(\alph*)]
+\item Let $d\in\N$, $F\subseteq\nset d$, $q_0\in F$, $M\colon\nset d\to\N$ and $l,A,B\in\N$ with
+  $M_{q_0}\le A$ and $M_tl\le B$ for every $t\in F$ with $t\ne q_0$. Then
+  $\bigl(\prod_{t\in F}M_t\bigr)\,l^{\card F-1}\le A\,B^{\card F-1}$.
+\item For $s,l\in\N$ with $l\ge1$, $s\le\fl{(s+l-1)/l}\,l$.
+\end{enumerate}
+\end{lemma}
+% Lean: prod_tiles_le, ceil_mul_ge (B0041/Closure/Tiles.lean)
+
+\begin{proof}
+(a) Group the factor $l^{\card F-1}$ with the $\card F-1$ factors $M_t$, $t\ne q_0$. (b) Division
+with remainder gives $s+l-1<(\fl{(s+l-1)/l}+1)\,l$.
+\end{proof}
+
+The next lemma cuts the prism at the thresholds $\theta^\pm_a$ of \cref{lem:strip}(f),(g). On a
+piece outside all strips every atom is constant, so the piece meets $R$ in nothing or in a whole
+prism; the pieces inside a strip are left to a hypothesis.
+
+\begin{lemma}\label{lem:cells}
+Let $i\in\N$ with $\SecOK(i)$ and $O_{<i}$, and let $L\in\N$ with $\ell_j\le L$ for every $j<i$. Write
+$F=\nset d\setminus\Piv_i$. Let $lo,hi\in\Z^d$, $A$ a finite set of atoms whose coordinates lie in
+$F$, and $R\subseteq\Z^d$ finite with $\Sat(\prism_i(lo,hi),A,\Holds_i,R)$. For an atom
+$a=(\beta,q,c)$ put $\theta^\pm_a=c-\rho_i(\beta)_q\pm\csg L$. Let $c_p,c_s\in\N$ be such that
+\begin{enumerate}[label=(\roman*)]
+\item $\Closable(\stp_i,\prism_i(lo',hi'),c_p)$ for all $lo',hi'$ with $\SubBox_F(lo',hi';lo,hi)$;
+\item $\Closable(\stp_i,R\cap\InBox_F(lo',hi'),c_s)$ for all $lo',hi'$ with
+  $\SubBox_F(lo',hi';lo,hi)$ and $lo'_t\le hi'_t$ for every $t\in F$, and every $a=(\beta,q,c)\in A$
+  with $\theta^-_a\le lo'_q$ and $hi'_q<\theta^+_a$.
+\end{enumerate}
+Then $\Closable\bigl(\stp_i,R,4^{\card A}(c_p+c_s)\bigr)$.
+\end{lemma}
+% Lean: closable_cells (B0041/Closure/Tiles.lean)
+
+\begin{proof}
+Let $\mathcal K$ be the set of the at most $2\card A$ cuts $(q,\theta^\pm_a)$, $a=(\beta,q,c)\in A$.
+As $R=R\cap\InBox_F(lo,hi)$ (\cref{lem:wrap}(a)), by \cref{lem:cut} and \cref{lem:cost-calculus}(a)
+it suffices to close $R'=R\cap\InBox_F(lo',hi')$ at cost $c_p+c_s$ for every sub-box $(lo',hi')$
+unsplit by $\mathcal K$. If some side is empty, so is $R'$. If some atom has $\theta^-_a\le lo'_q$
+and $hi'_q<\theta^+_a$, (ii) applies. Otherwise, being unsplit by both cuts of $a$, the sub-box has
+$\theta^+_a\le lo'_q$ or $hi'_q<\theta^-_a$ for every $a\in A$, so every atom of $A$ is constant on
+$\prism_i(lo',hi')$ (\cref{lem:strip}(f),(g)). As $R'\subseteq\prism_i(lo',hi')\subseteq\prism_i(lo,hi)$
+(\cref{lem:wrap}(a)), the property $\Sat(\prism_i(lo,hi),A,\Holds_i,R)$ gives $R'=\emptyset$ or
+$R'=\prism_i(lo',hi')$, and (i) applies.
+\end{proof}
+
+The induction of \cref{thm:closable-sat} trades one free coordinate for one level, and a
+cancellation preserves the form of the cost. A strip of width $2\csg\ell_i$ around a threshold in a
+prism of level $i+1$ with $f$ free sides of length at most $\lambda r$ is cut into at most
+$2\csg((\lambda+1)r/\ell_i)^{f-1}$ cubes of side $\ell_i$, each closable at level $i$ at cost of order
+$\ms_i\ell_i^{f}$, so the strip costs of order $\ms_i\ell_i\,r^{f-1}$; the increment
+$\ms_i\ell_i\le\cmu\ms_{i+1}$ of the cell size (\cref{cor:ms-step}) turns this into
+$\ms_{i+1}r^{f-1}$, the form of the claim at level $i+1$, with no power of $\ell_i$ or $r$ lost.
+
+\begin{theorem}\label{thm:closable-sat}
+Let $d\ge1$, $\Lambda\le\Z^d$ a subgroup and $i\in\N$. For all $N,\lambda,r\in\N$, $lo,hi\in\Z^d$, every
+finite set $A$ of atoms and every finite $R\subseteq\Z^d$ the following holds. If $O_{<i}$, $r\ge1$,
+$\ell_j\le r$ for every $j<i$, $\card A\le N$, the coordinate of every atom of $A$ lies outside
+$\Piv_i$, $hi_t-lo_t+1\le\lambda r$ for every $t\notin\Piv_i$, and
+$\Sat(\prism_i(lo,hi),A,\Holds_i,R)$, then
+\[
+\Closable\bigl(\stp_i,\,R,\,\ccl iN\lambda\,\ms_i\,r^{(d-i)\tm1}\bigr).
+\]
+\end{theorem}
+% Lean: closable_of_sat (B0041/Closure/Tiles.lean)
+
+\begin{proof}
+Induction on $i$, for all $N,\lambda,r,lo,hi,A,R$ at once. For $i=0$, $\SecOK(0)$ holds
+(\cref{prop:fundamental}) and $\Piv_0=\emptyset$; \cref{lem:cells} with $L=0$, $c_s=0$ (condition
+(ii) is vacuous, as $\theta^-_a=\theta^+_a$) and $c_p=2d\cdot d\,(1+\cseam d)\,\ms_0\,(\lambda r)^{d-1}$
+from \cref{prop:prism}(b) with $L=\lambda r$ gives the cost
+$4^{\card A}c_p\le4^Nc_p=\ccl0N\lambda\,\ms_0\,r^{d-1}$.
+
+Induction step. Assume the hypotheses at level $i+1$. Then $O_i$, $\SecOK(i)$, $\SecOK(i+1)$
+(\cref{prop:fundamental}), $\Good(v,i+1)$ (\cref{lem:chain-good}(b)), $i<d$, $1\le\ell_i\le r$ and
+$\ell_j\le\ell_i$ for $j<i+1$ (\cref{lem:chain}(a),(b)). Let $F=\nset d\setminus\Piv_{i+1}$ and
+$f=d-(i+1)=\card F$ (\cref{lem:pivots-cells}). By \cref{prop:prism}(b) at level $i+1$ with
+$L=\lambda r$, every $\prism_{i+1}(lo',hi')$ with $\SubBox_F(lo',hi';lo,hi)$ is closable at cost
+$c_p=2d\,f\,(1+\cseam d)\,\ms_{i+1}(\lambda r)^{f\tm1}$, which is condition (i) of \cref{lem:cells} at
+level $i+1$ with $L=\ell_i$. If $f=0$, then $c_p=0$ and $A=\emptyset$, so (ii) is vacuous, and
+\cref{lem:cells} with $c_s=0$ gives cost $0$. Let $f\ge1$, and put $c^\ast=\ccl i{\cnD N}{2\tau(d)}$
+and $c_s=2\csg\,((\lambda+1)r)^{f-1}\,c^\ast\,\cmu\,\ms_{i+1}$.
+
+For (ii), let $(lo',hi')$ be a sub-box with nonempty sides and $a=(\beta,q,c)\in A$ with
+$\theta^-_a\le lo'_q$ and $hi'_q<\theta^+_a$, where $\theta^\pm_a=c-\rho_{i+1}(\beta)_q\pm\csg\ell_i$;
+then $q\in F$. With $s_t=\max(hi'_t-lo'_t+1,0)$ and $M_t=\fl{(s_t+\ell_i-1)/\ell_i}$,
+$s_t\le M_t\ell_i$ (\cref{lem:tile-arith}(b)), so by \cref{lem:tiles} with $l=\ell_i$ it suffices to
+close each tile $R\cap\InBox_F(lk,hk)$, where $lk_t=lo'_t+k_t\ell_i$ and
+$hk_t=\min(hi'_t,lo'_t+k_t\ell_i+\ell_i-1)$, at cost $c_{\mathrm t}=c^\ast\,\ms_i\,\ell_i^{(d-i)\tm1}$.
+
+Fix a tile. As $lo_t\le lk_t$ and $hk_t\le hi_t$ for $t\in F$, \cref{prop:descent} gives
+$\Sat(\prism_i(lk'',hk''),\descA_i(A),\Holds_i,R\cap\InBox_F(lk,hk))$, where $lk''$ and $hk''$ have
+$p_i$-coordinates $0$ and $\tau(i)\ell_i$. The tile lies in $\prism_{i+1}(lo,hi)\subseteq S_{i+1}$
+(\cref{lem:wrap}(a)), so by \cref{lem:lift} it suffices to close it against $\stp_i$ at cost
+$c_{\mathrm t}$. This is the induction hypothesis at level $i$ with $N'=\cnD N$, $\lambda'=2\tau(d)$,
+$r'=\ell_i$, the box $(lk'',hk'')$ and the atoms $\descA_i(A)$, whose hypotheses hold by
+\cref{lem:descent-count}(b),(c),(e) and since the free sides at level $i$ are at most
+$2\tau(d)\ell_i$: $\tau(i)\ell_i+1\le2\tau(d)\ell_i$ for $p_i$ (\cref{lem:tau}), $\ell_i$ for the others.
+
+It remains to bound the cost $(\prod_{t\in F}M_t)c_{\mathrm t}$ of the strip by $c_s$. In the
+coordinate $q$, $s_q\le\theta^+_a-\theta^-_a=2\csg\ell_i$, so $M_q\ell_i\le s_q+\ell_i-1$ gives
+$M_q\le2\csg$; for $t\in F$, $t\ne q$, $M_t\ell_i\le\lambda r+\ell_i-1\le(\lambda+1)r$. By
+\cref{lem:tile-arith}(a) with $q_0=q$ and by \cref{cor:ms-step}, as $(d-i)\tm1=f$,
+\[
+\Bigl(\prod_{t\in F}M_t\Bigr)c^\ast\ms_i\ell_i^{f}
+=\Bigl(\prod_{t\in F}M_t\Bigr)\ell_i^{f-1}\cdot c^\ast\,(\ms_i\ell_i)
+\le2\csg\bigl((\lambda+1)r\bigr)^{f-1}\,c^\ast\,\cmu\,\ms_{i+1}=c_s .
+\]
+So \cref{lem:cells} gives $\Closable(\stp_{i+1},R,4^{\card A}(c_p+c_s))$, and
+$4^{\card A}(c_p+c_s)\le\ccl{i+1}N\lambda\,\ms_{i+1}\,r^{(d-(i+1))\tm1}$ by \cref{def:constants}, as
+$4^{\card A}\le4^N$, $d\tm(i+1)=f$ and $2\csg\le f(2\csg+1)$; \cref{lem:cost-calculus}(a) concludes.
+\end{proof}

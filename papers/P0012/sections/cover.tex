@@ -1,0 +1,349 @@
+This section proves the upper bound. Fix a finite set $X$ and $s\in\Sym(X)^d$. For a parameter
+$K\in\N$ the points of $X$ are covered at the scales $\scl(K,j)=2^{K\tm j}$, $j=0,1,\dots,K$, from
+the coarsest to the finest: at level $j$ a maximal separated set of points that are not yet covered
+and are clean at radius $\caB\scl(K,j)$ is selected, and their regions (\cref{def:centre-chart})
+are added to the cover. The exponent comes from the following count, in which the closure of one
+region (\cref{thm:centre,prop:volume}) is a black box: the region of a centre at scale $r$, minus
+earlier regions, costs at most $\csum\cvol/r$ times the size of the ball of radius $\fl{r/3}$
+around the centre. These balls are disjoint on each level, so the coarsest level costs
+$O(n/2^K)$. A centre at a finer scale $r$ is not clean at the scale $2r$, so its ball lies within
+distance $O(r)$ of a bad point, and the level costs $O(Br^{d-1})$; the uncovered points, closed by
+the identity, cost $O(B)$. For $d\ge2$ the dyadic sum of $r^{d-1}$ over $r<2^K$ is at most
+$2^{K(d-1)}$, so the total cost is $O(n/2^K+B\,2^{K(d-1)})$, and $2^{Kd}\approx n/B$ gives
+$\chg(s,u)^d=O(n^{d-1}B)$. To apply \cref{thm:centre} one needs that the regions meeting a given
+region belong to equal or adjacent levels (\cref{lem:scale}) and are boundedly many
+(\cref{lem:packing}).
+
+Throughout the section $d\ge1$, $\Near$, $\Clean$, $\ball$, $\Bad(s)$ and $B=\card{\Bad(s)}$ are as in
+\cref{def:bad}, $\region(x,r)$, $\latC(x,r)$ and $\levC(x,r)=\lev(\latC(x,r),r)$ as in
+\cref{def:centre-chart}, and the constants as in \cref{def:constants}.
+
+\subsection{Selection}\label{sec:cover-selection}
+
+\begin{definition}\label{def:selection}
+Let $X$ be a finite set and $s\in\Sym(X)^d$.
+\begin{enumerate}[label=(\alph*)]
+\item For a finite set $T\subseteq X$ and $l\in\N$, $\Sep(T,l)$ holds if $\Near(x,y,l)$ fails for
+  all $x,y\in T$ with $x\ne y$.
+\item For a finite set $S\subseteq X$ and $l\in\N$, $\operatorname{maxSep}(S,l)=\cho(\mathcal M)$,
+  where $\mathcal M$ is the set of finite sets $T\subseteq S$ such that $\Sep(T,l)$ holds and for
+  every $x\in S$ there is $y\in T$ with $\Near(x,y,l)$.
+\item For $K,j\in\N$ the \emph{scale} is $\scl(K,j)=2^{K\tm j}$.
+\item For a finite set $C\subseteq X$ and $r\in\N$, the \emph{candidates} are
+  $\cand(C,r)=\{x\in X : \Clean(x,\caB r)\text{ and }x\notin C\}$.
+\item For $K\in\N$ the \emph{covered sets} $\covS(K,j)$ and the \emph{centres} $\cent(K,j)$,
+  $j\in\N$, are defined by recursion on $j$:
+  \begin{align*}
+  \covS(K,0)&=\emptyset,\qquad
+  \cent(K,j)=\operatorname{maxSep}\bigl(\cand(\covS(K,j),\scl(K,j)),\scl(K,j)\bigr),\\
+  \covS(K,j+1)&=\covS(K,j)\cup\bigcup_{x\in\cent(K,j)}\region(x,\scl(K,j)).
+  \end{align*}
+\end{enumerate}
+Items (a) and (b) are defined in the same way for every $d\in\N$ and every set $X$.
+\end{definition}
+% Lean: Sep, maxSep, scl, candOf, covS, cent (B0041/Cover/Select.lean)
+
+Level $0$ has the coarsest scale $2^K$ and level $K$ the scale $1$.
+
+\begin{lemma}\label{lem:selection}
+Let $X$ be a finite set, $s\in\Sym(X)^d$, $K,j,j'\in\N$ and $x\in X$.
+\begin{enumerate}[label=(\alph*)]
+\item For every finite set $S\subseteq X$ and every $l\in\N$ there is a set $T\subseteq S$ with
+  $\Sep(T,l)$ such that every $x'\in S$ has some $y\in T$ with $\Near(x',y,l)$. Consequently
+  $\operatorname{maxSep}(S,l)\subseteq S$, $\Sep(\operatorname{maxSep}(S,l),l)$ holds, and every
+  $x'\in S$ has some $y\in\operatorname{maxSep}(S,l)$ with $\Near(x',y,l)$.
+\item $1\le\scl(K,j)$; if $j+1\le K$, then $\scl(K,j)=2\scl(K,j+1)$; if $j\le j'$, then
+  $\scl(K,j')\le\scl(K,j)$.
+\item If $r\in\N$, $r\ge1$ and $\Clean(x,\caB r)$, then $x\in\region(x,r)$.
+\item $\covS(K,j+1)=\covS(K,j)\cup\bigcup_{y\in\cent(K,j)}\region(y,\scl(K,j))$; if $j\le j'$, then
+  $\covS(K,j)\subseteq\covS(K,j')$; and a point $p\in X$ lies in $\covS(K,j)$ if and only if there
+  are $j''<j$ and $y\in\cent(K,j'')$ with $p\in\region(y,\scl(K,j''))$.
+\item If $x\in\cent(K,j)$, then $\Clean(x,\caB\scl(K,j))$ and $x\notin\covS(K,j)$. Moreover
+  $\Sep(\cent(K,j),\scl(K,j))$ holds.
+\item If $\Clean(x,\caB\scl(K,j))$, then $x\in\covS(K,j+1)$.
+\item If $j+1\le K$ and $x\in\cent(K,j+1)$, then $\Clean(x,\caB\cdot2\scl(K,j+1))$ fails.
+\item If $x\in\cent(K,j)$ and $x\in\cent(K,j')$, then $j=j'$.
+\end{enumerate}
+Part (a) holds for every $d\in\N$ and every set $X$, and part (c) for every set $X$.
+\end{lemma}
+% Lean: exists_maxSep, maxSep_spec, one_le_scl, scl_succ, scl_anti, mem_region_self, covS_succ, covS_mono, mem_covS, cent_spec, cent_sep, clean_mem_covS, cent_not_clean, cent_unique (B0041/Cover/Select.lean)
+\begin{proof}
+(a) A separated $T\subseteq S$ of maximal cardinality exists, and every $x'\in S$ is near a point
+of $T$: otherwise $T\cup\{x'\}$ would be separated (\cref{lem:near}(b),(e)). So
+$\mathcal M\ne\emptyset$ and $\operatorname{maxSep}(S,l)\in\mathcal M$. Part (b) is arithmetic of
+$2^{K\tm j}$; (c) holds as $x\in\ball(x,r)\subseteq\region(x,r)$ (\cref{lem:near}(b),(f),
+\cref{prop:region}(b)); (d) is the recursion and an induction on $j$; (e) follows from (a).
+(f) If $x\notin\covS(K,j)$, then $x$ is a candidate, so by (a) and (e) it lies in
+$\ball(y,\scl(K,j))$ for a centre $y\in\cent(K,j)$ clean at radius $\caB\scl(K,j)$, hence in
+$\region(y,\scl(K,j))\subseteq\covS(K,j+1)$ (\cref{lem:near}(e),(f), \cref{prop:region}(b), with $\scl(K,j)\ge1$ by (b)).
+(g) As $\scl(K,j)=2\scl(K,j+1)$, cleanliness would put $x$ into $\covS(K,j+1)$ by (f), against
+(e). (h) If $j<j'$, then $x\in\region(x,\scl(K,j))\subseteq\covS(K,j')$ by (b), (c), (d), (e), against
+(e) at level $j'$.
+\end{proof}
+
+\subsection{Overlaps}\label{sec:cover-overlaps}
+
+Two regions that meet have centres at bounded distance; since a centre of a level $j\ge1$ is close
+to a bad point, this forces equal or adjacent levels (\cref{lem:scale}).
+
+\begin{lemma}\label{lem:overlap}
+Let $X$ be a set, $s\in\Sym(X)^d$, $x,y,\beta\in X$ and $l,r,r'\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\Clean(x,l)$ fails, then there is a bad point $\beta'$ with $\Near(x,\beta',l)$.
+\item If $\Clean(y,l)$ and $\Near(y,\beta,l)$ hold, then $\beta$ is not bad.
+\item If $\region(y,r')\cap\region(x,r)\ne\emptyset$, then $\Near(x,y,\cone r+\cone r')$.
+\item If $\Clean(x,\caB r)$, $r\ge1$, $r'\le2r$ and $\region(y,r')\cap\region(x,r)\ne\emptyset$,
+  then there is $c\in\Z^d$ with $y=\chart x(c)$ and $\lone c\le3\cone r$.
+\end{enumerate}
+Parts (a) and (b) hold for every $d\in\N$.
+\end{lemma}
+% Lean: exists_bad_of_not_clean, not_bad_of_near, near_of_overlap, exists_c_of_overlap (B0041/Cover/Overlap.lean)
+\begin{proof}
+Parts (a) and (b) restate \cref{def:bad}(b),(c). (c) A common point lies in
+$\ball(x,\cone r)\cap\ball(y,\cone r')$ by \cref{prop:region}(a), and $\Near$ is symmetric and
+transitive (\cref{lem:near}(e),(d)). (d) By (c), $r'\le2r$ and \cref{lem:near}(c), $\Near(x,y,3\cone r)$, where
+$3\cone r\ge1$ as $\cone=d\czero\ge1$. Since $3\cone r\le\caB r$ (as $10\cone\le\caB$), $x$ is
+clean at radius $3\cone r-1$ (\cref{lem:words}(i)), and \cref{lem:near}(g) gives the vector $c$.
+\end{proof}
+
+\begin{lemma}\label{lem:scale}
+Let $X$ be a finite set, $s\in\Sym(X)^d$ and $K,j,j'\in\N$ with $j\le K$ and $j'\le j$. If
+$x\in\cent(K,j)$, $y\in\cent(K,j')$ and
+$\region(y,\scl(K,j'))\cap\region(x,\scl(K,j))\ne\emptyset$, then $j'=j$ or $j'+1=j$.
+\end{lemma}
+% Lean: scale_of_overlap (B0041/Cover/Overlap.lean)
+\begin{proof}
+The finer centre $x$ sees a bad point within distance $2\caB r$; if the coarser centre $y$ were
+two or more levels up, that bad point would lie inside the clean radius of $y$. Precisely, suppose
+$j'+2\le j$, and put $r=\scl(K,j)$ and $r'=\scl(K,j')$, so that $r\ge1$ and $4r\le r'$
+(\cref{lem:selection}(b)). By \cref{lem:selection}(g) and \cref{lem:overlap}(a) there is a bad
+$\beta$ with $\Near(x,\beta,2\caB r)$, so $\Near(y,\beta,\cone r+\cone r'+2\caB r)$ by
+\cref{lem:overlap}(c) and \cref{lem:near}(e),(d). As $y$ is clean at radius $\caB r'$
+(\cref{lem:selection}(e)), \cref{lem:overlap}(b) forces $\caB r'<\cone r+\cone r'+2\caB r$.
+Multiplying by $4$ and using $4r\le r'$ gives $4\caB<5\cone+2\caB$, against $10\cone\le\caB$.
+\end{proof}
+
+\begin{lemma}\label{lem:packing}
+Let $X$ be a set, $s\in\Sym(X)^d$, $x\in X$ and $r\in\N$ with $\Clean(x,\caB r)$ and $r\ge1$. Let
+$Y\subseteq X$ be finite and let $e\colon X\to\N$ and $c\colon X\to\Z^d$ be maps such that
+\begin{enumerate}[label=(\roman*)]
+\item $e(y)<2$ for every $y\in Y$;
+\item $y=\chart x(c(y))$ and $\lone{c(y)}\le3\cone r$ for every $y\in Y$;
+\item $\Near(y,y',r)$ fails for all $y,y'\in Y$ with $y\ne y'$ and $e(y)=e(y')$.
+\end{enumerate}
+Then $\card Y\le\cnNb$.
+\end{lemma}
+% Lean: card_cubes_le (B0041/Cover/Overlap.lean)
+\begin{proof}
+We cut the box of radius $M=3\cone r$ in the chart of $x$ into cubes of side $w=\fl{r/d}+1$; two
+points of $Y$ of the same type $e$ in one cube are within distance $r$, which (iii) forbids.
+Precisely, with $\mathrm{idx}(v)_t=\max\{0,\fl{(v_t+M)/w}\}$, the map
+$\phi(y)=(e(y),\mathrm{idx}(c(y)))$ sends $Y$ into $\{0,1\}\times\{0,1,\dots,6d\cone\}^d$, since
+$0\le c(y)_t+M\le2M<(6d\cone+1)w$ by (i), (ii), \cref{lem:norms}(a) and $r<dw$. If
+$\phi(y)=\phi(y')$, then $e(y)=e(y')$ and $\abs{c(y)_t-c(y')_t}\le\fl{r/d}$ for every $t$, so
+$\lone{c(y')-c(y)}\le r$; as $3\cone r+r\le\caB r$, \cref{lem:words}(i) and \cref{lem:near}(h),(c) give $\Near(y,y',r)$,
+and $y=y'$ by (iii). So $\phi$ is injective and $\card Y\le2(6d\cone+1)^d=\cnNb$.
+\end{proof}
+
+\subsection{Pieces}\label{sec:cover-pieces}
+
+From now on $X$ carries a linear order $<$. The product $\N\times X$ is ordered
+lexicographically: $(j',x')\prec(j,x)$ if $j'<j$, or $j'=j$ and $x'<x$. For $c=(j,x)\in\N\times X$
+we write $j(c)=j$ and $x(c)=x$.
+
+\begin{definition}\label{def:pieces}
+Let $X$ be a finite linearly ordered set, $s\in\Sym(X)^d$ and $K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item The set of \emph{centres} is $\centres(K)=\{(j,x)\in\N\times X : j\le K,\
+  x\in\cent(K,j)\}$.
+\item For $c=(j,x)\in\N\times X$, with $r=\scl(K,j)$ and $b=\levC(x,r)$, the \emph{cost} of $c$ is
+  \[
+  \costC(K,c)=\ccl{b}{\cnTot}{2\czero+1}\cdot\ms(\latC(x,r),b)\cdot r^{(d\tm b)\tm1}.
+  \]
+\item The \emph{piece} of $c\in\N\times X$ is the set of $p\in\region(x(c),\scl(K,j(c)))$ such that
+  $p\notin\region(x(c'),\scl(K,j(c')))$ for every $c'\in\centres(K)$ with $c'\prec c$.
+\item $\prevC(K,c)$ is the set of $c'\in\centres(K)$ with $c'\prec c$ and
+  $\region(x(c'),\scl(K,j(c')))\cap\region(x(c),\scl(K,j(c)))\ne\emptyset$.
+\item For $y\in X$, $\jOf_K(y)=\cho(\{j\in\N : j\le K,\ y\in\cent(K,j)\})$ if this set is
+  nonempty, and $\jOf_K(y)=0$ otherwise.
+\item For $x,y\in X$ and $r\in\N$, $\cfC(x,r,y)=\cho(F)$ if the set
+  $F=\{c\in\Z^d : y=\chart x(c),\ \lone c\le3\cone r\}$ is nonempty, and $\cfC(x,r,y)=0$
+  otherwise. This definition is made for every $d\in\N$, every set $X$ and every
+  $s\in\Sym(X)^d$.
+\end{enumerate}
+\end{definition}
+% Lean: centres, costC, piece, prevC, jOf, cfC, mem_centres (B0041/Cover/Assemble.lean)
+
+We write $\piece(K,c)$ for the piece of $c$.
+
+Each piece is closed by \cref{thm:centre}, applied to the earlier centres whose regions meet the
+region of $c$.
+
+\begin{proposition}\label{prop:piece}
+Let $X$ be a finite linearly ordered set, $s\in\Sym(X)^d$ and $K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $j\le K$ and $y\in\cent(K,j)$, then $\jOf_K(y)=j$.
+\item Let $d\in\N$, $X$ any set, $s\in\Sym(X)^d$, $x,y\in X$ and $r\in\N$. If there is
+  $c\in\Z^d$ with $y=\chart x(c)$ and $\lone c\le3\cone r$, then $y=\chart x(\cfC(x,r,y))$ and
+  $\lone{\cfC(x,r,y)}\le3\cone r$.
+\item For every $c\in\centres(K)$, the piece $\piece(K,c)$ is closable for $s$ at cost
+  $\costC(K,c)$, that is, $\Closable(s,\piece(K,c),\costC(K,c))$.
+\end{enumerate}
+\end{proposition}
+% Lean: jOf_eq, cfC_spec, closable_piece (B0041/Cover/Assemble.lean)
+\begin{proof}
+(a) The set defining $\jOf_K(y)$ is $\{j\}$ by \cref{lem:selection}(h). (b) $\cho(F)\in F$.
+
+(c) Write $c=(j,x)$ and $r=\scl(K,j)$, so that $\Clean(x,\caB r)$ and $r\ge1$
+(\cref{lem:selection}(e),(b)), and let $P=\{x(c') : c'\in\prevC(K,c)\}$. We apply
+\cref{thm:centre} to $x$, $r$, $P$, $\varrho(y)=\scl(K,\jOf_K(y))$ and $\gamma(y)=\cfC(x,r,y)$.
+Let $y\in P$, say $y=x(c')$ with $c'\in\prevC(K,c)$. Then $j(c')\le j$ as $c'\prec c$, $\jOf_K(y)=j(c')$ by (a), and
+$j(c')=j$ or $j(c')+1=j$ by \cref{lem:scale}, so $r\le\varrho(y)\le2r$ (\cref{lem:selection}(b));
+$y$ is clean at radius $\caB\varrho(y)$ by \cref{lem:selection}(e); and \cref{lem:overlap}(d)
+together with (b) gives $y=\chart x(\gamma(y))$ and $\lone{\gamma(y)}\le3\cone r$. Further
+$\card P\le\cnNb$ by \cref{lem:packing} with $e(y)=j\tm\jOf_K(y)<2$ and the map $\gamma$: two
+distinct $y,y'\in P$ with $e(y)=e(y')$ are centres of one level $j''$, and as $r\le\scl(K,j'')$,
+$\Near(y,y',r)$ would contradict $\Sep(\cent(K,j''),\scl(K,j''))$ (\cref{lem:near}(c),
+\cref{lem:selection}(e)). So \cref{thm:centre} closes the set of points of $\region(x,r)$ outside
+the regions $\region(y,\varrho(y))$, $y\in P$, at cost $\costC(K,c)$; this set is $\piece(K,c)$,
+because an earlier centre $c'$ whose region meets $\region(x,r)$ lies in $\prevC(K,c)$ and has the
+region $\region(x(c'),\varrho(x(c')))$ by (a).
+\end{proof}
+
+\subsection{Assembly and counting}\label{sec:cover-counting}
+
+\begin{definition}\label{def:uncovered}
+Let $X$ be a finite linearly ordered set, $s\in\Sym(X)^d$ and $K\in\N$. The set of
+\emph{uncovered} points is $\uncov(K)=\{p\in X : p\notin\covS(K,K+1)\}$.
+\end{definition}
+% Lean: uncovered (B0041/Cover/Final.lean)
+
+\begin{lemma}\label{lem:assembly}
+Let $X$ be a finite linearly ordered set, $s\in\Sym(X)^d$ and $K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $c,c'\in\centres(K)$ and $c\ne c'$, then $\piece(K,c)\cap\piece(K,c')=\emptyset$.
+\item $\bigcup_{c\in\centres(K)}\piece(K,c)=\covS(K,K+1)$.
+\item $\Closable\bigl(s,X,\sum_{c\in\centres(K)}\costC(K,c)+d\,\card{\uncov(K)}\bigr)$.
+\item For every map $f\colon\N\times X\to\N$,
+  $\sum_{c\in\centres(K)}f(c)=\sum_{j=0}^{K}\sum_{x\in\cent(K,j)}f(j,x)$.
+\end{enumerate}
+\end{lemma}
+% Lean: piece_disjoint, biUnion_piece, closable_univ, sum_centres (B0041/Cover/Final.lean)
+\begin{proof}
+(a) If $c\prec c'$, then $\piece(K,c')$ avoids the region of $c$, which contains $\piece(K,c)$.
+(b) Every piece lies in the region of a centre, hence in $\covS(K,K+1)$; conversely a point of
+$\covS(K,K+1)$ lies in the region of some centre (both by \cref{lem:selection}(d)), and then in the
+piece of the $\prec$-least such centre. (c) By (a), \cref{prop:piece}(c) and
+\cref{lem:cost-calculus}(d), the union of the pieces is closable at the sum of their costs; by
+\cref{lem:cost-calculus}(e), $\uncov(K)$ is closable at cost $d\card{\uncov(K)}$; by (b) the two
+sets partition $X$, and \cref{lem:cost-calculus}(b) applies. (d) $\centres(K)$ is the disjoint
+union of the sets $\{j\}\times\cent(K,j)$, $j\le K$.
+\end{proof}
+
+\begin{lemma}\label{lem:cost-volume}
+\begin{enumerate}[label=(\alph*)]
+\item For all $d,N,\lambda\in\N$ with $d\ge1$, $\ccl{d}{N}{\lambda}=0$.
+\item Let $X$ be a finite linearly ordered set, $s\in\Sym(X)^d$, $K,j\in\N$ and $x\in\cent(K,j)$.
+  Then
+  \[
+  \scl(K,j)\cdot\costC(K,(j,x))\le\csum\,\cvol\,\card{\ball(x,\fl{\scl(K,j)/3})}.
+  \]
+\item Let $X$ be a finite linearly ordered set, $s\in\Sym(X)^d$ and $K,j\in\N$. Then
+  \[
+  \scl(K,j)\sum_{x\in\cent(K,j)}\costC(K,(j,x))\le\csum\,\cvol\,
+  \Bigl\lvert\bigcup_{x\in\cent(K,j)}\ball(x,\fl{\scl(K,j)/3})\Bigr\rvert.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: ccl_self (B0041/Cover/Assemble.lean), scl_mul_costC_le, scl_mul_sum_le (B0041/Cover/Final.lean)
+\begin{proof}
+(a) The recursion of \cref{def:constants} for $\ccl dN\lambda$ has the factor $d\tm d=0$.
+(b) Put $r=\scl(K,j)$ and $b=\levC(x,r)$; then $\Clean(x,\caB r)$, $r\ge1$ and $b\le d$
+(\cref{lem:selection}(e),(b), \cref{lem:chain}(d)). If $b=d$, the cost is $0$ by (a). If $b<d$,
+then $r\cdot r^{(d\tm b)\tm1}=r^{d\tm b}$, the factor $\ccl b{\cnTot}{2\czero+1}$ is a summand of
+$\csum$, and \cref{prop:volume} bounds $\ms(\latC(x,r),b)\,r^{d\tm b}$ by
+$\cvol\card{\ball(x,\fl{r/3})}$.
+
+(c) By (b) it suffices that the balls are pairwise disjoint: a common point of the balls of
+$x\ne x'$ would give $\Near(x,x',2\fl{r/3})$ with $r=\scl(K,j)$ (\cref{lem:near}(f),(e),(d)),
+against $\Sep(\cent(K,j),r)$ (\cref{lem:selection}(e), \cref{lem:near}(c)).
+\end{proof}
+
+On the levels $j\ge1$ these balls lie near bad points, and so do the uncovered points.
+
+\begin{lemma}\label{lem:charge}
+Let $X$ be a finite linearly ordered set, $s\in\Sym(X)^d$ and $K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $i\in\N$, $i+1\le K$ and $r=\scl(K,i+1)$, then
+  \[
+  \Bigl\lvert\bigcup_{x\in\cent(K,i+1)}\ball(x,\fl{r/3})\Bigr\rvert\le
+  B\cdot\bigl((4\caB+3)^d\,r^d\bigr).
+  \]
+\item $\card{\uncov(K)}\le B\cdot(2\caB+1)^d$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_balls_le_of_succ, card_uncovered_le (B0041/Cover/Final.lean)
+\begin{proof}
+(a) Let $p\in\ball(x,\fl{r/3})$ with $x\in\cent(K,i+1)$. As $x$ is not clean at radius
+$2\caB r$ (\cref{lem:selection}(g)), there is a bad $\beta$ with $\Near(x,\beta,2\caB r)$
+(\cref{lem:overlap}(a)), so $p\in\ball(\beta,(2\caB+1)r)$ by \cref{lem:near}. By
+\cref{prop:balls} the union has at most $B\,(2(2\caB+1)r+1)^d\le B\,(4\caB+3)^dr^d$ points, since
+$r\ge1$.
+
+(b) A point $p\notin\covS(K,K+1)$ is not clean at radius $\caB=\caB\scl(K,K)$ by
+\cref{lem:selection}(f), so it lies in $\ball(\beta,\caB)$ for a bad $\beta$
+(\cref{lem:overlap}(a), \cref{lem:near}(e),(f)), and \cref{prop:balls} with $l=\caB$ applies.
+\end{proof}
+
+\begin{lemma}\label{lem:total}
+\begin{enumerate}[label=(\alph*)]
+\item If $d\ge2$, then $\sum_{m<K}2^{m(d-1)}\le2^{K(d-1)}$ for every $K\in\N$.
+\item If $d\ge2$, then $\sum_{j=1}^{K}\scl(K,j)^{d-1}\le2^{K(d-1)}$ for every $K\in\N$.
+\item Let $d\ge2$, $X$ a finite linearly ordered set with $n=\card X$, $s\in\Sym(X)^d$ and
+  $K\in\N$ with $2^{Kd}B\le n$. Then
+  \[
+  2^K\Bigl(\sum_{c\in\centres(K)}\costC(K,c)+d\,\card{\uncov(K)}\Bigr)\le\cC\,n.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: geom_le, sum_Ico_scl_le (B0041/Cover/Assemble.lean), total_le (B0041/Cover/Final.lean)
+\begin{proof}
+(a) Induction on $K$, using $2\cdot2^{K(d-1)}\le2^{(K+1)(d-1)}$, which holds as $d\ge2$. (b) The
+terms are $\scl(K,j)^{d-1}=2^{(K-j)(d-1)}$ for $1\le j\le K$; reindexing with $m=K-j$ gives the sum
+of (a).
+
+(c) Put $C=\csum\cvol$. By \cref{lem:cost-volume}(c), $2^K$ times the cost of level $0$ is at
+most $C\,n$. At a level $1\le j\le K$, \cref{lem:cost-volume}(c) and \cref{lem:charge}(a), divided
+by $\scl(K,j)\ge1$, bound the cost by $C\,B\,(4\caB+3)^d\,\scl(K,j)^{d-1}$. Summing with
+\cref{lem:assembly}(d) and (b), and using $2^{Kd}B\le n$,
+\[
+2^K\sum_{c\in\centres(K)}\costC(K,c)\le C\,n+C\,(4\caB+3)^d\,2^{Kd}B\le C\,n\,\bigl(1+(4\caB+3)^d\bigr),
+\]
+and \cref{lem:charge}(b) gives $2^Kd\,\card{\uncov(K)}\le2^{Kd}d\,B\,(2\caB+1)^d\le
+d\,(2\caB+1)^d\,n$. The sum of the two bounds is $\cC\,n$.
+\end{proof}
+
+\subsection{Proof of the upper bound}\label{sec:cover-proof}
+
+\begin{theorem}\label{thm:upper-ordered}
+Let $d\ge2$, let $X$ be a finite linearly ordered set with $n=\card X$, and let
+$s\in\Sym(X)^d$. Then there is a pairwise commuting $u\in\Sym(X)^d$ with
+\[
+\chg(s,u)^d\le\cD\,n^{d-1}\,\dfct(s).
+\]
+\end{theorem}
+% Lean: exists_commuting_changeCount_pow_le (B0041/Cover/Final.lean)
+\begin{proof}
+If $\dfct(s)=0$, then $s$ is pairwise commuting (\cref{lem:bad}); take $u=s$, with $\chg(s,s)=0$ (\cref{lem:counts}(b)). Otherwise the point
+of a triple counted by $\dfct(s)$ is bad (\cref{def:bad}(a)), so $1\le B\le n$. Let $K$ be the largest
+$k\in\{0,1,\dots,n\}$ with $2^{kd}B\le n$; then $n<2^{(K+1)d}B$, by maximality if $K+1\le n$ and
+because $2^{K+1}>n$ otherwise. By \cref{lem:assembly}(c) and \cref{lem:perm-closure} there is a
+pairwise commuting $u\in\Sym(X)^d$ agreeing with a closure $t$ of $X$ whose cost is bounded in
+\cref{lem:total}(c), so that $E=\chg(s,u)=\cost(s,t,X)$ (\cref{lem:counts}(b)) satisfies
+$2^KE\le\cC n$. Hence $(2^K)^dE^d\le\cC^dn^{d-1}n\le(2^K)^d(2\cC)^dn^{d-1}B$, and with
+$B\le4\dfct(s)$ (\cref{lem:bad}), $E^d\le4(2\cC)^dn^{d-1}\dfct(s)=\cD\,n^{d-1}\dfct(s)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}(a)]
+Apply \cref{thm:upper-ordered} to $X=\nset n$ with its natural order, which gives $C=\cD$.
+\end{proof}

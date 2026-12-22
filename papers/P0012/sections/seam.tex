@@ -1,0 +1,333 @@
+% The seam estimate and locality
+
+This section proves three properties of the canonical section. Its passage from level $i$ to
+level $i+1$ has a bounded description (\cref{lem:level-step}), used in \cref{prop:descent}. The seam
+estimate (\cref{prop:seam}) bounds the jumps of $\rho_i$ after a unit step, summed over the cell, by
+$\cseam i\,\ms_i$, which makes the closure of a prism cost only its boundary (\cref{prop:prism}).
+Up to the level $\lev(\Lambda,r)$ the construction depends only on the vectors of $\Lambda$ of norm
+at most $2^dr$ (\cref{prop:locality}), which \cref{prop:nb-region} uses.
+
+\subsection{From level \texorpdfstring{$i$}{i} to level \texorpdfstring{$i+1$}{i+1}}\label{sec:seam-step}
+
+\begin{lemma}\label{lem:eps}
+Let $d\in\N$, $i\in\N$, and assume $O_i$. Then $\varepsilon_i\le2^d\,\tau(d)\,\ell_i$.
+\end{lemma}
+% Lean: eps_le (B0041/Section/Enum.lean)
+
+\begin{proof}
+Here $i<d$ (\cref{lem:chain}(a)), so $2^i-1\le2^d$, and $\tau(i\tm1)\le\tau(d)$ by
+\cref{lem:tau}(b).
+\end{proof}
+
+\begin{lemma}\label{lem:level-step}
+Let $i\in\N$ and assume $\SecOK(i)$ and $O_i$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $y\in\Z^d$ there is $k\in\Z$ with $\rho_{i+1}(y)=\rho_i(y+kh_i)$.
+\item Let $y\in\Z^d$ and $k,k'\in\Z$. If $\rho_i(y+kh_i)\in S_{i+1}$ and $\rho_i(y+k'h_i)\in S_{i+1}$,
+  then $k=k'$.
+\item Let $y\in\Z^d$ and $Y\in\Q$ with $\abs{y_{p_j}}\le Y$ for every $j\le i$, and let $k\in\Z$ with
+  $\rho_i(y+kh_i)\in S_{i+1}$. Then $\abs k\,a_i\le\tau(i)\ell_i+2^iY+\varepsilon_i$.
+\item Let $z\in S_i$ with $0\le z_{p_i}$ and $z_{p_i}\le\tau(d)\ell_i$. Then $z\in S_{i+1}$ if and
+  only if $\rho_i(z-qh_i)_{p_i}<0$ for every $q\in\N$ with $1\le q\le\cQ$.
+\end{enumerate}
+\end{lemma}
+% Lean: SecOK.exists_redS_succ, SecOK.orbit_unique, SecOK.abs_k_le, SecOK.mem_succ_iff_finite (B0041/Section/Enum.lean)
+
+\begin{proof}
+By \cref{prop:fundamental}(b), $\SecOK(i+1)$ holds. We use $H_i\subseteq H_{i+1}$,
+$h_i\in H_{i+1}$, $\lambda_i(h_i)=a_i>0$ and $\Good(v,i+1)$ (\cref{lem:chain}(e),
+\cref{prop:short-gen}, \cref{prop:height}(c),(d)).
+
+(a) For the integer $k$ of \cref{lem:kstar}, $\rho_i(y+kh_i)\in S_{i+1}$, as in the proof of
+\cref{prop:fundamental}(b); it differs from $\rho_{i+1}(y)$ by an element of $H_{i+1}$, so the two
+are equal by condition (3) of $\SecOK(i+1)$.
+
+(b) The two points differ by $(k'-k)h_i$ plus two reduction errors, an element of $H_{i+1}$, so they
+are equal by condition (3) of $\SecOK(i+1)$. Hence $(k-k')h_i\in H_i$ and
+$(k-k')a_i=\lambda_i((k-k')h_i)=0$, as $\lambda_i$ vanishes on $V_i(v)$ (\cref{lem:elim-good}(f));
+since $a_i>0$, $k=k'$.
+
+(c) For $w=\rho_i(y+kh_i)$ combine $0\le w_{p_i}\le\tau(i)\ell_i$ (condition (5) of $\SecOK(i+1)$),
+$\abs{w_{p_i}-\lambda_i(y)-ka_i}\le\varepsilon_i$ (\cref{lem:orbit}) and $\abs{\lambda_i(y)}\le2^iY$
+(\cref{lem:elim-growth}(a)).
+
+(d) The forward implication is the definition of $S_{i+1}$. Conversely, as $z\in S_i$, $0\le z_{p_i}$
+and the assumption covers $-\cQ\le k<0$, it remains to show $\rho_i(z+kh_i)_{p_i}<0$ for
+$k\le-\cQ-1$. Since $\rho_i(z)=z$, \cref{lem:orbit} at $0$
+and at $k$ gives $\rho_i(z+kh_i)_{p_i}\le z_{p_i}+2\varepsilon_i+ka_i$, and by \cref{lem:eps}, the
+bound on $z_{p_i}$, $\ell_i\ge1$ and $\ell_i\le\calp a_i$ (\cref{prop:height-min}),
+\[
+\calp\bigl(z_{p_i}+2\varepsilon_i\bigr)\le\calp\,\tau(d)(1+2^{d+1})\,\ell_i=\cQ\,\ell_i
+<(-k)\,\ell_i\le(-k)\,\calp\,a_i ,
+\]
+so $z_{p_i}+2\varepsilon_i+ka_i<0$.
+\end{proof}
+
+\subsection{The seam estimate}\label{sec:seam-estimate}
+
+The proof of \cref{prop:seam} is an induction on the level. The following lemmas carry out the
+step from $i$ to $i+1$; in \cref{lem:second,lem:nu-succ,lem:seam-bad} the translation is
+$\pi_{i+1}(e)$ with $\nrm e\le1$.
+
+\begin{lemma}\label{lem:nu-bound}
+Let $i\in\N$ and assume $\SecOK(i)$ and $O_i$. Let $z\in\Z^d$ and $V\in\Q$ with $0\le V$ and
+$\abs{z_{p_j}}\le V$ for every $j<i$. Then for every $t\in\nset d$,
+\[
+\abs{\nu_i(z)_t}\le(2^i-1)\bigl(V+\tau(d)\ell_i\bigr).
+\]
+\end{lemma}
+% Lean: SecOK.abs_nuS_le (B0041/Section/Seam.lean)
+
+\begin{proof}
+Here $\Good(v,i)$ holds (\cref{prop:height}(d), \cref{lem:elim-id}(h)), and $\nu_i(z)\in H_i$
+(\cref{lem:pivots-cells}(g)), so $\iota(\nu_i(z))\in V_i(v)$. For $j<i$,
+$\nu_i(z)_{p_j}=z_{p_j}-\rho_i(z)_{p_j}$ with $0\le\rho_i(z)_{p_j}\le\tau(j)\ell_j\le\tau(d)\ell_i$
+(conditions (2) and (5), and $j<i<d$ with \cref{lem:chain}(a),(b) and \cref{lem:tau}(b)), so
+$\abs{\nu_i(z)_{p_j}}\le V+\tau(d)\ell_i$, and \cref{lem:elim-growth}(b) gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:second}
+Let $i\in\N$ and assume that $O_m$ holds for every $m<i+1$. Let $e\in\Z^d$ with $\nrm e\le1$ and
+$u\in\cell_{i+1}$, and put $x=u+\pi_{i+1}(e)$. Then
+\[
+\nrm{\rho_i(x)-\rho_{i+1}(\rho_i(x))}\le\ctwo\,\ell_i .
+\]
+\end{lemma}
+% Lean: nrm_second_le (B0041/Section/Seam.lean)
+
+\begin{proof}
+Here $\SecOK(i)$, $\SecOK(i+1)$ and $\Good(v,i+1)$ hold, $i<d$ and $\ell_i\ge1$
+(\cref{prop:fundamental}(c), \cref{prop:height}(d), \cref{lem:chain}(a)). Put $y=\rho_i(x)$ and
+$c'=(2\tau(d)+1)(1+2^d)$, so that $\ctwo=2^dc'$. As $y-\rho_{i+1}(y)\in H_{i+1}$ and
+$2^{i+1}-1\le2^d$, \cref{lem:elim-growth}(b) at level $i+1$ (with \cref{lem:norms}) reduces the claim to
+$\abs{(y-\rho_{i+1}(y))_{p_j}}\le c'\ell_i$ for $j\le i$. Here $0\le\rho_{i+1}(y)_{p_j}\le\tau(d)\ell_i$
+by condition (5), and $0\le y_{p_j}\le\tau(d)\ell_i$ for $j<i$ by conditions (2) and (5) at level $i$
+(with \cref{lem:tau}(b), \cref{lem:chain}(b)). Every coordinate of
+$\pi_{i+1}(e)$ is $e_t$ or $0$, hence at most $\nrm e\le1$ in absolute value (\cref{lem:norms}), so
+condition (5) for $u\in S_{i+1}$ gives $\abs{x_{p_j}}\le\tau(d)\ell_i+1$ for every $j\le i$. For
+$j=i$, $y=x-\nu_i(x)$, and
+$\abs{\nu_i(x)_{p_i}}\le2^d(2\tau(d)\ell_i+1)$ by \cref{lem:nu-bound} with $V=\tau(d)\ell_i+1$.
+Summing, each pivot coordinate is at most $(2\tau(d)\ell_i+1)(1+2^d)\le c'\ell_i$.
+\end{proof}
+
+\begin{lemma}\label{lem:nu-succ}
+Let $i\in\N$ and assume that $O_m$ holds for every $m<i+1$. Let $e\in\Z^d$ with $\nrm e\le1$ and
+$u\in\cell_{i+1}$. Then
+\[
+\nrm{\nu_{i+1}(u+\pi_{i+1}(e))}\le\nrm{\nu_i(\pi_i(u)+\pi_i(e))}+c,
+\]
+where $c=0$ if $\rho_i(u+\pi_{i+1}(e))\in S_{i+1}$ and $c=\ctwo\,\ell_i$ otherwise.
+\end{lemma}
+% Lean: nrm_nuS_succ_le (B0041/Section/Seam.lean)
+
+\begin{proof}
+Put $x=u+\pi_{i+1}(e)$; $\SecOK(i)$ and $\SecOK(i+1)$ hold by \cref{prop:fundamental}(c). Since
+$\nu_i(x)\in H_i\subseteq H_{i+1}$ (\cref{lem:chain}(e)), \cref{lem:rho-algebra}(c) at level $i+1$ gives
+$\rho_{i+1}(x)=\rho_{i+1}(\rho_i(x))$; and $\nu_i(x)=\nu_i(\pi_i(x))$ with
+$\pi_i(x)=\pi_i(u)+\pi_i(e)$ (\cref{lem:pivots-cells}(g),(c)). Hence
+\[
+\nu_{i+1}(x)=\bigl(x-\rho_i(x)\bigr)+\bigl(\rho_i(x)-\rho_{i+1}(\rho_i(x))\bigr)
+=\nu_i(\pi_i(u)+\pi_i(e))+\bigl(\rho_i(x)-\rho_{i+1}(\rho_i(x))\bigr).
+\]
+By the triangle inequality (\cref{lem:norms}), it remains to bound the second summand: it vanishes
+if $\rho_i(x)\in S_{i+1}$ (\cref{lem:rho-algebra}(a) at level $i+1$),
+and \cref{lem:second} bounds its norm by $\ctwo\,\ell_i$ otherwise.
+\end{proof}
+
+\begin{lemma}\label{lem:sum-first}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $A$ and $B$ be sets, $s\subseteq A$ and $t\subseteq B$ finite, $\varphi\colon A\to B$ with
+  $\varphi(x)\in t$ for every $x\in s$, $G\colon B\to\N$ and $n\in\N$, and assume
+  $\card{\{x\in s:\varphi(x)=y\}}\le n$ for every $y\in t$. Then
+  $\sum_{x\in s}G(\varphi(x))\le n\sum_{y\in t}G(y)$.
+\item Let $i\in\N$ and assume that $O_m$ holds for every $m<i+1$. Then for every $e\in\Z^d$,
+  \[
+  \sum_{u\in\cell_{i+1}}\nrm{\nu_i(\pi_i(u)+\pi_i(e))}\le\bigl(\tau(i)\ell_i+1\bigr)\,\seam_i(e).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: sum_comp_le, sum_first_le (B0041/Section/Seam.lean)
+
+\begin{proof}
+(a) Split the sum over the fibres of $\varphi$.
+
+(b) By \cref{prop:fundamental}(c) and \cref{prop:height}(d), $\SecOK(i)$, $\SecOK(i+1)$ and
+$\Good(v,i+1)$ hold. Apply (a) with $s=\cell_{i+1}$, $t=\cell_i$, $\varphi=\pi_i$ and
+$G(u')=\nrm{\nu_i(u'+\pi_i(e))}$, whose sum over $\cell_i$ is $\seam_i(e)$; $\pi_i$ maps
+$\cell_{i+1}$ into $\cell_i$ by \cref{lem:pivots-cells}(i). In a fibre over $u'$ every point is
+$u=u'+u_{p_i}e_{p_i}$ (\cref{lem:pivots-cells}(f)), with $u_{p_i}\in\{0,\dots,\tau(i)\ell_i\}$ by
+condition (5) of $\SecOK(i+1)$, so the fibre has at most $n=\tau(i)\ell_i+1$ points.
+\end{proof}
+
+\Cref{lem:seam-bad} is the core of the seam estimate. A point $u\in\cell_{i+1}$ is exceptional
+when the translate $\rho_i(u+\pi_{i+1}(e))$ fails one of the conditions on the $p_i$-coordinates of
+$\rho_i(\cdot-qh_i)$, $q\in\N$, that define $S_{i+1}$, and only $q\le\cK$ can occur. For each such
+$q$ and each fibre $\pi_i(u)=u'$, the exceptional values $u_{p_i}$ lie in an interval with at most
+$1+\nrm{\nu_i(w+\pi_i(e))}$ elements, where $w=\pi_i(\rho_i(u'-qh_i))$. The map
+$u'\mapsto\pi_i(\rho_i(u'-qh_i))$ is injective on $\cell_i$, hence a permutation of the cell, so
+these bounds summed over $u'$ are at most $\ms_i+\seam_i(e)$, with no further factor.
+
+\begin{lemma}\label{lem:seam-bad}
+Let $i\in\N$ and assume that $O_m$ holds for every $m<i+1$. Let $e\in\Z^d$ with $\nrm e\le1$. Then
+\[
+\card{\{u\in\cell_{i+1}:\rho_i(u+\pi_{i+1}(e))\notin S_{i+1}\}}\le(\cK+1)\bigl(\ms_i+\seam_i(e)\bigr).
+\]
+\end{lemma}
+% Lean: card_seam_bad_le (B0041/Section/Seam.lean)
+
+\begin{proof}
+Here $\SecOK(i)$, $\SecOK(i+1)$ and $\Good(v,i+1)$ hold, $i<d$ and $\ell_i\ge1$
+(\cref{prop:fundamental}(c), \cref{prop:height}(d), \cref{lem:chain}(a)). Write $p=p_i$, $h=h_i$
+and $e'=\pi_{i+1}(e)$, whose coordinates are coordinates of $e$ or $0$, hence at most $1$ in
+absolute value. Call $u\in\cell_{i+1}$ \emph{exceptional} if $\rho_i(u+e')\notin S_{i+1}$. For
+$q\in\N$ and $u'\in\Z^d$ put
+\[
+\alpha(q,u')=\rho_i(u'-qh)_p,\qquad \beta(q,u')=\rho_i(u'+e'-qh)_p,
+\]
+and let $F(q,u')$ be the set of $u\in\cell_{i+1}$ with $\pi_i(u)=u'$ such that exactly one of the two
+inequalities $0\le u_p+\alpha(q,u')$ and $0\le u_p+\beta(q,u')$ holds.
+
+Step 1: every exceptional $u$ lies in $F(q,\pi_i(u))$ for some $q\le\cK$, and $\pi_i(u)\in\cell_i$.
+Let $u'=\pi_i(u)$. Then $u'\in\cell_i$ (\cref{lem:pivots-cells}(i)), $u'_p=0$ since
+$p\notin\Piv_i$, and $u=u'+u_pe_p$ (\cref{lem:pivots-cells}(f)). By \cref{lem:pivots-cells}(h) and
+\cref{lem:rho-algebra}(f), for every $k\in\Z$,
+\[
+\rho_i(u+kh)_p=u_p+\rho_i(u'+kh)_p,\qquad
+\rho_i(\rho_i(u+e')+kh)_p=u_p+\rho_i(u'+e'+kh)_p .
+\]
+In particular $\rho_i(u+e')_p=u_p+\beta(0,u')$ and $u_p+\alpha(0,u')=u_p+u'_p=u_p\ge0$, as $\rho_i(u')=u'$
+(\cref{lem:rho-algebra}(a)), while
+$u_p+\alpha(q,u')=\rho_i(u-qh)_p<0$ for $q\ge1$, as $u\in S_{i+1}$. Since $\rho_i(u+e')\in S_i$ is
+not in $S_{i+1}$, either $u_p+\beta(0,u')<0$, and $q=0$ works, or there is $k<0$ with
+$u_p+\beta(-k,u')=\rho_i(\rho_i(u+e')+kh)_p\ge0$, and $q=-k$ works. In the second case,
+\cref{lem:rho-algebra}(f) and \cref{lem:orbit} with $z=u+e'$ give
+$0\le\lambda_i(u+e')+ka_i+\varepsilon_i$. By condition (5) of $\SecOK(i+1)$,
+$\abs{(u+e')_{p_j}}\le\tau(d)\ell_i+1$ for $j\le i$, so \cref{lem:elim-growth}(a) gives
+$\abs{\lambda_i(u+e')}\le2^i(\tau(d)\ell_i+1)$. With \cref{lem:eps}, $2^i\le2^d$ and $1\le\ell_i$,
+\[
+(-k)\,a_i\le2^i(\tau(d)\ell_i+1)+2^d\tau(d)\ell_i\le2^d(2\tau(d)+1)\,\ell_i ,
+\]
+and $\ell_i\le\calp a_i$ (\cref{prop:height-min}) gives $(-k)\ell_i\le\calp\,2^d(2\tau(d)+1)\ell_i=
+\cK\,\ell_i$, so $-k\le\cK$.
+
+Step 2: $\card{F(q,u')}\le\abs{\alpha(q,u')-\beta(q,u')}$. The map $u\mapsto u_p$ is injective on
+$F(q,u')$, since $u=u'+u_pe_p$. For $u\in F(q,u')$, either $-\alpha\le u_p<-\beta$ or
+$-\beta\le u_p<-\alpha$, so $u_p$ lies in a half-open integer interval with $\abs{\alpha-\beta}$
+elements.
+
+Step 3: for every $q\in\N$, $\sum_{u'\in\cell_i}\abs{\alpha(q,u')-\beta(q,u')}\le\ms_i+\seam_i(e)$.
+For $u'\in\cell_i$ put $r(u')=\rho_i(u'-qh)$ and $w'(u')=\pi_i(r(u'))$. By
+\cref{lem:rho-algebra}(f), \cref{lem:pivots-cells}(c) and \cref{lem:pivots-cells}(g),
+\[
+\rho_i(u'+e'-qh)=\rho_i(r(u')+e')=r(u')+e'-\nu_i\bigl(w'(u')+\pi_i(e)\bigr),
+\]
+and taking $p$-coordinates,
+$\abs{\alpha(q,u')-\beta(q,u')}\le1+\nrm{\nu_i(w'(u')+\pi_i(e))}$. The map $w'$ sends $\cell_i$ into
+$\cell_i$ (\cref{lem:pivots-cells}(g)), and it is injective. Indeed, if $w'(u_1)=w'(u_2)$, then
+$f=r(u_1)-r(u_2)$ vanishes at the $p_j$, $j<i$ (\cref{lem:pivots-cells}(b)), so
+$\rho_i(u_2-qh+f)=r(u_1)$ by \cref{lem:rho-algebra}(e); hence $(u_2+f)-u_1\in H_i$ is a difference of
+two reduction errors, and condition (3) of $\SecOK(i)$ gives $u_1=u_2+f$, where $u_2+f\in S_i$ by
+condition (4). Applying $\pi_i$, as $u_1,u_2$ vanish off $\Piv_i$ and $f$ vanishes on $\Piv_i$, gives
+$u_1=u_2$. So $w'$ permutes $\cell_i$, and
+\[
+\sum_{u'\in\cell_i}\abs{\alpha(q,u')-\beta(q,u')}\le\ms_i+\sum_{w\in w'(\cell_i)}\nrm{\nu_i(w+\pi_i(e))}
+\le\ms_i+\seam_i(e).
+\]
+
+Step 4. By Step 1, the exceptional points lie in the union of the sets $F(q,u')$ with $q\le\cK$ and
+$u'\in\cell_i$; Steps 2 and 3 bound its size by $(\cK+1)(\ms_i+\seam_i(e))$.
+\end{proof}
+
+\begin{proposition}[Seam estimate]\label{prop:seam}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item For every $i\in\N$: if $O_m$ holds for every $m<i$, then for every $e\in\Z^d$ with
+  $\nrm e\le1$,
+  \[
+  \seam_i(e)\le\cseam i\,\ms_i .
+  \]
+\item For every $d\in\N$ and all $i\le j$ in $\N$, $\cseam i\le\cseam{i+1}$ and $\cseam i\le\cseam j$.
+\end{enumerate}
+\end{proposition}
+% Lean: seam_le (B0041/Section/Seam.lean), seamB_le_succ, seamB_mono (B0041/Closure/Product.lean)
+
+\begin{proof}
+(a) Induction on $i$. For $i=0$, $\nu_0=0$, so $\seam_0(e)=0=\cseam0\,\ms_0$. Let $O_m$ hold
+for every $m<i+1$, let $\nrm e\le1$, and let $N$ be the number of exceptional points of
+\cref{lem:seam-bad}. Summing \cref{lem:nu-succ} over $\cell_{i+1}$ and applying
+\cref{lem:sum-first}(b) gives
+\[
+\seam_{i+1}(e)\le\bigl(\tau(i)\ell_i+1\bigr)\seam_i(e)+N\,\ctwo\,\ell_i .
+\]
+Here $\tau(i)\ell_i+1\le2\tau(d)\ell_i$ (\cref{lem:chain}(a), \cref{lem:tau}(b),(c)); the induction
+hypothesis bounds $\seam_i(e)$ by $\cseam i\,\ms_i$, and with it \cref{lem:seam-bad} bounds $N$ by
+$(\cK+1)(1+\cseam i)\,\ms_i$. Hence
+\[
+\seam_{i+1}(e)\le\bigl(2\tau(d)\cseam i+\ctwo(\cK+1)(1+\cseam i)\bigr)\,\ms_i\,\ell_i ,
+\]
+and \cref{cor:ms-step}, $\ms_i\ell_i\le\cmu\ms_{i+1}$, together with the recursion of
+\cref{def:constants} gives $\seam_{i+1}(e)\le\cseam{i+1}\,\ms_{i+1}$.
+
+(b) Since $2\tau(d)\ge1$ and $\cmu\ge1$, the recursion gives $\cseam i\le\cseam{i+1}$; the second
+statement follows by induction on $j$.
+\end{proof}
+
+\subsection{Locality of the construction}\label{sec:seam-locality}
+
+Every object of \cref{def:chain,def:elim,def:height,def:section,def:cells} is a chosen element of a
+set of candidates, and the choice depends only on the set (\cref{sec:conventions}); up to the level
+$\lev(\Lambda,r)$ these sets depend only on the vectors of $\Lambda$ of norm at most $2^dr$ (\cref{prop:locality}). For a
+second subgroup $\Lambda'$, primes denote its objects: $v'_i$, $\ell'_i$, $W'_i$, $H'_i$, $p'_i$,
+$\lambda'_i$, $a'_i$, $h'_i$, $S'_i$, $\rho'_i$, $\Piv'_i$, $\pbd'_i$ and $\prism'_i$.
+
+\begin{proposition}[Locality]\label{prop:locality}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $d\ge1$, let $v=(v_k)_k$ and $v'=(v'_k)_k$ be sequences in $\Z^d$ and $i\in\N$. If
+  $v_k=v'_k$ for every $k<i$, then $E_i(v)=E_i(v')$. If $v_k=v'_k$ for every $k\le i$, then
+  $y_i(v)=y_i(v')$, $p_i(v)=p_i(v')$ and $\lambda_i(v)=\lambda_i(v')$.
+\end{enumerate}
+Let $d\in\N$, let $\Lambda,\Lambda'\le\Z^d$ be subgroups and $R,r\in\N$ such that $u\in\Lambda$ if
+and only if $u\in\Lambda'$, for every $u\in\Z^d$ with $\nrm u\le R$, and $2^dr\le R$. Put
+$L=\lev(\Lambda,r)$.
+\begin{enumerate}[label=(\alph*),start=2]
+\item For every $u\in\Z^d$ with $\nrm u\le r$, $u\in\Lambda$ if and only if $u\in\Lambda'$; and
+  $\lev(\Lambda',r)=L$.
+\item If $i<L$, then $v'_i=v_i$, $\ell'_i=\ell_i$, and $v'_k=v_k$ for every $k\le i$. If $i\le L$,
+  then $W'_i=W_i$ and $\pbd'_i=\pbd_i$.
+\end{enumerate}
+If moreover $d\ge1$, then:
+\begin{enumerate}[label=(\alph*),start=4]
+\item If $i\le L$, then $H_i\subseteq H'_i$ and $H'_i=H_i$.
+\item If $i<L$, then $p'_i=p_i$, $\lambda'_i=\lambda_i$, $a'_i=a_i$ and $h'_i=h_i$.
+\item If $i\le L$, then $(S'_i,\rho'_i)=(S_i,\rho_i)$, $S'_i=S_i$, $\Piv'_i=\Piv_i$
+  and $\prism'_i(lo,hi)=\prism_i(lo,hi)$ for all $lo,hi\in\Z^d$.
+\end{enumerate}
+\end{proposition}
+% Lean: elimMap_eq_of_agree, yv_eq_of_agree, pv_eq_of_agree, lam_eq_of_agree, agree_le, lev_eq_of_agree, cv_eq_of_agree, cl_eq_of_agree, cvs_eq_of_agree, chainSpan_eq_of_agree, chainGroup_le_of_agree, chainGroup_eq_of_agree, pv_cv_eq_of_agree, lam_cv_eq_of_agree, ht_eq_of_agree, hv_eq_of_agree, sec_eq_of_agree, canS_eq_of_agree, pivots_eq_of_agree, pbd_eq_of_agree, prism_eq_of_agree (B0041/Section/Congr.lean)
+
+\begin{proof}
+(a) Induction on $i$: by \cref{def:elim}, $E_{i+1}$ is determined by $E_i$ and $v_i$, and so are
+$y_i$, $p_i$ and $\lambda_i$. (b) The vectors of norm at most $r$ have norm at most $R$, so
+\cref{lem:chain-local}(d) with radius $r$ applies. (c) By (b) and \cref{lem:chain-local}(c) with
+radius $r$, $v'_i=v_i$ for $i<L$ and $W'_i=W_i$ for $i\le L$; the equalities of the $\ell_i$ and of
+$\pbd_i=\sum_{j<i}\tau(j)\ell_j$ follow.
+
+(d) We show $H_i\subseteq H'_i$ for $i\le L$ by induction on $i$; the same argument with $\Lambda$
+and $\Lambda'$ exchanged, valid since $\lev(\Lambda',r)=L$ by (b), gives equality. Here $H_0=0$. Let
+$i+1\le L$, so that $O_i$ holds and $\ell_i\le r$ (\cref{lem:chain}(d)), and let $h\in H_{i+1}$. By
+\cref{lem:layers}, $h-kh_i\in H_i\subseteq H'_i\subseteq H'_{i+1}$ for some $k\in\Z$. The short
+generator lies in $\Lambda$ and has $\nrm{h_i}\le2^{i+1}\ell_i\le2^dr\le R$ (\cref{prop:short-gen},
+$i+1\le d$), so $h_i\in\Lambda'$, and $\iota(h_i)\in W_{i+1}=W'_{i+1}$ by (c); thus
+$h_i\in H'_{i+1}$, and $h\in H'_{i+1}$.
+
+(e) By (c) and (a), $p'_i=p_i$ and $\lambda'_i=\lambda_i$, and $H'_{i+1}=H_{i+1}$ by (d); the height
+and the short generator are chosen elements of sets defined from these data and $\ell_i$
+(\cref{def:height}), so they agree.
+
+(f) By induction on $i$: both pairs are $(\Z^d,\mathrm{id})$ for $i=0$, and for $i+1\le L$ the pair
+$(S_{i+1},\rho_{i+1})$ is defined from $(S_i,\rho_i)$, $p_i$, $h_i$ and $H_{i+1}$ (\cref{def:section}),
+which agree by the induction hypothesis, (e) and (d). Then $\Piv'_i=\Piv_i$ by (e),
+$\pbd'_i=\pbd_i$ by (c), and the prisms, defined from $S_i$, $\Piv_i$ and $\pbd_i$, agree.
+\end{proof}
