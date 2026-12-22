@@ -1,16 +1,16 @@
-Let $F=F_{t,G}$ and let $q\ge1$. For a level $\ell$ and $v\in V$ let $\operatorname{rep}(\ell,v)$ be the
+Let $F=F_{t,G}$ and let $q\ge1$. For a level $\ell$ and $v\in V$ let $\rpmin(\ell,v)$ be the
 least slot with role $\Flag_{\ell,v}$, if any. On $[n+tN]$ the original variables are embedded by
 $\iota(x)=x$, and the new variables are $\andv_{i,v}$ ($i\in[t]$, $v\in V$), numbered in a fixed bijection
 $[t]\times V\to[tN]$.
 
 \begin{definition}[conjunction chains]\label{def:and}
-The \emph{children} of $\andv_{i,v}$ are $\iota(\operatorname{rep}(i,v))$ (if it exists) and
+The \emph{children} of $\andv_{i,v}$ are $\iota(\rpmin(i,v))$ (if it exists) and
 $\andv_{i,v-q}$ (if $v\ge q$), and there are at most two. The formula $\Fx_q$ consists of, for all $(i,v)$, the clause
 $\bigvee_{c\text{ child}}\neg c\vee\andv_{i,v}$ and the clauses $\neg\andv_{i,v}\vee c$ for each child
-$c$. The \emph{leaves} of $(i,v)$ are the slots $\operatorname{rep}(i,u)$ with $u\le v$ and $u\equiv v\pmod
+$c$. The \emph{leaves} of $(i,v)$ are the slots $\rpmin(i,u)$ with $u\le v$ and $u\equiv v\pmod
 q$. The \emph{tops} at level $i$ are $\andv_{i,v}$ with $v+q\ge N$, at most $q$ of them.
 \end{definition}
-% Lean: representative, baseEmb, andVar, prev, children, andClauses, andFormula, leaves, tops, pinScope (B0010/Collapse.lean:15,31,39,43,59,64,67,46,71,74)
+% Lean: representative, baseEmb, andVar, prev, children, andClauses, andFormula, leaves, tops, pinScope, length_children_le, card_filter_top_le (B0010/Collapse.lean:15,31,39,43,59,64,67,46,71,74,147,255)
 
 \begin{lemma}\label{lem:and-def}
 The formula $\Fx_q$ is a $\lceil N/q\rceil$-bounded definitional extension of $F$ by $tN$ variables.
@@ -19,7 +19,7 @@ The formula $\Fx_q$ is a $\lceil N/q\rceil$-bounded definitional extension of $F
 \begin{proof}
 Let $f_{i,v}(x)=\Iv{x(z)=1\text{ for all leaves }z\text{ of }(i,v)}$, which depends on the leaves only. There
 are at most $\lceil N/q\rceil$ leaves, since $u\mapsto\lfloor u/q\rfloor$ is injective on a residue class and
-takes values below $\lceil N/q\rceil$. The leaves of $(i,v)$ are $\operatorname{rep}(i,v)$ (if any) together
+takes values below $\lceil N/q\rceil$. The leaves of $(i,v)$ are $\rpmin(i,v)$ (if any) together
 with the leaves of $(i,v-q)$ if $v\ge q$ (if $u<v$ and $u\equiv v$ then $q\le v-u$, so $u\le v-q$), and none
 other. Hence $f_{i,v}(x)=1$ if and only if all children are $1$ under $(x,f(x))$, which is exactly what the clauses
 of $\Fx_q$ for $(i,v)$ express.
@@ -27,25 +27,27 @@ of $\Fx_q$ for $(i,v)$ express.
 
 \begin{proposition}[moment obstruction]\label{prop:momentstep}
 Let $k\ge4$, $i\in[t]$, $j\in V$, let $S\subseteq\Rd_0(F,k)$ be $3$-consistent, suppose $S$ forces
-$\operatorname{rep}(i,v)$ to $1$ for every $v$ for which it exists, and that $x=\operatorname{rep}(i+1,j)$ exists and
-is forced to $0$ by $S$. Then no $3$-compatible weighting supported in $S$ is normalised.
+$\rpmin(i,v)$ to $1$ for every $v$ for which it exists, and that $x=\rpmin(i+1,j)$ exists. Then no
+$3$-compatible weighting $\rho$ supported in $S$ with $\Mom_\rho(x)=0$ is normalised. In particular,
+if $S$ forces $x$ to $0$, then no $3$-compatible weighting supported in $S$ is normalised.
 \end{proposition}
-% Lean: MomentStep (B0010/Collapse.lean:19); momentStep, flag_rep, moment_of_forces, exists_pick (B0010/Upper/Steps.lean:111,81,95,105)
+% Lean: not_normalized_of_moment (P0003/Collapse.lean), MomentStep (B0010/Collapse.lean:19), momentStep, flag_rep, moment_of_forces, exists_pick (B0010/Upper/Steps.lean:111,81,95,105)
 \begin{proof}
 Let $\rp$ be the representative map sending each core variable $c$ to the least slot of role $c$ when one
 exists (and to the value of a fixed representative map otherwise, as a core variable with no slot occurs in no
 core clause). Then $(\Rd_0,S)$ is a frame. For every $v$ the variable $\Flag_{i,v}$ occurs in a core clause, because it is the
 variable of the top literal $\lambda(x_{i,v},0)$ of the value chain of $(x_{i,v},0)$ in the table $(i,v,v)$,
 and the top literal of every chain occurs in its first clause ($\neg p$, or $\neg\Sel_{\tau,\rho}\vee p$).
-So $\operatorname{rep}(i,v)=\rp(\Flag_{i,v})$ exists
-and $S$ forces $\Flag_{i,v}$ to $1$. If $\rho$ were a normalised $3$-compatible weighting supported in $S$,
-it would be a witness, and $\Mom_\rho(x)=0$ since every $s$ with $\rho_{\{x\}}(s)\ne0$ lies in $S$ and has
-$s(x)=0$. This contradicts Proposition~\ref{prop:balance}.
+So $\rpmin(i,v)=\rp(\Flag_{i,v})$ exists
+and $S$ forces $\Flag_{i,v}$ to $1$. If $\rho$ were a normalised $3$-compatible weighting supported in
+$S$ with $\Mom_\rho(x)=0$, it would be a witness, and $x=\rp(\Flag_{i+1,j})$, contradicting
+Proposition~\ref{prop:balance}. If $S$ forces $x$ to $0$, then $\Mom_\rho(x)=0$ for every weighting
+$\rho$ supported in $S$, since every $s$ with $\rho_{\{x\}}(s)\ne0$ lies in $S$ and has $s(x)=0$.
 \end{proof}
 
 \begin{lemma}\label{lem:units-forced}
-For $k\ge4$, $\Rd_0(F,k)$ forces $\operatorname{rep}(0,v)$ to $1$ whenever it exists, and
-$\operatorname{rep}(t,0)$ exists and is forced to $0$.
+For $k\ge4$, $\Rd_0(F,k)$ forces $\rpmin(0,v)$ to $1$ whenever it exists, and
+$\rpmin(t,0)$ exists and is forced to $0$.
 \end{lemma}
 % Lean: UnitsForced, unitsForced (B0010/Collapse.lean:26; B0010/Upper/Steps.lean:128)
 \begin{proof}
@@ -53,48 +55,54 @@ This follows from Lemma~\ref{lem:local}(1) for the units, with the representativ
 proof. The variable $\Flag_{t,0}$ occurs in the unit $(\neg\Flag_{t,0})$, so its representative exists.
 \end{proof}
 
-From now on let $k\ge5$, $q=k-4$ and $F^{+}=F\wedge\Fx_q$. Every clause of $F$ maps under $\iota$ to a clause of
+From now on let $F^{+}=F\wedge\Fx_q$. Every clause of $F$ maps under $\iota$ to a clause of
 $F^{+}$, so Lemma~\ref{lem:pullback} applies to $\iota$.
 
 \begin{lemma}\label{lem:not-ext}
-Let $i\in[t]$, $j\in V$, suppose that $x=\operatorname{rep}(i+1,j)$ exists, and let $P=\{\iota(x)\}\cup\mathrm{tops}_i$ (so
-$|P|\le q+1$), and let $\alpha\in\{0,1\}^P$ give all tops the value $1$ and $\iota(x)$ the value $0$. Then
-$(P,\alpha)$ is not $k$-integer-extendable in $\Rd_0(F^{+},k)$.
+Let $k\ge q+3$, $i\in[t]$, $j\in V$, suppose that $x=\rpmin(i+1,j)$ exists, let
+$P=\{\iota(x)\}\cup\mathrm{tops}_i$ (so $|P|\le q+1$), and let $\alpha\in\{0,1\}^P$ give all tops the value
+$1$ and $\iota(x)$ the value $0$. Then $(P,\alpha)$ is not $k$-integer-extendable in
+$\Rd_0(F^{+},k)$.
 \end{lemma}
-% Lean: lem_not_ext (P0003/Hierarchy.lean), using card_pinScope_le, forces_child, not_extendable (B0010/Collapse.lean:272,301,340)
+% Lean: not_integerExtendable_pinScope (P0003/Collapse.lean), card_pinScope_le, forces_child (B0010/Collapse.lean:272,301); special case lem_not_ext (P0003/Hierarchy.lean), not_extendable (B0010/Collapse.lean:340)
 \begin{proof}
-Suppose $r$ is a $k$-compatible weighting supported in $R=\Rd_0(F^{+},k)$ with $r_P=\Iv{\cdot=\alpha}$. As
-$|P|+3\le q+4=k$, Lemma~\ref{lem:relative} shows $S=R[P{:}\alpha]$ is $3$-consistent, contained in $R$
-(so its members respect $F^{+}$), forces the tops to $1$ and $\iota(x)$ to $0$, and $r\mid\alpha$ is a
-normalised $3$-compatible weighting supported in $S$. By induction on $N-v$, $S$ forces every
+Suppose $r$ is a $k$-compatible weighting supported in $R=\Rd_0(F^{+},k)$ with $r_P=\Iv{\cdot=\alpha}$.
+Let $\beta=\res\alpha{\mathrm{tops}_i}$. Then $r_{\mathrm{tops}_i}=\mrg P{\mathrm{tops}_i}(r_P)=\Iv{\cdot=\beta}$, so $r_{\mathrm{tops}_i}(\beta)=1$. As
+$|\mathrm{tops}_i|+3\le q+3\le k$, Lemma~\ref{lem:relative} shows that $S=R[\mathrm{tops}_i{:}\beta]$ is $3$-consistent,
+contained in $R$ (so its members respect $F^{+}$), and forces the tops to $1$, and that
+$r\mid\beta$ is a normalised $3$-compatible weighting supported in $S$. By induction on $N-v$, $S$ forces every
 $\andv_{i,v}$ to $1$. Tops are forced, and if $v+q<N$ then $\andv_{i,v}$ is a child of $\andv_{i,v+q}$, and
 Lemma~\ref{lem:forces-clause} applied to the clause $\neg\andv_{i,v+q}\vee\andv_{i,v}$ (scope of size at most
-$3$) gives the claim. Applying Lemma~\ref{lem:forces-clause} to $\neg\andv_{i,v}\vee\iota(\operatorname{rep}(i,v))$
-shows that $S$ forces every existing $\iota(\operatorname{rep}(i,v))$ to $1$. By Lemma~\ref{lem:pullback},
-$\iota^*S$ is $3$-consistent, contained in $\iota^*R\subseteq\Rd_0(F,k)$, forces every existing
-$\operatorname{rep}(i,v)$ to $1$ and $x$ to $0$, and $\iota^*(r\mid\alpha)$ is a normalised $3$-compatible
-weighting supported in $\iota^*S$. This contradicts Proposition~\ref{prop:momentstep}.
+$3$) gives the claim. Applying Lemma~\ref{lem:forces-clause} to $\neg\andv_{i,v}\vee\iota(\rpmin(i,v))$
+shows that $S$ forces every existing $\iota(\rpmin(i,v))$ to $1$. Since $P=\mathrm{tops}_i\cup\{\iota(x)\}$, the
+value $(r\mid\beta)_{\{\iota(x)\}}(u)$ is the sum of $r_P(\rho)$ over the $\rho\in\{0,1\}^P$ with
+$\res\rho{\mathrm{tops}_i}=\beta$ and $\rho(\iota(x))=u(\iota(x))$, and $r_P(\rho)\ne0$ only for $\rho=\alpha$, which
+has $\alpha(\iota(x))=0$. Hence $\Mom_{r\mid\beta}(\iota(x))=0$. By Lemma~\ref{lem:pullback},
+$\iota^*S$ is $3$-consistent, contained in $\iota^*R\subseteq\Rd_0(F,k)$, and forces every existing
+$\rpmin(i,v)$ to $1$, and $\iota^*(r\mid\beta)$ is a normalised $3$-compatible weighting supported in
+$\iota^*S$ with $\Mom_{\iota^*(r\mid\beta)}(x)=\Mom_{r\mid\beta}(\iota(x))=0$. As $k\ge q+3\ge4$,
+this contradicts Proposition~\ref{prop:momentstep}.
 \end{proof}
 
 \begin{proposition}[collapse]\label{prop:collapse}
-For $k\ge5$, $\Rd_1(F\wedge\Fx_{k-4},k)=\emptyset$.
+For $k\ge4$, $\Rd_1(F\wedge\Fx_{k-3},k)=\emptyset$.
 \end{proposition}
-% Lean: prop_collapse (P0003/Hierarchy.lean), using forces_parent, layer_step, rejects_one, collapse (B0010/Collapse.lean:319,409,459,503)
+% Lean: rejectsWithin_one_andFormula, forces_layer_succ (P0003/Collapse.lean), using forces_parent (B0010/Collapse.lean:319)
 \begin{proof}
-Let $R_1=\Rd_1(F^{+},k)$. We show by induction on $\ell\le t$ that $R_1$ forces every existing
-$\iota(\operatorname{rep}(\ell,v))$ to $1$. For $\ell=0$, Lemma~\ref{lem:units-forced} shows that $\Rd_0(F)$ forces
-$\operatorname{rep}(0,v)$ to $1$. As $\iota^*\Rd_0(F^{+})\subseteq\Rd_0(F)$, the family
-$\iota^*\Rd_0(F^{+})$ forces it, so $\Rd_0(F^{+})$ forces $\iota(\operatorname{rep}(0,v))$ to $1$
+Let $q=k-3$, so that $q\ge1$ and $k=q+3$, and let $R_1=\Rd_1(F^{+},k)$. We show by induction on $\ell\le t$ that $R_1$ forces every existing
+$\iota(\rpmin(\ell,v))$ to $1$. For $\ell=0$, Lemma~\ref{lem:units-forced} shows that $\Rd_0(F)$ forces
+$\rpmin(0,v)$ to $1$. As $\iota^*\Rd_0(F^{+})\subseteq\Rd_0(F)$, the family
+$\iota^*\Rd_0(F^{+})$ forces it, so $\Rd_0(F^{+})$ forces $\iota(\rpmin(0,v))$ to $1$
 (Lemma~\ref{lem:pullback}), and so does $R_1\subseteq\Rd_0(F^{+})$. Consider the step $i\to i+1$. First, by strong
 induction on $v$, $R_1$ forces $\andv_{i,v}$ to $1$, by Lemma~\ref{lem:forces-clause} for the clause
 $\bigvee\neg c\vee\andv_{i,v}$, whose children are forced (scope of size at most $3\le k$). Now let
-$x=\operatorname{rep}(i+1,j)$, if it exists, and $(U,s)\in R_1$ with $\iota(x)\in U$ and $s(\iota x)=0$. Restrict to
+$x=\rpmin(i+1,j)$, if it exists, and $(U,s)\in R_1$ with $\iota(x)\in U$ and $s(\iota x)=0$. Restrict to
 $\{\iota x\}$ and extend (Lemma~\ref{lem:extension}, $|P|\le q+1\le k$) to $(P,\alpha)\in R_1$ with $P$ as in
 Lemma~\ref{lem:not-ext}. The tops get $1$ since they are forced and $\alpha(\iota x)=0$. But
 $R_1\subseteq\Ifil_k(\Rd_0(F^{+}))$, so $(P,\alpha)$ is $k$-integer-extendable in $\Rd_0(F^{+})$, contradicting
 Lemma~\ref{lem:not-ext}.
 
-Finally $z=\operatorname{rep}(t,0)$ exists, $R_1$ forces $\iota(z)$ to $1$ by the induction, and to $0$ by
+Finally $z=\rpmin(t,0)$ exists, $R_1$ forces $\iota(z)$ to $1$ by the induction, and to $0$ by
 Lemma~\ref{lem:units-forced} transported as in the case $\ell=0$. Any $(U,s)\in R_1$ restricts to $\emptyset$
 and extends to $\{\iota z\}$, a contradiction. Hence $R_1=\emptyset$.
 \end{proof}

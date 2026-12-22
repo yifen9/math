@@ -4,6 +4,7 @@ import P0003.WidthThree
 import P0003.Bezout
 import P0003.Instance
 import P0003.Deletion
+import P0003.Collapse
 
 #print axioms P0003.thm_fixpoint
 #print axioms P0003.prop_operator
@@ -23,7 +24,7 @@ import P0003.Deletion
 #print axioms P0003.thm_main
 #print axioms P0003.roundHierarchyWithCollapse_iff
 #print axioms P0003.thm_main_const
-#print axioms P0003.rem_ranges
+#print axioms P0003.prop_ranges
 #print axioms P0003.rounds_unbounded
 #print axioms P0003.linear_rounds
 #print axioms P0003.prop_width_three
@@ -35,3 +36,22 @@ import P0003.Deletion
 #print axioms P0003.conghaileOperator_iterate_eq
 #print axioms P0003.exists_deletion_terminal
 #print axioms P0003.deletion_greatestFixpoint
+#print axioms P0003.rounds_sandwich
+#print axioms P0003.rounds_sandwich_strict
+#print axioms P0003.operator_eq_integerFilter
+#print axioms P0003.integerExtendable_restrict
+#print axioms P0003.maximalRounds_eq_rounds
+#print axioms P0003.integerExtendable_zero_and_not_zExtendable
+#print axioms P0003.length_edgeConstraints_eq
+#print axioms P0003.pull_bijective
+#print axioms P0003.moment_pullSystem
+#print axioms P0003.not_normalized_of_moment
+#print axioms P0003.not_integerExtendable_pinScope
+#print axioms P0003.rejectsWithin_one_andFormula
+#print axioms P0003.thm_main_const_of_four_le
+#print axioms P0003.closure_maximalIntegerFilter
+#print axioms P0003.exists_iterate_stable
+#print axioms P0003.forces_layer_succ
+#print axioms P0003.iterate_anti
+#print axioms P0003.iterate_mono
+#print axioms P0003.rounds_sub_iterate_rounds

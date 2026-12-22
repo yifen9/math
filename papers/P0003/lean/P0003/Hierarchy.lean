@@ -123,19 +123,31 @@ def RoundHierarchyRanges (c : ℕ) : Prop :=
       ∀ (m : ℕ) (G : CNF (n + m)), BoundedDefinitions n m (N / (1200 * k)) G →
         ¬ RejectsWithin (extend F G) k (t - 1)
 
-theorem rem_ranges : RoundHierarchyRanges (2 ^ 22) := fun k t N hk ht hN =>
+theorem prop_ranges : RoundHierarchyRanges (2 ^ 22) := fun k t N hk ht hN =>
   exists_rejectsInExactly hk ht hN _ fun G hG _ G' hdef => lowerBound G (by omega) hN hG ht G' hdef
 
 theorem rounds_unbounded (k : ℕ) (hk : 4 ≤ k) (t : ℕ) (ht : 1 ≤ t) :
     ∃ (n : ℕ) (F : CNF n), Unsatisfiable F ∧ WidthAtMost F 3 ∧ RejectsInExactly F k t := by
-  obtain ⟨n, F, hu, hw, -, -, -, -, -, he, -⟩ := rem_ranges k t (1200 * k) hk ht le_rfl
+  obtain ⟨n, F, hu, hw, -, -, -, -, -, he, -⟩ := prop_ranges k t (1200 * k) hk ht le_rfl
   exact ⟨n, F, hu, hw, he⟩
 
-theorem linear_rounds (k : ℕ) (hk : 5 ≤ k) (t : ℕ) (ht : 2 ≤ t) :
+theorem linear_rounds (k : ℕ) (hk : 4 ≤ k) (t : ℕ) (ht : 2 ≤ t) :
     ∃ (n : ℕ) (F : CNF n), Unsatisfiable F ∧ RejectsInExactly F k t ∧
       n ≤ 2 ^ 22 * 1200 ^ 2 * k ^ 2 * t ∧ t * (1200 * k) ^ 2 ≤ 2 ^ 22 * n := by
-  obtain ⟨n, F, hu, -, -, h, hn, -, -, he, -⟩ := thm_main_const k t (1200 * k) hk ht le_rfl
+  obtain ⟨n, F, hu, -, -, h, hn, -, -, he, -⟩ := prop_ranges k t (1200 * k) hk (by omega) le_rfl
   refine ⟨n, F, hu, he, hn.trans (le_of_eq ?_), h⟩
   ring
+
+theorem length_edgeConstraints_eq {t N : ℕ} (i : Fin t) (j : Fin N) (e : Fin (2 * N)) :
+    (edgeConstraints i j e).length = if i.val % 2 = 0 then 2 else 4 := by
+  unfold edgeConstraints modulus
+  split_ifs <;> simp [List.range_succ]
+
+theorem pull_bijective {n n' : ℕ} (e : Fin n ↪ Fin n') (U : Finset (Fin n)) :
+    Function.Bijective (pull e U) := by
+  refine (Fintype.bijective_iff_injective_and_card _).2 ⟨fun s s' h => ?_, by simp⟩
+  ext ⟨y, hy⟩
+  obtain ⟨x, hx, rfl⟩ := Finset.mem_map.1 hy
+  exact congrFun h ⟨x, hx⟩
 
 end P0003

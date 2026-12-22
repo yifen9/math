@@ -29,7 +29,7 @@ theorem deletion_greatestFixpoint (F : CNF n) (k : ℕ) :
     ∀ T, Relation.ReflTransGen (deletionStep k) (localHom F k) T →
       (∀ T', ¬ deletionStep k T T') →
         T = greatestFixpoint F k ∧ ((∃ U s, T U s) ↔ CohomologicallyConsistent F k) := by
-  obtain ⟨-, -, hfix, hL, hmax, hcc, -⟩ := prop_operator F k
+  obtain ⟨-, -, hfix, hL, hmax, -⟩ := prop_operator F k
   refine ⟨exists_deletion_terminal k _, fun T h hT => ?_⟩
   have inv : Subfamily (greatestFixpoint F k) T ∧ Subfamily T (localHom F k) := by
     clear hT
@@ -40,9 +40,7 @@ theorem deletion_greatestFixpoint (F : CNF n) (k : ℕ) :
       refine ⟨fun V t ht => ⟨ih.1 V t ht, fun e => ?_⟩, fun V t ht => ih.2 V t ht.1⟩
       cases e
       exact hns (operator_mono ih.1 _ _ (by rwa [hfix]))
-  have e : T = greatestFixpoint F k := family_ext (hmax T inv.2 (family_ext (fun _ _ h => h.1)
-    fun U s hs => Classical.byContradiction fun hn => hT _ ⟨U, s, hs, hn, rfl⟩)) inv.1
-  rw [e]
-  exact ⟨rfl, hcc⟩
+  exact eq_greatestFixpoint_and (family_ext (hmax T inv.2 (family_ext (fun _ _ h => h.1)
+    fun U s hs => Classical.byContradiction fun hn => hT _ ⟨U, s, hs, hn, rfl⟩)) inv.1)
 
 end P0003

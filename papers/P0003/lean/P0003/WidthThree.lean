@@ -1,4 +1,4 @@
-import B0010.Verify
+import P0003.Operator
 
 namespace P0003
 
@@ -119,8 +119,7 @@ theorem role_inj (c : Fin (clauseCount t G)) {q q' : Fin 3}
 
 theorem slot_inj {c c' : Fin (clauseCount t G)} {q q' : Fin 3}
     (h : slot t G c q = slot t G c' q') : c = c' ∧ q = q' := by
-  have := (occurrence t G).symm.injective h
-  simpa using this
+  simpa using (occurrence t G).symm.injective h
 
 noncomputable def mainTriple (t : ℕ) (G : TwoCycle N) (c : Fin (clauseCount t G)) :
     Finset (Fin (numVars t G)) :=
@@ -205,13 +204,6 @@ noncomputable def signedSystem (a : Fin (numVars t G) → Bool) : System (numVar
 
 def flipAt {n : ℕ} {W : Finset (Fin n)} (z : {x // x ∈ W}) (w : Partial W) : Partial W :=
   Function.update w z (!w z)
-
-theorem marginal_delta {n : ℕ} {U W : Finset (Fin n)} (h : U ⊆ W) (b : Partial W) :
-    marginal h (fun w => if w = b then 1 else 0) = fun u => if restrict h b = u then 1 else 0 := by
-  funext u
-  unfold marginal
-  rw [Finset.sum_eq_single b (fun w _ hw => by simp [hw]) (by simp)]
-  simp
 
 theorem marginal_hammingSign {n : ℕ} {U W : Finset (Fin n)} (h : U ⊆ W) {z : Fin n}
     (hzW : z ∈ W) (hzU : z ∉ U) (b : Partial W) : marginal h (hammingSign b) = 0 := by
@@ -306,11 +298,7 @@ theorem agreeingFamily_of_falsified {a : Fin (numVars t G) → Bool}
   refine ⟨(card_mainTriple c).le, ha, partialSatisfies_of_agreesOnRoles ha fun c' hcov => ?_⟩
   obtain ⟨q0, hq0⟩ := mem_mainTriple.1 (hcov 0)
   obtain ⟨rfl, -⟩ := slot_inj hq0
-  have hy : ∃ y, u y ≠ a y.1 := by
-    by_contra hne
-    push Not at hne
-    exact hu (funext hne)
-  obtain ⟨y, hy⟩ := hy
+  obtain ⟨y, hy⟩ : ∃ y, u y ≠ a y.1 := Function.ne_iff.1 hu
   obtain ⟨q, hq⟩ := mem_mainTriple.1 y.2
   have hyq : y = ⟨slot t G c q, hcov q⟩ := Subtype.ext hq.symm
   refine ⟨q, hcov q, ?_⟩
@@ -337,6 +325,13 @@ theorem roleExtension_congr {U : Finset (Fin (numVars t G))} {s : Partial U} {b 
   unfold roleExtension
   rw [e]
 
+theorem roleExtension_not_falsified {U s b c} (ha : AgreesOnRoles t G U s)
+    (hc : ∀ q, slot t G c q ∈ U) (hp : PartialSatisfies (formula t G) U s) :
+    ¬ ∀ q, roleExtension U s b (slot t G c q) ≠ (literalAt t G c q).2 := fun hfal => by
+  obtain ⟨l, hl, e⟩ := hp _ (main_mem t G c) (by simpa using hc)
+  obtain ⟨q, -, rfl⟩ := List.mem_map.1 hl
+  exact hfal q ((roleExtension_eq ha _).trans e)
+
 theorem agreeingFamily_forth : Forth 3 (agreeingFamily t G) := by
   intro U s hs hlt x
   obtain ⟨-, ha, hp⟩ := hs
@@ -346,11 +341,7 @@ theorem agreeingFamily_forth : Forth 3 (agreeingFamily t G) := by
     funext fun y => roleExtension_eq ha y⟩
   rintro ⟨c, hc, hfal⟩
   by_cases hall : ∀ q, slot t G c q ∈ U
-  · obtain ⟨l, hl, e⟩ := hp _ (main_mem t G c) fun l hl => by
-      obtain ⟨q, -, rfl⟩ := List.mem_map.1 hl
-      exact hall q
-    obtain ⟨q, -, rfl⟩ := List.mem_map.1 hl
-    exact hfal q ((roleExtension_eq ha _).trans e)
+  · exact roleExtension_not_falsified ha hall hp hfal
   push Not at hall
   obtain ⟨q, hq⟩ := hall
   have hxq : slot t G c q = x := by
@@ -378,13 +369,8 @@ theorem agreeingFamily_integerExtendable (U : Finset (Fin (numVars t G))) (s : P
   classical
   obtain ⟨hc, ha, hp⟩ := hs
   have htot : toPartial (roleExtension U s false) U = s := funext fun y => roleExtension_eq ha y
-  have hnf : ¬ FalsifiedTriple (roleExtension U s false) U := by
-    rintro ⟨c, rfl, hfal⟩
-    obtain ⟨l, hl, e⟩ := hp _ (main_mem t G c) fun l hl => by
-      obtain ⟨q, -, rfl⟩ := List.mem_map.1 hl
-      exact mem_mainTriple.2 ⟨q, rfl⟩
-    obtain ⟨q, -, rfl⟩ := List.mem_map.1 hl
-    exact hfal q ((roleExtension_eq ha _).trans e)
+  have hnf : ¬ FalsifiedTriple (roleExtension U s false) U := fun ⟨c, hU, hfal⟩ =>
+    roleExtension_not_falsified ha (by simp [hU, mem_mainTriple]) hp hfal
   refine integerExtendable_of_inclusions (signedSystem (roleExtension U s false))
     (fun V u hu => ?_) (fun v => ?_) (signedSystem_compatible _)
   · by_cases hV : V.card ≤ 3

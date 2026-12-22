@@ -74,7 +74,7 @@ theorem zExtendable_iff {k : ℕ} {S : Family n} (hS : ∀ U s, S U s → U.card
       exact hc U W hU hW
   · rintro ⟨r, hsupp, hpin, hc⟩
     have hs : S C s := hsupp C s (by rw [hpin, ite_eq_left rfl]; exact one_ne_zero)
-    exact ⟨hS C s hs, fun U _ => r U, fun U _ t => hsupp U t, hpin, fun U W hU hW => hc U W hU hW⟩
+    exact ⟨hS C s hs, fun U _ => r U, fun U _ t => hsupp U t, hpin, hc⟩
 
 theorem conghaileOperator_eq {k : ℕ} {S : Family n} (hS : ∀ U s, S U s → U.card ≤ k) :
     conghaileOperator k S = operator k S :=
@@ -83,16 +83,13 @@ theorem conghaileOperator_eq {k : ℕ} {S : Family n} (hS : ∀ U s, S U s → U
 theorem conghaileFixpoint_eq (F : CNF n) (k : ℕ) :
     conghaileFixpoint F k = greatestFixpoint F k ∧
       ((∃ U s, conghaileFixpoint F k U s) ↔ CohomologicallyConsistent F k) := by
-  obtain ⟨-, -, hfix, hL, hmax, hcc, -⟩ := prop_operator F k
-  have e : conghaileFixpoint F k = greatestFixpoint F k := by
-    refine family_ext (fun U s ⟨T, hT, _, hT', hs⟩ => ?_) fun U s hs => ⟨greatestFixpoint F k,
-      by rw [localHoms_cnfInstance]; exact hL,
+  obtain ⟨-, -, hfix, hL, hmax, -⟩ := prop_operator F k
+  refine eq_greatestFixpoint_and (family_ext (fun U s ⟨T, hT, _, hT', hs⟩ => ?_) fun U s hs =>
+    ⟨greatestFixpoint F k, by rw [localHoms_cnfInstance]; exact hL,
       downwardClosed_of_fixpoint hL fun _ _ h => by rwa [hfix],
-      (conghaileOperator_eq fun V w hw => (hL V w hw).1).trans hfix, hs⟩
-    rw [localHoms_cnfInstance] at hT
-    exact hmax T hT ((conghaileOperator_eq fun V w hw => (hT V w hw).1).symm.trans hT') U s hs
-  rw [e]
-  exact ⟨rfl, hcc⟩
+      (conghaileOperator_eq fun V w hw => (hL V w hw).1).trans hfix, hs⟩)
+  rw [localHoms_cnfInstance] at hT
+  exact hmax T hT ((conghaileOperator_eq fun V w hw => (hT V w hw).1).symm.trans hT') U s hs
 
 theorem conghaileOperator_iterate_eq (F : CNF n) (k : ℕ) :
     ∀ m, (conghaileOperator k)^[m] (localHom F k) = (operator k)^[m] (localHom F k)
@@ -102,5 +99,23 @@ theorem conghaileOperator_iterate_eq (F : CNF n) (k : ℕ) :
       conghaileOperator_iterate_eq F k m]
     exact conghaileOperator_eq fun U s h =>
       (show localHom F k U s from iterate_anti k _ (Nat.zero_le m) U s h).1
+
+theorem integerExtendable_zero_and_not_zExtendable {S : Family n} {C : Finset (Fin n)}
+    {s : Partial C} (hs : S C s) (hC : C.Nonempty) :
+    IntegerExtendable 0 S C s ∧ ¬ ZExtendable 0 S C s := by
+  classical
+  refine ⟨⟨fun U u => if (⟨U, u⟩ : Σ U : Finset (Fin n), Partial U) = ⟨C, s⟩ then 1 else 0,
+    fun U u hu => ?_, fun u => by by_cases hu : u = s <;> simp [hu], fun U W hU hW => ?_⟩, ?_⟩
+  · have e : (⟨U, u⟩ : Σ U : Finset (Fin n), Partial U) = ⟨C, s⟩ := by
+      by_contra hn
+      exact hu (ite_eq_right hn)
+    obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 e
+    rw [eq_of_heq h]
+    exact hs
+  · obtain rfl := Finset.card_eq_zero.1 (Nat.le_zero.1 hU)
+    obtain rfl := Finset.card_eq_zero.1 (Nat.le_zero.1 hW)
+    rfl
+  · rintro ⟨h, -⟩
+    exact hC.card_pos.ne' (Nat.le_zero.1 h)
 
 end P0003
