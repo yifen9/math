@@ -1,0 +1,212 @@
+This section collects identities between commutators in an arbitrary group and the calculus of
+elementary matrices over an arbitrary ring. The commutator identities are used in
+\cref{sec:steinberg} to derive the Steinberg relations of the cube from commutation relations, and
+in \cref{sec:template,sec:soundness} to evaluate nested commutators of variables of a solution. The
+elementary matrices are the images of the generators in the matrix models of
+\cref{sec:steinberg,sec:cube,sec:template,sec:completeness}, and \cref{lem:path} is the identity
+that makes a nested commutator along a path of indices an elementary matrix.
+
+\subsection{Commutators}
+
+Let $G$ be a group. The \emph{right-nested commutator} of a list of elements of $G$ is defined by
+$\rn\lst{}=1$, $\rn\lst g=g$ and
+\[
+\rn\lst{g,h,g_1,\dots,g_k}=[g,\rn\lst{h,g_1,\dots,g_k}]
+\]
+for $g,h,g_1,\dots,g_k\in G$. Thus $\rn\lst{g_1,\dots,g_k}=[g_1,[g_2,\dots[g_{k-1},g_k]\dots]]$ for
+$k\ge2$.
+
+\begin{lemma}\label{lem:basic}
+Let $G$ and $H$ be groups.
+\begin{enumerate}[label=(\alph*)]
+\item For all $g,h\in G$, $ghg^{-1}=[g,h]\,h$.
+\item For all $x,g,h\in G$ with $x\cm g$ and $x\cm h$, one has $x\cm[g,h]$.
+\item For $x\in G$ and a list $\gamma$ of elements of $G$ such that $x\cm g$ for every entry $g$
+of $\gamma$, one has $x\cm\rn\gamma$.
+\item For every homomorphism $f\colon G\to H$ and every list $\lst{g_1,\dots,g_k}$ of elements of
+$G$, $f(\rn\lst{g_1,\dots,g_k})=\rn\lst{f(g_1),\dots,f(g_k)}$.
+\item Let $\alpha,\beta\in G$ with $[\alpha,\beta]\cm\alpha$. Then
+$\alpha^i\beta(\alpha^i)^{-1}=[\alpha,\beta]^i\beta$ for every $i\in\N$. If moreover $n\in\N$ and
+$\alpha^n=1$, then $[\alpha,\beta]^n=1$.
+\item For all $a,b,k\in G$ with $k\cm a$ and $k\cm b$,
+$abka^{-1}b^{-1}=[a,b]\,k$.
+\item For $g\in G$ and a nonempty list $\gamma$ of elements of $G$, writing $g\gamma$ for the list
+with first entry $g$ followed by $\gamma$, one has $\rn(g\gamma)=[g,\rn\gamma]$.
+\end{enumerate}
+\end{lemma}
+% Lean: rnest, rnest_nil, rnest_singleton, rnest_cons_cons, rnest_cons, map_rnest, conj_eq_comm_mul, commute_comm, commute_rnest, conj_pow_eq, comm_pow_eq_one, mul_mul_mul_inv_mul_inv (B0040/Basic/Commutator.lean)
+
+\begin{proof}
+(a) $[g,h]h=ghg^{-1}h^{-1}h=ghg^{-1}$.
+
+(b) $[g,h]=ghg^{-1}h^{-1}$ is a product of elements commuting with $x$, since $x\cm g$ implies
+$x\cm g^{-1}$, and likewise for $h$.
+
+(c) Induction on $\gamma$ along the three cases of the definition. For $\gamma=\lst{}$,
+$\rn\gamma=1$ commutes with $x$. For $\gamma=\lst g$, $\rn\gamma=g$ and $x\cm g$ by hypothesis. For
+$\gamma=\lst{g,h,g_1,\dots,g_k}$, $\rn\gamma=[g,\rn\lst{h,g_1,\dots,g_k}]$; by induction
+$x\cm\rn\lst{h,g_1,\dots,g_k}$, and $x\cm g$, so (b) gives $x\cm\rn\gamma$.
+
+(d) The same induction, using $f(1)=1$ and $f([a,b])=[f(a),f(b)]$ for $a,b\in G$.
+
+(e) Induction on $i$; for $i=0$ both sides equal $\beta$. Since $[\alpha,\beta]$ commutes with
+$\alpha$, so does $[\alpha,\beta]^i$, hence $\alpha[\alpha,\beta]^i\alpha^{-1}=[\alpha,\beta]^i$.
+Using the induction hypothesis and (a),
+\[
+\alpha^{i+1}\beta(\alpha^{i+1})^{-1}
+=\alpha\bigl(\alpha^i\beta(\alpha^i)^{-1}\bigr)\alpha^{-1}
+=\bigl(\alpha[\alpha,\beta]^i\alpha^{-1}\bigr)\bigl(\alpha\beta\alpha^{-1}\bigr)
+=[\alpha,\beta]^i\,[\alpha,\beta]\beta
+=[\alpha,\beta]^{i+1}\beta .
+\]
+If $\alpha^n=1$, the identity for $i=n$ reads $\beta=[\alpha,\beta]^n\beta$, so
+$[\alpha,\beta]^n=1$.
+
+(f) From $k\cm a$ and $k\cm b$ we get $k\cm a^{-1}b^{-1}$, so
+$abka^{-1}b^{-1}=ab\,a^{-1}b^{-1}k=[a,b]\,k$.
+
+(g) Write $\gamma=\lst{h,g_1,\dots,g_k}$; then $\rn(g\gamma)=[g,\rn\gamma]$ is the third case of the
+definition.
+\end{proof}
+
+\begin{lemma}\label{lem:zero-product}
+Let $\alpha,\alpha',\beta,\beta'$ be elements of a group with $\alpha\cm\alpha'$, $\beta\cm\beta'$,
+$\alpha\cm\beta'$, $\alpha'\cm\beta$ and $\alpha\alpha'\cm\beta\beta'^{-1}$. Then
+$[\alpha',\beta']=[\alpha,\beta]$, and $[\alpha,\beta]$ commutes with each of $\alpha$, $\beta$,
+$\alpha'$ and $\beta'$.
+\end{lemma}
+% Lean: zero_product (B0040/Basic/Commutator.lean)
+
+\begin{proof}
+Put $K=\alpha'\beta'^{-1}\alpha'^{-1}\beta'$. Each factor of $K$ commutes with $\alpha$, by
+$\alpha\cm\alpha'$ and $\alpha\cm\beta'$, so $K\cm\alpha$; each factor of $K$ commutes with $\beta$,
+by $\alpha'\cm\beta$ and $\beta\cm\beta'$, so $K\cm\beta$. By \cref{lem:basic}(f),
+$\alpha\beta K\alpha^{-1}\beta^{-1}=[\alpha,\beta]K$. On the other hand, using
+$\beta\alpha'=\alpha'\beta$ and $\beta'\alpha^{-1}=\alpha^{-1}\beta'$,
+\[
+\alpha\beta K\alpha^{-1}\beta^{-1}
+=\alpha(\beta\alpha')\beta'^{-1}\alpha'^{-1}(\beta'\alpha^{-1})\beta^{-1}
+=\alpha\alpha'\beta\beta'^{-1}\alpha'^{-1}\alpha^{-1}\beta'\beta^{-1}
+=[\alpha\alpha',\beta\beta'^{-1}],
+\]
+which is $1$ by the last hypothesis. Hence $[\alpha,\beta]K=1$, that is,
+$[\alpha,\beta]=K^{-1}$, and $[\alpha,\beta]$ commutes with $\alpha$ and $\beta$ because $K$ does.
+Since $\alpha'$ commutes with $\alpha$ and $\beta$, \cref{lem:basic}(b) gives
+$[\alpha,\beta]\cm\alpha'$; since $\beta'$ commutes with $\alpha$ and $\beta$, it gives
+$[\alpha,\beta]\cm\beta'$. Finally $K^{-1}=\beta'^{-1}\alpha'\beta'\alpha'^{-1}$, so
+\[
+[\alpha',\beta']=\alpha'\beta'\alpha'^{-1}\beta'^{-1}=\beta'K^{-1}\beta'^{-1}
+=\beta'[\alpha,\beta]\beta'^{-1}=[\alpha,\beta],
+\]
+the last step by $[\alpha,\beta]\cm\beta'$.
+\end{proof}
+
+\begin{lemma}\label{lem:rotation}
+Let $A,B,C$ be elements of a group with $A\cm C$, $[A,B]\cm[B,C]$ and $[B,C]\cm C$. Then
+$[A,[B,C]]=[[A,B],C]$.
+\end{lemma}
+% Lean: rotation (B0040/Basic/Commutator.lean)
+
+\begin{proof}
+Put $D=[A,B]$ and $E=[B,C]$. By \cref{lem:basic}(a), $ABA^{-1}=DB$ and $BCB^{-1}=EC$, and
+$ACA^{-1}=C$ since $A\cm C$. As $E\cm D$ and $E\cm C$, \cref{lem:basic}(b) gives $E\cm[D,C]$.
+Conjugation by $A$ is an automorphism, so
+\[
+AEA^{-1}=[ABA^{-1},ACA^{-1}]=[DB,C]=D(BCB^{-1})D^{-1}C^{-1}=DECD^{-1}C^{-1}
+=EDCD^{-1}C^{-1}=E\,[D,C],
+\]
+using $DE=ED$. Hence $[A,E]=AEA^{-1}E^{-1}=E[D,C]E^{-1}=[D,C]$, since $E\cm[D,C]$.
+\end{proof}
+
+\subsection{Elementary matrices}
+
+Let $D$ be a finite set and $K$ a ring. For $i,j\in D$ and $u\in K$ let $E_{ij}(u)$ be the
+$D\times D$ matrix with entry $u$ at $(i,j)$ and $0$ elsewhere, and let $\GL_D(K)$ be the group of
+invertible $D\times D$ matrices over $K$; for $d\in\N$ we write $\GL_d(K)=\GL_{\nset d}(K)$. For
+$i\ne j$ the matrix $1+E_{ij}(u)$ is invertible with inverse $1+E_{ij}(-u)$ by
+\cref{lem:elementary}(a) below, and we define the \emph{elementary matrix}
+\[
+x_{ij}(u)=\begin{cases}1+E_{ij}(u)\in\GL_D(K)&\text{if }i\ne j,\\ 1\in\GL_D(K)&\text{if }i=j.\end{cases}
+\]
+For $i,j,k,l\in D$ and $u,v\in K$ we use the products of matrix units
+$E_{ij}(u)E_{kl}(v)=0$ if $j\ne k$ and $E_{ij}(u)E_{jl}(v)=E_{il}(uv)$.
+
+\begin{lemma}\label{lem:elementary}
+Let $D$ be a finite set, $K$ a ring, $i,j,k,l\in D$ and $u,v\in K$.
+\begin{enumerate}[label=(\alph*)]
+\item If $i\ne j$, then $E_{ij}(u)E_{ij}(v)=0$ and $(1+E_{ij}(u))(1+E_{ij}(v))=1+E_{ij}(u+v)$. For
+all $i,j$, $1+E_{ij}(0)=1$ and $x_{ij}(0)=1$. If $i\ne j$, then the matrix of $x_{ij}(u)$ is
+$1+E_{ij}(u)$, and
+\[
+x_{ij}(u)x_{ij}(v)=x_{ij}(u+v),\qquad x_{ij}(u)^{-1}=x_{ij}(-u),\qquad x_{ij}(u)^n=x_{ij}(nu)
+\]
+for every $n\in\N$ and also for every $n\in\Z$.
+\item If $j\ne k$ and $l\ne i$, then $(1+E_{ij}(u))(1+E_{kl}(v))=(1+E_{kl}(v))(1+E_{ij}(u))$ and
+$x_{ij}(u)\cm x_{kl}(v)$.
+\item If $i\ne j$, $j\ne k$ and $i\ne k$, then $[x_{ij}(u),x_{jk}(v)]=x_{ik}(uv)$.
+\item Let $R$ be a ring. If $a,b\in R$ satisfy $a^2=0$, $b^2=0$ and $ba=0$, then
+$(1+a)(1+b)(1+(-a))(1+(-b))=1+ab$. If $X,Y\in R$ satisfy $XY=0$ and $YX=0$, then
+$(1+X)(1+Y)=(1+Y)(1+X)$. If $x_1,x_2,y_1,y_2\in R$ satisfy $x_1x_2=0$, $y_1y_2=0$,
+$(x_1+x_2)(y_1+y_2)=0$ and $(y_1+y_2)(x_1+x_2)=0$, then $(1+x_1)(1+x_2)$ and $(1+y_1)(1+y_2)$
+commute.
+\item If $i=i'$, $j=j'$ and $u=u'$, then $x_{ij}(u)=x_{i'j'}(u')$.
+\end{enumerate}
+\end{lemma}
+% Lean: xm, single_mul_single_self, xm_mul_xm, xm_zero, xg, coe_xg, xg_mul, xg_zero, xg_inv, xg_pow, xm_commute, xg_commute, one_add_commutator, xg_comm (B0040/Basic/Elementary.lean), xg_zpow, commute_one_add', commute_one_add (B0040/Gadget/Injective.lean), xg_commute', xg_congr (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+(a) $E_{ij}(u)E_{ij}(v)=0$ because $j\ne i$. Expanding,
+$(1+E_{ij}(u))(1+E_{ij}(v))=1+E_{ij}(u)+E_{ij}(v)+0=1+E_{ij}(u+v)$, and $E_{ij}(0)=0$. In
+particular $1+E_{ij}(u)$ and $1+E_{ij}(-u)$ are mutually inverse, so $x_{ij}(u)$ is well defined,
+and for $i\ne j$ its matrix is $1+E_{ij}(u)$ by definition. The identity
+$x_{ij}(u)x_{ij}(v)=x_{ij}(u+v)$ for $i\ne j$ follows by comparing matrices. If $i=j$ then
+$x_{ij}(0)=1$ by definition, and if $i\ne j$ its matrix is $1+E_{ij}(0)=1$. The product formula and
+$x_{ij}(0)=1$ give $x_{ij}(u)x_{ij}(-u)=1$, so $x_{ij}(u)^{-1}=x_{ij}(-u)$. For $n\in\N$, induction
+on $n$ gives $x_{ij}(u)^n=x_{ij}(nu)$, with $x_{ij}(u)^0=1=x_{ij}(0)$ and
+$x_{ij}(u)^{n+1}=x_{ij}(nu)x_{ij}(u)=x_{ij}((n+1)u)$. For $n=-(s+1)$ with $s\in\N$,
+$x_{ij}(u)^n=(x_{ij}(u)^{s+1})^{-1}=x_{ij}((s+1)u)^{-1}=x_{ij}(-(s+1)u)=x_{ij}(nu)$.
+
+(b) Expanding, $(1+E_{ij}(u))(1+E_{kl}(v))=1+E_{ij}(u)+E_{kl}(v)$ since
+$E_{ij}(u)E_{kl}(v)=0$ by $j\ne k$, and $(1+E_{kl}(v))(1+E_{ij}(u))=1+E_{kl}(v)+E_{ij}(u)$ since
+$E_{kl}(v)E_{ij}(u)=0$ by $l\ne i$. If $i=j$ then $x_{ij}(u)=1$, and if $k=l$ then $x_{kl}(v)=1$; in
+both cases the two elements commute. Otherwise $i\ne j$ and $k\ne l$, the matrices of $x_{ij}(u)$
+and $x_{kl}(v)$ are $1+E_{ij}(u)$ and $1+E_{kl}(v)$, and they commute by the first claim.
+
+(d) Since $ba=0$ and $a^2=b^2=0$, also $aba=0$ and $ab^2=0$. Expanding
+$(1+a+b+ab)(1-a-b+ab)$ term by term, the product of $1$ with the second factor is $1-a-b+ab$, of $a$
+with it is $a-ab$ (the terms $a^2$, $a^2b$ vanish), of $b$ with it is $b$ (the terms $ba$, $b^2$,
+$bab$ vanish), and of $ab$ with it is $ab$ (the terms $aba$, $ab^2$, $abab$ vanish). The sum is
+$1+ab$. For the second claim, $(1+X)(1+Y)=1+X+Y=(1+Y)(1+X)$ by $XY=0=YX$. For the third,
+$(1+x_1)(1+x_2)=1+(x_1+x_2)$ and $(1+y_1)(1+y_2)=1+(y_1+y_2)$ by $x_1x_2=0=y_1y_2$, and the second
+claim applies to $X=x_1+x_2$ and $Y=y_1+y_2$.
+
+(c) By (a), $x_{ij}(u)^{-1}=x_{ij}(-u)$ and $x_{jk}(v)^{-1}=x_{jk}(-v)$, so the matrix of the
+commutator is $(1+a)(1+b)(1+(-a))(1+(-b))$ with $a=E_{ij}(u)$ and $b=E_{jk}(v)$, where
+$E_{ij}(-u)=-a$ and $E_{jk}(-v)=-b$. Here $a^2=0$ and $b^2=0$ by (a), and $ba=E_{jk}(v)E_{ij}(u)=0$
+because $k\ne i$. By (d) the matrix is $1+ab=1+E_{ik}(uv)$, which is the matrix of $x_{ik}(uv)$
+because $i\ne k$.
+
+(e) This is substitution of equals.
+\end{proof}
+
+\begin{lemma}\label{lem:path}
+Let $D$ be a finite set, $K$ a ring, $r\in\N$, let $\kappa_0,\dots,\kappa_{r+1}\in D$ be pairwise
+distinct and $u_0,\dots,u_r\in K$. Then
+\[
+\rn\lst{x_{\kappa_0\kappa_1}(u_0),x_{\kappa_1\kappa_2}(u_1),\dots,x_{\kappa_r\kappa_{r+1}}(u_r)}
+=x_{\kappa_0\kappa_{r+1}}(u_0u_1\cdots u_r).
+\]
+\end{lemma}
+% Lean: rnest_path (B0040/Basic/Elementary.lean)
+
+\begin{proof}
+Induction on $r$. For $r=0$ both sides are $x_{\kappa_0\kappa_1}(u_0)$. For the step from $r$ to
+$r+1$, the induction hypothesis applied to $\kappa_1,\dots,\kappa_{r+2}$ and $u_1,\dots,u_{r+1}$
+gives
+$\rn\lst{x_{\kappa_1\kappa_2}(u_1),\dots,x_{\kappa_{r+1}\kappa_{r+2}}(u_{r+1})}
+=x_{\kappa_1\kappa_{r+2}}(u_1\cdots u_{r+1})$. This list is nonempty, so by
+\cref{lem:basic}(g) the left side for $r+1$ is
+$[x_{\kappa_0\kappa_1}(u_0),x_{\kappa_1\kappa_{r+2}}(u_1\cdots u_{r+1})]$, which is
+$x_{\kappa_0\kappa_{r+2}}(u_0u_1\cdots u_{r+1})$ by \cref{lem:elementary}(c), since
+$\kappa_0$, $\kappa_1$ and $\kappa_{r+2}$ are pairwise distinct.
+\end{proof}

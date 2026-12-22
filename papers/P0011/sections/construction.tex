@@ -1,0 +1,301 @@
+This section defines the objects of the construction: the subsets of $\nset p$ with the matrices
+indexed by them and the template rows built from them, the linear system $\Red pPw$ over $\Zm p$
+assigned to a finite presentation $P$ and a word $w$, the rewriting of a linear system into a list of
+constraints with at most three terms, and the presentation of the Baumslag--Solitar group
+$\bs(2,3)$ with the word used in \cref{thm:separating}.
+
+\subsection{Subsets, arrows and triangles}
+
+\begin{definition}\label{def:cube}
+Let $p\in\N$. We write $\Co_p$ for the set of subsets of $\nset p$ and, for $k\in\N$,
+$\ok k=\{i\in\nset p: i<k\}\in\Co_p$. An \emph{arrow} is a pair $e=(e_1,e_2)\in\Co_p\times\Co_p$
+with $|e_2|=|e_1|+1$; no containment $e_1\subseteq e_2$ is required, and $\Arr_p$ is the set of
+arrows. Two pairs $e=(e_1,e_2)$ and $e'=(e'_1,e'_2)$ in $\Co_p\times\Co_p$ \emph{touch} if $e_2=e'_1$
+or $e_1=e'_2$. We write $\CmIdx_p$ for the set of ordered pairs $(e,e')\in\Arr_p\times\Arr_p$ with
+$e\ne e'$ such that $e$ and $e'$ do not touch. A \emph{triangle} is a triple
+$t=(a,b,d)\in\Co_p^3$ with $|b|=|a|+1$, $|d|=|b|+1$ and $b\ne\ok{|a|+1}$, and $\Tri_p$ is the set of
+triangles. For a triangle $t=(a,b,d)$ with $o=\ok{|a|+1}$ we write
+\[
+t^{ao}=(a,o),\qquad t^{ab}=(a,b),\qquad t^{od}=(o,d),\qquad t^{bd}=(b,d);
+\]
+these are arrows by \cref{lem:cube-card}. For $j\in\nset p$ the \emph{path arrow} is
+$\pathArr_j=(\ok j,\ok{j+1})\in\Arr_p$.
+\end{definition}
+% Lean: Co, o, Arr, Touch, CmIdx, Tri, Tri.ao, Tri.ab, Tri.od, Tri.bd (B0040/Statements/Template.lean), pathArr (B0040/Gadget/Template.lean)
+
+\begin{lemma}\label{lem:cube-card}
+Let $p\in\N$. Then $|a|\le p$ for every $a\in\Co_p$, and $|\ok k|=k$ for every $k\le p$. In
+particular, for every triangle $t=(a,b,d)$ one has $|\ok{|a|+1}|=|a|+1$.
+\end{lemma}
+% Lean: card_le_p, card_o, Tri.card_mid (B0040/Statements/Template.lean)
+
+\begin{proof}
+A subset of $\nset p$ has at most $p$ elements, and for $k\le p$ the set $\ok k$ is
+$\{0,1,\dots,k-1\}$, which has $k$ elements. For a triangle $t=(a,b,d)$ we have
+$|a|+1=|b|\le p$, so the second claim applies to $k=|a|+1$.
+\end{proof}
+
+\begin{definition}\label{def:cube-matrices}
+Let $p\in\N$. The following matrices have rows and columns indexed by $\Co_p$ and entries in
+$\Zm p$. For $i\in\nset p$ and $R,S\in\Co_p$,
+\[
+(X_i)_{R,S}=\ind{i\in S\text{ and }R=S\setminus\{i\}},\qquad
+\Theta_{R,S}=\begin{cases}(-1)^{|S|-1}&\text{if }|R|=|S|,\ |S|\ge1\text{ and }0\in S,\\
+0&\text{otherwise,}\end{cases}
+\]
+and $C=1-2\Theta$. For $f\in\{\cn{false},\cn{true}\}$ and $i\in\nset p$ let $M_{\cn{false},i}=X_i$ and
+$M_{\cn{true},i}=CX_iC$.
+\end{definition}
+% Lean: xMat, pMat, cMat, cubeM (B0040/Statements/Template.lean)
+
+\begin{definition}\label{def:cube-lists}
+Let $p\in\N$. The list $\coList_p$ consists of the subsets $S$ of $\nset p$, each once, in increasing order of
+$\sum_{i\in S}2^i$. The list $\arrList_p$ is obtained from the list of
+all pairs $(a,b)$ with $a$ running through
+$\coList_p$ and, for each $a$, $b$ running through $\coList_p$, keeping the pairs with
+$|b|=|a|+1$ and then keeping only the last occurrence of every arrow. Let
+$\eta_p\in\Zm p$ be the residue of the natural number $\lfloor(p+1)/2\rfloor$.
+\end{definition}
+% Lean: coList, arrList, eta (B0040/Statements/Template.lean)
+
+\subsection{The template rows}
+
+\begin{definition}\label{def:template}
+Let $p\in\N$. The set $\TV_p$ of \emph{template variables} consists of the symbols
+\[
+\cn{arr}(e),\ \cn{cm}(e,e'),\ \cn{rr}(t),\ \cn{ss}(t),\ \cn{tt}(t),\ \cn{bk}(f,i,k),\
+\cn{cb}(f,i),\ \cn{fm}(f),\ \cn z
+\]
+for $e\in\Arr_p$, $(e,e')\in\CmIdx_p$, $t\in\Tri_p$, $f\in\{\cn{false},\cn{true}\}$ and
+$i,k\in\nset p$. The set $\TR_p$ of \emph{template rows} consists of the same symbols except
+$\cn{arr}(e)$. Each template row $\rho$ has the following list $\row(\rho)$ of pairs in
+$\TV_p\times\Zm p$, where $M=M_{f,i}$ in the row $\cn{bk}(f,i,k)$:
+\begin{align*}
+\row(\cn{cm}(e,e'))&=\lst{(\cn{arr}(e),1),(\cn{arr}(e'),1),(\cn{cm}(e,e'),-1)},\\
+\row(\cn{rr}(t))&=\lst{(\cn{arr}(t^{ao}),1),(\cn{arr}(t^{ab}),1),(\cn{rr}(t),-1)},\\
+\row(\cn{ss}(t))&=\lst{(\cn{arr}(t^{od}),1),(\cn{arr}(t^{bd}),-1),(\cn{ss}(t),-1)},\\
+\row(\cn{tt}(t))&=\lst{(\cn{rr}(t),1),(\cn{ss}(t),1),(\cn{tt}(t),-1)},\\
+\row(\cn{bk}(f,i,k))&=\lst{(\cn{arr}(e),M_{e_1,e_2})}_{e}\,\lst{(\cn{bk}(f,i,k),-1)},\\
+\row(\cn{cb}(f,i))&=\lst{(\cn{bk}(f,i,0),1),\dots,(\cn{bk}(f,i,p-1),1),(\cn{cb}(f,i),-1)},\\
+\row(\cn{fm}(f))&=\lst{(\cn{cb}(f,0),1),\dots,(\cn{cb}(f,p-1),1),(\cn{fm}(f),-1)},\\
+\row(\cn z)&=\lst{(\cn{fm}(\cn{false}),\eta_p),(\cn{fm}(\cn{true}),-\eta_p),(\cn z,-1)}.
+\end{align*}
+In the row $\cn{bk}(f,i,k)$ the arrows $e$ run through the arrows of the list $\arrList_p$ with
+$|e_1|=k$ and $M_{e_1,e_2}\ne0$, in the order of $\arrList_p$. Template rows have no right-hand side of
+their own; the rows $\cn{tpl}(\iota,\rho)$ built from them in \cref{def:grow} have right-hand side $0$.
+\end{definition}
+% Lean: TV, TR, TR.row (B0040/Statements/Template.lean)
+
+\subsection{The reduction}
+
+Throughout this subsection $P$ is a finite presentation with $n$ generators and $w$ is a word over
+$n$ letters.
+
+\begin{definition}\label{def:prefixes}
+The set of \emph{letters} is $\Letter_P=\nset n\times\{\cn{true},\cn{false}\}$; a letter is a word of
+length one. The list $\relWords_P$ consists of the relators $\cn{rels}_P$ followed by the words
+\[
+\lst{(i,\cn{true}),(i,\cn{false})},\ \lst{(i,\cn{false}),(i,\cn{true})}\qquad(i=0,1,\dots,n-1),
+\]
+in this order. The set $\Pref_P(w)$ of \emph{prefixes} consists of the prefixes of the words of
+$\relWords_P$ and of $w$, including the empty word and the words themselves. We write
+$\NPref_P(w)$ for the set of nonempty prefixes and $\RelIdx_P(w)$ for the set of prefixes that are
+nonempty words of the list $\relWords_P$. For a nonempty word $d$, $\lastl d$ is its last letter; for a word
+$d$, $\dropl d$ is $d$ with the last letter removed if $d$ is nonempty and the empty word if $d$ is
+empty. Finally $\outPref(\cn{true})=w$ and
+$\outPref(\cn{false})$ is the empty word.
+\end{definition}
+% Lean: FinPres.Letter, FinPres.relWords, FinPres.prefixes, FinPres.Pref, FinPres.NPref, FinPres.RelIdx, FinPres.nilPref, FinPres.outPref (B0040/Statements/Reduce.lean)
+
+\begin{lemma}\label{lem:prefixes}
+A word $u$ lies in $\Pref_P(w)$ if and only if it is a prefix of a word of $\relWords_P$ or of $w$.
+The empty word, the word $w$, every letter $l\in\Letter_P$ and every word of $\relWords_P$ lie in
+$\Pref_P(w)$, and $\dropl d\in\Pref_P(w)$ for every $d\in\Pref_P(w)$.
+\end{lemma}
+% Lean: FinPres.mem_prefixes, FinPres.nil_mem_prefixes, FinPres.w_mem_prefixes, FinPres.single_mem_prefixes, FinPres.dropLast_mem_prefixes (B0040/Statements/Reduce.lean), FinPres.rel_mem_prefixes (B0040/Reduction/Soundness.lean)
+
+\begin{proof}
+The first claim is the definition. The empty word is a prefix of every word, and $w$ and every word
+of $\relWords_P$ are prefixes of themselves. A letter $(i,\varepsilon)$ is a prefix of the word
+$\lst{(i,\varepsilon),(i,\bar\varepsilon)}$ of $\relWords_P$, where $\bar\varepsilon$ is the other
+element of $\{\cn{true},\cn{false}\}$. If $d$ is a prefix of a word $u$, then $\dropl d$ is a prefix
+of $d$ and hence of $u$.
+\end{proof}
+
+\begin{definition}\label{def:indices}
+Let $p\in\N$. The set of \emph{lamps} is $\Lamp=\{0,1\}\times\{0,1\}\times\Pref_P(w)$, and
+$\LampPair$ is the set of ordered pairs of distinct lamps. The set of \emph{control indices} is
+$\CtlIdx=\Letter_P\times\nset4\times\nset{p-1}$. The two \emph{sides} are $\cn L$ and $\cn R$. The
+set $\CInst$ of \emph{control instances} consists of the symbols $\cn{left}(l,k)$ with
+$l\in\Letter_P$, $k\in\nset4$, and $\cn{right}(d,k)$ with $d\in\NPref_P(w)$, $k\in\nset4$. The set
+$\Inst$ of \emph{instances} consists of the symbols $\cn{ctl}(\iota)$ with $\iota\in\CInst$ and
+$\cn{out}(\beta)$ with $\beta\in\{\cn{true},\cn{false}\}$.
+\end{definition}
+% Lean: Lamp, LampPair, CtlIdx, Side, CInst, Inst (B0040/Statements/Reduce.lean)
+
+\begin{definition}\label{def:cinst}
+For a control instance $\iota$ the side, the letter, the index, the source and the target are
+\begin{align*}
+&\side\cn{left}(l,k)=\cn L,&&\letter\cn{left}(l,k)=l,&&\idx\cn{left}(l,k)=k,\\
+&\src\cn{left}(l,k)=\lst{},&&\tgt\cn{left}(l,k)=l,\\
+&\side\cn{right}(d,k)=\cn R,&&\letter\cn{right}(d,k)=\lastl d,&&\idx\cn{right}(d,k)=k,\\
+&\src\cn{right}(d,k)=\dropl d,&&\tgt\cn{right}(d,k)=d.
+\end{align*}
+For a side $s$ and $x\in\Pref_P(w)$ let $\vLamp(\cn L,x)=(1,0,x)$ and $\vLamp(\cn R,x)=(0,1,x)$. With
+$s=\side\iota$, $a=\src\iota$ and $b=\tgt\iota$, the fixed lamp $\fixed\iota\in\Lamp$, the incoming
+lamp $\incoming\iota\in\Lamp$ and the sign $\sign\iota\in\Z$ are given by the table
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$\idx\iota$ & $\fixed\iota$ & $\incoming\iota$ & $\sign\iota$\\
+\midrule
+$0$ & $(0,0,a)$ & $\vLamp(s,a)$ & $-1$\\
+$1$ & $\vLamp(s,a)$ & $(0,0,a)$ & $1$\\
+$2$ & $(0,0,b)$ & $\vLamp(s,a)$ & $1$\\
+$3$ & $\vLamp(s,a)$ & $(0,0,b)$ & $-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+and $\sgn\iota=\sign\iota$ if $\side\iota=\cn L$, $\sgn\iota=-\sign\iota$ if $\side\iota=\cn R$.
+\end{definition}
+% Lean: CInst.side, CInst.letter, CInst.idx, CInst.src, CInst.tgt, CInst.vLamp, CInst.fixed, CInst.incoming, CInst.sign, CInst.sgn (B0040/Statements/Reduce.lean)
+
+\begin{definition}\label{def:gvar}
+Let $p\in\N$. The set $\GVar=\GVar_p(P,w)$ of variables of the reduction consists of the symbols
+\[
+\cn{lamp}(x),\ \cn{lc}(x,y),\ \cn{ctl}(s,c),\ \cn{fx}(\iota,i),\ \cn{lr}(c,c'),\ \cn{end}(i'),\
+\cn{out}(\beta),\ \cn{priv}(\iota,v)
+\]
+for $x\in\Lamp$, $(x,y)\in\LampPair$, sides $s$, $c,c'\in\CtlIdx$, $\iota\in\CInst$,
+$i\in\nset{p-1}$, $i'\in\nset p$, $\beta\in\{\cn{true},\cn{false}\}$; in $\cn{priv}(\iota,v)$,
+$\iota\in\Inst$ is an instance and $v\in\TV_p$.
+\end{definition}
+% Lean: GVar (B0040/Statements/Reduce.lean)
+
+\begin{definition}\label{def:letters}
+Let $p\in\N$. For a control instance $\iota$ with $l=\letter\iota$ and $k=\idx\iota$, the letters
+$\letters\iota\colon\nset p\to\GVar$ are given, for $t\in\nset p$, by
+\begin{align*}
+\text{if }\side\iota=\cn L:&\quad\letters\iota(t)=\cn{ctl}(\cn L,(l,k,t))\ \ (t<p-1),
+\qquad\letters\iota(t)=\cn{lamp}(\incoming\iota)\ \ (t=p-1);\\
+\text{if }\side\iota=\cn R:&\quad\letters\iota(0)=\cn{lamp}(\incoming\iota),
+\qquad\letters\iota(t)=\cn{ctl}(\cn R,(l,k,t-1))\ \ (t\ge1).
+\end{align*}
+The letters of an instance $\iota\in\Inst$ are $\letters\iota=\letters{\iota'}$ if
+$\iota=\cn{ctl}(\iota')$, and for $\iota=\cn{out}(\beta)$ the map
+$\letters{\cn{out}(\beta)}\colon\nset p\to\GVar$ is given, for $t\in\nset p$, by
+\[
+\letters{\cn{out}(\beta)}(t)=\begin{cases}\cn{end}(0)&\text{if }t=0,\\
+\cn{lamp}(0,0,\outPref(\beta))&\text{if }t=1,\\
+\cn{end}(t-1)&\text{if }t\ge2.\end{cases}
+\]
+For $p=0$ all these maps are the empty map.
+For an instance $\iota\in\Inst$ the \emph{glueing map} $\glue\iota\colon\TV_p\to\GVar$ is
+\[
+\glue\iota(\cn{arr}(e))=\begin{cases}\letters\iota(|e_1|)&\text{if }e_1=\ok{|e_1|}\text{ and }
+e_2=\ok{|e_2|},\\ \cn{priv}(\iota,\cn{arr}(e))&\text{otherwise,}\end{cases}
+\qquad \glue\iota(v)=\cn{priv}(\iota,v)\ \text{ for the other }v\in\TV_p;
+\]
+here $|e_1|=|e_2|-1<p$ by \cref{lem:cube-card}.
+\end{definition}
+% Lean: CInst.letters, Inst.letters, Inst.θ (B0040/Statements/Reduce.lean)
+
+\begin{definition}\label{def:grow}
+Let $p\in\N$. The set $\GRow=\GRow_p(P,w)$ of rows of the reduction consists of the symbols
+\[
+\cn{lc}(x,y),\ \cn{rel}(r),\ \cn{fx}(\iota,i),\ \cn{lr}(c,c'),\ \cn{tpl}(\iota,\rho),\
+\cn{output}(\iota),\ \cn{readout}
+\]
+for $(x,y)\in\LampPair$, $r\in\RelIdx_P(w)$, $\iota\in\CInst$, $i\in\nset{p-1}$,
+$c,c'\in\CtlIdx$, and for $\cn{tpl}(\iota,\rho)$ and $\cn{output}(\iota)$ an instance
+$\iota\in\Inst$ and $\rho\in\TR_p$. Their lists of pairs in $\GVar\times\Zm p$
+are
+\begin{align*}
+\cn{lc}(x,y)&:\ \lst{(\cn{lamp}(x),1),(\cn{lamp}(y),1),(\cn{lc}(x,y),-1)},\\
+\cn{rel}(r)&:\ \lst{(\cn{lamp}(0,0,r),1),(\cn{lamp}(0,0,\lst{}),-1)},\\
+\cn{fx}(\iota,i)&:\ \lst{(\cn{ctl}(\side\iota,(\letter\iota,\idx\iota,i)),1),
+(\cn{lamp}(\fixed\iota),1),(\cn{fx}(\iota,i),-1)},\\
+\cn{lr}(c,c')&:\ \lst{(\cn{ctl}(\cn L,c),1),(\cn{ctl}(\cn R,c'),1),(\cn{lr}(c,c'),-1)},\\
+\cn{tpl}(\iota,\rho)&:\ \lst{(\glue\iota(v),a):(v,a)\in\row(\rho)},\\
+\cn{output}(\cn{ctl}(\iota))&:\ \lst{(\cn{priv}(\cn{ctl}(\iota),\cn z),1),
+(\cn{lamp}(\fixed\iota),-\sgn\iota)},\\
+\cn{output}(\cn{out}(\beta))&:\ \lst{(\cn{priv}(\cn{out}(\beta),\cn z),1),(\cn{out}(\beta),-1)},\\
+\cn{readout}&:\ \lst{(\cn{out}(\cn{true}),1),(\cn{out}(\cn{false}),-1)},
+\end{align*}
+where $-\sgn\iota\in\Z$ is read in $\Zm p$ and $\lst{(\glue\iota(v),a):(v,a)\in\row(\rho)}$ is
+the list $\row(\rho)$ with every variable $v$ replaced by $\glue\iota(v)$. The right-hand side of
+$\cn{readout}$ is $1$, and the right-hand side of every other row is $0$.
+\end{definition}
+% Lean: GRow, GRow.row, GRow.rhs (B0040/Statements/Reduce.lean)
+
+\begin{definition}\label{def:reduce}
+For $p\in\N$, a finite presentation $P$ and a word $w$ over $n_P$ letters, $\Red pPw$ is the linear
+system $\cn{ofRaw}(\GVar,\GRow,\ell,c)$ over $\Zm p$ of \cref{def:normrow}, where $\ell_\varrho$ is
+the list of the row $\varrho\in\GRow$ in \cref{def:grow} and $c(\varrho)$ its right-hand side.
+\end{definition}
+% Lean: reduce (B0040/Statements/Reduce.lean)
+
+\subsection{Rewriting into constraints with three terms}
+
+Throughout this subsection $S$ is a linear system over $\Zm q$.
+
+\begin{definition}\label{def:expand}
+For a row $r$ of $S$ the \emph{expansion} $\expand_S(r)$ is the list obtained from $\row_S(r)$ by
+replacing every pair $(v,a)$ by $\val a$ copies of $v$; we write
+$\expand_S(r)=\lst{e_{r,0},\dots,e_{r,L_r-1}}$ and $\row_S(r)=\lst{(v_{r,0},a_{r,0}),\dots}$. The set
+$\LVar S$ consists of the symbols
+\[
+\cn{base}(v),\ \cn o,\ \cn{pr}(r,i,i'),\ \cn{sm}(r,i''),\ \cn{ng}(r,i''),\ \cn{sm}'(v,i'''),\
+\cn{ng}'(v,i''')
+\]
+for $v\in V_S$, rows $r$, distinct positions $i,i'\in\nset{|\row_S(r)|}$, $i''\in\nset{L_r}$ and
+$i'''\in\nset q$. For a row $r$, a variable $v$ and $i\in\N$ let
+\[
+\sig ri=\begin{cases}\cn{sm}(r,i-1)&\text{if }0<i\le L_r,\\ \cn o&\text{otherwise,}\end{cases}\qquad
+\sigv vi=\begin{cases}\cn{sm}'(v,i-1)&\text{if }0<i\le q,\\ \cn o&\text{otherwise.}\end{cases}
+\]
+\end{definition}
+% Lean: LinSys.expand, LVar, LinSys.sig, LinSys.sig' (B0040/Statements/Lin.lean)
+
+\begin{definition}\label{def:rowcons}
+Let $m\in\N$. For a row $r$ of $S$ let $c_r\in\Zm m$ be the residue of the natural number
+$\lfloor m/q\rfloor\cdot\val\rhs_S(r)$, where $\lfloor m/0\rfloor=0$. The list $\cn{rowCons}_m(r)$ consists of
+\begin{enumerate}[label=(\roman*)]
+\item the constraints $\ctri{\cn{base}(v_{r,i})}{\cn{base}(v_{r,i'})}{\cn{pr}(r,i,i')}0$ for the
+ordered pairs $(i,i')$ of distinct positions of $\row_S(r)$, in the order of a fixed enumeration of
+the finite set of these pairs;
+\item then, for $i=0,1,\dots,L_r-1$, the two constraints
+$\ctri{\sig ri}{\cn{base}(e_{r,i})}{\cn{ng}(r,i)}0$ and $\ctri{\cn{ng}(r,i)}{\cn{sm}(r,i)}{\cn o}0$;
+\item finally the constraint $\ctri{\sig r{L_r}}{\cn o}{\cn o}{c_r}$.
+\end{enumerate}
+For $v\in V_S$ the list $\cn{varCons}_m(v)$ consists, for $i=0,1,\dots,q-1$, of the two constraints
+$\ctri{\sigv vi}{\cn{base}(v)}{\cn{ng}'(v,i)}0$ and $\ctri{\cn{ng}'(v,i)}{\cn{sm}'(v,i)}{\cn o}0$,
+followed by the constraint $\ctri{\sigv vq}{\cn o}{\cn o}0$.
+\end{definition}
+% Lean: LinSys.rowCons, LinSys.varCons (B0040/Statements/Lin.lean)
+
+\begin{definition}\label{def:linof}
+Let $m\in\N$. The list of constraints $\LinOf mS$ modulo $m$ has the variables $\LVar S$ and the
+constraints
+\[
+\czero{\cn o}\ \text{ followed by }\ \cn{rowCons}_m(r)\ \text{for all rows }r\
+\text{ followed by }\ \cn{varCons}_m(v)\ \text{for all }v\in V_S,
+\]
+where the rows and the variables are taken in the order of fixed enumerations of the finite sets
+$R_S$ and $V_S$. For $m\in\N$, a finite presentation $P$ and a word $w$ over $n_P$ letters,
+\[
+\Lin mPw=\LinOf m{\Red{\minfac m}Pw},
+\]
+where $\minfac m$ is the least prime factor of $m$ for $m\ge2$, $\minfac0=2$ and $\minfac1=1$.
+\end{definition}
+% Lean: linOf, toLin (B0040/Statements/Lin.lean)
+
+\subsection{The Baumslag--Solitar group}
+
+\begin{definition}\label{def:bs}
+The finite presentation $\bs$ has two generators $a=x_0$ and $t=x_1$ and the single relator
+$taat^{-1}a^{-1}a^{-1}a^{-1}$; its group $\Grp(\bs)$ is the Baumslag--Solitar group
+$\bs(2,3)=\langle a,t\mid ta^2t^{-1}=a^3\rangle$. The word $\bsw$ is $tat^{-1}ata^{-1}t^{-1}a^{-1}$;
+by the convention for commutators, $[\bsw]=[tat^{-1},a]$ in $F_2$.
+\end{definition}
+% Lean: bs, bsWord (B0040/Statements/Lin.lean)

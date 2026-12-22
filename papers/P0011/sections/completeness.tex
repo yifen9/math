@@ -1,0 +1,600 @@
+% Completeness
+This section proves the converse of \cref{thm:soundness}. From a homomorphism $\chi$ of $\Grp(P)$ to a
+group $Q$ we build, for every prime $p\ge3$, a solution of $\Red pPw$ in a group of invertible
+matrices over the group ring $(\Zm p)[Q]$ whose element $j$ is a transvection with entry
+$[\chi(\wrd w)]-1$ (\cref{thm:completeness}); this element is nontrivial whenever $\chi(\wrd w)\ne1$. Taking
+for $\chi$ the identity of $\Grp(P)$, respectively a homomorphism to a finite group, gives
+\cref{cor:completeness}: if $\wrd w\ne1$ then $J\ne1$, and if $\wrd w$ survives in a finite quotient
+then so does $J$. Together with \cref{cor:soundness} this gives items (1) and (3) of
+\cref{thm:modp} in \cref{sec:proofs}.
+
+The matrices are indexed by a finite set of coordinates. The letters of every instance are sent to
+elementary matrices along a path of coordinates (\cref{lem:coords}), and the canonical solution
+$\canon$ of the template system (\cref{prop:canon}) is transported to these coordinates by a corner
+homomorphism (\cref{lem:corner}), which sends the elementary matrices of the path arrows $\pathArr_j$ to
+the elementary matrices along the path. Scalars from the group ring are attached to the coordinates
+so that the products of the scalars telescope (\cref{def:assign,lem:letters-outputs}).
+
+\subsection{The group ring}
+
+\begin{lemma}\label{lem:group-ring}
+Let $p\in\N$, let $P$ be a finite presentation with $n$ generators, $Q$ a group and
+$\chi\colon\Grp(P)\to Q$ a homomorphism. Let $K=(\Zm p)[Q]$ be the group ring of $Q$ over $\Zm p$, and
+for $g\in Q$ let $[g]\in K$ be the basis element of $g$; the map $g\mapsto[g]$ is a homomorphism from
+$Q$ to the group of units $K^\times$. For a word $b$ over $n$ letters let
+$T_b=[\chi(\wrd b)]\in K^\times$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\wrd{bb'}=\wrd b\,\wrd{b'}$ and $\wrd{\lst{}}=1$ for all words $b,b'$ over $n$ letters;
+hence $T_{bb'}=T_bT_{b'}$ and $T_{\lst{}}=1$;
+\item $\wrd r=1$ and $T_r=1$ for every word $r$ of the list $\relWords_P$;
+\item $p\cdot u=0$ for every $u\in K$, and $x_{ij}(u)^p=1$ in $\GL_D(K)$ for every finite set $D$,
+all $i,j\in D$ and every $u\in K$;
+\item if $p\ge1$, then $(p-1)\cdot1=-1$ in $K$.
+\end{enumerate}
+\end{lemma}
+% Lean: KQ, ofU, tw, word_append, word_nil, tw_append, tw_nil, word_rel, tw_rel, nsmul_p_KQ, xg_pow_KQ, pmo_smul_one (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+(a) The element $\wrd b$ is the image of the product of the letters of $b$ under the quotient map
+$F_n\to\Grp(P)$ (\cref{def:presentation}). The product of the letters of $bb'$ is the product of
+those of $b$ followed by those of $b'$, and the product of the letters of $\lst{}$ is $1$; the
+quotient map is a homomorphism. The claims on $T$ follow by applying the homomorphisms $\chi$ and
+$g\mapsto[g]$.
+
+(b) By \cref{def:prefixes} a word $r$ of $\relWords_P$ is either a relator of $P$ or one of
+$\lst{(i,\cn{true}),(i,\cn{false})}$, $\lst{(i,\cn{false}),(i,\cn{true})}$ with $i\in\nset n$. In
+the first case $\wrd r=1$ by the definition of $\Grp(P)$. In the second case (a) gives
+$\wrd r=\wrd{x_i}\,\inv{\wrd{x_i}}=1$, respectively $\wrd r=\inv{\wrd{x_i}}\,\wrd{x_i}=1$. Then
+$T_r=[\chi(1)]=[1]=1$.
+
+(c) We have $p\cdot u=(p\cdot1_{\Zm p})u$ and $p\cdot1_{\Zm p}=0$. If $i=j$ then $x_{ij}(u)=1$ by
+convention. If $i\ne j$ then $x_{ij}(u)^p=x_{ij}(p\cdot u)=x_{ij}(0)=1$ by \cref{lem:elementary}.
+
+(d) By (c), $(p-1)\cdot1+1=p\cdot1=0$, so $(p-1)\cdot1=-1$.
+\end{proof}
+
+\subsection{Coordinates and paths}
+
+\begin{lemma}\label{lem:coords}
+Let $p\in\N$, let $P$ be a finite presentation and $w$ a word over $n_P$ letters. Let
+$\Coord=\Coord_p(P,w)$ be the finite set of the symbols
+\[
+\cn r_0,\ \cn r_1,\ \cn c_0,\ \cn c_1,\ \cn s,\ \cn t,\ \cn{ci}(s,l,k,i),\ \cn{ri}_{i'},\
+\cn{pv}(\iota,S)
+\]
+for sides $s$, $l\in\Letter_P$, $k\in\nset4$, $i\in\nset{p-2}$, $i'\in\nset{p-3}$,
+$\iota\in\Inst$ and $S\in\Co_p$ (here $p-2$ and $p-3$ are $0$ if $p\le2$, respectively $p\le3$).
+For $k\in\nset4$ let $\mathrm{si}(k)=0$ if $k$ is even, $\mathrm{si}(k)=1$ if $k$ is odd, and
+$\mathrm{ei}(k)=1-\mathrm{si}(k)$; let
+\[
+\mathrm{st}(\cn L,k)=\cn r_{\mathrm{si}(k)},\quad \mathrm{en}(\cn L,k)=\cn r_{\mathrm{ei}(k)},\quad
+\mathrm{st}(\cn R,k)=\cn c_{\mathrm{ei}(k)},\quad \mathrm{en}(\cn R,k)=\cn c_{\mathrm{si}(k)}.
+\]
+For a side $s$, $l\in\Letter_P$, $k\in\nset4$ and $i\in\N$ let
+\[
+\kappa_{s,l,k}(i)=\begin{cases}\mathrm{st}(s,k)&\text{if }i=0,\\
+\cn{ci}(s,l,k,i-1)&\text{if }1\le i\le p-2,\\ \mathrm{en}(s,k)&\text{otherwise,}\end{cases}
+\qquad
+\upsilon(i)=\begin{cases}\cn c_0&\text{if }i=0,\\ \cn{ri}_{i-1}&\text{if }1\le i\le p-3,\\
+\cn t&\text{otherwise.}\end{cases}
+\]
+For an instance $\iota$ and $j\in\N$ the \emph{path} $\kpath_\iota(j)\in\Coord$ is
+\begin{align*}
+\kpath_{\cn{ctl}(\cn{left}(l,k))}(j)&=\kappa_{\cn L,l,k}(j)\ \text{ if }j<p,&
+\kpath_{\cn{ctl}(\cn{left}(l,k))}(j)&=\cn c_0\ \text{ if }j\ge p,\\
+\kpath_{\cn{ctl}(\cn{right}(d,k))}(0)&=\cn r_0,&
+\kpath_{\cn{ctl}(\cn{right}(d,k))}(j)&=\kappa_{\cn R,\lastl d,k}(j-1)\ \text{ if }j\ge1,\\
+\kpath_{\cn{out}(\beta)}(0)&=\cn s,\quad \kpath_{\cn{out}(\beta)}(1)=\cn r_0,&
+\kpath_{\cn{out}(\beta)}(j)&=\upsilon(j-2)\ \text{ if }j\ge2.
+\end{align*}
+The \emph{level} $\mathrm{lv}_\iota(x)\in\N$ of $x\in\Coord$ is given as follows, where
+$y=(s',l',k',i)$ stands for an arbitrary index of a symbol $\cn{ci}(y)$, independently of the side,
+the letter and the index of the instance, and $\mathrm{lv}_\iota(x)=p+1$ for all pairs
+$(\iota,x)$ not listed:
+\begin{align*}
+\iota=\cn{ctl}(\cn{left}(l,k)):&\quad \mathrm{lv}_\iota(\cn r_i)=0\text{ if }i=\mathrm{si}(k),\
+p-1\text{ otherwise};\quad \mathrm{lv}_\iota(\cn{ci}(y))=i+1;\quad \mathrm{lv}_\iota(\cn c_i)=p;\\
+\iota=\cn{ctl}(\cn{right}(d,k)):&\quad \mathrm{lv}_\iota(\cn r_i)=0;\quad
+\mathrm{lv}_\iota(\cn c_i)=1\text{ if }i=\mathrm{ei}(k),\ p\text{ otherwise};\quad
+\mathrm{lv}_\iota(\cn{ci}(y))=i+2;\\
+\iota=\cn{out}(\beta):&\quad \mathrm{lv}_\iota(\cn s)=0,\ \mathrm{lv}_\iota(\cn r_i)=1,\
+\mathrm{lv}_\iota(\cn c_i)=2,\ \mathrm{lv}_\iota(\cn{ri}_i)=i+3,\ \mathrm{lv}_\iota(\cn t)=p.
+\end{align*}
+The \emph{corner map} $\cmap_\iota\colon\Co_p\to\Coord$ is $\cmap_\iota(S)=\kpath_\iota(|S|)$ if
+$S=\ok{|S|}$, and $\cmap_\iota(S)=\cn{pv}(\iota,S)$ otherwise. Then the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item $\mathrm{si}(k)\ne\mathrm{ei}(k)$ for every $k\in\nset4$.
+\item If $p\ge3$, then $\mathrm{lv}_\iota(\kpath_\iota(j))=j$ for every instance $\iota$ and every
+$j\le p$. Hence, if $p\ge3$, $j,j'\le p$ and $\kpath_\iota(j)=\kpath_\iota(j')$, then $j=j'$.
+\item No $\kappa_{s,l,k}(i)$ is $\cn s$, $\cn t$ or of the form $\cn{pv}(\iota',S)$; no $\upsilon(i)$
+is $\cn s$ or of the form $\cn{pv}(\iota',S)$; no $\kpath_\iota(j)$ is of the form
+$\cn{pv}(\iota',S)$; and $\kpath_{\cn{ctl}(\iota')}(j)\notin\{\cn s,\cn t\}$ for every control
+instance $\iota'$ and every $j$.
+\item If $p\ge3$, then $\cmap_\iota$ is injective for every instance $\iota$. For every $\iota$ and
+$j\le p$, $\cmap_\iota(\ok j)=\kpath_\iota(j)$. If $\cmap_\iota(S)=x$ for some $x\in\Coord$ that is
+not of the form $\cn{pv}(\iota',S')$, then $S=\ok{|S|}$ and $\kpath_\iota(|S|)=x$.
+\item $\kappa_{s,l,k}(0)=\mathrm{st}(s,k)$, and $\kappa_{s,l,k}(i)=\mathrm{en}(s,k)$
+if $p\ge3$ and $i=p-1$. For all $s,l,k$ and $i$, $\kappa_{s,l,k}(i+1)\ne\mathrm{st}(s,k)$,
+and $\kappa_{s,l,k}(i)\ne\mathrm{en}(s,k)$ if $i\le\max(p-2,0)$. For all arguments,
+$\kappa_{\cn L,l,k}(i)\ne\kappa_{\cn R,l',k'}(i')$, $\kappa_{\cn L,l,k}(i)\ne\cn c_j$ and
+$\kappa_{\cn R,l,k}(i)\ne\cn r_j$.
+\item $\upsilon(0)=\cn c_0$; $\upsilon(i)=\cn t$ if $i\ne0$ and $i>p-3$; and $\upsilon(i)=\cn t$ implies
+$\upsilon(i+1)=\cn t$.
+\item For $l\in\Letter_P$, $d\in\NPref_P(w)$ and $k\in\nset4$, the first two components of the lamps
+$\fixed\cn{left}(l,k)$, $\incoming\cn{left}(l,k)$, $\fixed\cn{right}(d,k)$ and
+$\incoming\cn{right}(d,k)$ are $(\mathrm{si}(k),0)$, $(\mathrm{ei}(k),0)$, $(0,\mathrm{si}(k))$ and
+$(0,\mathrm{ei}(k))$, respectively.
+\end{enumerate}
+\end{lemma}
+% Lean: CiIdx, Coord, sIdx, eIdx, sIdx_ne_eIdx, ctlStart, ctlEnd, kap, tau, kpath, lv, lv_kpath, kpath_inj, PvFree, StFree, pvFree_of_stFree, stFree_kap, pvFree_tau, pvFree_kpath, stFree_kpath_ctl, kpath_ne_pv, kpath_ctl_ne_s, kpath_ctl_ne_t, cmap, cmap_injective, cmap_o, cmap_eq_kpath (B0040/Reduction/Coord.lean), kap_zero, kap_last, kap_last', kpath_left_eq_kap, kpath_left_eq_c, kpath_right_eq_r, kpath_right_eq_kap, kpath_out_eq_s, kpath_out_eq_r, kpath_out_eq_tau, tau_zero, tau_ge, kap_L_ne_R, kap_L_ne_c, kap_R_ne_r, kap_succ_ne_start, kap_ne_end, kap_ne_s, kap_ne_t, tau_ne_s, tau_t_succ, left_fixed, left_incoming, right_fixed, right_incoming (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+(a) holds by the definition of $\mathrm{ei}$.
+
+(b) Let $p\ge3$ and $j\le p$; we evaluate $\kpath_\iota(j)$ and its level.
+For $\iota=\cn{ctl}(\cn{left}(l,k))$: if $j=0$, then $\kpath_\iota(0)=\cn r_{\mathrm{si}(k)}$ has
+level $0$; if $1\le j\le p-2$, then $\kpath_\iota(j)=\cn{ci}(\cn L,l,k,j-1)$ has level $j$; if
+$j=p-1$, then $j\ne0$, $j>p-2$, and $\kpath_\iota(j)=\cn r_{\mathrm{ei}(k)}$ has level $p-1$ by (a);
+if $j=p$, then $\kpath_\iota(j)=\cn c_0$ has level $p$.
+For $\iota=\cn{ctl}(\cn{right}(d,k))$: $\kpath_\iota(0)=\cn r_0$ has level $0$;
+$\kpath_\iota(1)=\kappa_{\cn R,\lastl d,k}(0)=\cn c_{\mathrm{ei}(k)}$ has level $1$; for
+$2\le j\le p-1$, $\kpath_\iota(j)=\cn{ci}(\cn R,\lastl d,k,j-2)$ has level $j$; and
+$\kpath_\iota(p)=\kappa_{\cn R,\lastl d,k}(p-1)=\cn c_{\mathrm{si}(k)}$, as $p-1\ne0$ and $p-1>p-2$,
+has level $p$ by (a).
+For $\iota=\cn{out}(\beta)$: $\cn s$, $\cn r_0$ and $\upsilon(0)=\cn c_0$ have levels $0$, $1$, $2$; for
+$3\le j\le p-1$, $\kpath_\iota(j)=\upsilon(j-2)=\cn{ri}_{j-3}$ has level $j$; and
+$\kpath_\iota(p)=\upsilon(p-2)=\cn t$, since $p-2\ne0$ and $p-2>p-3$, has level $p$.
+The second claim follows by applying $\mathrm{lv}_\iota$ to both sides.
+
+(c) Call a coordinate \emph{$\cn{pv}$-free} if it is not of the form $\cn{pv}(\iota',S)$, and
+\emph{$\cn{st}$-free} if moreover it is neither $\cn s$ nor $\cn t$; $\cn{st}$-free coordinates are
+$\cn{pv}$-free. The values of $\kappa_{s,l,k}$ are among $\cn r_i$, $\cn c_i$,
+$\cn{ci}(s,l,k,i)$, so they are $\cn{st}$-free. The values of $\upsilon$ are $\cn c_0$, $\cn{ri}_i$
+and $\cn t$, which are $\cn{pv}$-free and different from $\cn s$. The values of $\kpath_\iota$ are
+values of $\kappa$, $\cn c_0$ and $\cn r_0$ for control instances, hence $\cn{st}$-free, and $\cn s$,
+$\cn r_0$ and values of $\upsilon$ for $\iota=\cn{out}(\beta)$, hence $\cn{pv}$-free.
+
+(d) Let $p\ge3$ and $\cmap_\iota(S)=\cmap_\iota(S')$. If $S=\ok{|S|}$ and $S'=\ok{|S'|}$, then
+$\kpath_\iota(|S|)=\kpath_\iota(|S'|)$ with $|S|,|S'|\le p$ (\cref{lem:cube-card}), so $|S|=|S'|$ by
+(b) and $S=\ok{|S|}=\ok{|S'|}=S'$. If exactly one of the two equalities holds, one side is a value of
+$\kpath_\iota$ and the other is of the form $\cn{pv}(\iota,\cdot)$, which is impossible by (c). If
+neither holds, $\cn{pv}(\iota,S)=\cn{pv}(\iota,S')$ gives $S=S'$. For $j\le p$ we have $|\ok j|=j$
+(\cref{lem:cube-card}), so $\cmap_\iota(\ok j)=\kpath_\iota(j)$. For the last claim, if
+$S\ne\ok{|S|}$ then $\cmap_\iota(S)=\cn{pv}(\iota,S)$, which is not $x$; so $S=\ok{|S|}$ and
+$x=\cmap_\iota(S)=\kpath_\iota(|S|)$.
+
+(e) The first two equalities hold by definition; for the second, $p-1\ne0$ and $p-1>p-2$ when
+$p\ge3$. The value $\kappa_{s,l,k}(i+1)$ is either a symbol $\cn{ci}(\cdot)$ or
+$\mathrm{en}(s,k)$, and $\mathrm{en}(s,k)\ne\mathrm{st}(s,k)$ by (a). For $i\le\max(p-2,0)$
+the value $\kappa_{s,l,k}(i)$ is either $\mathrm{st}(s,k)\ne\mathrm{en}(s,k)$ or a
+symbol $\cn{ci}(\cdot)$. The values of $\kappa_{\cn L,l,k}$ are among $\cn r_0,\cn r_1$ and
+$\cn{ci}(\cn L,\cdot)$, those of $\kappa_{\cn R,l,k}$ among $\cn c_0,\cn c_1$ and
+$\cn{ci}(\cn R,\cdot)$; this gives the three inequalities.
+
+(f) The first two claims hold by definition. If $\upsilon(i)=\cn t$, then $i\ne0$ (as $\upsilon(0)=\cn c_0$)
+and $i>p-3$ (as otherwise $\upsilon(i)=\cn{ri}_{i-1}$), so $i+1\ne0$, $i+1>p-3$ and $\upsilon(i+1)=\cn t$.
+
+(g) For each $k\in\nset4$ this is read off the table of \cref{def:cinst}, with
+$\vLamp(\cn L,x)=(1,0,x)$ and $\vLamp(\cn R,x)=(0,1,x)$.
+\end{proof}
+
+\subsection{The corner homomorphism}
+
+\begin{lemma}\label{lem:corner}
+Let $C_0$ and $D_0$ be finite sets, $A$ a commutative ring, $K$ a ring and $\phi\colon A\to K$ a ring
+homomorphism, applied entrywise to matrices. Let $c\colon C_0\to D_0$ and $\gamma\colon C_0\to K^\times$ be
+maps, and let $\mathcal E\in K^{D_0\times C_0}$ and $\mathcal E'\in K^{C_0\times D_0}$ be the matrices
+\[
+\mathcal E_{x,S}=\gamma_S\,\ind{x=c(S)},\qquad \mathcal E'_{S,y}=\gamma_S^{-1}\,\ind{y=c(S)}.
+\]
+For $g\in A^{C_0\times C_0}$ let $\emb_{c,\gamma}(g)=1+\mathcal E\,\phi(g-1)\,\mathcal E'\in K^{D_0\times D_0}$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item if $c$ is injective, then $\mathcal E'\mathcal E=1$;
+\item $\emb_{c,\gamma}(1)=1$, and if $c$ is injective, then
+$\emb_{c,\gamma}(gh)=\emb_{c,\gamma}(g)\emb_{c,\gamma}(h)$ for all $g,h\in A^{C_0\times C_0}$; hence, for
+injective $c$, $\emb_{c,\gamma}$ restricts to a group homomorphism $\GL_{C_0}(A)\to\GL_{D_0}(K)$, also written
+$\emb_{c,\gamma}$;
+\item for $S,S'\in C_0$ and $b\in K$,
+$\mathcal E\,E_{SS'}(b)\,\mathcal E'=E_{c(S)c(S')}(\gamma_S\,b\,\gamma_{S'}^{-1})$; for $a\in A$,
+$\emb_{c,\gamma}(1+E_{SS'}(a))=1+E_{c(S)c(S')}(\gamma_S\,\phi(a)\,\gamma_{S'}^{-1})$; and if $c$ is
+injective and $S\ne S'$, then
+$\emb_{c,\gamma}(x_{SS'}(a))=x_{c(S)c(S')}(\gamma_S\,\phi(a)\,\gamma_{S'}^{-1})$ in $\GL_{D_0}(K)$;
+\item let $g\in A^{C_0\times C_0}$ and $x\in D_0$; if $g_{S,z}=\ind{S=z}$ for every $S\in C_0$ with
+$c(S)=x$ and every $z\in C_0$, then $\emb_{c,\gamma}(g)_{x,y}=\ind{x=y}$ for every $y\in D_0$; dually,
+for $y\in D_0$, if $g_{z,S}=\ind{z=S}$ for every $S\in C_0$ with $c(S)=y$ and every $z\in C_0$, then
+$\emb_{c,\gamma}(g)_{x,y}=\ind{x=y}$ for every $x\in D_0$;
+\item let $M\in K^{D_0\times D_0}$, $s,t\in D_0$ and $a\in K$; if $M_{t,y}=\ind{t=y}$ for every $y\in D_0$
+and $M_{x,s}=\ind{x=s}$ for every $x\in D_0$, then $M(1+E_{st}(a))=(1+E_{st}(a))M$.
+\end{enumerate}
+\end{lemma}
+% Lean: eMat, fMat, fMat_mul_eMat, embMat, embMat_one, embMat_mul, embHom, embGL, eMat_single_fMat, embMat_xm, embGL_xg, embMat_row, embMat_col, commute_xm_of_unit (B0040/Reduction/Embed.lean)
+
+\begin{proof}
+(a) The $(S,S')$ entry of $\mathcal E'\mathcal E$ is $\sum_{x\in D_0}\mathcal E'_{S,x}\mathcal E_{x,S'}$; only $x=c(S)$ contributes, and the
+entry is $\gamma_S^{-1}\gamma_{S'}\ind{c(S)=c(S')}$. For $S=S'$ this is $1$; for $S\ne S'$ we have
+$c(S)\ne c(S')$ by injectivity, and the entry is $0$.
+
+(b) $\emb_{c,\gamma}(1)=1+\mathcal E\,\phi(0)\,\mathcal E'=1$. Let $c$ be injective and put $B_1=\phi(g-1)$,
+$B_2=\phi(h-1)$. Since $gh-1=(g-1)+(h-1)+(g-1)(h-1)$ and entrywise application of $\phi$ is a ring
+homomorphism of matrix rings, $\phi(gh-1)=B_1+B_2+B_1B_2$. By (a),
+$\mathcal E B_1\mathcal E'\,\mathcal E B_2\mathcal E'=\mathcal E B_1(\mathcal E'\mathcal E)B_2\mathcal E'=\mathcal E\,B_1B_2\,\mathcal E'$, hence
+\begin{align*}
+(1+\mathcal E B_1\mathcal E')(1+\mathcal E B_2\mathcal E')
+&=1+\mathcal E B_1\mathcal E'+\mathcal E B_2\mathcal E'+\mathcal E B_1B_2\mathcal E'\\
+&=1+\mathcal E(B_1+B_2+B_1B_2)\mathcal E'=\emb_{c,\gamma}(gh).
+\end{align*}
+So $\emb_{c,\gamma}$ is a monoid homomorphism of the multiplicative monoids, and it maps units to
+units.
+
+(c) The $(x,y)$ entry of $\mathcal E\,E_{SS'}(b)\,\mathcal E'$ is $\mathcal E_{x,S}\,b\,\mathcal E'_{S',y}=
+\ind{x=c(S)}\ind{y=c(S')}\,\gamma_S\,b\,\gamma_{S'}^{-1}$, which is the $(x,y)$ entry of
+$E_{c(S)c(S')}(\gamma_Sb\gamma_{S'}^{-1})$. Since $(1+E_{SS'}(a))-1=E_{SS'}(a)$ and
+$\phi(E_{SS'}(a))=E_{SS'}(\phi(a))$, the second claim follows. For $S\ne S'$ the matrix of
+$x_{SS'}(a)$ is $1+E_{SS'}(a)$, and for injective $c$ also $c(S)\ne c(S')$, so for every $u\in K$ the matrix
+of $x_{c(S)c(S')}(u)$ is $1+E_{c(S)c(S')}(u)$; this gives the third claim.
+
+(d) Under the first hypothesis, the row $x$ of $\mathcal E\,\phi(g-1)$ is zero: its entry at $z\in C_0$ is
+$\sum_{S}\mathcal E_{x,S}\,\phi(g_{S,z}-\ind{S=z})$, and every term vanishes, either because $x\ne c(S)$ or
+because $g_{S,z}=\ind{S=z}$. Hence the row $x$ of $\emb_{c,\gamma}(g)$ equals the row $x$ of the
+identity. The dual claim follows in the same way from the column $y$ of $\phi(g-1)\,\mathcal E'$, whose entry
+at $S\in C_0$ is $\sum_{T}\phi(g_{S,T}-\ind{S=T})\mathcal E'_{T,y}$ and vanishes term by term.
+
+(e) The $(x,y)$ entry of $M\,E_{st}(a)$ is $M_{x,s}\,a\,\ind{t=y}=\ind{x=s}\ind{t=y}\,a$, so
+$M\,E_{st}(a)=E_{st}(a)$. The $(x,y)$ entry of $E_{st}(a)\,M$ is $\ind{x=s}\,a\,M_{t,y}=
+\ind{x=s}\ind{t=y}\,a$, so $E_{st}(a)\,M=E_{st}(a)$. Hence
+$M(1+E_{st}(a))=M+E_{st}(a)=(1+E_{st}(a))M$.
+\end{proof}
+
+\subsection{The assignment}
+
+\begin{definition}\label{def:assign}
+Let $p\in\N$, $P$ a finite presentation, $w$ a word over $n_P$ letters, $Q$ a group,
+$\chi\colon\Grp(P)\to Q$ a homomorphism, and let $K=(\Zm p)[Q]$ and $T_b$ be as in
+\cref{lem:group-ring}. For a lamp $x=(i,j,b)$ we write $T_x=T_b$; for a letter $l$, $T_l$ is
+$T_b$ for the word $b$ of length one formed by $l$. Matrices are indexed by the set $\Coord$ of
+\cref{lem:coords}, and we use its notation.
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{control coefficients} $\ctlCoef(s,l,k)\in K^\times$ are
+\[
+\begin{array}{c|cccc}
+k&0&1&2&3\\\hline
+\ctlCoef(\cn L,l,k)&-1&1&T_l&-T_l^{-1}\\
+\ctlCoef(\cn R,l,k)&1&-1&-T_l&T_l^{-1}
+\end{array}
+\]
+\item In $\GL_\Coord(K)$ let, for a lamp $x=(i,j,b)$, a side $s$, $c=(l,k,i')\in\CtlIdx$,
+$i''\in\nset p$ and $\beta\in\{\cn{true},\cn{false}\}$,
+\begin{gather*}
+\Lambda(x)=x_{\cn r_i\cn c_j}(T_x),\qquad
+\Xi(s,c)=x_{\kappa(i')\,\kappa(i'+1)}(a)\ \text{ with }\kappa=\kappa_{s,l,k},\
+a=\begin{cases}\ctlCoef(s,l,k)&\text{if }i'=0,\\1&\text{otherwise,}\end{cases}\\
+\Delta(i'')=\begin{cases}x_{\cn s\cn r_0}(1)&\text{if }i''=0,\\
+x_{\upsilon(i''-1)\,\upsilon(i'')}(1)&\text{otherwise,}\end{cases}\qquad
+\Omega(\beta)=x_{\cn s\cn t}(T_{\outPref(\beta)}),\qquad
+j_\chi=x_{\cn s\cn t}(T_w-1).
+\end{gather*}
+\item For an instance $\iota$ and $j\in\N$ let $\gamma_\iota(j)\in K^\times$ be as follows, where
+$\mathrm{inc}=\incoming\iota'$ for $\iota=\cn{ctl}(\iota')$:
+\begin{align*}
+\gamma_{\cn{ctl}(\cn{left}(l,k))}(j)&=\begin{cases}1&\text{if }j=0,\\
+\ctlCoef(\cn L,l,k)^{-1}&\text{if }0<j<p,\\
+T_{\mathrm{inc}}^{-1}\,\ctlCoef(\cn L,l,k)^{-1}&\text{if }j\ne0,\ j\ge p,\end{cases}\\
+\gamma_{\cn{ctl}(\cn{right}(d,k))}(j)&=\begin{cases}1&\text{if }j=0,\\
+T_{\mathrm{inc}}^{-1}&\text{if }j=1,\\
+\ctlCoef(\cn R,\lastl d,k)^{-1}\,T_{\mathrm{inc}}^{-1}&\text{if }j\ge2,\end{cases}\\
+\gamma_{\cn{out}(\beta)}(j)&=\begin{cases}1&\text{if }j\le1,\\
+T_{\outPref(\beta)}^{-1}&\text{if }j\ge2,\end{cases}
+\end{align*}
+and for $S\in\Co_p$ let $g_\iota(S)=\gamma_\iota(|S|)$ if $S=\ok{|S|}$ and $g_\iota(S)=1$ otherwise.
+\item If $p$ is prime and $p\ge3$, then $\cmap_\iota$ is injective (\cref{lem:coords}(d)), and
+$\emb_\iota\colon\GL_{\Co_p}(\Zm p)\to\GL_\Coord(K)$ is the homomorphism
+$\emb_{\cmap_\iota,g_\iota}$ of \cref{lem:corner} for $A=\Zm p$, $\phi(u)=u\cdot1_K$, $C_0=\Co_p$,
+$D_0=\Coord$. The \emph{assignment} $\assign\colon\GVar\to\GL_\Coord(K)$ is
+\begin{gather*}
+\assign(\cn{lamp}(x))=\Lambda(x),\quad \assign(\cn{lc}(x,y))=\Lambda(x)\Lambda(y),\quad
+\assign(\cn{ctl}(s,c))=\Xi(s,c),\\
+\assign(\cn{fx}(\iota,i))=\Xi(\side\iota,(\letter\iota,\idx\iota,i))\,\Lambda(\fixed\iota),\quad
+\assign(\cn{lr}(c,c'))=\Xi(\cn L,c)\,\Xi(\cn R,c'),\\
+\assign(\cn{end}(i))=\Delta(i),\quad \assign(\cn{out}(\beta))=\Omega(\beta),\quad
+\assign(\cn{priv}(\iota,v))=\emb_\iota(\canon(v)),
+\end{gather*}
+with $\canon$ the canonical template solution of \cref{prop:canon}.
+\end{enumerate}
+\end{definition}
+% Lean: ctlCoef, lampV, ctlV, endV, outV, jV, gam, gmap, emb, assign, gam_left_zero, gam_left_mid, gam_left_last, gam_right_zero, gam_right_tw, gam_right_last, gam_out_one, gam_out_tw, endV_zero, endV_pos (B0040/Reduction/Completeness.lean)
+
+\begin{lemma}\label{lem:assign-basic}
+Let $p\in\N$, $P$, $w$, $Q$, $\chi$ and the notation be as in \cref{def:assign}. For every instance
+$\iota$ and $j\le p$ one has $g_\iota(\ok j)=\gamma_\iota(j)$. If $p$ is prime and $p\ge3$, then for
+every instance $\iota$, all $a,b\le p$ with $a\ne b$ and $u\in\Zm p$,
+\[
+\emb_\iota(x_{\ok a\ok b}(u))=x_{\kpath_\iota(a)\,\kpath_\iota(b)}
+\bigl(\gamma_\iota(a)\,u\,\gamma_\iota(b)^{-1}\bigr),
+\]
+and for every $g\in\GL_{\Co_p}(\Zm p)$ the matrix of $\emb_\iota(g)$ is $\emb_{\cmap_\iota,g_\iota}$ of the
+matrix of $g$.
+\end{lemma}
+% Lean: gmap_o, emb_xg_o, coe_emb (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+The identity $g_\iota(\ok j)=\gamma_\iota(j)$ holds because $|\ok j|=j$ for $j\le p$
+(\cref{lem:cube-card}). The displayed identity follows from \cref{lem:corner}(c), since
+$\ok a\ne\ok b$ (\cref{lem:path-model}), $\cmap_\iota(\ok a)=\kpath_\iota(a)$ and
+$\cmap_\iota(\ok b)=\kpath_\iota(b)$ (\cref{lem:coords}(d)), and $g_\iota(\ok a)=\gamma_\iota(a)$,
+$g_\iota(\ok b)=\gamma_\iota(b)$. The last statement is the definition of $\emb_{c,\gamma}$ on
+$\GL_{C_0}(A)$.
+\end{proof}
+
+\begin{lemma}\label{lem:letters-outputs}
+Let $p\in\N$, $P$, $w$, $Q$, $\chi$ and the notation be as in \cref{def:assign}.
+\begin{enumerate}[label=(\alph*)]
+\item For $i,j\in\{0,1\}$ and $v\in K$, $x_{\cn r_i\cn c_j}(v)^{-1}=x_{\cn r_i\cn c_j}(-v)$. For a
+lamp $x=(i,j,b)$ and $s\in\{1,-1\}$, $\Lambda(x)^s=x_{\cn r_i\cn c_j}(s\,T_x)$.
+\item For $l\in\Letter_P$, $d\in\NPref_P(w)$ and $k\in\nset4$, with $\iota=\cn{left}(l,k)$ and
+$\iota'=\cn{right}(d,k)$,
+\[
+\ctlCoef(\cn L,l,k)\,T_{\incoming\iota}=\sgn\iota\cdot T_{\fixed\iota},\qquad
+T_{\incoming\iota'}\,\ctlCoef(\cn R,\lastl d,k)=\sgn\iota'\cdot T_{\fixed\iota'}.
+\]
+\end{enumerate}
+If moreover $p$ is prime and $p\ge3$, then for every instance $\iota$:
+\begin{enumerate}[label=(\alph*),resume]
+\item for every $j\in\nset p$,
+$\assign(\letters\iota(j))=x_{\kpath_\iota(j)\,\kpath_\iota(j+1)}
+\bigl(\gamma_\iota(j)\,\gamma_\iota(j+1)^{-1}\bigr)$;
+\item $\assign(\glue\iota(v))=\emb_\iota(\canon(v))$ for every $v\in\TV_p$;
+\item $\emb_\iota(\canon(\cn z))=x_{\kpath_\iota(0)\,\kpath_\iota(p)}
+\bigl(\gamma_\iota(0)\,\gamma_\iota(p)^{-1}\bigr)$;
+\item if $\iota=\cn{ctl}(\iota')$ with $\iota'\in\CInst$, then
+$\assign(\cn{priv}(\iota,\cn z))=\assign(\cn{lamp}(\fixed\iota'))^{\sgn\iota'}$.
+\end{enumerate}
+\end{lemma}
+% Lean: assign_letters, assign_θ, emb_z, lamp_inv, lampV_zpow, coef_left, coef_right, assign_output (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+(a) Since $\cn r_i\ne\cn c_j$, the first claim is \cref{lem:elementary}(a). For $s=1$ the second claim
+is the definition of $\Lambda(x)$, and for $s=-1$ it is the first claim with $v=T_x$.
+
+(b) Write $T=T_l$ and recall $T_{\lst{}}=1$ (\cref{lem:group-ring}). For $\iota=\cn{left}(l,k)$ we
+have $\src\iota=\lst{}$ and $\tgt\iota=l$, and the table of \cref{def:cinst} gives, for
+$k=0,1,2,3$ in turn, $T_{\incoming\iota}=1,1,1,T$, $T_{\fixed\iota}=1,1,T,1$ and
+$\sgn\iota=\sign\iota=-1,1,1,-1$. The left-hand side is $-1\cdot1$, $1\cdot1$, $T\cdot1$,
+$-T^{-1}T$, and the right-hand side is $-1$, $1$, $T$, $-1$.
+For $\iota'=\cn{right}(d,k)$ write $l=\lastl d$, $a=\dropl d$, $T=T_l$; since $d=a\,l$,
+\cref{lem:group-ring}(a) gives $T_d=T_aT$. The table gives, for $k=0,1,2,3$,
+$T_{\incoming\iota'}=T_a,T_a,T_a,T_d$, $T_{\fixed\iota'}=T_a,T_a,T_d,T_a$ and
+$\sgn\iota'=-\sign\iota'=1,-1,-1,1$. The left-hand side is $T_a\cdot1$, $T_a\cdot(-1)$,
+$T_a\cdot(-T)=-T_d$ and $T_dT^{-1}=T_a$, which is the right-hand side.
+
+(c) We use the evaluations of \cref{lem:coords} and the definition of $\gamma_\iota$.
+Let $\iota=\cn{ctl}(\iota')$ with $\iota'=\cn{left}(l,k)$. If $j<p-1$, then
+$\letters\iota(j)=\cn{ctl}(\cn L,(l,k,j))$, $\kpath_\iota(j)=\kappa_{\cn L,l,k}(j)$ and
+$\kpath_\iota(j+1)=\kappa_{\cn L,l,k}(j+1)$, and $\assign(\letters\iota(j))=
+x_{\kpath_\iota(j)\kpath_\iota(j+1)}(a)$ with $a=\ctlCoef(\cn L,l,k)$ if $j=0$ and $a=1$ otherwise;
+for $j=0$, $\gamma_\iota(0)\gamma_\iota(1)^{-1}=1\cdot\ctlCoef(\cn L,l,k)$, and for $j>0$,
+$\gamma_\iota(j)\gamma_\iota(j+1)^{-1}=\ctlCoef(\cn L,l,k)^{-1}\ctlCoef(\cn L,l,k)=1$. If $j=p-1$,
+then $\letters\iota(j)=\cn{lamp}(\incoming\iota')$, whose first two components are
+$(\mathrm{ei}(k),0)$, so $\assign(\letters\iota(j))=x_{\cn r_{\mathrm{ei}(k)}\cn c_0}(T_{\mathrm{inc}})$;
+here $\kpath_\iota(p-1)=\kappa_{\cn L,l,k}(p-1)=\cn r_{\mathrm{ei}(k)}$, $\kpath_\iota(p)=\cn c_0$ and
+$\gamma_\iota(p-1)\gamma_\iota(p)^{-1}=\ctlCoef(\cn L,l,k)^{-1}\,\ctlCoef(\cn L,l,k)\,T_{\mathrm{inc}}
+=T_{\mathrm{inc}}$.
+Let $\iota=\cn{ctl}(\iota')$ with $\iota'=\cn{right}(d,k)$, and $\kappa=\kappa_{\cn R,\lastl d,k}$. If
+$j=0$, then $\letters\iota(0)=\cn{lamp}(\incoming\iota')$ with first two components $(0,\mathrm{ei}(k))$,
+$\kpath_\iota(0)=\cn r_0$, $\kpath_\iota(1)=\kappa(0)=\cn c_{\mathrm{ei}(k)}$ and
+$\gamma_\iota(0)\gamma_\iota(1)^{-1}=T_{\mathrm{inc}}$. If $j\ge1$, then
+$\letters\iota(j)=\cn{ctl}(\cn R,(\lastl d,k,j-1))$, $\kpath_\iota(j)=\kappa(j-1)$,
+$\kpath_\iota(j+1)=\kappa(j)$, and the coefficient of $\assign(\letters\iota(j))$ is
+$\ctlCoef(\cn R,\lastl d,k)$ if $j=1$ and $1$ otherwise; for $j=1$,
+$\gamma_\iota(1)\gamma_\iota(2)^{-1}=T_{\mathrm{inc}}^{-1}\,T_{\mathrm{inc}}\,
+\ctlCoef(\cn R,\lastl d,k)=\ctlCoef(\cn R,\lastl d,k)$, and for $j\ge2$ the two scalars agree.
+Let $\iota=\cn{out}(\beta)$. If $j=0$, then $\letters\iota(0)=\cn{end}(0)$,
+$\assign(\cn{end}(0))=x_{\cn s\cn r_0}(1)$, $\kpath_\iota(0)=\cn s$, $\kpath_\iota(1)=\cn r_0$ and
+$\gamma_\iota(0)=\gamma_\iota(1)=1$. If $j=1$, then $\letters\iota(1)=\cn{lamp}(0,0,\outPref(\beta))$,
+$\assign(\letters\iota(1))=x_{\cn r_0\cn c_0}(T_{\outPref(\beta)})$, $\kpath_\iota(1)=\cn r_0$,
+$\kpath_\iota(2)=\upsilon(0)=\cn c_0$ and $\gamma_\iota(1)\gamma_\iota(2)^{-1}=T_{\outPref(\beta)}$. If
+$j\ge2$, then $\letters\iota(j)=\cn{end}(j-1)$ with $j-1\ne0$, so
+$\assign(\letters\iota(j))=x_{\upsilon(j-2)\,\upsilon(j-1)}(1)$, while $\kpath_\iota(j)=\upsilon(j-2)$,
+$\kpath_\iota(j+1)=\upsilon(j-1)$ and $\gamma_\iota(j)=\gamma_\iota(j+1)=T_{\outPref(\beta)}^{-1}$.
+
+(d) By \cref{lem:glue}(c), either $v=\cn{arr}(\pathArr_j)$ and $\glue\iota(v)=\letters\iota(j)$ for some
+$j\in\nset p$, or $\glue\iota(v)=\cn{priv}(\iota,v)$. In the second case the claim is the definition
+of $\assign$. In the first case $\canon(v)=x_{\ok j\ok{j+1}}(1)$ (\cref{prop:canon}), and the identity
+of \cref{lem:assign-basic} with $a=j$, $b=j+1$, $u=1$ gives
+$\emb_\iota(\canon(v))=x_{\kpath_\iota(j)\kpath_\iota(j+1)}(\gamma_\iota(j)\gamma_\iota(j+1)^{-1})$,
+which is $\assign(\letters\iota(j))$ by (c).
+
+(e) By \cref{prop:canon}, $\canon(\cn z)=x_{\emptyset,\nset p}(1)$, and $\ok0=\emptyset$,
+$\ok p=\nset p$ (\cref{lem:path-model}). The identity of \cref{lem:assign-basic} with $a=0$, $b=p$, $u=1$
+gives the claim.
+
+(f) By (e) and (a), using $\sgn\iota'\in\{1,-1\}$ (\cref{lem:rows-normal}(c)), both sides are elementary
+matrices, and we compare indices and coefficients. For $\iota'=\cn{left}(l,k)$:
+$\kpath_\iota(0)=\kappa_{\cn L,l,k}(0)=\cn r_{\mathrm{si}(k)}$, $\kpath_\iota(p)=\cn c_0$,
+$\gamma_\iota(0)=1$ and $\gamma_\iota(p)^{-1}=\ctlCoef(\cn L,l,k)\,T_{\incoming\iota'}$, which is
+$\sgn\iota'\cdot T_{\fixed\iota'}$ by (b); and $\fixed\iota'$ has first two components
+$(\mathrm{si}(k),0)$, so
+$\assign(\cn{lamp}(\fixed\iota'))^{\sgn\iota'}=x_{\cn r_{\mathrm{si}(k)}\cn c_0}
+(\sgn\iota'\cdot T_{\fixed\iota'})$. For $\iota'=\cn{right}(d,k)$: $\kpath_\iota(0)=\cn r_0$,
+$\kpath_\iota(p)=\kappa_{\cn R,\lastl d,k}(p-1)=\cn c_{\mathrm{si}(k)}$, $\gamma_\iota(0)=1$ and,
+as $p\ne0,1$, $\gamma_\iota(p)^{-1}=T_{\incoming\iota'}\,\ctlCoef(\cn R,\lastl d,k)$, which is
+$\sgn\iota'\cdot T_{\fixed\iota'}$ by (b); and $\fixed\iota'$ has first two components
+$(0,\mathrm{si}(k))$.
+\end{proof}
+
+\begin{lemma}\label{lem:orders}
+Let $p\in\N$, $P$, $w$, $Q$, $\chi$ and the notation be as in \cref{def:assign}. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\Lambda(x)^p=\Xi(s,c)^p=\Delta(i)^p=\Omega(\beta)^p=j_\chi^p=1$ for all lamps $x$, sides
+$s$, $c\in\CtlIdx$, $i\in\nset p$ and $\beta$; and in every group, if $a\cm b$ and
+$a^p=b^p=1$, then $(ab)^p=1$;
+\item $\Lambda(x)\cm\Lambda(y)$ for all lamps $x,y$;
+\item $\Xi(\side\iota,(\letter\iota,\idx\iota,i))\cm\Lambda(\fixed\iota)$ for every $\iota\in\CInst$
+and $i\in\nset{p-1}$;
+\item $\Xi(\cn L,c)\cm\Xi(\cn R,c')$ for all $c,c'\in\CtlIdx$, and
+$\Omega(\beta)\cm\Omega(\beta')$ for all $\beta,\beta'$;
+\item each of $\Lambda(x)$, $\Xi(s,c)$, $\Omega(\beta)$ and $\Delta(i)$ commutes with $j_\chi$.
+\end{enumerate}
+If moreover $p$ is prime and $p\ge3$, then:
+\begin{enumerate}[label=(\alph*),resume]
+\item $\emb_\iota(g)\cm j_\chi$ for every instance $\iota$ and every $g\in\GL_{\Co_p}(\Zm p)$ whose row
+$\nset p$ and column $\emptyset$ are those of the identity matrix;
+\item $\assign(v)^p=1$ and $\assign(v)\cm j_\chi$ for every $v\in\GVar$.
+\end{enumerate}
+\end{lemma}
+% Lean: lampV_pow, ctlV_pow, endV_pow, outV_pow, jV_pow, lampV_commute, ctl_fixed_commute, ctl_ctl_commute, outV_commute, lampV_comm_jV, ctlV_comm_jV, outV_comm_jV, endV_comm_jV, emb_commute_jV, mul_pow_p, assign_pow, assign_comm_jV (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+All five elements in (a) are of the form $x_{ij}(u)$, so their $p$-th powers are $1$ by
+\cref{lem:group-ring}(c). If $a\cm b$, then $(ab)^p=a^pb^p=1$.
+
+For (b) to (e) we use the criterion of \cref{lem:elementary}(b): $x_{ij}(u)\cm x_{kl}(v)$ whenever
+$j\ne k$ and $l\ne i$ (if $i=j$ or $k=l$ a factor is $1$). (b) $\Lambda(x)=x_{\cn r_i\cn c_j}(\cdot)$
+and $\Lambda(y)=x_{\cn r_{i'}\cn c_{j'}}(\cdot)$, and $\cn c_j\ne\cn r_{i'}$, $\cn c_{j'}\ne\cn r_i$.
+
+(c) Let $\iota=\cn{left}(l,k)$, $\kappa=\kappa_{\cn L,l,k}$. Then
+$\Xi(\cn L,(l,k,i))=x_{\kappa(i)\kappa(i+1)}(\cdot)$ and, by \cref{lem:coords}(g),
+$\Lambda(\fixed\iota)=x_{\cn r_{\mathrm{si}(k)}\cn c_0}(\cdot)$; by \cref{lem:coords}(e),
+$\kappa(i+1)\ne\mathrm{st}(\cn L,k)=\cn r_{\mathrm{si}(k)}$ and $\cn c_0\ne\kappa(i)$. Let
+$\iota=\cn{right}(d,k)$, $\kappa=\kappa_{\cn R,\lastl d,k}$. Then
+$\Lambda(\fixed\iota)=x_{\cn r_0\cn c_{\mathrm{si}(k)}}(\cdot)$, $\kappa(i+1)\ne\cn r_0$, and, as
+$i\le p-2$, $\cn c_{\mathrm{si}(k)}=\mathrm{en}(\cn R,k)\ne\kappa(i)$ (\cref{lem:coords}(e)).
+
+(d) For $c=(l,k,i)$ and $c'=(l',k',i')$, the indices of $\Xi(\cn L,c)$ are values of
+$\kappa_{\cn L,l,k}$ and those of $\Xi(\cn R,c')$ are values of $\kappa_{\cn R,l',k'}$; these are
+always different (\cref{lem:coords}(e)). The elements $\Omega(\beta)$, $\Omega(\beta')$ are
+$x_{\cn s\cn t}(\cdot)$, and $\cn t\ne\cn s$.
+
+(e) $j_\chi=x_{\cn s\cn t}(\cdot)$. For $\Lambda(x)=x_{\cn r_i\cn c_j}(\cdot)$: $\cn c_j\ne\cn s$ and
+$\cn t\ne\cn r_i$. For $\Xi(s,c)=x_{\kappa(i)\kappa(i+1)}(\cdot)$: $\kappa(i+1)\ne\cn s$ and
+$\cn t\ne\kappa(i)$ (\cref{lem:coords}(c)). For $\Omega(\beta)$: $\cn t\ne\cn s$. For
+$\Delta(0)=x_{\cn s\cn r_0}(1)$: $\cn r_0\ne\cn s$ and $\cn t\ne\cn s$. For $i\ne0$,
+$\Delta(i)=x_{\upsilon(i-1)\upsilon(i)}(1)$: if $\upsilon(i-1)=\cn t$, then $\upsilon(i)=\cn t$ by
+\cref{lem:coords}(f), so $\Delta(i)=x_{\cn t\cn t}(1)=1$; otherwise $\upsilon(i)\ne\cn s$
+(\cref{lem:coords}(c)) and $\cn t\ne\upsilon(i-1)$.
+
+(f) Let $M$ be the matrix of $\emb_\iota(g)$, which is $\emb_{\cmap_\iota,g_\iota}$ of the matrix of
+$g$ (\cref{lem:assign-basic}). We check the hypotheses of \cref{lem:corner}(d) for the row $\cn t$. Let
+$\cmap_\iota(S)=\cn t$. As $\cn t$ is not of the form $\cn{pv}(\cdot)$, \cref{lem:coords}(d) gives
+$S=\ok{|S|}$ and $\kpath_\iota(|S|)=\cn t$. By \cref{lem:coords}(c), $\iota$ is not of the form
+$\cn{ctl}(\iota')$, so $\iota=\cn{out}(\beta)$, and by \cref{lem:coords}(b),
+$|S|=\mathrm{lv}_\iota(\kpath_\iota(|S|))=\mathrm{lv}_\iota(\cn t)=p$, as $|S|\le p$
+(\cref{lem:cube-card}). So $S=\ok p=\nset p$ (\cref{lem:path-model}), whose row in $g$ is that of the
+identity by hypothesis. Hence the row $\cn t$ of $M$ is that of the identity. In the same way, if
+$\cmap_\iota(S)=\cn s$, then $\iota=\cn{out}(\beta)$ and $|S|=\mathrm{lv}_\iota(\cn s)=0$, so
+$S=\ok0=\emptyset$, and the dual part of \cref{lem:corner}(d) shows that the column $\cn s$ of $M$ is
+that of the identity. Since $\cn s\ne\cn t$, the matrix of $j_\chi$ is $1+E_{\cn s\cn t}(T_w-1)$, and
+\cref{lem:corner}(e) gives $M(1+E_{\cn s\cn t}(T_w-1))=(1+E_{\cn s\cn t}(T_w-1))M$.
+
+(g) For the variables $\cn{lamp}$, $\cn{ctl}$, $\cn{end}$, $\cn{out}$ this is (a) and (e). For
+$\cn{lc}(x,y)$, $\cn{fx}(\iota,i)$ and $\cn{lr}(c,c')$ the value is a product of two commuting
+elements (by (b), (c), (d)) whose $p$-th powers are $1$ and which commute with $j_\chi$; so the
+$p$-th power of the product is $1$ by (a), and the product commutes with $j_\chi$. For
+$\cn{priv}(\iota,v)$, $\assign(\cn{priv}(\iota,v))^p=\emb_\iota(\canon(v)^p)=\emb_\iota(1)=1$, since
+$\canon(v)^p=1$ (\cref{prop:canon}(f)); and the row $\nset p$ and the column $\emptyset$ of
+$\canon(v)$ are those of the identity (\cref{prop:canon}(g)), so (f) applies.
+\end{proof}
+
+\subsection{The solution and its consequences}
+
+\begin{theorem}\label{thm:completeness}
+Let $p$ be a prime with $p\ge3$, let $P$ be a finite presentation, $w$ a word over $n_P$ letters,
+$Q$ a group and $\chi\colon\Grp(P)\to Q$ a homomorphism. With the notation of \cref{def:assign},
+$(\assign,j_\chi)$ is a solution of $\Red pPw$ in $\GL_\Coord((\Zm p)[Q])$.
+\end{theorem}
+% Lean: row2, row2s, isSol_of_rows, assign_rows, assign_isSol (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+We first reduce the claim to the rows of \cref{def:grow}. Let $G$ be a group, $X\colon\GVar\to G$
+and $j\in G$ with $X(v)^p=1$, $j^p=1$ and $X(v)\cm j$ for every $v$, and suppose that for every
+$\varrho\in\GRow$ the values $X(u)$ of the variables $u$ of the list $\ell_\varrho$ of $\varrho$
+pairwise commute and $\prod_{(u,a)\in\ell_\varrho}X(u)^{\val a}=j^{\val c(\varrho)}$, where
+$c(\varrho)$ is the right-hand side of $\varrho$. Since $\row(\varrho)=\ell_\varrho$ and
+$\rhs(\varrho)=c(\varrho)$ in $\Red pPw$ (\cref{lem:rows-normal}(e),(f)), $(X,j)$ is a solution of
+$\Red pPw$ (\cref{def:solution}). For $X=\assign$ and $j=j_\chi$ the conditions on powers and on commuting with $j$ hold by
+\cref{lem:orders}(a), (g). It remains to check the rows; all right-hand sides are $0$ except that of
+$\cn{readout}$, so the required product is $j_\chi^0=1$ except for $\cn{readout}$.
+
+We use three observations on a map $\vartheta$ from a set into a group. First, if $\vartheta(x)\cm \vartheta(y)$,
+$\vartheta(x)^p=\vartheta(y)^p=1$ and $\vartheta(z)=\vartheta(x)\vartheta(y)$, then $\vartheta(x),\vartheta(y),\vartheta(z)$ pairwise commute and
+$\vartheta(x)^{\val1}\vartheta(y)^{\val1}\vartheta(z)^{\val(-1)}=1$, since $\val1=1$, $\val(-1)=p-1$ and $\vartheta(z)^p=1$
+(\cref{lem:orders}(a)), so $\vartheta(z)^{p-1}=\vartheta(z)^{-1}$; here $\vartheta(z)=\vartheta(x)\vartheta(y)$ commutes with $\vartheta(x)$ and with $\vartheta(y)$. Second, if $\vartheta(x)=\vartheta(y)$ and $\vartheta(y)^p=1$, then
+$\vartheta(x)\cm \vartheta(y)$ and $\vartheta(x)^{\val1}\vartheta(y)^{\val(-1)}=\vartheta(y)^p=1$. Third, if $s\in\{1,-1\}$, $\vartheta(x)=\vartheta(y)^s$
+and $\vartheta(y)^p=1$, then $\vartheta(x)$ and $\vartheta(y)$ commute, being powers of $\vartheta(y)$, and
+$\vartheta(x)^{\val1}\vartheta(y)^{\val(-s)}=1$: for $s=1$ the product is $\vartheta(y)\,\vartheta(y)^{p-1}=1$, and for $s=-1$ it is
+$\vartheta(y)^{-1}\vartheta(y)=1$.
+
+The rows $\cn{lc}(x,y)$, $\cn{fx}(\iota,i)$ and $\cn{lr}(c,c')$ have lists
+$\lst{(u_1,1),(u_2,1),(u_3,-1)}$ where $\assign(u_3)=\assign(u_1)\assign(u_2)$ by \cref{def:assign},
+and $\assign(u_1)\cm\assign(u_2)$ by \cref{lem:orders}(b), (c), (d). The first observation applies.
+
+For the row $\cn{rel}(r)$: since $r\in\relWords_P$, $T_r=1=T_{\lst{}}$ (\cref{lem:group-ring}(b)), so
+$\assign(\cn{lamp}(0,0,r))=x_{\cn r_0\cn c_0}(1)=\assign(\cn{lamp}(0,0,\lst{}))$, and the second
+observation applies.
+
+The row $\cn{tpl}(\iota,\rho)$ has the list $\lst{(\glue\iota(v),a):(v,a)\in\row(\rho)}$, and
+$\assign(\glue\iota(v))=\emb_\iota(\canon(v))$ by \cref{lem:letters-outputs}(d). By
+\cref{prop:canon}(f), the elements $\canon(v)$ for $(v,a)\in\row(\rho)$ pairwise commute and
+$\prod_{(v,a)\in\row(\rho)}\canon(v)^{\val a}=1$. Applying the homomorphism $\emb_\iota$, the values
+pairwise commute and
+\[
+\prod_{(v,a)\in\row(\rho)}\assign(\glue\iota(v))^{\val a}
+=\emb_\iota\Bigl(\prod_{(v,a)\in\row(\rho)}\canon(v)^{\val a}\Bigr)=\emb_\iota(1)=1.
+\]
+
+The row $\cn{output}(\cn{ctl}(\iota))$ has the list
+$\lst{(\cn{priv}(\cn{ctl}(\iota),\cn z),1),(\cn{lamp}(\fixed\iota),-\sgn\iota)}$. By
+\cref{lem:letters-outputs}(f), $\assign(\cn{priv}(\cn{ctl}(\iota),\cn z))=
+\assign(\cn{lamp}(\fixed\iota))^{\sgn\iota}$ with $\sgn\iota\in\{1,-1\}$, and the third observation
+applies with $s=\sgn\iota$.
+
+For the row $\cn{output}(\cn{out}(\beta))$, let $\iota=\cn{out}(\beta)$. By
+\cref{lem:letters-outputs}(e), $\assign(\cn{priv}(\iota,\cn z))=
+x_{\kpath_\iota(0)\kpath_\iota(p)}(\gamma_\iota(0)\gamma_\iota(p)^{-1})$. Here $\kpath_\iota(0)=\cn s$,
+$\kpath_\iota(p)=\upsilon(p-2)=\cn t$ because $p-2\ne0$ and $p-2>p-3$ (\cref{lem:coords}(f)),
+$\gamma_\iota(0)=1$ and $\gamma_\iota(p)^{-1}=T_{\outPref(\beta)}$ as $p>1$. So
+$\assign(\cn{priv}(\iota,\cn z))=x_{\cn s\cn t}(T_{\outPref(\beta)})=\assign(\cn{out}(\beta))$, and
+the second observation applies.
+
+The row $\cn{readout}$ has the list $\lst{(\cn{out}(\cn{true}),1),(\cn{out}(\cn{false}),-1)}$ with
+right-hand side $1$. The two values commute by \cref{lem:orders}(d). Since
+$\outPref(\cn{true})=w$, $\outPref(\cn{false})=\lst{}$, $T_{\lst{}}=1$, $\val1=1$, $\val(-1)=p-1$ and
+$\cn s\ne\cn t$, \cref{lem:elementary}(a) and \cref{lem:group-ring}(d) give
+\[
+\Omega(\cn{true})^{\val1}\,\Omega(\cn{false})^{\val(-1)}
+=x_{\cn s\cn t}(T_w)\,x_{\cn s\cn t}\bigl((p-1)\cdot1\bigr)
+=x_{\cn s\cn t}(T_w-1)=j_\chi=j_\chi^{\val1}.
+\]
+All rows are checked, and $(\assign,j_\chi)$ is a solution.
+\end{proof}
+
+\begin{corollary}\label{cor:completeness}
+Let $p$ be a prime, $P$ a finite presentation and $w$ a word over $n_P$ letters.
+\begin{enumerate}[label=(\alph*)]
+\item If $Q$ is a group and $\chi\colon\Grp(P)\to Q$ a homomorphism with $\chi(\wrd w)\ne1$, then
+$j_\chi\ne1$.
+\item If $F$ is a finite group, then the group ring $(\Zm p)[F]$ is finite.
+\item If $p\ge3$ and $\wrd w\ne1$, then $J\ne1$ in $\SG{\Red pPw}$.
+\item If $p\ge3$ and $\wrd w$ survives in a finite quotient, then $J$ survives in a finite
+quotient of $\SG{\Red pPw}$.
+\end{enumerate}
+\end{corollary}
+% Lean: jV_ne_one, finite_KQ, J_ne_one_of_word, survivesFin_J_of_word (B0040/Reduction/Completeness.lean)
+
+\begin{proof}
+(a) Since $\cn s\ne\cn t$, the $(\cn s,\cn t)$ entry of the matrix of $j_\chi=x_{\cn s\cn t}(T_w-1)$ is
+$T_w-1$. If $j_\chi=1$, this entry is $0$, so $[\chi(\wrd w)]=T_w=1=[1]$ in $(\Zm p)[Q]$. As $p$ is prime,
+$\Zm p$ is not the zero ring, and the map $g\mapsto[g]$ is injective; hence $\chi(\wrd w)=1$.
+
+(b) An element of $(\Zm p)[F]$ is determined by its coefficient function $F\to\Zm p$, and there are
+finitely many such functions.
+
+(c) Apply \cref{thm:completeness} to $Q=\Grp(P)$ and the identity $\chi$. Then $(\assign,j_\chi)$ is a
+solution of $\Red pPw$ in a group, and $j_\chi\ne1$ by (a). By \cref{lem:universal}(d), $J\ne1$.
+
+(d) Let $\varphi\colon\Grp(P)\to F$ be a homomorphism to a finite group with $\varphi(\wrd w)\ne1$.
+By (b), $(\Zm p)[F]$ is finite; since $\Coord$ is finite, there are finitely many matrices in
+$((\Zm p)[F])^{\Coord\times\Coord}$, and $\GL_\Coord((\Zm p)[F])$ is finite, an element being
+determined by its matrix. By \cref{thm:completeness} for $Q=F$ and $\chi=\varphi$, $(\assign,j_\varphi)$
+is a solution of $\Red pPw$ in this finite group, and $j_\varphi\ne1$ by (a). By
+\cref{lem:universal}(e), $J$ survives in a finite quotient.
+\end{proof}

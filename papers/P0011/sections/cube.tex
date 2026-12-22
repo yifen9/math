@@ -1,0 +1,353 @@
+% The cube identity
+This section proves an identity between matrices indexed by $\Co_p$ over $\Zm p$: for a prime
+$p\ge3$, the product $\sX^{(p+1)/2}\sY^{(p-1)/2}$ of powers of the products
+$\sX=\prod_i(1+X_i)$ and $\sY=\prod_i(1+CX_iC)$ is the transvection $1+E_{\emptyset,\nset p}(1)$
+(\cref{prop:top}). It rests on two facts modulo $p$: $\sX-E_{\emptyset,\nset p}(1)$ is the truncated
+exponential of $\nabla=\sum_iX_i$ (\cref{lem:zeta}), and $\Theta$ is an idempotent commuting with $\nabla$
+(\cref{lem:pmat}), so that $C=1-2\Theta$ fixes $\sX-E_{\emptyset,\nset p}(1)$ and negates
+$E_{\emptyset,\nset p}(1)$ (\cref{lem:cmat,lem:sigma}). We also show that every factor $1+M_{f,i}$
+splits, layer by layer, into a product of commuting matrices $1+E_{e_1e_2}(u)$ along arrows
+(\cref{lem:layer-factor,lem:cube-ops}); these are the rows $\cn{bk}(f,i,k)$ and $\cn{cb}(f,i)$ of
+the template system. \Cref{sec:template} combines these facts with \cref{cor:transfer}.
+
+Throughout, $p\in\N$, matrices have rows and columns indexed by $\Co_p$ and entries in $\Zm p$, and
+$X_i$, $\Theta$, $C$, $M_{f,i}$ are the matrices of \cref{def:cube-matrices}. For $a,b\in\Co_p$ and
+$u\in\Zm p$, $E_{ab}(u)$ is the matrix with entry $u$ at $(a,b)$ and $0$ elsewhere; for natural
+numbers and integers occurring as entries we mean their residues in $\Zm p$. In this section
+\[
+\nabla=\sum_{i\in\nset p}X_i,\qquad T=E_{\emptyset,\nset p}(1),\qquad
+\sigma_\ell=\prod_{i\in\ell}(1+X_i)
+\]
+for a list $\ell$ of elements of $\nset p$, $\sX=\sigma_{\lst{0,1,\dots,p-1}}$ and
+$\sY=\prod_{i=0}^{p-1}(1+M_{\cn{true},i})$, products taken in the order of the list. Every
+hypothesis on $p$ is stated where it is used.
+
+\subsection{Counting matrices}
+
+\begin{lemma}\label{lem:xmat}
+Let $p\in\N$, $R,S\in\Co_p$, and let $A$, $M$ be matrices.
+\begin{enumerate}[label=(\alph*)]
+\item Let $i,j\in\nset p$. Then $(X_i)_{R,S}=\ind{i\in S\text{ and }R=S\setminus\{i\}}$ and
+$(X_iX_j)_{R,S}=\ind{j\in S,\ i\in S\setminus\{j\}\text{ and }R=(S\setminus\{j\})\setminus\{i\}}$.
+Moreover $X_iX_j=X_jX_i$ and $X_i^2=0$.
+\item Let $i\in\nset p$. Then $((1+X_i)M)_{R,S}=M_{R,S}+\ind{i\notin R}\,M_{R\cup\{i\},S}$, where the second term is $0$ if
+$i\in R$. Moreover $(AX_i)_{R,S}=A_{R,S\setminus\{i\}}$ if $i\in S$ and $(AX_i)_{R,S}=0$ if
+$i\notin S$; and $(X_iA)_{R,S}=A_{R\cup\{i\},S}$ if $i\notin R$ and $(X_iA)_{R,S}=0$ if $i\in R$.
+\item If the list $\ell$ has no repetitions, then
+$(\sigma_\ell)_{R,S}=\ind{R\subseteq S\text{ and }S\setminus R\subseteq\{i:i\in\ell\}}$.
+\item For $k\in\N$, $(\nabla^k)_{R,S}=k!$ if $R\subseteq S$ and $|S\setminus R|=k$, and $(\nabla^k)_{R,S}=0$
+otherwise.
+\end{enumerate}
+\end{lemma}
+% Lean: xMat_apply, xMat_mul_apply, xMat_commute, xMat_sq, one_add_xMat_mul_apply, sigL, sigL_apply, nMat (B0040/Gadget/Cube.lean), mul_xMat_apply, xMat_mul_apply', nMat_pow_apply (B0040/Gadget/CubeCount.lean)
+
+\begin{proof}
+(a) The first formula is \cref{def:cube-matrices}. In $(X_iX_j)_{R,S}=\sum_U(X_i)_{R,U}(X_j)_{U,S}$
+only $U=S\setminus\{j\}$ can give a nonzero term, and only if $j\in S$; so the entry is
+$\ind{j\in S}(X_i)_{R,S\setminus\{j\}}$, which is the stated value. If $i=j$, the matrices commute
+trivially. If $i\ne j$, then $(S\setminus\{j\})\setminus\{i\}=(S\setminus\{i\})\setminus\{j\}$, and
+$j\in S$, $i\in S\setminus\{j\}$ holds if and only if $i\in S$, $j\in S\setminus\{i\}$; so the
+entries of $X_iX_j$ and $X_jX_i$ agree. Finally $i\in S\setminus\{i\}$ never holds, so $X_i^2=0$.
+
+(b) $((1+X_i)M)_{R,S}=M_{R,S}+\sum_U(X_i)_{R,U}M_{U,S}$. By the entry formula of (a), the
+summand for $U$ can contribute only when $i\in U$ and $R=U\setminus\{i\}$, and then
+$(X_i)_{R,U}=1$. If $i\in R$, no $U$ satisfies this, so the sum is $0$; if $i\notin R$, the unique
+such index is $U=R\cup\{i\}$, and the sum is $M_{R\cup\{i\},S}$. This gives the first formula and,
+subtracting $M_{R,S}$, the formula for $X_iA$. For $AX_i$: $(AX_i)_{R,S}=\sum_UA_{R,U}(X_i)_{U,S}$,
+and the summand for $U$ can contribute only when $i\in S$ and $U=S\setminus\{i\}$, with
+$(X_i)_{U,S}=1$; so the sum is $A_{R,S\setminus\{i\}}$ if $i\in S$ and $0$ otherwise.
+
+(c) Induction on $\ell$. For $\ell=\lst{}$, $\sigma_\ell=1$, and $R=S$ holds if and only if
+$R\subseteq S$ and $S\setminus R=\emptyset$. Let $\ell=i\ell'$, where $i\notin\ell'$ and $\ell'$ has
+no repetitions, and let $L'$ be the set of elements of $\ell'$. By (b) and the induction hypothesis,
+\[
+(\sigma_\ell)_{R,S}=\ind{R\subseteq S,\ S\setminus R\subseteq L'}
++\ind{i\notin R}\ind{R\cup\{i\}\subseteq S,\ S\setminus(R\cup\{i\})\subseteq L'}.
+\]
+We compare with $\ind{R\subseteq S,\ S\setminus R\subseteq L'\cup\{i\}}$ in four cases.
+\begin{itemize}
+\item $i\in S$, $i\in R$: the second term is $0$, and since $i\notin S\setminus R$,
+$S\setminus R\subseteq L'\cup\{i\}$ if and only if $S\setminus R\subseteq L'$.
+\item $i\in S$, $i\notin R$: the first term is $0$ because $i\in S\setminus R$ and $i\notin L'$; and
+$R\cup\{i\}\subseteq S$, $S\setminus(R\cup\{i\})\subseteq L'$ holds if and only if $R\subseteq S$,
+$S\setminus R\subseteq L'\cup\{i\}$.
+\item $i\notin S$, $i\in R$: then $R\not\subseteq S$, and both sides are $0$.
+\item $i\notin S$, $i\notin R$: the second term is $0$ because $R\cup\{i\}\not\subseteq S$, and
+$S\setminus R\subseteq L'\cup\{i\}$ if and only if $S\setminus R\subseteq L'$, as $i\notin S$.
+\end{itemize}
+
+(d) Induction on $k$. For $k=0$, $\nabla^0=1$, $0!=1$, and $R=S$ holds if and only if $R\subseteq S$ and
+$|S\setminus R|=0$. For $k+1$, $\nabla^{k+1}=\nabla^k\nabla=\sum_i\nabla^kX_i$, and by (b) and the induction
+hypothesis the $i$-th term at $(R,S)$ is $\ind{i\in S}(\nabla^k)_{R,S\setminus\{i\}}$.
+Suppose $R\subseteq S$ and $|S\setminus R|=k+1$. If $i\notin S$ the term is $0$; if $i\in R$, then
+$R\not\subseteq S\setminus\{i\}$ and the term is $0$; if $i\in S\setminus R$, then
+$R\subseteq S\setminus\{i\}$ and $|(S\setminus\{i\})\setminus R|=k$, so the term is $k!$. The sum is
+$|S\setminus R|\cdot k!=(k+1)!$. Otherwise every term is $0$: if $i\in S$, $R\subseteq S\setminus\{i\}$
+and $|(S\setminus\{i\})\setminus R|=k$, then $i\in S\setminus R$, $R\subseteq S$ and
+$|S\setminus R|=k+1$.
+\end{proof}
+
+\begin{lemma}\label{lem:zeta}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p\in\N$ and $R,S\in\Co_p$. Then $(\sX)_{R,S}=\ind{R\subseteq S}$ and
+$T_{R,S}=\ind{R=\emptyset\text{ and }S=\nset p}$. Moreover $|S\setminus R|=p$ if and only if
+$R=\emptyset$ and $S=\nset p$.
+\item Let $p$ be prime. Then
+\[
+\sX-T=\sum_{j=0}^{p-1}(j!)^{-1}\nabla^j.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: sigX, tMat, sigX_apply, tMat_apply, card_sdiff_eq_p, sigX_sub_tMat (B0040/Gadget/CubeCount.lean)
+
+\begin{proof}
+(a) The list $\lst{0,\dots,p-1}$ has no repetitions and its set of elements is $\nset p$, which
+contains $S\setminus R$; so the first formula is \cref{lem:xmat}(c). The second is the definition of
+$T$. If $|S\setminus R|=p$, then $S\setminus R=\nset p$, so every element of $\nset p$ lies in $S$
+and not in $R$; that is, $R=\emptyset$ and $S=\nset p$. The converse is clear.
+
+(b) For $j<p$, $p$ does not divide $j!$ because $p$ is prime, so $j!$ is invertible in $\Zm p$. By
+\cref{lem:xmat}(d) the $(R,S)$ entry of the right side is
+$\sum_{j<p}\ind{R\subseteq S\text{ and }|S\setminus R|=j}$. If $R\not\subseteq S$, this is $0$, and so
+is the left side, since $R=\emptyset$ would give $R\subseteq S$. If $R\subseteq S$, the right side is
+$\ind{|S\setminus R|<p}$ and the left side is $1-\ind{R=\emptyset,\ S=\nset p}$. Since
+$|S\setminus R|\le p$, with equality if and only if $R=\emptyset$ and $S=\nset p$ by (a), the two
+agree.
+\end{proof}
+
+\begin{lemma}\label{lem:pmat}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p$ be prime and $k\in\N$ with $k\le p-1$. Then $\binom{p-1}k=(-1)^k$ in $\Zm p$.
+\item Let $p\in\N$, $z\in\nset p$ and $j\ge1$. Then the number of $U\in\Co_p$ with $|U|=j$ and
+$z\in U$ is $\binom{p-1}{j-1}$.
+\item Let $p\in\N$ with $0\in\nset p$, and $R,S\in\Co_p$. Then $\Theta_{R,S}=(-1)^{|S|-1}$ if $|R|=|S|$,
+$|S|\ge1$ and $0\in S$, and $\Theta_{R,S}=0$ otherwise. If $p$ is prime, then $0\in\nset p$.
+\item Let $p\in\N$ and $R,S\in\Co_p$. Then
+\[
+(\Theta\nabla)_{R,S}=\sum_{i\in S}\Theta_{R,S\setminus\{i\}},\qquad
+(\nabla\Theta)_{R,S}=\sum_{i\in\nset p\setminus R}\Theta_{R\cup\{i\},S}.
+\]
+\item Let $p$ be prime. Then $\Theta^2=\Theta$ and $\Theta\nabla=\nabla\Theta$.
+\end{enumerate}
+\end{lemma}
+% Lean: choose_pred_mod, card_filter_mem, mem_zero_iff, pMat_apply, exists_zero, pMat_idem, pMat_mul_nMat_apply, nMat_mul_pMat_apply, pMat_comm_nMat (B0040/Gadget/CubeCount.lean)
+
+\begin{proof}
+(a) Induction on $k$. For $k=0$ both sides are $1$. Let $k+1\le p-1$. Since $p$ is prime and
+$1\le k+1<p$, $p$ divides $\binom p{k+1}$, and Pascal's rule gives
+$\binom p{k+1}=\binom{p-1}k+\binom{p-1}{k+1}$. In $\Zm p$ and by the induction hypothesis,
+$0=(-1)^k+\binom{p-1}{k+1}$, so $\binom{p-1}{k+1}=(-1)^{k+1}$.
+
+(b) The maps $U\mapsto U\setminus\{z\}$ and $V\mapsto V\cup\{z\}$ are inverse bijections between the
+sets $U$ of size $j$ containing $z$ and the subsets $V$ of $\nset p\setminus\{z\}$ of size $j-1$,
+which number $\binom{p-1}{j-1}$.
+
+(c) By \cref{def:cube-matrices}, $\Theta_{R,S}$ is $(-1)^{|S|-1}$ if $|R|=|S|$, $|S|\ge1$ and $S$
+contains an element equal to $0$, that is, $0\in S$. If $p$ is prime, then $p\ge1$.
+
+(d) Since $\nabla=\sum_iX_i$, this is \cref{lem:xmat}(b) applied to $A=\Theta$, summed over $i\in\nset p$.
+
+(e) By (c), $0\in\nset p$ and $\Theta$ is given by the formula of (c). Consider
+$(\Theta^2)_{R,S}=\sum_U\Theta_{R,U}\Theta_{U,S}$. Suppose $|R|=|S|$, $|S|\ge1$ and $0\in S$. Then the term for $U$
+is nonzero only if $|U|=|S|$ and $0\in U$, and in that case it is
+$(-1)^{|U|-1}(-1)^{|S|-1}=(-1)^{2(|S|-1)}=1$. So
+\[
+(\Theta^2)_{R,S}=\sum_U(-1)^{|U|-1}(-1)^{|S|-1}\ind{|U|=|S|,\ 0\in U}
+=\#\{U:|U|=|S|,\ 0\in U\}=\binom{p-1}{|S|-1}=(-1)^{|S|-1}=\Theta_{R,S}
+\]
+by (b) and (a), where $|S|-1\le p-1$. Otherwise $\Theta_{R,S}=0$, and every term vanishes: $\Theta_{U,S}\ne0$
+requires $|U|=|S|$, $|S|\ge1$ and $0\in S$, and then $\Theta_{R,U}\ne0$ would require $|R|=|U|=|S|$.
+
+For $\Theta\nabla=\nabla\Theta$ we compare the entries given by (d), using (c).
+
+Suppose first $|S|=|R|+1$ and $0\in S$. For $i\notin R$, $|R\cup\{i\}|=|S|$, so the term
+$\Theta_{R\cup\{i\},S}$ is $(-1)^{|S|-1}=(-1)^{|R|}$; there are $p-|R|$ such $i$, so
+$(\nabla\Theta)_{R,S}=(p-|R|)(-1)^{|R|}=-|R|(-1)^{|R|}$ in $\Zm p$. If $|R|\ge1$, then for $i\in S$ we have
+$|S\setminus\{i\}|=|R|\ge1$, and the term $\Theta_{R,S\setminus\{i\}}$ is $(-1)^{|R|-1}$ if $i\ne0$ and
+$0$ if $i=0$; there are $|S|-1=|R|$ elements $i\in S\setminus\{0\}$, so
+$(\Theta\nabla)_{R,S}=|R|(-1)^{|R|-1}=-|R|(-1)^{|R|}$. If $|R|=0$, then $(\nabla\Theta)_{R,S}=0$, and every term of
+$(\Theta\nabla)_{R,S}$ is $0$ because $|S\setminus\{i\}|=0$.
+
+Otherwise both sums vanish term by term: a nonzero term $\Theta_{R,S\setminus\{i\}}$ with $i\in S$
+requires $|R|=|S|-1$ and $0\in S\setminus\{i\}\subseteq S$, and a nonzero term $\Theta_{R\cup\{i\},S}$
+with $i\notin R$ requires $|R|+1=|S|$ and $0\in S$.
+\end{proof}
+
+\begin{lemma}\label{lem:cmat}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p$ be prime. Then $C^2=1$, $C\nabla=\nabla C$ and $C(\sX-T)=(\sX-T)C$.
+\item Let $p\in\N$ and $R,S\in\Co_p$. Then $C_{R,S}=\ind{R=S}-2\Theta_{R,S}$. If $C_{R,S}\ne0$, then
+$|R|=|S|$. Moreover $C_{R,\emptyset}=\ind{R=\emptyset}$.
+\item Let $p$ be a prime with $p\ge3$ and $S\in\Co_p$. Then $\Theta_{\nset p,S}=\ind{S=\nset p}$,
+$C_{\nset p,S}=-\ind{S=\nset p}$, and $CTC=-T$.
+\item Let $D$ be a finite set, $K$ a ring, $A,B$ matrices indexed by $D$ over $K$, $i,j,R,S\in D$
+and $c\in K$. Then $(AE_{ij}(c)B)_{R,S}=A_{R,i}\,c\,B_{j,S}$.
+\end{enumerate}
+\end{lemma}
+% Lean: cMat_sq, cMat_comm_nMat, cMat_comm_sigX, cMat_apply, cMat_layer, cMat_col_empty, pMat_univ, cMat_row_univ, mul_single_mul_apply, cMat_tMat (B0040/Gadget/CubeCount.lean)
+
+\begin{proof}
+(d) Only the term $U=j$ of $\sum_U(AE_{ij}(c))_{R,U}B_{U,S}$ can be nonzero, and
+$(AE_{ij}(c))_{R,j}=A_{R,i}c$.
+
+(a) $C^2=(1-2\Theta)^2=1-4\Theta+4\Theta^2=1$ by \cref{lem:pmat}(e). Since $\Theta\nabla=\nabla\Theta$, also $C\nabla=\nabla C$. By
+\cref{lem:zeta}(b), $\sX-T$ is a linear combination of powers of $\nabla$, all of which commute with $C$.
+
+(b) The formula is the definition $C=1-2\Theta$. If $|R|\ne|S|$, then $R\ne S$ and $\Theta_{R,S}=0$ by
+\cref{def:cube-matrices}, so $C_{R,S}=0$. Since $|\emptyset|\ge1$ fails, $\Theta_{R,\emptyset}=0$ and
+$C_{R,\emptyset}=\ind{R=\emptyset}$.
+
+(c) By \cref{lem:pmat}(c), if $S=\nset p$ then $|\nset p|=|S|=p\ge1$ and $0\in S$, so
+$\Theta_{\nset p,S}=(-1)^{p-1}=1$ because $p$ is an odd prime. If $S\ne\nset p$, then $|S|\ne p$, since
+a subset of $\nset p$ of size $p$ is $\nset p$, so $\Theta_{\nset p,S}=0$. By (b),
+$C_{\nset p,S}=\ind{S=\nset p}-2\ind{S=\nset p}=-\ind{S=\nset p}$. By (d) and (b),
+$(CTC)_{R,S}=C_{R,\emptyset}\cdot1\cdot C_{\nset p,S}=-\ind{R=\emptyset}\ind{S=\nset p}=-T_{R,S}$.
+\end{proof}
+
+\subsection{The top identity}
+
+\begin{lemma}\label{lem:sigma}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p\in\N$. Then $\sX T=T$ and $T\sX=T$. If $p$ is prime, then $T^2=0$.
+\item Let $p$ be prime. Then $\sY=C\sX C$. If moreover $p\ge3$, then $\sY=\sX-2T$ and
+$\sY=\sX(1-2T)$.
+\item Let $p\in\N$. Then $\sX^p=1$.
+\item Let $p$ be prime and $n\in\N$. Then $(1-2T)^n=1-2nT$.
+\item The following hold. In a monoid with an element $C'$ such that $C'C'=1$, for every map $f$ into
+the monoid and every list $\ell$, $\prod_{x\in\ell}C'f(x)C'=C'\bigl(\prod_{x\in\ell}f(x)\bigr)C'$.
+In a ring, if $X^2=0$ then $(1+X)^n=1+nX$ for every $n\in\N$, and if $A\cm B$ then
+$(1+A)\cm(1+B)$. In a monoid, if the elements of a list $\ell$ commute pairwise, then
+$\bigl(\prod_{x\in\ell}x\bigr)^n=\prod_{x\in\ell}x^n$. For every matrix $M$ over $\Zm p$, $pM=0$.
+For a finite set $D$, a ring $K$, a matrix $A$ indexed by $D$, $i,j,R,S\in D$ and $c\in K$:
+$(AE_{ij}(c))_{R,S}=\ind{j=S}A_{R,i}c$ and $(E_{ij}(c)A)_{R,S}=\ind{i=R}\,cA_{j,S}$.
+\end{enumerate}
+\end{lemma}
+% Lean: mul_single_apply_eq_ite, single_mul_apply_eq_ite, sigX_tMat, tMat_sigX, tMat_sq, conj_list_prod, sigY, sigY_eq, sigY_eq_sub, one_add_pow_of_sq, nsmul_p_eq_zero, list_prod_pow_comm, commute_one_add_of, sigX_pow, one_sub_two_pow, sigY_eq_mul (B0040/Gadget/CubeTop.lean)
+
+\begin{proof}
+(e) The first identity follows by induction on $\ell$, using
+$C'f(a)C'\cdot C'qC'=C'f(a)qC'$. The second follows by induction on $n$:
+$(1+nX)(1+X)=1+(n+1)X+nX^2=1+(n+1)X$. The third: $(1+A)(1+B)=1+A+B+AB$ and $AB=BA$. The fourth
+follows by induction on $\ell$: the first element $a$ commutes with the product $q$ of the rest, so
+$(aq)^n=a^nq^n$. The fifth holds because $p=0$ in $\Zm p$. The last two: only column $j$ of
+$AE_{ij}(c)$ can be nonzero, with entries $A_{R,i}c$, and only row $i$ of $E_{ij}(c)A$ can be
+nonzero, with entries $cA_{j,S}$.
+
+(a) By (e) and \cref{lem:zeta}(a),
+$(\sX T)_{R,S}=\ind{S=\nset p}(\sX)_{R,\emptyset}=\ind{S=\nset p}\ind{R\subseteq\emptyset}=T_{R,S}$
+and $(T\sX)_{R,S}=\ind{R=\emptyset}(\sX)_{\nset p,S}=\ind{R=\emptyset}\ind{\nset p\subseteq S}
+=T_{R,S}$. If $p$ is prime, then $p\ge1$, so $\nset p\ne\emptyset$ and
+$T^2=E_{\emptyset,\nset p}(1)E_{\emptyset,\nset p}(1)=0$.
+
+(b) Since $C^2=1$ (\cref{lem:cmat}(a)), $1+M_{\cn{true},i}=1+CX_iC=C(1+X_i)C$, and the first
+identity of (e) gives $\sY=C\sX C$. If $p\ge3$, then by \cref{lem:cmat}(a),(c),
+\[
+\sY=C(\sX-T)C+CTC=(\sX-T)C^2-T=\sX-2T,
+\]
+and $\sX(1-2T)=\sX-2\sX T=\sX-2T$ by (a).
+
+(c) The factors $1+X_i$ commute pairwise by \cref{lem:xmat}(a) and (e), so by (e),
+$\sX^p=\prod_i(1+X_i)^p=\prod_i(1+pX_i)=1$, using $X_i^2=0$ and $pX_i=0$.
+
+(d) Induction on $n$: $(1-2nT)(1-2T)=1-2T-2nT+4nT^2=1-2(n+1)T$ by (a).
+\end{proof}
+
+\begin{proposition}\label{prop:top}
+Let $p$ be a prime with $p\ge3$. Then
+\[
+\sX^{(p+1)/2}\,\sY^{(p-1)/2}=1+T.
+\]
+\end{proposition}
+% Lean: top_identity (B0040/Gadget/CubeTop.lean)
+
+\begin{proof}
+By \cref{lem:sigma}(a), $\sX(1-2T)=\sX-2T=(1-2T)\sX$, so $\sX$ and $1-2T$ commute. Since $p$ is an
+odd prime, $p=2k+1$ with $k\in\N$, and $(p+1)/2=k+1$, $(p-1)/2=k$. By \cref{lem:sigma}(b),(c),(d)
+and this commutation,
+\[
+\sX^{k+1}\sY^k=\sX^{k+1}\bigl(\sX(1-2T)\bigr)^k=\sX^{k+1}\sX^k(1-2T)^k=\sX^p(1-2kT)=1-2kT.
+\]
+Finally $2k=p-1=-1$ in $\Zm p$, so $1-2kT=1+T$.
+\end{proof}
+
+\subsection{Factorisation by layers}
+
+A matrix $M$ is \emph{one-step} if $M_{R,S}\ne0$ implies $|S|=|R|+1$. For a matrix $M$ and
+$k\in\N$ let $\seg_kM$ be the matrix with $(\seg_kM)_{R,S}=M_{R,S}$ if $|R|=k$ and
+$(\seg_kM)_{R,S}=0$ otherwise. For $k\in\N$ and a matrix $M$ let $\ell_k(M)$ be the list of the
+arrows $e$ of $\arrList_p$ with $|e_1|=k$ and $M_{e_1e_2}\ne0$, in the order of $\arrList_p$.
+
+\begin{lemma}\label{lem:layer-factor}
+Let $p\in\N$ and let $M$ be a matrix.
+\begin{enumerate}[label=(\alph*)]
+\item Let $K$ be a ring, $a\in K$ and $\ell$ a list of elements of $K$. If $ab=0$ for every $b\in\ell$,
+then $a\sum_{b\in\ell}b=0$. If $ab=0$ for all $a,b\in\ell$, then
+$\prod_{a\in\ell}(1+a)=1+\sum_{a\in\ell}a$.
+\item If $M$ is one-step and $M^2=0$, then $\seg_kM\cdot\seg_{k'}M=0$ for all $k,k'\in\N$.
+\item If $M$ is one-step, then $\sum_{k=0}^{p-1}\seg_kM=M$. If moreover $M^2=0$, then
+$\prod_{k=0}^{p-1}(1+\seg_kM)=1+M$, the product taken in the order $k=0,1,\dots,p-1$.
+\item Every $a\in\Co_p$ lies in $\coList_p$, every arrow lies in $\arrList_p$, and $\arrList_p$ has no
+repetitions.
+\item If $M$ is one-step and $k\in\N$, then
+\[
+\prod_{e\in\ell_k(M)}\bigl(1+E_{e_1e_2}(M_{e_1e_2})\bigr)=1+\seg_kM,
+\]
+the product taken in the order of $\ell_k(M)$.
+\end{enumerate}
+\end{lemma}
+% Lean: OneStep, seg, mul_list_sum_eq_zero, list_prod_one_add, seg_mul_seg, seg_sum, segment_factor, mem_coList, mem_arrList, nodup_arrList, seg_factor (B0040/Gadget/CubeTop.lean)
+
+\begin{proof}
+(a) Both by induction on $\ell$. For the second, if $\ell=a\ell'$, then by the induction hypothesis
+$(1+a)\prod_{b\in\ell'}(1+b)=(1+a)(1+s')$ with $s'=\sum_{b\in\ell'}b$, and $as'=0$ by the first claim,
+so the product is $1+a+s'$.
+
+(b) Consider $\sum_U(\seg_kM)_{R,U}(\seg_{k'}M)_{U,S}$. A term with $M_{R,U}=0$ vanishes. If
+$M_{R,U}\ne0$, then $|U|=|R|+1$; the term vanishes if $|R|\ne k$, and if $|R|=k$ but $k'\ne k+1$
+then $|U|\ne k'$ and it vanishes as well. If $|R|=k$ and $k'=k+1$, the term is $M_{R,U}M_{U,S}$.
+So the entry is $\ind{|R|=k,\ k'=k+1}(M^2)_{R,S}=0$.
+
+(c) The $(R,S)$ entry of the sum is $\sum_{k<p}\ind{|R|=k}M_{R,S}$. If $M_{R,S}=0$ it is $0$. If
+$M_{R,S}\ne0$, then $|R|+1=|S|\le p$, so $|R|<p$ and exactly the term $k=|R|$ contributes, giving
+$M_{R,S}$. For the product apply (a) to the list $\lst{\seg_0M,\dots,\seg_{p-1}M}$, all of whose
+products vanish by (b), and use the first claim.
+
+(d) For $a\in\Co_p$, the sublist of $\lst{0,\dots,p-1}$ formed by the elements of $a$ has the set of
+elements $a$, so $a\in\coList_p$. For an arrow $(a,b)$, $a$ and $b$ lie in $\coList_p$ and
+$|b|=|a|+1$, so the pair $(a,b)$ occurs in the list from which $\arrList_p$ is formed
+(\cref{def:cube-lists}); keeping only the last occurrence of every element preserves membership
+and yields a list without repetitions.
+
+(e) Let $\ell$ be the list of the matrices $E_{e_1e_2}(M_{e_1e_2})$ for $e\in\ell_k(M)$. For
+$e,e'\in\ell_k(M)$ we have $|e_2|=k+1$ and $|e'_1|=k$, so $e_2\ne e'_1$ and
+$E_{e_1e_2}(M_{e_1e_2})E_{e'_1e'_2}(M_{e'_1e'_2})=0$. By (a) the product equals
+$1+\sum_{e\in\ell_k(M)}E_{e_1e_2}(M_{e_1e_2})$. The list $\ell_k(M)$ has no repetitions, being a
+sublist of $\arrList_p$ (by (d)). Consider the entry at $(R,S)$. If $|R|=k$ and $M_{R,S}\ne0$, then
+$|S|=|R|+1$ because $M$ is one-step, so $(R,S)$ is an arrow; it lies in $\arrList_p$ by (d), hence in
+$\ell_k(M)$, and it is the only $e\in\ell_k(M)$ contributing to the entry, which is therefore
+$M_{R,S}=(\seg_kM)_{R,S}$. Otherwise no $e\in\ell_k(M)$ equals $(R,S)$, so the entry of the sum is
+$0$; and $(\seg_kM)_{R,S}=0$, either because $|R|\ne k$ or because $M_{R,S}=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:cube-ops}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p\in\N$. Every $X_i$ is one-step. If $A$ is a matrix such that $A_{R,S}\ne0$ implies
+$|R|=|S|$, and $M$ is one-step, then $AM$ and $MA$ are one-step. Every $M_{f,i}$ is one-step.
+\item Let $p$ be prime, $f\in\{\cn{false},\cn{true}\}$ and $i,j\in\nset p$. Then $M_{f,i}^2=0$ and
+$M_{f,i}M_{f,j}=M_{f,j}M_{f,i}$.
+\end{enumerate}
+\end{lemma}
+% Lean: oneStep_xMat, oneStep_layer_mul, oneStep_mul_layer, oneStep_cubeM, cubeM_sq, cubeM_commute (B0040/Gadget/CubeTop.lean)
+
+\begin{proof}
+(a) If $(X_i)_{R,S}\ne0$, then $i\in S$ and $R=S\setminus\{i\}$, so $|S|=|R|+1$. If $(AM)_{R,S}\ne0$,
+some term $A_{R,U}M_{U,S}$ is nonzero, so $|R|=|U|$ and $|S|=|U|+1=|R|+1$; similarly, if
+$(MA)_{R,S}\ne0$, some $M_{R,U}A_{U,S}\ne0$, so $|U|=|R|+1$ and $|S|=|U|$. Finally
+$M_{\cn{false},i}=X_i$, and $M_{\cn{true},i}=CX_iC$ is one-step by the second claim, as $C$ has the
+property of $A$ by \cref{lem:cmat}(b).
+
+(b) For $f=\cn{false}$ this is \cref{lem:xmat}(a). For $f=\cn{true}$, using $C^2=1$
+(\cref{lem:cmat}(a)), $CX_iC\cdot CX_jC=CX_iX_jC$ for all $i,j$, so
+$(CX_iC)^2=CX_i^2C=0$ and $CX_iC\cdot CX_jC=CX_iX_jC=CX_jX_iC=CX_jC\cdot CX_iC$ by
+\cref{lem:xmat}(a).
+\end{proof}

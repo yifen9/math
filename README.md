@@ -4,6 +4,8 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0011](papers/P0011) Operator solutions of linear systems over odd moduli detect nontrivial words in finitely presented groups
+  - Formalisation: [papers/P0011/lean](papers/P0011/lean), which imports batch B0040 of [clareLab/math](https://github.com/clareLab/math)
 - [P0010](papers/P0010) Almost commuting pairs of matrices are close in rank to commuting pairs
   - Formalisation: [papers/P0010/lean](papers/P0010/lean), which imports batches B0038 and B0044 of [clareLab/math](https://github.com/clareLab/math)
 - [P0009](papers/P0009) A characterisation of simultaneous min-entropy smoothing
