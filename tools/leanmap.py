@@ -32,13 +32,27 @@ def parse(comment):
             files.append(f)
     bare = re.sub(r"\([^()]*\)", " ", comment)
     names = []
-    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_.']*", bare):
+    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_.'\u2080-\u2089\u03b1-\u03c9]*", bare):
         tok = tok.rstrip(".")
         if tok.lower() in STOP or not tok:
             continue
         if tok not in names:
             names.append(tok)
     return names, files
+
+
+GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "varepsilon", "ι": "iota",
+         "κ": "kappa", "λ": "lambda", "μ": "mu", "π": "pi", "ρ": "rho", "σ": "sigma", "τ": "tau",
+         "φ": "varphi", "ψ": "psi", "ω": "omega"}
+
+
+def fmt(name):
+    if not re.search("[\u2080-\u2089\u03b1-\u03c9]", name):
+        return r"\path{%s}" % name
+    out = name.replace("_", r"\_")
+    out = re.sub("[\u2080-\u2089]", lambda m: r"\textsubscript{%d}" % (ord(m.group(0)) - 0x2080), out)
+    out = re.sub("[\u03b1-\u03c9]", lambda m: r"$\%s$" % GREEK.get(m.group(0), "ast"), out)
+    return r"\texttt{%s}" % out
 
 
 def main():
@@ -61,7 +75,7 @@ def main():
     print(r"\begin{small}\raggedright")
     print(r"\begin{itemize}[leftmargin=8.5em,labelwidth=8em,labelsep=0.5em,align=left,itemsep=0.1em]")
     for label, names, files in rows:
-        decl = ", ".join(r"\path{%s}" % n for n in names)
+        decl = ", ".join(fmt(n) for n in names)
         where = ", ".join(r"\path{%s}" % f for f in files)
         print(r"\item[\cref{%s}] %s, in %s" % (label, decl, where))
     print(r"\end{itemize}")

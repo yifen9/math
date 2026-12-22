@@ -1,0 +1,193 @@
+This section treats systems in which no polynomial of bounded degree has a kernel of large
+normalised dimension. On a subspace of small codimension the words $A^aB^b$ with $a,b<L$ applied to
+suitable vectors $v_1,\dots,v_s$ give linearly independent vectors on which $A$ and $B$ act as
+shifts; replacing the shifts by cyclic shifts gives commuting invertible endomorphisms close in rank
+to $A$ and $B$.
+
+\subsection{The finite statement}
+
+\begin{definition}\label{def:free}
+Let $A,B\in\Endo(V)$. For $a,b\in\mathbb N$ let $E_{a,b}=BA^aB^b-A^aB^{b+1}$, and for
+$L\in\mathbb N$ let
+\[
+U_L(A,B)=\bigcap\{\ker E_{a,b}:a<L,\ b+1<L\}.
+\]
+For $L,M\in\mathbb N$ and $c\colon\{0,\dots,L-1\}\times\{0,\dots,M-1\}\to k$ let
+$p_c=\sum_{a<L}\sum_{b<M}c(a,b)x^ay^b\in k[x][y]$.
+\end{definition}
+% Lean: freeOp, freeSeeds, boxPoly (B0038/Blocks/Free.lean)
+
+\begin{lemma}\label{lem:free-subspace}
+Let $A,B\in\Endo(V)$ and $a,b,L\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $v\in U_L(A,B)$, $a<L$ and $b+1<L$, then $E_{a,b}v=0$.
+\item $\rk E_{a,b}\le a\rk[A,B]$.
+\item $\dim V\le\dim U_L(A,B)+L\cdot L\cdot L\rk[A,B]$.
+\end{enumerate}
+\end{lemma}
+% Lean: freeOp_apply_of_mem, rk_freeOp_le, finrank_le_freeSeeds (B0038/Blocks/Free.lean)
+\begin{proof}
+Part (a) is the definition of $U_L(A,B)$. For (b), $E_{a,b}=[B,A^a]B^b$, so
+$\rk E_{a,b}\le\rk[A^a,B]\le a\rk[A,B]$ by \cref{lem:rank}(d) and \cref{lem:commutator}(a),(e). For (c), $U_L(A,B)$ is the
+intersection of the kernels of at most $L\cdot L$ maps $E_{a,b}$ with $a<L$, each of rank at most
+$L\rk[A,B]$ by (b), and \cref{lem:subspace}(c) applies.
+\end{proof}
+
+\begin{lemma}\label{lem:poly-coeffs}
+Let $L,M\in\mathbb N$, $c\colon\{0,\dots,L-1\}\times\{0,\dots,M-1\}\to k$ and $F,G\in\Endo(V)$.
+\begin{enumerate}[label=(\alph*)]
+\item $p_c(F;G)=\sum_{a<L}\sum_{b<M}c(a,b)F^aG^b$.
+\item For $a<L$ and $b<M$ the coefficient of $x^a$ in $(p_c)_b$ is $c(a,b)$.
+\item If $c\ne0$, then $p_c\ne0$.
+\item $\deg_yp_c\le M\tm1$ and $\deg_xp_c\le L\tm1$; if $M=L$, then $p_c\in\cP_{L\tm1}(k)$.
+\end{enumerate}
+\end{lemma}
+% Lean: ev2_boxPoly, coeff_coeff_boxPoly, boxPoly_ne_zero, natDegree_boxPoly_le, natDegree_coeff_boxPoly_le, boxLE_boxPoly (B0038/Blocks/Free.lean)
+\begin{proof}
+Part (a) follows from \cref{lem:eval-identities}(a) and \cref{lem:eval-identities}(b), since each
+summand of $p_c$ is $(c(a,b)x^a)y^b$. Collecting powers of $y$, $(p_c)_b=\sum_{a<L}c(a,b)x^a$ for
+$b<M$ and $(p_c)_b=0$ for $b\ge M$, which gives (b), hence (c), and the degree bounds of (d), with the
+convention that the zero polynomial has degree $0$.
+\end{proof}
+
+\begin{lemma}\label{lem:rotation}
+Let $A,B\in\Endo(V)$, $L',s\in\mathbb N$, and let $W\subseteq V$ be a subspace with a basis
+$(w_{l,a,b})$ indexed by $l<s$ and $a,b\in\{0,\dots,L'\}$ such that $Aw_{l,a,b}=w_{l,a+1,b}$ for
+$a\ne L'$ and $Bw_{l,a,b}=w_{l,a,b+1}$ for $b\ne L'$. Then there are invertible $A',B'\in\Endo(V)$
+(on $W$ the maps $w_{l,a,b}\mapsto w_{l,a+1,b}$ and $w_{l,a,b}\mapsto w_{l,a,b+1}$ with indices
+modulo $L'+1$, the identity on a complement of $W$) with $A'B'=B'A'$ and
+\[
+\rk(A-A')\le s(L'+1)+(\dim V-\dim W),\qquad\rk(B-B')\le s(L'+1)+(\dim V-\dim W).
+\]
+\end{lemma}
+% Lean: shiftA, shiftB, shiftA_apply, shiftB_apply, exists_box_repair (B0038/Blocks/Free.lean)
+\begin{proof}
+For $a\le L'$ let $a^+$ be the
+residue of $a+1$ modulo $L'+1$, and let $A_W,B_W\in\Endo(W)$ be given by
+$A_Ww_{l,a,b}=w_{l,a^+,b}$ and $B_Ww_{l,a,b}=w_{l,a,b^+}$. They permute the basis by commuting
+permutations, so $A_WB_W=B_WA_W$ and both are invertible. Let $C$ be a complement of $W$, so
+$V=W\oplus0\oplus C$ with $\dim C=\dim V-\dim W$, and put
+\[
+A'=A_W\oplus1_0\oplus1_C,\qquad B'=B_W\oplus1_0\oplus1_C
+\]
+(\cref{def:blocksum}). By \cref{lem:blocksum}(d) and \cref{lem:blocksum}(e), $A'$ and $B'$ commute
+and are invertible.
+
+By \cref{lem:blocksum-rank}(c), in which the term of the zero block vanishes,
+$\rk(A-A')\le\rk(A\iota_W-\iota_WA_W)+\dim C$. By hypothesis $A\iota_W-\iota_WA_W$ vanishes on every
+$w_{l,a,b}$ with $a\ne L'$, so by \cref{lem:kernel}(h) its rank is at most the number $s(L'+1)$ of
+basis vectors with $a=L'$. This gives the bound for $A$, and symmetrically, using the basis vectors
+with $b=L'$, the bound for $B$.
+\end{proof}
+
+\begin{proposition}\label{prop:free-core}
+Let $A,B\in\Endo(V)$ and $L,\kappa\in\mathbb N$ with $L\ge1$, and suppose that
+$\dim\ker\sum_{a<L}\sum_{b<L}c(a,b)A^aB^b\le\kappa$ for every nonzero
+$c\colon\{0,\dots,L-1\}^2\to k$. Then there are invertible $A',B'\in\Endo(V)$ with $A'B'=B'A'$ and
+\[
+L\rk(A-A')\le\dim V+L\bigl(\kappa+L^2+L^2\cdot L\rk[A,B]\bigr),\qquad
+L\rk(B-B')\le\dim V+L\bigl(\kappa+L^2+L^2\cdot L\rk[A,B]\bigr).
+\]
+\end{proposition}
+% Lean: free_level (B0038/Blocks/Free.lean)
+\begin{proof}
+The proof chooses vectors $v_1,\dots,v_s\in U_L(A,B)$ such that the vectors $A^aB^bv_l$ with
+$a,b<L$ are linearly independent and span a subspace of small codimension, and applies
+\cref{lem:rotation} to this span; the defining property of $U_L(A,B)$ makes $B$ act on these
+vectors by raising the exponent $b$.
+
+Write $L'=L-1$, $U=U_L(A,B)$, $I=\{0,\dots,L-1\}^2$, so $|I|=L^2\ge1$, and for $(a,b)\in I$ let
+$T_{a,b}=A^aB^b\iota_U\colon U\to V$. Put $R=\dim U\tm\kappa$.
+
+Let $c\colon I\to k$ be nonzero and $M_c=\sum_{(a,b)\in I}c(a,b)A^aB^b$. Then
+$\sum_{(a,b)\in I}c(a,b)T_{a,b}=M_c\iota_U$, and since $\iota_U$ is injective,
+$\dim\ker(M_c\iota_U)\le\dim\ker M_c\le\kappa$ by \cref{lem:kernel}(e) and the hypothesis, so
+$\rk(M_c\iota_U)\ge R$. By \cref{lem:indep-many}(b), applied to $U$, $V$, $I$, the maps $T_{a,b}$ and
+$R$, there are $s\in\mathbb N$ and $v_1,\dots,v_s\in U$ such that the $sL^2$ vectors
+$A^aB^bv_l$ ($1\le l\le s$, $(a,b)\in I$) are linearly independent and
+\begin{equation}\label{eq:free-core-R}
+\dim U\tm\kappa<(s+1)L^2.
+\end{equation}
+
+Let $W$ be the span of these vectors and $w_{l,a,b}=A^aB^bv_{l+1}$ for $l<s$ and
+$a,b\in\{0,\dots,L'\}$, a basis of $W$; thus $\dim W=sL^2\le\dim V$. If $a\ne L'$, then
+$Aw_{l,a,b}=w_{l,a+1,b}$. If $b\ne L'$, then $b+1<L$, and \cref{lem:free-subspace}(a) gives
+$E_{a,b}v_{l+1}=0$, that is,
+\[
+Bw_{l,a,b}=BA^aB^bv_{l+1}=A^aB^{b+1}v_{l+1}=w_{l,a,b+1}.
+\]
+By \cref{lem:rotation} there are invertible $A',B'\in\Endo(V)$ with $A'B'=B'A'$ and
+\begin{equation}\label{eq:free-core-rot}
+\rk(A-A')\le sL+(\dim V-sL^2),\qquad\rk(B-B')\le sL+(\dim V-sL^2).
+\end{equation}
+
+By \eqref{eq:free-core-R}, $\dim U<\kappa+sL^2+L^2$, and by \cref{lem:free-subspace}(c),
+\[
+\dim V\le\dim U+L\cdot L\cdot L\rk[A,B]\le\kappa+sL^2+L^2+L^2\cdot L\rk[A,B],
+\]
+so $\dim V-sL^2\le\kappa+L^2+L^2\cdot L\rk[A,B]$. Multiplying \eqref{eq:free-core-rot} by $L$ and
+using $sL^2\le\dim V$,
+\[
+L\rk(A-A')\le sL^2+L(\dim V-sL^2)\le\dim V+L\bigl(\kappa+L^2+L^2\cdot L\rk[A,B]\bigr),
+\]
+and the same holds for $L\rk(B-B')$.
+\end{proof}
+
+The vectors $v_l$ are chosen by \cref{lem:indep-many}, which adapts the linear tiling of
+\cite[Lemmas~4.1 and~4.2]{Bachner2026LinearSofic}, applied to the maps $A^aB^b\iota_U$ with
+$a,b<L$. For these rectangular polynomial tiles we complete the two shifts periodically
+(\cref{lem:rotation}), obtaining an explicit commuting invertible pair with a controlled boundary
+error.
+
+\subsection{The sequence statement}
+
+Let $\Sf$ be a setting and $S$ a system over $\Sf$.
+
+\begin{proposition}\label{prop:free}
+Let $\eta\in\mathbb R$ be such that $\lambda_S(g)\le\eta$ for every sequence of polynomials $g$, let
+$L\in\mathbb N$ with $L\ge1$ and let $\varepsilon>0$ be real. Then $S$ has commuting approximations
+at level $\eta+1/L+\varepsilon$.
+\end{proposition}
+% Lean: System.free_blocks (B0038/Blocks/Free.lean)
+\begin{proof}
+The proof shows that for $\omega$-almost all $i$ the hypothesis of \cref{prop:free-core} holds with
+$\kappa$ close to $\eta n_i$, using that a failure along $\omega$ would produce a sequence of
+polynomials $g$ with $\lambda_S(g)>\eta$, and then applies \cref{prop:free-core} at each such $i$.
+
+First, $\eta\ge0$, since the constant sequence $(1)_i$ is a sequence of polynomials and
+$0\le\lambda_S((1)_i)\le\eta$ by \cref{lem:kerdens}(b).
+
+Next we show that for $\omega$-almost all $i$
+\begin{equation}\label{eq:free-ker}
+\dim\ker\sum_{a<L}\sum_{b<L}c(a,b)A_i^aB_i^b\le\bigl(\eta+\tfrac\varepsilon2\bigr)n_i
+\quad\text{for every nonzero }c\colon\{0,\dots,L-1\}^2\to k_i.
+\end{equation}
+Suppose not. Applying \cref{lem:choice} to the sets $\Omega_i$ of all maps
+$c\colon\{0,\dots,L-1\}^2\to k_i$ and to the property that $c\ne0$ and
+$(\eta+\varepsilon/2)n_i<\dim\ker\sum_{a<L}\sum_{b<L}c(a,b)A_i^aB_i^b$, we obtain $c_i\in\Omega_i$
+with this property for all $i$ in a set $G\in\omega$. Let $g_i=p_{c_i}$ (\cref{def:free} with
+$M=L$). By \cref{lem:poly-coeffs}(c),(d), $g_i\in\cP_{L-1}(k_i)$ for every
+$i$ and $g_i\ne0$ for $i\in G$, so $g=(g_i)_i$ is a sequence of polynomials, and by
+\cref{lem:poly-coeffs}(a), $(\eta+\varepsilon/2)n_i\le\dim\ker g_i(A_i;B_i)$ for $i\in G$. Since
+these dimensions are at most $n_i$, \cref{lem:limits}(e) gives
+$\lambda_S(g)\ge\eta+\varepsilon/2>\eta$, contrary to the hypothesis.
+
+Let $e_i=L^2+L^2\cdot L\rk[A_i,B_i]$. Since $(\rk[A_i,B_i])_i$ is negligible (\cref{def:system}),
+so is $e$ by \cref{lem:negligible}. Fix $i$ such that \eqref{eq:free-ker} and
+$e_i\le(\varepsilon/2)n_i$ hold, which is the case for $\omega$-almost all $i$. Let $\kappa_i$ be the
+integer part of $(\eta+\varepsilon/2)n_i\ge0$. The dimensions in
+\eqref{eq:free-ker} are natural numbers, hence at most $\kappa_i$, and \cref{prop:free-core}, applied
+over $k_i$ to $V=X_i$, $A_i$, $B_i$, $L$ and $\kappa=\kappa_i$, gives invertible
+$A',B'\in\Endo(X_i)$ with $A'B'=B'A'$ and
+\[
+L\rk(A_i-A')\le\dim X_i+L(\kappa_i+e_i),\qquad L\rk(B_i-B')\le\dim X_i+L(\kappa_i+e_i).
+\]
+Since $\dim X_i\le n_i$, $\kappa_i\le(\eta+\varepsilon/2)n_i$ and $e_i\le(\varepsilon/2)n_i$,
+\[
+L\rk(A_i-A')\le n_i+L(\eta+\varepsilon)n_i=L\Bigl(\eta+\frac1L+\varepsilon\Bigr)n_i,
+\]
+so $\rk(A_i-A')\le(\eta+1/L+\varepsilon)n_i$, and likewise for $B_i$. Since $A'$ and $B'$
+are invertible, $A',B'$ is a commuting approximation of $S$ at $i$ within
+$(\eta+1/L+\varepsilon)n_i$ (\cref{def:approx}). As this holds for $\omega$-almost all $i$, $S$ has
+commuting approximations at level $\eta+1/L+\varepsilon$.
+\end{proof}

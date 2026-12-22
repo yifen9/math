@@ -4,6 +4,8 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0010](papers/P0010) Almost commuting pairs of matrices are close in rank to commuting pairs
+  - Formalisation: [papers/P0010/lean](papers/P0010/lean), which imports batches B0038 and B0044 of [clareLab/math](https://github.com/clareLab/math)
 - [P0009](papers/P0009) A characterisation of simultaneous min-entropy smoothing
   - Formalisation: [papers/P0009/lean](papers/P0009/lean), which imports batch B0031 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0009/lean-crossing](papers/P0009/lean-crossing), which imports batch B0036
 - [P0008](papers/P0008) 3-SAT under small-bias promises on the distribution of satisfying assignments

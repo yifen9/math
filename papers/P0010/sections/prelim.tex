@@ -1,0 +1,373 @@
+This section collects the linear algebra used throughout: the calculus of ranks of linear maps and
+of commutators, the defect of a subspace under an endomorphism together with the compression of an
+endomorphism to a subspace, block sums of endomorphisms over a decomposition of the space into
+three subspaces, and the kernels of the powers of an endomorphism. All statements hold over an
+arbitrary field, with constants that depend only on the integer parameters written in them.
+
+\subsection{Conventions}
+
+Throughout, $k$ is a field. Unless said otherwise, $U$, $V$, $W$, $Y$ and $Z$ denote
+finite-dimensional vector spaces over $k$, and $\dim$ is the dimension over $k$. We write
+$\Endo(V)$ for the $k$-algebra of $k$-linear endomorphisms of $V$; the product $FG$ of
+$F,G\in\Endo(V)$ is the composition $F\circ G$, the unit is the identity $1=1_V$, and
+$F\in\Endo(V)$ is invertible if it is a unit of $\Endo(V)$. For a subspace $Z\subseteq V$ we write
+$\iota_Z\colon Z\to V$ for the inclusion. We write $V=Z\oplus C$ if $Z$ and $C$ are subspaces of $V$
+with $Z\cap C=0$ and $Z+C=V$, and then call $C$ a complement of $Z$. For natural numbers $a$ and
+$b$ we write $a\tm b=\max(a-b,0)$; where $b\le a$ is evident we write $a-b$.
+
+\subsection{Ranks and commutators}
+
+\begin{definition}\label{def:rank}
+The rank of a linear map $f\colon U\to W$ is the natural number $\rk f=\dim\Img f$. The commutator
+of $F,G\in\Endo(V)$ is $[F,G]=FG-GF$.
+\end{definition}
+% Lean: rk, comm (B0038/Linear/Rank.lean)
+
+Ranks are never normalised by a dimension in \cref{sec:prelim,sec:eval,sec:indep,sec:poly}.
+
+\begin{lemma}\label{lem:rank}
+Let $f,g\colon U\to W$ be linear, $c\in k$ and $F,G,H\in\Endo(V)$.
+\begin{enumerate}[label=(\alph*)]
+\item $\rk f\le\dim U$, and $\rk0=0$.
+\item $\rk(f+g)\le\rk f+\rk g$, $\rk(f-g)\le\rk f+\rk g$, $\rk(-f)=\rk f$ and
+  $\rk(f-g)=\rk(g-f)$; for linear maps $f_i\colon U\to W$ indexed by a finite set $s$,
+  $\rk\sum_{i\in s}f_i\le\sum_{i\in s}\rk f_i$.
+\item $\rk(cf)\le\rk f$, with equality if $c\ne0$.
+\item For linear $f\colon U\to W$ and $g\colon W\to Y$, $\rk(g\circ f)\le\rk g$ and
+  $\rk(g\circ f)\le\rk f$; in particular $\rk(FG)\le\rk F$ and $\rk(FG)\le\rk G$.
+\item If $\rk f=0$ then $f=0$.
+\item $\rk1_V=\dim V$.
+\item $\rk(F-H)\le\rk(F-G)+\rk(G-H)$.
+\end{enumerate}
+\end{lemma}
+% Lean: rk_le_finrank_dom, rk_zero, rk_add_le, rk_sub_le, rk_neg, rk_sub_comm, rk_sum_le, rk_smul_le, rk_comp_le_left, rk_comp_le_right, rk_mul_le_left, rk_mul_le_right, eq_zero_of_rk_eq_zero (B0038/Linear/Rank.lean), rk_smul_eq (B0038/Linear/Seed.lean), rk_one_eq (B0038/Blocks/Torsion.lean), rk_sub_le_rk_sub_add (B0038/Seq/System.lean)
+\begin{proof}
+All parts follow from the definitions: (b) from $\Img(f+g)\subseteq\Img f+\Img g$ and
+$\Img(-f)=\Img f$, with induction on the number of elements of $s$ for finite sums; (c) from
+$\Img(cf)\subseteq\Img f$ and $f=c^{-1}(cf)$; (d) from $\Img(g\circ f)=g(\Img f)\subseteq\Img g$;
+and (g) from $F-H=(F-G)+(G-H)$ and (b).
+\end{proof}
+
+\begin{lemma}\label{lem:kernel}
+Let $f\colon U\to W$ and $g\colon W\to Y$ be linear, let $S,S_1,S_2\subseteq U$ be subspaces and
+let $F,G\colon U\to W$ be linear.
+\begin{enumerate}[label=(\alph*)]
+\item $\rk f+\dim\ker f=\dim U$, and $\dim f(S)+\dim(\ker f\cap S)=\dim S$.
+\item $\dim S_1\le\dim(S_1\cap S_2)+(\dim U-\dim S_2)$, and $\dim(S_1\cap S_2)$ equals the dimension
+  of the preimage of $S_1$ under $\iota_{S_2}\colon S_2\to U$.
+\item $\dim\ker(F+G)\le\dim\ker F+\rk G$ and $\dim\ker F\le\dim\ker G+\rk(F-G)$.
+\item $\dim S\le\dim f(S)+\dim\ker f$, and $\rk f\le\dim f(S)+(\dim U-\dim S)$.
+\item $\dim\ker(g\circ f)\le\dim\ker g+\dim\ker f$, and $\rk f\le\rk(g\circ f)+\dim\ker g$.
+\item If $h\colon U\to Y$ is linear with $\ker h\subseteq\ker f$, then $\rk f\le\rk h$; if
+  $\ker h=\ker f$, then $\rk f=\rk h$.
+\item If $f$ is surjective, then $\rk(g\circ f)=\rk g$.
+\item If $(b_i)_{i\in I}$ is a basis of $U$ indexed by a finite set $I$, and $M\subseteq I$ is a
+  subset with $f(b_i)=0$ for all $i\notin M$, then $\rk f\le|M|$.
+\end{enumerate}
+\end{lemma}
+% Lean: rk_add_finrank_ker, finrank_le_inf_add, finrank_ker_add_le, finrank_ker_le_add_rk_sub, finrank_le_map_add_ker, finrank_map_add_le, finrank_ker_comp_le, rk_le_rk_comp_add, rk_le_of_ker_le, rk_comp_of_surjective, rk_le_card_of_basis (B0038/Linear/Rank.lean), finrank_map_add_finrank_inf_ker, finrank_inf_eq_comap, rk_eq_of_ker_eq (B0038/Linear/Defect.lean)
+\begin{proof}
+Part (a) is the rank-nullity theorem, applied for the second identity to $f\circ\iota_S$; the
+inclusion $\iota_S$ identifies $\ker(f\circ\iota_S)$ with $\ker f\cap S$. The other parts are dimension counts based on (a) and on
+$\dim(X+Y)+\dim(X\cap Y)=\dim X+\dim Y$. For (c), apply (b) to $S_1=\ker(F+G)$ and $S_2=\ker G$ and
+note $\ker(F+G)\cap\ker G\subseteq\ker F$; the second bound is the first for $G$ and $F-G$. For (d),
+$\Img f=f(S)+f(C)$ for a complement $C$ of $S$. For (e), $f(\ker(g\circ f))\subseteq\ker g$, and the
+first bound of (d) for $g$ and $S=\Img f$. For (h), $\Img f$ is spanned by the $f(b_i)$ with $i\in M$.
+\end{proof}
+
+\begin{lemma}\label{lem:subspace}
+Let $W,K,K_1,K_2\subseteq V$ be subspaces and $E\in\Endo(V)$.
+\begin{enumerate}[label=(\alph*)]
+\item $\dim W\le\dim(W\cap\ker E)+\rk E$.
+\item If $K_1,K_2\subseteq K$ and $K_1\cap K_2=0$, then $\dim K_1+\dim K_2\le\dim K$.
+\item For a finite set $s$ and $f_i\in\Endo(V)$ for $i\in s$,
+  $\dim V\le\dim\bigcap_{i\in s}\ker f_i+\sum_{i\in s}\rk f_i$, and
+  $\dim K\le\dim\bigl(K\cap\bigcap_{i\in s}\ker f_i\bigr)+\sum_{i\in s}\rk f_i$.
+\item If $S\subseteq K$ is a subspace and $f\in\Endo(V)$, then
+  $\dim f(K)\le\dim f(S)+(\dim K-\dim S)$.
+\end{enumerate}
+\end{lemma}
+% Lean: finrank_le_inf_ker_add_rk, finrank_add_le_of_disjoint (B0038/Seq/Select.lean), finrank_le_iInf_ker_add (B0038/Algebra/FinAlg.lean), finrank_le_iInf_ker_add_univ, finrank_le_inf_iInf_ker_add, finrank_map_le_map_add (B0038/Blocks/CurveSeeds.lean)
+\begin{proof}
+Parts (a) and (b) follow from \cref{lem:kernel}(a) and the dimension formula. For (c) write
+$K_t=\bigcap_{i\in t}\ker f_i$, with $K_\emptyset=V$; \cref{lem:kernel}(b) for $K_{s'}$ and $\ker f_a$ gives
+$\dim K_{s'}\le\dim(K_{s'}\cap\ker f_a)+\rk f_a$, and the first bound follows by induction on the
+number of elements of $s$. The second bound follows from the first and
+$\dim K+\dim K_s\le\dim V+\dim(K\cap K_s)$. Part (d) is the second bound of \cref{lem:kernel}(d)
+for $f\circ\iota_K$ and the preimage of $S$ in $K$.
+\end{proof}
+
+\begin{lemma}\label{lem:commutator}
+Let $F,G,H,X,X',Y,A,B,A',B'\in\Endo(V)$, $c\in k$, $m,D,J\in\mathbb N$ and $p\in k[x]$.
+\begin{enumerate}[label=(\alph*)]
+\item $[G,F]=-[F,G]$ and $\rk[F,G]=\rk[G,F]$.
+\item $[F,GH]=[F,G]H+G[F,H]$ and $[FG,H]=F[G,H]+[F,H]G$; hence $\rk[F,GH]\le\rk[F,G]+\rk[F,H]$.
+\item The map $X\mapsto[X,Y]$ is $k$-linear; in particular $[\sum_{i\in s}X_i,Y]=\sum_{i\in s}[X_i,Y]$
+  for a finite set $s$, $[cX,Y]=c[X,Y]$ and $[X-X',Y]=[X,Y]-[X',Y]$.
+\item $p(F)F=Fp(F)$, so $[p(F),F]=0$; and $[G^m,G]=0$.
+\item $\rk[F,G^m]\le m\rk[F,G]$ and $\rk[F^m,G]\le m\rk[F,G]$.
+\item $\rk(F^m-G^m)\le m\rk(F-G)$, and $\rk(F^J)\le\rk(G^J)+J\rk(F-G)$.
+\item For a finite-dimensional space $Z$, a linear map $\iota\colon Z\to V$, $T\in\Endo(V)$ and
+  $T'\in\Endo(Z)$, $\rk(T^D\iota-\iota T'^D)\le D\rk(T\iota-\iota T')$.
+\item $\rk[A',B']\le\rk[A,B]+2\rk(A-A')+2\rk(B-B')$.
+\item If $c\ne0$ then $\rk((cF)^J)=\rk(F^J)$.
+\item $[A-B^D,B]=[A,B]$.
+\end{enumerate}
+\end{lemma}
+% Lean: comm_eq_neg, rk_comm_symm, comm_mul_right, comm_mul_left, rk_comm_mul_le, rk_comm_pow_le, rk_pow_sub_pow_le, rk_pow_comp_sub_le (B0038/Linear/Rank.lean), comm_eq_lin, comm_sum_left, comm_smul_left, comm_sub_left, aeval_mul_self_comm, comm_aeval_self, comm_pow_self, rk_comm_pow_left_le (B0038/Linear/Eval.lean), rk_comm_le_of_sub (B0038/Seq/System.lean), rk_smul_pow, rk_pow_le_add (B0038/Blocks/Thick.lean), comm_shear (B0038/Blocks/FinAlg.lean)
+\begin{proof}
+Parts (a) to (d) and (j) are direct calculations: (b) by expansion, together with
+\cref{lem:rank}(b),(d); (c) by bilinearity of composition; (d) because $xp=px$ in $k[x]$; (j) by (c)
+and (d). Parts (e), (f) and (g) follow by induction on $m$ and $D$: (e) from (b) and $G^{m+1}=G^mG$, and (f), (g)
+from \cref{lem:rank}(b),(d) and the identities
+\[
+F^{m+1}-G^{m+1}=F^m(F-G)+(F^m-G^m)G,\qquad
+T^{D+1}\iota-\iota T'^{D+1}=T^D(T\iota-\iota T')+(T^D\iota-\iota T'^D)T',
+\]
+the bound for $\rk[F^m,G]$ follows from the one for $\rk[F,G^m]$ by (a), and the second bound of (f)
+is \cref{lem:rank}(g) for $F^J$, $G^J$ and $0$. For (h),
+\[
+[A',B']=[A,B]+(A'-A)B'+A(B'-B)-(B'-B)A'-B(A'-A),
+\]
+and each of the last four terms has rank at most $\rk(A-A')$ or $\rk(B-B')$. For (i),
+$(cF)^J=c^JF^J$ with $c^J\ne0$.
+\end{proof}
+
+\subsection{Defect and compression}
+
+\begin{definition}\label{def:defect}
+Let $Z\subseteq V$ be a subspace and $F\in\Endo(V)$. The defect of $Z$ under $F$ is the rank
+$\dfc(F,Z)$ of the map $Z\to V/Z$, $z\mapsto Fz+Z$. If $V=Z\oplus C$, let $\pi_{Z,C}\colon V\to Z$
+be the projection onto $Z$ along $C$; the compression of $F$ to $Z$ along $C$ is
+\[
+F_{Z,C}=\pi_{Z,C}\circ F\circ\iota_Z\in\Endo(Z).
+\]
+When $C$ is fixed we write $F_Z$ for $F_{Z,C}$. We call $Z$ almost invariant under $F$ when
+$\dfc(F,Z)$ is small compared with the quantities at hand; this phrase is used only informally.
+\end{definition}
+% Lean: defect, compress (B0038/Linear/Defect.lean)
+
+Thus $\dfc(F,Z)=\dim((FZ+Z)/Z)$, which vanishes exactly when $FZ\subseteq Z$. The compression depends
+on the complement $C$; every bound below on a compression holds for every complement, and in each
+statement the complement used is named.
+
+\begin{lemma}\label{lem:defect}
+Let $Z\subseteq V$ be a subspace, $F,G,A,B\in\Endo(V)$, $c\in k$ and $m,D\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item An element $z\in Z$ lies in the kernel of $Z\to V/Z$, $z\mapsto Fz+Z$, if and only if
+  $Fz\in Z$.
+\item If $V=Z\oplus C$, then $\rk(F\iota_Z-\iota_ZF_Z)=\dfc(F,Z)$.
+\item $\dfc(F,Z)\le\dim Z$.
+\item $\dfc(F+G,Z)\le\dfc(F,Z)+\dfc(G,Z)$, $\dfc(F-G,Z)\le\dfc(F,Z)+\dfc(G,Z)$ and
+  $\dfc(\sum_{i\in s}F_i,Z)\le\sum_{i\in s}\dfc(F_i,Z)$ for a finite set $s$; $\dfc(cF,Z)\le\dfc(F,Z)$;
+  $\dfc(0,Z)=\dfc(1,Z)=0$.
+\item $\dfc(FG,Z)\le\dfc(F,Z)+\dfc(G,Z)$ and $\dfc(F^m,Z)\le m\dfc(F,Z)$.
+\item $\dfc(A-B^D,Z)\le\dfc(A,Z)+D\dfc(B,Z)$.
+\end{enumerate}
+\end{lemma}
+% Lean: mem_ker_defect, rk_sub_compress, defect_le_finrank, defect_add_le, defect_sub_le, defect_sum_le, defect_smul_le, defect_zero, defect_one, defect_mul_le, defect_pow_le, defect_shear_le (B0038/Linear/Defect.lean)
+\begin{proof}
+Let $q\colon V\to V/Z$ be the quotient map and $d_F=q\circ F\circ\iota_Z$, so that
+$\dfc(F,Z)=\rk d_F$, and part (a) is the definition. For (b), put $e_F=F\iota_Z-\iota_ZF_Z$, so that
+$e_F(z)=Fz-\pi_{Z,C}(Fz)$; this vanishes exactly when $Fz\in Z$, so $\ker e_F=\ker d_F$ and
+\cref{lem:kernel}(f) gives $\rk e_F=\rk d_F$. Part (c) is \cref{lem:rank}(a), and (d) follows from
+\cref{lem:rank}(b),(c) because $F\mapsto d_F$ is linear and $d_1=0$. For (e) choose a complement $C$
+of $Z$; since $Gz=\iota_ZG_Zz+e_G(z)$ for $z\in Z$,
+\[
+d_{FG}=d_F\circ G_Z+(q\circ F)\circ e_G ,
+\]
+so $\dfc(FG,Z)\le\rk d_F+\rk e_G=\dfc(F,Z)+\dfc(G,Z)$ by \cref{lem:rank}(b),(d) and (b), and the bound for $F^m$ follows by
+induction on $m$. Part (f) follows from (d) and (e).
+\end{proof}
+
+\begin{lemma}\label{lem:defect-commutator}
+For $F,P\in\Endo(V)$, $\dfc(F,\ker P)\le\rk[P,F]$ and $\dfc(F,\Img P)\le\rk[P,F]$.
+\end{lemma}
+% Lean: defect_ker_le, defect_range_le (B0038/Linear/Defect.lean)
+\begin{proof}
+Let $K=\ker P$ and $d\colon K\to V/K$, $z\mapsto Fz+K$. If $z\in K$ and $[P,F]z=0$, then $PFz=0$, so
+$z\in\ker d$. Hence $\ker([P,F]\circ\iota_K)\subseteq\ker d$, and \cref{lem:kernel}(f) and \cref{lem:rank}(d) give
+$\dfc(F,K)\le\rk[P,F]$.
+
+Let $R=\Img P$, $q\colon V\to V/R$ the quotient map, $d\colon R\to V/R$, $y\mapsto Fy+R$, and
+$\bar P\colon V\to R$, $x\mapsto Px$, which is surjective. Since $PFx\in R$,
+$d(\bar Px)=FPx+R=-q([P,F]x)$, that is, $d\circ\bar P=-q\circ[P,F]$, and \cref{lem:kernel}(g) and \cref{lem:rank}(b),(d) give
+$\dfc(F,R)=\rk(d\circ\bar P)\le\rk[P,F]$.
+\end{proof}
+
+\begin{lemma}\label{lem:compression}
+Let $V=Z\oplus C$, let compressions be taken along $C$, and let $F,G,P,A,B\in\Endo(V)$, $c\in k$ and
+$J,D\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item $F_Zz=\pi_{Z,C}(Fz)$ for $z\in Z$; the map $F\mapsto F_Z$ is $k$-linear, that is,
+  $(F+G)_Z=F_Z+G_Z$, $(F-G)_Z=F_Z-G_Z$, $(cF)_Z=cF_Z$, $0_Z=0$ and
+  $(\sum_{i\in s}F_i)_Z=\sum_{i\in s}(F_i)_Z$ for a finite set $s$; and $(1_V)_Z=1_Z$.
+\item $\rk F_Z\le\rk F$.
+\item $\rk((FG)_Z-F_ZG_Z)\le\dfc(G,Z)$ and $\rk((P^J)_Z-(P_Z)^J)\le J\dfc(P,Z)$.
+\item $\rk[F_Z,G_Z]\le\rk[F,G]+\dfc(F,Z)+\dfc(G,Z)$.
+\item $\dim\ker F_Z\le\dim(\ker F\cap Z)+\dfc(F,Z)$.
+\item $\rk\bigl((A_Z-(B_Z)^D)-(A-B^D)_Z\bigr)\le D\dfc(B,Z)$.
+\end{enumerate}
+\end{lemma}
+% Lean: compress_apply, compress_add, compress_sub, compress_smul, compress_zero, compress_one, compress_sum, rk_compress_le, rk_compress_mul_sub_le, rk_compress_pow_sub_le, rk_comm_compress_le, finrank_ker_compress_le, rk_shear_compress_le (B0038/Linear/Defect.lean)
+\begin{proof}
+Write $\pi=\pi_{Z,C}$. Part (a) holds because $F\mapsto\pi\circ F\circ\iota_Z$ is linear and $\pi$ is
+the identity on $Z$, and (b) is \cref{lem:rank}(d). For (c), with $e_G=G\iota_Z-\iota_ZG_Z$,
+\[
+(FG)_Z-F_ZG_Z=\pi\circ F\circ e_G ,
+\]
+whose rank is at most $\rk e_G=\dfc(G,Z)$ by \cref{lem:defect}(b); this is why only the defect of $G$
+occurs. The bound for powers follows by induction on $J$ from (a) and
+\[
+(P^{J+1})_Z-(P_Z)^{J+1}=\bigl((P^JP)_Z-(P^J)_ZP_Z\bigr)+\bigl((P^J)_Z-(P_Z)^J\bigr)P_Z .
+\]
+For (d), by (a),
+\[
+[F_Z,G_Z]=[F,G]_Z-\bigl((FG)_Z-F_ZG_Z\bigr)+\bigl((GF)_Z-G_ZF_Z\bigr),
+\]
+and (b) and (c) give the bound. For (e), let $d\colon Z\to V/Z$, $z\mapsto Fz+Z$. By
+\cref{lem:kernel}(a),(b) in the space $Z$,
+$\dim\ker F_Z\le\dim(\ker F_Z\cap\ker d)+\dfc(F,Z)$. If $z\in\ker F_Z\cap\ker d$, then $Fz\in Z$, so
+$Fz=\pi(Fz)=F_Zz=0$; hence $\iota_Z$ maps $\ker F_Z\cap\ker d$ into $\ker F\cap Z$. For (f), by (a)
+the map in question is $(B^D)_Z-(B_Z)^D$, and (c) applies.
+\end{proof}
+
+\subsection{Block sums}
+
+\begin{lemma}\label{lem:three}
+Let $Z_1,Z_2,C\subseteq V$ be subspaces.
+\begin{enumerate}[label=(\alph*)]
+\item If $Z_1\cap Z_2=0$ and $(Z_1+Z_2)\cap C=0$, then $Z_1\cap(Z_2+C)=0$.
+\item If $Z_1\cap Z_2=0$ and $V=(Z_1+Z_2)\oplus C$, then $V=Z_1\oplus(Z_2+C)$,
+  $V=Z_2\oplus(Z_1+C)$ and $V=C\oplus(Z_1+Z_2)$.
+\item If $V=Z_1\oplus(Z_2+C)$ and $V=Z_2\oplus(Z_1+C)$, then $V=C\oplus(Z_1+Z_2)$.
+\end{enumerate}
+\end{lemma}
+% Lean: disjoint_sup_of_disjoint, isCompl_three (B0038/Linear/Glue.lean), isCompl_of_isCompl_isCompl (B0038/Seq/System.lean)
+\begin{proof}
+(a) If $x=y+c\in Z_1$ with $y\in Z_2$ and $c\in C$, then $c=x-y\in(Z_1+Z_2)\cap C=0$, so
+$x=y\in Z_1\cap Z_2=0$.
+
+(b) This follows from (a), applied as stated and with $Z_1$ and $Z_2$ exchanged, and from $Z_1+Z_2+C=V$.
+
+(c) If $v=y+z\in C$ with $y\in Z_1$ and $z\in Z_2$, then $y=v-z\in Z_1\cap(Z_2+C)=0$, so
+$v=z\in Z_2\cap(Z_1+C)=0$; and $C+(Z_1+Z_2)=V$.
+\end{proof}
+
+We write $V=Z_1\oplus Z_2\oplus C$ if $V=Z_1\oplus(Z_2+C)$, $V=Z_2\oplus(Z_1+C)$ and
+$V=C\oplus(Z_1+Z_2)$. In this case we write $p_1=\pi_{Z_1,Z_2+C}$, $p_2=\pi_{Z_2,Z_1+C}$ and
+$p_C=\pi_{C,Z_1+Z_2}$.
+
+\begin{definition}\label{def:blocksum}
+Let $V=Z_1\oplus Z_2\oplus C$, $A_1\in\Endo(Z_1)$ and $A_2\in\Endo(Z_2)$. The block sum of $A_1$ and
+$A_2$ is
+\[
+A_1\oplus A_2\oplus1_C=\iota_{Z_1}A_1p_1+\iota_{Z_2}A_2p_2+\iota_Cp_C\in\Endo(V),
+\]
+so that $(A_1\oplus A_2\oplus1_C)x=A_1p_1x+A_2p_2x+p_Cx$ for $x\in V$.
+\end{definition}
+% Lean: glue, glue_apply (B0038/Linear/Glue.lean)
+
+\begin{lemma}\label{lem:blocksum}
+Let $V=Z_1\oplus Z_2\oplus C$, $A_1,B_1\in\Endo(Z_1)$, $A_2,B_2\in\Endo(Z_2)$ and $x\in V$.
+\begin{enumerate}[label=(\alph*)]
+\item $p_1x+p_2x+p_Cx=x$.
+\item $p_1(A_1\oplus A_2\oplus1_C)x=A_1p_1x$, $p_2(A_1\oplus A_2\oplus1_C)x=A_2p_2x$ and
+  $p_C(A_1\oplus A_2\oplus1_C)x=p_Cx$.
+\item $(A_1\oplus A_2\oplus1_C)(B_1\oplus B_2\oplus1_C)=A_1B_1\oplus A_2B_2\oplus1_C$ and
+  $1_{Z_1}\oplus1_{Z_2}\oplus1_C=1_V$.
+\item If $A_1B_1=B_1A_1$ and $A_2B_2=B_2A_2$, then $A_1\oplus A_2\oplus1_C$ and
+  $B_1\oplus B_2\oplus1_C$ commute.
+\item If $A_1$ and $A_2$ are invertible, then $A_1\oplus A_2\oplus1_C$ is invertible.
+\end{enumerate}
+\end{lemma}
+% Lean: decomp, proj₁_glue, proj₂_glue, projC_glue, glue_mul, glue_one, glue_mul_comm, isUnit_glue (B0038/Linear/Glue.lean)
+\begin{proof}
+For (a), write $x-p_1x=z+c$ with $z\in Z_2$ and $c\in C$; then $p_2x=z$ and $p_Cx=c$. Part (b)
+holds because the three summands of $(A_1\oplus A_2\oplus1_C)x$ lie in $Z_1$, $Z_2$ and $C$. Part
+(c) follows from (b) and, for the unit, from (a). Parts (d) and (e) follow from (c), the inverse in
+(e) being $A_1^{-1}\oplus A_2^{-1}\oplus1_C$.
+\end{proof}
+
+\begin{lemma}\label{lem:blocksum-rank}
+Let $V=Z_1\oplus Z_2\oplus C$, $A\in\Endo(V)$, $A_1\in\Endo(Z_1)$ and $A_2\in\Endo(Z_2)$.
+\begin{enumerate}[label=(\alph*)]
+\item For finite-dimensional spaces $W_1,W_2,W_3$ and linear maps $X_j\colon W_j\to V$,
+  $q_j\colon V\to W_j$ ($j=1,2,3$),
+  $\rk(X_1q_1+X_2q_2+X_3q_3)\le\rk X_1+\rk X_2+\dim W_3$.
+\item $\rk\bigl(A-(A_1\oplus A_2\oplus1_C)\bigr)\le\dfc(A,Z_1)+\rk(A_{Z_1,Z_2+C}-A_1)+\dfc(A,Z_2)
+  +\rk(A_{Z_2,Z_1+C}-A_2)+\dim C$.
+\item $\rk\bigl(A-(A_1\oplus A_2\oplus1_C)\bigr)\le\rk(A\iota_{Z_1}-\iota_{Z_1}A_1)+\rk(A\iota_{Z_2}-\iota_{Z_2}A_2)
+  +\dim C$.
+\end{enumerate}
+\end{lemma}
+% Lean: rk_three_le, rk_sub_glue_le (B0038/Linear/Glue.lean), rk_sub_glue_le_comp (B0038/Blocks/Free.lean)
+\begin{proof}
+Part (a) follows from \cref{lem:rank}(a),(b),(d). For (c), let $M=A_1\oplus A_2\oplus1_C$. By
+\cref{lem:blocksum}(a) and \cref{def:blocksum},
+\[
+A-M=(A\iota_{Z_1}-\iota_{Z_1}A_1)p_1+(A\iota_{Z_2}-\iota_{Z_2}A_2)p_2+(A\iota_C-\iota_C)p_C ,
+\]
+and (a) with $W_1=Z_1$, $W_2=Z_2$, $W_3=C$ gives (c). For (b), with compressions along $Z_2+C$ and
+$Z_1+C$ respectively,
+\[
+A\iota_{Z_j}-\iota_{Z_j}A_j=(A\iota_{Z_j}-\iota_{Z_j}A_{Z_j})+\iota_{Z_j}(A_{Z_j}-A_j)\qquad(j=1,2),
+\]
+which by \cref{lem:defect}(b) has rank at most $\dfc(A,Z_j)+\rk(A_{Z_j}-A_j)$; insert this into (c).
+\end{proof}
+
+\begin{lemma}\label{lem:invariant-block}
+Let $F\in\Endo(V)$, let $W\subseteq V$ be a subspace and $G\in\Endo(W)$ with $Gw=Fw$ for all
+$w\in W$. Then $G^Dw=F^Dw$ for all $w\in W$ and $D\in\mathbb N$. Let further $A,B\in\Endo(V)$, let
+$Z\subseteq V$ be a subspace with $AZ\subseteq Z$, $BZ\subseteq Z$ and $ABz=BAz$ for $z\in Z$, and
+let $\alpha,\beta$ be propositions such that if $\alpha$ holds then $Az=0$ implies $z=0$ for
+$z\in Z$, and if $\beta$ holds then $Bz=0$ implies $z=0$ for $z\in Z$. Then there are
+$A',B'\in\Endo(V)$ with $A'B'=B'A'$, $A'$ invertible if $\alpha$ holds, $B'$ invertible if $\beta$
+holds, and
+\[
+\rk(A-A')\le\dim V-\dim Z,\qquad\rk(B-B')\le\dim V-\dim Z.
+\]
+\end{lemma}
+% Lean: coe_pow_apply_of_intertwine, block_repair (B0038/Blocks/FinAlg.lean)
+\begin{proof}
+The first statement follows by induction on $D$, since $Gw\in W$ and $Gw=Fw$.
+
+For the second, choose a complement $C$ of $Z$, so that $V=Z\oplus0\oplus C$ and
+$\dim C=\dim V-\dim Z$. Let $A|_Z,B|_Z\in\Endo(Z)$ be the restrictions and put
+\[
+A'=A|_Z\oplus1_0\oplus1_C,\qquad B'=B|_Z\oplus1_0\oplus1_C .
+\]
+Since $A|_Z$ and $B|_Z$ commute, $A'B'=B'A'$ by \cref{lem:blocksum}(d). If $\alpha$ holds, $A|_Z$ is
+injective, hence invertible, and $A'$ is invertible by \cref{lem:blocksum}(e); symmetrically for
+$B'$ and $\beta$. Since $A\iota_Z=\iota_ZA|_Z$ and the summand $0$ contributes nothing,
+\cref{lem:blocksum-rank}(c) gives $\rk(A-A')\le\dim C$, and likewise $\rk(B-B')\le\dim C$.
+\end{proof}
+
+\subsection{Kernels of powers}
+
+\begin{definition}\label{def:layer}
+For $P\in\Endo(V)$ and $j\in\mathbb N$ let $\cL_j(P)=P^{j\tm1}(\ker P^j)$. Since $\ker P^0=0$, this
+is $0$ for $j=0$.
+\end{definition}
+% Lean: layer (B0038/Linear/Fitting.lean)
+
+\begin{lemma}\label{lem:kernel-powers}
+Let $P\in\Endo(V)$ and $i,j,m,J\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item $\ker P^0=0$, and $\ker P^i\subseteq\ker P^j$ if $i\le j$.
+\item $\dim(\ker P^j\cap\Img P^j)+\dim\ker P^j=\dim\ker P^{2j}$.
+\item $\dim\ker P^m\le m\dim\ker P$.
+\item If $j\ge1$ then $\cL_j(P)\subseteq\ker P$.
+\item $\dim\cL_j(P)+\dim\ker P^{j\tm1}=\dim\ker P^j$, and
+  $\sum_{j=1}^J\dim\cL_j(P)=\dim\ker P^J$.
+\end{enumerate}
+\end{lemma}
+% Lean: ker_pow_zero, ker_pow_mono, finrank_ker_pow_inf_range_pow, finrank_ker_pow_le, layer_le_ker, finrank_layer, sum_finrank_layer (B0038/Linear/Fitting.lean)
+\begin{proof}
+Part (a) holds because $P^0=1_V$ and $P^j=P^{j-i}P^i$, and (d) because $P(P^{j-1}x)=P^jx$. For (b),
+\cref{lem:kernel}(a) for $P^j$ and $\Img P^j$ together with $P^j(\Img P^j)=\Img P^{2j}$ gives
+$\rk P^{2j}+\dim(\ker P^j\cap\Img P^j)=\rk P^j$, and the claim follows by rank-nullity for $P^j$ and
+$P^{2j}$. Part (c) follows by induction on $m$ from \cref{lem:kernel}(e). For (e), \cref{lem:kernel}(a)
+for $P^{j\tm1}$ and $\ker P^j$ gives the first identity, since $\ker P^{j\tm1}\subseteq\ker P^j$ by
+(a), and the second follows by summing over $j$, since $\ker P^0=0$.
+\end{proof}

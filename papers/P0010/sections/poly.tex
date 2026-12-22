@@ -1,0 +1,538 @@
+This section collects the facts about $k[x][y]$ that the proof uses: the substitution
+$x\mapsto x+y^D$, which turns a relation into one that is monic in $y$, the sum of the degrees in
+the two variables and the divisors of $x$ and $y$, resultants, the quotient algebras
+$(k[x]/(G))[y]/(\bar P^{\,j})$, the passage from approximate to exact representations of these
+algebras, and the part of a representation on which a given element acts invertibly.
+
+\subsection{The substitution \texorpdfstring{$x\mapsto x+y^D$}{x -> x + y\^{}D}}
+
+\begin{definition}\label{def:subst}
+For $D\in\mathbb N$ let $\sigma_D$ and $\sigma_D^-$ be the $k$-algebra endomorphisms of $k[x][y]$
+with $\sigma_D(x)=x+y^D$, $\sigma_D(y)=y$, $\sigma_D^-(x)=x-y^D$ and $\sigma_D^-(y)=y$. Thus
+$\sigma_D(p)=p(x+y^D)$ for $p\in k[x]$.
+\end{definition}
+% Lean: shear, unshear, shear_CX, shear_X, shear_C, unshear_CX, unshear_X (B0038/Algebra/Shear.lean)
+
+\begin{lemma}\label{lem:subst}
+Let $D,a,b\in\mathbb N$, $c\in k$ and $p,r\in k[x][y]$.
+\begin{enumerate}[label=(\alph*)]
+\item $\sigma_D^-\circ\sigma_D$ and $\sigma_D\circ\sigma_D^-$ are the identity; thus $\sigma_D$ is a
+  $k$-algebra automorphism of $k[x][y]$ with inverse $\sigma_D^-$.
+\item $\sigma_D(p)$ divides $\sigma_D(r)$ if and only if $p$ divides $r$, and $\sigma_D(p)$ is
+  irreducible if $p$ is irreducible.
+\item $\sigma_D(cx^ay^b)=c(x+y^D)^ay^b$.
+\item $\deg_y(x+y^D)=D$, and $x+y^D$ is monic if $D\ge1$.
+\item If $D\ge1$ and $c\ne0$, then $\deg_y\bigl(c(x+y^D)^ay^b\bigr)=Da+b$ and its leading
+  coefficient in $y$ is $c$.
+\end{enumerate}
+\end{lemma}
+% Lean: unshear_comp_shear, shear_comp_unshear, unshear_shear, shearEquiv, shear_dvd_iff, irreducible_shear, shear_monomial, natDegree_shearX, monic_shearX, shear_monomial_lead (B0038/Algebra/Shear.lean)
+\begin{proof}
+(a) Both composites are $k$-algebra endomorphisms of $k[x][y]$ that fix $y$ and map $x$ to
+$(x\mp y^D)\pm y^D=x$, so they are the identity. (b) follows from (a), since a ring automorphism
+preserves divisibility, units and irreducible elements, and (c) holds because $\sigma_D$ is a
+$k$-algebra homomorphism.
+
+(d) If $D=0$, then $x+y^D=x+1\in k[x]$ has degree $0=D$ in $y$. If $D\ge1$, the coefficient of
+$y^0$ in $x+y^D$ is $x$, that of $y^D$ is $1$ and those of higher powers of $y$ vanish, so
+$\deg_y(x+y^D)=D$ and $x+y^D$ is monic.
+
+(e) By (d), $(x+y^D)^ay^b$ is a product of monic polynomials over $k[x]$, hence monic of degree
+$Da+b$ in $y$; multiplication by $c\ne0$ makes the leading coefficient $c$.
+\end{proof}
+
+\begin{lemma}\label{lem:xdeg}
+Let $e,e',n,D\in\mathbb N$ and $Q,Q'\in k[x][y]$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\deg_xQ\le e\le e'$, then $\deg_xQ\le e'$.
+\item If $\deg_xQ\le e$ and $\deg_xQ'\le e'$, then $\deg_x(QQ')\le e+e'$ and
+  $\deg_x(Q^n)\le ne$.
+\item If $\deg_xQ\le e$ and $\deg_xQ'\le e$, then $\deg_x(Q+Q')\le e$; the same holds for finite
+  sums.
+\item $\deg_xc=0$ for $c\in k$, $\deg_x(y^n)=0$ and $\deg_x(x+y^D)\le1$.
+\end{enumerate}
+\end{lemma}
+% Lean: CoeffDegLE, CoeffDegLE.mono, CoeffDegLE.mul, CoeffDegLE.pow, CoeffDegLE.add, CoeffDegLE.sum, CoeffDegLE.C_C, CoeffDegLE.X_pow, coeffDegLE_shearX (B0038/Algebra/Shear.lean; the condition deg_x Q at most e)
+\begin{proof}
+Recall that $\deg_xQ\le e$ means $\deg Q_b\le e$ for every $b$. Part (a) is immediate, the first
+assertion of (b) is \cref{lem:degree-bounds}(c) and the second follows from it by induction on
+$n$, and (c) holds coefficientwise and then by induction on the number of summands. For (d), the
+coefficients of $c$ and of $y^n$ lie in $k$, and those of $x+y^D$ are $x$, $1$, $x+1$ or $0$.
+\end{proof}
+
+\begin{lemma}\label{lem:lead}
+Let $N<D$ and let $p\in\cP_N(k)$ be nonzero and not an element of $k$. Then there is $c\in k$ with
+$c\ne0$ such that $c\,\sigma_D(p)$ is monic, $1\le\deg_y\sigma_D(p)\le DN+N$ and
+$\deg_x\sigma_D(p)\le N$.
+\end{lemma}
+% Lean: shear_lead (B0038/Algebra/Shear.lean)
+\begin{proof}
+Since $D>N\ge0$, we have $D\ge1$. Since $p\in\cP_N(k)$, \cref{lem:subst}(c) gives
+\[
+\sigma_D(p)=\sum_{b\le N}\sum_{a\le N}t_{a,b},\qquad t_{a,b}=p_{b,a}(x+y^D)^ay^b.
+\]
+Let $S=\{(a,b):a,b\le N,\ p_{b,a}\ne0\}$, which is not empty since $p\ne0$. Choose
+$(a_0,b_0)\in S$ at which $Da+b$ is maximal on $S$, and let $d=Da_0+b_0$. The maximum is attained
+only at $(a_0,b_0)$: if $(a,b)\in S$, $Da+b=d$ and $a<a_0$, then, since $b\le N<D$,
+\[
+Da+b<Da+D\le Da_0\le d,
+\]
+a contradiction; symmetrically $a_0<a$ is impossible, so $a=a_0$ and $b=b_0$. Since $p\notin k$,
+the set $S$ contains a pair other than $(0,0)$, so $d\ge1$.
+
+By \cref{lem:subst}(e), $t_{a_0,b_0}$ has degree $d$ in $y$ and leading coefficient $p_{b_0,a_0}$,
+and every other nonzero $t_{a,b}$ has degree $Da+b<d$ in $y$. Hence $\sigma_D(p)$ has degree $d$ in
+$y$ and leading coefficient $p_{b_0,a_0}$, so $c=p_{b_0,a_0}^{-1}$ makes $c\,\sigma_D(p)$ monic,
+and $1\le d\le DN+N$ as $a_0,b_0\le N$. Finally $\deg_xt_{a,b}\le a\le N$ by \cref{lem:xdeg}(b),(d),
+so $\deg_x\sigma_D(p)\le N$ by \cref{lem:xdeg}(a),(c).
+\end{proof}
+
+\begin{lemma}\label{lem:subst-eval}
+Let $F,G\in\Endo(V)$, $D,N\in\mathbb N$ and $f\in\cP_N(k)$. Then
+\[
+\rk\bigl(f(F;G)-(\sigma_Df)(F-G^D;G)\bigr)\le(N+1)^2N\cdot N(D+1)\bigl(N(D+1)+1\bigr)^4\rk[F,G].
+\]
+\end{lemma}
+% Lean: rk_ev2_shear_sub_le (B0038/Algebra/ShearEval.lean)
+\begin{proof}
+Let $T=F-G^D$. By \cref{lem:commutator}(j), $[T,G]=[F,G]$, and by
+\cref{lem:eval-identities}(b), $(x+y^D)(T;G)=F$. Expanding $f=\sum_{b\le N}\sum_{a\le N}f_{b,a}x^ay^b$
+and $\sigma_Df$ by \cref{lem:subst}(c), \cref{lem:eval-identities}(a),(b),(c),(f) give
+\[
+f(F;G)-(\sigma_Df)(T;G)=\sum_{b\le N}\sum_{a\le N}f_{b,a}
+\bigl(((x+y^D)(T;G))^a-((x+y^D)^a)(T;G)\bigr)G^b.
+\]
+Since $x+y^D\in\cP_{D+1}(k)$ by \cref{lem:degree-bounds}(f), \cref{lem:eval-bounds}(e) bounds the
+rank of the bracket by
+\[
+a\cdot a(D+1)\bigl(a(D+1)+1\bigr)^4\rk[T,G]\le N\cdot N(D+1)\bigl(N(D+1)+1\bigr)^4\rk[F,G],
+\]
+and summing over the $(N+1)^2$ pairs $(a,b)$ gives the assertion.
+\end{proof}
+
+\subsection{The degree sum and the divisors of \texorpdfstring{$x$}{x} and \texorpdfstring{$y$}{y}}
+
+For $f\in k[x][y]$ let $f^{\mathrm{sw}}\in k[x][y]$ be the polynomial obtained by exchanging $x$
+and $y$.
+
+\begin{definition}\label{def:nu}
+For $f\in k[x][y]$ let $\nu(f)=\deg_yf+\deg_yf^{\mathrm{sw}}$.
+\end{definition}
+% Lean: bideg (B0038/Algebra/Shear.lean)
+
+\begin{lemma}\label{lem:nu}
+Let $f,q,q'\in k[x][y]$ and $N\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item The coefficient of $x^b$ in $(f^{\mathrm{sw}})_a$ is the coefficient of $x^a$ in $f_b$;
+  $\deg f_b\le\deg_yf^{\mathrm{sw}}$ for every $b$; and if $\deg f_b\le N$ for every $b$, then
+  $\deg_yf^{\mathrm{sw}}\le N$. Hence $\deg_yf^{\mathrm{sw}}=\deg_xf$ and $\nu(f)=\deg_yf+\deg_xf$.
+\item If $q\ne0$ and $q'\ne0$, then $\nu(qq')=\nu(q)+\nu(q')$.
+\item If $f\in\cP_N(k)$, then $\nu(f)\le2N$; and $f\in\cP_{\nu(f)}(k)$.
+\item If $q$ is irreducible, then $\nu(q)\ge1$. If $q$ is a unit, then $\nu(q)=0$. If $q\ne0$, then
+  $\nu(q)=0$ if and only if $q$ is a nonzero element of $k$.
+\end{enumerate}
+\end{lemma}
+% Lean: natDegree_swap_le, bideg_mul, bideg_le_of_boxLE, bideg_pos_of_irreducible, bideg_eq_zero_iff (B0038/Algebra/Shear.lean), coeff_coeff_swap, natDegree_coeff_le_swap, boxLE_bideg, bideg_eq_zero_of_isUnit (B0038/Blocks/Torsion.lean)
+\begin{proof}
+The map $f\mapsto f^{\mathrm{sw}}$ is a $k$-algebra automorphism of $k[x][y]$ and its own inverse.
+Since $k[x]$ is an integral domain, so is $k[x][y]$, the degree in $y$ of a product of nonzero
+elements is the sum of the degrees, and the units of $k[x][y]$ are the nonzero elements of $k$.
+
+(a) The first assertion is $k$-linear in $f$ and holds for monomials $f=x^ey^{b'}$, for which
+$f^{\mathrm{sw}}=x^{b'}y^e$. Applied to $a=\deg f_b$ it gives the second assertion, and applied to
+$a>N$ the third. The second and third (with $N=\deg_xf$) give $\deg_yf^{\mathrm{sw}}=\deg_xf$.
+
+(b) Degrees in $y$ add for $qq'$ and for $(qq')^{\mathrm{sw}}=q^{\mathrm{sw}}q'^{\mathrm{sw}}$.
+
+(c) follows from (a).
+
+(d) By (a), $\nu(q)=0$ if and only if $q\in k[x]$ has degree $0$, that is $q\in k$. The units are
+the nonzero elements of $k$, and an irreducible $q$ is nonzero and not a unit, so $\nu(q)\ge1$.
+\end{proof}
+
+\begin{lemma}\label{lem:divisors}
+Let $p,q\in k[x][y]$.
+\begin{enumerate}[label=(\alph*)]
+\item $x$ is irreducible in $k[x][y]$.
+\item If $q$ and $p$ are associated, then $p=cq$ for some $c\in k$ with $c\ne0$.
+\item If $p$ is irreducible and divides $x$, then $p=cx$ for some $c\in k$ with $c\ne0$; if $p$ is
+  irreducible and divides $y$, then $p=cy$ for some $c\in k$ with $c\ne0$.
+\end{enumerate}
+\end{lemma}
+% Lean: irreducible_CX, eq_C_C_mul_of_associated, eq_smul_X_of_dvd_X, eq_smul_Y_of_dvd_Y (B0038/Algebra/Shear.lean)
+\begin{proof}
+As in the proof of \cref{lem:nu}, the units of $k[x][y]$ are the nonzero elements of $k$, which
+gives (b), and $f\mapsto f^{\mathrm{sw}}$ is a ring automorphism. The element $y$ is irreducible:
+it is not a unit, and if $y=uv$, then $\deg_yu+\deg_yv=1$, so one factor, say $u$, lies in $k[x]$,
+and the coefficient of $y$ gives $uv_1=1$. Hence $x=y^{\mathrm{sw}}$ is irreducible, which is (a).
+For (c), an irreducible divisor of the irreducible element $x$ or $y$ is associated to it, and (b)
+applies.
+\end{proof}
+
+\subsection{Resultants}
+
+For $Q_1,Q_2\in k[x][y]$ we write $\Res(Q_1,Q_2)\in k[x]$ for the resultant of $Q_1$ and $Q_2$ with
+respect to $y$, the determinant of the Sylvester matrix of size $\deg_yQ_1+\deg_yQ_2$ formed with
+the degrees $\deg_yQ_1$ and $\deg_yQ_2$ (with the convention that the zero polynomial has degree
+$0$).
+
+\begin{lemma}\label{lem:resultant}
+Let $P,F,Q_1,Q_2\in k[x][y]$ and $e\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $P$ is monic and irreducible and $P$ does not divide $F$, then $\Res(P,F)\ne0$.
+\item If $P$ is monic, $F\ne0$ and $\deg_yF<\deg_yP$, then $P$ does not divide $F$.
+\item If $M$ is a square matrix over $k[x]$ indexed by a finite set of $m$ elements and every entry
+  of $M$ has degree at most $e$, then $\deg\det M\le me$.
+\item If $\deg_xQ_1\le e$ and $\deg_xQ_2\le e$, then
+  $\deg\Res(Q_1,Q_2)\le(\deg_yQ_1+\deg_yQ_2)e$.
+\end{enumerate}
+\end{lemma}
+% Lean: resultant_ne_zero_of_irreducible, not_dvd_of_natDegree_lt, natDegree_det_le, natDegree_resultant_le (B0038/Algebra/Resultant.lean)
+\begin{proof}
+(a) Let $K=k(x)$, let $\varphi\colon k[x]\to K$ be the inclusion, and for $f\in k[x][y]$ let
+$f^\varphi\in K[y]$ be $f$ with $\varphi$ applied to its coefficients. We use the following
+standard facts.
+\begin{enumerate}[label=(\roman*)]
+\item (Gauss's lemma for monic polynomials.) Since $k[x]$ is a unique factorisation domain, a monic
+  $P\in k[x][y]$ is irreducible in $k[x][y]$ if and only if $P^\varphi$ is irreducible in $K[y]$.
+\item (Division by a monic polynomial.) For a monic $P\in k[x][y]$ every $F\in k[x][y]$ has a
+  unique remainder $F\bmod P$ that is zero or of degree less than $\deg_yP$, with
+  $F-(F\bmod P)\in(P)$, and $P\mid F$ if and only if $F\bmod P=0$; the same holds in $K[y]$, and
+  $(F\bmod P)^\varphi=F^\varphi\bmod P^\varphi$.
+\item In the principal ideal domain $K[y]$, an irreducible element that does not divide $f$ is
+  coprime to $f$, and if $f,g\in K[y]$ are coprime, then $\Res(f,g)\ne0$.
+\item Since $\varphi$ is injective, it preserves degrees, and the determinant commutes with ring
+  homomorphisms; so $\Res(f^\varphi,g^\varphi)=\varphi(\Res(f,g))$.
+\end{enumerate}
+By (i), $P^\varphi$ is irreducible. By (ii) and the injectivity of $\varphi$, $P^\varphi\mid F^\varphi$
+would give $F\bmod P=0$ and $P\mid F$; so $P^\varphi\nmid F^\varphi$, and by (iii) and (iv)
+$\varphi(\Res(P,F))=\Res(P^\varphi,F^\varphi)\ne0$.
+
+(b) If $F=PQ$, then $Q\ne0$ and, as $P$ is monic, $\deg_yF=\deg_yP+\deg_yQ\ge\deg_yP$.
+
+(c) By the Leibniz formula, $\det M$ is a signed sum of products of $m$ entries.
+
+(d) Every entry of the Sylvester matrix is $0$ or a coefficient of $Q_1$ or $Q_2$, and the matrix
+has $\deg_yQ_1+\deg_yQ_2$ rows; apply (c).
+\end{proof}
+
+\begin{lemma}\label{lem:resultant-kernel}
+Let $T,U\in\Endo(V)$ and $Q_1,Q_2\in k[x][y]$ with $\deg_yQ_1\ne0$ or $\deg_yQ_2\ne0$, and let
+$R=\Res(Q_1,Q_2)$. Then
+\[
+\dim\bigl(\ker Q_1(T;U)\cap\ker Q_2(T;U)\bigr)\le\dim\ker R(T)
++\sum_{j<\deg_yQ_1}\rk[Q_2(T;U),U^j]+\sum_{j<\deg_yQ_2}\rk[Q_1(T;U),U^j].
+\]
+\end{lemma}
+% Lean: finrank_ker_inf_le_resultant (B0038/Algebra/Resultant.lean)
+\begin{proof}
+Let $m=\deg_yQ_1$ and $n=\deg_yQ_2$. We use the standard Bezout identity for the resultant: for a
+commutative ring $A$ and $f,g\in A[y]$ with $\deg_yf\ne0$ or $\deg_yg\ne0$ there are $p,q\in A[y]$
+with $p_b=0$ for $b\ge\deg_yg$, $q_b=0$ for $b\ge\deg_yf$ and $fp+gq=\Res(f,g)$. Applied with
+$A=k[x]$, it gives $p,q\in k[x][y]$ with $p_b=0$ for $b\ge n$, $q_b=0$ for $b\ge m$ and
+$Q_1p+Q_2q=R$. By \cref{lem:eval-identities}(a),(b),(f),
+\[
+R(T)=(Q_1p+Q_2q)(T;U)=\sum_{b<n}p_b(T)\,Q_1(T;U)\,U^b+\sum_{b<m}q_b(T)\,Q_2(T;U)\,U^b.
+\]
+Let
+\[
+E_1=\sum_{b<n}p_b(T)\,[Q_1(T;U),U^b],\qquad E_2=\sum_{b<m}q_b(T)\,[Q_2(T;U),U^b].
+\]
+Since $Q_i(T;U)U^b-[Q_i(T;U),U^b]=U^bQ_i(T;U)$,
+\[
+R(T)-(E_1+E_2)=\sum_{b<n}p_b(T)\,U^b\,Q_1(T;U)+\sum_{b<m}q_b(T)\,U^b\,Q_2(T;U),
+\]
+which vanishes on $K=\ker Q_1(T;U)\cap\ker Q_2(T;U)$. Only $U^b$ is moved past $Q_i(T;U)$, so no
+bound on the degrees in $x$ of $p$ and $q$ is needed. By \cref{lem:kernel}(c) and
+\cref{lem:rank}(b),
+\[
+\dim K\le\dim\ker\bigl(R(T)-(E_1+E_2)\bigr)\le\dim\ker R(T)+\rk E_1+\rk E_2,
+\]
+and $\rk E_1\le\sum_{b<n}\rk[Q_1(T;U),U^b]$ and $\rk E_2\le\sum_{b<m}\rk[Q_2(T;U),U^b]$ by
+\cref{lem:rank}(b),(d).
+\end{proof}
+
+\subsection{The quotient algebras}
+
+\begin{definition}\label{def:quotient}
+Let $G\in k[x]$, $P\in k[x][y]$ and $j\in\mathbb N$. Let $\bar P\in(k[x]/(G))[y]$ be the image of
+$P$ under reduction of the coefficients modulo $G$, and let
+\[
+\cM(G,P,j)=\bigl(k[x]/(G)\bigr)[y]/(\bar P^{\,j}).
+\]
+For $r\in k[x][y]$ we call the image of $r$ under $k[x][y]\to(k[x]/(G))[y]\to\cM(G,P,j)$ the class
+of $r$ in $\cM(G,P,j)$; $\bar x$ and $\bar y$ are the classes of $x$ and $y$. For $h\in k[x]$ and
+$L\in\mathbb N$ let
+\[
+b_L(h)=1+x^{L\tm\deg h}\,h\,\lc(h)^{-1},
+\]
+where $\lc(h)$ is the leading coefficient of $h$ and $0^{-1}=0$, so that $b_L(0)=1$.
+\end{definition}
+% Lean: Model, FinAlg (B0038/Algebra/Model.lean, B0038/Algebra/FinAlg.lean; the second name is the algebra for G = g^h and j = J), bdry (B0038/Algebra/Model.lean)
+
+\begin{lemma}\label{lem:quotient-basis}
+Let $G,g\in k[x]$ be monic and $P\in k[x][y]$ monic, and let $j,h,J,H\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $S$ be a commutative ring with $1\ne0$, $P'\in S[t]$ monic of degree $d>0$, and
+  $\theta$ the class of $t$ in $S[t]/(P'^{\,j})$. Then the elements $\theta^aP'(\theta)^c$
+  ($a<d$, $c<j$) form a basis of the $S$-module $S[t]/(P'^{\,j})$.
+\item If $\deg G>0$, then $k[x]/(G)$ is not the zero ring.
+\item If $\deg G>0$ and $\deg_yP>0$, then the elements $\bar x^a\bar y^b\bar P^{\,c}$
+  ($a<\deg G$, $b<\deg_yP$, $c<j$) form a basis of $\cM(G,P,j)$ over $k$.
+\item If $\deg G>0$, $d=\deg_yP>0$ and $\deg_xP\le H$, then in $\cM(G,P,j)$, for all
+  $a,c\in\mathbb N$,
+  \[
+  \bar y\cdot\bar x^a\bar y^{d-1}\bar P^{\,c}=\bar x^a\bar P^{\,c+1}
+  -\sum_{b<d}\sum_{e\le H}P_{b,e}\,\bar x^{a+e}\bar y^b\bar P^{\,c}.
+  \]
+\item $\cM(g^h,P,J)$ is finite-dimensional over $k$. If $\deg g>0$ and $h\ge1$, then
+  $\dim_k\cM(g^h,P,J)=\deg g\cdot h\cdot\deg_yP\cdot J$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_padicBasis, nontrivial_adjoinRoot, exists_modelBasis, root_mul_root_pow_natDegree_sub_one (B0038/Algebra/Model.lean), finite_finAlg, finrank_finAlg (B0038/Algebra/FinAlg.lean)
+\begin{proof}
+We use the standard fact on quotients by monic polynomials: if $S$ is a commutative ring and
+$Q\in S[t]$ is monic of degree $m$, then every class in $S[t]/(Q)$ has a unique representative
+that is $0$ or of degree less than $m$, so the classes of $1,t,\dots,t^{m-1}$ form a basis of the
+$S$-module $S[t]/(Q)$. Over a commutative ring with $1\ne0$ a product of monic polynomials is monic
+of degree the sum of the degrees.
+
+(a) The polynomial $P'^{\,j}$ is monic of degree $dj$, so the elements $\theta^e$, $e<dj$, form a
+basis of $S[t]/(P'^{\,j})$. The map $(a,c)\mapsto a+dc$ is a bijection from
+$\{(a,c):a<d,\ c<j\}$ onto $\{e:e<dj\}$. For $e=a+dc<dj$, the polynomial $t^aP'^{\,c}$ is monic of
+degree $e$, so
+\[
+\theta^aP'(\theta)^c=\theta^e+\sum_{i<e}s_{e,i}\theta^i
+\]
+with $s_{e,i}\in S$ the coefficients of $t^aP'^{\,c}$. Ordering both families by $e$, the matrix
+expressing the family $(\theta^aP'(\theta)^c)$ in the basis $(\theta^e)_{e<dj}$ is lower
+triangular with diagonal entries $1$, hence invertible over $S$, so the family is a basis. This
+uses no hypothesis on zero divisors of $S$.
+
+(b) Every nonzero multiple of $G$ has degree at least $\deg G>0$, so $1\notin(G)$.
+
+(c) Let $S=k[x]/(G)$, so $1\ne0$ in $S$ by (b), and let $d=\deg_yP$. Since $P$ is monic, $\bar P$
+is monic of degree $d>0$ in $S[y]$. By (a) with $t=y$, $P'=\bar P$ and $\theta=\bar y$, the
+elements $\bar y^b\bar P^{\,c}$ ($b<d$, $c<j$) form a basis of the $S$-module $\cM(G,P,j)$. Since
+$G$ is monic, the classes of $1,x,\dots,x^{\deg G-1}$ form a basis of $S$ over $k$, and the
+products of the two bases form a basis of $\cM(G,P,j)$ over $k$.
+
+(d) In $\cM(G,P,j)$, $\bar P=\bar y^d+\sum_{b<d}\bar P_b\bar y^b$ with
+$\bar P_b=\sum_{e\le H}P_{b,e}\bar x^e$, as $\deg P_b\le H$. Since $d\ge1$ and $\cM(G,P,j)$ is
+commutative,
+\[
+\bar y\cdot\bar x^a\bar y^{d-1}\bar P^{\,c}=\bar x^a\bar y^d\bar P^{\,c}
+=\bar x^a\Bigl(\bar P-\sum_{b<d}\sum_{e\le H}P_{b,e}\bar x^e\bar y^b\Bigr)\bar P^{\,c}.
+\]
+
+(e) Let $S=k[x]/(g^h)$. As $g^h$ is monic, $S$ is finite-dimensional over $k$, and if $S\ne0$,
+then $\bar P^J$ is monic in $S[y]$ and $\cM(g^h,P,J)=S[y]/(\bar P^J)$ is a finitely generated
+$S$-module; if $S=0$, then $\cM(g^h,P,J)=0$. So $\cM(g^h,P,J)$ is finite-dimensional. If $\deg g>0$
+and $h\ge1$, then $g^h$ is monic of degree $h\deg g>0$, so $S\ne0$ by (b) and $\dim_kS=h\deg g$,
+and $\cM(g^h,P,J)$ is a free $S$-module of rank $J\deg_yP$; hence
+$\dim_k\cM(g^h,P,J)=\deg g\cdot h\cdot\deg_yP\cdot J$. This includes $\deg_yP=0$, where $P=1$ and
+$\cM(g^h,P,J)=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:units}
+Let $h\in k[x]$, $L,j\in\mathbb N$ and $P,r\in k[x][y]$.
+\begin{enumerate}[label=(\alph*)]
+\item If $h\ne0$ and $\deg h<L$, then $b_L(h)$ is monic of degree $L$.
+\item The class of $h$ in $k[x]/(b_L(h))$ is a unit.
+\item If $\deg_yP>0$ and $\Res(P,r)$ divides $h$, then the class of $r$ in $\cM(b_L(h),P,j)$ is a
+  unit.
+\end{enumerate}
+\end{lemma}
+% Lean: bdry_monic_natDegree, isUnit_mk_bdry, isUnit_model (B0038/Algebra/Model.lean)
+\begin{proof}
+(a) Since $h\ne0$ and $\deg h<L$, the polynomial $x^{L-\deg h}h\,\lc(h)^{-1}$ is monic of degree
+$L>0$, and adding $1$ does not change this.
+
+(b) Let $Q=x^{L\tm\deg h}\lc(h)^{-1}\in k[x]$. Then $b_L(h)=1+hQ$ (also for $h=0$), so
+$[h]\cdot(-[Q])=1$ in $k[x]/(b_L(h))$.
+
+(c) Let $G=b_L(h)$ and $\cM=\cM(G,P,j)$, and for $f\in k[x][y]$ let $\bar f$ be its class in $\cM$.
+By the Bezout identity for the resultant quoted in the proof of \cref{lem:resultant-kernel}, applied
+with $\deg_yP\ne0$, there are $p',q'\in k[x][y]$ with $Pp'+rq'=\Res(P,r)$. Hence
+$\bar P\bar p'+\bar r\bar q'=u$, where $u$ is the image in $\cM$ of the class of $\Res(P,r)$ in
+$k[x]/(G)$. That class divides the class of $h$, which is a unit by (b); so $u$ is a unit. Since
+$\cM$ is commutative and $\bar P^{\,j}=0$, the element $n=u^{-1}\bar P\bar p'$ satisfies $n^j=0$,
+so $1-n$ is a unit with inverse $\sum_{i<j}n^i$, and $\bar r\bar q'=u(1-n)$ is a unit. Hence
+$\bar r$ is a unit, with inverse $\bar q'(\bar r\bar q')^{-1}$. This uses neither finiteness nor
+perfectness of $k$, nor separability of $P$.
+\end{proof}
+
+\subsection{From approximate to exact representations}
+
+For a commutative ring $A$, a ring homomorphism $\psi\colon A\to\Endo(V)$, $G\in\Endo(V)$ and
+$f=\sum_bf_by^b\in A[y]$ we write $f^\psi(G)=\sum_b\psi(f_b)G^b$.
+
+\begin{lemma}\label{lem:approx-rep}
+Let $A$, $\psi$ and $G$ be as above, $f,g\in A[y]$ and $n,m,J,B\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\deg_yf<n$ and $\deg_yg<n$, then $(fg)^\psi(G)=\sum_{b<n}\sum_{b'<n}\psi(f_b)\psi(g_{b'})G^{b+b'}$
+  and $f^\psi(G)g^\psi(G)-(fg)^\psi(G)=\sum_{b<n}\sum_{b'<n}\psi(f_b)[G^b,\psi(g_{b'})]G^{b'}$.
+\item Suppose that $\rk[\psi(s),G]\le B$ for every $s\in A$. If $\deg_yf<n$ and $\deg_yg<n$, then
+  $\rk\bigl(f^\psi(G)g^\psi(G)-(fg)^\psi(G)\bigr)\le n^3B$; if $\deg_yf\le m$, then
+  $\rk\bigl((f^J)^\psi(G)-f^\psi(G)^J\bigr)\le J(Jm+1)^3B$.
+\item Let $T\in\Endo(V)$ and $q\in k[x]$ with $q(T)=0$. Then $[p]\mapsto p(T)$ is a well defined
+  $k$-algebra homomorphism $\psi_T\colon k[x]/(q)\to\Endo(V)$, and $\psi_T(\bar x)=T$.
+\item If moreover $q$ is monic and $\deg q>0$, then $\rk[\psi_T(s),U]\le(\deg q)^2\rk[T,U]$ for
+  every $U\in\Endo(V)$ and $s\in k[x]/(q)$.
+\end{enumerate}
+\end{lemma}
+% Lean: eval₂_mul_eq_sum, eval₂_mul_sub_eq, rk_eval₂_mul_sub_le, rk_eval₂_pow_sub_le, liftT, liftT_mk, liftT_root, rk_comm_liftT_le (B0038/Algebra/FinAlg.lean)
+\begin{proof}
+(a) Write $f=\sum_{b<n}f_by^b$ and $g=\sum_{b'<n}g_{b'}y^{b'}$, expand both products using that
+$\psi$ is multiplicative, and use $G^{b+b'}=G^bG^{b'}$.
+
+(b) By \cref{lem:commutator}(a),(e), $\rk[G^b,\psi(s)]\le b\rk[\psi(s),G]\le nB$ for $b<n$, and
+(a) is a sum of $n^2$ such terms; this gives the first assertion. The second follows by induction
+on $J$ from the identity
+\[
+(f^{J+1})^\psi(G)-f^\psi(G)^{J+1}
+=-\bigl((f^J)^\psi(G)f^\psi(G)-(f^Jf)^\psi(G)\bigr)
++\bigl((f^J)^\psi(G)-f^\psi(G)^J\bigr)f^\psi(G)
+\]
+and the first assertion with $n=(J+1)m+1$, which gives
+$n^3B+J(Jm+1)^3B\le(J+1)\bigl((J+1)m+1\bigr)^3B$.
+
+(c) The evaluation $p\mapsto p(T)$ is a $k$-algebra homomorphism vanishing on $(q)$.
+
+(d) The class $s$ has a representative $p_0$ with $\deg p_0<\deg q$, the remainder of division by
+the monic $q$, and $\psi_T(s)=p_0(T)$; apply \cref{lem:eval-bounds}(a) with $n=\deg q$.
+\end{proof}
+
+\begin{definition}\label{def:phi}
+For $N_t,N_u,J\in\mathbb N$ let $\Phi(N_t,N_u,J)=\bigl(2(2N_u)^3+J(N_u+1)^3\bigr)N_t^2$.
+\end{definition}
+% Lean: finAlgBound (B0038/Algebra/FinAlg.lean)
+
+For a finite-dimensional algebra, Bauer, Blachar and Greenfeld extract a subspace of
+codimension at most a constant times $\delta n$, the constant depending only on the dimension of the
+algebra, that is invariant under the given matrices and on which they define an exact action of the
+algebra \cite[proof of Theorem~5.1, Lemmas~5.4 and~5.5]{BauerBlacharGreenfeld2025}.
+
+\begin{proposition}\label{prop:exact-rep}
+Let $T,U\in\Endo(V)$, let $g\in k[x]$ be monic with $\deg g>0$, let $h,J\in\mathbb N$ with $h\ge1$,
+let $P\in k[x][y]$ be monic with $\deg_yP\cdot J\ge2$, and suppose $g^h(T)=0$. Let
+$R=\cM(g^h,P,J)$. Then there are a subspace $W\subseteq V$ and a $k$-algebra homomorphism
+$\rho\colon R\to\Endo(W)$ with $\rho(\bar x)w=Tw$ and $\rho(\bar y)w=Uw$ for all $w\in W$, and
+\[
+\dim V\le\dim W+(\dim_kR)^2\bigl(\Phi(\deg g\cdot h,\deg_yP\cdot J,J)\rk[T,U]+\rk(P(T;U)^J)\bigr).
+\]
+\end{proposition}
+% Lean: exists_invariant_rep (B0038/Algebra/FinAlg.lean)
+\begin{proof}
+We define a $k$-linear map $\Psi\colon R\to\Endo(V)$ by evaluating the unique representative of
+$y$-degree less than $N_u=\deg_yP\cdot J$, with coefficients in $S=k[x]/(g^h)$, of each element of $R$, with $x$ replaced by $T$ and $y$ by $U$, and show that $\Psi$ is
+multiplicative up to a map of small rank on every pair of basis elements. The common kernel $W$ of
+these errors is the required subspace.
+
+Let $N_t=\deg g\cdot h$, $N_u=\deg_yP\cdot J$, $r=\rk[T,U]$ and $B=N_t^2r$. Since $N_u\ge2$, we
+have $J\ge1$ and $\deg_yP\ge1$. Let $S=k[x]/(g^h)$. As $g^h$ is monic of degree $N_t>0$, $S\ne0$ by
+\cref{lem:quotient-basis}(b), and as in the proof of \cref{lem:quotient-basis}(c), $Q=\bar P^J\in
+S[y]$ is monic of degree $N_u$ and $R=S[y]/(Q)$.
+
+\emph{Step 1: the maps $\psi$ and $\Psi$.} Let $\psi=\psi_T\colon S\to\Endo(V)$ be the $k$-algebra
+homomorphism of \cref{lem:approx-rep}(c) for $q=g^h$. By \cref{lem:approx-rep}(d),
+$\rk[\psi(s),U]\le B$ for every $s\in S$, and
+\[
+\bar P^\psi(U)=\sum_b\psi([P_b])U^b=\sum_bP_b(T)U^b=P(T;U).
+\]
+Every $z\in R$ has a unique representative $f_z\in S[y]$ with $\deg_yf_z<N_u$, the remainder of
+division by $Q$, and $z\mapsto f_z$ is $k$-linear. Let $\Psi(z)=f_z^\psi(U)$; then $\Psi$ is
+$k$-linear.
+
+\emph{Step 2: the error of multiplicativity.} Let $z,z'\in R$, $f=f_z$ and $f'=f_{z'}$. Division of
+$ff'$ by $Q$ gives $ff'=f_{zz'}+Qq$ with $q\in S[y]$. If $q\ne0$, then $\deg_y(Qq)=N_u+\deg_yq$
+because $Q$ is monic, while $\deg_y(ff'-f_{zz'})\le2N_u-2$; so $\deg_yq<2N_u$, and also
+$\deg_yf,\deg_yf',\deg_yQ<2N_u$. Since $(ff')^\psi(U)=\Psi(zz')+(Qq)^\psi(U)$,
+\begin{align*}
+\Psi(z)\Psi(z')-\Psi(zz')={}&\bigl(f^\psi(U)f'^\psi(U)-(ff')^\psi(U)\bigr)
+-\bigl(Q^\psi(U)q^\psi(U)-(Qq)^\psi(U)\bigr)\\
+&+\bigl(Q^\psi(U)-P(T;U)^J\bigr)q^\psi(U)+P(T;U)^Jq^\psi(U).
+\end{align*}
+By the first assertion of \cref{lem:approx-rep}(b) with $n=2N_u$, each of the first two terms has
+rank at most $(2N_u)^3B$. By the second assertion applied to $\bar P$ with $m=\deg_yP$, since
+$\bar P^\psi(U)=P(T;U)$ and $J\deg_yP=N_u$, the third term has rank at most $J(N_u+1)^3B$. The
+fourth has rank at most $\rk(P(T;U)^J)$. Hence
+\[
+\rk\bigl(\Psi(z)\Psi(z')-\Psi(zz')\bigr)\le\bigl(2(2N_u)^3+J(N_u+1)^3\bigr)N_t^2r+\rk(P(T;U)^J)
+=\Phi(N_t,N_u,J)\,r+\rk(P(T;U)^J).
+\]
+
+\emph{Step 3: the subspace $W$.} By \cref{lem:quotient-basis}(e), $R$ has finite dimension
+$m=\dim_kR$. Choose a basis $e_1,\dots,e_m$ of $R$ over $k$, let
+$\delta_{ij}=\Psi(e_i)\Psi(e_j)-\Psi(e_ie_j)$ and $W=\bigcap_{i,j\le m}\ker\delta_{ij}$. By
+\cref{lem:subspace}(c) and Step 2, summed over the $m^2$ ordered pairs $(i,j)$,
+\[
+\dim V\le\dim W+\sum_{i,j\le m}\rk\delta_{ij}
+\le\dim W+m^2\bigl(\Phi(N_t,N_u,J)\,r+\rk(P(T;U)^J)\bigr).
+\]
+
+\emph{Step 4: the homomorphism $\rho$.} Fix $w\in W$. The map
+$(z,z')\mapsto\Psi(z)\Psi(z')w-\Psi(zz')w$ is $k$-bilinear and vanishes at every $(e_i,e_j)$, so
+$\Psi(z)\Psi(z')w=\Psi(zz')w$ for all $z,z'\in R$. Each application of this identity below is at the
+vector $w$ itself, and with the associativity of $R$ we get for all $i,j$ and $z\in R$
+\[
+\delta_{ij}\Psi(z)w=\Psi(e_i)\Psi(e_jz)w-\Psi((e_ie_j)z)w
+=\Psi(e_i(e_jz))w-\Psi((e_ie_j)z)w=0,
+\]
+so $\Psi(z)W\subseteq W$. Since $N_u\ge2$, the representatives of $1$, $\bar x$ and $\bar y$ of degree
+less than $N_u$ are $1$, $[x]\in S$ and $y$, so $\Psi(1)=1$, $\Psi(\bar x)=\psi([x])=T$ by
+\cref{lem:approx-rep}(c) and $\Psi(\bar y)=U$. Hence $\rho(z)=\Psi(z)|_W$ defines a $k$-algebra
+homomorphism $\rho\colon R\to\Endo(W)$ with $\rho(\bar x)w=Tw$ and $\rho(\bar y)w=Uw$ for
+$w\in W$, and Step 3 is the asserted bound.
+\end{proof}
+
+\begin{lemma}\label{lem:invertible-part}
+Let $W$ and $V$ be finite-dimensional, let $R$ be a commutative $k$-algebra of finite dimension
+over $k$, let $\iota\colon W\to V$ be linear and injective, let $\rho\colon R\to\Endo(W)$ be a
+$k$-algebra homomorphism, let $z\in R$ and $X\in\Endo(V)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $W'\subseteq W$ is a subspace with $\rho(r)W'\subseteq W'$ for every $r\in R$, then
+  $r\mapsto\rho(r)|_{W'}$ is a $k$-algebra homomorphism $R\to\Endo(W')$.
+\item There is a subspace $W'\subseteq W$ with $\rho(r)W'\subseteq W'$ for every $r\in R$ such that
+  $\rho(z)$ maps $W'$ bijectively onto $W'$ and
+  \[
+  \dim W\le\dim W'+\dim_kR\cdot\bigl(\dim\ker X+\rk(X\iota-\iota\rho(z))\bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: restrictRep, restrictRep_apply, exists_invertible_part (B0038/Algebra/FinAlg.lean)
+\begin{proof}
+(a) The restriction is defined by the invariance of $W'$, and it is $k$-linear, unital and
+multiplicative because $\rho$ is.
+
+(b) We split $W$ into the part on which $\rho(z)$ is nilpotent and the part on which it is
+invertible, and bound the first by the kernel of $\rho(z)$, which is compared with the kernel of
+$X$.
+
+Let $\varphi=\rho(z)$, so $p(\varphi)=\rho(p(z))$ for $p\in k[t]$. Since $R$ is finite-dimensional,
+the minimal polynomial $\mu\in k[t]$ of $z$ is nonzero, $\mu(z)=0$ and $\deg\mu\le\dim_kR$. Write
+$\mu=t^m\mu_1$ with $\mu_1(0)\ne0$, and let $W'=\ker\mu_1(\varphi)$.
+
+$W'$ is invariant: for $r\in R$ and $w\in W'$,
+$\mu_1(\varphi)\rho(r)w=\rho(r)\mu_1(\varphi)w=0$, as $R$ is commutative.
+
+$\varphi$ maps $W'$ bijectively onto $W'$: if $w\in W'$ and $\varphi w=0$, then by
+\cref{lem:injective-perturbation}(a) with eigenvalue $0$, $0=\mu_1(\varphi)w=\mu_1(0)w$, so $w=0$;
+an injective endomorphism of the finite-dimensional space $W'$ is bijective.
+
+The dimension bound. Since $t^m$ and $\mu_1$ are coprime, there are $u,v\in k[t]$ with
+$ut^m+v\mu_1=1$. As $\mu(\varphi)=0$, every $w\in W$ is
+$w=u(\varphi)\varphi^mw+v(\varphi)\mu_1(\varphi)w$ with the first summand in $W'$ and the second in
+$\ker\varphi^m$. Thus $W=\ker\varphi^m+W'$, and by \cref{lem:kernel-powers}(c),
+$\dim W\le\dim W'+m\dim\ker\varphi$ with $m\le\deg\mu\le\dim_kR$.
+
+It remains to show $\dim\ker\varphi\le\dim\ker X+\rk(X\iota-\iota\varphi)$. Let
+$K_2=\ker(X\iota-\iota\varphi)\subseteq W$. If $w\in\ker\varphi\cap K_2$, then
+$X\iota w=\iota\varphi w=0$, so $\ker\varphi\cap K_2\subseteq\ker(X\iota)$. By
+\cref{lem:kernel}(b),(a),(e) and the injectivity of $\iota$,
+\[
+\dim\ker\varphi\le\dim(\ker\varphi\cap K_2)+(\dim W-\dim K_2)
+\le\dim\ker(X\iota)+\rk(X\iota-\iota\varphi)\le\dim\ker X+\rk(X\iota-\iota\varphi).
+\]
+Together with the previous paragraph this gives the bound.
+\end{proof}

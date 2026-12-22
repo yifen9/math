@@ -1,0 +1,288 @@
+Polynomials in two variables are evaluated at pairs of endomorphisms that need not commute. This
+section fixes one order of the factors, records the algebraic identities of this evaluation, and
+bounds by the rank of the commutator the failure of the evaluation to be multiplicative, together
+with its behaviour under compression.
+
+\subsection{Conventions}
+
+We write $k[x][y]$ for the polynomial ring in $y$ over $k[x]$; every $f\in k[x][y]$ is written
+$f=\sum_bf_by^b$ with $f_b\in k[x]$, and $f_{b,e}\in k$ denotes the coefficient of $x^e$ in $f_b$.
+The degree of a nonzero polynomial is the usual one, and the zero polynomial has degree $0$; this
+convention applies to $\deg p$ for $p\in k[x]$ and to the degree $\deg_yf$ of $f\in k[x][y]$ in $y$.
+We write $\deg_xf=\max_b\deg f_b$. An element of $k[x][y]$ is monic if it is monic as a polynomial
+in $y$, that is, $f_{\deg_yf}=1$. Elements of $k[x]$ are regarded as elements of $k[x][y]$ of degree
+$0$ in $y$, and elements of $k$ as constants. For $T\in\Endo(V)$ and $p\in k[x]$, $p(T)$ is the
+usual evaluation.
+
+\begin{definition}\label{def:eval}
+Let $R$ be a $k$-algebra, $s,t\in R$ and $f\in k[x][y]$. The ordered evaluation of $f$ at $(s,t)$
+is
+\[
+f(s;t)=\sum_bf_b(s)\,t^b\in R,
+\]
+with every coefficient $f_b(s)$ on the left of the power of $t$. In particular, for
+$F,G\in\Endo(V)$, $f(F;G)=\sum_bf_b(F)G^b\in\Endo(V)$. For $N\in\mathbb N$ let $\cP_N(k)$ be the set
+of $f\in k[x][y]$ of degree at most $N$ in each variable, that is, with $\deg_yf\le N$ and
+$\deg f_b\le N$ for every $b$.
+\end{definition}
+% Lean: ev2, BoxLE (B0038/Linear/Eval.lean)
+
+The map $f\mapsto f(F;G)$ is $k$-linear, but it is not multiplicative unless $F$ and $G$ commute.
+
+\begin{lemma}\label{lem:degree-bounds}
+Let $N,M,J,D\in\mathbb N$ and $f,g\in k[x][y]$.
+\begin{enumerate}[label=(\alph*)]
+\item $\cP_N(k)\subseteq\cP_M(k)$ if $N\le M$, and $1\in\cP_N(k)$.
+\item If $f\in\cP_N(k)$, then $\deg_yf<N+1$ and $\deg f_b<N+1$ for every $b$.
+\item If $\deg_xf\le N$ and $\deg_xg\le M$, then $\deg_x(fg)\le N+M$.
+\item If $f\in\cP_N(k)$ and $g\in\cP_M(k)$, then $fg\in\cP_{N+M}(k)$, and $f^J\in\cP_{JN}(k)$.
+\item If $p\in k[x]$ has $\deg p\le N$, then $p\in\cP_N(k)$.
+\item $x+y^D\in\cP_{D+1}(k)$.
+\end{enumerate}
+\end{lemma}
+% Lean: BoxLE.mono, BoxLE.one, BoxLE.natDegree_lt, BoxLE.coeff_lt, natDegree_coeff_mul_le, BoxLE.mul, BoxLE.pow (B0038/Linear/Eval.lean), boxLE_C (B0038/Seq/Select.lean), boxLE_shearX (B0038/Algebra/ShearEval.lean)
+\begin{proof}
+We use $\deg(pq)\le\deg p+\deg q$ and the fact that the degree of a nonempty finite sum is at most
+the largest degree of its summands; with the convention $\deg0=0$ both also hold when a polynomial
+involved is zero. Items (a), (b) and (e) follow from the definitions, and (f) holds because $x+y^D$
+has degree $D$ in $y$ and its coefficients in $y$ lie in $\{0,1,x,x+1\}$. For (c), the coefficient
+$(fg)_n=\sum_{b+b'=n}f_bg_{b'}$ is a nonempty sum of terms of degree at most $N+M$. Item (d)
+follows from (c) and $\deg_y(fg)\le\deg_yf+\deg_yg$, and the claim on $f^J$ by induction on $J$
+from $f^0=1\in\cP_0(k)$.
+\end{proof}
+
+\subsection{Identities}
+
+\begin{lemma}\label{lem:eval-identities}
+Let $F,G\in\Endo(V)$, $f,g,Q,p\in k[x][y]$, $q\in k[x]$, $c\in k$ and $n,b,D\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item $(f+g)(F;G)=f(F;G)+g(F;G)$, $0(F;G)=0$, $1(F;G)=1$, and
+  $(\sum_{i\in s}f_i)(F;G)=\sum_{i\in s}f_i(F;G)$ for a finite set $s$.
+\item $q(F;G)=q(F)$, $y(F;G)=G$, $(qy^b)(F;G)=q(F)G^b$, $(y^D)(F;G)=G^D$ and
+  $(x+y^D)(F;G)=F+G^D$.
+\item $(cf)(F;G)=c\,f(F;G)$ and $(qf)(F;G)=q(F)f(F;G)$.
+\item If $\deg_yf<n$, then $f(F;G)=\sum_{b<n}f_b(F)G^b$.
+\item If $\deg_yf<n$ and $\deg_yg<n$, then
+  \begin{align*}
+  (fg)(F;G)&=\sum_{b<n}\sum_{b'<n}f_b(F)g_{b'}(F)G^{b+b'},\\
+  f(F;G)g(F;G)-(fg)(F;G)&=\sum_{b<n}\sum_{b'<n}f_b(F)\,[G^b,g_{b'}(F)]\,G^{b'}.
+  \end{align*}
+\item $(Q\cdot qy^b)(F;G)=q(F)\,Q(F;G)\,G^b$, and if $p_b=0$ for all $b\ge n$, then
+  $(Qp)(F;G)=\sum_{b<n}p_b(F)\,Q(F;G)\,G^b$.
+\item If $P\in k[x][y]$ is monic and $d=\deg_yP$, then $P(F;G)=G^d+\sum_{b<d}P_b(F)G^b$. If
+  moreover $H\in\mathbb N$ and $\deg P_b\le H$ for every $b$, then for all $a,c\in\mathbb N$
+  \[
+  F^aG^dP(F;G)^c=F^aP(F;G)^{c+1}-\sum_{b<d}\sum_{e\le H}P_{b,e}\,F^{a+e}G^bP(F;G)^c.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: ev2_add, ev2_zero, ev2_one, ev2_sum, ev2_C, ev2_X, ev2_monomial, ev2_eq_sum, ev2_mul_eq, ev2_mul_sub_eq (B0038/Linear/Eval.lean), ev2_C_mul, ev2_X_pow (B0038/Algebra/ShearEval.lean), ev2_C_C_mul (B0038/Blocks/Thick.lean), ev2_mul_monomial, ev2_mul_right_eq (B0038/Algebra/Resultant.lean), ev2_shearX (B0038/Blocks/Curve.lean), ev2_monic_eq, pow_natDegree_mul_ev2_pow (B0038/Blocks/CurveAlg.lean)
+\begin{proof}
+Only finitely many terms of the sum in \cref{def:eval} are nonzero, and $u\mapsto u(F)$ is a
+homomorphism of $k$-algebras $k[x]\to\Endo(V)$; in particular $u(F)v(F)=v(F)u(F)$ for $u,v\in k[x]$.
+Items (a), (b), (c) and (d) follow directly from the definition. For (b), $q\in k[x]$ has
+$q_0=q$ and $q_b=0$ for $b\ge1$, and the only possibly nonzero coefficient of $qy^b$ is
+$(qy^b)_b=q$; for (c), $(qf)_b=qf_b$ and $(qf_b)(F)=q(F)f_b(F)$.
+
+(e) Expanding $fg=\sum_{b<n}\sum_{b'<n}(f_bg_{b'})y^{b+b'}$ and using (a), (b) and
+$(f_bg_{b'})(F)=f_b(F)g_{b'}(F)$ gives the first formula. By (d),
+$f(F;G)g(F;G)=\sum_{b<n}\sum_{b'<n}f_b(F)G^bg_{b'}(F)G^{b'}$, and subtracting the first formula
+term by term gives
+\[
+f_b(F)\,G^bg_{b'}(F)\,G^{b'}-f_b(F)\,g_{b'}(F)G^b\,G^{b'}=f_b(F)\,[G^b,g_{b'}(F)]\,G^{b'}.
+\]
+
+(f) With $Q=\sum_aQ_ay^a$ we have $Q\cdot qy^b=\sum_a(Q_aq)\,y^{a+b}$, and since
+$(Q_aq)(F)=q(F)Q_a(F)$,
+\[
+(Q\cdot qy^b)(F;G)=\sum_aq(F)\,Q_a(F)\,G^aG^b=q(F)\,Q(F;G)\,G^b.
+\]
+Only the commutativity of the coefficients $q(F)$ and $Q_a(F)$ is used, not that of $F$ and $G$.
+The second formula follows from $Qp=\sum_{b<n}Q\cdot p_by^b$ and (a); for $p=0$ both sides are $0$.
+
+(g) The first formula is (d) with $n=d+1$ and $P_d=1$. Solving it for $G^d$, multiplying on the
+left by $F^a$ and on the right by $P(F;G)^c$, and expanding $F^aP_b(F)=\sum_{e\le H}P_{b,e}F^{a+e}$
+gives the second.
+\end{proof}
+
+\subsection{Bounds}
+
+\begin{lemma}\label{lem:eval-bounds}
+Let $F,G,T,T',U,A,B\in\Endo(V)$, $r=\rk[F,G]$, $N,n,j,J,D\in\mathbb N$ and $f,g\in\cP_N(k)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $p\in k[x]$ and $\deg p<n$, then $\rk[p(F),G]\le n^2r$.
+\item $\rk\bigl(f(F;G)g(F;G)-(fg)(F;G)\bigr)\le N(N+1)^4r$ and
+  $\rk\bigl(g(F;G)f(F;G)-(fg)(F;G)\bigr)\le N(N+1)^4r$.
+\item $\rk[f(F;G),F]\le(N+1)Nr$, $\rk[f(F;G),G]\le(N+1)^3r$, $\rk[f(F;G),G^j]\le j(N+1)^3r$, and
+  $\rk[f(F;G),F]+\rk[f(F;G),G]\le\bigl((N+1)N+(N+1)^3\bigr)r$.
+\item $\rk\bigl(f(T;U)-f(T';U)\bigr)\le(N+1)^2N\rk(T-T')$, and
+  $\rk(p(T)-p(T'))\le(N+1)^2N\rk(T-T')$ for $p\in k[x]$ with $\deg p\le N$.
+\item $\rk\bigl((f^J)(F;G)-f(F;G)^J\bigr)\le J\cdot JN(JN+1)^4r$.
+\item If $g'\in k[x]$ and $\deg g'<n$, then
+  $\rk[g'(A-B^D),A]+\rk[g'(A-B^D),B]\le(D+1)n^2\rk[A,B]$.
+\item For a finite set $s$, natural numbers $a_i$ ($i\in s$) and $K\in\mathbb N$ with $a_i\le K$
+  for every $i\in s$, $\sum_{i\in s}a_i\le|s|\,K$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_le_of_le, rk_comm_aeval_le, rk_ev2_mul_sub_le, rk_ev2_mul_sub_le_swap, rk_comm_ev2_left_le, rk_comm_ev2_right_le, rk_comm_ev2_pow_le, rk_ev2_sub_ev2_le, rk_ev2_pow_sub_le (B0038/Linear/Eval.lean), rk_aeval_sub_aeval_le (B0038/Seq/Select.lean), rk_comm_ev2_both_le, rk_comm_aeval_shear_le (B0038/Seq/Approx.lean)
+\begin{proof}
+Item (g) is immediate. Items (a)--(d) come from writing the evaluation as a sum of at most $n$,
+$N+1$ or $(N+1)^2$ terms, bounding each term and adding by (g). By \cref{lem:degree-bounds}(b),
+\cref{lem:eval-identities}(d),(e) apply with $n=N+1$, and powers inside commutators are handled by
+\cref{lem:commutator}(e).
+
+(a) With $p=\sum_{a<n}\lambda_ax^a$, $[p(F),G]=\sum_{a<n}\lambda_a[F^a,G]$ and
+$\rk[F^a,G]\le ar\le nr$.
+
+(b) By \cref{lem:eval-identities}(e),
+\[
+f(F;G)g(F;G)-(fg)(F;G)=\sum_{b\le N}\sum_{b'\le N}f_b(F)\,[G^b,g_{b'}(F)]\,G^{b'},
+\]
+and by (a) with $n=N+1$ each of the $(N+1)^2$ terms has rank at most
+$\rk[G^b,g_{b'}(F)]\le b\rk[G,g_{b'}(F)]=b\rk[g_{b'}(F),G]\le N(N+1)^2r$ by
+\cref{lem:commutator}(e),(a). Since $fg=gf$, the second inequality is
+the first with $f$ and $g$ exchanged.
+
+(c) Since $[f_b(F),F]=0$ and $[G^b,G]=0$, the product rule for commutators gives
+\[
+[f(F;G),F]=\sum_{b\le N}f_b(F)\,[G^b,F],\qquad[f(F;G),G]=\sum_{b\le N}[f_b(F),G]\,G^b,
+\]
+with terms of rank at most $br\le Nr$ and, by (a), at most $(N+1)^2r$. The third bound follows
+from the second by \cref{lem:commutator}(e), and the fourth is the sum of the first two.
+
+(d) Here
+\[
+f(T;U)-f(T';U)=\sum_{b\le N}\sum_{a\le N}f_{b,a}\bigl(T^a-T'^a\bigr)U^b,
+\]
+and $\rk(T^a-T'^a)\le a\rk(T-T')\le N\rk(T-T')$ by \cref{lem:commutator}(f). For $p\in k[x]$ with
+$\deg p\le N$ we have $p\in\cP_N(k)$ and $p(T;U)=p(T)$, so the second bound is the first with
+$f=p$.
+
+(e) We use induction on $J$; for $J=0$ both evaluations equal $1$. Put $M=(J+1)N$, so that
+$f,f^J\in\cP_M(k)$ by \cref{lem:degree-bounds}(a),(d), and write $X=(f^J)(F;G)$, $Y=f(F;G)$. Then
+\[
+(f^{J+1})(F;G)-Y^{J+1}=-\bigl(XY-(f^Jf)(F;G)\bigr)+\bigl(X-Y^J\bigr)Y.
+\]
+By (b) in $\cP_M(k)$ the first term has rank at most $M(M+1)^4r$, and by the induction hypothesis
+the second has rank at most $J\cdot JN(JN+1)^4r\le J\,M(M+1)^4r$, and the two add up to the bound
+for $J+1$.
+
+(f) Put $T=A-B^D$. Then $[T,B]=[A,B]$ by \cref{lem:commutator}(j), so (a) for the pair $T,B$ gives
+$\rk[g'(T),B]\le n^2\rk[A,B]$. Since $A=T+B^D$ and $[g'(T),T]=0$, we have
+$[g'(T),A]=[g'(T),B^D]$, of rank at most $Dn^2\rk[A,B]$ by \cref{lem:commutator}(e). Adding the
+bound for $\rk[g'(T),B]$ gives $(D+1)n^2\rk[A,B]$.
+\end{proof}
+
+\begin{lemma}\label{lem:eval-compress}
+Let $V=Z\oplus C$, let compressions be taken along $C$, let $T,A,B,F,G\in\Endo(V)$, write
+$d_X=\dfc(X,Z)$ for $X\in\Endo(V)$, and let $N,n,J,D\in\mathbb N$ and $f\in\cP_N(k)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $p\in k[x]$ and $\deg p<n$, then $\dfc(p(T),Z)\le n^2d_T$,
+  $\rk\bigl(p(T)_Z-p(T_Z)\bigr)\le n^2d_T$ and $\dim\ker p(T_Z)\le\dim(\ker p(T)\cap Z)+2n^2d_T$.
+\item $\dfc(f(A;B),Z)\le(N+1)\bigl((N+1)^2d_A+Nd_B\bigr)$,
+  $\rk\bigl(f(A;B)_Z-f(A_Z;B_Z)\bigr)\le(N+1)\bigl(2Nd_B+(N+1)^2d_A\bigr)$, and
+  \[
+  \dim\ker f(A_Z;B_Z)\le\dim(\ker f(A;B)\cap Z)+(N+1)\bigl((N+1)^2d_A+Nd_B\bigr)
+  +(N+1)\bigl(2Nd_B+(N+1)^2d_A\bigr).
+  \]
+\item $\rk\bigl(f(F_Z;G_Z)^J\bigr)\le\rk\bigl((f(F;G)^J)_Z\bigr)+J(N+1)\bigl((N+1)^2d_F+Nd_G\bigr)
+  +J(N+1)\bigl(2Nd_G+(N+1)^2d_F\bigr)$.
+\item $\rk\bigl(f(A_Z-(B_Z)^D;B_Z)^J\bigr)\le\rk\bigl(f((A-B^D)_Z;B_Z)^J\bigr)+J(N+1)^2ND\,d_B$.
+\end{enumerate}
+\end{lemma}
+% Lean: defect_aeval_le, rk_compress_aeval_sub_le, finrank_ker_aeval_compress_le, defect_ev2_le, rk_compress_ev2_sub_le, finrank_ker_ev2_compress_le (B0038/Linear/Eval.lean), rk_ev2_compress_pow_le, rk_ev2_shear_compress_pow_le (B0038/Seq/Approx.lean)
+\begin{proof}
+Evaluations at compressed endomorphisms are taken in $\Endo(Z)$. The defects and the compression
+errors are bounded term by term in the expansion of the evaluation, using \cref{lem:defect}(d),(e)
+and \cref{lem:compression}(a),(c). The kernel bounds then follow from \cref{lem:kernel}(c) and
+\cref{lem:compression}(e): for $X\in\Endo(V)$ and $X'\in\Endo(Z)$,
+\[
+\dim\ker X'\le\dim\ker X_Z+\rk(X_Z-X')\le\dim(\ker X\cap Z)+\dfc(X,Z)+\rk(X_Z-X'),
+\]
+applied with $X=p(T)$, $X'=p(T_Z)$ in (a) and with $X=f(A;B)$, $X'=f(A_Z;B_Z)$ in (b).
+
+(a) With $p=\sum_{a<n}\lambda_ax^a$, for $a<n$ we have $\dfc(T^a,Z)\le ad_T\le nd_T$ and
+$\rk((T^a)_Z-(T_Z)^a)\le ad_T\le nd_T$, and we sum the $n$ terms.
+
+(b) By \cref{lem:degree-bounds}(b) and \cref{lem:eval-identities}(d), applied on $V$ and on $Z$,
+$f(A;B)=\sum_{b\le N}f_b(A)B^b$ and $f(A_Z;B_Z)=\sum_{b\le N}f_b(A_Z)(B_Z)^b$, and $\deg f_b<N+1$
+for every $b$. By (a) with $n=N+1$, $\dfc(f_b(A)B^b,Z)\le(N+1)^2d_A+Nd_B$. For the compression,
+\[
+\begin{aligned}
+(f_b(A)B^b)_Z-f_b(A_Z)(B_Z)^b={}&\bigl((f_b(A)B^b)_Z-f_b(A)_Z(B^b)_Z\bigr)
++\bigl(f_b(A)_Z-f_b(A_Z)\bigr)(B^b)_Z\\
+&+f_b(A_Z)\bigl((B^b)_Z-(B_Z)^b\bigr),
+\end{aligned}
+\]
+and the three summands have rank at most $\dfc(B^b,Z)\le Nd_B$, at most $(N+1)^2d_A$ by (a), and
+at most $bd_B\le Nd_B$, and we sum over the $N+1$ values of $b$.
+
+(c) Put $X=f(F_Z;G_Z)$, $P=f(F;G)$ and $Y=P_Z$. By \cref{lem:commutator}(f) and
+\cref{lem:compression}(c),
+\[
+\rk(X^J)\le\rk(Y^J)+J\rk(X-Y)\le\rk\bigl((P^J)_Z\bigr)+J\dfc(P,Z)+J\rk(X-Y),
+\]
+and (b) bounds $\dfc(P,Z)$ and $\rk(X-Y)$.
+
+(d) Put $X=f(A_Z-(B_Z)^D;B_Z)$ and $Y=f((A-B^D)_Z;B_Z)$. By \cref{lem:commutator}(f),
+$\rk(X^J)\le\rk(Y^J)+J\rk(X-Y)$, and by \cref{lem:eval-bounds}(d), applied on $Z$ with
+$T=A_Z-(B_Z)^D$, $T'=(A-B^D)_Z$ and $U=B_Z$, and by \cref{lem:compression}(f),
+\[
+\rk(X-Y)\le(N+1)^2N\rk\bigl((A_Z-(B_Z)^D)-(A-B^D)_Z\bigr)\le(N+1)^2N\,D\,d_B.
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:kernel-product}
+Let $V=Z\oplus C$, let compressions be taken along $C$, let $A,B\in\Endo(V)$, $d_A=\dfc(A,Z)$,
+$d_B=\dfc(B,Z)$ and $N,D\in\mathbb N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $f,g\in\cP_N(k)$ and $\ker f(A;B)\cap Z=0$, then
+  \[
+  \begin{split}
+  \dim\ker f(A;B)+\dim\ker g(A_Z;B_Z)\le{}&\dim\ker(fg)(A;B)+2N(N+1)^4\rk[A,B]\\
+  &+(N+1)\bigl((N+1)^2d_A+Nd_B\bigr)+(N+1)\bigl(2Nd_B+(N+1)^2d_A\bigr).
+  \end{split}
+  \]
+\item If $g,h\in k[x]$, $\deg h\le N$ and $\ker g(A-B^D)\cap Z=0$, then
+  \[
+  \dim\ker g(A-B^D)+\dim\ker h(A_Z-(B_Z)^D)\le\dim\ker(gh)(A-B^D)+(N+1)^2ND\,d_B
+  +2(N+1)^2(d_A+Dd_B).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: finrank_ker_ev2_mul_ge, finrank_ker_aeval_mul_ge (B0038/Seq/Select.lean)
+\begin{proof}
+In both parts we exhibit two subspaces of the kernel of the product that meet only in $0$, one of
+almost full dimension in the kernel of the first factor and one of almost full dimension in the
+part of the kernel of the second factor inside $Z$, and then pass from the second factor to its
+evaluation at the compressions.
+
+(a) Write $r=\rk[A,B]$, $K=\ker(fg)(A;B)$ and
+\[
+E_1=(fg)(A;B)-g(A;B)f(A;B),\qquad E_2=(fg)(A;B)-f(A;B)g(A;B),
+\]
+so that $\rk E_1,\rk E_2\le N(N+1)^4r$ by \cref{lem:eval-bounds}(b). The subspaces
+\[
+K_1=\ker f(A;B)\cap\ker E_1,\qquad K_2=\ker g(A;B)\cap Z\cap\ker E_2
+\]
+lie in $K$, because $(fg)(A;B)=E_1+g(A;B)f(A;B)=E_2+f(A;B)g(A;B)$, and
+$K_1\cap K_2\subseteq\ker f(A;B)\cap Z=0$. By \cref{lem:subspace}(a),(b),
+\[
+\dim\ker f(A;B)+\dim(\ker g(A;B)\cap Z)\le\dim K_1+\dim K_2+2N(N+1)^4r\le\dim K+2N(N+1)^4r,
+\]
+and \cref{lem:eval-compress}(b) applied to $g$ replaces $\dim(\ker g(A;B)\cap Z)$ by
+$\dim\ker g(A_Z;B_Z)$ at the cost of the last two terms of (a).
+
+(b) Put $T=A-B^D$. Since $k[x]$ is commutative, $(gh)(T)=g(T)h(T)=h(T)g(T)$, so $\ker g(T)$ and
+$\ker h(T)\cap Z$ lie in $\ker(gh)(T)$ and meet only in $0$; hence, by \cref{lem:subspace}(b),
+$\dim\ker g(T)+\dim(\ker h(T)\cap Z)\le\dim\ker(gh)(T)$. By \cref{lem:kernel}(c),
+\cref{lem:eval-bounds}(d) on $Z$ and \cref{lem:compression}(f), and then by
+\cref{lem:eval-compress}(a) with $n=N+1$ and \cref{lem:defect}(f),
+\[
+\begin{aligned}
+\dim\ker h(A_Z-(B_Z)^D)&\le\dim\ker h(T_Z)+(N+1)^2ND\,d_B\\
+&\le\dim(\ker h(T)\cap Z)+(N+1)^2ND\,d_B+2(N+1)^2(d_A+Dd_B).
+\end{aligned}
+\]
+Adding the two inequalities gives (b).
+\end{proof}
