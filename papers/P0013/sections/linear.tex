@@ -1,0 +1,1209 @@
+% Linear bounds in order four
+This section proves \cref{thm:quartic-forms} in
+\cref{sec:flattening,sec:elimination,sec:symmetric-flattening,sec:proof-quartic-forms} and
+\cref{thm:quartic-polynomial} in
+\cref{sec:diagonals,sec:quartics,sec:proof-quartic-polynomial}. From the preceding sections it uses
+only the definitions of \cref{sec:defs-main} and \cref{def:mixeddiff}, \cref{lem:differences} and \cref{lem:top-forms}(b); in
+particular it does not use \cref{thm:symmetric,thm:polynomial}.
+
+Throughout \cref{sec:flattening,sec:elimination,sec:symmetric-flattening,sec:proof-quartic-forms},
+$K$ is a field and $V$ a vector space over $K$ of arbitrary dimension, and $V^*$ is its algebraic
+dual, the vector space of linear forms $V\to K$. A \emph{bilinear form} is a $K$-bilinear map
+$V\times V\to K$; it is not assumed to be symmetric. For a bilinear form $F$, the bilinear form
+$F^\top$ is given by $F^\top(x,y)=F(y,x)$. For elements $x,y,z,w$ of a set, $(x,y,z,w)$ is the
+tuple of length $4$ with the entries $x,y,z,w$ at the positions $0,1,2,3$, and for a map $X$ on
+$V^4$ we write $X(x,y,z,w)$ for its value at this tuple. A subspace is a $K$-linear subspace of
+$V$, and for a subspace $W$ and $h\in V^4$, $h\in W^4$ means $h_i\in W$ for every $i\in\nset4$, as
+in \cref{sec:conventions}.
+
+\subsection{Common kernels, pairings and flattening rank}\label{sec:flattening}
+
+\begin{definition}[common kernels]\label{def:common-kernel}
+Let $s\in\N$ and $\psi=(\psi_0,\dots,\psi_{s-1})\in(V^*)^s$. The \emph{common kernel} of $\psi$ is
+the subspace
+\[
+\ker\psi=\bigcap_{t\in\nset s}\ker\psi_t
+\]
+of $V$. For $s=0$ it is $V$.
+\end{definition}
+% Lean: commonKernel (B0066/Reduction.lean)
+
+The bounds of this section count the length $s$ of a tuple.
+
+\begin{definition}[pairings]\label{def:pairings}
+The \emph{pairing permutations} $\omega_0,\omega_1,\omega_2$ of $\nset4$ and the maps
+$\omega_0^{-1},\omega_1^{-1},\omega_2^{-1}\colon\nset4\to\nset4$ are given by their values at
+$0,1,2,3$:
+\begin{gather*}
+\omega_0=(0,1,2,3),\quad\omega_1=(0,2,1,3),\quad\omega_2=(0,3,1,2),\\
+\omega_0^{-1}=(0,1,2,3),\quad\omega_1^{-1}=(0,2,1,3),\quad\omega_2^{-1}=(0,2,3,1).
+\end{gather*}
+Let $\Gamma$ be a finite set and let $F_\gamma$ and $G_\gamma$ be bilinear forms for
+$\gamma\in\Gamma$. For $k\in\nset3$ and $h\in V^4$, the \emph{pairing sum} is
+\[
+\ps_k(F,G)(h)=\sum_{\gamma\in\Gamma}F_\gamma\bigl(h_{\omega_k(0)},h_{\omega_k(1)}\bigr)\,
+G_\gamma\bigl(h_{\omega_k(2)},h_{\omega_k(3)}\bigr).
+\]
+\end{definition}
+% Lean: pairingPerm, pairingSum (B0066/Pairing.lean), pairingInv (B0066/Elimination.lean)
+
+The pairing $k$ splits $\nset4$ into the pairs $\{\omega_k(0),\omega_k(1)\}$ and
+$\{\omega_k(2),\omega_k(3)\}$, that is $\{0,1\},\{2,3\}$ for $k=0$, $\{0,2\},\{1,3\}$ for $k=1$ and
+$\{0,3\},\{1,2\}$ for $k=2$. By \cref{lem:positions}(a), $\omega_k^{-1}(\omega_k(m))=m$ for every
+$m\in\nset4$, which explains the notation, and \cref{lem:positions}(e) writes the three pairing sums
+out.
+
+\begin{definition}[flattening rank]\label{def:flattening-rank}
+Let $W$ be a subspace, $k\in\nset3$, $X\colon V^4\to K$ a map and $n\in\N$. Then $X$ has
+\emph{flattening rank at most $n$ along the pairing $k$ on $W$}, written $\fr^W_k(X)\le n$, if
+there are a finite set $\Gamma$ with $\card\Gamma\le n$ and bilinear forms $F_\gamma$ and
+$G_\gamma$ for $\gamma\in\Gamma$ such that $X(h)=\ps_k(F,G)(h)$ for every $h\in W^4$.
+\end{definition}
+% Lean: FlatteningRankLE (B0066/Pairing.lean)
+
+The forms $F_\gamma$ and $G_\gamma$ in \cref{def:flattening-rank} are defined on all of $V$; only the
+identity is required on $W^4$. A family $(\Gamma,F,G)$ as in \cref{def:flattening-rank} is called a
+\emph{representation} of $X$ along the pairing $k$ on $W$. For maps $X,Y\colon V^4\to K$ we write
+$X+Y$, $-X$ and $X-Y$ for the pointwise sum, negative and difference.
+
+\begin{lemma}\label{lem:flattening-calculus}
+Let $W$ and $W'$ be subspaces, $k,k'\in\nset3$, $X,Y\colon V^4\to K$ maps and $n,n'\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\fr^W_k(X)\le n$ and $n\le n'$, then $\fr^W_k(X)\le n'$.
+\item If $\fr^W_k(X)\le n$ and $W'\subseteq W$, then $\fr^{W'}_k(X)\le n$.
+\item If $\fr^W_k(X)\le n$ and $\fr^W_k(Y)\le n'$, then $\fr^W_k(X+Y)\le n+n'$,
+$\fr^W_k(-X)\le n$ and $\fr^W_k(X-Y)\le n+n'$.
+\item Let $\tau\colon\nset4\to\nset4$ be a map such that for all bilinear forms $F$ and $G$ there are
+bilinear forms $F'$ and $G'$ with
+\[
+F\bigl(h_{\tau(\omega_k(0))},h_{\tau(\omega_k(1))}\bigr)\,G\bigl(h_{\tau(\omega_k(2))},h_{\tau(\omega_k(3))}\bigr)
+=F'\bigl(h_{\omega_{k'}(0)},h_{\omega_{k'}(1)}\bigr)\,G'\bigl(h_{\omega_{k'}(2)},h_{\omega_{k'}(3)}\bigr)
+\]
+for every $h\in V^4$. If $\fr^W_k(X)\le n$, then the map $h\mapsto X(h\circ\tau)$ has flattening
+rank at most $n$ along the pairing $k'$ on $W$.
+\end{enumerate}
+\end{lemma}
+% Lean: FlatteningRankLE.mono, FlatteningRankLE.antitone, FlatteningRankLE.add, FlatteningRankLE.neg, FlatteningRankLE.sub, FlatteningRankLE.comp (B0066/Pairing.lean)
+
+\begin{proof}
+(a) A representation with $\card\Gamma\le n$ has $\card\Gamma\le n'$. (b) A representation of $X$
+on $W$ is one on $W'$, since $W'^4\subseteq W^4$.
+
+(c) Let $(\Gamma,F,G)$ represent $X$ and $(\Gamma',F',G')$ represent $Y$ along the pairing $k$ on
+$W$. On the disjoint union $\Gamma\sqcup\Gamma'$, which has $\card\Gamma+\card{\Gamma'}\le n+n'$
+elements, take the forms $F_\gamma,G_\gamma$ at $\gamma\in\Gamma$ and $F'_\gamma,G'_\gamma$ at
+$\gamma\in\Gamma'$; the pairing sum of this family is $X(h)+Y(h)$ for $h\in W^4$, since a sum over
+a disjoint union is the sum of the two sums. The family $(\Gamma,-F,G)$ represents $-X$. Finally
+$X-Y=X+(-Y)$, and the two statements just proved give $\fr^W_k(X-Y)\le n+n'$.
+
+(d) Let $(\Gamma,F,G)$ represent $X$ along the pairing $k$ on $W$, and choose for every
+$\gamma\in\Gamma$ forms $F'_\gamma,G'_\gamma$ as in the hypothesis for the pair
+$(F_\gamma,G_\gamma)$. Let $h\in W^4$. Then $h\circ\tau\in W^4$ and $(h\circ\tau)_i=h_{\tau(i)}$, so
+\[
+X(h\circ\tau)=\sum_{\gamma\in\Gamma}F_\gamma\bigl(h_{\tau(\omega_k(0))},h_{\tau(\omega_k(1))}\bigr)\,
+G_\gamma\bigl(h_{\tau(\omega_k(2))},h_{\tau(\omega_k(3))}\bigr)=\ps_{k'}(F',G')(h),
+\]
+the last equality term by term by the choice of $F'_\gamma,G'_\gamma$. Hence $(\Gamma,F',G')$
+represents $h\mapsto X(h\circ\tau)$ along the pairing $k'$ on $W$.
+\end{proof}
+
+In every application of (d) below the pair $(F',G')$ is one of $(F,G)$, $(F^\top,G)$,
+$(F,G^\top)$, $(G,F)$, $(G^\top,F)$, and the hypothesis is checked by computing the positions
+$\tau(\omega_k(0)),\dots,\tau(\omega_k(3))$.
+
+The next lemma describes the summands of a partition rank decomposition of a $4$-linear form
+(\cref{def:prank} with $d=4$): a summand whose block has one or three elements vanishes on the
+tuples on which one linear form vanishes, and a summand whose block has two elements is a product
+of two bilinear forms along one of the three pairings.
+
+\begin{lemma}\label{lem:summands}
+Let $S\subseteq\nset4$, let $a$ be a multilinear form on $V^S$ and $b$ a multilinear form on
+$V^{\nset4\setminus S}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $s_1,s_2\in\nset4$, $s_1\ne s_2$ and $S=\{s_1,s_2\}$, then there is a bilinear form $F$
+with $a(\res hS)=F(h_{s_1},h_{s_2})$ for every $h\in V^4$.
+\item If $\card S=2$, then $S$ is one of $\{0,1\}$, $\{0,2\}$, $\{0,3\}$, $\{1,2\}$, $\{1,3\}$,
+$\{2,3\}$.
+\item Let $s_1,s_2,s_3,s_4\in\nset4$ with $s_1\ne s_2$ and $s_3\ne s_4$, and assume that
+$S=\{s_1,s_2\}$ and $\nset4\setminus S=\{s_3,s_4\}$, or that $S=\{s_3,s_4\}$ and
+$\nset4\setminus S=\{s_1,s_2\}$. Then there are bilinear forms $F$ and $G$ with
+\[
+a(\res hS)\,b(\res h{\nset4\setminus S})=F(h_{s_1},h_{s_2})\,G(h_{s_3},h_{s_4})
+\qquad\text{for every }h\in V^4.
+\]
+\item If $\card S=2$, then there are $k\in\nset3$ and bilinear forms $F$ and $G$ with
+\[
+a(\res hS)\,b(\res h{\nset4\setminus S})=F\bigl(h_{\omega_k(0)},h_{\omega_k(1)}\bigr)\,
+G\bigl(h_{\omega_k(2)},h_{\omega_k(3)}\bigr)\qquad\text{for every }h\in V^4.
+\]
+\item If $\card S=1$, then there are $i\in\nset4$ and $\psi\in V^*$ with $a(\res hS)=\psi(h_i)$ for
+every $h\in V^4$.
+\item If $S\ne\emptyset$, $\nset4\setminus S\ne\emptyset$ and $\card S\ne2$, then there are
+$i\in\nset4$ and $\psi\in V^*$ such that $a(\res hS)\,b(\res h{\nset4\setminus S})=0$ for every
+$h\in V^4$ with $\psi(h_i)=0$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_bilinForm_of_pair, card_two_cases, exists_bilinForm_mul, exists_pairing_term, exists_dual_of_card_one, exists_dual_of_odd_term (B0066/Pairing.lean)
+
+\begin{proof}
+(a) For $v,w\in V$ let $e(v,w)\in V^S$ be the tuple with $e(v,w)_{s_1}=v$ and $e(v,w)_{s_2}=w$,
+and put $F(v,w)=a(e(v,w))$. The tuple $e(v,w)$ is the tuple with all entries $w$ updated at $s_1$
+to $v$, so $F$ is linear in $v$ by the multilinearity of $a$; since every element of $S$ other than
+$s_1$ is $s_2$, it is also the tuple with all entries $v$ updated at $s_2$ to $w$, so $F$ is linear
+in $w$. Thus $F$ is a bilinear form. For $h\in V^4$ the restriction $\res hS$ has the entry
+$h_{s_1}$ at $s_1$ and $h_{s_2}$ at $s_2$, so $\res hS=e(h_{s_1},h_{s_2})$ and
+$a(\res hS)=F(h_{s_1},h_{s_2})$.
+
+(b) A set with two elements is $S=\{x,y\}$ with $x,y\in\nset4$ and $x\ne y$, and each of the twelve
+ordered pairs $(x,y)$ gives one of the six sets.
+
+(c) In the first case apply (a) to $a$ with $(s_1,s_2)$, which gives $F$, and to $b$ with
+$(s_3,s_4)$, which gives $G$. In the second case (a) applied to $a$ with $(s_3,s_4)$ gives $G$ and
+applied to $b$ with $(s_1,s_2)$ gives $F$, and the two factors of the product are exchanged.
+
+(d) By (b), $S$ is one of the six sets. If $S\in\{\{0,1\},\{2,3\}\}$, apply (c) with $k=0$ and
+$(s_1,s_2,s_3,s_4)=(0,1,2,3)=\omega_0$; if $S\in\{\{0,2\},\{1,3\}\}$, apply (c) with $k=1$ and
+$(s_1,s_2,s_3,s_4)=(0,2,1,3)=\omega_1$; if $S\in\{\{0,3\},\{1,2\}\}$, apply (c) with $k=2$ and
+$(s_1,s_2,s_3,s_4)=(0,3,1,2)=\omega_2$. In each case one of the two alternatives of (c) holds.
+
+(e) We have $S=\{i\}$ for some $i\in\nset4$. Let $\psi(v)=a(e_v)$, where $e_v\in V^S$ is the tuple
+with the entry $v$; then $\psi$ is linear by the multilinearity of $a$, and $\res hS=e_{h_i}$ gives
+$a(\res hS)=\psi(h_i)$.
+
+(f) We have $\card S+\card{\nset4\setminus S}=4$ with both summands positive, and $\card S\ne2$; so
+$\card S=1$ or $\card{\nset4\setminus S}=1$. In the first case (e) applied to $a$ gives $i$ and
+$\psi$ with $a(\res hS)=\psi(h_i)$, and the product vanishes if $\psi(h_i)=0$. In the second case
+(e) applied to $b$ on the block $\nset4\setminus S$ gives $i$ and $\psi$ with
+$b(\res h{\nset4\setminus S})=\psi(h_i)$, and again the product vanishes if $\psi(h_i)=0$.
+\end{proof}
+
+For $s,s'\in\N$, $\psi\in(V^*)^s$ and $\psi'\in(V^*)^{s'}$, the concatenation
+$(\psi,\psi')\in(V^*)^{s+s'}$ is the tuple with $(\psi,\psi')_t=\psi_t$ for $t\in\nset s$ and
+$(\psi,\psi')_{s+t}=\psi'_t$ for $t\in\nset{s'}$, as in \cref{sec:differences}.
+
+\begin{lemma}\label{lem:common-kernel}
+Let $s,s'\in\N$, $\psi\in(V^*)^s$, $\psi'\in(V^*)^{s'}$, $W$ a subspace and $v\in V$.
+\begin{enumerate}[label=(\alph*)]
+\item $v\in\ker\psi$ if and only if $\psi_t(v)=0$ for every $t\in\nset s$.
+\item $W\cap\ker(\psi,\psi')=W\cap\ker\psi\cap\ker\psi'$.
+\end{enumerate}
+\end{lemma}
+% Lean: mem_commonKernel, inf_commonKernel_append (B0066/Reduction.lean)
+
+\begin{proof}
+(a) is the definition of an intersection of kernels. (b) By (a), $v\in\ker(\psi,\psi')$ if and only
+if $(\psi,\psi')_t(v)=0$ for every $t\in\nset{s+s'}$. Every $t\in\nset{s+s'}$ is either some
+$t\in\nset s$, where the entry is $\psi_t$, or $s+t'$ with $t'\in\nset{s'}$, where the entry is
+$\psi'_{t'}$; so the condition says that $v\in\ker\psi$ and $v\in\ker\psi'$, by (a) again.
+\end{proof}
+
+\subsection{Elimination along the pairings}\label{sec:elimination}
+
+This subsection shows that a linear relation among maps of bounded flattening rank along the
+pairings forces these maps to vanish on the common kernel of a number of linear forms bounded by
+the total flattening rank (\cref{prop:three-pairings,prop:transposition}). The step that lowers
+the flattening rank is the reduction lemma (\cref{lem:reduction}).
+
+\begin{lemma}\label{lem:independent-subfamily}
+Let $\Gamma$ be a set, $W$ a subspace, $\alpha\colon\Gamma\to V^*$ a map and $S\subseteq\Gamma$ a
+finite subset. Then there is $I\subseteq S$ such that
+\begin{enumerate}[label=(\roman*)]
+\item for every map $c\colon\Gamma\to K$ with $\sum_{s\in I}c_s\,\alpha_s(y)=0$ for every $y\in W$,
+we have $c_s=0$ for every $s\in I$;
+\item for every $i\in S$ there is a map $\mu\colon\Gamma\to K$ with
+$\alpha_i(y)=\sum_{s\in I}\mu_s\,\alpha_s(y)$ for every $y\in W$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_independent_subfamily (B0066/Reduction.lean)
+
+\begin{proof}
+By induction on the finite set $S$. For $S=\emptyset$ take $I=\emptyset$; both conditions are
+empty. Let $j\in\Gamma\setminus S$, and let $I\subseteq S$ satisfy (i) and (ii) for $S$; we find a
+set for $S\cup\{j\}$.
+
+If there is $\mu\colon\Gamma\to K$ with $\alpha_j(y)=\sum_{s\in I}\mu_s\,\alpha_s(y)$ for every
+$y\in W$, then $I\subseteq S\cup\{j\}$ satisfies (i) as before, and (ii) holds for $i=j$ by the
+choice of $\mu$ and for $i\in S$ as before.
+
+Otherwise take $I\cup\{j\}$; note that $j\notin I$, since $I\subseteq S$. For (i) let
+$c\colon\Gamma\to K$ satisfy $c_j\alpha_j(y)+\sum_{s\in I}c_s\,\alpha_s(y)=0$ for every $y\in W$.
+If $c_j\ne0$, then $\alpha_j(y)=\sum_{s\in I}(-c_j^{-1}c_s)\,\alpha_s(y)$ for every $y\in W$,
+contrary to the case we are in; so $c_j=0$. Then $\sum_{s\in I}c_s\,\alpha_s(y)=0$ for every $y\in
+W$, and (i) for $I$ gives $c_s=0$ for every $s\in I$. For (ii), let $i\in S\cup\{j\}$. If $i=j$,
+take $\mu_s=1$ for $s=j$ and $\mu_s=0$ otherwise; then $\sum_{s\in I\cup\{j\}}\mu_s\,\alpha_s=
+\alpha_j$. If $i\in S$, let $\mu$ be given by (ii) for $I$ and let $\mu'$ agree with $\mu$ except
+that $\mu'_j=0$; since $j\notin I$, $\sum_{s\in I\cup\{j\}}\mu'_s\,\alpha_s(y)=
+\sum_{s\in I}\mu_s\,\alpha_s(y)=\alpha_i(y)$ for every $y\in W$.
+\end{proof}
+
+\begin{lemma}[reduction]\label{lem:reduction}
+Let $\Gamma$ be a finite set, $W$ a subspace and $\alpha\colon\Gamma\to V^*$ a map. Then there are
+$I\subseteq\Gamma$ and a map $\mu\colon\Gamma\times\Gamma\to K$, $(i,s)\mapsto\mu_{i,s}$, such that
+\begin{enumerate}[label=(\roman*)]
+\item for every $y\in W$ with $\alpha_s(y)=0$ for every $s\in I$, we have $\alpha_i(y)=0$ for every
+$i\in\Gamma$;
+\item if $\alpha_i(y)\ne0$ for some $i\in\Gamma$ and some $y\in W$, then $I\ne\emptyset$;
+\item for every map $g\colon\Gamma\to K$ with $\sum_{i\in\Gamma}\alpha_i(y)\,g_i=0$ for every $y\in
+W$ and every map $f\colon\Gamma\to K$,
+\[
+\sum_{i\in\Gamma}f_ig_i=\sum_{i\in\Gamma\setminus I}\Bigl(f_i-\sum_{s\in I}\mu_{i,s}f_s\Bigr)g_i.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: exists_reduction (B0066/Reduction.lean)
+
+\begin{proof}
+Let $I\subseteq\Gamma$ be given by \cref{lem:independent-subfamily} with $S=\Gamma$. For every
+$i\in\Gamma$ choose $\mu_{i,\cdot}\colon\Gamma\to K$ with $\alpha_i(y)=\sum_{s\in I}\mu_{i,s}\,
+\alpha_s(y)$ for every $y\in W$, as follows: if $i\in I$, let $\mu_{i,s}=1$ for $s=i$ and
+$\mu_{i,s}=0$ for $s\ne i$, which satisfies the identity since $i\in I$; if $i\notin I$, take the
+map given by \cref{lem:independent-subfamily}(ii). Thus $\mu_{i,s}=\delta_{is}$ for $i,s\in I$.
+
+(i) If $y\in W$ and $\alpha_s(y)=0$ for every $s\in I$, then $\alpha_i(y)=\sum_{s\in
+I}\mu_{i,s}\,\alpha_s(y)=0$ for every $i$. (ii) If $I=\emptyset$, then $\alpha_i(y)$ is an empty sum
+for every $i\in\Gamma$ and $y\in W$, hence $0$.
+
+(iii) Let $g$ and $f$ be as stated, and put $c_s=\sum_{i\in\Gamma}g_i\,\mu_{i,s}$ for $s\in\Gamma$.
+For $y\in W$,
+\[
+\sum_{s\in I}c_s\,\alpha_s(y)=\sum_{i\in\Gamma}g_i\sum_{s\in I}\mu_{i,s}\,\alpha_s(y)
+=\sum_{i\in\Gamma}\alpha_i(y)\,g_i=0,
+\]
+so \cref{lem:independent-subfamily}(i) gives $c_s=0$ for every $s\in I$. Let $s\in I$. Splitting
+the sum defining $c_s$ into the indices $i\in I$, where $\mu_{i,s}=\delta_{is}$, and the indices
+$i\in\Gamma\setminus I$ gives $0=c_s=g_s+\sum_{i\in\Gamma\setminus I}\mu_{i,s}\,g_i$, that is
+$g_s=-\sum_{i\in\Gamma\setminus I}\mu_{i,s}\,g_i$. Hence
+\[
+\sum_{s\in I}f_sg_s=-\sum_{i\in\Gamma\setminus I}\ \sum_{s\in I}\mu_{i,s}f_s\,g_i,
+\]
+and adding $\sum_{i\in\Gamma\setminus I}f_ig_i$ to both sides gives (iii), since
+$\sum_{i\in\Gamma}f_ig_i=\sum_{s\in I}f_sg_s+\sum_{i\in\Gamma\setminus I}f_ig_i$.
+\end{proof}
+
+\begin{lemma}\label{lem:lowering}
+Let $U$ and $W$ be subspaces with $U\subseteq W$, $k\in\nset3$, $X\colon V^4\to K$ a map, $\Gamma$ a
+finite set, $F_\gamma$ and $G_\gamma$ bilinear forms for $\gamma\in\Gamma$ with
+$X(h)=\ps_k(F,G)(h)$ for every $h\in W^4$, $I\subseteq\Gamma$ and $\mu\colon\Gamma\times\Gamma\to K$
+a map.
+\begin{enumerate}[label=(\alph*)]
+\item If for all $a,b\in V$ and $z,w\in U$
+\[
+\sum_{\gamma\in\Gamma}F_\gamma(a,b)\,G_\gamma(z,w)=\sum_{\gamma\in\Gamma\setminus I}
+\Bigl(F_\gamma(a,b)-\sum_{s\in I}\mu_{\gamma,s}F_s(a,b)\Bigr)G_\gamma(z,w),
+\]
+then $\fr^U_k(X)\le\card\Gamma-\card I$.
+\item If for all $a,b\in U$ and $z,w\in V$
+\[
+\sum_{\gamma\in\Gamma}F_\gamma(a,b)\,G_\gamma(z,w)=\sum_{\gamma\in\Gamma\setminus I}
+F_\gamma(a,b)\Bigl(G_\gamma(z,w)-\sum_{s\in I}\mu_{\gamma,s}G_s(z,w)\Bigr),
+\]
+then $\fr^U_k(X)\le\card\Gamma-\card I$.
+\end{enumerate}
+\end{lemma}
+% Lean: flatteningRankLE_of_reduction_right, flatteningRankLE_of_reduction_left (B0066/Reduction.lean)
+
+\begin{proof}
+(a) Take the index set $\Gamma\setminus I$, which has $\card\Gamma-\card I$ elements, with the
+bilinear forms $F'_\gamma=F_\gamma-\sum_{s\in I}\mu_{\gamma,s}F_s$ and $G_\gamma$. Let $h\in U^4$.
+Then $h\in W^4$, so $X(h)=\ps_k(F,G)(h)$, and the hypothesis with
+$(a,b)=(h_{\omega_k(0)},h_{\omega_k(1)})$ and $(z,w)=(h_{\omega_k(2)},h_{\omega_k(3)})$, where
+$z,w\in U$, turns this pairing sum into the pairing sum of the forms $F'_\gamma,G_\gamma$
+($\gamma\in\Gamma\setminus I$) at $h$. (b) In the same way, with the forms $F_\gamma$ and
+$G_\gamma-\sum_{s\in I}\mu_{\gamma,s}G_s$ for $\gamma\in\Gamma\setminus I$, and with
+$a,b\in U$.
+\end{proof}
+
+\begin{lemma}\label{lem:positions}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item $\omega_k^{-1}(\omega_k(m))=m$ for every $k\in\nset3$ and every $m\in\nset4$.
+\item $\omega_k(0)=0$ for every $k\in\nset3$.
+\item $\omega_k^{-1}(0)=0$ for every $k\in\nset3$.
+\item If $k,k'\in\nset3$ and $k\ne k'$, then $\omega_k^{-1}(\omega_{k'}(1))\ge2$.
+\item Let $\Gamma$ be a finite set, $F_\gamma$ and $G_\gamma$ bilinear forms for $\gamma\in\Gamma$ and
+$h\in V^4$. Then
+\begin{align*}
+\ps_0(F,G)(h)&=\sum_{\gamma\in\Gamma}F_\gamma(h_0,h_1)\,G_\gamma(h_2,h_3),\\
+\ps_1(F,G)(h)&=\sum_{\gamma\in\Gamma}F_\gamma(h_0,h_2)\,G_\gamma(h_1,h_3),\\
+\ps_2(F,G)(h)&=\sum_{\gamma\in\Gamma}F_\gamma(h_0,h_3)\,G_\gamma(h_1,h_2).
+\end{align*}
+\item Let $U$ be a subspace and $x,y,z,w\in V$ with $z,w\in U$. Then the entry of $(x,y,z,w)$ at
+every $m\in\nset4$ with $m\ge2$ lies in $U$. If moreover $x,y\in U$, then the entry of $(x,y,z,w)$
+at every $m\in\nset4$ lies in $U$.
+\end{enumerate}
+\end{lemma}
+% Lean: pairingInv_pairingPerm, pairingPerm_zero, pairingInv_zero, two_le_pairingInv_pairingPerm_one, pairingSum_zero, pairingSum_one, pairingSum_two, vecCons_mem_of_two_le, vecCons_mem (B0066/Elimination.lean)
+
+\begin{proof}
+(a) to (d) are finite checks with the tables of \cref{def:pairings}. For (d), the six pairs
+$(k,k')$ give $\omega_0^{-1}(\omega_1(1))=\omega_0^{-1}(2)=2$, $\omega_0^{-1}(\omega_2(1))=
+\omega_0^{-1}(3)=3$, $\omega_1^{-1}(\omega_0(1))=\omega_1^{-1}(1)=2$, $\omega_1^{-1}(\omega_2(1))=
+\omega_1^{-1}(3)=3$, $\omega_2^{-1}(\omega_0(1))=\omega_2^{-1}(1)=2$ and
+$\omega_2^{-1}(\omega_1(1))=\omega_2^{-1}(2)=3$. (e) is \cref{def:pairings} with the values of
+$\omega_0,\omega_1,\omega_2$. (f) The entries at $2$ and $3$ are $z$ and $w$, and those at $0$ and
+$1$ are $x$ and $y$.
+\end{proof}
+
+\begin{proposition}\label{prop:three-pairings}
+Let $N\in\N$, $W$ a subspace, $X_0,X_1,X_2\colon V^4\to K$ maps and $n_0,n_1,n_2\in\N$ with
+$n_0+n_1+n_2\le N$. Assume that $\fr^W_k(X_k)\le n_k$ for every $k\in\nset3$ and that
+$X_0(h)+X_1(h)+X_2(h)=0$ for every $h\in W^4$. Then there are $s\in\N$ and $\psi\in(V^*)^s$ with
+$s\le n_0+n_1+n_2$ such that $X_k(h)=0$ for every $k\in\nset3$ and every
+$h\in(W\cap\ker\psi)^4$.
+\end{proposition}
+% Lean: exists_kernel_three_pairings (B0066/Elimination.lean)
+
+\begin{proof}
+By strong induction on $N$: we assume the statement for every $N'<N$, for all subspaces, maps and
+numbers, and prove it for $N$.
+
+If $X_k(h)=0$ for every $k$ and every $h\in W^4$, take $s=0$; then $W\cap\ker\psi\subseteq W$. Otherwise
+fix $h^0\in W^4$ and $k_0\in\nset3$ with $X_{k_0}(h^0)\ne0$, and for every $k$ a representation
+$(\Gamma_k,F_k,G_k)$ of $X_k$ along the pairing $k$ on $W$ with $\card{\Gamma_k}\le n_k$. For
+$k\in\nset3$ and $\gamma\in\Gamma_k$ let $\alpha_{k,\gamma}\in V^*$ be the linear form
+$\alpha_{k,\gamma}(y)=F_{k,\gamma}(h^0_0,y)$. For every $k$ apply \cref{lem:reduction} to the family
+$(\alpha_{k,\gamma})_{\gamma\in\Gamma_k}$ on $W$; it gives $I_k\subseteq\Gamma_k$ and $\mu_k$.
+
+We show $I_{k_0}\ne\emptyset$. Since $\omega_{k_0}(0)=0$ (\cref{lem:positions}(b)),
+\[
+0\ne X_{k_0}(h^0)=\sum_{\gamma\in\Gamma_{k_0}}\alpha_{k_0,\gamma}\bigl(h^0_{\omega_{k_0}(1)}\bigr)\,
+G_{k_0,\gamma}\bigl(h^0_{\omega_{k_0}(2)},h^0_{\omega_{k_0}(3)}\bigr),
+\]
+so some $\alpha_{k_0,\gamma}$ does not vanish at $h^0_{\omega_{k_0}(1)}\in W$, and
+\cref{lem:reduction}(ii) gives $I_{k_0}\ne\emptyset$.
+
+Let $\psi^0$ be a tuple whose entries are the forms $\alpha_{k,s}$ with $k\in\nset3$ and $s\in I_k$,
+each pair $(k,s)$ occurring once; its length is $\card{I_0}+\card{I_1}+\card{I_2}$. Put
+$U=W\cap\ker\psi^0$, a subspace contained in $W$. For $v\in U$, \cref{lem:common-kernel}(a) gives
+$\alpha_{k,s}(v)=0$ for all $k$ and $s\in I_k$, so $\alpha_{k,\gamma}(v)=0$ for all $k$ and
+$\gamma\in\Gamma_k$ by \cref{lem:reduction}(i).
+
+We show that for every $k\in\nset3$, every $y\in W$ and all $z,w\in U$
+\begin{equation}\label{eq:three-pairings-vanishing}
+\sum_{\gamma\in\Gamma_k}\alpha_{k,\gamma}(y)\,G_{k,\gamma}(z,w)=0.
+\end{equation}
+Let $h\in V^4$ be the tuple with $h_j=(h^0_0,y,z,w)_{\omega_k^{-1}(j)}$ for $j\in\nset4$. By
+\cref{lem:positions}(a), $h_{\omega_k(m)}$ is the entry of $(h^0_0,y,z,w)$ at $m$, for every $m$.
+All entries of $h$ lie in $W$ by \cref{lem:positions}(f), since $h^0_0,y\in W$ and $z,w\in U\subseteq
+W$. Let $k'\ne k$. By \cref{lem:positions}(b) and (c), $h_{\omega_{k'}(0)}=h_0$ is the entry of
+$(h^0_0,y,z,w)$ at $\omega_k^{-1}(0)=0$, that is $h^0_0$; by \cref{lem:positions}(d) and (f),
+$h_{\omega_{k'}(1)}$, the entry at $\omega_k^{-1}(\omega_{k'}(1))\ge2$, lies in $U$. Hence every
+summand of
+\[
+X_{k'}(h)=\sum_{\gamma\in\Gamma_{k'}}\alpha_{k',\gamma}\bigl(h_{\omega_{k'}(1)}\bigr)\,
+G_{k',\gamma}\bigl(h_{\omega_{k'}(2)},h_{\omega_{k'}(3)}\bigr)
+\]
+vanishes, and $X_{k'}(h)=0$. The relation at $h\in W^4$ gives $X_k(h)=0$, and
+$X_k(h)=\sum_{\gamma}F_{k,\gamma}(h^0_0,y)\,G_{k,\gamma}(z,w)$ is the left side of
+\eqref{eq:three-pairings-vanishing}.
+
+Let $k\in\nset3$. For $a,b\in V$ and $z,w\in U$, \cref{lem:reduction}(iii) with
+$g_\gamma=G_{k,\gamma}(z,w)$, whose hypothesis is \eqref{eq:three-pairings-vanishing}, and
+$f_\gamma=F_{k,\gamma}(a,b)$ gives the hypothesis of \cref{lem:lowering}(a) for $U\subseteq W$,
+$I_k$ and $\mu_k$. So $\fr^U_k(X_k)\le\card{\Gamma_k}-\card{I_k}$, hence $\fr^U_k(X_k)\le
+n_k-\card{I_k}$ by \cref{lem:flattening-calculus}(a). Since $\card{I_k}\le\card{\Gamma_k}\le n_k$
+for every $k$ and $\card{I_0}+\card{I_1}+\card{I_2}\ge\card{I_{k_0}}\ge1$, the number
+$N'=\sum_{k}(n_k-\card{I_k})$ satisfies $N'<N$. The relation holds on $U^4\subseteq W^4$. The
+induction hypothesis for $N'$, $U$, the maps $X_k$ and the numbers $n_k-\card{I_k}$ gives $s'\le N'$
+and $\psi'\in(V^*)^{s'}$ with $X_k(h)=0$ for every $k$ and every $h\in(U\cap\ker\psi')^4$. Take
+$\psi=(\psi^0,\psi')$. Its length is $\sum_k\card{I_k}+s'\le\sum_kn_k$, and $W\cap\ker\psi=W\cap
+\ker\psi^0\cap\ker\psi'=U\cap\ker\psi'$ by \cref{lem:common-kernel}(b).
+\end{proof}
+
+\begin{proposition}\label{prop:transposition}
+Let $N\in\N$, $W$ a subspace, $X,Y\colon V^4\to K$ maps and $n,n'\in\N$ with $n+n'\le N$. Assume
+that $\fr^W_0(X)\le n$, $\fr^W_1(Y)\le n'$ and
+\[
+X(h)+Y(h)-Y(h_1,h_0,h_2,h_3)=0\qquad\text{for every }h\in W^4.
+\]
+Then there are $s\in\N$ and $\psi\in(V^*)^s$ with $s\le n+n'$ such that $X(h)=0$ and $Y(h)=0$ for
+every $h\in(W\cap\ker\psi)^4$.
+\end{proposition}
+% Lean: exists_kernel_transposition (B0066/Elimination.lean)
+
+\begin{proof}
+By strong induction on $N$, as in \cref{prop:three-pairings}. If $X$ and $Y$ vanish on $W^4$, take
+$s=0$. Otherwise fix $h^0\in W^4$ with $X(h^0)\ne0$ or $Y(h^0)\ne0$, and representations
+$(\Gamma,F,G)$ of $X$ along the pairing $0$ and $(\Gamma',F',G')$ of $Y$ along the pairing $1$ on
+$W$, with $\card\Gamma\le n$ and $\card{\Gamma'}\le n'$; by \cref{lem:positions}(e),
+$X(h)=\sum_\gamma F_\gamma(h_0,h_1)G_\gamma(h_2,h_3)$ and $Y(h)=\sum_\delta F'_\delta(h_0,h_2)
+G'_\delta(h_1,h_3)$ for $h\in W^4$. Let $\alpha_\gamma(y)=G_\gamma(h^0_2,y)$ for $\gamma\in\Gamma$
+and $\beta_\delta(y)=F'_\delta(y,h^0_2)$ for $\delta\in\Gamma'$, linear forms on $V$.
+\Cref{lem:reduction} on $W$ gives $I\subseteq\Gamma$ and $\mu$ for $\alpha$, and $J\subseteq\Gamma'$
+and $\nu$ for $\beta$.
+
+We show $\card I+\card J\ge1$. If $X(h^0)=0$, then
+$0\ne Y(h^0)=\sum_\delta\beta_\delta(h^0_0)\,G'_\delta(h^0_1,h^0_3)$, so some $\beta_\delta$ does not
+vanish at $h^0_0\in W$, and $J\ne\emptyset$ by \cref{lem:reduction}(ii). Otherwise
+$0\ne X(h^0)=\sum_\gamma F_\gamma(h^0_0,h^0_1)\,\alpha_\gamma(h^0_3)$, so some $\alpha_\gamma$ does
+not vanish at $h^0_3\in W$, and $I\ne\emptyset$.
+
+Let $\psi^0$ be a tuple whose entries are the forms $\alpha_s$ for $s\in I$ and $\beta_s$ for $s\in
+J$, each once; its length is $\card I+\card J$. Put $U=W\cap\ker\psi^0$. As in the proof of
+\cref{prop:three-pairings}, \cref{lem:common-kernel}(a) and \cref{lem:reduction}(i) give
+$\alpha_\gamma(v)=0$ and $\beta_\delta(v)=0$ for all $\gamma,\delta$ and every $v\in U$.
+
+For $x,y,w\in W$ the tuple $(x,y,h^0_2,w)$ lies in $W^4$ (\cref{lem:positions}(f)), and the tuple
+obtained from it by exchanging the first two entries is $(y,x,h^0_2,w)$. The relation at
+$(x,y,h^0_2,w)$ therefore reads
+\begin{equation}\label{eq:transposition-relation}
+\sum_{\gamma\in\Gamma}F_\gamma(x,y)\,\alpha_\gamma(w)+\sum_{\delta\in\Gamma'}\beta_\delta(x)\,
+G'_\delta(y,w)-\sum_{\delta\in\Gamma'}\beta_\delta(y)\,G'_\delta(x,w)=0.
+\end{equation}
+
+Let $a,b\in U$ and $y\in W$. In \eqref{eq:transposition-relation} at $(a,b,y)$ the two sums over $\Gamma'$
+vanish, since $\beta_\delta(a)=\beta_\delta(b)=0$, so $\sum_\gamma\alpha_\gamma(y)\,F_\gamma(a,b)=0$.
+\Cref{lem:reduction}(iii) for $\alpha$ with $g_\gamma=F_\gamma(a,b)$ and $f_\gamma=G_\gamma(z,w)$, for
+arbitrary $z,w\in V$, gives the hypothesis of \cref{lem:lowering}(b) for $U\subseteq W$, $I$ and
+$\mu$ (after commuting the factors). Hence $\fr^U_0(X)\le\card\Gamma-\card I\le n-\card I$ by
+\cref{lem:flattening-calculus}(a).
+
+Let $z,w\in U$ and $x\in W$. In \eqref{eq:transposition-relation} at $(x,z,w)$ the first sum vanishes,
+since $\alpha_\gamma(w)=0$, and the third sum vanishes, since $\beta_\delta(z)=0$; so
+$\sum_\delta\beta_\delta(x)\,G'_\delta(z,w)=0$. \Cref{lem:reduction}(iii) for $\beta$ with
+$g_\delta=G'_\delta(z,w)$ and $f_\delta=F'_\delta(a,b)$, for arbitrary $a,b\in V$, gives the
+hypothesis of \cref{lem:lowering}(a) for $U\subseteq W$, $J$ and $\nu$. Hence
+$\fr^U_1(Y)\le n'-\card J$.
+
+Since $\card I\le n$, $\card J\le n'$ and $\card I+\card J\ge1$, the number
+$N'=(n-\card I)+(n'-\card J)$ satisfies $N'<N$. The relation holds on $U^4\subseteq W^4$, and the
+induction hypothesis for $N'$, $U$, $X$, $Y$ and the numbers $n-\card I$, $n'-\card J$ gives $s'\le
+N'$ and $\psi'\in(V^*)^{s'}$ with $X$ and $Y$ vanishing on $(U\cap\ker\psi')^4$. Take
+$\psi=(\psi^0,\psi')$, of length $\card I+\card J+s'\le n+n'$; by \cref{lem:common-kernel}(b),
+$W\cap\ker\psi=U\cap\ker\psi'$.
+\end{proof}
+
+\subsection{Symmetric flattenings}\label{sec:symmetric-flattening}
+
+\begin{lemma}\label{lem:projection-subspace}
+For every subspace $U$ there is a linear map $\pi_U\colon V\to V$ with $\pi_U(v)\in U$ for every
+$v\in V$ and $\pi_U(u)=u$ for every $u\in U$.
+\end{lemma}
+% Lean: exists_projection_onto (B0066/SymmetricFlattening.lean)
+
+\begin{proof}
+The inclusion $\iota\colon U\to V$ is an injective linear map of vector spaces over $K$, so it has
+a linear left inverse $g\colon V\to U$, that is $g(\iota(u))=u$ for every $u\in U$; this is a fact of
+linear algebra. Put $\pi_U=\iota\circ g$. Then $\pi_U(v)=g(v)\in U$, and $\pi_U(u)=\iota(g(\iota(u)))=u$
+for $u\in U$.
+\end{proof}
+
+The next proposition writes a flattening along the pairing $0$ that is symmetric inside each pair
+and under the exchange of the two pairs through symmetric bilinear forms and an invertible symmetric
+matrix, with the least possible number of forms.
+
+\begin{proposition}\label{prop:symmetric-flattening}
+Let $U$ be a subspace, $\Gamma$ a finite set and $F_\gamma$, $G_\gamma$ bilinear forms for
+$\gamma\in\Gamma$, and put $D(x,y,z,w)=\sum_{\gamma\in\Gamma}F_\gamma(x,y)\,G_\gamma(z,w)$ for
+$x,y,z,w\in V$. Assume that for all $x,y,z,w\in U$
+\[
+D(y,x,z,w)=D(x,y,z,w)\qquad\text{and}\qquad D(z,w,x,y)=D(x,y,z,w).
+\]
+Then there are $t\in\N$, bilinear forms $B_0,\dots,B_{t-1}$ and a matrix
+$c=(c_{ij})_{i,j\in\nset t}$ with entries in $K$ such that
+\begin{enumerate}[label=(\alph*)]
+\item $B_i(x,y)=B_i(y,x)$ for every $i\in\nset t$ and all $x,y\in V$;
+\item $c_{ij}=c_{ji}$ for all $i,j\in\nset t$, and $\det c\ne0$;
+\item $D(x,y,z,w)=\sum_{i\in\nset t}\sum_{j\in\nset t}c_{ij}\,B_i(x,y)\,B_j(z,w)$ for all
+$x,y,z,w\in U$;
+\item for every finite set $\Gamma'$ and all bilinear forms $F'_\gamma$, $G'_\gamma$ for
+$\gamma\in\Gamma'$ with $D(x,y,z,w)=\sum_{\gamma\in\Gamma'}F'_\gamma(x,y)\,G'_\gamma(z,w)$ for all
+$x,y,z,w\in U$, we have $t\le\card{\Gamma'}$.
+\end{enumerate}
+\end{proposition}
+% Lean: exists_symmetric_flattening (B0066/SymmetricFlattening.lean)
+
+\begin{proof}
+For all $x,y,z,w\in U$ the two hypotheses give
+\begin{equation}\label{eq:pair-swap-inner}
+D(x,y,w,z)=D(w,z,x,y)=D(z,w,x,y)=D(x,y,z,w).
+\end{equation}
+Fix $\pi=\pi_U$ as in \cref{lem:projection-subspace}. The maps $V\times V\to K$ form a vector space
+over $K$ under pointwise operations. For $x,y\in U$ let $\varepsilon_{x,y}\colon V\times V\to K$ be
+the map $\varepsilon_{x,y}(z,w)=D(x,y,\pi z,\pi w)$, and for $\gamma\in\Gamma$ let
+$g_\gamma(z,w)=G_\gamma(\pi z,\pi w)$. Then $\varepsilon_{x,y}=\sum_\gamma F_\gamma(x,y)\,g_\gamma$,
+so the set $\mathcal S=\{\varepsilon_{x,y}:x,y\in U\}$ is contained in the span of the finite family
+$(g_\gamma)_{\gamma\in\Gamma}$.
+
+By a fact of linear algebra, $\mathcal S$ contains a linearly independent subset $\mathcal B$ with
+the same span as $\mathcal S$. A linearly independent set contained in the span of a finite family
+is finite, so $\mathcal B$ is finite; let $t=\card{\mathcal B}$ and enumerate it as
+$R_0,\dots,R_{t-1}$, a linearly independent family. Choose $u_j,v_j\in U$ with
+$R_j=\varepsilon_{u_j,v_j}$, and let $B_j$ be the bilinear form
+\[
+B_j(z,w)=\sum_{\gamma\in\Gamma}F_\gamma(u_j,v_j)\,G_\gamma(\pi z,\pi w)=D(u_j,v_j,\pi z,\pi w),
+\]
+so that $B_j(z,w)=R_j(z,w)$ for all $z,w\in V$.
+
+(a) Since $\pi z,\pi w\in U$, \eqref{eq:pair-swap-inner} gives $B_j(z,w)=D(u_j,v_j,\pi z,\pi w)=
+D(u_j,v_j,\pi w,\pi z)=B_j(w,z)$.
+
+We expand $D$ in the forms $B_j$. Let $x,y\in U$. Since $\varepsilon_{x,y}$ lies in the span of $\mathcal S$, which
+is the span of $R_0,\dots,R_{t-1}$, there are coefficients $a_j(x,y)\in K$ with
+$\varepsilon_{x,y}=\sum_{j\in\nset t}a_j(x,y)\,R_j$; we fix such coefficients for every pair $x,y\in
+U$. Evaluating at $(z,w)$ gives $D(x,y,\pi z,\pi w)=\sum_ja_j(x,y)\,B_j(z,w)$ for all $z,w\in V$,
+and since $\pi$ fixes $U$,
+\begin{equation}\label{eq:flattening-expansion}
+D(x,y,z,w)=\sum_{j\in\nset t}a_j(x,y)\,B_j(z,w)\qquad\text{for all }x,y,z,w\in U.
+\end{equation}
+
+Let $N=(N_{jl})_{j,l\in\nset t}$ with $N_{jl}=B_j(u_l,v_l)$. Since $\pi$
+fixes $u_l,v_l\in U$, $N_{jl}=D(u_j,v_j,u_l,v_l)$, and the second hypothesis gives $N_{lj}=N_{jl}$;
+so $N$ is symmetric.
+
+We show $\det N\ne0$. Assume $\det N=0$. By a fact of linear algebra there is $e\in K^t$, $e\ne0$, with
+$\sum_je_jN_{jl}=0$ for every $l$, and by symmetry $\sum_je_jN_{lj}=0$ for every $l$. Let
+$(z,w)\in V\times V$. Since $\pi z,\pi w,u_j,v_j\in U$, the second hypothesis and
+\eqref{eq:flattening-expansion} give
+\[
+R_j(z,w)=D(u_j,v_j,\pi z,\pi w)=D(\pi z,\pi w,u_j,v_j)=\sum_{l\in\nset t}a_l(\pi z,\pi w)\,N_{lj},
+\]
+hence $\sum_je_jR_j(z,w)=\sum_la_l(\pi z,\pi w)\sum_je_jN_{lj}=0$. So $\sum_je_jR_j=0$, and the
+linear independence of the $R_j$ gives $e=0$, a contradiction.
+
+(c) Let $x,y\in U$. By the second hypothesis and \eqref{eq:flattening-expansion},
+\[
+B_i(x,y)=D(u_i,v_i,x,y)=D(x,y,u_i,v_i)=\sum_{j\in\nset t}a_j(x,y)\,N_{ji}
+\]
+for every $i$; that is, the row vector $(B_i(x,y))_{i\in\nset t}$ is the product of the row vector
+$(a_j(x,y))_j$ with $N$. Since $\det N\ne0$, $N$ has an inverse $N^{-1}$, and $(a_j(x,y))_j$ is the
+product of $(B_i(x,y))_i$ with $N^{-1}$. Let $c=N^{-1}$. Then for $z,w\in U$,
+\eqref{eq:flattening-expansion} gives
+\[
+D(x,y,z,w)=\sum_{j\in\nset t}\sum_{i\in\nset t}B_i(x,y)\,c_{ij}\,B_j(z,w),
+\]
+which is (c).
+
+(b) The transpose of the inverse of an invertible matrix is the inverse of its transpose, so
+$c^\top=(N^\top)^{-1}=N^{-1}=c$; and $\det c=(\det N)^{-1}\ne0$.
+
+(d) Let $\Gamma'$, $F'$ and $G'$ be as stated, and $g'_\gamma(z,w)=G'_\gamma(\pi z,\pi w)$ for
+$\gamma\in\Gamma'$. Since $u_j,v_j,\pi z,\pi w\in U$,
+$R_j(z,w)=D(u_j,v_j,\pi z,\pi w)=\sum_{\gamma\in\Gamma'}F'_\gamma(u_j,v_j)\,g'_\gamma(z,w)$, so every
+$R_j$ lies in the span of the family $(g'_\gamma)_{\gamma\in\Gamma'}$, whose range has at most
+$\card{\Gamma'}$ elements. By the exchange lemma of linear algebra, a linearly independent family
+in the span of a set with at most $\card{\Gamma'}$ elements has at most $\card{\Gamma'}$ members;
+so $t\le\card{\Gamma'}$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:quartic-forms}}{Theorem 1.7}}\label{sec:proof-quartic-forms}
+
+We use four maps $\nset4\to\nset4$, given by their values at $0,1,2,3$:
+\[
+\tau_s=(1,0,2,3),\qquad\tau_r=(1,2,3,0),\qquad\sigma_1=(0,2,1,3),\qquad\sigma_2=(0,3,2,1).
+\]
+All four are bijections. For $h\in V^4$ we have $h\circ\tau_s=(h_1,h_0,h_2,h_3)$,
+$h\circ\tau_r=(h_1,h_2,h_3,h_0)$, $h\circ\sigma_1=(h_0,h_2,h_1,h_3)$ and
+$h\circ\sigma_2=(h_0,h_3,h_2,h_1)$.
+
+\begin{lemma}\label{lem:tuple-identities}
+Let $x,y,z,w$ be elements of a set $\Sigma$ and $h\in\Sigma^4$. Then $(x,y,z,w)\circ\tau_s=(y,x,z,w)$,
+$(x,y,z,w)\circ\tau_r=(y,z,w,x)$ and $(h_0,h_1,h_2,h_3)=h$.
+\end{lemma}
+% Lean: vecCons_comp_swap, vecCons_comp_rotate, vecCons_eta (B0066/Decomposition.lean)
+
+\begin{proof}
+Compare the entries at $0,1,2,3$.
+\end{proof}
+
+\begin{proposition}\label{prop:equivariant-kernel}
+Let $W$ be a subspace, $T,A,B,C\colon V^4\to K$ maps and $a,b,c,m\in\N$. Assume that
+$\fr^W_0(A)\le a$, $\fr^W_1(B)\le b$, $\fr^W_2(C)\le c$, that $T(h)=A(h)+B(h)+C(h)$ for every
+$h\in W^4$, that $T(h\circ\tau_s)=T(h)$ and $T(h\circ\tau_r)=T(h)$ for every $h\in V^4$, and that
+$2a\le b+c$ and $a+b+c=m$. Then there are $s,t\in\N$, $\psi\in(V^*)^s$, bilinear forms
+$E_0,\dots,E_{t-1}$ and a matrix $c'=(c'_{ij})_{i,j\in\nset t}$ with entries in $K$ such that
+$3s\le10m$, $3t\le m$, $E_i(x,y)=E_i(y,x)$ for every $i\in\nset t$ and all $x,y\in V$,
+$c'_{ij}=c'_{ji}$ for all $i,j\in\nset t$, $\det c'\ne0$, and
+\[
+T(h)=\sum_{i\in\nset t}\sum_{j\in\nset t}c'_{ij}\bigl(E_i(h_0,h_1)E_j(h_2,h_3)
++E_i(h_0,h_2)E_j(h_1,h_3)+E_i(h_0,h_3)E_j(h_1,h_2)\bigr)
+\]
+for every $h\in(W\cap\ker\psi)^4$.
+\end{proposition}
+% Lean: exists_equivariant_kernel (B0066/Decomposition.lean)
+
+\begin{proof}
+We first bound the flattening ranks of five relabelled maps by
+\cref{lem:flattening-calculus}(d), writing $X\circ\tau$ for the map $h\mapsto X(h\circ\tau)$. For
+bilinear forms $F,G$ and $h\in V^4$, the left side of the condition in
+\cref{lem:flattening-calculus}(d) follows from the values of $\omega_k$ and $\tau$:
+\begin{itemize}
+\item for $k=0$ and $\tau=\tau_s$ it is $F(h_1,h_0)G(h_2,h_3)=F^\top(h_0,h_1)G(h_2,h_3)$, the right
+side for $k'=0$ and $(F^\top,G)$;
+\item for $k=2$ and $\tau=\tau_s$ it is $F(h_1,h_3)G(h_0,h_2)=G(h_0,h_2)F(h_1,h_3)$, the right side
+for $k'=1$ and $(G,F)$;
+\item for $k=2$ and $\tau=\tau_r$ it is $F(h_1,h_0)G(h_2,h_3)=F^\top(h_0,h_1)G(h_2,h_3)$, the right
+side for $k'=0$ and $(F^\top,G)$;
+\item for $k=1$ and $\tau=\tau_r$ it is $F(h_1,h_3)G(h_2,h_0)=G^\top(h_0,h_2)F(h_1,h_3)$, the right
+side for $k'=1$ and $(G^\top,F)$;
+\item for $k=0$ and $\tau=\tau_r$ it is $F(h_1,h_2)G(h_3,h_0)=G^\top(h_0,h_3)F(h_1,h_2)$, the right
+side for $k'=2$ and $(G^\top,F)$.
+\end{itemize}
+Hence
+\[
+\fr^W_0(A\circ\tau_s)\le a,\quad\fr^W_1(C\circ\tau_s)\le c,\quad\fr^W_0(C\circ\tau_r)\le c,
+\quad\fr^W_1(B\circ\tau_r)\le b,\quad\fr^W_2(A\circ\tau_r)\le a.
+\]
+
+Step 1 uses the transposition $\tau_s$. Let $X=A-A\circ\tau_s$ and $Y=B-C\circ\tau_s$. By
+\cref{lem:flattening-calculus}(c), $\fr^W_0(X)\le a+a$ and $\fr^W_1(Y)\le b+c$. Let $h\in W^4$.
+Then $h\circ\tau_s\in W^4$ and $(h\circ\tau_s)\circ\tau_s=h$, so
+\[
+X(h)+Y(h)-Y(h\circ\tau_s)=\bigl(A(h)+B(h)+C(h)\bigr)-\bigl(A+B+C\bigr)(h\circ\tau_s)
+=T(h)-T(h\circ\tau_s)=0.
+\]
+\Cref{prop:transposition} with $N=2a+b+c$ gives $s_1\le2a+b+c$ and $\psi_1\in(V^*)^{s_1}$ such that
+$X$ and $Y$ vanish on $W_1^4$, where $W_1=W\cap\ker\psi_1$.
+
+Step 2 uses the rotation $\tau_r$. Let $X_0=A-C\circ\tau_r$, $X_1=B-B\circ\tau_r$ and
+$X_2=C-A\circ\tau_r$. By \cref{lem:flattening-calculus}(c) and (b), $\fr^{W_1}_0(X_0)\le a+c$,
+$\fr^{W_1}_1(X_1)\le b+b$ and $\fr^{W_1}_2(X_2)\le c+a$. For $h\in W_1^4$ we have $h,h\circ\tau_r\in
+W^4$, so
+\[
+X_0(h)+X_1(h)+X_2(h)=\bigl(A(h)+B(h)+C(h)\bigr)-\bigl(A+B+C\bigr)(h\circ\tau_r)=T(h)-T(h\circ\tau_r)=0.
+\]
+\Cref{prop:three-pairings} with $N=(a+c)+(b+b)+(c+a)$ gives $s_2\le(a+c)+(b+b)+(c+a)$ and
+$\psi_2\in(V^*)^{s_2}$ such that $X_0,X_1,X_2$ vanish on $V_1^4$, where $V_1=W_1\cap\ker\psi_2$.
+
+Let $x,y,z,w\in V_1$. Then $(x,y,z,w)\in V_1^4\subseteq W_1^4$ by
+\cref{lem:positions}(f), and $V_1\subseteq W$. By Step 1 and \cref{lem:tuple-identities},
+\begin{equation}\label{eq:swap-consequence}
+A(x,y,z,w)=A(y,x,z,w)\qquad\text{and}\qquad B(x,y,z,w)=C(y,x,z,w),
+\end{equation}
+and by Step 2 (the maps $X_0$ and $X_2$) and \cref{lem:tuple-identities},
+\begin{equation}\label{eq:rotation-consequence}
+A(x,y,z,w)=C(y,z,w,x)\qquad\text{and}\qquad C(x,y,z,w)=A(y,z,w,x).
+\end{equation}
+Applying the two identities of \eqref{eq:rotation-consequence} at $(x,y,z,w)$ and at $(y,z,w,x)$ gives
+$A(x,y,z,w)=C(y,z,w,x)=A(z,w,x,y)$. The second identity of \eqref{eq:swap-consequence} and the
+second identity of \eqref{eq:rotation-consequence} at $(y,x,z,w)$ give $B(x,y,z,w)=C(y,x,z,w)=
+A(x,z,w,y)$. Since $(x,y,z,w)\in W^4$, it follows that
+\begin{equation}\label{eq:T-on-V1}
+T(x,y,z,w)=A(x,y,z,w)+A(x,z,w,y)+A(y,z,w,x).
+\end{equation}
+
+Step 3 diagonalises $A$ on $V_1$. Let $(\Gamma_A,F_A,G_A)$, $(\Gamma_B,F_B,G_B)$ and
+$(\Gamma_C,F_C,G_C)$ represent $A$, $B$ and $C$ along the pairings $0$, $1$ and $2$ on $W$, with
+$\card{\Gamma_A}\le a$, $\card{\Gamma_B}\le b$ and $\card{\Gamma_C}\le c$. For $x,y,z,w\in V_1$,
+$A(x,y,z,w)=\sum_\gamma F_{A,\gamma}(x,y)\,G_{A,\gamma}(z,w)$. The first identity of
+\eqref{eq:swap-consequence} and the identity $A(z,w,x,y)=A(x,y,z,w)$ are the two hypotheses of
+\cref{prop:symmetric-flattening} for $U=V_1$ and the family $(\Gamma_A,F_A,G_A)$, which gives
+$t\in\N$, symmetric bilinear forms $E_0,\dots,E_{t-1}$ and a symmetric matrix $c'$ with
+$\det c'\ne0$ such that
+\begin{equation}\label{eq:A-decomposed}
+A(x,y,z,w)=\sum_{i\in\nset t}\sum_{j\in\nset t}c'_{ij}\,E_i(x,y)\,E_j(z,w)\qquad
+\text{for all }x,y,z,w\in V_1.
+\end{equation}
+\Cref{prop:symmetric-flattening}(d) is applied to three representations of $A$ on $V_1$. The family
+$(\Gamma_A,F_A,G_A)$ itself gives $t\le\card{\Gamma_A}\le a$. For $x,y,z,w\in V_1$, the identity
+$B(x,y,z,w)=A(x,z,w,y)$ at $(x,w,y,z)$ gives
+\[
+A(x,y,z,w)=B(x,w,y,z)=\sum_\gamma F_{B,\gamma}(x,y)\,G_{B,\gamma}(w,z)
+=\sum_\gamma F_{B,\gamma}(x,y)\,G_{B,\gamma}^\top(z,w),
+\]
+so $t\le\card{\Gamma_B}\le b$; and the second identity of \eqref{eq:rotation-consequence} at
+$(w,x,y,z)$ gives
+\[
+A(x,y,z,w)=C(w,x,y,z)=\sum_\gamma F_{C,\gamma}(w,z)\,G_{C,\gamma}(x,y)
+=\sum_\gamma G_{C,\gamma}(x,y)\,F_{C,\gamma}^\top(z,w),
+\]
+so $t\le\card{\Gamma_C}\le c$. Hence $3t\le a+b+c=m$.
+
+Let $\psi=(\psi_1,\psi_2)$ and $s=s_1+s_2$. Then $s\le(2a+b+c)+(2a+2b+2c)=4a+3b+3c$,
+and $3(4a+3b+3c)\le10(a+b+c)$ is the inequality $2a\le b+c$; so $3s\le10m$. By
+\cref{lem:common-kernel}(b), $W\cap\ker\psi=W\cap\ker\psi_1\cap\ker\psi_2=V_1$.
+
+Let $h\in V_1^4$. By \cref{lem:tuple-identities}, $h=(h_0,h_1,h_2,h_3)$, and by
+\eqref{eq:T-on-V1} and \eqref{eq:A-decomposed},
+\begin{align*}
+T(h)={}&\sum_{i,j}c'_{ij}\,E_i(h_0,h_1)E_j(h_2,h_3)+\sum_{i,j}c'_{ij}\,E_i(h_0,h_2)E_j(h_3,h_1)
++\sum_{i,j}c'_{ij}\,E_i(h_1,h_2)E_j(h_3,h_0),
+\end{align*}
+with $i,j$ running over $\nset t$. In the third sum we exchange the names $i$ and $j$ and use
+$c'_{ji}=c'_{ij}$ and $E_i(h_3,h_0)=E_i(h_0,h_3)$, which turns it into
+$\sum_{i,j}c'_{ij}E_i(h_0,h_3)E_j(h_1,h_2)$; in the second sum we use $E_j(h_3,h_1)=E_j(h_1,h_3)$.
+Adding the three sums gives the formula of the statement.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:quartic-forms}]
+Let $K$, $V$, $T$, $r$, $A_j$, $a_j$, $b_j$, $l$ and $m$ be as in \cref{thm:quartic-forms}. Every
+bijection of $\nset4$ is a permutation, so hypothesis (i) gives $T(h\circ\tau)=T(h)$ for every $h\in
+V^4$ and $\tau\in\{\tau_s,\tau_r,\sigma_1,\sigma_2\}$.
+
+For every $j\in\nset r$ with $\card{A_j}\ne2$, hypothesis
+(ii) and \cref{lem:summands}(f) give $i_j\in\nset4$ and $\psi_j\in V^*$ such that
+$a_j(\res h{A_j})\,b_j(\res h{\nset4\setminus A_j})=0$ whenever $\psi_j(h_{i_j})=0$. Let
+$\psi^{\mathrm{odd}}$ be a tuple whose entries are these forms $\psi_j$, each $j$ with
+$\card{A_j}\ne2$ occurring once; its length is $l$. Put $W=\ker\psi^{\mathrm{odd}}$. For $h\in W^4$
+we have $\psi_j(h_{i_j})=0$ by \cref{lem:common-kernel}(a), so every summand with $\card{A_j}\ne2$
+in hypothesis (iii) vanishes at $h$.
+
+For every $j$ with $\card{A_j}=2$, \cref{lem:summands}(d)
+gives $\kappa_j\in\nset3$ and bilinear forms $F_j,G_j$ with $a_j(\res h{A_j})\,
+b_j(\res h{\nset4\setminus A_j})=F_j(h_{\omega_{\kappa_j}(0)},h_{\omega_{\kappa_j}(1)})\,
+G_j(h_{\omega_{\kappa_j}(2)},h_{\omega_{\kappa_j}(3)})$ for every $h\in V^4$. For $q\in\nset3$ let
+$S_q$ be the set of $j\in\nset r$ with $\card{A_j}=2$ and $\kappa_j=q$, and
+\[
+X_q(h)=\sum_{j\in S_q}a_j(\res h{A_j})\,b_j(\res h{\nset4\setminus A_j}).
+\]
+The index set $S_q$ with the forms $F_j,G_j$ represents $X_q$ along the pairing $q$ on $W$, so
+$\fr^W_q(X_q)\le\card{S_q}$. By hypothesis (iii), the vanishing of the summands with
+$\card{A_j}\ne2$ and the splitting of the remaining $j$ according to the value $\kappa_j$,
+$T(h)=X_0(h)+X_1(h)+X_2(h)$ for every $h\in W^4$; and $\card{S_0}+\card{S_1}+\card{S_2}=m$, since
+the sets $S_q$ are the fibres of $j\mapsto\kappa_j$ on the set of $j$ with $\card{A_j}=2$.
+
+We apply \cref{prop:equivariant-kernel} to $W$, $T$ and maps
+$A,B,C$ with numbers $a,b,c$ chosen as follows.
+\begin{itemize}
+\item If $\card{S_0}\le\card{S_1}$ and $\card{S_0}\le\card{S_2}$: $(A,B,C)=(X_0,X_1,X_2)$ and
+$(a,b,c)=(\card{S_0},\card{S_1},\card{S_2})$.
+\item Otherwise, if $\card{S_1}\le\card{S_0}$ and $\card{S_1}\le\card{S_2}$: $A=X_1\circ\sigma_1$,
+$B=X_0\circ\sigma_1$, $C=X_2\circ\sigma_1$ and $(a,b,c)=(\card{S_1},\card{S_0},\card{S_2})$. Here
+\cref{lem:flattening-calculus}(d) with $\tau=\sigma_1$ gives the three bounds: for $k=1$ the left
+side of its condition is $F(h_0,h_1)G(h_2,h_3)$, the right side for $k'=0$ and $(F,G)$; for $k=0$
+it is $F(h_0,h_2)G(h_1,h_3)$, the right side for $k'=1$ and $(F,G)$; for $k=2$ it is
+$F(h_0,h_3)G(h_2,h_1)=F(h_0,h_3)G^\top(h_1,h_2)$, the right side for $k'=2$ and $(F,G^\top)$. For $h\in W^4$,
+$h\circ\sigma_1\in W^4$ and $T(h)=T(h\circ\sigma_1)=X_0(h\circ\sigma_1)+X_1(h\circ\sigma_1)+
+X_2(h\circ\sigma_1)=A(h)+B(h)+C(h)$.
+\item Otherwise $A=X_2\circ\sigma_2$, $B=X_1\circ\sigma_2$, $C=X_0\circ\sigma_2$ and
+$(a,b,c)=(\card{S_2},\card{S_1},\card{S_0})$. Here \cref{lem:flattening-calculus}(d) with $\tau=\sigma_2$
+gives the three bounds, each with $(F,G^\top)$: for $k=2$ the left side of its condition is
+$F(h_0,h_1)G(h_3,h_2)=F(h_0,h_1)G^\top(h_2,h_3)$, the right side for $k'=0$; for $k=1$ it is
+$F(h_0,h_2)G(h_3,h_1)=F(h_0,h_2)G^\top(h_1,h_3)$, the right side for $k'=1$; for $k=0$ it is
+$F(h_0,h_3)G(h_2,h_1)=F(h_0,h_3)G^\top(h_1,h_2)$, the right side for $k'=2$. For $h\in W^4$, $T(h)=T(h\circ\sigma_2)=A(h)+B(h)+C(h)$ as before.
+\end{itemize}
+In the third case neither $\card{S_0}$ nor $\card{S_1}$ is a least element of
+$\{\card{S_0},\card{S_1},\card{S_2}\}$, so $\card{S_2}$ is less than both. In each case $a$ is the
+least of the three numbers, so $2a\le b+c$, and $a+b+c=m$; the invariances under $\tau_s$ and
+$\tau_r$ were noted at the beginning. \Cref{prop:equivariant-kernel} gives $s,t\in\N$,
+$\psi\in(V^*)^s$, bilinear forms $E_0,\dots,E_{t-1}$ and a matrix $c'$ with $3s\le10m$, $3t\le m$,
+every $E_i$ symmetric, $c'$ symmetric with $\det c'\ne0$, and the formula of
+\cref{prop:equivariant-kernel} on $(W\cap\ker\psi)^4$.
+
+Let $\ell=(\psi^{\mathrm{odd}},\psi)$, of length $k=l+s$, and take $B_i=E_i$ and $c=c'$. Then
+$3k=3l+3s\le3l+10m$ and $3t\le m$, which is (a); (b) and (c) hold by the properties of $E_i$ and
+$c'$. If $h\in V^4$ satisfies $\ell_q(h_j)=0$ for all $j\in\nset4$ and $q\in\nset k$, then the
+entries of $\ell$ are those of $\psi^{\mathrm{odd}}$ followed by those of $\psi$, so
+\cref{lem:common-kernel}(a) gives $h_j\in W\cap\ker\psi$ for every $j$, and the formula of
+\cref{prop:equivariant-kernel} is (d).
+\end{proof}
+
+\subsection{Differences of diagonals}\label{sec:diagonals}
+
+From here on $p$ denotes a prime where this is stated, and $\T$ and $\tcirc p$ are as in
+\cref{def:circle}. For $p\ge1$ the map $\tcirc p$ is a homomorphism of groups $\Zm p\to\T$, and it is
+injective, by \cref{lem:top-forms}(b). In this subsection and in \cref{sec:quartics} $\mathcal R$ is a commutative ring where this is stated, a multilinear form on $V^\Omega$ for an
+$\mathcal R$-module $V$ and a finite set $\Omega$ is an $\mathcal R$-multilinear map $V^\Omega\to \mathcal R$, and a bilinear
+form on $V$ is an $\mathcal R$-bilinear map $V\times V\to \mathcal R$. For such a multilinear form $M$, the
+\emph{diagonal} of $M$ is the map $\diag M\colon V\to \mathcal R$, $\diag M(y)=M(y,\dots,y)$, the value of $M$ at
+the tuple with all entries $y$. For $j\in\N$ we write $\nset j\sqcup\{\ast\}$ for the set $\nset j$
+with one further element $\ast$. For a map $r\colon\Omega\to\nset j\sqcup\{\ast\}$, $x\in V$ and
+$h\in V^j$, $\optup xhr\in V^\Omega$ is the tuple whose entry at $\omega\in\Omega$ is $x$ if
+$r(\omega)=\ast$ and $h_{r(\omega)}$ otherwise. The map $r$ is \emph{covering} if every
+$i\in\nset j$ is a value of $r$.
+
+\begin{lemma}\label{lem:quartic-top-form}
+Let $p$ be a prime, $V$ an $\F_p$-vector space, $k\in\N$, $P\colon V\to\T$ and $T\colon V^k\to\F_p$
+maps with $\cd hP(x)=\tcirc p\bigl(T(h)\bigr)$ for every $h\in V^k$ and every $x\in V$. Then $T$ is
+a $k$-linear form over $\F_p$, and $T(h\circ\sigma)=T(h)$ for every permutation $\sigma$ of $\nset k$
+and every $h\in V^k$.
+\end{lemma}
+% Lean: exists_multilinearMap_of_cubeDiff, toCircle_eq_toAddCircle (B0066/Multilinear.lean)
+
+\begin{proof}
+Let $h\in V^k$, $i\in\nset k$ and $a,b\in V$. The hypothesis at the points $0$
+and $b$ and the update rule of \cref{lem:differences}(c) at $x=0$ give
+\[
+\tcirc p\bigl(T(\upd hi{a+b})\bigr)=\cd{\upd hi{a+b}}P(0)=\cd{\upd hia}P(b)+\cd{\upd hib}P(0)
+=\tcirc p\bigl(T(\upd hia)+T(\upd hib)\bigr),
+\]
+the last step by the additivity of $\tcirc p$. Injectivity of $\tcirc p$ gives
+$T(\upd hi{a+b})=T(\upd hia)+T(\upd hib)$.
+
+Let $c\in\F_p$ and $a\in V$. The map $v\mapsto T(\upd hiv)$ is additive, so it
+commutes with multiplication by natural numbers, and $c\cdot a=\val(c)\cdot a$ in $V$. Hence
+$T(\upd hi{ca})=\val(c)\cdot T(\upd hia)=c\,T(\upd hia)$. So $T$ is a $k$-linear form over $\F_p$.
+
+For a permutation $\sigma$ of $\nset k$, the invariance of \cref{lem:differences}(c)
+under a bijection of the index set gives $\tcirc p(T(h\circ\sigma))=\cd{h\circ\sigma}P(0)=\cd hP(0)=
+\tcirc p(T(h))$, and injectivity gives $T(h\circ\sigma)=T(h)$.
+\end{proof}
+
+\begin{lemma}\label{lem:quartic-transfer}
+Let $V$, $V'$, $G$ and $G'$ be abelian groups, $k,D\in\N$, $h\in V^k$ and $x\in V$.
+\begin{enumerate}[label=(\alph*)]
+\item For an additive map $L\colon V\to V'$ and a map $f\colon V'\to G$,
+$\cd h(f\circ L)(x)=\cd{L\circ h}f(L(x))$.
+\item Let $f\colon V'\to G$ with $\deg f\le D$, $L\colon V\to V'$ an additive map and $c\in V'$.
+Then the map $y\mapsto f(L(y)+c)$ on $V$ has degree at most $D$, and $\deg(f\circ L)\le D$.
+\item For an additive map $\varphi\colon G\to G'$ and a map $f\colon V\to G$,
+$\cd h(\varphi\circ f)(x)=\varphi\bigl(\cd hf(x)\bigr)$.
+\item For a commutative ring $\mathcal R$, $r\in \mathcal R$ and a map $f\colon V\to \mathcal R$,
+$\cd h\bigl(y\mapsto r\,f(y)\bigr)(x)=r\,\cd hf(x)$.
+\item For a finite set $I$ and maps $f_a\colon V\to G$ for $a\in I$,
+$\cd h\bigl(y\mapsto\sum_{a\in I}f_a(y)\bigr)(x)=\sum_{a\in I}\cd h{f_a}(x)$.
+\item For maps $f,g\colon V\to G$, $\cd h\bigl(y\mapsto f(y)-g(y)\bigr)(x)=\cd hf(x)-\cd hg(x)$.
+\end{enumerate}
+\end{lemma}
+% Lean: cubeDiff_comp_hom, isNonclassicalPoly_comp_add, isNonclassicalPoly_comp_hom, cubeDiff_comp_addMonoidHom, cubeDiff_mul_left, cubeDiff_sum, cubeDiff_sub (B0066/Diagonal.lean)
+
+\begin{proof}
+By the first identity of \cref{lem:differences}(a), $\cd hf(x)=\md h{\nset k}f(x)$ for every map $f$
+on $V$, so each part is an identity of \cref{lem:differences}(b) for $A=\nset k$. (a) is the
+identity for $y\mapsto f(L(y)+c)$ with $c=0$. (b) Let $h'\in V^{D+1}$ and $x'\in V$. The same
+identity of \cref{lem:differences}(b), for $A=\nset{D+1}$, gives
+$\cd{h'}\bigl(y\mapsto f(L(y)+c)\bigr)(x')=\cd{L\circ h'}f(L(x')+c)$, which is $0$ since $\deg f\le
+D$; the second claim is the case $c=0$. (c), (e) and (f) are the identities for $\varphi\circ f$, for
+$\sum_af_a$ and for $f-g$. (d) is (c) for the additive map $\varphi\colon \mathcal R\to \mathcal R$, $u\mapsto ru$.
+\end{proof}
+
+\begin{lemma}\label{lem:covering}
+Let $\Omega$ be a set, $j\in\N$ and $r\colon\Omega\to\nset j\sqcup\{\ast\}$ a covering map. Then there
+is an injective map $f\colon\nset j\to\Omega$ with $r(f(i))=i$ for every $i\in\nset j$.
+\end{lemma}
+% Lean: exists_injective_of_forall_exists_some (B0066/Diagonal.lean)
+
+\begin{proof}
+For every $i\in\nset j$ choose $f(i)\in\Omega$ with $r(f(i))=i$. If $f(i)=f(i')$, then
+$i=r(f(i))=r(f(i'))=i'$.
+\end{proof}
+
+\begin{proposition}\label{prop:diagonal-difference}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $D\in\N$ and $U\subseteq\nset D$. Then $\sum_{U\subseteq S\subseteq\nset D}(-1)^{D-\card S}$
+is $1$ if $U=\nset D$ and $0$ otherwise.
+\item Let $\mathcal R$ be a commutative ring, $V$ an $\mathcal R$-module, $\Omega$ a finite set, $M$ a multilinear form
+on $V^\Omega$, $j\in\N$, $h\in V^j$ and $x\in V$. Then
+\[
+\cd h(\diag M)(x)=\sum_{r}M\bigl(\optup xhr\bigr),
+\]
+where $r$ runs over the covering maps $r\colon\Omega\to\nset j\sqcup\{\ast\}$.
+\end{enumerate}
+\end{proposition}
+% Lean: sum_neg_one_pow_superset, cubeDiff_diagonal (B0066/Diagonal.lean)
+
+\begin{proof}
+(a) Let $C=\nset D\setminus U$. The map $S\mapsto S\setminus U$ is a bijection from the sets $S$
+with $U\subseteq S\subseteq\nset D$ onto the subsets of $C$, with inverse $T\mapsto U\cup T$, and
+$D-\card S=\card C-\card{(S\setminus U)}$. So the sum is $\sum_{T\subseteq C}(-1)^{\card C-\card T}$.
+If $U=\nset D$, then $C=\emptyset$ and the sum is $1$. Otherwise $C\ne\emptyset$, and by
+\cref{def:mixeddiff} the sum is $\md hC(y\mapsto1)(0)$ for the constant map $1$ on $\Z$ and the zero
+tuple $h\in\Z^D$, which is $0$ by \cref{lem:differences}(b).
+
+(b) For a map $r\colon\Omega\to\nset j\sqcup\{\ast\}$ let $U(r)\subseteq\nset j$ be the set of the
+$i\in\nset j$ that are values of $r$; so $r$ is covering if and only if $U(r)=\nset j$.
+
+Let $S\subseteq\nset j$. Then $x+\sum_{i\in S}h_i=\sum_{o\in S\sqcup\{\ast\}}e_o$, where $e_\ast=x$
+and $e_i=h_i$ for $i\in S$. Expanding the multilinear form $M$ at the tuple with every entry equal
+to this sum gives
+\[
+\diag M\Bigl(x+\sum_{i\in S}h_i\Bigr)=\sum_{r\colon\Omega\to S\sqcup\{\ast\}}M\bigl(\optup xhr\bigr),
+\]
+and the maps $r\colon\Omega\to S\sqcup\{\ast\}$ are the maps $r\colon\Omega\to\nset j\sqcup\{\ast\}$
+with $U(r)\subseteq S$. Inserting this into \cref{def:cubediff} and exchanging the sums over $S$ and
+over $r$,
+\[
+\cd h(\diag M)(x)=\sum_{r\colon\Omega\to\nset j\sqcup\{\ast\}}\Biggl(\ \sum_{U(r)\subseteq
+S\subseteq\nset j}(-1)^{j-\card S}\Biggr)M\bigl(\optup xhr\bigr).
+\]
+By (a) the inner sum is $1$ if $U(r)=\nset j$ and $0$ otherwise, which
+gives the claim.
+\end{proof}
+
+\begin{definition}\label{def:bilinear-multilinear}
+Let $\mathcal R$ be a commutative ring, $V$ an $\mathcal R$-module and $B,B'$ bilinear forms on $V$. Then
+$\hat B\colon V^2\to \mathcal R$ is the $2$-linear form $\hat B(y)=B(y_0,y_1)$, and $B\otimes B'\colon
+V^4\to \mathcal R$ is the $4$-linear form $(B\otimes B')(y)=B(y_0,y_1)\,B'(y_2,y_3)$.
+\end{definition}
+% Lean: bilinFormMultilinear, tensorBilinForm (B0066/Diagonal.lean)
+
+Both maps are multilinear since $B$ and $B'$ are linear in each argument, and
+$\diag\hat B(y)=B(y,y)$ and $\diag(B\otimes B')(y)=B(y,y)\,B'(y,y)$.
+
+\begin{corollary}\label{cor:diagonal-degree}
+Let $\mathcal R$ be a commutative ring, $V$ an $\mathcal R$-module, $G$ an abelian group and $\varphi\colon \mathcal R\to G$
+an additive map.
+\begin{enumerate}[label=(\alph*)]
+\item For a finite set $\Omega$ and a multilinear form $M$ on $V^\Omega$, the map
+$y\mapsto\varphi(\diag M(y))$ on $V$ has degree at most $\card\Omega$.
+\item For a bilinear form $B$ on $V$, the map $y\mapsto\varphi(B(y,y))$ on $V$ has degree at most
+$2$.
+\end{enumerate}
+\end{corollary}
+% Lean: isNonclassicalPoly_diagonal, isNonclassicalPoly_bilinForm (B0066/Diagonal.lean)
+
+\begin{proof}
+(a) Let $h\in V^{\card\Omega+1}$ and $x\in V$. By \cref{lem:quartic-transfer}(c) and
+\cref{prop:diagonal-difference}(b), $\cd h(\varphi\circ\diag M)(x)=\varphi\bigl(\sum_rM(\optup
+xhr)\bigr)$ with $r$ running over the covering maps $\Omega\to\nset{\card\Omega+1}\sqcup\{\ast\}$.
+A covering map would give, by \cref{lem:covering}, an injective map
+$\nset{\card\Omega+1}\to\Omega$, which does not exist. So the sum is empty and
+$\cd h(\varphi\circ\diag M)(x)=\varphi(0)=0$. (b) is (a) for the $2$-linear form $\hat B$ of
+\cref{def:bilinear-multilinear}, with $\Omega=\nset2$ and $\diag\hat B(y)=B(y,y)$.
+\end{proof}
+
+\begin{corollary}\label{cor:diagonal-permutations}
+Let $\mathcal R$ be a commutative ring and $V$ an $\mathcal R$-module.
+\begin{enumerate}[label=(\alph*)]
+\item For $k\in\N$, a $k$-linear form $M\colon V^k\to \mathcal R$, $h\in V^k$ and $x\in V$,
+\[
+\cd h(\diag M)(x)=\sum_{\sigma}M(h\circ\sigma),
+\]
+where $\sigma$ runs over the permutations of $\nset k$.
+\item If $M\colon V^4\to \mathcal R$ is a symmetric $4$-linear form, then $\cd h(\diag M)(x)=24\cdot M(h)$
+for every $h\in V^4$ and every $x\in V$.
+\end{enumerate}
+\end{corollary}
+% Lean: cubeDiff_diagonal_eq_sum_perm, cubeDiff_diagonal_symm (B0066/Diagonal.lean)
+
+\begin{proof}
+(a) Apply \cref{prop:diagonal-difference}(b) with $\Omega=\nset k$ and $j=k$. For a permutation $\sigma$
+of $\nset k$ let $r_\sigma\colon\nset k\to\nset k\sqcup\{\ast\}$ be the map $r_\sigma(\omega)=
+\sigma(\omega)$. It is covering, since $i=\sigma(\sigma^{-1}(i))$, and $\optup xh{r_\sigma}=h\circ\sigma$.
+The map $\sigma\mapsto r_\sigma$ is injective. It is surjective onto the covering maps: for a
+covering $r$, \cref{lem:covering} gives an injective $f\colon\nset k\to\nset k$ with $r(f(i))=i$;
+an injective map of a finite set to itself is bijective, so $f$ is a permutation, and for every
+$\omega$, $r(\omega)=r(f(f^{-1}(\omega)))=f^{-1}(\omega)$, that is $r=r_{f^{-1}}$. Hence the sum of
+\cref{prop:diagonal-difference}(b) is the sum over the permutations.
+
+(b) By (a) and the symmetry of $M$, all terms equal $M(h)$, and there are $4!=24$ permutations of
+$\nset4$.
+\end{proof}
+
+\begin{lemma}\label{lem:product-quadratics}
+Let $\mathcal R$ be a commutative ring, $V$ an $\mathcal R$-module and $B,B'$ bilinear forms on $V$ with $B(x,y)=B(y,x)$
+and $B'(x,y)=B'(y,x)$ for all $x,y\in V$. Then for every $h\in V^4$ and every $x\in V$,
+\begin{multline*}
+\cd h\bigl(y\mapsto B(y,y)\,B'(y,y)\bigr)(x)=4\cdot\bigl(B(h_0,h_1)B'(h_2,h_3)+B(h_2,h_3)B'(h_0,h_1)
++B(h_0,h_2)B'(h_1,h_3)\\
++B(h_1,h_3)B'(h_0,h_2)+B(h_0,h_3)B'(h_1,h_2)+B(h_1,h_2)B'(h_0,h_3)\bigr).
+\end{multline*}
+\end{lemma}
+% Lean: cubeDiff_bilinForm_mul, sum_perm_four, sum_fun_four (B0066/Diagonal.lean)
+
+\begin{proof}
+The map $y\mapsto B(y,y)B'(y,y)$ is $\diag(B\otimes B')$ (\cref{def:bilinear-multilinear}), so by
+\cref{cor:diagonal-permutations}(a) the left side is
+$\sum_\sigma B(h_{\sigma(0)},h_{\sigma(1)})\,B'(h_{\sigma(2)},h_{\sigma(3)})$ over the permutations
+$\sigma$ of $\nset4$. A sum over the permutations of $\nset4$ equals the sum over the injective maps
+$v\colon\nset4\to\nset4$ of the same terms, and a sum over all maps $v\colon\nset4\to\nset4$ is the
+fourfold sum over their values $v(0),v(1),v(2),v(3)\in\nset4$. For an injective $v$, the set
+$\{v(0),v(1)\}$ is one of the six subsets of $\nset4$ with two elements and $\{v(2),v(3)\}$ is its
+complement; each of the six subsets arises from four injective maps, one for each order of
+$(v(0),v(1))$ and of $(v(2),v(3))$, and the four terms are equal by the symmetry of $B$ and $B'$.
+The subsets $\{0,1\}$, $\{2,3\}$, $\{0,2\}$, $\{1,3\}$, $\{0,3\}$, $\{1,2\}$ give the six terms of the
+right side, in this order. No hypothesis on the characteristic of $\mathcal R$ is used.
+\end{proof}
+
+\subsection{Non-classical quartics in odd characteristic}\label{sec:quartics}
+
+\begin{lemma}\label{lem:char-three-integral}
+Let $V$ be an $\F_3$-vector space, $t\in\N$, $B_0,\dots,B_{t-1}$ bilinear forms on $V$ over $\F_3$
+with $B_i(x,y)=B_i(y,x)$ for every $i\in\nset t$ and all $x,y\in V$, and $c=(c_{ij})_{i,j\in\nset t}$
+a matrix with entries in $\F_3$ and $c_{ij}=c_{ji}$ for all $i,j$. Then for every $h\in V^4$ and
+every $x\in V$,
+\begin{multline*}
+\cd h\Bigl(y\mapsto2\sum_{i\in\nset t}\sum_{j\in\nset t}c_{ij}\,B_i(y,y)\,B_j(y,y)\Bigr)(x)\\
+=\sum_{i\in\nset t}\sum_{j\in\nset t}c_{ij}\bigl(B_i(h_0,h_1)B_j(h_2,h_3)+B_i(h_0,h_2)B_j(h_1,h_3)
++B_i(h_0,h_3)B_j(h_1,h_2)\bigr).
+\end{multline*}
+\end{lemma}
+% Lean: cubeDiff_quadratic_product (B0066/CharacteristicThree.lean)
+
+\begin{proof}
+For $i,j\in\nset t$ let $\beta_{ij}$ be the bracket on the right side and
+\[
+\beta'_{ij}=B_i(h_2,h_3)B_j(h_0,h_1)+B_i(h_1,h_3)B_j(h_0,h_2)+B_i(h_1,h_2)B_j(h_0,h_3).
+\]
+By \cref{lem:quartic-transfer}(d) and (e) and \cref{lem:product-quadratics} for $B=B_i$ and
+$B'=B_j$, the left side equals $\sum_{i,j}2c_{ij}\cdot4(\beta_{ij}+\beta'_{ij})=8\sum_{i,j}c_{ij}
+\beta_{ij}+8\sum_{i,j}c_{ij}\beta'_{ij}$. Exchanging the names $i$ and $j$ in the second sum and
+using $c_{ji}=c_{ij}$ turns $\beta'_{ij}$ into $\beta_{ij}$, so the left side is
+$(8+8)\sum_{i,j}c_{ij}\beta_{ij}$, and $8+8=16=1$ in $\F_3$.
+\end{proof}
+
+\begin{lemma}\label{lem:projection-tuple}
+Let $K$ be a field, $V$ a vector space over $K$, $k\in\N$ and $\ell=(\ell_0,\dots,\ell_{k-1})$ a
+tuple of linear forms on $V$. Then there are a linear map $\pi\colon V\to V$ and vectors
+$u_0,\dots,u_{k-1}\in V$ such that $\ell_s(\pi x)=0$ for every $s\in\nset k$ and every $x\in V$, and
+\[
+x=\pi x+\sum_{s\in\nset k}\ell_s(x)\,u_s\qquad\text{for every }x\in V.
+\]
+\end{lemma}
+% Lean: exists_projection (B0066/Factorization.lean)
+
+\begin{proof}
+Let $\Lambda\colon V\to K^k$ be the linear map
+$x\mapsto(\ell_s(x))_{s\in\nset k}$ and $U$ its range. The map $V\to U$, $x\mapsto\Lambda x$, is
+surjective, so it has a linear right inverse $g\colon U\to V$, and $g$ extends to a linear map
+$g'\colon K^k\to V$; both are facts of linear algebra. Then $\Lambda(g'(\Lambda x))=\Lambda x$ for every
+$x\in V$, since $\Lambda x\in U$. Put $\pi=\mathrm{id}-g'\circ\Lambda$ and $u_s=g'(\delta_s)$, where
+$\delta_s\in K^k$ is the $s$-th unit vector. The $s$-th coordinate of the identity above gives
+$\ell_s(\pi x)=\ell_s(x)-\ell_s(g'(\Lambda x))=0$. Finally $\Lambda x=\sum_s\ell_s(x)\,\delta_s$, so
+$g'(\Lambda x)=\sum_s\ell_s(x)\,u_s$ and $x=\pi x+g'(\Lambda x)$.
+\end{proof}
+
+\begin{lemma}\label{lem:function-of-factors}
+Let $X$ be a nonempty set, $\Theta$ a finite set, $Y$ and $Z$ sets, $Q_\theta\colon X\to Y$ maps for
+$\theta\in\Theta$ and $P\colon X\to Z$ a map such that $P(x)=P(x')$ for all $x,x'\in X$ with
+$Q_\theta(x)=Q_\theta(x')$ for every $\theta\in\Theta$. Let $m=\card\Theta$. Then there are maps
+$Q'_0,\dots,Q'_{m-1}\colon X\to Y$, each equal to $Q_\theta$ for some $\theta\in\Theta$, and a map
+$F\colon Y^m\to Z$ such that
+\[
+P(x)=F\bigl(Q'_0(x),\dots,Q'_{m-1}(x)\bigr)\qquad\text{for every }x\in X.
+\]
+\end{lemma}
+% Lean: exists_function_of_factors (B0066/Factorization.lean)
+
+\begin{proof}
+Let $e\colon\nset m\to\Theta$ be a bijection and $Q'_i=Q_{e(i)}$. For $v\in Y^m$ let $x_v\in X$ be an
+element with $(Q'_i(x_v))_{i\in\nset m}=v$ if there is one, and a fixed element of $X$ otherwise,
+and put $F(v)=P(x_v)$. Let $x\in X$ and $v=(Q'_i(x))_i$. Then $v$ has the preimage $x$, so
+$Q'_i(x_v)=Q'_i(x)$ for every $i$, that is $Q_\theta(x_v)=Q_\theta(x)$ for every $\theta$, since $e$
+is bijective. Hence $P(x)=P(x_v)=F(v)$.
+\end{proof}
+
+\begin{proposition}\label{prop:char-three}
+Let $n,R\in\N$, $P\colon\F_3^n\to\T$ and $T\colon(\F_3^n)^4\to\F_3$ maps, and assume that
+$\deg P\le4$, that $T$ has partition rank at most $R$, with $K=\F_3$ and $V=\F_3^n$ in
+\cref{def:prank}, and that $\cd hP(x)=\tcirc3\bigl(T(h)\bigr)$ for every $h\in(\F_3^n)^4$ and every
+$x\in\F_3^n$. Then there are $m\in\N$, maps $Q_0,\dots,Q_{m-1}\colon\F_3^n\to\T$ and a map
+$F\colon\T^m\to\T$ such that $3m\le31R+3$, $\deg Q_i\le3$ for every $i\in\nset m$, and
+$P(x)=F\bigl(Q_0(x),\dots,Q_{m-1}(x)\bigr)$ for every $x\in\F_3^n$.
+\end{proposition}
+% Lean: exists_factors_char_three, partialSum_last (B0066/CharacteristicThree.lean), toCircle_eq_toAddCircle (B0066/Multilinear.lean)
+
+\begin{proof}
+Write $V=\F_3^n$.
+
+Step 1. Take blocks $A_j$ and multilinear forms $a_j$, $b_j$, $j\in\nset R$, that witness
+partition rank at most $R$ (\cref{def:prank}). By \cref{lem:quartic-top-form} with $k=4$, $T$ is a
+$4$-linear form over $\F_3$ with $T(h\circ\sigma)=T(h)$ for every permutation $\sigma$ of $\nset4$
+and every $h\in V^4$.
+
+Step 2. Apply \cref{thm:quartic-forms} with $K=\F_3$, the vector space $V$, the form $T$,
+$r=R$ and the witness of Step 1. With $l$ the number of $j$ with $\card{A_j}\ne2$ and $m_2$ the number
+of $j$ with $\card{A_j}=2$, so that $l+m_2=R$, it gives $k,t\in\N$, linear forms
+$\ell_0,\dots,\ell_{k-1}$, symmetric bilinear forms $B_0,\dots,B_{t-1}$ over $\F_3$ and a symmetric
+matrix $c$ with $3k\le3l+10m_2$, $3t\le m_2$ and
+\begin{equation}\label{eq:char-three-kernel}
+T(h)=\sum_{i,j\in\nset t}c_{ij}\bigl(B_i(h_0,h_1)B_j(h_2,h_3)+B_i(h_0,h_2)B_j(h_1,h_3)
++B_i(h_0,h_3)B_j(h_1,h_2)\bigr)
+\end{equation}
+for every $h\in V^4$ with $\ell_s(h_j)=0$ for all $j\in\nset4$ and $s\in\nset k$. The condition
+$\det c\ne0$ is not used.
+
+Step 3. \Cref{lem:projection-tuple} gives a linear map $\pi\colon V\to V$ and $u_0,\dots,
+u_{k-1}\in V$ with $\ell_s(\pi x)=0$ for all $s$ and $x$, and $x=\pi x+\sum_s\ell_s(x)u_s$. For
+$i\in\nset{k+1}$ let $\rho_i\colon V\to V$ be the linear map $\rho_i(x)=\pi x+\sum_{j\in\nset
+i}\ell_j(x)\,u_j$. Then $\rho_0=\pi$, $\rho_{j+1}(x)=\rho_j(x)+\ell_j(x)\,u_j$ for $j\in\nset k$,
+and $\rho_k(x)=\pi x+\sum_{j\in\nset k}\ell_j(x)u_j=x$, since the partial sum over $\nset k$ is the
+whole sum.
+
+Step 4. Let $F_0\colon V\to\F_3$, $F_0(y)=2\sum_{i,j\in\nset t}c_{ij}\,B_i(y,y)\,B_j(y,y)$, and
+$G\colon V\to\T$, $G(x)=P(\pi x)-\tcirc3(F_0(\pi x))$. We show $\deg G\le3$. Let $h\in V^4$ and $x\in
+V$. By \cref{lem:quartic-transfer}(a) and the hypothesis, $\cd h(P\circ\pi)(x)=\cd{\pi\circ
+h}P(\pi x)=\tcirc3(T(\pi\circ h))$. By \cref{lem:quartic-transfer}(c), with the additive map
+$\tcirc3$, and (a),
+\[
+\cd h(\tcirc3\circ F_0\circ\pi)(x)=\tcirc3\bigl(\cd h(F_0\circ\pi)(x)\bigr)
+=\tcirc3\bigl(\cd{\pi\circ h}F_0(\pi x)\bigr),
+\]
+and by \cref{lem:char-three-integral} $\cd{\pi\circ h}F_0(\pi x)$ is the right side of
+\eqref{eq:char-three-kernel} at $\pi\circ h$, which equals $T(\pi\circ h)$ by
+\eqref{eq:char-three-kernel}, since $\ell_s(\pi h_j)=0$ for all $j$ and $s$. By
+\cref{lem:quartic-transfer}(f), $\cd hG(x)=\tcirc3(T(\pi\circ h))-\tcirc3(T(\pi\circ h))=0$.
+
+Step 5. Let $\Theta=\{\ast\}\sqcup\nset t\sqcup\nset k\sqcup\nset k\sqcup\nset k$ and define
+maps $Q_\theta\colon V\to\T$: $Q_\ast=G$; for $i\in\nset t$, $y\mapsto\tcirc3(B_i(\pi y,\pi y))$;
+for $j$ in the first copy of $\nset k$, $y\mapsto\tcirc3(\ell_j(y))$; for $j$ in the second copy,
+$y\mapsto\cd{u_j}P(\rho_j(y))$; and for $j$ in the third copy, $y\mapsto\cd{u_j}P(\rho_j(y)+u_j)$.
+Each has degree at most $3$. For $G$ this is Step 4. The map $(z,w)\mapsto B_i(\pi z,\pi w)$ is a
+bilinear form, so \cref{cor:diagonal-degree}(b) with $\varphi=\tcirc3$ gives degree at most $2$,
+hence at most $3$ by \cref{lem:differences}(e). The multilinear form $y\mapsto\ell_j(y_0)$ on
+$V^{\nset1}$ has the diagonal $\ell_j$, so \cref{cor:diagonal-degree}(a) gives degree at most $1$,
+hence at most $3$. By \cref{lem:differences}(e), $\deg\cd{u_j}P\le4\tm1=3$, and
+\cref{lem:quartic-transfer}(b) with the additive map $\rho_j$ and $c=0$, respectively $c=u_j$, gives
+degree at most $3$ for the last two kinds.
+
+Step 6. The maps $Q_\theta$ determine $P$. Let $x,x'\in V$ with $Q_\theta(x)=Q_\theta(x')$ for
+every $\theta\in\Theta$. Injectivity of $\tcirc3$ gives $B_i(\pi x,\pi x)=B_i(\pi x',\pi x')$ for
+every $i$ and $\ell_j(x)=\ell_j(x')$ for every $j$. Hence $F_0(\pi x)=F_0(\pi x')$, and $G(x)=G(x')$
+gives $P(\pi x)=G(x)+\tcirc3(F_0(\pi x))=P(\pi x')$. We show $P(\rho_i x)=P(\rho_i x')$ for every
+$i\in\nset{k+1}$, by induction on $i$. For $i=0$ this is $P(\pi x)=P(\pi x')$. Let $j\in\nset k$ and
+assume $P(\rho_jx)=P(\rho_jx')$. Put $e=\ell_j(x)=\ell_j(x')$, $z=\rho_jx$, $z'=\rho_jx'$ and $u=u_j$,
+so that $\rho_{j+1}x=z+eu$ and $\rho_{j+1}x'=z'+eu$, and note that $P(y+u)=P(y)+\cd uP(y)$ for
+every $y\in V$. The element $e$ of $\F_3$ is $0$, $1$ or $2$. If $e=0$, the claim is the induction
+hypothesis. If $e=1$, then $P(z+u)=P(z)+\cd uP(z)$ and $P(z'+u)=P(z')+\cd uP(z')$, and
+$\cd uP(z)=\cd uP(z')$ is the equality of the factors in the second copy of $\nset k$ at $j$. If
+$e=2$, then $z+2u=(z+u)+u$ gives $P(z+2u)=P(z)+\cd uP(z)+\cd uP(z+u)$, likewise for $z'$, and both
+difference factors at $j$ agree. At $i=k$, $\rho_k=\mathrm{id}$ gives $P(x)=P(x')$.
+
+Step 7. The set $V$ is nonempty, and \cref{lem:function-of-factors} gives
+$m=\card\Theta=1+t+3k$, maps $Q'_0,\dots,Q'_{m-1}$, each one of the maps $Q_\theta$ and hence of degree
+at most $3$, and $F\colon\T^m\to\T$ with $P(x)=F(Q'_0(x),\dots,Q'_{m-1}(x))$ for every $x$. Finally
+\[
+3m=3+3t+9k\le3+m_2+3(3l+10m_2)=3+9l+31m_2\le3+31(l+m_2)=31R+3.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:twenty-four}
+Let $p$ be a prime with $p\ge5$. Then $24\ne0$ in $\F_p$.
+\end{lemma}
+% Lean: twentyFour_ne_zero (B0066/LargeCharacteristic.lean)
+
+\begin{proof}
+If $24=0$ in $\F_p$, then $p$ divides $24=2\cdot2\cdot2\cdot3$, and since $p$ is prime it divides
+$2$ or $3$, so $p\le3$, contrary to $p\ge5$.
+\end{proof}
+
+\begin{proposition}\label{prop:large-char}
+Let $p$ be a prime with $p\ge5$, $n,R\in\N$, $P\colon\F_p^n\to\T$ and $T\colon(\F_p^n)^4\to\F_p$
+maps, and assume that $T$ has partition rank at most $R$, with $K=\F_p$ and $V=\F_p^n$ in
+\cref{def:prank}, and that $\cd hP(x)=\tcirc p\bigl(T(h)\bigr)$ for every $h\in(\F_p^n)^4$ and every
+$x\in\F_p^n$. Then there are $m\in\N$, maps $Q_0,\dots,Q_{m-1}\colon\F_p^n\to\T$ and a map
+$F\colon\T^m\to\T$ such that $3m\le31R+3$, $\deg Q_i\le3$ for every $i\in\nset m$, and
+$P(x)=F\bigl(Q_0(x),\dots,Q_{m-1}(x)\bigr)$ for every $x\in\F_p^n$.
+\end{proposition}
+% Lean: exists_factors_large_char (B0066/LargeCharacteristic.lean), toCircle_eq_toAddCircle (B0066/Multilinear.lean)
+
+\begin{proof}
+Write $V=\F_p^n$. Take blocks $A_j$ and multilinear forms $a_j$, $b_j$, $j\in\nset R$, that witness
+partition rank at most $R$. By \cref{lem:quartic-top-form} with $k=4$, $T$ is a symmetric $4$-linear
+form over $\F_p$.
+
+By \cref{lem:twenty-four}, $24$ is invertible in $\F_p$. Let $F_0\colon V\to\F_p$,
+$F_0(y)=24^{-1}\diag T(y)$. By \cref{lem:quartic-transfer}(d) and
+\cref{cor:diagonal-permutations}(b), $\cd hF_0(x)=24^{-1}\cdot24\cdot T(h)=T(h)$ for every $h\in V^4$
+and $x\in V$. Let $G=P-\tcirc p\circ F_0$. By \cref{lem:quartic-transfer}(f) and (c),
+$\cd hG(x)=\tcirc p(T(h))-\tcirc p(\cd hF_0(x))=0$ for every $h\in V^4$ and $x\in V$, so
+$\deg G\le3$.
+
+Let $\Theta=\{\ast\}\sqcup\nset R\sqcup\nset R$, and let $Q_\ast=G$, $Q_j(y)=\tcirc p(\diag a_j(y))$
+for $j$ in the first copy of $\nset R$ and $Q_j(y)=\tcirc p(\diag b_j(y))$ for $j$ in the second
+copy. Since $\card{A_j}+\card{\nset4\setminus A_j}=4$ and both blocks are nonempty,
+$\card{A_j}\le3$ and $\card{\nset4\setminus A_j}\le3$; so \cref{cor:diagonal-degree}(a) with
+$\varphi=\tcirc p$ and \cref{lem:differences}(e) give degree at most $3$ for every $Q_\theta$.
+
+At the tuple with all entries $y$, \cref{def:prank} gives $\diag T(y)=\sum_{j\in\nset R}\diag
+a_j(y)\,\diag b_j(y)$, so
+\[
+P(y)=G(y)+\tcirc p\Bigl(24^{-1}\sum_{j\in\nset R}\diag a_j(y)\,\diag b_j(y)\Bigr)
+\qquad\text{for every }y\in V.
+\]
+If $Q_\theta(x)=Q_\theta(x')$ for every $\theta$, then injectivity of $\tcirc p$ gives $\diag
+a_j(x)=\diag a_j(x')$ and $\diag b_j(x)=\diag b_j(x')$ for every $j$, and with $G(x)=G(x')$ the
+displayed identity gives $P(x)=P(x')$. \Cref{lem:function-of-factors} gives maps
+$Q'_0,\dots,Q'_{m-1}$, each one of the $Q_\theta$ and hence of degree at most $3$, and $F$ with
+$P=F(Q'_0,\dots,Q'_{m-1})$, where $m=\card\Theta=1+R+R$; and $3(1+R+R)\le31R+3$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:quartic-polynomial}}{Theorem 1.9}}\label{sec:proof-quartic-polynomial}
+
+\begin{proof}[Proof of \cref{thm:quartic-polynomial}]
+Let $p$, $n$, $R$, $P$ and $T$ satisfy the hypotheses of \cref{thm:quartic-polynomial}. If $p=3$,
+hypotheses (i) to (iii) are those of \cref{prop:char-three}, which gives the conclusion. Otherwise
+$p$ is a prime with $p\ne2$ and $p\ne3$, so $p\ge5$, and hypotheses (ii) and (iii) are those of
+\cref{prop:large-char}, which gives the conclusion.
+\end{proof}
