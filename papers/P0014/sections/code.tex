@@ -1,0 +1,732 @@
+% A state whose entropy table is ten times the five-party boundary table
+This section proves \cref{thm:five-state,cor:five-state}. The linear code $\Ccode$ of the proofs
+is defined in \cref{sec:code-data,sec:code-code}: its registers form ten blocks; in each block they are
+assigned to the labels along the words $J_0,\dots,J_8$ of \cref{def:five}(b) written in capital letters and along the
+words $J_9,\dots,J_{18}$ written in capital letters with the letter $g$ removed, and the last block has six further registers, one
+assigned to each label; a word of $\Ccode$ is a
+function on the registers whose restriction to each block lies in a block code. The number of words
+of $\Ccode$ that vanish on the registers assigned to a set of labels is a power of $3$
+(\cref{prop:code-count}); it is computed with the counting rules of \cref{lem:counting-general},
+the block codes of \cref{lem:blocks}, the counts of glued codes of \cref{sec:code-glue} and the
+counts of row codes of \cref{sec:code-rows}. \Cref{cor:integer-entropy} turns these counts into
+the entropy table (\cref{sec:code-entropy}). The data of the code are printed in
+\cref{app:codedata}.
+
+\subsection{Uniform superpositions over linear codes}\label{sec:code-uniform}
+
+Throughout this section $\F_3=\Zq3$ is the field with three elements, identified with $\nset3$
+as in \cref{sec:conventions}, so that $\F_3^{\kappa}=\nset3^{\kappa}$ for every set $\kappa$.
+
+\begin{definition}\label{def:uniform}
+Let $\kappa$ be a finite set. A \emph{linear code} over $\F_3$ on $\kappa$ is an $\F_3$-linear
+subspace $C$ of $\F_3^{\kappa}$, and its \emph{dimension} $\dim C$ is its dimension as a vector
+space over $\F_3$. The \emph{uniform superposition} over $C$ is the function
+$\usp C\colon\F_3^{\kappa}\to\C$ with
+\[
+\usp C(x)=\begin{cases}(\sqrt{\card C})^{-1}&\text{if }x\in C,\\0&\text{if }x\notin C.\end{cases}
+\]
+\end{definition}
+% Lean: uniformSuperposition (B0067/Statements/Main.lean)
+
+The counts below are taken over products of sets of functions whose index sets are not all of the
+form $\nset m$. We therefore use \cref{lem:counting}(a),(b) in the following form, for arbitrary
+finite index sets and value sets.
+
+\begin{lemma}\label{lem:counting-general}
+Let $F$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\iota$ and $\beta$ be finite sets, and for every $j\in\iota$ let $R_j$ be a property of
+elements of $F^{\beta}$. Then
+\[
+\card{\{x\in F^{\iota\times\beta}:R_j(x(j,\cdot))\text{ for every }j\in\iota\}}
+=\prod_{j\in\iota}\card{\{y\in F^{\beta}:R_j(y)\}},
+\]
+where $x(j,\cdot)\in F^{\beta}$ is $b\mapsto x(j,b)$.
+\item Let $\alpha$ and $\beta$ be finite sets, $R_1$ a property of elements of $F^{\alpha}$ and
+$R_2$ a property of elements of $F^{\beta}$. Then
+\[
+\card{\{x\in F^{\alpha\ds\beta}:R_1(x\circ\inl)\text{ and }R_2(x\circ\inr)\}}
+=\card{\{y\in F^{\alpha}:R_1(y)\}}\cdot\card{\{z\in F^{\beta}:R_2(z)\}}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: lem_card_filter_curry, lem_card_filter_sum (P0014Code/Theorems.lean)
+
+\begin{proof}
+The proofs of \cref{lem:counting}(a),(b) apply verbatim. (a) The map
+$x\mapsto(x(j,\cdot))_{j\in\iota}$ is a bijection from the set on the left onto the product
+$\prod_{j\in\iota}\{y\in F^{\beta}:R_j(y)\}$, with inverse $(y_j)_j\mapsto\bigl((j,b)\mapsto
+y_j(b)\bigr)$, and the cardinality of a finite product of finite sets is the product of the
+cardinalities. (b) The map $x\mapsto(x\circ\inl,x\circ\inr)$ is a bijection from the set on the left
+onto $\{y:R_1(y)\}\times\{z:R_2(z)\}$, with inverse sending $(y,z)$ to the function equal to $y$ on
+$\inl(\alpha)$ and to $z$ on $\inr(\beta)$.
+\end{proof}
+
+For $k\in\N$ and a set $J$, a matrix over $\F_3$ with rows indexed by $\nset k$ and columns indexed
+by $J$ is an element $G\in\F_3^{\nset k\times J}$, with entries $G_{a,j}$. For $l\in\F_3^{\nset k}$
+and finite $J$ the vector $lG\in\F_3^{J}$ is $(lG)_j=\sum_{a\in\nset k}l_aG_{a,j}$, and products of
+matrices are the usual ones; for $U,V\in\F_3^{\nset k\times\nset k}$ we write
+$(UV)_{a,b}=\sum_{c\in\nset k}U_{a,c}V_{c,b}$ and $(UG)_{a,j}=\sum_{c\in\nset k}U_{a,c}G_{c,j}$.
+
+\subsection{The punctured tetracode and glued codes}\label{sec:code-glue}
+
+\begin{definition}\label{def:tetracode}
+An element $y\in\F_3^{\nset3}$ lies in the \emph{punctured tetracode} $\ptc$ if $y_2=y_0+y_1$. The
+\emph{deleted coordinate} of $y\in\F_3^{\nset3}$ is $\dc(y)=y_0+2y_1\in\F_3$.
+\end{definition}
+% Lean: PuncturedTetracode, decPuncturedTetracode, deletedCoordinate (B0067/Code/Preimage.lean)
+
+The condition defining $\ptc$ is the first equation of $\mdsC$ in \cref{def:codes}(b), and the
+second equation of $\mdsC$ reads $y_3=\dc(y)$.
+
+\begin{lemma}\label{lem:tetracode}
+For every $Y\subseteq\nset3$ and every $c\in\F_3$,
+\[
+\card{\{y\in\F_3^{\nset3}:y\in\ptc,\ \dc(y)=c\text{ and }y\text{ vanishes on }Y\}}
+=3^{\iv{Y=\emptyset}}\cdot\iv{\card Y\ge2\text{ implies }c=0}.
+\]
+\end{lemma}
+% Lean: card_puncturedTetracode (B0067/Code/Preimage.lean)
+
+\begin{proof}
+This is a finite verification over the $8$ sets $Y$, the $3$ values $c$ and the $27$ elements of
+$\F_3^{\nset3}$. To redo it, note that the elements of $\ptc$ are the nine vectors $(s,t,s+t)$ with
+$s,t\in\F_3$, for which $\dc=s+2t$. So the count is the number of $(s,t)\in\F_3^2$ with $s+2t=c$ at
+which the linear forms indexed by $Y$ among $s$, $t$, $s+t$ vanish. Any two of the four forms $s$,
+$t$, $s+t$, $s+2t$ have linearly independent coefficient vectors, as in the proof of
+\cref{lem:blocks}(c). If $Y=\emptyset$, the single equation $s+2t=c$ has $3$ solutions, and the
+right side is $3\cdot1$. If $\card Y=1$, the two equations prescribe the values of two independent
+forms, so there is exactly one solution, and the right side is $1\cdot1$. If $\card Y\ge2$, two
+independent forms vanish, so $(s,t)=(0,0)$ and $s+2t=0$; the count is $\iv{c=0}$, which is the right
+side.
+\end{proof}
+
+\begin{definition}\label{def:glued}
+Let $\iota$ and $E$ be sets.
+\begin{enumerate}[label=(\alph*)]
+\item For $x\in\F_3^{(\iota\times\nset3)\ds E}$ and $i\in\iota$ let $x_i\in\F_3^{\nset3}$ be
+$s\mapsto x(\inl(i,s))$. The vector $\dcs x\in\F_3^{\iota\ds E}$ is given by
+$\dcs x(\inl i)=\dc(x_i)$ for $i\in\iota$ and $\dcs x(\inr e)=x(\inr e)$ for $e\in E$.
+\item Let $\mathcal D$ be a property of elements of $\F_3^{\iota\ds E}$. An element
+$x\in\F_3^{(\iota\times\nset3)\ds E}$ satisfies the \emph{glued code} $\glc{\mathcal D}$, written
+$\glc{\mathcal D}(x)$, if $x_i\in\ptc$ for every $i\in\iota$ and $\mathcal D(\dcs x)$ holds.
+\item For $Z\subseteq(\iota\times\nset3)\ds E$ and $i\in\iota$ let
+$Z_i=\{s\in\nset3:\inl(i,s)\in Z\}$, and let $\vflat Z\subseteq\iota\ds E$ be the set of the
+elements $\inl i$ with $i\in\iota$ and $\card{Z_i}\ge2$ and of the elements $\inr e$ with $e\in E$
+and $\inr e\in Z$. If $\iota$ is finite, $\untc Z$ is the number of $i\in\iota$ such that
+$\inl(i,s)\notin Z$ for every $s\in\nset3$.
+\end{enumerate}
+\end{definition}
+% Lean: deletedCoordinates, PreimageCode, decPreimageCode, vanishingCoord, decVanishingCoord (B0067/Code/Preimage.lean)
+
+\begin{lemma}\label{lem:glued-linear}
+Let $\iota$ and $E$ be sets and $\mathcal D$ a property of elements of $\F_3^{\iota\ds E}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mathcal D(0)$ holds, then $\glc{\mathcal D}(0)$ holds.
+\item For all $x,y\in\F_3^{(\iota\times\nset3)\ds E}$, $\dcs{x-y}=\dcs x-\dcs y$.
+\item Suppose that $\mathcal D(t-t')$ holds whenever $\mathcal D(t)$ and $\mathcal D(t')$ hold. Then
+$\glc{\mathcal D}(x-y)$ holds whenever $\glc{\mathcal D}(x)$ and $\glc{\mathcal D}(y)$ hold.
+\end{enumerate}
+\end{lemma}
+% Lean: preimageCode_zero, deletedCoordinates_sub, preimageCode_sub (B0067/Code/Preimage.lean)
+
+\begin{proof}
+(a) For every $i$, $0_i=0$ lies in $\ptc$ since $0=0+0$. Moreover $\dcs0=0$: at $\inl i$ its value
+is $\dc(0)=0+2\cdot0=0$, and at $\inr e$ it is $0$. Hence $\mathcal D(\dcs0)$ is $\mathcal D(0)$,
+which holds.
+
+(b) At $\inl i$, $\dcs{x-y}(\inl i)=(x_0-y_0)+2(x_1-y_1)$ with $x_s=x(\inl(i,s))$ and
+$y_s=y(\inl(i,s))$, which equals $(x_0+2x_1)-(y_0+2y_1)=\dcs x(\inl i)-\dcs y(\inl i)$. At $\inr e$
+both sides are $x(\inr e)-y(\inr e)$.
+
+(c) Let $i\in\iota$. Since $x_i,y_i\in\ptc$, $x(\inl(i,2))=x(\inl(i,0))+x(\inl(i,1))$ and the same
+for $y$, so $(x-y)(\inl(i,2))=(x-y)(\inl(i,0))+(x-y)(\inl(i,1))$, that is, $(x-y)_i\in\ptc$. By (b),
+$\dcs{x-y}=\dcs x-\dcs y$, and $\mathcal D(\dcs x-\dcs y)$ holds by the hypothesis on $\mathcal D$,
+since $\mathcal D(\dcs x)$ and $\mathcal D(\dcs y)$ hold.
+\end{proof}
+
+\begin{lemma}\label{lem:glued-fibre}
+\begin{enumerate}[label=(\alph*)]
+\item Let $E$ be a finite set, $t\in\F_3^{E}$ and $Z\subseteq E$. Then
+\[
+\card{\{z\in\F_3^{E}:\text{for every }e\in E,\ z(e)=t(e)\text{, and }e\in Z\text{ implies }z(e)=0\}}
+=\iv{t\text{ vanishes on }Z}.
+\]
+\item Let $\iota$ and $E$ be finite sets, $\mathcal D$ a property of elements of
+$\F_3^{\iota\ds E}$, $Z\subseteq(\iota\times\nset3)\ds E$ and $t\in\F_3^{\iota\ds E}$ with
+$\mathcal D(t)$. Then
+\[
+\card{\{x\in\F_3^{(\iota\times\nset3)\ds E}:\glc{\mathcal D}(x),\ x\text{ vanishes on }Z\text{ and }
+\dcs x=t\}}=3^{\untc Z}\cdot\iv{t\text{ vanishes on }\vflat Z}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: card_filter_eq_vanish, card_preimageCode_fibre (B0067/Code/Preimage.lean)
+
+\begin{proof}
+(a) If $t$ vanishes on $Z$, the set is $\{t\}$: an element $z$ of the set satisfies $z(e)=t(e)$ for
+every $e$, so $z=t$, and $t$ itself lies in the set. If $t$ does not vanish on $Z$, the set is
+empty, since for an element $z$ of the set and every $e\in Z$ we would have $t(e)=z(e)=0$, so that
+$t$ would vanish on $Z$.
+
+(b) We proceed in four steps.
+
+First, for $x\in\F_3^{(\iota\times\nset3)\ds E}$ the three conditions $\glc{\mathcal D}(x)$, $x$
+vanishes on $Z$, and $\dcs x=t$ hold together if and only if the following two conditions hold:
+(1) for every $i\in\iota$, $x_i\in\ptc$, $\dc(x_i)=t(\inl i)$ and $x_i$ vanishes on $Z_i$; (2) for
+every $e\in E$, $x(\inr e)=t(\inr e)$, and $\inr e\in Z$ implies $x(\inr e)=0$. Indeed, if the three
+conditions hold, then $x_i\in\ptc$ by \cref{def:glued}(b), $\dc(x_i)=\dcs x(\inl i)=t(\inl i)$ and
+$x(\inr e)=\dcs x(\inr e)=t(\inr e)$ by \cref{def:glued}(a), and the vanishing statements are those
+of $x$ on $Z$. Conversely, if (1) and (2) hold, then $\dcs x$ and $t$ agree at every $\inl i$ and
+every $\inr e$, so $\dcs x=t$; hence $\mathcal D(\dcs x)$ is $\mathcal D(t)$, which holds, so
+$\glc{\mathcal D}(x)$ holds; and $x$ vanishes at every element $\inl(i,s)$ and $\inr e$ of $Z$ by
+the vanishing parts of (1) and (2).
+
+Second, sets defined by equivalent properties have the same cardinality, so the left side of the
+claim is the number of $x$ satisfying (1) and (2). By \cref{lem:counting-general}(b) with
+$\alpha=\iota\times\nset3$, $\beta=E$ and $F=\F_3$, followed by \cref{lem:counting-general}(a) with
+$\beta=\nset3$, this number is
+\[
+\prod_{i\in\iota}N_i\cdot N_E,\qquad
+N_i=\card{\{y\in\F_3^{\nset3}:y\in\ptc,\ \dc(y)=t(\inl i)\text{ and }y\text{ vanishes on }Z_i\}},
+\]
+where $N_E$ is the number of $z\in\F_3^{E}$ with $z(e)=t(\inr e)$ for every $e\in E$ and $z(e)=0$
+whenever $\inr e\in Z$. By (a), applied to the vector $e\mapsto t(\inr e)$ and the set
+$\{e\in E:\inr e\in Z\}$, $N_E=\iv{t(\inr e)=0\text{ for every }e\in E\text{ with }\inr e\in Z}$.
+
+Third, by \cref{lem:tetracode} with $Y=Z_i$ and $c=t(\inl i)$,
+$N_i=3^{\iv{Z_i=\emptyset}}\cdot\iv{\card{Z_i}\ge2\text{ implies }t(\inl i)=0}$. Hence
+\[
+\prod_{i\in\iota}N_i=3^{\sum_{i\in\iota}\iv{Z_i=\emptyset}}\cdot
+\iv{\text{for every }i\in\iota,\ \card{Z_i}\ge2\text{ implies }t(\inl i)=0}.
+\]
+The sum in the exponent is the number of $i$ with $Z_i=\emptyset$, that is, with $\inl(i,s)\notin Z$
+for every $s\in\nset3$, which is $\untc Z$.
+
+Fourth, the product of the two indicators
+$\iv{\text{for every }i,\ \card{Z_i}\ge2\text{ implies }t(\inl i)=0}$ and $N_E$ is
+$\iv{t\text{ vanishes on }\vflat Z}$, since by \cref{def:glued}(c) the elements of $\vflat Z$ are the
+$\inl i$ with $\card{Z_i}\ge2$ and the $\inr e$ with $\inr e\in Z$: if both conditions hold, $t$
+vanishes on $\vflat Z$; if one of them fails, $t$ does not vanish at the corresponding element of
+$\vflat Z$. Together with the third step this gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:glued-count}
+Let $\iota$ and $E$ be finite sets, $\mathcal D$ a property of elements of $\F_3^{\iota\ds E}$ and
+$Z\subseteq(\iota\times\nset3)\ds E$. Then
+\[
+\card{\{x\in\F_3^{(\iota\times\nset3)\ds E}:\glc{\mathcal D}(x)\text{ and }x\text{ vanishes on }Z\}}
+=3^{\untc Z}\cdot\card{\{t\in\F_3^{\iota\ds E}:\mathcal D(t)\text{ and }t\text{ vanishes on }\vflat Z\}}.
+\]
+\end{lemma}
+% Lean: card_preimageCode (B0067/Code/Preimage.lean)
+
+\begin{proof}
+Let $A$ be the set on the left. For $x\in A$, $\mathcal D(\dcs x)$ holds by \cref{def:glued}(b), so
+$x\mapsto\dcs x$ maps $A$ into $\{t:\mathcal D(t)\}$, and $\card A$ is the sum, over the $t$ with
+$\mathcal D(t)$, of the numbers of $x\in A$ with $\dcs x=t$. By \cref{lem:glued-fibre}(b) each of
+these numbers is $3^{\untc Z}\cdot\iv{t\text{ vanishes on }\vflat Z}$. Taking the common factor out,
+\[
+\card A=3^{\untc Z}\sum_{t:\ \mathcal D(t)}\iv{t\text{ vanishes on }\vflat Z},
+\]
+and the sum is the number of $t$ with $\mathcal D(t)$ that vanish on $\vflat Z$.
+\end{proof}
+
+\subsection{Row codes and rank certificates}\label{sec:code-rows}
+
+\begin{definition}\label{def:certificate}
+Let $k\in\N$, $J$ a finite set and $G\in\F_3^{\nset k\times J}$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{row code} $\rowc(G)$ is the set of the $t\in\F_3^{J}$ such that $t=lG$ for some
+$l\in\F_3^{\nset k}$; as a property, $\rowc(G)(t)$ means $t\in\rowc(G)$.
+\item Let $X\subseteq J$, $U,V\in\F_3^{\nset k\times\nset k}$, $r\in\N$ and
+$\rho\colon\nset k\to J$. The tuple $(U,V,r,\rho)$ is a \emph{row-reduction certificate} for
+$(G,X)$ if the following hold:
+\begin{enumerate}[label=(\roman*)]
+\item $r\le k$;
+\item $(UV)_{a,b}=\iv{a=b}$ for all $a,b\in\nset k$;
+\item $(VU)_{a,b}=\iv{a=b}$ for all $a,b\in\nset k$;
+\item $\rho(b)\in X$ for every $b\in\nset k$ with $b<r$;
+\item $(UG)_{a,\rho(b)}=\iv{a=b}$ for every $a\in\nset k$ and every $b\in\nset k$ with $b<r$;
+\item $(UG)_{a,j}=0$ for every $a\in\nset k$ with $a\ge r$ and every $j\in X$.
+\end{enumerate}
+\end{enumerate}
+\end{definition}
+% Lean: IsCodeword, decIsCodeword, IsRowReduction, decIsRowReduction (B0067/Code/Kernel.lean)
+
+\begin{lemma}\label{lem:vanish-below}
+Let $k,r\in\N$ with $r\le k$. Then
+\[
+\card{\{\mu\in\F_3^{\nset k}:\mu_a=0\text{ for every }a\in\nset k\text{ with }a<r\}}=3^{k-r}.
+\]
+\end{lemma}
+% Lean: card_vanish_below (B0067/Code/Kernel.lean)
+
+\begin{proof}
+The map $\mu\mapsto(\mu_a)_{a\in\nset k}$ is a bijection from the set on the left onto the product
+over $a\in\nset k$ of the sets $C_a=\{c\in\F_3:a<r\text{ implies }c=0\}$. The set $C_a$ has $1$
+element if $a<r$ and $3$ elements otherwise. Since $r\le k$, exactly $r$ elements $a\in\nset k$
+satisfy $a<r$, and the remaining $k-r$ do not. Hence the product has $1^r\cdot3^{k-r}=3^{k-r}$
+elements.
+\end{proof}
+
+\begin{lemma}\label{lem:certificate-count}
+Let $k\in\N$, $J$ a finite set, $G\in\F_3^{\nset k\times J}$, $X\subseteq J$, and let $(U,V,r,\rho)$
+be a row-reduction certificate for $(G,X)$. Then
+\[
+\card{\{l\in\F_3^{\nset k}:lG\text{ vanishes on }X\}}=3^{k-r}.
+\]
+\end{lemma}
+% Lean: card_vecMul_vanish (B0067/Code/Kernel.lean)
+
+\begin{proof}
+By clauses (ii) and (iii) of \cref{def:certificate}(b), $UV=VU=I$, the identity matrix. Let $A$ be
+the set on the left and $B$ the set of \cref{lem:vanish-below}, which has $3^{k-r}$ elements by
+clause (i). We show that $l\mapsto lV$ and $\mu\mapsto\mu U$ are mutually inverse bijections between
+$A$ and $B$.
+
+Let $l\in A$ and $b\in\nset k$ with $b<r$. By clause (v), the column $\rho(b)$ of $UG$ is the $b$-th
+unit vector, so $\bigl((lV)(UG)\bigr)_{\rho(b)}=\sum_{a}(lV)_a(UG)_{a,\rho(b)}=(lV)_b$. On the other
+hand $(lV)(UG)=l(VU)G=lG$, and $(lG)_{\rho(b)}=0$ since $\rho(b)\in X$ by clause (iv). Hence
+$(lV)_b=0$, and $lV\in B$.
+
+Let $\mu\in B$ and $j\in X$. Then $\bigl((\mu U)G\bigr)_j=\bigl(\mu(UG)\bigr)_j=\sum_{a\in\nset k}
+\mu_a(UG)_{a,j}$. The terms with $a<r$ vanish since $\mu_a=0$, and the terms with $a\ge r$ vanish by
+clause (vi). Hence $\mu U\in A$.
+
+Finally $(lV)U=l(VU)=l$ and $(\mu U)V=\mu(UV)=\mu$. So $\card A=\card B=3^{k-r}$.
+\end{proof}
+
+\begin{lemma}\label{lem:row-code}
+Let $k\in\N$, $J$ a finite set and $G\in\F_3^{\nset k\times J}$.
+\begin{enumerate}[label=(\alph*)]
+\item $0\in\rowc(G)$, and $t-t'\in\rowc(G)$ whenever $t,t'\in\rowc(G)$.
+\item Let $U,V\in\F_3^{\nset k\times\nset k}$, $r\in\N$ and $\rho\colon\nset k\to J$ be such that
+$(U,V,r,\rho)$ is a row-reduction certificate for $(G,J)$ and $r=k$. Then the map
+$\F_3^{\nset k}\to\F_3^{J}$, $l\mapsto lG$, is injective.
+\item Suppose that the map $l\mapsto lG$ on $\F_3^{\nset k}$ is injective. Then for every
+$X\subseteq J$,
+\[
+\card{\{t\in\F_3^{J}:t\in\rowc(G)\text{ and }t\text{ vanishes on }X\}}
+=\card{\{l\in\F_3^{\nset k}:lG\text{ vanishes on }X\}}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: isCodeword_zero, isCodeword_sub, vecMul_injective, card_codeword_vanish (B0067/Code/Kernel.lean)
+
+\begin{proof}
+(a) $0=0G$, and $lG-l'G=(l-l')G$.
+
+(b) By \cref{lem:certificate-count} with $X=J$ and $r=k$, exactly $3^{k-k}=1$ element
+$l\in\F_3^{\nset k}$ satisfies $lG=0$. Since $0G=0$, this element is $0$, so $mG=0$ implies $m=0$.
+If $lG=l'G$, then $(l-l')G=lG-l'G=0$, hence $l-l'=0$ and $l=l'$.
+
+(c) The map $l\mapsto lG$ sends the set on the right onto the set on the left: the image of an $l$
+with $lG$ vanishing on $X$ lies in $\rowc(G)$ and vanishes on $X$, and every $t\in\rowc(G)$ vanishing
+on $X$ is $lG$ for some $l$, which then lies in the set on the right. Since the map is injective, the
+two sets have the same number of elements.
+\end{proof}
+
+\subsection{The data of the code}\label{sec:code-data}
+
+\begin{definition}\label{def:code-words}
+\begin{enumerate}[label=(\alph*)]
+\item For $j\in\nset9$ and $s\in\nset4$, $\wout(j,s)\in\Lfive$ is the $s$-th letter of the $j$-th
+word, counted from $0$, of the list
+\[
+ACEF,\ ABCD,\ ABCE,\ ABDE,\ ABCF,\ ACDF,\ BCEF,\ ADEF,\ CDEF.
+\]
+\item For $i\in\nset{10}$ and $s\in\nset3$, $\win(i,s)\in\Lfive$ is the $s$-th letter of the $i$-th
+word, counted from $0$, of the list
+\[
+ACD,\ ABE,\ BCE,\ BDE,\ CDF,\ BEF,\ DEF,\ DEF,\ DEF,\ DEF.
+\]
+\item For a set $E$ and a map $e_0\colon E\to\Lfive$, the map
+$\winp{e_0}\colon(\nset{10}\times\nset3)\ds E\to\Lfive$ is given by $\winp{e_0}(\inl(i,s))=\win(i,s)$
+and $\winp{e_0}(\inr e)=e_0(e)$. We write $\winp\emptyset$ for $E=\emptyset$ and the empty map
+$e_0$, and $\winp{\mathrm{id}}$ for $E=\Lfive$ and the identity map $e_0$.
+\end{enumerate}
+\end{definition}
+% Lean: outerParty, innerParty, innerPlace (B0067/Realisation/Data.lean)
+
+The list in (a) is the list $J_0,\dots,J_8$ of \cref{def:five}(b) written in capital letters, and the
+list in (b) is the list $J_9,\dots,J_{18}$ written in capital letters with the final letter $g$
+omitted.
+
+\begin{definition}\label{def:code-matrices}
+\begin{enumerate}[label=(\alph*)]
+\item $\Gb\in\F_3^{\nset5\times(\nset{10}\ds\emptyset)}$ is the matrix whose entry at
+$(a,\inl i)$ is the $i$-th digit, counted from $0$, of row $a$ of $\Gb$ in \cref{tab:code-matrices}.
+\item $\Gl\in\F_3^{\nset8\times(\nset{10}\ds\Lfive)}$ is the matrix whose entry at $(a,\inl i)$ is
+the $i$-th digit of row $a$ of $\Gl$ in \cref{tab:code-matrices}, and whose entry at $(a,\inr X)$ is
+the digit in position $10,11,\dots,15$ of that row for $X=A,B,\dots,F$ respectively.
+\end{enumerate}
+\end{definition}
+% Lean: digit, rowsBlock, rowsLast, columnLast, generatorBlock, generatorLast (B0067/Realisation/Data.lean)
+
+\begin{definition}\label{def:code-certificates}
+\begin{enumerate}[label=(\alph*)]
+\item For $S\subseteq\Lfive$, $\sidx(S)=\sum_{X\in S}2^{n(X)}$, where $n(A),\dots,n(F)$ are
+$0,\dots,5$.
+\item A \emph{certificate entry} is a tuple $(r,\tau,\tau',\sigma)$ of a natural number $r$ and three
+finite lists $\tau,\tau',\sigma$ of natural numbers. For $k,N\in\N$ and $b\in\nset k$, the digit of
+$N$ in position $b$ at length $k$ is the class modulo $3$, in $\F_3=\Zq3$, of the residue
+modulo $10$ of $\lfloor N/10^{\,k-1-b}\rfloor$. For $k\in\N$ and a
+finite list $\tau$ of natural numbers, $M_k(\tau)\in\F_3^{\nset k\times\nset k}$ is the matrix whose
+entry at $(a,b)$ is the digit in position $b$ at length $k$ of the $a$-th entry of $\tau$, counted
+from $0$, the number $0$ being used in place of an $a$-th entry that $\tau$ does not have.
+\item The lists $\mathcal L_{\mathrm b}$ and $\mathcal L_{\mathrm l}$ of certificate entries, each of
+$64$ entries, are printed in \cref{tab:code-cert-b1,tab:code-cert-b2} and
+\cref{tab:code-cert-l1,tab:code-cert-l2,tab:code-cert-l3,tab:code-cert-l4}: the entry in position
+$m$, counted from $0$, is the tuple $(r,\tau,\tau',\sigma)$ printed for $m$, where a string of
+decimal digits stands for the natural number with these digits, the entries of $\tau$ and $\tau'$
+are written in order separated by spaces, those of $\sigma$ in order separated by commas, and $()$
+is the empty list. For $S\subseteq\Lfive$, the entry of $\mathcal L_{\mathrm b}$ at $S$ is its entry
+in position $\sidx(S)$, counted from $0$, and the entry $(0,(),(),())$ if the list has no such
+position; the same for $\mathcal L_{\mathrm l}$.
+\item Let $(r,\tau,\tau',\sigma)$ be the entry of $\mathcal L_{\mathrm b}$ at $S$. Then $\rb(S)=r$,
+$U_{\mathrm b}(S)=M_5(\tau)$, $V_{\mathrm b}(S)=M_5(\tau')$, and
+$\rho_{\mathrm b}(S)\colon\nset5\to\nset{10}\ds\emptyset$ sends $b$ to $\inl(m\bmod10)$, where $m$ is
+the $b$-th entry of $\sigma$, counted from $0$, and $m=0$ if $\sigma$ has no $b$-th entry.
+\item Let $(r,\tau,\tau',\sigma)$ be the entry of $\mathcal L_{\mathrm l}$ at $S$. Then $\rl(S)=r$,
+$U_{\mathrm l}(S)=M_8(\tau)$, $V_{\mathrm l}(S)=M_8(\tau')$, and
+$\rho_{\mathrm l}(S)\colon\nset8\to\nset{10}\ds\Lfive$ sends $b$ to $\inl m$ if $m<10$ and to
+$\inr X_{m-10}$ if $m\ge10$, where $m$ is the $b$-th entry of $\sigma$, counted from $0$ ($m=0$ if $\sigma$ has no $b$-th
+entry), $X_0,\dots,X_4$ are $A,\dots,E$, and $X_h=F$ for $h\ge5$.
+\end{enumerate}
+\end{definition}
+% Lean: RowReduction, squareMatrix, partyIndex, partyOfIndex, subsetIndex, entry, pivotBlock, pivotLast, IsReductionOf, decIsReductionOf, reductionsBlock, reductionsLast (B0067/Realisation/Data.lean)
+
+The numbers $\rb(S)$ and $\rl(S)$ are printed in \cref{tab:code-ranks}.
+
+\begin{lemma}\label{lem:code-certificates}
+\begin{enumerate}[label=(\alph*)]
+\item For every $S\subseteq\Lfive$, $\bigl(U_{\mathrm b}(S),V_{\mathrm b}(S),\rb(S),
+\rho_{\mathrm b}(S)\bigr)$ is a row-reduction certificate for
+$\bigl(\Gb,\vflat{(\pre{\winp\emptyset}S)}\bigr)$, with $\iota=\nset{10}$ and $E=\emptyset$ in
+\cref{def:glued}(c).
+\item For every $S\subseteq\Lfive$, $\bigl(U_{\mathrm l}(S),V_{\mathrm l}(S),\rl(S),
+\rho_{\mathrm l}(S)\bigr)$ is a row-reduction certificate for
+$\bigl(\Gl,\vflat{(\pre{\winp{\mathrm{id}}}S)}\bigr)$, with $\iota=\nset{10}$ and $E=\Lfive$ in
+\cref{def:glued}(c).
+\item $\bigl(U_{\mathrm b}(\Lfive),V_{\mathrm b}(\Lfive),\rb(\Lfive),\rho_{\mathrm b}(\Lfive)\bigr)$
+is a row-reduction certificate for $(\Gb,\nset{10}\ds\emptyset)$ and $\rb(\Lfive)=5$, and
+$\bigl(U_{\mathrm l}(\Lfive),V_{\mathrm l}(\Lfive),\rl(\Lfive),\rho_{\mathrm l}(\Lfive)\bigr)$ is a
+row-reduction certificate for $(\Gl,\nset{10}\ds\Lfive)$ and $\rl(\Lfive)=8$.
+\end{enumerate}
+\end{lemma}
+% Lean: reductionsBlock_valid, reductionsLast_valid, reductionsBlock_full, reductionsLast_full (B0067/Realisation/Data.lean)
+
+\begin{proof}
+This is a finite verification of the six clauses of \cref{def:certificate}(b) for the $64$ sets $S$
+and the two lists in (a) and (b), and for the entries at $\sidx(\Lfive)=63$ in (c); it consists of
+products of matrices over $\F_3$ of sizes $5\times5$ and $5\times10$, respectively $8\times8$ and
+$8\times16$. To redo it, note that by \cref{def:glued}(c) and \cref{def:code-words}(c) the set
+$\vflat{(\pre{\winp\emptyset}S)}$ consists of the $\inl i$, $i\in\nset{10}$, such that
+$\win(i,s)\in S$ for at least two $s\in\nset3$, and that $\vflat{(\pre{\winp{\mathrm{id}}}S)}$
+consists of the same elements $\inl i$ together with the $\inr X$ for $X\in S$. The matrices are in
+\cref{tab:code-matrices}, the numbers $\rb(S)$ and $\rl(S)$ in \cref{tab:code-ranks}, and the
+entries $(r,\tau,\tau',\sigma)$ that define $U$, $V$ and $\rho$ in
+\cref{tab:code-cert-b1,tab:code-cert-b2,tab:code-cert-l1,tab:code-cert-l2,tab:code-cert-l3,tab:code-cert-l4}.
+\end{proof}
+
+\subsection{The code and its counts}\label{sec:code-code}
+
+\begin{definition}\label{def:code-registers}
+\begin{enumerate}[label=(\alph*)]
+\item For a set $E$, $\breg E=(\nset9\times\nset4)\ds\bigl((\nset{10}\times\nset3)\ds E\bigr)$. The
+set of registers is $\kC=(\nset9\times\breg\emptyset)\ds\breg{\Lfive}$.
+\item For a set $E$ and a map $e_0\colon E\to\Lfive$, $\bpl{e_0}\colon\breg E\to\Lfive$ is given by
+$\bpl{e_0}(\inl(j,s))=\wout(j,s)$ and $\bpl{e_0}(\inr c)=\winp{e_0}(c)$. We write $\bpl\emptyset$
+and $\bpl{\mathrm{id}}$ as in \cref{def:code-words}(c). The placement $\pC\colon\kC\to\Lfive$ is
+given by $\pC(\inl(c,y))=\bpl\emptyset(y)$ for $c\in\nset9$, $y\in\breg\emptyset$, and
+$\pC(\inr y)=\bpl{\mathrm{id}}(y)$ for $y\in\breg{\Lfive}$.
+\item For $j\in\nset9$, $y\in\F_3^{\nset4}$ satisfies $O_j(y)$ if $j=0$ implies $\ghzC(y)$ and
+$j\ne0$ implies $\mdsC(y)$; these are the clauses of $\cfive j$ in \cref{def:code5}, with $\ghzC$
+taken for $n=4$ and $q=3$. For a finite set $E$, $k\in\N$ and
+$G\in\F_3^{\nset k\times(\nset{10}\ds E)}$, an element $y\in\F_3^{\breg E}$ satisfies the
+\emph{block code} $\bcode G$, written $\bcode G(y)$, if $O_j(y(\inl(j,\cdot)))$ holds for every
+$j\in\nset9$ and $\glc{\rowc(G)}(y\circ\inr)$ holds, with $\iota=\nset{10}$ in \cref{def:glued}.
+\item An element $x\in\F_3^{\kC}$ satisfies $\PC(x)$ if $\bcode{\Gb}(x(\inl(c,\cdot)))$ holds for
+every $c\in\nset9$ and $\bcode{\Gl}(x\circ\inr)$ holds, where $x(\inl(c,\cdot))\in\F_3^{\breg\emptyset}$
+is $y\mapsto x(\inl(c,y))$. We put $\Ccode=\{x\in\F_3^{\kC}:\PC(x)\}$.
+\end{enumerate}
+\end{definition}
+% Lean: outerCode, decOuterCode, BlockRegister, Register, decEqRegister, blockPlace, place, BlockCode, decBlockCode, RegisterCode, decRegisterCode, codeSubgroup, code (B0067/Realisation/Code.lean)
+
+So every block has $36$ outer registers, placed along the words of \cref{def:code-words}(a), and
+$30$ inner registers, placed along the words of \cref{def:code-words}(b); the last block has six
+further registers $\inr(\inr(\inr X))$, $X\in\Lfive$, and $\pC$ places the register
+$\inr(\inr(\inr X))$ at $X$.
+
+\begin{definition}\label{def:code-exponents}
+For $S\subseteq\Lfive$ and $j\in\nset9$ let $K_j(S)=\{s\in\nset4:\wout(j,s)\in S\}$. Then
+\[
+\oexp S=\sum_{j\in\nset9}f_j(S),\qquad f_j(S)=\begin{cases}\eG{K_j(S)}&\text{if }j=0,\\
+2-\min(\card{K_j(S)},2)&\text{if }j\ne0,\end{cases}
+\]
+$\bar u(S)$ is the number of $i\in\nset{10}$ such that $\win(i,s)\notin S$ for every $s\in\nset3$, and
+\[
+\Eexp S=9\bigl(\oexp S+(\bar u(S)+(5\tm\rb(S)))\bigr)+\bigl(\oexp S+(\bar u(S)+(8\tm\rl(S)))\bigr)\in\N.
+\]
+\end{definition}
+% Lean: outerExponent, unconstrainedInner, exponent (B0067/Realisation/Count.lean)
+
+\begin{lemma}\label{lem:code-linear}
+\begin{enumerate}[label=(\alph*)]
+\item For every $j\in\nset9$, $O_j(0)$ holds, and $O_j(y-z)$ holds whenever $O_j(y)$ and $O_j(z)$
+hold.
+\item Let $E$ be a finite set, $k\in\N$ and $G\in\F_3^{\nset k\times(\nset{10}\ds E)}$. Then
+$\bcode G(0)$ holds, and $\bcode G(y-z)$ holds whenever $\bcode G(y)$ and $\bcode G(z)$ hold.
+\item $\PC(0)$ holds, and $\PC(x-y)$ holds whenever $\PC(x)$ and $\PC(y)$ hold.
+\item $\Ccode$ is an additive subgroup of $\F_3^{\kC}$, hence a linear code over $\F_3$ on $\kC$,
+and $\card{\kC}=666$.
+\end{enumerate}
+\end{lemma}
+% Lean: outerCode_zero, outerCode_sub, blockCode_zero, blockCode_sub, registerCode_zero, registerCode_sub, codeSubgroup, code, card_register (B0067/Realisation/Code.lean)
+
+\begin{proof}
+(a) By \cref{lem:blocks}(a), $\ghzC(0)$ (as $q=3\ge1$) and $\mdsC(0)$ hold, and $\ghzC$ and $\mdsC$
+are closed under differences; each clause of $O_j$ is one of these.
+
+(b) The outer quadruples of $0$ are $0$, and $O_j(0)$ holds by (a). By \cref{lem:row-code}(a),
+$\rowc(G)(0)$ holds, so $\glc{\rowc(G)}(0)$ holds by \cref{lem:glued-linear}(a). For differences,
+$(y-z)(\inl(j,\cdot))=y(\inl(j,\cdot))-z(\inl(j,\cdot))$ satisfies $O_j$ by (a), and
+$(y-z)\circ\inr=y\circ\inr-z\circ\inr$ satisfies $\glc{\rowc(G)}$ by \cref{lem:glued-linear}(c),
+whose hypothesis on $\rowc(G)$ is \cref{lem:row-code}(a).
+
+(c) This is (b) for $(E,k,G)=(\emptyset,5,\Gb)$ on each of the nine blocks $x(\inl(c,\cdot))$ and
+for $(E,k,G)=(\Lfive,8,\Gl)$ on the last block $x\circ\inr$, since restriction to a block commutes
+with differences.
+
+(d) By (c), $0\in\Ccode$, and for $x,y\in\Ccode$ also $-y=0-y\in\Ccode$ and
+$x+y=x-(0-y)\in\Ccode$. So $\Ccode$ is an additive subgroup. Every additive subgroup of a vector
+space over $\F_3=\Zq3$ is closed under multiplication by the scalars $0$, $1$ and $2$, since
+$0x=0$, $1x=x$ and $2x=x+x$; hence $\Ccode$ is an $\F_3$-linear subspace. Finally
+$\card{\breg E}=36+30+\card E$, so $\card{\kC}=9\cdot66+72=666$.
+\end{proof}
+
+\begin{lemma}\label{lem:code-outer}
+For every $S\subseteq\Lfive$,
+\[
+\card{\{v\in\F_3^{\nset9\times\nset4}:O_j(v(j,\cdot))\text{ for every }j\in\nset9\text{, and }v
+\text{ vanishes on }\pre\wout S\}}=3^{\oexp S}.
+\]
+\end{lemma}
+% Lean: card_outer (B0067/Realisation/Count.lean)
+
+\begin{proof}
+An element $v$ satisfies the two conditions if and only if, for every $j\in\nset9$,
+$O_j(v(j,\cdot))$ holds and $v(j,\cdot)$ vanishes on $K_j(S)$, since $(j,s)\in\pre\wout S$ if and
+only if $s\in K_j(S)$. By \cref{lem:counting-general}(a) with $\iota=\nset9$, $\beta=\nset4$ and
+$F=\F_3$, the left side is therefore
+$\prod_{j\in\nset9}\card{\{z\in\F_3^{\nset4}:O_j(z)\text{ and }z\text{ vanishes on }K_j(S)\}}$, and
+$3^{\oexp S}=\prod_{j\in\nset9}3^{f_j(S)}$. For $j=0$, $O_0(z)$ holds if and only if $\ghzC(z)$
+holds, and the factor is $3^{\eG{K_0(S)}}=3^{f_0(S)}$ by \cref{lem:blocks}(b) with $(n,q)=(4,3)$.
+For $j\ne0$, $O_j(z)$ holds if and only if $\mdsC(z)$ holds, and the factor is
+$3^{2-\min(\card{K_j(S)},2)}=3^{f_j(S)}$ by \cref{lem:blocks}(c).
+\end{proof}
+
+\begin{lemma}\label{lem:code-block}
+Let $E$ be a finite set, $e_0\colon E\to\Lfive$, $k\in\N$ and
+$G\in\F_3^{\nset k\times(\nset{10}\ds E)}$ such that the map $l\mapsto lG$ on $\F_3^{\nset k}$ is
+injective. Let $S\subseteq\Lfive$, and let $U,V\in\F_3^{\nset k\times\nset k}$, $r\in\N$ and
+$\rho\colon\nset k\to\nset{10}\ds E$ be such that $(U,V,r,\rho)$ is a row-reduction certificate for
+$\bigl(G,\vflat{(\pre{\winp{e_0}}S)}\bigr)$, with $\iota=\nset{10}$ in \cref{def:glued}(c). Then
+\[
+\card{\{y\in\F_3^{\breg E}:\bcode G(y)\text{ and }y\text{ vanishes on }\pre{\bpl{e_0}}S\}}
+=3^{\oexp S+(\bar u(S)+(k\tm r))}.
+\]
+\end{lemma}
+% Lean: card_blockCode (B0067/Realisation/Count.lean)
+
+\begin{proof}
+Write $Z=\pre{\winp{e_0}}S\subseteq(\nset{10}\times\nset3)\ds E$. By \cref{def:code-registers}(b),
+$y$ vanishes on $\pre{\bpl{e_0}}S$ if and only if $y\circ\inl$ vanishes on $\pre\wout S$ and
+$y\circ\inr$ vanishes on $Z$. Hence $y$ satisfies the two conditions on the left if and only if
+$y\circ\inl$ satisfies the conditions of \cref{lem:code-outer} and $y\circ\inr$ satisfies
+$\glc{\rowc(G)}$ and vanishes on $Z$. By \cref{lem:counting-general}(b) with
+$\alpha=\nset9\times\nset4$ and $\beta=(\nset{10}\times\nset3)\ds E$, the left side is the product of
+the number of the first kind, which is $3^{\oexp S}$ by \cref{lem:code-outer}, and the number
+\[
+N=\card{\{x\in\F_3^{(\nset{10}\times\nset3)\ds E}:\glc{\rowc(G)}(x)\text{ and }x\text{ vanishes on }Z\}}.
+\]
+By \cref{lem:glued-count} with $\iota=\nset{10}$ and $\mathcal D=\rowc(G)$,
+$N=3^{\untc Z}\cdot\card{\{t\in\rowc(G):t\text{ vanishes on }\vflat Z\}}$. Since
+$\inl(i,s)\in Z$ if and only if $\win(i,s)\in S$, $\untc Z=\bar u(S)$. By \cref{lem:row-code}(c),
+which applies since $l\mapsto lG$ is injective, the number of $t\in\rowc(G)$ vanishing on $\vflat Z$
+equals the number of $l\in\F_3^{\nset k}$ such that $lG$ vanishes on $\vflat Z$, and by
+\cref{lem:certificate-count} this number is $3^{k-r}$, where $k-r=k\tm r$ by clause (i) of
+\cref{def:certificate}(b). Multiplying, the left side is
+$3^{\oexp S}\cdot3^{\bar u(S)}\cdot3^{k\tm r}=3^{\oexp S+(\bar u(S)+(k\tm r))}$.
+\end{proof}
+
+\begin{proposition}\label{prop:code-count}
+For every $S\subseteq\Lfive$,
+\[
+\card{\{x\in\F_3^{\kC}:\PC(x)\text{ and }x\text{ vanishes on }\pre\pC S\}}=3^{\Eexp S}.
+\]
+\end{proposition}
+% Lean: card_registerCode (B0067/Realisation/Count.lean)
+
+\begin{proof}
+By \cref{def:code-registers}(b), $x$ vanishes on $\pre\pC S$ if and only if
+$x(\inl(c,\cdot))$ vanishes on $\pre{\bpl\emptyset}S$ for every $c\in\nset9$ and $x\circ\inr$
+vanishes on $\pre{\bpl{\mathrm{id}}}S$. So $x$ satisfies the two conditions if and only if, for every
+$c\in\nset9$, $\bcode{\Gb}(x(\inl(c,\cdot)))$ holds and $x(\inl(c,\cdot))$ vanishes on
+$\pre{\bpl\emptyset}S$, and $\bcode{\Gl}(x\circ\inr)$ holds and $x\circ\inr$ vanishes on
+$\pre{\bpl{\mathrm{id}}}S$. By \cref{lem:counting-general}(b) with $\nset9\times\breg\emptyset$
+and $\breg{\Lfive}$ in place of $\alpha$ and $\beta$, and then \cref{lem:counting-general}(a) with
+$\iota=\nset9$ and $\breg\emptyset$ in place of $\beta$, the left side is $N_{\mathrm b}^9\cdot N_{\mathrm l}$, where
+\[
+\begin{aligned}
+N_{\mathrm b}&=\card{\{y\in\F_3^{\breg\emptyset}:\bcode{\Gb}(y)\text{ and }y\text{ vanishes on }
+\pre{\bpl\emptyset}S\}},\\
+N_{\mathrm l}&=\card{\{y\in\F_3^{\breg{\Lfive}}:\bcode{\Gl}(y)\text{ and }y\text{ vanishes on }
+\pre{\bpl{\mathrm{id}}}S\}},
+\end{aligned}
+\]
+the nine factors of the product over $c\in\nset9$ being equal to $N_{\mathrm b}$.
+
+By \cref{lem:code-certificates}(c) and \cref{lem:row-code}(b), the maps $l\mapsto l\Gb$ on
+$\F_3^{\nset5}$ and $l\mapsto l\Gl$ on $\F_3^{\nset8}$ are injective. By \cref{lem:code-block} with
+$E=\emptyset$, $e_0$ the empty map, $k=5$, $G=\Gb$ and the certificate of
+\cref{lem:code-certificates}(a), $N_{\mathrm b}=3^{\oexp S+(\bar u(S)+(5\tm\rb(S)))}$. By
+\cref{lem:code-block} with $E=\Lfive$, $e_0=\mathrm{id}$, $k=8$, $G=\Gl$ and the certificate of
+\cref{lem:code-certificates}(b), $N_{\mathrm l}=3^{\oexp S+(\bar u(S)+(8\tm\rl(S)))}$. Hence
+\[
+N_{\mathrm b}^9\cdot N_{\mathrm l}
+=3^{9(\oexp S+(\bar u(S)+(5\tm\rb(S))))+(\oexp S+(\bar u(S)+(8\tm\rl(S))))}=3^{\Eexp S}.
+\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:code-size}
+\begin{enumerate}[label=(\alph*)]
+\item $\Eexp\emptyset=323$.
+\item $\card\Ccode=3^{323}$.
+\item $\dim\Ccode=323$.
+\end{enumerate}
+\end{lemma}
+% Lean: exponent_empty, card_filter_registerCode, natCard_code, finrank_code (B0067/Realisation/Entropy.lean)
+
+\begin{proof}
+(a) This is a finite verification. To redo it by hand: $K_j(\emptyset)=\emptyset$ for every $j$, so
+$f_0(\emptyset)=\eG\emptyset=1$ by \cref{def:expo}(a) and $f_j(\emptyset)=2$ for the eight
+$j\ne0$, whence $\oexp\emptyset=17$; $\bar u(\emptyset)=10$; and $\rb(\emptyset)=\rl(\emptyset)=0$
+(\cref{tab:code-ranks}, position $0$). Hence $\Eexp\emptyset=9\cdot(17+10+5)+(17+10+8)=288+35=323$.
+
+(b) By \cref{prop:code-count} with $S=\emptyset$, in which $\pre\pC\emptyset=\emptyset$ and the
+vanishing condition is void, $\card\Ccode=\card{\{x:\PC(x)\}}=3^{\Eexp\emptyset}=3^{323}$ by (a).
+
+(c) By \cref{lem:code-linear}(d), $\Ccode$ is a vector space over the finite field $\F_3$, and it is
+finite-dimensional, being a subspace of $\F_3^{\kC}$. A finite-dimensional vector space $W$ over
+the field $\F_3$, which has $3$ elements, has $3^{\dim W}$ elements, so $3^{\dim\Ccode}=\card\Ccode=3^{323}$ by
+(b). Since $n\mapsto3^n$ is injective on $\N$, $\dim\Ccode=323$.
+\end{proof}
+
+\subsection{The entropy table}\label{sec:code-entropy}
+
+\begin{lemma}\label{lem:code-amplitude}
+Let $\aC=(\sqrt{\card\Ccode})^{-1}\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item $\aC^2\,\card\Ccode=1$.
+\item $\usp\Ccode=\cs\PC\aC$, where $\usp\Ccode$ is the uniform superposition over $\Ccode$ of
+\cref{def:uniform} and $\cs\PC\aC$ is the code state of \cref{def:codestate}(a) with $q=3$.
+\end{enumerate}
+\end{lemma}
+% Lean: amplitude, amplitude_sq, uniformSuperposition_code, decRegisterCodeFin (B0067/Realisation/Entropy.lean)
+
+\begin{proof}
+(a) By \cref{lem:code-size}(b), $\card\Ccode=3^{323}>0$. Hence
+$\aC^2=\bigl((\sqrt{\card\Ccode})^2\bigr)^{-1}=(\card\Ccode)^{-1}$, and
+$\aC^2\,\card\Ccode=1$.
+
+(b) Both functions take the value $\aC$ at the elements of $\Ccode=\{x:\PC(x)\}$ and the value $0$
+elsewhere, by \cref{def:uniform} and \cref{def:codestate}(a).
+\end{proof}
+
+\begin{lemma}\label{lem:code-unit}
+$\sum_{x\in\nset3^{\kC}}\abs{\usp\Ccode(x)}^2=1$.
+\end{lemma}
+% Lean: norm_code, norm_sq_codeState (P0014Code/Theorems.lean), uniformSuperposition_code, amplitude_sq (B0067/Realisation/Entropy.lean)
+
+\begin{proof}
+By \cref{lem:code-amplitude}(b), $\usp\Ccode=\cs\PC\aC$, so by \cref{def:codestate}(a)
+$\abs{\usp\Ccode(x)}^2=\aC^2\iv{x\in\Ccode}$ for every $x\in\nset3^{\kC}$, and the sum is
+$\aC^2\card\Ccode$, which is $1$ by \cref{lem:code-amplitude}(a).
+\end{proof}
+
+\begin{proposition}\label{prop:code-entropy}
+For every $S\subseteq\Lfive$,
+\[
+\frac{\ent{\pre\pC S}{\usp\Ccode}}{\log3}=\Eexp\emptyset-\Eexp{\Lfive\setminus S}-\Eexp S,
+\]
+the difference on the right being taken in $\R$.
+\end{proposition}
+% Lean: entropy_code (B0067/Realisation/Entropy.lean)
+
+\begin{proof}
+We apply \cref{cor:integer-entropy} with $\kappa=\kC$, $q=3>1$, $P=\PC$, which satisfies the
+hypotheses by \cref{lem:code-linear}(c), $C=\Ccode$, $\alpha=\aC$, which satisfies
+$\aC^2\card\Ccode=1$ by \cref{lem:code-amplitude}(a), and $K=\pre\pC S$. By
+\cref{lem:code-size}(a),(b), $\card\Ccode=3^{\Eexp\emptyset}$, so $E_N=\Eexp\emptyset$. The set
+$\kC\setminus K$ is $\pre\pC{(\Lfive\setminus S)}$, so by \cref{prop:code-count} with
+$\Lfive\setminus S$ in place of $S$ the number of $x\in\Ccode$ that vanish on $\kC\setminus K$ is
+$3^{\Eexp{\Lfive\setminus S}}$, and $E_{\mathrm{in}}=\Eexp{\Lfive\setminus S}$. By
+\cref{prop:code-count}, the number of $x\in\Ccode$ that vanish on $K$ is $3^{\Eexp S}$, and
+$E_{\mathrm{out}}=\Eexp S$. \Cref{cor:integer-entropy} gives
+$\ent K{\cs\PC\aC}/\log3=\Eexp\emptyset-\Eexp{\Lfive\setminus S}-\Eexp S$, and
+$\cs\PC\aC=\usp\Ccode$ by \cref{lem:code-amplitude}(b).
+\end{proof}
+
+\begin{lemma}\label{lem:code-exponents}
+For every $S\subseteq\Lfive$, $\Eexp\emptyset-\Eexp{\Lfive\setminus S}-\Eexp S=\bfive(S)$ in $\Z$.
+\end{lemma}
+% Lean: exponent_identity (B0067/Realisation/Entropy.lean)
+
+\begin{proof}
+This is a finite verification over the $64$ sets $S\subseteq\Lfive$. Both sides are integers
+determined by the definitions: the left side by \cref{def:code-exponents}, with the words of
+\cref{def:code-words} and the numbers $\rb$ and $\rl$ of \cref{tab:code-ranks}, and the right side
+by \cref{def:b5}, as the least of the $128$ natural numbers $\cutl(\Efive,W\ds S)+10\,\hN(W)$,
+$W\subseteq\Vfive$, which can be computed as in the proof of \cref{lem:b5-values}. Evaluating both
+sides for every $S$ gives equality in all $64$ cases.
+\end{proof}
+
+\begin{proposition}\label{prop:code-table}
+For every $S\subseteq\Lfive$,
+\[
+\frac{\ent{\pre\pC S}{\usp\Ccode}}{\log3}=10\,\Hfive(S).
+\]
+\end{proposition}
+% Lean: entropy_code_eq (B0067/Realisation/Entropy.lean)
+
+\begin{proof}
+By \cref{lem:code-exponents}, read in $\R$, $\Eexp\emptyset-\Eexp{\Lfive\setminus S}-\Eexp S=\bfive(S)$.
+By \cref{prop:code-entropy} the left side of the claim is therefore $\bfive(S)$, and by
+\cref{lem:b5}(g), $10\,\Hfive(S)=10\cdot\bfive(S)/10=\bfive(S)$.
+\end{proof}
+
+\Cref{prop:code-table} plays for $\Hfive$ the role that \cref{cor:realisation} plays for $\Hfour$,
+with the base-$3$ entropy of the uniform superposition over $\Ccode$ and the factor $10$ in place of
+the base-$2$ entropy of $\stbdy$ and the factor $4$.
+
+\subsection{Proofs of the statements on the state}\label{sec:code-proofs}
+
+\begin{proof}[Proof of \cref{thm:five-state}]
+Part (a) is \cref{prop:ineq5-valid}. For (b) take $\kappa=\kC$, which is a finite set, $p=\pC$ and
+$C=\Ccode$, which is a linear code over $\F_3$ on $\kC$ by \cref{lem:code-linear}(d). Then
+$\card{\kC}=666$ by \cref{lem:code-linear}(d) and $\dim\Ccode=323$ by \cref{lem:code-size}(c). Let
+$t(S)=\ent{\pre\pC S}{\usp\Ccode}/\log3$. By \cref{prop:code-table}, $t(S)=10\,\Hfive(S)$ for every
+$S\subseteq\Lfive$, so $t$ is the table $10\,\Hfive$. By \cref{def:five}(g), $\lfive$ and $\rfive$
+are sums of values of their argument with fixed coefficients, so $\lfive(10\,\Hfive)=10\,\lfive(\Hfive)$
+and $\rfive(10\,\Hfive)=10\,\rfive(\Hfive)$. By \cref{cor:sides5},
+$\lfive(t)=10\cdot982/5=1964$ and $\rfive(t)=10\cdot984/5=1968$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:five-state}]
+Take $\kappa=\kC$, $p=\pC$ and $\psi=\usp\Ccode$. Then $\sum_x\abs{\psi(x)}^2=1$ by
+\cref{lem:code-unit}, and $10\,\Hfive(S)=\ent{\pre\pC S}{\usp\Ccode}/\log3$ for every
+$S\subseteq\Lfive$ by \cref{prop:code-table}.
+\end{proof}
