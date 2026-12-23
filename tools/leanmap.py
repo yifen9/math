@@ -27,7 +27,7 @@ def expand_from(path, root, seen):
 def parse(comment):
     files = []
     for f in re.findall(r"[A-Za-z0-9_/]+\.lean", comment):
-        f = re.sub(r"^batches/B\d{4}/", "", f)
+        f = re.sub(r"^batches/(B\d{4})/(?=\1/)", "", f)
         if f not in files:
             files.append(f)
     bare = re.sub(r"\([^()]*\)", " ", comment)
