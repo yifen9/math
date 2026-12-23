@@ -1,0 +1,853 @@
+% Finitely generated abelian groups
+
+This section proves \cref{thm:abelian}. A tuple $s\in\Sym(X)^{m+l}$, $m,l\in\N$, is indexed by
+$\nset{m+l}$; the indices $i\in\nset m$ are the free generators and the indices $m+\nu$,
+$\nu\in\nset l$, the torsion generators, and for $q\in\N^l$ the numbers $\tor_q(s)$, $\frel q(s)$ and
+the condition $\Rel_q$ are those of \cref{def:relators}. Several statements concern a tuple
+$s\in\Sym(X)^d$ with an arbitrary $d\in\N$ together with an \emph{order vector} $o\in\N^d$, which
+prescribes the relations $s_k^{o_k}=1$; an entry $o_k=0$ prescribes no relation, as $s_k^0=1$. Words,
+charts, bad points, $\Clean$, $\Near$ and $\ball$ are those of \cref{def:words,def:bad} for the tuple
+$s$ at hand; for another tuple $u$ we write $\chart y^u$, $\Clean_u$ and $\Near_u$ for the charts and
+the predicates of $u$, and $\Bad(u)$ for its set of bad points.
+
+The proof of (a) follows the proof of \cref{thm:main}(a) at dimension $m+l$, with two changes. The
+points at which a power relation fails are added to the bad points (\cref{def:defective}); then a point
+near a bad point reaches its nearest defective point along points fixed by every $s_k^{o_k}$, so that
+the torsion coordinates of the chart vector of that point can be reduced modulo $q_\nu$
+(\cref{lem:ordered-charts}(f)), and the balls around the bad points contain at most
+$\card{\Bad_{\ordv mq}(s)}\cdot q_0\cdots q_{l-1}\cdot(2L+1)^m$ points (\cref{prop:balls-torsion}). With
+this count in place of \cref{prop:balls}, the cover of \cref{sec:cover} gives a pairwise commuting tuple
+with the exponent $m$ (\cref{lem:charge-bb,lem:total-bb,thm:upper-bb}). The power
+relations are imposed afterwards on the common fixed set of the powers $\sigma_k^{o_k}$ of the
+commuting tuple $\sigma$ (\cref{prop:impose}), at a cost linear in $\chg(s,\sigma)$ and in the
+torsion count, which is absorbed in \cref{lem:pow-bounds,thm:abelian-upper}. For $m=0$ the tuple $s$
+is restricted to the union of the charts of the points far from the defective points
+(\cref{prop:finite}); for $m=1$ the free generator is then corrected along its cycles
+(\cref{prop:extension,thm:rank-one}). Part (c) appends identities to the permutations of
+\cref{thm:main}(b) (\cref{lem:append-one}).
+
+\subsection{Relators and defective points}\label{sec:abelian-relators}
+
+\begin{definition}\label{def:order-vector}
+Let $m,l\in\N$ and $q\in\N^l$. The \emph{order vector} of $m$ and $q$ is $\ordv mq\in\N^{m+l}$, given by
+$\ordv mq_i=0$ for $i\in\nset m$ and $\ordv mq_{m+\nu}=q_\nu$ for $\nu\in\nset l$.
+\end{definition}
+% Lean: generatorOrder, generatorOrder_castAdd, generatorOrder_natAdd (B0065/Upper/Relators.lean)
+
+\begin{definition}\label{def:defective}
+Let $X$ be a finite set, $d\in\N$, $o\in\N^d$ and $s\in\Sym(X)^d$.
+\begin{enumerate}[label=(\alph*)]
+\item The set of \emph{torsion-defective} points is
+  $\TorS_o(s)=\{p\in X : s_k^{o_k}(p)\ne p\text{ for some }k\in\nset d\}$.
+\item The set of \emph{defective} points is $\Bad_o(s)=\Bad(s)\cup\TorS_o(s)$.
+\item The \emph{torsion sum} is the natural number
+  $\tsm_o(s)=\sum_{k\in\nset d}\card{\{p\in X : s_k^{o_k}(p)\ne p\}}$.
+\end{enumerate}
+\end{definition}
+% Lean: torsionSet, defectSet, torsionSum (B0065/Upper/Relators.lean)
+
+The torsion sum counts pairs $(k,p)$, and for the order vector of $m$ and $q$ it equals the torsion
+count of \cref{def:relators} (\cref{lem:relators}(h)).
+
+\begin{lemma}\label{lem:relators}
+Let $X$ be a finite set, $d\in\N$, $o\in\N^d$ and $s\in\Sym(X)^d$.
+\begin{enumerate}[label=(\alph*)]
+\item $\Bad(s)\subseteq\Bad_o(s)$ and $\TorS_o(s)\subseteq\Bad_o(s)$.
+\item $\card{\TorS_o(s)}\le\tsm_o(s)$.
+\item $\card{\Bad_o(s)}\le4\dfct(s)+\tsm_o(s)$.
+\item If $\Bad_o(s)=\emptyset$, then $\dfct(s)=0$ and $\tsm_o(s)=0$.
+\item If $\tsm_o(s)=0$, then $s_k^{o_k}=1$ for every $k\in\nset d$.
+\item $\chg(s,s)=0$.
+\end{enumerate}
+Let further $m,l\in\N$ and $q\in\N^l$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $\sum_{k\in\nset{m+l}}\ordv mq_k=\sum_{\nu\in\nset l}q_\nu$.
+\end{enumerate}
+Let finally $s\in\Sym(X)^{m+l}$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $\tor_q(s)=\tsm_{\ordv mq}(s)$.
+\item $\frel q(s)\le\bigl((m+l)^2+l\bigr)\card X$.
+\item $\card{\Bad_{\ordv mq}(s)}\le4\frel q(s)$.
+\item If $\Bad_{\ordv mq}(s)=\emptyset$, then $\frel q(s)=0$.
+\item If $\frel q(s)=0$, then $\Rel_q(s)$ holds.
+\end{enumerate}
+\end{lemma}
+% Lean: defect_subset_defectSet, torsionSet_subset_defectSet, card_torsionSet_le, card_defectSet_le, defectCount_eq_zero_of_defectSet, pow_eq_one_of_torsionSum, changeCount_self, torsionCount_eq, relatorCount_le_card, card_defectSet_le_relatorCount, relatorCount_eq_zero_of_defectSet, satisfiesRelations_of_relatorCount (B0065/Upper/Relators.lean), sum_generatorOrder (B0065/Upper/Rank.lean)
+
+\begin{proof}
+(a) The two sets are the parts of the union defining $\Bad_o(s)$. (b) $\TorS_o(s)$ is the union over
+$k\in\nset d$ of the sets $\{p\in X : s_k^{o_k}(p)\ne p\}$, and the cardinality of a union is at most
+the sum of the cardinalities. (c) By the same bound for the union $\Bad(s)\cup\TorS_o(s)$,
+$\card{\Bad(s)}\le4\dfct(s)$ (\cref{lem:bad}) and (b).
+
+(d) By \cref{lem:counts}(a), $\dfct(s)$ is the sum of the numbers
+$\card{\{x\in X : s_is_j(x)\ne s_js_i(x)\}}$ over $i<j$. A point $x$ with $s_is_j(x)\ne s_js_i(x)$ and
+$i<j$ is bad with the letters $(i,+)$ and $(j,+)$ (\cref{def:bad}(a)), hence lies in $\Bad_o(s)$ by (a);
+as $\Bad_o(s)=\emptyset$, every summand is $0$. Every summand of $\tsm_o(s)$ counts a subset of
+$\TorS_o(s)\subseteq\Bad_o(s)=\emptyset$ and is $0$ as well.
+
+(e) The summand of index $k$ is at most the sum $\tsm_o(s)=0$, so $s_k^{o_k}$ moves no point.
+(f) In \cref{lem:counts}(b) every summand counts the empty set.
+
+(g) Split the sum over $\nset{m+l}$ into the indices $i\in\nset m$, at which $\ordv mq_i=0$, and the
+indices $m+\nu$, at which $\ordv mq_{m+\nu}=q_\nu$.
+
+(h) By \cref{lem:counts}(d), applied to the set of pairs counted by $\tor_q(s)$ and summed over
+$\nu$, $\tor_q(s)=\sum_{\nu\in\nset l}\card{\{x\in X : s_{m+\nu}^{q_\nu}(x)\ne x\}}$. Split the sum
+defining $\tsm_{\ordv mq}(s)$ in the same way as in (g): for $i\in\nset m$ the summand counts the
+points moved by $s_i^0=1$ and is $0$, and for the index $m+\nu$ it is the summand of $\nu$ above.
+
+(i) $\dfct(s)$ counts a subset of $X\times\nset{m+l}\times\nset{m+l}$, of $(m+l)^2\card X$ elements,
+and $\tor_q(s)$ counts a subset of $\nset l\times X$, of $l\card X$ elements.
+
+(j) By (c) and (h), $\card{\Bad_{\ordv mq}(s)}\le4\dfct(s)+\tor_q(s)\le4\bigl(\dfct(s)+\tor_q(s)\bigr)
+=4\frel q(s)$.
+
+(k) By (d) and (h), $\dfct(s)=0$ and $\tor_q(s)=\tsm_{\ordv mq}(s)=0$.
+
+(l) As $\frel q(s)=\dfct(s)+\tor_q(s)=0$, $\dfct(s)=0$, so $s$ is pairwise commuting by \cref{lem:bad};
+and $\tsm_{\ordv mq}(s)=\tor_q(s)=0$ by (h), so (e) at the index $m+\nu$ gives
+$s_{m+\nu}^{q_\nu}=s_{m+\nu}^{\ordv mq_{m+\nu}}=1$ for every $\nu\in\nset l$.
+\end{proof}
+
+\subsection{Charts as ordered products}\label{sec:abelian-charts}
+
+A chart vector can be reduced modulo the orders when the power relations hold at the points that the
+chart passes. The following lemma proves this without any commutation, by writing the chart as an
+ordered product of powers and testing each factor at the point that the factors to its right reach.
+
+\begin{definition}\label{def:residue}
+Let $d\in\N$ and $o\in\N^d$.
+\begin{enumerate}[label=(\alph*)]
+\item For $c\in\Z^d$, the \emph{residue} $\res_o(c)\in\Z^d$ is given by $\res_o(c)_j=c_j\bmod o_j$
+  for $j\in\nset d$, with the convention $a\bmod0=a$ of \cref{sec:conventions}.
+\item For $L\in\N$, the \emph{residue box} is the finite set
+  \[
+  \bx_o(L)=\{v\in\Z^d : -L\le v_k\le L\text{ if }o_k=0,\ \text{and }0\le v_k\le o_k-1\text{ if }o_k\ge1,
+  \text{ for every }k\in\nset d\}.
+  \]
+\item For $L\in\N$, the \emph{volume} is $\vol_o(L)=\prod_{k\in\nset d}v_k$, where $v_k=2L+1$ if
+  $o_k=0$ and $v_k=o_k$ if $o_k\ge1$.
+\end{enumerate}
+\end{definition}
+% Lean: residue (B0065/Upper/Orbit.lean), residueBox, boxVolume (B0065/Upper/Neighborhood.lean)
+
+For a finite sequence $\kappa=(\kappa_1,\dots,\kappa_r)$ in a set $I$ and maps $f\colon I\to\Sym(X)$
+we write $\prod_\kappa f=f_{\kappa_1}f_{\kappa_2}\cdots f_{\kappa_r}$, so that $f_{\kappa_r}$ acts
+first and the empty product is the identity; $\alpha\,k\,\beta$ denotes the concatenation of a
+sequence $\alpha$, an element $k\in I$ and a sequence $\beta$.
+
+\begin{lemma}\label{lem:ordered-charts}
+Let $X$ be a set, $d\in\N$, $s\in\Sym(X)^d$ and $y\in X$.
+\begin{enumerate}[label=(\alph*)]
+\item For a finite sequence $(i_1,\dots,i_r)$ in a set $I$ and words $\omega(i)$, $i\in I$,
+  $\wrd{\omega(i_1)\,\omega(i_2)\cdots\omega(i_r)}=\wrd{\omega(i_1)}\,\wrd{\omega(i_2)}\cdots
+  \wrd{\omega(i_r)}$.
+\item For every $w\in\Z^d$, $\chart y(w)=\bigl(s_0^{w_0}s_1^{w_1}\cdots s_{d-1}^{w_{d-1}}\bigr)(y)$.
+\item For every $w\in\Z^d$ and every finite sequence $(j_1,\dots,j_r)$ in $\nset d$,
+  \[
+  \Near\Bigl(y,\ \bigl(s_{j_1}^{w_{j_1}}s_{j_2}^{w_{j_2}}\cdots s_{j_r}^{w_{j_r}}\bigr)(y),\
+  \sum_{i=1}^r\abs{w_{j_i}}\Bigr).
+  \]
+\item Let $I$ be a set, $f,g\colon I\to\Sym(X)$ and $\kappa$ a finite sequence in $I$. Suppose that
+  $f_k\bigl((\prod_\beta f)(y)\bigr)=g_k\bigl((\prod_\beta f)(y)\bigr)$ for all sequences
+  $\alpha,\beta$ in $I$ and all $k\in I$ with $\kappa=\alpha\,k\,\beta$. Then
+  $(\prod_\kappa f)(y)=(\prod_\kappa g)(y)$.
+\item Let $f\in\Sym(X)$, $o\in\N$ and $z\in X$ with $f^o(z)=z$, and let $a,b\in\Z$ with $o\mid a-b$.
+  Then $f^a(z)=f^b(z)$.
+\item Let $o\in\N^d$ and $w,v\in\Z^d$ with $o_k\mid w_k-v_k$ for every $k\in\nset d$. Suppose that for
+  every $k\in\nset d$ with $w_k\ne v_k$ and every $z\in X$ with $\Near(y,z,\lone w-\abs{w_k})$,
+  $s_k^{o_k}(z)=z$. Then $\chart y(w)=\chart y(v)$.
+\item Let $o\in\N^d$ with $o_k\ge1$ for every $k\in\nset d$. Then
+  $\lone{\res_o(c)}+d\le\sum_{k\in\nset d}o_k$ for every $c\in\Z^d$.
+\item Let $u\in\Sym(X)^d$ with $u_iu_j=u_ju_i$ for all $i,j\in\nset d$. Then $\Clean_u(y,l)$ holds for
+  every $l\in\N$; $\chart{\chart y^u(a)}^u(b)=\chart y^u(a+b)$ for all $a,b\in\Z^d$; and
+  $\chart y^u(e_k)=u_k(y)$ for every $k\in\nset d$.
+\item Let $u\in\Sym(X)^d$ and $o\in\N^d$ with $u_k^{o_k}=1$ for every $k\in\nset d$, and let
+  $c,c'\in\Z^d$ with $o_k\mid c_k-c'_k$ for every $k\in\nset d$. Then $\chart y^u(c)=\chart y^u(c')$.
+\item For every $o\in\N^d$, $\res_o(0)=0$.
+\end{enumerate}
+\end{lemma}
+% Lean: wordPerm_flatMap, orbitMap_eq_prod, reach_prod_zpow, list_prod_apply_congr, zpow_apply_eq_of_dvd, orbitMap_eq_of_dvd, l1_residue_le, defectFree_of_pairwiseCommuting, orbitMap_add_of_pairwiseCommuting, orbitMap_single_of_pairwiseCommuting, orbitMap_eq_of_dvd_of_pow_eq_one, residue_zero (B0065/Upper/Orbit.lean)
+
+In (f), $\abs{w_k}\le\lone w$ (\cref{lem:norms}(a)), so $\lone w-\abs{w_k}$ is a natural number. No commutation is assumed
+in (f) and (i).
+
+\begin{proof}
+(a) By induction on $r$, with \cref{lem:words}(b) for the concatenation of $\omega(i_1)$ and the rest.
+
+(b) The word $\canon(w)$ is the concatenation of the words $\blk(k,w_k)$ over the sequence
+$(0,1,\dots,d-1)$ (\cref{def:words}(c)), so by (a) and $\wrd{\blk(k,w_k)}=s_k^{w_k}$
+(\cref{lem:words}(d)), $\wrd{\canon(w)}=s_0^{w_0}s_1^{w_1}\cdots s_{d-1}^{w_{d-1}}$.
+
+(c) The word $\blk(j_1,w_{j_1})\cdots\blk(j_r,w_{j_r})$ has length $\sum_i\abs{w_{j_i}}$ and acts by
+$s_{j_1}^{w_{j_1}}\cdots s_{j_r}^{w_{j_r}}$, by \cref{lem:words}(d) and (a).
+
+(d) By induction on $\kappa$. For the empty sequence both sides are $y$. Let $\kappa=k\,\beta$. Every
+decomposition $\beta=\alpha'\,k'\,\beta'$ gives the decomposition $\kappa=(k\,\alpha')\,k'\,\beta'$, so
+the hypothesis holds for $\beta$, and by induction $(\prod_\beta f)(y)=(\prod_\beta g)(y)$. The
+decomposition of $\kappa$ with empty $\alpha$ gives $f_k((\prod_\beta f)(y))=g_k((\prod_\beta f)(y))$.
+Hence
+\[
+\Bigl(\prod_\kappa f\Bigr)(y)=f_k\Bigl(\Bigl(\prod_\beta f\Bigr)(y)\Bigr)
+=g_k\Bigl(\Bigl(\prod_\beta f\Bigr)(y)\Bigr)=g_k\Bigl(\Bigl(\prod_\beta g\Bigr)(y)\Bigr)
+=\Bigl(\prod_\kappa g\Bigr)(y).
+\]
+
+(e) Write $a=b+oj$ with $j\in\Z$. Then $f^a(z)=f^b\bigl((f^o)^j(z)\bigr)$, and $(f^o)^j$ fixes $z$, as
+$f^o$ and hence $(f^o)^{-1}$ fix $z$.
+
+(f) By (b), $\chart y(w)=(\prod_\kappa f)(y)$ and $\chart y(v)=(\prod_\kappa g)(y)$ for the sequence
+$\kappa=(0,1,\dots,d-1)$ and $f_k=s_k^{w_k}$, $g_k=s_k^{v_k}$. We verify the hypothesis of (d). Let
+$\kappa=\alpha\,k\,\beta$ and $z=(\prod_\beta f)(y)$. If $w_k=v_k$, then $f_k=g_k$. Otherwise, by (c),
+$\Near(y,z,\sum_{j\in\beta}\abs{w_j})$, where the sum runs over the entries of $\beta$; as every index
+occurs exactly once in $\kappa$, $\sum_{j\in\beta}\abs{w_j}+\abs{w_k}\le\lone w$, so
+$\Near(y,z,\lone w-\abs{w_k})$ by \cref{lem:near}(c). By hypothesis $s_k^{o_k}(z)=z$, and (e) with
+$o_k\mid w_k-v_k$ gives $s_k^{w_k}(z)=s_k^{v_k}(z)$. Now (d) applies.
+
+(g) For every $k$, $0\le c_k\bmod o_k<o_k$ as $o_k\ge1$, so $\abs{\res_o(c)_k}+1\le o_k$; summing over
+$k\in\nset d$ gives the claim.
+
+(h) Let $k<k'$ and $\epsilon,\epsilon'\in\{+,-\}$. As $u_k$ and $u_{k'}$ commute, so do $u_k^{\epsilon}$
+and $u_{k'}^{\epsilon'}$, in each of the four cases of signs; hence no point of $X$ is bad for $u$
+(\cref{def:bad}(a)), and $\Clean_u(y,l)$ holds for every $l$. Then \cref{prop:abelian}(d) for $u$,
+with $\Clean_u(y,\lone a+\lone b)$, gives $\chart{\chart y^u(a)}^u(b)=\chart y^u(a+b)$, and
+\cref{prop:abelian}(b) for $u$ with $v=0$ and the letter $(k,+)$, together with $\chart y^u(0)=y$
+(\cref{lem:words}(e)), gives $u_k(y)=\chart y^u(e_k)$.
+
+(i) Apply (f) to $u$, $c$ and $c'$: its hypothesis holds at every point $z$, since $u_k^{o_k}=1$.
+
+(j) $0\bmod o_j=0$ for every $j$.
+\end{proof}
+
+\subsection{Balls around defective points}\label{sec:abelian-balls}
+
+\begin{lemma}\label{lem:residue-box}
+Let $d\in\N$, $o\in\N^d$ and $L\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $\card{\bx_o(L)}=\vol_o(L)$.
+\item If $w\in\Z^d$ and $\abs{w_k}\le L$ for every $k\in\nset d$ with $o_k=0$, then
+  $\res_o(w)\in\bx_o(L)$.
+\item Let $m,l\in\N$ and $q\in\N^l$ with $q_\nu\ge1$ for every $\nu\in\nset l$. Then
+  $\vol_{\ordv mq}(L)=(2L+1)^m\prod_{\nu\in\nset l}q_\nu$.
+\item If $o_k\ge1$ for every $k\in\nset d$, then $\vol_o(L)=\prod_{k\in\nset d}o_k$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_residueBox, residue_mem_residueBox, boxVolume_generatorOrder (B0065/Upper/Neighborhood.lean), boxVolume_of_pos (B0065/Finite/Stability.lean)
+
+\begin{proof}
+(a) $\bx_o(L)$ is the product of the sets $\{-L,\dots,L\}$, of $2L+1$ elements, for the $k$ with
+$o_k=0$ and $\{0,\dots,o_k-1\}$, of $o_k$ elements, for the $k$ with $o_k\ge1$. (b) If $o_k=0$, then
+$\res_o(w)_k=w_k\bmod0=w_k$ and $\abs{w_k}\le L$; if $o_k\ge1$, then $0\le w_k\bmod o_k<o_k$.
+(c) Split the product over $\nset{m+l}$ into the indices $i\in\nset m$, whose factors are $2L+1$, and
+the indices $m+\nu$, whose factors are $q_\nu$ as $q_\nu\ne0$. (d) Every factor is $o_k$, as $o_k\ne0$.
+\end{proof}
+
+The following proposition is the counterpart of \cref{prop:balls} in which the defective points take
+the place of the bad points and the residue box takes the place of the box $\bx(l)$.
+
+\begin{proposition}\label{prop:balls-torsion}
+Let $X$ be a finite set, $d\in\N$, $o\in\N^d$, $s\in\Sym(X)^d$ and $L\in\N$. Then
+\[
+\Bigl\lvert\,\bigcup_{\beta\in\Bad_o(s)}\ball(\beta,L)\Bigr\rvert\le\card{\Bad_o(s)}\cdot\vol_o(L).
+\]
+Let further $m,l\in\N$, $q\in\N^l$ with $q_\nu\ge1$ for every $\nu\in\nset l$, and
+$s\in\Sym(X)^{m+l}$. Then
+\[
+\Bigl\lvert\,\bigcup_{\beta\in\Bad(s)}\ball(\beta,L)\Bigr\rvert\le\card{\Bad_{\ordv mq}(s)}\cdot
+\Bigl(\prod_{\nu\in\nset l}q_\nu\Bigr)\cdot(2L+1)^m.
+\]
+\end{proposition}
+% Lean: card_reach_defectSet_le, card_reach_defect_le_defectSet (B0065/Upper/Neighborhood.lean)
+
+In the second bound the union runs over the bad points of $s$ only, while the factor counts the
+defective points for the order vector of $m$ and $q$.
+
+\begin{proof}
+We show that the first union lies in the image of $\Bad_o(s)\times\bx_o(L)$ under the map
+$(\beta,v)\mapsto\wrd{\canon(v)}^{-1}(\beta)$; by \cref{lem:residue-box}(a) this image has at most
+$\card{\Bad_o(s)}\cdot\vol_o(L)$ elements. Let $y\in\ball(\beta_0,L)$ with $\beta_0\in\Bad_o(s)$, so that
+$\Near(y,\beta_0,L)$ by \cref{lem:near}(f),(e). Let $t$ be the least natural number such that
+$\Near(y,\beta,t)$ for some $\beta\in\Bad_o(s)$, and fix such a $\beta$; then $t\le L$. We find
+$v\in\bx_o(L)$ with $\beta=\chart y(v)$.
+
+If $t=0$, then $\beta$ is the image of $y$ under the empty word, so $\beta=y=\chart y(0)$
+(\cref{lem:words}(e)), and $v=0$ lies in $\bx_o(L)$ by \cref{lem:residue-box}(b) for $w=0$ and
+$\res_o(0)=0$ (\cref{lem:ordered-charts}(j)).
+
+Let $t>0$. Then $\Clean(y,t-1)$: if $\wrd\omega(y)$ were bad for a word $\omega$ of length at most
+$t-1$, then $\wrd\omega(y)\in\Bad_o(s)$ by \cref{lem:relators}(a) and $\Near(y,\wrd\omega(y),t-1)$,
+against the minimality of $t$. As $\Near(y,\beta,(t-1)+1)$, \cref{lem:near}(g) gives $w\in\Z^d$ with
+$\lone w\le t$ and $\beta=\chart y(w)$. Put $v=\res_o(w)$. Since $\abs{w_k}\le\lone w\le t\le L$ for
+every $k$ (\cref{lem:norms}(a)), $v\in\bx_o(L)$ by \cref{lem:residue-box}(b). We apply
+\cref{lem:ordered-charts}(f) to $w$ and $v$. For every $k$, $o_k$ divides $w_k-(w_k\bmod o_k)$. Let
+$k$ satisfy $w_k\ne v_k$; then $w_k\ne0$, since $0\bmod o_k=0$, so $\abs{w_k}\ge1$, and every $z$ with
+$\Near(y,z,\lone w-\abs{w_k})$ satisfies $\Near(y,z,t-1)$ by \cref{lem:near}(c). If
+$s_k^{o_k}(z)\ne z$, then $z\in\TorS_o(s)\subseteq\Bad_o(s)$ (\cref{lem:relators}(a)), against the
+minimality of $t$; so $s_k^{o_k}(z)=z$. Hence $\beta=\chart y(w)=\chart y(v)$.
+
+In both cases $\beta=\chart y(v)=\wrd{\canon(v)}(y)$, so $y=\wrd{\canon(v)}^{-1}(\beta)$
+(\cref{lem:words}(a)), which proves the first bound.
+
+For the second bound, $\Bad(s)\subseteq\Bad_{\ordv mq}(s)$ (\cref{lem:relators}(a)), so the union over
+$\Bad(s)$ is contained in the union over $\Bad_{\ordv mq}(s)$. The first bound for $o=\ordv mq$ and
+\cref{lem:residue-box}(c) give the factor $\card{\Bad_{\ordv mq}(s)}\cdot(2L+1)^m\prod_\nu q_\nu$.
+\end{proof}
+
+\subsection{The cover under a bound on balls}\label{sec:abelian-cover}
+
+In this subsection $d\ge1$, $X$ is a finite linearly ordered set with $n=\card X$,
+$s\in\Sym(X)^d$, and $\scl$, $\cent$, $\covS$, $\centres$, $\costC$ and $\uncov$ are the objects of
+\cref{sec:cover} for $s$, with the constants $\csum$, $\cvol$ and $\caB$ of \cref{def:constants} at
+dimension $d$. For $m,B,Q\in\N$ we consider the condition
+\begin{equation*}
+\Bigl\lvert\,\bigcup_{\beta\in\Bad(s)}\ball(\beta,L)\Bigr\rvert\le B\,Q\,(2L+1)^m\qquad
+\text{for every }L\in\N.\tag{BB}
+\end{equation*}
+Here $m$ need not equal $d$. The three statements below are the counterparts of \cref{lem:charge}, \cref{lem:total}(c)
+and \cref{thm:upper-ordered}, with (BB) as hypothesis in place of \cref{prop:balls} and with the exponent
+$m$ in place of $d$; their proofs follow the proofs of those statements.
+
+\begin{definition}\label{def:rank-constants}
+For $d,m,Q\in\N$, with $\csum$, $\cvol$ and $\caB$ of \cref{def:constants} at dimension $d$, let
+\[
+\cR dmQ=\csum\,\cvol\,\bigl(1+(4\caB+3)^m\,Q\bigr)+d\,(2\caB+1)^m\,Q.
+\]
+For $m,l\in\N$ and $q\in\N^l$, let $S=\sum_{\nu\in\nset l}q_\nu$, $Q=\prod_{\nu\in\nset l}q_\nu$ and
+\[
+\cA mlq=2^m\Bigl(\bigl(1+(m+l)S\bigr)^m\cdot4\bigl(2\cR{m+l}mQ\bigr)^m+(m+l)^m\bigl((m+l)^2+l\bigr)^{m\tm1}\Bigr).
+\]
+\end{definition}
+% Lean: rankBound (B0065/Upper/Cover.lean), rankConst (B0065/Upper/Rank.lean)
+
+\begin{lemma}\label{lem:charge-bb}
+Let $d\ge1$, $X$ a finite linearly ordered set, $s\in\Sym(X)^d$ and $m,B,Q,K\in\N$, and suppose that
+(BB) holds.
+\begin{enumerate}[label=(\alph*)]
+\item If $i\in\N$, $i+1\le K$ and $r=\scl(K,i+1)$, then
+  \[
+  \Bigl\lvert\,\bigcup_{x\in\cent(K,i+1)}\ball(x,\fl{r/3})\Bigr\rvert\le B\,Q\,\bigl((4\caB+3)^m\,r^m\bigr).
+  \]
+\item $\card{\uncov(K)}\le B\,Q\,(2\caB+1)^m$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_balls_le_of_ball_bound, card_uncovered_le_of_ball_bound (B0065/Upper/Cover.lean)
+
+\begin{proof}
+(a) We have $r\ge1$ (\cref{lem:selection}(b)). Let $x\in\cent(K,i+1)$ and $p\in\ball(x,\fl{r/3})$. As
+$\Clean(x,\caB\cdot2r)$ fails (\cref{lem:selection}(g)), \cref{lem:overlap}(a) gives a bad point $\beta$
+with $\Near(x,\beta,2\caB r)$. Then $\Near(\beta,x,2\caB r)$ and $\Near(x,p,\fl{r/3})$, so
+$\Near(\beta,p,2\caB r+\fl{r/3})$, and as $\fl{r/3}\le r$, $\Near(\beta,p,(2\caB+1)r)$
+(\cref{lem:near}(e),(f),(d),(c)). Hence the union lies in
+$\bigcup_{\beta\in\Bad(s)}\ball(\beta,(2\caB+1)r)$ (\cref{lem:near}(f)), which has at most
+$BQ\,(2(2\caB+1)r+1)^m$ points by (BB) with $L=(2\caB+1)r$. As $r\ge1$,
+$2(2\caB+1)r+1\le(4\caB+3)r$, and $((4\caB+3)r)^m=(4\caB+3)^mr^m$.
+
+(b) Let $p\in\uncov(K)$, that is, $p\notin\covS(K,K+1)$. Then $\Clean(p,\caB\scl(K,K))$ fails by
+\cref{lem:selection}(f), and $\scl(K,K)=1$. So \cref{lem:overlap}(a) gives a bad point $\beta$ with
+$\Near(p,\beta,\caB)$, and $p\in\ball(\beta,\caB)$ by \cref{lem:near}(e),(f). Now (BB) with $L=\caB$
+applies.
+\end{proof}
+
+\begin{lemma}\label{lem:total-bb}
+Let $d\ge1$, $X$ a finite linearly ordered set with $n=\card X$, $s\in\Sym(X)^d$ and $m,B,Q,K\in\N$
+with $m\ge2$ and $2^{Km}B\le n$, and suppose that (BB) holds. Then
+\[
+2^K\Bigl(\sum_{c\in\centres(K)}\costC(K,c)+d\,\card{\uncov(K)}\Bigr)\le\cR dmQ\,n.
+\]
+\end{lemma}
+% Lean: total_le_of_ball_bound (B0065/Upper/Cover.lean)
+
+\begin{proof}
+Put $C=\csum\cvol$. We first bound $2^K\sum_{x\in\cent(K,j)}\costC(K,(j,x))$ for $j\le K$. For $j=0$,
+$\scl(K,0)=2^K$, and \cref{lem:cost-volume}(c) bounds this number by $C$ times the size of a subset of
+$X$, hence by $Cn$. For $j=i+1\le K$, \cref{lem:cost-volume}(c) and \cref{lem:charge-bb}(a) give, with
+$r=\scl(K,j)$ and $m\ge1$,
+\[
+r\sum_{x\in\cent(K,j)}\costC(K,(j,x))\le C\,BQ\,(4\caB+3)^m\,r^m
+=r\cdot C\,B\,Q\,(4\caB+3)^m\,r^{m-1},
+\]
+and cancelling $r\ge1$ (\cref{lem:selection}(b)) bounds the sum by $CBQ(4\caB+3)^m\scl(K,j)^{m-1}$.
+By \cref{lem:assembly}(d) the sum over $\centres(K)$ is the sum of these level sums over $j\le K$, so
+\[
+2^K\sum_{c\in\centres(K)}\costC(K,c)\le C\,n+2^K\,C\,B\,Q\,(4\caB+3)^m\sum_{j=1}^K\scl(K,j)^{m-1}.
+\]
+By \cref{lem:total}(b) with $m$ in place of $d$, $\sum_{j=1}^K\scl(K,j)^{m-1}\le2^{K(m-1)}$, and
+$2^K2^{K(m-1)}=2^{Km}$, so the second term is at most $CQ(4\caB+3)^m\,2^{Km}B\le CQ(4\caB+3)^m\,n$. By
+\cref{lem:charge-bb}(b) and $2^K\le2^{Km}$, which holds as $m\ge1$,
+\[
+2^K\,d\,\card{\uncov(K)}\le2^{Km}\,d\,BQ\,(2\caB+1)^m\le d\,(2\caB+1)^m\,Q\,n.
+\]
+The sum of the three bounds is $Cn+CQ(4\caB+3)^mn+d(2\caB+1)^mQn=\cR dmQ\,n$.
+\end{proof}
+
+\begin{theorem}\label{thm:upper-bb}
+Let $d\ge1$, $X$ a finite linearly ordered set with $n=\card X$, $s\in\Sym(X)^d$ and $m,B,Q\in\N$ with
+$m\ge2$ and $1\le B\le n$, and suppose that (BB) holds. Then there is a pairwise commuting
+$\sigma\in\Sym(X)^d$ with
+\[
+\chg(s,\sigma)^m\le\bigl(2\cR dmQ\bigr)^m\,n^{m-1}\,B.
+\]
+\end{theorem}
+% Lean: exists_commuting_of_ball_bound (B0065/Upper/Cover.lean)
+
+\begin{proof}
+Let $K$ be the largest $k\in\{0,1,\dots,n\}$ with $2^{km}B\le n$; $k=0$ qualifies as $B\le n$. Then
+$n<2^{(K+1)m}B$: if $K+1\le n$, by the maximality of $K$; otherwise $n\le K<K+1<2^{K+1}\le
+2^{(K+1)m}\le2^{(K+1)m}B$, as $m\ge1$ and $B\ge1$. By \cref{lem:assembly}(c) there is a closure $t$ of
+$X$ with $\cost(s,t,X)\le\sum_{c\in\centres(K)}\costC(K,c)+d\card{\uncov(K)}$, and by
+\cref{lem:perm-closure} a pairwise commuting $\sigma\in\Sym(X)^d$ with $\sigma_j(z)=t_j(z)$ for all $j$
+and $z$. By \cref{lem:counts}(b) and \cref{def:closure}(b), $E=\chg(s,\sigma)=\cost(s,t,X)$, the
+conditions $s_j(z)\ne\sigma_j(z)$ and $t_j(z)\ne s_j(z)$ being the same. With $c=\cR dmQ$,
+\cref{lem:total-bb} gives $2^KE\le cn$. Hence, using $n<2^{(K+1)m}B=2^m(2^K)^mB$,
+\[
+(2^K)^mE^m\le c^mn^m=c^mn^{m-1}n\le c^mn^{m-1}\,2^m(2^K)^mB=(2^K)^m\,(2c)^m\,n^{m-1}B,
+\]
+and cancelling $(2^K)^m>0$ gives the claim.
+\end{proof}
+
+\subsection{Imposing the power relations}\label{sec:abelian-relations}
+
+\begin{definition}\label{def:restrict}
+Let $X$ be a finite set, $W\subseteq X$ and $f\in\Sym(X)$ with $f(p)\in W$ for every $p\in W$. The
+\emph{restriction} $\restr fW\in\Sym(X)$ is the permutation with $\restr fW(p)=f(p)$ for $p\in W$ and
+$\restr fW(p)=p$ for $p\notin W$; it is a permutation of $X$ because $f$ maps the finite set $W$
+injectively into itself, hence onto $W$.
+\end{definition}
+% Lean: restrictPerm (B0065/Upper/Torsion.lean)
+
+\begin{lemma}\label{lem:restrict}
+\begin{enumerate}[label=(\alph*)]
+\item Let $X$ be a set, $W\subseteq X$ finite and $f\in\Sym(X)$ with $f(p)\in W$ for every $p\in W$.
+  Then $f^j(p)\in W$ for every $p\in W$ and every $j\in\N$.
+\item Let $X$ be a set, $s,\sigma\in\Sym(X)$, $p\in X$ and $n\in\N$ with
+  $s\bigl(s^c(p)\bigr)=\sigma\bigl(s^c(p)\bigr)$ for every $c<n$. Then $\sigma^c(p)=s^c(p)$ for every
+  $c\le n$.
+\end{enumerate}
+Let now $X$ be a finite set, $W\subseteq X$ and $f\in\Sym(X)$ with $f(p)\in W$ for every $p\in W$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $\restr fW(p)=f(p)$ for $p\in W$, and $\restr fW(p)=p$ for $p\notin W$.
+\item For every $j\in\N$, $(\restr fW)^j(p)=f^j(p)$ for $p\in W$, and $(\restr fW)^j(p)=p$ for
+  $p\notin W$.
+\end{enumerate}
+\end{lemma}
+% Lean: pow_apply_mem, pow_apply_eq_of_agree, restrictPerm_apply_of_mem, restrictPerm_apply_of_notMem, restrictPerm_pow_apply_of_mem, restrictPerm_pow_apply_of_notMem (B0065/Upper/Torsion.lean)
+
+\begin{proof}
+(a) By induction on $j$: $f^0(p)=p\in W$, and $f^{j+1}(p)=f(f^j(p))\in W$. (b) By induction on
+$c\le n$: $\sigma^0(p)=p=s^0(p)$, and for $c<n$,
+$\sigma^{c+1}(p)=\sigma(\sigma^c(p))=\sigma(s^c(p))=s(s^c(p))=s^{c+1}(p)$. (c) is
+\cref{def:restrict}. (d) By induction on $j$ with (c), using (a) for $p\in W$:
+$(\restr fW)^{j+1}(p)=\restr fW(f^j(p))=f(f^j(p))$ as $f^j(p)\in W$, and for $p\notin W$ every
+power fixes $p$.
+\end{proof}
+
+\begin{proposition}\label{prop:impose}
+Let $X$ be a finite set, $d\in\N$, $o\in\N^d$ and $s,\sigma\in\Sym(X)^d$ with $\sigma$ pairwise
+commuting. Then there is a pairwise commuting $t\in\Sym(X)^d$ with $t_k^{o_k}=1$ for every
+$k\in\nset d$ and
+\[
+\chg(s,t)\le\Bigl(1+d\sum_{k\in\nset d}o_k\Bigr)\chg(s,\sigma)+d\,\tsm_o(s).
+\]
+\end{proposition}
+% Lean: exists_relations_of_commuting (B0065/Upper/Torsion.lean)
+
+\begin{proof}
+Let $W=\{p\in X : \sigma_k^{o_k}(p)=p\text{ for every }k\in\nset d\}$ and $S=X\setminus W$, the set of
+$p$ with $\sigma_k^{o_k}(p)\ne p$ for some $k$. The set $W$ is invariant under every $\sigma_k$: for
+$p\in W$ and $j\in\nset d$, $\sigma_j^{o_j}$ commutes with $\sigma_k$, as $\sigma_j$ does, so
+$\sigma_j^{o_j}(\sigma_k(p))=\sigma_k(\sigma_j^{o_j}(p))=\sigma_k(p)$. Put $t_k=\restr{\sigma_k}W$
+(\cref{def:restrict}).
+
+The tuple $t$ is pairwise commuting: for $p\in W$, as $\sigma_j(p),\sigma_i(p)\in W$,
+$t_it_j(p)=\sigma_i\sigma_j(p)=\sigma_j\sigma_i(p)=t_jt_i(p)$ by \cref{lem:restrict}(c), and for
+$p\notin W$ both sides are $p$. Further $t_k^{o_k}=1$: for $p\in W$,
+$t_k^{o_k}(p)=\sigma_k^{o_k}(p)=p$ by \cref{lem:restrict}(d), and for $p\notin W$, $t_k^{o_k}(p)=p$ by
+the same lemma.
+
+Let $\Dev_k=\{x\in X : s_k(x)\ne\sigma_k(x)\}$, so that $\chg(s,\sigma)=\sum_k\card{\Dev_k}$ by
+\cref{lem:counts}(b). If $s_k(p)\ne t_k(p)$, then $p\in\Dev_k$ if $p\in W$, as $t_k(p)=\sigma_k(p)$,
+and $p\in S$ otherwise; so by \cref{lem:counts}(b)
+\[
+\chg(s,t)\le\sum_{k\in\nset d}\bigl(\card{\Dev_k}+\card S\bigr)=\chg(s,\sigma)+d\,\card S.
+\]
+Let $p\in S$, say $\sigma_k^{o_k}(p)\ne p$. If $s_k^c(p)\in\Dev_k$ for some $c<o_k$, then $p$ lies in
+the image of $\Dev_k$ under $(s_k^c)^{-1}$. Otherwise $s_k(s_k^c(p))=\sigma_k(s_k^c(p))$ for every
+$c<o_k$, and \cref{lem:restrict}(b) gives $s_k^{o_k}(p)=\sigma_k^{o_k}(p)\ne p$, so $p$ lies in the set
+counted by the $k$-th summand of $\tsm_o(s)$. Hence
+\[
+\card S\le\tsm_o(s)+\sum_{k\in\nset d}o_k\card{\Dev_k}
+\le\tsm_o(s)+\Bigl(\sum_{j\in\nset d}o_j\Bigr)\chg(s,\sigma),
+\]
+since the image of $\Dev_k$ under a permutation has $\card{\Dev_k}$ elements and $o_k\le\sum_jo_j$.
+Combining the two bounds,
+$\chg(s,t)\le\chg(s,\sigma)+d\,\tsm_o(s)+d\bigl(\sum_ko_k\bigr)\chg(s,\sigma)$, which is the claim.
+\end{proof}
+
+For an index $k$ with $o_k=0$ the proposition imposes no relation on $t_k$.
+
+\subsection{Proof of the upper bound for rank at least two}\label{sec:abelian-upper}
+
+\begin{lemma}\label{lem:pow-bounds}
+Let $m,d,l,n,F,E,E_\sigma,B,T,R,S\in\N$ with $m\ge2$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $E_\sigma^m\le(2R)^m\,n^{m-1}B$,
+\item $B\le4F$,
+\item $E\le(1+dS)E_\sigma+dT$,
+\item $T\le F$,
+\item $F\le(d^2+l)\,n$.
+\end{enumerate}
+Then
+\[
+E^m\le2^m\Bigl((1+dS)^m\cdot4(2R)^m+d^m(d^2+l)^{m-1}\Bigr)\,n^{m-1}F.
+\]
+\end{lemma}
+% Lean: pow_le_of_bounds (B0065/Upper/Rank.lean)
+
+\begin{proof}
+By (i) and (ii), $E_\sigma^m\le4(2R)^mn^{m-1}F$, so
+$((1+dS)E_\sigma)^m\le(1+dS)^m\cdot4(2R)^m\,n^{m-1}F$. By (iv) and (v),
+$(dT)^m=d^mT^m\le d^mF^m=d^mF^{m-1}F\le d^m\bigl((d^2+l)n\bigr)^{m-1}F=d^m(d^2+l)^{m-1}n^{m-1}F$. For
+$a,b\in\N$, $(a+b)^m\le2^{m-1}(a^m+b^m)\le2^m(a^m+b^m)$, by the convexity of $x\mapsto x^m$ on
+$[0,\infty)$. With (iii),
+\[
+E^m\le\bigl((1+dS)E_\sigma+dT\bigr)^m\le2^m\bigl(((1+dS)E_\sigma)^m+(dT)^m\bigr),
+\]
+and the two bounds above give the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:abelian-upper}
+Let $m,l\in\N$ with $m\ge2$, $q\in\N^l$ with $q_\nu\ge1$ for every $\nu\in\nset l$, $n\in\N$ and
+$s\in\Sym(\nset n)^{m+l}$. Then there is $t\in\Sym(\nset n)^{m+l}$ with $\Rel_q(t)$ and
+\[
+\chg(s,t)^m\le\cA mlq\,n^{m-1}\,\frel q(s).
+\]
+\end{theorem}
+% Lean: stability_of_two_le, rankConst (B0065/Upper/Rank.lean)
+
+\begin{proof}
+Put $d=m+l$, so $d\ge1$, and $F=\frel q(s)$, $o=\ordv mq$, $Q=\prod_\nu q_\nu$, $S=\sum_\nu q_\nu$ and
+$R=\cR dmQ$. If $F=0$, take $t=s$: $\Rel_q(s)$ holds and $\chg(s,s)=0$ by \cref{lem:relators}(l),(f),
+and $0^m=0$ as $m\ge1$.
+
+Let $F\ge1$, and put $B=\card{\Bad_o(s)}$. Then $B\ge1$, since otherwise $\Bad_o(s)=\emptyset$ and $F=0$
+by \cref{lem:relators}(k); $B\le n$, as $\Bad_o(s)\subseteq\nset n$; and $B\le4F$ by
+\cref{lem:relators}(j). By the second bound of \cref{prop:balls-torsion}, (BB) holds for $s$ with these
+$m$, $B$ and $Q$. So \cref{thm:upper-bb}, for $X=\nset n$ with its natural order, gives a pairwise
+commuting $\sigma\in\Sym(\nset n)^d$ with $E_\sigma=\chg(s,\sigma)$ satisfying
+$E_\sigma^m\le(2R)^mn^{m-1}B$. \Cref{prop:impose} with the order vector $o$ gives a pairwise commuting
+$t$ with $t_k^{o_k}=1$ for every $k$, hence $t_{m+\nu}^{q_\nu}=t_{m+\nu}^{o_{m+\nu}}=1$ for every
+$\nu$ (\cref{def:order-vector}), so that $\Rel_q(t)$ holds, and with
+\[
+E=\chg(s,t)\le(1+dS)E_\sigma+d\,\tor_q(s)
+\]
+by \cref{lem:relators}(g),(h). Put $T=\tor_q(s)$; then $T\le F=\dfct(s)+\tor_q(s)$, and
+$F\le(d^2+l)n$ by \cref{lem:relators}(i). \Cref{lem:pow-bounds} gives $E^m\le\cA mlq\,n^{m-1}F$,
+by \cref{def:rank-constants}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:abelian}(a)]
+Let $m,l\in\N$ with $m\ge2$ and $q\in\N^l$ with $q_\nu\ge1$ for every $\nu$, and take $C=\cA mlq$. For
+every $n\in\N$ and every $s\in\Sym(\nset n)^{m+l}$, \cref{thm:abelian-upper} gives
+$t\in\Sym(\nset n)^{m+l}$ with $\Rel_q(t)$ and $\chg(s,t)^m\le C\,n^{m-1}\frel q(s)$.
+\end{proof}
+
+\subsection{Finite abelian groups}\label{sec:abelian-finite}
+
+When every entry of $o$ is positive, the residue box $\bx_o(L)$ does not depend on $L$, and the tuple
+is restricted to the union of the charts, on residue boxes, of the points that are far from all
+defective points.
+
+\begin{definition}\label{def:far}
+Let $X$ be a finite set, $d\in\N$, $o\in\N^d$ and $s\in\Sym(X)^d$.
+\begin{enumerate}[label=(\alph*)]
+\item The set of \emph{far} points is the set $\Far_o(s)$ of $p\in X$ such that
+  $\Near(p,\beta,\sum_{k\in\nset d}o_k)$ fails for every $\beta\in\Bad_o(s)$.
+\item The \emph{hull} is $\Hull_o(s)=\{\chart p(\res_o(c)) : p\in\Far_o(s),\ c\in\Z^d\}$.
+\end{enumerate}
+\end{definition}
+% Lean: defectDistantSet, defectDistantOrbitSet (B0065/Finite/Stability.lean)
+
+\begin{lemma}\label{lem:far}
+Let $X$ be a finite set, $d\in\N$, $o\in\N^d$, $s\in\Sym(X)^d$, $c\in\Z^d$ and $j,k\in\nset d$.
+\begin{enumerate}[label=(\alph*)]
+\item $\res_o(c+o_ke_k)=\res_o(c)$.
+\item $o_j$ divides $\bigl(\res_o(c)+e_k\bigr)_j-\res_o(c+e_k)_j$.
+\item If $p\in\Far_o(s)$, $z\in X$ and $\Near(p,z,\sum_io_i)$, then $s_j^{o_j}(z)=z$.
+\item If $p\in\Far_o(s)$, then $\Clean(p,\sum_io_i)$.
+\item If $o_i\ge1$ for every $i\in\nset d$ and $p\in\Far_o(s)$, then
+  $s_k\bigl(\chart p(\res_o(c))\bigr)=\chart p\bigl(\res_o(c+e_k)\bigr)$.
+\item If $p\in\Far_o(s)$, then $\chart p(\res_o(c))\in\Hull_o(s)$; and $\Far_o(s)\subseteq\Hull_o(s)$.
+\item If $o_i\ge1$ for every $i\in\nset d$, then $s_k(z)\in\Hull_o(s)$ for every $z\in\Hull_o(s)$.
+\end{enumerate}
+\end{lemma}
+% Lean: residue_add_pow, residue_add_single_dvd, mem_defectDistantSet, mem_defectDistantOrbitSet, fixed_of_mem_defectDistantSet, defectFree_of_mem_defectDistantSet, apply_orbitMap_residue, orbitMap_mem_defectDistantOrbitSet, defectDistantSet_subset_defectDistantOrbitSet, defectDistantOrbitSet_invariant (B0065/Finite/Stability.lean)
+
+\begin{proof}
+(a) The coordinates $i\ne k$ are unchanged, and $(c_k+o_k)\bmod o_k=c_k\bmod o_k$, also for $o_k=0$.
+(b) $o_j$ divides $c_j-(c_j\bmod o_j)$ and $(c+e_k)_j-((c+e_k)_j\bmod o_j)$, hence their
+difference, which is $\res_o(c+e_k)_j-(\res_o(c)+e_k)_j$, and so the negative of this difference.
+
+(c) Otherwise $z\in\TorS_o(s)\subseteq\Bad_o(s)$ (\cref{lem:relators}(a)) and $\Near(p,z,\sum_io_i)$,
+against $p\in\Far_o(s)$. (d) If $\wrd\omega(p)$ were bad for a word $\omega$ of length at most
+$\sum_io_i$, then $\wrd\omega(p)\in\Bad(s)\subseteq\Bad_o(s)$ and $\Near(p,\wrd\omega(p),\sum_io_i)$,
+against $p\in\Far_o(s)$.
+
+(e) As $k\in\nset d$, $d\ge1$, and $\lone{\res_o(c)}+1\le\lone{\res_o(c)}+d\le\sum_io_i$ by
+\cref{lem:ordered-charts}(g). By (d) and \cref{lem:words}(i), $\Clean(p,\lone{\res_o(c)})$, so
+\cref{prop:abelian}(b) with the letter $(k,+)$ gives
+$s_k(\chart p(\res_o(c)))=\chart p(\res_o(c)+e_k)$. Put $w=\res_o(c)+e_k$ and $v=\res_o(c+e_k)$. For
+every $i$, $o_i\mid w_i-v_i$ by (b), and $\lone w\le\lone{\res_o(c)}+1\le\sum_io_i$ by
+\cref{lem:norms}(b),(c). So every $z$ with $\Near(p,z,\lone w-\abs{w_i})$ satisfies
+$\Near(p,z,\sum_io_i)$ (\cref{lem:near}(c)) and is fixed by $s_i^{o_i}$ by (c), and
+\cref{lem:ordered-charts}(f) gives $\chart p(w)=\chart p(v)$.
+
+(f) The first claim is \cref{def:far}(b). For the second take $c=0$: $\chart p(\res_o(0))=\chart p(0)=p$
+by \cref{lem:ordered-charts}(j) and \cref{lem:words}(e).
+
+(g) Write $z=\chart p(\res_o(c))$ with $p\in\Far_o(s)$ and $c\in\Z^d$. By (e),
+$s_k(z)=\chart p(\res_o(c+e_k))$, which lies in $\Hull_o(s)$ by (f).
+\end{proof}
+
+\begin{proposition}\label{prop:finite}
+Let $X$ be a finite set, $d\in\N$, $o\in\N^d$ with $o_k\ge1$ for every $k\in\nset d$, and
+$s\in\Sym(X)^d$. Then there is a pairwise commuting $t\in\Sym(X)^d$ with $t_k^{o_k}=1$ for every
+$k\in\nset d$ and
+\[
+\chg(s,t)\le d\,\Bigl(\prod_{k\in\nset d}o_k\Bigr)\,\card{\Bad_o(s)}.
+\]
+\end{proposition}
+% Lean: exists_relations_of_finite (B0065/Finite/Stability.lean)
+
+\begin{proof}
+Put $W=\Hull_o(s)$; by \cref{lem:far}(g), $s_k(W)\subseteq W$ for every $k$, and we put
+$t_k=\restr{s_k}W$. For $p\in\Far_o(s)$ and $c\in\Z^d$, the point $\chart p(\res_o(c))$ lies in $W$
+(\cref{lem:far}(f)), so \cref{lem:restrict}(c) and \cref{lem:far}(e) give
+\[
+t_k\bigl(\chart p(\res_o(c))\bigr)=s_k\bigl(\chart p(\res_o(c))\bigr)=\chart p\bigl(\res_o(c+e_k)\bigr),
+\]
+and by induction on $n\in\N$, $t_k^n(\chart p(\res_o(c)))=\chart p(\res_o(c+ne_k))$.
+
+Let $z\in X$. If $z\in W$, write $z=\chart p(\res_o(c))$ with $p\in\Far_o(s)$. Then $t_it_j(z)$ and
+$t_jt_i(z)$ both equal $\chart p(\res_o(c+e_i+e_j))$, and $t_k^{o_k}(z)=\chart p(\res_o(c+o_ke_k))=z$
+by \cref{lem:far}(a). If $z\notin W$, then $t_i(z)=t_j(z)=z$ and $t_k^{o_k}(z)=z$ by
+\cref{lem:restrict}(c),(d). So $t$ is pairwise commuting and $t_k^{o_k}=1$ for every $k$.
+
+Let $k\in\nset d$ and $z\in X$ with $s_k(z)\ne t_k(z)$. Then $z\notin W$, as $t_k(z)=s_k(z)$ on $W$, so
+$z\notin\Far_o(s)$ by \cref{lem:far}(f): there is $\beta\in\Bad_o(s)$ with $\Near(z,\beta,\sum_io_i)$,
+and $z\in\ball(\beta,\sum_io_i)$ by \cref{lem:near}(e),(f). By \cref{prop:balls-torsion} and
+\cref{lem:residue-box}(d), the union of these balls over $\beta\in\Bad_o(s)$ has at most
+$\card{\Bad_o(s)}\,\vol_o(\sum_io_i)=\card{\Bad_o(s)}\prod_io_i$ points. Summing over the $d$ indices
+$k$ (\cref{lem:counts}(b)) gives the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:rank-zero}
+Let $l\in\N$, $q\in\N^l$ with $q_\nu\ge1$ for every $\nu\in\nset l$, $X$ a finite set and
+$s\in\Sym(X)^{0+l}$. Then there is $t\in\Sym(X)^{0+l}$ with $\Rel_q(t)$ and
+\[
+\chg(s,t)\le4\,l\,\Bigl(\prod_{\nu\in\nset l}q_\nu\Bigr)\,\frel q(s).
+\]
+\end{corollary}
+% Lean: stability_rank_zero (B0065/Finite/Stability.lean)
+
+\begin{proof}
+Let $o=\ordv0q$. Every index of $\nset{0+l}$ is of the form $0+\nu$, so $o_k\ge1$ for every $k$, and
+$\prod_ko_k=\prod_\nu q_\nu$ (\cref{def:order-vector}). \Cref{prop:finite} gives a pairwise commuting
+$t$ with $t_{0+\nu}^{q_\nu}=1$ for every $\nu$, so $\Rel_q(t)$, and with
+$\chg(s,t)\le(0+l)\bigl(\prod_\nu q_\nu\bigr)\card{\Bad_o(s)}$. By \cref{lem:relators}(j),
+$\card{\Bad_o(s)}\le4\frel q(s)$.
+\end{proof}
+
+\subsection{Rank one}\label{sec:abelian-rankone}
+
+For $m=1$ the torsion generators are first replaced, by \cref{prop:finite}, by pairwise commuting
+permutations that satisfy the power relations, and the free generator is then changed to commute
+with them.
+
+\begin{definition}\label{def:avoid}
+Let $X$ be a finite set, $l\in\N$, $u\in\Sym(X)^l$, $B\subseteq X$ and $x\in X$. The orbit of $x$
+\emph{avoids} $B$, written $\Av(u,B,x)$, if $\chart x^u(c)\notin B$ for every $c\in\Z^l$.
+\end{definition}
+% Lean: OrbitAvoids (B0065/Finite/Extension.lean)
+
+\begin{proposition}\label{prop:extension}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $X$ be a set, $l\in\N$ and $u\in\Sym(X)^l$ with $u_\nu u_\mu=u_\mu u_\nu$ for all
+  $\nu,\mu\in\nset l$. Then $\chart{\chart x^u(c)}^u(-c)=x$ for every $x\in X$ and every $c\in\Z^l$.
+\item Let $X$ be a finite set, $l\in\N$, $u\in\Sym(X)^l$ pairwise commuting, $q\in\N^l$ with
+  $u_\nu^{q_\nu}=1$ and $q_\nu\ge1$ for every $\nu\in\nset l$, and $a\in\Sym(X)$. Then there is
+  $a'\in\Sym(X)$ with $a'u_\nu=u_\nu a'$ for every $\nu\in\nset l$ and
+  \[
+  \card{\{x\in X : a(x)\ne a'(x)\}}\le\Bigl(\prod_{\nu\in\nset l}q_\nu\Bigr)\cdot
+  \card{\{x\in X : a(u_\nu(x))\ne u_\nu(a(x))\text{ for some }\nu\in\nset l\}}.
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: orbitMap_orbitMap_neg, exists_commuting_extension (B0065/Finite/Extension.lean)
+
+In the proof, $a'$ is constructed to agree with $a$ at every point whose orbit under $u$ avoids the set
+$B$ of the points at which $a$ fails to commute with some $u_\nu$.
+
+\begin{proof}
+(a) By \cref{lem:ordered-charts}(h), $\chart{\chart x^u(c)}^u(-c)=\chart x^u(c-c)=\chart x^u(0)$, which
+is $x$ by \cref{lem:words}(e).
+
+(b) Charts are those of $u$. Let $B=\{x\in X : a(u_\nu(x))\ne u_\nu(a(x))\text{ for some }\nu\}$, and
+let $G$ be the set of $x\in X$ with $\Av(u,B,x)$. We write $a^{-i}=(a^{-1})^i$ for $i\in\N$.
+
+Step 1. $\card{X\setminus G}\le\card B\prod_\nu q_\nu$. Let $x\notin G$, so that $g=\chart x(c)\in B$ for
+some $c\in\Z^l$. By (a), $x=\chart g(-c)$, and as $q_\nu$ divides $-c_\nu-\res_q(-c)_\nu$ for every
+$\nu$, \cref{lem:ordered-charts}(i) gives $x=\chart g(\res_q(-c))$, where $\res_q(-c)\in\bx_q(0)$ by
+\cref{lem:residue-box}(b), whose hypothesis is empty as all $q_\nu\ge1$. So $X\setminus G$ is contained
+in the union over $g\in B$ of the images $\chart g(\bx_q(0))$, each of at most
+$\card{\bx_q(0)}=\vol_q(0)=\prod_\nu q_\nu$ points (\cref{lem:residue-box}(a),(d)).
+
+Step 2. For $x\in X$ and $c\in\Z^l$, $x\in G$ if and only if $\chart x(c)\in G$; in particular
+$u_\nu(x)\in G$ if and only if $x\in G$. If $x\in G$, then
+$\chart{\chart x(c)}(c')=\chart x(c+c')\notin B$ for every $c'$ by \cref{lem:ordered-charts}(h), so
+$\chart x(c)\in G$. Conversely, if $\chart x(c)\in G$, then $\chart{\chart x(c)}(-c)\in G$ by what was
+just shown, and this point is $x$ by (a). The last claim follows with $c=e_\nu$, as
+$\chart x(e_\nu)=u_\nu(x)$ (\cref{lem:ordered-charts}(h)).
+
+Step 3. If $x\in G$, then $x=\chart x(0)\notin B$, so $a(u_\nu(x))=u_\nu(a(x))$ for every $\nu$. Hence,
+for $y\in X$ and $\nu\in\nset l$:
+\begin{enumerate}[label=(\roman*)]
+\item if $a^{-1}(y)\in G$, then $a^{-1}(u_\nu(y))=u_\nu(a^{-1}(y))$, by applying $a^{-1}$ to
+  $a(u_\nu(a^{-1}(y)))=u_\nu(y)$;
+\item $a^{-1}(u_\nu(y))\in G$ if and only if $a^{-1}(y)\in G$. If $a^{-1}(u_\nu(y))\in G$, let
+  $x=u_\nu^{-1}(a^{-1}(u_\nu(y)))$; then $x\in G$ by Step 2, as $u_\nu(x)\in G$, so
+  $u_\nu(a(x))=a(u_\nu(x))=u_\nu(y)$, hence $a(x)=y$ and $a^{-1}(y)=x\in G$. If $a^{-1}(y)\in G$, then
+  $a^{-1}(u_\nu(y))=u_\nu(a^{-1}(y))$ by (i), which lies in $G$ by Step 2.
+\end{enumerate}
+
+Step 4. Let $x\notin G$. As $X$ is finite, $a^{-1}$ has an order $h\ge1$, and $a^{-((h-1)+1)}(x)=x\notin G$;
+so there is a least $e(x)\in\N$ with $a^{-(e(x)+1)}(x)\notin G$, and $a^{-(i+1)}(x)\in G$ for every
+$i<e(x)$. For $x\in G$ put $e(x)=0$. Define $f\colon X\to X$ by $f(x)=a(x)$ for $x\in G$ and
+$f(x)=a^{-e(x)}(x)$ for $x\notin G$.
+
+Step 5. $f$ is injective. We first show: if $x,y\notin G$, $i,j\in\N$, $i<j\le e(y)$ and
+$a^{-i}(x)=a^{-j}(y)$, then a contradiction follows. Indeed $a^{-j}=a^{-i}a^{-((j-i-1)+1)}$, so
+$x=a^{-((j-i-1)+1)}(y)$ with $j-i-1<e(y)$, and $x\in G$ by Step 4. Now let $f(x)=f(y)$. If $x,y\in G$,
+then $a(x)=a(y)$ and $x=y$. If $x\in G$ and $y\notin G$, then $a(x)=a^{-e(y)}(y)$, so
+$x=a^{-(e(y)+1)}(y)\notin G$, a contradiction; the case $x\notin G$, $y\in G$ is symmetric. If
+$x,y\notin G$, then $a^{-e(x)}(x)=a^{-e(y)}(y)$: if $e(x)<e(y)$ or $e(y)<e(x)$, the statement just
+shown, with $i=e(x)$, $j=e(y)$ or with the roles of $x$ and $y$ exchanged, gives a contradiction, and if
+$e(x)=e(y)$, then $x=y$ as $a^{-e(x)}$ is injective. An injective map of the finite set $X$ to itself
+is a bijection; let $a'\in\Sym(X)$ be $f$.
+
+Step 6. $a'u_\nu=u_\nu a'$ for every $\nu$. Let $x\in X$. If $x\in G$, then $u_\nu(x)\in G$ by Step 2,
+and $a'(u_\nu(x))=a(u_\nu(x))=u_\nu(a(x))=u_\nu(a'(x))$ by Step 3. Let $x\notin G$; then
+$u_\nu(x)\notin G$ by Step 2. By induction on $i\le e(x)$, $a^{-i}(u_\nu(x))=u_\nu(a^{-i}(x))$: the
+step from $i$ to $i+1\le e(x)$ applies (i) to $y=a^{-i}(x)$, as $a^{-1}(y)=a^{-(i+1)}(x)\in G$ by Step 4.
+Hence, for $i\le e(x)$, $a^{-(i+1)}(u_\nu(x))=a^{-1}(u_\nu(a^{-i}(x)))$, and by (ii) this point lies
+in $G$ if and only if $a^{-(i+1)}(x)\in G$. It follows that $e(u_\nu(x))=e(x)$: if
+$e(u_\nu(x))<e(x)$, then $a^{-(e(u_\nu(x))+1)}(x)\in G$, hence $a^{-(e(u_\nu(x))+1)}(u_\nu(x))\in G$,
+against the definition of $e(u_\nu(x))$; if $e(x)<e(u_\nu(x))$, then
+$a^{-(e(x)+1)}(u_\nu(x))\in G$, hence $a^{-(e(x)+1)}(x)\in G$, against the definition of $e(x)$.
+Therefore $a'(u_\nu(x))=a^{-e(x)}(u_\nu(x))=u_\nu(a^{-e(x)}(x))=u_\nu(a'(x))$.
+
+Step 7. If $a(x)\ne a'(x)$, then $x\notin G$, since $a'(x)=a(x)$ for $x\in G$. Step 1 gives the bound.
+\end{proof}
+
+\begin{lemma}\label{lem:rank-one-counts}
+Let $X$ be a finite set, $l\in\N$ and $s\in\Sym(X)^{1+l}$, and put $u=(s_{1+\nu})_{\nu\in\nset l}$.
+\begin{enumerate}[label=(\alph*)]
+\item $\dfct(u)\le\dfct(s)$.
+\item $\sum_{\nu\in\nset l}\card{\{x\in X : s_0(s_{1+\nu}(x))\ne s_{1+\nu}(s_0(x))\}}\le\dfct(s)$.
+\item For every $q\in\N^l$, $\tsm_q(u)=\tor_q(s)$.
+\end{enumerate}
+\end{lemma}
+% Lean: defectCount_natAdd_le, sum_commutator_le, torsionSum_natAdd (B0065/Upper/RankOne.lean)
+
+\begin{proof}
+By \cref{lem:counts}(a), $\dfct(s)$ is the sum of the numbers $c_{ij}$ over $i,j\in\nset{1+l}$. Split
+both indices into $0$ and the indices $1+\nu$. (a) The terms with $i=1+\nu$ and $j=1+\nu'$ are the
+terms of $\dfct(u)$ in \cref{lem:counts}(a), as $1+\nu<1+\nu'$ if and only if $\nu<\nu'$; the other
+terms are nonnegative. (b) The terms with $i=0$ and $j=1+\nu$, where $0<1+\nu$, are the summands of (b).
+(c) By \cref{lem:counts}(d), $\tor_q(s)$ is the sum over $\nu$ of the numbers of $x$ with
+$s_{1+\nu}^{q_\nu}(x)\ne x$, which are the summands of $\tsm_q(u)$.
+\end{proof}
+
+\begin{theorem}\label{thm:rank-one}
+Let $X$ be a finite set, $l\in\N$, $q\in\N^l$ with $q_\nu\ge1$ for every $\nu\in\nset l$,
+$Q=\prod_{\nu\in\nset l}q_\nu$ and $s\in\Sym(X)^{1+l}$. Then there is $t\in\Sym(X)^{1+l}$ with
+$\Rel_q(t)$ and
+\[
+\chg(s,t)\le\bigl(Q(1+8lQ)+4lQ\bigr)\,\frel q(s).
+\]
+\end{theorem}
+% Lean: stability_rank_one (B0065/Upper/RankOne.lean)
+
+\begin{proof}
+Let $F=\frel q(s)$, $a=s_0$ and $u=(s_{1+\nu})_{\nu\in\nset l}$.
+
+By \cref{prop:finite} for $u$ and the order vector $q$ there is a pairwise commuting
+$u'\in\Sym(X)^l$ with $(u'_\nu)^{q_\nu}=1$ for every $\nu$ and $\chg(u,u')\le lQ\,\card{\Bad_q(u)}$. By
+\cref{lem:relators}(c) and \cref{lem:rank-one-counts}(a),(c),
+$\card{\Bad_q(u)}\le4\dfct(u)+\tsm_q(u)\le4\dfct(s)+\tor_q(s)\le4F$, so $\chg(u,u')\le4lQF$.
+
+By \cref{prop:extension}(b) for $u'$, $q$ and $a$ there is $a'\in\Sym(X)$ with $a'u'_\nu=u'_\nu a'$
+for every $\nu$ and $\card{\{x : a(x)\ne a'(x)\}}\le Q\card N$, where $N$ is the set of $x$ with
+$a(u'_\nu(x))\ne u'_\nu(a(x))$ for some $\nu$. Let $\Dev$ be the set of $z\in X$ with
+$u_\nu(z)\ne u'_\nu(z)$ for some $\nu$; it is the union over $\nu$ of the sets counted in
+$\chg(u,u')$ by \cref{lem:counts}(b), so $\card\Dev\le\chg(u,u')\le4lQF$. Let $\Ca$ be the set of $x$
+with $a(u_\nu(x))\ne u_\nu(a(x))$ for some $\nu$; by the same union bound and
+\cref{lem:rank-one-counts}(b), $\card\Ca\le\dfct(s)\le F$. If $x\notin\Dev$ and $a(x)\notin\Dev$, then
+$u'_\nu(x)=u_\nu(x)$ and $u'_\nu(a(x))=u_\nu(a(x))$ for every $\nu$, so $x\in N$ implies $x\in\Ca$.
+Hence $N\subseteq\Ca\cup\Dev\cup a^{-1}(\Dev)$, and $\card N\le F+2\cdot4lQF=(1+8lQ)F$.
+
+Let $t=(a',u'_0,\dots,u'_{l-1})\in\Sym(X)^{1+l}$. It is pairwise commuting: two indices $1+\nu$ and
+$1+\mu$ give $u'_\nu u'_\mu=u'_\mu u'_\nu$, the indices $0$ and $1+\nu$ give $a'u'_\nu=u'_\nu a'$,
+and $t_0t_0=t_0t_0$. Further $t_{1+\nu}^{q_\nu}=(u'_\nu)^{q_\nu}=1$, so $\Rel_q(t)$ holds. By
+\cref{lem:counts}(b), splitting off the index $0$,
+\[
+\chg(s,t)=\card{\{x : a(x)\ne a'(x)\}}+\chg(u,u')\le Q(1+8lQ)F+4lQF.
+\]
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:abelian}(b)]
+Let $m,l\in\N$ with $m\le1$ and $q\in\N^l$ with $q_\nu\ge1$ for every $\nu$, put $Q=\prod_\nu q_\nu$ and
+take $C=Q(1+8lQ)+4lQ$. Let $n\in\N$ and $s\in\Sym(\nset n)^{m+l}$. If $m=0$, \cref{cor:rank-zero} with
+$X=\nset n$ gives $t$ with $\Rel_q(t)$ and $\chg(s,t)\le4lQ\,\frel q(s)\le C\,\frel q(s)$. If $m=1$,
+\cref{thm:rank-one} with $X=\nset n$ gives $t$ with $\Rel_q(t)$ and $\chg(s,t)\le C\,\frel q(s)$.
+\end{proof}
+
+\subsection{The lower bound with power relations}\label{sec:abelian-lower}
+
+For $s\in\Sym(X)^m$ and $l\in\N$ we write $s\frown1^l=(s_0,\dots,s_{m-1},1,\dots,1)\in\Sym(X)^{m+l}$,
+whose last $l$ entries are the identity.
+
+\begin{lemma}\label{lem:append-one}
+Let $X$ be a finite set and $m,l\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $s\in\Sym(X)^m$ and every $q\in\N^l$, $\tor_q(s\frown1^l)=0$.
+\item For every $s\in\Sym(X)^m$, $\dfct(s\frown1^l)=\dfct(s)$.
+\item For all $s,t\in\Sym(X)^{m+l}$,
+  $\chg\bigl((s_i)_{i\in\nset m},(t_i)_{i\in\nset m}\bigr)\le\chg(s,t)$.
+\end{enumerate}
+\end{lemma}
+% Lean: castAdd_lt_castAdd_iff, torsionCount_append_one, defectCount_append_one, changeCount_castAdd_le (B0065/Lower/Abelian.lean)
+
+\begin{proof}
+(a) The entries $m+\nu$ of $s\frown1^l$ are the identity, and $1^{q_\nu}=1$ moves no point, so the
+set of pairs counted by $\tor_q(s\frown1^l)$ is empty. (b) By \cref{lem:counts}(a), split both sums
+over $\nset{m+l}$ into the indices in $\nset m$ and the indices $m+\nu$. In a term with an index
+$m+\nu$ one of the two permutations is the identity, which commutes with every permutation, so the
+term vanishes; for $i,j\in\nset m$ the condition $i<j$ is the same in $\nset m$ and in $\nset{m+l}$, so the
+remaining terms are those of $\dfct(s)$. (c) By \cref{lem:counts}(b), $\chg(s,t)$ is the sum over
+$\nset{m+l}$, and the left-hand side is the part of this sum over $\nset m$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:abelian}(c)]
+Let $m,l,k\in\N$ with $m\ge2$ and $k\ge2$, $q\in\N^l$ and $P=\{x\in(\Zm k)^m : x\ne0\}$. By
+\cref{thm:main}(b) with $d=m$ there is $\sigma\in\Sym(P)^m$ with $\sigma_i(x)=\skp_i(x)$ for all
+$i\in\nset m$ and $x\in P$, with $\dfct(\sigma)=3\binom m2$, and with $k^{m-1}\le8(m+1)\chg(\sigma,t')$
+for every pairwise commuting $t'\in\Sym(P)^m$. Put $s=\sigma\frown1^l$. Then $s_i=\sigma_i$, so
+$s_i(x)=\skp_i(x)$, for $i\in\nset m$, and $s_{m+\nu}=1$ for $\nu\in\nset l$. By
+\cref{lem:append-one}(a),(b),
+$\frel q(s)=\dfct(s)+\tor_q(s)=\dfct(\sigma)+0=3\binom m2$. Let $t\in\Sym(P)^{m+l}$ with $\Rel_q(t)$.
+Then $t$ is pairwise commuting, hence so is $t'=(t_i)_{i\in\nset m}$, and as
+$(s_i)_{i\in\nset m}=\sigma$, \cref{lem:append-one}(c) gives
+$k^{m-1}\le8(m+1)\chg(\sigma,t')\le8(m+1)\chg(s,t)$. Only the commutation of $t$ has been used.
+\end{proof}

@@ -12,7 +12,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
   - Formalisation: [papers/P0013/lean](papers/P0013/lean), which imports batch B0055 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0013/lean-linear](papers/P0013/lean-linear), which imports batch B0066
 - [P0012](papers/P0012) Almost commuting permutations are close to commuting permutations with the optimal exponent
   - Preprint: [doi:10.5281/zenodo.25535575](https://doi.org/10.5281/zenodo.25535575)
-  - Formalisation: [papers/P0012/lean](papers/P0012/lean), which imports batch B0041 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0012/lean](papers/P0012/lean), which imports batch B0041 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0012/lean-abelian](papers/P0012/lean-abelian), which imports batch B0065
 - [P0011](papers/P0011) Operator solutions of linear systems over odd moduli detect nontrivial words in finitely presented groups
   - Preprint: [doi:10.5281/zenodo.25534010](https://doi.org/10.5281/zenodo.25534010)
   - Formalisation: [papers/P0011/lean](papers/P0011/lean), which imports batch B0040 of [clareLab/math](https://github.com/clareLab/math)
