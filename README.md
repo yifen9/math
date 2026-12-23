@@ -8,6 +8,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
   - Preprint: [doi:10.5281/zenodo.25553826](https://doi.org/10.5281/zenodo.25553826)
   - Formalisation: [papers/P0014/lean](papers/P0014/lean), which imports batch B0047 of [clareLab/math](https://github.com/clareLab/math)
 - [P0013](papers/P0013) Symmetric multilinear forms of bounded partition rank and non-classical polynomials: polynomial bounds in every characteristic
+  - Preprint: [doi:10.5281/zenodo.25554741](https://doi.org/10.5281/zenodo.25554741)
   - Formalisation: [papers/P0013/lean](papers/P0013/lean), which imports batch B0055 of [clareLab/math](https://github.com/clareLab/math)
 - [P0012](papers/P0012) Almost commuting permutations are close to commuting permutations with the optimal exponent
   - Preprint: [doi:10.5281/zenodo.25535575](https://doi.org/10.5281/zenodo.25535575)
