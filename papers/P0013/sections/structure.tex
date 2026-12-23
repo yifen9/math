@@ -1,0 +1,622 @@
+% Contraction, the structure theorem and the proof of Theorem B
+This section completes the proof of \cref{thm:polynomial}. In \cref{sec:contraction} we show that
+putting the same vector into $p$ slots of a symmetric multilinear form of order $r+p$ over $\F_p$
+gives a multilinear form of order $r+1$, and that this operation preserves bounded relative
+partition rank up to polynomial losses (\cref{prop:contraction}). In
+\cref{sec:structure-theorem} we combine this with the classical case (\cref{prop:classical}) to
+show, by induction on the degree, that a non-classical polynomial whose top iterated difference has
+bounded relative partition rank is, on the common kernel of few linear forms, a polynomial of lower
+degree plus an integer combination of few binomial terms (\cref{thm:structure}). In
+\cref{sec:lower-degree} we deduce from such a representation that the polynomial is a function of
+few polynomials of lower degree (\cref{prop:function-of-structure}), and \cref{sec:proof-B}
+assembles the proof of \cref{thm:polynomial}.
+
+\subsection{Contraction}\label{sec:contraction}
+
+In \cref{lem:contraction-forms}, $p$ is a prime, $V$ is an $\F_p$-vector space and $d\in\N$.
+
+\begin{lemma}\label{lem:contraction-forms}
+Let $B,A\subseteq\nset d$ with $A\subseteq B$, let $F\colon V^d\to\F_p$ be multilinear on $B$, and let
+$a,b\in V$ and $y\in V^d$.
+\begin{enumerate}[label=(\alph*)]
+\item $F(\pw_A(a+b,y))=\sum_{S\subseteq A}F\bigl(\pw_S(a,\pw_A(b,y))\bigr)$.
+\item For every $c\in\F_p$, $F(\pw_A(ca,y))=c^{\card A}F(\pw_A(a,y))$.
+\item If $F$ is moreover symmetric on $B$ and $\card A=p$, then
+$F(\pw_A(a+b,y))=F(\pw_A(a,y))+F(\pw_A(b,y))$.
+\item Let $d'\in\N$, assume that $F$ is moreover symmetric on $B$ and that $A=\emptyset$ or
+$\card A=p$, and let $\kappa\colon\nset d\to\nset{d'}$ be a map with $\kappa(j)=\kappa(j')$ for all
+$j,j'\in A$ and such that $j=j'$ whenever $j,j'\in B$, $\kappa(j)=\kappa(j')$ and $j\notin A$. Then
+the function $h'\mapsto F(h'\circ\kappa)$ on $V^{d'}$ is multilinear on $\kappa(B)$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsMultilinearOn.piecewise_add, IsMultilinearOn.piecewise_smul, diagonal_add, isMultilinearOn_comp (B0055/Contraction.lean)
+
+\begin{proof}
+We use two identities of tuples, valid for $j\notin A$, $v,w\in V$ and $y\in V^d$:
+$\pw_{A\cup\{j\}}(v,y)=\upd{\pw_A(v,y)}{j}{v}$, and $\upd{\pw_A(v,y)}{j}{w}=\pw_A(v,\upd yjw)$.
+
+(a) By induction on $A$, for all $y$ simultaneously. For $A=\emptyset$ both sides equal $F(y)$. Let
+$j\notin A$ with $A\cup\{j\}\subseteq B$. By the two identities and additivity of $F$ in the
+coordinate $j\in B$,
+\[
+F(\pw_{A\cup\{j\}}(a+b,y))=F\bigl(\pw_A(a+b,\upd yja)\bigr)+F\bigl(\pw_A(a+b,\upd yjb)\bigr),
+\]
+and the induction hypothesis expands each summand as a sum over $S\subseteq A$. On the right-hand
+side of (a) for $A\cup\{j\}$ we split the subsets of $A\cup\{j\}$ into the sets $S\subseteq A$ and
+the sets $S\cup\{j\}$ with $S\subseteq A$. Since $\pw_{A\cup\{j\}}(b,y)=\pw_A(b,\upd yjb)$, the sets
+$S\subseteq A$ give $\sum_{S\subseteq A}F(\pw_S(a,\pw_A(b,\upd yjb)))$, the expansion of the second
+summand. For $S\subseteq A$ we have $j\notin S$, and the two identities give
+\[
+\pw_{S\cup\{j\}}\bigl(a,\pw_A(b,\upd yjb)\bigr)=\pw_S\bigl(a,\pw_A(b,\upd{\upd yjb}ja)\bigr)
+=\pw_S\bigl(a,\pw_A(b,\upd yja)\bigr),
+\]
+so the sets $S\cup\{j\}$ give the expansion of the first summand.
+
+(b) By induction on $A$, for all $y$. For $A=\emptyset$ both sides equal $F(y)$. For $j\notin A$ with
+$A\cup\{j\}\subseteq B$, the two identities, homogeneity of $F$ in the coordinate $j$ and the
+induction hypothesis give
+\[
+F(\pw_{A\cup\{j\}}(ca,y))=c\,F\bigl(\pw_A(ca,\upd yja)\bigr)=c\cdot c^{\card A}F\bigl(\pw_A(a,\upd yja)\bigr)
+=c^{\card A+1}F(\pw_{A\cup\{j\}}(a,y)).
+\]
+
+(c) By \cref{lem:fixed-points}(b), applied to $A$ and $p\ge2$, there is a permutation $c$ of $\nset d$
+with $c^p=1$, $c(i)=i$ for every $i\notin A$, and for all $i,j\in A$ some $m\in\N$ with $c^m(i)=j$.
+Then $c(i)\in A$ for $i\in A$ (otherwise $c(c(i))=c(i)$ and injectivity give $c(i)=i\in A$), and
+$i\in A$ if and only if $c^{-1}(i)\in A$. By (a), $F(\pw_A(a+b,y))=\sum_{S\subseteq A}G(S)$ with
+$G(S)=F(\pw_S(a,\pw_A(b,y)))$ for $S\subseteq\nset d$. Consider the map $S\mapsto c(S)$ on the subsets
+of $\nset d$. Its $p$-th iterate is $S\mapsto c^p(S)=S$ by \cref{lem:fixed-points}(d), and it maps the
+subsets of $A$ to subsets of $A$. For $S\subseteq A$ we have
+\[
+\pw_{c(S)}\bigl(a,\pw_A(b,y)\bigr)=\pw_S\bigl(a,\pw_A(b,y)\bigr)\circ c^{-1}:
+\]
+at a coordinate $k$ with $c^{-1}(k)\in S$ both sides equal $a$; otherwise the left-hand side is
+$\pw_A(b,y)_k$ and the right-hand side is $\pw_A(b,y)_{c^{-1}(k)}$, and these agree, since for $k\in A$
+also $c^{-1}(k)\in A$ and both equal $b$, while for $k\notin A$ we have $c^{-1}(k)=k$. The permutation
+$c^{-1}$ fixes every point outside $A$, hence every point outside $B$, so symmetry of $F$ on $B$ gives
+$G(c(S))=G(S)$. By \cref{lem:fixed-points}(a), applied to the ring $\F_p$ of characteristic $p$,
+\[
+\sum_{S\subseteq A}G(S)=\sum_{S\subseteq A,\ c(S)=S}G(S).
+\]
+The subsets $S\subseteq A$ with $c(S)=S$ are exactly $\emptyset$ and $A$. Indeed, both are fixed,
+since $c(A)\subseteq A$ and $\card{c(A)}=\card A$. Conversely, if $c(S)=S$ and $j\in S$, then for every
+$j'\in A$ there is $m$ with $c^m(j)=j'$, and $c^m(S)=S$ (the $m$-th iterate of a map fixes its fixed
+points, and equals $S\mapsto c^m(S)$ by \cref{lem:fixed-points}(d)), so $j'\in S$ and $S=A$. As
+$\card A=p>0$, the sets $\emptyset$ and $A$ are distinct, and the sum equals
+$G(\emptyset)+G(A)=F(\pw_A(b,y))+F(\pw_A(a,y))$, because $\pw_A(a,\pw_A(b,y))=\pw_A(a,y)$.
+
+(d) Let $h'\in V^{d'}$ and $i'\in\kappa(B)$. We claim that one of the following holds.
+\begin{enumerate}[label=(\roman*)]
+\item There is $j_0\in A$ with $\kappa(j_0)=i'$, $\card A=p$, and
+$F(\upd{h'}{i'}{v}\circ\kappa)=F(\pw_A(v,h'\circ\kappa))$ for every $v\in V$.
+\item There is $j\in B$ with $F(\upd{h'}{i'}{v}\circ\kappa)=F(\upd{(h'\circ\kappa)}{j}{v})$ for every
+$v\in V$.
+\end{enumerate}
+In both cases the two tuples compared have the same coordinates in $B$, and the equality follows from
+the first condition of multilinearity on $B$. Suppose first that $\kappa(j_0)=i'$ for some $j_0\in A$.
+Then $A\ne\emptyset$, so $\card A=p$. For $j\in B\cap A$ we have $\kappa(j)=\kappa(j_0)=i'$, and both
+tuples have the entry $v$ at $j$. For $j\in B\setminus A$ we have $\kappa(j)\ne i'$, since otherwise
+the hypothesis on $\kappa$ applied to $j,j_0\in B$ would give $j=j_0\in A$; both tuples have the entry
+$h'_{\kappa(j)}$ at $j$. This is (i). Suppose now that no $j_0\in A$ has $\kappa(j_0)=i'$, and write
+$i'=\kappa(j)$ with $j\in B$; then $j\notin A$. At $j$ both tuples have the entry $v$. For $j''\in B$
+with $j''\ne j$ we have $\kappa(j'')\ne\kappa(j)$, since otherwise the hypothesis on $\kappa$ applied to
+$j,j''$ would give $j=j''$; both tuples have the entry $h'_{\kappa(j'')}$ at $j''$. This is (ii).
+
+Now we verify the three conditions of multilinearity on $\kappa(B)$ for $h'\mapsto F(h'\circ\kappa)$. If
+$h',h''\in V^{d'}$ agree on $\kappa(B)$, then $h'\circ\kappa$ and $h''\circ\kappa$ agree on $B$, so
+$F(h'\circ\kappa)=F(h''\circ\kappa)$. Let $i'\in\kappa(B)$. In case (i), additivity in the coordinate
+$i'$ is (c) applied to the tuple $h'\circ\kappa$, and homogeneity is (b) together with
+$c^{\card A}=c^p=c$ for $c\in\F_p$ (Fermat's little theorem). In case (ii), additivity and homogeneity
+in the coordinate $i'$ are those of $F$ in the coordinate $j\in B$.
+\end{proof}
+
+The contraction index puts the first $p$ coordinates of a tuple of length $r+p$ together.
+
+\begin{definition}[contraction index]\label{def:contraction-index}
+Let $p,r\in\N$. The map $\kappa_{p,r}\colon\nset{r+p}\to\nset{r+1}$ is given by $\kappa_{p,r}(i)=0$ for
+$i<p$ and $\kappa_{p,r}(i)=i-p+1$ for $i\ge p$.
+\end{definition}
+% Lean: contractionIndex (B0055/Contraction.lean)
+
+\begin{lemma}\label{lem:contraction-index}
+Let $p,r\in\N$ and $\kappa=\kappa_{p,r}$.
+\begin{enumerate}[label=(\alph*)]
+\item For $i\in\nset{r+p}$, $\kappa(i)=0$ if and only if $i<p$.
+\item If $i,j\in\nset{r+p}$, $i\ge p$ and $\kappa(i)=\kappa(j)$, then $i=j$.
+\item If $p$ is prime, then $\kappa$ is surjective.
+\item Let $X$ be a set and $h'\in X^{r+1}$, and let $u\in X^{p+r}$ be the tuple with $u_i=h'_0$ for
+$i<p$ and $u_{p+j}=h'_{j+1}$ for $j<r$. Then $h'\circ\kappa=u\circ e$, where
+$e\colon\nset{r+p}\to\nset{p+r}$ is the bijection $i\mapsto i$.
+\end{enumerate}
+\end{lemma}
+% Lean: contractionIndex_eq_zero_iff, contractionIndex_injOn, contractionIndex_surjective, comp_contractionIndex (B0055/Contraction.lean)
+
+\begin{proof}
+(a) For $i\ge p$, $\kappa(i)=i-p+1\ge1$. (b) If $j<p$, then $\kappa(j)=0$ by (a), while $\kappa(i)\ne0$
+by (a); so $j\ge p$, and $i-p+1=j-p+1$ gives $i=j$. (c) Since $p\ge2$, $0\in\nset{r+p}$ and
+$\kappa(0)=0$; for $1\le i'\le r$ the element $i'-1+p\in\nset{r+p}$ satisfies
+$\kappa(i'-1+p)=i'$. (d) For $i<p$ both sides equal $h'_0$; for $i\ge p$ both sides equal
+$h'_{i-p+1}$.
+\end{proof}
+
+The next proposition is the contraction lemma. Its proof applies the decomposition theorem without
+classicality, and then the fixed point argument of \cref{lem:fixed-points} to the labellings of the
+resulting symmetrised products.
+
+\begin{proposition}\label{prop:contraction}
+For every $D\in\N$ there is $C\in\N$ with the following property. Let $p$ be a prime and $r\in\N$
+with $r+p=D$, let $V$ be an $\F_p$-vector space, $T\colon V^{r+p}\to\F_p$, $L$ a finite set of
+linear forms on $V$ and $N\in\N$. If $T$ is multilinear on $\nset{r+p}$ and symmetric on $\nset{r+p}$,
+and $\Dec(\ker L,\nset{r+p},T,N)$ holds, then there is a finite set $L'\supseteq L$ of linear forms
+on $V$ with $\card{L'}\le\card L+\pB(C,N)$ and
+\[
+\Dec\bigl(\ker L',\nset{r+1},\ h\mapsto T(h\circ\kappa_{p,r}),\ \pB(C,N)\bigr).
+\]
+\end{proposition}
+% Lean: exists_contraction (B0055/Contraction.lean)
+
+\begin{proof}
+Let $C_0$ be the constant of \cref{thm:decomposition} for $D$, and put
+$C=C_0+\bigl((2^D+1)(1+C_0)^{2^D+1}+C_0(2^D+1)\bigr)$. Let $p,r,V,T,L,N$ be as in the statement and
+$\kappa=\kappa_{p,r}$; thus $D=r+p$.
+
+Step 1. We apply \cref{thm:decomposition} for $D$ with $K=\F_p$ and the class parameter
+$\bot$; the condition on the class parameter is vacuous and $T$ is in class $\bot$ on $\nset D$. It
+gives a finite set $L'\supseteq L$ of linear forms with $\card{L'}\le\card L+\pB(C_0,N)$, a finite set
+$\Lambda$ with $\card\Lambda\le\pB(C_0,N)$, forms $g_x=(s_x,S_x)$ for $x\in\Lambda$ with $2\le s_x<D$
+and $S_x$ multilinear and symmetric on $\nset{s_x}$, and coefficients $c\colon\N^\Lambda\to\F_p$ with
+\[
+T(h)=\sum_{\mu\in\{0,\dots,D\}^\Lambda}c(\mu)\,\SP_g(\mu)(h)\qquad\text{for every }h\in(\ker L')^D.
+\]
+Since $\pB(C_0,N)\le\pB(C,N)$ (\cref{lem:bounds}), $\card{L'}\le\card L+\pB(C,N)$.
+
+Step 2. Let $P_0=\{i\in\nset{r+p}:i<p\}$; it is the image of $\nset p$ under the inclusion,
+so $\card{P_0}=p$. By \cref{lem:fixed-points}(b) there is a permutation $c_0$ of $\nset{r+p}$ with
+$c_0^p=1$, $c_0(i)=i$ for $i\notin P_0$, and for all $i,j\in P_0$ some $m$ with $c_0^m(i)=j$. Let $Y$
+be the set of labellings $\omega$ of $\nset{r+p}$ by $\Lambda$ such that $\supp\omega$ is a partition of
+$\nset{r+p}$, $\pl{c_0}{\omega}=\omega$, and $\card B=s_x$ whenever $\omega(B)=x$.
+
+Step 3. Let $\omega\in Y$. Every block of $\supp\omega$ has size $s_x\ge2$ for its label $x$, so by
+\cref{lem:fixed-points}(c) some block $B_0\in\supp\omega$ contains $P_0$. By
+\cref{lem:contraction-index}(a), $\kappa(i)=0$ if and only if $i\in P_0$. We claim: if
+$B_1,B_2\in\supp\omega$, $j_1\in B_1$, $j_2\in B_2$ and $\kappa(j_1)=\kappa(j_2)$, then $B_1=B_2$. If
+$j_1\in P_0$, then $\kappa(j_2)=\kappa(j_1)=0$, so $j_2\in P_0$; thus $j_1,j_2\in B_0$, and since two
+blocks of a partition sharing a point are equal (\cref{lem:weight}(a)), $B_1=B_0=B_2$. If
+$j_1\notin P_0$, then $j_1\ge p$ and $j_1=j_2$ by \cref{lem:contraction-index}(b), so $B_1$ and $B_2$
+share a point and are equal. Consequently the map $B\mapsto\kappa(B)$ is injective on $\supp\omega$:
+if $\kappa(B_1)=\kappa(B_2)$, choose $j\in B_1$ (blocks are nonempty); then $\kappa(j)=\kappa(j_2)$ for
+some $j_2\in B_2$, and the claim gives $B_1=B_2$.
+
+Step 4. For $\omega\in Y$ let $t(\omega)$ be the term on $\nset{r+1}$ with blocks
+$\{\kappa(B):B\in\supp\omega\}$, factor
+\[
+h\mapsto\prod_{B\in\supp\omega,\ \kappa(B)=B'}\blk{S_{\omega(B)}}{B}(h\circ\kappa)
+\]
+at every $B'\subseteq\nset{r+1}$, and coefficient $c(\cnt_{\omega})$.
+
+Step 5. The number of labellings of $\nset{r+p}$ by $\Lambda$ is $(1+\card\Lambda)^{2^D}$, so by
+\cref{lem:bounds}
+\[
+\card Y\le(1+\card\Lambda)^{2^D}\le\pB(2^D+1,\card\Lambda)\le
+\pB\bigl((2^D+1)(1+C_0)^{2^D+1}+C_0(2^D+1),N\bigr)\le\pB(C,N).
+\]
+
+Step 6. Every $t(\omega)$ is valid on $\nset{r+1}$ and has at least two blocks. The blocks
+$\kappa(B)$ are nonempty. If $\kappa(B_1)\ne\kappa(B_2)$ and $i'\in\kappa(B_1)\cap\kappa(B_2)$, say
+$i'=\kappa(j_1)=\kappa(j_2)$ with $j_1\in B_1$, $j_2\in B_2$, then $B_1=B_2$ by Step 3, a
+contradiction; so distinct blocks are disjoint. Every $i'\in\nset{r+1}$ equals $\kappa(j)$ for some $j$
+by \cref{lem:contraction-index}(c), and $j$ lies in a block $B$ of $\supp\omega$, so
+$i'\in\kappa(B)$. Thus the blocks form a partition of $\nset{r+1}$. Let $B\in\supp\omega$ with label
+$x$. By the injectivity of Step 3, the only $B_2\in\supp\omega$ with $\kappa(B_2)=\kappa(B)$ is $B$, so the
+factor at $\kappa(B)$ is $h\mapsto\blk{S_x}{B}(h\circ\kappa)$. The function $F=\blk{S_x}{B}$ is
+multilinear on $B$ by \cref{lem:block-forms}(d) and symmetric on $B$ by \cref{lem:block-forms}(e).
+We apply \cref{lem:contraction-forms}(d) with $A=B\cap P_0$. If $B=B_0$, then $A=P_0$ and $\card A=p$;
+if $B\ne B_0$, then $A=\emptyset$, since a point of $B\cap P_0$ lies in $B$ and in $B_0$. The map
+$\kappa$ is constant on $A$, with value $0$, by \cref{lem:contraction-index}(a). If $j,j'\in B$,
+$\kappa(j)=\kappa(j')$ and $j\notin A$, then $j\notin P_0$, so $j\ge p$ and $j=j'$ by
+\cref{lem:contraction-index}(b). Hence the factor is multilinear on $\kappa(B)$. By injectivity, the
+number of blocks of $t(\omega)$ is $\card{\supp\omega}$. Suppose it is at most $1$. The point $0\in\nset{r+p}$
+lies in a block $B$; any other block $B_2$ would give two blocks, so $\supp\omega=\{B\}$, and every
+point of $\nset{r+p}$ lies in $B$, so $B=\nset{r+p}$. If $x$ is the label of $B$, then
+$s_x=\card B=r+p=D$, contradicting $s_x<D$.
+
+Step 7. Let $h'\in(\ker L')^{r+1}$. Then $h'\circ\kappa\in(\ker L')^D$, and
+the identity of Step 1 gives $T(h'\circ\kappa)=\sum_\mu c(\mu)\SP_g(\mu)(h'\circ\kappa)$. We have
+$(h'\circ\kappa)\circ c_0=h'\circ\kappa$: for $i\in P_0$ also $c_0(i)\in P_0$, and both coordinates are
+$h'_0$; for $i\notin P_0$, $c_0(i)=i$. We claim that for every $\mu$,
+\[
+\SP_g(\mu)(h'\circ\kappa)=\sum_{\omega\in Y,\ \cnt_{\omega}=\mu}\lev(g,\omega,h'\circ\kappa).
+\]
+By definition $\SP_g(\mu)(h'\circ\kappa)$ is the sum of $\lev(g,\omega,h'\circ\kappa)$ over the set $X_\mu$
+of labellings $\omega$ with $\supp\omega$ a partition of $\nset{r+p}$ and $\cnt_{\omega}=\mu$. We apply
+\cref{lem:fixed-points}(a) to the ring $\F_p$, the map $e(\omega)=\pl{c_0}{\omega}$ on the finite set of
+labellings, and $X_\mu$. The $p$-th iterate of $e$ is $\omega\mapsto\pl{c_0^p}{\omega}=\omega$ by
+\cref{lem:fixed-points}(d); $e$ maps $X_\mu$ into $X_\mu$ by \cref{lem:symprod}(b); and
+\[
+\lev(g,\pl{c_0}{\omega},h'\circ\kappa)=\lev(g,\omega,(h'\circ\kappa)\circ c_0)=\lev(g,\omega,h'\circ\kappa)
+\]
+by \cref{lem:symprod}(b), since every $S_x$ is symmetric. Hence the sum over $X_\mu$ equals the sum
+over the $\omega\in X_\mu$ with $\pl{c_0}{\omega}=\omega$. Among these, a labelling with a block $B$ labelled
+$x$ and $\card B\ne s_x$ has $\lev(g,\omega,\cdot)=0$ by \cref{lem:symprod}(f), and the remaining ones
+are the $\omega\in Y$ with $\cnt_{\omega}=\mu$. This proves the claim. For $\omega\in Y$ we
+have $\cnt_{\omega}(x)\le D$ for every $x$ by \cref{lem:symprod}(f), so $\cnt_{\omega}\in\{0,\dots,D\}^\Lambda$,
+and grouping the elements of $Y$ by their counts gives
+\[
+T(h'\circ\kappa)=\sum_{\mu\in\{0,\dots,D\}^\Lambda}\ \sum_{\omega\in Y,\ \cnt_{\omega}=\mu}
+c(\mu)\lev(g,\omega,h'\circ\kappa)=\sum_{\omega\in Y}c(\cnt_{\omega})\lev(g,\omega,h'\circ\kappa).
+\]
+Finally, for $\omega\in Y$, grouping the blocks $B\in\supp\omega$ by their images $\kappa(B)$,
+\[
+\ev(t(\omega))(h')=c(\cnt_{\omega})\prod_{B'\in\kappa(\supp\omega)}\ \prod_{B\in\supp\omega,\ \kappa(B)=B'}
+\blk{S_{\omega(B)}}{B}(h'\circ\kappa)=c(\cnt_{\omega})\lev(g,\omega,h'\circ\kappa),
+\]
+by the expression of $\lev$ as a product over $\supp\omega$ (\cref{def:symmetrised}). Therefore
+$T(h'\circ\kappa)=\sum_{\omega\in Y}\ev(t(\omega))(h')$ for every $h'\in(\ker L')^{r+1}$, and together with
+Steps 5 and 6 this is $\Dec(\ker L',\nset{r+1},h\mapsto T(h\circ\kappa),\pB(C,N))$.
+\end{proof}
+
+\subsection{The structure theorem}\label{sec:structure-theorem}
+
+The structure theorem is proved by induction on the degree, and its statement is the following
+property of a degree $E$ and a constant $C$.
+
+\begin{definition}[structure statement]\label{def:struct}
+Let $E,C\in\N$. The \emph{structure statement} $\Struct(E,C)$ is the following assertion. For every
+prime $p$, every $n\in\N$, every $P\colon\F_p^n\to\T$, every $T\colon(\F_p^n)^E\to\F_p$ and every
+$N\in\N$ such that $\deg P\le E$, $\cd hP(x)=\tcirc p(T(h))$ for all $h\in(\F_p^n)^E$ and $x\in\F_p^n$,
+and $\Dec(\F_p^n,\nset E,T,N)$, there are a finite set $L$ of linear forms on $\F_p^n$, a number
+$m\in\N$, binomial terms $Q_0,\dots,Q_{m-1}$ on $\F_p^n$, integers $z_0,\dots,z_{m-1}$ and a map
+$\mathrm{Lo}\colon\F_p^n\to\T$ such that $\card L\le\pB(C,N)$, $m\le\pB(C,N)$, $Q_j$ is valid with
+$\db(Q_j)=E$ for every $j\in\nset m$, $\deg \mathrm{Lo}\le E\tm1$, and
+\[
+P(x)=\mathrm{Lo}(x)+\sum_{j\in\nset m}z_jQ_j(x)\qquad\text{for every }x\in\ker L.
+\]
+\end{definition}
+% Lean: StructureStatement (B0055/StructureTheorem.lean)
+
+Here validity, the degree bound and the function of a binomial term are those of
+\cref{def:binterm} for the prime $p$.
+
+\begin{lemma}\label{lem:struct-mono}
+Let $E,C,C'\in\N$. If $\Struct(E,C)$ holds and $C\le C'$, then $\Struct(E,C')$ holds.
+\end{lemma}
+% Lean: StructureStatement.mono (B0055/StructureTheorem.lean)
+
+\begin{proof}
+The same witnesses work, since $\pB(C,N)\le\pB(C',N)$ by \cref{lem:bounds}.
+\end{proof}
+
+\begin{theorem}\label{thm:structure}
+For every $D\in\N$ there is $C\in\N$ such that $\Struct(E,C)$ holds for every $E\in\N$ with
+$1\le E\le D$.
+\end{theorem}
+% Lean: exists_structure, sum_mem_kernel, card_filter_val_lt (B0055/StructureTheorem.lean)
+
+\begin{proof}
+By induction on $D$. For $D=0$ there is no $E$ with $1\le E\le0$, and $C=0$ works.
+
+Let $D\in\N$ and let $C$ be a constant for $D$. Let $C_{\mathrm{cl}}$ be the constant of
+\cref{prop:classical} for $D$, and $C_{\mathrm{ct}}$ the constant of \cref{prop:contraction} for
+$D+1$. Put
+\[
+C_A=C(1+C_{\mathrm{ct}})^C+C_{\mathrm{ct}}C,\quad C_K=(D+2)^{2^{D+1}},\quad
+C_N=1+(C_AC_K+C_A+C_K),\quad C_B=C_{\mathrm{cl}}(1+C_N)^{C_{\mathrm{cl}}}+C_NC_{\mathrm{cl}},
+\]
+and $C^\ast=C+C_{\mathrm{ct}}+C_A+C_B+C_{\mathrm{cl}}$. We show that $\Struct(E,C^\ast)$ holds for every
+$E$ with $1\le E\le D+1$. If $E\le D$, then $\Struct(E,C)$ holds and $C\le C^\ast$, so
+\cref{lem:struct-mono} applies. Let $E=D+1$, and let $p,n,P,T,N$ be as in \cref{def:struct}; thus
+$\deg P\le E$, $\cd hP(x)=\tcirc p(T(h))$ for all $h,x$, and $\Dec(\F_p^n,\nset E,T,N)$. Note $p\ge2$.
+
+Case $E<p$. We apply \cref{prop:classical} for $D$ to $p$, $n$, $E=D+1$, $P$, $T$, $L_0=\emptyset$
+and $N$. Hypotheses (a) and (b) hold, (c) is $\Dec(\ker\emptyset,\nset E,T,N)$, which follows from
+$\Dec(\F_p^n,\nset E,T,N)$ by \cref{lem:decomp}(a), and (d) is vacuous, since a set
+$A\subseteq\nset E$ has $\card A\le E<p$. We obtain $L,m,Q,z,\mathrm{Lo}$ with
+$\card L\le0+\pB(C_{\mathrm{cl}},N)$, $m\le\pB(C_{\mathrm{cl}},N)$, every $Q_j$ valid with $\db(Q_j)=E$,
+$\deg \mathrm{Lo}\le E\tm1$, and $P=\mathrm{Lo}+\sum_jz_jQ_j$ on $\ker L$. Since $C_{\mathrm{cl}}\le C^\ast$, these
+witnesses satisfy $\Struct(E,C^\ast)$ by \cref{lem:bounds}.
+
+Case $E\ge p$. Write $E=r+p$ with $r=E-p$; then $r+1\le D$. By \cref{lem:top-forms}(d), $T$ is
+multilinear on $\nset{r+p}$ and symmetric on $\nset{r+p}$. Let $\kappa=\kappa_{p,r}$.
+
+Step 1 (contraction). \Cref{prop:contraction} for $D+1$, applied to $p$, $r$ (with
+$r+p=D+1$), $V=\F_p^n$, $T$, $L=\emptyset$ and $N$, where $\Dec(\ker\emptyset,\nset{r+p},T,N)$ holds by
+\cref{lem:decomp}(a), gives a finite set $L_1$ of linear forms with $\card{L_1}\le\pB(C_{\mathrm{ct}},N)$
+and $\Dec(\ker L_1,\nset{r+1},h\mapsto T(h\circ\kappa),\pB(C_{\mathrm{ct}},N))$. By
+\cref{lem:projection} there is a linear map $\pi_1\colon\F_p^n\to\F_p^n$ with $\ell(\pi_1x)=0$ for
+$\ell\in L_1$, that is $\pi_1x\in\ker L_1$, for every $x$, and $\pi_1x=x$ for $x\in\ker L_1$.
+
+Step 2 (multiplication by $p$). Define $P_1\colon\F_p^n\to\T$ and
+$T_1\colon(\F_p^n)^{r+1}\to\F_p$ by
+\[
+P_1(x)=p\,P(\pi_1x),\qquad T_1(h)=-T\bigl((\pi_1\circ h)\circ\kappa\bigr).
+\]
+By \cref{lem:mult-p}(c), $\deg(pP)\le(r+p)\tm(p-1)=r+1$, and by \cref{lem:differences}(e) the
+composition with $\pi_1$ gives $\deg P_1\le r+1$. Let $h\in(\F_p^n)^{r+1}$ and $x\in\F_p^n$. By
+\cref{lem:differences}(b), $\cd hP_1(x)=\cd{\pi_1\circ h}(pP)(\pi_1x)$. Write
+$\pi_1\circ h=(\pi_1h_0,w)$ with $w=(\pi_1h_1,\dots,\pi_1h_r)$. By \cref{lem:mult-p}(d), applied to
+$P$ with $\deg P\le r+p$,
+\[
+\cd{\pi_1\circ h}(pP)(\pi_1x)=-\cd uP(\pi_1x),
+\]
+where $u\in(\F_p^n)^{p+r}$ consists of $\pi_1h_0$ repeated $p$ times followed by $w$. By
+\cref{lem:differences}(c), $\cd uP=\cd{u\circ e}P$ for the bijection $e\colon\nset{r+p}\to\nset{p+r}$ of
+\cref{lem:contraction-index}(d), and $u\circ e=(\pi_1\circ h)\circ\kappa$ by
+\cref{lem:contraction-index}(d). Hence, by the hypothesis on $P$ and $\tcirc p(-a)=-\tcirc p(a)$
+(\cref{lem:top-forms}(b)),
+\[
+\cd hP_1(x)=-\tcirc p\bigl(T((\pi_1\circ h)\circ\kappa)\bigr)=\tcirc p(T_1(h)).
+\]
+From Step 1, \cref{lem:decomp}(b) applied with $\pi_1$, which maps $\F_p^n$ into $\ker L_1$, gives
+$\Dec(\F_p^n,\nset{r+1},h\mapsto T((\pi_1\circ h)\circ\kappa),\pB(C_{\mathrm{ct}},N))$, and
+\cref{lem:decomp}(a) (multiplication by $-1$ and pointwise equality) gives
+$\Dec(\F_p^n,\nset{r+1},T_1,\pB(C_{\mathrm{ct}},N))$.
+
+Step 3 (induction hypothesis). Since $1\le r+1\le D$, $\Struct(r+1,C)$ applied to $p$, $n$,
+$P_1$, $T_1$ and $N'=\pB(C_{\mathrm{ct}},N)$ gives a finite set $L_2$, a number $m_2$, binomial terms
+$Q^{(2)}_0,\dots,Q^{(2)}_{m_2-1}$, integers $z^{(2)}_j$ and $\mathrm{Lo}_2$ with $\card{L_2}\le\pB(C,N')$,
+$m_2\le\pB(C,N')$, every $Q^{(2)}_j$ valid with $\db(Q^{(2)}_j)=r+1$, $\deg \mathrm{Lo}_2\le r$, and
+\[
+P_1(y)=\mathrm{Lo}_2(y)+\sum_{j\in\nset{m_2}}z^{(2)}_jQ^{(2)}_j(y)\qquad\text{for every }y\in\ker L_2.
+\]
+By \cref{lem:bounds}, $\pB(C,\pB(C_{\mathrm{ct}},N))\le\pB(C_A,N)$.
+
+Step 4 (division by $p$). For $j\in\nset{m_2}$ write $Q^{(2)}_j=(M_j,R_j,s_j,\mu_j,e_j)$. By
+\cref{lem:binomial-terms}(a), $Q^{(2)}_j/p$ is valid and $\db(Q^{(2)}_j/p)=r+1+(p-1)=r+p$. Define
+$P_2\colon\F_p^n\to\T$ and $T_2\colon(\F_p^n)^{r+p}\to\F_p$ by
+\[
+P_2(x)=P(x)-\sum_{j\in\nset{m_2}}z^{(2)}_j\,(Q^{(2)}_j/p)(x),\qquad
+T_2(h)=T(h)-\sum_{j\in\nset{m_2}}(z^{(2)}_j\bmod p)\,\btop(R_j,s_j,\mu_j)(h).
+\]
+By \cref{lem:binomial-terms}(b), $\deg(Q^{(2)}_j/p)\le r+p$,
+and \cref{lem:differences}(e) gives $\deg P_2\le r+p$. For $h\in(\F_p^n)^{r+p}$ and $x$, the additivity
+and $\Z$-linearity of iterated differences (\cref{lem:differences}(a), (b)) give
+\[
+\cd hP_2(x)=\cd hP(x)-\sum_jz^{(2)}_j\,\cd h(Q^{(2)}_j/p)(x)
+=\tcirc p(T(h))-\sum_jz^{(2)}_j\,\tcirc p\bigl(\btop(R_j,s_j,\mu_j)(h)\bigr)=\tcirc p(T_2(h)),
+\]
+by \cref{lem:binomial-terms}(c) for $Q^{(2)}_j/p$ (whose data $R_j,s_j,\mu_j$ are those of $Q^{(2)}_j$) and
+the identities $\tcirc p((z\bmod p)a)=z\,\tcirc p(a)$, $\tcirc p(\sum_ja_j)=\sum_j\tcirc p(a_j)$ and
+$\tcirc p(a-b)=\tcirc p(a)-\tcirc p(b)$ of \cref{lem:top-forms}(b). Since $(r+p+1)^{2^{r+p}}=C_K$,
+\cref{lem:binomial-terms}(e) gives $\Dec(\F_p^n,\nset{r+p},\btop(R_j,s_j,\mu_j),C_K)$ for every $j$, and by
+\cref{lem:decomp}(a) (multiplication by $-(z^{(2)}_j\bmod p)$, the sum over $j\in\nset{m_2}$, the sum with
+$\Dec(\F_p^n,\nset{r+p},T,N)$ and pointwise equality)
+\[
+\Dec(\F_p^n,\nset{r+p},T_2,N+m_2C_K).
+\]
+
+Step 5 (classicality of $T_2$). We show: if $h\in(\ker(L_1\cup L_2))^{r+p}$ and
+$A\subseteq\nset{r+p}$ satisfy $\card A=p$ and $h_i=h_j$ for all $i,j\in A$, then $T_2(h)=0$. By
+\cref{lem:top-forms}(d), $T_2$ is symmetric on $\nset{r+p}$. Let $P_0=\{i\in\nset{r+p}:i<p\}$; then
+$\card{P_0}=p$. Since $\card{P_0}=\card A$ and $\card{\nset{r+p}\setminus P_0}=\card{\nset{r+p}\setminus A}$,
+there are bijections $P_0\to A$ and $\nset{r+p}\setminus P_0\to\nset{r+p}\setminus A$, and together they
+form a permutation $\sigma$ of $\nset{r+p}$ with $\sigma(i)\in A$ for every $i\in P_0$. By symmetry,
+$T_2(h\circ\sigma)=T_2(h)$. For each $j\in\nset{r+1}$ choose $c_j\in\nset{r+p}$ with $\kappa(c_j)=j$
+(\cref{lem:contraction-index}(c)), and put $h''_j=h_{\sigma(c_j)}$. Then $h\circ\sigma=h''\circ\kappa$.
+Indeed, let $i\in\nset{r+p}$. If $i<p$, then $\kappa(c_{\kappa(i)})=\kappa(i)=0$, so $c_{\kappa(i)}<p$ by
+\cref{lem:contraction-index}(a); hence $\sigma(i)$ and $\sigma(c_{\kappa(i)})$ lie in $A$, and
+$h_{\sigma(i)}=h_{\sigma(c_{\kappa(i)})}$. If $i\ge p$, then $c_{\kappa(i)}=i$ by
+\cref{lem:contraction-index}(b). Every $h''_j$ lies in $\ker(L_1\cup L_2)$.
+
+Next, $p\,P_2(y)=\mathrm{Lo}_2(y)$ for every $y\in\ker(L_1\cup L_2)$. Indeed, $y\in\ker L_1$ and $y\in\ker L_2$ by
+\cref{lem:kernels}. Since $\pi_1y=y$, $p\,P(y)=p\,P(\pi_1y)=P_1(y)$, and by the identity of Step 3 and
+$p\cdot(Q/p)(y)=Q(y)$ (\cref{lem:binomial-terms}(a)),
+\[
+p\,P_2(y)=p\,P(y)-\sum_jz^{(2)}_j\,p\,(Q^{(2)}_j/p)(y)=\mathrm{Lo}_2(y)+\sum_jz^{(2)}_jQ^{(2)}_j(y)-\sum_jz^{(2)}_jQ^{(2)}_j(y)
+=\mathrm{Lo}_2(y).
+\]
+For every $S\subseteq\nset{r+1}$ the point $0+\sum_{i\in S}h''_i$ lies in $\ker(L_1\cup L_2)$, by linearity
+of the forms in $L_1\cup L_2$. By \cref{lem:differences}(c), the iterated differences of $y\mapsto
+p\,P_2(y)$ and of $\mathrm{Lo}_2$ along $h''$ at $0$ coincide, and as $h''\in(\F_p^n)^{r+1}$ and $\deg \mathrm{Lo}_2\le r$,
+\[
+\cd{h''}(pP_2)(0)=\cd{h''}\mathrm{Lo}_2(0)=0.
+\]
+On the other hand, by the formula for $\cd hP_2$ in Step 4, \cref{lem:contraction-index}(d) and
+\cref{lem:differences}(c),
+$\tcirc p(T_2(h''\circ\kappa))=\cd{h''\circ\kappa}P_2(0)=\cd{u''}P_2(0)$, where $u''$ consists of $h''_0$
+repeated $p$ times followed by $h''_1,\dots,h''_r$, and by \cref{lem:mult-p}(d) applied to $P_2$ with
+$\deg P_2\le r+p$, $\cd{u''}P_2(0)=-\cd{h''}(pP_2)(0)$. Hence
+\[
+\tcirc p(T_2(h))=\tcirc p(T_2(h\circ\sigma))=\tcirc p(T_2(h''\circ\kappa))=-\cd{h''}(pP_2)(0)=0,
+\]
+and $T_2(h)=0$, since $\tcirc p(a)=0$ only for $a=0$ (\cref{lem:top-forms}(b)).
+
+Step 6 (the classical case). We apply \cref{prop:classical} for $D$ to $p$, $n$, $E=r+p=D+1$,
+$P_2$, $T_2$, $L_0=L_1\cup L_2$ and $N+m_2C_K$. Hypotheses (a) and (b) are Step 4, (c) follows from Step 4
+by \cref{lem:decomp}(a), and (d) is Step 5. We obtain a finite set $L_3\supseteq L_1\cup L_2$, a number
+$m_3$, binomial terms $Q^{(3)}_j$, integers $z^{(3)}_j$ and $\mathrm{Lo}_3$ with
+$\card{L_3}\le\card{L_1\cup L_2}+\pB(C_{\mathrm{cl}},N+m_2C_K)$, $m_3\le\pB(C_{\mathrm{cl}},N+m_2C_K)$, every
+$Q^{(3)}_j$ valid with $\db(Q^{(3)}_j)=r+p$, $\deg \mathrm{Lo}_3\le(r+p)\tm1$, and
+$P_2(x)=\mathrm{Lo}_3(x)+\sum_{j\in\nset{m_3}}z^{(3)}_jQ^{(3)}_j(x)$ for every $x\in\ker L_3$.
+
+Step 7 (output and bounds). We take $L=L_3$, the $m_2+m_3$ binomial terms
+$Q^{(2)}_0/p,\dots,Q^{(2)}_{m_2-1}/p,Q^{(3)}_0,\dots,Q^{(3)}_{m_3-1}$ with the integers
+$z^{(2)}_0,\dots,z^{(2)}_{m_2-1},z^{(3)}_0,\dots,z^{(3)}_{m_3-1}$, and $\mathrm{Lo}=\mathrm{Lo}_3$. Every binomial term is
+valid with degree bound $r+p=E$ (Steps 4 and 6), and $\deg \mathrm{Lo}_3\le E\tm1$. For $x\in\ker L_3$,
+\[
+P(x)=P_2(x)+\sum_jz^{(2)}_j(Q^{(2)}_j/p)(x)=\mathrm{Lo}_3(x)+\sum_jz^{(3)}_jQ^{(3)}_j(x)+\sum_jz^{(2)}_j(Q^{(2)}_j/p)(x).
+\]
+It remains to bound $\card{L_3}$ and $m_2+m_3$, by \cref{lem:bounds}. First, $N\le1+N=\pB(1,N)$,
+$m_2\le\pB(C_A,N)$ and $C_K\le\pB(C_K,N)$, so $m_2C_K\le\pB(C_AC_K+C_A+C_K,N)$ and $N+m_2C_K\le\pB(C_N,N)$. Hence
+\[
+\pB(C_{\mathrm{cl}},N+m_2C_K)\le\pB(C_{\mathrm{cl}},\pB(C_N,N))\le\pB(C_B,N).
+\]
+Then $\card{L_3}\le\card{L_1}+\card{L_2}+\pB(C_B,N)\le\pB(C_{\mathrm{ct}}+C_A+C_B,N)\le\pB(C^\ast,N)$, and
+$m_2+m_3\le\pB(C_A+C_B,N)\le\pB(C^\ast,N)$. This proves $\Struct(E,C^\ast)$.
+\end{proof}
+
+\subsection{From the structure theorem to a bounded number of polynomials of lower degree}\label{sec:lower-degree}
+
+The representation of \cref{def:struct} holds only on the kernel of $L$. To pass to all of $\F_p^n$ we
+expand a polynomial along a complement of the kernel by the multivariate Newton formula, which
+involves the following iterated differences in the directions of a tuple.
+
+\begin{definition}[iterated differences along a tuple]\label{def:iterated-diff}
+Let $V$ and $G$ be abelian groups, $m\in\N$, $u\in V^m$, $b\in\N^m$ and $f\colon V\to G$. The map
+$\cd u^{b}f\colon V\to G$ is defined by recursion on $m$: for $m=0$ it is $f$, and for $m\ge1$ it is
+$\cd{u'}^{b'}\bigl(\cd{u_0}^{b_0}f\bigr)$, where $u'=(u_1,\dots,u_{m-1})$ and $b'=(b_1,\dots,b_{m-1})$.
+Thus $\cd u^{b}f=\cd{u_{m-1}}^{b_{m-1}}\cdots\cd{u_0}^{b_0}f$.
+\end{definition}
+% Lean: iteratedDiff (B0055/RankBound.lean)
+
+\begin{lemma}\label{lem:iterated-diff}
+Let $V$ and $G$ be abelian groups, $m\in\N$ and $u\in V^m$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $b\in\N^m$, $\cd u^{b}0=0$ for the zero map $0\colon V\to G$; and $\cd u^{0}f=f$ for
+every $f\colon V\to G$, where $0\in\N^m$ is the zero tuple.
+\item Let $E\in\N$ and $f\colon V\to G$ with $\deg f\le E$, and let $b\in\N^m$. If
+$E<\sum_{i\in\nset m}b_i$, then $\cd u^{b}f(y)=0$ for every $y\in V$; and
+$\deg\cd u^{b}f\le E\tm\sum_{i\in\nset m}b_i$.
+\item For every $f\colon V\to G$, $a\in\N^m$ and $y\in V$,
+\[
+f\Bigl(y+\sum_{i\in\nset m}a_iu_i\Bigr)=\sum_{b}\Bigl(\prod_{i\in\nset m}\binom{a_i}{b_i}\Bigr)\cd u^{b}f(y),
+\]
+where $b$ runs over the $b\in\N^m$ with $b_i\le a_i$ for every $i$, and $a_iu_i$ and the products with
+the binomial coefficients are multiples by natural numbers.
+\item Let $p$ be a prime, $n\in\N$ and $\varphi\colon\F_p^n\to\T$ an additive map. Then $\deg\varphi\le1$.
+\end{enumerate}
+\end{lemma}
+% Lean: iteratedDiff_zero_fun, iteratedDiff_zero_index, Statements.IsNonclassicalPoly.iteratedDiff_eq_zero, Statements.IsNonclassicalPoly.iteratedDiff, add_sum_nsmul_eq, isNonclassicalPoly_one_of_hom (B0055/RankBound.lean)
+
+\begin{proof}
+(a) By induction on $m$. For every $v$, $\cd v0=0$, so every iterate of $\cd v$ fixes $0$; and the
+$0$-th iterate is the identity.
+
+(b) The vanishing is proved by induction on $m$, for all $E$ and $f$. For $m=0$ the sum is $0$ and
+there is nothing to prove. For $m\ge1$, $\sum_ib_i=b_0+\sum_{i\ge1}b_i$. If $E<b_0$, then
+$\cd{u_0}^{b_0}f=0$ by \cref{lem:differences}(e), and (a) gives $\cd u^{b}f=\cd{u'}^{b'}0=0$. Otherwise
+$\deg\cd{u_0}^{b_0}f\le E-b_0$ by \cref{lem:differences}(e), and $E-b_0<\sum_{i\ge1}b_i$, so the
+induction hypothesis applies to $\cd{u_0}^{b_0}f$, $u'$ and $b'$. The degree bound is proved by the same
+induction: $\deg\cd{u_0}^{b_0}f\le E\tm b_0$, and by the induction hypothesis
+$\deg\cd{u'}^{b'}(\cd{u_0}^{b_0}f)\le(E\tm b_0)\tm\sum_{i\ge1}b_i=E\tm\sum_ib_i$.
+
+(c) By induction on $m$. For $m=0$ both sides equal $f(y)$. For $m\ge1$ let
+$z=y+\sum_{i\ge1}a_iu_i$, so that $y+\sum_ia_iu_i=z+a_0u_0$. Newton's formula
+$g(z+nv)=\sum_{k=0}^{n}\binom nk\cd v^kg(z)$, valid for every map $g\colon V\to G$, $v\in V$ and
+$n\in\N$, gives
+\[
+f\Bigl(y+\sum_ia_iu_i\Bigr)=\sum_{k=0}^{a_0}\binom{a_0}{k}\cd{u_0}^kf(z).
+\]
+The induction hypothesis for $\cd{u_0}^kf$, $u'$ and $a'=(a_1,\dots,a_{m-1})$ gives
+$\cd{u_0}^kf(z)=\sum_{b'}\prod_{i\in\nset{m-1}}\binom{a_{i+1}}{b'_i}\cd{u'}^{b'}(\cd{u_0}^kf)(y)$. The pairs $(k,b')$
+with $k\le a_0$ and $b'_i\le a_{i+1}$ for every $i\in\nset{m-1}$ correspond bijectively to the tuples $b=(k,b'_0,\dots,b'_{m-2})$ with
+$b_i\le a_i$ for every $i$; under this correspondence
+$\binom{a_0}{k}\prod_{i\in\nset{m-1}}\binom{a_{i+1}}{b'_i}=\prod_i\binom{a_i}{b_i}$ and
+$\cd{u'}^{b'}(\cd{u_0}^kf)=\cd u^{b}f$ by \cref{def:iterated-diff}.
+
+(d) Let $h\in(\F_p^n)^2$ and $x\in\F_p^n$. By \cref{lem:differences}(c),
+$\cd h\varphi(x)=\cd{(h_1)}(\cd{h_0}\varphi)(x)$. Since $\varphi$ is additive,
+$\cd{h_0}\varphi(y)=\varphi(y+h_0)-\varphi(y)=\varphi(h_0)$ is constant in $y$, and the iterated difference
+of a constant along a nonempty set of directions vanishes (\cref{lem:differences}(a), (b)).
+\end{proof}
+
+\begin{proposition}\label{prop:function-of-structure}
+Let $p$ be a prime, $n,E\in\N$ with $E\ge2$, $P\colon\F_p^n\to\T$ with $\deg P\le E$, $L$ a finite set
+of linear forms on $\F_p^n$, $m_q\in\N$, $Q_0,\dots,Q_{m_q-1}$ binomial terms on $\F_p^n$,
+$z\in\Z^{m_q}$ and $\mathrm{Lo}\colon\F_p^n\to\T$, such that $Q_j$ is valid with $\db(Q_j)=E$ for every
+$j\in\nset{m_q}$, $\deg \mathrm{Lo}\le E\tm1$, and
+\[
+P(x)=\mathrm{Lo}(x)+\sum_{j\in\nset{m_q}}z_jQ_j(x)\qquad\text{for every }x\in\ker L.
+\]
+Then there are $m\in\N$, maps $F^0_0,\dots,F^0_{m-1}\colon\F_p^n\to\T$ and a map $F\colon\T^m\to\T$
+such that $m\le\card L+(\card L+1)^E+1+m_qE$, $\deg F^0_i\le E\tm1$ for every $i\in\nset m$, and
+\[
+P(x)=F\bigl(F^0_0(x),\dots,F^0_{m-1}(x)\bigr)\qquad\text{for every }x\in\F_p^n.
+\]
+\end{proposition}
+% Lean: exists_function_of_structure (B0055/RankBound.lean)
+
+\begin{proof}
+Step 1. By \cref{lem:projection} there are a linear map $\pi\colon\F_p^n\to\F_p^n$ and vectors
+$u_\ell$ ($\ell\in L$) with $\ell(\pi x)=0$ for $\ell\in L$, so that $\pi x\in\ker L$, for every $x$,
+$\pi x=x$ for $x\in\ker L$, and $x=\pi x+\sum_{\ell\in L}\ell(x)u_\ell$ for every $x$. Let $k=\card L$,
+enumerate $L=\{\ell_0,\dots,\ell_{k-1}\}$, and put $u_t=u_{\ell_t}$, so that $u\in(\F_p^n)^k$.
+
+Step 2. Let $\mathcal B$ be the set of $b\in\{0,\dots,E\}^k$ with $\sum_tb_t\le E$ and $b\ne0$.
+By \cref{lem:count-bound}, applied to $\Lambda=\nset k$ with $D=E$ and with $E+1$ in place of $E$, the set of
+$b\in\{0,\dots,E\}^k$ with $\sum_tb_t\le E$ has at most $(k+1)^E$ elements, so
+$\card{\mathcal B}\le(k+1)^E$.
+
+Step 3. For $j\in\nset{m_q}$ let $M_j$ be the number of factors of $Q_j$. By
+\cref{prop:lower-factors} there are maps $G_{j,0},\dots,G_{j,M_j-1}\colon\F_p^n\to\T$ with
+$\deg G_{j,i}\le\db(Q_j)\tm1=E\tm1$ such that $Q_j(x)=Q_j(x')$ whenever $G_{j,i}(x)=G_{j,i}(x')$ for every
+$i\in\nset{M_j}$.
+
+Step 4. Let $I$ be the disjoint union of $\nset k$, $\mathcal B$, a one-point set $\{\ast\}$ and
+the set of pairs $(j,i)$ with $j\in\nset{m_q}$ and $i\in\nset{M_j}$. For $\alpha\in I$ define
+$\mathrm{in}_\alpha\colon\F_p^n\to\T$ by
+\[
+\mathrm{in}_t(x)=\tcirc p(\ell_t(x)),\quad \mathrm{in}_b(x)=\cd u^{b}P(\pi x),\quad
+\mathrm{in}_\ast(x)=\mathrm{Lo}(\pi x),\quad \mathrm{in}_{(j,i)}(x)=G_{j,i}(\pi x).
+\]
+Every $\mathrm{in}_\alpha$ has degree at most $E\tm1$. The map $\tcirc p\circ\ell_t$ is additive
+(\cref{lem:top-forms}(b)), so it has degree at most $1$ by \cref{lem:iterated-diff}(d), hence at most
+$E-1$ by \cref{lem:differences}(e), as $E\ge2$. For $b\in\mathcal B$ we have $\sum_tb_t\ge1$ since $b\ne0$,
+so $\deg\cd u^{b}P\le E\tm\sum_tb_t\le E-1$ by \cref{lem:iterated-diff}(b), and composition with $\pi$
+preserves the bound (\cref{lem:differences}(e)); the same composition rule applies to $\mathrm{Lo}$ and to the
+$G_{j,i}$.
+
+Step 5. We claim that $P(x)=P(x')$ whenever $\mathrm{in}_\alpha(x)=\mathrm{in}_\alpha(x')$ for every
+$\alpha\in I$. First, $\ell_t(x)=\ell_t(x')$ for every $t$, by injectivity of $\tcirc p$
+(\cref{lem:top-forms}(b)). For every $y\in\F_p^n$ and $t$, $\ell_t(y)u_t=\val(\ell_t(y))\,u_t$, where on the
+right $\val(\ell_t(y))\in\N$ acts as a natural multiple, so $y=\pi y+\sum_t\val(\ell_t(y))\,u_t$. By
+\cref{lem:iterated-diff}(c) applied at the point $\pi y$ with $a_t=\val(\ell_t(y))$,
+\[
+P(y)=\sum_{b}\Bigl(\prod_{t\in\nset k}\binom{\val(\ell_t(y))}{b_t}\Bigr)\cd u^{b}P(\pi y),
+\]
+where $b$ runs over the $b\in\N^k$ with $b_t\le\val(\ell_t(y))$. For $y=x$ and $y=x'$ the index sets and
+the coefficients coincide, since $\ell_t(x)=\ell_t(x')$, and we compare the terms for each $b$. If
+$\sum_tb_t>E$, both $\cd u^{b}P(\pi x)$ and $\cd u^{b}P(\pi x')$ vanish by \cref{lem:iterated-diff}(b). If
+$b=0$, then $\cd u^{0}P=P$ by \cref{lem:iterated-diff}(a), and since $\pi x,\pi x'\in\ker L$,
+\[
+P(\pi x)=\mathrm{Lo}(\pi x)+\sum_jz_jQ_j(\pi x),\qquad P(\pi x')=\mathrm{Lo}(\pi x')+\sum_jz_jQ_j(\pi x');
+\]
+here $\mathrm{Lo}(\pi x)=\mathrm{Lo}(\pi x')$ is $\mathrm{in}_\ast(x)=\mathrm{in}_\ast(x')$, and $Q_j(\pi x)=Q_j(\pi x')$ by Step 3,
+because $G_{j,i}(\pi x)=G_{j,i}(\pi x')$ for every $i$. Otherwise $b\ne0$ and $\sum_tb_t\le E$, so every
+$b_t\le E$ and $b\in\mathcal B$, and $\cd u^{b}P(\pi x)=\cd u^{b}P(\pi x')$ is
+$\mathrm{in}_b(x)=\mathrm{in}_b(x')$. Hence $P(x)=P(x')$.
+
+Step 6. Let $m=\card I$, fix a bijection $\epsilon\colon\nset m\to I$, and put
+$F^0_i=\mathrm{in}_{\epsilon(i)}$. For $w\in\T^m$ let $F(w)=P(x_w)$ for an element $x_w$ chosen among the
+$x$ with $\mathrm{in}_{\epsilon(i)}(x)=w_i$ for every $i$, if there is such an $x$, and $F(w)=0$
+otherwise. For every $x$, the tuple $w=(F^0_i(x))_i$ admits such an element, and $x_w$ has the same
+inputs as $x$, so $F(w)=P(x_w)=P(x)$ by Step 5. The degrees were bounded in Step 4. Finally, by
+\cref{lem:binomial-terms}(d), $M_j\le\db(Q_j)=E$, so $\sum_jM_j\le m_qE$ and
+\[
+m=k+\card{\mathcal B}+1+\sum_{j\in\nset{m_q}}M_j\le\card L+(\card L+1)^E+1+m_qE.\qedhere
+\]
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:polynomial}}{Theorem 1.2}}\label{sec:proof-B}
+
+\begin{proof}[Proof of \cref{thm:polynomial}]
+Let $d\in\N$.
+
+Case $d=0$. We take $C=0$. Let $p,n,R,P,T$ be as in \cref{thm:polynomial}. By
+\cref{lem:decomp}(c), $\Dec(\F_p^n,\nset1,T,R)$ holds, with terms $t_a$, $a\in\iota$, each valid on
+$\nset1$ and with at least two blocks. A partition of $\nset1$ has at most $\card{\nset1}=1$ blocks
+(\cref{lem:weight}(a)), so $\iota$ is empty and $T(h)=0$ for every $h\in(\F_p^n)^1$. Let $x\in\F_p^n$. By
+\cref{lem:differences}(c) and (a), the iterated difference of $P$ along the tuple $(x)$ at $0$ is
+$\cd xP(0)=P(0+x)-P(0)$, and by hypothesis it equals $\tcirc p(T((x)))=\tcirc p(0)=0$. Hence $P(x)=P(0)$
+for every $x$, and $m=0$, the empty family of polynomials and the constant map $F$ with value $P(0)$
+satisfy the conclusion, with $m=0\le0\cdot(1+R)^0$.
+
+Case $d\ge1$. Let $C_s$ be the constant of \cref{thm:structure} for $D=d+1$, so that
+$\Struct(d+1,C_s)$ holds. Put
+\[
+C_2=(d+2)(1+C_s)^{d+2}+C_s(d+2),\qquad C_4=C_s(d+1)+C_s+(d+1),\qquad C=C_s+C_2+1+C_4.
+\]
+Let $p,n,R,P,T$ be as in \cref{thm:polynomial}: $p$ is prime, $\deg P\le d+1$, $T$ has partition rank
+at most $R$, and $\cd hP(x)=\tcirc p(T(h))$ for all $h\in(\F_p^n)^{d+1}$ and $x$. By \cref{lem:decomp}(c),
+$\Dec(\F_p^n,\nset{d+1},T,R)$. Then $\Struct(d+1,C_s)$ gives a finite set $L$ of linear forms, $m_q\in\N$,
+binomial terms $Q_0,\dots,Q_{m_q-1}$, integers $z_j$ and $\mathrm{Lo}$ with $\card L\le\pB(C_s,R)$,
+$m_q\le\pB(C_s,R)$, every $Q_j$ valid with $\db(Q_j)=d+1$, $\deg \mathrm{Lo}\le d$, and $P=\mathrm{Lo}+\sum_jz_jQ_j$ on
+$\ker L$. \Cref{prop:function-of-structure} with $E=d+1\ge2$ gives $m$, maps $F^0_i$ with
+$\deg F^0_i\le(d+1)\tm1=d$ and $F\colon\T^m\to\T$ with $P(x)=F(F^0_0(x),\dots,F^0_{m-1}(x))$ for every
+$x$, and $m\le\card L+(\card L+1)^{d+1}+1+m_q(d+1)$; the maps $F^0_0,\dots,F^0_{m-1}$ are the maps of the conclusion of \cref{thm:polynomial}. By \cref{lem:bounds},
+\[
+(\card L+1)^{d+1}=(1+\card L)^{d+1}\le\pB(d+2,\card L)\le\pB(C_2,R),
+\]
+$1\le\pB(1,R)$, and $m_q(d+1)\le\pB(C_4,R)$, since $d+1\le\pB(d+1,R)$. Adding the four bounds,
+$m\le\pB(C_s+C_2+1+C_4,R)=C(1+R)^C$.
+\end{proof}
+% Lean: nonclassicalPolynomialRank (B0055/RankBound.lean)

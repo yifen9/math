@@ -1,0 +1,541 @@
+% Partitions, functions on blocks and relative partition rank
+
+This section collects the elementary facts on which the proof of \cref{thm:symmetric} is built:
+the weight of a partition, which decreases whenever a block is refined (\cref{sec:weight}); the
+closure properties of functions that are multilinear, symmetric or classical on a block, and the
+passage between functions on $V^d$ and functions on $V^s$ given by block evaluation and transport
+(\cref{sec:blockfns}); the calculus of terms and of relative partition rank $\Dec$
+(\cref{sec:terms}); and a lemma that replaces an arbitrary family of vectors lying in a
+finite-dimensional span by boundedly many of its members (\cref{sec:spanreps}). Throughout,
+$d\in\N$, and from \cref{sec:blockfns} on, $K$ is a field and $V$ a $K$-vector space, as in
+\cref{sec:defs-blocks}.
+
+\subsection{The weight of a partition}\label{sec:weight}
+
+The weight of \cref{def:weight} is the quantity on which the induction of
+\cref{thm:decomposition-weight} runs: replacing a block of a partition by a partition of that
+block into at least two pieces lowers the weight (part (c) below), and the weight of a partition
+of a subset of $\nset d$ is at most $d(d+1)^d$ (part (e)).
+
+\begin{lemma}\label{lem:weight}
+Let $d\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $P$ be a partition of $J\subseteq\nset d$. Every block of $P$ is contained in $J$; if
+$B,B'\in P$ and $i\in B\cap B'$, then $B=B'$; $\emptyset\notin P$;
+$\sum_{B\in P}\card B=\card J$; $\card P\le\card J$; and $\card P\le d$. For $I\in P$, the set
+$P\setminus\{I\}$ is a partition of $J\setminus I$, every $B\in P\setminus\{I\}$ is disjoint from
+$I$, and $P\setminus\{I\}$ is disjoint from every finite set $\rho$ of nonempty subsets of $I$; if
+$\rho$ is a partition of $I$, then $(P\setminus\{I\})\cup\rho$ is a partition of $J$. If
+$\card P\ge2$, then every block of $P$ is a proper subset of $J$. For every permutation $\sigma$
+of $\nset d$, the set $\{\sigma(B):B\in P\}$ is a partition of $\sigma(J)$. Moreover, $\{I\}$ is a
+partition of $I$ for every nonempty $I\subseteq\nset d$, and every partition of $\emptyset$ is
+the empty set.
+\item Let $P$ and $Q$ be finite sets of subsets of $\nset d$. For every permutation $\sigma$ of
+$\nset d$, $\wt(\{\sigma(B):B\in P\})=\wt(P)$. If $I\in P$, then
+$\wt(P\setminus\{I\})+(d+1)^{\card I}=\wt(P)$. If $P\cap Q=\emptyset$, then
+$\wt(P\cup Q)=\wt(P)+\wt(Q)$. Further, $\card P\le\wt(P)$; every $B\subseteq\nset d$ satisfies
+$\card B\le d$; and if $s\in\N$ and $\card B\le s$ for every $B\in P$, then
+$\wt(P)\le\card P\,(d+1)^s$.
+\item Let $I\subseteq\nset d$ and let $\rho$ be a partition of $I$ with $\card\rho\ge2$. Then
+$\wt(\rho)<(d+1)^{\card I}$. If moreover $P$ is a partition of $J\subseteq\nset d$ with $I\in P$,
+then $\wt((P\setminus\{I\})\cup\rho)<\wt(P)$.
+\item Let $P$ be a partition of $J\subseteq\nset d$, let $s\in\N$ with $\card B\le s$ for every
+$B\in P$, and let $Q$ be a finite set of subsets of $\nset d$ that contains a block $B$ with
+$\card B>s$. Then $\wt(P)<\wt(Q)$.
+\item If $P$ is a partition of $J\subseteq\nset d$, then $\wt(P)\le d(d+1)^d$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsPartition.subset, IsPartition.eq_of_mem, IsPartition.empty_notMem, IsPartition.sum_card, IsPartition.card_le, IsPartition.card_le_d, IsPartition.erase, IsPartition.disjoint_of_mem_erase, IsPartition.disjoint_parts_of_subset, IsPartition.replace, IsPartition.singleton, IsPartition.eq_empty_of_empty, IsPartition.ssubset_of_two_le, IsPartition.image_map, weight_image_map, weight_erase, weight_union, card_le_of_fin, weight_le_of_card_le, weight_lt_of_two_le, weight_replace_lt, weight_lt_of_large_block, weight_le (B0055/Partition.lean), card_le_weight (B0055/Decomposition.lean)
+
+\begin{proof}
+(a) If $B\in P$ and $i\in B$, then $i\in J$ by the covering condition of \cref{def:partition},
+so $B\subseteq J$. If $B\ne B'$ are blocks, they are disjoint, so a common point forces $B=B'$.
+Blocks are nonempty, so $\emptyset\notin P$. Since the blocks are pairwise disjoint and their
+union is $J$, the cardinality of $J$ is the sum of their cardinalities. As $\card B\ge1$ for
+every block, $\card P=\sum_{B\in P}1\le\sum_{B\in P}\card B=\card J$, and $\card J\le d$.
+
+Let $I\in P$. The members of $P\setminus\{I\}$ are nonempty and pairwise disjoint. If $i\in
+J\setminus I$, then $i$ lies in a block $B$ of $P$, and $B\ne I$ because $i\notin I$. Conversely,
+if $i\in B\in P\setminus\{I\}$, then $i\in J$, and $i\in I$ would give $B=I$ by the second
+assertion; so $i\in J\setminus I$. A block $B\in P\setminus\{I\}$ is distinct from $I$, hence
+disjoint from it. If $\rho$ is a finite set of nonempty subsets of $I$ and $B\in
+(P\setminus\{I\})\cap\rho$, then $B$ contains a point $i$, which lies in $I$ because $B\subseteq
+I$, contradicting the disjointness of $B$ and $I$. Now let $\rho$ be a partition of $I$. The
+members of $(P\setminus\{I\})\cup\rho$ are nonempty. Two distinct members are disjoint: if both
+lie in $P\setminus\{I\}$ or both in $\rho$ this is the disjointness in $P$ or in $\rho$, and a
+member of $P\setminus\{I\}$ is disjoint from $I$, hence from every block of $\rho$, which is
+contained in $I$. For the covering condition, if $i\in J$, then $i\in B$ for some $B\in P$; if
+$B\ne I$, then $B\in P\setminus\{I\}$, and if $B=I$, then $i$ lies in a block of $\rho$.
+Conversely a point of a member of $P\setminus\{I\}$ lies in $J$, and a point of a block of $\rho$
+lies in $I\subseteq J$.
+
+If $\card P\ge2$ and $B\in P$, then $B\subseteq J$. If $B=J$, choose $B'\in P$ with $B'\ne B$ and
+a point $i\in B'$; then $i\in J=B$, so $B'=B$ by the second assertion, a contradiction. For a
+permutation $\sigma$, the sets $\sigma(B)$ are nonempty; if $\sigma(B)\ne\sigma(B')$, then
+$B\ne B'$, so $B$ and $B'$ are disjoint and so are their images, $\sigma$ being injective; and
+$i\in\sigma(J)$ if and only if $\sigma^{-1}(i)\in J$, if and only if $\sigma^{-1}(i)\in B$ for
+some $B\in P$, if and only if $i\in\sigma(B)$ for some $B\in P$. For nonempty $I$ the three
+conditions for $\{I\}$ are immediate. Finally, if $P$ is a partition of $\emptyset$ and $B\in P$,
+then $B$ has a point, which lies in $\emptyset$ by the first assertion; so $P=\emptyset$.
+
+(b) The map $B\mapsto\sigma(B)$ is injective on subsets of $\nset d$ and preserves cardinality,
+so the sum defining the weight is unchanged. The second and third identities split the sum
+defining $\wt(P)$ at the term $B=I$, and along the disjoint union $P\cup Q$. Each term of the sum
+satisfies $(d+1)^{\card B}\ge1$, whence $\card P\le\wt(P)$. A subset of $\nset d$ has at most $d$
+elements. If $\card B\le s$ for all $B\in P$, then every term is at most $(d+1)^s$, and the sum is
+at most $\card P\,(d+1)^s$.
+
+(c) Since $\card\rho\ge2$, $\rho$ has a block, which is nonempty and contained in $I$; hence
+$\card I\ge1$. By (a) every block of $\rho$ is a proper subset of $I$, so it has at most $\card
+I-1$ elements. By (b) and by $\card\rho\le\card I$ from (a),
+\[
+\wt(\rho)\le\card\rho\,(d+1)^{\card I-1}\le\card I\,(d+1)^{\card I-1}
+<(d+1)\,(d+1)^{\card I-1}=(d+1)^{\card I},
+\]
+where the strict inequality uses $\card I\le d$ from (b) and $(d+1)^{\card I-1}>0$. For the second
+assertion, the blocks of $\rho$ are nonempty subsets of $I$, so $P\setminus\{I\}$ and $\rho$ are
+disjoint by (a). By (b),
+\[
+\wt((P\setminus\{I\})\cup\rho)=\wt(P\setminus\{I\})+\wt(\rho)
+<\wt(P\setminus\{I\})+(d+1)^{\card I}=\wt(P).
+\]
+
+(d) By (b) and (a),
+\[
+\wt(P)\le\card P\,(d+1)^s\le d\,(d+1)^s<(d+1)\,(d+1)^s=(d+1)^{s+1}\le(d+1)^{\card B}\le\wt(Q),
+\]
+where the last inequality holds because $(d+1)^{\card B}$ is one of the nonnegative terms of the
+sum defining $\wt(Q)$.
+
+(e) Every block has at most $d$ elements by (b), so $\wt(P)\le\card P\,(d+1)^d\le d(d+1)^d$ by (b)
+and (a).
+\end{proof}
+
+\subsection{Functions on blocks}\label{sec:blockfns}
+
+The factors of a term that is valid in the sense of \cref{def:term} are functions on $V^d$ that are
+multilinear on their blocks, in the sense of \cref{def:blockfns}. The next lemma records that these properties are stable under
+the operations used later: linear combinations, products over a partition, slicing, permutation of
+the coordinates and composition with a linear map of $V$.
+
+\begin{lemma}\label{lem:closure}
+Let $B,I,J\subseteq\nset d$, let $f,g\in\Fun d$, let $p\in\N$ and let $o$ be a class parameter.
+\begin{enumerate}[label=(\alph*)]
+\item If $f$ is multilinear on $B$ and $f(h)=g(h)$ for every $h\in V^d$, then $g$ is multilinear
+on $B$. If $f$ and $g$ are multilinear on $B$ and $c\in K$, then $h\mapsto f(h)+g(h)$,
+$h\mapsto c\,f(h)$ and $h\mapsto f(h)-g(h)$ are multilinear on $B$; the zero function is
+multilinear on $B$; and if $s$ is a finite set and $F_a\in\Fun d$ is multilinear on $B$ for every
+$a\in s$, then $h\mapsto\sum_{a\in s}F_a(h)$ is multilinear on $B$. Each of the properties
+symmetric on $B$, $p$-classical on $B$ and in class $o$ on $B$ is
+transferred in the same way from $f$ to $g$ when $f(h)=g(h)$ for every $h$, and holds for
+$h\mapsto c\,f(h)$ if it holds for $f$, for $h\mapsto f(h)-g(h)$ if it holds for $f$ and $g$, and
+for $h\mapsto\sum_{a\in s}F_a(h)$ if it holds for every $F_a$, $a\in s$.
+\item Let $P$ be a partition of $J$ and, for every $B'\in P$, let $F_{B'}\in\Fun d$ be multilinear
+on $B'$. Then $h\mapsto\prod_{B'\in P}F_{B'}(h)$ is multilinear on $J$.
+\item Let $X$ be a set and $h,y\in X^d$. If $i\in I$ and $v\in X$, then
+$\pw_I(\upd hiv,y)=\upd{\pw_I(h,y)}iv$. If $\sigma$ is a permutation of $\nset d$ with
+$\sigma(i)=i$ for every $i\notin I$, then $\pw_I(h\circ\sigma,y)=\pw_I(h,y)\circ\sigma$. Now let
+$y\in V^d$. If $f$ is multilinear on $J$, then $h\mapsto f(\pw_I(h,y))$ is multilinear on $I\cap
+J$; the same holds with multilinear replaced by symmetric, by $p$-classical and by in class
+$o$.
+\item If $f$ is multilinear on $B$ and $\sigma$ is a permutation of $\nset d$, then $h\mapsto
+f(h\circ\sigma)$ is multilinear on $\sigma(B)$.
+\item If $i\in\nset d$ and $f$ is multilinear on $\{i\}$, then there is a linear form $\ell$ on
+$V$ with $f(h)=\ell(h_i)$ for every $h\in V^d$.
+\item If $a$ is a multilinear form on $V^B$, then $h\mapsto a(\res hB)$ is multilinear on $B$. If
+$s\in\N$, $S\in\Fun s$ is multilinear on $\nset s$, and $e\colon\nset s\to\nset d$ is injective
+with $e(\nset s)=B$, then $h\mapsto S(h\circ e)$ is multilinear on $B$. Every $d$-linear form
+$V^d\to K$ is multilinear on $\nset d$. If $S\in\Fun s$ is multilinear on $\nset s$, then $S$ is
+an $s$-linear form.
+\item If $\pi\colon V\to V$ is $K$-linear and $f$ is multilinear on $B$, then $h\mapsto
+f(\pi\circ h)$ is multilinear on $B$; if $f$ is symmetric on $B$, then $h\mapsto f(\pi\circ h)$ is
+symmetric on $B$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsMultilinearOn.congr, IsMultilinearOn.add, IsMultilinearOn.const_mul, IsMultilinearOn.sub, IsMultilinearOn.zero, IsMultilinearOn.sum, IsSymmetricOn.congr, IsSymmetricOn.const_mul, IsSymmetricOn.sub, IsSymmetricOn.sum, IsClassicalOn.congr, IsClassicalOn.const_mul, IsClassicalOn.sub, IsClassicalOn.sum, InClass.congr, InClass.const_mul, InClass.sub, InClass.sum, IsMultilinearOn.prod, piecewise_update_of_mem, piecewise_comp_perm, IsMultilinearOn.slice, IsSymmetricOn.slice, IsClassicalOn.slice, InClass.slice, IsMultilinearOn.comp_perm, IsMultilinearOn.exists_dual_of_singleton, IsMultilinearOn.of_multilinearMap, IsMultilinearOn.comp_injective, isMultilinearOn_of_multilinearMap, toMultilinearMap (B0055/Forms.lean), IsMultilinearOn.comp_linear, IsSymmetricOn.comp_linear (B0055/Projection.lean)
+
+\begin{proof}
+(a) The first assertion holds because $f=g$. The three conditions of \cref{def:blockfns}(a) are
+equalities that are additive in $f$ and compatible with multiplication by a scalar: if $f$ and $g$
+satisfy $f(\upd hi{a+b})=f(\upd hia)+f(\upd hib)$ and the same for $g$, then so does $f+g$, and
+$f(\upd hi{c'a})=c'f(\upd hia)$ for $f$ and $g$ gives it for $f+g$ and for $c\,f$; the condition
+that $f(h)=f(h')$ when $h$ and $h'$ agree on $B$ passes to $f+g$ and $c\,f$. The zero function
+satisfies the three conditions trivially. The difference is $f+(-1)g$. For a finite sum, each
+condition holds term by term and the sum of the identities is the identity for the sum. For
+symmetry, $c\,f(h\circ\sigma)=c\,f(h)$, $f(h\circ\sigma)-g(h\circ\sigma)=f(h)-g(h)$ and
+$\sum_aF_a(h\circ\sigma)=\sum_aF_a(h)$ for every permutation $\sigma$ fixing every point outside
+$B$. For $p$-classicality, if $A\subseteq B$, $\card A=p$ and $h$ is constant on $A$, then
+$f(h)=g(h)=F_a(h)=0$, so $c\,f(h)$, $f(h)-g(h)$ and $\sum_aF_a(h)$ vanish. Being in class $o$ on
+$B$ means $p$-classicality on $B$ when $o=p$, and holds for every function when $o=\bot$, so it follows from the
+case of $p$-classicality.
+
+(b) Let $h\in V^d$, $i\in J$ and $x\in V$, and let $B_0\in P$ be the block with $i\in B_0$. For
+$B'\in P\setminus\{B_0\}$ no $j\in B'$ equals $i$, since otherwise $B'=B_0$ by
+\cref{lem:weight}(a); so $\upd hix$ and $h$ agree on $B'$, and $F_{B'}(\upd hix)=F_{B'}(h)$.
+Hence
+\[
+\prod_{B'\in P}F_{B'}(\upd hix)=F_{B_0}(\upd hix)\prod_{B'\in P\setminus\{B_0\}}F_{B'}(h).
+\]
+Applying this identity to $x=a+b$, $x=a$, $x=b$ and using additivity of $F_{B_0}$ at $i\in B_0$
+gives additivity of the product at $i$; applying it to $x=ca$ and $x=a$ and using homogeneity of
+$F_{B_0}$ gives homogeneity. If $h$ and $h'$ agree on $J$, they agree on every block of $P$, which
+is contained in $J$ by \cref{lem:weight}(a), so the factors and the products agree.
+
+(c) For the first identity, both sides take the value $v$ at $i$ (because $i\in I$), and at $j\ne
+i$ both equal $h_j$ if $j\in I$ and $y_j$ if $j\notin I$. For the second, $\sigma$ fixes every
+point outside $I$ and is a bijection, so $\sigma(I)=I$. If $i\in I$, then $\sigma(i)\in I$, and
+both sides equal $h_{\sigma(i)}$ at $i$; if $i\notin I$, then $\sigma(i)=i$ and both sides equal
+$y_i$.
+
+Let $F(h)=f(\pw_I(h,y))$. If $f$ is multilinear on $J$ and $h,h'$ agree on $I\cap J$, then
+$\pw_I(h,y)$ and $\pw_I(h',y)$ agree on $J$: at $i\in I\cap J$ they are $h_i=h'_i$, and at $i\in
+J\setminus I$ both are $y_i$; so $F(h)=F(h')$. For $i\in I\cap J$ the first identity gives
+$F(\upd hiv)=f(\upd{\pw_I(h,y)}iv)$, and additivity and homogeneity of $F$ at $i$ follow from those
+of $f$ at $i\in J$. If $f$ is symmetric on $J$ and $\sigma$ fixes every point outside $I\cap J$,
+then $\sigma$ fixes every point outside $I$ and every point outside $J$, so by the second identity
+$F(h\circ\sigma)=f(\pw_I(h,y)\circ\sigma)=f(\pw_I(h,y))=F(h)$. If $f$ is $p$-classical on $J$,
+$A\subseteq I\cap J$, $\card A=p$ and $h$ is constant on $A$, then $A\subseteq J$ and
+$\pw_I(h,y)$ agrees with $h$ on $A\subseteq I$, so it is constant on $A$ and $F(h)=0$. The
+statement for class $o$ follows from the one for $p$-classicality.
+
+(d) If $h$ and $h'$ agree on $\sigma(B)$, then $h\circ\sigma$ and $h'\circ\sigma$ agree on $B$. For
+$i\in\sigma(B)$ we have $\sigma^{-1}(i)\in B$ and $(\upd hiv)\circ\sigma=\upd{(h\circ\sigma)}
+{\sigma^{-1}(i)}v$, so additivity and homogeneity at $i$ follow from those of $f$ at
+$\sigma^{-1}(i)$.
+
+(e) Let $\ell(v)=f(\upd0iv)$, where $0\in V^d$ is the zero tuple. Additivity and homogeneity of
+$f$ at $i$, applied to the tuple $0$, say that $\ell$ is linear. For $h\in V^d$ the tuples $h$ and
+$\upd0i{h_i}$ agree on $\{i\}$, so $f(h)=f(\upd0i{h_i})=\ell(h_i)$.
+
+(f) For $i\in B$ the restriction of $\upd hix$ to $B$ is $\res hB$ updated at $i$ to $x$, so
+additivity and homogeneity at $i$ are those of the multilinear form $a$; and $\res hB$ depends only
+on the coordinates in $B$. For the second assertion, injectivity of $e$ gives $(\upd h{e(j)}x)\circ
+e=\upd{(h\circ e)}jx$ for every $j\in\nset s$, and every $i\in B$ is of the form $e(j)$; so
+additivity and homogeneity at $i$ are those of $S$ at $j$, and $h\circ e$ depends only on the
+coordinates in $B$. A $d$-linear form satisfies the update identities at every coordinate, and two
+tuples that agree on $\nset d$ are equal. Conversely, if $S$ is multilinear on $\nset s$, then $S$
+is additive and homogeneous in each coordinate, that is, $S$ is $s$-linear.
+
+(g) For $h\in V^d$, $i\in\nset d$ and $v\in V$ we have $\pi\circ(\upd hiv)=\upd{(\pi\circ
+h)}i{\pi(v)}$. With $\pi(a+b)=\pi(a)+\pi(b)$ and $\pi(ca)=c\,\pi(a)$, additivity and homogeneity
+of $h\mapsto f(\pi\circ h)$ at $i\in B$ follow from those of $f$; and if $h,h'$ agree on $B$, so
+do $\pi\circ h$ and $\pi\circ h'$. For symmetry, $\pi\circ(h\circ\sigma)=(\pi\circ h)\circ\sigma$.
+\end{proof}
+
+The next lemma concerns the passage between a function on $V^d$ that is multilinear on a block $B$
+with $\card B=s$ and a function on $V^s$. For $s\in\N$, an injective map
+$e\colon\nset s\to\nset d$ and $z\in V^s$ we write $z^e\in V^d$ for the tuple $\hat z$ of
+\cref{def:transport} formed with $e$; thus $z^e_{e(j)}=z_j$ for $j\in\nset s$ and $z^e_i=0$ for
+$i\notin e(\nset s)$, and $\tr(e,f)(z)=f(z^e)$.
+
+\begin{lemma}\label{lem:block-forms}
+Let $s\in\N$, $B\subseteq\nset d$ and $f\in\Fun d$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $e\colon\nset s\to\nset d$ be injective. For $z\in V^s$, $j\in\nset s$ and $x\in V$,
+$(\upd zjx)^e=\upd{z^e}{e(j)}x$. If $e(\nset s)=B$ and $f$ is multilinear (respectively
+symmetric, $p$-classical for some $p\in\N$) on $B$, then $\tr(e,f)$ is multilinear (respectively
+symmetric, $p$-classical) on $\nset s$.
+\item Let $e,e'\colon\nset s\to\nset d$ be maps with $e(\nset s)=e'(\nset s)$, and let $e'$ be
+injective. Then there is a permutation $\tau$ of $\nset s$ with $e'(j)=e(\tau(j))$ for every
+$j\in\nset s$. If $e$ and $e'$ are injective with $e(\nset s)=e'(\nset s)=B$ and $f$ is symmetric
+on $B$, then $\tr(e',f)=\tr(e,f)$.
+\item Let $\card B=s$. Then $i\in B$ if and only if $i=e_B(j)$ for some $j\in\nset s$. If $f$ is
+multilinear on $B$, then $\blk{\tr(e_B,f)}B(h)=f(h)$ for every $h\in V^d$.
+\item If $S\in\Fun s$ is multilinear on $\nset s$, then $h\mapsto\blk SB(h)$ is multilinear on $B$.
+\item Let $S\in\Fun s$ be symmetric on $\nset s$. Then $\blk S{\sigma(B)}(h)=\blk SB(h\circ\sigma)$
+for every permutation $\sigma$ of $\nset d$ and every $h\in V^d$, and $h\mapsto\blk SB(h)$ is
+symmetric on $B$.
+\item If $e,e'\colon\nset s\to\nset d$ are injective, then there is a permutation $\sigma$ of
+$\nset d$ with $\sigma(e(j))=e'(j)$ for every $j\in\nset s$.
+\item Let $e\colon\nset s\to\nset d$ be injective and $\sigma$ a permutation of $\nset d$. Then
+$\tr(e,h\mapsto f(h\circ\sigma))=\tr(\sigma^{-1}\circ e,f)$. If $\card B=s$, then
+$\Tr_{s,B}(f)=\tr(e_B,f)$, and if $\card B\ne s$, then $\Tr_{s,B}(f)=0$. If $f$ is symmetric on
+$B$, then $\Tr_{s,\sigma(B)}(h\mapsto f(h\circ\sigma))=\Tr_{s,B}(f)$.
+\item Let $u$ be a finite set, $c\colon u\to K$, $S_\ast\in\Fun s$ and a family $(S_l)_{l\in u}$ in $\Fun s$. Then for
+every $h\in V^d$,
+\[
+\Bigl\langle S_\ast-\sum_{l\in u}c_lS_l\Bigr\rangle_B(h)=\blk{S_\ast}B(h)-\sum_{l\in u}c_l\blk{S_l}B(h),
+\qquad
+\Bigl\langle\sum_{l\in u}c_lS_l\Bigr\rangle_B(h)=\sum_{l\in u}c_l\blk{S_l}B(h).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: extend_update, transport_isMultilinearOn, transport_isSymmetricOn, transport_isClassicalOn, exists_perm_comp_eq, transport_eq_of_symmetric, mem_iff_orderEmbOfFin, blockEval_transport, blockEval_isMultilinearOn, blockEval_map_perm, exists_perm_comp_eq' (B0055/Forms.lean), isSymmetricOn_blockEval (B0055/Contraction.lean), transport_comp_perm, transportLinear_of_card, transportLinear_of_card_ne, transportLinear_perm, blockEval_linear, blockEval_sum_smul (B0055/TopWeight.lean)
+
+In (h), the angle brackets denote the block evaluation of \cref{def:form} applied to the function
+$S_\ast-\sum_lc_lS_l\in\Fun s$, respectively $\sum_lc_lS_l$.
+
+\begin{proof}
+(a) Both tuples take the value $x$ at $e(j)$. At $e(j')$ with $j'\ne j$ both are $z_{j'}$, since
+$e(j')\ne e(j)$; at $i\notin e(\nset s)$ both are $0$. Let $e(\nset s)=B$. If $f$ is multilinear
+on $B$, then the first condition of \cref{def:blockfns}(a) for $\tr(e,f)$ on $\nset s$ is
+trivial, since two tuples in $V^s$ that agree on $\nset s$ are equal, and by the identity just proved
+$\tr(e,f)(\upd zjx)=f(\upd{z^e}{e(j)}x)$, so additivity and homogeneity at $j$ follow from those of
+$f$ at $e(j)\in B$.
+
+Let $f$ be symmetric on $B$ and $\tau$ a permutation of $\nset s$. Let $\sigma$ be the permutation
+of $\nset d$ with $\sigma(e(j))=e(\tau(j))$ for $j\in\nset s$ and $\sigma(i)=i$ for $i\notin
+e(\nset s)$; it fixes every point outside $B$. Then $(z\circ\tau)^e=z^e\circ\sigma$: at $e(j)$ the
+left side is $z_{\tau(j)}$ and the right side is $z^e_{e(\tau(j))}=z_{\tau(j)}$, and at $i\notin
+e(\nset s)$ both sides are $0$, since $\sigma(i)=i$. Hence
+$\tr(e,f)(z\circ\tau)=f(z^e\circ\sigma)=f(z^e)=\tr(e,f)(z)$.
+
+Let $f$ be $p$-classical on $B$, let $A\subseteq\nset s$ with $\card A=p$, and let $z$ be constant
+on $A$. Then $e(A)\subseteq B$ and $\card{e(A)}=p$ because $e$ is injective, and $z^e$ is constant
+on $e(A)$ because $z^e_{e(j)}=z_j$. Hence $\tr(e,f)(z)=f(z^e)=0$.
+
+(b) For every $j$, $e'(j)\in e(\nset s)$, so there is $\tau(j)\in\nset s$ with $e(\tau(j))=e'(j)$.
+If $\tau(j)=\tau(j')$, then $e'(j)=e'(j')$ and $j=j'$; so $\tau$ is an injective self-map of the
+finite set $\nset s$, hence a permutation. For the second assertion let $\tau$ be as in the first.
+Then $z^{e'}=(z\circ\tau^{-1})^e$ for every $z\in V^s$: at $e(j)=e'(\tau^{-1}(j))$ both sides are
+$z_{\tau^{-1}(j)}$, and at a point outside $e(\nset s)=e'(\nset s)$ both are $0$. Hence
+$\tr(e',f)(z)=\tr(e,f)(z\circ\tau^{-1})=\tr(e,f)(z)$, the last equality by the symmetry of
+$\tr(e,f)$ on $\nset s$ from (a).
+
+(c) The image of the increasing enumeration $e_B$ is $B$. If $f$ is multilinear on $B$, then by
+\cref{def:form} and \cref{def:transport}, $\blk{\tr(e_B,f)}B(h)=f\bigl((h\circ e_B)^{e_B}\bigr)$.
+The tuples $(h\circ e_B)^{e_B}$ and $h$ agree on $B$, since every $i\in B$ is $e_B(j)$ for some $j$
+and $(h\circ e_B)^{e_B}_{e_B(j)}=h_{e_B(j)}$. So the two values of $f$ coincide.
+
+(d) If $\card B=s$, then $\blk SB(h)=S(h\circ e_B)$, which is multilinear on $B$ by
+\cref{lem:closure}(f) applied to the injection $e_B$, whose image is $B$ by (c). If $\card B\ne
+s$, then $\blk SB$ is the zero function, which is multilinear on $B$ by \cref{lem:closure}(a).
+
+(e) Suppose $\card B=s$. Then $\card{\sigma(B)}=s$. The maps $j\mapsto\sigma(e_B(j))$ and
+$e_{\sigma(B)}$ from $\nset s$ to $\nset d$ both have image $\sigma(B)$, and the second is
+injective; by (b) there is a permutation $\tau$ of $\nset s$ with
+$e_{\sigma(B)}(j)=\sigma(e_B(\tau(j)))$ for every $j$. Hence, with $z=(h_{\sigma(e_B(j))})_{j\in
+\nset s}=(h\circ\sigma)\circ e_B$,
+\[
+\blk S{\sigma(B)}(h)=S\bigl((h_{e_{\sigma(B)}(j)})_j\bigr)=S(z\circ\tau)=S(z)
+=\blk SB(h\circ\sigma),
+\]
+using the symmetry of $S$ on $\nset s$. If $\card B\ne s$, then $\card{\sigma(B)}\ne s$ and both
+sides are $0$. For the second assertion let $\sigma$ fix every point outside $B$. Then
+$\sigma(B)=B$, so $\blk SB(h\circ\sigma)=\blk S{\sigma(B)}(h)=\blk SB(h)$.
+
+(f) The map $e'\circ e^{-1}$ is a bijection from $e(\nset s)$ onto $e'(\nset s)$. These two
+subsets of $\nset d$ have $s$ elements each, so their complements have the same number of
+elements, and the bijection extends to a permutation $\sigma$ of $\nset d$ by any bijection
+between the complements. Then $\sigma(e(j))=e'(j)$.
+
+(g) Write $e''=\sigma^{-1}\circ e$, which is injective. For $z\in V^s$,
+$\tr(e,h\mapsto f(h\circ\sigma))(z)=f(z^e\circ\sigma)$, and $z^e\circ\sigma=z^{e''}$: at
+$i=e''(j)$ we have $\sigma(i)=e(j)$, so both sides are $z_j$; at $i\notin e''(\nset s)$ we have
+$\sigma(i)\notin e(\nset s)$, so both sides are $0$. This proves the first identity. The values of
+$\Tr_{s,B}$ are those of \cref{def:transport}. Let $f$ be symmetric on $B$. If $\card B=s$, then
+$\card{\sigma(B)}=s$, and by the first identity
+\[
+\Tr_{s,\sigma(B)}(h\mapsto f(h\circ\sigma))=\tr(e_{\sigma(B)},h\mapsto f(h\circ\sigma))
+=\tr(\sigma^{-1}\circ e_{\sigma(B)},f).
+\]
+The map $\sigma^{-1}\circ e_{\sigma(B)}$ is injective with image $\sigma^{-1}(\sigma(B))=B$, so by
+(b) the right side equals $\tr(e_B,f)=\Tr_{s,B}(f)$. If $\card B\ne s$, then $\card{\sigma(B)}\ne
+s$ and both sides are $0$.
+
+(h) If $\card B=s$, both identities are the evaluation of a linear combination of functions on
+$V^s$ at the point $h\circ e_B$. If $\card B\ne s$, every block evaluation in them is $0$.
+\end{proof}
+
+\subsection{Terms, slicing and relative partition rank}\label{sec:terms}
+
+The proof of \cref{thm:symmetric} manipulates finite sums of terms (\cref{def:term}). The first
+lemma below gives the values and the validity of the terms produced by the operations of
+\cref{def:term-ops}; the second is the calculus of relative partition rank (\cref{def:decomp}),
+including the passage from the partition rank of \cref{def:prank} to $\Dec$, which is the starting
+point of the proofs of both main theorems.
+
+\begin{lemma}\label{lem:terms}
+Let $t=(P,f,c)$ be a term.
+\begin{enumerate}[label=(\alph*)]
+\item If $t$ is valid on $J\subseteq\nset d$, then $\ev(t)$ is multilinear on $J$. If $I\in P$,
+then $\ev(t)(h)=c\,f_I(h)\prod_{B\in P\setminus\{I\}}f_B(h)$ for every $h\in V^d$. If $t$ is
+valid on some $J_0\subseteq\nset d$, $J\in P$, $I\subseteq J$ and $x,y\in V^d$, then
+\[
+\ev(t)(\pw_I(x,y))=\Bigl(c\prod_{B\in P\setminus\{J\}}f_B(y)\Bigr)\,f_J(\pw_I(x,y)).
+\]
+\item For $a\in K$ and $h\in V^d$, $\ev(\coef(a,t))(h)=a\prod_{B\in P}f_B(h)$; if $t$ is valid on
+$J$, then so is $\coef(a,t)$. For $I\subseteq\nset d$, $g\in\Fun d$, $a\in K$ and $h\in V^d$,
+$\ev(\single(I,g,a))(h)=a\,g(h)$; if $I\ne\emptyset$ and $g$ is multilinear on $I$, then
+$\single(I,g,a)$ is valid on $I$. Let $\sigma$ be a permutation of $\nset d$. For every
+$B\subseteq\nset d$, $\sigma^{-1}(\sigma(B))=B$. For every $h\in V^d$,
+$\ev(\perm(\sigma,t))(h)=\ev(t)(h\circ\sigma)$. If $t$ is valid on $J$, then $\perm(\sigma,t)$ is
+valid on $\sigma(J)$; if $t$ is valid on $\nset d$, then $\perm(\sigma,t)$ is valid on $\nset d$.
+The term $\perm(\sigma,t)$ has $\card P$ blocks and weight $\wt(P)$.
+\item Let $t$ be valid on $J\subseteq\nset d$, let $I\subseteq\nset d$ and $y\in V^d$. Then
+$\ev(\slice(I,y,t))(h)=\ev(t)(\pw_I(h,y))$ for every $h\in V^d$. If $I\subseteq J$, then
+$\slice(I,y,t)$ is valid on $I$. If $I\subseteq J$, $I\ne\emptyset$ and $I\not\subseteq B$ for
+every $B\in P$, then $\slice(I,y,t)$ has at least two blocks.
+\item Let $t$ be valid on $J\subseteq\nset d$, let $I\in P$, and let $t'=(P',f',c')$ be a term
+valid on $I$. Then $P\setminus\{I\}$ and $P'$ are disjoint; $\repl(t,I,t')$ is valid on $J$; and
+\[
+\ev(\repl(t,I,t'))(h)=c\Bigl(\prod_{B\in P\setminus\{I\}}f_B(h)\Bigr)\ev(t')(h)\qquad(h\in V^d).
+\]
+If $\card{P'}\ge2$, then $\repl(t,I,t')$ has at least two blocks and its weight is smaller than
+$\wt(P)$. Finally, for every term $t$ with $I\in P$, every $g\in\Fun d$ and every $a\in K$, the
+set of blocks of $\repl(t,I,\single(I,g,a))$ is $P$.
+\end{enumerate}
+\end{lemma}
+% Lean: Term.IsValid.isMultilinearOn, Term.eval_eq_mul_prod_erase, Term.eval_withCoeff, Term.IsValid.withCoeff, Term.eval_single, Term.isValid_single, Term.map_map_symm, Term.eval_perm, Term.IsValid.perm, Term.IsValid.perm_univ, Term.card_perm, Term.weight_perm, Term.eval_slice, Term.IsValid.slice, Term.two_le_card_slice, Term.IsValid.disjoint_erase, Term.IsValid.replace, Term.eval_replace_eq, Term.replace_single_P, Term.card_replace_ge, Term.weight_replace_lt (B0055/Terms.lean), Term.eval_piecewise_of_subset (B0055/Symmetrise.lean)
+
+\begin{proof}
+(a) By \cref{lem:closure}(b) the product $\prod_{B\in P}f_B$ is multilinear on $J$, and by
+\cref{lem:closure}(a) so is its multiple by $c$. The second identity splits off the factor at $I$.
+For the third, apply the second with $J$ in place of $I$. A block $B\in P\setminus\{J\}$ is
+disjoint from $J$ by \cref{lem:weight}(a), hence from $I$, so $\pw_I(x,y)$ agrees with $y$ on $B$,
+and $f_B(\pw_I(x,y))=f_B(y)$ because $f_B$ is multilinear on $B$.
+
+(b) The values of $\coef(a,t)$ and $\single(I,g,a)$ are immediate from \cref{def:term-ops}; the
+blocks and factors of $\coef(a,t)$ are those of $t$, so validity is unchanged. For
+$\single(I,g,a)$, $\{I\}$ is a partition of $I$ by \cref{lem:weight}(a), and its only factor is
+$g$. The identity $\sigma^{-1}(\sigma(B))=B$ is clear. The map $B\mapsto\sigma(B)$ is injective,
+so
+\[
+\ev(\perm(\sigma,t))(h)=c\prod_{B\in P}f_{\sigma^{-1}(\sigma(B))}(h\circ\sigma)
+=c\prod_{B\in P}f_B(h\circ\sigma)=\ev(t)(h\circ\sigma).
+\]
+If $t$ is valid on $J$, then $\{\sigma(B):B\in P\}$ is a partition of $\sigma(J)$ by
+\cref{lem:weight}(a), and the factor of $\perm(\sigma,t)$ at $\sigma(B_0)$, $B_0\in P$, is
+$h\mapsto f_{B_0}(h\circ\sigma)$, which is multilinear on $\sigma(B_0)$ by \cref{lem:closure}(d).
+Since $\sigma(\nset d)=\nset d$, validity on $\nset d$ is the case $J=\nset d$. The number of
+blocks is preserved because $B\mapsto\sigma(B)$ is injective, and the weight by
+\cref{lem:weight}(b).
+
+(c) Write $P_I=\{B\in P:B\cap I\ne\emptyset\}$. Every $B\in P_I$ has its trace $B\cap I$ among the
+blocks of $\slice(I,y,t)$, so grouping the factors of $\prod_{B\in P_I}f_B(\pw_I(h,y))$ according to
+the trace gives
+\[
+\prod_{B'}\ \prod_{B\in P_I,\ B\cap I=B'}f_B(\pw_I(h,y))=\prod_{B\in P_I}f_B(\pw_I(h,y)),
+\]
+where $B'$ runs over the blocks of $\slice(I,y,t)$. For $B\in P\setminus P_I$ the tuple
+$\pw_I(h,y)$ agrees with $y$ on $B$, so $f_B(y)=f_B(\pw_I(h,y))$ by multilinearity of $f_B$ on $B$.
+Multiplying, $\ev(\slice(I,y,t))(h)=c\prod_{B\in P\setminus P_I}f_B(y)\prod_{B\in
+P_I}f_B(\pw_I(h,y))=\ev(t)(\pw_I(h,y))$.
+
+Let $I\subseteq J$. For $B_0\in P_I$, the only $B\in P_I$ with $B\cap I=B_0\cap I$ is $B_0$: a
+point $i\in B_0\cap I$ lies in $B$, so $B=B_0$ by \cref{lem:weight}(a). The blocks of the slice are
+nonempty by definition. If $B_0\cap I\ne B_1\cap I$ for $B_0,B_1\in P$, then $B_0\ne B_1$, so $B_0$
+and $B_1$ are disjoint, and so are their traces. If $i\in I$, then $i\in J$, so $i\in B$ for some
+$B\in P$, and $i\in B\cap I$, which is nonempty; conversely every trace is contained in $I$. So the
+blocks of the slice form a partition of $I$. Since $B_0$ is the only block of $P_I$ with trace $B_0\cap I$, the factor at the block
+$B_0\cap I$ is $h\mapsto f_{B_0}(\pw_I(h,y))$, which is multilinear on $I\cap B_0$ by
+\cref{lem:closure}(c).
+
+Suppose in addition that $I\ne\emptyset$ and that no block of $P$ contains $I$. A point of $I$
+lies in a block of the slice, so the slice has at least one block. If it had exactly one block
+$B'$, then $I\subseteq B'$ by the covering condition, and $B'=B_0\cap I\subseteq B_0$ for some
+$B_0\in P$, so $I\subseteq B_0$, a contradiction.
+
+(d) The blocks of $t'$ are nonempty subsets of $I$, so $P\setminus\{I\}$ and $P'$ are disjoint by
+\cref{lem:weight}(a), and $(P\setminus\{I\})\cup P'$ is a partition of $J$ by the same lemma. The
+factor of $\repl(t,I,t')$ at $B\in P\setminus\{I\}$ is $f_B$, multilinear on $B$; at $B\in P'$,
+which is not in $P\setminus\{I\}$, it is $f'_B$, multilinear on $B$. By disjointness the product
+over $(P\setminus\{I\})\cup P'$ splits into the product over $P\setminus\{I\}$ of the $f_B$ and
+the product over $P'$ of the $f'_B$; with the coefficient $cc'$ this is the stated value. If
+$\card{P'}\ge2$, then by disjointness $\repl(t,I,t')$ has $\card{P\setminus\{I\}}+\card{P'}\ge2$
+blocks, and its weight is smaller than $\wt(P)$ by \cref{lem:weight}(c). Finally, the blocks of
+$\repl(t,I,\single(I,g,a))$ are $(P\setminus\{I\})\cup\{I\}=P$, since $I\in P$.
+\end{proof}
+
+\begin{lemma}\label{lem:decomp}
+Let $W\subseteq V$, $B\subseteq\nset d$, $u,v\in\Fun d$ and $N,M\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\Dec(W,B,u,N)$ and $N\le M$, then $\Dec(W,B,u,M)$. If $\Dec(W,B,u,N)$ and $W'\subseteq
+W$, then $\Dec(W',B,u,N)$. If $\Dec(W,B,u,N)$ and $u(h)=v(h)$ for every $h\in W^d$, then
+$\Dec(W,B,v,N)$. The zero function satisfies $\Dec(W,B,0,0)$. If $\Dec(W,B,u,N)$ and
+$\Dec(W,B,v,M)$, then $\Dec(W,B,u+v,N+M)$. If $\Dec(W,B,u,N)$ and $c\in K$, then
+$\Dec(W,B,h\mapsto c\,u(h),N)$. If $s$ is a finite set and $F_a\in\Fun d$ satisfies
+$\Dec(W,B,F_a,N)$ for every $a\in s$, then $\Dec(W,B,h\mapsto\sum_{a\in s}F_a(h),\card s\,N)$. If
+$\Dec(W,B,u,N)$ and $\sigma$ is a permutation of $\nset d$, then
+$\Dec(W,\sigma(B),h\mapsto u(h\circ\sigma),N)$.
+\item Let $W,W'\subseteq V$, $T\in\Fun d$, and let $\pi\colon V\to V$ be $K$-linear with
+$\pi(x)\in W$ for every $x\in W'$. If $\Dec(W,\nset d,T,N)$, then $\Dec(W',\nset d,h\mapsto
+T(\pi\circ h),N)$.
+\item Let $A\subseteq\nset d$. If $A\ne\emptyset$, then $A\ne\nset d\setminus A$; if moreover
+$\nset d\setminus A\ne\emptyset$, then $\{A,\nset d\setminus A\}$ is a partition of $\nset d$. If
+$T\colon V^d\to K$ has partition rank at most $r$, then $\Dec(W,\nset d,T,r)$ for every
+$W\subseteq V$.
+\item Let $B'\subseteq\nset d$ and $s\in\N$, let $u$ be multilinear on $B'$ with $\Dec(W,B',u,M)$,
+and let $\card B=s$. Then $\Dec(W,B,h\mapsto\blk{\Tr_{s,B'}(u)}B(h),M)$.
+\end{enumerate}
+\end{lemma}
+% Lean: DecompOn.mono, DecompOn.anti, DecompOn.congr, DecompOn.zero, DecompOn.add, DecompOn.const_mul, DecompOn.sum, DecompOn.perm, ne_compl_of_nonempty, isPartition_pair, decompOn_of_partitionRankLE (B0055/Terms.lean), DecompOn.comp_linear (B0055/Projection.lean), decompOn_blockEval_transport (B0055/TopWeight.lean)
+
+\begin{proof}
+(a) The first three assertions keep the family of terms of \cref{def:decomp}: its size is at most
+$N\le M$; an identity on $W^d$ holds on $W'^d$; and $v(h)=u(h)=\sum_a\ev(t_a)(h)$ for $h\in W^d$.
+For the zero function take the empty family. For $u+v$, take the disjoint union of the two
+families: it has at most $N+M$ members, each valid on $B$ with at least two blocks, and the sum of
+their values is $u+v$ on $W^d$. For $c\,u$, replace each $t_a=(P_a,f_a,c_a)$ by
+$\coef(c\,c_a,t_a)$, which is valid on $B$ with the same blocks by \cref{lem:terms}(b); its value
+is $c\,c_a\prod_{B'\in P_a}f_{a,B'}=c\,\ev(t_a)$, so the values sum to $c\,u$ on $W^d$. The
+assertion on finite sums follows by induction on $s$: for $s=\emptyset$ the sum is the zero
+function, and $\Dec(W,B,0,0)$; if $a\notin s$, then the cases $F_a$ and $s$ give, by the assertion
+on sums, $\Dec(W,B,F_a+\sum_{b\in s}F_b,N+\card s\,N)$, and $N+\card s\,N=\card{s\cup\{a\}}\,N$.
+For the permutation, replace each $t_a$ by $\perm(\sigma,t_a)$, which is valid on $\sigma(B)$ with
+the same number of blocks by \cref{lem:terms}(b). If $h\in W^d$, then $h\circ\sigma\in W^d$, and
+\[
+u(h\circ\sigma)=\sum_a\ev(t_a)(h\circ\sigma)=\sum_a\ev(\perm(\sigma,t_a))(h).
+\]
+
+(b) Let $(t_a)_{a\in\iota}$ witness $\Dec(W,\nset d,T,N)$, $t_a=(P_a,f_a,c_a)$. Let $t'_a$ have the
+blocks $P_a$, the factors $h\mapsto f_{a,B}(\pi\circ h)$ and the coefficient $c_a$. Each $t'_a$ is
+valid on $\nset d$ by \cref{lem:closure}(g) and has $\card{P_a}\ge2$ blocks. If $h\in W'^d$, then
+$\pi\circ h\in W^d$, so $T(\pi\circ h)=\sum_a\ev(t_a)(\pi\circ h)=\sum_a\ev(t'_a)(h)$.
+
+(c) If $i\in A$, then $i\notin\nset d\setminus A$, so $A\ne\nset d\setminus A$. If both sets are
+nonempty, they are disjoint and their union is $\nset d$, so they form a partition of $\nset d$.
+Now let $A_j$, $a_j$, $b_j$ for $j\in\nset r$ be as in \cref{def:prank}. For $j\in\nset r$ let
+$t_j$ be the term with the blocks $\{A_j,\nset d\setminus A_j\}$, the factor
+$h\mapsto a_j(\res h{A_j})$ at $A_j$ and $h\mapsto b_j(\res h{\nset d\setminus A_j})$ at every
+other block, and the coefficient $1$. Its blocks form a partition of $\nset d$ by the first part,
+its two factors are multilinear on $A_j$ and on $\nset d\setminus A_j$ by \cref{lem:closure}(f),
+and it has exactly two blocks because $A_j\ne\nset d\setminus A_j$. Its value is
+$a_j(\res h{A_j})\,b_j(\res h{\nset d\setminus A_j})$, so $T(h)=\sum_{j\in\nset r}\ev(t_j)(h)$ for
+every $h\in V^d$, in particular for $h\in W^d$. The family has $r$ members.
+
+(d) Suppose $\card{B'}=s$. By \cref{lem:block-forms}(f) there is a permutation $\sigma$ of $\nset
+d$ with $\sigma(e_{B'}(j))=e_B(j)$ for every $j\in\nset s$; by \cref{lem:block-forms}(c),
+$\sigma(B')=B$. By (a), $\Dec(W,B,h\mapsto u(h\circ\sigma),M)$. For every $h\in V^d$, by
+\cref{lem:block-forms}(g) and the definitions,
+\[
+\blk{\Tr_{s,B'}(u)}B(h)=\tr(e_{B'},u)(h\circ e_B)=u\bigl((h\circ e_B)^{e_{B'}}\bigr),
+\]
+and the tuples $(h\circ e_B)^{e_{B'}}$ and $h\circ\sigma$ agree on $B'$: at $e_{B'}(j)$ the first
+is $h_{e_B(j)}$ and the second is $h_{\sigma(e_{B'}(j))}=h_{e_B(j)}$. Since $u$ is multilinear on
+$B'$, $\blk{\Tr_{s,B'}(u)}B(h)=u(h\circ\sigma)$, and the claim follows from (a). If $\card{B'}\ne s$,
+then $\Tr_{s,B'}(u)=0$ by \cref{lem:block-forms}(g), the function $h\mapsto\blk0B(h)$ is zero, and
+$\Dec(W,B,0,0)$ gives $\Dec(W,B,0,M)$ by (a).
+\end{proof}
+
+\subsection{Span representatives}\label{sec:spanreps}
+
+The following lemma is applied in \cref{prop:symmetrise-block} and \cref{prop:cancellation}
+with $E=\Fun d$ and $Y=W^d$, which is in general infinite, and in
+\cref{prop:top-weight} with $E$ a quotient of $\Fun s$. It writes every member of a family lying
+in the span of $\card\iota$ vectors as a combination of at most $\card\iota$ members of the same
+family, with coefficients given by linear forms.
+
+\begin{lemma}\label{lem:span-reps}
+Let $E$ be a $K$-vector space, $\iota$ a finite set, $A\colon\iota\to E$, $Y$ a set, and
+$u\colon Y\to E$ a map with $u(y)\in\operatorname{span}_K\{A_a:a\in\iota\}$ for every $y\in Y$.
+Then there are $q\in\N$ with $q\le\card\iota$, points $y_0,\dots,y_{q-1}\in Y$ and linear forms
+$\varphi_0,\dots,\varphi_{q-1}$ on $E$ such that
+\[
+u(y')=\sum_{l\in\nset q}\varphi_l(u(y'))\,u(y_l)\qquad\text{for every }y'\in Y.
+\]
+\end{lemma}
+% Lean: exists_span_reps (B0055/SpanReps.lean)
+
+\begin{proof}
+Choose a linearly independent subset $b\subseteq u(Y)$ with
+$\operatorname{span}b=\operatorname{span}u(Y)$. Let $M=\operatorname{span}\{A_a:a\in\iota\}$;
+every element of $b$ is of the form $u(y)$ and lies in $M$. The space $M$ is spanned by
+$\card\iota$ vectors, so it is finite-dimensional of dimension at most $\card\iota$. As a linearly
+independent subset of $M$, the set $b$ is finite and $q=\card b\le\dim M\le\card\iota$. Enumerate
+$b=\{b_0,\dots,b_{q-1}\}$ and choose $y_l\in Y$ with $u(y_l)=b_l$. The set $b$ is a basis of
+$\operatorname{span}b$; for $l\in\nset q$ the coordinate functional of $b_l$ with respect to this
+basis is a linear form on $\operatorname{span}b$, which extends to a linear form $\varphi_l$ on
+$E$. For $y'\in Y$, $u(y')\in\operatorname{span}u(Y)=\operatorname{span}b$, and the expansion of
+$u(y')$ in the basis $b$ is $u(y')=\sum_{l\in\nset q}\varphi_l(u(y'))\,b_l$, which is the claim.
+\end{proof}
