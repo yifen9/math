@@ -4,6 +4,8 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0015](papers/P0015) A sharp lower bound for the Gaussian first moment of a convex cone
+  - Formalisation: [papers/P0015/lean](papers/P0015/lean), which imports batch B0049 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0015/lean-equality](papers/P0015/lean-equality), which imports batch B0068
 - [P0014](papers/P0014) In the graph model, holographic entropy inequalities satisfied by every bulk grouping can fail on the boundary
   - Preprint: [doi:10.5281/zenodo.25553826](https://doi.org/10.5281/zenodo.25553826)
   - Formalisation: [papers/P0014/lean](papers/P0014/lean), which imports batch B0047 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0014/lean-code](papers/P0014/lean-code), which imports batch B0067

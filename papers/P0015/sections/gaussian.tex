@@ -1,0 +1,406 @@
+% Gaussian measure on a Euclidean space
+
+This section collects the properties of the standard Gaussian measure $\gauss E$ of a
+finite-dimensional real inner product space $E$ (\cref{def:gaussian}) that the later sections use.
+Splitting $\gauss E$ along a unit vector (\cref{lem:split}) reduces integrals over $E$ to iterated
+integrals; the law of a linear functional (\cref{lem:linear}) gives the one-dimensional marginals.
+The stretch map of \cref{def:stretch} absorbs a Gaussian factor $e^{-\ip ax^2/2}$ into a linear
+change of variables (\cref{lem:stretch}); this is used in \cref{prop:vertex} to read integrals over
+normal cones as Gaussian masses of new closed convex cones. \Cref{lem:radial} computes the second
+moment of $\gauss E$ on a cone, \cref{lem:sections} expresses integrals over a closed convex set of
+functions of one coordinate through its section masses, which are log-concave by
+\cref{prop:marginal}, and \cref{lem:dual-moment} shows that the first moment $\mom F$ of a closed
+convex cone $F$ lies in its dual cone, the set of $z\in E$ with $\ip yz\ge0$ for every $y\in F$. \Cref{lem:sections,lem:dual-moment,lem:radial} are the interface
+through which \cref{sec:comparison} sees a convex cone.
+
+Integrals of functions with values in a real normed space $F$ are Bochner integrals; when $F$ is
+not complete, every such integral is $0$ by convention. For a unit vector $e\in E$, the space
+$\orth e$ is a finite-dimensional real inner product space with its own standard Gaussian measure
+$\gauss{\orth e}$, and for $w\in\orth e$ we have $\ip ew=0$.
+
+\subsection{Splitting and linear functionals}\label{sec:gaussian-split}
+
+\begin{lemma}\label{lem:split}
+Let $e\in E$ with $\nrm e=1$.
+\begin{enumerate}[label=(\alph*)]
+\item The measure $\gauss E$ is the image of the product measure $\gauss1\otimes\gauss{\orth e}$
+  on $\R\times\orth e$ under the map $(t,w)\mapsto te+w$.
+\item For every real Banach space $F$ and every $\gauss E$-integrable function $f\colon E\to F$,
+  \[
+  \int_Ef\,\dd\gauss E=\int_{\orth e}\int_\R f(te+w)\,\dd\gauss1(t)\,\dd\gauss{\orth e}(w)
+  =\int_\R\int_{\orth e}f(te+w)\,\dd\gauss{\orth e}(w)\,\dd\gauss1(t).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: stdGaussian_split, integral_split (B0049/Gaussian/Split.lean)
+
+\begin{proof}
+(a) Put $W=\orth e$, let $P$ be the orthogonal projection of $E$ onto $W$, and let $\nu$ be the
+image of $\gauss1\otimes\gauss W$ under the continuous map $(t,w)\mapsto te+w$; it is a
+probability measure on $E$. Two finite measures on $E$ with the same characteristic function are
+equal, and the characteristic function of $\gauss E$ is $\xi\mapsto e^{-\nrm\xi^2/2}$, that of
+$\gauss1$ is $u\mapsto e^{-u^2/2}$ and that of $\gauss W$ is $\eta\mapsto e^{-\nrm\eta^2/2}$. Let
+$\xi\in E$. For $w\in W$ we have $\ip w\xi=\ip w{P\xi}$, so
+$\exp(i\ip{te+w}\xi)=\exp(it\ip e\xi)\exp(i\ip w{P\xi})$, and the integral of a product of a
+function of $t$ and a function of $w$ against the product measure factorises:
+\[
+\int_E e^{i\ip x\xi}\,\dd\nu(x)=\int_\R e^{it\ip e\xi}\,\dd\gauss1(t)\int_We^{i\ip w{P\xi}}\,\dd\gauss W(w)
+=e^{-\ip e\xi^2/2}\,e^{-\nrm{P\xi}^2/2}.
+\]
+The orthogonal projection of $\xi$ onto $\R e$ is $\ip e\xi e$, of norm $\abs{\ip e\xi}$, so
+$\nrm\xi^2=\ip e\xi^2+\nrm{P\xi}^2$ by Pythagoras, and the right side is $e^{-\nrm\xi^2/2}$. Hence
+$\nu=\gauss E$.
+
+(b) By (a), $\int_Ef\,\dd\gauss E=\int_{\R\times W}f(te+w)\,\dd(\gauss1\otimes\gauss W)(t,w)$, and
+the integrability of $f$ for $\gauss E$ is that of $(t,w)\mapsto f(te+w)$ for
+$\gauss1\otimes\gauss W$. Fubini's theorem in the two orders gives the two iterated integrals.
+\end{proof}
+
+\begin{lemma}\label{lem:linear}
+Let $v\in E$.
+\begin{enumerate}[label=(\alph*)]
+\item The image of $\gauss E$ under $x\mapsto\ip vx$ is the image of $\gauss1$ under
+  $t\mapsto\nrm vt$.
+\item For every real normed space $F$ and every strongly measurable $\psi\colon\R\to F$,
+  \[
+  \int_E\psi(\ip vx)\,\dd\gauss E(x)=\int_\R\psi(\nrm vt)\,\dd\gauss1(t),
+  \]
+  and $x\mapsto\psi(\ip vx)$ is $\gauss E$-integrable if and only if $t\mapsto\psi(\nrm vt)$ is
+  $\gauss1$-integrable.
+\item For every measurable $s\subseteq\R$,
+  $\gauss E(\{x\in E : \ip vx\in s\})=\gauss1(\{t\in\R : \nrm vt\in s\})$.
+\item If $v\ne0$, then $\gauss E(\{x\in E : \ip vx=0\})=0$ and
+  $\gauss E(\{x\in E : 0\le\ip vx\})=1/2$.
+\item Let $\iota$ be a countable set and $(v_j)_{j\in\iota}$ a family of nonzero vectors of $E$.
+  Then for $\gauss E$-almost every $x$, $\ip{v_j}x\ne0$ for every $j\in\iota$.
+\item The image of $\gauss E$ under $x\mapsto-x$ is $\gauss E$.
+\item For all $a,b,e\in E$ and $k\in\N$, the functions $x\mapsto\ip ex^k$, $x\mapsto\ip ax$,
+  $x\mapsto\ip ax\ip bx$ and $x\mapsto\nrm x^2$ are $\gauss E$-integrable.
+\item If $\nrm e=1$, then $\int_E\max(\ip ex,0)\,\dd\gauss E(x)=\varphi(0)$. For every $v\in E$,
+  $\int_E\abs{\ip vx}\,\dd\gauss E(x)=\nrm v/\kap$.
+\end{enumerate}
+\end{lemma}
+% Lean: map_inner_stdGaussian, integral_comp_inner, integrable_comp_inner_iff, stdGaussian_inner_preimage, stdGaussian_inner_eq_zero, ae_inner_ne_zero, stdGaussian_halfSpace, stdGaussian_map_neg (B0049/Gaussian/Linear.lean), integrable_inner_pow (B0049/Comparison/Moments.lean), integrable_inner_stdGaussian, integrable_inner_mul_inner (B0049/Comparison/NotMem.lean), integrable_norm_sq_stdGaussian (B0049/Gaussian/Radial.lean), integral_pos_part_inner (B0049/Cone/Polyhedral.lean), integral_abs_inner (B0049/Median/IntrinsicVolume.lean)
+
+\begin{proof}
+(a) The map $x\mapsto\ip vx$ is a continuous linear functional on $E$, of norm $\nrm v$. The image
+of the Gaussian measure $\gauss E$ under a continuous linear functional $L$ is the Gaussian
+measure on $\R$ with mean $\int L\,\dd\gauss E$ and variance $\int L^2\,\dd\gauss E-(\int
+L\,\dd\gauss E)^2$; for the standard Gaussian measure the mean is $0$ and the variance is the
+squared norm of $L$, here $\nrm v^2$. The centred Gaussian measure on $\R$ of variance $\nrm v^2$ is
+the image of $\gauss1$ under $t\mapsto\nrm vt$.
+
+(b) Both sides of the identity are integrals of $\psi$ against image measures: the left side
+against the image of $\gauss E$ under $x\mapsto\ip vx$, the right side against the image of
+$\gauss1$ under $t\mapsto\nrm vt$. These measures are equal by (a). The same transfer through the
+two image measures gives the equivalence of integrability.
+
+(c) Evaluate the equality of measures of (a) at $s$.
+
+(d) By (c) with $s=\{0\}$, the first set has the measure $\gauss1(\{t : \nrm vt=0\})=\gauss1(\{0\})
+=0$, since $\nrm v\ne0$ and $\gauss1$ has no atoms. By (c) with $s=[0,\infty)$, the second set has
+the measure $\gauss1(\{t : \nrm vt\ge0\})=\gauss1([0,\infty))=\tail(0)=1/2$ (\cref{lem:phi}(h),(g)).
+
+(e) By (d) each set $\{x : \ip{v_j}x=0\}$ is $\gauss E$-null, and a countable union of null sets is
+null.
+
+(f) The standard Gaussian measure is invariant under every linear isometry of $E$ onto itself, in
+particular under $x\mapsto-x$.
+
+(g) Under $\gauss1$ the identity of $\R$ has finite moments of every order, so $t\mapsto t^k$ is
+$\gauss1$-integrable, and so is $t\mapsto(\nrm et)^k=\nrm e^kt^k$; by (b) with
+$\psi(t)=t^k$, $x\mapsto\ip ex^k$ is $\gauss E$-integrable. The case $k=1$ is the integrability of
+$\ip a\cdot$. For $u,w\in\R$, $0\le(\abs u-\abs w)^2$ gives $\abs{uw}\le u^2+w^2$, so
+$\abs{\ip ax\ip bx}\le\ip ax^2+\ip bx^2$, an integrable bound, and $\ip ax\ip bx$ is continuous in
+$x$. Finally, the identity map of $E$ has a finite second moment under $\gauss E$, which is the
+integrability of $\nrm x^2$.
+
+(h) By (b) with $\psi(t)=\max(t,0)$ and $\nrm e=1$, the first integral is
+$\int_\R\max(t,0)\,\dd\gauss1(t)=\varphi(0)$ (\cref{lem:averages}(a)). By (b) with $\psi(t)=\abs t$, the
+second integral is $\int_\R\nrm v\abs t\,\dd\gauss1(t)=\nrm v\int_\R\abs t\,\dd\gauss1(t)=\nrm v/\kap$
+(\cref{lem:averages}(c)).
+\end{proof}
+
+\subsection{The stretch map}\label{sec:gaussian-stretch}
+
+The stretch $\stm a$ of \cref{def:stretch} is the linear map that multiplies the direction of $a$
+by $\sqrt{1+\nrm a^2}$ and fixes the orthogonal complement of $a$. Throughout, $V$ is a
+finite-dimensional real inner product space.
+
+\begin{lemma}\label{lem:stretch}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $a\in V$. If $a\ne0$, then $1+\stsc a\nrm a^2=\sqrt{1+\nrm a^2}$. For all $x,y\in V$,
+  \[
+  \stm ax=x+\stsc a\ip ax\,a,\qquad\ip{\stm ax}y=\ip x{\stm ay},\qquad
+  \stm aa=\sqrt{1+\nrm a^2}\,a,\qquad\ip a{\stm ax}=\sqrt{1+\nrm a^2}\,\ip ax .
+  \]
+  If $a\ne0$, $t\in\R$ and $w\in V$ with $\ip aw=0$, then, with $e=\nrm a^{-1}a$,
+  $\stm a(te+w)=(\sqrt{1+\nrm a^2}\,t)e+w$. The map $\stm a$ is injective.
+\item For every real normed space $F$, every $f\colon\R\to F$ and every $s>0$,
+  \[
+  \int_\R e^{-(s^2-1)t^2/2}f(st)\,\dd\gauss1(t)=s^{-1}\int_\R f\,\dd\gauss1 .
+  \]
+\item If $\rho,u\colon V\to\R$ are measurable with $0\le\rho(x)\le1$ and $\abs{u(x)}\le1$ for every
+  $x$, then $\rho u$ is $\gauss V$-integrable. Let $T\colon V\to V$ be measurable, let
+  $\rho\colon V\to\R$ be measurable with $0\le\rho(x)\le1$ for every $x$, and let $c\ge0$. Assume that
+  $\int_V\rho(x)\ind A(Tx)\,\dd\gauss V(x)=c\,\gauss V(A)$ for every measurable $A\subseteq V$.
+  Then for every real normed space $F$ and every strongly measurable $g\colon V\to F$,
+  \[
+  \int_V\rho(x)g(Tx)\,\dd\gauss V(x)=c\int_Vg\,\dd\gauss V .
+  \]
+\item Let $a\in V$. For every measurable $A\subseteq V$,
+  \[
+  \int_Ve^{-\ip ax^2/2}\ind A(\stm ax)\,\dd\gauss V(x)=\bigl(\sqrt{1+\nrm a^2}\bigr)^{-1}\gauss V(A),
+  \]
+  and for every real normed space $F$ and every strongly measurable $g\colon V\to F$,
+  \[
+  \int_Ve^{-\ip ax^2/2}g(\stm ax)\,\dd\gauss V(x)=\bigl(\sqrt{1+\nrm a^2}\bigr)^{-1}\int_Vg\,\dd\gauss V .
+  \]
+\item Let $a\in V$, let $A\subseteq V$ be closed, and let $f\colon V\to\R$ be measurable. Then
+  \[
+  \int_{\stm a(A)}f\,\dd\gauss V=\sqrt{1+\nrm a^2}\int_Ae^{-\ip ax^2/2}f(\stm ax)\,\dd\gauss V(x).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: stretchScale, stretchMap, stretchMap_apply, stretchScale_mul, inner_stretchMap, stretchMap_self, stretchMap_split, inner_stretchMap_self, injective_stretchMap, stretchEquiv, stretchEquiv_apply, integral_comp_mul_gaussian, integrable_mul_of_abs_le_one, abs_indicator_one_le, integral_smul_comp_of_indicator, integral_indicator_stretch, integral_stretch, setIntegral_image_stretchEquiv (B0049/Gaussian/Stretch.lean)
+
+\begin{proof}
+(a) If $a\ne0$, then $\stsc a\nrm a^2=\sqrt{1+\nrm a^2}-1$ by \cref{def:stretch}. The formula for
+$\stm ax$ is the definition. Self-adjointness:
+$\ip{\stm ax}y=\ip xy+\stsc a\ip ax\ip ay$, which is symmetric in $x$ and $y$. For $a=0$ both sides
+of $\stm aa=\sqrt{1+\nrm a^2}\,a$ are $0$; for $a\ne0$,
+$\stm aa=a+\stsc a\nrm a^2a=(1+\stsc a\nrm a^2)a$. Then
+$\ip a{\stm ax}=\ip{\stm aa}x=\sqrt{1+\nrm a^2}\,\ip ax$. For the splitting, $\ip a{te+w}=t\nrm a$,
+so
+\[
+\stm a(te+w)=te+w+\stsc a\,t\nrm a\,a=te+w+\stsc a\nrm a^2\,te=(1+\stsc a\nrm a^2)te+w .
+\]
+If $\stm ax=\stm ay$, the inner product with $a$ gives
+$\sqrt{1+\nrm a^2}\ip ax=\sqrt{1+\nrm a^2}\ip ay$, hence $\ip ax=\ip ay$ because the square root is
+positive, and then the formula for $\stm a$ gives $x=y$. Since $V$ is finite-dimensional, the
+injective linear map $\stm a$ is bijective and its inverse is continuous; this is the linear
+homeomorphism of \cref{def:stretch}.
+
+(b) By the density of $\gauss1$ (\cref{lem:phi}(c)) the two sides are
+$\int_\R\varphi(t)e^{-(s^2-1)t^2/2}f(st)\,\dd t$ and $s^{-1}\int_\R\varphi(r)f(r)\,\dd r$. Since
+$-t^2/2-(s^2-1)t^2/2=-(st)^2/2$, we have $\varphi(t)e^{-(s^2-1)t^2/2}=\varphi(st)$, and the linear
+change of variables $r=st$ on $\R$ gives
+$\int_\R\varphi(st)f(st)\,\dd t=\abs{s^{-1}}\int_\R\varphi(r)f(r)\,\dd r$, with $\abs{s^{-1}}=s^{-1}$.
+
+(c) The function $\rho u$ is measurable and bounded by $1$, hence integrable for the probability
+measure $\gauss V$. For $u=\ind A\circ T$ we have $\abs u\le1$, so $\rho\,(\ind A\circ T)$ is
+integrable.
+Let $\nu$ be the measure with density $\rho$ with respect to $\gauss V$, and $T_*\nu$ its image
+under $T$. For measurable $A$,
+\[
+T_*\nu(A)=\int_{T^{-1}(A)}\rho\,\dd\gauss V=\int_V\rho(x)\ind A(Tx)\,\dd\gauss V(x)=c\,\gauss V(A),
+\]
+so $T_*\nu=c\,\gauss V$. Integrating $g$ against both sides, and using
+$\int g\,\dd T_*\nu=\int g\circ T\,\dd\nu=\int\rho\,(g\circ T)\,\dd\gauss V$ and
+$\int g\,\dd(c\gauss V)=c\int g\,\dd\gauss V$, gives the claim; no integrability of $g$ is needed,
+since the two measures are equal.
+
+(d) If $a=0$, then $\stsc0=0$, $\stm0x=x$ and $e^{-\ip0x^2/2}=1$, and both sides of the first
+identity equal $\gauss V(A)$. Let $a\ne0$, put $s=\sqrt{1+\nrm a^2}>0$, so that $s^2-1=\nrm a^2$,
+and $e=\nrm a^{-1}a$, a unit vector; let $W=\orth e$. The integrand $e^{-\ip ax^2/2}\ind A(\stm ax)$
+is measurable with values in $[0,1]$, hence integrable, and $\ind A$ is integrable. Split both
+$\int_Ve^{-\ip ax^2/2}\ind A(\stm ax)\,\dd\gauss V(x)$ and $\gauss V(A)=\int_V\ind A\,\dd\gauss V$
+along $e$ by \cref{lem:split}(b), with the integral over $t$ inside. For $w\in W$ we have
+$\ip ew=0$, hence $\ip aw=0$, $\ip a{te+w}=t\nrm a$, and $\stm a(te+w)=(st)e+w$ by (a). So the inner
+integral of the left side is
+\[
+\int_\R e^{-(s^2-1)t^2/2}\ind A((st)e+w)\,\dd\gauss1(t)=s^{-1}\int_\R\ind A(re+w)\,\dd\gauss1(r)
+\]
+by (b) with $f(r)=\ind A(re+w)$. Integrating over $w$ gives $s^{-1}\gauss V(A)$ by the splitting
+of $\gauss V(A)$. The second identity follows from (c) with $T=\stm a$, which is continuous,
+$\rho(x)=e^{-\ip ax^2/2}\in(0,1]$ and $c=(\sqrt{1+\nrm a^2})^{-1}\ge0$, the hypothesis of (c) being
+the first identity.
+
+(e) The set $\stm a(A)$ is the image of a closed set under the linear homeomorphism $\stm a$, hence
+closed and measurable. Apply (d) to $g=\ind{\stm a(A)}f$, which is measurable. Since $\stm a$ is
+injective by (a), $\ind{\stm a(A)}(\stm ax)=\ind A(x)$ for every $x$, so
+\[
+\int_Ae^{-\ip ax^2/2}f(\stm ax)\,\dd\gauss V(x)
+=\bigl(\sqrt{1+\nrm a^2}\bigr)^{-1}\int_{\stm a(A)}f\,\dd\gauss V,
+\]
+and multiplication by $\sqrt{1+\nrm a^2}$ gives the claim.
+\end{proof}
+
+\subsection{The second moment on a cone}\label{sec:gaussian-radial}
+
+\begin{lemma}\label{lem:radial}
+Let $V$ be a finite-dimensional real inner product space and let $F\subseteq V$ be a measurable set
+with $tx\in F$ for every $x\in F$ and every $t>0$. Then
+\[
+\int_F\nrm x^2\,\dd\gauss V(x)=\dim(V)\,\gauss V(F).
+\]
+\end{lemma}
+% Lean: scaleWeight, scaleWeight_pos, measurable_scaleWeight, scaleWeight_le_one, integrable_scaleWeight_mul, integral_scaleWeight_indicator, hasDerivAt_scaleWeight_one, tendsto_one_sub_div_sub_one, setIntegral_norm_sq_cone (B0049/Gaussian/Radial.lean)
+
+\begin{proof}
+For $s\in\R$ and $x$ in a real inner product space put
+\[
+\chi_s(x)=e^{-(s^2-1)\nrm x^2/2}.
+\]
+Then $\chi_s(x)>0$, $x\mapsto\chi_s(x)$ is measurable, and $\chi_s\le1$ if $s\ge1$, since then
+$s^2-1\ge0$. Hence, for $s\ge1$ and every measurable $u\colon V\to\R$ with $\abs u\le1$, the function
+$\chi_su$ is $\gauss V$-integrable by \cref{lem:stretch}(c).
+
+\emph{Step 1.} For every $n\in\N$, every finite-dimensional real inner product space $V$ with
+$\dim V=n$, every $s\ge1$ and every measurable $A\subseteq V$,
+\[
+\int_V\chi_s(x)\ind A(sx)\,\dd\gauss V(x)=s^{-n}\,\gauss V(A).
+\]
+We argue by induction on $n$, for all $V$ at once. If $n=0$, then $V=\{0\}$, $\chi_s(0)=1$ and
+$s\cdot0=0$, so the integrand is $\ind A(0)=\ind A(x)$ for every $x\in V$ and both sides equal
+$\gauss V(A)$. Let $\dim V=n+1$. Then $V\ne\{0\}$; choose a unit vector $e\in V$ and put
+$W=\orth e$, so that $\dim W=n$. For $w\in W$ put
+$J(w)=\int_\R\ind A(re+w)\,\dd\gauss1(r)$; as a partial integral of the measurable function
+$(r,w)\mapsto\ind A(re+w)$ on $\R\times W$, $J$ is strongly measurable. Split the left side along $e$ by \cref{lem:split}(b), with the integral over $t$ inside; the
+integrand is integrable by the remark above. For $w\in W$ we have $\ip ew=0$, so
+$\nrm{te+w}^2=t^2+\nrm w^2$, $\chi_s(te+w)=\chi_s(w)e^{-(s^2-1)t^2/2}$ and $s(te+w)=(st)e+sw$
+with $sw\in W$. By \cref{lem:stretch}(b) with $f(r)=\ind A(re+sw)$, the inner integral is
+\[
+\int_\R\chi_s(te+w)\ind A(s(te+w))\,\dd\gauss1(t)
+=\chi_s(w)\int_\R e^{-(s^2-1)t^2/2}\ind A((st)e+sw)\,\dd\gauss1(t)=\chi_s(w)\,s^{-1}J(sw).
+\]
+The induction hypothesis, applied to $W$, states that
+$\int_W\chi_s(w)\ind B(sw)\,\dd\gauss W(w)=s^{-n}\gauss W(B)$ for every measurable $B\subseteq W$.
+This is the hypothesis of \cref{lem:stretch}(c) on $W$ with $T(w)=sw$, $\rho=\chi_s$ (with values
+in $[0,1]$) and $c=s^{-n}$, so
+\[
+\int_W\chi_s(w)J(sw)\,\dd\gauss W(w)=s^{-n}\int_WJ\,\dd\gauss W .
+\]
+Finally $\int_WJ\,\dd\gauss W=\int_V\ind A\,\dd\gauss V=\gauss V(A)$ by \cref{lem:split}(b), and
+$s^{-1}s^{-n}=s^{-(n+1)}$.
+
+\emph{Step 2.} Three facts on limits. The function $x\mapsto\nrm x^2$ is $\gauss V$-integrable
+(\cref{lem:linear}(g)). For every $x$, the function $s\mapsto\chi_s(x)$ has derivative
+$-\nrm x^2$ at $s=1$, by the chain rule and $\chi_1(x)=1$. If $u\colon\R\to\R$ has derivative $d$
+at $1$ and $u(1)=1$, then $(1-u(s))/(s-1)\to-d$ as $s\to1$ with $s>1$; this is the
+difference-quotient characterisation of the derivative, restricted to the right of $1$.
+
+\emph{Step 3.} Let $n=\dim V$. For $s>0$ and $x\in V$ we have $sx\in F$ if and only if $x\in F$, by
+the hypothesis on $F$ applied with $t=s$ and with $t=s^{-1}$. Hence for $s\ge1$,
+the identity of Step 1 with $A=F$ reads $\int_V\chi_s\ind F\,\dd\gauss V=s^{-n}\gauss V(F)$, and
+for $s>1$,
+\[
+\int_F\frac{1-\chi_s(x)}{s-1}\,\dd\gauss V(x)
+=(s-1)^{-1}\Bigl(\gauss V(F)-\int_V\chi_s\ind F\,\dd\gauss V\Bigr)
+=\frac{1-s^{-n}}{s-1}\,\gauss V(F).
+\]
+Let $s\to1$ with $s>1$. On the left, the integrand tends to $\nrm x^2$ for every $x$ by Step 2. For
+$1<s<2$ and $x\in F$ put $z=(s^2-1)\nrm x^2/2\ge0$; then $1-z\le e^{-z}\le1$, so
+\[
+0\le\frac{1-e^{-z}}{s-1}\le\frac z{s-1}=\frac{(s+1)\nrm x^2}2\le\frac32\nrm x^2,
+\]
+an integrable bound by Step 2. By dominated convergence the left side tends to
+$\int_F\nrm x^2\,\dd\gauss V$. On the right, $s\mapsto(s^{-1})^n$ has derivative $-n$ at $1$ and
+value $1$ there, so by Step 2 the right side tends to $n\,\gauss V(F)$. The two limits are equal.
+\end{proof}
+
+\subsection{Section masses}\label{sec:gaussian-sections}
+
+\begin{lemma}\label{lem:sections}
+Let $C\subseteq E$.
+\begin{enumerate}[label=(\alph*)]
+\item For all $e\in E$ and $t\in\R$, $0\le\smass Ce(t)\le1$.
+\item If $C$ is convex and closed, then for every $e\in E$ the function $\smass Ce$ is log-concave
+  on $\R$.
+\item Let $C$ be closed, let $e\in E$ with $\nrm e=1$, and let $\psi\colon\R\to\R$ be such that
+  $x\mapsto\psi(\ip ex)$ is $\gauss E$-integrable. Then
+  \[
+  \int_C\psi(\ip ex)\,\dd\gauss E(x)=\int_\R\varphi(t)\psi(t)\smass Ce(t)\,\dd t .
+  \]
+  In particular, for every $k\in\N$,
+  \[
+  \int_C\ip ey^k\,\dd\gauss E(y)=\int_\R t^k\varphi(t)\smass Ce(t)\,\dd t
+  \qquad\text{and}\qquad\gauss E(C)=\int_\R\varphi(t)\smass Ce(t)\,\dd t .
+  \]
+\item Let $Y$ be a real inner product space and let $K\subseteq Y$ be convex with $ty\in K$ for all
+  $y\in K$ and $t\ge0$. Then $x+y\in K$ for all $x,y\in K$. If $C$ is convex with $ty\in C$ for all
+  $y\in C$ and $t\ge0$, and $e\in C$, then $\smass Ce$ is nondecreasing.
+\item If $\nrm e=1$ and $\ip ey\ge0$ for every $y\in C$, then $\smass Ce(t)=0$ for every $t<0$.
+\end{enumerate}
+\end{lemma}
+% Lean: sectionMass, sectionMass_nonneg, sectionMass_le_one, logConcave_sectionMass, setIntegral_comp_inner_eq (B0049/LogConcave/Sections.lean), section_moments, section_mass (B0049/Comparison/Moments.lean), cone_add_mem, sectionMass_mono, sectionMass_neg (B0049/Comparison/Basic.lean)
+
+\begin{proof}
+(a) $\smass Ce(t)$ is the value of the probability measure $\gauss{\orth e}$ on a set.
+
+(b) Put $W=\orth e$, $n=\dim W$, let $b_0,\dots,b_{n-1}$ be the orthonormal basis of $W$ fixed in
+\cref{def:gaussian}, and define the continuous linear map $A\colon\R\times\R^n\to E$ by
+$A(t,y)=te+\sum_{i\in\nset n}y_ib_i$. The function $F=\ind C\circ A$ is measurable, because $C$ is
+closed; it is log-concave on $\R\times\R^n$ by \cref{lem:lc-closure}(c) and (e), because $C$ is
+convex and $A$ is linear; and $F\le1$. By \cref{prop:marginal} with $X=\R$, $k=n$ and the bound
+$1$, the function $t\mapsto\int_{\R^n}F(t,y)\,\dd\gauss1^{\otimes n}(y)$ is log-concave on $\R$. Its
+value at $t$ is $\gauss1^{\otimes n}(\{y : A(t,y)\in C\})$, the set being closed. By
+\cref{def:gaussian}, $\gauss W$ is the image of $\gauss1^{\otimes n}$ under
+$y\mapsto\sum_iy_ib_i$, so this value is $\gauss W(\{w\in W : te+w\in C\})=\smass Ce(t)$.
+
+(c) The function $\ind C\cdot\psi(\ip e\cdot)$ is $\gauss E$-integrable, since $C$ is closed, hence
+measurable. Split $\int_C\psi(\ip ex)\,\dd\gauss E(x)=\int_E\ind C(x)\psi(\ip ex)\,\dd\gauss E(x)$
+along $e$ by \cref{lem:split}(b), with the integral over $\orth e$ inside, and write the outer
+integral against $\gauss1$ with the density $\varphi$ (\cref{lem:phi}(c)). For $w\in\orth e$,
+$\ip e{te+w}=t\nrm e^2+\ip ew=t$, so the inner integrand is $\psi(t)\ind C(te+w)$ and the inner
+integral is $\psi(t)\gauss{\orth e}(\{w : te+w\in C\})=\psi(t)\smass Ce(t)$. For the moments, the
+function $x\mapsto\ip ex^k$ is $\gauss E$-integrable (\cref{lem:linear}(g)), and $\psi(t)=t^k$
+gives the first identity; $k=0$ gives the second.
+
+(d) For $x,y\in K$, $\frac12x+\frac12y\in K$ by convexity, and $x+y=2(\frac12x+\frac12y)\in K$.
+For the monotonicity let $t\le t'$ and $w\in\orth e$ with $te+w\in C$. Then $(t'-t)e\in C$, and
+$t'e+w=(te+w)+(t'-t)e\in C$ by the first statement. Hence
+$\{w : te+w\in C\}\subseteq\{w : t'e+w\in C\}$, and $\smass Ce(t)\le\smass Ce(t')$.
+
+(e) If $t<0$ and $te+w\in C$ for some $w\in\orth e$, then
+$0\le\ip e{te+w}=t\nrm e^2+\ip ew=t<0$, which is impossible. So the set
+$\{w\in\orth e : te+w\in C\}$ is empty and $\smass Ce(t)=0$.
+\end{proof}
+
+\subsection{The first moment lies in the dual cone}\label{sec:gaussian-dual}
+
+\begin{lemma}\label{lem:dual-moment}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $g\colon\R\to\R$ be such that $t\mapsto t\varphi(t)g(t)$ is integrable on $\R$. Then
+  $t\mapsto-t\varphi(t)g(-t)$ is integrable on $(0,\infty)$ and
+  \[
+  \int_\R t\varphi(t)g(t)\,\dd t=\int_{(0,\infty)}\bigl(-t\varphi(t)g(-t)+t\varphi(t)g(t)\bigr)\dd t .
+  \]
+\item If $g\colon\R\to\R$ is nondecreasing with $0\le g(t)\le1$ for every $t$, then
+  $\int_\R t\varphi(t)g(t)\,\dd t\ge0$.
+\item Let $F\subseteq E$ be a closed convex cone and $y_0\in F$. Then $\ip{y_0}{\mom F}\ge0$, where
+  $\mom F=\int_Fy\,\dd\gauss E(y)$.
+\end{enumerate}
+\end{lemma}
+% Lean: integral_mul_phi_mul_eq, integral_mul_phi_monotone_nonneg, inner_moment_nonneg (B0049/Comparison/Basic.lean)
+
+\begin{proof}
+(a) The reflection $t\mapsto-t$ preserves Lebesgue measure and $\varphi(-t)=\varphi(t)$
+(\cref{lem:phi}(b)); it carries the integrable function $t\varphi(t)g(t)$ on $(-\infty,0]$ to
+$-t\varphi(t)g(-t)$ on $[0,\infty)$, so the latter is integrable on $(0,\infty)$ and
+\[
+\int_{(-\infty,0]}t\varphi(t)g(t)\,\dd t=\int_{(0,\infty)}-t\varphi(t)g(-t)\,\dd t .
+\]
+Add $\int_{(0,\infty)}t\varphi(t)g(t)\,\dd t$ to both sides; the left side becomes
+$\int_\R t\varphi(t)g(t)\,\dd t$.
+
+(b) A nondecreasing function is measurable, so $t\mapsto t\varphi(t)g(t)$ is integrable by
+\cref{lem:lc-moments}(a). By (a) the integral is
+$\int_{(0,\infty)}t\varphi(t)\bigl(g(t)-g(-t)\bigr)\dd t$, and for $t>0$ the integrand is
+nonnegative, since $t\varphi(t)\ge0$ and $g(-t)\le g(t)$.
+
+(c) If $y_0=0$ there is nothing to prove. Otherwise put $e=\nrm{y_0}^{-1}y_0$, a unit vector, which
+lies in $F$ because $F$ is a cone; then $y_0=\nrm{y_0}e$. The identity of $E$ is
+$\gauss E$-integrable, since it is continuous and $\nrm y\le1+\nrm y^2$ with $y\mapsto\nrm y^2$
+integrable (\cref{lem:linear}(g)); so the inner product with $e$ commutes with the integral over
+$F$, and
+\[
+\ip{y_0}{\mom F}=\nrm{y_0}\int_F\ip ey\,\dd\gauss E(y)=\nrm{y_0}\int_\R t\varphi(t)\smass Fe(t)\,\dd t
+\]
+by \cref{lem:sections}(c) with $\psi(t)=t$, the function $\ip e\cdot$ being integrable
+(\cref{lem:linear}(g)). The function $\smass Fe$ is nondecreasing by \cref{lem:sections}(d), since
+$e\in F$, and takes values in $[0,1]$ by \cref{lem:sections}(a). By (b) the last integral is
+nonnegative.
+\end{proof}

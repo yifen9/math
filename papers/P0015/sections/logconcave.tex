@@ -1,0 +1,560 @@
+% Log-concavity and Gaussian marginals
+
+This section develops the part of the theory of log-concave functions that the proofs need, in
+the form of \cref{def:logconcave}, which allows zeros. After the closure properties and the
+convexity of superlevel sets (\cref{sec:logconcave-closure}) it proves the Pr\'ekopa--Leindler
+inequality on the line (\cref{prop:prekopa}) and deduces from it, one coordinate at a time, that
+Gaussian marginals of bounded measurable log-concave functions are log-concave (\cref{prop:marginal}). The
+second half concerns one-dimensional densities: two densities whose ratio is log-concave and which
+have the same mass and the same mean are compared on convex functions (\cref{lem:lc-comparison}),
+and this comparison gives bounds for the variance and the second moment of a Gaussian density
+multiplied by a log-concave weight (\cref{lem:lc-moments,lem:lc-truncated}). In
+\cref{sec:gaussian} the marginal theorem shows that the section masses of a closed convex set are
+log-concave (\cref{lem:sections}), and the moment bounds are applied to these section masses in
+\cref{sec:comparison}.
+
+Lebesgue measure on $\R$ is denoted $\mathcal L$; as for every measure, $\mathcal L(C)$ is defined
+for every $C\subseteq\R$ (\cref{sec:conventions}).
+
+\subsection{Closure properties and superlevel sets}\label{sec:logconcave-closure}
+
+\begin{lemma}\label{lem:lc-closure}
+Let $X$ and $Y$ be real vector spaces.
+\begin{enumerate}[label=(\alph*)]
+\item If $f,g\colon X\to\R$ are log-concave on $s\subseteq X$, then $x\mapsto f(x)g(x)$ is
+  log-concave on $s$.
+\item If $f\colon X\to\R$ is log-concave on $t\subseteq X$ and $s\subseteq t$, then $f$ is
+  log-concave on $s$.
+\item For every $s\subseteq X$ and every convex set $C\subseteq X$, the indicator function
+  $\ind C$ is log-concave on $s$.
+\item Let $s\subseteq X$ and $\psi\colon X\to\R$ satisfy
+  $\lambda\psi(x)+(1-\lambda)\psi(y)\le\psi(\lambda x+(1-\lambda)y)$ for all $x,y\in s$ and every
+  $\lambda\in\R$ with $0<\lambda<1$. Then $x\mapsto e^{\psi(x)}$ is log-concave on $s$.
+\item Let $s\subseteq X$ and $t\subseteq Y$, let $f\colon Y\to\R$ be log-concave on $t$, and let
+  $A\colon X\to Y$ satisfy $A(\lambda x+(1-\lambda)y)=\lambda A(x)+(1-\lambda)A(y)$ for all
+  $x,y\in X$ and all $\lambda\in\R$, and $A(x)\in t$ for every $x\in s$. Then $x\mapsto f(A(x))$ is
+  log-concave on $s$.
+\item If $f\colon X\to\R$ is log-concave on $s\subseteq X$ and $c\ge0$, then $x\mapsto cf(x)$ is
+  log-concave on $s$.
+\item The function $\varphi$ is log-concave on $\R$.
+\item For every $b\ge0$, the function $t\mapsto e^{-bt^2/2}$ is log-concave on $\R$.
+\end{enumerate}
+\end{lemma}
+% Lean: LogConcaveOn, LogConcaveOn.mul, LogConcaveOn.mono, logConcaveOn_indicator, logConcaveOn_exp, LogConcaveOn.comp, LogConcaveOn.const_mul (B0049/LogConcave/Basic.lean), logConcaveOn_phi (B0049/LogConcave/Prekopa.lean), logConcaveOn_exp_quad (B0049/Comparison/Mem.lean)
+
+\begin{proof}
+Throughout, $x,y$ are points of the relevant set and $0<\lambda<1$.
+
+(a) The product is nonnegative on $s$. For $a,b\ge0$ we have $(ab)^\lambda=a^\lambda b^\lambda$, so
+\[
+(f(x)g(x))^\lambda(f(y)g(y))^{1-\lambda}
+=\bigl(f(x)^\lambda f(y)^{1-\lambda}\bigr)\bigl(g(x)^\lambda g(y)^{1-\lambda}\bigr),
+\]
+and the two factors are nonnegative and bounded by $f(\lambda x+(1-\lambda)y)$ and
+$g(\lambda x+(1-\lambda)y)$, which are nonnegative as well; multiplying the two inequalities
+gives the claim.
+
+(b) Both conditions of \cref{def:logconcave} for $s$ are among those for $t$.
+
+(c) The indicator function is nonnegative. If $x,y\in C$, then $\lambda x+(1-\lambda)y\in C$ by
+convexity and both sides of the inequality equal $1$. If $x\notin C$, the left side contains the
+factor $0^\lambda=0$; if $y\notin C$, it contains the factor $0^{1-\lambda}=0$, as $1-\lambda>0$.
+In both cases the left side is $0$, and the right side is nonnegative.
+
+(d) The function $e^\psi$ is positive, and
+$(e^{\psi(x)})^\lambda(e^{\psi(y)})^{1-\lambda}=e^{\lambda\psi(x)+(1-\lambda)\psi(y)}
+\le e^{\psi(\lambda x+(1-\lambda)y)}$ because the exponential function is nondecreasing.
+
+(e) For $x\in s$, $f(A(x))\ge0$ because $A(x)\in t$. For $x,y\in s$ the hypothesis on $A$ gives
+$f(A(\lambda x+(1-\lambda)y))=f(\lambda A(x)+(1-\lambda)A(y))$, and the inequality of
+\cref{def:logconcave} for $f$ at the points $A(x),A(y)\in t$ is the claim.
+
+(f) The constant function $c$ is log-concave on $s$: it is nonnegative and
+$c^\lambda c^{1-\lambda}=c^{\lambda+(1-\lambda)}=c$, which holds for $c\ge0$ because the exponents
+add up to $1\ne0$. Apply (a) to the constant $c$ and $f$.
+
+(g) For $\psi(t)=-t^2/2$,
+\[
+\psi(\lambda x+(1-\lambda)y)-\lambda\psi(x)-(1-\lambda)\psi(y)
+=\tfrac12\lambda(1-\lambda)(x-y)^2\ge0,
+\]
+so $t\mapsto e^{-t^2/2}$ is log-concave on $\R$ by (d), and $\varphi$ is its product with the
+constant $(2\pi)^{-1/2}\ge0$, which is log-concave by (f).
+
+(h) For $\psi(t)=-bt^2/2$ the same difference equals $\frac b2\lambda(1-\lambda)(x-y)^2\ge0$, and
+(d) applies.
+\end{proof}
+
+For a function log-concave on a convex set $s$, the strict superlevel sets $\{x\in s : r<f(x)\}$
+at levels $r\ge0$ are convex. On the line this makes them intervals, which is what the proof of \cref{prop:prekopa} and the sign
+argument of \cref{lem:lc-comparison} use.
+
+\begin{lemma}\label{lem:lc-superlevel}
+Let $X$ be a real vector space.
+\begin{enumerate}[label=(\alph*)]
+\item For real numbers $r,x,y,\lambda$ with $0\le r$, $r<x$, $r<y$ and $0<\lambda<1$,
+  $r<x^\lambda y^{1-\lambda}$.
+\item Let $f\colon X\to\R$ be log-concave on $s\subseteq X$, let $r\ge0$, let $x,y\in s$ with
+  $r<f(x)$ and $r<f(y)$, and let $0<\lambda<1$. Then $r<f(\lambda x+(1-\lambda)y)$.
+\item If $f\colon X\to\R$ is log-concave on a convex set $s\subseteq X$ and $r\ge0$, then the set
+  $\{x\in s : r<f(x)\}$ is convex.
+\item If $f\colon\R\to\R$ is log-concave on an interval $s\subseteq\R$ and $r\ge0$, then the set
+  $\{x\in s : r<f(x)\}$ is an interval.
+\item If $f\colon\R\to\R$ is log-concave on $\R$, then $f$ is Borel measurable.
+\end{enumerate}
+\end{lemma}
+% Lean: lt_rpow_mul_rpow, LogConcaveOn.lt_of_lt, LogConcaveOn.convex_superlevel, LogConcaveOn.ordConnected_superlevel (B0049/LogConcave/Basic.lean), LogConcaveOn.measurable (B0049/LogConcave/OneDim.lean)
+
+\begin{proof}
+(a) Since $0\le r<x$ and $0\le r<y$, the numbers $x$ and $y$ are positive. If $r=0$, then
+$x^\lambda y^{1-\lambda}>0=r$. If $r>0$, then $r=r^\lambda r^{1-\lambda}$, because the exponents
+add up to $1$. The map $u\mapsto u^\lambda$ is strictly increasing on $[0,\infty)$ since
+$\lambda>0$, and $u\mapsto u^{1-\lambda}$ is nondecreasing there, so
+\[
+r=r^\lambda r^{1-\lambda}<x^\lambda r^{1-\lambda}\le x^\lambda y^{1-\lambda},
+\]
+using $r^{1-\lambda}>0$ for the first and $x^\lambda\ge0$ for the second inequality.
+
+(b) By (a), $r<f(x)^\lambda f(y)^{1-\lambda}$, and the right side is at most
+$f(\lambda x+(1-\lambda)y)$ by \cref{def:logconcave}.
+
+(c) Let $x,y$ be points of the set and $a,b\ge0$ with $a+b=1$. If $a=0$, then $b=1$ and
+$ax+by=y$; if $b=0$, then $ax+by=x$. Otherwise $0<a<1$ and $b=1-a$; the point $ax+by$ lies in $s$
+because $s$ is convex, and $r<f(ax+(1-a)y)$ by (b).
+
+(d) An interval is convex, so the set is convex by (c), and a convex subset of $\R$ is an
+interval.
+
+(e) It suffices that $f^{-1}((r,\infty))$ is a Borel set for every $r\in\R$. For $r<0$ this set is
+$\R$, because $f\ge0$ on $\R$. For $r\ge0$ it is $\{x\in\R : r<f(x)\}$, which is an interval by
+(d) applied with $s=\R$, and intervals are Borel sets.
+\end{proof}
+
+\subsection{The Pr\'ekopa--Leindler inequality on the line}\label{sec:logconcave-prekopa}
+
+The following inequality is stated for Lebesgue integrals of nonnegative functions with values in
+$[0,\infty]$, with the conventions $\infty^\alpha=\infty$ for $\alpha>0$ and $0\cdot\infty=0$.
+For a log-concave $f$ on $\R$ the integral $\int_\R f(s)\,\dd s\in[0,\infty]$ is that of a
+nonnegative Borel function (\cref{lem:lc-superlevel}(e)).
+
+\begin{proposition}\label{prop:prekopa}
+Let $0<\lambda<1$, let $f,g\colon\R\to\R$ be log-concave on $\R$ and bounded above, and let
+$h\colon\R\to\R$ be measurable with $h(t)\ge0$ for every $t\in\R$. Assume that
+\[
+f(s)^\lambda g(t)^{1-\lambda}\le h(\lambda s+(1-\lambda)t)\qquad\text{for all }s,t\in\R .
+\]
+Then, in $[0,\infty]$,
+\[
+\Bigl(\int_\R f(s)\,\dd s\Bigr)^\lambda\Bigl(\int_\R g(t)\,\dd t\Bigr)^{1-\lambda}
+\le\int_\R h(s)\,\dd s .
+\]
+\end{proposition}
+% Lean: brunnMinkowski_edist, ediam_eq_iSup, brunnMinkowski_volume, lintegral_eq_Ioo_of_le_one, prekopaLeindler_normalized, exists_normalization, lintegral_ofReal_const_mul, prekopaLeindler_one (B0049/LogConcave/OneDim.lean)
+
+\begin{proof}
+The proof has five steps: the Brunn--Minkowski inequality for intervals of the line (Steps 1
+and 2), the layer-cake representation (Step 3), the inequality for functions normalised to have
+supremum $1$, in additive form (Step 4), and the reduction of the general case to it (Step 5).
+
+\emph{Step 1.} Let $A,B\subseteq\R$ be intervals, $0\le\lambda'\le1$, and $C\subseteq\R$ with
+$\lambda'a+(1-\lambda')b\in C$ for all $a\in A$ and $b\in B$. Let $a_1,a_2\in A$ and
+$b_1,b_2\in B$ with $a_1\le a_2$ and $b_1\le b_2$. Then
+\[
+\lambda'\abs{a_1-a_2}+(1-\lambda')\abs{b_1-b_2}\le\mathcal L(C).
+\]
+Put $z_0=\lambda'a_1+(1-\lambda')b_1$ and $z_1=\lambda'a_2+(1-\lambda')b_2$; then $z_0\le z_1$. We
+show $[z_0,z_1]\subseteq C$. Let $z\in[z_0,z_1]$. If $z_0=z_1$, then $z=z_0\in C$. If $z_0<z_1$,
+put $\tau=(z-z_0)/(z_1-z_0)\in[0,1]$. The points $a_1+\tau(a_2-a_1)$ and $b_1+\tau(b_2-b_1)$ lie
+between $a_1$ and $a_2$ and between $b_1$ and $b_2$, hence in $A$ and in $B$, and
+\[
+\lambda'\bigl(a_1+\tau(a_2-a_1)\bigr)+(1-\lambda')\bigl(b_1+\tau(b_2-b_1)\bigr)
+=z_0+\tau(z_1-z_0)=z,
+\]
+so $z\in C$. Hence
+$\mathcal L(C)\ge z_1-z_0=\lambda'(a_2-a_1)+(1-\lambda')(b_2-b_1)$.
+
+\emph{Step 2.} If moreover $A$ and $B$ are nonempty, then
+$\lambda'\mathcal L(A)+(1-\lambda')\mathcal L(B)\le\mathcal L(C)$ in $[0,\infty]$. Indeed, the
+Lebesgue measure of a subset of $\R$ is at most its diameter in $[0,\infty]$, and the diameter of
+$A$ is the supremum of $\abs{p-q}$ over the pairs $(p,q)\in A\times A$; likewise for $B$. Hence
+\[
+\lambda'\mathcal L(A)+(1-\lambda')\mathcal L(B)
+\le\sup_{(p,q)\in A\times A}\lambda'\abs{p-q}+\sup_{(p',q')\in B\times B}(1-\lambda')\abs{p'-q'},
+\]
+and since the two index sets are nonempty it suffices to show
+$\lambda'\abs{p-q}+(1-\lambda')\abs{p'-q'}\le\mathcal L(C)$ for every such pair of pairs. As
+$\abs{p-q}=\abs{q-p}$, we may order each pair, and Step 1 applies.
+
+\emph{Step 3.} If $u\colon\R\to\R$ is measurable with $0\le u\le1$, then
+\[
+\int_\R u(x)\,\dd x=\int_{(0,1)}\mathcal L(\{x : r<u(x)\})\,\dd r .
+\]
+By the layer-cake formula the left side equals
+$\int_{(0,\infty)}\mathcal L(\{x : r<u(x)\})\,\dd r$. Split $(0,\infty)$ into the disjoint sets
+$(0,1)$ and $[1,\infty)$; for $r\ge1$ the set $\{x : r<u(x)\}$ is empty because $u\le1$.
+
+\emph{Step 4.} Assume in addition to the hypotheses of the proposition that $f\le1$, $g\le1$, and
+that for every $r<1$ there are $x,y\in\R$ with $r<f(x)$ and $r<g(y)$. Then
+\[
+\lambda\int_\R f+(1-\lambda)\int_\R g\le\int_\R h .
+\]
+The functions $f$ and $g$ are measurable (\cref{lem:lc-superlevel}(e)) with values in $[0,1]$, so
+Step 3 applies to them. By the layer-cake formula
+$\int_\R h=\int_{(0,\infty)}\mathcal L(\{h>r\})\,\dd r\ge\int_{(0,1)}\mathcal L(\{h>r\})\,\dd r$.
+The function $r\mapsto\mathcal L(\{f>r\})$ is nonincreasing, hence measurable, so
+\[
+\lambda\int_\R f+(1-\lambda)\int_\R g
+=\int_{(0,1)}\bigl(\lambda\,\mathcal L(\{f>r\})+(1-\lambda)\,\mathcal L(\{g>r\})\bigr)\dd r,
+\]
+and it suffices to compare the integrands for each $r\in(0,1)$. The sets $\{f>r\}$ and
+$\{g>r\}$ are intervals by \cref{lem:lc-superlevel}(d) (with $s=\R$ and $r\ge0$), and they are
+nonempty by the additional assumption. If $f(s)>r$ and $g(t)>r$, then
+$h(\lambda s+(1-\lambda)t)\ge f(s)^\lambda g(t)^{1-\lambda}>r$ by \cref{lem:lc-superlevel}(a).
+Step 2 with $\lambda'=\lambda$, $A=\{f>r\}$, $B=\{g>r\}$ and $C=\{h>r\}$ gives
+$\lambda\mathcal L(\{f>r\})+(1-\lambda)\mathcal L(\{g>r\})\le\mathcal L(\{h>r\})$.
+
+\emph{Step 5.} We use two facts.
+(i) If $u\colon\R\to\R$ is log-concave on $\R$, bounded above, and $u(x_0)\ne0$ for some $x_0$,
+then $M=\sup_{x\in\R}u(x)$ satisfies $M>0$, the function $M^{-1}u$ is log-concave on $\R$
+(\cref{lem:lc-closure}(f)), $M^{-1}u\le1$, and for every $r<1$ there is $x$ with $r<M^{-1}u(x)$.
+Indeed $M\ge u(x_0)>0$ since $u\ge0$; for $r<0$ take $x=x_0$, and for $0\le r<1$ we have $rM<M$,
+so some $x$ has $u(x)>rM$.
+(ii) For every $u\colon\R\to\R$ with $u\ge0$ and every $M>0$,
+$\int_\R u=M\int_\R M^{-1}u$ in $[0,\infty]$. Here the integral in $[0,\infty]$ of a nonnegative
+function is the supremum of the integrals of the nonnegative measurable simple functions below
+it, so (ii) needs no measurability of $u$; it is applied below to the measurable functions $f$,
+$g$ and $h$.
+
+If $f(x)=0$ for every $x$, the left side of the claim is $0^\lambda\cdot(\cdots)=0$, since
+$\lambda>0$; if $g(x)=0$ for every $x$, it is $(\cdots)\cdot0^{1-\lambda}=0$. Otherwise (i) gives
+$M_f,M_g>0$ for $f$ and $g$; put $K=M_f^\lambda M_g^{1-\lambda}>0$ and
+$\tilde f=M_f^{-1}f$, $\tilde g=M_g^{-1}g$, $\tilde h=K^{-1}h$. Then $\tilde h\ge0$ is measurable,
+and since $(ab)^\lambda=a^\lambda b^\lambda$ for $a,b\ge0$ and $(M^{-1})^\lambda=(M^\lambda)^{-1}$,
+\[
+\tilde f(s)^\lambda\tilde g(t)^{1-\lambda}=K^{-1}f(s)^\lambda g(t)^{1-\lambda}
+\le K^{-1}h(\lambda s+(1-\lambda)t)=\tilde h(\lambda s+(1-\lambda)t).
+\]
+So Step 4 applies to $\tilde f,\tilde g,\tilde h$. With $F=\int_\R\tilde f$ and
+$G=\int_\R\tilde g$, the weighted inequality of arithmetic and geometric means in $[0,\infty]$,
+with weights $\lambda$ and $1-\lambda$ of sum $1$, gives
+\[
+F^\lambda G^{1-\lambda}\le\lambda F+(1-\lambda)G\le\int_\R\tilde h .
+\]
+By (ii), $\int_\R f=M_fF$, $\int_\R g=M_gG$ and $\int_\R h=K\int_\R\tilde h$. Hence
+\[
+\Bigl(\int_\R f\Bigr)^\lambda\Bigl(\int_\R g\Bigr)^{1-\lambda}
+=M_f^\lambda F^\lambda\,M_g^{1-\lambda}G^{1-\lambda}=K\,F^\lambda G^{1-\lambda}
+\le K\int_\R\tilde h=\int_\R h.\qedhere
+\]
+\end{proof}
+
+\subsection{Gaussian marginals}\label{sec:logconcave-marginal}
+
+For $k\in\N$ the space $\R^k$ carries the product $\sigma$-algebra (the Borel $\sigma$-algebra) and
+the product measure $\gauss1^{\otimes k}$ of $k$ copies of $\gauss1$; for $k=0$ the space has the
+single point $\varnothing$ (the empty family) and $\gauss1^{\otimes0}$ is the Dirac measure at it.
+For $s\in\R$ and $y'=(y'_0,\dots,y'_{k-1})\in\R^k$ we write
+$(s,y')=(s,y'_0,\dots,y'_{k-1})\in\R^{k+1}$. A product $X\times Y$ of real vector spaces is a real
+vector space with the componentwise operations, and a product of measurable spaces carries the
+product $\sigma$-algebra.
+
+\begin{proposition}\label{prop:marginal}
+Let $k\in\N$. Let $X$ be a real vector space with a $\sigma$-algebra, let
+$F\colon X\times\R^k\to\R$ be measurable and log-concave on $X\times\R^k$, and let $C\in\R$ satisfy
+$F(p)\le C$ for every $p\in X\times\R^k$. Put
+\[
+\Phi(x)=\int_{\R^k}F(x,y)\,\dd\gauss1^{\otimes k}(y)\qquad(x\in X).
+\]
+Then $\Phi$ is log-concave on $X$, $\Phi$ is measurable, and $\Phi(x)\le C$ for every $x\in X$.
+\end{proposition}
+% Lean: gaussPi, integral_gaussPi_succ, logConcave_marginal_aux (B0049/LogConcave/Prekopa.lean)
+
+\begin{proof}
+We first record the splitting of the first coordinate: for $k\in\N$ and every
+$\gauss1^{\otimes(k+1)}$-integrable $f\colon\R^{k+1}\to\R$,
+\[
+\int_{\R^{k+1}}f\,\dd\gauss1^{\otimes(k+1)}
+=\int_\R\int_{\R^k}f(s,y')\,\dd\gauss1^{\otimes k}(y')\,\dd\gauss1(s).
+\]
+The bijection $y\mapsto(y_0,(y_1,\dots,y_k))$ of $\R^{k+1}$ onto $\R\times\R^k$ is a measurable
+isomorphism that carries $\gauss1^{\otimes(k+1)}$ to $\gauss1\otimes\gauss1^{\otimes k}$; transport
+the integral and the integrability of $f$ along it and apply Fubini's theorem.
+
+We prove the proposition by induction on $k$, for all $X$, $F$ and $C$ at once.
+
+\emph{The case $k=0$.} Here $\Phi(x)=F(x,\varnothing)$. The map $A(x)=(x,\varnothing)$ from $X$ to
+$X\times\R^0$ satisfies $A(\lambda x+(1-\lambda)y)=\lambda A(x)+(1-\lambda)A(y)$, so $\Phi$ is
+log-concave on $X$ by \cref{lem:lc-closure}(e). It is measurable as the composition of $F$ with the
+measurable map $A$, and $\Phi(x)\le C$.
+
+\emph{The step from $k$ to $k+1$.} Let $F\colon X\times\R^{k+1}\to\R$ be as in the statement; then
+$0\le F\le C$. Define $\tilde F\colon(X\times\R)\times\R^k\to\R$ by $\tilde F((x,s),y')=F(x,(s,y'))$. It is
+measurable, and it is log-concave on its whole domain by \cref{lem:lc-closure}(e), since the map
+$((x,s),y')\mapsto(x,(s,y'))$ is linear. The induction hypothesis, applied to the real vector space
+$X\times\R$, to $\tilde F$ and to $C$, shows that
+\[
+\Psi(x,s)=\int_{\R^k}\tilde F((x,s),y')\,\dd\gauss1^{\otimes k}(y')
+\]
+is log-concave on $X\times\R$, measurable, and at most $C$; and $\Psi\ge0$ by \cref{def:logconcave}.
+
+For each $x\in X$ the function $F(x,\cdot)$ is measurable with $0\le F(x,\cdot)\le C$, hence
+$\gauss1^{\otimes(k+1)}$-integrable. By the splitting of the first coordinate and the density of $\gauss1$
+(\cref{lem:phi}(c)),
+\[
+\Phi(x)=\int_\R\Psi(x,s)\,\dd\gauss1(s)=\int_\R\varphi(s)\Psi(x,s)\,\dd s .
+\]
+The function $(x,s)\mapsto\varphi(s)\Psi(x,s)$ is log-concave on $X\times\R$: the function
+$(x,s)\mapsto\varphi(s)$ is log-concave by \cref{lem:lc-closure}(g) and (e) (the projection
+$(x,s)\mapsto s$ is linear), and \cref{lem:lc-closure}(a) applies. For each $x$, the function
+$s\mapsto\varphi(s)\Psi(x,s)$ is measurable, nonnegative and bounded by $C\varphi(s)$, hence
+integrable on $\R$, because $\varphi$ is integrable (\cref{lem:phi}(d)).
+
+\emph{Log-concavity.} $\Phi\ge0$ as the integral of a nonnegative function. Let $x_1,x_2\in X$ and
+$0<\lambda<1$, and put $x_\lambda=\lambda x_1+(1-\lambda)x_2$,
+\[
+f(s)=\varphi(s)\Psi(x_1,s),\qquad g(s)=\varphi(s)\Psi(x_2,s),\qquad h(s)=\varphi(s)\Psi(x_\lambda,s).
+\]
+For fixed $x$ the map $s\mapsto(x,s)$ satisfies
+$(x,\lambda s+(1-\lambda)t)=\lambda(x,s)+(1-\lambda)(x,t)$, so $f$ and $g$ are log-concave on $\R$
+by \cref{lem:lc-closure}(e). They are bounded above by $\varphi(0)C$, since $\varphi\le\varphi(0)$
+(\cref{lem:phi}(b)) and $0\le\Psi\le C$. The function $h$ is measurable and nonnegative, and the
+inequality $f(s)^\lambda g(t)^{1-\lambda}\le h(\lambda s+(1-\lambda)t)$ is the log-concavity of
+$(x,s)\mapsto\varphi(s)\Psi(x,s)$ at the points $(x_1,s)$ and $(x_2,t)$. By \cref{prop:prekopa},
+\[
+\Bigl(\int_\R f\Bigr)^\lambda\Bigl(\int_\R g\Bigr)^{1-\lambda}\le\int_\R h
+\]
+in $[0,\infty]$. The three functions are integrable, so the three integrals in $[0,\infty]$ are
+finite and equal to the real integrals $\Phi(x_1)$, $\Phi(x_2)$, $\Phi(x_\lambda)$. Passing from
+finite elements of $[0,\infty]$ to real numbers is monotone, multiplicative and commutes with real
+powers; hence $\Phi(x_1)^\lambda\Phi(x_2)^{1-\lambda}\le\Phi(x_\lambda)$.
+
+\emph{Measurability.} The function $(x,s)\mapsto\varphi(s)\Psi(x,s)$ is measurable on $X\times\R$,
+so its partial integral $x\mapsto\int_\R\varphi(s)\Psi(x,s)\,\dd s$ is measurable.
+
+\emph{Bound.} Since $\Psi\le C$ and $\int_\R\varphi=1$ (\cref{lem:phi}(f)),
+$\Phi(x)=\int_\R\varphi(s)\Psi(x,s)\,\dd s\le\int_\R C\varphi(s)\,\dd s=C$.
+\end{proof}
+
+\subsection{Comparison under a log-concave ratio}\label{sec:logconcave-comparison}
+
+\begin{lemma}\label{lem:lc-comparison}
+Let $I\subseteq\R$ be an interval and let $\rho,q,H\colon\R\to\R$ be functions such that
+$\rho(t)>0$ for every $t\in I$, $q$ is log-concave on $I$, and $H$ is convex on $I$. Assume that
+the functions $\rho$, $q\rho$, $t\mapsto t\rho(t)$, $t\mapsto tq(t)\rho(t)$, $H\rho$ and $Hq\rho$
+are integrable on $I$, that
+\[
+\int_Iq(t)\rho(t)\,\dd t=\int_I\rho(t)\,\dd t,
+\]
+and that either $\int_Itq(t)\rho(t)\,\dd t=\int_It\rho(t)\,\dd t$, or
+$\int_It\rho(t)\,\dd t\le\int_Itq(t)\rho(t)\,\dd t$ and $H$ is nonincreasing on $I$. Then
+\[
+\int_IH(t)q(t)\rho(t)\,\dd t\le\int_IH(t)\rho(t)\,\dd t .
+\]
+\end{lemma}
+% Lean: single_crossing_of_logConcave (B0049/OneDim/MonotoneRatio.lean)
+
+\begin{proof}
+Put $D=q\rho-\rho$ and $J=\{t\in I : 1<q(t)\}$. By \cref{lem:lc-superlevel}(d) at the level
+$r=1$, $J$ is an interval, and $J\subseteq I$. For $t\in J$, $D(t)=\rho(t)(q(t)-1)>0$; for
+$t\in I\setminus J$ we have $q(t)\le1$ and $D(t)=\rho(t)(q(t)-1)\le0$. The functions $D$,
+$t\mapsto tD(t)$ and $HD$ are differences of the given integrable functions, hence integrable on
+$I$, and
+\[
+\int_ID=\int_Iq\rho-\int_I\rho=0,\qquad
+\int_ItD(t)\,\dd t=\int_Itq(t)\rho(t)\,\dd t-\int_It\rho(t)\,\dd t .
+\]
+In the first alternative the last integral is $0$; in the second it is nonnegative and $H$ is
+nonincreasing on $I$. \Cref{lem:crossing}(b), applied to $I$, $J$, $D$ and $H$, therefore gives
+$\int_IHD\le0$, and
+$\int_IHD=\int_IHq\rho-\int_IH\rho$.
+\end{proof}
+
+\subsection{Moment bounds}\label{sec:logconcave-moments}
+
+For a function $g\colon\R\to\R$ we use the abbreviations
+\[
+M_0=\int_\R\varphi(t)g(t)\,\dd t,\qquad M_1=\int_\R t\varphi(t)g(t)\,\dd t,\qquad
+M_2=\int_\R t^2\varphi(t)g(t)\,\dd t .
+\]
+If $g$ is log-concave on $\R$ with $g\le1$ and $M_0>0$, the following lemma bounds the variance of
+the probability density $\varphi g/M_0$ by $1$ and, if moreover $g$ vanishes on $(-\infty,0)$, its
+second moment by twice the square of its mean.
+
+\begin{lemma}\label{lem:lc-moments}
+Let $g\colon\R\to\R$.
+\begin{enumerate}[label=(\alph*)]
+\item If $g$ is measurable and $0\le g(t)\le1$ for every $t$, then $t\mapsto t^n\varphi(t)g(t)$ is
+  integrable on $\R$ for every $n\in\N$.
+\item If $g(t)=0$ for every $t<0$, then for every $f\colon\R\to\R$,
+  \[
+  \int_\R f(t)\varphi(t)g(t)\,\dd t=\int_{(0,\infty)}f(t)\varphi(t)g(t)\,\dd t .
+  \]
+\item If $g$ is log-concave on $\R$, $g(t)\le1$ for every $t$, and $M_0>0$, then
+  \[
+  \int_\R\Bigl(t-\frac{M_1}{M_0}\Bigr)^2\varphi(t)g(t)\,\dd t\le M_0
+  \qquad\text{and}\qquad M_0M_2\le M_1^2+M_0^2 .
+  \]
+\item If $g$ is log-concave on $\R$, $g(t)\le1$ for every $t$, $g(t)=0$ for every $t<0$, and
+  $M_0>0$, then
+  \[
+  M_1>0,\qquad M_2\le2\Bigl(\frac{M_1}{M_0}\Bigr)^2M_0\qquad\text{and}\qquad M_0M_2\le2M_1^2 .
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: convexOn_sq_sub, integrable_pow_mul_phi_mul, variance_le_of_logConcave, integral_Ioi_pow_mul_exp_neg_div, integrableOn_pow_mul_exp_neg_div, integral_eq_Ioi_of_neg, second_moment_le_of_logConcave (B0049/OneDim/Variance.lean), mul_moment_two_le, mul_moment_two_le_of_neg (B0049/Comparison/NotMem.lean)
+
+\begin{proof}
+(a) The function is measurable and $\abs{t^n\varphi(t)g(t)}\le\abs{t^n\varphi(t)}$, which is
+integrable by \cref{lem:phi}(d).
+
+(b) The two integrands agree at every $t\ne0$: for $t>0$ trivially, and for $t<0$ both vanish
+because $g(t)=0$. The set $\{0\}$ is Lebesgue-null.
+
+(c) By \cref{lem:lc-superlevel}(e), $g$ is measurable, and $0\le g\le1$, so (a) applies. Put
+$\bar t=M_1/M_0$ and
+\[
+\rho(t)=\varphi(t-\bar t),\qquad q(t)=M_0^{-1}e^{\bar t^2/2-\bar t t}g(t).
+\]
+Since $\bar t^2/2-\bar t t-(t-\bar t)^2/2=-t^2/2$, we have $e^{\bar t^2/2-\bar t t}\varphi(t-\bar t)=\varphi(t)$ and
+hence $q(t)\rho(t)=M_0^{-1}\varphi(t)g(t)$ for every $t$, and $\rho>0$ by \cref{lem:phi}(b). The function $t\mapsto e^{\bar t^2/2-\bar t t}$ is
+log-concave on $\R$ by \cref{lem:lc-closure}(d), the exponent being affine, so $q$ is log-concave on
+$\R$ by \cref{lem:lc-closure}(a) and (f). By translation invariance of Lebesgue measure and
+\cref{lem:phi}(f),(d) ($\int\varphi=1$, $\int t\varphi(t)\,\dd t=0$, $\int t^2\varphi(t)\,\dd t=1$, and
+the integrability of $t^n\varphi(t)$),
+\[
+\int_\R\rho=1,\qquad\int_\R t\rho(t)\,\dd t=\int_\R(t-\bar t)\varphi(t-\bar t)\,\dd t+\bar t\int_\R\varphi(t-\bar t)\,\dd t=\bar t,
+\qquad\int_\R(t-\bar t)^2\rho(t)\,\dd t=1,
+\]
+and $\rho$, $t\rho(t)$ and $(t-\bar t)^2\rho(t)$ are integrable. The functions $q\rho$, $tq\rho$ and
+$(t-\bar t)^2q\rho=M_0^{-1}\bigl(t^2\varphi g-2\bar t t\varphi g+\bar t^2\varphi g\bigr)$ are integrable by
+(a). The masses agree, $\int q\rho=M_0^{-1}M_0=1=\int\rho$, and so do the means,
+$\int tq(t)\rho(t)\,\dd t=M_0^{-1}M_1=\bar t=\int t\rho(t)\,\dd t$. The function $H(t)=(t-\bar t)^2$ is
+convex on $\R$: for $a,b\ge0$ with $a+b=1$,
+$a(x-\bar t)^2+b(y-\bar t)^2-(ax+by-\bar t)^2=ab(x-y)^2\ge0$. \Cref{lem:lc-comparison} on $I=\R$, in its
+first alternative, gives
+\[
+M_0^{-1}\int_\R(t-\bar t)^2\varphi(t)g(t)\,\dd t\le\int_\R(t-\bar t)^2\rho(t)\,\dd t=1,
+\]
+which is the first inequality. For the second, expand
+$\int(t-\bar t)^2\varphi g=M_2-2\bar t M_1+\bar t^2M_0$ (all three integrals exist by (a)). Since $\bar t M_0=M_1$,
+\[
+M_0\bigl(M_2-2\bar t M_1+\bar t^2M_0\bigr)=M_0M_2-M_1^2,
+\]
+and multiplying the first inequality by $M_0>0$ gives $M_0M_2-M_1^2\le M_0^2$.
+
+(d) As in (c), $g$ is measurable with $0\le g\le1$, so (a) applies. By (b),
+$M_1=\int_{(0,\infty)}t\varphi(t)g(t)\,\dd t\ge0$. If $M_1=0$, the nonnegative integrable function
+$t\varphi(t)g(t)$ vanishes almost everywhere on $(0,\infty)$, hence so does $\varphi g$, so
+$\int_{(0,\infty)}\varphi g=0$; by (b) this integral is $M_0>0$, a contradiction. Hence $M_1>0$, and
+$\bar t=M_1/M_0>0$.
+
+We use the Gamma integrals: for $n\in\N$, the function $t\mapsto t^ne^{-t/\bar t}$ is integrable on
+$(0,\infty)$ and
+\[
+\int_{(0,\infty)}t^ne^{-t/\bar t}\,\dd t=n!\,\bar t^{n+1}.
+\]
+The substitution $t=\bar t x$ turns the integral into $\bar t^{n+1}\int_{(0,\infty)}x^ne^{-x}\,\dd x
+=\bar t^{n+1}\,\Gamma(n+1)=n!\,\bar t^{n+1}$; since this value is not $0$, the function is integrable.
+
+On $I=(0,\infty)$ put
+\[
+\rho(t)=\bar t^{-1}e^{-t/\bar t},\qquad q(t)=\bar t M_0^{-1}e^{t/\bar t}\varphi(t)g(t),
+\]
+so that $q\rho=M_0^{-1}\varphi g$ and $\rho>0$. The function $t\mapsto e^{t/\bar t}$ is log-concave on $\R$
+by \cref{lem:lc-closure}(d), the exponent being linear; with \cref{lem:lc-closure}(g), (a), (f)
+and (b), $q$ is log-concave on $(0,\infty)$. By the Gamma integrals, $t^n\rho(t)$ is integrable on
+$I$ and $\int_It^n\rho(t)\,\dd t=n!\,\bar t^n$; so $\rho$ has mass $1$, mean $\bar t$ and second moment
+$2\bar t^2$ on $I$. By (a) and (b), $q\rho$, $tq\rho$ and $t^2q\rho$ are integrable on $I$, with
+$\int_Iq\rho=M_0^{-1}M_0=1$ and $\int_Itq(t)\rho(t)\,\dd t=M_0^{-1}M_1=\bar t$. The function $t\mapsto t^2$ is
+convex on $I$. \Cref{lem:lc-comparison}, in its first alternative, gives
+\[
+M_0^{-1}\int_{(0,\infty)}t^2\varphi(t)g(t)\,\dd t\le2\bar t^2,
+\]
+and the left side is $M_0^{-1}M_2$ by (b). Hence $M_2\le2\bar t^2M_0=2(M_1/M_0)^2M_0$. Multiplying by $M_0>0$ and
+using $(M_1/M_0)M_0=M_1$ gives $M_0M_2\le M_0\cdot2(M_1/M_0)^2M_0=2M_1^2$.
+\end{proof}
+
+The last bound of this section compares the second moment with that of a rescaled truncated normal
+density. It uses the function $\tmean$ of \cref{def:mills} through the identities
+$\int_{(0,\infty)}\varphi(s-l)\,\dd s=\tail(-l)$,
+$\int_{(0,\infty)}s\varphi(s-l)\,\dd s=\tail(-l)\tmean(l)$ and
+$\int_{(0,\infty)}s^2\varphi(s-l)\,\dd s=\tail(-l)\bigl(1+l\,\tmean(l)\bigr)$ of
+\cref{lem:truncated}(b), (c) and (d).
+
+\begin{lemma}\label{lem:lc-truncated}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item For every $k\in\N$, every $\beta\ne0$ and every $l\in\R$, the function
+  $t\mapsto t^k\varphi(\beta^{-1}t-l)$ is integrable on $\R$.
+\item For every $k\in\N$, every $\beta>0$ and every $l\in\R$,
+  \[
+  \int_{(0,\infty)}t^k\varphi(\beta^{-1}t-l)\,\dd t=\beta^{k+1}\int_{(0,\infty)}s^k\varphi(s-l)\,\dd s .
+  \]
+\item Let $g\colon\R\to\R$ be log-concave on $\R$ with $g(t)\le1$ for every $t$ and $g(t)=0$ for
+  every $t<0$. Let $M_0,\beta,l\in\R$ satisfy $0<M_0$, $\int_\R\varphi(t)g(t)\,\dd t=M_0$, $1\le\beta$,
+  $\int_\R t\varphi(t)g(t)\,\dd t=\beta M_0$ and $\tmean(l)=1$. Then
+  \[
+  \int_\R t^2\varphi(t)g(t)\,\dd t\le\beta^2(1+l)M_0 .
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: integrable_pow_mul_phi_comp, integral_Ioi_pow_mul_phi_comp, moment_two_le_truncMean (B0049/Comparison/NotMem.lean)
+
+\begin{proof}
+(a) By the binomial formula,
+$(\beta(u+l))^k\varphi(u)=\sum_{m=0}^k\beta^k\binom km l^{k-m}u^m\varphi(u)$, a finite sum of
+integrable functions (\cref{lem:phi}(d)); so $u\mapsto(\beta(u+l))^k\varphi(u)$ is integrable. A
+translation $u\mapsto u-l$ and a dilation $t\mapsto\beta^{-1}t$ with $\beta^{-1}\ne0$ preserve
+integrability on $\R$, and the composite is
+$t\mapsto(\beta((\beta^{-1}t-l)+l))^k\varphi(\beta^{-1}t-l)=t^k\varphi(\beta^{-1}t-l)$.
+
+(b) For a function $u$ on $\R$ and $c>0$, the substitution $t=s/c$ gives
+$\int_{(0,\infty)}u(ct)\,\dd t=c^{-1}\int_{(0,\infty)}u(s)\,\dd s$. Apply it with $c=\beta^{-1}$ and
+$u(s)=(\beta s)^k\varphi(s-l)$: since $u(\beta^{-1}t)=t^k\varphi(\beta^{-1}t-l)$, the left side
+equals $\beta\int_{(0,\infty)}\beta^ks^k\varphi(s-l)\,\dd s$.
+
+(c) By \cref{lem:lc-superlevel}(e), $g$ is measurable with $0\le g\le1$, so
+\cref{lem:lc-moments}(a) applies, and by \cref{lem:lc-moments}(b),
+\[
+\int_{(0,\infty)}\varphi g=M_0,\qquad\int_{(0,\infty)}t\varphi(t)g(t)\,\dd t=\beta M_0,\qquad
+\int_\R t^2\varphi(t)g(t)\,\dd t=\int_{(0,\infty)}t^2\varphi(t)g(t)\,\dd t .
+\]
+We have $\beta>0$ and $\tail(-l)>0$ (\cref{lem:phi}(g)). On $I=(0,\infty)$ put
+\[
+\rho(t)=\frac{\varphi(\beta^{-1}t-l)}{\beta\,\tail(-l)},\qquad
+\psi(t)=-\frac{(1-\beta^{-2})t^2}{2}-l\beta^{-1}t+\frac{l^2}2,\qquad
+q(t)=\frac{\beta\,\tail(-l)}{M_0}\,e^{\psi(t)}g(t).
+\]
+The identity
+\[
+\psi(t)-\tfrac12(\beta^{-1}t-l)^2=-\tfrac12(1-\beta^{-2})t^2-l\beta^{-1}t+\tfrac12l^2
+-\tfrac12\beta^{-2}t^2+l\beta^{-1}t-\tfrac12l^2=-\tfrac12t^2
+\]
+gives $e^{\psi(t)}\varphi(\beta^{-1}t-l)=\varphi(t)$, hence $q(t)\rho(t)=\varphi(t)g(t)/M_0$ for
+every $t$; and $\rho>0$ on $I$. Since $\beta\ge1$, $0\le\beta^{-1}\le1$ and $1-\beta^{-2}\ge0$. For
+$x,y\in\R$ and $0<a<1$,
+\[
+\psi(ax+(1-a)y)-a\psi(x)-(1-a)\psi(y)=\tfrac12(1-\beta^{-2})\,a(1-a)(x-y)^2\ge0,
+\]
+the linear and constant terms of $\psi$ cancelling; so $e^\psi$ is log-concave on $\R$
+(\cref{lem:lc-closure}(d)), and $q$ is log-concave on $I$ by \cref{lem:lc-closure}(a), (f) and (b).
+
+By (a), $t^k\rho(t)$ is integrable on $\R$, hence on $I$, for every $k$. By (b),
+\[
+\int_It^k\rho(t)\,\dd t=\frac{\beta^{k+1}}{\beta\,\tail(-l)}\int_{(0,\infty)}s^k\varphi(s-l)\,\dd s,
+\]
+and \cref{lem:truncated}(b), (c) and (d) evaluates the last integral for $k=0,1,2$ as $\tail(-l)$,
+$\tail(-l)\tmean(l)=\tail(-l)$ and $\tail(-l)(1+l\tmean(l))=\tail(-l)(1+l)$. Hence
+\[
+\int_I\rho=1,\qquad\int_It\rho(t)\,\dd t=\beta,\qquad\int_It^2\rho(t)\,\dd t=\beta^2(1+l).
+\]
+The functions $t^kq\rho=t^k\varphi g/M_0$ ($k=0,1,2$) are integrable on $I$ by
+\cref{lem:lc-moments}(a), with $\int_Iq\rho=M_0/M_0=1=\int_I\rho$ and
+$\int_Itq(t)\rho(t)\,\dd t=\beta M_0/M_0=\beta=\int_It\rho(t)\,\dd t$. The function $t\mapsto t^2$ is
+convex on $I$. \Cref{lem:lc-comparison}, in its first alternative, gives
+\[
+\frac1{M_0}\int_\R t^2\varphi(t)g(t)\,\dd t=\int_It^2q(t)\rho(t)\,\dd t\le\int_It^2\rho(t)\,\dd t
+=\beta^2(1+l),
+\]
+and multiplying by $M_0>0$ gives the claim.
+\end{proof}

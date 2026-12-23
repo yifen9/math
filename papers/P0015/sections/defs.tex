@@ -1,0 +1,228 @@
+% Notation and definitions
+
+This section fixes the conventions of the paper and defines the objects on which the proofs are
+built: one-dimensional Gaussian quantities, log-concave functions, the standard Gaussian measure
+of a Euclidean space and its section masses, the Gaussian mass and first moment of a set,
+polyhedral cones and the planar sector, support functions and normal cones, the stretch map, the
+weighted median value, the quantity $\mu$ and the three-block values. Objects that occur in a
+single proof are defined where they are used.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $k\in\N$ we write $\nset k=\{0,1,\dots,k-1\}$; finite
+families are indexed from $0$, so a family of $k$ points of a set $X$ is a map
+$x\colon\nset k\to X$, $i\mapsto x_i$. For $d\in\N$, $\R^d$ is the space of maps $\nset d\to\R$
+with the inner product $\ip xy=\sum_{i\in\nset d}x_iy_i$; its points have the coordinates
+$x_0,\dots,x_{d-1}$.
+
+Throughout, $E$, $H$ and $V$ denote finite-dimensional real inner product spaces, with inner
+product $\ip\cdot\cdot$, norm $\nrm\cdot$ and the Borel $\sigma$-algebra. For $e\in E$ we write
+$\orth e$ for the orthogonal complement of the line $\R e$ in $E$, with the restricted inner
+product; for $e=0$ it is $E$.
+
+Division by $0$ gives $0$, so $x/0=0$ for every $x\in\R$. The square root of a negative real
+number is $0$. The function $\arcsin$ is defined on all of $\R$, with $\arcsin x=-\pi/2$ for
+$x\le-1$ and $\arcsin x=\pi/2$ for $x\ge1$. For $x\ge0$ and $\lambda\in\R$, $x^\lambda$ is the real
+power, with $0^\lambda=0$ for $\lambda\ne0$. The supremum of a family of real numbers is its least
+upper bound if the family is nonempty and bounded above, and $0$ otherwise; the infimum is its
+greatest lower bound if the family is nonempty and bounded below, and $0$ otherwise. In
+particular the supremum of the empty family is $0$.
+
+A measure $\nu$ is evaluated on every subset $A$ of its space through its outer measure,
+$\nu(A)=\inf\{\nu(B) : B\supseteq A\text{ measurable}\}$, and the restriction of $\nu$ to $A$ is
+the measure $\nu|_A$ with $\nu|_A(B)=\nu(B\cap A)$ for measurable $B$. For a function $f$ with
+values in $\R$ or in $E$ we write $\int_Af\,\dd\nu=\int f\,\dd\nu|_A$. The integral of a function
+that is not integrable is $0$. For $x\in\R$, $\int_0^x$ denotes the oriented integral, so
+$\int_0^x=-\int_x^0$ for $x<0$. The indicator function of a set $A$ is $\ind A$.
+
+Let $S\subseteq\R$ and $f\colon\R\to\R$. The function $f$ is \emph{convex on $S$} if $S$ is convex
+and $f(ax+by)\le af(x)+bf(y)$ for all $x,y\in S$ and all $a,b\ge0$ with $a+b=1$; it is
+\emph{nondecreasing on $S$} if $f(x)\le f(y)$ for all $x,y\in S$ with $x\le y$, and
+\emph{nonincreasing on $S$} if $f(y)\le f(x)$ for all such $x,y$; without mention of a set, these
+words refer to $S=\R$. A set $I\subseteq\R$ is \emph{order-connected}, or an \emph{interval}, if
+$[x,y]\subseteq I$ for all $x,y\in I$ with $x\le y$; the empty set, the singletons and the
+unbounded intervals are intervals, and a subset of $\R$ is an interval if and only if it is
+convex. For $A\subseteq\R$, a function is \emph{integrable on $A$} if it is integrable for
+Lebesgue measure restricted to $A$, \enquote{almost everywhere on $A$} refers to the same measure,
+and $\int_Af(t)\,\dd t$ is the integral for it.
+
+\subsection{One-dimensional Gaussian quantities}\label{sec:defs-onedim}
+
+\begin{definition}[Gaussian density and tail]\label{def:phi}
+For $t,y\in\R$ put
+\[
+\varphi(t)=\frac{1}{\sqrt{2\pi}}\,e^{-t^2/2},\qquad \tail(y)=\int_{(y,\infty)}\varphi(s)\,\dd s.
+\]
+The standard normal distribution on $\R$, the Gaussian measure with mean $0$ and variance $1$, is
+denoted $\gauss1$, and $Z$ denotes a real random variable with law $\gauss1$, so that
+$\Exp f(Z)=\int f\,\dd\gauss1$. We write $\kap=\sqrt{\pi/2}$.
+\end{definition}
+% Lean: phi (B0049/OneDim/Phi.lean), tail (B0049/OneDim/Sector.lean)
+
+\begin{definition}[Mills ratio, truncated mean, partial Gaussian integral]\label{def:mills}
+For $t\in\R$ the Mills ratio in Laplace form is
+\[
+\mills(t)=\int_{(0,\infty)}e^{-u^2/2-tu}\,\dd u .
+\]
+For $l\in\R$ put $\tmean(l)=l+\varphi(l)/\tail(-l)$. For $x\in\R$ and $n\in\N$ put
+\[
+\gpart(x)=\int_0^xe^{-s^2/2}\,\dd s,\qquad
+\gtay n(x)=\sum_{i=0}^{n-1}\frac{(-1/2)^i}{i!}\cdot\frac{x^{2i+1}}{2i+1}.
+\]
+\end{definition}
+% Lean: mills (B0049/OneDim/Mills.lean), truncMean (B0049/OneDim/TruncNormal.lean), gaussPartial, gaussPartialTaylor (B0049/OneDim/Constants.lean)
+
+\begin{definition}[The functions of the one-dimensional ratio]\label{def:ratio}
+For $s,r,c\in\R$ put
+\[
+\mse(s)=\Exp\Bigl[1-\exp\Bigl(-s\,\frac{\abs Z}{\kap}\Bigr)\Bigr],\qquad
+\mae(r)=\Exp\Bigl[\frac{\abs Z}{\kap}\exp\Bigl(r\Bigl(1-\frac{\abs Z}{\kap}\Bigr)\Bigr)\Bigr],
+\]
+\[
+\mdr(c)=\frac{\kap-\Exp\,\mills\bigl((c/\kap)\abs Z\bigr)}{\kap-\mills(c)}.
+\]
+\end{definition}
+% Lean: meanOneSubExp, meanAbsMulExp, millsDiffRatio (B0049/OneDim/Ratio.lean)
+
+\subsection{Log-concave functions}\label{sec:defs-logconcave}
+
+\begin{definition}[Log-concavity]\label{def:logconcave}
+Let $X$ be a real vector space, $s\subseteq X$ and $f\colon X\to\R$. The function $f$ is
+\emph{log-concave on $s$} if $f(x)\ge0$ for every $x\in s$ and
+\[
+f(x)^\lambda f(y)^{1-\lambda}\le f(\lambda x+(1-\lambda)y)
+\]
+for all $x,y\in s$ and every $\lambda\in\R$ with $0<\lambda<1$.
+\end{definition}
+% Lean: LogConcaveOn (B0049/LogConcave/Basic.lean)
+
+The set $s$ is not required to be convex, and $f$ may vanish on parts of $s$.
+
+\subsection{Gaussian measures, masses and moments}\label{sec:defs-gaussian}
+
+\begin{definition}[Standard Gaussian measure and section masses]\label{def:gaussian}
+Let $n=\dim E$ and let $b_0,\dots,b_{n-1}$ be a fixed orthonormal basis of $E$. The standard
+Gaussian measure $\gauss E$ of $E$ is the image of the product measure $\gauss1^{\otimes n}$ on
+$\R^n$ under the map $(t_0,\dots,t_{n-1})\mapsto\sum_{i\in\nset n}t_ib_i$; a random vector with
+law $\gauss E$ is denoted $G$. For $d\in\N$ we write $\gauss d=\gauss{\R^d}$. For $C\subseteq E$,
+$e\in E$ and $t\in\R$, the \emph{section mass} is
+\[
+\smass Ce(t)=\gauss{\orth e}\bigl(\{w\in\orth e : te+w\in C\}\bigr),
+\]
+where $\gauss{\orth e}$ is the standard Gaussian measure of the inner product space $\orth e$.
+\end{definition}
+% Lean: sectionMass (B0049/LogConcave/Sections.lean)
+
+For $d=1$ the symbol $\gauss1$ thus has two readings: the law on $\R$ of \cref{def:phi} and the
+standard Gaussian measure $\gauss{\R^1}$ of the space $\R^1$ of maps $\nset1\to\R$. Which one is
+meant is determined by the space on which the measure is evaluated, and $\R^1$ is related to $\R$
+by the unique coordinate $x\mapsto x_0$.
+
+\begin{definition}[Closed convex cones, Gaussian mass and first moment]\label{def:cone}
+A \emph{closed convex cone} in $E$ is a set $K\subseteq E$ that is closed and convex and satisfies
+$tx\in K$ for all $x\in K$ and $t\ge0$; the empty set is a closed convex cone. For every
+$K\subseteq E$ put
+\[
+\mass K=\gauss E(K)\in[0,1],\qquad \mom K=\int_Kx\,\dd\gauss E(x)\in E,\qquad
+\smom K=\sqrt{2\pi}\,\mom K,
+\]
+and $\defic K=\arcsin\nrm{\smom K}-\pi\,\mass K$. We call $\mom K$ the \emph{Gaussian first
+moment} of $K$.
+\end{definition}
+% Lean: IsClosedConvexCone, gaussianMass, gaussianFirstMoment (B0049/Statements/Main.lean), scaledFirstMoment (B0049/Cone/General.lean), arcsinDeficit (B0049/Cone/Variation.lean)
+
+\begin{definition}[Polyhedral cones and the polyhedral bound]\label{def:polycone}
+For $N\in\N$ and $u\colon\nset N\to E$ put
+\[
+\pcone u=\{x\in E : \ip{u_j}x\ge0\text{ for every }j\in\nset N\},
+\]
+so that $\pcone u=E$ for $N=0$. We write $\PB E$ for the statement that
+$\sin(\pi\,\mass{\pcone u})\le\nrm{\smom{\pcone u}}$ for every $N\in\N$ and every
+$u\colon\nset N\to E$ with $\nrm{u_j}=1$ for all $j\in\nset N$.
+\end{definition}
+% Lean: polyCone, PolyhedralBound (B0049/Cone/General.lean)
+
+\begin{definition}[The planar sector]\label{def:sector}
+For $d\in\N$ with $d\ge2$ and $\theta\in\R$ put
+\[
+\psec d\theta=\{x\in\R^d : \abs{x_1}\cos\theta\le x_0\sin\theta\}.
+\]
+Thus $x\in\psec d\theta$ if and only if $(x_0,x_1)\in\psec2\theta$. For $0<\theta\le\pi/2$ we call $\psec2\theta$ the
+\emph{planar sector of half-angle $\theta$}, or of opening angle $2\theta$, and $\psec d\theta$ its
+product with $\R^{d-2}$.
+\end{definition}
+% Lean: planarSector (B0049/Statements/Main.lean)
+
+\subsection{Support functions and normal cones}\label{sec:defs-support}
+
+\begin{definition}[Support function, normal cone, moved family]\label{def:support}
+Let $k\in\N$ and $x\colon\nset k\to E$. For $g\in E$ put
+$\hsup x(g)=\sup_{i\in\nset k}\ip{x_i}g$, so that $\hsup x=0$ for $k=0$. For $p\in E$ the
+\emph{normal cone} of $x$ at $p$ is
+\[
+\ncone xp=\{g\in E : \ip{x_i}g\le\ip pg\text{ for every }i\in\nset k\}.
+\]
+For $p,u\in E$ and $s\in\R$ the family $\pert xpus\colon\nset k\to E$ is given by
+$\pert xpus_i=x_i+su$ if $x_i=p$ and $\pert xpus_i=x_i$ otherwise.
+\end{definition}
+% Lean: supportFun, normalCone, perturbPoint (B0049/Cone/SupportFunction.lean)
+
+\begin{definition}[Epigraph cone]\label{def:epigraph}
+For $n\in E$, $N\in\N$ and $a\colon\nset N\to\orth n$ put
+$\epi na=\pcone{(n-a_j)_{j\in\nset N}}$.
+\end{definition}
+% Lean: epigraphCone (B0049/Cone/Epigraph.lean)
+
+\subsection{The stretch map}\label{sec:defs-stretch}
+
+\begin{definition}[Stretch]\label{def:stretch}
+For $a\in V$ put
+\[
+\stsc a=\frac{\sqrt{1+\nrm a^2}-1}{\nrm a^2},
+\]
+so that $\stsc0=0$, and let $\stm a\colon V\to V$ be the continuous linear map
+$\stm ax=x+\stsc a\ip ax\,a$. The map $\stm a$ is injective (\cref{lem:stretch}(a)); we also
+write $\stm a$ for the linear homeomorphism of $V$ onto itself that it defines.
+\end{definition}
+% Lean: stretchScale, stretchMap, stretchEquiv (B0049/Gaussian/Stretch.lean)
+
+\subsection{The weighted median value and the three-block values}\label{sec:defs-median}
+
+\begin{definition}[Weighted median value and the quantity $\mu$]\label{def:median}
+Let $k\in\N$, $w\colon\nset k\to\R$ and $x\colon\nset k\to E$. Put
+\[
+\med wx=\inf_{z\in E}\sum_{i\in\nset k}w_i\nrm{x_i-z},\qquad
+\iv x=\sqrt{2\pi}\int\sup_{i\in\nset k}\ip{x_i}g\,\dd\gauss E(g)
+=\sqrt{2\pi}\,\Exp\,\hsup x(G).
+\]
+\end{definition}
+% Lean: medianValue, firstIntrinsicVolume (B0049/Statements/Main.lean)
+
+The weights in \cref{def:median} are arbitrary real numbers, and the infimum follows the
+convention of \cref{sec:conventions}. Apart from \cref{lem:median}(b) and (d), which hold as
+stated for all real weights, every result of this paper on $\med wx$ assumes $w_i\ge0$ for every
+$i$.
+
+\begin{definition}[Three-block values]\label{def:blocks}
+For $a,b,c\in\R$ put
+\[
+\obv(a,b,c)=\begin{cases}
+\min(a,b+c) & \text{if } b^2+c^2\le a^2,\\[2pt]
+\dfrac{2abc}{\sqrt{(a+b+c)(-a+b+c)(a-b+c)(a+b-c)}} & \text{otherwise.}
+\end{cases}
+\]
+Let $k\in\N$, $w\colon\nset k\to\R$ and $\beta\colon\nset k\to\nset3$. For $j\in\nset3$ put
+$\bsum w\beta j=\sum_{i\in\nset k,\ \beta(i)=j}w_i$, and with $s_j=\bsum w\beta j$ let
+\[
+a=\max(s_0,\max(s_1,s_2)),\qquad c=\min(s_0,\min(s_1,s_2)),\qquad b=s_0+s_1+s_2-a-c,
+\]
+and $\bv w\beta=\obv(a,b,c)$. Put $\bbv w=\max_\beta\bv w\beta$, the maximum over all $3^k$ maps
+$\beta\colon\nset k\to\nset3$. For $m\in\N$ let $\oddsp m\colon\nset{2m+1}\to\nset3$ be the map
+with $\oddsp m(i)=0$ for $i<m$, $\oddsp m(i)=1$ for $m\le i<2m$ and $\oddsp m(2m)=2$.
+\end{definition}
+% Lean: orderedBlockValue, blockValue, bestBlockValue, oddSplit (B0049/Statements/Main.lean), blockSum (B0049/Median/Arcsin.lean)
+
+A map $\beta\colon\nset k\to\nset3$ is the same as a partition of $\nset k$ into three labelled,
+possibly empty blocks $\beta^{-1}(0)$, $\beta^{-1}(1)$, $\beta^{-1}(2)$, and $\bsum w\beta j$ is
+the weight of the block $\beta^{-1}(j)$. For a family $x\colon\nset k\to E$ and $y\in E$ we write
+$\fw y=\sum_{i\in\nset k,\ x_i=y}w_i$ when $w$ and $x$ are fixed.

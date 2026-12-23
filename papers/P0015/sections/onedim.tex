@@ -1,0 +1,658 @@
+% One-dimensional Gaussian calculus
+
+This section collects the one-dimensional facts on which the later sections rest. The Mills ratio
+$\mills$ of \cref{def:mills} is positive, nonincreasing and convex, and $t\mapsto(\kap-\mills(t))/t$
+is convex on $(0,\infty)$ (\cref{lem:mills,lem:mills-deficit}); together with the size-biased
+Jensen inequality (\cref{lem:jensen}) and the truncated normal laws (\cref{lem:truncated}) these
+are the inputs of the comparison of \cref{sec:comparison}. The Gaussian averages of
+\cref{lem:averages} and the bound $\mills(\kap)<0.578$ of \cref{lem:constants} enter
+\cref{sec:ratio}. The sector integral (\cref{lem:sector-mass,lem:sector-moment}) computes the
+Gaussian mass and first moment of the planar sector in \cref{lem:sector} and turns the variational
+inequality into the bound of \cref{thm:A} in \cref{prop:no-minimiser}. The single crossing lemma
+(\cref{lem:crossing}) is used in \cref{lem:lc-comparison}, and the comparison of means under a
+monotone likelihood ratio (\cref{lem:mlr}) in \cref{prop:ratio-monotone,prop:comparison-1d}.
+
+\subsection{The density and the tail}\label{sec:onedim-phi}
+
+\begin{lemma}\label{lem:phi}
+\begin{enumerate}[label=(\alph*)]
+\item $\sqrt{2\pi}=2\kap$, $(\sqrt{2\pi})^{-1}(\sqrt{2\pi})^{-1}=(2\pi)^{-1}$ and $\kap>0$.
+\item For every $t\in\R$: $\varphi(t)>0$, $\varphi(t)\ge0$, $\varphi(-t)=\varphi(t)$ and
+  $\varphi(t)\le\varphi(0)$; moreover $\sqrt{2\pi}\,\varphi(0)=1$. The function $\varphi$ is
+  continuous and measurable, and it is differentiable at every $t\in\R$ with derivative
+  $-t\varphi(t)$.
+\item For every real normed space $F$ and every function $f\colon\R\to F$,
+  $\int f\,\dd\gauss1=\int_\R\varphi(t)f(t)\,\dd t$; here, as for real-valued functions, the integral of a function that is not integrable is $0$, and every integral of a function with values in a normed space that is not complete is $0$.
+\item For every $n\in\N$ the functions $x\mapsto x^ne^{-x^2/2}$ and $x\mapsto x^n\varphi(x)$ are
+  integrable on $\R$; in particular $\varphi$ is integrable on $\R$.
+\item $\varphi(t)\to0$ and $t\varphi(t)\to0$ as $t\to\infty$.
+\item For every $t\in\R$, $\int_{(t,\infty)}s\varphi(s)\,\dd s=\varphi(t)$ and
+  $\int_{[t,\infty)}s\varphi(s)\,\dd s=\varphi(t)$. Moreover $\int_\R\varphi(t)\,\dd t=1$,
+  $\int_{(0,\infty)}\varphi(t)\,\dd t=1/2$, $\int_\R t\varphi(t)\,\dd t=0$,
+  $\int_\R t^2\varphi(t)\,\dd t=1$, and for every $a\in\R$
+  \[
+  \int_{(a,\infty)}t^2\varphi(t)\,\dd t=a\varphi(a)+\tail(a).
+  \]
+\item For all $y,t\in\R$: $\tail(y)=1/2-\int_0^y\varphi(s)\,\dd s$ and
+  $\tail(-t)=1/2+\int_0^t\varphi(s)\,\dd s$; $\tail$ is differentiable at every $y$ with
+  derivative $-\varphi(y)$, and $\tail$ is continuous; $0\le\tail(y)$, $0<\tail(y)$ and
+  $\tail(y)\le1$; $\tail(0)=1/2$.
+\item For every $t\in\R$, $\gauss1((t,\infty))=\tail(t)$ and $\gauss1([t,\infty))=\tail(t)$.
+\item For every $f\colon\R\to\R$ and all $a,b\in\R$,
+  $\int_{(a,\infty)}f(x+b)\,\dd x=\int_{(a+b,\infty)}f(x)\,\dd x$. For every $f\colon\R\to\R$ with
+  $f(-x)=f(x)$ for all $x\in\R$, $\int_\R f(x)\,\dd x=2\int_{(0,\infty)}f(x)\,\dd x$. For every
+  $b>0$, $\int_{(0,\infty)}xe^{-bx^2}\,\dd x=1/(2b)$.
+\end{enumerate}
+\end{lemma}
+% Lean: phi, sqrt_two_pi_eq, inv_sqrt_two_pi_sq, sqrt_pi_div_two_pos, phi_pos, phi_nonneg, phi_neg, sqrt_two_pi_mul_phi_zero, phi_le, continuous_phi, measurable_phi, integral_gaussianReal_eq, hasDerivAt_phi, integrable_pow_mul_exp, integrable_pow_mul_phi, integrable_phi, tendsto_phi_atTop, tendsto_mul_phi_atTop, integral_Ioi_mul_phi, integral_Ici_mul_phi, integral_phi, integral_Ioi_phi_zero (B0049/OneDim/Phi.lean), tail, integral_Ioi_sq_mul_phi, tail_eq, hasDerivAt_tail, continuous_tail, tail_nonneg, tail_le_one, tail_zero (B0049/OneDim/Sector.lean), tail_pos (B0049/OneDim/TruncNormal.lean), tail_neg (B0049/OneDim/Constants.lean), integral_Ioi_mul_exp (B0049/OneDim/Sector.lean), setIntegral_Ioi_comp_add, integral_even, gaussianReal_real_Ioi (B0049/OneDim/Mills.lean), gaussianReal_real_Ici (B0049/Gaussian/Linear.lean), integral_mul_phi, integral_sq_mul_phi (B0049/OneDim/Variance.lean)
+
+\begin{proof}
+(a) Since $2\pi=4\cdot(\pi/2)$ and $\sqrt4=2$, $\sqrt{2\pi}=2\sqrt{\pi/2}=2\kap$. The second
+identity is $(\sqrt{2\pi})^2=2\pi$, and $\kap>0$ because $\pi/2>0$.
+
+(b) $\varphi(t)$ is the product of $(\sqrt{2\pi})^{-1}>0$ and $e^{-t^2/2}>0$, and it depends on
+$t$ only through $t^2$. Since $-t^2/2\le0$ and $\exp$ is increasing, $\varphi(t)\le\varphi(0)$.
+Since $\varphi(0)=(\sqrt{2\pi})^{-1}$, $\sqrt{2\pi}\,\varphi(0)=1$. Continuity is clear, and
+measurability follows from it. By the chain rule the derivative of $e^{-t^2/2}$ is
+$-te^{-t^2/2}$, so $\varphi'(t)=-t\varphi(t)$.
+
+(c) The measure $\gauss1$ has the continuous density $\varphi$ with respect to Lebesgue measure.
+For a measure with such a density, the integral of every function $f$ equals the Lebesgue integral
+of $\varphi f$; if $f$ is not $\gauss1$-integrable, then $\varphi f$ is not Lebesgue integrable and
+both sides are $0$. If $F$ is not complete, both sides are $0$ by the convention.
+
+(d) For $n\in\N$ the function $x\mapsto\abs x^ne^{-x^2/4}$ is bounded on $\R$, so
+$\abs{x^ne^{-x^2/2}}\le C_ne^{-x^2/4}$ for a constant $C_n$, and $e^{-x^2/4}$ is integrable on
+$\R$. The second function is $(\sqrt{2\pi})^{-1}$ times the first, and $n=0$ gives $\varphi$.
+
+(e) As $t\to\infty$, $t^2/2\to\infty$ and $e^{-u}\to0$ as $u\to\infty$, so $\varphi(t)\to0$. For
+$s\ge0$ we have $-s^2/2\le1/2-s$, which is $(s-1)^2\ge0$, hence
+$0\le s\varphi(s)\le e^{1/2}(\sqrt{2\pi})^{-1}se^{-s}$, and $se^{-s}\to0$; so $s\varphi(s)\to0$.
+
+(f) By (b) the function $s\mapsto-\varphi(s)$ has derivative $s\varphi(s)$, which is integrable on
+$(t,\infty)$ by (d), and $-\varphi(s)\to0$ as $s\to\infty$ by (e). The fundamental theorem of
+calculus on the half-line $(t,\infty)$ gives $\int_{(t,\infty)}s\varphi(s)\,\dd s=0-(-\varphi(t))
+=\varphi(t)$. The point $t$ is Lebesgue-null, so the integral over $[t,\infty)$ is the same. The
+function $\varphi$ is the density of the standard normal distribution, so
+$\int_\R\varphi=1$. For the half-line, the reflection $x\mapsto-x$ preserves Lebesgue measure and
+$\varphi$ is even, so $\int_{(-\infty,0]}\varphi=\int_{(0,\infty)}\varphi$; the two integrals add
+up to $\int_\R\varphi=1$, so each is $1/2$. The remaining identities of (f) are proved after (i)
+and (g).
+
+(i) Write the left side as $\int_\R\ind{(a,\infty)}(x)f(x+b)\,\dd x$. Since
+$\ind{(a,\infty)}(x)=\ind{(a+b,\infty)}(x+b)$, it is the integral of the translate by $b$ of the
+function $\ind{(a+b,\infty)}f$, and Lebesgue measure is invariant under translations; this holds
+for every function, integrable or not, since the translation is a measure-preserving bijection of
+$\R$. For the second identity, $f(x)=f(\abs x)$ for every $x$. The reflection $x\mapsto-x$
+preserves Lebesgue measure and maps $(-\infty,0)$ onto $(0,\infty)$; hence $f$ is integrable on
+$\R$ if and only if it is integrable on $(0,\infty)$, and in that case
+$\int_\R f=\int_{(-\infty,0)}f+\int_{[0,\infty)}f=2\int_{(0,\infty)}f$; otherwise both sides are
+$0$. For the third identity, $x\mapsto-e^{-bx^2}/(2b)$ has derivative $xe^{-bx^2}$, the function
+$xe^{-bx^2}$ is integrable on $(0,\infty)$ for $b>0$, and $-e^{-bx^2}/(2b)\to0$ as $x\to\infty$
+because $-bx^2\to-\infty$; the fundamental theorem of calculus on $(0,\infty)$ gives
+$0-(-1/(2b))=1/(2b)$.
+
+(g) Both $\int_{(0,\infty)}\varphi$ and $\int_{(y,\infty)}\varphi$ are finite by (d), and their
+difference is the oriented integral $\int_0^y\varphi$. With $\int_{(0,\infty)}\varphi=1/2$ from (f)
+this is $\tail(y)=1/2-\int_0^y\varphi$. Applied at $-t$, it gives
+$\tail(-t)=1/2-\int_0^{-t}\varphi(s)\,\dd s$, and the substitution $s=-u$ together with
+$\varphi(-u)=\varphi(u)$ gives $\int_0^{-t}\varphi(s)\,\dd s=-\int_0^t\varphi(u)\,\dd u$; hence
+$\tail(-t)=1/2+\int_0^t\varphi$. Since $\varphi$ is continuous, $y\mapsto\int_0^y\varphi$ has
+derivative $\varphi(y)$, so $\tail$ has derivative $-\varphi(y)$ at $y$ and is continuous. The
+integrand of $\tail(y)$ is nonnegative, so $\tail(y)\ge0$; it is positive everywhere, it is
+integrable, and $(y,\infty)$ has positive Lebesgue measure, so $\tail(y)>0$. Since $\varphi\ge0$,
+$\tail(y)=\int_{(y,\infty)}\varphi\le\int_\R\varphi=1$. Finally $\tail(0)=\int_{(0,\infty)}\varphi
+=1/2$ by (f).
+
+(f), continued. The function $s\mapsto-s\varphi(s)$ has derivative
+$-(\varphi(s)+s\cdot(-s\varphi(s)))=s^2\varphi(s)-\varphi(s)$ by the product rule and (b); this
+derivative is integrable on $(a,\infty)$ by (d), and $-s\varphi(s)\to0$ as $s\to\infty$ by (e).
+The fundamental theorem of calculus on $(a,\infty)$ gives
+$\int_{(a,\infty)}(t^2\varphi(t)-\varphi(t))\,\dd t=a\varphi(a)$; since both terms are integrable,
+$\int_{(a,\infty)}t^2\varphi=a\varphi(a)+\int_{(a,\infty)}\varphi=a\varphi(a)+\tail(a)$. For the
+first moment, the reflection $t\mapsto-t$ preserves Lebesgue measure, so the function
+$g(t)=t\varphi(t)$ satisfies $\int_\R g(-t)\,\dd t=\int_\R g(t)\,\dd t$ (for every function, as in
+(i)); since $g(-t)=-g(t)$ by (b), $\int_\R g=-\int_\R g$, hence $\int_\R t\varphi(t)\,\dd t=0$.
+For the second moment, $t^2\varphi(t)$ is even, so by (i) and the identity just proved at $a=0$,
+$\int_\R t^2\varphi=2(0\cdot\varphi(0)+\tail(0))=2\cdot\tfrac12=1$.
+
+(h) By (c) applied to the indicator function of a Borel set $A$, $\gauss1(A)=\int_A\varphi$; with
+$A=(t,\infty)$ this is $\tail(t)$. With $A=\{t\}$ it shows that $\{t\}$ is $\gauss1$-null, so
+$[t,\infty)$ has the same measure as $(t,\infty)$.
+\end{proof}
+
+\subsection{The Mills ratio}\label{sec:onedim-mills}
+
+The Laplace form of \cref{def:mills} represents $\mills$ as an integral over $u\in(0,\infty)$ of
+functions that are positive, nonincreasing and convex in $t$, so these properties pass to
+$\mills$; part (c) of the next lemma is the passage of convexity through the integral.
+
+\begin{lemma}\label{lem:mills}
+\begin{enumerate}[label=(\alph*)]
+\item For every $t\in\R$, the function $u\mapsto e^{-u^2/2-tu}$ is integrable on $\R$,
+  $\sqrt{2\pi}\,\tail(t)=e^{-t^2/2}\mills(t)$, and $\varphi(t)\mills(t)=\tail(t)$.
+\item $\mills(0)=\kap$; $\mills(t)>0$ for every $t\in\R$; $\mills(b)\le\mills(a)$ for all
+  $a\le b$; and $\mills(t)\le\kap$ for every $t\ge0$.
+\item Let $(\Omega,\nu)$ be a measure space, $S\subseteq\R$ a convex set and
+  $g\colon\Omega\times\R\to\R$. Assume that $u\mapsto g(u,t)$ is $\nu$-integrable for every
+  $t\in S$, and that for $\nu$-almost every $u$ the function $t\mapsto g(u,t)$ is convex on $S$.
+  Then $t\mapsto\int g(u,t)\,\dd\nu(u)$ is convex on $S$. Moreover, for all $c,d\in\R$ the
+  function $t\mapsto e^{c+dt}$ is convex on $\R$.
+\item $\mills$ is convex on $\R$.
+\item For every $t\in\R$, the function $u\mapsto e^{-u^2/2}(1-e^{-tu})$ is integrable on
+  $(0,\infty)$ and
+  \[
+  \kap-\mills(t)=\int_{(0,\infty)}e^{-u^2/2}\bigl(1-e^{-tu}\bigr)\,\dd u .
+  \]
+  For every $t>0$, $\mills(t)<\kap$.
+\item For every $t\in\R$, $\mills(t)=e^{t^2/2}\bigl(\kap-\gpart(t)\bigr)$.
+\end{enumerate}
+\end{lemma}
+% Lean: mills, integrable_exp_quad, mills_eq, mills_zero, mills_pos, antitone_mills, mills_le, convexOn_integral_of_ae, convexOn_exp_affine, convexOn_mills, sqrt_pi_div_two_sub_mills_eq, integrableOn_exp_mul_one_sub_exp, mills_lt_of_pos, phi_mul_mills (B0049/OneDim/Mills.lean), mills_eq_gaussPartial (B0049/OneDim/Constants.lean)
+
+\begin{proof}
+(a) Since $-u^2/2-tu=t^2/2-(u+t)^2/2$, the function is $e^{t^2/2}$ times the translate by $t$ of
+$e^{-u^2/2}$, which is integrable by \cref{lem:phi}(d). By the definition of $\varphi$,
+$\sqrt{2\pi}\,\tail(t)=\int_{(t,\infty)}e^{-s^2/2}\,\dd s$, and by \cref{lem:phi}(i) with $a=0$,
+$b=t$ this equals $\int_{(0,\infty)}e^{-(u+t)^2/2}\,\dd u$. Since
+$e^{-(u+t)^2/2}=e^{-t^2/2}e^{-u^2/2-tu}$, it equals $e^{-t^2/2}\mills(t)$. Dividing by
+$\sqrt{2\pi}$ gives $\tail(t)=(\sqrt{2\pi})^{-1}e^{-t^2/2}\mills(t)=\varphi(t)\mills(t)$.
+
+(b) $\mills(0)=\int_{(0,\infty)}e^{-u^2/2}\,\dd u$. The Gaussian integral
+$\int_{(0,\infty)}e^{-bx^2}\,\dd x=\sqrt{\pi/b}/2$ with $b=1/2$ gives $\sqrt{2\pi}/2=\kap$ by
+\cref{lem:phi}(a). For every $t$ the integrand of $\mills(t)$ is positive everywhere and
+integrable by (a), and $(0,\infty)$ has positive measure, so $\mills(t)>0$. If $a\le b$, then
+$-au\ge-bu$ for $u>0$, so $e^{-u^2/2-bu}\le e^{-u^2/2-au}$ on $(0,\infty)$, and integrating gives
+$\mills(b)\le\mills(a)$. With $a=0$ this gives $\mills(t)\le\mills(0)=\kap$ for $t\ge0$.
+
+(c) Let $x,y\in S$ and $a,b\ge0$ with $a+b=1$; then $ax+by\in S$. For $\nu$-almost every $u$,
+$g(u,ax+by)\le ag(u,x)+bg(u,y)$. Both sides are $\nu$-integrable functions of $u$, so integrating
+and using linearity gives
+$\int g(u,ax+by)\,\dd\nu\le a\int g(u,x)\,\dd\nu+b\int g(u,y)\,\dd\nu$. For the second statement,
+$\exp$ is convex on $\R$ and $c+d(ax+by)=a(c+dx)+b(c+dy)$ when $a+b=1$.
+
+(d) Apply (c) with $\nu$ Lebesgue measure restricted to $(0,\infty)$, $S=\R$ and
+$g(u,t)=e^{-u^2/2+(-u)t}$. For each $u$, $t\mapsto g(u,t)$ is convex on $\R$ by the second
+statement of (c), and $u\mapsto g(u,t)$ is integrable on $(0,\infty)$ by (a). The resulting
+function is $\mills$.
+
+(e) By (b), $\kap-\mills(t)=\mills(0)-\mills(t)$; both integrands are integrable on $(0,\infty)$
+by (a), so the difference is the integral of $e^{-u^2/2}-e^{-u^2/2-tu}=e^{-u^2/2}(1-e^{-tu})$,
+and this function is integrable on $(0,\infty)$ as a difference of integrable functions. Let
+$t>0$. For $u>0$, $tu>0$, so $e^{-tu}<1$, and the integrand is positive at every point of
+$(0,\infty)$; it is integrable there, and $(0,\infty)$ has positive measure, so
+$\kap-\mills(t)>0$.
+
+(f) By (a) and \cref{lem:phi}(g), $e^{-t^2/2}\mills(t)=\sqrt{2\pi}\,\tail(t)
+=\sqrt{2\pi}\bigl(1/2-\int_0^t\varphi\bigr)$. Since $\sqrt{2\pi}/2=\kap$ (\cref{lem:phi}(a)) and
+$\sqrt{2\pi}\int_0^t\varphi=\gpart(t)$ (\cref{lem:constants}(c), which follows from the
+definitions alone), $e^{-t^2/2}\mills(t)=\kap-\gpart(t)$. Multiplying by $e^{t^2/2}$ and using
+$e^{t^2/2}e^{-t^2/2}=1$ gives the claim.
+\end{proof}
+
+The deficit $\kap-\mills(t)$ is an integral over $u$ of $e^{-u^2/2}(1-e^{-tu})$, and
+$(1-e^{-tu})/t$ is itself an integral of decreasing exponentials in $t$. This gives a second layer
+of convexity.
+
+\begin{lemma}\label{lem:mills-deficit}
+\begin{enumerate}[label=(\alph*)]
+\item For all $t>0$ and $u\ge0$, $\int_{(0,u]}e^{-rt}\,\dd r=(1-e^{-tu})/t$.
+\item For every $u\ge0$, the function $t\mapsto(1-e^{-tu})/t$ is convex on $(0,\infty)$.
+\item The function $t\mapsto(\kap-\mills(t))/t$ is convex on $(0,\infty)$.
+\end{enumerate}
+\end{lemma}
+% Lean: integral_exp_neg_mul_Ioc, convexOn_one_sub_exp_div, convexOn_sqrt_pi_div_two_sub_mills_div (B0049/OneDim/Mills.lean)
+
+\begin{proof}
+(a) The function $r\mapsto-e^{-rt}/t$ has derivative $e^{-rt}$, which is continuous; by the
+fundamental theorem of calculus on $[0,u]$ the integral is $-e^{-ut}/t+1/t=(1-e^{-tu})/t$.
+
+(b) Apply \cref{lem:mills}(c) with $\nu$ Lebesgue measure restricted to $(0,u]$,
+$S=(0,\infty)$ and $g(r,t)=e^{0+(-r)t}$. For each $r$, $t\mapsto g(r,t)$ is convex on $\R$ by
+\cref{lem:mills}(c), hence on the convex subset $(0,\infty)$; for each $t$, $r\mapsto g(r,t)$ is
+continuous and so integrable on the bounded interval $(0,u]$. Hence
+$t\mapsto\int_{(0,u]}e^{-rt}\,\dd r$ is convex on $(0,\infty)$, and by (a) it coincides there with
+$t\mapsto(1-e^{-tu})/t$; a function that coincides on $S$ with a function convex on $S$ is convex
+on $S$.
+
+(c) Apply \cref{lem:mills}(c) with $\nu$ Lebesgue measure restricted to $(0,\infty)$,
+$S=(0,\infty)$ and $g(u,t)=e^{-u^2/2}\cdot(1-e^{-tu})/t$. For each $t>0$, $u\mapsto g(u,t)$ is
+the integrable function of \cref{lem:mills}(e) divided by $t$. For every $u>0$, $t\mapsto g(u,t)$
+is the nonnegative multiple $e^{-u^2/2}$ of the function of (b), hence convex on $(0,\infty)$;
+this holds for almost every $u$ for the restricted measure. The resulting function is
+$t\mapsto\int_{(0,\infty)}e^{-u^2/2}(1-e^{-tu})/t\,\dd u$, which for $t>0$ equals
+$(\kap-\mills(t))/t$ by \cref{lem:mills}(e), the constant $1/t$ being taken out of the integral.
+\end{proof}
+
+\begin{lemma}\label{lem:averages}
+\begin{enumerate}[label=(\alph*)]
+\item $\int\max(z,0)\,\dd\gauss1(z)=\varphi(0)$.
+\item $\int_{(0,\infty)}\tail(z)\,\dd z=\varphi(0)$.
+\item $\int\abs z\,\dd\gauss1(z)=1/\kap$; the functions $z\mapsto\abs z$ and $z\mapsto z^2$ are
+  $\gauss1$-integrable.
+\item $\int\mills(\abs z)\,\dd\gauss1(z)=1/\kap$.
+\end{enumerate}
+\end{lemma}
+% Lean: integral_max_zero_gaussianReal, integral_Ioi_tail, integral_mills_abs (B0049/OneDim/Mills.lean), integral_abs_gaussianReal, integrable_abs_gaussianReal, integrable_sq_gaussianReal (B0049/OneDim/Ratio.lean)
+
+\begin{proof}
+(a) By \cref{lem:phi}(c) the integral is $\int_\R\varphi(z)\max(z,0)\,\dd z
+=\int_\R\ind{(0,\infty)}(z)\,z\varphi(z)\,\dd z=\int_{(0,\infty)}z\varphi(z)\,\dd z$, which is
+$\varphi(0)$ by \cref{lem:phi}(f) with $t=0$.
+
+(b) The identity $z\mapsto z$ is $\gauss1$-integrable, because a Gaussian law has a finite first
+moment; hence so is the
+nonnegative function $f(z)=\max(z,0)$. The layer cake formula for a nonnegative integrable function
+gives $\int f\,\dd\gauss1=\int_{(0,\infty)}\gauss1(\{z : t<f(z)\})\,\dd t$. For $t>0$ we have
+$t<\max(z,0)$ if and only if $t<z$, so the set is $(t,\infty)$, of measure $\tail(t)$ by
+\cref{lem:phi}(h). By (a) the left side is $\varphi(0)$.
+
+(c) A Gaussian law on $\R$ has finite absolute moments of orders $1$ and $2$, so $\abs z$ and $z^2$
+are $\gauss1$-integrable. By \cref{lem:phi}(c) and the evenness of $\varphi(z)\abs z$
+(\cref{lem:phi}(b),(i)), $\int\abs z\,\dd\gauss1=2\int_{(0,\infty)}z\varphi(z)\,\dd z=2\varphi(0)$
+by \cref{lem:phi}(f), and $2\varphi(0)=2/\sqrt{2\pi}=1/\kap$ by \cref{lem:phi}(a).
+
+(d) By \cref{lem:phi}(c) the integral is $\int_\R\varphi(z)\mills(\abs z)\,\dd z$. The integrand
+is even by \cref{lem:phi}(b), so by \cref{lem:phi}(i) it equals
+$2\int_{(0,\infty)}\varphi(z)\mills(z)\,\dd z$. For $z>0$, $\varphi(z)\mills(z)=\tail(z)$ by
+\cref{lem:mills}(a), so by (b) the integral is $2\varphi(0)=2/\sqrt{2\pi}=1/\kap$.
+\end{proof}
+
+\subsection{The sector integral}\label{sec:onedim-sector}
+
+The Gaussian mass of the planar sector reduces to the integral $2\int_0^\infty\varphi(x)\tail(kx)\,\dd x$,
+computed by differentiating in the slope $k$; the rescaling $x=z\sin\theta$ then turns the mass into
+a Gaussian average of the Mills ratio.
+
+\begin{lemma}\label{lem:sector-mass}
+\begin{enumerate}[label=(\alph*)]
+\item For every $k\in\R$,
+  $\int_{(0,\infty)}\varphi(x)\bigl(-\varphi(kx)x\bigr)\,\dd x=-\dfrac1{2\pi(1+k^2)}$.
+\item For every $k\in\R$,
+  $2\int_{(0,\infty)}\varphi(x)\tail(kx)\,\dd x=\dfrac12-\dfrac{\arctan k}{\pi}$.
+\item For every $\theta\in\R$ with $0<\theta\le\pi/2$,
+  $\arctan(\cos\theta/\sin\theta)=\pi/2-\theta$ and
+  \[
+  2\int_{(0,\infty)}\varphi(x)\,\tail\Bigl(\frac{\cos\theta}{\sin\theta}\,x\Bigr)\dd x=\frac\theta\pi .
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: sector_deriv_integral, sector_mass, arctan_cot, sector_mass_cot (B0049/OneDim/Sector.lean)
+
+\begin{proof}
+(a) By the definition of $\varphi$ and \cref{lem:phi}(a),
+$\varphi(x)\varphi(kx)=(2\pi)^{-1}e^{-x^2/2-k^2x^2/2}=(2\pi)^{-1}e^{-bx^2}$ with
+$b=(1+k^2)/2>0$. So the integrand is $-(2\pi)^{-1}xe^{-bx^2}$, and by \cref{lem:phi}(i) the
+integral is $-(2\pi)^{-1}\cdot1/(2b)=-1/(2\pi(1+k^2))$.
+
+(b) Let $f(k)$ be the left side and $F(k,x)=\varphi(x)\tail(kx)$. We differentiate under the
+integral sign over $(0,\infty)$. For every $k$, $F(k,\cdot)$ is continuous, hence measurable, and
+$0\le F(k,x)\le\varphi(x)$ by \cref{lem:phi}(g), so $F(k,\cdot)$ is integrable on $(0,\infty)$.
+By the chain rule and \cref{lem:phi}(g), $k\mapsto F(k,x)$ is differentiable with derivative
+$\varphi(x)(-\varphi(kx)x)$, and for $x>0$ and every $k$,
+$\abs{\varphi(x)\varphi(kx)x}\le\varphi(0)\,x\varphi(x)$ by \cref{lem:phi}(b); the bound is
+independent of $k$ and integrable by \cref{lem:phi}(d). By dominated differentiation, $f$ is
+differentiable at every $k_0$ with
+$f'(k_0)=2\int_{(0,\infty)}\varphi(x)(-\varphi(k_0x)x)\,\dd x=-1/(\pi(1+k_0^2))$ by (a). Since
+$\arctan'(k)=1/(1+k^2)$, the function $k\mapsto f(k)-(1/2-\arctan(k)/\pi)$ has derivative $0$ at
+every point and is therefore constant. At $k=0$ its value is
+$2\tail(0)\int_{(0,\infty)}\varphi-\tfrac12=2\cdot\tfrac12\cdot\tfrac12-\tfrac12=0$ by
+\cref{lem:phi}(f),(g), since $\arctan0=0$. Hence $f(k)=1/2-\arctan(k)/\pi$ for every $k$.
+
+(c) If $\theta<\pi/2$, then $\cos\theta>0$ and $\sin\theta>0$, so $\tan\theta>0$ and
+$\cos\theta/\sin\theta=(\tan\theta)^{-1}$; the identity $\arctan(x^{-1})=\pi/2-\arctan x$ for
+$x>0$ and $\arctan(\tan\theta)=\theta$ for $-\pi/2<\theta<\pi/2$ give
+$\arctan(\cos\theta/\sin\theta)=\pi/2-\theta$. If $\theta=\pi/2$, then $\cos\theta=0$ and both
+sides are $0$. By (b) with $k=\cos\theta/\sin\theta$, the integral is
+$1/2-(\pi/2-\theta)/\pi=\theta/\pi$.
+\end{proof}
+
+\begin{lemma}\label{lem:sector-moment}
+For every $\theta\in\R$ with $0<\theta<\pi/2$,
+\[
+\int\mills\bigl(\cos\theta\cdot\abs z\bigr)\,\dd\gauss1(z)=\frac{\sqrt{2\pi}\,\theta}{\pi\sin\theta}.
+\]
+\end{lemma}
+% Lean: sector_moment (B0049/OneDim/Sector.lean)
+
+\begin{proof}
+Since $0<\theta<\pi$, $\sin\theta>0$. Put $k=\cos\theta/\sin\theta$; then $k\sin\theta=\cos\theta$
+and $(1+k^2)\sin^2\theta=\sin^2\theta+\cos^2\theta=1$.
+
+First, $A=\int_\R\varphi(x)\tail(k\abs x)\,\dd x=\theta/\pi$: the integrand is even by
+\cref{lem:phi}(b), so by \cref{lem:phi}(i) $A=2\int_{(0,\infty)}\varphi(x)\tail(kx)\,\dd x$, and
+this is $\theta/\pi$ by \cref{lem:sector-mass}(c), as $\theta\le\pi/2$.
+
+Second, for every $x\in\R$,
+\[
+\varphi(x)\tail(k\abs x)=(2\pi)^{-1}e^{-(1+k^2)x^2/2}\,\mills(k\abs x).
+\]
+Indeed $\tail(k\abs x)=\varphi(k\abs x)\mills(k\abs x)$ by \cref{lem:mills}(a), and
+$\varphi(x)\varphi(k\abs x)=(\sqrt{2\pi})^{-2}e^{-x^2/2-(k\abs x)^2/2}=(2\pi)^{-1}e^{-(1+k^2)x^2/2}$
+by \cref{lem:phi}(a).
+
+Third, for every function $g\colon\R\to\R$ and every $a\ne0$,
+$\int_\R g(az)\,\dd z=\abs a^{-1}\int_\R g(x)\,\dd x$. We apply this with $a=\sin\theta$ and
+$g(x)=(2\pi)^{-1}e^{-(1+k^2)x^2/2}\mills(k\abs x)$. Since
+$k\abs{z\sin\theta}=k\sin\theta\,\abs z=\cos\theta\,\abs z$ and
+$(1+k^2)(z\sin\theta)^2=z^2$,
+\[
+g(z\sin\theta)=(2\pi)^{-1}e^{-z^2/2}\mills(\cos\theta\,\abs z)
+=(\sqrt{2\pi})^{-1}\varphi(z)\mills(\cos\theta\,\abs z),
+\]
+using \cref{lem:phi}(a). By the second step $\int_\R g=A=\theta/\pi$, hence
+$(\sqrt{2\pi})^{-1}\int_\R\varphi(z)\mills(\cos\theta\,\abs z)\,\dd z=(\sin\theta)^{-1}\theta/\pi$.
+Multiplying by $\sqrt{2\pi}$ and rewriting the left side by \cref{lem:phi}(c) gives the claim.
+\end{proof}
+
+\subsection{Truncated normal laws and numerical constants}\label{sec:onedim-constants}
+
+The next lemma expresses the integrals of $1$, $s$ and $s^2$ against $\varphi(s-l)$ over $(0,\infty)$
+through $\tail(-l)$ and the truncated mean $\tmean(l)$ of \cref{def:mills}.
+
+\begin{lemma}\label{lem:truncated}
+\begin{enumerate}[label=(\alph*)]
+\item $\tmean$ is continuous on $\R$.
+\item For every $l\in\R$, $\int_{(0,\infty)}\varphi(s-l)\,\dd s=\tail(-l)$.
+\item For every $l\in\R$, $\int_{(0,\infty)}s\varphi(s-l)\,\dd s=\tail(-l)\,\tmean(l)$.
+\item For every $l\in\R$, $\int_{(0,\infty)}s^2\varphi(s-l)\,\dd s=\tail(-l)\bigl(1+l\,\tmean(l)\bigr)$.
+\item $\tmean(0)=1/\kap$.
+\end{enumerate}
+\end{lemma}
+% Lean: truncMean, continuous_truncMean, integral_Ioi_shift_phi, integral_Ioi_mul_shift_phi, integral_Ioi_sq_shift_phi, truncMean_zero (B0049/OneDim/TruncNormal.lean)
+
+\begin{proof}
+(a) $\tmean(l)=l+\varphi(l)/\tail(-l)$ is built from the continuous functions $\varphi$ and
+$l\mapsto\tail(-l)$ (\cref{lem:phi}(b),(g)) by sums and a quotient whose denominator is positive
+everywhere (\cref{lem:phi}(g)).
+
+(b) By \cref{lem:phi}(i) with $a=0$ and $b=-l$,
+$\int_{(0,\infty)}\varphi(s-l)\,\dd s=\int_{(-l,\infty)}\varphi=\tail(-l)$.
+
+(c) By \cref{lem:phi}(i) with $a=0$, $b=-l$, applied to $u\mapsto(u+l)\varphi(u)$, the integral is
+$\int_{(-l,\infty)}(u+l)\varphi(u)\,\dd u$. The functions $u\varphi(u)$ and $\varphi$ are
+integrable (\cref{lem:phi}(d)), so this is
+$\int_{(-l,\infty)}u\varphi(u)\,\dd u+l\tail(-l)=\varphi(-l)+l\tail(-l)=\varphi(l)+l\tail(-l)$ by
+\cref{lem:phi}(f),(b). Since $\tail(-l)>0$, this is $\tail(-l)\bigl(l+\varphi(l)/\tail(-l)\bigr)
+=\tail(-l)\tmean(l)$.
+
+(d) In the same way the integral is $\int_{(-l,\infty)}(u+l)^2\varphi(u)\,\dd u$, and expanding
+$(u+l)^2=u^2+2lu+l^2$ (all three terms integrable by \cref{lem:phi}(d)) gives
+\[
+\int_{(-l,\infty)}u^2\varphi+2l\int_{(-l,\infty)}u\varphi+l^2\int_{(-l,\infty)}\varphi
+=\bigl(-l\varphi(-l)+\tail(-l)\bigr)+2l\varphi(-l)+l^2\tail(-l)
+\]
+by \cref{lem:phi}(f). With $\varphi(-l)=\varphi(l)$ the sum is
+$\tail(-l)+l\varphi(l)+l^2\tail(-l)=\tail(-l)\bigl(1+l(l+\varphi(l)/\tail(-l))\bigr)
+=\tail(-l)(1+l\,\tmean(l))$.
+
+(e) $\tmean(0)=\varphi(0)/\tail(0)=(\sqrt{2\pi})^{-1}/(1/2)=2/\sqrt{2\pi}=1/\kap$ by
+\cref{lem:phi}(g),(a).
+\end{proof}
+
+The proofs in \cref{sec:ratio,sec:comparison} need two numerical facts, $\mills(\kap)<0.578$
+and $\tmean(0.482)>1$; the second amounts to $\varphi(0.482)/\tail(-0.482)>0.518$. Both follow from a
+Taylor bound for $\gpart$ (\cref{def:mills}), the classical bounds $3.141592<\pi<3.141593$, and
+comparisons of explicit rational numbers. We use the following bound for the exponential function:
+for every $y\in\R$ with $\abs y\le1$ and every $n\in\N$ with $n\ge1$,
+\begin{equation*}
+\Bigl\lvert e^y-\sum_{i<n}\frac{y^i}{i!}\Bigr\rvert\le\abs y^n\,\frac{n+1}{n!\,n}.\tag{$\ast$}
+\end{equation*}
+It holds because $\abs{\sum_{i\ge n}y^i/i!}\le\sum_{i\ge n}\abs y^i/i!\le
+(\abs y^n/n!)\sum_{j\ge0}(n+1)^{-j}=(\abs y^n/n!)(n+1)/n$, using $i!\ge n!\,(n+1)^{i-n}$ and
+$\abs y\le1$.
+
+\begin{lemma}\label{lem:constants}
+\begin{enumerate}[label=(\alph*)]
+\item For every $n\in\N$ and $x\in\R$,
+  $\displaystyle\int_0^x\sum_{i<n}\frac{(-s^2/2)^i}{i!}\,\dd s=\gtay n(x)$.
+\item For every $n\in\N$ with $n>0$ and every $x\in\R$ with $0\le x$ and $x^2\le2$,
+  \[
+  \bigl\lvert\gpart(x)-\gtay n(x)\bigr\rvert\le\frac{x^{2n+1}}{2^n(2n+1)}\cdot\frac{n+1}{n!\,n}.
+  \]
+\item $\gpart(x)\le\gpart(y)$ for all $x\le y$, and $\gpart(x)=\sqrt{2\pi}\int_0^x\varphi(s)\,\dd s$
+  for every $x\in\R$.
+\item $1.253314<\kap<1.253315$.
+\item For every $x\in\R$ with $0\le x\le1$,
+  \[
+  e^x\le1+x+\frac{x^2}2+\frac{x^3}6+\frac{x^4}{24}+\frac{x^5}{120}+\frac{7x^6}{4320}
+  \]
+  and
+  \[
+  1-x+\frac{x^2}2-\frac{x^3}6+\frac{x^4}{24}-\frac{x^5}{120}-\frac{7x^6}{4320}\le e^{-x}.
+  \]
+\item $\mills(\kap)<0.578$.
+\item $1<\tmean(0.482)$.
+\end{enumerate}
+\end{lemma}
+% Lean: gaussPartial, gaussPartialTaylor, integral_expTaylor, gaussPartial_sub_le, gaussPartial_mono, gaussPartial_eq, sqrt_pi_div_two_bounds, exp_upper, exp_neg_lower, mills_sqrt_pi_div_two_lt, one_lt_truncMean (B0049/OneDim/Constants.lean)
+
+\begin{proof}
+(a) Integrate term by term: $(-s^2/2)^i=(-1/2)^is^{2i}$ and $\int_0^xs^{2i}\,\dd s=x^{2i+1}/(2i+1)$,
+so the $i$-th term integrates to $((-1/2)^i/i!)\,x^{2i+1}/(2i+1)$.
+
+(b) By (a), $\gpart(x)-\gtay n(x)=\int_0^x\bigl(e^{-s^2/2}-\sum_{i<n}(-s^2/2)^i/i!\bigr)\,\dd s$.
+For $0\le s\le x$ we have $s^2\le x^2\le2$, so $\abs{-s^2/2}\le1$, and ($\ast$) with
+$y=-s^2/2$ bounds the absolute value of the integrand by $(s^2/2)^n\,c=c\,2^{-n}s^{2n}$, where
+$c=(n+1)/(n!\,n)$. Integrating this bound over $[0,x]$ gives
+$c\,2^{-n}x^{2n+1}/(2n+1)$, which is the right side.
+
+(c) For $x\le y$, $\gpart(y)=\gpart(x)+\int_x^ye^{-s^2/2}\,\dd s$ and the last integral is
+nonnegative. The identity follows from $e^{-s^2/2}=\sqrt{2\pi}\,\varphi(s)$.
+
+(d) Both sides are positive, so it suffices to compare squares; since $\kap^2=\pi/2$, the claim is
+$2\cdot1.253314^2<\pi<2\cdot1.253315^2$. Here $2\cdot1.253314^2=3.141591965\ldots<3.141592<\pi$
+and $\pi<3.141593<3.141596978\ldots=2\cdot1.253315^2$.
+
+(e) For $0\le x\le1$, ($\ast$) with $n=6$ and $y=x$ gives
+$e^x\le\sum_{i<6}x^i/i!+x^6\cdot7/(6!\cdot6)$, and $7/(720\cdot6)=7/4320$; this is the first
+inequality. With $y=-x$, ($\ast$) gives
+$e^{-x}\ge\sum_{i<6}(-x)^i/i!-x^6\cdot7/4320$, which is the second.
+
+(f) By \cref{lem:mills}(f) and $\kap^2/2=\pi/4$,
+$\mills(\kap)=e^{\pi/4}\bigl(\kap-\gpart(\kap)\bigr)$. The second factor is positive, since
+$\mills(\kap)>0$ (\cref{lem:mills}(b)) and $e^{\pi/4}>0$. We bound the two factors.
+\begin{itemize}
+\item Since $\pi<3.141593$, $\pi/4<0.7853983$, so $e^{\pi/4}\le e^{0.7853983}\le P$, where $P$ is
+  the polynomial of the first inequality of (e) at $x=0.7853983$.
+\item By (d), $\kap<1.253315$ and $1.253314<\kap$, so $\gpart(1.253314)\le\gpart(\kap)$ by (c).
+  The point $x=1.253314$ satisfies $0\le x$ and $x^2\le2$, so (b) with $n=6$ gives
+  $\gpart(1.253314)\ge\gtay6(1.253314)-r$ with
+  $r=1.253314^{13}/(2^6\cdot13)\cdot7/(720\cdot6)$. Hence
+  $\kap-\gpart(\kap)\le Q=1.253315-\gtay6(1.253314)+r$.
+\end{itemize}
+As both factors are nonnegative and $P\ge0$, $\mills(\kap)\le PQ$. Here
+$\gtay6(x)=x-x^3/6+x^5/40-x^7/336+x^9/3456-x^{11}/42240$, and $P$ and $Q$ are explicit rational
+numbers: $P=2.19329417\ldots$, $\gtay6(1.253314)=0.98997492\ldots$, $r=0.0000366665\ldots$,
+$Q=0.26337673\ldots$, and $PQ=0.57766266\ldots<0.578$. The final inequality is a comparison of
+rational numbers.
+
+(g) By \cref{lem:phi}(g),(a) and (c),
+$\sqrt{2\pi}\,\tail(-0.482)=\sqrt{2\pi}\bigl(1/2+\int_0^{0.482}\varphi\bigr)=\kap+\gpart(0.482)$, and
+$\sqrt{2\pi}\,\varphi(0.482)=e^{-w}$ with $w=0.482^2/2=0.116162$. We bound both.
+\begin{itemize}
+\item The point $x=0.482$ satisfies $0\le x$ and $x^2\le2$, so (b) with $n=6$ gives
+  $\gpart(0.482)\le\gtay6(0.482)+r'$ with $r'=0.482^{13}/(2^6\cdot13)\cdot7/(720\cdot6)$.
+\item Since $0\le w\le1$, the second inequality of (e) gives $e^{-w}\ge L$, where $L$ is the
+  polynomial of that inequality at $x=w$.
+\end{itemize}
+The rational numbers $\gtay6(0.482)=0.46396944\ldots$, $r'=1.476\ldots\cdot10^{-10}$ and
+$L=0.89033097\ldots$ satisfy
+$0.518\,(1.253315+\gtay6(0.482)+r')=0.88955334\ldots<L$. With $\kap<1.253315$ from (d) this gives
+$0.518\,(\kap+\gpart(0.482))<e^{-w}$, that is,
+$\sqrt{2\pi}\cdot0.518\,\tail(-0.482)<\sqrt{2\pi}\,\varphi(0.482)$. Hence
+$0.518\,\tail(-0.482)<\varphi(0.482)$, and as $\tail(-0.482)>0$ (\cref{lem:phi}(g)),
+$\varphi(0.482)/\tail(-0.482)>0.518$. Therefore
+$\tmean(0.482)=0.482+\varphi(0.482)/\tail(-0.482)>0.482+0.518=1$.
+\end{proof}
+
+\subsection{Three integral inequalities}\label{sec:onedim-inequalities}
+
+The last three lemmas of this section are inequalities for integrals on the line. The first is a
+Jensen inequality for a size-biased measure, the second compares a convex function with a signed
+density that changes sign at most twice, and the third compares means under a monotone likelihood
+ratio.
+
+\begin{lemma}\label{lem:jensen}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\psi\colon\R\to\R$ be convex on $(0,\infty)$ and $c>0$. There is $s\in\R$ such that
+  $\psi(c)+s(t-c)\le\psi(t)$ for every $t>0$.
+\item Let $(\Omega,\nu)$ be a measure space, $T\colon\Omega\to\R$, $\psi\colon\R\to\R$ convex on
+  $(0,\infty)$ and $c>0$. Assume that $T>0$ $\nu$-almost everywhere, that $T$, $T^2$ and
+  $T\cdot\psi(T)$ are $\nu$-integrable, and that $\int T^2\,\dd\nu=c\int T\,\dd\nu$. Then
+  \[
+  \psi(c)\int T\,\dd\nu\le\int T\,\psi(T)\,\dd\nu .
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: ConvexOn.exists_supporting_line, sizeBiased_jensen (B0049/OneDim/Jensen.lean)
+
+\begin{proof}
+(a) For $0<u<c<t$ the slopes of a convex function satisfy
+\[
+\frac{\psi(c)-\psi(u)}{c-u}\le\frac{\psi(t)-\psi(c)}{t-c},
+\]
+since $c$ is the convex combination $\frac{t-c}{t-u}u+\frac{c-u}{t-u}t$. Let $\Sigma$ be the set of
+the left quotients $(\psi(c)-\psi(u))/(c-u)$, $u\in(0,c)$. It is nonempty ($u=c/2$) and bounded
+above, by the right quotient with $t=c+1$. Let $s=\sup\Sigma$. For $0<t<c$, the quotient with
+$u=t$ is at most $s$, so $\psi(c)-\psi(t)\le s(c-t)$, which is the claim. For $t=c$ the claim is an
+equality. For $t>c$, every element of $\Sigma$ is at most $(\psi(t)-\psi(c))/(t-c)$, so $s$ is too,
+and $s(t-c)\le\psi(t)-\psi(c)$ is the claim.
+
+(b) Let $s$ be as in (a). For $\nu$-almost every $x$ we have $T(x)>0$, so
+$\psi(T(x))\ge\psi(c)+s(T(x)-c)$, and multiplying by $T(x)>0$ gives
+\[
+\psi(c)T(x)+s\bigl(T(x)^2-cT(x)\bigr)\le T(x)\psi(T(x)).
+\]
+The left side is integrable since $T$ and $T^2$ are, and its integral is
+$\psi(c)\int T\,\dd\nu+s\bigl(\int T^2\,\dd\nu-c\int T\,\dd\nu\bigr)=\psi(c)\int T\,\dd\nu$ by the
+moment hypothesis. Integrating the inequality gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:crossing}
+\begin{enumerate}[label=(\alph*)]
+\item Let $I\subseteq\R$, $H\colon\R\to\R$ convex on $I$ and $\alpha<\beta$, and write
+  $\ell(t)=H(\alpha)+\frac{H(\beta)-H(\alpha)}{\beta-\alpha}(t-\alpha)$. Then
+  $\frac{\beta-t}{\beta-\alpha}\alpha+\frac{t-\alpha}{\beta-\alpha}\beta=t$ for every $t\in\R$. If
+  $\alpha,\beta\in I$ and $\alpha\le t\le\beta$, then $H(t)\le\ell(t)$. If $\alpha\in I$, $t\in I$
+  and $\beta<t$, then $\ell(t)\le H(t)$. If $\beta\in I$, $t\in I$ and $t<\alpha$, then
+  $\ell(t)\le H(t)$.
+\item Let $I\subseteq\R$ be order-connected, $J\subseteq I$ order-connected, and
+  $D,H\colon\R\to\R$. Assume that $D(t)>0$ for every $t\in J$ and $D(t)\le0$ for every
+  $t\in I\setminus J$; that $H$ is convex on $I$; that $D$, $t\mapsto tD(t)$ and
+  $t\mapsto H(t)D(t)$ are integrable on $I$; that $\int_ID(t)\,\dd t=0$; and that either
+  $\int_ItD(t)\,\dd t=0$, or $\int_ItD(t)\,\dd t\ge0$ and $H$ is nonincreasing on $I$. Then
+  \[
+  \int_IH(t)D(t)\,\dd t\le0 .
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: chord_point_eq, chord_le, chord_ge_right, chord_ge_left, ae_zero_of_sign, ae_ne_point, ae_zero_of_mul_ae_zero, integral_mul_eq_zero_of_ae, single_crossing (B0049/OneDim/Crossing.lean)
+
+\begin{proof}
+(a) The identity is checked by clearing the denominator $\beta-\alpha\ne0$. If
+$\alpha\le t\le\beta$, the weights $(\beta-t)/(\beta-\alpha)$ and $(t-\alpha)/(\beta-\alpha)$ are
+nonnegative with sum $1$, and by the identity convexity gives
+$H(t)\le\frac{\beta-t}{\beta-\alpha}H(\alpha)+\frac{t-\alpha}{\beta-\alpha}H(\beta)=\ell(t)$. If
+$\beta<t$, then $\beta=\frac{t-\beta}{t-\alpha}\alpha+\frac{\beta-\alpha}{t-\alpha}t$ with
+nonnegative weights of sum $1$ and $\alpha,t\in I$, so
+$(t-\alpha)H(\beta)\le(t-\beta)H(\alpha)+(\beta-\alpha)H(t)$; after multiplication by
+$\beta-\alpha>0$ the claim $\ell(t)\le H(t)$ reads
+$(\beta-\alpha)H(\alpha)+(H(\beta)-H(\alpha))(t-\alpha)\le(\beta-\alpha)H(t)$, which is the
+previous inequality rearranged. If $t<\alpha$, then
+$\alpha=\frac{\beta-\alpha}{\beta-t}t+\frac{\alpha-t}{\beta-t}\beta$ with $t,\beta\in I$, so
+$(\beta-t)H(\alpha)\le(\beta-\alpha)H(t)+(\alpha-t)H(\beta)$, and the claim follows in the same
+way.
+
+(b) We use three facts on a function $g$ integrable on $I$: if $\int_Ig=0$ and either $g\le0$ or
+$g\ge0$ almost everywhere on $I$, then $g=0$ almost everywhere on $I$; for every $c\in\R$ the point
+$c$ is null, so $t\ne c$ for almost every $t\in I$, and hence $(t-c)D(t)=0$ almost everywhere on
+$I$ implies $D=0$ almost everywhere on $I$; and if $D=0$ almost everywhere on $I$, then
+$\int_IHD=0$, so the claim holds.
+
+The set $I$ is an interval, hence measurable. For every $c$, $(t-c)D(t)$ is integrable on $I$ and
+$\int_I(t-c)D(t)\,\dd t=\int_ItD-c\int_ID=\int_ItD$. In both alternatives $\int_ItD\ge0$.
+
+Case 1: $J=\emptyset$. Then $D\le0$ on $I$ and $\int_ID=0$, so $D=0$ almost everywhere on $I$.
+
+Let now $j_0\in J$.
+
+Case 2: some $a\in I$ satisfies $a\le t$ for all $t\in J$. Let $\alpha=\inf J$. Then
+$a\le\alpha\le j_0$, so $\alpha\in I$ by order-connectedness, and no $t<\alpha$ lies in $J$.
+
+Case 2a: some $b\in I$ satisfies $t\le b$ for all $t\in J$. Let $\beta=\sup J$. Then
+$j_0\le\beta\le b$, so $\beta\in I$, no $t>\beta$ lies in $J$, and $\alpha\le\beta$. Every $t$ with
+$\alpha<t<\beta$ lies in $J$: there are $j_1,j_2\in J$ with $j_1<t<j_2$, and $J$ is
+order-connected.
+
+If $\alpha<\beta$, let $B=(H(\beta)-H(\alpha))/(\beta-\alpha)$ and $\ell(t)=H(\alpha)+B(t-\alpha)$.
+For every $t\in I$ with $t\ne\alpha,\beta$, hence for almost every $t\in I$,
+$(H(t)-\ell(t))D(t)\le0$: for $t<\alpha$, $H(t)\ge\ell(t)$ by (a) and $D(t)\le0$ as $t\notin J$; for
+$\alpha<t<\beta$, $H(t)\le\ell(t)$ by (a) and $D(t)>0$ as $t\in J$; for $t>\beta$,
+$H(t)\ge\ell(t)$ by (a) and $D(t)\le0$. The function
+$\ell D=(H(\alpha)-B\alpha)D+B\,tD$ is integrable on $I$ and
+$\int_I\ell D=(H(\alpha)-B\alpha)\int_ID+B\int_ItD=B\int_ItD$. Hence
+$\int_IHD-\int_I\ell D=\int_I(H-\ell)D\le0$, and
+$\int_IHD\le B\int_ItD$. In the first alternative $\int_ItD=0$. In the second, $H$ is
+nonincreasing on $I$, so $H(\beta)\le H(\alpha)$ and $B\le0$, while $\int_ItD\ge0$. In both cases
+$\int_IHD\le0$.
+
+If $\alpha=\beta$, then every $t\in I$ with $t\ne\alpha$ lies outside $J$ (it is either below
+$\alpha$ or above $\beta$), so $D\le0$ almost everywhere on $I$; with $\int_ID=0$, $D=0$ almost
+everywhere on $I$.
+
+Case 2b: no $b\in I$ satisfies $t\le b$ for all $t\in J$. Then every $t\in I$ with $t>\alpha$ lies in
+$J$: there are $j_1\in J$ with $j_1<t$ and $j_2\in J$ with $j_2>t$. In the first alternative,
+$(t-\alpha)D(t)\ge0$ for every $t\in I$ (both factors are $\le0$ for $t<\alpha$ and both are
+$\ge0$ for $t>\alpha$), and $\int_I(t-\alpha)D=\int_ItD=0$; so $(t-\alpha)D(t)=0$ almost everywhere
+on $I$, and $D=0$ almost everywhere on $I$. In the second alternative, $(H(t)-H(\alpha))D(t)\le0$
+for every $t\in I$: for $t<\alpha$, $H(t)\ge H(\alpha)$ because $H$ is nonincreasing on $I$, and
+$D(t)\le0$; for $t>\alpha$, $H(t)\le H(\alpha)$ and $D(t)>0$. Since
+$\int_I(H-H(\alpha))D=\int_IHD-H(\alpha)\int_ID=\int_IHD$, the claim follows.
+
+Case 3: no $a\in I$ satisfies $a\le t$ for all $t\in J$.
+
+Case 3a: some $b\in I$ satisfies $t\le b$ for all $t\in J$. Let $\beta=\sup J$. Every
+$t\in I$ with $t<\beta$ lies in $J$ (it lies between two points of $J$), and no $t>\beta$ lies in
+$J$. Hence $(t-\beta)D(t)\le0$ for every $t\in I$, so $\int_I(t-\beta)D\le0$; but this integral
+equals $\int_ItD\ge0$. So it is $0$, $(t-\beta)D(t)=0$ almost everywhere on $I$, and $D=0$ almost
+everywhere on $I$.
+
+Case 3b: no $b\in I$ satisfies $t\le b$ for all $t\in J$. Then every $t\in I$ lies between two
+points of $J$, hence in $J$, so $D>0$ on $I$; with $\int_ID=0$, $D=0$ almost everywhere on $I$.
+\end{proof}
+
+\begin{lemma}\label{lem:mlr}
+Let $I\subseteq\R$ be measurable and $\rho_1,r,D\colon\R\to\R$. Assume that $\rho_1(t)\ge0$ for
+every $t\in I$; that $r$ and $D$ are nondecreasing on $I$; that $\rho_1$, $t\mapsto r(t)\rho_1(t)$,
+$t\mapsto D(t)\rho_1(t)$ and $t\mapsto D(t)r(t)\rho_1(t)$ are integrable on $I$; and that
+$Z_1=\int_I\rho_1(t)\,\dd t>0$ and $Z_2=\int_Ir(t)\rho_1(t)\,\dd t>0$. Then
+\[
+\frac{\int_ID(t)\rho_1(t)\,\dd t}{Z_1}\le\frac{\int_ID(t)r(t)\rho_1(t)\,\dd t}{Z_2}.
+\]
+\end{lemma}
+% Lean: mean_le_of_monotone_ratio (B0049/OneDim/MonotoneRatio.lean)
+
+\begin{proof}
+Put $c=Z_2/Z_1$ and $\delta(t)=\rho_1(t)(r(t)/Z_2-1/Z_1)$. Then
+$\delta=Z_2^{-1}r\rho_1-Z_1^{-1}\rho_1$ and $D\delta=Z_2^{-1}Dr\rho_1-Z_1^{-1}D\rho_1$ are integrable
+on $I$, $\int_I\delta=1-1=0$, and the difference of the right and the left side of the claim is
+$\int_ID\delta$. It remains to show $\int_ID\delta\ge0$. Since $r/Z_2-1/Z_1=(r-c)/Z_2$ and
+$\rho_1\ge0$ on $I$, for $t\in I$ we have $\delta(t)\le0$ if $r(t)<c$, $\delta(t)\ge0$ if
+$r(t)>c$, and $\delta(t)=0$ if $r(t)=c$.
+
+Let $L=\{t\in I : r(t)<c\}$ and $U=\{t\in I : r(t)>c\}$. Every $t\in L$ and $u\in U$ satisfy
+$t<u$: otherwise $u\le t$ and $r(u)\le r(t)$, as $r$ is nondecreasing on $I$, against
+$r(t)<c<r(u)$.
+
+If $L=\emptyset$, then $\delta\ge0$ on $I$, and with $\int_I\delta=0$ this gives $\delta=0$
+almost everywhere on $I$, so $\int_ID\delta=0$. If $U=\emptyset$, then $\delta\le0$ on $I$ and
+the same conclusion holds.
+
+Let $L$ and $U$ be nonempty and $u_0\in U$. For $t\in L$, $t<u_0$ and $D(t)\le D(u_0)$, so
+$D(L)$ is bounded above; let $d_0=\sup D(L)$. Then $D(t)\le d_0$ for $t\in L$, and for $u\in U$
+every $D(t)$, $t\in L$, is at most $D(u)$, so $d_0\le D(u)$ as $L$ is nonempty. Hence
+$(D(t)-d_0)\delta(t)\ge0$ for every $t\in I$: both factors are $\le0$ on $L$, both are $\ge0$ on
+$U$, and $\delta(t)=0$ elsewhere in $I$. Therefore
+$0\le\int_I(D-d_0)\delta=\int_ID\delta-d_0\int_I\delta=\int_ID\delta$.
+\end{proof}
