@@ -1,0 +1,748 @@
+This section constructs, for a finite presentation $P$ and a word $w$, a linear system $\Bin Pw$
+over $\Zm2$ and proves for it the four implications that \cref{cor:soundness,cor:completeness}
+give for $\Red pPw$ at primes $p\ge3$: if $\wrd w=1$ then $J=1$, if $J$ survives in a finite
+quotient then so does $\wrd w$ (\cref{cor:binary-soundness}), and conversely
+(\cref{cor:binary-completeness}). The lamps and control variables are those of
+\cref{def:indices,def:cinst}, with one control variable for each side, letter and index. Each
+instance of a commutator is enforced by a gadget of seven rows on eight private variables, which
+forces its third letter to be the commutator of the first two in every solution
+(\cref{prop:gadget-sound}) and can be satisfied by elementary matrices with one private coordinate
+(\cref{prop:gadget-complete,prop:gadget-matrix}). The soundness proof passes through an abstract
+form of the orbit argument of \cref{sec:soundness} (\cref{lem:prefix-action}). The system $\Bin Pw$
+is used in \cref{sec:everymod} as the prime system at the modulus $2$.
+
+Throughout, $P$ is a finite presentation with $n$ generators and $w$ is a word over $n$ letters,
+and the notation of \cref{def:prefixes,def:indices,def:cinst} is used.
+
+\subsection{The binary system}
+
+\begin{definition}\label{def:binary}
+For $\iota\in\CInst$ let $\ci(\iota)=(\letter\iota,\idx\iota)\in\Letter_P\times\nset4$.
+\begin{enumerate}[label=(\roman*)]
+\item The set $\Gad$ of \emph{gadgets} consists of the symbols $\cn{ctlg}(\iota)$ for
+$\iota\in\CInst$ and $\cn{outg}(\beta,k)$ for $\beta\in\{\cn{true},\cn{false}\}$ and $k\in\nset2$.
+\item The set $\BVar$ of variables of the binary system consists of the symbols
+\[
+\cn{lamp}(x),\ \cn{lc}(x,y),\ \cn{ctl}(s,c),\ \cn{fx}(\iota),\ \cn{lr}(c,c'),\ \cn{end}(i),\
+\cn{mid}(\beta),\ \cn{out}(\beta),\ \cn{gad}(g,i')
+\]
+for $x\in\Lamp$, $(x,y)\in\LampPair$, sides $s$, $c,c'\in\Letter_P\times\nset4$, $\iota\in\CInst$,
+$i\in\nset2$, $\beta\in\{\cn{true},\cn{false}\}$, $g\in\Gad$ and $i'\in\nset8$.
+\item The \emph{letters} $\mu_g\colon\nset3\to\BVar$ of a gadget $g$ are
+\begin{align*}
+\mu_{\cn{ctlg}(\iota)}&=\bigl(\cn{ctl}(\cn L,\ci\iota),\ \cn{lamp}(\incoming\iota),\
+\cn{lamp}(\fixed\iota)\bigr)&&\text{if }\side\iota=\cn L,\\
+\mu_{\cn{ctlg}(\iota)}&=\bigl(\cn{lamp}(\incoming\iota),\ \cn{ctl}(\cn R,\ci\iota),\
+\cn{lamp}(\fixed\iota)\bigr)&&\text{if }\side\iota=\cn R,\\
+\mu_{\cn{outg}(\beta,0)}&=\bigl(\cn{end}(0),\ \cn{lamp}(0,0,\outPref(\beta)),\
+\cn{mid}(\beta)\bigr),\\
+\mu_{\cn{outg}(\beta,1)}&=\bigl(\cn{mid}(\beta),\ \cn{end}(1),\ \cn{out}(\beta)\bigr),
+\end{align*}
+where $\mu_g=(\mu_g(0),\mu_g(1),\mu_g(2))$.
+\item The \emph{gadget lists} $\ell_{g,0},\dots,\ell_{g,6}$ of a gadget $g$ are, with
+$a_i=\cn{gad}(g,i)$,
+\begin{gather*}
+\ell_{g,0}=\lst{\mu_g(0),a_0,a_2},\quad \ell_{g,1}=\lst{\mu_g(1),a_1,a_3},\quad
+\ell_{g,2}=\lst{\mu_g(0),a_1,a_4},\quad \ell_{g,3}=\lst{a_0,\mu_g(1),a_5},\\
+\ell_{g,4}=\lst{a_2,a_3,a_6},\quad \ell_{g,5}=\lst{a_4,a_5,a_7},\quad
+\ell_{g,6}=\lst{a_7,a_6,\mu_g(2)}.
+\end{gather*}
+\item The set $\BRow$ of rows of the binary system consists of the symbols
+\[
+\cn{lc}(x,y),\ \cn{rel}(r),\ \cn{fx}(\iota),\ \cn{lr}(c,c'),\ \cn{gad}(g,t),\ \cn{readout}
+\]
+for $(x,y)\in\LampPair$, $r\in\RelIdx_P(w)$, $\iota\in\CInst$, $c,c'\in\Letter_P\times\nset4$,
+$g\in\Gad$ and $t\in\nset7$. Their lists $\row^{\mathrm b}(\varrho)$ of pairs in $\BVar\times\Zm2$ are
+\begin{align*}
+\cn{lc}(x,y)&:\ \lst{(\cn{lamp}(x),1),(\cn{lamp}(y),1),(\cn{lc}(x,y),1)},\\
+\cn{rel}(r)&:\ \lst{(\cn{lamp}(0,0,r),1),(\cn{lamp}(0,0,\lst{}),1)},\\
+\cn{fx}(\iota)&:\ \lst{(\cn{ctl}(\side\iota,\ci\iota),1),(\cn{lamp}(\fixed\iota),1),
+(\cn{fx}(\iota),1)},\\
+\cn{lr}(c,c')&:\ \lst{(\cn{ctl}(\cn L,c),1),(\cn{ctl}(\cn R,c'),1),(\cn{lr}(c,c'),1)},\\
+\cn{gad}(g,t)&:\ \text{the list }\ell_{g,t}\text{ with every variable }v\text{ replaced by }(v,1),\\
+\cn{readout}&:\ \lst{(\cn{out}(\cn{true}),1),(\cn{out}(\cn{false}),1)},
+\end{align*}
+and their right-hand sides are $\rhs^{\mathrm b}(\cn{readout})=1$ and $\rhs^{\mathrm b}(\varrho)=0$ for
+every other row $\varrho$.
+\item The \emph{binary system} is the linear system
+$\Bin Pw=\cn{ofRaw}(\BVar,\BRow,\row^{\mathrm b},\rhs^{\mathrm b})$ over $\Zm2$ of \cref{def:normrow}.
+\end{enumerate}
+\end{definition}
+% Lean: chainIndex, BinaryGadget, BinaryVar, BinaryRow, gadgetLetters, gadgetRow, BinaryRow.row, BinaryRow.rhs, binarySystem (B0064/Statements/Main.lean)
+
+\subsection{The gadget}
+
+\begin{lemma}\label{lem:involutions}
+Let $H$ be a group.
+\begin{enumerate}[label=(\alph*)]
+\item Let $M$ be a monoid, $\alpha$ a set, $f\colon\alpha\to M$ a map and $\ell$ a list of elements of
+$\alpha$ such that $f(a)\cm f(b)$ whenever $a$ occurs in $\ell$ at an earlier position than $b$. Then
+$f(a)\cm f(b)$ for all entries $a,b$ of $\ell$.
+\item For $x,y,z\in H$, the entries of $\lst{x,y,z}$ pairwise commute and have product $1$ if and
+only if $x\cm y$, $y\cm z$, $x\cm z$ and $xyz=1$.
+\item If $x\in H$ and $x^2=1$, then $\inv x=x$.
+\item If $x,y,z\in H$, $x^2=1$, $y^2=1$, $x\cm y$, $y\cm z$, $x\cm z$ and $xyz=1$, then $z=xy$.
+\item If $x,y\in H$, $x^2=1$, $y^2=1$ and $x\cm y$, then $x\cm y$, $y\cm xy$, $x\cm xy$,
+$xy\cdot xy=1$ and $(xy)^2=1$.
+\end{enumerate}
+\end{lemma}
+% Lean: commute_of_pairwise, triple_iff, inv_eq_self_of_sq, eq_mul_of_triple, triple_of_commute (B0064/Binary/Gadget.lean)
+
+\begin{proof}
+(a) Induction on the hypothesis along $\ell$. For the empty list there is nothing to prove. Let
+$\ell$ consist of $a$ followed by $\ell'$, where $f(a)\cm f(b)$ for every entry $b$ of $\ell'$ and the
+claim holds for $\ell'$. Let $x,y$ be entries of $\ell$. If $x=a$ and $y=a$, then $f(x)=f(y)$. If
+$x=a$ and $y$ is an entry of $\ell'$, the hypothesis gives $f(x)\cm f(y)$, and if $x$ is an entry of
+$\ell'$ and $y=a$, it gives $f(y)\cm f(x)$. If both are entries of $\ell'$, the induction hypothesis
+applies.
+
+(b) If the entries pairwise commute, then in particular $x\cm y$, $y\cm z$ and $x\cm z$, and the
+product of the list is $xyz$. Conversely, the three commutations say that $\mathrm{id}(a)\cm\mathrm{id}(b)$
+whenever $a$ precedes $b$ in $\lst{x,y,z}$, so (a) gives that all entries pairwise commute, and the
+product is $xyz=1$.
+
+(c) $x\cdot x=x^2=1$.
+
+(d) From $xyz=1$, $z=(xy)^{-1}=\inv y\inv x=yx$ by (c), and $yx=xy$.
+
+(e) The first claim is the hypothesis. From $x\cm y$ we get $y\cm xy$ and $x\cm xy$. Further
+$xy\cdot xy=x(yx)y=x(xy)y=x^2y^2=1$, and $(xy)^2=xy\cdot xy$.
+\end{proof}
+
+For elements $A,B,Z$ of a group and $a=(a_0,\dots,a_7)$ we write $\nu_0,\dots,\nu_6$ for the lists
+\begin{gather*}
+\nu_0=\lst{A,a_0,a_2},\quad \nu_1=\lst{B,a_1,a_3},\quad \nu_2=\lst{A,a_1,a_4},\quad
+\nu_3=\lst{a_0,B,a_5},\\
+\nu_4=\lst{a_2,a_3,a_6},\quad \nu_5=\lst{a_4,a_5,a_7},\quad \nu_6=\lst{a_7,a_6,Z},
+\end{gather*}
+and $\nu_t(A,B,Z;a)$ when the arguments are to be named.
+
+\begin{proposition}\label{prop:gadget-sound}
+Let $H$ be a group and $A,B,Z,a_0,\dots,a_7\in H$ with $A^2=1$, $B^2=1$ and $a_i^2=1$ for every
+$i\in\nset8$. Suppose that for every $t\in\nset7$ the entries of $\nu_t(A,B,Z;a)$ pairwise commute
+and have product $1$. Then $Z=[A,B]$.
+\end{proposition}
+% Lean: gadgetValues, commutator_of_gadget (B0064/Binary/Gadget.lean)
+
+\begin{proof}
+By \cref{lem:involutions}(b), the hypothesis for $\nu_t$ gives the three commutations of its
+entries and the product $1$. Then \cref{lem:involutions}(d) applied to $\nu_0,\dots,\nu_6$ gives
+\[
+a_2=Aa_0,\quad a_3=Ba_1,\quad a_4=Aa_1,\quad a_5=a_0B,\quad a_6=a_2a_3,\quad a_7=a_4a_5,\quad
+Z=a_7a_6.
+\]
+Using $a_2\cm a_3$ (from $\nu_4$) and $A\cm a_1$ (from $\nu_2$),
+\[
+a_6=a_2a_3=a_3a_2=Ba_1Aa_0=BAa_1a_0.
+\]
+Using $a_0\cm B$ (from $\nu_3$) and $B\cm a_1$ (from $\nu_1$),
+\[
+a_7=a_4a_5=Aa_1a_0B=Aa_1Ba_0=ABa_1a_0.
+\]
+Since $a_6^2=1$, $a_6=\inv{a_6}$ by \cref{lem:involutions}(c), and
+\[
+Z=a_7a_6=a_7\inv{a_6}=ABa_1a_0(BAa_1a_0)^{-1}=AB\inv A\inv B=[A,B].\qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:gadget-complete}
+Let $H$ be a group and $A,A',B,B'\in H$ with $A^2=A'^2=B^2=B'^2=1$, $A\cm A'$, $B\cm B'$, $A\cm B'$,
+$A'\cm B$ and $[A',B']=[A,B]$, and such that $c=[A,B]$ satisfies $c\cm A$, $c\cm A'$, $c\cm B$,
+$c\cm B'$ and $c^2=1$. Let
+\[
+\gadA(A,A',B,B')=\bigl(A',\ B',\ AA',\ BB',\ AB',\ A'B,\ AA'\cdot BB',\ AB'\cdot A'B\bigr),
+\]
+indexed by $\nset8$. Then every entry of $\gadA(A,A',B,B')$ has square $1$, and for every
+$t\in\nset7$ the entries of $\nu_t(A,B,c;\gadA(A,A',B,B'))$ pairwise commute and have product $1$.
+\end{proposition}
+% Lean: gadgetAssignment, gadget_of_commutator (B0064/Binary/Gadget.lean)
+
+\begin{proof}
+Write $a=\gadA(A,A',B,B')$. By \cref{lem:involutions}(c), $\inv c=c$. From
+$c=AB\inv A\inv B$ we get $BA=\inv c AB=cAB$, and from $c=[A',B']=A'B'\inv{A'}\inv{B'}$ we get
+$B'A'=cA'B'$. Also $cc=c^2=1$.
+
+\Cref{lem:involutions}(e) applied to the commuting pairs $(A,A')$, $(B,B')$, $(A,B')$, $(A',B)$ gives
+the three commutations and the product $1$ for $\lst{A,A',AA'}$, $\lst{B,B',BB'}$,
+$\lst{A,B',AB'}$ and $\lst{A',B,A'B}$, and $(AA')^2=(BB')^2=(AB')^2=(A'B)^2=1$. These lists are
+$\nu_0,\nu_1,\nu_2,\nu_3$, since $a_0=A'$, $a_1=B'$, $a_2=AA'$, $a_3=BB'$, $a_4=AB'$, $a_5=A'B$, and by
+\cref{lem:involutions}(b) the three commutations and the product $1$ are the claims for each of them;
+the same applies to $\nu_4$ and $\nu_5$ below.
+
+Next, $AA'\cm BB'$. Indeed, using $A'B=BA'$, $A'B'=\inv c B'A'$, the centrality of $\inv c$ with
+respect to $A$ and $B$, $AB=\inv c BA$, $\inv c\inv c=(cc)^{-1}=1$ and $AB'=B'A$,
+\begin{align*}
+AA'BB'&=ABA'B'=AB\inv c B'A'=\inv c ABB'A'=\inv c\inv c BAB'A'\\
+&=BAB'A'=BB'AA'.
+\end{align*}
+\Cref{lem:involutions}(e) for $(AA',BB')$ gives the claims for $\nu_4=\lst{AA',BB',AA'BB'}$ and
+$(AA'BB')^2=1$. Further, with $S=AA'BB'$, which commutes with $c$ since $c$ commutes with $A,A',B,B'$,
+\begin{align*}
+AB'\cdot A'B&=A(B'A')B=AcA'B'B=cAA'BB'=cS,\\
+A'B\cdot AB'&=A'(BA)B'=A'cABB'=cA'ABB'=cS,
+\end{align*}
+using $B'A'=cA'B'$, $cA=Ac$, $B'B=BB'$, respectively $BA=cAB$, $cA'=A'c$, $A'A=AA'$. Hence
+$AB'\cm A'B$, and \cref{lem:involutions}(e) for $(AB',A'B)$ gives the claims for
+$\nu_5=\lst{AB',A'B,AB'A'B}$ and $(AB'A'B)^2=1$. So all eight entries of $a$ have square $1$.
+
+Finally $\nu_6=\lst{a_7,a_6,c}$ with $a_7=cS$ and $a_6=S$. We have $a_7a_6=cS^2=c$, since $S^2=1$;
+$a_7\cm a_6$ since $cS\cdot S=S\cdot cS$; $a_6\cm c$; $a_7\cm c$; and $a_7a_6c=c^2=1$. By
+\cref{lem:involutions}(b) this gives the claims for $\nu_6$.
+\end{proof}
+
+\subsection{Soundness at the modulus two}
+
+\begin{lemma}\label{lem:binary-rows}
+\begin{enumerate}[label=(\alph*)]
+\item For all $g,g'\in\Gad$, $i\in\nset3$ and $k\in\nset8$, $\mu_g(i)\ne\cn{gad}(g',k)$.
+\item For every row $\varrho\in\BRow$, the first components of $\row^{\mathrm b}(\varrho)$ are pairwise
+distinct and its second components are nonzero.
+\item For every row $\varrho\in\BRow$, $\row_{\Bin Pw}(\varrho)=\row^{\mathrm b}(\varrho)$.
+\end{enumerate}
+\end{lemma}
+% Lean: gadgetLetters_ne_gadget, BinaryRow.normal, binarySystem_row (B0064/Binary/Construction.lean)
+
+\begin{proof}
+(a) By \cref{def:binary}(iii), every letter $\mu_g(i)$ is of the form $\cn{ctl}(\cdot)$,
+$\cn{lamp}(\cdot)$, $\cn{end}(\cdot)$, $\cn{mid}(\cdot)$ or $\cn{out}(\cdot)$, never $\cn{gad}(\cdot)$.
+
+(b) Every second component is $1\ne0$ in $\Zm2$. For $\cn{lc}(x,y)$ the first components are
+distinct since $x\ne y$ and the third has another constructor. For $\cn{rel}(r)$, $r\ne\lst{}$ since
+$r\in\RelIdx_P(w)$, so $\cn{lamp}(0,0,r)\ne\cn{lamp}(0,0,\lst{})$. For $\cn{fx}(\iota)$
+the first components have distinct constructors. For $\cn{lr}(c,c')$ the third has another
+constructor than the first two, and $\cn{ctl}(\cn L,c)\ne\cn{ctl}(\cn R,c')$ since $\cn L\ne\cn R$. For
+$\cn{readout}$, $\cn{out}(\cn{true})\ne\cn{out}(\cn{false})$. For $\cn{gad}(g,t)$ with $t\in\{0,1,2,3,6\}$, the list
+$\ell_{g,t}$ consists of one letter of $g$ and two variables $\cn{gad}(g,i)$ with distinct indices
+$i$, and the letter is not a variable $\cn{gad}(\cdot)$ by (a); for $t\in\{4,5\}$ it consists of
+three variables $\cn{gad}(g,i)$ with distinct indices.
+
+(c) By (b) and \cref{lem:normal-rows}(c).
+\end{proof}
+
+\begin{lemma}\label{lem:binary-sol}
+Let $H$ be a group and $(X,j)$ a solution of $\Bin Pw$ in $H$.
+\begin{enumerate}[label=(\alph*)]
+\item For every row $\varrho\in\BRow$ and all entries $(u,a)$, $(v,b)$ of $\row^{\mathrm b}(\varrho)$,
+$X(u)\cm X(v)$.
+\item For every row $\varrho\in\BRow$,
+$\prod_{(v,a)\in\row^{\mathrm b}(\varrho)}X(v)^{\val a}=j^{\val\rhs^{\mathrm b}(\varrho)}$.
+\item If $\varrho\in\BRow$ and $x,y,z\in\BVar$ satisfy
+$\row^{\mathrm b}(\varrho)=\lst{(x,1),(y,1),(z,1)}$, then $X(x)\cm X(y)$.
+\item For every gadget $g$ and every $t\in\nset7$, the entries of the list
+$\nu_t\bigl(X(\mu_g(0)),X(\mu_g(1)),X(\mu_g(2));(X(\cn{gad}(g,i)))_{i\in\nset8}\bigr)$ pairwise commute and
+have product $1$.
+\item For every gadget $g$, $X(\mu_g(2))=[X(\mu_g(0)),X(\mu_g(1))]$.
+\end{enumerate}
+\end{lemma}
+% Lean: binary_comm, binary_prod, binary_pair_comm, gadget_values, gadget_commutator (B0064/Binary/Construction.lean)
+
+\begin{proof}
+(a) and (b) are conditions (iii) and (iv) of \cref{def:solution} for the row $\varrho$, since
+$\row_{\Bin Pw}(\varrho)=\row^{\mathrm b}(\varrho)$ by \cref{lem:binary-rows}(c) and
+$\rhs_{\Bin Pw}(\varrho)=\rhs^{\mathrm b}(\varrho)$.
+
+(c) By (a) for the entries $(x,1)$ and $(y,1)$.
+
+(d) The list of values $\lst{X(v)}_{v\in\ell_{g,t}}$ is the list
+$\nu_t\bigl(X(\mu_g(0)),X(\mu_g(1)),X(\mu_g(2));(X(\cn{gad}(g,i)))_i\bigr)$, by comparing
+\cref{def:binary}(iv) with the definition of $\nu_t$. The row $\cn{gad}(g,t)$ has the list $\ell_{g,t}$
+with coefficients $1$ and right-hand side $0$. By (a) its values pairwise commute, and by (b), with
+$\val1=1$ (\cref{prop:canon}(a)), their product is $j^{\val0}=1$.
+
+(e) The values of all variables have square $1$ by condition (i) of \cref{def:solution} at $q=2$.
+\Cref{prop:gadget-sound} with $A=X(\mu_g(0))$, $B=X(\mu_g(1))$, $Z=X(\mu_g(2))$ and
+$a_i=X(\cn{gad}(g,i))$ applies by (d).
+\end{proof}
+
+\begin{lemma}\label{lem:binary-instance}
+Let $H$ be a group and $(X,j)$ a solution of $\Bin Pw$ in $H$.
+\begin{enumerate}[label=(\alph*)]
+\item $X(v)^{-1}=X(v)$ for every $v\in\BVar$.
+\item For every $\iota\in\CInst$, with $g=X(\cn{ctl}(\side\iota,\ci\iota))$,
+$F=X(\cn{lamp}(\fixed\iota))$ and $I=X(\cn{lamp}(\incoming\iota))$, one has $g\cm F$ and $[g,I]=F$.
+\item $X(\cn{lamp}(x))\cm X(\cn{lamp}(y))$ for all $x,y\in\Lamp$.
+\end{enumerate}
+\end{lemma}
+% Lean: binary_inv, binary_chain_rel, binary_pref_comm (B0064/Binary/Orbit.lean)
+
+\begin{proof}
+(a) $X(v)^2=1$ by condition (i) of \cref{def:solution}, and \cref{lem:involutions}(c).
+
+(b) The list of the row $\cn{fx}(\iota)$ is
+$\lst{(\cn{ctl}(\side\iota,\ci\iota),1),(\cn{lamp}(\fixed\iota),1),(\cn{fx}(\iota),1)}$, so $g\cm F$ by
+\cref{lem:binary-sol}(c). \Cref{lem:binary-sol}(e) for the gadget $\cn{ctlg}(\iota)$ gives
+$X(\mu(2))=[X(\mu(0)),X(\mu(1))]$ with $\mu=\mu_{\cn{ctlg}(\iota)}$. If $\iota=\cn{left}(l,k)$, the side is
+$\cn L$ and this reads $F=[g,I]$. If $\iota=\cn{right}(d,k)$, the side is $\cn R$ and this reads
+$F=[I,g]$; then $[g,I]=[I,g]^{-1}=\inv F=F$ by (a).
+
+(c) If $x=y$ there is nothing to prove. Otherwise $(x,y)\in\LampPair$, and the row $\cn{lc}(x,y)$ has
+the list $\lst{(\cn{lamp}(x),1),(\cn{lamp}(y),1),(\cn{lc}(x,y),1)}$, so \cref{lem:binary-sol}(c)
+applies.
+\end{proof}
+
+\begin{definition}\label{def:binary-letterop}
+Let $H$ be a group and $X\colon\BVar\to H$. For a side $s$, $l\in\Letter_P$ and $k\in\nset4$ let
+$g^X_{s,l,k}=X(\cn{ctl}(s,(l,k)))$, and let
+\[
+\letterOp^{(2)}_X(s,l)=g^X_{s,l,2}\,g^X_{s,l,3}\,g^X_{s,l,2}\,g^X_{s,l,0}\,g^X_{s,l,1}\,g^X_{s,l,0}.
+\]
+For $b\in\Pref_P(w)$ we write $h_b=X(\cn{lamp}(0,0,b))$.
+\end{definition}
+% Lean: binaryChainValue, binaryLetterOp (B0064/Binary/Orbit.lean)
+
+\begin{lemma}\label{lem:binary-letter-ops}
+Let $H$ be a group and $(X,j)$ a solution of $\Bin Pw$ in $H$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $l\in\Letter_P$, $\cj_{\letterOp^{(2)}_X(\cn L,l)}(h_{\lst{}})=h_{\lst l}$.
+\item For every $d\in\NPref_P(w)$, $\cj_{\letterOp^{(2)}_X(\cn R,\lastl d)}(h_{\dropl d})=h_d$.
+\item For all $l,l'\in\Letter_P$, $\letterOp^{(2)}_X(\cn L,l)\cm\letterOp^{(2)}_X(\cn R,l')$.
+\end{enumerate}
+\end{lemma}
+% Lean: cj_binaryLetterOp_left, cj_binaryLetterOp_right, binaryLetterOp_left_comm_right (B0064/Binary/Orbit.lean)
+
+\begin{proof}
+(a), (b) Let $\iota_k=\cn{left}(l,k)$, respectively $\iota_k=\cn{right}(d,k)$, for $k\in\nset4$. These
+control instances have the same side $s$ ($\cn L$, respectively $\cn R$), the same letter ($l$,
+respectively $\lastl d$), the same source $a$ ($\lst{}$, respectively $\dropl d$) and the same target
+$b$ ($\lst l$, respectively $d$), and $\ci\iota_k=(\letter\iota_k,k)$. Put $u=h_a$,
+$v=X(\cn{lamp}(\vLamp(s,a)))$, $u'=h_b$ and $g_k=X(\cn{ctl}(s,\ci\iota_k))$, so that the letter
+operator in question is $g_2g_3g_2g_0g_1g_0$. By the table of \cref{def:cinst}, the fixed lamps of
+$\iota_0,\iota_1,\iota_2,\iota_3$ are $(0,0,a)$, $\vLamp(s,a)$, $(0,0,b)$, $\vLamp(s,a)$ and the
+incoming lamps are $\vLamp(s,a)$, $(0,0,a)$, $\vLamp(s,a)$, $(0,0,b)$. Hence
+\cref{lem:binary-instance}(b) for $\iota_0,\dots,\iota_3$ gives
+\[
+g_0\cm u,\ [g_0,v]=u;\qquad [g_1,u]=v;\qquad g_2\cm u',\ [g_2,v]=u';\qquad g_3\cm v,\ [g_3,u']=v,
+\]
+and $u=\inv u$, $v=\inv v$ by \cref{lem:binary-instance}(a), so $[g_0,v]=\inv u$ and $[g_3,u']=\inv v$.
+Further $u\cm v$ and $v\cm u'$ by \cref{lem:binary-instance}(c). By \cref{lem:six-fold}(b),
+$\cj_{g_2g_3g_2g_0g_1g_0}(u)=u'$, which is (a), respectively (b).
+
+(c) For $k,k'\in\nset4$ the row $\cn{lr}((l,k),(l',k'))$ has the list
+$\lst{(\cn{ctl}(\cn L,(l,k)),1),(\cn{ctl}(\cn R,(l',k')),1),(\cn{lr}((l,k),(l',k')),1)}$, so
+$g^X_{\cn L,l,k}\cm g^X_{\cn R,l',k'}$ by \cref{lem:binary-sol}(c). Hence each $g^X_{\cn L,l,k}$
+commutes with the product $\letterOp^{(2)}_X(\cn R,l')$ of such elements, and then so does the product
+$\letterOp^{(2)}_X(\cn L,l)$.
+\end{proof}
+
+The next lemma carries out the orbit argument of \cref{lem:words,thm:soundness} for arbitrary maps
+$\mathsf L$, $\mathsf R$ and $\mathsf x$ with the properties (i) to (iv) below. For
+maps $\mathsf L,\mathsf R\colon\Letter_P\to H$ and a word $b=\lst{l_0,\dots,l_{k-1}}$ over $n$
+letters we write
+\[
+\leftWord(b)=\mathsf L(l_0)\cdots\mathsf L(l_{k-1}),\qquad
+\rightWord(b)=\mathsf R(l_{k-1})\cdots\mathsf R(l_0),
+\]
+so that $\leftWord(\lst{})=\rightWord(\lst{})=1$, $\leftWord(\lst lb)=\mathsf L(l)\leftWord(b)$,
+$\rightWord(\lst lb)=\rightWord(b)\mathsf R(l)$ and $\rightWord(b\lst l)=\mathsf R(l)\rightWord(b)$.
+
+\begin{lemma}\label{lem:prefix-action}
+Let $H$ be a group, $\mathsf L,\mathsf R\colon\Letter_P\to H$ and $\mathsf x\colon\Pref_P(w)\to H$
+such that
+\begin{enumerate}[label=(\roman*)]
+\item $\mathsf L(l)\cm\mathsf R(l')$ for all $l,l'\in\Letter_P$;
+\item $\cj_{\mathsf L(l)}(\mathsf x_{\lst{}})=\mathsf x_{\lst l}$ for every $l\in\Letter_P$;
+\item $\cj_{\mathsf R(\lastl d)}(\mathsf x_{\dropl d})=\mathsf x_d$ for every $d\in\NPref_P(w)$;
+\item $\mathsf x_r=\mathsf x_{\lst{}}$ for every word $r$ of the list $\relWords_P$ with $r\ne\lst{}$.
+\end{enumerate}
+Then there are a subset $O\subseteq H$ and a homomorphism $\psi\colon\Grp(P)\to\Sym(O)$ such that
+$\psi(\wrd w)=1$ implies $\mathsf x_w=\mathsf x_{\lst{}}$.
+\end{lemma}
+% Lean: lem_prefix_action (P0011Moduli/Theorems.lean)
+
+\begin{proof}
+All words $\lst l$, $\dropl d$, $r$ and $w$ occurring in the hypotheses and the conclusion lie in
+$\Pref_P(w)$ by \cref{lem:prefixes}. We use the identities of \cref{lem:six-fold}(a) throughout.
+
+Step 1. For every letter $l$ and every word $b$, $\mathsf L(l)\cm\rightWord(b)$, since
+$\mathsf L(l)$ commutes with every factor of $\rightWord(b)$ by (i); and for all words $a,b$,
+$\leftWord(a)\cm\rightWord(b)$, since every factor of $\leftWord(a)$ commutes with $\rightWord(b)$.
+
+Step 2. For every letter $l$,
+$\cj_{\mathsf L(l)}(\mathsf x_{\lst{}})=\cj_{\mathsf R(l)}(\mathsf x_{\lst{}})$. Indeed, the left side is
+$\mathsf x_{\lst l}$ by (ii); and $d=\lst l\in\NPref_P(w)$ has $\lastl d=l$ and $\dropl d=\lst{}$,
+so (iii) gives $\cj_{\mathsf R(l)}(\mathsf x_{\lst{}})=\mathsf x_{\lst l}$.
+
+Step 3. For every word $b$,
+$\cj_{\leftWord(b)}(\mathsf x_{\lst{}})=\cj_{\rightWord(b)}(\mathsf x_{\lst{}})$, by induction on $b$. For
+$b=\lst{}$ both sides are $\mathsf x_{\lst{}}$. For $\lst lb$, using the induction hypothesis,
+Step 1 and Step 2,
+\begin{align*}
+\cj_{\leftWord(\lst lb)}(\mathsf x_{\lst{}})
+&=\cj_{\mathsf L(l)}\bigl(\cj_{\leftWord(b)}(\mathsf x_{\lst{}})\bigr)
+=\cj_{\mathsf L(l)}\bigl(\cj_{\rightWord(b)}(\mathsf x_{\lst{}})\bigr)
+=\cj_{\rightWord(b)}\bigl(\cj_{\mathsf L(l)}(\mathsf x_{\lst{}})\bigr)\\
+&=\cj_{\rightWord(b)}\bigl(\cj_{\mathsf R(l)}(\mathsf x_{\lst{}})\bigr)
+=\cj_{\rightWord(b)\mathsf R(l)}(\mathsf x_{\lst{}})=\cj_{\rightWord(\lst lb)}(\mathsf x_{\lst{}}).
+\end{align*}
+
+Step 4. For every $b\in\Pref_P(w)$, $\cj_{\rightWord(b)}(\mathsf x_{\lst{}})=\mathsf x_b$, by induction on
+the length of $b$, removing the last letter. For $b=\lst{}$, $\rightWord(b)=1$. Let
+$b\lst l\in\Pref_P(w)$. Then $b=\dropl(b\lst l)\in\Pref_P(w)$ by \cref{lem:prefixes}, and
+$d=b\lst l\in\NPref_P(w)$ has $\lastl d=l$ and $\dropl d=b$, so by the induction hypothesis and (iii)
+\[
+\cj_{\rightWord(b\lst l)}(\mathsf x_{\lst{}})=\cj_{\mathsf R(l)}\bigl(\cj_{\rightWord(b)}(\mathsf x_{\lst{}})\bigr)
+=\cj_{\mathsf R(l)}(\mathsf x_b)=\mathsf x_{b\lst l}.
+\]
+
+Step 5. For every word $r$ of $\relWords_P$ and every word $b$,
+$\cj_{\leftWord(r)}\bigl(\cj_{\rightWord(b)}(\mathsf x_{\lst{}})\bigr)=\cj_{\rightWord(b)}(\mathsf x_{\lst{}})$.
+By Step 1, Step 3 and Step 4 (as $r\in\Pref_P(w)$), the left side is
+\[
+\cj_{\rightWord(b)}\bigl(\cj_{\leftWord(r)}(\mathsf x_{\lst{}})\bigr)
+=\cj_{\rightWord(b)}\bigl(\cj_{\rightWord(r)}(\mathsf x_{\lst{}})\bigr)=\cj_{\rightWord(b)}(\mathsf x_r),
+\]
+and $\mathsf x_r=\mathsf x_{\lst{}}$: trivially if $r=\lst{}$, and by (iv) otherwise.
+
+Step 6. Let $O=\{\cj_{\rightWord(b)}(\mathsf x_{\lst{}}):b\text{ a word over }n\text{ letters}\}$. For a
+letter $l$ and a word $b$, Step 3 for $b$ and for $\lst lb$ gives
+\[
+\cj_{\mathsf L(l)}\bigl(\cj_{\rightWord(b)}(\mathsf x_{\lst{}})\bigr)
+=\cj_{\mathsf L(l)\leftWord(b)}(\mathsf x_{\lst{}})=\cj_{\leftWord(\lst lb)}(\mathsf x_{\lst{}})
+=\cj_{\rightWord(\lst lb)}(\mathsf x_{\lst{}}),
+\]
+so $\cj_{\mathsf L(l)}$ maps $O$ into $O$. For $i\in\nset n$ and $\varepsilon\in\{\cn{true},\cn{false}\}$,
+with $\bar\varepsilon$ the other value, the word $\lst{(i,\varepsilon),(i,\bar\varepsilon)}$ belongs to
+$\relWords_P$ and its left word is $\mathsf L(i,\varepsilon)\mathsf L(i,\bar\varepsilon)$; so Step 5
+gives $\cj_{\mathsf L(i,\varepsilon)}(\cj_{\mathsf L(i,\bar\varepsilon)}(y))=y$ for every $y\in O$.
+Hence for $i\in\nset n$ the map $\pi_i\colon O\to O$, $y\mapsto\cj_{\mathsf L(i,\cn{true})}(y)$, is a
+bijection with inverse $y\mapsto\cj_{\mathsf L(i,\cn{false})}(y)$.
+
+Step 7. Let $\Psi\colon F_n\to\Sym(O)$ be the homomorphism with $\Psi(x_i)=\pi_i$. For every word $b$
+over $n$ letters and every $y\in O$, $\Psi([b])(y)=\cj_{\leftWord(b)}(y)$, by induction on $b$: for
+$b=\lst{}$ both sides are $y$; for $\lst{(i,\varepsilon)}b$, $\Psi([\lst{(i,\varepsilon)}b])(y)$ is
+$\Psi(x_i)$, respectively $\Psi(x_i)^{-1}=\inv{\pi_i}$, applied to $\Psi([b])(y)$, that is
+$\cj_{\mathsf L(i,\varepsilon)}(\cj_{\leftWord(b)}(y))=\cj_{\leftWord(\lst{(i,\varepsilon)}b)}(y)$.
+
+Step 8. For every relator $u\in\cn{rels}_P$, $\Psi([u])=1$: every $y\in O$ is
+$\cj_{\rightWord(b)}(\mathsf x_{\lst{}})$ for a word $b$, $u$ is a word of $\relWords_P$, and Steps 7 and 5
+give $\Psi([u])(y)=\cj_{\leftWord(u)}(y)=y$. Hence $\Psi$ induces a homomorphism
+$\psi\colon\Grp(P)\to\Sym(O)$ with $\psi(\wrd b)=\Psi([b])$ for every word $b$.
+
+Step 9. Assume $\psi(\wrd w)=1$. The element $\mathsf x_{\lst{}}=\cj_{\rightWord(\lst{})}(\mathsf x_{\lst{}})$
+lies in $O$, so by Step 7, Step 3 and Step 4 for $w\in\Pref_P(w)$,
+\[
+\mathsf x_{\lst{}}=\psi(\wrd w)(\mathsf x_{\lst{}})=\cj_{\leftWord(w)}(\mathsf x_{\lst{}})
+=\cj_{\rightWord(w)}(\mathsf x_{\lst{}})=\mathsf x_w.\qedhere
+\]
+\end{proof}
+
+\begin{theorem}\label{thm:binary-soundness}
+Let $H$ be a group and $(X,j)$ a solution of $\Bin Pw$ in $H$.
+\begin{enumerate}[label=(\alph*)]
+\item The maps $\mathsf L=\letterOp^{(2)}_X(\cn L,\cdot)$, $\mathsf R=\letterOp^{(2)}_X(\cn R,\cdot)$
+and $\mathsf x\colon b\mapsto h_b$ satisfy the hypotheses (i) to (iv) of \cref{lem:prefix-action}.
+\item There are a subset $O\subseteq H$ and a homomorphism $\psi\colon\Grp(P)\to\Sym(O)$ such that
+$\psi(\wrd w)=1$ implies $j=1$.
+\end{enumerate}
+\end{theorem}
+% Lean: binary_prefixAction, binary_exists_perm_hom (B0064/Binary/Orbit.lean)
+
+\begin{proof}
+(a) Hypotheses (i), (ii) and (iii) are \cref{lem:binary-letter-ops}(c), (a) and (b). For (iv), let
+$r$ be a word of $\relWords_P$ with $r\ne\lst{}$. Then $r\in\Pref_P(w)$ by \cref{lem:prefixes}, so
+$r\in\RelIdx_P(w)$, and the row $\cn{rel}(r)$ with right-hand side $0$ gives, by
+\cref{lem:binary-sol}(b) and $\val1=1$, $h_rh_{\lst{}}=1$. Hence $h_r=h_{\lst{}}^{-1}=h_{\lst{}}$ by
+\cref{lem:binary-instance}(a).
+
+(b) Let $O$ and $\psi$ be given by \cref{lem:prefix-action} for the data of (a), and assume
+$\psi(\wrd w)=1$, so that $h_w=h_{\lst{}}$. For $\beta\in\{\cn{true},\cn{false}\}$,
+\cref{lem:binary-sol}(e) for the gadgets $\cn{outg}(\beta,0)$ and $\cn{outg}(\beta,1)$ gives
+\[
+X(\cn{mid}(\beta))=[X(\cn{end}(0)),h_{\outPref(\beta)}],\qquad
+X(\cn{out}(\beta))=[X(\cn{mid}(\beta)),X(\cn{end}(1))].
+\]
+Since $\outPref(\cn{true})=w$ and $\outPref(\cn{false})=\lst{}$, the first identity and $h_w=h_{\lst{}}$
+give $X(\cn{mid}(\cn{true}))=X(\cn{mid}(\cn{false}))$, and then the second gives
+$X(\cn{out}(\cn{true}))=X(\cn{out}(\cn{false}))$. The row $\cn{readout}$ has right-hand side $1$, so
+\cref{lem:binary-sol}(b) and $\val1=1$ give $X(\cn{out}(\cn{true}))X(\cn{out}(\cn{false}))=j$. Hence
+$j=X(\cn{out}(\cn{false}))^2=1$ by condition (i) of \cref{def:solution}.
+\end{proof}
+
+\begin{corollary}\label{cor:binary-soundness}
+Let $S=\Bin Pw$. If $\wrd w=1$ in $\Grp(P)$, then $J_S=1$ in $\SG S$. If $J_S$ survives in a finite
+quotient, then $\wrd w$ survives in a finite quotient.
+\end{corollary}
+% Lean: binary_J_eq_one_of_word, binary_nontrivialInFiniteQuotient_word_of_J (B0064/Binary/Orbit.lean)
+
+\begin{proof}
+The pair $(v\mapsto x_v,J_S)$ is a solution of $S$ in $\SG S$ (\cref{lem:universal}(b)). Let $O$ and
+$\psi$ be given by \cref{thm:binary-soundness}(b) for it. If $\wrd w=1$, then $\psi(\wrd w)=\psi(1)=1$,
+so $J_S=1$.
+
+Let $F$ be a finite group and $\varphi\colon\SG S\to F$ a homomorphism with $\varphi(J_S)\ne1$. Then
+$(v\mapsto\varphi(x_v),\varphi(J_S))$ is a solution of $S$ in $F$ (\cref{lem:universal}(b),(c)). Let
+$O\subseteq F$ and $\psi\colon\Grp(P)\to\Sym(O)$ be given by \cref{thm:binary-soundness}(b) for it. The
+set $O$ is finite, so $\Sym(O)$ is finite: a permutation is determined by its underlying map
+$O\to O$, and there are finitely many such maps. If $\psi(\wrd w)=1$, then $\varphi(J_S)=1$, a
+contradiction; so $\psi(\wrd w)\ne1$, and $\wrd w$ survives in a finite quotient, since $\psi$ is a
+homomorphism into the finite group $\Sym(O)$ (\cref{def:survives}).
+\end{proof}
+
+\subsection{Completeness at the modulus two}
+
+\begin{definition}\label{def:binary-assign}
+Let $Q$ be a group, $\chi\colon\Grp(P)\to Q$ a homomorphism, $K=(\Zm2)[Q]$ and $T_b\in K^\times$ as in
+\cref{lem:group-ring} at $p=2$; we write $T_b$ also for its underlying element of $K$, $T_x=T_b$ for a
+lamp $x=(i,j,b)$ and $T_l=T_{\lst l}$ for a letter $l$. Let $\mathrm{si}$ and $\mathrm{ei}$ be as in
+\cref{lem:coords}.
+\begin{enumerate}[label=(\roman*)]
+\item The finite set $\Coord^{\mathrm b}$ of \emph{binary coordinates} consists of the symbols
+$\cn r_0,\cn r_1,\cn c_0,\cn c_1,\cn s,\cn t$ and $\cn h_g$ for $g\in\Gad$. For $k\in\nset4$ let
+\[
+\stc(\cn L,k)=\cn r_{\mathrm{si}(k)},\quad \enc(\cn L,k)=\cn r_{\mathrm{ei}(k)},\quad
+\stc(\cn R,k)=\cn c_{\mathrm{ei}(k)},\quad \enc(\cn R,k)=\cn c_{\mathrm{si}(k)}.
+\]
+\item For $l\in\Letter_P$ and $k\in\nset4$ the \emph{binary control coefficient} $\bc(l,k)\in K$ is
+$1$ if $k\in\{0,1\}$, $T_l$ if $k=2$, and the underlying element of the inverse $T_l^{-1}$ in
+$K^\times$ if $k=3$.
+\item For a gadget $g$ the coordinates $d^0_g,d^1_g,d^2_g\in\Coord^{\mathrm b}$ and the elements
+$U_g,V_g\in K$ are
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$g$ & $d^0_g$ & $d^1_g$ & $d^2_g$ & $U_g$ & $V_g$\\
+\midrule
+$\cn{ctlg}(\cn{left}(l,k))$ & $\stc(\cn L,k)$ & $\enc(\cn L,k)$ & $\cn c_0$ & $\bc(l,k)$ &
+$T_{\incoming\cn{left}(l,k)}$\\
+$\cn{ctlg}(\cn{right}(d,k))$ & $\cn r_0$ & $\stc(\cn R,k)$ & $\enc(\cn R,k)$ &
+$T_{\incoming\cn{right}(d,k)}$ & $\bc(\lastl d,k)$\\
+$\cn{outg}(\beta,0)$ & $\cn s$ & $\cn r_0$ & $\cn c_0$ & $1$ & $T_{\outPref(\beta)}$\\
+$\cn{outg}(\beta,1)$ & $\cn s$ & $\cn c_0$ & $\cn t$ & $T_{\outPref(\beta)}$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item In $\GL_{\Coord^{\mathrm b}}(K)$ let, for $x=(i,j,b)\in\Lamp$, a side $s$ and
+$c=(l,k)\in\Letter_P\times\nset4$,
+\[
+\Theta^{\mathrm{lamp}}(x)=x_{\cn r_i\cn c_j}(T_b),\qquad
+\Theta^{\mathrm{ctl}}(s,c)=x_{\stc(s,k)\,\enc(s,k)}(\bc(l,k)),
+\]
+and the \emph{binary assignment} $\Theta_\chi\colon\BVar\to\GL_{\Coord^{\mathrm b}}(K)$ is
+\begin{gather*}
+\Theta_\chi(\cn{lamp}(x))=\Theta^{\mathrm{lamp}}(x),\quad
+\Theta_\chi(\cn{lc}(x,y))=\Theta^{\mathrm{lamp}}(x)\Theta^{\mathrm{lamp}}(y),\quad
+\Theta_\chi(\cn{ctl}(s,c))=\Theta^{\mathrm{ctl}}(s,c),\\
+\Theta_\chi(\cn{fx}(\iota))=\Theta^{\mathrm{ctl}}(\side\iota,\ci\iota)\,\Theta^{\mathrm{lamp}}(\fixed\iota),\quad
+\Theta_\chi(\cn{lr}(c,c'))=\Theta^{\mathrm{ctl}}(\cn L,c)\,\Theta^{\mathrm{ctl}}(\cn R,c'),\\
+\Theta_\chi(\cn{end}(0))=x_{\cn s\cn r_0}(1),\quad \Theta_\chi(\cn{end}(1))=x_{\cn c_0\cn t}(1),\quad
+\Theta_\chi(\cn{mid}(\beta))=x_{\cn s\cn c_0}(T_{\outPref(\beta)}),\quad
+\Theta_\chi(\cn{out}(\beta))=x_{\cn s\cn t}(T_{\outPref(\beta)}),\\
+\Theta_\chi(\cn{gad}(g,i))=\gadA\bigl(x_{d^0_gd^1_g}(U_g),\ x_{d^0_g\cn h_g}(U_g),\
+x_{d^1_gd^2_g}(V_g),\ x_{\cn h_gd^2_g}(V_g)\bigr)_i,
+\end{gather*}
+with $\gadA$ as in \cref{prop:gadget-complete}. Finally
+$j^{\mathrm b}_\chi=x_{\cn s\cn t}(T_w+1)$.
+\end{enumerate}
+\end{definition}
+% Lean: BinaryCoord, binaryStart, binaryEnd, binaryTw, binaryChainCoef, binaryPrefMatrix, binaryChainMatrix, gadgetA, gadgetB, gadgetC, gadgetU, gadgetV, binaryAssign, binaryJ (B0064/Binary/Matrix.lean), gadgetAssignment (B0064/Binary/Gadget.lean)
+
+\begin{lemma}\label{lem:binary-tw}
+Let $Q$, $\chi$, $K$ and $T$ be as in \cref{def:binary-assign}. Then $T_{\lst{}}=1$ in $K$,
+$T_r=1$ in $K$ for every word $r$ of the list $\relWords_P$, and $1+1=0$ in $K$.
+\end{lemma}
+% Lean: binaryTw_nil, binaryTw_rel, one_add_one_KQ (B0064/Binary/Matrix.lean)
+
+\begin{proof}
+The first two claims are \cref{lem:group-ring}(a),(b) at $p=2$, read on underlying elements. The
+third is $2\cdot1=0$, \cref{lem:group-ring}(c) at $p=2$.
+\end{proof}
+
+\begin{lemma}\label{lem:gadget-letters}
+Let $Q$, $\chi$ and the notation be as in \cref{def:binary-assign}. For every gadget $g$,
+\[
+\Theta_\chi(\mu_g(0))=x_{d^0_gd^1_g}(U_g),\qquad \Theta_\chi(\mu_g(1))=x_{d^1_gd^2_g}(V_g),\qquad
+\Theta_\chi(\mu_g(2))=x_{d^0_gd^2_g}(U_gV_g).
+\]
+\end{lemma}
+% Lean: gadget_letters (B0064/Binary/Matrix.lean)
+
+\begin{proof}
+We use the table of \cref{def:cinst}, $\vLamp(\cn L,a)=(1,0,a)$, $\vLamp(\cn R,a)=(0,1,a)$,
+$\mathrm{si}(k)=0$ for even $k$, $\mathrm{si}(k)=1$ for odd $k$ and $\mathrm{ei}(k)=1-\mathrm{si}(k)$,
+and $\Theta_\chi(\cn{lamp}(i,j,b))=x_{\cn r_i\cn c_j}(T_b)$.
+
+Let $g=\cn{ctlg}(\cn{left}(l,k))$, so that $s=\cn L$, $a=\lst{}$, $b=\lst l$ and
+$\mu_g=(\cn{ctl}(\cn L,(l,k)),\cn{lamp}(\incoming),\cn{lamp}(\fixed))$. The first letter has the value
+$x_{\stc(\cn L,k)\enc(\cn L,k)}(\bc(l,k))=x_{d^0_gd^1_g}(U_g)$. For $k=0,1,2,3$ the incoming lamp is
+$(1,0,\lst{})$, $(0,0,\lst{})$, $(1,0,\lst{})$, $(0,0,\lst l)$, whose first two components are
+$(\mathrm{ei}(k),0)$; so the second letter has the value $x_{\cn r_{\mathrm{ei}(k)}\cn c_0}(T_{\incoming})
+=x_{d^1_gd^2_g}(V_g)$. The fixed lamp is $(0,0,\lst{})$, $(1,0,\lst{})$, $(0,0,\lst l)$,
+$(1,0,\lst{})$, whose first two components are $(\mathrm{si}(k),0)$; so the third letter has the value
+$x_{\cn r_{\mathrm{si}(k)}\cn c_0}(T_{\fixed})=x_{d^0_gd^2_g}(T_{\fixed})$, and it remains to show
+$T_{\fixed}=U_gV_g=\bc(l,k)T_{\incoming}$. For $k=0$ and $k=1$ both sides are $T_{\lst{}}=1$
+(\cref{lem:binary-tw}); for $k=2$, $T_l=T_l\cdot T_{\lst{}}$; for $k=3$, $T_{\lst{}}=1=T_l^{-1}T_l$.
+
+Let $g=\cn{ctlg}(\cn{right}(d,k))$, so that $s=\cn R$, $a=\dropl d$, $b=d$ and
+$\mu_g=(\cn{lamp}(\incoming),\cn{ctl}(\cn R,(\lastl d,k)),\cn{lamp}(\fixed))$. For $k=0,1,2,3$ the
+incoming lamp is $(0,1,a)$, $(0,0,a)$, $(0,1,a)$, $(0,0,d)$, with first two components
+$(0,\mathrm{ei}(k))$; so the first letter has the value $x_{\cn r_0\cn c_{\mathrm{ei}(k)}}(T_{\incoming})
+=x_{d^0_gd^1_g}(U_g)$. The second letter has the value
+$x_{\stc(\cn R,k)\enc(\cn R,k)}(\bc(\lastl d,k))=x_{d^1_gd^2_g}(V_g)$. The fixed lamp is $(0,0,a)$,
+$(0,1,a)$, $(0,0,d)$, $(0,1,a)$, with first two components $(0,\mathrm{si}(k))$; so the third letter
+has the value $x_{\cn r_0\cn c_{\mathrm{si}(k)}}(T_{\fixed})=x_{d^0_gd^2_g}(T_{\fixed})$, and it remains
+to show $T_{\fixed}=T_{\incoming}\bc(\lastl d,k)$. For $k=0$ and $k=1$ this is $T_a=T_a\cdot1$. Since
+$d=(\dropl d)\lst{\lastl d}$, \cref{lem:group-ring}(a) gives $T_d=T_aT_{\lastl d}$, which is the case
+$k=2$; for $k=3$, $T_a=T_aT_{\lastl d}T_{\lastl d}^{-1}=T_dT_{\lastl d}^{-1}$.
+
+Let $g=\cn{outg}(\beta,0)$. The values of $\cn{end}(0)$, $\cn{lamp}(0,0,\outPref(\beta))$ and
+$\cn{mid}(\beta)$ are $x_{\cn s\cn r_0}(1)$, $x_{\cn r_0\cn c_0}(T_{\outPref(\beta)})$ and
+$x_{\cn s\cn c_0}(T_{\outPref(\beta)})=x_{\cn s\cn c_0}(1\cdot T_{\outPref(\beta)})$. Let
+$g=\cn{outg}(\beta,1)$. The values of $\cn{mid}(\beta)$, $\cn{end}(1)$ and $\cn{out}(\beta)$ are
+$x_{\cn s\cn c_0}(T_{\outPref(\beta)})$, $x_{\cn c_0\cn t}(1)$ and
+$x_{\cn s\cn t}(T_{\outPref(\beta)}\cdot1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:gadget-coords}
+For every gadget $g$ the coordinates of \cref{def:binary-assign} satisfy
+\[
+d^0_g\ne d^1_g,\ d^1_g\ne d^2_g,\ d^0_g\ne d^2_g,\ d^0_g\ne\cn h_g,\ d^1_g\ne\cn h_g,\
+d^2_g\ne\cn h_g,\ d^1_g\ne\cn s,\ d^2_g\ne\cn s,\ \cn t\ne d^0_g,\ \cn t\ne d^1_g.
+\]
+For every side $s$ and $k\in\nset4$, $\stc(s,k)\ne\cn s$, $\enc(s,k)\ne\cn s$, $\cn t\ne\stc(s,k)$ and
+$\cn t\ne\enc(s,k)$.
+\end{lemma}
+% Lean: gadget_coords, chain_coords (B0064/Binary/Matrix.lean)
+
+\begin{proof}
+The coordinates $\stc(s,k)$ and $\enc(s,k)$ are of the form $\cn r_i$ or $\cn c_j$, which gives the
+second claim. For the first, the coordinate $\cn h_g$ differs from all coordinates of the other
+forms. For $\cn{ctlg}(\cn{left}(l,k))$ the coordinates are $\cn r_{\mathrm{si}(k)}$,
+$\cn r_{\mathrm{ei}(k)}$, $\cn c_0$, pairwise distinct by \cref{lem:coords}(a); for
+$\cn{ctlg}(\cn{right}(d,k))$ they are $\cn r_0$, $\cn c_{\mathrm{ei}(k)}$, $\cn c_{\mathrm{si}(k)}$,
+pairwise distinct likewise; in both cases none is $\cn s$ or $\cn t$. For $\cn{outg}(\beta,0)$ they
+are $\cn s,\cn r_0,\cn c_0$, and for $\cn{outg}(\beta,1)$ they are $\cn s,\cn c_0,\cn t$; in both cases
+they are pairwise distinct, $d^1_g,d^2_g\ne\cn s$ and $d^0_g,d^1_g\ne\cn t$.
+\end{proof}
+
+\begin{proposition}\label{prop:gadget-matrix}
+Let $Q$ be a group, $K=(\Zm2)[Q]$, $D$ a finite set, $a,b,c,h\in D$ with $a\ne b$, $b\ne c$, $a\ne c$,
+$a\ne h$, $b\ne h$, $c\ne h$, and $u,v\in K$. Let $A=x_{ab}(u)$, $A'=x_{ah}(u)$, $B=x_{bc}(v)$ and
+$B'=x_{hc}(v)$ in $\GL_D(K)$. Then every entry of $\gadA(A,A',B,B')$ has square $1$, and for every
+$t\in\nset7$ the entries of $\nu_t\bigl(A,B,x_{ac}(uv);\gadA(A,A',B,B')\bigr)$ pairwise commute and
+have product $1$.
+\end{proposition}
+% Lean: gadget_rows_xg (B0064/Binary/Matrix.lean)
+
+\begin{proof}
+By \cref{lem:elementary}(c), $[A,B]=x_{ac}(uv)$, since $a,b,c$ are pairwise distinct, and
+$[A',B']=x_{ac}(uv)$, since $a,h,c$ are pairwise distinct. We verify the hypotheses of
+\cref{prop:gadget-complete}, whose conclusion is then the claim, since $[A,B]=x_{ac}(uv)$. The squares
+$A^2,A'^2,B^2,B'^2$ and $x_{ac}(uv)^2$ are $1$ by \cref{lem:group-ring}(c) at $p=2$, and
+$[A',B']=[A,B]$. The commutations follow from \cref{lem:elementary}(b), which gives
+$x_{ij}(\cdot)\cm x_{kl}(\cdot)$ whenever $j\ne k$ and $l\ne i$: $A\cm A'$ as $b\ne a$ and $h\ne a$;
+$B\cm B'$ as $c\ne h$ and $c\ne b$; $A\cm B'$ as $b\ne h$ and $c\ne a$; $A'\cm B$ as $h\ne b$ and
+$c\ne a$; $x_{ac}(uv)$ commutes with $A$ and $A'$ as $c\ne a$, $b\ne a$ and $h\ne a$, and with $B$
+and $B'$ as $c\ne b$, $c\ne h$ and $c\ne a$.
+\end{proof}
+
+\begin{theorem}\label{thm:binary-completeness}
+Let $Q$ be a group, $\chi\colon\Grp(P)\to Q$ a homomorphism and the notation as in
+\cref{def:binary-assign}.
+\begin{enumerate}[label=(\alph*)]
+\item For every $\iota\in\CInst$,
+$\Theta^{\mathrm{ctl}}(\side\iota,\ci\iota)\cm\Theta^{\mathrm{lamp}}(\fixed\iota)$.
+\item $\Theta_\chi(v)^2=1$ for every $v\in\BVar$.
+\item $\Theta_\chi(v)\cm j^{\mathrm b}_\chi$ for every $v\in\BVar$.
+\item Let $G$ be a group, $Y\colon\BVar\to G$, $J'\in G$ and $\ell$ a list of variables such that the
+entries of $\lst{Y(v)}_{v\in\ell}$ pairwise commute and have product $1$, and let $\ell^1$ be the
+list $\ell$ with every variable $v$ replaced by $(v,1)$. Then $Y(u)\cm Y(v)$ for all entries $(u,1)$,
+$(v,1)$ of $\ell^1$, and $\prod_{(v,a)\in\ell^1}Y(v)^{\val a}=J'^{\val0}$.
+\item For every row $\varrho\in\BRow$, $\Theta_\chi(u)\cm\Theta_\chi(v)$ for all entries $(u,a)$, $(v,b)$
+of $\row^{\mathrm b}(\varrho)$, and
+$\prod_{(v,a)\in\row^{\mathrm b}(\varrho)}\Theta_\chi(v)^{\val a}=(j^{\mathrm b}_\chi)^{\val\rhs^{\mathrm b}(\varrho)}$.
+\item $(\Theta_\chi,j^{\mathrm b}_\chi)$ is a solution of $\Bin Pw$ in $\GL_{\Coord^{\mathrm b}}(K)$.
+\end{enumerate}
+\end{theorem}
+% Lean: binary_chain_fixed_commute, binaryAssign_sq, binaryAssign_comm_J, row_of_list, binaryAssign_rows, binaryAssign_isSol (B0064/Binary/Matrix.lean)
+
+\begin{proof}
+We use \cref{lem:elementary}(b) in the form: $x_{ij}(\cdot)\cm x_{kl}(\cdot)$ whenever $j\ne k$ and
+$l\ne i$; and squares of elementary matrices are $1$ by \cref{lem:group-ring}(c) at $p=2$.
+
+(a) Let $\iota=\cn{left}(l,k)$. Then
+$\Theta^{\mathrm{ctl}}(\cn L,(l,k))=x_{\cn r_{\mathrm{si}(k)}\cn r_{\mathrm{ei}(k)}}(\cdot)$ and, as in the
+proof of \cref{lem:gadget-letters}, $\Theta^{\mathrm{lamp}}(\fixed\iota)=x_{\cn r_{\mathrm{si}(k)}\cn c_0}(\cdot)$;
+they commute since $\cn r_{\mathrm{ei}(k)}\ne\cn r_{\mathrm{si}(k)}$ (\cref{lem:coords}(a)) and
+$\cn c_0\ne\cn r_{\mathrm{si}(k)}$. Let $\iota=\cn{right}(d,k)$. Then
+$\Theta^{\mathrm{ctl}}(\cn R,(\lastl d,k))=x_{\cn c_{\mathrm{ei}(k)}\cn c_{\mathrm{si}(k)}}(\cdot)$ and
+$\Theta^{\mathrm{lamp}}(\fixed\iota)=x_{\cn r_0\cn c_{\mathrm{si}(k)}}(\cdot)$; they commute since
+$\cn c_{\mathrm{si}(k)}\ne\cn r_0$ and $\cn c_{\mathrm{si}(k)}\ne\cn c_{\mathrm{ei}(k)}$.
+
+(b) The values of $\cn{lamp}(x)$, $\cn{ctl}(s,c)$, $\cn{end}(i)$, $\cn{mid}(\beta)$ and
+$\cn{out}(\beta)$ are elementary matrices. The value of $\cn{lc}(x,y)$ is a product of two elementary
+matrices $x_{\cn r_i\cn c_j}(\cdot)$ and $x_{\cn r_{i'}\cn c_{j'}}(\cdot)$, which commute since
+$\cn c_j\ne\cn r_{i'}$ and $\cn c_{j'}\ne\cn r_i$; that of $\cn{fx}(\iota)$ is a product of two
+elementary matrices that commute by (a); that of $\cn{lr}(c,c')$ is a product of
+$x_{\stc(\cn L,k)\enc(\cn L,k)}(\cdot)$ and $x_{\stc(\cn R,k')\enc(\cn R,k')}(\cdot)$, which commute since
+the coordinates of the first are of the form $\cn r_i$ and those of the second of the form $\cn c_j$.
+In these three cases \cref{lem:involutions}(e) gives square $1$. For $\cn{gad}(g,i)$,
+\cref{prop:gadget-matrix} applies with $a=d^0_g$, $b=d^1_g$, $c=d^2_g$, $h=\cn h_g$ by
+\cref{lem:gadget-coords}.
+
+(c) The element $j^{\mathrm b}_\chi$ is $x_{\cn s\cn t}(\cdot)$, so it commutes with $x_{ij}(\cdot)$
+whenever $j\ne\cn s$ and $\cn t\ne i$, and then with products of such matrices. The lamp values
+$x_{\cn r_i\cn c_j}(\cdot)$ and the control values $x_{\stc(s,k)\enc(s,k)}(\cdot)$ are of this kind,
+the latter by \cref{lem:gadget-coords}; hence so are the values of $\cn{lc}$, $\cn{fx}$ and $\cn{lr}$.
+Further $x_{\cn s\cn r_0}(1)$, $x_{\cn c_0\cn t}(1)$, $x_{\cn s\cn c_0}(\cdot)$ and $x_{\cn s\cn t}(\cdot)$
+are of this kind, since $\cn r_0,\cn c_0,\cn t\ne\cn s$ and $\cn t\ne\cn s,\cn c_0$. For a gadget $g$, the
+four matrices $x_{d^0_gd^1_g}$, $x_{d^0_g\cn h_g}$, $x_{d^1_gd^2_g}$, $x_{\cn h_gd^2_g}$ are of this kind,
+since $d^1_g,d^2_g\ne\cn s$ and $\cn t\ne d^0_g,d^1_g$ by \cref{lem:gadget-coords} and $\cn h_g$ differs
+from $\cn s$ and $\cn t$, and every entry of $\gadA$ is a product of them.
+
+(d) The entries of $\ell^1$ are $(v,1)$ with $v$ in $\ell$, so the commutations are the hypothesis.
+Since $\val1=1$ (\cref{prop:canon}(a)), the product is $\prod_{v\in\ell}Y(v)=1=J'^{\val0}$.
+
+(e) Row by row, using \cref{prop:canon}(a) for $\val1=1$. For $\cn{lc}(x,y)$, $\cn{fx}(\iota)$ and
+$\cn{lr}(c,c')$ the list is $\lst{(u,1),(v,1),(z,1)}$ with $\Theta_\chi(z)=\Theta_\chi(u)\Theta_\chi(v)$,
+where $\Theta_\chi(u)$ and $\Theta_\chi(v)$ are commuting elements of square $1$ (proof of (b)); by
+\cref{lem:involutions}(e),(b) the entries of $\lst{\Theta_\chi(u),\Theta_\chi(v),\Theta_\chi(z)}$
+pairwise commute and have product $1$, and (d) gives the claim, the right-hand side being $0$. For
+$\cn{rel}(r)$, $r$ is a word of $\relWords_P$, and \cref{lem:binary-tw} gives
+$\Theta_\chi(\cn{lamp}(0,0,r))=x_{\cn r_0\cn c_0}(1)=\Theta_\chi(\cn{lamp}(0,0,\lst{}))$; the two values
+are equal, hence commute, and their product is
+$x_{\cn r_0\cn c_0}(1+1)=x_{\cn r_0\cn c_0}(0)=1=(j^{\mathrm b}_\chi)^{\val0}$ by
+\cref{lem:elementary}(a) and \cref{lem:binary-tw}. For $\cn{gad}(g,t)$, \cref{lem:gadget-letters}
+gives $\Theta_\chi(\mu_g(0))=x_{d^0_gd^1_g}(U_g)$, $\Theta_\chi(\mu_g(1))=x_{d^1_gd^2_g}(V_g)$ and
+$\Theta_\chi(\mu_g(2))=x_{d^0_gd^2_g}(U_gV_g)$, and the list of values of $\ell_{g,t}$ is $\nu_t$ of these
+three elements and of $(\Theta_\chi(\cn{gad}(g,i)))_i$; \cref{prop:gadget-matrix} with
+\cref{lem:gadget-coords} shows that its entries pairwise commute and have product $1$, and (d) gives
+the claim. For $\cn{readout}$, $\Theta_\chi(\cn{out}(\cn{false}))=x_{\cn s\cn t}(T_{\lst{}})=x_{\cn s\cn t}(1)$
+by \cref{lem:binary-tw}, and $\Theta_\chi(\cn{out}(\cn{true}))=x_{\cn s\cn t}(T_w)$; any two matrices
+$x_{\cn s\cn t}(\cdot)$ commute since $\cn t\ne\cn s$, and
+$x_{\cn s\cn t}(T_w)x_{\cn s\cn t}(1)=x_{\cn s\cn t}(T_w+1)=(j^{\mathrm b}_\chi)^{\val1}$ by
+\cref{lem:elementary}(a).
+
+(f) Condition (i) of \cref{def:solution} at $q=2$ is (b) and $(j^{\mathrm b}_\chi)^2=1$
+(\cref{lem:group-ring}(c)); condition (ii) is (c); conditions (iii) and (iv) are (e), since
+$\row_{\Bin Pw}(\varrho)=\row^{\mathrm b}(\varrho)$ by \cref{lem:binary-rows}(c).
+\end{proof}
+
+\begin{corollary}\label{cor:binary-completeness}
+\begin{enumerate}[label=(\alph*)]
+\item If $Q$ is a group and $\chi\colon\Grp(P)\to Q$ a homomorphism with $\chi(\wrd w)\ne1$, then
+$j^{\mathrm b}_\chi\ne1$.
+\item If $\wrd w\ne1$, then $J\ne1$ in $\SG{\Bin Pw}$.
+\item If $\wrd w$ survives in a finite quotient, then $J$ survives in a finite quotient of
+$\SG{\Bin Pw}$.
+\end{enumerate}
+\end{corollary}
+% Lean: binaryJ_ne_one, binary_J_ne_one_of_word, binary_nontrivialInFiniteQuotient_J_of_word (B0064/Binary/Matrix.lean)
+
+\begin{proof}
+(a) Since $\cn s\ne\cn t$, the $(\cn s,\cn t)$ entry of the matrix of $j^{\mathrm b}_\chi$ is $T_w+1$
+(\cref{lem:elementary}(a)). If $j^{\mathrm b}_\chi=1$, this entry is $0$, so $T_w=-1=1$ by
+\cref{lem:binary-tw}, that is $[\chi(\wrd w)]=[1]$ in $(\Zm2)[Q]$. As $\Zm2$ is not the zero ring, the
+map $g\mapsto[g]$ is injective, and $\chi(\wrd w)=1$.
+
+(b) By \cref{thm:binary-completeness}(f) for $Q=\Grp(P)$ and the identity $\chi$, and by (a),
+$(\Theta_\chi,j^{\mathrm b}_\chi)$ is a solution of $\Bin Pw$ with $j^{\mathrm b}_\chi\ne1$. By
+\cref{lem:universal}(d), $J\ne1$.
+
+(c) Let $\varphi\colon\Grp(P)\to F$ be a homomorphism to a finite group with $\varphi(\wrd w)\ne1$. By
+\cref{cor:completeness}(b) at the prime $2$, $(\Zm2)[F]$ is finite; since $\Coord^{\mathrm b}$ is
+finite, there are finitely many $\Coord^{\mathrm b}\times\Coord^{\mathrm b}$ matrices over it, and
+$\GL_{\Coord^{\mathrm b}}((\Zm2)[F])$ is finite, an element being determined by its matrix. By
+\cref{thm:binary-completeness}(f) for $Q=F$ and $\chi=\varphi$, $(\Theta_\varphi,j^{\mathrm b}_\varphi)$
+is a solution of $\Bin Pw$ in this finite group, and $j^{\mathrm b}_\varphi\ne1$ by (a). By \cref{lem:universal}(e), $J$
+survives in a finite quotient.
+\end{proof}

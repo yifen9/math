@@ -1,0 +1,905 @@
+This section defines, for every $m\in\N$, a list of constraints $\RL mPw$ modulo $m$
+(\cref{def:reducelin}) and proves, for every $m\ge2$, that its solutions detect the word $w$
+(\cref{thm:detects-reducelin}): every solution $(X,j)$ in a group has $j=1$ when $\wrd w=1$, and
+every solution $(X,j)$ in a finite group has $j=1$ when $\wrd w$ does not survive in a finite
+quotient, while solutions in the unit groups of nontrivial, respectively nontrivial
+finite-dimensional, algebras over $\C$ with second component $\omega_m\cdot1$ exist when $\wrd w\ne1$, respectively when $\wrd w$ survives
+in a finite quotient (\cref{def:detects}). The list is built by recursion on $m$, splitting off the
+least prime factor $p$ of $m$: for $m=pr$ with $r\ge2$, the constraints of the list modulo $r$ are imposed modulo $m$ up
+to error terms, and each error term is the second component of a solution of a private copy of the prime system
+$\PrS pPw$ (\cref{def:primesys,def:lift}). Soundness of this lift kills the error terms
+(\cref{prop:lift-copies,prop:lift-sound}); completeness is proved with spectral roots and block
+elements in algebras over $\C$ (\cref{lem:spectral-roots,lem:blocks,thm:lift-complete}). The results
+are used in \cref{sec:everymod-proofs}.
+
+Throughout, $P$ is a finite presentation with $n$ generators and $w$ is a word over $n$ letters. A
+\emph{$\C$-algebra} is a ring $A$ together with a structure of algebra over $\C$; for $c\in\C$ we write
+$c\cdot1_A$ for the image of $c$ in $A$, which commutes with every element of $A$, and $A^\times$ for the
+group of units of $A$. A $\C$-algebra is \emph{nontrivial} if $0\ne1$ in it. As in \cref{sec:defs}, the
+groups, $\C$-algebras and Hilbert spaces that occur in the statements of this section and of
+\cref{sec:everymod-proofs}, as parameters or in existential statements, have underlying sets in the
+fixed universe.
+
+\subsection{Solutions of lists of constraints}
+
+\begin{definition}\label{def:listsol}
+Let $m\in\N$, let $L$ be a list of constraints modulo $m$ and $H$ a group. A \emph{solution} of $L$ in
+$H$ is a pair $(X,j)$ of a map $X\colon V_L\to H$ and an element $j\in H$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $X(v)^m=1$ for every $v\in V_L$;
+\item $j^m=1$;
+\item $X(v)\cm j$ for every $v\in V_L$;
+\item every constraint of $\cn{cons}_L$ holds for $(X,j)$ (\cref{def:lincons}).
+\end{enumerate}
+\end{definition}
+% Lean: LinList.IsSol (B0064/Basic/SolutionList.lean)
+
+\begin{definition}\label{def:scalar-unit}
+Let $A$ be a $\C$-algebra and $q\in\N$. Since $\omega_q\ne0$, $\omega_q$ is a unit of $\C$, and
+$\omU qA\in A^\times$ is its image under the homomorphism $\C^\times\to A^\times$ induced by
+$c\mapsto c\cdot1_A$. Its underlying element is $\omega_q\cdot1_A$, and for $n\in\N$ the underlying
+element of $(\omU qA)^n$ is $\omega_q^n\cdot1_A$.
+\end{definition}
+% Lean: scalarUnit, coe_scalarUnit, coe_scalarUnit_pow (B0064/Basic/SolutionList.lean)
+
+\begin{lemma}\label{lem:holds-map}
+Let $V$ be a set, $m\in\N$, $f\colon H\to K$ a homomorphism of groups, $X\colon V\to H$, $j\in H$ and
+$c$ a constraint over $V$ modulo $m$. If $c$ holds for $(X,j)$, then $c$ holds for $(f\circ X,f(j))$.
+\end{lemma}
+% Lean: holds_map (B0064/Basic/SolutionList.lean)
+
+\begin{proof}
+If $c=\czero x$, then $f(X(x))=f(1)=1$. If $c=\ctri xyz{c'}$, homomorphisms preserve the three
+commutations, and $f(X(x))f(X(y))f(X(z))=f(X(x)X(y)X(z))=f(j^{\val c'})=f(j)^{\val c'}$.
+\end{proof}
+
+\begin{lemma}\label{lem:listsol-map}
+Let $m\in\N$, $L$ a list of constraints modulo $m$, $(X,j)$ a solution of $L$ in a group $H$ and
+$f\colon H\to K$ a homomorphism of groups. Then $(f\circ X,f(j))$ is a solution of $L$ in $K$.
+\end{lemma}
+% Lean: LinList.IsSol.map (B0064/Basic/SolutionList.lean)
+
+\begin{proof}
+$f(X(v))^m=f(X(v)^m)=1$, $f(j)^m=f(j^m)=1$, homomorphisms preserve commuting pairs, and the
+constraints hold by \cref{lem:holds-map}.
+\end{proof}
+
+For a list of constraints $L$ modulo $m$ we write $g_v=x_{e_V^{-1}(v)}\in\IG m{\dA L}{\db L}$ for
+$v\in V_L$, as in \cref{sec:intform}.
+
+\begin{lemma}\label{lem:listsol-universal}
+Let $m\in\N$ and let $L$ be a list of constraints modulo $m$.
+\begin{enumerate}[label=(\alph*)]
+\item The pair $(v\mapsto g_v,J)$ is a solution of $L$ in $\IG m{\dA L}{\db L}$.
+\item Let $(X,j)$ be a solution of $L$ in a group $H$. The homomorphism
+$\varphi_{X,j}\colon\IG m{\dA L}{\db L}\to H$ of \cref{lem:intform}(c) for $(X,j)$, with
+$x_i\mapsto X(e_V(i))$ and $J\mapsto j$, exists, and $\varphi_{X,j}(J)=j$.
+\item For all $m,k,n\in\N$, $A\in\Z^{k\times n}$ and $b\in\Z^k$, the group $\IG mAb$ is finitely
+generated.
+\end{enumerate}
+\end{lemma}
+% Lean: LinList.isSol_intSys, LinList.lift, LinList.lift_J, IntSys.Γ_fg (B0064/Basic/SolutionList.lean)
+
+\begin{proof}
+(a) Conditions (i), (ii) and (iii) of \cref{def:listsol} hold by \cref{lem:dense}(a), and condition
+(iv) is \cref{lem:intform}(d).
+
+(b) The hypotheses of \cref{lem:intform}(c) for $Y=X$ and $u=j$ are the conditions (i) to (iv) of
+\cref{def:listsol}.
+
+(c) $\IG mAb$ is generated by the images of the finitely many generators $x_0,\dots,x_{n-1},J$.
+\end{proof}
+
+\begin{lemma}\label{lem:listsol-linof}
+Let $q\in\N$, $S$ a linear system over $\Zm q$ and $H$ a group.
+\begin{enumerate}[label=(\alph*)]
+\item If $0<q$ and $(Y,j)$ is a solution of the list $\LinOf qS$ in $H$, then
+$\bigl(v\mapsto Y(\cn{base}(v)),j\bigr)$ is a solution of $S$ in $H$.
+\item Let $(X,j)$ be a solution of $S$ in $H$ and $Z\colon\LVar S\to H$ the map defined from $X$ in
+\cref{lem:extend}. Then $Z(u)\cm j$ for every $u\in\LVar S$, and if $0<q$, then $(Z,j)$ is a solution of
+the list $\LinOf qS$ in $H$.
+\end{enumerate}
+\end{lemma}
+% Lean: LinSys.isSol_of_linOf, LinSys.commute_ext, LinSys.linOf_isSol_of_isSol (B0064/Basic/SolutionList.lean)
+
+\begin{proof}
+(a) By \cref{def:listsol}(iv),(ii),(iii), the hypotheses of \cref{lem:restrict} hold for $m=q$, which
+gives the solution $(v\mapsto Y(\cn{base}(v)),j^{q/q})$, and $j^{q/q}=j^1=j$.
+
+(b) By condition (ii) of \cref{def:solution}, $X(v)\cm j$ for every $v\in V_S$. By the definition of $Z$
+in \cref{lem:extend}, every value of $Z$ is $X(v)$, $1$, the inverse of a product of two values of
+$X$, a product of a list of values of $X$, the inverse of such a product, a power of a value of $X$
+or the inverse of such a power; each of these commutes with $j$. Now let $0<q$. Since $j^{q/q}=j$,
+$(X,j^{q/q})$ is a solution of $S$, and \cref{lem:extend} for $m=q$ gives $Z(u)^q=1$ for every $u$ and
+that every constraint of $\cn{cons}_{\LinOf qS}$ holds for $(Z,j)$. Further $j^q=1$ by condition (i)
+of \cref{def:solution}, and $Z(u)\cm j$ was shown.
+\end{proof}
+
+\begin{lemma}\label{lem:scalar-order}
+Let $A$ be a $\C$-algebra and $q>0$. Then $(\omU qA)^q=1$. If $A$ is nontrivial, then
+$\ord(\omU qA)=q$ in $A^\times$.
+\end{lemma}
+% Lean: scalarUnit_pow_eq_one, orderOf_scalarUnit (B0064/Basic/SolutionList.lean)
+
+\begin{proof}
+By \cref{def:scalar-unit}, $(\omU qA)^q$ has the underlying element $\omega_q^q\cdot1_A=1\cdot1_A=1$,
+by \cref{lem:roots}(a). Let $A$ be nontrivial and $0<k<q$ with $(\omU qA)^k=1$. Then
+$\omega_q^k\cdot1_A=1\cdot1_A$. The ring homomorphism $c\mapsto c\cdot1_A$ from the field $\C$ to the
+nontrivial ring $A$ is injective, so $\omega_q^k=1$, contradicting \cref{lem:roots}(a). Hence the
+order is $q$.
+\end{proof}
+
+\begin{lemma}\label{lem:residues}
+Let $m\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $a\in\N$ and $0<a<m$, then the residue $\bar a$ of $a$ in $\Zm m$ is nonzero and
+$\val(-\bar a)=m-a$.
+\item If $m\ge2$, then $1\ne0$ in $\Zm m$ and $\val1=1$.
+\item If $m\ge1$, then $\val(-1)=m-1$ in $\Zm m$.
+\item If $G$ is a group, $m\ge1$, $a,b\in G$, $b^m=1$ and $ab^{m-1}=1$, then $a=b$.
+\end{enumerate}
+\end{lemma}
+% Lean: natCast_ne_zero_of_lt, one_ne_zero_of_two_le, val_neg_natCast (B0064/Lift/Construction.lean), val_one_of, val_neg_one_of, eq_of_mul_pow_pred (B0040/Gadget/Template.lean)
+
+\begin{proof}
+(a) Since $a<m$, $\val\bar a=a$. If $\bar a=0$, then $a=\val0=0$, a contradiction. As $m>0$ and
+$\bar a\ne0$, $\val(-\bar a)=m-\val\bar a=m-a$.
+
+(b) The first claim is (a) for $a=1$, and $\val1=1$ since $1<m$.
+
+(c) Write $m=k+1$; then $-1$ is the residue of $k$, and $\val(-1)=k=m-1$.
+
+(d) $b^{m-1}b=b^m=1$, so $b^{m-1}=\inv b$, and $a\inv b=1$ gives $a=b$.
+\end{proof}
+
+\begin{lemma}\label{lem:units-sol}
+Let $m>0$, $T$ a linear system over $\Zm m$, $R$ a ring, $x\colon V_T\to R$ and $z\in R$ such that
+$x(v)^m=1$ and $x(v)\cm z$ for every $v\in V_T$, $z^m=1$, $x(a)\cm x(b)$ whenever $a$ and $b$ are
+first components of pairs in a common row $\row_T(\rho)$, and
+$\prod_{(v,a)\in\row_T(\rho)}x(v)^{\val a}=z^{\val\rhs_T(\rho)}$ for every row $\rho$. For $y\in R$ with
+$y^m=1$ let $\hat y\in R^\times$ be the unit with underlying element $y$ (its inverse is $y^{m-1}$).
+Then $(v\mapsto\widehat{x(v)},\hat z)$ is a solution of $T$ in $R^\times$.
+\end{lemma}
+% Lean: isSol_of_ring (B0064/Lift/Completeness.lean)
+
+\begin{proof}
+Each condition of \cref{def:solution} for $(v\mapsto\widehat{x(v)},\hat z)$ is an equation between
+elements of $R^\times$. Two units are equal if their underlying elements are equal, and the map
+$R^\times\to R$ is multiplicative, so it sends powers and products over lists to powers and products
+over lists. The underlying equations are $x(v)^m=1$, $z^m=1$, $x(v)z=zx(v)$, $x(a)x(b)=x(b)x(a)$ and
+$\prod_{(v,a)\in\row_T(\rho)}x(v)^{\val a}=z^{\val\rhs_T(\rho)}$, which are the hypotheses.
+\end{proof}
+
+\begin{lemma}\label{lem:pow-pred-mul}
+Let $R$ be a monoid, $m\ge1$ and $X,Y\in R$ with $(YX^{m-1})^m=1$. Then
+$Y\bigl(X^{m-1}(YX^{m-1})^{m-1}\bigr)=1$.
+\end{lemma}
+% Lean: mul_pow_pred_mul (B0064/Lift/Completeness.lean)
+
+\begin{proof}
+$Y\bigl(X^{m-1}(YX^{m-1})^{m-1}\bigr)=(YX^{m-1})(YX^{m-1})^{m-1}=(YX^{m-1})^m=1$.
+\end{proof}
+
+\subsection{The lift and the reduction}
+
+\begin{definition}\label{def:primesys}
+For $p\in\N$ the \emph{prime system} $\PrS pPw$ is the linear system over $\Zm p$ given by
+$\PrS2Pw=\Bin Pw$ (\cref{def:binary}) and $\PrS pPw=\Red pPw$ (\cref{def:reduce}) for $p\ne2$.
+\end{definition}
+% Lean: primeSystem (B0064/Statements/Main.lean)
+
+\begin{definition}\label{def:lift}
+Let $r,p,m\in\N$, let $L$ be a list of constraints modulo $r$ with
+$\cn{cons}_L=\lst{c_0,\dots,c_{N-1}}$, and let $S$ be a linear system over $\Zm p$. For $a\in\N$ we
+write $\bar a$ for the residue of $a$ in $\Zm m$.
+\begin{enumerate}[label=(\roman*)]
+\item For a set $V$, $k'\in\N$, a constraint $c$ over $V$ modulo $k'$ and $k\in\nset3$ let $\cv(\czero x,k)=x$, and let
+$\cv(\ctri xyz{c'},k)$ be $x$, $y$, $z$ for $k=0,1,2$. Let $\pos(\czero x)=\lst0$ and
+$\pos(\ctri xyz{c'})=\lst{0,1,2}$.
+\item The set $\AuxS L$ of \emph{error indices} consists of the symbols $\cn{occ}(i,k)$ for
+$i\in\nset N$ and $k\in\nset3$, $\cn{var}(v)$ for $v\in V_L$, and $\cn{root}$.
+\item The set of variables of the lift consists of the symbols $\cn{var}(v)$, $\cn{occ}(i,k)$,
+$\cn{aux}(d)$, $\cn{copy}(d,u)$ and $\cn{link}(d,u)$ for $v\in V_L$, $i\in\nset N$, $k\in\nset3$,
+$d\in\AuxS L$ and $u\in V_S$.
+\item The set of rows of the lift consists of the symbols
+$\cn{cons}(i)$, $\cn{occ}(i,k)$, $\cn{var}(v)$, $\cn{root}$, $\cn{copyPow}(d,u)$, $\cn{auxPow}(d)$,
+$\cn{link}(d,u)$ and $\cn{copyRow}(d,\rho)$ for $i\in\nset N$, $k\in\nset3$, $v\in V_L$, $d\in\AuxS L$,
+$u\in V_S$ and $\rho\in R_S$. Their lists $\row^{\uparrow}(\varrho)$ of pairs of variables and elements of
+$\Zm m$, and their right-hand sides $\rhs^{\uparrow}(\varrho)\in\Zm m$, are
+\begin{align*}
+\row^{\uparrow}(\cn{cons}(i))&=\lst{(\cn{occ}(i,k),1):k\in\pos(c_i)},\\
+\row^{\uparrow}(\cn{occ}(i,k))&=\lst{(\cn{occ}(i,k),1),(\cn{var}(\cv(c_i,k)),-1),
+(\cn{aux}(\cn{occ}(i,k)),-1)},\\
+\row^{\uparrow}(\cn{var}(v))&=\lst{(\cn{var}(v),\bar r),(\cn{aux}(\cn{var}(v)),-1)},\\
+\row^{\uparrow}(\cn{root})&=\lst{(\cn{aux}(\cn{root}),1)},\\
+\row^{\uparrow}(\cn{copyPow}(d,u))&=\lst{(\cn{copy}(d,u),\bar p)},\\
+\row^{\uparrow}(\cn{auxPow}(d))&=\lst{(\cn{aux}(d),\bar p)},\\
+\row^{\uparrow}(\cn{link}(d,u))&=\lst{(\cn{copy}(d,u),1),(\cn{aux}(d),1),(\cn{link}(d,u),-1)},
+\end{align*}
+the right-hand side $\rhs^{\uparrow}(\cn{cons}(i))$ is the residue of the integer $\rhs(c_i)$,
+$\rhs^{\uparrow}(\cn{root})=\bar r$,
+$\rhs^{\uparrow}(\cn{occ}(i,k))=\rhs^{\uparrow}(\cn{var}(v))=\rhs^{\uparrow}(\cn{copyPow}(d,u))
+=\rhs^{\uparrow}(\cn{auxPow}(d))=\rhs^{\uparrow}(\cn{link}(d,u))=0$
+and $\rhs^{\uparrow}(\cn{copyRow}(d,\rho))=0$, where $\row^{\uparrow}(\cn{copyRow}(d,\rho))$ is the list
+$\lst{(\cn{copy}(d,u),\overline{\val a}):(u,a)\in\row_S(\rho)}$, followed by the pair
+$\bigl(\cn{aux}(d),-\overline{\val\rhs_S(\rho)}\bigr)$ if $\rhs_S(\rho)\ne0$.
+\item The \emph{lift} $\Lift mLS$ is the linear system $\cn{ofRaw}(\mathrm{Vars},\mathrm{Rows},\row^{\uparrow},
+\rhs^{\uparrow})$ over $\Zm m$ of \cref{def:normrow}, with the variables of (iii) and the rows of (iv).
+\end{enumerate}
+\end{definition}
+% Lean: consVar, consPositions, Aux, LiftVar, LiftRow, liftRow, liftRhs, liftSystem (B0064/Statements/Main.lean)
+
+\begin{definition}\label{def:reducelin}
+For $m\in\N$, a finite presentation $P$ and a word $w$ over $n_P$ letters, let $p=\minfac m$
+(\cref{def:linof}) and let $m/p$ be the integer quotient. The list of constraints $\RL mPw$ modulo $m$
+is defined by
+\[
+\RL mPw=\begin{cases}\LinOf m{\Lift m{\RL{m/p}Pw}{\PrS pPw}}&\text{if }m/p\ge2,\\[2pt]
+\LinOf m{\PrS mPw}&\text{otherwise.}\end{cases}
+\]
+The recursion is well founded: if $m/p\ge2$, then $m\ne0$ (as $0/2=0$) and $m\ne1$ (as $1/1=1$), so
+$p$ is prime and $m/p<m$.
+\end{definition}
+% Lean: reduceLin (B0064/Statements/Main.lean)
+
+\begin{corollary}\label{cor:reducelin-odd-prime}
+Let $p$ be a prime with $p\ne2$, let $P$ be a finite presentation and let $w$ be a word over $n_P$
+letters. Then $\RL pPw=\LinOf p{\Red{\minfac p}Pw}$, that is, $\RL pPw=\Lin pPw$.
+\end{corollary}
+% Lean: cor_reduceLin_odd_prime (P0011Moduli/Theorems.lean)
+
+\begin{proof}
+Since $p$ is prime, $\minfac p=p$ and $p/\minfac p=p/p=1<2$, so the second case of
+\cref{def:reducelin} applies: $\RL pPw=\LinOf p{\PrS pPw}$. Since $p\ne2$, $\PrS pPw=\Red pPw$ by
+\cref{def:primesys}, and $\Red pPw=\Red{\minfac p}Pw$. The last equality is the definition of
+$\Lin pPw$ in \cref{def:linof}.
+\end{proof}
+
+\subsection{Detection at prime moduli}
+
+\begin{definition}\label{def:detects}
+Let $q\in\N$ and $V$ a set, and let $\mathrm{Sol}$ assign to every group $H$ a set $\mathrm{Sol}_H$ of
+pairs $(X,j)$ with $X\colon V\to H$ and $j\in H$. We say that $\mathrm{Sol}$ \emph{detects $w$ at $q$},
+and write $\Det_q(P,w;\mathrm{Sol})$, if the following four conditions hold.
+\begin{enumerate}
+\item[(T)] If $\wrd w=1$ in $\Grp(P)$, then $j=1$ for every group $H$ and every
+$(X,j)\in\mathrm{Sol}_H$.
+\item[(F)] If $\wrd w$ does not survive in a finite quotient, then $j=1$ for every finite group $H$ and
+every $(X,j)\in\mathrm{Sol}_H$.
+\item[(A)] If $\wrd w\ne1$, then there are a nontrivial $\C$-algebra $A$ and a map $X\colon V\to A^\times$
+with $(X,\omU qA)\in\mathrm{Sol}_{A^\times}$.
+\item[(FA)] If $\wrd w$ survives in a finite quotient, then there are a nontrivial $\C$-algebra $A$ that is
+finite-dimensional over $\C$ and a map $X\colon V\to A^\times$ with $(X,\omU qA)\in\mathrm{Sol}_{A^\times}$.
+\end{enumerate}
+For a linear system $S$ over $\Zm q$, $\mathrm{Sol}(S)$ assigns to $H$ the set of solutions of $S$ in $H$
+(\cref{def:solution}); for a list of constraints $L$ modulo $q$, $\mathrm{Sol}(L)$ assigns to $H$ the set
+of solutions of $L$ in $H$ (\cref{def:listsol}).
+\end{definition}
+% Lean: Detects (B0064/Prime/Detection.lean)
+
+For a complex Hilbert space $\Hil$ the bounded operators form a $\C$-algebra $\Bop\Hil$, and
+$\omU q{\Bop\Hil}$ denotes its unit of \cref{def:scalar-unit}; let
+$\iota_\Hil\colon\UB\Hil\to\Bop\Hil^\times$ be the inclusion of the unitary operators into the units.
+
+\begin{lemma}\label{lem:algebra-opsol}
+Let $\Hil$ be a complex Hilbert space and $q\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $\iota_\Hil(\omU q\Hil)=\omU q{\Bop\Hil}$.
+\item Let $S$ be a linear system over $\Zm q$ and $X\colon V_S\to\UB\Hil$ such that $(X,\omU q\Hil)$ is
+a solution of $S$ in $\UB\Hil$. Then $(\iota_\Hil\circ X,\omU q{\Bop\Hil})$ is a solution of $S$ in
+$\Bop\Hil^\times$.
+\end{enumerate}
+\end{lemma}
+% Lean: toUnits_ωU, algebra_of_opSol (B0064/Prime/Detection.lean)
+
+\begin{proof}
+(a) Both units have the underlying operator $\xi\mapsto\omega_q\xi$, which is $\omega_q\cdot1_{\Bop\Hil}$
+(\cref{def:opsol,def:scalar-unit}).
+
+(b) By \cref{lem:universal}(c) applied to the homomorphism $\iota_\Hil$, the pair
+$(\iota_\Hil\circ X,\iota_\Hil(\omU q\Hil))$ is a solution, and (a) applies.
+\end{proof}
+
+\begin{proposition}\label{prop:detects-of-J}
+Let $q$ be a prime and $S$ a linear system over $\Zm q$ such that
+\begin{enumerate}[label=(h\arabic*)]
+\item $\wrd w=1$ implies $J_S=1$;
+\item if $J_S$ survives in a finite quotient, then $\wrd w$ survives in a finite quotient;
+\item $\wrd w\ne1$ implies $J_S\ne1$;
+\item if $\wrd w$ survives in a finite quotient, then $J_S$ survives in a finite quotient.
+\end{enumerate}
+Then $\Det_q(P,w;\mathrm{Sol}(S))$.
+\end{proposition}
+% Lean: detects_of_J (B0064/Prime/Detection.lean)
+
+\begin{proof}
+(T) Let $\wrd w=1$ and let $(X,j)$ be a solution of $S$ in a group $H$. With $\varphi_{X,j}$ of
+\cref{lem:universal}(a) and (h1), $j=\varphi_{X,j}(J_S)=\varphi_{X,j}(1)=1$.
+
+(F) Let $\wrd w$ not survive in a finite quotient and let $(X,j)$ be a solution of $S$ in a finite group
+$H$. If $j\ne1$, then $J_S$ survives in a finite quotient by \cref{lem:universal}(e), and $\wrd w$
+survives by (h2), a contradiction. So $j=1$.
+
+(A) Let $\wrd w\ne1$. By (h3), $J_S\ne1$, and by \cref{cor:J-opsol}(a) there are a nonzero complex
+Hilbert space $\Hil$ and $X$ with $(X,\omU q\Hil)$ a solution of $S$ in $\UB\Hil$. The $\C$-algebra
+$A=\Bop\Hil$ is nontrivial, since the identity operator of a nonzero space is not $0$, and
+\cref{lem:algebra-opsol}(b) gives the solution $(\iota_\Hil\circ X,\omU qA)$ in $A^\times$.
+
+(FA) Let $\wrd w$ survive in a finite quotient. By (h4) and \cref{cor:J-opsol}(b), the same holds with a
+finite-dimensional $\Hil$, and then $\Bop\Hil$ is finite-dimensional over $\C$.
+\end{proof}
+
+\begin{theorem}\label{thm:prime-detects}
+For every prime $p$, $\Det_p(P,w;\mathrm{Sol}(\PrS pPw))$.
+\end{theorem}
+% Lean: primeSystem_detects (B0064/Prime/Detection.lean)
+
+\begin{proof}
+If $p=2$, then $\PrS2Pw=\Bin Pw$, and the hypotheses (h1), (h2) of \cref{prop:detects-of-J} are
+\cref{cor:binary-soundness}, and (h3), (h4) are \cref{cor:binary-completeness}(b),(c). If $p\ne2$, then
+$p\ge3$ and $\PrS pPw=\Red pPw$, and (h1), (h2) are \cref{cor:soundness}, and (h3), (h4) are
+\cref{cor:completeness}(c),(d). In both cases \cref{prop:detects-of-J} applies at the prime $p$.
+\end{proof}
+
+\subsection{Spectral calculus in a \texorpdfstring{$\C$}{C}-algebra}
+
+Maps $\N\to\C$ and $\N\to B$, for a ring $B$, are multiplied and raised to powers pointwise:
+$(cc')(k)=c(k)c'(k)$, $c^N(k)=c(k)^N$, and $1$ is the constant map $k\mapsto1$.
+
+\begin{definition}\label{def:spectral}
+Let $A$ and $B$ be $\C$-algebras. Inverses in $\C$ are taken with the convention $0^{-1}=0$.
+\begin{enumerate}[label=(\roman*)]
+\item For $n\in\N$, $\xi\in\C$, $u\in A$ and $k\in\N$, the \emph{spectral idempotent} is
+\[
+e^{n,\xi}_k(u)=n^{-1}\sum_{i=0}^{n-1}(\xi^{-1})^{ki}\,u^i\in A.
+\]
+\item For $c\colon\N\to\C$, the \emph{spectral sum} is $s^{n,\xi}_u(c)=\sum_{k=0}^{n-1}c(k)\,e^{n,\xi}_k(u)$.
+\item For $m,r\in\N$, the \emph{spectral root} is $\rt_{m,r}(u)=s^{r,\omega_r}_u(k\mapsto\omega_m^k)$.
+\item Let $A\otimes_\C B$ be the tensor product of $A$ and $B$ over $\C$ with the $\C$-algebra structure
+given by $(a\otimes b)(a'\otimes b')=aa'\otimes bb'$, and $a\mapsto a\otimes1$ the homomorphism of
+$\C$-algebras $A\to A\otimes_\C B$. For $p\in\N$, $D\in A$ and $\beta\colon\N\to B$, the \emph{block
+element} is
+\[
+\blk_{p,D}(\beta)=\sum_{k=0}^{p-1}e^{p,\omega_p}_k(D)\otimes\beta(k)\in A\otimes_\C B.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: spectralIdempotent, spectralSum, spectralRoot (B0064/Spectral/Projection.lean), blockElement (B0064/Spectral/Block.lean)
+
+\begin{lemma}\label{lem:geom-sum}
+Let $n\in\N$ and $x\in\C$ with $x^n=1$. Then $\sum_{i=0}^{n-1}x^i=n$ if $x=1$, and
+$\sum_{i=0}^{n-1}x^i=0$ if $x\ne1$.
+\end{lemma}
+% Lean: geom_sum_of_pow_eq_one (B0064/Spectral/Projection.lean)
+
+\begin{proof}
+If $x=1$, every term is $1$. If $x\ne1$, the sum is $(x^n-1)/(x-1)=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:spectral-idempotents}
+Let $A$ be a $\C$-algebra, $n\in\N$, $\xi\in\C$, $u\in A$, and write $e_k=e^{n,\xi}_k(u)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $n>0$, $\xi$ is a primitive $n$-th root of unity and $u^n=1$, then $ue_k=\xi^ke_k$ and
+$u^ie_k=\xi^{ki}e_k$ for all $k,i\in\N$.
+\item If $n>0$, $\xi$ is a primitive $n$-th root of unity, $u^n=1$ and $k,l<n$, then $e_ke_l=e_k$ if
+$k=l$ and $e_ke_l=0$ if $k\ne l$.
+\item If $n>0$ and $\xi$ is a primitive $n$-th root of unity, then $\sum_{k=0}^{n-1}e_k=1$.
+\item If $a\in A$ and $a\cm u$, then $a\cm e_k$ for every $k\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: mul_spectralIdempotent, pow_mul_spectralIdempotent, spectralIdempotent_mul, sum_spectralIdempotent, commute_spectralIdempotent (B0064/Spectral/Projection.lean)
+
+\begin{proof}
+(a) Since $n>0$, $\xi\ne0$. Let $f(i)=(\xi^{-1})^{ki}u^i$. Then $f(n)=((\xi^n)^{-1})^ku^n=1=f(0)$, so
+$\sum_{i=0}^{n-1}f(i+1)=\sum_{i=0}^{n}f(i)-f(0)=\sum_{i=0}^{n}f(i)-f(n)=\sum_{i=0}^{n-1}f(i)$. For every
+$i$, $uf(i)=(\xi^{-1})^{ki}u^{i+1}=\xi^k(\xi^{-1})^{k(i+1)}u^{i+1}=\xi^kf(i+1)$, since
+$\xi^k(\xi^{-1})^k=1$. Hence $u\sum_{i<n}f(i)=\xi^k\sum_{i<n}f(i+1)=\xi^k\sum_{i<n}f(i)$, and
+multiplying by $n^{-1}$ gives $ue_k=\xi^ke_k$. The second claim follows by induction on $i$:
+$u^0e_k=e_k$, and $u^{i+1}e_k=u(\xi^{ki}e_k)=\xi^{ki}\xi^ke_k=\xi^{k(i+1)}e_k$.
+
+(b) Let $x=(\xi^{-1})^k\xi^l$. By (a) applied to $e_l$,
+\[
+e_ke_l=n^{-1}\sum_{i=0}^{n-1}(\xi^{-1})^{ki}u^ie_l=n^{-1}\sum_{i=0}^{n-1}(\xi^{-1})^{ki}\xi^{li}e_l
+=\Bigl(n^{-1}\sum_{i=0}^{n-1}x^i\Bigr)e_l.
+\]
+Here $x^n=((\xi^n)^{-1})^k(\xi^n)^l=1$, and $x=1$ if and only if $\xi^k=\xi^l$, which holds if and only
+if $k=l$, since $\xi$ is primitive and $k,l<n$. By \cref{lem:geom-sum}, the coefficient is
+$n^{-1}n=1$ if $k=l$ and $0$ otherwise.
+
+(c) Exchanging the sums,
+\[
+\sum_{k=0}^{n-1}e_k=n^{-1}\sum_{i=0}^{n-1}\Bigl(\sum_{k=0}^{n-1}\bigl((\xi^{-1})^i\bigr)^k\Bigr)u^i.
+\]
+The element $\xi^{-1}$ is a primitive $n$-th root of unity, so $((\xi^{-1})^i)^n=1$, and for $0<i<n$,
+$(\xi^{-1})^i\ne1$ since $n\nmid i$. By \cref{lem:geom-sum} the inner sum is $n$ for $i=0$ and $0$ for
+$0<i<n$. Hence the right side is $n^{-1}n\,u^0=1$.
+
+(d) $a$ commutes with every $u^i$, hence with their linear combinations.
+\end{proof}
+
+\begin{lemma}\label{lem:spectral-sums}
+Let $A$ be a $\C$-algebra, $n\in\N$, $\xi\in\C$, $u\in A$, and write $s(c)=s^{n,\xi}_u(c)$ for
+$c\colon\N\to\C$.
+\begin{enumerate}[label=(\alph*)]
+\item If $n>0$, $\xi$ is a primitive $n$-th root of unity and $u^n=1$, then $s(c)s(c')=s(cc')$ for all
+$c,c'\colon\N\to\C$.
+\item Under the hypotheses of (a), $s(c)^N=s(c^N)$ for every $c$ and every $N\in\N$.
+\item Under the hypotheses of (a), $s(k\mapsto\xi^{kN})=u^N$ for every $N\in\N$.
+\item If $a\in A$ and $a\cm u$, then $a\cm s(c)$ for every $c$.
+\end{enumerate}
+\end{lemma}
+% Lean: spectralSum_mul, spectralSum_pow, spectralSum_pow_eq, commute_spectralSum (B0064/Spectral/Projection.lean)
+
+\begin{proof}
+Write $e_k=e^{n,\xi}_k(u)$.
+
+(a) $s(c)s(c')=\sum_{k<n}\sum_{l<n}c(k)c'(l)e_ke_l=\sum_{k<n}c(k)c'(k)e_k=s(cc')$ by
+\cref{lem:spectral-idempotents}(b).
+
+(b) Induction on $N$. For $N=0$, $s(1)=\sum_{k<n}e_k=1$ by \cref{lem:spectral-idempotents}(c). The
+step is (a): $s(c)^{N+1}=s(c^N)s(c)=s(c^Nc)=s(c^{N+1})$.
+
+(c) By \cref{lem:spectral-idempotents}(a),(c),
+$s(k\mapsto\xi^k)=\sum_{k<n}\xi^ke_k=\sum_{k<n}ue_k=u\sum_{k<n}e_k=u$. By (b),
+$s(k\mapsto\xi^{kN})=s\bigl((k\mapsto\xi^k)^N\bigr)=s(k\mapsto\xi^k)^N=u^N$.
+
+(d) By \cref{lem:spectral-idempotents}(d), $a$ commutes with every $e_k$.
+\end{proof}
+
+\begin{lemma}\label{lem:spectral-roots}
+Let $A$ be a $\C$-algebra, $m,p,r\in\N$ and $u\in A$.
+\begin{enumerate}[label=(\alph*)]
+\item If $m=pr$, $p>0$ and $r>0$, then $\omega_m^p=\omega_r$.
+\item If $m=pr$, $p>0$, $r>0$ and $u^r=1$, then $\rt_{m,r}(u)^p=u$ and $\rt_{m,r}(u)^m=1$.
+\item If $a\in A$ and $a\cm u$, then $a\cm\rt_{m,r}(u)$.
+\item If $u'\in A$ and $u\cm u'$, then $\rt_{m,r}(u)\cm\rt_{m,r}(u')$.
+\end{enumerate}
+\end{lemma}
+% Lean: ω_pow_of_eq_mul, spectralRoot_pow, spectralRoot_pow_self, commute_spectralRoot, commute_spectralRoot_spectralRoot (B0064/Spectral/Projection.lean)
+
+\begin{proof}
+(a) We have $m>0$, $r\mid m$ and $m/r=p$, so \cref{lem:roots}(e) gives $\omega_m^p=\omega_m^{m/r}=\omega_r$.
+
+(b) The root of unity $\omega_r$ is primitive by \cref{lem:roots}(a). By \cref{lem:spectral-sums}(b),
+$\rt_{m,r}(u)^p=s^{r,\omega_r}_u(k\mapsto\omega_m^{kp})$, and $\omega_m^{kp}=(\omega_m^p)^k=\omega_r^{k\cdot1}$
+by (a); so \cref{lem:spectral-sums}(c) with $N=1$ gives $\rt_{m,r}(u)^p=u$. Then
+$\rt_{m,r}(u)^m=(\rt_{m,r}(u)^p)^r=u^r=1$.
+
+(c) \Cref{lem:spectral-sums}(d).
+
+(d) By (c), $u'\cm\rt_{m,r}(u)$, and by (c) again, applied to $a=\rt_{m,r}(u)$ and $u'$,
+$\rt_{m,r}(u)\cm\rt_{m,r}(u')$.
+\end{proof}
+
+\begin{lemma}\label{lem:tensor-nontrivial}
+If $A$ and $B$ are nontrivial $\C$-algebras, then $A\otimes_\C B$ is nontrivial.
+\end{lemma}
+% Lean: nontrivial_tensorProduct (B0064/Spectral/Block.lean)
+
+\begin{proof}
+The map $c\mapsto c\cdot1_B$ from the field $\C$ to the nontrivial ring $B$ is an injective
+$\C$-linear map, and since $\C$ is a field, tensoring it with $A$ over $\C$ gives an injective map
+$A=A\otimes_\C\C\to A\otimes_\C B$, which is $a\mapsto a\otimes1$. Since $A$ is nontrivial,
+$0\otimes1\ne1\otimes1$, so $0\ne1$ in $A\otimes_\C B$.
+\end{proof}
+
+\begin{lemma}\label{lem:blocks}
+Let $A$ and $B$ be $\C$-algebras, $p\in\N$, $D\in A$ and $\beta,\beta'\colon\N\to B$, and write
+$\blk=\blk_{p,D}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\beta(k)=\beta'(k)$ for every $k<p$, then $\blk(\beta)=\blk(\beta')$.
+\item If $p>0$ and $D^p=1$, then $\blk(\beta)\blk(\beta')=\blk(\beta\beta')$.
+\item If $p>0$, then $\blk(1)=1$.
+\item If $p>0$ and $D^p=1$, then $\beta\mapsto\blk(\beta)$ is a monoid homomorphism from the maps
+$\N\to B$ with the pointwise product to $A\otimes_\C B$, and $\blk(\beta)^N=\blk(\beta^N)$ for every
+$N\in\N$.
+\item For every $c\colon\N\to\C$, $\blk(k\mapsto c(k)\cdot1_B)=s^{p,\omega_p}_D(c)\otimes1$.
+\item If $a\in A$ and $a\cm D$, then $(a\otimes1)\cm\blk(\beta)$.
+\item If $p>0$, $D^p=1$ and $\beta(k)\cm\beta'(k)$ for every $k<p$, then $\blk(\beta)\cm\blk(\beta')$.
+\end{enumerate}
+\end{lemma}
+% Lean: blockElement_congr, blockElement_mul, blockElement_one, blockHom, blockHom_apply, blockElement_pow, blockElement_algebraMap, commute_includeLeft_blockElement, commute_blockElement (B0064/Spectral/Block.lean)
+
+\begin{proof}
+Write $e_k=e^{p,\omega_p}_k(D)$; for $p>0$, $\omega_p$ is a primitive $p$-th root of unity by
+\cref{lem:roots}(a).
+
+(a) The terms of the two sums agree.
+
+(b) $\blk(\beta)\blk(\beta')=\sum_{k<p}\sum_{l<p}e_ke_l\otimes\beta(k)\beta'(l)
+=\sum_{k<p}e_k\otimes\beta(k)\beta'(k)=\blk(\beta\beta')$ by \cref{lem:spectral-idempotents}(b).
+
+(c) $\blk(1)=\sum_{k<p}e_k\otimes1=\bigl(\sum_{k<p}e_k\bigr)\otimes1=1\otimes1=1$ by
+\cref{lem:spectral-idempotents}(c).
+
+(d) By (b) and (c) the map preserves products and $1$; powers are preserved by monoid homomorphisms.
+
+(e) $e_k\otimes c(k)\cdot1_B=c(k)e_k\otimes1$ for every $k$; summing over $k<p$ gives
+$s^{p,\omega_p}_D(c)\otimes1$.
+
+(f) By \cref{lem:spectral-idempotents}(d), $a\cm e_k$, so
+$(a\otimes1)(e_k\otimes\beta(k))=ae_k\otimes\beta(k)=e_ka\otimes\beta(k)=(e_k\otimes\beta(k))(a\otimes1)$
+for every $k$; summing gives the claim.
+
+(g) By (b), $\blk(\beta)\blk(\beta')=\blk(\beta\beta')$ and $\blk(\beta')\blk(\beta)=\blk(\beta'\beta)$, and
+these agree by (a), since $\beta(k)\beta'(k)=\beta'(k)\beta(k)$ for $k<p$.
+\end{proof}
+
+\subsection{Soundness of the lift}
+
+Throughout this subsection and the next, $r,p,m\in\N$, $L$ is a list of constraints modulo $r$ with
+$\cn{cons}_L=\lst{c_0,\dots,c_{N-1}}$, $S$ is a linear system over $\Zm p$, and the notation of
+\cref{def:lift} is used.
+
+\begin{lemma}\label{lem:lift-rows}
+\begin{enumerate}[label=(\alph*)]
+\item For every set $V$, every $k'\in\N$ and every constraint $c$ over $V$ modulo $k'$, the list $\pos(c)$ has no repeated entries.
+\item If $p\ge2$, $r\ge2$ and $m=pr$, then for every row $\varrho$ of the lift the first components of
+$\row^{\uparrow}(\varrho)$ are pairwise distinct and its second components are nonzero in $\Zm m$.
+\item If $p\ge2$, $r\ge2$ and $m=pr$, then $\row_{\Lift mLS}(\varrho)=\row^{\uparrow}(\varrho)$ for every row
+$\varrho$.
+\item If $r\ge2$ and $r<m$, then $\val\rhs^{\uparrow}(\cn{cons}(i))=\rhs(c_i)$ for every $i\in\nset N$.
+\end{enumerate}
+\end{lemma}
+% Lean: consPositions_nodup, liftRow_normal, liftSystem_row, liftRhs_cons_val (B0064/Lift/Construction.lean)
+
+\begin{proof}
+(a) $\lst0$ and $\lst{0,1,2}$ have no repeated entries.
+
+(b) Since $p,r\ge2$ and $m=pr$, we have $p<m$ and $r<m$. By \cref{lem:residues}(a),(b), the elements
+$1$, $-1$, $\bar p$ and $\bar r$ of $\Zm m$ are nonzero. For $\cn{cons}(i)$ the first components
+$\cn{occ}(i,k)$, $k\in\pos(c_i)$, are distinct by (a), and the coefficients are $1$. For the rows
+$\cn{occ}(i,k)$, $\cn{var}(v)$, $\cn{root}$, $\cn{copyPow}(d,u)$, $\cn{auxPow}(d)$ and $\cn{link}(d,u)$
+the first components have distinct constructors, and the coefficients are among $1$, $-1$, $\bar p$,
+$\bar r$. For $\cn{copyRow}(d,\rho)$, the variables $\cn{copy}(d,u)$ for the first components $u$ of
+$\row_S(\rho)$ are distinct, since these $u$ are distinct (\cref{def:linsys}), and $\cn{aux}(d)$ has
+another constructor. For $(u,a)\in\row_S(\rho)$ we have $a\ne0$, so $0<\val a<p<m$, and
+$\overline{\val a}\ne0$ by \cref{lem:residues}(a). If $\rhs_S(\rho)\ne0$, then
+$0<\val\rhs_S(\rho)<p<m$, and $-\overline{\val\rhs_S(\rho)}\ne0$ likewise.
+
+(c) By (b) and \cref{lem:normal-rows}(c).
+
+(d) If $c_i=\czero x$, then $\rhs(c_i)=0$ and $\rhs^{\uparrow}(\cn{cons}(i))=0$. If $c_i=\ctri xyz{c'}$, then
+$\rhs(c_i)=\val c'<r<m$, so the residue of $\rhs(c_i)$ in $\Zm m$ has $\val$ equal to $\rhs(c_i)$.
+\end{proof}
+
+\begin{lemma}\label{lem:lift-sol}
+Let $p\ge2$, $r\ge2$, $m=pr$, $H$ a group and $(X,J')$ a solution of $\Lift mLS$ in $H$. For every row
+$\varrho$ of the lift, $X(x)\cm X(y)$ for all entries $(x,a)$, $(y,b)$ of $\row^{\uparrow}(\varrho)$, and
+$\prod_{(x,a)\in\row^{\uparrow}(\varrho)}X(x)^{\val a}=J'^{\val\rhs^{\uparrow}(\varrho)}$.
+\end{lemma}
+% Lean: lift_comm, lift_prod (B0064/Lift/Soundness.lean)
+
+\begin{proof}
+These are conditions (iii) and (iv) of \cref{def:solution}, since $\row_{\Lift mLS}(\varrho)=\row^{\uparrow}(\varrho)$
+by \cref{lem:lift-rows}(c) and the right-hand side of $\varrho$ is $\rhs^{\uparrow}(\varrho)$.
+\end{proof}
+
+\begin{proposition}\label{prop:lift-copies}
+Let $p\ge2$, $r\ge2$, $m=pr$, $H$ a group and $(X,J')$ a solution of $\Lift mLS$ in $H$. Then for every
+$d\in\AuxS L$ the pair $\bigl(u\mapsto X(\cn{copy}(d,u)),X(\cn{aux}(d))\bigr)$ is a solution of $S$ in $H$.
+\end{proposition}
+% Lean: liftSystem_copy_isSol (B0064/Lift/Soundness.lean)
+
+\begin{proof}
+Write $D=X(\cn{aux}(d))$. Since $p<m$, $\val\bar p=p$, and $\val1=1$ by \cref{lem:residues}(b). We
+check the conditions of \cref{def:solution}, using \cref{lem:lift-sol}.
+
+(i) The row $\cn{auxPow}(d)$ gives $D^p=J'^{\val0}=1$, and the row $\cn{copyPow}(d,u)$ gives
+$X(\cn{copy}(d,u))^p=1$.
+
+(ii) $\cn{copy}(d,u)$ and $\cn{aux}(d)$ are first components of $\row^{\uparrow}(\cn{link}(d,u))$, so
+$X(\cn{copy}(d,u))\cm D$.
+
+(iii) If $u,u'$ are first components of pairs of $\row_S(\rho)$, then $\cn{copy}(d,u)$ and
+$\cn{copy}(d,u')$ are first components of $\row^{\uparrow}(\cn{copyRow}(d,\rho))$, so their values commute.
+
+(iv) For $(u,a)\in\row_S(\rho)$, $\val\overline{\val a}=\val a$, since $\val a<p<m$. The row
+$\cn{copyRow}(d,\rho)$ has right-hand side $0$. Let $b=\rhs_S(\rho)$ and
+$\pi=\prod_{(u,a)\in\row_S(\rho)}X(\cn{copy}(d,u))^{\val a}$. If $b=0$, the row gives $\pi=1=D^{\val b}$.
+If $b\ne0$, then $0<\val b<m$, so $\val(-\overline{\val b})=m-\val b$ by \cref{lem:residues}(a), and the
+row gives $\pi D^{m-\val b}=1$. Since $p\mid m$ and $D^p=1$, $D^m=1$, so $D^{m-\val b}=(D^{\val b})^{-1}$
+and $\pi=D^{\val b}$.
+\end{proof}
+
+\begin{proposition}\label{prop:lift-sound}
+Let $p\ge2$, $r\ge2$, $m=pr$, $H$ a group and $(X,J')$ a solution of $\Lift mLS$ in $H$ such that
+$X(\cn{aux}(d))=1$ for every $d\in\AuxS L$. Then $\bigl(v\mapsto X(\cn{var}(v)),J'\bigr)$ is a solution of
+the list $L$ in $H$.
+\end{proposition}
+% Lean: liftSystem_sound (B0064/Lift/Soundness.lean)
+
+\begin{proof}
+Since $r<m$, $\val\bar r=r$; and $\val1=1$, $\val(-1)=m-1$ by \cref{lem:residues}(b),(c). We use
+\cref{lem:lift-sol} and the hypothesis on the error terms.
+
+First, for all $i,k$, $X(\cn{occ}(i,k))=X(\cn{var}(\cv(c_i,k)))$: the row $\cn{occ}(i,k)$ gives
+$X(\cn{occ}(i,k))\,X(\cn{var}(\cv(c_i,k)))^{m-1}=1$, and $X(\cn{var}(\cv(c_i,k)))^m=1$ by condition (i)
+of \cref{def:solution}, so \cref{lem:residues}(d) applies.
+
+(i) The row $\cn{var}(v)$ gives $X(\cn{var}(v))^r=1$.
+
+(ii) The row $\cn{root}$ gives $1=X(\cn{aux}(\cn{root}))=J'^{\val\bar r}=J'^r$.
+
+(iii) $X(\cn{var}(v))\cm J'$ by condition (ii) of \cref{def:solution}.
+
+(iv) Let $c_i$ be a constraint of $L$. The row $\cn{cons}(i)$ gives
+$\prod_{k\in\pos(c_i)}X(\cn{occ}(i,k))=J'^{\rhs(c_i)}$ by \cref{lem:lift-rows}(d), and the values
+$X(\cn{occ}(i,k))$, $k\in\pos(c_i)$, pairwise commute. If $c_i=\czero x$, this gives
+$X(\cn{var}(x))=X(\cn{occ}(i,0))=J'^0=1$. If $c_i=\ctri xyz{c'}$, substituting
+$X(\cn{occ}(i,0))=X(\cn{var}(x))$, $X(\cn{occ}(i,1))=X(\cn{var}(y))$ and $X(\cn{occ}(i,2))=X(\cn{var}(z))$
+gives the three commutations and $X(\cn{var}(x))X(\cn{var}(y))X(\cn{var}(z))=J'^{\val c'}$.
+\end{proof}
+
+\subsection{Completeness of the lift}
+
+\begin{definition}\label{def:lift-values}
+Let $A$ be a $\C$-algebra and $x\colon V_L\to A^\times$; we write $x(v)$ also for the underlying element
+of $A$, and $\rt=\rt_{m,r}$.
+\begin{enumerate}[label=(\roman*)]
+\item For $u_a,u_b\in A$ and $n\in\N$ let $\Upsilon(u_a,u_b,n)\in A^3$, indexed by $\nset3$, be
+\[
+\Upsilon(u_a,u_b,n)=\bigl(\rt(u_a),\ \rt(u_b),\ (\omega_m^n\cdot1_A)\,(\rt(u_a)\rt(u_b))^{m-1}\bigr).
+\]
+\item For $v\in V_L$ let $R_v=\rt(x(v))$.
+\item For a constraint $c$ over $V_L$ modulo $r$ and $k\in\nset3$ let $Y_{c,k}=1$ if $c=\czero a$, and
+$Y_{c,k}=\Upsilon(x(a),x(b),\val c')_k$ if $c=\ctri abe{c'}$.
+\item For $d\in\AuxS L$ let
+\[
+D_{\cn{occ}(i,k)}=Y_{c_i,k}\,R_{\cv(c_i,k)}^{m-1},\qquad D_{\cn{var}(v)}=R_v^r,\qquad
+D_{\cn{root}}=\omega_m^r\cdot1_A.
+\]
+\item Let $B$ be a $\C$-algebra and $y\colon V_S\to B^\times$, with $y(u)$ also the underlying element of
+$B$. For $d\in\AuxS L$ and $u\in V_S$ let $C_{d,u}=\blk_{p,D_d}(k\mapsto y(u)^k)$, and let $\Psi$ be the map
+from the variables of the lift to $A\otimes_\C B$ given by
+\begin{gather*}
+\Psi(\cn{var}(v))=R_v\otimes1,\qquad \Psi(\cn{occ}(i,k))=Y_{c_i,k}\otimes1,\qquad
+\Psi(\cn{aux}(d))=D_d\otimes1,\\
+\Psi(\cn{copy}(d,u))=C_{d,u},\qquad \Psi(\cn{link}(d,u))=C_{d,u}\,(D_d\otimes1).
+\end{gather*}
+\end{enumerate}
+\end{definition}
+% Lean: triValues, rootValue, occValue, auxValue, liftValue (B0064/Lift/Completeness.lean)
+
+\begin{lemma}\label{lem:tri-values}
+Let $p>0$, $r>0$, $m=pr$, $A$ a $\C$-algebra and $u_a,u_b,u_e\in A$ with $u_a^r=u_b^r=u_e^r=1$,
+$u_a\cm u_b$, $u_b\cm u_e$, $u_a\cm u_e$, and let $n\in\N$ with $u_au_bu_e=\omega_r^n\cdot1_A$. Let
+$\Upsilon=\Upsilon(u_a,u_b,n)$ and $U=(\rt_{m,r}(u_a),\rt_{m,r}(u_b),\rt_{m,r}(u_e))$, indexed by $\nset3$. Then
+\begin{enumerate}[label=(\arabic*)]
+\item $\Upsilon_k\cm \Upsilon_{k'}$ for all $k,k'\in\nset3$;
+\item $\Upsilon_k\cm U_k$ for every $k$;
+\item $\Upsilon_k^m=1$ for every $k$;
+\item $(\Upsilon_kU_k^{m-1})^p=1$ for every $k$;
+\item $\Upsilon_0\Upsilon_1\Upsilon_2=\omega_m^n\cdot1_A$.
+\end{enumerate}
+\end{lemma}
+% Lean: tri_values (B0064/Lift/Completeness.lean)
+
+\begin{proof}
+Write $R_a,R_b,R_e$ for the entries of $U$ and $s=\omega_m^n\cdot1_A$, which commutes with every element of
+$A$. By \cref{lem:spectral-roots}(d), $R_a,R_b,R_e$ pairwise commute; by \cref{lem:spectral-roots}(b),
+$R_\bullet^m=1$ and $R_\bullet^p=u_\bullet$ for $\bullet\in\{a,b,e\}$. Further $m\ge1$, $\omega_r^m=1$
+since $r\mid m$, $\omega_m^m=1$, $(R_aR_b)^m=R_a^mR_b^m=1$ and $s^m=(\omega_m^m)^n\cdot1_A=1$. The
+element $\Upsilon_2=s(R_aR_b)^{m-1}$ commutes with $R_a$, $R_b$ and $R_e$.
+
+(1) $\Upsilon_0=R_a$, $\Upsilon_1=R_b$ and $\Upsilon_2$ pairwise commute by the above.
+
+(2) $\Upsilon_0=U_0$, $\Upsilon_1=U_1$, and $\Upsilon_2\cm R_e=U_2$.
+
+(3) $\Upsilon_0^m=R_a^m=1$, $\Upsilon_1^m=1$, and $\Upsilon_2^m=s^m((R_aR_b)^m)^{m-1}=1$.
+
+(4) For $k=0,1$, $(\Upsilon_kU_k^{m-1})^p=(U_k^m)^p=1$. For $k=2$, since all factors commute,
+\[
+\bigl(s(R_aR_b)^{m-1}R_e^{m-1}\bigr)^p=s^p\,(u_au_b)^{m-1}\,u_e^{m-1}
+=(\omega_r^n\cdot1_A)\,(\omega_r^n\cdot1_A)^{m-1}=\omega_r^{nm}\cdot1_A=1,
+\]
+using $s^p=(\omega_m^p)^n\cdot1_A=\omega_r^n\cdot1_A$ by \cref{lem:spectral-roots}(a),
+$(u_au_b)^{m-1}u_e^{m-1}=(u_au_bu_e)^{m-1}$ and $\omega_r^m=1$.
+
+(5) $R_aR_b\cdot s(R_aR_b)^{m-1}=s(R_aR_b)^m=s$.
+\end{proof}
+
+\begin{lemma}\label{lem:lift-values-pow}
+Let $p>0$, $r>0$, $m=pr$, $A$ a $\C$-algebra and $x\colon V_L\to A^\times$ such that $(x,\omU rA)$ is a
+solution of the list $L$ in $A^\times$, and use the notation of \cref{def:lift-values}.
+\begin{enumerate}[label=(\alph*)]
+\item For every $v\in V_L$, $R_v^m=1$ and $R_v^p=x(v)$.
+\item For every constraint $c$ of $\cn{cons}_L$, with $Y_k=Y_{c,k}$ and $V_k=R_{\cv(c,k)}$: for all
+$k,k'\in\nset3$, $Y_k\cm Y_{k'}$, $Y_k\cm V_k$, $Y_k^m=1$ and $(Y_kV_k^{m-1})^p=1$; and if
+$c=\ctri abe{c'}$, then $Y_0Y_1Y_2=\omega_m^{\val c'}\cdot1_A$.
+\item $D_d^p=1$ for every $d\in\AuxS L$.
+\end{enumerate}
+\end{lemma}
+% Lean: rootValue_pow, cons_values, auxValue_pow (B0064/Lift/Completeness.lean)
+
+\begin{proof}
+For every $v$, $x(v)^r=1$ in $A$, since $x(v)^r=1$ in $A^\times$.
+
+(a) \Cref{lem:spectral-roots}(b).
+
+(b) If $c=\czero a$, the constraint gives $x(a)=1$, and $Y_k=1$, so the commutations and $Y_k^m=1$
+are clear, and $(V_k^{m-1})^p=(R_a^p)^{m-1}=x(a)^{m-1}=1$ by (a), as $\cv(c,k)=a$. If
+$c=\ctri abe{c'}$, the constraint gives that $x(a),x(b),x(e)$ pairwise commute and, by
+\cref{def:scalar-unit}, $x(a)x(b)x(e)=\omega_r^{\val c'}\cdot1_A$. Since $V_k$ is the $k$-th entry of
+$(\rt(x(a)),\rt(x(b)),\rt(x(e)))$, \cref{lem:tri-values} with $n=\val c'$ gives all claims.
+
+(c) For $d=\cn{occ}(i,k)$ this is (b) for $c_i$. For $d=\cn{var}(v)$,
+$(R_v^r)^p=R_v^{pr}=R_v^m=1$ by (a). For $d=\cn{root}$,
+$(\omega_m^r\cdot1_A)^p=\omega_m^m\cdot1_A=1$ by \cref{lem:roots}(a).
+\end{proof}
+
+\begin{lemma}\label{lem:lift-copies-pow}
+Let $p\ge2$, $r\ge2$, $m=pr$, $A$ and $B$ $\C$-algebras, $x\colon V_L\to A^\times$ such that $(x,\omU rA)$
+is a solution of the list $L$ in $A^\times$, and $y\colon V_S\to B^\times$ such that $(y,\omU pB)$ is a
+solution of $S$ in $B^\times$; use the notation of \cref{def:lift-values}.
+\begin{enumerate}[label=(\alph*)]
+\item For all $d\in\AuxS L$, $u\in V_S$ and $t\in\N$ with $p\mid t$, $C_{d,u}^t=1$.
+\item $\Psi(z)^m=1$ for every variable $z$ of the lift.
+\item For all $d\in\AuxS L$ and $\rho\in R_S$,
+\[
+\prod_{(u,a)\in\row_S(\rho)}\blk_{p,D_d}\bigl((k\mapsto y(u)^k)^{\val a}\bigr)
+=D_d^{\val\rhs_S(\rho)}\otimes1.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: copy_pow_eq_one, liftValue_pow, copyRow_prod (B0064/Lift/Completeness.lean)
+
+\begin{proof}
+By \cref{lem:lift-values-pow}(c), $D_d^p=1$ for every $d$, and hence $D_d^m=1$, as $p\mid m$.
+
+(a) Since $y(u)^p=1$ and $p\mid t$, $y(u)^t=1$. By \cref{lem:blocks}(d),
+$C_{d,u}^t=\blk_{p,D_d}\bigl((k\mapsto y(u)^k)^t\bigr)$, and $(y(u)^k)^t=(y(u)^t)^k=1$ for every $k$, so
+by \cref{lem:blocks}(a),(c) this is $\blk_{p,D_d}(1)=1$.
+
+(b) The map $a\mapsto a\otimes1$ is a ring homomorphism. $(R_v\otimes1)^m=R_v^m\otimes1=1$ by
+\cref{lem:lift-values-pow}(a); $(Y_{c_i,k}\otimes1)^m=1$ by \cref{lem:lift-values-pow}(b);
+$(D_d\otimes1)^m=D_d^m\otimes1=1$; $C_{d,u}^m=1$ by (a) with $t=m$; and since $C_{d,u}\cm D_d\otimes1$
+by \cref{lem:blocks}(f), $(C_{d,u}(D_d\otimes1))^m=C_{d,u}^m(D_d\otimes1)^m=1$.
+
+(c) Let $b=\rhs_S(\rho)$. The elements $y(u)^{\val a}$, $(u,a)\in\row_S(\rho)$, pairwise commute, by
+condition (iii) of \cref{def:solution}, and their product is $\omega_p^{\val b}\cdot1_B$, by condition
+(iv) and \cref{def:scalar-unit}. Hence the pointwise product of the maps $(k\mapsto y(u)^k)^{\val a}$
+over $\row_S(\rho)$ is, at $k$, $\prod_{(u,a)}(y(u)^{\val a})^k=\bigl(\prod_{(u,a)}y(u)^{\val a}\bigr)^k
+=\omega_p^{k\val b}\cdot1_B$, the elements commuting. By \cref{lem:blocks}(d), the left side of the
+claim is $\blk_{p,D_d}$ of this product, and by \cref{lem:blocks}(e) it is
+$s^{p,\omega_p}_{D_d}(k\mapsto\omega_p^{k\val b})\otimes1$. Since $\omega_p$ is a primitive $p$-th root of
+unity (\cref{lem:roots}(a)) and $D_d^p=1$, \cref{lem:spectral-sums}(c) gives
+$s^{p,\omega_p}_{D_d}(k\mapsto\omega_p^{k\val b})=D_d^{\val b}$.
+\end{proof}
+
+\begin{lemma}\label{lem:lift-value-rows}
+Under the hypotheses of \cref{lem:lift-copies-pow}, for every row $\varrho$ of the lift,
+$\Psi(z)\cm\Psi(z')$ for all entries $(z,a)$, $(z',b)$ of $\row^{\uparrow}(\varrho)$, and
+\[
+\prod_{(z,a)\in\row^{\uparrow}(\varrho)}\Psi(z)^{\val a}=(\omega_m\cdot1_{A\otimes_\C B})^{\val\rhs^{\uparrow}(\varrho)}.
+\]
+\end{lemma}
+% Lean: liftValue_rows (B0064/Lift/Completeness.lean)
+
+\begin{proof}
+We have $p<m$, $r<m$, $m\ge1$ and $p\mid m$, so $\val1=1$ and $\val(-1)=m-1$
+(\cref{lem:residues}(b),(c)), $\val\bar r=r$, $\val\bar p=p$, and $D_d^m=1$ for every $d$. The map $a\mapsto a\otimes1$ is
+a homomorphism of $\C$-algebras, so it preserves commuting pairs, products and powers, and sends
+$c\cdot1_A$ to $c\cdot1_{A\otimes_\C B}$. For lists of length at most three, pairwise commutation follows
+from the commutation of each entry with the later ones (\cref{lem:involutions}(a)). We go through the
+rows.
+
+$\cn{cons}(i)$: by \cref{lem:lift-rows}(d), $\val\rhs^{\uparrow}(\cn{cons}(i))=\rhs(c_i)$. The values are
+$Y_{c_i,k}\otimes1$, $k\in\pos(c_i)$, which pairwise commute by \cref{lem:lift-values-pow}(b). If
+$c_i=\czero a$, the product is $1\otimes1=1=(\omega_m\cdot1)^0$. If $c_i=\ctri abe{c'}$, the product is
+$Y_0Y_1Y_2\otimes1=(\omega_m^{\val c'}\cdot1_A)\otimes1=(\omega_m\cdot1)^{\val c'}$ by
+\cref{lem:lift-values-pow}(b).
+
+$\cn{occ}(i,k)$: with $Y=Y_{c_i,k}$ and $V=R_{\cv(c_i,k)}$, the values are $Y\otimes1$, $V\otimes1$ and
+$YV^{m-1}\otimes1$, which pairwise commute since $Y\cm V$ (\cref{lem:lift-values-pow}(b)). Since
+$(YV^{m-1})^p=1$ and $p\mid m$, $(YV^{m-1})^m=1$, and the product
+$Y\bigl(V^{m-1}(YV^{m-1})^{m-1}\bigr)\otimes1$ is $1$ by \cref{lem:pow-pred-mul}; the right-hand side
+is $0$.
+
+$\cn{var}(v)$: the values $R_v\otimes1$ and $R_v^r\otimes1$ commute, and the product is
+$R_v^r(R_v^r)^{m-1}\otimes1=(R_v^m)^r\otimes1=1$.
+
+$\cn{root}$: the product is $D_{\cn{root}}\otimes1=(\omega_m^r\cdot1_A)\otimes1=(\omega_m\cdot1)^r$, and
+$\val\bar r=r$.
+
+$\cn{copyPow}(d,u)$: the product is $C_{d,u}^p=1$ by \cref{lem:lift-copies-pow}(a).
+
+$\cn{auxPow}(d)$: the product is $D_d^p\otimes1=1$ by \cref{lem:lift-values-pow}(c).
+
+$\cn{link}(d,u)$: the values $C_{d,u}$, $D_d\otimes1$ and $C_{d,u}(D_d\otimes1)$ pairwise commute, since
+$C_{d,u}\cm D_d\otimes1$ by \cref{lem:blocks}(f); the product is
+$C_{d,u}(D_d\otimes1)(C_{d,u}(D_d\otimes1))^{m-1}=(C_{d,u}(D_d\otimes1))^m=C_{d,u}^m(D_d^m\otimes1)=1$ by
+\cref{lem:lift-copies-pow}(a).
+
+$\cn{copyRow}(d,\rho)$: every first component is $\cn{copy}(d,u)$ with $u$ a first component of
+$\row_S(\rho)$, or $\cn{aux}(d)$. For two first components $u,u'$ of $\row_S(\rho)$,
+$y(u)\cm y(u')$, so $y(u)^k\cm y(u')^k$ for every $k$, and $C_{d,u}\cm C_{d,u'}$ by \cref{lem:blocks}(g),
+since $D_d^p=1$; and $C_{d,u}\cm D_d\otimes1$ by \cref{lem:blocks}(f). For $(u,a)\in\row_S(\rho)$,
+$\val\overline{\val a}=\val a$ since $\val a<p<m$, and
+$C_{d,u}^{\val a}=\blk_{p,D_d}\bigl((k\mapsto y(u)^k)^{\val a}\bigr)$ by \cref{lem:blocks}(d). So the product
+of the entries $(\cn{copy}(d,u),\overline{\val a})$ is $D_d^{\val b}\otimes1$ with $b=\rhs_S(\rho)$, by
+\cref{lem:lift-copies-pow}(c). The right-hand side is $0$. If $b=0$, the list has no further entry and
+$D_d^0\otimes1=1$. If $b\ne0$, then $0<\val b<m$, $\val(-\overline{\val b})=m-\val b$ by
+\cref{lem:residues}(a), and the product is
+$(D_d^{\val b}\otimes1)(D_d\otimes1)^{m-\val b}=D_d^m\otimes1=1$.
+\end{proof}
+
+\begin{theorem}\label{thm:lift-complete}
+Let $p\ge2$, $r\ge2$, $m=pr$, $A$ and $B$ $\C$-algebras, $x\colon V_L\to A^\times$ such that
+$(x,\omU rA)$ is a solution of the list $L$ in $A^\times$, and $y\colon V_S\to B^\times$ such that
+$(y,\omU pB)$ is a solution of $S$ in $B^\times$. Then there is a map $X$ from the variables of the lift
+to $(A\otimes_\C B)^\times$ such that $(X,\omU m{A\otimes_\C B})$ is a solution of $\Lift mLS$ in
+$(A\otimes_\C B)^\times$.
+\end{theorem}
+% Lean: liftSystem_algebra_isSol (B0064/Lift/Completeness.lean)
+
+\begin{proof}
+We apply \cref{lem:units-sol} to $T=\Lift mLS$, $m>0$, the ring $A\otimes_\C B$, the map $\Psi$ of
+\cref{def:lift-values} and $z=\omega_m\cdot1_{A\otimes_\C B}$. Its hypotheses hold: $\Psi(v)^m=1$ by
+\cref{lem:lift-copies-pow}(b); $z^m=\omega_m^m\cdot1=1$; $z$ commutes with every element; and since
+$\row_T(\varrho)=\row^{\uparrow}(\varrho)$ by \cref{lem:lift-rows}(c), the row conditions are
+\cref{lem:lift-value-rows}. Let $X(v)=\widehat{\Psi(v)}$. The unit $\hat z$ has the underlying element
+$\omega_m\cdot1$, so $\hat z=\omU m{A\otimes_\C B}$ by \cref{def:scalar-unit}.
+\end{proof}
+
+\subsection{The induction}
+
+\begin{lemma}\label{lem:detects-linof}
+Let $q>0$ and $S$ a linear system over $\Zm q$ with $\Det_q(P,w;\mathrm{Sol}(S))$. Then
+$\Det_q(P,w;\mathrm{Sol}(\LinOf qS))$.
+\end{lemma}
+% Lean: detects_linOf (B0064/Induction/Detection.lean)
+
+\begin{proof}
+(T) and (F): if $(Y,j)$ is a solution of $\LinOf qS$ in a group, respectively a finite group, $H$, then
+$(v\mapsto Y(\cn{base}(v)),j)$ is a solution of $S$ in $H$ by \cref{lem:listsol-linof}(a), and the
+hypothesis gives $j=1$. (A) and (FA): if $(X,\omU qA)$ is a solution of $S$ in $A^\times$ for a
+nontrivial, respectively nontrivial finite-dimensional, $\C$-algebra $A$, then
+\cref{lem:listsol-linof}(b) gives the solution $(Z,\omU qA)$ of $\LinOf qS$ in $A^\times$, with the
+same $A$.
+\end{proof}
+
+\begin{proposition}\label{prop:detects-lift}
+Let $p$ be a prime, $r\ge2$, $m=pr$ and $L$ a list of constraints modulo $r$ with
+$\Det_r(P,w;\mathrm{Sol}(L))$. Then $\Det_m\bigl(P,w;\mathrm{Sol}(\Lift mL{\PrS pPw})\bigr)$.
+\end{proposition}
+% Lean: detects_liftSystem (B0064/Induction/Detection.lean)
+
+\begin{proof}
+We have $p\ge2$. Write $S=\PrS pPw$; by \cref{thm:prime-detects}, $\Det_p(P,w;\mathrm{Sol}(S))$.
+
+(T) Let $\wrd w=1$ and let $(X,J')$ be a solution of $\Lift mLS$ in a group $H$. For every
+$d\in\AuxS L$, \cref{prop:lift-copies} gives the solution $(u\mapsto X(\cn{copy}(d,u)),X(\cn{aux}(d)))$ of
+$S$ in $H$, so $X(\cn{aux}(d))=1$ by (T) for $S$. By \cref{prop:lift-sound}, $(v\mapsto X(\cn{var}(v)),J')$
+is a solution of $L$ in $H$, and $J'=1$ by (T) for $L$.
+
+(F) The same argument for a finite group $H$, with (F) for $S$ and for $L$.
+
+(A) Let $\wrd w\ne1$. By (A) for $L$ there are a nontrivial $\C$-algebra $A$ and $x$ with $(x,\omU rA)$ a
+solution of $L$ in $A^\times$, and by (A) for $S$ a nontrivial $\C$-algebra $B$ and $y$ with $(y,\omU pB)$ a
+solution of $S$ in $B^\times$. \Cref{thm:lift-complete} gives $X$ with $(X,\omU m{A\otimes_\C B})$ a
+solution of $\Lift mLS$, and $A\otimes_\C B$ is nontrivial by \cref{lem:tensor-nontrivial}.
+
+(FA) The same argument with (FA) for $L$ and for $S$; the tensor product of two finite-dimensional
+$\C$-algebras is finite-dimensional over $\C$, being spanned by the tensors of the elements of two
+finite bases.
+\end{proof}
+
+\begin{theorem}\label{thm:detects-reducelin}
+Let $m\ge2$, let $P$ be a finite presentation and let $w$ be a word over $n_P$ letters. Then
+$\Det_m(P,w;\mathrm{Sol}(\RL mPw))$.
+\end{theorem}
+% Lean: detects_reduceLin (B0064/Induction/Detection.lean)
+
+\begin{proof}
+Strong induction on $m$. Let $p=\minfac m$; it is prime since $m\ne1$, and $m=p\cdot(m/p)$ since
+$p\mid m$.
+
+If $m/p\ge2$, then $\RL mPw=\LinOf m{\Lift m{\RL{m/p}Pw}{\PrS pPw}}$ by \cref{def:reducelin}. Since
+$m/p<m$, the induction hypothesis at $m/p\ge2$ gives $\Det_{m/p}(P,w;\mathrm{Sol}(\RL{m/p}Pw))$;
+\cref{prop:detects-lift} with $r=m/p$ gives the claim for the lift, and \cref{lem:detects-linof} with
+$q=m>0$ gives it for $\RL mPw$.
+
+Otherwise $\RL mPw=\LinOf m{\PrS mPw}$. Since $p\le m$ and $p>0$, $m/p\ge1$, so $m/p=1$ and $m=p$ is
+prime. \Cref{thm:prime-detects} at the prime $m$ and \cref{lem:detects-linof} with $q=m$ give the claim.
+\end{proof}

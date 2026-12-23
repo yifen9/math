@@ -16,9 +16,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0012](papers/P0012) Almost commuting permutations are close to commuting permutations with the optimal exponent
   - Preprint: [doi:10.5281/zenodo.25535575](https://doi.org/10.5281/zenodo.25535575)
   - Formalisation: [papers/P0012/lean](papers/P0012/lean), which imports batch B0041 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0012/lean-abelian](papers/P0012/lean-abelian), which imports batch B0065
-- [P0011](papers/P0011) Operator solutions of linear systems over odd moduli detect nontrivial words in finitely presented groups
+- [P0011](papers/P0011) Operator solutions of linear systems over every modulus detect nontrivial words in finitely presented groups
   - Preprint: [doi:10.5281/zenodo.25534010](https://doi.org/10.5281/zenodo.25534010)
-  - Formalisation: [papers/P0011/lean](papers/P0011/lean), which imports batch B0040 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0011/lean](papers/P0011/lean), which imports batch B0040 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0011/lean-moduli](papers/P0011/lean-moduli), which imports batch B0064
 - [P0010](papers/P0010) Almost commuting pairs of matrices are close in rank to commuting pairs
   - Preprint: [doi:10.5281/zenodo.25529035](https://doi.org/10.5281/zenodo.25529035)
   - Formalisation: [papers/P0010/lean](papers/P0010/lean), which imports batches B0038, B0044 and B0050 of [clareLab/math](https://github.com/clareLab/math)
