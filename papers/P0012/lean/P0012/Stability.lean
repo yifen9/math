@@ -503,8 +503,9 @@ theorem cor_degree_nat : ∀ d : ℕ, 2 ≤ d →
   have h : (d : ℝ) ≤ k := hL.2 ⟨by exact_mod_cast hk.1, hk.2⟩
   exact_mod_cast h
 
-theorem isBigO_of_le_comp_mul_add {F G : ℝ → ℝ} {k C : ℝ} (hk : 1 ≤ k) (hC : 0 < C)
-    (hG : ∀ δ, 0 < δ → 0 ≤ G δ) (hGF : ∀ δ, 0 < δ → G δ ≤ F (C * δ) + C * δ)
+theorem isBigO_of_le_comp_mul_add {F G : ℝ → ℝ} {k C δ₀ : ℝ} (hk : 1 ≤ k) (hC : 0 < C)
+    (hδ₀ : 0 < δ₀) (hG : ∀ δ, 0 < δ → δ < δ₀ → 0 ≤ G δ)
+    (hGF : ∀ δ, 0 < δ → δ < δ₀ → G δ ≤ F (C * δ) + C * δ)
     (hF : F =O[𝓝[>] 0] fun δ => δ ^ (1 / k)) : G =O[𝓝[>] 0] fun δ => δ ^ (1 / k) := by
   obtain ⟨c, hc⟩ := hF.bound
   have hT : Tendsto (fun δ : ℝ => C * δ) (𝓝[>] 0) (𝓝[>] 0) := by
@@ -515,40 +516,56 @@ theorem isBigO_of_le_comp_mul_add {F G : ℝ → ℝ} {k C : ℝ} (hk : 1 ≤ k)
     exact mul_pos hC hδ
   have hk1 : 1 / k ≤ 1 := (div_le_one (by linarith)).2 hk
   refine IsBigO.of_bound (c * C ^ (1 / k) + C) ?_
-  filter_upwards [hT.eventually hc, self_mem_nhdsWithin, Ioo_mem_nhdsGT one_pos]
-    with δ h1 (hδ : 0 < δ) h3
+  filter_upwards [hT.eventually hc, self_mem_nhdsWithin, Ioo_mem_nhdsGT one_pos,
+    Ioo_mem_nhdsGT hδ₀] with δ h1 (hδ : 0 < δ) h3 h9
   simp only [Real.norm_eq_abs] at h1 ⊢
   rw [abs_of_nonneg (Real.rpow_nonneg (mul_pos hC hδ).le _), Real.mul_rpow hC.le hδ.le] at h1
-  rw [abs_of_nonneg (hG δ hδ), abs_of_nonneg (Real.rpow_nonneg hδ.le _)]
+  rw [abs_of_nonneg (hG δ hδ h9.2), abs_of_nonneg (Real.rpow_nonneg hδ.le _)]
   have h4 : δ ≤ δ ^ (1 / k) := by
     have h5 := Real.rpow_le_rpow_of_exponent_ge hδ h3.2.le hk1
     rwa [Real.rpow_one] at h5
   have h6 := mul_le_mul_of_nonneg_left h4 hC.le
-  have h7 := hGF δ hδ
+  have h7 := hGF δ hδ h9.2
   have h8 := le_abs_self (F (C * δ))
   nlinarith
 
-theorem cor_degree_equiv : ∀ d : ℕ, 2 ≤ d → ∀ F : ℝ → ℝ, (∀ δ, 0 < δ → 0 ≤ F δ) →
-    (∃ C : ℝ, 0 < C ∧ ∀ δ, 0 < δ →
+theorem cor_degree_equiv : ∀ d : ℕ, 2 ≤ d → ∀ F : ℝ → ℝ,
+    (∃ C : ℝ, 0 < C ∧ ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ, 0 < δ → δ < δ₀ → 0 ≤ F δ ∧
       F δ ≤ stabilityRate (commEquations d) (C * δ) + C * δ ∧
       stabilityRate (commEquations d) δ ≤ F (C * δ) + C * δ) →
     rateDegree F = ((d : ℝ) : EReal) ∧
     IsLeast {k : ℝ | 1 ≤ k ∧ F =O[𝓝[>] 0] fun δ => δ ^ (1 / k)} (d : ℝ) := by
-  rintro d hd F hF ⟨C, hC, h⟩
+  rintro d hd F ⟨C, hC, δ₀, hδ₀, h⟩
   obtain ⟨hD, hL⟩ := cor_degree d hd
   have hS : {k : ℝ | 1 ≤ k ∧ F =O[𝓝[>] 0] fun δ => δ ^ (1 / k)} =
       {k : ℝ | 1 ≤ k ∧ stabilityRate (commEquations d) =O[𝓝[>] 0] fun δ => δ ^ (1 / k)} := by
     ext k
     constructor
     · rintro ⟨hk, hO⟩
-      exact ⟨hk, isBigO_of_le_comp_mul_add hk hC (fun δ _ => stabilityRate_nonneg δ)
-        (fun δ hδ => (h δ hδ).2) hO⟩
+      exact ⟨hk, isBigO_of_le_comp_mul_add hk hC hδ₀ (fun δ _ _ => stabilityRate_nonneg δ)
+        (fun δ hδ h' => (h δ hδ h').2.2) hO⟩
     · rintro ⟨hk, hO⟩
-      exact ⟨hk, isBigO_of_le_comp_mul_add hk hC hF (fun δ hδ => (h δ hδ).1) hO⟩
+      exact ⟨hk, isBigO_of_le_comp_mul_add hk hC hδ₀ (fun δ hδ h' => (h δ hδ h').1)
+        (fun δ hδ h' => (h δ hδ h').2.1) hO⟩
   refine ⟨?_, hS ▸ hL⟩
   unfold rateDegree
   rw [hS]
   exact hD
+
+theorem exists_isSolution_globalDefect_eq {S X : Type*} [Fintype S] [Finite X]
+    (E : Finset (FreeGroup S)) (Φ : S → Equiv.Perm X) :
+    ∃ Ψ : S → Equiv.Perm X, IsSolution E Ψ ∧ assignmentDist Φ Ψ = globalDefect E Φ := by
+  have h1 : IsSolution E (1 : S → Equiv.Perm X) := fun w _ => by
+    rw [show FreeGroup.lift (1 : S → Equiv.Perm X) = 1 by ext a; simp]
+    rfl
+  have hne : {r | ∃ Ψ : S → Equiv.Perm X, IsSolution E Ψ ∧ assignmentDist Φ Ψ = r}.Nonempty :=
+    ⟨_, 1, h1, rfl⟩
+  have hfin : {r | ∃ Ψ : S → Equiv.Perm X, IsSolution E Ψ ∧ assignmentDist Φ Ψ = r}.Finite := by
+    refine (Set.finite_range (assignmentDist Φ)).subset ?_
+    rintro r ⟨Ψ, -, h⟩
+    exact ⟨Ψ, h⟩
+  obtain ⟨Ψ, hΨ, h⟩ := hne.csInf_mem hfin
+  exact ⟨Ψ, hΨ, h⟩
 
 end
 

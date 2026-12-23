@@ -42,3 +42,4 @@ public import P0012.Stability
 #print axioms P0012.cor_degree_nat
 #print axioms P0012.isBigO_of_le_comp_mul_add
 #print axioms P0012.cor_degree_equiv
+#print axioms P0012.exists_isSolution_globalDefect_eq
