@@ -1,0 +1,292 @@
+% Proof by contraction and two valid inequalities
+This section proves that a linear inequality between values of tables holds for every min-cut
+table when it admits a contraction map compatible with the labels (\cref{thm:contraction}), and
+derives from it a special case (\cref{lem:contraction-bits}) in which the map is given by a
+function $\theta\colon\N\to\N$ and both hypotheses are finite computations on natural numbers. It then obtains subadditivity and
+monogamy of mutual information for min-cut tables (\cref{cor:sa-mmi}), and from them the
+validity of the four-party inequality $\ineqL$ of \cref{def:four}(i)
+(\cref{prop:ineq4-valid}), which is \cref{thm:four}(a). The validity of the five-party
+inequality $\lfive\ge\rfive$ of \cref{def:five}(g) is proved by a contraction map on $\{0,1\}^7$
+(\cref{prop:ineq5-valid}); this is \cref{thm:five}(b). We identify the Boolean values false and
+true with $0$ and $1$.
+
+\subsection{The contraction criterion}\label{sec:contraction-criterion}
+
+\begin{theorem}\label{thm:contraction}
+Let $L$ be a finite set, $l,r\in\N$, $I_0,\dots,I_{l-1}$ and $I'_0,\dots,I'_{r-1}$ subsets of $L$,
+$(c_i)_{i\in\nset l}\in\N^{\nset l}$, $(c'_j)_{j\in\nset r}\in\N^{\nset r}$ and
+$f\colon\{0,1\}^{\nset l}\to\{0,1\}^{\nset r}$. For $p\in L$ let
+$\chi(p)=(\iv{p\in I_i})_{i\in\nset l}$ and $\chi'(p)=(\iv{p\in I'_j})_{j\in\nset r}$. Suppose
+that
+\begin{enumerate}[label=(\roman*)]
+\item $f(\chi(p))=\chi'(p)$ for every $p\in L$, and
+\item for all $x,x'\in\{0,1\}^{\nset l}$,
+\[
+\sum_{j\in\nset r}c'_j\,\iv{f(x)_j\ne f(x')_j}\le\sum_{i\in\nset l}c_i\,\iv{x_i\ne x'_i}.
+\]
+\end{enumerate}
+Then every min-cut table $t$ on $L$ satisfies
+\[
+\sum_{j\in\nset r}c'_j\,t(I'_j)\le\sum_{i\in\nset l}c_i\,t(I_i).
+\]
+\end{theorem}
+% Lean: sum_mul_sum_sum, le_of_contraction (B0047/Cut/Contraction.lean)
+
+Hypothesis (ii) is required for all pairs of elements of $\{0,1\}^{\nset l}$, not only for those
+that occur as $\chi(p)$.
+
+\begin{proof}
+By \cref{prop:normal-form}, $t=\mincut_w$ for a finite set $X$ and a symmetric nonnegative $w$
+on $L\ds X$. For $i\in\nset l$, \cref{lem:normal}(c) gives a set $W_i\subseteq L\ds X$ such that
+$\inl p\in W_i$ if and only if $p\in I_i$, for every $p\in L$, and $\cut_w(W_i)=\mincut_w(I_i)=
+t(I_i)$. Label each $v\in L\ds X$ by $x(v)=(\iv{v\in W_i})_{i\in\nset l}\in\{0,1\}^{\nset l}$,
+and for $j\in\nset r$ let $W'_j=\{v\in L\ds X:f(x(v))_j=1\}$.
+
+For every $p\in L$ we have $\inl p\in W'_j$ if and only if $p\in I'_j$: the choice of the sets $W_i$ gives
+$x(\inl p)=\chi(p)$, so by (i) we have $\inl p\in W'_j$ if and only if $\chi'(p)_j=1$, that is, if
+and only if $p\in I'_j$. From the definitions of $W_i$, $W'_j$ and \cref{def:ind-sep},
+\[
+\sepr_{W'_j}(u,v)=\iv{f(x(u))_j\ne f(x(v))_j},\qquad\sepr_{W_i}(u,v)=\iv{x(u)_i\ne x(v)_i}
+\qquad(u,v\in L\ds X).
+\]
+For any finite index set $\Lambda$, real coefficients $(e_k)_{k\in\Lambda}$ and functions
+$s_k\colon(L\ds X)\times(L\ds X)\to\R$, exchanging finite sums gives
+\[
+\sum_{k\in\Lambda}e_k\sum_{u}\sum_{v}w(u,v)s_k(u,v)=\sum_u\sum_vw(u,v)\sum_{k\in\Lambda}e_k
+s_k(u,v).
+\]
+Using this and \cref{lem:cut-algebra}(c) for each $W'_j$ and each $W_i$ we obtain
+\[
+\begin{aligned}
+2\sum_{j\in\nset r}c'_j\cut_w(W'_j)&=\sum_u\sum_vw(u,v)\sum_{j\in\nset r}c'_j\,
+\iv{f(x(u))_j\ne f(x(v))_j},\\
+2\sum_{i\in\nset l}c_i\cut_w(W_i)&=\sum_u\sum_vw(u,v)\sum_{i\in\nset l}c_i\,\iv{x(u)_i\ne x(v)_i}.
+\end{aligned}
+\]
+Hypothesis (ii) at $(x(u),x(v))$, read in $\R$, bounds the inner sum of the first line by the
+inner sum of the second, and $w(u,v)\ge0$; so the first right-hand side is at most the second,
+term by term. Since $W'_j\subseteq L\ds X$ satisfies the condition of \cref{lem:normal}(c) for $S=I'_j$, the number $\cut_w(W'_j)$ belongs to the set of \cref{lem:normal}(c), and as $c'_j\ge0$, \cref{lem:normal}(c) gives
+$c'_jt(I'_j)=c'_j\mincut_w(I'_j)\le c'_j\cut_w(W'_j)$. Combining,
+\[
+\sum_jc'_jt(I'_j)\le\sum_jc'_j\cut_w(W'_j)\le\sum_ic_i\cut_w(W_i)=\sum_ic_it(I_i).\qedhere
+\]
+\end{proof}
+
+To apply \cref{thm:contraction} with $l=7$ and $r=9$ the two hypotheses are written as finite
+computations on natural numbers. For $n\in\N$ and $k\in\N$ let $\mathrm{bit}_k(n)\in\{0,1\}$ be
+the $k$-th binary digit of $n$, that is, $\lfloor n/2^k\rfloor$ modulo $2$, and let $n\oplus n'$
+be the bitwise exclusive or of $n,n'\in\N$, so that
+$\mathrm{bit}_k(n\oplus n')=1$ if and only if $\mathrm{bit}_k(n)\ne\mathrm{bit}_k(n')$.
+
+\begin{definition}\label{def:bits}
+\begin{enumerate}[label=(\alph*)]
+\item For $\varphi\colon\N\to\{0,1\}$ and $n\in\N$, $\mathrm{allBelow}(\varphi,n)\in\{0,1\}$ is
+defined by $\mathrm{allBelow}(\varphi,0)=1$ and $\mathrm{allBelow}(\varphi,n+1)=\varphi(n)\wedge
+\mathrm{allBelow}(\varphi,n)$.
+\item For $\varphi\colon\N\to\{0,1\}$ and $n\in\N$, $\mathrm{bits}(\varphi,n)\in\N$ is defined by
+$\mathrm{bits}(\varphi,0)=0$ and $\mathrm{bits}(\varphi,n+1)=2\,\mathrm{bits}(\varphi_+,n)+
+\varphi(0)$, where $\varphi_+(m)=\varphi(m+1)$.
+\item For $l\in\N$ and $x\in\{0,1\}^{\nset l}$, $\enc(x)=\mathrm{bits}(\varphi_x,l)$, where
+$\varphi_x(m)=x_m$ for $m<l$ and $\varphi_x(m)=0$ for $m\ge l$.
+\item For $c\colon\N\to\N$ and $z,n\in\N$, $\mathrm{wsum}_c(z,n)\in\N$ is defined by
+$\mathrm{wsum}_c(z,0)=0$ and $\mathrm{wsum}_c(z,n+1)=\mathrm{wsum}_c(z,n)+c(n)\,
+\mathrm{bit}_n(z)$.
+\end{enumerate}
+\end{definition}
+% Lean: allBelow, bits, enc, wsum (B0047/Bits.lean)
+
+The facts about these functions that are used are proved in the proof of
+\cref{lem:contraction-bits}.
+
+\begin{lemma}\label{lem:contraction-bits}
+Let $L$ be a finite set, $l,r\in\N$, $I_0,\dots,I_{l-1}$ and $I'_0,\dots,I'_{r-1}$ subsets of $L$,
+and $c,c',\theta\colon\N\to\N$. For $p\in L$ let $\chi(p)=(\iv{p\in I_i})_{i\in\nset l}$. Suppose
+that
+\begin{enumerate}[label=(\roman*)]
+\item for every $p\in L$ and every $j\in\nset r$,
+$\mathrm{bit}_j\bigl(\theta(\enc(\chi(p)))\bigr)=\iv{p\in I'_j}$, and
+\item $\mathrm{allBelow}(\varphi,2^l)=1$, where for $m\in\N$, $\varphi(m)=
+\mathrm{allBelow}(\varphi_m,2^l)$ and $\varphi_m(m')=\iv{\mathrm{wsum}_{c'}(\theta(m)\oplus
+\theta(m'),r)\le\mathrm{wsum}_c(m\oplus m',l)}$.
+\end{enumerate}
+Then every min-cut table $t$ on $L$ satisfies
+\[
+\sum_{j\in\nset r}c'(j)\,t(I'_j)\le\sum_{i\in\nset l}c(i)\,t(I_i).
+\]
+\end{lemma}
+% Lean: le_of_contraction_bits (B0047/Cut/Contraction.lean), allBelow, of_allBelow, bits, testBit_bits, bits_lt, enc, testBit_enc, enc_lt, wsum, sum_fin_testBit (B0047/Bits.lean)
+
+\begin{proof}
+We use five facts about \cref{def:bits}; (1), (2) and (5) are proved by induction on $n$, in (2)
+for all $\varphi$ at once, and (3), (4) follow from (2).
+\begin{enumerate}[label=(\arabic*)]
+\item If $\mathrm{allBelow}(\varphi,n)=1$, then $\varphi(m)=1$ for every $m<n$. For $n=0$ there
+is nothing to show; $\mathrm{allBelow}(\varphi,n+1)=1$ means $\varphi(n)=1$ and
+$\mathrm{allBelow}(\varphi,n)=1$, and $m<n+1$ means $m<n$ or $m=n$.
+\item $\mathrm{bit}_m(\mathrm{bits}(\varphi,n))=1$ if and only if $m<n$ and $\varphi(m)=1$. For
+$n=0$ both sides are false. For $n+1$, the number $2\,\mathrm{bits}(\varphi_+,n)+\varphi(0)$ has
+digit $0$ equal to $\varphi(0)$ and digit $m+1$ equal to digit $m$ of
+$\mathrm{bits}(\varphi_+,n)$, which by induction is $1$ if and only if $m<n$ and
+$\varphi(m+1)=1$.
+\item $\mathrm{bits}(\varphi,n)<2^n$, since by (2) all its binary digits of index at least $n$
+are $0$.
+\item By (2) and (3), $\mathrm{bit}_i(\enc(x))=x_i$ for $i\in\nset l$, and $\enc(x)<2^l$.
+\item For $\lambda\colon\N\to\N$ and $m,m',n\in\N$,
+\[
+\sum_{k\in\nset n}\lambda(k)\,\iv{\mathrm{bit}_k(m)\ne\mathrm{bit}_k(m')}=
+\mathrm{wsum}_\lambda(m\oplus m',n).
+\]
+For $n=0$ both sides are $0$. Passing from $n$ to $n+1$ adds $\lambda(n)\iv{\mathrm{bit}_n(m)\ne
+\mathrm{bit}_n(m')}$ on the left and $\lambda(n)\mathrm{bit}_n(m\oplus m')$ on the right, and
+these are equal.
+\end{enumerate}
+We apply \cref{thm:contraction} with the coefficients $c_i=c(i)$ for $i\in\nset l$ and
+$c'_j=c'(j)$ for $j\in\nset r$, and the map
+$f(x)_j=\mathrm{bit}_j(\theta(\enc(x)))$. Hypothesis (i) of \cref{thm:contraction} is
+hypothesis (i). For hypothesis (ii) of \cref{thm:contraction}, let $x,x'\in\{0,1\}^{\nset l}$.
+By (5) with $\lambda=c'$, $m=\theta(\enc(x))$, $m'=\theta(\enc(x'))$ and $n=r$,
+\[
+\sum_{j\in\nset r}c'(j)\,\iv{f(x)_j\ne f(x')_j}=\mathrm{wsum}_{c'}\bigl(\theta(\enc(x))\oplus
+\theta(\enc(x')),r\bigr),
+\]
+and by (5) with $\lambda=c$, $m=\enc(x)$, $m'=\enc(x')$, $n=l$, together with (4),
+\[
+\sum_{i\in\nset l}c(i)\,\iv{x_i\ne x'_i}=\mathrm{wsum}_c\bigl(\enc(x)\oplus\enc(x'),l\bigr).
+\]
+Since $\enc(x)<2^l$ by (4), fact (1) applied to hypothesis (ii) gives
+$\mathrm{allBelow}(\varphi_{\enc(x)},2^l)=1$, and since $\enc(x')<2^l$, fact (1) again gives
+$\varphi_{\enc(x)}(\enc(x'))=1$, which is the inequality between the two right-hand sides.
+\Cref{thm:contraction} now gives the conclusion.
+\end{proof}
+
+\subsection{Subadditivity and monogamy of mutual information}\label{sec:contraction-sa-mmi}
+
+\begin{corollary}\label{cor:sa-mmi}
+Let $L$ be a finite set and $t$ a min-cut table on $L$.
+\begin{enumerate}[label=(\alph*)]
+\item For all $X,Y\subseteq L$, $t(X\cup Y)\le t(X)+t(Y)$.
+\item For all pairwise disjoint $X,Y,Z\subseteq L$,
+\[
+t(X)+t(Y)+t(Z)+t(X\cup Y\cup Z)\le t(X\cup Y)+t(Y\cup Z)+t(X\cup Z).
+\]
+\end{enumerate}
+\end{corollary}
+% Lean: subadditive, mmiMap, mmi (B0047/Cut/Instances.lean)
+
+In the notation of \cref{def:mutual}, (a) says $\MI tXY\ge0$, and (b) says $\TI tXYZ\le0$.
+
+\begin{proof}
+(a) We apply \cref{thm:contraction} with $l=2$, $r=1$, $I_0=X$, $I_1=Y$, $I'_0=X\cup Y$, all
+coefficients equal to $1$, and $f(x)_0=x_0\vee x_1$. Hypothesis (i): for $p\in L$,
+$f(\chi(p))_0=\iv{p\in X}\vee\iv{p\in Y}=\iv{p\in X\cup Y}$, in each of the four cases of
+membership of $p$ in $X$ and in $Y$. Hypothesis (ii) is a finite statement about the $16$ pairs
+$(x,x')$; it holds because if $x_0\vee x_1\ne x'_0\vee x'_1$ then $x\ne x'$, so the left-hand
+side, which is at most $1$, is at most the number of $i$ with $x_i\ne x'_i$. The conclusion is
+$t(X\cup Y)\le t(X)+t(Y)$.
+
+(b) We apply \cref{thm:contraction} with $l=3$, $r=4$,
+$(I_0,I_1,I_2)=(X\cup Y,Y\cup Z,X\cup Z)$, $(I'_0,I'_1,I'_2,I'_3)=(X,Y,Z,X\cup Y\cup Z)$, all
+coefficients equal to $1$, and the map $f\colon\{0,1\}^{\nset3}\to\{0,1\}^{\nset4}$,
+\[
+f(x)=\bigl(x_0\wedge x_2\wedge\neg x_1,\ x_0\wedge x_1\wedge\neg x_2,\ x_1\wedge x_2\wedge\neg x_0,
+\ x_0\vee x_1\vee x_2\bigr).
+\]
+Hypothesis (i): since $X,Y,Z$ are pairwise disjoint, a label $p$ lies in at most one of them.
+If $p\in X$, then $\chi(p)=(1,0,1)$ and $f(\chi(p))=(1,0,0,1)$; if $p\in Y$, then
+$\chi(p)=(1,1,0)$ and $f(\chi(p))=(0,1,0,1)$; if $p\in Z$, then $\chi(p)=(0,1,1)$ and
+$f(\chi(p))=(0,0,1,1)$; if $p$ lies in none of them, then $\chi(p)=(0,0,0)$ and
+$f(\chi(p))=(0,0,0,0)$. In each case $f(\chi(p))=\chi'(p)$. This is the only use of the
+disjointness. Hypothesis (ii) is a finite statement about the $64$ pairs $(x,x')$, which says
+that $f$ does not increase the Hamming distance. The values of $f$ are
+\[
+f(0,0,0)=(0,0,0,0),\quad f(1,1,1)=(0,0,0,1),\quad f(x)=(0,0,0,1)\text{ if }x_0+x_1+x_2=1,
+\]
+\[
+f(1,1,0)=(0,1,0,1),\qquad f(1,0,1)=(1,0,0,1),\qquad f(0,1,1)=(0,0,1,1).
+\]
+A reader can redo this check by sorting $x$ by $k=x_0+x_1+x_2$. The vectors with $k=1$ and the
+vector with $k=3$ have the same image $(0,0,0,1)$. Two distinct vectors with $k=2$ have distance
+$2$, and so have their images. A vector with $k=2$ and a vector with $k\in\{1,3\}$ have distance
+at least $1$, and their images have distance $1$. The vector $(0,0,0)$ has distance $k$ from a
+vector with $k$ entries $1$, and the images have distance $1$, $2$, $1$ for $k=1,2,3$. The
+conclusion of
+\cref{thm:contraction} is the inequality of (b), the set $X\cup Y\cup Z$ being $(X\cup Y)\cup Z$.
+\end{proof}
+
+\subsection{The two inequalities}\label{sec:contraction-ineqs}
+
+\begin{proposition}\label{prop:ineq4-valid}
+The function $\ineqL$ of \cref{def:four}(i) is a holographic entropy inequality on $\Lfour$.
+\end{proposition}
+% Lean: isHEI_ineq4 (B0047/Cut/Instances.lean)
+
+\begin{proof}
+The function $\ineqL$ is $\R$-linear, since each mutual information and each tripartite
+information of \cref{def:mutual} is a linear combination of values of $t$. Let $t$ be a min-cut
+table on $\Lfour$. By \cref{def:four}(i),
+\[
+\ineqL(t)=4\sum_{\{X,Y\}}\MI tXY+\sum_{X\in BCDE}\MI tAX+7\sum_{\{X,Y,Z\}}\bigl(-\TI tXYZ\bigr),
+\]
+the first sum running over the six two-element subsets of $BCDE$ and the last over its four
+three-element subsets. Each of the ten mutual informations is nonnegative by
+\cref{cor:sa-mmi}(a) applied to two singletons, and each of the four terms $-\TI tXYZ$ is
+nonnegative by \cref{cor:sa-mmi}(b) applied to three distinct singletons, which are pairwise
+disjoint. Hence $\ineqL(t)\ge0$.
+\end{proof}
+
+Thus $\ineqL$ is a nonnegative combination of ten instances of subadditivity and four instances
+of monogamy of mutual information; \cref{prop:ineq4-valid} makes no claim that it is a facet
+inequality.
+
+\needspace{8\baselineskip}
+\begin{proposition}\label{prop:ineq5-valid}
+The function $t\mapsto\lfive(t)-\rfive(t)$, with $\lfive$ and $\rfive$ as in
+\cref{def:five}(g), is a holographic entropy inequality on $\Lfive$.
+\end{proposition}
+% Lean: ineq5LeftSets, ineq5RightSets, ineq5LeftCoeff, ineq5Contraction, ineq5Contraction_boundary, ineq5Contraction_contracts, isHEI_ineq5 (B0047/Cut/Instances.lean)
+
+\begin{proof}
+The function is $\R$-linear, since $\lfive$ and $\rfive$ are linear combinations of values of
+$t$. For nonnegativity we apply \cref{lem:contraction-bits} with $L=\Lfive$, $l=7$, $r=9$,
+\[
+\begin{aligned}
+(I_0,\dots,I_6)&=(ABC,ABD,ABE,ACD,ADE,BCE,BDE),\\
+(I'_0,\dots,I'_8)&=(AB,AC,AD,BC,BE,DE,ABCD,ABCE,ABDE),
+\end{aligned}
+\]
+$c(i)=2$ if $i=0$ and $c(i)=1$ otherwise, $c'(j)=1$ for every $j$, and $\theta(m)$ equal to the
+entry of index $m$ of the list of $128$ natural numbers printed in \cref{tab:contraction} for
+$m<128$, and $\theta(m)=0$ for $m\ge128$. Thus, for $x\in\{0,1\}^{\nset7}$, bit $i$ of $\enc(x)$
+refers to the set $I_i$, and bit $j$ of $\theta(\enc(x))$ to the set $I'_j$.
+
+Hypothesis (i) of \cref{lem:contraction-bits} consists of the $6\times9$ identities
+$\mathrm{bit}_j(\theta(\enc(\chi(p))))=\iv{p\in I'_j}$, a finite verification. The codes of the
+six labels are $\enc(\chi(A))=31$, $\enc(\chi(B))=103$, $\enc(\chi(C))=41$,
+$\enc(\chi(D))=90$, $\enc(\chi(E))=116$ and $\enc(\chi(F))=0$, and the corresponding entries of
+\cref{tab:contraction} are
+\[
+\theta(31)=455,\quad\theta(103)=473,\quad\theta(41)=202,\quad\theta(90)=356,\quad
+\theta(116)=432,\quad\theta(0)=0.
+\]
+For instance $A$ lies in $I_0,\dots,I_4$ and not in $I_5,I_6$, so $\enc(\chi(A))=2^5-1=31$, and
+$455=2^0+2^1+2^2+2^6+2^7+2^8$ has the digits $1$ exactly at the indices of
+$AB,AC,AD,ABCD,ABCE,ABDE$, the sets $I'_j$ that contain $A$; likewise $473$, $202$, $356$ and
+$432$ have the digits $1$ at the indices $0,3,4,6,7,8$, at $1,3,6,7$, at $2,5,6,8$ and at
+$4,5,7,8$, the indices of the sets $I'_j$ that contain $B$, $C$, $D$ and $E$ respectively, and
+$F$ lies in no $I_i$ and no $I'_j$. Unfolding the recursion of \cref{def:bits}(a) over all $m,m'<128$ and using fact (5) of the proof
+of \cref{lem:contraction-bits} with $\lambda=c'$, $n=9$ and with $\lambda=c$, $n=7$,
+hypothesis (ii) is the conjunction, over all $m,m'<128$, of the statements that the number of
+$j\in\nset9$ with $\mathrm{bit}_j(\theta(m))\ne\mathrm{bit}_j(\theta(m'))$ is at most
+$2\iv{\mathrm{bit}_0(m)\ne\mathrm{bit}_0(m')}+\sum_{i=1}^6\iv{\mathrm{bit}_i(m)\ne
+\mathrm{bit}_i(m')}$; this is a finite verification over the $128^2=16384$ pairs $(m,m')$ of
+the entries of \cref{tab:contraction}.
+
+\Cref{lem:contraction-bits} gives, for every min-cut table $t$ on $\Lfive$,
+\[
+\sum_{j\in\nset9}t(I'_j)\le2t(ABC)+t(ABD)+t(ABE)+t(ACD)+t(ADE)+t(BCE)+t(BDE),
+\]
+that is, $\rfive(t)\le\lfive(t)$ by \cref{def:five}(g).
+\end{proof}
+
+The inequality $\lfive\ge\rfive$ is used in \cref{sec:five}; its two sides at the boundary table
+$\Hfive$ are \cref{thm:five}(c),(d).

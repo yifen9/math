@@ -1,0 +1,303 @@
+% Min-cut tables
+This section studies the min-cut tables of \cref{def:mincut-table}. It shows that every min-cut
+table on a finite label set $L$ is a normal-form table $\mincut_w$ of \cref{def:normal-table}
+(\cref{prop:normal-form}), and that the min-cut tables on $L$ contain the zero table and are
+closed under nonnegative multiples, sums and groupings of the labels (\cref{prop:closure}). The
+tables of stars are min-cut tables (\cref{lem:star}), hence so are the normalised sums of star
+tables of \cref{def:star} (\cref{cor:star-sums}). The normal form is used in the proof by
+contraction of \cref{sec:contraction}; the closure under groupings and the star sums are used in
+\cref{sec:five} to show that every grouping of the bulk table of the five-party example is a
+min-cut table.
+
+\subsection{Cut weights and push-forwards}\label{sec:mincut-cuts}
+
+\begin{lemma}\label{lem:cut-algebra}
+Let $V$ be a finite set, $w\colon V\times V\to\R$ and $W\subseteq V$.
+\begin{enumerate}[label=(\alph*)]
+\item $\displaystyle\cut_w(W)=\sum_{u\in V}\sum_{v\in V}w(u,v)\,\ind_W(u)\bigl(1-\ind_W(v)\bigr)$.
+\item For an arbitrary set $V$, a finite subset $W$ of $V$ and $u,v\in V$, with $\ind_W$ and
+$\sepr_W$ given by the formulas of \cref{def:ind-sep},
+$\sepr_W(u,v)=\ind_W(u)\bigl(1-\ind_W(v)\bigr)+\ind_W(v)\bigl(1-\ind_W(u)\bigr)$.
+\item If $w(u,v)=w(v,u)$ for all $u,v\in V$, then
+$\displaystyle 2\cut_w(W)=\sum_{u\in V}\sum_{v\in V}w(u,v)\sepr_W(u,v)$.
+\item For $w_1,w_2\colon V\times V\to\R$ and $c\in\R$,
+$\cut_{w_1+w_2}(W)=\cut_{w_1}(W)+\cut_{w_2}(W)$ and $\cut_{cw}(W)=c\cut_w(W)$.
+\end{enumerate}
+\end{lemma}
+% Lean: ind, sep, sum_mul_ind_compl, sum_ind_mul, cutWeight_eq_ind, sep_eq, two_mul_cutWeight, cutWeight_add, cutWeight_smul (B0047/Cut/Basic.lean)
+
+\begin{proof}
+For every $f\colon V\to\R$ we have
+\[
+\sum_{v\in V}f(v)\bigl(1-\ind_W(v)\bigr)=\sum_{v\in V\setminus W}f(v),\qquad
+\sum_{u\in V}\ind_W(u)f(u)=\sum_{u\in W}f(u),\tag{$\dagger$}
+\]
+since we may split each sum over $V$ into the sums over $W$ and over $V\setminus W$, and the
+terms over $W$ in the first sum and over $V\setminus W$ in the second sum vanish while the other
+terms are $f(v)$ and $f(u)$.
+
+(a) For fixed $u$, the inner sum is
+$\sum_{v}w(u,v)\ind_W(u)(1-\ind_W(v))=\ind_W(u)\sum_{v\in V\setminus W}w(u,v)$ by the first
+identity of $(\dagger)$ applied to $f=w(u,\cdot)$. Summing over $u$ and applying
+the second identity of $(\dagger)$ to $f(u)=\sum_{v\in V\setminus W}w(u,v)$ gives
+$\sum_{u\in W}\sum_{v\in V\setminus W}w(u,v)=\cut_w(W)$.
+
+(b) We distinguish the four cases $u\in W$ or $u\notin W$, and $v\in W$ or $v\notin W$. If both
+lie in $W$ or both lie outside, both sides are $0$; if exactly one of them lies in $W$, both sides
+are $1$.
+
+(c) By (b), the right-hand side is the sum of
+$\sum_u\sum_vw(u,v)\ind_W(u)(1-\ind_W(v))$, which is $\cut_w(W)$ by (a), and of
+$\sum_u\sum_vw(u,v)\ind_W(v)(1-\ind_W(u))$. In the second sum we exchange the order of summation
+and use $w(u,v)=w(v,u)$; it becomes $\sum_v\sum_uw(v,u)\ind_W(v)(1-\ind_W(u))$, which is again
+$\cut_w(W)$ by (a). Hence the right-hand side is $2\cut_w(W)$.
+
+(d) Both identities follow from \cref{def:cut} by linearity of finite sums.
+\end{proof}
+
+\begin{lemma}\label{lem:push}
+Let $V$ and $V'$ be finite sets, $\pi\colon V\to V'$ and $w\colon V\times V\to\R$.
+\begin{enumerate}[label=(\alph*)]
+\item For an arbitrary set $V'$ in place of the finite set $V'$, with $\push\pi w$ given by the
+formula of \cref{def:push}: if $w(u,v)=w(v,u)$ for all $u,v\in V$, then
+$\push\pi w(x,y)=\push\pi w(y,x)$ for all $x,y\in V'$.
+\item For an arbitrary set $V'$ in place of the finite set $V'$, with $\push\pi w$ given by the
+formula of \cref{def:push}: if $w(u,v)\ge0$ for all $u,v\in V$, then $\push\pi w(x,y)\ge0$ for
+all $x,y\in V'$.
+\item For every $c\colon V'\times V'\to\R$,
+$\displaystyle\sum_{x\in V'}\sum_{y\in V'}\push\pi w(x,y)\,c(x,y)=\sum_{u\in V}\sum_{v\in V}
+w(u,v)\,c\bigl(\pi(u),\pi(v)\bigr)$.
+\item For every $W'\subseteq V'$, $\cut_{\push\pi w}(W')=\cut_w(\pre\pi{W'})$.
+\end{enumerate}
+\end{lemma}
+% Lean: pushWeight, pushWeight_symm, pushWeight_nonneg, sum_pushWeight_mul, cutWeight_pushWeight (B0047/Cut/Basic.lean)
+
+\begin{proof}
+(a) By \cref{def:push}, $\push\pi w(x,y)$ is the sum of $w(u,v)$ over $u\in\pre\pi{\{x\}}$ and
+$v\in\pre\pi{\{y\}}$. Exchanging the two sums and replacing $w(u,v)$ by $w(v,u)$ gives the sum of
+$w(v,u)$ over $v\in\pre\pi{\{y\}}$ and $u\in\pre\pi{\{x\}}$, which is $\push\pi w(y,x)$.
+
+(b) Each term of the double sum defining $\push\pi w(x,y)$ is nonnegative.
+
+(c) Inserting \cref{def:push} and distributing $c(x,y)$, the left-hand side is the sum over
+$x,y\in V'$, $u\in\pre\pi{\{x\}}$ and $v\in\pre\pi{\{y\}}$ of $w(u,v)c(x,y)$, and in each term
+$c(x,y)=c(\pi(u),\pi(v))$. We exchange the sums over $y$ and over $u$; the sum over $y\in V'$ of
+the sums over $v\in\pre\pi{\{y\}}$ is the sum over $v\in V$, because the fibres of $\pi$ partition
+$V$; in the same way the sum over $x\in V'$ of the sums over $u\in\pre\pi{\{x\}}$ is the sum over
+$u\in V$.
+
+(d) For $u\in V$ we have $\ind_{\pre\pi{W'}}(u)=\ind_{W'}(\pi(u))$. By \cref{lem:cut-algebra}(a)
+for $\push\pi w$ and $W'$, then (c) with
+$c(x,y)=\ind_{W'}(x)(1-\ind_{W'}(y))$, then this identity and \cref{lem:cut-algebra}(a) for $w$
+and $\pre\pi{W'}$,
+\[
+\cut_{\push\pi w}(W')=\sum_{u,v\in V}w(u,v)\,\ind_{W'}(\pi(u))\bigl(1-\ind_{W'}(\pi(v))\bigr)
+=\cut_w(\pre\pi{W'}).\qedhere
+\]
+\end{proof}
+
+\subsection{The normal form}\label{sec:mincut-normal}
+
+\begin{lemma}\label{lem:normal}
+Let $L$ and $X$ be finite sets, $w\colon(L\ds X)\times(L\ds X)\to\R$ and $S\subseteq L$.
+\begin{enumerate}[label=(\alph*)]
+\item $\mincut_w(S)\le\cut_w(S\ds J)$ for every $J\subseteq X$, and there is $J\subseteq X$ with
+$\cut_w(S\ds J)=\mincut_w(S)$.
+\item For an arbitrary set $L$, a finite set $X$, a finite subset $S$ of $L$ and a finite subset
+$W$ of $L\ds X$ such that $\inl a\in W$ if and only if $a\in S$ for every $a\in L$, we have
+$S\ds\{x\in X:\inr x\in W\}=W$.
+\item $\mincut_w(S)$ is the least element of the set
+\[
+\{\cut_w(W):W\subseteq L\ds X\text{ and, for every }a\in L,\ \inl a\in W\text{ if and only if }
+a\in S\}.
+\]
+\item If $w(u,v)=w(v,u)$ and $w(u,v)\ge0$ for all $u,v\in L\ds X$, then $(L\ds X,w,\inl)$ is a
+boundary graph with label set $L$, and $\mincut_w$ is a min-cut table on $L$.
+\item Let $A$ be a finite nonempty set, $f\colon A\to\R$ and $a\in\R$. If $a\le f(y)$ for every
+$y\in A$ and $f(y_0)=a$ for some $y_0\in A$, then $\min_{y\in A}f(y)=a$.
+\end{enumerate}
+\end{lemma}
+% Lean: minCut, minCut_le, exists_minCut_eq, disjSum_filter_inr, isLeast_minCut, minCutGraph, isMinCutTable_minCut, inf'_univ_eq_of (B0047/Cut/Basic.lean)
+
+In (c) no hypothesis on $w$ is made. Clause (e) is used throughout to compute a minimum: one
+exhibits a lower bound and an element at which it is attained.
+
+\begin{proof}
+(a) The minimum over the finite nonempty set $\pset X$ is at most each of its values and is
+attained at some element.
+
+(b) An element of $L\ds X$ is $\inl a$ with $a\in L$ or $\inr x$ with $x\in X$. The element
+$\inl a$ lies in the left-hand side if and only if $a\in S$, which by hypothesis holds if and only
+if $\inl a\in W$. The element $\inr x$ lies in the left-hand side if and only if $\inr x\in W$.
+
+(c) The set $S\ds J$, for the set $J$ of (a) at which the minimum is attained, satisfies
+$\inl a\in S\ds J$ if and only if $a\in S$, and its cut weight is $\mincut_w(S)$; so
+$\mincut_w(S)$ belongs to the set. Conversely let $W$ be a subset of $L\ds X$ with the stated
+property and $J=\{x\in X:\inr x\in W\}$. By (a), $\mincut_w(S)\le\cut_w(S\ds J)$, and
+$S\ds J=W$ by (b); so $\mincut_w(S)\le\cut_w(W)$.
+
+(d) The map $\inl\colon L\to L\ds X$ is injective, so $(L\ds X,w,\inl)$ is a boundary graph by
+\cref{def:graph}. For this graph and every $S\in\pset L$, the set of \cref{def:mincut-table} is
+the set of (c), with least element $\mincut_w(S)$.
+
+(e) The minimum is at most $f(y_0)=a$, and it is at least $a$ because it is one of the values
+$f(y)$, all of which are at least $a$.
+\end{proof}
+
+\begin{proposition}\label{prop:normal-form}
+Let $L$ be a finite set and $t$ a min-cut table on $L$. There are a finite set $X$ and a function
+$w\colon(L\ds X)\times(L\ds X)\to\R$ with $w(u,v)=w(v,u)$ and $w(u,v)\ge0$ for all
+$u,v\in L\ds X$, such that $t=\mincut_w$.
+\end{proposition}
+% Lean: retract, retract_boundary, retract_of_not, IsMinCutTable.exists_minCut (B0047/Cut/Basic.lean)
+
+\begin{proof}
+Let $(V,w_G,\bd)$ be a boundary graph with label set $L$ that realises $t$ as in
+\cref{def:mincut-table}. Define the relabelling map $r\colon V\to L\ds V$ by $r(v)=\inl a$ if
+$v=\bd a$ for some $a\in L$, and $r(v)=\inr v$ if $v$ is not in the image of $\bd$. Since $\bd$
+is injective, the label $a$ with $\bd a=v$ is unique when it exists, so $r$ is well defined, and
+\[
+r(\bd a)=\inl a\quad(a\in L),\qquad r(v)=\inr v\quad(v\notin\bd(L)).
+\]
+Put $X=V$ and $w=\push r{w_G}$, a function on $(L\ds V)\times(L\ds V)$. By
+\cref{lem:push}(a),(b), $w$ is symmetric and nonnegative. Fix $S\subseteq L$; we show
+$t(S)=\mincut_w(S)$.
+
+First, $t(S)\le\mincut_w(S)$. It suffices that $t(S)\le\cut_w(S\ds J)$ for every $J\subseteq V$.
+By \cref{lem:push}(d), $\cut_w(S\ds J)=\cut_{w_G}(\pre r{S\ds J})$. For $a\in L$ we have
+$\bd a\in\pre r{S\ds J}$ if and only if $\inl a=r(\bd a)\in S\ds J$, that is, if and only if
+$a\in S$. So $\pre r{S\ds J}$ is one of the sets of \cref{def:mincut-table} for $S$, and its cut
+weight is at least the least element $t(S)$.
+
+Second, $\mincut_w(S)\le t(S)$. Since $t(S)$ is the least element of the set of
+\cref{def:mincut-table}, it belongs to that set: there is $W\subseteq V$ with $\bd a\in W$ if and
+only if $a\in S$ for every $a\in L$, and $\cut_{w_G}(W)=t(S)$. We claim $\pre r{S\ds W}=W$, where
+$W$ is regarded as a subset of $X=V$. If $v=\bd a$, then $r(v)=\inl a$ lies in $S\ds W$ if and
+only if $a\in S$, that is, if and only if $v\in W$. If $v$ is not in the image of $\bd$, then
+$r(v)=\inr v$ lies in $S\ds W$ if and only if $v\in W$. By \cref{lem:normal}(a) and
+\cref{lem:push}(d),
+\[
+\mincut_w(S)\le\cut_w(S\ds W)=\cut_{w_G}(\pre r{S\ds W})=\cut_{w_G}(W)=t(S).\qedhere
+\]
+\end{proof}
+
+\subsection{Closure properties}\label{sec:mincut-closure}
+
+\begin{proposition}\label{prop:closure}
+Let $L$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item The zero table is a min-cut table on $L$.
+\item If $t$ is a min-cut table on $L$ and $c\in\R$ with $c\ge0$, then $ct$ is a min-cut table on
+$L$.
+\item If $t_1$ and $t_2$ are min-cut tables on $L$, then $t_1+t_2$ is a min-cut table on $L$.
+\item If $t$ is a min-cut table on $L$, $L'$ is a finite set and $\tau\colon L\to L'$ is a map,
+then the table $S'\mapsto t(\pre\tau{S'})$ on $L'$ is a min-cut table on $L'$.
+\end{enumerate}
+\end{proposition}
+% Lean: isMinCutTable_zero, IsMinCutTable.smul, IsMinCutTable.add, IsMinCutTable.pullback (B0047/Cut/Closure.lean)
+
+\begin{proof}
+In each case we write the table as $\mincut_{w'}$ for a finite set $X'$ and a symmetric
+nonnegative $w'$ on $M\ds X'$, where $M$ is the label set of the table, that is, $M=L$ in (a) to
+(c) and $M=L'$ in (d), and conclude by \cref{lem:normal}(d).
+
+(a) Take $X'=\emptyset$ and $w'=0$. Every cut weight of $w'$ is $0$, so $\mincut_0(S)=0$ for every
+$S$ by \cref{lem:normal}(e), with the lower bound $0$ attained at $J=\emptyset$.
+
+(b) By \cref{prop:normal-form}, $t=\mincut_w$ with $w$ symmetric and nonnegative on $L\ds X$. We
+show $c\mincut_w=\mincut_{cw}$ by \cref{lem:normal}(e). For every $J\subseteq X$,
+\cref{lem:cut-algebra}(d), \cref{lem:normal}(a) and $c\ge0$ give
+$\cut_{cw}(S\ds J)=c\cut_w(S\ds J)\ge c\mincut_w(S)$; and for the set $J$ of
+\cref{lem:normal}(a) at which $\cut_w(S\ds J)=\mincut_w(S)$ we get
+$\cut_{cw}(S\ds J)=c\mincut_w(S)$. The function $cw$ is symmetric, and nonnegative since $c\ge0$.
+
+(c) By \cref{prop:normal-form}, $t_k=\mincut_{w_k}$ with $w_k$ symmetric and nonnegative on
+$L\ds X_k$, for $k=1,2$. Let $\iota_1\colon L\ds X_1\to L\ds(X_1\ds X_2)$ be the identity on $L$
+and $\inl$ on $X_1$, that is $\iota_1(\inl a)=\inl a$ and $\iota_1(\inr x)=\inr(\inl x)$, and
+define $\iota_2$ in the same way with $\inr$ in place of $\inl$. Put
+$w=\push{\iota_1}{w_1}+\push{\iota_2}{w_2}$ on $L\ds(X_1\ds X_2)$; it glues the two graphs along
+the common labels. For $S\subseteq L$ and $J\subseteq X_1\ds X_2$ let
+$J_1=\{x\in X_1:\inl x\in J\}$ and $J_2=\{x\in X_2:\inr x\in J\}$. Then
+$\pre{\iota_1}{S\ds J}=S\ds J_1$ and $\pre{\iota_2}{S\ds J}=S\ds J_2$, by checking the elements
+$\inl a$ and $\inr x$ separately. By \cref{lem:cut-algebra}(d) and \cref{lem:push}(d),
+\[
+\cut_w(S\ds J)=\cut_{w_1}(S\ds J_1)+\cut_{w_2}(S\ds J_2)\ge\mincut_{w_1}(S)+\mincut_{w_2}(S),
+\]
+the inequality by \cref{lem:normal}(a). Take $J_k^\ast\subseteq X_k$ with
+$\cut_{w_k}(S\ds J_k^\ast)=\mincut_{w_k}(S)$ (\cref{lem:normal}(a)) and $J=J_1^\ast\ds J_2^\ast$;
+then $J_1=J_1^\ast$ and $J_2=J_2^\ast$, and equality holds. By \cref{lem:normal}(e),
+$t_1+t_2=\mincut_w$. The function $w$ is symmetric and nonnegative by \cref{lem:push}(a),(b).
+
+(d) By \cref{prop:normal-form}, $t=\mincut_w$ with $w$ symmetric and nonnegative on $L\ds X$. Let
+$\tau\ds\mathrm{id}\colon L\ds X\to L'\ds X$ be $\tau$ on $L$ and the identity on $X$, and put
+$w'=\push{(\tau\ds\mathrm{id})}w$. For $S'\subseteq L'$ and $J\subseteq X$ the preimage of
+$S'\ds J$ under $\tau\ds\mathrm{id}$ is $\pre\tau{S'}\ds J$, again by checking $\inl a$ and
+$\inr x$ separately. By \cref{lem:push}(d), $\cut_{w'}(S'\ds J)=\cut_w(\pre\tau{S'}\ds J)$ for
+every $J\subseteq X$, so the two minima over $J$ in \cref{def:normal-table} are minima of the
+same function, and $\mincut_w(\pre\tau{S'})=\mincut_{w'}(S')$. The function $w'$ is symmetric and
+nonnegative by \cref{lem:push}(a),(b).
+\end{proof}
+
+\subsection{Stars}\label{sec:mincut-stars}
+
+\begin{lemma}\label{lem:star}
+Let $L$ be a finite set and $c\colon L\to\R$ with $c(a)\ge0$ for every $a\in L$. The table
+\[
+S\mapsto\min\Bigl(\sum_{a\in S}c(a),\ \sum_{a\in L\setminus S}c(a)\Bigr)
+\]
+on $L$ is a min-cut table on $L$.
+\end{lemma}
+% Lean: starW, cut_starW, ind_unit, isMinCutTable_star (B0047/Five/Star.lean)
+
+\begin{proof}
+We use the star weight $\starW_c$ on $L\ds\{\ast\}$ of \cref{def:star}(a). First, for
+$S\subseteq L$ and $J\subseteq\{\ast\}$,
+\[
+\cut_{\starW_c}(S\ds J)=\bigl(1-\ind_J(\ast)\bigr)\sum_{a\in S}c(a)+\ind_J(\ast)\sum_{a\in
+L\setminus S}c(a).\tag{$\ast$}
+\]
+Indeed, by \cref{lem:cut-algebra}(a) the cut weight is the sum over pairs $(u,v)$ of elements of
+$L\ds\{\ast\}$ of $\starW_c(u,v)\ind_{S\ds J}(u)(1-\ind_{S\ds J}(v))$. We have
+$\ind_{S\ds J}(\inl a)=\ind_S(a)$ and $\ind_{S\ds J}(\inr\ast)=\ind_J(\ast)$, and $\starW_c(u,v)=0$ unless $(u,v)$ is
+$(\inl a,\inr\ast)$ or $(\inr\ast,\inl a)$ for some $a\in L$, where it is $c(a)$. The sum is therefore
+\[
+\sum_{a\in L}c(a)\ind_S(a)\bigl(1-\ind_J(\ast)\bigr)+\sum_{a\in L}c(a)\ind_J(\ast)\bigl(1-\ind_S(a)
+\bigr),
+\]
+and the identities $(\dagger)$ of the proof of \cref{lem:cut-algebra} turn the two sums over $L$ into the sums over $S$ and over
+$L\setminus S$.
+
+The function $\starW_c$ is symmetric by \cref{def:star}(a), and nonnegative since $c\ge0$. By
+\cref{lem:normal}(d) it suffices to show that $\mincut_{\starW_c}(S)$ is the minimum $m(S)$ of the
+two sums in the statement, which we do by \cref{lem:normal}(e). Since $\ind_J(\ast)$ is $0$ or
+$1$, the right-hand side of $(\ast)$ is one of the two sums, hence at least
+$m(S)$. If $\sum_{a\in S}c(a)\le\sum_{a\in L\setminus S}c(a)$, then $J=\emptyset$ gives
+$\cut_{\starW_c}(S\ds J)=\sum_{a\in S}c(a)=m(S)$; otherwise $J=\{\ast\}$ gives
+$\sum_{a\in L\setminus S}c(a)=m(S)$.
+\end{proof}
+
+\begin{corollary}\label{cor:star-sums}
+For every finite list $\mathcal C$ of elements of $\N\times\N^{\nset6}$ and every real number
+$D\ge0$, the table $T\mapsto\sds_{\mathcal C}(T)/D$ on $\nset6$ is a min-cut table on $\nset6$.
+\end{corollary}
+% Lean: starTable, starDecompSum, isMinCutTable_starDecompSum (B0047/Five/Star.lean)
+
+Here $\sds_{\mathcal C}(T)$ is regarded as a real number, and $x/0=0$ as fixed in
+\cref{sec:conventions}; \cref{sec:five} applies the corollary with $D>0$.
+
+\begin{proof}
+By induction on the list $\mathcal C$. For the empty list, $\sds_{\mathcal C}(T)=0$ and
+$0/D=0$ for every $T$, so the table is the zero table, a min-cut table by
+\cref{prop:closure}(a). For a list $(m,w)$ followed by a list $\mathcal C$, \cref{def:star}(c)
+gives, for every $T\subseteq\nset6$,
+\[
+\frac{\sds_{(m,w),\mathcal C}(T)}{D}=\frac mD\,\starT_w(T)+\frac{\sds_{\mathcal C}(T)}{D},
+\]
+which holds also for $D=0$, both sides being $0$. The table $T\mapsto\starT_w(T)$ is a min-cut
+table on $\nset6$ by \cref{lem:star} with $L=\nset6$ and $c(k)=w_k\ge0$, since by
+\cref{def:star}(b) the real number $\starT_w(T)$ is the minimum of the real numbers
+$\sum_{k\in T}w_k$ and $\sum_{k\in\nset6\setminus T}w_k$. Since $m/D\ge0$, the table
+$T\mapsto(m/D)\starT_w(T)$ is a min-cut table by \cref{prop:closure}(b), the table
+$T\mapsto\sds_{\mathcal C}(T)/D$ is one by the induction hypothesis, and their sum is one by
+\cref{prop:closure}(c).
+\end{proof}

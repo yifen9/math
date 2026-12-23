@@ -4,6 +4,8 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0014](papers/P0014) In the graph model, holographic entropy inequalities satisfied by every bulk grouping can fail on the boundary
+  - Formalisation: [papers/P0014/lean](papers/P0014/lean), which imports batch B0047 of [clareLab/math](https://github.com/clareLab/math)
 - [P0012](papers/P0012) Almost commuting permutations are close to commuting permutations with the optimal exponent
   - Preprint: [doi:10.5281/zenodo.25535575](https://doi.org/10.5281/zenodo.25535575)
   - Formalisation: [papers/P0012/lean](papers/P0012/lean), which imports batch B0041 of [clareLab/math](https://github.com/clareLab/math)

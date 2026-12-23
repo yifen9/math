@@ -1,0 +1,168 @@
+This section defines the objects on which the proofs of \cref{thm:five,thm:four} are built:
+indicator functions and push-forwards of weights, normal-form tables and star tables, states
+supported uniformly on a subgroup, the codes of the three explicit states, the integer formulas
+for their entropy tables, and the maps that merge two of the seven sites of the five-party
+example. All further definitions are made where they are used.
+
+\subsection{Cuts, normal forms and stars}\label{sec:objects-cuts}
+
+\begin{definition}\label{def:ind-sep}
+Let $V$ be a finite set and $W\subseteq V$. For $u,v\in V$,
+\[
+\ind_W(u)=\iv{u\in W},\qquad
+\sepr_W(u,v)=\begin{cases}0&\text{if }u\in W\text{ if and only if }v\in W,\\1&\text{otherwise}.
+\end{cases}
+\]
+\end{definition}
+% Lean: ind, sep (B0047/Cut/Basic.lean)
+
+\begin{definition}\label{def:push}
+Let $V$ and $V'$ be finite sets, $\pi\colon V\to V'$ and $w\colon V\times V\to\R$. The
+\emph{push-forward} of $w$ along $\pi$ is $\push\pi w\colon V'\times V'\to\R$,
+\[
+\push\pi w(x,y)=\sum_{u\in V,\ \pi(u)=x}\ \sum_{v\in V,\ \pi(v)=y}w(u,v).
+\]
+\end{definition}
+% Lean: pushWeight (B0047/Cut/Basic.lean)
+
+\begin{definition}\label{def:normal-table}
+Let $L$ and $X$ be finite sets and $w\colon(L\ds X)\times(L\ds X)\to\R$. The table $\mincut_w$ on
+$L$ is
+\[
+\mincut_w(S)=\min_{J\subseteq X}\cut_w(S\ds J)\qquad(S\subseteq L).
+\]
+\end{definition}
+% Lean: minCut (B0047/Cut/Basic.lean)
+
+In \cref{def:normal-table} the labels come first in $L\ds X$, while in \cref{def:gen} the bulk
+sites come first in $V\ds L$.
+
+\begin{definition}\label{def:star}
+\begin{enumerate}[label=(\alph*)]
+\item Let $L$ be a finite set and $c\colon L\to\R$. The \emph{star weight} of $c$ is the function
+$\starW_c$ on $(L\ds\{\ast\})\times(L\ds\{\ast\})$ with
+$\starW_c(\inl a,\inr\ast)=\starW_c(\inr\ast,\inl a)=c(a)$ for $a\in L$, and
+$\starW_c(\inl a,\inl b)=\starW_c(\inr\ast,\inr\ast)=0$ for $a,b\in L$.
+\item For $w\in\N^{\nset6}$ and $T\subseteq\nset6$, the \emph{star table} is
+\[
+\starT_w(T)=\min\Bigl(\sum_{k\in T}w_k,\ \sum_{k\in\nset6\setminus T}w_k\Bigr)\in\N.
+\]
+\item For a finite list $\mathcal C=((m_1,w_1),\dots,(m_r,w_r))$ of elements of
+$\N\times\N^{\nset6}$ and $T\subseteq\nset6$,
+\[
+\sds_{\mathcal C}(T)=\sum_{i=1}^r m_i\,\starT_{w_i}(T)\in\N.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: starW, starTable, starDecompSum (B0047/Five/Star.lean)
+
+\subsection{States supported uniformly on a subgroup}\label{sec:objects-codes}
+
+\begin{definition}\label{def:codestate}
+Let $\kappa$ be a finite set, $q\ge1$, $P$ a property of elements of $(\Zq q)^{\kappa}$, $C=\{x\in
+(\Zq q)^{\kappa}:P(x)\}$, $\alpha\in\R$ and $K\subseteq\kappa$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{code state} $\cs P\alpha\colon(\Zq q)^{\kappa}\to\C$ is $\cs P\alpha(x)=\alpha$ if
+$x\in C$ and $\cs P\alpha(x)=0$ otherwise.
+\item The matrix $\ci PK$, with rows indexed by $(\Zq q)^K$ and columns indexed by
+$(\Zq q)^{\kappa\setminus K}$, has the entries $(\ci PK)_{u,v}=\iv{\glue_K(u,v)\in C}$.
+\item The two counts are
+\[
+\cin PK=\card{\{u\in(\Zq q)^K:\glue_K(u,0)\in C\}},\qquad
+\cout PK=\card{\{v\in(\Zq q)^{\kappa\setminus K}:\glue_K(0,v)\in C\}}.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: codeState, codeIndicator, cardIn, cardOut (B0047/Quantum/CodeState.lean)
+
+\begin{definition}\label{def:codes}
+Let $n,q\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $y\in\nset q^{\nset n}$ satisfies $\ghzC(y)$ if $y_a=y_b$ for all $a,b\in\nset n$.
+\item $y\in(\Zq3)^{\nset4}$ satisfies $\mdsC(y)$ if $y_2=y_0+y_1$ and $y_3=y_0+2y_1$.
+\end{enumerate}
+\end{definition}
+% Lean: ghzCode, decGhz, mdsCode, decMds (B0047/Quantum/States.lean)
+
+\begin{definition}\label{def:code5}
+For $j\in\nset{19}$, $y\in(\Zq3)^{\nset4}$ satisfies $\cfive j(y)$ if $j=0$ implies $\ghzC(y)$ and
+$j\ne0$ implies $\mdsC(y)$. An element $x\in(\Zq3)^{\nset{19}\times\nset4}$ satisfies $\Pfive(x)$ if
+$\cfive j(x(j,\cdot))$ holds for every $j\in\nset{19}$. We put
+$\afive=(\sqrt3)^{-1}(1/3)^{18}$.
+\end{definition}
+% Lean: code5, decCode5, P5, decP5, α5 (B0047/Quantum/States.lean)
+
+\begin{definition}\label{def:code4}
+\begin{enumerate}[label=(\alph*)]
+\item For $a,n,b,m\in\N$, an element $x\in(\Zq2)^{(\nset a\times\nset n)\ds(\nset b\times\nset m)}$
+satisfies $\GP anbm(x)$ if $\ghzC(x(\inl(j,\cdot)))$ holds for every $j\in\nset a$ and
+$\ghzC(x(\inr(j,\cdot)))$ holds for every $j\in\nset b$.
+\item $\Pfour=\GP5533$ and $\afour=((\sqrt2)^{-1})^8$.
+\item $\Ptail=\GP{19}4{12}3$. An element
+$x\in(\Zq2)^{\nset5\ds((\nset{19}\times\nset4)\ds(\nset{12}\times\nset3))}$ satisfies $\Pbdy(x)$ if
+$\ghzC(x\circ\inl)$ holds, $\ghzC(x(\inr(\inl(j,\cdot))))$ holds for every $j\in\nset{19}$ and
+$\ghzC(x(\inr(\inr(j,\cdot))))$ holds for every $j\in\nset{12}$. We put
+$\abdy=((\sqrt2)^{-1})^{32}$.
+\end{enumerate}
+\end{definition}
+% Lean: GhzPair, decGhzPair, P4, α4 (B0047/Quantum/States.lean), PBdyTail, PBdy, decPBdy, αBdy (B0047/Quantum/BoundaryState.lean)
+
+\subsection{Integer formulas for the entropy tables}\label{sec:objects-integer}
+
+\begin{definition}\label{def:expo}
+Let $n\in\N$ and $K'\subseteq\nset n$.
+\begin{enumerate}[label=(\alph*)]
+\item $\eG{K'}=\iv{K'=\emptyset}$ and $\spl{K'}=\iv{K'\ne\emptyset\text{ and }\nset n\setminus
+K'\ne\emptyset}$.
+\item For $j\in\nset{19}$ and $K'\subseteq\nset4$, $\efive j{K'}=\eG{K'}$ if $j=0$, and
+$\efive j{K'}=2-\min(\card{K'},2)$ if $j\ne0$.
+\end{enumerate}
+\end{definition}
+% Lean: expoG, ghzI, expo5 (B0047/Quantum/States.lean)
+
+\begin{definition}\label{def:h5nat}
+For $U\subseteq\Vfive$ and $j\in\nset{19}$ let $\regs jU=\{s\in\nset4:\plfive(j,s)\in U\}$. For
+$j\in\nset{19}$ and $k\in\N$ let
+\[
+\lent jk=\begin{cases}\iv{0<k<4}&\text{if }j=0,\\\min(k,4\tm k)&\text{if }j\ne0,\end{cases}
+\]
+and for $U\subseteq\Vfive$ let
+\[
+\hN(U)=\sum_{j\in\nset{19}}\lent j{\card{\regs jU}}\in\N.
+\]
+\end{definition}
+% Lean: regs5, localEnt5, h5Nat (B0047/Quantum/States.lean)
+
+\begin{definition}\label{def:g4}
+For $U\subseteq\Vfour$ let $\regs{abcde}U=\{s\in\nset5:\text{the }s\text{-th letter of }abcde\text{ lies in
+}U\}$ and $\regs{abc}U=\{s\in\nset3:\text{the }s\text{-th letter of }abc\text{ lies in }U\}$, and let
+\[
+\gfour(U)=5\,\spl{\regs{abcde}U}+3\,\spl{\regs{abc}U}\in\N.
+\]
+For $S\subseteq\Lfour$ let $\regs{ABCDE}S$, $\regs{BCDE}S$ and $\regs{ABC}S$ be the sets of
+$s\in\nset5$, $s\in\nset4$ and $s\in\nset3$ such that the $s$-th letter of $ABCDE$, $BCDE$ and
+$ABC$ respectively lies in $S$, and let
+\[
+\gbdy(S)=\spl{\regs{ABCDE}S}+19\,\spl{\regs{BCDE}S}+12\,\spl{\regs{ABC}S}\in\N.
+\]
+\end{definition}
+% Lean: regs4a, regs4b, g4 (B0047/Quantum/States.lean), regsBdyA, regsBdyB, regsBdyC, gBdy (B0047/Quantum/BoundaryState.lean)
+
+\subsection{Merging two sites}\label{sec:objects-merge}
+
+\begin{definition}\label{def:merge}
+\begin{enumerate}[label=(\alph*)]
+\item The map $\idx\colon\Vfive\to\nset7$ sends $a,b,c,d,e,f,g$ to $0,1,\dots,6$ in this order, and
+$\ofidx\colon\nset7\to\Vfive$ sends $k$ to the $k$-th letter of $abcdefg$.
+\item For $p\in\nset7$ the map $\sabove p\colon\nset6\to\nset7$ is $\sabove p(k)=k$ if $k<p$ and
+$\sabove p(k)=k+1$ if $k\ge p$.
+\item For $x,y\in\Vfive$ the map $\mrg xy\colon\Vfive\to\nset6$ is defined as follows. For
+$v\in\Vfive$ let $u=\idx(x)$ if $v=y$ and $u=\idx(v)$ if $v\ne y$; then $\mrg xy(v)$ is the residue
+modulo $6$ of $u$ if $u<\idx(y)$ and of $u\tm1$ if $u\ge\idx(y)$.
+\item For $y\in\Vfive$ the map $\mrep y\colon\nset6\to\Vfive$ is
+$\mrep y(k)=\ofidx(\sabove{\idx(y)}(k))$.
+\item For $x,y\in\Vfive$ the \emph{merged table} is the table $\mtab xy$ on $\nset6$ given by
+$\mtab xy(T)=\hfive(\pre{\mrg xy}T)$.
+\end{enumerate}
+\end{definition}
+% Lean: Site5.idx, Site5.ofIdx, mergeMap, mergeRep, merged (B0047/Five/Merge.lean)

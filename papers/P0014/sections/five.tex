@@ -1,0 +1,358 @@
+This section proves \cref{thm:five} and the two corollaries \cref{cor:five-exists,cor:five-gap}.
+\Cref{sec:five-boundary} writes the boundary table $\Hfive$ as a minimum of natural numbers divided
+by $10$ and gives the sixteen values that enter $\lfive$ and $\rfive$; this proves
+\cref{thm:five}(c) and (d). \Cref{sec:five-merge,sec:five-stars} treat the bulk: identifying two
+of the seven sites gives a table on six labels, and each of the $21$ tables so obtained is a
+nonnegative combination of star tables, hence a min-cut table. \Cref{sec:five-grouping} deduces
+from this and the pigeonhole principle that every grouping of the bulk table $\hfive$ is a min-cut
+table on $\Lfive$, which proves \cref{thm:five}(a). Part (b) of \cref{thm:five} is
+\cref{prop:ineq5-valid}. The data used in the finite verifications of this section are printed in
+\cref{app:fivedata}.
+
+\subsection{The boundary table as an integer minimum}\label{sec:five-boundary}
+
+We first record that $\wfive$ is the weight of an undirected graph.
+
+\begin{lemma}\label{lem:weights5}
+For all $u,v\in\Vfive\ds\Lfive$ we have $\wfive(u,v)=\wfive(v,u)$ and $\wfive(u,v)\ge0$.
+\end{lemma}
+% Lean: weight5_symm, weight5_nonneg (P0014/Corollaries.lean)
+
+\begin{proof}
+We go through the four kinds of pairs in \cref{def:five}(e). For $x\in\Vfive$ and $X\in\Lfive$
+the values $\wfive(\inl x,\inr X)$ and $\wfive(\inr X,\inl x)$ are given by the same formula, and
+they lie in $\{0,40\}$. For $x,y\in\Vfive$ the condition ``$x=g$ and $y\ne g$, or $x\ne g$ and
+$y=g$'' is unchanged when $x$ and $y$ are exchanged, so $\wfive(\inl x,\inl y)=\wfive(\inl
+y,\inl x)$, and this value lies in $\{0,1/10\}$. Finally $\wfive(\inr X,\inr Y)=0=\wfive(\inr
+Y,\inr X)$. In every case the value is symmetric and nonnegative.
+\end{proof}
+
+To compute cut weights exactly we write weights as lists of edges with natural weights over a
+common denominator.
+
+\begin{definition}\label{def:cutList}
+Let $V$ be a set.
+\begin{enumerate}[label=(\alph*)]
+\item For $a,b\in V$ and $c\in\R$, the \emph{edge weight} $\omega_{a,b,c}\colon V\times V\to\R$ is
+\[
+\omega_{a,b,c}(u,v)=c\,\iv{u=a\text{ and }v=b}+c\,\iv{u=b\text{ and }v=a}.
+\]
+\item For a finite list $E=((u_1,v_1,n_1),\dots,(u_r,v_r,n_r))$ of elements of $V\times V\times\N$
+and $d\in\R$, the weight $w_{E,d}\colon V\times V\to\R$ is
+\[
+w_{E,d}=\sum_{i=1}^{r}\omega_{u_i,v_i,n_i/d},
+\]
+the zero function if $E$ is empty.
+\item For $E$ as in (b) and a finite set $Y\subseteq V$,
+\[
+\cutl(E,Y)=\sum_{i=1}^{r}n_i\,\iv{\text{exactly one of }u_i,v_i\text{ lies in }Y}\in\N.
+\]
+\end{enumerate}
+For $e\in V\times V\times\N$ and a list $E$ we write $e{:}E$ for the list whose first entry is
+$e$, followed by the entries of $E$.
+\end{definition}
+% Lean: edgeW, edgeSum, cutList (B0047/Cut/Edges.lean)
+
+\needspace{14\baselineskip}
+\begin{definition}\label{def:b5}
+\begin{enumerate}[label=(\alph*)]
+\item $\Efive$ is the list of the twelve elements
+\[
+\begin{gathered}
+(a,A,400),\ (b,B,400),\ (c,C,400),\ (d,D,400),\ (e,E,400),\ (f,F,400),\\
+(g,a,1),\ (g,b,1),\ (g,c,1),\ (g,d,1),\ (g,e,1),\ (g,f,1)
+\end{gathered}
+\]
+of $(\Vfive\ds\Lfive)\times(\Vfive\ds\Lfive)\times\N$, in this order, where a site $x$ stands
+for $\inl x$ and a label $X$ for $\inr X$.
+\item For $S\subseteq\Lfive$,
+\[
+\bfive(S)=\min_{W\subseteq\Vfive}\bigl(\cutl(\Efive,W\ds S)+10\,\hN(W)\bigr)\in\N.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: E5, b5 (B0047/Five/Boundary.lean)
+
+\begin{lemma}\label{lem:b5}
+\begin{enumerate}[label=(\alph*)]
+\item Let $V$ be a set. For $e=(u,v,n)\in V\times V\times\N$, every finite list $E$ of elements
+of $V\times V\times\N$ and every finite $Y\subseteq V$,
+\[
+\cutl(e{:}E,Y)=\begin{cases}0&\text{if }u\in Y\text{ if and only if }v\in Y,\\n&\text{otherwise}
+\end{cases}\;+\;\cutl(E,Y).
+\]
+\end{enumerate}
+In (b) to (d) let $V$ be a finite set.
+\begin{enumerate}[label=(\alph*),resume]
+\item For $a,b\in V$ and $f\colon V\times V\to\R$,
+$\sum_{u\in V}\sum_{v\in V}\iv{u=a\text{ and }v=b}\,f(u,v)=f(a,b)$.
+\item For $a,b\in V$, $c\in\R$ and $Y\subseteq V$, $\cut_{\omega_{a,b,c}}(Y)=0$ if $a\in Y$ if and
+only if $b\in Y$, and $\cut_{\omega_{a,b,c}}(Y)=c$ otherwise.
+\item For every finite list $E$ of elements of $V\times V\times\N$, every $d\in\R$ and every
+$Y\subseteq V$, $\cut_{w_{E,d}}(Y)=\cutl(E,Y)/d$.
+\item Let $Z$ be a finite nonempty set, $f\colon Z\to\N$ and $d\in\R$ with $d>0$. Then
+$\min_{z\in Z}\bigl(f(z)/d\bigr)=\bigl(\min_{z\in Z}f(z)\bigr)/d$.
+\item $\wfive=w_{\Efive,10}$.
+\item For every $S\subseteq\Lfive$, $\Hfive(S)=\bfive(S)/10$.
+\end{enumerate}
+\end{lemma}
+% Lean: edgeW, edgeSum, cutList, cutList_cons, sum_sum_ite_and, cutWeight_edgeW, cutWeight_edgeSum, inf'_natCast_div (B0047/Cut/Edges.lean), E5, weight5_eq, b5, boundary5_eq (B0047/Five/Boundary.lean)
+
+\begin{proof}
+(a) The sum defining $\cutl(e{:}E,Y)$ in \cref{def:cutList}(c) has the term of $e$ first and then
+the terms of $E$; the term of $e$ is $n$ if exactly one of $u,v$ lies in $Y$ and $0$ otherwise.
+
+(b) In the inner sum over $v$ every term with $u\ne a$ vanishes, and for $u=a$ only the term
+$v=b$ remains.
+
+(c) By \cref{lem:cut-algebra}(a),
+$\cut_{\omega}(Y)=\sum_{u\in V}\sum_{v\in V}\omega(u,v)\ind_Y(u)\bigl(1-\ind_Y(v)\bigr)$ for every
+weight $\omega$ on $V$. For $\omega=\omega_{a,b,c}$ the summand is
+\[
+\iv{u=a\text{ and }v=b}\,c\,\ind_Y(u)\bigl(1-\ind_Y(v)\bigr)
++\iv{u=b\text{ and }v=a}\,c\,\ind_Y(u)\bigl(1-\ind_Y(v)\bigr),
+\]
+so by (b), applied to each of the two terms,
+\[
+\cut_{\omega_{a,b,c}}(Y)=c\,\ind_Y(a)\bigl(1-\ind_Y(b)\bigr)+c\,\ind_Y(b)\bigl(1-\ind_Y(a)\bigr).
+\]
+If $a$ and $b$ both lie in $Y$ or both lie outside $Y$, both terms vanish; if exactly one of them
+lies in $Y$, the two products $\ind_Y(a)(1-\ind_Y(b))$ and $\ind_Y(b)(1-\ind_Y(a))$ are $1$ and
+$0$ in some order, and the sum is $c$.
+
+(d) Induction on the list $E$. For the empty list, $w_{E,d}=0$, so the cut weight is $0$, and
+$\cutl(E,Y)/d=0/d=0$. For the list $e{:}E$ with $e=(u,v,n)$ we have
+$w_{e:E,d}=\omega_{u,v,n/d}+w_{E,d}$, and the cut weight is additive in the weight
+(\cref{lem:cut-algebra}(d)). Hence, by (c) and the induction hypothesis, $\cut_{w_{e:E,d}}(Y)$ equals
+$0+\cutl(E,Y)/d$ if $u\in Y$ if and only if $v\in Y$, and $n/d+\cutl(E,Y)/d$ otherwise. By (a)
+this is $\cutl(e{:}E,Y)/d$ in both cases.
+
+(e) The map $\N\to\R$, $k\mapsto k/d$, is monotone, since $d>0$, and therefore satisfies
+$\min(k/d,l/d)=\min(k,l)/d$ for all $k,l\in\N$. A map with this property commutes with the
+minimum over the finite nonempty set $Z$.
+
+(f) By \cref{def:cutList}(a),(b), $w_{\Efive,10}(u,v)$ is the sum of $n_i/10$ over the entries
+$(u_i,v_i,n_i)$ of $\Efive$ with $(u,v)=(u_i,v_i)$ or $(u,v)=(v_i,u_i)$. The two ends of every
+entry of $\Efive$ are distinct, and distinct entries have distinct sets of ends. Hence
+$w_{\Efive,10}(u,v)=n_i/10$ if $\{u,v\}=\{u_i,v_i\}$ for an entry $(u_i,v_i,n_i)$ of $\Efive$, and
+$w_{\Efive,10}(u,v)=0$ otherwise. Thus $w_{\Efive,10}$ takes the value $400/10=40$ on the pairs
+$\{\inl x,\inr X\}$ with $x=\sitefive(X)$, the value $1/10$ on the pairs $\{\inl g,\inl x\}$ with
+$x\ne g$, and the value $0$ on all other pairs. These are the values of $\wfive$ in
+\cref{def:five}(e), for each of the $13\cdot13$ pairs $(u,v)$.
+
+(g) Let $W\subseteq\Vfive$. By (f) and (d) with $d=10$, and by \cref{prop:bulk5}(d), which gives
+$\hfive(W)=\hN(W)$,
+\[
+\cut_{\wfive}(W\ds S)+\hfive(W)=\frac{\cutl(\Efive,W\ds S)}{10}+\hN(W)
+=\frac{\cutl(\Efive,W\ds S)+10\,\hN(W)}{10}.
+\]
+By \cref{def:gen} and \cref{def:five}(f), $\Hfive(S)$ is the minimum of the left side over the
+$128$ sets $W\subseteq\Vfive$. By (e) with $Z=\pset{\Vfive}$, $d=10$ and
+$f(W)=\cutl(\Efive,W\ds S)+10\,\hN(W)$, this minimum is $\bfive(S)/10$.
+\end{proof}
+
+\begin{lemma}\label{lem:b5-values}
+The values of $\bfive$ on the sixteen sets that occur in $\lfive$ and $\rfive$ are
+\[
+\begin{aligned}
+&\bfive(ABC)=213,\ \bfive(ABD)=263,\ \bfive(ABE)=253,\ \bfive(ACD)=243,\ \bfive(ADE)=263,\\
+&\bfive(BCE)=263,\ \bfive(BDE)=253,\ \bfive(AB)=182,\ \bfive(AC)=182,\ \bfive(AD)=212,\\
+&\bfive(BC)=192,\ \bfive(BE)=232,\ \bfive(DE)=262,\ \bfive(ABCD)=252,\ \bfive(ABCE)=242,\\
+&\bfive(ABDE)=212.
+\end{aligned}
+\]
+\end{lemma}
+% Lean: b5_values (B0047/Five/Boundary.lean)
+
+\begin{proof}
+This is a finite verification: each value is the minimum of $128$ natural numbers, one for each
+$W\subseteq\Vfive$, and each of these numbers is computed from the definitions as follows. Let
+$S\subseteq\Lfive$, $W\subseteq\Vfive$ and $W_0=W\setminus\{g\}$, and let
+$\sitefive(S)\subseteq\{a,\dots,f\}$ be the set of sites of the letters of $S$. In $W\ds S$ the
+site $x$ lies if and only if $x\in W$ and the label $X$ lies if and only if $X\in S$. Hence by
+\cref{def:cutList}(c) the six entries $(\sitefive(X),X,400)$ of $\Efive$, one for each $X\in\Lfive$, contribute $400$
+for each $x\in\{a,\dots,f\}$ that lies in exactly one of $W_0$ and $\sitefive(S)$, and the six
+entries $(g,x,1)$ contribute $1$ for each $x\in\{a,\dots,f\}$ such that exactly one of $g$ and
+$x$ lies in $W$:
+\[
+\cutl(\Efive,W\ds S)=400\,\card{\bigl(W_0\setminus\sitefive(S)\bigr)\cup\bigl(\sitefive(S)\setminus
+W_0\bigr)}+\begin{cases}6-\card{W_0}&\text{if }g\in W,\\\card{W_0}&\text{if }g\notin W.\end{cases}
+\]
+The four letters of each word $J_j$ of \cref{def:five}(b) are distinct, so $\card{\regs jW}$ in
+\cref{def:h5nat} is the number of letters of $J_j$ that lie in $W$, and
+$\hN(W)=\sum_{j\in\nset{19}}\lent j{\card{\regs jW}}$ is read off from the list of words. The value
+$\bfive(S)$ is the least of the $128$ numbers $\cutl(\Efive,W\ds S)+10\,\hN(W)$. The sixteen
+values are repeated in \cref{tab:b5}.
+\end{proof}
+
+\begin{corollary}\label{cor:sides5}
+$\lfive(\Hfive)=982/5$ and $\rfive(\Hfive)=984/5$.
+\end{corollary}
+% Lean: ineq5Left_boundary5, ineq5Right_boundary5 (B0047/Five/Boundary.lean)
+
+\begin{proof}
+By \cref{lem:b5}(g), $\Hfive(S)=\bfive(S)/10$ for every $S\subseteq\Lfive$. By
+\cref{def:five}(g) and \cref{lem:b5-values},
+\[
+\lfive(\Hfive)=\frac{2\cdot213+263+253+243+263+263+253}{10}=\frac{1964}{10}=\frac{982}5,
+\]
+\[
+\rfive(\Hfive)=\frac{182+182+212+192+232+262+252+242+212}{10}=\frac{1968}{10}=\frac{984}5.
+\qedhere
+\]
+\end{proof}
+
+\subsection{Merging two sites}\label{sec:five-merge}
+
+The maps $\mrg xy$ and $\mrep y$ of \cref{def:merge} identify the site $y$ with the site $x$ and
+number the remaining six sites.
+
+\begin{lemma}\label{lem:merge}
+\begin{enumerate}[label=(\alph*)]
+\item The map $\idx\colon\Vfive\to\nset7$ is injective.
+\item For all $x,y,v\in\Vfive$ with $\idx(x)<\idx(y)$,
+\[
+\mrep y\bigl(\mrg xy(v)\bigr)=\begin{cases}x&\text{if }v=y,\\v&\text{if }v\ne y.\end{cases}
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: Site5.idx, Site5.idx_injective, Site5.ofIdx, mergeMap, mergeRep, mergeRep_mergeMap, merged (B0047/Five/Merge.lean)
+
+\begin{proof}
+(a) The values $\idx(a),\dots,\idx(g)$ are $0,\dots,6$, which are pairwise distinct.
+
+(b) Statement (b) concerns the $7^3$ triples $(x,y,v)$ and can be checked triple by triple; we give
+the argument. By \cref{def:merge}(a), $\ofidx(\idx(v))=v$ for every $v\in\Vfive$. Let $u$ be as
+in \cref{def:merge}(c).
+
+If $v=y$, then $u=\idx(x)<\idx(y)\le6$, so $\mrg xy(v)$ is the residue of $u\le5$ modulo $6$,
+that is $u=\idx(x)$. Since $\idx(x)<\idx(y)$, \cref{def:merge}(b) gives
+$\sabove{\idx(y)}(\idx(x))=\idx(x)$, and $\mrep y(\mrg xy(v))=\ofidx(\idx(x))=x$.
+
+If $v\ne y$, then $u=\idx(v)$, and $\idx(v)\ne\idx(y)$ by (a). If $\idx(v)<\idx(y)$, then
+$\mrg xy(v)=\idx(v)$ as before, $\sabove{\idx(y)}(\idx(v))=\idx(v)$ and $\mrep
+y(\mrg xy(v))=v$. If $\idx(v)>\idx(y)$, then $1\le\idx(v)\le6$, so $\mrg xy(v)$ is the residue
+of $\idx(v)-1\le5$ modulo $6$, that is $\idx(v)-1$; since $\idx(v)-1\ge\idx(y)$,
+\cref{def:merge}(b) gives $\sabove{\idx(y)}(\idx(v)-1)=\idx(v)$, and again $\mrep
+y(\mrg xy(v))=\ofidx(\idx(v))=v$.
+\end{proof}
+
+The proof of \cref{lem:merge}(b) computes $\mrg xy(v)$ for every $v$: when $\idx(x)<\idx(y)$ the
+map $\mrg xy$ sends $y$ to $\idx(x)$, every
+site $v\ne y$ with $\idx(v)<\idx(y)$ to $\idx(v)$, and every site $v$ with $\idx(v)>\idx(y)$ to
+$\idx(v)-1$. Thus the merged label $k\in\nset6$ stands for the $k$-th of the six sites other than
+$y$, in the order $a,\dots,g$, and the label $\idx(x)$ stands for the two sites $x$ and $y$. The
+merged table $\mtab xy$ of \cref{def:merge}(e) is the grouping of $\hfive$ by $\mrg xy$.
+
+\subsection{The merged tables as star combinations}\label{sec:five-stars}
+
+The data of the following definition are printed in \cref{tab:stars,tab:stars2}.
+
+\begin{definition}\label{def:starDecomp}
+For $x,y\in\Vfive$ the pair $(D_{x,y},\mathcal C_{x,y})$, with $D_{x,y}\in\N$ and $\mathcal
+C_{x,y}$ a finite list of elements of $\N\times\N^{\nset6}$, is the pair given in
+\cref{tab:stars,tab:stars2} for the $21$ pairs $(x,y)$ with $\idx(x)<\idx(y)$, and
+$D_{x,y}=1$ and $\mathcal C_{x,y}$ the empty list for the other $28$ pairs.
+\end{definition}
+% Lean: starDecomp (B0047/Five/Decomposition.lean)
+
+\begin{proposition}\label{prop:merged-stars}
+\begin{enumerate}[label=(\alph*)]
+\item For all $x,y\in\Vfive$ with $\idx(x)<\idx(y)$ and every $T\subseteq\nset6$,
+\[
+D_{x,y}\,\hN\bigl(\pre{\mrg xy}T\bigr)=\sds_{\mathcal C_{x,y}}(T).
+\]
+\item For all $x,y\in\Vfive$, $D_{x,y}>0$.
+\item For all $x,y\in\Vfive$ with $\idx(x)<\idx(y)$, the merged table $\mtab xy$ is a min-cut
+table on $\nset6$.
+\end{enumerate}
+\end{proposition}
+% Lean: starDecomp (B0047/Five/Decomposition.lean), h5Nat_merge_eq, starDecomp_denom_pos, merged_isMinCutTable (B0047/Five/Main.lean)
+
+\begin{proof}
+(a) This is a finite verification of $21\cdot64$ identities between natural numbers. For a pair
+$(x,y)$ and $T\subseteq\nset6$, the set $\pre{\mrg xy}T$ is the union of the classes
+$\pre{\mrg xy}{\{k\}}$, $k\in T$, listed in the third column of \cref{tab:stars,tab:stars2} (see the
+description after \cref{lem:merge}), and $\hN$ of it is computed as in the proof of
+\cref{lem:b5-values}. The right side is
+$\sum_{(n,w)}n\min\bigl(\sum_{k\in T}w_k,\sum_{k\in\nset6\setminus T}w_k\bigr)$, the sum running
+over the entries $(n,w)$ of the list $\mathcal C_{x,y}$ in the fourth column of \cref{tab:stars,tab:stars2}
+(\cref{def:star}(b),(c)).
+
+(b) The $21$ denominators in \cref{tab:stars,tab:stars2} are positive, and $D_{x,y}=1$ for the other pairs.
+
+(c) Let $\idx(x)<\idx(y)$. By (b), $D_{x,y}\ne0$. For $T\subseteq\nset6$, by \cref{def:merge}(e),
+\cref{prop:bulk5}(d) and (a),
+\[
+\mtab xy(T)=\hfive\bigl(\pre{\mrg xy}T\bigr)=\hN\bigl(\pre{\mrg xy}T\bigr)
+=\frac{\sds_{\mathcal C_{x,y}}(T)}{D_{x,y}}.
+\]
+By \cref{cor:star-sums}, applied to the list $\mathcal C_{x,y}$ and the real number $D_{x,y}\ge0$,
+the table $T\mapsto\sds_{\mathcal C_{x,y}}(T)/D_{x,y}$ is a min-cut table on $\nset6$.
+\end{proof}
+
+\subsection{Every grouping of the bulk}\label{sec:five-grouping}
+
+The bulk table $\hfive$ lives on seven sites and the label set $\Lfive$ has six elements, so every
+grouping identifies two sites, and it is then a grouping of one of the merged tables.
+
+\begin{proposition}\label{prop:grouping-mincut}
+For every map $\varphi\colon\Vfive\to\Lfive$ the table $\hfive\circ\varphi^{-1}$, that is
+$S\mapsto\hfive(\pre\varphi S)$, is a min-cut table on $\Lfive$.
+\end{proposition}
+% Lean: cor_grouping_mincut (P0014/Corollaries.lean), merged_isMinCutTable (B0047/Five/Main.lean), mergeRep_mergeMap, Site5.idx_injective (B0047/Five/Merge.lean), IsMinCutTable.pullback (B0047/Cut/Closure.lean)
+
+\begin{proof}
+We first show: if $x,y\in\Vfive$ satisfy $\idx(x)<\idx(y)$ and $\varphi(x)=\varphi(y)$, then
+$\hfive\circ\varphi^{-1}$ is a min-cut table. Let $\tau=\varphi\circ\mrep y\colon\nset6\to\Lfive$.
+By \cref{prop:merged-stars}(c), $\mtab xy$ is a min-cut table on $\nset6$, and by
+\cref{prop:closure}(d) the table $S\mapsto\mtab xy(\pre\tau S)$ is a min-cut table on $\Lfive$.
+For $S\subseteq\Lfive$, by \cref{def:merge}(e),
+\[
+\mtab xy\bigl(\pre\tau S\bigr)=\hfive\bigl(\{v\in\Vfive:\varphi(\mrep y(\mrg xy(v)))\in S\}\bigr).
+\]
+By \cref{lem:merge}(b), $\mrep y(\mrg xy(v))$ is $x$ for $v=y$ and $v$ for $v\ne y$. Since
+$\varphi(x)=\varphi(y)$, in both cases $\varphi(\mrep y(\mrg xy(v)))=\varphi(v)$. Hence the set on
+the right is $\pre\varphi S$, and $S\mapsto\mtab xy(\pre\tau S)$ is the table
+$\hfive\circ\varphi^{-1}$.
+
+Now let $\varphi\colon\Vfive\to\Lfive$ be arbitrary. Since $\card{\Lfive}=6<7=\card{\Vfive}$, the
+pigeonhole principle gives $x,y\in\Vfive$ with $x\ne y$ and $\varphi(x)=\varphi(y)$. By
+\cref{lem:merge}(a), $\idx(x)\ne\idx(y)$. If $\idx(x)<\idx(y)$, the first step applies to
+$(x,y)$; if $\idx(y)<\idx(x)$, it applies to $(y,x)$, since $\varphi(y)=\varphi(x)$.
+\end{proof}
+
+\begin{proposition}\label{prop:five-grouping}
+For every map $\varphi\colon\Vfive\to\Lfive$ the table $\hfive\circ\varphi^{-1}$ satisfies every
+holographic entropy inequality on $\Lfive$.
+\end{proposition}
+% Lean: five_grouping (B0047/Five/Main.lean)
+
+\begin{proof}
+Let $\mathcal F$ be a holographic entropy inequality on $\Lfive$. By \cref{def:hei}, $\mathcal F(t)\ge0$ for every
+min-cut table $t$ on $\Lfive$, and by \cref{prop:grouping-mincut} the table
+$\hfive\circ\varphi^{-1}$ is one. Hence $\mathcal F(\hfive\circ\varphi^{-1})\ge0$.
+\end{proof}
+
+\subsection{Proofs of the five-party results}\label{sec:five-proofs}
+
+\begin{proof}[Proof of \cref{thm:five}]
+Part (a) is \cref{prop:five-grouping}, part (b) is \cref{prop:ineq5-valid}, and parts (c) and (d)
+are \cref{cor:sides5}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:five-exists}]
+Take $V=\Vfive$, $\kappa=\nset{19}\times\nset4$, $q=3$, $p=\plfive$, $\psi=\stfive$,
+$h=\hfive$ and $w=\wfive$. These are finite sets, $q>1$, and $\sum_x\abs{\stfive(x)}^2=1$ by
+\cref{lem:unit}(b). By \cref{def:five}(d), $\hfive(U)=\ent{\pre\plfive U}\stfive/\log3$ for
+every $U\subseteq\Vfive$. By \cref{lem:weights5}, $\wfive(u,v)=\wfive(v,u)$ and $\wfive(u,v)\ge0$
+for all $u,v$. By \cref{thm:five}(a), for every map $\varphi\colon\Vfive\to\Lfive$ the table
+$\hfive\circ\varphi^{-1}$ satisfies every holographic entropy inequality on $\Lfive$. Let
+$\mathcal F(t)=\lfive(t)-\rfive(t)$; by \cref{thm:five}(b) it is a holographic entropy inequality on
+$\Lfive$. Since $\gen{\wfive}{\hfive}=\Hfive$ (\cref{def:five}(f)), \cref{thm:five}(c),(d) give
+$\mathcal F(\gen{\wfive}{\hfive})=982/5-984/5=-2/5<0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:five-gap}]
+By \cref{thm:five}(c),(d), $\rfive(\Hfive)-\lfive(\Hfive)=984/5-982/5=2/5$.
+\end{proof}

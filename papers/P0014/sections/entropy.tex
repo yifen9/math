@@ -1,0 +1,243 @@
+% Entropies of subgroup states
+This section computes the entropy $\ent K\psi$ of \cref{def:entropy} for the code states of
+\cref{def:codestate} whose support $C$ is a subgroup of $(\Zq q)^{\kappa}$ and whose amplitude
+$\alpha$ satisfies $\alpha^2\card C=1$. The matrix
+$\rho=\reshape_K(\psi)\reshape_K(\psi)^*$ of such a state satisfies $\rho\rho=\nu\rho$ for
+a real number $\nu$ (by \cref{prop:cubic}), so all its nonzero eigenvalues are equal
+(\cref{lem:flat}), and its entropy is a difference of logarithms of three cardinalities
+(\cref{thm:subgroup-entropy}). When the three cardinalities are powers of $q$ the
+entropy divided by $\log q$ is an integer combination of the exponents
+(\cref{cor:integer-entropy}); this is the form in which \cref{sec:tables} evaluates the entropy
+tables of $\stfive$, $\stfour$ and $\stbdy$.
+
+\subsection{Flat spectra}\label{sec:entropy-flat}
+
+\begin{lemma}\label{lem:flat}
+Let $I$ be a finite set and let $\rho$ be an $I\times I$ complex matrix.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\nu\in\R$ with $\rho\rho=\nu\rho$, let $v\in\C^I$ with $v\ne0$ and let
+$\mu\in\R$ with $\rho v=\mu v$. Then $\mu=0$ or $\mu=\nu$.
+\item Let $\rho$ be Hermitian, with eigenvalues $(\lambda_i)_{i\in I}$ listed with multiplicity,
+and let $\nu\in\R$ with $\rho\rho=\nu\rho$ and $\operatorname{tr}\rho=1$. Then
+\[
+\sum_{i\in I}\eta(\lambda_i)=-\log\nu.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: eigen_cases, sum_negMulLog_eigenvalues (B0047/Quantum/Flat.lean)
+
+\begin{proof}
+(a) Applying $\rho$ to $\rho v=\mu v$ gives $(\rho\rho)v=\mu\rho v=\mu^2v$, and the hypothesis
+$\rho\rho=\nu\rho$ gives $(\rho\rho)v=\nu\rho v=\nu\mu v$. Hence
+$(\mu^2-\nu\mu)v=0$, and since $v\ne0$ the complex number $\mu^2-\nu\mu=\mu(\mu-\nu)$
+vanishes. As $\mu$ and $\nu$ are real, $\mu=0$ or $\mu=\nu$.
+
+(b) By the spectral theorem for Hermitian matrices there is an orthonormal basis
+$(v_i)_{i\in I}$ of $\C^I$ with $\rho v_i=\lambda_iv_i$, and $\operatorname{tr}\rho=\sum_i\lambda_i$.
+Each $v_i$ is nonzero, so by (a) every $\lambda_i$ is $0$ or $\nu$, and
+$\sum_i\lambda_i=\operatorname{tr}\rho=1$. In particular some $\lambda_i$ is nonzero, hence equal to
+$\nu$; if $m\ge1$ is the number of indices $i$ with $\lambda_i=\nu$, then $m\nu=1$, so
+$\nu>0$ and every $\lambda_i$ is nonnegative. For every $i$ we have
+$\eta(\lambda_i)=-\lambda_i\log\nu$: if $\lambda_i=0$ both sides vanish, and if
+$\lambda_i=\nu$ this is the definition of $\eta(\nu)$. Summing over $i$,
+\[
+\sum_{i\in I}\eta(\lambda_i)=-\log\nu\sum_{i\in I}\lambda_i=-\log\nu.\qedhere
+\]
+\end{proof}
+
+\subsection{Gluing and subgroups}\label{sec:entropy-glue}
+
+The map $\glue_K$ of \cref{def:entropy}(a) is given by the same formula for every set $\kappa$,
+finite or not, and every finite $K\subseteq\kappa$; the first two parts of the next lemma hold in
+this generality, and its last two parts do not use $\glue_K$.
+
+\begin{lemma}\label{lem:glue}
+Let $\kappa$ be a set, $q\in\N$ and $K\subseteq\kappa$ finite.
+\begin{enumerate}[label=(\alph*)]
+\item For all $u,u'\in\nset q^K$ and $v,v'\in\nset q^{\kappa\setminus K}$,
+\[
+\glue_K(u+u',v+v')=\glue_K(u,v)+\glue_K(u',v'),\qquad
+\glue_K(u-u',v-v')=\glue_K(u,v)-\glue_K(u',v').
+\]
+\item Let $q\ge1$. Then $\glue_K(0,0)=0$. If $x\in\nset q^{\kappa}$ vanishes on $K$, then
+$\glue_K(0,x|_{\kappa\setminus K})=x$; if $x$ vanishes on $\kappa\setminus K$, then
+$\glue_K(x|_K,0)=x$.
+\item Let $q\ge1$ and let $P$ be a property of elements of $\nset q^{\kappa}$ such that $P(0)$
+holds and $P(x-y)$ holds whenever $P(x)$ and $P(y)$ hold. For all $x,y\in\nset q^{\kappa}$, if
+$P(x)$ and $P(y)$ hold, then $P(x+y)$ holds.
+\item Under the hypotheses of (c), for every $x\in\nset q^{\kappa}$ with $P(x)$ and every
+$y\in\nset q^{\kappa}$, $P(x+y)$ holds if and only if $P(y)$ holds.
+\end{enumerate}
+\end{lemma}
+% Lean: glue_add, glue_sub, glue_zero, glue_restrict_out, glue_restrict_in, code_add, code_add_iff (B0047/Quantum/CodeState.lean)
+
+\begin{proof}
+(a) and (b) are identities of functions on $\kappa$; we compare the values at $i\in\kappa$. If
+$i\in K$, the value of $\glue_K(u,v)$ at $i$ is $u(i)$, and if $i\notin K$ it is $v(i)$. Hence at
+$i\in K$ both sides of the first identity of (a) take the value $u(i)+u'(i)$, and at $i\notin K$
+the value $v(i)+v'(i)$; the second identity is the same with $-$. In (b), $\glue_K(0,0)$ takes the
+value $0$ everywhere. If $x$ vanishes on $K$, then $\glue_K(0,x|_{\kappa\setminus K})$ takes the
+value $0=x(i)$ at $i\in K$ and $x(i)$ at $i\notin K$; the last statement is symmetric.
+
+(c) By hypothesis $P(0-y)$ holds, since $P(0)$ and $P(y)$ hold, and then $P(x-(0-y))$ holds,
+since $P(x)$ and $P(0-y)$ hold. As $x-(0-y)=x+y$, $P(x+y)$ holds.
+
+(d) If $P(y)$ holds, then $P(x+y)$ holds by (c). Conversely, if $P(x+y)$ holds, then
+$P((x+y)-x)$ holds by hypothesis, and $(x+y)-x=y$.
+\end{proof}
+
+When $P(0)$ holds and $P(x-y)$ holds whenever $P(x)$ and $P(y)$ hold, as in
+\cref{lem:glue}(c), we call $C=\{x:P(x)\}$ a \emph{subgroup} of $(\Zq q)^{\kappa}$; the word is
+used only in this sense.
+
+\subsection{The cubic identity}\label{sec:entropy-cubic}
+
+\begin{proposition}\label{prop:cubic}
+Let $\kappa$ be a finite set, $q\ge1$, $P$ a property of elements of $(\Zq q)^{\kappa}$ such that
+$P(0)$ holds and $P(x-y)$ holds whenever $P(x)$ and $P(y)$ hold, $C=\{x:P(x)\}$, and
+$K\subseteq\kappa$. Write $M=\ci PK$.
+\begin{enumerate}[label=(\alph*)]
+\item For all $u\in(\Zq q)^K$ and $v'\in(\Zq q)^{\kappa\setminus K}$,
+\[
+\begin{aligned}
+&\sum_{u''\in(\Zq q)^K}\ \sum_{v\in(\Zq q)^{\kappa\setminus K}}
+\iv{\glue_K(u,v)\in C}\,\iv{\glue_K(u'',v)\in C}\,\iv{\glue_K(u'',v')\in C}\\
+&\qquad=\cin PK\,\cout PK\,\iv{\glue_K(u,v')\in C}.
+\end{aligned}
+\]
+\item $MM^*M=\cin PK\,\cout PK\,M$.
+\end{enumerate}
+\end{proposition}
+% Lean: codeIndicator, cardIn, cardOut, triple_sum, codeIndicator_mul (B0047/Quantum/CodeState.lean)
+
+\begin{proof}
+(a) Write $x_0=\glue_K(u,v')$. Suppose first that $x_0\in C$. The map $a\mapsto u+a$ is a
+bijection of $(\Zq q)^K$, so we may substitute $u''=u+a$ in the outer sum; for fixed $a$, the map
+$b\mapsto v'+b$ is a bijection of $(\Zq q)^{\kappa\setminus K}$, and we substitute $v=v'+b$ in
+the inner sum. By \cref{lem:glue}(a),
+\[
+\begin{gathered}
+\glue_K(u,v'+b)=x_0+\glue_K(0,b),\qquad
+\glue_K(u+a,v')=x_0+\glue_K(a,0),\\
+\glue_K(u+a,v'+b)=x_0+\bigl(\glue_K(a,0)+\glue_K(0,b)\bigr),
+\end{gathered}
+\]
+and since $x_0\in C$, \cref{lem:glue}(d) turns the three factors of the summand into
+$\iv{\glue_K(0,b)\in C}$, $\iv{\glue_K(a,0)+\glue_K(0,b)\in C}$ and $\iv{\glue_K(a,0)\in C}$. We
+claim that their product is $\iv{\glue_K(a,0)\in C}\,\iv{\glue_K(0,b)\in C}$. If $\glue_K(a,0)$
+and $\glue_K(0,b)$ both lie in $C$, then so does their sum, by \cref{lem:glue}(c), and the product
+is $1$; if $\glue_K(a,0)\in C$ and $\glue_K(0,b)\notin C$, the first factor is $0$; if
+$\glue_K(a,0)\notin C$, the third factor is $0$. Therefore
+\[
+\sum_{u''}\sum_v(\cdots)=\sum_{a\in(\Zq q)^K}\iv{\glue_K(a,0)\in C}\cdot
+\sum_{b\in(\Zq q)^{\kappa\setminus K}}\iv{\glue_K(0,b)\in C}=\cin PK\,\cout PK,
+\]
+by \cref{def:codestate}(c), which is the right-hand side since $\iv{x_0\in C}=1$.
+
+Suppose now that $x_0\notin C$; then the right-hand side is $0$, and we show that every summand
+vanishes. Otherwise $\glue_K(u,v)$, $\glue_K(u'',v)$ and $\glue_K(u'',v')$ all lie in $C$ for some
+$u''$ and $v$. By \cref{lem:glue}(a),
+\[
+x_0=\glue_K\bigl((u-u'')+u'',(v-v)+v'\bigr)=\bigl(\glue_K(u,v)-\glue_K(u'',v)\bigr)+\glue_K(u'',v'),
+\]
+and the right-hand side lies in $C$ by the closure of $C$ under subtraction and by
+\cref{lem:glue}(c), a contradiction.
+
+(b) The entries of $M$ are $0$ and $1$, so $(M^*)_{v,u''}=M_{u'',v}$. The entry of $MM^*M$ at
+$(u,v')$ is therefore
+\[
+\sum_{u''}\Bigl(\sum_vM_{u,v}M_{u'',v}\Bigr)M_{u'',v'}
+=\sum_{u''}\sum_v\iv{\glue_K(u,v)\in C}\,\iv{\glue_K(u'',v)\in C}\,\iv{\glue_K(u'',v')\in C},
+\]
+which by (a) equals $\cin PK\,\cout PK\,M_{u,v'}$.
+\end{proof}
+
+\subsection{Entropy of a subgroup state}\label{sec:entropy-subgroup}
+
+\begin{theorem}\label{thm:subgroup-entropy}
+Let $\kappa$ be a finite set, $q\ge1$, $P$ a property of elements of $(\Zq q)^{\kappa}$,
+$C=\{x:P(x)\}$ and $K\subseteq\kappa$.
+\begin{enumerate}[label=(\alph*)]
+\item $\cout PK=\card{\{x\in C:x\text{ vanishes on }K\}}$ and
+$\cin PK=\card{\{x\in C:x\text{ vanishes on }\kappa\setminus K\}}$.
+\item If $P(0)$ holds, then $\cin PK\ge1$ and $\cout PK\ge1$.
+\item Suppose that $P(0)$ holds and that $P(x-y)$ holds whenever $P(x)$ and $P(y)$ hold, and let
+$\alpha\in\R$ with $\alpha^2\card C=1$. Then
+\[
+\ent K{\cs P\alpha}=\log\card C-\log\cin PK-\log\cout PK.
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: codeState, reshape_codeState, marginal_codeState, marginal_sq, trace_codeIndicator, cardOut_pos, cardIn_pos, entropy_codeState, cardOut_eq, cardIn_eq (B0047/Quantum/CodeState.lean)
+
+\begin{proof}
+(a) The map $b\mapsto\glue_K(0,b)$ sends $\{b:\glue_K(0,b)\in C\}$ into the set of elements of $C$
+that vanish on $K$, since $\glue_K(0,b)$ takes the value $0$ on $K$. The map
+$x\mapsto x|_{\kappa\setminus K}$ is inverse to it: the restriction of $\glue_K(0,b)$ to
+$\kappa\setminus K$ is $b$, and $\glue_K(0,x|_{\kappa\setminus K})=x$ for every $x$ vanishing on
+$K$ by \cref{lem:glue}(b); in particular $x|_{\kappa\setminus K}$ lies in
+$\{b:\glue_K(0,b)\in C\}$ when $x\in C$. So the two sets have the same number of elements, which is
+the first identity. The second is the same argument with $a\mapsto\glue_K(a,0)$, the restriction
+$x\mapsto x|_K$ and the last statement of \cref{lem:glue}(b).
+
+(b) By \cref{lem:glue}(b), $\glue_K(0,0)=0\in C$, so $0$ is counted in both $\cin PK$ and
+$\cout PK$.
+
+(c) Write $M=\ci PK$, $R=\reshape_K(\cs P\alpha)$ and $c=\cin PK\,\cout PK$. We proceed in five
+steps.
+
+First, $R=\alpha M$: the entry of $R$ at $(u,v)$ is $\cs P\alpha(\glue_K(u,v))$, which is $\alpha$
+if $\glue_K(u,v)\in C$ and $0$ otherwise (\cref{def:entropy}(b), \cref{def:codestate}(a),(b)).
+
+Second, $RR^*=\alpha^2MM^*$, because $\alpha$ is real, so $\bar\alpha=\alpha$.
+
+Third, $(RR^*)(RR^*)=\alpha^2c\,RR^*$. Indeed, by \cref{prop:cubic}(b),
+$(MM^*)(MM^*)=(MM^*M)M^*=c\,MM^*$, and hence
+$(\alpha^2MM^*)(\alpha^2MM^*)=\alpha^4c\,MM^*=\alpha^2c\,(\alpha^2MM^*)$.
+
+Fourth, $\operatorname{tr}(MM^*)=\card C$. Indeed, $(MM^*)_{u,u}=\sum_vM_{u,v}\overline{M_{u,v}}
+=\sum_v\iv{\glue_K(u,v)\in C}$, so $\operatorname{tr}(MM^*)$ is the sum of
+$\iv{\glue_K(u,v)\in C}$ over all pairs $(u,v)\in(\Zq q)^K\times(\Zq q)^{\kappa\setminus K}$. The map
+$(u,v)\mapsto\glue_K(u,v)$ is a bijection from these pairs onto $(\Zq q)^{\kappa}$, with inverse
+$x\mapsto(x|_K,x|_{\kappa\setminus K})$, so the sum equals $\sum_{x}\iv{x\in C}=\card C$. Consequently
+$\operatorname{tr}(RR^*)=\alpha^2\card C=1$.
+
+Fifth, by the third and fourth steps the Hermitian matrix $RR^*$ satisfies the hypotheses of
+\cref{lem:flat}(b) with $\nu=\alpha^2c$, so by \cref{def:entropy}(c)
+\[
+\ent K{\cs P\alpha}=-\log(\alpha^2c).
+\]
+The hypothesis $\alpha^2\card C=1$ gives $\alpha^2\ne0$ and $\card C\ne0$, so
+$\log\alpha^2+\log\card C=\log1=0$, that is, $\log\alpha^2=-\log\card C$. By (b),
+$\cin PK\ne0$ and $\cout PK\ne0$, so
+$\log(\alpha^2c)=\log\alpha^2+\log\cin PK+\log\cout PK$. Hence
+$\ent K{\cs P\alpha}=\log\card C-\log\cin PK-\log\cout PK$.
+\end{proof}
+
+\begin{corollary}\label{cor:integer-entropy}
+Let $\kappa$ be a finite set, $q\in\N$ with $q>1$, $P$ a property of elements of
+$(\Zq q)^{\kappa}$ such that $P(0)$ holds and $P(x-y)$ holds whenever $P(x)$ and $P(y)$ hold,
+$C=\{x:P(x)\}$, $\alpha\in\R$ with $\alpha^2\card C=1$, and $K\subseteq\kappa$. Let
+$E_N,E_{\mathrm{in}},E_{\mathrm{out}}\in\N$ with
+\[
+\card C=q^{E_N},\qquad
+\card{\{x\in C:x\text{ vanishes on }\kappa\setminus K\}}=q^{E_{\mathrm{in}}},\qquad
+\card{\{x\in C:x\text{ vanishes on }K\}}=q^{E_{\mathrm{out}}}.
+\]
+Then
+\[
+\frac{\ent K{\cs P\alpha}}{\log q}=E_N-E_{\mathrm{in}}-E_{\mathrm{out}},
+\]
+the difference on the right being taken in $\R$.
+\end{corollary}
+% Lean: entropy_div_log (B0047/Quantum/Product.lean)
+
+\begin{proof}
+Since $q>1$, $\log q>0$. By \cref{thm:subgroup-entropy}(c) and (a), and the three hypotheses on
+the cardinalities,
+\[
+\ent K{\cs P\alpha}=\log q^{E_N}-\log q^{E_{\mathrm{in}}}-\log q^{E_{\mathrm{out}}}
+=(E_N-E_{\mathrm{in}}-E_{\mathrm{out}})\log q,
+\]
+and dividing by $\log q\ne0$ gives the claim.
+\end{proof}
