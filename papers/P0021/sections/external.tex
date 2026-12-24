@@ -1,0 +1,264 @@
+This section states the results of other authors on which the proofs of
+\cref{thm:embedding,thm:rank,thm:cayley} rest. Batch \texttt{B0080} of \cite{clarelab2026math} ships
+three Lean libraries of other authors in its directory \path{batches/B0080/vendor}. According to the
+file \path{batches/B0080/NOTICE} of the batch, the library \texttt{GroupApproximation} is that of the
+repository \texttt{SauersML/group-approximation} at commit \texttt{b4cbab68}, as distributed in the
+directory \texttt{lean} of the repository \texttt{peterburton1728/hyperlinear-not-sofic} at commit
+\texttt{5aab8250}, and the libraries \texttt{Shared} and \texttt{Lueck} are those of the repository
+\texttt{anthropics/crypto-notes} at commit \texttt{a9d52cd5}, the library \texttt{Lueck} being the
+formalisation of note~000195 of that repository, ``Lück Approximation Fails in Positive Characteristic'', by Claude. Every
+statement of this section is a statement of one of these libraries, credited to the authors named
+here; none of them is claimed as a result of this paper.
+
+\Cref{thm:ejz} is the case of prime characteristic of Theorem~1.1 of Ershov and Jaikin-Zapirain
+(Invent.\ Math.\ 179 (2010), 303--347), which states that $\EL nR$ has property (T) for every finitely
+generated associative ring $R$ with $1$ and every $n\ge3$; the library \texttt{GroupApproximation}
+formalises it in this case. \Cref{thm:lueck} is Theorem~1.2 of note~000195, which states that over
+every field of characteristic $p>0$ there are a finitely generated free group and a matrix over its
+group algebra whose normalised nullities converge to a limit at least $1$ along one residual chain
+and to $0$ along another, and, for every $\varepsilon>0$, to a limit strictly between $0$ and
+$\varepsilon$ along a third, with all indices powers of $p$. The proofs of \cref{thm:ejz,thm:lueck} are
+those of the cited works, carried out in the libraries; we do not repeat them. For the other
+statements of this section we give the proofs, which follow those of the libraries.
+
+The results are used as follows: \cref{thm:ejz,lem:el-fg} give the finitely generated Kazhdan group of
+\cref{sec:embedding}; \cref{lem:fixed-space} enters the proof of \cref{prop:product};
+\cref{lem:rank-nullity,lem:nullity-monotone,thm:lueck} enter \cref{sec:ranks,sec:cayley}, and
+\cref{lem:block-rank} enters the rank computations of \cref{sec:ranks,sec:monomials}.
+
+\subsection{Property (T) of elementary groups}\label{sec:external-ejz}
+
+A ring $A$ is \emph{finitely generated} if there is a finite set $s\subseteq A$ such that the smallest
+subring of $A$ containing $s$ is $A$.
+
+\begin{theorem}\label{thm:ejz}
+Let $p$ be a prime, let $A$ be a ring, not necessarily commutative, of characteristic $p$ that is
+finitely generated, and let $n\in\N$ with $n\ge3$. Then $\EL nA$ has the real property (T) of
+\cref{def:kazhdan-pair}.
+\end{theorem}
+% Lean: GroupApproximation.primeCharFinitelyGeneratedRingElementary_hasKazhdanPropertyT, GroupApproximation.IsFinitelyGeneratedRing (GroupApproximation/PropertyT/FinitelyGeneratedRing.lean), GroupApproximation.primeCharGeneralRankElementary_hasKazhdanPropertyT (GroupApproximation/Steinberg/GeneralRankFiniteFieldPropertyT.lean)
+
+For a ring homomorphism $f\colon R\to S$ and a finite set $\Omega$, we write $\push f\colon\GL\Omega R\to\GL\Omega S$ for the homomorphism that applies $f$ to every entry.
+
+\begin{lemma}\label{lem:el-fg}
+Let $R$ and $S$ be rings, not necessarily commutative.
+\begin{enumerate}[label=(\alph*)]
+\item If $k$ is a finite field, $R$ is a $k$-algebra of finite type and $n\in\N$ with $n>2$, then
+$\EL nR$ is finitely generated.
+\item For every finite set $\Omega$ and every ring homomorphism $f\colon R\to S$, $\push f$ maps $\EL\Omega R$ into $\EL\Omega S$; thus $\push f$ restricts to a homomorphism $\EL\Omega R\to\EL\Omega S$, given on every $g\in\EL\Omega R$ by applying $f$ to the entries of $g$.
+\item For every $N\in\N$ and every $\Z/N$-algebra $A$, not necessarily commutative, $A$ is finitely
+generated if and only if $A$ is a $\Z/N$-algebra of finite type.
+\end{enumerate}
+\end{lemma}
+% Lean: GroupApproximation.isFinitelyGeneratedRing_iff_finiteType_zmod, GroupApproximation.IsFinitelyGeneratedRing (GroupApproximation/PropertyT/FinitelyGeneratedRing.lean), GroupApproximation.elementaryGroup_finitelyGenerated_finiteField, GroupApproximation.elementaryUnit_mul, GroupApproximation.elementaryUnit_commutator, GroupApproximation.finiteElementaryGenerators, GroupApproximation.mem_finiteElementaryGenerators, GroupApproximation.elementaryCoefficientSubalgebraOver, GroupApproximation.elementaryMatrixUnitMap, GroupApproximation.elementaryMatrixUnitMap_elementaryUnit, GroupApproximation.elementaryGroup_map_le, GroupApproximation.elementaryGroupMap, GroupApproximation.elementaryGroupMap_apply, GroupApproximation.elementaryUnit_mem (GroupApproximation/Leavitt/ElementaryGroup.lean)
+
+\begin{proof}
+(a) Two identities of elementary matrices are used. Since $\Eu ija\Eu ijb=0$ for $i\ne j$,
+\[
+\xel ija\,\xel ijb=\xel ij{a+b}.
+\]
+For pairwise distinct $i,j,l$, expanding the product with the rules $\Eu ija\Eu{j'}{l'}b=0$ for
+$j\ne j'$ and $\Eu ija\Eu jlb=\Eu il{ab}$ gives
+\[
+\comm{\xel ija}{\xel jlb}=\xel il{ab}.
+\]
+Let $s\subseteq R$ be a finite set that generates $R$ as a $k$-algebra, let $\mathrm{sc}$ be the
+finite set of images of the elements of $k$ in $R$, and let $T$ be the finite set of all $\xel ija$
+with $i\ne j$ in $\nset n$ and $a\in\{1\}\cup s\cup\mathrm{sc}$. Let $H$ be the subgroup of $\GL nR$
+generated by $T$, and let $C$ be the set of $a\in R$ such that $\xel ija\in H$ for all $i\ne j$. By
+the first identity, $C$ is closed under addition. If $a,b\in C$ and $i\ne j$, then, because $n>2$,
+there is $l\in\nset n$ different from $i$ and $j$, and by the second identity
+$\xel ij{ab}=\comm{\xel ila}{\xel ljb}\in H$; so $C$ is closed under multiplication. As $C$ contains
+the images of the elements of $k$, it is a $k$-subalgebra of $R$; it contains $s$, hence $C=R$. Thus
+every generator $\xel ija$ of $\EL nR$ lies in $H$, and $H\le\EL nR$ because $T$ consists of
+elementary matrices. So $\EL nR=H$ is generated by the finite set $T$.
+
+(b) Applying $f$ entrywise is a ring homomorphism of matrix rings, so $\push f$ is a group homomorphism
+of the unit groups, and $\push f(\xel ija)=\xel ij{f(a)}$. Hence the preimage under $\push f$ of
+$\EL\Omega S$ is a subgroup containing every generator of $\EL\Omega R$, and so it contains $\EL\Omega R$.
+
+(c) Every element of $\Z/N$ is the image of an integer $m$, so the image of $\Z/N$ in $A$ consists of
+the elements $m\cdot1$, $m\in\Z$, which lie in every subring of $A$. Hence for every set $s\subseteq A$
+the $\Z/N$-subalgebra generated by $s$ equals the subring generated by $s$, and a finite set generates
+$A$ as a $\Z/N$-algebra if and only if it generates $A$ as a ring.
+\end{proof}
+
+\subsection{Fixed vectors and Kazhdan pairs}\label{sec:external-fixed}
+
+Let $G$ be a group, $E$ a real Hilbert space, $\rho\colon G\to\Ort E$ a homomorphism and $H\le G$ a
+subgroup. We write $\Fix EH=\{x\in E:\rho(h)x=x\text{ for all }h\in H\}$ for the fixed space of $H$,
+$(\Fix EH)^\perp$ for its orthogonal complement, $\mathrm{pr}_H$ for the orthogonal projection of $E$ onto
+$\Fix EH$ and $\mathrm{pr}_H^\perp$ for the orthogonal projection of $E$ onto $(\Fix EH)^\perp$; these
+projections exist by part~(a) of the following lemma.
+
+\begin{lemma}\label{lem:fixed-space}
+In this notation:
+\begin{enumerate}[label=(\alph*)]
+\item $\Fix EH$ is a closed linear subspace of $E$.
+\item For every $x\in E$, $\mathrm{pr}_H^\perp x=x-\mathrm{pr}_Hx$, and
+$\nrm x^2=\nrm{\mathrm{pr}_Hx}^2+\nrm{\mathrm{pr}_H^\perp x}^2$.
+\item For every $x\in E$ and $h\in H$, $\rho(h)\mathrm{pr}_Hx=\mathrm{pr}_Hx$.
+\item If $H$ is normal in $G$, then $\mathrm{pr}_H(\rho(g)x)=\rho(g)\mathrm{pr}_Hx$ for all $g\in G$ and $x\in E$.
+\item For every $h\in H$, $\rho(h)$ maps $(\Fix EH)^\perp$ onto itself, and the restrictions form a
+homomorphism $\rho_H^\perp\colon H\to\Ort{(\Fix EH)^\perp}$ that has no nonzero invariant vectors.
+\item If $(Q,\varepsilon)$ is a Kazhdan pair for a group $G'$, $E'$ is a real Hilbert space and
+$\rho'\colon G'\to\Ort{E'}$ is a homomorphism without nonzero invariant vectors, then for every
+$x\in E'$ with $x\ne0$ there is $q\in Q$ with $\varepsilon\nrm x\le\nrm{\rho'(q)x-x}$.
+\end{enumerate}
+\end{lemma}
+% Lean: GroupApproximation.KazhdanFixedSpace.fixedSubspace, GroupApproximation.KazhdanFixedSpace.mem_fixedSubspace_iff, GroupApproximation.KazhdanFixedSpace.isClosed_fixedSubspace, GroupApproximation.KazhdanFixedSpace.subgroupMovingSubspace, GroupApproximation.KazhdanFixedSpace.fixedProjection, GroupApproximation.KazhdanFixedSpace.subgroupMovingProjection, GroupApproximation.KazhdanFixedSpace.subgroupMovingProjection_eq_sub_fixedProjection, GroupApproximation.KazhdanFixedSpace.subgroupMovingProjection_mem, GroupApproximation.KazhdanFixedSpace.norm_sq_fixedProjection_add_movingProjection, GroupApproximation.KazhdanFixedSpace.fixedProjection_mem, GroupApproximation.KazhdanFixedSpace.fixedProjection_equivariant_of_normal, GroupApproximation.KazhdanFixedSpace.subgroupMovingRepresentation, GroupApproximation.KazhdanFixedSpace.subgroupMovingRepresentation_hasNoInvariantVectors (GroupApproximation/Kazhdan/KazhdanFixedSpace.lean), GroupApproximation.IsKazhdanPair.exists_moved_mul_norm_of_noInvariant (GroupApproximation/Kazhdan/Kazhdan.lean)
+
+\begin{proof}
+(a) $\Fix EH$ is the intersection over $h\in H$ of the kernels of the continuous linear maps
+$\rho(h)-1$.
+
+(b) The subspace $\Fix EH$ is closed, so $E=\Fix EH\oplus(\Fix EH)^\perp$ orthogonally; the
+components of $x$ are $\mathrm{pr}_Hx$ and $\mathrm{pr}_H^\perp x$, which gives both claims.
+
+(c) $\mathrm{pr}_Hx\in\Fix EH$.
+
+(d) If $H$ is normal and $y\in\Fix EH$, then $\rho(h)\rho(g)y=\rho(g)\rho(g^{-1}hg)y=\rho(g)y$ for
+$h\in H$, so $\rho(g)$ maps $\Fix EH$ into itself; as $\rho(g)$ preserves inner products and
+$\rho(g)^{-1}=\rho(g^{-1})$ maps $\Fix EH$ into itself as well, $\rho(g)$ maps $(\Fix EH)^\perp$ into
+itself. Hence $\rho(g)\mathrm{pr}_Hx\in\Fix EH$ and $\rho(g)x-\rho(g)\mathrm{pr}_Hx=\rho(g)\mathrm{pr}_H^\perp x\in(\Fix EH)^\perp$,
+so $\rho(g)\mathrm{pr}_Hx$ is the orthogonal projection of $\rho(g)x$ onto $\Fix EH$.
+
+(e) Every $h\in H$ normalises $H$, so the argument of~(d) shows that $\rho(h)$ maps $(\Fix EH)^\perp$
+into itself, and $\rho(h^{-1})$ is the inverse of the restriction. If $x\in(\Fix EH)^\perp$ is fixed by
+every $\rho(h)$, $h\in H$, then $x\in\Fix EH$ as well, so $\langle x,x\rangle=0$ and $x=0$.
+
+(f) Put $z=x/\nrm x$, a unit vector. If $\nrm{\rho'(q)z-z}<\varepsilon$ for all $q\in Q$, the Kazhdan
+pair would give a nonzero invariant vector, which $\rho'$ does not have. So there is $q\in Q$ with
+$\nrm{\rho'(q)z-z}\ge\varepsilon$, that is, $\nrm{\rho'(q)x-x}\ge\varepsilon\nrm x$.
+\end{proof}
+
+\subsection{Lück's normalised nullity}\label{sec:external-lueck}
+
+\begin{lemma}\label{lem:rank-nullity}
+Let $k$ be a field, $\Gamma$ a group, $I$ a set, $J$ a finite set and
+$M\in M_{I\times J}(\ga k\Gamma)$; the notation is that of \cref{def:nullity}.
+\begin{enumerate}[label=(\alph*)]
+\item Let $N$ be a normal subgroup of $\Gamma$. A function $f\colon J\times\Gamma/N\to k$ lies in the kernel of $\indm MN$ if and only if
+$\sum_{j\in J}\sum_{\gamma\in\supp M_{ij}}M_{ij}(\gamma)f(j,x\gamma)=0$ for all $i\in I$ and
+$x\in\Gamma/N$.
+\item If $N$ is a normal subgroup of finite index of $\Gamma$, then
+\[
+\rk\matat MN+(\text{nullity of $M$ at $N$})=\card J\cdot\idx\Gamma N.
+\]
+\item $\nul MN\ge0$ for every normal subgroup $N$ of $\Gamma$.
+\item $\idx\Gamma N>0$ for every subgroup $N$ of finite index of $\Gamma$.
+\item For every map $e\colon\Gamma\to\Gamma'$ into a group $\Gamma'$, every $x\in\ga k\Gamma$ and every
+function $w\colon\Gamma'\to k$,
+\[
+\sum_{\gamma'\in\supp\push ex}(\push ex)(\gamma')\,w(\gamma')=\sum_{\gamma\in\supp x}x(\gamma)\,w(e(\gamma)).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: Lueck.inducedMap, Lueck.nullity, Lueck.normalizedNullity (Lueck/Definitions/Approximation.lean), Lueck.pair, Lueck.matrixAt, Lueck.kernel, Lueck.mem_kernel, Lueck.matrixAt_mulVec, Lueck.rank_add_nullity, Lueck.normalizedNullity_nonneg, Lueck.index_cast_pos (Lueck/Nullity/Basic.lean), Lueck.pair_mapDomain (Lueck/Nullity/Scalars.lean)
+
+\begin{proof}
+(a) is the definition of $\indm MN$ in \cref{def:nullity}.
+
+(b) Regard $\matat MN$ as a linear map from the functions $J\times\Gamma/N\to k$ to the functions
+$I\times\Gamma/N\to k$. By the definition of $\matat MN$, its value on $f$ at $(i,x)$ is
+\[
+\sum_{j\in J}\sum_{y\in\Gamma/N}\ \sum_{\gamma\in\supp M_{ij},\ x\gamma=y}M_{ij}(\gamma)f(j,y)
+=\sum_{j\in J}\sum_{\gamma\in\supp M_{ij}}M_{ij}(\gamma)f(j,x\gamma),
+\]
+which is $(\indm MNf)(i,x)$. So $\matat MN$ and $\indm MN$ are the same linear map, and the
+rank--nullity theorem gives $\rk\matat MN+\dim\ker\indm MN=\card{J\times\Gamma/N}=\card J\idx\Gamma N$.
+
+(c) The nullity and the index are natural numbers. (d) The index of a subgroup of finite index is a
+positive integer.
+
+(e) Both sides are additive in $x$, and for $x=c\dl\gamma$ both equal $c\,w(e(\gamma))$, since
+$\push e(c\dl\gamma)=c\dl{e(\gamma)}$.
+\end{proof}
+
+\begin{lemma}\label{lem:nullity-monotone}
+Let $p$ be a prime, $k$ a field of characteristic $p$, $\Gamma$ a group, $I$ a set, $J$ a finite set,
+$M\in M_{I\times J}(\ga k\Gamma)$, and let $N'\le N$ be normal subgroups of $\Gamma$ such that $N'$ has
+finite index in $\Gamma$ and $\idx N{N'}$ is a power of $p$. Then $\nul M{N'}\le\nul MN$.
+\end{lemma}
+% Lean: Lueck.normalizedNullity_le, Lueck.nullity_le_relIndex_mul, Lueck.translate (Lueck/Nullity/Monotone.lean), Lueck.finrank_le_card_mul_finrank_invariants, Lueck.exists_fixed_ne_zero (Lueck/Background/PGroups.lean)
+
+\begin{proof}
+Write $\nu'$ and $\nu$ for the nullities of $M$ at $N'$ and $N$, and $K'$ for the kernel of
+$\indm M{N'}$, a finite dimensional space since $\Gamma/N'$ and $J$ are finite. The group
+$\Gamma/N'$ acts linearly on $K'$ by $(t\cdot f)(j,x)=f(j,t^{-1}x)$: by~(a) of \cref{lem:rank-nullity}
+the defining equations of $K'$ are invariant under left translation of $x$. Let $P\le\Gamma/N'$ be the
+image of $N$, a group of order $\idx N{N'}$, a power of $p$. A $P$-invariant $f\in K'$ satisfies
+$f(j,x)=f(j,x')$ whenever $x$ and $x'$ have the same image in $\Gamma/N$, so it defines an element of
+the kernel of $\indm MN$, and distinct invariant elements define distinct elements; hence the space
+$K'^P$ of $P$-invariants has dimension at most $\nu$.
+
+The space $K'$ has dimension at most $\card P\cdot\dim K'^P$. Indeed, choose a linear projection
+$\varpi$ of $K'$ onto $K'^P$ and consider the linear map $f\mapsto(\varpi(t\cdot f))_{t\in P}$. If $f\ne0$
+lies in its kernel, then so does $t\cdot f$ for every $t\in P$, since the components of the image of
+$t\cdot f$ are those of the image of $f$ permuted. The $\F_p$-linear
+combinations of the vectors $t\cdot f$, $t\in P$, form a finite $P$-invariant set $B$ with $0\in B$
+whose cardinality is divisible by $p$ (it is an $\F_p$-vector space containing $f\ne0$); since $P$ is
+a $p$-group, the number of fixed points of $P$ on $B$ is congruent to $\card B$ modulo $p$, so $B$
+contains a nonzero fixed vector $w$. Then $w\in K'^P$ and $\varpi(w)=w\ne0$, while $w$ lies in the
+kernel; this is a contradiction. So the map is an injective linear map into the space of functions
+$P\to K'^P$, which has dimension $\card P\dim K'^P$.
+
+Hence $\nu'\le\idx N{N'}\nu$. With $\idx\Gamma{N'}=\idx N{N'}\idx\Gamma N$ this gives
+$\nu'/\idx\Gamma{N'}\le\nu/\idx\Gamma N$.
+\end{proof}
+
+The counterexample of \cref{thm:lueck} is phrased with the following notions of the library
+\texttt{Lueck}, in which a residual chain is recorded as a sequence of subgroups together with the
+four properties of \cref{def:residual-chain}.
+
+\begin{definition}\label{def:lueck-chain}
+Let $k$ be a field, $\Gamma$ a group, $I$ a set, $J$ a finite set, $M\in M_{I\times J}(\ga k\Gamma)$
+and $p\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For a residual chain $(c_j)$ of $\Gamma$ and $L\in\R$, $M$ \emph{has limit $L$ along $(c_j)$}
+if $\nul M{c_j}\to L$ as $j\to\infty$.
+\item $M$ is a \emph{$p$-counterexample} if the following three conditions hold:
+\begin{enumerate}[label=(\roman*)]
+\item there are a residual chain $(c_j)$ of $\Gamma$ with $p$-power indices and $L\in\R$ with
+$L\ge1$ such that $M$ has limit $L$ along $(c_j)$ and $\nul M{c_j}\ge1$ for every $j$;
+\item there is a residual chain of $\Gamma$ with $p$-power indices along which $M$ has limit $0$;
+\item for every real $\varepsilon>0$ there are a residual chain of $\Gamma$ with $p$-power indices
+and $L\in\R$ with $0<L<\varepsilon$ such that $M$ has limit $L$ along it.
+\end{enumerate}
+\end{enumerate}
+\end{definition}
+% Lean: Lueck.ResidualChain, Lueck.HasLimit, Lueck.HasPowerIndex, Lueck.ResidualChain.IsPChain (Lueck/Definitions/Approximation.lean), Lueck.IsCounterexample (Lueck/Theorem.lean)
+
+\begin{theorem}\label{thm:lueck}
+Let $p$ be a prime and $k$ a field of characteristic $p$. There are $r,a,b\in\N$ and a matrix
+$M\in M_{a\times b}(\ga k{\Free r})$ that is a $p$-counterexample.
+\end{theorem}
+% Lean: thm_lueck (P0021/Theorems.lean), Lueck.Setting.exists_counterexample, Lueck.Setting.ofPrime (Lueck/Theorem.lean)
+
+\subsection{Ranks of block matrices}\label{sec:external-blocks}
+
+For matrices $A\in M_{m\times n}(K)$ and $D\in M_{m'\times n'}(K)$ we write
+$\begin{psmallmatrix}A&0\\0&D\end{psmallmatrix}$ for the matrix indexed by
+$(m\sqcup m')\times(n\sqcup n')$ with blocks $A$, $0$, $0$, $D$. For a finite set $\Omega$ and matrices
+$A_\kappa\in M_{m\times n}(K)$, $\kappa\in\Omega$, the block diagonal matrix
+$\diag(A_\kappa)_{\kappa\in\Omega}$ is indexed by $(m\times\Omega)\times(n\times\Omega)$ and has entry
+$A_\kappa(i,j)$ at $((i,\kappa),(j,\kappa))$ and $0$ at $((i,\kappa),(j,\kappa'))$ for
+$\kappa\ne\kappa'$.
+
+\begin{lemma}\label{lem:block-rank}
+Let $K$ be a field and $m,m',n,n'$ finite sets.
+\begin{enumerate}[label=(\alph*)]
+\item For $A\in M_{m\times n}(K)$ and $D\in M_{m'\times n'}(K)$,
+$\rk\begin{psmallmatrix}A&0\\0&D\end{psmallmatrix}=\rk A+\rk D$.
+\item For a finite set $\Omega$ and $A_\kappa\in M_{m\times n}(K)$, $\kappa\in\Omega$,
+$\rk\diag(A_\kappa)_{\kappa\in\Omega}=\sum_{\kappa\in\Omega}\rk A_\kappa$.
+\end{enumerate}
+\end{lemma}
+% Lean: Matrix.rank_fromBlocks_zero_zero, Matrix.rank_blockDiagonal (Shared/LinearAlgebra/RankBlocks.lean)
+
+\begin{proof}
+(a) The column space of the block matrix is the direct sum of the column space of $A$, placed in the
+coordinates $m$, and that of $D$, placed in the coordinates $m'$. (b) In the same way, the column space
+of $\diag(A_\kappa)$ is the direct sum over $\kappa\in\Omega$ of the column spaces of the $A_\kappa$,
+placed in the coordinates $m\times\{\kappa\}$.
+\end{proof}

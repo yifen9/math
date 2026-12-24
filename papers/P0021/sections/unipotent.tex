@@ -1,0 +1,128 @@
+This section shows that a square matrix over $\ga{\F_p}Q$, for a finite group $Q$ in which every
+element has order a power of $p$, whose augmentation is the identity matrix has order a power of $p$
+(\cref{prop:unipotent}). The proof goes through the series of iterated fixed points of $Q$ on
+$\ga{\F_p}Q$ (\cref{def:socle,lem:socle}). \Cref{prop:unipotent} is used in \cref{sec:embedding} to
+show that the image of the augmentation kernel in $\GL3{\ga{\F_p}{P/N}}$ is a finite $p$-group, and
+in \cref{sec:adjacency}. We begin with the properties of the augmentation of \cref{def:augmentation}
+that the later sections use.
+
+\begin{lemma}\label{lem:augmentation}
+Let $k$ be a commutative ring and $Q$ a group.
+\begin{enumerate}[label=(\alph*)]
+\item $\aug_Q(r\dl q)=r$ for all $q\in Q$ and $r\in k$.
+\item Let $p\in\N$. If $k$ has characteristic $p$, then $\ga kQ$ has characteristic $p$.
+\item Let $p$ be a prime, $P$ a group and $f\colon P\to Q$ a homomorphism. Then
+$\aug_Q(\push fx)=\aug_P(x)$ for every $x\in\ga{\F_p}P$.
+\item If $k$ and $Q$ are finite, then $\ga kQ$ is finite.
+\end{enumerate}
+\end{lemma}
+% Lean: augmentation_single, charP_monoidAlgebra, finite_monoidAlgebra (B0080/GroupRing/Nilpotent.lean), augmentation_mapDomain (B0080/Embedding/Chain.lean)
+
+\begin{proof}
+(a) The only coefficient of $r\dl q$ that may be nonzero is $r$, at $q$.
+
+(b) The map $k\to\ga kQ$, $r\mapsto r\dl1$, is a ring homomorphism, and it is injective, because by
+(a) its composite with $\aug_Q$ is the identity of $k$. A ring that receives an injective ring
+homomorphism from a ring of characteristic $p$ has characteristic $p$: for $m\in\N$, $m\cdot1=0$ holds
+in $\ga kQ$ if and only if it holds in $k$.
+
+(c) Both sides are additive in $x$, so it suffices to take $x=r\dl g$ with $g\in P$ and $r\in\F_p$.
+Then $\push fx=r\dl{f(g)}$, and both sides equal $r$ by (a).
+
+(d) As $Q$ is finite, every function $Q\to k$ has finite support, so $\ga kQ$ is in bijection with the
+finite set of all functions $Q\to k$.
+\end{proof}
+
+\begin{definition}\label{def:socle}
+Let $Q$ be a group and $k$ a field. The \emph{fixed-point series} $(\Soc i)_{i\in\N}$ of $Q$ over $k$ is
+the sequence of $k$-linear subspaces of $\ga kQ$ defined by $\Soc0=\{0\}$ and
+\[
+\Soc{i+1}=\{v\in\ga kQ : \dl qv-v\in\Soc i\text{ for every }q\in Q\}.
+\]
+\end{definition}
+% Lean: socleSeries, socleSeries_zero, mem_socleSeries_succ (B0080/GroupRing/Nilpotent.lean)
+
+Each $\Soc{i+1}$ is a linear subspace if $\Soc i$ is, since $v\mapsto\dl qv-v$ is $k$-linear for every
+$q\in Q$.
+
+\begin{lemma}\label{lem:socle}
+Let $Q$ be a group, $k$ a field and $(\Soc i)$ the fixed-point series of $Q$ over $k$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $i\in\N$, $q\in Q$ and $v\in\Soc i$, $\dl qv\in\Soc i$; and $\Soc i\subseteq\Soc{i+1}$.
+\item For every $i\in\N$, $v\in\Soc{i+1}$ and $x\in\ga kQ$, $xv-\aug_Q(x)v\in\Soc i$. In particular
+$xv\in\Soc i$ if $\aug_Q(x)=0$.
+\item Let $p$ be a prime, let $Q$ be finite such that every element of $Q$ has order a power of $p$
+(equivalently, $\card Q$ is a power of $p$), and let $k=\F_p$. If $i\in\N$ and
+$\Soc i\ne\ga{\F_p}Q$, then there is $v\in\Soc{i+1}$ with $v\notin\Soc i$.
+\item Under the hypotheses of (c), let $d=\dim_{\F_p}\ga{\F_p}Q$. Then $\Soc d=\ga{\F_p}Q$.
+\end{enumerate}
+\end{lemma}
+% Lean: single_mul_mem_socleSeries, socleSeries_le_succ, mul_sub_augmentation_smul_mem, mul_mem_socleSeries, quotientRepresentation, exists_mem_socleSeries_succ_notMem, socleSeries_finrank_eq_top (B0080/GroupRing/Nilpotent.lean), IsPGroup.iff_card, IsPGroup.card_modEq_card_fixedPoints (Mathlib/GroupTheory/PGroup.lean)
+
+\begin{proof}
+(a) Both claims are proved by induction on $i$; for $i=0$ they hold because $\Soc0=\{0\}$. Let
+$v\in\Soc{i+1}$ and $q,q'\in Q$. Then
+\[
+\dl{q'}(\dl qv)-\dl qv=\dl q\bigl(\dl{q^{-1}q'q}v-v\bigr),
+\]
+and $\dl{q^{-1}q'q}v-v\in\Soc i$, so by the induction hypothesis the right-hand side lies in
+$\Soc i$; hence $\dl qv\in\Soc{i+1}$. For the second claim, if $v\in\Soc{i+1}$, then every
+$\dl qv-v$ lies in $\Soc i\subseteq\Soc{i+1}$ by the induction hypothesis, so $v\in\Soc{i+2}$.
+
+(b) The element $xv-\aug_Q(x)v$ is additive in $x$, and $\Soc i$ is a subspace, so it suffices to take
+$x=r\dl q$ with $q\in Q$ and $r\in k$. Then $\aug_Q(x)=r$ by \cref{lem:augmentation}(a), and
+$xv-\aug_Q(x)v=r(\dl qv-v)\in\Soc i$. If $\aug_Q(x)=0$, this element is $xv$.
+
+(c) By (a), the group $Q$ acts linearly on the quotient space $W=\ga{\F_p}Q/\Soc i$ by
+$q\cdot[v]=[\dl qv]$. The ring $\ga{\F_p}Q$ is finite by \cref{lem:augmentation}(d), so $W$ is a finite
+$\F_p$-vector space, and $\card W=p^m$ with $m=\dim_{\F_p}W$. As $\Soc i\ne\ga{\F_p}Q$, $W\ne\{0\}$, so
+$m\ge1$ and $p$ divides $\card W$. Since $Q$ is a finite group of order a power of $p$, the number of
+fixed points of $Q$ on the finite set $W$ is congruent to $\card W$ modulo $p$, so $p$ divides the
+number of fixed points. The vector $0$ is fixed, so there are at least $p\ge2$ fixed points, and
+there is a fixed $[v]\ne0$. Fixedness means $\dl qv-v\in\Soc i$ for every $q\in Q$, that is,
+$v\in\Soc{i+1}$, and $[v]\ne0$ means $v\notin\Soc i$.
+
+(d) We show by induction on $i$ that $\Soc i=\ga{\F_p}Q$ or $i\le\dim\Soc i$. For $i=0$ the second
+alternative holds. Suppose the claim holds for $i$ and $\Soc{i+1}\ne\ga{\F_p}Q$. Then
+$\Soc i\ne\ga{\F_p}Q$, since $\Soc i\subseteq\Soc{i+1}$ by (a), so by the induction hypothesis
+$i\le\dim\Soc i$; and by (c), $\Soc i$ is a proper subspace of $\Soc{i+1}$, so
+$\dim\Soc{i+1}\ge\dim\Soc i+1\ge i+1$. Applying the claim to $i=d$: either $\Soc d=\ga{\F_p}Q$, or
+$d\le\dim\Soc d\le d$, and then $\Soc d$ is a subspace of full dimension, so again
+$\Soc d=\ga{\F_p}Q$.
+\end{proof}
+
+\begin{proposition}\label{prop:unipotent}
+Let $p$ be a prime, let $Q$ be a finite group such that every element of $Q$ has order a power of $p$
+(equivalently, $\card Q$ is a power of $p$), let $d=\dim_{\F_p}\ga{\F_p}Q$, and let $\Omega$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item If $N\in M_\Omega(\ga{\F_p}Q)$ satisfies $\aug_Q(N_{ab})=0$ for all $a,b\in\Omega$, then $N^d=0$.
+\item If $\Omega$ is nonempty and $M\in M_\Omega(\ga{\F_p}Q)$ satisfies $\aug_Q(M_{ab})=1$ for $a=b$ and
+$\aug_Q(M_{ab})=0$ for $a\ne b$, then there is $e\in\N$ with $M^{p^e}=1$.
+\end{enumerate}
+\end{proposition}
+% Lean: matrix_pow_eq_zero, exists_pow_eq_one_of_augmentation (B0080/GroupRing/Nilpotent.lean), IsPGroup.iff_card (Mathlib/GroupTheory/PGroup.lean)
+
+\begin{proof}
+(a) Let $(\Soc i)$ be the fixed-point series of $Q$ over $\F_p$. We show by induction on $j$: for every
+$i\in\N$ and every $X\in M_\Omega(\ga{\F_p}Q)$ whose entries all lie in $\Soc{i+j}$, all entries of
+$N^jX$ lie in $\Soc i$. For $j=0$ this is clear. For the step from $j$ to $j+1$, write
+$N^{j+1}X=N^j(NX)$. Every entry
+\[
+(NX)_{a'b'}=\sum_{c\in\Omega}N_{a'c}X_{cb'}
+\]
+is a sum of products $N_{a'c}X_{cb'}$ with $\aug_Q(N_{a'c})=0$ and $X_{cb'}\in\Soc{(i+j)+1}$; by
+\cref{lem:socle}(b) each product lies in $\Soc{i+j}$, and so does the sum. The induction hypothesis,
+applied to $NX$, shows that the entries of $N^j(NX)$ lie in $\Soc i$.
+
+Apply this with $X=1$, $i=0$ and $j=d$: the entries of the identity matrix lie in
+$\Soc d=\ga{\F_p}Q$ (\cref{lem:socle}(d)), so the entries of $N^d=N^d\cdot1$ lie in $\Soc0=\{0\}$.
+
+(b) We take $e=d$. Put $N=M-1$. For all $a,b$, $\aug_Q(N_{ab})=\aug_Q(M_{ab})-\aug_Q(1_{ab})=0$, since
+$\aug_Q$ is additive and $\aug_Q(1)=1$, $\aug_Q(0)=0$. By (a), $N^d=0$. The ring $\ga{\F_p}Q$ has
+characteristic $p$ by \cref{lem:augmentation}(b), and so has the matrix ring $M_\Omega(\ga{\F_p}Q)$, as
+$\Omega$ is nonempty. The elements $1$ and $N$ commute, so in characteristic $p$
+\[
+M^{p^d}=(1+N)^{p^d}=1^{p^d}+N^{p^d}=1+N^{p^d}.
+\]
+Finally $d\le p^d$, so $N^{p^d}=N^{p^d-d}N^d=0$, and $M^{p^d}=1$.
+\end{proof}
