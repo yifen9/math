@@ -1,0 +1,188 @@
+Over every field, causality and decoding are linear relations among the coding vectors of a linear
+code; solving them backwards along the list yields matrices on the arcs of $\aug N$ whose divergence
+vanishes at every vertex; over $\C$ the matrix of an edge has rank at most its load and the matrix of
+a session projects onto the coordinates of its messages (\cref{thm:code-circulation}). In characteristic
+zero the circulation is moved to $\C$ (\cref{lem:complex}), where \cref{sec:rank} bounds it by
+positivity; the same circulation enters the flow bound of \cref{sec:grouped}.
+
+Throughout the section $N$ is a network, $J$ is a set with decidable equality and $o\colon J\to S$
+is an owner map. For a list $l$ and $k\in\N$, $\take_k l$ is the list of the first $\min(k,\card l)$
+entries of $l$, where $\card l$ is the length of $l$. For a list $C=\langle t_0,\dots,t_{T-1}\rangle$
+of transmissions we write $C_i=t_i$ for $i\in\nset T$. For a ring $R$ and sets $I$, $I'$,
+$R^{I\times I'}$ is the set of matrices with rows indexed by $I$ and columns indexed by $I'$, and for
+$p\colon I\to R$, $\diag(p)\in R^{I\times I}$ is the diagonal matrix with diagonal entries $p(i)$.
+
+\subsection{The flow family}
+
+\begin{definition}[Divergence, circulation]\label{def:circulation}
+Let $V'$ be a set with decidable equality, $A$ a finite set and $\varepsilon\colon A\to V'\times V'$,
+and write $\varepsilon(a)=(\varepsilon(a)_1,\varepsilon(a)_2)$. An arc $a$ \emph{joins} $u$ and $w$
+if $\varepsilon(a)=(u,w)$ or $\varepsilon(a)=(w,u)$. For an abelian group $M$ and $m\colon A\to M$,
+the \emph{divergence} of $m$ at $v\in V'$ is
+\[
+\Div m(v)=\sum_{a\in A,\ \varepsilon(a)_2=v}m(a)-\sum_{a\in A,\ \varepsilon(a)_1=v}m(a),
+\]
+and $m$ is a \emph{circulation} of $\varepsilon$ if $\Div m(v)=0$ for every $v\in V'$. A circulation
+on $\aug N$ is a circulation of $\augends$.
+\end{definition}
+% Lean: Joins, divergence, IsCirculation (B0073/Graph/Basic.lean)
+
+\begin{theorem}[The circulation of a linear code]\label{thm:code-circulation}
+Let $R$ be a commutative ring and $T\in\N$. For $\varphi\colon\nset T\to\{\tru,\fls\}$, the
+\emph{orientation sign} of $\varphi$ is $\sigma^R_\varphi\colon\nset T\to R$, $\sigma^R_\varphi(i)=1$
+if $\varphi(i)=\tru$ and $\sigma^R_\varphi(i)=-1$ if $\varphi(i)=\fls$. For finite $J$,
+$\eta\colon\nset T\to E$, $\sigma\colon\nset T\to R$ and $Y,X\in R^{\nset T\times J}$, the
+\emph{flow family} $m_{\eta,\sigma}(Y,X)\colon E\sqcup S\to R^{J\times J}$ is
+\begin{gather*}
+m_{\eta,\sigma}(Y,X)(e)=-\tp Y\,\diag\bigl(i\mapsto\ind{\eta(i)=e}\,\sigma(i)\bigr)\,X\quad(e\in E),\\
+m_{\eta,\sigma}(Y,X)(s)=\diag\bigl(j\mapsto\ind{o(j)=s}\bigr)\quad(s\in S);
+\end{gather*}
+the matrix of a session $s$ is the projection onto the coordinates $j$ with $o(j)=s$. For a field
+$F$ and a list $C$ of transmissions with coding vectors in $F^J$, of length $T$, the \emph{code
+matrix} $X_C\in F^{\nset T\times J}$ has the entries $(X_C)_{ij}=(\vect C_i)(j)$, and
+$\eta_C(i)=\edge C_i$, $\varphi_C(i)=\fwd C_i$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $F$ be a field and $C$ a linear code for $o$ with coding vectors in $F^J$, of length $T$.
+Then $\vect C_i\in\Kn o{\take_iC}{\snd C_i}$ for every $i\in\nset T$.
+\item If in (a) the set $J$ is finite, there is $Y\in F^{\nset T\times J}$ such that
+$m_{\eta_C,\sigma^F_{\varphi_C}}(Y,X_C)$ is a circulation on $\aug N$ with values in $F^{J\times J}$.
+\item Let $F$ and $J$ be arbitrary sets; the definitions of a transmission and of the load in
+\cref{def:code} use no structure of $F$ or $J$. For every list $C$ of transmissions with coding
+vectors in $F^J$, of length $T$, and every edge $e$,
+$\load_C(e)=\card{\{i\in\nset T : \edge C_i=e\}}$.
+\item Let $J$ be finite, $\eta\colon\nset T\to E$, $\sigma\colon\nset T\to\C$ and
+$Y,X\in\C^{\nset T\times J}$. Then
+\begin{gather*}
+\rank m_{\eta,\sigma}(Y,X)(e)\le\card{\{i\in\nset T : \eta(i)=e\}}\quad(e\in E),\\
+\rank m_{\eta,\sigma}(Y,X)(s)=\card{\{j\in J : o(j)=s\}}\quad(s\in S).
+\end{gather*}
+\end{enumerate}
+\end{theorem}
+% Lean: Network.orientationSign, Network.flowFamily, Network.codeMatrix, Network.IsLinearCode.mem_take, Network.IsLinearCode.exists_circulation, Network.load_eq_card, Network.exists_coefficients, Network.isUnit_det_one_sub, Network.isCirculation_of_relations, Network.diagonal_mul_eq_mul_diagonal, Network.sum_ite_diagonal, Network.sum_indicator_diagonal (B0073/Code/Duality.lean), Network.rank_flowFamily_inl, Network.rank_flowFamily_inr (B0073/GirthBound.lean)
+
+\begin{proof}
+(a) The list $C$ is the concatenation of $\take_iC$, the one-entry list $\langle C_i\rangle$ and the
+list of the entries after $C_i$; causality (condition (a) of \cref{def:code}) for this decomposition
+is the claim.
+
+(b) Step 1: coefficients. Let $k\in\N$ and $v\in V$. Every $x\in\Kn o{\take_kC}v$ can be written as
+\[
+x=\beta+\sum_{i\in\nset T}\alpha(i)\,\vect C_i
+\]
+with $\beta\in F^J$ and $\alpha\in F^{\nset T}$ such that $\src(o(j))=v$ whenever $\beta(j)\ne0$, and
+$i<k$ and $\rcv C_i=v$ whenever $\alpha(i)\ne0$. Indeed, these vectors form a subspace, since the
+support of a sum lies in the union of the supports, and it contains the generators of
+$\Kn o{\take_kC}v$: $\unit j$ with $\src(o(j))=v$, and the vector of $C_m$ for $m<\min(k,T)$ with
+$\rcv C_m=v$.
+
+Step 2: the relations. By (a), Step 1 applies to $x=\vect C_i$ with $k=i$ and $v=\snd C_i$ and gives
+$\beta_i$ and $\alpha_i$. Decoding (condition (b) of \cref{def:code}) gives
+$\unit j\in\Kn oC{\snk(o(j))}$ and $\take_TC=C$, so Step 1 applies with $k=T$ and $v=\snk(o(j))$ and
+gives $\beta'_j$ and $\delta_j$. Let $B$, $A$, $B'$, $D$ be the matrices
+with rows $\beta_i$, $\alpha_i$, $\beta'_j$, $\delta_j$, write $X=X_C$, $\eta=\eta_C$,
+$\sigma=\sigma^F_{\varphi_C}$, $\snd(i)=\snd C_i$ and $\rcv(i)=\rcv C_i$. Comparing entries,
+\[
+X=B+AX\qquad\text{and}\qquad 1=B'+DX,
+\]
+and the supports satisfy:
+\begin{enumerate}[label=(\roman*)]
+\item $i'<i$ and $\rcv(i')=\snd(i)$ whenever $A_{ii'}\ne0$,
+\item $\src(o(j))=\snd(i)$ whenever $B_{ij}\ne0$,
+\item $\src(o(j'))=\snk(o(j))$ whenever $B'_{jj'}\ne0$, and
+\item $\rcv(i)=\snk(o(j))$ whenever $D_{ji}\ne0$.
+\end{enumerate}
+
+Step 3: inversion. By (i), $A$ is strictly lower triangular, so $1-\tp A$ is invertible: if
+$z=\tp Az$ and $z_i\ne0$ with $i$ largest, then $z_i=\sum_{i'>i}A_{i'i}z_{i'}=0$. Let
+$Y=(1-\tp A)^{-1}\tp D$. Then $Y=\tp D+\tp AY$, and transposing,
+\begin{equation*}
+\tp Y=D+\tp YA.\tag{$\ast$}
+\end{equation*}
+
+Step 4: three diagonal identities, checked entry by entry. For finite $I$, $I'$, $K$:
+(D1) if $M\in F^{I\times I'}$, $p\colon I\to F$ and $q\colon I'\to F$ satisfy $p(i)=q(i')$ whenever
+$M_{ii'}\ne0$, then $\diag(p)\,M=M\diag(q)$; (D2) for a predicate $\Gamma$ on $K$, $f\colon I\to K$
+and $w\colon I\to F$,
+$\sum_{e\in K,\ \Gamma(e)}\diag\bigl(i\mapsto\ind{f(i)=e}\,w(i)\bigr)=\diag\bigl(i\mapsto\ind{\Gamma(f(i))}\,w(i)\bigr)$;
+(D3) for $f\colon I\to K$, $\sum_{e\in K}\diag\bigl(i\mapsto\ind{f(i)=e}\bigr)=1$.
+
+Step 5: a vertex identity. For $w\in V$ let
+\begin{gather*}
+S_w=\diag\bigl(i\mapsto\ind{\snd(i)=w}\bigr),\quad R_w=\diag\bigl(i\mapsto\ind{\rcv(i)=w}\bigr),\\
+K_w=\diag\bigl(j\mapsto\ind{\snk(o(j))=w}\bigr),\quad P_w=\diag\bigl(j\mapsto\ind{\src(o(j))=w}\bigr).
+\end{gather*}
+By (D1) and (i) to (iv), $S_wA=AR_w$, $K_wD=DR_w$, $S_wB=BP_w$ and $K_wB'=B'P_w$. Substituting
+$X=B+AX$ gives $\tp YS_wX=\tp YBP_w+\tp YAR_wX$; substituting ($\ast$) and $DX=1-B'$ gives
+$\tp YR_wX=K_w-K_wB'+\tp YAR_wX$. Subtracting and using $K_wB'=B'P_w$,
+\begin{equation*}
+\tp YS_wX-\tp YR_wX=\tp YBP_w-K_w+B'P_w\qquad\text{for every }w\in V.\tag{$\ast\ast$}
+\end{equation*}
+By (D3), $\sum_wS_w=\sum_wR_w=1$ and $\sum_wK_w=\sum_wP_w=1$, so the sum of ($\ast\ast$) over $w$ is
+$0=\tp YB-1+B'$, that is,
+\begin{equation*}
+\tp YB+B'=1.\tag{$\dagger$}
+\end{equation*}
+
+Step 6: the divergence. Write $m=m_{\eta,\sigma}(Y,X)$. For a predicate $\Gamma$ on $V\times V$, (D2)
+applied to the edges and to the sessions gives
+\[
+\sum_{a\in E\sqcup S,\ \Gamma(\augends(a))}m(a)
+=-\tp Y\diag\bigl(i\mapsto\ind{\Gamma(\Ends\eta(i))}\,\sigma(i)\bigr)X
++\diag\bigl(j\mapsto\ind{\Gamma(\src(o(j)),\snk(o(j)))}\bigr).
+\]
+Fix $v\in V$ and apply this to the predicates ``the second entry is $v$'' and ``the first entry is
+$v$''. With $\Delta^r_v=\diag\bigl(i\mapsto\ind{(\Ends\eta(i))_r=v}\,\sigma(i)\bigr)$ for $r=1,2$,
+\[
+\Div m(v)=-\tp Y(\Delta^2_v-\Delta^1_v)X+K_v-P_v.
+\]
+By the definition of sender and receiver (\cref{def:code}), $\sigma(i)=1$ and
+$\Ends\eta(i)=(\snd(i),\rcv(i))$ if $\varphi_C(i)=\tru$, and $\sigma(i)=-1$ and
+$\Ends\eta(i)=(\rcv(i),\snd(i))$ otherwise; in both cases $\Delta^1_v-\Delta^2_v=S_v-R_v$. By
+($\ast\ast$) and ($\dagger$),
+\[
+\Div m(v)=\tp YS_vX-\tp YR_vX+K_v-P_v=(\tp YB+B')P_v-P_v=0.
+\]
+
+(c) By induction on $C$: prepending a transmission $t$ adds $\ind{\edge t=e}$ to both sides.
+
+(d) The edge matrix $(-\tp Y)\,\Delta\,X$, $\Delta=\diag(i\mapsto\ind{\eta(i)=e}\,\sigma(i))$, has
+rank at most $\rank\Delta$, the number of $i$ with $\eta(i)=e$ and $\sigma(i)\ne0$; the session
+matrix is diagonal with entry $1$ exactly at the $j$ with $o(j)=s$ and $0$ elsewhere.
+\end{proof}
+
+\subsection{Reduction to the complex numbers}
+
+\begin{lemma}[Reduction to $\C$]\label{lem:complex}
+\begin{enumerate}[label=(\alph*)]
+\item Let $K$ be a field of characteristic zero and $s\subseteq K$ a finite set. Let $\Q[s]$ be
+the $\Q$-subalgebra of $K$ generated by $s$. There is a ring homomorphism $\Q[s]\to\C$.
+\item Let $J$ be finite, let $R$ and $R'$ be commutative rings, $f\colon R\to R'$ a ring
+homomorphism, $T\in\N$, $\eta\colon\nset T\to E$, $\varphi\colon\nset T\to\{\tru,\fls\}$ and
+$Y,X\in R^{\nset T\times J}$. For every $a\in E\sqcup S$, the matrix obtained by applying $f$ to
+every entry of $m_{\eta,\sigma^R_\varphi}(Y,X)(a)$ is $m_{\eta,\sigma^{R'}_\varphi}(f(Y),f(X))(a)$,
+where $f(Y)$ and $f(X)$ are obtained by applying $f$ to every entry.
+\item Let $J$ be finite, $K$ a field of characteristic zero, $T\in\N$, $\eta\colon\nset T\to E$,
+$\varphi\colon\nset T\to\{\tru,\fls\}$ and $Y,X\in K^{\nset T\times J}$. If
+$m_{\eta,\sigma^K_\varphi}(Y,X)$ is a circulation on $\aug N$, there are
+$Y',X'\in\C^{\nset T\times J}$ such that $m_{\eta,\sigma^\C_\varphi}(Y',X')$ is a circulation on
+$\aug N$.
+\end{enumerate}
+\end{lemma}
+% Lean: nonempty_adjoin_ringHom_complex, Network.flowFamily_map, Network.exists_complex_circulation (B0073/Field/Embedding.lean), IsCirculation.map, IsCirculation.of_map (B0073/Graph/Basic.lean)
+
+\begin{proof}
+(a) The algebra $\Q[s]$ is a finitely generated $\Q$-algebra and a nonzero subring of $K$; let
+$\mathfrak m$ be a maximal ideal. The field $\Q[s]/\mathfrak m$ is a finitely generated
+$\Q$-algebra, hence finite-dimensional over $\Q$ by Zariski's lemma, hence algebraic over $\Q$, and
+it embeds into the algebraically closed field $\C$. Compose with the quotient map.
+
+(b) Entrywise application of $f$ commutes with sums, products, transposes and negation, maps
+$\sigma^R_\varphi(i)$ to $\sigma^{R'}_\varphi(i)$ and fixes the entries $0$ and $1$.
+
+(c) An additive map commutes with divergence, so it maps circulations to circulations, and an
+injective one also reflects them. Let $s$ be the finite set of entries of $Y$ and $X$, read $Y$, $X$ over
+$\Q[s]$ as $Y_s$, $X_s$, and let $\phi\colon\Q[s]\to\C$ be given by (a). By (b) the injective
+inclusion $\Q[s]\to K$ maps $m_{\eta,\sigma^{\Q[s]}_\varphi}(Y_s,X_s)$ to the circulation
+$m_{\eta,\sigma^K_\varphi}(Y,X)$, so it is a circulation, and $\phi$ maps it to the circulation
+$m_{\eta,\sigma^\C_\varphi}(Y',X')$ with $Y'=\phi(Y_s)$, $X'=\phi(X_s)$.
+\end{proof}

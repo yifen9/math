@@ -1,0 +1,343 @@
+This section defines the bipartite graphs $\LU Fk$ of Lazebnik and Ustimenko on which the
+networks of \cref{sec:construction} are built, and proves, for $k\ge2$, the lower bound
+$2\fl{(k+1)/2}+4$ on the length of their cycles (\cref{thm:lu-girth}). The proof has three steps:
+for $k\ge2$ every vertex has exactly one neighbour of each field colour
+(\cref{lem:lu-neighbours}(f),(g)); for every right vertex there is a pair of maps that preserves
+incidence, keeps distinct entries at $0$ distinct and takes it to a sequence whose entries $0,\dots,k$ vanish
+(\cref{lem:lu-hom}(g)); and along a walk that never returns to the vertex it has just left, a
+projection of the coordinates becomes nonzero layer by layer, which a short closed walk cannot undo
+(\cref{lem:lu-projection}). The explicit neighbour maps and their affinity in the field colour
+(\cref{lem:lu-affine}) are used by the code of \cref{sec:achievability}.
+
+Throughout, $F$ is a field and $k\in\N$. Sequences are maps $\N\to F$, written $l=(l_t)_{t\in\N}$;
+sums and scalar multiples of sequences are taken entrywise. Indices such as $t-2$ are differences of
+natural numbers and are truncated; they occur only where the index is large enough.
+
+\subsection{The graph}
+
+\begin{definition}[The graph $\LU Fk$]\label{def:lu}
+For $v\in F^{\nset{k+1}}$ let $\bar v\colon\N\to F$ be the sequence with $\bar v_i=v_i$ for $i\le k$
+and $\bar v_i=0$ for $i>k$. Sequences $l$, $r$ are \emph{incident}, written $\cn{Inc}_k(l,r)$, if for
+every $i$ with $2\le i\le k$
+\[
+l_i+r_i=\begin{cases}r_0\,l_{i-2}&\text{if }i\bmod4\in\{2,3\},\\ l_0\,r_{i-2}&\text{if }i\bmod4\in\{0,1\}.\end{cases}
+\]
+The vertex set of $\LU Fk$ is $L\sqcup R$ with the \emph{left vertices}
+$L=\{l\in F^{\nset{k+1}}:\bar l_1=\bar l_2\}$ and the \emph{right vertices}
+$R=\{r\in F^{\nset{k+1}}:\bar r_1=0\}$. A left vertex $l$ and a right vertex $r$ are adjacent if
+$\cn{Inc}_k(\bar l,\bar r)$; there are no other edges. The \emph{field colour} of a vertex $v$ is
+$\fcol{v}=\bar v_0$.
+\end{definition}
+% Lean: coordinate, IsIncident, LazebnikUstimenkoVertex, lazebnikUstimenko (B0073/LazebnikUstimenko/Basic.lean)
+
+\subsection{Neighbours of a given field colour}
+
+\begin{definition}[Neighbour maps]\label{def:lu-neighbours}
+For sequences $l$, $r$ and $x,y\in F$ define sequences $\cn{R}(l,y)$ and $\Lambda(r,x)$ by
+\begin{align*}
+\cn{R}(l,y)_0&=y,\quad \cn{R}(l,y)_1=0,\quad
+\cn{R}(l,y)_{t+2}=-l_{t+2}+\begin{cases}y\,l_t&\text{if }(t+2)\bmod4\in\{2,3\},\\ l_0\,\cn{R}(l,y)_t&\text{otherwise,}\end{cases}\\
+\Lambda(r,x)_0&=x,\quad \Lambda(r,x)_1=-r_2+r_0x,\quad
+\Lambda(r,x)_{t+2}=-r_{t+2}+\begin{cases}r_0\,\Lambda(r,x)_t&\text{if }(t+2)\bmod4\in\{2,3\},\\ x\,r_t&\text{otherwise.}\end{cases}
+\end{align*}
+For $l\in F^{\nset{k+1}}$ and $y\in F$, $\cn{RV}(l,y)\in R$ is the vector
+$(\cn{R}(\bar l,y)_i)_{i\le k}$. For $r\in F^{\nset{k+1}}$ and $x\in F$ let
+$\Lambda_k(r,x)_t=0$ if $t=1$ and $k<2$, and $\Lambda_k(r,x)_t=\Lambda(r,x)_t$ otherwise, and let
+$\cn{LV}(r,x)\in L$ be the vector $(\Lambda_k(\bar r,x)_i)_{i\le k}$.
+\end{definition}
+% Lean: rightNeighbor, leftNeighbor, rightNeighborVertex, leftNeighborSequence, leftNeighborVertex (B0073/LazebnikUstimenko/Neighbor.lean)
+
+That $\cn{RV}(l,y)\in R$ and $\cn{LV}(r,x)\in L$ follows from $\cn{R}(l,y)_1=0$ and
+$\Lambda(r,x)_1=\Lambda(r,x)_2$ (\cref{lem:lu-neighbours}(d)), and for $k<2$ from the definition of
+$\Lambda_k$.
+
+\begin{lemma}[Neighbours]\label{lem:lu-neighbours}
+\begin{enumerate}[label=(\alph*)]
+\item For $v,w\in F^{\nset{k+1}}$, $\bar v_i=v_i$ for $i\le k$, and $v=w$ if $\bar v_t=\bar w_t$ for
+every $t\le k$. For $l\in L$ and $r\in R$, $l$ and $r$ are adjacent in $\LU Fk$ if and only if
+$\cn{Inc}_k(\bar l,\bar r)$.
+\item Let $l,r,r'$ be sequences with $r_1=r'_1=0$, $\cn{Inc}_k(l,r)$, $\cn{Inc}_k(l,r')$ and
+$r_0=r'_0$. Then $r_t=r'_t$ for every $t\le k$.
+\item Let $k\ge2$ and let $l,l',r$ be sequences with $l_1=l_2$, $l'_1=l'_2$, $\cn{Inc}_k(l,r)$,
+$\cn{Inc}_k(l',r)$ and $l_0=l'_0$. Then $l_t=l'_t$ for every $t\le k$.
+\item For all sequences $l$, $r$ and $x,y\in F$: $\cn{Inc}_k(l,\cn{R}(l,y))$ and
+$\cn{Inc}_k(\Lambda(r,x),r)$; $\cn{R}(l,y)_0=y$, $\cn{R}(l,y)_1=0$, $\Lambda(r,x)_0=x$ and
+$\Lambda(r,x)_1=\Lambda(r,x)_2$.
+\item For a sequence $f$ and $t\in\N$, the sequence of the vector $(f_i)_{i\le k}$ has the entry $f_t$
+at $t$ if $t\le k$ and $0$ otherwise. For $t\le k$, $\overline{\cn{RV}(l,y)}_t=\cn{R}(\bar l,y)_t$,
+and if $k\ge2$, $\overline{\cn{LV}(r,x)}_t=\Lambda(\bar r,x)_t$. If $\cn{Inc}_k(l,r)$, $l_t=l'_t$ and
+$r_t=r'_t$ for every $t\le k$, then $\cn{Inc}_k(l',r')$.
+\item For $l,r\in F^{\nset{k+1}}$ and $x,y\in F$, $\fcol{\cn{RV}(l,y)}=y$ and $\fcol{\cn{LV}(r,x)}=x$.
+Every $l\in L$ is adjacent to $\cn{RV}(l,y)$ for every $y\in F$, and if $k\ge2$, every $r\in R$ is
+adjacent to $\cn{LV}(r,x)$ for every $x\in F$.
+\item If $l\in L$ and $r\in R$ are adjacent, then $r=\cn{RV}(l,\fcol{r})$, and if moreover $k\ge2$,
+then $l=\cn{LV}(r,\fcol{l})$.
+\item Let $k\ge2$. For $r\in R$ and $x\in F$, $\cn{RV}(\cn{LV}(r,x),\fcol{r})=r$, and for $l\in L$ and
+$y\in F$, $\cn{LV}(\cn{RV}(l,y),\fcol{l})=l$.
+\end{enumerate}
+\end{lemma}
+% Lean: coordinate_val, eq_of_coordinate_eq, lazebnikUstimenko_adj_inl_inr, lazebnikUstimenko_adj_inr_inl (B0073/LazebnikUstimenko/Girth.lean), eq_of_isIncident_right, eq_of_isIncident_left (B0073/LazebnikUstimenko/Basic.lean), isIncident_rightNeighbor, isIncident_leftNeighbor, rightNeighbor_zero, rightNeighbor_one, leftNeighbor_zero, leftNeighbor_one, coordinate_restrict, coordinate_rightNeighborVertex, coordinate_leftNeighborVertex, isIncident_of_eq_on, adj_rightNeighborVertex, adj_leftNeighborVertex, color_rightNeighborVertex, color_leftNeighborVertex, eq_rightNeighborVertex, eq_leftNeighborVertex, rightNeighborVertex_leftNeighborVertex, leftNeighborVertex_rightNeighborVertex (B0073/LazebnikUstimenko/Neighbor.lean)
+
+\begin{proof}
+(a) and (e) are immediate from \cref{def:lu,def:lu-neighbours}; the claim on $\cn{LV}$ in (e) uses
+$\Lambda_k=\Lambda$ for $k\ge2$, and the last claim of (e) holds because the incidence equations at
+$2\le i\le k$ involve only the indices $0$, $i-2$ and $i$, all at most $k$.
+
+(b) and (c) In both cases the two incidence equations at $i=t+2\le k$ have equal right sides as soon
+as the two sequences that vary agree at the indices $0$ and $t$: these sides are $r_0l_t$ and
+$r'_0l_t$, or $l_0r_t$ and $l_0r'_t$, in (b), and $r_0l_t$ and $r_0l'_t$, or $l_0r_t$ and $l'_0r_t$,
+in (c). Subtracting the equations then gives agreement at $t+2$, and strong induction on $t\le k$
+proves the claims. The start is the hypothesis at $0$ and $1$ in (b); in (c) it is the hypothesis at
+$0$ together with $l_1=l_2=l'_2=l'_1$, where $l_2=l'_2$ is the step at $i=2$ (here $k\ge2$ is used).
+
+(d) The recursions at the index $t+2$ are the incidence equations at $i=t+2$, read with
+$\cn{R}(l,y)_0=y$ and $\Lambda(r,x)_0=x$; the values at $0$ and $1$ are the definitions, and
+$\Lambda(r,x)_2=-r_2+r_0x=\Lambda(r,x)_1$.
+
+(f) follows from (a), (d) and (e). (g) Both $r$ and $\cn{RV}(l,\fcol{r})$ are right neighbours of
+$l$ of field colour $\fcol{r}$ by (f), so they are equal by (b) and (a); the second claim follows in
+the same way from (c). (h) Apply (g) to the adjacent pairs $(\cn{LV}(r,x),r)$ and
+$(l,\cn{RV}(l,y))$ of (f).
+\end{proof}
+
+\begin{lemma}[Affinity in the field colour]\label{lem:lu-affine}
+Let $l$, $r$ be sequences.
+\begin{enumerate}[label=(\alph*)]
+\item For every $y\in F$ and $m\in\N$: if $l_i=l'_i$ for every $i\le m$, then
+$\cn{R}(l,y)_m=\cn{R}(l',y)_m$. For every $t$,
+$\cn{R}(l,y)_{t+2}+l_{t+2}=y\,l_t$ if $(t+2)\bmod4\in\{2,3\}$ and $l_0\,\cn{R}(l,y)_t$ otherwise.
+\item For every $m$ there are $\alpha,\beta\in F$ with $\cn{R}(l,y)_m=\alpha+\beta y$ for every
+$y\in F$.
+\item For every $x\in F$ and $m\in\N$: if $r_i=r'_i$ for every $i\le\max(m,2)$, then
+$\Lambda(r,x)_m=\Lambda(r',x)_m$. For every $t$, $\Lambda(r,x)_{t+2}+r_{t+2}=r_0\Lambda(r,x)_t$ if
+$(t+2)\bmod4\in\{2,3\}$ and $x\,r_t$ otherwise.
+\item Let $\varphi$ be a ring endomorphism of $F$ with $\varphi(\varphi(\xi))=\xi$ for every $\xi$.
+For every $m$ there are $\alpha,\beta\in F$ with $\varphi(\Lambda(r,\varphi(\xi))_m)=\alpha+\beta\xi$
+for every $\xi\in F$.
+\end{enumerate}
+\end{lemma}
+% Lean: rightNeighbor_congr, rightNeighbor_add_self, rightNeighbor_affine, leftNeighbor_congr, leftNeighbor_add_self, leftNeighbor_frobenius_affine (B0073/LazebnikUstimenko/Affine.lean)
+
+\begin{proof}
+(a) and (c): the first claims by induction on $m$, since the recursion for the index $t+2$ uses only
+the indices $0$, $t$, $t+2$ (and the index $2$ for $\Lambda_1$); the identities are the recursions.
+
+(b) and (d) By induction on $m$: the entries at $0$ and $1$ are affine in the field colour, and the
+recursion at $t+2$ adds a constant to either the field colour times a constant or a constant times the
+entry at $t$. In (d) the induction runs on $\varphi(\Lambda(r,\varphi(\xi))_m)$: as $\varphi$ is a ring
+endomorphism with $\varphi(\varphi(\xi))=\xi$, the entries at $0$ and $1$ become $\xi$ and
+$-\varphi(r_2)+\varphi(r_0)\xi$, and the step is the same.
+\end{proof}
+
+\subsection{Colour-injective homomorphisms}
+
+\begin{definition}[Colour-injective maps, translations, tangent pairs]\label{def:lu-hom}
+\begin{enumerate}[label=(\alph*)]
+\item A pair $(f_L,f_R)$ of maps from sequences to sequences is \emph{colour-injective} (for $k$) if
+\begin{enumerate}[label=(\roman*)]
+\item $f_L(l)_1=f_L(l)_2$ whenever $l_1=l_2$, and $f_R(r)_1=0$ whenever $r_1=0$;
+\item $\cn{Inc}_k(f_L(l),f_R(r))$ whenever $l_1=l_2$, $r_1=0$ and $\cn{Inc}_k(l,r)$;
+\item $f_L(l)_0\ne f_L(l')_0$ whenever $l_0\ne l'_0$, and $f_R(r)_0\ne f_R(r')_0$ whenever
+$r_0\ne r'_0$.
+\end{enumerate}
+\item For $b\in F$, the \emph{colour translations} $T^L_b$, $T^R_b$ are given by
+\[
+T^L_b(l)_t=\begin{cases}l_t+b\,l_{t-1}&t\bmod4=1,\\ l_t+b\,l_{t-2}&t\bmod4=2,\\
+l_t+b\,l_{t-2}+b\,l_{t-1}+b^2\,l_{t-3}&t\bmod4=3,\\ l_t&t\bmod4=0,\end{cases}
+\qquad
+T^R_b(r)_t=\begin{cases}r_0+b&t=0,\\ r_t+b\,r_{t-1}&t\text{ odd},\ t\ge3,\\ r_t&\text{otherwise.}\end{cases}
+\]
+\item For sequences $l,r,a,b$, the pair $(a,b)$ is \emph{tangent} at $(l,r)$ if $a_0=b_0=0$ and for
+every $t$ with $2\le t\le k$
+\[
+a_t+b_t=\begin{cases}r_0\,a_{t-2}&\text{if }t\bmod4\in\{2,3\},\\ l_0\,b_{t-2}&\text{if }t\bmod4\in\{0,1\}.\end{cases}
+\]
+\item For $i\in\N$ and sequences $l$, $r$, the \emph{corrections} are the sequences
+\begin{align*}
+A^L_i(l)_t&=\begin{cases}-1&t=i,\\ l_{t-i-2}&t\ge i+2,\ t-i\text{ even},\\ 0&\text{otherwise,}\end{cases}&
+A^R_i(r)_t&=\begin{cases}1&t=i,\\ r_{t-i-2}&t\ge i+4,\ t-i\text{ even},\\ 0&\text{otherwise,}\end{cases}\\
+B^L_i(l)_t&=\begin{cases}-1&t=i,\\ -l_{t-i-3}&t\ge i+4,\ t-i\text{ even},\\ 0&\text{otherwise,}\end{cases}&
+B^R_i(r)_t&=\begin{cases}\ind{i\ge2}&t=i,\\ -r_0&t=i+2,\\ -r_2&t=i+4,\\ -r_{t-i-3}&t\ge i+6,\ t-i\text{ even},\\ 0&\text{otherwise,}\end{cases}
+\end{align*}
+and, with $X_i=A_i$ if $i\bmod4\in\{2,3\}$ and $X_i=B_i$ otherwise,
+\[
+C^L_i(l)=X^L_i(l)+\ind{i=2}\,B^L_1(l),\qquad C^R_i(r)=X^R_i(r)+\ind{i=2}\,B^R_1(r).
+\]
+\item For $i\in\N$ and $c\in F$, the \emph{coordinate translations} are
+$D^L_{i,c}(l)=l+c\,C^L_i(l)$ and $D^R_{i,c}(r)=r+c\,C^R_i(r)$.
+\end{enumerate}
+\end{definition}
+% Lean: IsColorInjectiveHom (B0073/LazebnikUstimenko/Basic.lean), colorTranslationLeft, colorTranslationRight, IsTangent, correctionLeftA, correctionRightA, correctionLeftB, correctionRightB, correctionLeft, correctionRight, coordinateTranslationLeft, coordinateTranslationRight (B0073/LazebnikUstimenko/Homomorphism.lean)
+
+The colour translation adds $b$ to the entry at $0$ of right sequences; for $i\ge2$ the coordinate
+translation $D_{i,c}$ keeps the entries at $0$ and changes the right coordinate $i$ by $c$ and the right coordinates below
+$i$ not at all (\cref{lem:lu-hom}(e)).
+
+\begin{lemma}[Colour-injective homomorphisms]\label{lem:lu-hom}
+\begin{enumerate}[label=(\alph*)]
+\item If $(f_L,f_R)$ and $(g_L,g_R)$ are colour-injective, so is $(g_L\circ f_L,g_R\circ f_R)$.
+\item For every $b\in F$, $(T^L_b,T^R_b)$ is colour-injective.
+\item If $(a,b)$ and $(a',b')$ are tangent at $(l,r)$, so are $(a+a',b+b')$ and $(0,0)$. If
+$\cn{Inc}_k(l,r)$ and $(a,b)$ is tangent at $(l,r)$, then $\cn{Inc}_k(l+ca,r+cb)$ for every $c\in F$.
+\item Let $\cn{Inc}_k(l,r)$. If $i\ge2$ and $i\bmod4\in\{2,3\}$, then $(A^L_i(l),A^R_i(r))$ is tangent
+at $(l,r)$. If $i\ge1$, $i\bmod4\in\{0,1\}$ and $l_1=l_2$, then $(B^L_i(l),B^R_i(r))$ is tangent at
+$(l,r)$. If $i\ge2$ and $l_1=l_2$, then $(C^L_i(l),C^R_i(r))$ is tangent at $(l,r)$.
+\item Let $i\ge2$. Then $C^L_i(l)_0=0$, $C^R_i(r)_t=0$ for every $t<i$, and $C^R_i(r)_i=1$.
+\item For $i\ge2$ and $c\in F$, $(D^L_{i,c},D^R_{i,c})$ is colour-injective.
+\item For every sequence $\rho$ with $\rho_1=0$ there is a colour-injective pair $(f_L,f_R)$ with
+$f_R(\rho)_t=0$ for every $t\le k$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsColorInjectiveHom.comp (B0073/LazebnikUstimenko/Basic.lean), colorTranslationLeft_of_mod_one, colorTranslationLeft_of_mod_two, colorTranslationLeft_of_mod_three, colorTranslationLeft_of_mod_zero, colorTranslationRight_zero, colorTranslationRight_of_odd, colorTranslationRight_of_even, isColorInjectiveHom_colorTranslation, IsTangent.add, isTangent_zero, IsTangent.isIncident, isTangent_correctionA, isTangent_correctionB, isTangent_correction, correctionLeft_zero, correctionRight_lt, correctionRight_self, isColorInjectiveHom_coordinateTranslation, exists_isColorInjectiveHom_eq_zero (B0073/LazebnikUstimenko/Homomorphism.lean)
+
+\begin{proof}
+(a) is immediate from \cref{def:lu-hom}(a). (b) Conditions (i) and (iii) are read off the
+definition ($l'_1=l_1+bl_0$, $l'_2=l_2+bl_0$, $r'_1=r_1$, $l'_0=l_0$, $r'_0=r_0+b$ for $l'=T^L_b(l)$,
+$r'=T^R_b(r)$). For (ii), let $E_t$ and $E'_t$ be the differences of the two sides of the incidence
+equation at $t$ for $(l,r)$ and for $(l',r')$; expanding by cases on $t\bmod4$ gives $E'_t=E_t$ for
+even $t$ and $E'_t=E_t+bE_{t-1}$ for odd $t\ge3$, so $E'_t=0$ for $2\le t\le k$.
+
+(c) Tangency is a system of linear equations in $(a,b)$ for fixed $l_0$, $r_0$; and as $a_0=b_0=0$,
+the incidence equation of $(l+ca,r+cb)$ at $t$ is that of $(l,r)$ plus $c$ times the tangency equation.
+
+(d) Write $a$, $b$ for the left and the right correction; $a_0=b_0=0$ as $i\ge1$. The equation at $t$
+is trivial for $t<i$ and for odd $t-i$, where all entries involved vanish. For $A_i$: at $t=i$ both
+sides vanish; at $t=i+2$, where $t\bmod4\in\{0,1\}$, both sides are $l_0=l_0b_i$; at $t\ge i+4$ the
+equation is the incidence equation of $(l,r)$ at $s=t-i-2$, as $t\bmod4\in\{2,3\}$ exactly when
+$s\bmod4\in\{2,3\}$. For $B_i$: at $t=i\ge2$ both sides vanish; at $t=i+2$ both are $-r_0=r_0a_i$; at
+$t=i+4$ the equation $-l_1-r_2=-l_0r_0$ holds by $l_1=l_2$ and the incidence equation at $2$; at
+$t\ge i+6$ it is minus the incidence equation at $s=t-i-3$, again with $t\bmod4\in\{2,3\}$ exactly
+when $s\bmod4\in\{2,3\}$. For $C_i$ use (c), $B_1$ being tangent.
+
+(e) is read off \cref{def:lu-hom}(d); the summand $B^R_1$ for $i=2$ vanishes at $0$, $1$ and $2$,
+since $\ind{1\ge2}=0$. (f) Condition (i) holds as $C^L_i(l)_1=C^L_i(l)_2$ (both $0$ for $i\ge3$, both
+$-1$ for $i=2$) and $C^R_i(r)_1=0$ by (e); (ii) follows from (d) and (c); (iii) holds as the entries at
+$0$ are unchanged by (e).
+
+(g) By induction on $j$ there is a colour-injective pair $(f_L,f_R)$ with $f_R(\rho)_t=0$ for
+$t\le j+1$. For $j=0$ take $(T^L_{-\rho_0},T^R_{-\rho_0})$, by (b): $T^R_{-\rho_0}(\rho)_0=0$ and
+$T^R_{-\rho_0}(\rho)_1=\rho_1=0$. For the step, given $(f_L,f_R)$, let $c=-f_R(\rho)_{j+2}$ and take
+$(D^L_{j+2,c}\circ f_L,D^R_{j+2,c}\circ f_R)$, colour-injective by (f) and (a). By (e), its value at
+$\rho$ agrees with $f_R(\rho)$ below $j+2$ and equals $f_R(\rho)_{j+2}+c=0$ at $j+2$. Taking $j=k$
+gives the claim.
+\end{proof}
+
+\subsection{Projections along walks}
+
+\begin{definition}[Projection, non-backtracking walk]\label{def:lu-projection}
+For a sequence $v$ let $\pi(v)$ be the sequence $\pi(v)_0=v_0$, $\pi(v)_1=v_2$ and
+$\pi(v)_m=v_{2m-1}$ for $m\ge2$. For $n\in\N$, a family $w=(w_j)_{j\in\N}$ of sequences is a
+\emph{non-backtracking walk} of length $n$ (for $k$) if
+\begin{enumerate}[label=(\roman*)]
+\item for every $j\le n$: $w_j(1)=0$ if $j$ is even and $w_j(1)=w_j(2)$ if $j$ is odd;
+\item for every $j<n$: $\cn{Inc}_k(w_{j+1},w_j)$ if $j$ is even and $\cn{Inc}_k(w_j,w_{j+1})$ if $j$ is
+odd;
+\item $w_{j+1}(0)\ne w_{j-1}(0)$ for every $j$ with $0<j<n$.
+\end{enumerate}
+\end{definition}
+% Lean: projection, IsNonbacktrackingWalk (B0073/LazebnikUstimenko/Projection.lean)
+
+Right sequences stand at the even positions of the walk and left sequences at the odd ones; by
+(iii), the two neighbours of each inner vertex differ at $0$.
+
+\begin{lemma}[Projections]\label{lem:lu-projection}
+Let $N\in\N$. In (a) to (f) and (h) assume $k\ge2$ and $2N\le k+1$.
+\begin{enumerate}[label=(\alph*)]
+\item If $v_t=0$ for every $t\le k$, then $\pi(v)_m=0$ for every $m\le N$.
+\item Let $a_1=a_2$, $a'_1=a'_2$, $\cn{Inc}_k(a,w)$, $\cn{Inc}_k(a',w)$ and $1\le m\le N$. Then
+$\pi(a')_m-\pi(a)_m$ equals $(a'_0-a_0)\,\pi(w)_{m-1}$ if $m$ is odd and
+$w_0\,(\pi(a')_{m-1}-\pi(a)_{m-1})$ if $m$ is even.
+\item Let $w_1=w_2$, $\cn{Inc}_k(w,a)$, $\cn{Inc}_k(w,a')$ and $1\le m\le N$. Then
+$\pi(a')_m-\pi(a)_m$ equals $(a'_0-a_0)\,\pi(w)_{m-1}$ if $m$ is even and
+$w_0\,(\pi(a')_{m-1}-\pi(a)_{m-1})$ if $m$ is odd.
+\item If $\cn{Inc}_k(l,r)$ and $\pi(r)_m=0$ for every $m\le N$, then $\pi(l)_m=0$ for every $m$ with
+$1\le m\le N$.
+\end{enumerate}
+Let moreover $w$ be a non-backtracking walk of length $n$.
+\begin{enumerate}[label=(\alph*),start=5]
+\item For $0<j<n$ and $1\le m\le N$, $\pi(w_{j+1})_m-\pi(w_{j-1})_m$ equals
+$(w_{j+1}(0)-w_{j-1}(0))\,\pi(w_j)_{m-1}$ if $m+j$ is odd and
+$w_j(0)\,(\pi(w_{j+1})_{m-1}-\pi(w_{j-1})_{m-1})$ if $m+j$ is even.
+\item Suppose $\pi(w_0)_m=0$ for every $m\le N$. Then for every $j$ with $1\le j\le n$:
+$\pi(w_{j-1})_m=0$ for $j-1\le m\le N$; $\pi(w_j)_m=0$ for $j\le m\le N$; and
+$\pi(w_j)_{j-2}\ne0$ if $2\le j\le N+2$.
+\item If $n$ is even, then $j\mapsto w_{n-j}$ is a non-backtracking walk of length $n$.
+\item If $n$ is even, $n\ge2$, and $\pi(w_0)_m=\pi(w_n)_m=0$ for every $m\le N$, then
+$2N+4\le n$.
+\end{enumerate}
+\end{lemma}
+% Lean: projection_zero, projection_one, projection_of_two_le, projection_eq_zero, projection_sub_of_isIncident_right, projection_sub_of_isIncident_left, projection_eq_zero_of_isIncident, IsNonbacktrackingWalk.projection_sub, IsNonbacktrackingWalk.layers, IsNonbacktrackingWalk.reverse, IsNonbacktrackingWalk.le_length (B0073/LazebnikUstimenko/Projection.lean)
+
+\begin{proof}
+In (a) to (f) and (h), all indices used are at most $\max(2,2N-1)\le k$, so every incidence equation invoked is available.
+
+(a) $\pi(v)_m$ is $v_0$, $v_2$ or $v_{2m-1}$. (b) and (c) Subtract the incidence equations of the
+two pairs at the index $2m-1$ (at $2$ for $m=1$): the entries of $w$ on the left cancel, and since
+$2(m-1)-1=2m-3$ the right sides are
+$w_0$ times the entries of $a$, $a'$ that $\pi$ places at $m-1$, or $a_0$, $a'_0$ times
+$\pi(w)_{m-1}$, according to $(2m-1)\bmod4$ and the side on which $w$ stands; for $m=2$ the
+hypothesis $a_1=a_2$, respectively $w_1=w_2$, turns the index $1$ into $2$. (d) As $r_0=\pi(r)_0=0$,
+the incidence equation at $2m-1$ (at $2$ for $m=1$) has right side $0$ or $l_0\,\pi(r)_{m-1}=0$, and
+the entry of $r$ there is $\pi(r)_m=0$, so $\pi(l)_m=0$.
+
+(e) Apply (b) if $j$ is even and (c) if $j$ is odd, to the two neighbours $w_{j\pm1}$ of $w_j$ given
+by (i) and (ii).
+
+(f) Induction on $j\ge1$. For $j=1$ the first claim is the hypothesis, the second follows from (d)
+with $\cn{Inc}_k(w_1,w_0)$, and the third is empty. Let the claims hold for $j$ with $j+1\le n$, and
+put $u=w_{j+1}(0)-w_{j-1}(0)\ne0$. The first claim for $j+1$ is the second claim for $j$. For the
+second claim, $\pi(w_{j+1})_m=0$ for $j+1\le m\le N$ follows by induction on $m$ from (e) at the
+index $j$: for $m=j+1$, $m+j$ is odd and
+$\pi(w_{j+1})_{j+1}=\pi(w_{j-1})_{j+1}+u\,\pi(w_j)_j=0$; for $m+1$ with $m\ge j+1$,
+$\pi(w_{j+1})_{m+1}=\pi(w_{j-1})_{m+1}+u\,\pi(w_j)_m=0$ or
+$=\pi(w_{j-1})_{m+1}+w_j(0)(\pi(w_{j+1})_m-\pi(w_{j-1})_m)=0$, by the claims for $j$ and the
+induction hypothesis on $m$. For the third claim let $j+1\le N+2$. If $j=1$, then
+$\pi(w_2)_0=w_2(0)\ne w_0(0)=\pi(w_0)_0=0$ by (iii). If $j\ge2$, (e) at the index $j$ with $m=j-1$
+(so $1\le m\le N$ and $m+j$ odd) gives
+$\pi(w_{j+1})_{j-1}=\pi(w_{j-1})_{j-1}+u\,\pi(w_j)_{j-2}=u\,\pi(w_j)_{j-2}$, which is nonzero by the
+claims for $j$.
+
+(g) Conditions (i) to (iii) for $j\mapsto w_{n-j}$ at $j$ are those for $w$ at $n-j$, $n-j-1$ and
+$n-j$, since $j$ and $n-j$ have the same parity.
+
+(h) Suppose $n<2N+4$ and write $n=2i$. If $i=1$, (iii) at $j=1$ gives $w_2(0)\ne w_0(0)$, but both
+are $0$, being $\pi(w_2)_0$ and $\pi(w_0)_0$. If $i\ge2$, then $i\le N+1$. By (f) for $w$,
+$\pi(w_{i-1})_{i-1}=0$ (second claim at $i-1$) and $\pi(w_i)_{i-2}\ne0$ (third claim at $i$). By (f)
+for the reversed walk of (g), whose hypothesis is $\pi(w_n)_m=0$, the second claim at $i-1$ gives
+$\pi(w_{n-(i-1)})_{i-1}=\pi(w_{i+1})_{i-1}=0$. Now (e) at the index $i$ with $m=i-1$, where $m+i$ is
+odd, gives $0=u\,\pi(w_i)_{i-2}$ with $u=w_{i+1}(0)-w_{i-1}(0)\ne0$, a contradiction.
+\end{proof}
+
+\subsection{The girth}
+
+\begin{theorem}[Girth]\label{thm:lu-girth}
+Let $k\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $n>0$ and let $(v_t)_{t\in\N}$ be vertices of $\LU Fk$ such that $v_t$ and $v_{t+1}$ are
+adjacent, $v_{t+n}=v_t$ and $v_t\ne v_{t+2}$ for every $t$. Then $2\fl{(k+1)/2}+4\le n$.
+\item $2\fl{(k+1)/2}+4\le\egirth(\LU Fk)$.
+\end{enumerate}
+\end{theorem}
+% Lean: vertexImage, le_of_periodic_of_eq_inr, le_of_periodic, lazebnikUstimenko_girth (B0073/LazebnikUstimenko/Girth.lean)
+
+\begin{proof}
+(a) Suppose first that $v_0$ is a right vertex $r^0$. Since edges join left and right vertices only,
+induction on $t$ shows that $v_t$ is a right vertex for even $t$ and a left vertex for odd $t$. As
+$v_n=v_0$, $n$ is even, and $n\ge2$. By \cref{lem:lu-hom}(g) applied to $\rho=\overline{r^0}$, there
+is a colour-injective pair $(f_L,f_R)$ with $f_R(\overline{r^0})_t=0$ for $t\le k$. Let
+$w_j=f_L(\bar l)$ if $v_j=l\in L$ and $w_j=f_R(\bar r)$ if $v_j=r\in R$. Then $w$ is a non-backtracking
+walk of length $n$: (i) and (ii) follow from conditions (i) and (ii) of colour-injectivity and from
+\cref{lem:lu-neighbours}(a). For (iii), let $0<j<n$. The vertices $v_{j-1}$ and $v_{j+1}$ are
+neighbours of $v_j$ on the same side and are distinct. If they had the same field colour, they would
+coincide by \cref{lem:lu-neighbours}(b) or (c) (here $k\ge2$ is used) and (a); so their field colours
+differ, and condition (iii) of colour-injectivity gives $w_{j+1}(0)\ne w_{j-1}(0)$. Let
+$N=\fl{(k+1)/2}$, so $2N\le k+1$. By \cref{lem:lu-projection}(a), $\pi(w_0)_m=0$ for $m\le N$, and
+$w_n=w_0$ since $v_n=v_0$. \Cref{lem:lu-projection}(h) gives $2N+4\le n$.
+
+If $v_0$ is a left vertex, then $v_1$ is a right vertex, and the sequence $t\mapsto v_{t+1}$
+satisfies the hypotheses with the same $n$; the first case applies to it.
+
+(b) A cycle $c_0,\dots,c_L=c_0$ with $L\ge3$ distinct vertices gives the periodic sequence
+$v_t=c_{t\bmod L}$, which satisfies the hypotheses of (a) with $n=L$, as $v_t=v_{t+2}$ would force
+$L\mid2$; so every cycle has length at least $2\fl{(k+1)/2}+4$.
+\end{proof}

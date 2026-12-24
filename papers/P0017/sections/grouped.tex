@@ -1,0 +1,535 @@
+The grouped rank inequality (\cref{thm:grouped}), on which the flow bounds of
+\cref{sec:amplification,sec:join} rest, runs the determinant contraction of the proof of
+\cref{thm:rank-inequality} with the rank of the session matrices replaced by the non-commutative rank
+of an arbitrary family and with the arcs of several copies of one multigraph collected into groups.
+The determinant lower bound and the range projections of that proof are replaced by a lower bound
+obtained by compactness (\cref{prop:positivity}) and by feasible pairs of small trace built from a
+minimiser of the non-commutative rank (\cref{prop:small-trace}), and the general case is reduced to a
+square family of full non-commutative rank (\cref{lem:nc-split,lem:nc-square}). The section ends with
+the girth form of the inequality and the flow bound with its consequence for the capacity
+(\cref{cor:girth-rank,prop:flowbound-capacity,cor:girth-flowbound}).
+
+\subsection{Non-commutative rank and the flow bound}
+
+\begin{definition}[Image sum, non-commutative rank]\label{def:ncrank}
+Let $K$ be a field, $X$ and $Y$ vector spaces over $K$, $I$ a set and $M=(M_a)_{a\in I}$ a family of
+$K$-linear maps $X\to Y$. For a subspace $U\subseteq X$ let $\imsum MU=\sum_{a\in I}M_a(U)$, the
+smallest subspace of $Y$ containing $M_a(U)$ for every $a$. Write $\dim$ for the dimension of a
+finite-dimensional space and set $\dim Z=0$ for an infinite-dimensional space $Z$. The
+\emph{non-commutative rank} of $M$ is the least value of
+\[
+(\dim X\tm\dim U)+\dim\imsum MU
+\]
+over all subspaces $U\subseteq X$; we denote it by $\nu(M)$.
+\end{definition}
+% Lean: imageSum, ncRank (B0079/Rank/Basic.lean)
+
+\begin{definition}[Flow bound]\label{def:flowbound}
+Let $N$ be a network and $\rho\in\R$. The network $N$ satisfies the \emph{flow bound} $\FB N\rho$ if
+for all finite-dimensional complex vector spaces $X$ and $Y$, every $b\in\N$ and every family
+$M=(M_a)_{a\in E\sqcup S}$ of $\C$-linear maps $X\to Y$ that is a circulation on $\aug N$ (with
+values in the abelian group $\Hom_\C(X,Y)$) and satisfies $\dim\range M_a\le b$ for every $a$,
+\[
+\nu\bigl((M_i)_{i\in S}\bigr)\le\rho\,b\,\card S.
+\]
+\end{definition}
+% Lean: FlowBound (B0079/Network/FlowBound.lean)
+
+For a family $M=(M_a)_{a\in I}$ of $K$-linear maps $X\to Y$, a map $f\colon I'\to I$ and linear maps
+$\alpha\colon Z\to X$ and $\beta\colon Y\to Y'$ we write $M\circ f=(M_{f(b)})_{b\in I'}$ and
+$\beta M\alpha=(\beta\circ M_a\circ\alpha)_{a\in I}$, and $M\alpha$, $\beta M$ when one of the two maps
+is the identity. For a subspace $W$ of $Y$, $\pi_W\colon Y\to Y/W$ is the quotient map. The elementary
+properties of $\nu$ used below are collected in \cref{sec:ncrank}.
+
+\begin{definition}[Restricted and quotient families]\label{def:nc-split}
+Let $M=(M_a)_{a\in I}$ be a family of linear maps $X\to Y$ and let $U\subseteq X$ and $V\subseteq Y$
+be subspaces with $M_a(x)\in V$ for all $a\in I$ and $x\in U$. The \emph{restricted family}
+$M|_U^V=(M_a|_U^V)_{a\in I}$ consists of the maps $U\to V$, $x\mapsto M_a(x)$, and the
+\emph{quotient family} $M_{X/U}^{Y/V}=(\bar M_a)_{a\in I}$ consists of the induced maps
+$\bar M_a\colon X/U\to Y/V$, $x+U\mapsto M_a(x)+V$.
+\end{definition}
+% Lean: restrictFamily, quotientFamily (B0079/Rank/Split.lean)
+
+\begin{lemma}[Splitting at a minimiser]\label{lem:nc-split}
+Let $M=(M_a)_{a\in I}$ be a family of linear maps $X\to Y$.
+\begin{enumerate}[label=(\alph*)]
+\item For every linear map $\alpha\colon Z\to X$ and every subspace $U\subseteq Z$,
+$(M\alpha)(U)=\imsum M{\alpha(U)}$.
+\item In the situation of \cref{def:nc-split}, $\iota_V\circ M_a|_U^V=M_a\circ\iota_U$ and
+$\bar M_a\circ\pi_U=\pi_V\circ M_a$ for every $a$, where $\iota_U$, $\iota_V$ are the inclusions.
+\item Let $Y$ be finite-dimensional and $S,W\subseteq Y$ subspaces. Then
+$\dim\pi_W(S)+\dim W=\dim(S+W)$.
+\item Let $X$ and $Y$ be finite-dimensional and let $U\subseteq X$ attain $\nu(M)$, that is,
+$(\dim X-\dim U)+\dim\imsum MU=\nu(M)$, and $V=\imsum MU$. Then
+$\nu(M|_U^V)=\dim V$ and $\nu(M_{X/U}^{Y/V})=\dim(X/U)$.
+\item Let $X$ and $Y$ be finite-dimensional, let $U\subseteq X$, $V\subseteq Y$ be subspaces with
+$M_a(x)\in V$ for all $a\in I$ and $x\in U$, and let $f\colon I'\to I$. Then
+\[
+\nu(M|_U^V\circ f)+\nu(M_{X/U}^{Y/V}\circ f)\le\nu(M\circ f).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: imageSum_comp_right, subtype_comp_restrictFamily, quotientFamily_comp_mkQ, finrank_map_mkQ_add, ncRank_restrictFamily, ncRank_quotientFamily, ncRank_restrict_add_quotient_le (B0079/Rank/Split.lean)
+
+\begin{proof}
+(a) and (b) hold by definition, and (c) is rank and nullity for $\pi_W$ on $S+W$
+(\cref{lem:nc-composition}\,(a)).
+
+(d) Write $r=M|_U^V$ and $q=M_{X/U}^{Y/V}$; \cref{lem:nc-basic}\,(c) gives $\nu(r)\le\dim V$ and
+$\nu(q)\le\dim(X/U)$. For $U'\subseteq U$ the image sum of $r$ at $U'$ is that of $M$ at $U'$, regarded in $V$ (by (a), (b) and \cref{lem:nc-basic}\,(a)), so the
+minimality of $U$ for $M$ gives $\dim V\le(\dim U-\dim U')+\dim\imsum r{U'}$, hence $\nu(r)\ge\dim V$
+by \cref{lem:nc-basic}\,(b). For $U'\subseteq X/U$ let $U''=\pi_U^{-1}(U')\supseteq U$; then
+$\imsum q{U'}=\pi_V(\imsum M{U''})$ with $V\subseteq\imsum M{U''}$, so by (c)
+$\dim\imsum q{U'}=\dim\imsum M{U''}-\dim V$ and $\dim U'=\dim U''-\dim U$, and the minimality of $U$
+compared with $U''$ gives $\dim(X/U)\le(\dim(X/U)-\dim U')+\dim\imsum q{U'}$, hence
+$\nu(q)\ge\dim(X/U)$.
+
+(e) Let $U_G$ attain $\nu(M\circ f)$ and $V_G=(M\circ f)(U_G)$. The restricted family composed with
+$f$ maps $U\cap U_G$ into $V\cap V_G$, and the quotient family composed with $f$ maps $\pi_U(U_G)$
+into $\pi_V(V_G)$. By \cref{lem:nc-basic}\,(c) the left-hand side is at most
+$(\dim U-\dim(U\cap U_G)+\dim(V\cap V_G))+(\dim(X/U)-\dim\pi_U(U_G)+\dim\pi_V(V_G))$, and rank and
+nullity of $\pi_U$ on $U_G$ and of $\pi_V$ on $V_G$ show that this equals
+$(\dim X-\dim U_G)+\dim V_G=\nu(M\circ f)$.
+\end{proof}
+
+For a family $M$ of maps $X\to Y$ and a subspace $W\subseteq Y$ we say that $M$ satisfies
+\emph{Hall's condition modulo $W$} if $\dim U+\dim W\le\dim(\imsum MU+W)$ for every subspace
+$U\subseteq X$, and that $U$ is \emph{tight} if equality holds at $U$.
+
+\begin{lemma}[Square quotient]\label{lem:nc-square}
+Let $M=(M_a)_{a\in I}$ be a family of linear maps $X\to Y$ and $W\subseteq Y$ a subspace.
+\begin{enumerate}[label=(\alph*)]
+\item $\imsum M0+W=W$, and $\imsum M{U+U'}=\imsum MU+\imsum M{U'}$ for all subspaces
+$U,U'\subseteq X$.
+\item Let $X$ and $Y$ be finite-dimensional. Then $\nu(\pi_WM)=\dim X$ if and only if $M$ satisfies
+Hall's condition modulo $W$.
+\item Let $X$ and $Y$ be finite-dimensional and let $M$ satisfy Hall's condition modulo $W$. If $U$
+and $U'$ are tight, then $U+U'$ is tight.
+\item Let $Y$ be finite-dimensional and $y\in Y\setminus W$. Then $\dim(W+Ky)=\dim W+1$.
+\item Let $X$ and $Y$ be finite-dimensional, let $M$ satisfy Hall's condition modulo $W$, and let
+$\dim U+\dim W<\dim Y$ for every subspace $U\subseteq X$. Then there is $y\in Y\setminus W$ such
+that $M$ satisfies Hall's condition modulo $W+Ky$.
+\item Let $X$ and $Y$ be finite-dimensional and $\nu(M)=\dim X$. Then there is a subspace
+$W\subseteq Y$ with $\dim(Y/W)=\dim X$ and $\nu(\pi_WM)=\dim X$.
+\end{enumerate}
+\end{lemma}
+% Lean: imageSum_bot_sup, imageSum_sup, ncRank_mkQ_eq_iff, finrank_sup_tight, finrank_sup_span_singleton, exists_mkQ_step, exists_square_quotient (B0079/Rank/Deletion.lean)
+
+\begin{proof}
+(a) and (d) are immediate, the latter by Grassmann's formula since $W\cap Ky=0$. (b) Since
+$(\pi_WM)(U)=\pi_W(\imsum MU)$ has dimension $\dim(\imsum MU+W)-\dim W$ by \cref{lem:nc-split}\,(c),
+Hall's condition modulo $W$ at $U$ reads $\dim U\le\dim(\pi_WM)(U)$, and \cref{lem:nc-basic}\,(g)
+applies.
+
+(c) This is submodularity: with $P=\imsum MU+W$ and $P'=\imsum M{U'}+W$, (a) gives
+$\imsum M{U+U'}+W=P+P'$, and $\imsum M{U\cap U'}+W\subseteq P\cap P'$. Grassmann's formula for $P,P'$
+and for $U,U'$, tightness of $U$ and $U'$ and Hall's condition at $U\cap U'$ give
+$\dim(P+P')\le\dim(U+U')+\dim W$, and Hall's condition at $U+U'$ gives the reverse inequality.
+
+(e) Suppose not, and let $b_1,\dots,b_m$ be a basis of $Y$. For each $k$ there is a tight $U_k$ with
+$b_k\in\imsum M{U_k}+W$: take $U_k=0$ if $b_k\in W$; otherwise Hall's condition modulo $W+Kb_k$ fails
+at some $U$, and by (d) and Hall's condition modulo $W$ at $U$ this forces $b_k\in\imsum MU+W$ and
+$U$ tight. By (c), $U_0=\sum_kU_k$ is tight, and $\imsum M{U_0}+W=Y$, so
+$\dim U_0+\dim W=\dim Y$, against the hypothesis.
+
+(f) By strong induction on $\dim Y-\dim W$, every $W$ modulo which Hall's condition holds yields a
+subspace with the two properties; apply this to $W=0$ (\cref{lem:nc-basic}\,(g)). If
+$\dim X+\dim W<\dim Y$, (e) and (d) give a larger $W+Ky$ with Hall's condition. Otherwise Hall's
+condition at $U=X$ gives $\dim X+\dim W=\dim Y$, that is, $\dim(Y/W)=\dim X$, and (b) gives
+$\nu(\pi_WM)=\dim X$.
+\end{proof}
+
+\subsection{Two matrix estimates}
+
+In this subsection and in the proof of \cref{thm:grouped}, $n$ is a finite set with decidable
+equality and matrices are indexed by $n$. For $x\in\C^n$, $\nrm x^2=\ct xx=\hf1x$. For a family
+$A=(A_a)_{a\in I}$ of matrices in $\C^{n\times n}$, $\nu(A)$ is the non-commutative rank of the family
+of linear maps $\C^n\to\C^n$, $x\mapsto A_ax$. For a matrix $Z$, $\re\tr Z$ is the real part of its
+trace.
+
+\begin{proposition}[Positivity]\label{prop:positivity}
+Let $I$ and $G$ be finite sets, $A=(A_a)_{a\in I}$ a family of matrices in $\C^{n\times n}$ with
+$\nu(A)=\card n$, and $\grp\colon I\to G$. Then there is a real number $\kappa>0$ such that for all
+families $(R_w)_{w\in G}$ and $(L_w)_{w\in G}$ of matrices in $\C^{n\times n}$ with $R_w\psd0$ and
+$L_w\psd0$ for every $w$ and with $(A_a,R_{\grp(a)},L_{\grp(a)})$ feasible for every $a\in I$,
+\[
+\kappa\le\re\det\Bigl(\sum_{w\in G}R_w\Bigr)\cdot\re\det\Bigl(\sum_{w\in G}L_w\Bigr).
+\]
+\end{proposition}
+% Lean: finrank_ker_funLeft, mem_ker_funLeft, exists_perm_of_ncRank, ncRank_conj_eq, norm_entry_le_one, isCompact_unitary, mul_mul_apply_eq_dotProduct, hermitianForm_le_sum, det_re_eq_prod, hermitianForm_eigenvector, prod_entry_le, conjTranspose_mul_eigenvectorUnitary, exists_det_lower_bound (B0079/Matrix/Positivity.lean)
+
+\begin{proof}
+Step 1: a permutation in the support. Let $B=(B_a)_{a\in I}$ be a family with
+$\nu(B)=\card n$. We show that there is a permutation $\sigma$ of $n$ such that for every $i\in n$
+there is $a$ with $B_a(i,\sigma(i))\ne0$. For $s\subseteq n$ let
+$N(s)=\{j\in n : B_a(i,j)\ne0\text{ for some }i\in s,\ a\in I\}$, and for $t\subseteq n$ let
+$Z_t=\{x\in\C^n : x_j=0\text{ for }j\in t\}$, of dimension $\card n-\card t$. Every $B_a$ maps
+$Z_{N(s)}$ into $Z_s$, since $(B_ax)_i=\sum_jB_a(i,j)x_j$ and $B_a(i,j)\ne0$ with $i\in s$ forces
+$j\in N(s)$. By \cref{lem:nc-basic}\,(c), $\card n\le\card{N(s)}+\card n-\card s$, that is,
+$\card s\le\card{N(s)}$, and Hall's marriage theorem gives an injective, hence bijective,
+$\sigma\colon n\to n$ with $\sigma(i)\in N(\{i\})$ for every $i$.
+
+Step 2: unitary rotations. If $U\ct U=1$ and $V\ct V=1$, then $\nu\bigl((\ct UA_aV)_a\bigr)=\card n$
+by \cref{lem:nc-basic}\,(c) and \cref{lem:nc-composition}\,(c), since $A_a=U(\ct UA_aV)\ct V$.
+
+Step 3: a minimum by compactness. The set $\mathcal U=\{U\in\C^{n\times n} : \ct UU=1\}$ is closed and
+its entries have modulus at most $1$, so it is compact. Let
+\[
+f(U,V)=\sum_{\sigma\in\Perm(n)}\prod_{i\in n}\sum_{a\in I}\abs{(\ct UA_aV)_{i,\sigma(i)}}^2,
+\]
+a continuous function on $\C^{n\times n}\times\C^{n\times n}$. For $(U,V)\in\mathcal U^2$ also
+$U\ct U=1$ and $V\ct V=1$, so by Steps 2 and 1 there is $\sigma$ with
+$(\ct UA_aV)_{i,\sigma(i)}\ne0$ for some $a$, for every $i$; the term of $\sigma$ is then positive and
+all terms are nonnegative, so $f(U,V)>0$. The set $\mathcal U^2$ is nonempty and compact, so $f$
+attains a minimum $\delta=f(U_0,V_0)>0$ on it. Put
+$\kappa=\delta/\bigl(\card{\Perm(n)}\,(\card I+1)^{\card n}\bigr)>0$.
+
+Step 4: the bound. Let $(R_w)$, $(L_w)$ be as in the statement, $R=\sum_wR_w$ and
+$L=\sum_wL_w$; then $\hf{R_w}x\le\hf Rx$ and $\hf{L_w}x\le\hf Lx$ for all $w$ and $x$, since every
+term is nonnegative. Let $U$ and $V$ be unitary matrices whose columns $u_i$ and $v_j$ are orthonormal eigenvectors of
+$R$ and $L$, with eigenvalues $\rho_i=\hf R{u_i}$ and $\mu_j=\hf L{v_j}$, so that
+$\re\det R=\prod_i\rho_i$ and $\re\det L=\prod_j\mu_j$, and $\ct UU=\ct VV=1$. Since
+$(\ct UA_aV)_{ij}=\ct{u_i}A_av_j$, feasibility of $(A_a,R_{\grp(a)},L_{\grp(a)})$ gives
+\[
+\abs{(\ct UA_aV)_{ij}}^2\le\hf{R_{\grp(a)}}{u_i}\,\hf{L_{\grp(a)}}{v_j}\le\rho_i\mu_j,
+\]
+hence $\sum_a\abs{(\ct UA_aV)_{ij}}^2\le(\card I+1)\rho_i\mu_j$. Taking the product over $i$ with
+$j=\sigma(i)$,
+\[
+\prod_i\sum_a\abs{(\ct UA_aV)_{i,\sigma(i)}}^2\le(\card I+1)^{\card n}\,\re\det R\,\re\det L
+\]
+for every permutation $\sigma$. Summing over $\sigma$ and using minimality of $\delta$,
+$\delta\le f(U,V)\le\card{\Perm(n)}\,(\card I+1)^{\card n}\,\re\det R\,\re\det L$, which is the claim.
+\end{proof}
+
+For a matrix $Z\in\C^{n\times n}$ let $\cn{frobenius}(Z)=\sum_{i\in n}\hf1{Z\unit i}$, the sum of the squared
+norms of the columns of $Z$.
+
+\begin{proposition}[Feasible pairs of small trace]\label{prop:small-trace}
+Let $\iota$ be a finite set, $G=(G_b)_{b\in\iota}$ a family of matrices in $\C^{n\times n}$ and $t>0$
+a real number such that
+\[
+\sum_{b\in\iota}\nrm{\ct{G_b}x}^2\le t^2\nrm x^2\quad\text{and}\quad
+\sum_{b\in\iota}\nrm{G_by}^2\le t^2\nrm y^2\qquad\text{for all }x,y\in\C^n.
+\]
+Then there are $R,L\in\C^{n\times n}$ with $R\psd0$, $L\psd0$, $(G_a,R,L)$ feasible for every
+$a\in\iota$, $\re\tr R\le t\,\nu(G)$ and $\re\tr L\le t\,\nu(G)$.
+\end{proposition}
+% Lean: hermitianForm_one_eq_sum, frobenius, frobenius_eq, frobenius_conjTranspose, trace_conjTranspose_mul_self, hermitianForm_one_sub_add, posSemidef_one_sub, hermitianForm_le_one, frobenius_mul_le, frobenius_projection, IsFeasiblePair.conjTranspose, IsFeasiblePair.add, isFeasiblePair_projection, trace_projection_le, exists_projection, exists_pair_of_bound (B0079/Matrix/Grouped.lean), exists_rangeProjection_mul, hermitianForm_one_mulVec (B0073/Matrix/Range.lean)
+
+\begin{proof}
+A \emph{projection} below is a matrix $P$ with $P\psd0$ and $P^2=P$.
+
+Steps 1 to 3: elementary facts. $\cn{frobenius}(Z)=\sum_{i,j}\abs{Z_{ji}}^2=\cn{frobenius}(\ct Z)=\re\tr(\ct ZZ)$.
+For a projection $P$, $1-P$ is a projection and $\nrm{Px}^2=\hf Px\le\nrm x^2$
+(\cref{lem:feasible-pairs}), so $\cn{frobenius}(PZ)\le\cn{frobenius}(Z)$ and $\cn{frobenius}(P)=\re\tr P$. If $(X,R,L)$
+is feasible, so is $(\ct X,L,R)$, and feasible triples may be added componentwise, by the triangle
+inequality and the Cauchy--Schwarz inequality in $\R^2$.
+
+Step 4: a feasible triple from a projection. Let $P$ be a projection, $Q\in\C^{n\times n}$
+arbitrary and $a\in\iota$. Then
+\[
+\Bigl(PG_aQ,\ tP,\ t^{-1}\sum_{b\in\iota}\ct{(PG_bQ)}(PG_bQ)\Bigr)\text{ is feasible.}
+\]
+Both matrices are positive semidefinite, and $\hf{\ct ZZ}y=\nrm{Zy}^2$. Since
+$\ct x(PG_aQy)=\ct{(Px)}(PG_aQy)$, the Cauchy--Schwarz inequality gives
+\[
+\abs{\ct x(PG_aQ)y}^2\le\hf Px\,\nrm{PG_aQy}^2\le\hf Px\sum_b\nrm{PG_bQy}^2
+=\bigl(t\,\hf Px\bigr)\Bigl(t^{-1}\sum_b\nrm{PG_bQy}^2\Bigr).
+\]
+
+Step 5: the trace of that triple. Let $P$ and $Q$ be projections and assume only the first
+inequality of the statement. Then
+$\re\tr\bigl(t^{-1}\sum_b\ct{(PG_bQ)}(PG_bQ)\bigr)\le t\re\tr P$. Indeed the left-hand side is
+$t^{-1}\sum_b\cn{frobenius}(PG_bQ)$, and $\cn{frobenius}(PG_bQ)=\cn{frobenius}(Q\ct{G_b}P)\le\cn{frobenius}(\ct{G_b}P)$ by
+Steps 1 to 3. The $i$-th column of $\ct{G_b}P$ is $\ct{G_b}(P\unit i)$, so the first inequality gives
+$\sum_b\cn{frobenius}(\ct{G_b}P)=\sum_i\sum_b\nrm{\ct{G_b}(P\unit i)}^2\le t^2\cn{frobenius}(P)=t^2\re\tr P$.
+
+Step 6: orthogonal projections. For every subspace $W\subseteq\C^n$ there is a projection
+$P$ with $Px\in W$ for all $x$, $Px=x$ for $x\in W$ and $\re\tr P=\dim W$: the range projection of
+\cref{lem:feasible-pairs} for a matrix whose columns form a basis of $W$.
+
+Step 7: the pair. Let $U$ attain $\nu(G)$ (\cref{lem:nc-basic}\,(b)) and $V=\imsum GU$, so that
+$\nu(G)=\card n-\dim U+\dim V$. Let $D$ and $E$ be the projections of Step 6 onto $V$ and $U$. For
+every $y$, $G_aEy\in V$, so $DG_aEy=G_aEy$ and $(1-D)G_aE=0$; hence
+\[
+G_a=DG_a\cdot1+(1-D)G_a(1-E).
+\]
+This is why the traces are at most $t\,\nu(G)$: the first part has range in $V$ and is charged to the left form
+$tD$, of trace $t\dim V$, the second vanishes on $U$ and is charged to the right form $t(1-E)$, of
+trace $t(\card n-\dim U)$, and by Step 5 each complementary form costs no more than the form it is
+paired with. By Step 4 with $P=D$, $Q=1$, the triple $(DG_a,tD,L_1)$ is feasible, where
+$L_1=t^{-1}\sum_b\ct{(DG_b)}(DG_b)$. By Step 4 applied to the family $(\ct{G_b})_b$ with $P=1-E$ and
+$Q=1-D$, and by transposition, the triple $((1-D)G_a(1-E),R_2,t(1-E))$ is feasible, where
+$R_2=t^{-1}\sum_b\ct{((1-E)\ct{G_b}(1-D))}((1-E)\ct{G_b}(1-D))$; here we used
+$\ct{((1-E)\ct{G_a}(1-D))}=(1-D)G_a(1-E)$. Adding, the triple $(G_a,R,L)$ with $R=tD+R_2$ and
+$L=L_1+t(1-E)$ is feasible for every $a$, and $R$, $L$ are positive semidefinite. Now
+$\re\tr(tD)=t\dim V$ and $\re\tr(t(1-E))=t(\card n-\dim U)$. Step 5 for the family $(\ct{G_b})_b$, whose
+first inequality is the second inequality of the statement, gives
+$\re\tr R_2\le t\re\tr(1-E)=t(\card n-\dim U)$, and Step 5 for $G$ with $P=D$ and $Q=1$ gives
+$\re\tr L_1\le t\re\tr D=t\dim V$. Hence $\re\tr R$ and $\re\tr L$ are at most
+$t(\card n-\dim U+\dim V)=t\,\nu(G)$.
+\end{proof}
+
+\subsection{The grouped inequality}
+
+\begin{definition}[Potential property]\label{def:potential-property}
+Let $V'$ and $A$ be sets, $\varepsilon\colon A\to V'\times V'$ and $d\in\R$, and write
+$\varepsilon(a)=(\varepsilon(a)_1,\varepsilon(a)_2)$. The map $\varepsilon$ has the \emph{potential
+property} with constant $d$ if for every $e\in A$ there is $\pi\colon V'\to\R$ with
+$\pi(\varepsilon(e)_1)-\pi(\varepsilon(e)_2)=d-1$ and
+$\abs{\pi(\varepsilon(a)_2)-\pi(\varepsilon(a)_1)}\le1$ for every $a\in A$ with $a\ne e$.
+\end{definition}
+% Lean: HasPotentialProperty (B0079/Circulation/Square.lean)
+
+\begin{lemma}[Potential property from girth]\label{lem:potential-girth}
+Let $V'$ and $A$ be sets, $\varepsilon\colon A\to V'\times V'$ and $g\in\N$ with $g\ge2$, and let every
+cycle of $\varepsilon$ have at least $g$ arcs. Then $\varepsilon$ has the potential property with
+constant $g$.
+\end{lemma}
+% Lean: hasPotentialProperty_of_girth (B0079/Circulation/Square.lean)
+
+\begin{proof}
+\Cref{prop:potential} with $l\equiv1$ and $\gamma\equiv g$; its cycle condition is the hypothesis on
+cycles, and $l<\gamma$ since $g\ge2$.
+\end{proof}
+
+\begin{theorem}[Grouped inequality]\label{thm:grouped}
+Let $V_g$, $\Sigma$, $\Lambda$ and $\Gamma$ be finite sets with decidable equality, the vertices, the
+arcs, the copies and the groups. Let $\varepsilon\colon\Sigma\to V_g\times V_g$ have the potential
+property with constant $d\in\R$, $d>1$, and let $\grp\colon\Lambda\times\Sigma\to\Gamma$ satisfy
+\begin{enumerate}[label=(G\arabic*)]
+\item $\sigma\mapsto\grp(u,\sigma)$ is injective for every $u\in\Lambda$, and
+\item for all $u\ne u'$ in $\Lambda$ and $\sigma,\sigma',\tau,\tau'\in\Sigma$ with
+$\grp(u,\sigma)=\grp(u',\sigma')$ and $\grp(u,\tau)=\grp(u',\tau')$, $\grp(u,\sigma)=\grp(u,\tau)$.
+\end{enumerate}
+Let $X$ and $Y$ be finite-dimensional complex vector spaces and
+$M=(M_{u,\sigma})_{(u,\sigma)\in\Lambda\times\Sigma}$ linear maps $X\to Y$ such that
+$(M_{u,\sigma})_{\sigma\in\Sigma}$ is a circulation of $\varepsilon$, with values in $\Hom_\C(X,Y)$, for
+every $u\in\Lambda$. For $w\in\Gamma$ let
+$M|_w=(M_{u,\sigma})_{(u,\sigma)\in\Lambda\times\Sigma,\ \grp(u,\sigma)=w}$ be the members in the group
+$w$. Then
+\[
+(d-1)\,\nu(M)\le\sum_{w\in\Gamma}\nu(M|_w)\qquad\text{in }\R.
+\]
+\end{theorem}
+% Lean: compHom, compHom_injective, IsCirculation.transfer, dualHom, matrixHom, grouped_inequality_of_injective, grouped_inequality (B0079/Circulation/Grouped.lean), sum_comp_le_of_injOn, hermitianForm_le_of_potential, sum_hermitianForm_le_of_grouped, det_conj_sum_le, exists_grouped_step, isFeasiblePair_gram_sum, card_le_sum_ncRank_of_grouped (B0079/Circulation/Square.lean), IsCirculation.map, IsCirculation.of_map (B0073/Graph/Basic.lean)
+
+By (G1), two arcs of one copy never lie in the same group; by (G2), two distinct copies have at most
+one group in common.
+
+\begin{proof}
+Step 1: a norm estimate for one copy. Let $(B_\sigma)_{\sigma\in\Sigma}$ be a circulation of
+$\varepsilon$ with values in $\C^{n\times n}$, $h\colon\Sigma\to\Gamma$ injective, and
+$(R_w)_{w\in\Gamma}$, $(L_w)_{w\in\Gamma}$ matrices with $L_w\psd0$ for every $w$, $\sum_wL_w=1$ and
+$(B_\sigma,R_{h(\sigma)},L_{h(\sigma)})$ feasible for every $\sigma$. We show that for every
+$\sigma\in\Sigma$ and $x\in\C^n$
+\[
+\nrm{\ct{B_\sigma}x}^2\le(d-1)^{-2}\sum_{\tau\in\Sigma,\ \tau\ne\sigma}\hf{R_{h(\tau)}}x.
+\]
+The idea is to test the circulation against the vector $y=\ct{B_\sigma}x$, which makes the scalar
+on $\sigma$ equal to $\nrm y^2$, and to let the potential bound it by the other arcs. Let
+$s=\nrm y^2$ and $\rho=\sum_{\tau\ne\sigma}\hf{R_{h(\tau)}}x\ge0$. Since $\varphi(Z)=\ct x(Zy)$ is
+additive, $(\varphi(B_\tau))_\tau$ is a scalar circulation of $\varepsilon$, and the norm bound of
+\cref{prop:potential}, with $l\equiv1$ and the potential of \cref{def:potential-property} at
+$\sigma$, gives
+$(d-1)\abs{\varphi(B_\sigma)}\le\sum_{\tau\ne\sigma}\abs{\varphi(B_\tau)}$. By feasibility and the
+inequality $\sum_k\sqrt{\alpha_k}\sqrt{\beta_k}\le\sqrt{\sum\alpha_k}\sqrt{\sum\beta_k}$,
+\[
+\sum_{\tau\ne\sigma}\abs{\varphi(B_\tau)}\le\sum_{\tau\ne\sigma}\sqrt{\hf{R_{h(\tau)}}x}\sqrt{\hf{L_{h(\tau)}}y}
+\le\sqrt\rho\,\sqrt{\textstyle\sum_{\tau\ne\sigma}\hf{L_{h(\tau)}}y}\le\sqrt\rho\sqrt s,
+\]
+where the last step uses that $h$ is injective, that every $\hf{L_w}y$ is nonnegative, and
+$\sum_w\hf{L_w}y=\hf1y=s$. Since $\varphi(B_\sigma)=\ct{(\ct{B_\sigma}x)}y=s$, this gives
+$(d-1)s\le\sqrt\rho\sqrt s$, hence $(d-1)^2s\le\rho$.
+
+Step 2: the sum over a group. Let $B=(B_{u,\sigma})$ be matrices in $\C^{n\times n}$ such that
+$(B_{u,\sigma})_{\sigma\in\Sigma}$ is a circulation of $\varepsilon$ for every $u\in\Lambda$, and let
+$(R_w)_{w\in\Gamma}$, $(L_w)_{w\in\Gamma}$ be positive semidefinite with $\sum_wR_w=\sum_wL_w=1$ and
+$(B_{u,\sigma},R_{\grp(u,\sigma)},L_{\grp(u,\sigma)})$ feasible for all $u,\sigma$. We show that for
+every $w\in\Gamma$ and $x\in\C^n$
+\[
+\sum_{(u,\sigma)\in\Lambda\times\Sigma,\ \grp(u,\sigma)=w}\nrm{\ct{B_{u,\sigma}}x}^2\le(d-1)^{-2}\nrm x^2.
+\]
+Summing Step 1 over the group charges each member to the forms $R_{w'}$ of the other arcs of its
+copy; the grouping conditions (G1) and (G2) ensure that no form is charged twice, so the total is at most
+$\sum_{w'}\hf{R_{w'}}x=\nrm x^2$. In detail, let $S_w=\{(u,\sigma) : \grp(u,\sigma)=w\}$. Step 1 with
+$h=\grp(u,\cdot)$, injective by
+(G1), bounds each term by $(d-1)^{-2}\sum_{\tau\ne\sigma}\hf{R_{\grp(u,\tau)}}x$, so the left-hand side is
+at most $(d-1)^{-2}$ times the sum of $\hf{R_{\grp(u,\tau)}}x$ over the triples $((u,\sigma),\tau)$ with
+$(u,\sigma)\in S_w$ and $\tau\ne\sigma$. The map $((u,\sigma),\tau)\mapsto\grp(u,\tau)$ is injective on
+this set: let $\grp(u,\tau)=\grp(u',\tau')$. If $u=u'$, then $\grp(u,\sigma)=w=\grp(u,\sigma')$ gives
+$\sigma=\sigma'$ and $\tau=\tau'$ by (G1). If $u\ne u'$, then $\grp(u,\sigma)=\grp(u',\sigma')$ and
+$\grp(u,\tau)=\grp(u',\tau')$, so (G2) gives $\grp(u,\sigma)=\grp(u,\tau)$ and (G1) gives $\sigma=\tau$,
+which is excluded. As all terms are nonnegative, the double sum is at most $\nrm x^2$.
+
+Step 3: a contraction step. Let $m=\card n>0$, let $A=(A_{u,\sigma})$ be matrices in
+$\C^{n\times n}$ such that $(A_{u,\sigma})_\sigma$ is a circulation of $\varepsilon$ for every $u$, and
+let $(R_w)_{w\in\Gamma}$, $(L_w)_{w\in\Gamma}$ be positive semidefinite with
+$(A_{u,\sigma},R_{\grp(u,\sigma)},L_{\grp(u,\sigma)})$ feasible for all $u,\sigma$, $\det\sum_wR_w\ne0$
+and $\det\sum_wL_w\ne0$. Put $t=(d-1)^{-1}>0$ and $q=\bigl(t\sum_{w\in\Gamma}\nu(A|_w)/m\bigr)^m$. We
+show that there are positive semidefinite $(R'_w)_{w\in\Gamma}$, $(L'_w)_{w\in\Gamma}$ with
+$(A_{u,\sigma},R'_{\grp(u,\sigma)},L'_{\grp(u,\sigma)})$ feasible for all $u,\sigma$,
+\[
+\re\det\sum_wR'_w\le q\,\re\det\sum_wR_w\qquad\text{and}\qquad\re\det\sum_wL'_w\le q\,\re\det\sum_wL_w.
+\]
+By \cref{lem:feasible-pairs} there are $G$ and $H$ with $\sum_wR_w=G\ct G$,
+$\sum_wL_w=H\ct H$, $\det G\ne0$ and $\det H\ne0$. Put $B_{u,\sigma}=G^{-1}A_{u,\sigma}\ct{(H^{-1})}$,
+$R^1_w=G^{-1}R_w\ct{(G^{-1})}$ and $L^1_w=H^{-1}L_w\ct{(H^{-1})}$. The matrices $R^1_w$, $L^1_w$ are
+positive semidefinite, and their respective sums are the identity. The normalised matrices
+$B_{u,\sigma}$, together with the corresponding $R^1_{\grp(u,\sigma)}$, $L^1_{\grp(u,\sigma)}$, form
+feasible triples by \cref{lem:feasible-pairs}. Since $Z\mapsto G^{-1}Z\ct{(H^{-1})}$ and
+$Z\mapsto\ct Z$ are additive, $(B_{u,\sigma})_\sigma$ and $(\ct{B_{u,\sigma}})_\sigma$ are
+circulations of $\varepsilon$, and Step 2, applied to $B$ and, with the roles of $R^1$ and $L^1$
+exchanged (transposition of feasible triples), to $\ct B$, gives for every $w$
+$\sum_{\grp(u,\sigma)=w}\nrm{\ct{B_{u,\sigma}}x}^2\le t^2\nrm x^2$ and
+$\sum_{\grp(u,\sigma)=w}\nrm{B_{u,\sigma}y}^2\le t^2\nrm y^2$. \Cref{prop:small-trace} applied to the family
+$B|_w$ gives positive semidefinite $R^2_w$, $L^2_w$ with $(B_{u,\sigma},R^2_w,L^2_w)$ feasible whenever
+$\grp(u,\sigma)=w$ and with $\re\tr R^2_w$, $\re\tr L^2_w$ at most $t\,\nu(B|_w)$. Since
+$B_{u,\sigma}$ is $A_{u,\sigma}$ composed on both sides with fixed linear maps,
+$\nu(B|_w)\le\nu(A|_w)$ by \cref{lem:nc-composition}\,(c).
+
+Let $R'_w=GR^2_w\ct G$ and $L'_w=HL^2_w\ct H$. They are positive semidefinite, and since
+$GB_{u,\sigma}\ct H=A_{u,\sigma}$, \cref{lem:feasible-pairs} gives feasibility of
+$(A_{u,\sigma},R'_{\grp(u,\sigma)},L'_{\grp(u,\sigma)})$. Finally
+$\det\sum_wR'_w=\det\bigl(\sum_wR^2_w\bigr)\det(G\ct G)$, a product of two nonnegative reals, and by
+the inequality between determinant and trace of \cref{lem:feasible-pairs},
+$\re\det\sum_wR^2_w\le\bigl(\re\tr\sum_wR^2_w/m\bigr)^m\le q$. Hence
+$\re\det\sum_wR'_w\le q\,\re\det\sum_wR_w$, and likewise for $L'$.
+
+Step 4: the square case. Let $A=(A_{u,\sigma})_{(u,\sigma)\in\Lambda\times\Sigma}$ be matrices in
+$\C^{n\times n}$ such that $(A_{u,\sigma})_\sigma$ is a circulation of $\varepsilon$ for every $u$ and
+$\nu(A)=\card n$. We show that $(d-1)\card n\le\sum_{w\in\Gamma}\nu(A|_w)$ in $\R$.
+Let $m=\card n$, $\Omega=\sum_w\nu(A|_w)\ge0$ and $t=(d-1)^{-1}$. It suffices to show
+$m\le t\Omega$. Suppose $t\Omega<m$. Then $m>0$, and $q=(t\Omega/m)^m$ satisfies $0\le q<1$, so
+$q^2<1$. \Cref{prop:positivity}, applied to the family $(A_p)_{p\in\Lambda\times\Sigma}$ with the map
+$p\mapsto\grp(p)$, gives $\kappa>0$ with $\kappa\le\operatorname{val}(R,L)=\re\det\sum_wR_w\cdot\re\det\sum_wL_w$ for
+every admissible pair, that is, every pair of families of positive semidefinite matrices with
+$(A_{u,\sigma},R_{\grp(u,\sigma)},L_{\grp(u,\sigma)})$ feasible for all $u,\sigma$. The pair
+$R^0_w=\sum_{\grp(p)=w}A_p\ct{A_p}$, $L^0_w=1$ is admissible, by the Cauchy--Schwarz inequality
+$\abs{\ct xA_py}^2\le\nrm{\ct{A_p}x}^2\nrm y^2=\hf{A_p\ct{A_p}}x\,\hf1y\le\hf{R^0_w}x\,\hf1y$. We
+iterate Step 3 from $(R^0,L^0)$: as long as $\operatorname{val}\ge\kappa>0$ the determinants are
+nonzero, and each step multiplies $\operatorname{val}$ by at most $q^2$, the determinants being nonnegative
+(\cref{lem:feasible-pairs}). Since $q^2<1$, after finitely many steps $\operatorname{val}<\kappa$, a
+contradiction.
+
+Step 5: transfer of circulations. An additive map of the group of values carries circulations to
+circulations, and an injective one reflects them. Hence if $(M_\sigma)$ is a circulation of maps
+$X\to Y$ and $(N_\sigma)$ maps $X'\to Y'$ satisfy $\beta N_\sigma\alpha=\beta'M_\sigma\alpha'$ for
+linear $\alpha'$, $\beta'$, a surjective $\alpha\colon X''\to X'$ and an injective
+$\beta\colon Y'\to Y''$, then $(N_\sigma)$ is a circulation, since $f\mapsto\beta f\alpha$ is
+additive and injective.
+
+Step 6: the case $\nu(M)=\dim X$. Let $m=\dim X$, take $W$ from \cref{lem:nc-square}\,(f), and let
+$A_{u,\sigma}\in\C^{\nset m\times\nset m}$ be the matrix of $e_Y\circ\pi_W\circ M_{u,\sigma}\circ e_X^{-1}$
+for linear isomorphisms $e_X\colon X\to\C^m$ and $e_Y\colon Y/W\to\C^m$. Then $(A_{u,\sigma})_\sigma$
+is a circulation, $\nu(A)=\nu(\pi_WM)=m$ by \cref{lem:nc-composition}\,(f), and Step 4 with
+$\nu(A|_w)\le\nu(M|_w)$ (\cref{lem:nc-composition}\,(c)) gives the claim.
+
+Step 7: the general case. Splitting at a minimiser gives one family of full rank on its source and
+one of full rank on its target, and duality turns the second into the first kind. Let $U\subseteq X$
+attain $\nu(M)$ and $V=\imsum MU$, so that $\nu(M)=\dim(X/U)+\dim V$, and let $\bar M=M_{X/U}^{Y/V}$
+and $M^\dagger=\bigl((M_{u,\sigma}|_U^V)^*\bigr)$, the dual maps $V^*\to U^*$ (\cref{lem:nc-dual}). By
+\cref{lem:nc-split}\,(b) and Step 5 (with $\alpha=\pi_U$, $\beta'=\pi_V$ for $\bar M$ and
+$\beta=\iota_V$, $\alpha'=\iota_U$ for $M|_U^V$, the other maps identities), $\bar M$ and $M|_U^V$
+are circulations in each copy, and so is $M^\dagger$, since $f\mapsto f^*$ is additive. By
+\cref{lem:nc-split}\,(d),
+$\nu(\bar M)=\dim(X/U)$ and $\nu(M|_U^V)=\dim V$, and by \cref{lem:nc-dual},
+$\nu(M^\dagger)=\dim V=\dim V^*$. Step 6 applies to $\bar M$ and to $M^\dagger$:
+\[
+(d-1)\dim(X/U)\le\sum_w\nu(\bar M|_w),\qquad(d-1)\dim V\le\sum_w\nu(M^\dagger|_w).
+\]
+For every $w$, $\nu(M^\dagger|_w)=\nu(M|_U^V|_w)$ by \cref{lem:nc-dual}, and
+$\nu(M|_U^V|_w)+\nu(\bar M|_w)\le\nu(M|_w)$ by \cref{lem:nc-split}\,(e) applied with the inclusion of
+the group $w$ into $\Lambda\times\Sigma$. Adding the two inequalities gives
+$(d-1)\nu(M)=(d-1)(\dim(X/U)+\dim V)\le\sum_w\nu(M|_w)$.
+\end{proof}
+
+With one copy and singleton groups the theorem gives the following inequality.
+
+\begin{corollary}[Girth rank inequality]\label{cor:girth-rank}
+Let $V'$ and $A$ be finite sets of the universe of the vertex sets of networks (\cref{sec:defs}),
+$V'$ with decidable equality, $\varepsilon\colon A\to V'\times V'$
+and $g\in\N$ such that every cycle of $\varepsilon$ has at least $g$ arcs. Let $X$ and $Y$ be
+finite-dimensional complex vector spaces of that universe and $M=(M_a)_{a\in A}$ a circulation of
+$\varepsilon$ with values in $\Hom_\C(X,Y)$. Then
+\[
+(g\tm1)\,\nu(M)\le\sum_{a\in A}\dim\range M_a.
+\]
+\end{corollary}
+% Lean: girth_rank_inequality (B0079/Rank/Girth.lean), cor_girth_rank_inequality (P0017Primes/Corollaries.lean)
+
+\begin{proof}
+For $g<2$ the left-hand side is $0$. For $g\ge2$ apply \cref{thm:grouped} with
+\cref{lem:potential-girth}, one copy, $\Gamma=A$ and $\grp(*,\sigma)=\sigma$, for which (G1) holds and
+(G2) is vacuous; the group of $a$ consists of $M_a$ alone, and $\nu((M_a))\le\dim\range M_a$
+by \cref{lem:nc-basic}\,(d).
+\end{proof}
+
+\subsection{The flow bound}
+
+\begin{lemma}[Basic properties of the flow bound]\label{lem:flowbound-basic}
+\begin{enumerate}[label=(\alph*)]
+\item Every network $N$ satisfies $\FB N1$.
+\item If $N$ satisfies $\FB N\rho$ and $\rho\le\rho'$, then $N$ satisfies $\FB N{\rho'}$.
+\item Let $K$ be a field, $X$, $X'$, $Y$, $Y'$ vector spaces over $K$ with $Y$ finite-dimensional, and
+$\alpha\colon X'\to X$, $f\colon X\to Y$, $\beta\colon Y\to Y'$ linear. Then
+$\dim\range(\beta\circ f\circ\alpha)\le\dim\range f$.
+\item Let $K$ be a field, $X$, $Y$ vector spaces over $K$ with $Y$ finite-dimensional, and
+$f,f'\colon X\to Y$ linear. Then $\dim\range(f-f')\le\dim\range f+\dim\range f'$.
+\item Let $K$ be a field, $X$, $Y$ finite-dimensional vector spaces over $K$, $T\colon X\to Y$ linear
+and $M=(M_a)_{a\in I}$ a family with $M_a=T$ or $M_a=-T$ for every $a$. Then
+$\nu(M)\le\dim\range T$.
+\end{enumerate}
+\end{lemma}
+% Lean: flowBound_one, FlowBound.mono, finrank_range_comp_le, finrank_range_sub_le, ncRank_le_of_forall_eq (B0079/Network/FlowBound.lean)
+
+\begin{proof}
+Part (a) is \cref{lem:nc-basic}\,(d), (b) holds since $b\card S\ge0$, (c) and (d) follow from
+$\range(\beta f\alpha)\subseteq\beta(\range f)$ and $\range(f-f')\subseteq\range f+\range f'$, and (e)
+is \cref{lem:nc-basic}\,(e) and (d) for the one-member family $(T)$.
+\end{proof}
+
+\begin{proposition}[A flow bound bounds the capacity]\label{prop:flowbound-capacity}
+Let $N$ be a network.
+\begin{enumerate}[label=(\alph*)]
+\item Let $J$ be a finite set with decidable equality, $o\colon J\to S$, $T\in\N$,
+$\eta\colon\nset T\to E$, $\sigma\colon\nset T\to\C$ and $Y,X\in\C^{\nset T\times J}$. Then the matrices
+$m(s)$, $s\in S$, of the flow family $m_{\eta,\sigma}(Y,X)$ of \cref{thm:code-circulation} over $\C$
+satisfy $\sum_{s\in S}m(s)=1$.
+\item Let $\cp(e)=1$ for every edge $e$, $\card S>0$, and let $\rho<1$ be a real number such that $N$
+satisfies $\FB N\rho$. For every field $K$ of characteristic zero and all $k,n\in\N$ such that $N$
+achieves the rate $(k,n)$ over $K$, $k\le\rho\,n$.
+\item Under the hypotheses of (b), if moreover $\rho\ge0$, then $\lcc KN\le\rho$ for every field
+$K$ of characteristic zero.
+\end{enumerate}
+\end{proposition}
+% Lean: sum_flowFamily_inr, code_le_of_flowBound, capacity_le_of_flowBound (B0079/Network/FlowBound.lean)
+
+\begin{proof}
+(a) $m(s)$ is the diagonal indicator of the messages owned by $s$, and every $j$ has one owner.
+
+(b) Let $C$ be a linear code for $o\colon J=S\times\nset k\to S$ with $\load_C(e)\le n$ for every
+$e$. By \cref{thm:code-circulation}\,(b) and \cref{lem:complex}\,(c) there are $Y',X'\in\C^{\nset T\times J}$
+such that the flow family $m=m_{\eta_C,\sigma^\C_{\varphi_C}}(Y',X')$ over $\C$ is a circulation on
+$\aug N$, and by \cref{thm:code-circulation}\,(c),\,(d), $\rank m(e)\le\load_C(e)\le n$ and
+$\rank m(s)=k$; the maps $M_a=m(a)$ on
+$\C^J$ form a circulation with values in $\Hom_\C(\C^J,\C^J)$, all of rank at most $b=\max(n,k)$.
+By (a) and \cref{lem:nc-basic}\,(f), $\nu((M_s)_{s\in S})=\card S\,k$, and the flow bound gives
+$k\le\rho\,b$. If $k\le n$ this is $k\le\rho n$; if $n<k$ it reads $k\le\rho k$, which with $\rho<1$
+forces $k=0$, against $n<k$.
+
+(c) Divide by $n>0$ and take the supremum.
+\end{proof}
+
+\begin{corollary}[Girth gives a flow bound]\label{cor:girth-flowbound}
+Let $N$ be a network with $\card S>0$ and let $g\in\N$, $g\ge2$, be such that every cycle of $\aug N$
+has at least $g$ arcs. Then $N$ satisfies $\FB N\rho$ with
+$\rho=(\card E+\card S)/\bigl((g-1)\card S\bigr)$.
+\end{corollary}
+% Lean: cor_flowBound_of_girth (P0017Primes/Corollaries.lean)
+
+\begin{proof}
+For $M$ and $b$ as in \cref{def:flowbound}, \cref{lem:nc-basic}\,(e) and \cref{cor:girth-rank} give
+$(g-1)\,\nu((M_i)_{i\in S})\le(g-1)\,\nu(M)\le(\card E+\card S)\,b$; divide by $(g-1)\card S>0$.
+\end{proof}

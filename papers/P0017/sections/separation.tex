@@ -1,0 +1,190 @@
+A weak duality bound (\cref{lem:weak-duality}), applied with potentials given by distances in
+$\LU Fk$ with the demand edge removed, bounds the fractional flow rate of $\Nk k$
+(\cref{prop:flow-k,prop:flow-rate-k}). In the proof of \cref{thm:sep} the scalar code of
+\cref{thm:scalar-code} is carried to every field of characteristic $p$ by restriction of scalars, and
+in characteristic zero \cref{thm:girth}, applied to the core network, gives the upper bound. Both
+upper bounds end with the edge ratio of \cref{prop:size}.
+
+\subsection{Weak duality}
+
+\begin{lemma}[Weak duality]\label{lem:weak-duality}
+Let $N$ be a network.
+\begin{enumerate}[label=(\alph*)]
+\item For $f\colon E\times\{\tru,\fls\}\to\R$ and $\phi\colon V\to\R$,
+\[
+\sum_{v\in V}\phi(v)\netout(f,v)=\sum_{e\in E}\bigl(f(e,\tru)-f(e,\fls)\bigr)\bigl(\phi(\tail e)-\phi(\head e)\bigr).
+\]
+\item Let $r\in\R$ and let $(f_i)_{i\in S}$ be a multicommodity flow of rate $r$, $\ell\colon E\to\R$, and
+$\phi_i\colon V\to\R$ for $i\in S$ with $\abs{\phi_i(\tail e)-\phi_i(\head e)}\le\ell(e)$ for all $i$ and $e$.
+Then for every session $i$,
+\[
+r\bigl(\phi_i(\snk i)-\phi_i(\src i)\bigr)\le\sum_{e\in E}\bigl(f_i(e,\tru)+f_i(e,\fls)\bigr)\ell(e).
+\]
+\item If moreover $\ell(e)\ge0$ for every $e$, then
+$r\sum_{i\in S}\bigl(\phi_i(\snk i)-\phi_i(\src i)\bigr)\le\sum_{e\in E}\ell(e)\cp(e)$.
+\end{enumerate}
+\end{lemma}
+% Lean: Network.sum_mul_netOutflow, Network.flow_le_of_potential, Network.flow_weak_duality_of_nonneg (B0073/Routing/Duality.lean)
+
+\begin{proof}
+(a) is summation by parts: insert the definition of $\netout$ and exchange the sums. (b) By the flow
+condition and (a), $r(\phi_i(\src i)-\phi_i(\snk i))=\sum_e(f_i(e,\tru)-f_i(e,\fls))\Delta_e$ with
+$\Delta_e=\phi_i(\tail e)-\phi_i(\head e)$, and each term is at least
+$-(f_i(e,\tru)+f_i(e,\fls))\ell(e)$ because $f_i\ge0$ and $\abs{\Delta_e}\le\ell(e)$. (c) Sum (b) over
+$i$ and use $\sum_i(f_i(e,\tru)+f_i(e,\fls))\le\cp(e)$ with $\ell(e)\ge0$.
+\end{proof}
+
+\subsection{The flow bound for \texorpdfstring{$\Nk k$}{N\_k}}
+
+\begin{definition}[Potentials on $\Nk k$]\label{def:potentials-k}
+Let $p$ be a prime and $k\in\N$, and let $d$ be a demand. Let $\Gamma_d$ be the graph $\Gamma=\LU Fk$
+with the edge $\{\early d,\late d\}$ removed; for base vertices $x$ and $y$, $x$ is \emph{reachable} from $y$ in $\Gamma_d$ if some walk in $\Gamma_d$ joins $y$ to $x$, and then $\dist_{\Gamma_d}(y,x)$ is the least length of such a walk. For a base vertex $x$ let $\beta_d(x)=\min(k+3,\dist_{\Gamma_d}(\early d,x))$
+if $x$ is reachable from $\early d$ in $\Gamma_d$ and $\beta_d(x)=k+3$ otherwise. For $x\in\R$ and
+$t\in\N$ let $\cn{pp}(x,t)=\max\bigl(x-t,\min(x+t,(k+3)/2)\bigr)$. The potential
+$\phi_d\colon V(\Nk k)\to\R$ is $\phi_d(x)=\beta_d(x)$ on base vertices, $\phi_d(\hub)=(k+3)/2$,
+$\phi_d((\pi,t))=\cn{pp}(\beta_d(\pi(0)),t+1)$ on interior vertices,
+$\phi_d(\cn{leaf}(d',\tru))=\beta_d(\early d')$ and $\phi_d(\cn{leaf}(d',\fls))=\beta_d(\late d')$.
+\end{definition}
+% Lean: Construction.deletedGraph, Construction.basePotential, Construction.pathPotential, Construction.potential (B0073/Routing/Bound.lean)
+
+\begin{proposition}[Flow bound for $\Nk k$]\label{prop:flow-k}
+Let $p$ be a prime and $k\ge2$. For every $r\in\R$ and every multicommodity flow of rate $r$ on $\Nk k$,
+\[
+r\bigl((k+3)\card\Dem\bigr)\le\card\CBE+\card\PIdx\cdot L.
+\]
+\end{proposition}
+% Lean: Construction.adj_earlyEnd_lateEnd, Construction.sym2_earlyEnd_lateEnd, Construction.basePotential_le, Construction.basePotential_earlyEnd, Construction.basePotential_lateEnd, Construction.basePotential_lipschitz, Construction.abs_sub_le_one_of_le, Construction.pathPotential_zero, Construction.pathPotential_pathLength, Construction.abs_pathPotential_sub, Construction.potential_pathVertex, Construction.abs_potential_edge_le, Construction.flow_mul_le (B0073/Routing/Bound.lean)
+
+\begin{proof}
+Fix a demand $d=(l,j)$. Its ends $\early d$ and $\late d$ are adjacent in $\Gamma$, and
+$\{\early d,\late d\}=\{l,\br(l,j)\}$ (see the proof of \cref{prop:core-girth}).
+
+Step 1 (base potential). $0\le\beta_d\le k+3$ and $\beta_d(\early d)=0$. Moreover
+$\beta_d(\late d)=k+3$: if $\late d$ is reachable, a shortest walk from $\early d$ to $\late d$ in
+$\Gamma_d$, of length $\delta$, closes with the deleted edge a cycle of $\Gamma$, so
+$\delta+1\ge2\fl{(k+1)/2}+4\ge k+4$ by \cref{thm:lu-girth}(b). Distances to adjacent vertices differ by at most $1$, and
+unreachability is shared by adjacent vertices, so $\beta_d$ is $1$-Lipschitz on $\Gamma_d$.
+
+Step 2 (path potential). $\cn{pp}(x,0)=x$; for $0\le x\le k+3$, $\cn{pp}(x,L)=(k+3)/2$ because
+$L\ge(k+4)/2$ (\cref{lem:parameters}(a)); and $t\mapsto\cn{pp}(x,t)$ is $1$-Lipschitz, since
+$\max$ and $\min$ are $1$-Lipschitz in each argument.
+
+Step 3 (potential on edges). By the definition, Step 2 and $0\le\beta_d\le k+3$, $\phi_d(\pi(t))=\cn{pp}(\beta_d(\pi(0)),t)$ for $\pi\in\PIdx$
+and $t\le L$, so every path edge changes $\phi_d$ by at most $1$. A core base edge $x=(l',j')$ joins
+$l'$ and $\br(l',j')$, which are adjacent in $\Gamma$; were this the edge $\{\early d,\late d\}$, then
+$l'=l$ (a left vertex is not a right vertex) and the right ends have the same colour, so $j'=j$ by
+\cref{lem:counting}(b) and $x=d$, but $x$ is not deleted while $d$ is. So the ends are adjacent in $\Gamma_d$, and Step 1 applies. Both ends of a
+leaf edge have the same potential.
+
+Step 4 (conclusion). Apply \cref{lem:weak-duality}(c) with $\ell=0$ on leaf edges, $\ell=1$ on all
+other edges, and the potentials $\phi_d$. As $\phi_d(\snk d)-\phi_d(\src d)=\beta_d(\late d)-\beta_d(\early d)=k+3$,
+the left side is $r(k+3)\card\Dem$ and, as every capacity is $1$, the right side is $\card\CBE+\card{\PIdx\times\nset L}$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:sep}}{the separation for one prime}}
+
+\begin{lemma}[Sessions exist]\label{lem:demand-pos}
+Let $p$ be a prime and $k\ge2$. Then $\card\Dem>0$.
+\end{lemma}
+% Lean: Construction.card_demand_pos (B0073/Separation/Characteristic.lean)
+
+\begin{proof}
+$\card\Dem=A(A\tm1)h$ by \cref{lem:counting}(d), $A\ge9$ because $8A\ge q+8\ge72$
+(\cref{lem:parameters}(d)), and $h\ge q^{k-1}>0$ by \cref{prop:size}(a).
+\end{proof}
+
+\begin{proposition}[Fractional flow rate of $\Nk k$]\label{prop:flow-rate-k}
+Let $p$ be a prime and $k\ge2$. Then
+\[
+\flow(\Nk k)\le\frac{3+1152/k}{k+3}.
+\]
+\end{proposition}
+% Lean: Construction.fractionalFlowRate_le (B0073/Separation/Characteristic.lean)
+
+\begin{proof}
+For a flow of rate $r\ge0$, \cref{prop:flow-k} and \cref{prop:size}(e) give
+$r(k+3)\card\Dem\le(3+1152/k)\card\Dem$; divide by $(k+3)\card\Dem>0$ (\cref{lem:demand-pos}) and take
+the supremum over $r$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:sep}]
+Let $p$ be a prime. Take $N_k$ to be the network $\Nk k$ of \cref{def:network-k} for every
+$k\in\N$, $\varepsilon_k=1152/k$ (with $1152/0=0$), $c_1=6$ and $c_2=15+4\log p/\log2$. Then $c_1>0$
+and $\varepsilon_k\to0$. Let $k\ge2$.
+
+(1) and (2) are \cref{lem:structure}(c),(d), the unit capacities of \cref{def:network-k} and
+\cref{prop:size}(f).
+
+(3) Let $K$ be a field of characteristic $p$. By \cref{lem:parameters}(a), $e\ge1$, so $\GF p{2e}$
+has a basis of $2e>0$ elements over $\Z/p$. By \cref{thm:scalar-code}(b), $\Nk k$ achieves the rate
+$(1,1)$ over $\GF p{2e}$, and \cref{prop:change-field}(c) gives the rate $(2e,2e)$ over $K$. As $\Nk k$ has leaf terminals, unit capacities and a session (\cref{lem:demand-pos}),
+\cref{prop:leaf-cut}(c) with $n=2e$ gives $\lcc K{\Nk k}=1$, and the rate $(n,n)$ is achieved.
+
+(4) Let $K$ be a field of characteristic zero, and let $\Nk k$ achieve the rate $(m,n)$ over $K$. By
+\cref{prop:core-girth}(b), $\Ncore k$ has a linear code $C$ over $K$ for the owner map
+$\Dem\times\nset m\to\Dem$ with $\load_C(e)\le n$ for every edge. By \cref{prop:core-girth}(d) every
+cycle of $\aug{(\Ncore k)}$ has at least $k+4$ arcs, so \cref{thm:girth} with $g=k+4$ and
+$J=\Dem\times\nset m$, together with \cref{prop:core-girth}(c), gives
+\[
+(k+3)\bigl(\card\Dem\,m\bigr)\le\sum_{e\in E(\Ncore k)}\load_C(e)\le\bigl(\card\CBE+\card\PIdx\cdot L\bigr)n.
+\]
+If $n>0$, then \cref{prop:size}(e) and \cref{lem:demand-pos} give $m/n\le(3+1152/k)/(k+3)$ in $\Ri$,
+and the supremum over such $(m,n)$ gives $\lcc K{\Nk k}\le(3+\varepsilon_k)/(k+3)$.
+
+(5) is \cref{prop:flow-rate-k}.
+\end{proof}
+
+\begin{corollary}[Asymptotic forms of the separation]\label{cor:sep-vertices}
+Let $p$ be a prime.
+\begin{enumerate}[label=(\alph*)]
+\item There are networks $N_k$, $k\in\N$, and a real number $C>0$ such that for every $k\ge2$, with
+$\nu_k=\log\card{V(N_k)}$ (natural logarithm), $N_k$ is simple, $\ug{N_k}$ is connected, every
+capacity is $1$, $N_k$ has leaf terminals, $k\le\nu_k$,
+\begin{gather*}
+\lcc K{N_k}=1\quad\text{for every field $K$ of characteristic $p$,}\\
+\lcc{K'}{N_k}\le\frac{C\log\nu_k}{\nu_k}\quad\text{for every field $K'$ of characteristic zero,}
+\end{gather*}
+$\flow(N_k)\le C\log\nu_k/\nu_k$, and for every field $K$ of characteristic $p$ and every field
+$K'$ of characteristic zero
+\[
+\frac{\nu_k}{C\log\nu_k}\le\frac{\lcc K{N_k}}{\lcc{K'}{N_k}}\qquad\text{and}\qquad
+\frac{\nu_k}{C\log\nu_k}\le\frac{\lcc K{N_k}}{\flow(N_k)}.
+\]
+\item There are networks $N_k$ and real numbers $\varepsilon_k$, $k\in\N$, with
+$\varepsilon_k\to0$, such that for every $k\ge2$ the network $N_k$ is simple, $\ug{N_k}$ is
+connected, every capacity is $1$, $N_k$ has leaf terminals, and for every field $K$ of
+characteristic $p$ and every field $K'$ of characteristic zero
+\[
+\ofr{\frac{k+3}{3+\varepsilon_k}}\le\frac{\lcc K{N_k}}{\lcc{K'}{N_k}}\qquad\text{and}\qquad
+\ofr{\frac{k+3}{3+\varepsilon_k}}\le\frac{\lcc K{N_k}}{\flow(N_k)},
+\]
+where the real quotient $(k+3)/(3+\varepsilon_k)$ is $0$ if $3+\varepsilon_k=0$.
+\item There are networks $N_k$, $k\in\N$, and real numbers $c_1>0$ and $c_2$ such that for every
+$k\ge2$ statements (1) to (5) of \cref{thm:sep} hold with $\varepsilon_k=768/k$. Moreover
+$768/k\to0$, and for every $k\in\N$ with $k\ge1$,
+\[
+\frac{3+768/k}{k+3}<1\quad\text{if and only if}\quad k\ge28.
+\]
+\end{enumerate}
+In (a) and (b) the quotients of capacities are taken in $\Ri$.
+\end{corollary}
+% Lean: ofReal_inv_le_div, separation_arith, cor_separation_vertices, cor_separation_ratio (P0017/Separation.lean), card_coreEdge_le_sharp, fractionalFlowRate_le_sharp, capacity_charZero_le_sharp, cor_separation_sharp, cor_separation_sharp_tendsto, cor_separation_sharp_lt_one (P0017/Sharp.lean)
+
+\begin{proof}
+(a) Let $N_k=\Nk k$, $c_2=15+4\log p/\log2$, $C=1155\,c_2>0$ and $k\ge2$. The first four properties
+and $\lcc K{\Nk k}=1$ are parts (1) to (3) of the proof of \cref{thm:sep}. By \cref{prop:size}(f),
+$6k\log k\le\nu_k\le c_2k\log k$, so $\nu_k\ge3k\ge k$ (as $\log2>1/2$) and $\nu_k\le c_2k\log\nu_k$.
+Since $3k+1152\le1155(k+3)$, this gives $(3+1152/k)/(k+3)\le1155/k\le C\log\nu_k/\nu_k$, and parts
+(4) and (5) of that proof give the two upper bounds. As $x=C\log\nu_k/\nu_k>0$ (since $\nu_k\ge6$ and $C>0$), the lower bounds follow because inversion in
+$\Ri$ reverses the order, with $1/0=\infty$, and the numerator is $\lcc K{N_k}=1$.
+
+(b) Take $N_k$ and $\varepsilon_k$ of \cref{thm:sep} and let $k\ge2$. Then $\lcc K{N_k}=1$, and $\lcc{K'}{N_k}$ and
+$\flow(N_k)$ are at most $\ofr x$ with $x=(3+\varepsilon_k)/(k+3)$. If $3+\varepsilon_k\le0$ the left
+sides are $0$; otherwise inversion as in (a) gives both bounds.
+
+(c) The proof of \cref{prop:size}(e) gives $k(q^2+4mal)\le(4k+768)a(a-1)$ before its last step, and
+its last step then gives $\card\CBE+\card\PIdx\cdot L\le(3+768/k)\card\Dem$. With this bound in place
+of \cref{prop:size}(e), the proofs of \cref{prop:flow-rate-k} and of \cref{thm:sep} give the first
+claim with the same $N_k$, $c_1$ and $c_2$. For $k>0$ the inequality is equivalent to $k^2>768$, and
+$27^2=729<768<784=28^2$.
+\end{proof}

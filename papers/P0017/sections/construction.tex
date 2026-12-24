@@ -1,0 +1,286 @@
+This section builds, for a prime $p$ and $k\in\N$, the network $\Nk k$ of \cref{thm:sep}. Its
+vertices are the vertices of a graph $\LU Fk$ of Lazebnik and Ustimenko over a field $F$ with
+$q=s^2$ elements, $s$ a power of $p$ close to $k^3$, together with a hub, interior vertices of paths
+from the vertices of middle colour to the hub, and two leaves for every session. The sessions are
+the edges of $\LU Fk$ between an early and a late colour class that lie in a triangular region of
+the colour square; they are removed from the graph and replaced by a pair of leaves. The code of
+\cref{sec:achievability} lives on $\Nk k$, and the bounds of \cref{sec:separation} use the girth
+of the contracted network $\Ncore k$ (\cref{prop:core-girth}) and the counts of \cref{prop:size}.
+
+For a field $F$ and $k\in\N$ we use the graph $\LU Fk$ of \cref{def:lu}, and we write
+$V_{\mathrm L}=\{l\in F^{k+1}:l_1=l_2\}$ and $V_{\mathrm R}=\{r\in F^{k+1}:r_1=0\}$ for its sets of
+left and right vertices; a vector $v\in F^{k+1}$ is read as the sequence $(v_i)_{i\in\N}$ with
+$v_i=0$ for $i>k$. For $l\in V_{\mathrm L}$, $r\in V_{\mathrm R}$ and $x,y\in F$ we write
+$R(l,y)=\cn{RV}(l,y)\in V_{\mathrm R}$ and $\Lambda(r,x)=\cn{LV}(r,x)\in V_{\mathrm L}$ for the vertices
+of \cref{def:lu-neighbours}. By \cref{lem:lu-neighbours}(f), $R(l,y)$ and $\Lambda(r,x)$ have $0$-th coordinates $y$ and $x$,
+$l\sim R(l,y)$, and, if $k\ge2$, $\Lambda(r,x)\sim r$.
+
+\subsection{Parameters}
+
+\begin{lemma}[Parameters]\label{lem:parameters}
+For $p,n\in\N$ let $\cn{clog}_p(n)$ be the least $m\in\N$ with $n\le p^m$ if $p>1$, and $0$ if
+$p\le1$. For $p,k\in\N$ let
+\begin{gather*}
+e=\max\bigl(1,\cn{clog}_p(k^3)\bigr),\qquad s=p^e,\qquad q=s^2,\qquad D=(k\tm1)(s\tm1),\\
+A=\fl{q/2}\tm D,\qquad B=q\tm A,\qquad M=B\tm A,\qquad L=\fl{(k+5)/2}.
+\end{gather*}
+\begin{enumerate}[label=(\alph*)]
+\item $e\ge1$, $q=s\cdot s$, $A\le q$, $B+A=q$ and $k+4\le 2L$.
+\item If $k\ge2$, then $3\le L$.
+\item If $p>1$, then $k^3\le s$.
+\item If $p>1$ and $k\ge2$, then $s<pk^3$, $D+1\le ks$, $64\le q$, $q+8\le 8A$, $M\le 2D+1$ and
+$A<B$.
+\item If $p$ is prime and $k\ge2$, then $2A+2D\le q$, $B+A=q$, $1\le D$ and $8\le A$.
+\end{enumerate}
+\end{lemma}
+% Lean: Construction.exponent, Construction.baseOrder, Construction.fieldOrder, Construction.degreeBound, Construction.earlyCount, Construction.lateStart, Construction.middleCount, Construction.pathLength, Construction.exponent_pos, Construction.fieldOrder_eq, Construction.earlyCount_le_fieldOrder, Construction.lateStart_add_earlyCount, Construction.le_two_mul_pathLength, Construction.three_le_pathLength, Construction.cube_le_baseOrder, Construction.baseOrder_lt, Construction.degreeBound_add_one_le, Construction.sixtyfour_le_fieldOrder, Construction.eight_mul_earlyCount, Construction.middleCount_le, Construction.earlyCount_lt_lateStart, Construction.earlyCount_bounds (B0073/Construction/Parameters.lean)
+
+\begin{proof}
+(a), (b) and (c) are immediate: $\fl{q/2}\le q$, $2\fl{(k+5)/2}\ge k+4$, $\fl{7/2}=3$, and
+$k^3\le p^{\cn{clog}_p(k^3)}\le p^e$. (d) As $k^3\ge8>1$, $e=\cn{clog}_p(k^3)$ and minimality gives
+$p^{e-1}<k^3$, so $s<pk^3$; by (c) and $k^2\ge4$, $4k\le s$, so $q\ge64$. With $k=a+1$, $s=b+1$ we
+have $D=ab\ge1$ and $D+1\le ks$, so $4D+4\le q$ and $A+D=\fl{q/2}$; the remaining inequalities follow
+from $q-1\le2\fl{q/2}\le q$ and $q\ge64$. (e) Primes exceed $1$, so this applies: $2A+2D=2\fl{q/2}\le q$,
+$D\ge1$ and $8A\ge q+8\ge72$.
+\end{proof}
+
+These numbers depend on $p$ and $k$, which will always be clear from the context. The colours
+$t<A$ are called early, the colours $A\le t<B$ middle and the colours $B\le t<q$ late; $D$ is the
+degree bound of the interpolation of \cref{sec:achievability} and $L$ the length of the paths to
+the hub.
+
+\subsection{The network \texorpdfstring{$\Nk k$}{N\_k}}
+
+\begin{definition}[The network $\Nk k$]\label{def:network-k}
+Let $p$ be a prime and $k\in\N$, with the parameters of \cref{lem:parameters}. Let $F=\GF p{2e}$,
+a field with $q$ elements (\cref{lem:counting}), and let $\lambda\colon\nset q\to F$ be a bijection,
+fixed once and for all. Let $\Gamma=\LU Fk$; its vertices are the \emph{base vertices}.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{colour} of a base vertex is $\col(l)=\lambda^{-1}(l_0^{\,s})$ for $l\in V_{\mathrm L}$
+and $\col(r)=\lambda^{-1}(r_0)$ for $r\in V_{\mathrm R}$; it lies in $\nset q$.
+\item A \emph{base edge} is a pair $(l,j)\in V_{\mathrm L}\times\nset q$; it joins $l$ and
+$\br(l,j)=R(l,\lambda(j))\in V_{\mathrm R}$.
+\item A pair $(i,j)\in\N\times\N$ is a \emph{deleted cell} if
+\[
+\bigl(i<A,\ B\le j,\ i+((q\tm1)\tm j)+2\le A\bigr)\quad\text{or}\quad
+\bigl(j<A,\ B\le i,\ j+((q\tm1)\tm i)+2\le A\bigr).
+\]
+A base edge $(l,j)$ is \emph{deleted} if $(\col(l),j)$ is a deleted cell. The deleted base edges
+form the set $\Dem$ of \emph{demands}, the others the set $\CBE$ of \emph{core base edges}.
+\item A colour $t$ is \emph{middle} if $A\le t<B$, and a base vertex is middle if its colour is.
+The set of \emph{path indices} is $\PIdx=\{\text{middle base vertices}\}\times\{\tru,\fls\}\times\nset A$.
+\item For a demand $d=(l,j)$ let $\early d=l$ and $\late d=\br(l,j)$ if $\col(l)<A$, and
+$\early d=\br(l,j)$ and $\late d=l$ otherwise.
+\end{enumerate}
+The network $\Nk k$ has the vertex set
+\[
+V=\{\text{base vertices}\}\sqcup\{\hub\}\sqcup\bigl(\PIdx\times\nset{L\tm1}\bigr)\sqcup\bigl(\Dem\times\{\tru,\fls\}\bigr)
+\]
+and the edge set $E=\CBE\sqcup(\PIdx\times\nset L)\sqcup(\Dem\times\{\tru,\fls\})$. The vertex $\hub$
+is the \emph{hub}, the vertices $(\pi,t)\in\PIdx\times\nset{L\tm1}$ are \emph{interior}, and the
+vertices $(d,b)$ are \emph{leaves}, written $\cn{leaf}(d,b)$. For $\pi=(v,b,a)\in\PIdx$ and $t\in\N$ let
+$\pi(0)=v$, $\pi(t)=(\pi,t-1)$ for $0<t<L$, and $\pi(t)=\hub$ for $t\ge L$. The ends are
+\begin{align*}
+\Ends(l,j)&=(l,\br(l,j))&&\text{for }(l,j)\in\CBE,\\
+\Ends(\pi,t)&=(\pi(t),\pi(t+1))&&\text{for }(\pi,t)\in\PIdx\times\nset L,\\
+\Ends(d,\tru)&=(\cn{leaf}(d,\tru),\early d),\quad \Ends(d,\fls)=(\late d,\cn{leaf}(d,\fls))&&\text{for }d\in\Dem.
+\end{align*}
+Every capacity is $1$, the session set is $\Dem$, and $\src(d)=\cn{leaf}(d,\tru)$,
+$\snk(d)=\cn{leaf}(d,\fls)$.
+\end{definition}
+% Lean: Construction.codingField, Construction.label, Construction.LeftVertex, Construction.RightVertex, Construction.BaseVertex, Construction.colorIndex, Construction.baseRight, Construction.IsDeletedCell, Construction.IsDeleted, Construction.Demand, Construction.CoreBaseEdge, Construction.IsMiddle, Construction.MiddleVertex, Construction.PathIndex, Construction.Vertex, Construction.Edge, Construction.pathVertex, Construction.leaf, Construction.earlyEnd, Construction.lateEnd, Construction.edgeEnds, Construction.network (B0073/Construction/Network.lean)
+
+Thus every base edge $(l,j)$ is the edge $l\sim\br(l,j)$ of $\Gamma$, and every edge $l\sim r$ of
+$\Gamma$ is the base edge $(l,\col(r))$ (\cref{lem:lu-neighbours}(f),(g) and \cref{lem:counting}(b)).
+Each middle vertex carries $2A$ paths of length $L$ to the hub. Which base edges are demands depends
+on $\lambda$; every statement below holds for the fixed $\lambda$.
+% Lean: adj_rightNeighborVertex, eq_rightNeighborVertex (B0073/LazebnikUstimenko/Neighbor.lean), Construction.color_eq_of_colorIndex_inr (B0073/Construction/Counting.lean)
+
+\subsection{Counting}
+
+\begin{lemma}[Counting]\label{lem:counting}
+Let $p$ be a prime and $k\in\N$, and let $h$ be the number of right vertices of colour $0$.
+\begin{enumerate}[label=(\alph*)]
+\item $\card F=q$, $q>0$, and $(x^s)^s=x$ for every $x\in F$.
+\item For $l\in V_{\mathrm L}$ and $i,j\in\nset q$: $\col(\br(l,j))=j$ and
+$\col\bigl(\Lambda(r,\lambda(i)^s)\bigr)=i$ for $r\in V_{\mathrm R}$. If $\col(l)=i$ then
+$l_0=\lambda(i)^s$, and if $\col(r)=j$ then $r_0=\lambda(j)$.
+\item If $k\ge2$, then for all $i,j\in\nset q$ the map $l\mapsto\br(l,j)$ is a bijection from the
+left vertices of colour $i$ to the right vertices of colour $j$, with inverse
+$r\mapsto\Lambda(r,\lambda(i)^s)$.
+\item If $k\ge2$, then every set of left vertices of one colour and every set of right vertices of
+one colour has $h$ elements, $\card{V_{\mathrm L}}=qh$, every colour $i$ has $2h$ base vertices, and
+\begin{gather*}
+\card{\{(i,j)\in\nset q\times\nset q:(i,j)\text{ is a deleted cell}\}}=A(A\tm1),\qquad
+\card\Dem=A(A\tm1)h,\\
+\card\CBE=q(qh)\tm\card\Dem,\qquad
+\card{\{\text{middle base vertices}\}}=M\cdot2h,\qquad
+\card\PIdx=M\cdot2h\cdot2\cdot A.
+\end{gather*}
+\end{enumerate}
+\end{lemma}
+% Lean: card_subtype_comp_eq_mul, card_fin_subtype_interval, card_filter_interval, card_triangle, Construction.fieldOrder_pos, Construction.frobenius_frobenius, Construction.LeftFiber, Construction.RightFiber, Construction.colorIndex_inr_rightNeighborVertex, Construction.colorIndex_inl_leftNeighborVertex, Construction.color_eq_of_colorIndex_inl, Construction.color_eq_of_colorIndex_inr, Construction.fiberEquiv, Construction.fiberSize, Construction.card_leftFiber, Construction.card_rightFiber, Construction.card_leftVertex, Construction.card_demand, Construction.card_coreBaseEdge, Construction.card_baseFiber, Construction.card_middleVertex, Construction.card_pathIndex, Construction.card_deletedCell (B0073/Construction/Counting.lean), Construction.card_codingField (B0073/Construction/Network.lean)
+
+\begin{proof}
+(a) $\GF p{2e}$ has $p^{2e}=q$ elements, and $(x^s)^s=x^q=x$ in a field with $q$ elements.
+(b) follows from the $0$-th coordinates of $R(l,y)$ and $\Lambda(r,x)$ and from (a). (c) By (b) both
+maps go between the stated sets, and they are mutually inverse by \cref{lem:lu-neighbours}(h), since
+$l_0=\lambda(i)^s$ and $r_0=\lambda(j)$.
+
+(d) By (c) every colour class of left vertices is in bijection with the right vertices of colour $0$,
+and every colour class of right vertices with the left vertices of colour $0$; so every colour class has $h$ elements, summing over the $q$ colours gives $\card{V_{\mathrm L}}=qh$, and every colour has $h+h=2h$ base vertices. The counts of $\Dem$, middle vertices and $\PIdx$ follow by counting along the
+maps $(l,j)\mapsto(\col(l),j)$ and $\col$, whose fibres have $h$ and $2h$ elements, with $B-A=M$, and
+$\CBE$ is the complement of $\Dem$ in $V_{\mathrm L}\times\nset q$. The deleted cells form two disjoint triangular regions, exchanged by swapping coordinates
+(disjoint as $A<B$); the first is in bijection with $\{(a,t)\in\nset A^2:a+t+2\le A\}$ by
+$(i,j)\mapsto(i,q-1-j)$, and $2\sum_{a<A}(A-1-a)=A(A\tm1)$.
+\end{proof}
+
+\subsection{Structure}
+
+For a vertex $x$ of $\Nk k$ let its \emph{height} be $\hgt(x)=0$ if $x$ is a base vertex or a leaf,
+$\hgt(\hub)=L$, and $\hgt((\pi,t))=t+1$ for an interior vertex $(\pi,t)$.
+
+\begin{lemma}[Structure of $\Nk k$]\label{lem:structure}
+Let $p$ be a prime and $k\in\N$, $\pi\in\PIdx$ and $t\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $t\le L$ then $\hgt(\pi(t))=t$; $\pi(L)=\hub$; $\pi(t)$ is not a leaf; and if $0<t\le L$
+then $\pi(t)$ is not a base vertex.
+\item Every edge of $\Nk k$ has two distinct ends, and they are adjacent in $\ug{\Nk k}$.
+\item $\Nk k$ has leaf terminals.
+\item If $k\ge2$, then $\Nk k$ is simple and $\ug{\Nk k}$ is connected.
+\end{enumerate}
+\end{lemma}
+% Lean: Construction.height, Construction.height_pathVertex, Construction.pathVertex_of_pos, Construction.pathVertex_ne_leaf, Construction.pathVertex_ne_inl, Construction.network_ends_ne, Construction.eq_of_sym2_ends, Construction.network_isSimple, Construction.adj_of_edge, Construction.hub, Construction.pathVertex_pathLength, Construction.reachable_pathVertex, Construction.reachable_middle, Construction.reachable_base, Construction.reachable_hub, Construction.network_connected, Construction.isLeaf_src, Construction.isLeaf_snk, Construction.network_hasLeafTerminals (B0073/Construction/Properties.lean)
+
+\begin{proof}
+(a) and (b) unwind the definitions of $\pi(t)$, $\hgt$ and $\Ends$; the ends of a path edge
+$(\pi,t)$ have heights $t$ and $t+1$. (c) $\cn{leaf}(d,b)$ determines $(d,b)$, and by (a) the only
+edge with end $\cn{leaf}(d,b)$ is $(d,b)$.
+
+(d) Here $L\ge3$ (\cref{lem:parameters}(b)). Two edges with the same unordered pair of ends are equal,
+by cases on their kinds: a right end $\br(l,j)$ determines $j$ (\cref{lem:counting}(b)), a path edge
+has an end that is not a base vertex and none that is a leaf (by (a)), a leaf edge has a leaf end,
+and two path edges with the same ends have the same heights, hence the same $t$, and the same
+interior end, hence the same $\pi$. For connectivity, every vertex reaches $\hub$: interior vertices
+along their paths, a middle vertex $v$ as $\pi(0)$ for $\pi=(v,\tru,0)$ (as $A\ge1$), and every
+base vertex is adjacent to a middle vertex of colour $A$, because no cell $(i,A)$ or $(A,j)$ is
+deleted: $l\sim\br(l,A)$, and $r=\br(l',\col(r))$ for $l'=\Lambda(r,\lambda(A)^s)$
+(\cref{lem:counting}(b),(c)). Leaves are adjacent to base vertices.
+\end{proof}
+
+\subsection{The core network and its girth}
+
+\begin{proposition}[The core network]\label{prop:core-girth}
+Let $p$ be a prime and $k\in\N$. Let $\Ncore k$ be the network with the vertex set $V$ of $\Nk k$,
+the edge set $\CBE\sqcup(\PIdx\times\nset L)$ with the ends of \cref{def:network-k}, every capacity
+$1$, the session set $\Dem$, and $\src(d)=\early d$, $\snk(d)=\late d$. Let $\iota$ be the inclusion
+of $E(\Ncore k)$ into $E(\Nk k)$, let $\phi\colon E(\Nk k)\to E(\Ncore k)\cup\{\bot\}$ be the
+identity on core base edges and path edges and $\bot$ on leaf edges, and let $\psi\colon V\to V$
+fix every base, hub and interior vertex and map $\cn{leaf}(d,\tru)\mapsto\early d$ and
+$\cn{leaf}(d,\fls)\mapsto\late d$.
+\begin{enumerate}[label=(\alph*)]
+\item $\psi(\pi(t))=\pi(t)$ for every $\pi\in\PIdx$ and $t\in\N$, and $\phi(e)=e'$ if and only if
+$e=\iota(e')$, for $e\in E(\Nk k)$ and $e'\in E(\Ncore k)$.
+\item For every field $K$ and all $m,n\in\N$: if $\Nk k$ achieves the rate $(m,n)$ over $K$, then
+$\Ncore k$ achieves the rate $(m,n)$ over $K$.
+\item $\card{E(\Ncore k)}=\card\CBE+\card\PIdx\cdot L$.
+\item If $k\ge2$, then every cycle of $\aug{(\Ncore k)}$ has at least $k+4$ arcs.
+\end{enumerate}
+\end{proposition}
+% Lean: Construction.CoreEdge, Construction.edgeOfCore, Construction.coreEdge, Construction.coreVertex, Construction.coreNetwork, Construction.coreVertex_pathVertex, Construction.coreEdge_eq_some_iff, Construction.achievesRate_core, Construction.card_coreEdge (B0073/Construction/Core.lean), cyclicVertex, cyclicVertex_mod, cyclicVertex_add, exists_ends_cyclicVertex, cyclicVertex_ne, Construction.pathVertex_eq_interior, Construction.height_le, Construction.eq_interior_of_height, Construction.eq_hub_of_height, Construction.AugmentedAdj, Construction.augmentedAdj_ends, Construction.augmentedAdj_of_ends, Construction.baseEdge_eq_of_sym2, Construction.sym2_inl_iff, Construction.demand_ne_core, Construction.eq_of_augmentedEnds, Construction.le_of_isCycle (B0073/Construction/Cycle.lean), Construction.adj_earlyEnd_lateEnd, Construction.sym2_earlyEnd_lateEnd (B0073/Routing/Bound.lean)
+
+\begin{proof}
+(a) and (c) hold by definition. (b) Apply \cref{prop:contraction} to a code of $\Nk k$ with $\phi$,
+$\psi$ and the same owner map: $\psi$ maps the ends of a leaf edge $(d,b)$ to the single vertex
+$\early d$ or $\late d$, the ends of the other edges are preserved by (a), and $\psi$ maps the
+terminals of $\Nk k$ to those of $\Ncore k$; by (a) and \cref{prop:contraction}(c) the load on $e'$
+is the load on $\iota(e')$.
+
+(d) Let $(c,v)$ be a cycle of $\aug{(\Ncore k)}$ with $n+1$ arcs, and let $\bar v(t)=v_{t\bmod(n+1)}$
+for $t\in\N$. For every $t$ some arc joins $\bar v(t)$ and $\bar v(t+1)$, and
+$\bar v(t')\ne\bar v(t)$ whenever $t'<t<t'+n+1$. By \cref{lem:parameters}, $L\ge3$ and $2L\ge k+4$.
+
+\emph{Step 1.} For a demand $d=(l,j)$, $\{\early d,\late d\}=\{l,\br(l,j)\}$, and $\early d$ and
+$\late d$ are adjacent in $\Gamma$, because $l\sim R(l,\lambda(j))$ (\cref{lem:lu-neighbours}(f)).
+
+\emph{Step 2: a local relation.} Call vertices $x,y$ \emph{related} if $x\ne y$,
+$\hgt(x)\le\hgt(y)+1$, if $\hgt(x)=\hgt(y)=0$ then $x$ and $y$ are base vertices adjacent in
+$\Gamma$, and if $x=(\pi,u)$ is interior then $y\in\{\pi(u),\pi(u+2)\}$. The two ends of an arc of
+$\aug{(\Ncore k)}$ are related in both orders: the ends of a core base edge are adjacent base
+vertices; the ends $\pi(u),\pi(u+1)$ of a path edge $(\pi,u)$ have heights $u,u+1$
+(\cref{lem:structure}(a)), an interior end $\pi(u+1)=(\pi,u)$ has the other end $\pi(u)$, and an
+interior end $\pi(u)=(\pi,u-1)$ has the other end $\pi(u+1)$; for a session arc use Step 1. Hence
+$\bar v(t)$ and $\bar v(t+1)$ are related in both orders, for every $t$.
+
+\emph{Step 3: at least three arcs.} If $n=0$, the ends $(v_0,v_0)$ of $c_0$ are not related. If
+$n=1$, the distinct arcs $c_0,c_1$ have the same unordered pair of ends, which is impossible: two
+edges of $\Ncore k$ are edges of the simple network $\Nk k$ (\cref{lem:structure}(d)); a core base
+edge $(l,j)$ and a session arc $d$ with $\{l,\br(l,j)\}=\{\early d,\late d\}$ would give $(l,j)=d$ by
+Step 1 and \cref{lem:counting}(b), but $(l,j)$ is not deleted and $d$ is; a path edge has an end of
+positive height, while session arcs have base ends; and two session arcs with the same ends are
+equal by Step 1 and \cref{lem:counting}(b). Hence $n+1\ge3$, and $\bar v(t)\ne\bar v(t+2)$ for every $t$.
+
+\emph{Step 4: cycles of height $0$.} If every $\bar v(t)$ has height $0$, then by Step 2 the
+$\bar v(t)$ are base vertices, consecutive ones are adjacent in $\Gamma$, the sequence has period
+$n+1$, and $\bar v(t)\ne\bar v(t+2)$ by Step 3. By \cref{thm:lu-girth}(a),
+applied with $n+1$ in place of $n$, $n+1\ge2\fl{(k+1)/2}+4\ge k+4$.
+
+\emph{Step 5: cycles through a path.} Otherwise some $\bar v(t)$ has positive height. By Step 2,
+$\abs{\hgt(\bar v(a))-\hgt(\bar v(a+d))}\le d$ for all $a,d\in\N$. If $\bar v(t)=(\pi,u)$ is
+interior, then $\bar v(t-1)$ and $\bar v(t+1)$ (indices modulo $n+1$) are distinct by Step 3 and lie
+in $\{\pi(u),\pi(u+2)\}$ by Step 2, so one is $\pi(u)$ and the other $\pi(u+2)$; thus an interior
+vertex of the cycle has a cycle neighbour of larger and one of smaller height. So the heights along the cycle must climb to the hub and fall back to $0$, which costs at least $L$
+arcs each way; we make this precise. Let $t_1,t_2\in\nset{n+1}$
+be positions of maximal and of minimal height; by periodicity they are extremal over all $t\in\N$.
+The maximal height is positive and is not that of an interior vertex, so it is $L$. The minimal
+height is not that of an interior vertex either, and it is not $L$, since otherwise every
+$\bar v(t)$ would be $\hub$, the only vertex of height $L$, against $\bar v(0)\ne\bar v(1)$; so it is
+$0$. In particular $t_1\ne t_2$. Let $a=\min(t_1,t_2)$ and $b=\max(t_1,t_2)$, so that
+$a<b<a+n+1$ and $\bar v(a+n+1)=\bar v(a)$. The heights at $a$ and $b$ differ by $L$, and so do the
+heights at $b$ and $a+n+1$. By the inequality above, $b-a\ge L$ and $a+n+1-b\ge L$. Hence
+$n+1\ge2L\ge k+4$.
+\end{proof}
+
+In $\Ncore k$ the leaves are still vertices, but no edge has a leaf as an end.
+% Lean: Construction.coreNetwork (B0073/Construction/Core.lean), Construction.pathVertex_ne_leaf (B0073/Construction/Properties.lean)
+
+\subsection{Size and the edge ratio}
+
+\begin{proposition}[Size and the edge ratio]\label{prop:size}
+Let $p$ be a prime, $k\ge2$, and let $h$ be as in \cref{lem:counting}. Then
+\begin{enumerate}[label=(\alph*)]
+\item $q^{k-1}\le h\le q^k$;
+\item $\card{V(\Nk k)}=2(qh)+1+\card\PIdx\,(L\tm1)+\card\Dem\cdot2$;
+\item $q^k\le\card{V(\Nk k)}\le10k\,q^{k+2}$;
+\item $q\le p^2k^6$;
+\item in $\R$,
+\[
+\card\CBE+\card\PIdx\cdot L\le\Bigl(3+\frac{1152}{k}\Bigr)\card\Dem;
+\]
+\item $6\,k\log k\le\log\card{V(\Nk k)}\le\Bigl(15+\dfrac{4\log p}{\log2}\Bigr)k\log k$, with the
+natural logarithm.
+\end{enumerate}
+Moreover $k^6\le q$ for all $p,k\in\N$ with $p>1$.
+\end{proposition}
+% Lean: Construction.pow_le_fiberSize, Construction.card_vertex, Construction.pow_le_card_vertex, Construction.fiberSize_le, Construction.card_vertex_le, Construction.card_coreEdge_le_mul_card_demand, Construction.fieldOrder_le, Construction.le_fieldOrder, Construction.log_card_vertex_ge, Construction.log_card_vertex_le (B0073/Construction/Asymptotics.lean)
+
+\begin{proof}
+We use \cref{lem:parameters,lem:counting} throughout; the last claim is $q=s^2\ge k^6$. (a) The
+vectors $(\lambda(0),0,z_0,\dots,z_{k-2})$, $z\in F^{k-1}$, are right vertices of colour $0$, so
+$q^{k-1}\le h$, and $qh=\card{V_{\mathrm L}}\le q^{k+1}$. (b) $V(\Nk k)$ is a disjoint union of
+$V_{\mathrm L}$, $V_{\mathrm R}$ ($qh$ elements each), $\{\hub\}$, $\PIdx\times\nset{L\tm1}$ and
+$\Dem\times\{\tru,\fls\}$. (c) The lower bound is $q\cdot q^{k-1}\le qh$; for the upper bound insert
+$\card\PIdx=4MAh$ and $\card\Dem=A(A\tm1)h$ into (b) and use $A,M\le q$, $L\tm1\le k+2$, $h\le q^k$
+and $q\ge64$, which give $\card{V(\Nk k)}\le(4k+11)q^{k+2}\le10k\,q^{k+2}$, as $k\ge2$. (d) $q=s^2\le(pk^3)^2$.
+
+(e) Write $a=A$, $m=M$, $l=L$; the left side is $(q^2-a(a-1)+4mal)h$. From $m+2a=q$ we get
+$q^2=4a(a-1)+m(q+2a)+4a$, and $2a\le q$ gives $q^2+4mal\le4a(a-1)+2q(m+1)(l+1)$. Since
+$m+1\le2ks$, $l+1\le3k$ and $k^3\le s$, $k\cdot2q(m+1)(l+1)\le12q^2$, and $q+8\le8a$ gives
+$q^2\le64a(a-1)$; hence $k(q^2+4mal)\le(4k+768)a(a-1)$, and the claim follows on multiplying by $h/k$,
+subtracting $a(a-1)h$ and using $768\le1152$.
+
+(f) The lower bound is $(k^6)^k\le\card{V(\Nk k)}$, by (c) and the last claim. By (c) and (d),
+$\log\card{V(\Nk k)}\le\log10+\log k+(k+2)(2\log p+6\log k)$, and with $\log2\le\log k$ and
+$k+2\le2k$ the four terms are at most $2k\log k$, $k\log k$, $\frac{4\log p}{\log2}k\log k$ and
+$12k\log k$.
+\end{proof}

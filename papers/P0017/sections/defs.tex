@@ -1,0 +1,261 @@
+This section fixes the model of undirected networks and linear codes in which all results are
+stated, the multicommodity flows with which linear codes are compared, and the network of Braverman
+and He.
+
+\subsection{Conventions}
+
+We write $\N=\{0,1,2,\dots\}$, and for $n\in\N$ we write $\nset n=\{0,1,\dots,n-1\}$. Subtraction of
+natural numbers is truncated: for $a,b\in\N$ we write $a\tm b=\max(a-b,0)$, and a difference of
+natural numbers in a statement in $\N$ is truncated in this way. Division of natural numbers in a
+statement in $\N$ is division with remainder, $\fl{a/b}$ for $b>0$, and $a/0=0$. In a field,
+including $\R$, we use $0^{-1}=0$. The extended half-line $\Ri$ carries its usual order and the
+operations of the extended nonnegative reals, in particular $0\cdot\infty=0$, $0/0=0$ and
+$a/0=\infty$ for $a>0$; suprema in $\Ri$ of empty sets are $0$. A real number $r\ge0$ is also read as
+an element of $\Ri$, and for every $r\in\R$ the element $\ofr r$ of $\Ri$ is the positive part of $r$.
+For a finite set $X$, $\card X$ is its number of elements. For a statement $\Phi$, $\ind\Phi$ is $1$
+if $\Phi$ holds and $0$ otherwise.
+
+For a set $J$ and a field $F$, $F^J$ is the $F$-vector space of all maps $J\to F$, and for
+$j\in J$, $\unit j\in F^J$ is the map with $\unit j(j)=1$ and $\unit j(j')=0$ for $j'\ne j$. A
+list is a finite sequence $\langle t_0,\dots,t_{T-1}\rangle$; $l_1\,l_2$ is the concatenation of
+the lists $l_1$ and $l_2$, and $t\in l$ means that $t$ is an entry of $l$. A field $K$ has
+characteristic $p$, for a prime $p$, if for every $n\in\N$ the element $n\cdot1$ of $K$ is $0$
+exactly when $p$ divides $n$, and characteristic zero if the map $\N\to K$, $n\mapsto n\cdot1$, is
+injective. For $i\in\N$, $\pr i$ is the $i$-th prime in increasing order, counted from $0$, so that
+$\pr0=2$ and $\pr1=3$. For a prime $p$ and $n\ge1$, $\GF pn$ is the splitting field of $X^{p^n}-X$
+over $\Fp p=\Z/p$; it has $p^n$ elements, and we write $\Fp9$ for $\GF32$.
+
+The vertex, edge and session sets of networks, the index sets $J$ of messages, and the vector spaces
+$X$, $Y$ of \cref{def:flowbound} are sets of one fixed universe of sets. Fields are sets of a second
+fixed universe, which may be chosen arbitrarily; a statement about every field, or about every field
+of a given characteristic, ranges over the fields of this universe, and the theorems of this paper
+hold for every choice of it.
+
+A matrix is an array of entries indexed by the pairs of elements of two sets. Every matrix product
+that sums over an index set, and every rank, trace and determinant below, concerns finite index
+sets. For a complex matrix $Z$, $\ct Z$ is its conjugate transpose and $\tp Z$ its transpose. For
+$x,y\in\C^n$ we write $\ct xy=\sum_i\overline{x_i}\,y_i$ and $\nrm x^2=\ct xx$. A square complex
+matrix $R$ is positive semidefinite, $R\psd0$, if $\ct R=R$ and $\ct xRx$ is a nonnegative real
+number for every $x$.
+
+\subsection{Networks}
+
+\needspace{0.6\textheight}
+\begin{definition}[Network]\label{def:network}
+A \emph{network} $N$ consists of finite sets $V$ of \emph{vertices}, $E$ of \emph{edges} and $S$ of
+\emph{sessions}, each with decidable equality, a map $\Ends\colon E\to V\times V$, a map
+$\cp\colon E\to\N$ of \emph{capacities}, and maps $\src,\snk\colon S\to V$. We write
+$\Ends(e)=(\tail e,\head e)$. When several networks occur we write $V(N)$, $E(N)$, $S(N)$,
+$\Ends_N$, $\cp_N$, $\src_N$ and $\snk_N$. The session $i$ is a demand of $\snk(i)$ for messages
+held at $\src(i)$; $\src(i)$ and $\snk(i)$ are the \emph{terminals} of $i$.
+\begin{enumerate}[label=(\alph*)]
+\item $N$ is \emph{simple} if $\tail e\ne\head e$ for every edge $e$, and $e=f$ for all edges $e,f$
+with $\Ends(e)=\Ends(f)$ or $\Ends(e)=(\head f,\tail f)$.
+\item The \emph{underlying graph} $\ug N$ is the simple graph on $V$ in which $u$ and $w$ are
+adjacent if $u\ne w$ and some edge $e$ has $\Ends(e)=(u,w)$ or $\Ends(e)=(w,u)$. It is
+\emph{connected} if $V$ is nonempty and any two vertices are joined by a walk in $\ug N$.
+\item A vertex $v$ is a \emph{leaf} if exactly one edge $e$ has $\tail e=v$ or $\head e=v$.
+\item $N$ has \emph{leaf terminals} if $\src$ and $\snk$ are injective, $\src(i)\ne\snk(j)$ for all
+sessions $i,j$, and $\src(i)$ and $\snk(i)$ are leaves for every session $i$.
+\end{enumerate}
+The \emph{augmented multigraph} $\aug N$ has the vertex set $V$, the arc set $E\sqcup S$ and the map
+$\augends\colon E\sqcup S\to V\times V$ with $\augends(e)=\Ends(e)$ for $e\in E$ and
+$\augends(i)=(\src(i),\snk(i))$ for $i\in S$. For arbitrary sets $V'$, $A$ and a map
+$\varepsilon\colon A\to V'\times V'$, a \emph{cycle} of $\varepsilon$ with $n+1$ arcs, $n\in\N$, is a
+pair of injective maps $c\colon\nset{n+1}\to A$ and $v\colon\nset{n+1}\to V'$ such that
+\[
+\varepsilon(c_i)=(v_i,v_{i+1})\quad\text{or}\quad\varepsilon(c_i)=(v_{i+1},v_i)\qquad\text{for every }i\in\nset{n+1},
+\]
+with $i+1$ taken modulo $n+1$. For $g\in\N$, \emph{every cycle of $\varepsilon$ has at least $g$
+arcs} if $g\le n+1$ for every cycle $(c,v)$ of $\varepsilon$ with $n+1$ arcs. A cycle of $\aug N$
+is a cycle of $\augends$.
+
+\emph{Graph networks.} A \emph{graph network} $N$ consists of a finite set $V$ with decidable
+equality, a simple graph $G$ on $V$, a finite set $S$ of sessions with decidable equality, and maps
+$\src,\snk\colon S\to V$, the \emph{source} and the \emph{sink}. Its \emph{demand graph}
+$\dmd N$ is the simple graph on $V$ in which $u$ and $w$ are adjacent if $u\ne w$ and
+$(\src(i),\snk(i))\in\{(u,w),(w,u)\}$ for some session $i$. For a simple graph $H$, a \emph{cycle} of
+$H$ of length $L$ is a sequence of vertices $c_0,\dots,c_L$ with $L\ge3$, $c_L=c_0$,
+$c_0,\dots,c_{L-1}$ distinct and $c_i$ adjacent to $c_{i+1}$ for $i<L$; $\egirth(H)$ is the least
+length of a cycle of $H$, in $\N\cup\{\infty\}$, and $\infty$ if $H$ has no cycle;
+$G\cup H$ is the simple graph whose edges are those of $G$ and those of $H$. For $g\in\N$, $N$ has
+\emph{augmented girth at least $g$} if
+\begin{enumerate}[label=(\alph*)]
+\item $\src(i)\ne\snk(i)$ and $\src(i)$ is not adjacent to $\snk(i)$ in $G$, for every session $i$,
+\item $i=j$ for all sessions $i,j$ with $\{\src(i),\snk(i)\}=\{\src(j),\snk(j)\}$, and
+\item $g\le\egirth(G\cup\dmd N)$.
+\end{enumerate}
+\end{definition}
+% Lean: Network, Network.IsSimple, Network.underlyingGraph, Network.IsLeaf, Network.HasLeafTerminals, Network.augmentedEnds, IsCycle (B0073/Statements/Main.lean), GraphNetwork, GraphNetwork.demandGraph, GraphNetwork.AugmentedGirthAtLeast (B0079/Schedule/Basic.lean)
+
+Edges are undirected: the order of $\Ends(e)$ is a reference orientation, and an edge can be used in
+both directions (\cref{def:code}). Loops, that is edges $e$ with $\tail e=\head e$, and distinct
+edges with the same ends are allowed. A loop at $v$ counts as one edge in the definition of a leaf. The underlying graph
+discards loops and identifies parallel edges, while the augmented multigraph keeps both: a cycle of
+$\aug N$ with one arc is an edge or a session whose two ends coincide, and a cycle with two arcs consists of two distinct arcs joining the
+same two distinct vertices. A graph network has neither loops nor parallel edges, and conditions (a)
+and (b) of augmented girth do not depend on $g$: they exclude a session whose terminals coincide or
+are adjacent in $G$, and two sessions with the same set of terminals.
+
+\subsection{Linear codes}
+
+\needspace{0.6\textheight}
+\begin{definition}[Linear code, load, rate, scheduled code]\label{def:code}
+Let $N$ be a network, $F$ a field and $J$ a set with decidable equality. A \emph{transmission} is a
+triple $t=(\edge t,\fwd t,\vect t)$ of an edge $\edge t\in E$, a direction
+$\fwd t\in\{\tru,\fls\}$ and a \emph{coding vector} $\vect t\in F^J$. Its \emph{sender} and
+\emph{receiver} are
+\[
+\snd t=\begin{cases}\tail(\edge t)&\text{if }\fwd t=\tru,\\ \head(\edge t)&\text{if }\fwd t=\fls,\end{cases}
+\qquad
+\rcv t=\begin{cases}\head(\edge t)&\text{if }\fwd t=\tru,\\ \tail(\edge t)&\text{if }\fwd t=\fls.\end{cases}
+\]
+For a map $o\colon J\to S$, called the \emph{owner} map, a list $l$ of transmissions and a vertex
+$v$, the \emph{knowledge} of $v$ after $l$ is the subspace
+\[
+\Kn olv=\spn_F\bigl(\{\unit j : j\in J,\ \src(o(j))=v\}\cup\{\vect t : t\in l,\ \rcv t=v\}\bigr)
+\subseteq F^J.
+\]
+A list $C$ of transmissions is a \emph{linear code} for $o$ if
+\begin{enumerate}[label=(\alph*)]
+\item for all lists $l_1,l_2$ of transmissions and every transmission $t$ with
+$C=l_1\,\langle t\rangle\,l_2$, $\vect t\in\Kn o{l_1}{\snd t}$, and
+\item $\unit j\in\Kn oC{\snk(o(j))}$ for every $j\in J$.
+\end{enumerate}
+For a list $C$ of transmissions and an edge $e$, the \emph{load} $\load_C(e)$ is the number of
+entries $t$ of $C$, counted with multiplicity, with $\edge t=e$.
+
+\emph{Rate.} For $k,n\in\N$, the network $N$ \emph{achieves the rate $(k,n)$ over $F$} if there is
+a linear code $C$ for the owner map $S\times\nset k\to S$, $(i,a)\mapsto i$, with $J=S\times\nset k$,
+such that $\load_C(e)\le\cp(e)\,n$ for every edge $e$. The \emph{linear coding capacity} of $N$ over
+$F$ is
+\[
+\lcc FN=\sup\Bigl\{\frac kn : k,n\in\N,\ n>0,\ N\text{ achieves the rate }(k,n)\text{ over }F\Bigr\}\in\Ri.
+\]
+
+\emph{Scheduled codes.} Let $N$ be a graph network with graph $G$ and $h\in\N$. For a set $I$, maps
+$\rho\colon I\to V$, $\tau\colon I\to\N$ and $\kappa\colon I\to F^{S\times\nset h}$, a vertex $v$
+and $n\in\N$ let
+\[
+\Kt vn=\spn_F\bigl(\{\unit{(i,a)} : (i,a)\in S\times\nset h,\ \src(i)=v\}\cup\{\kappa(t) : t\in I,\ \rho(t)=v,\ \tau(t)<n\}\bigr),
+\]
+where $\rho$, $\tau$ and $\kappa$ are understood from the context. For $b\in\N$, a \emph{scheduled
+code} of $N$ over $F$ with \emph{total usage at most $b$ per edge} and $h$ messages per session, briefly an element of
+$\SC FNbh$, consists of a finite set $I$ and maps $\sigma,\rho\colon I\to V$ (sender and receiver),
+$\tau\colon I\to\N$ (time) and $\kappa\colon I\to F^{S\times\nset h}$ (coefficients) such that
+\begin{enumerate}[label=(\alph*)]
+\item $\sigma(t)$ and $\rho(t)$ are adjacent in $G$ for every $t\in I$,
+\item $\kappa(t)\in\Kt{\sigma(t)}{\tau(t)}$ for every $t\in I$,
+\item for every session $i$ and every $a\in\nset h$ there is $n\in\N$ with
+$\unit{(i,a)}\in\Kt{\snk(i)}n$, and
+\item for all $u,w\in V$ at most $b$ elements $t\in I$ satisfy $\{\sigma(t),\rho(t)\}=\{u,w\}$.
+\end{enumerate}
+\end{definition}
+% Lean: Network.Transmission, Network.sender, Network.receiver, Network.knowledge, Network.IsLinearCode, Network.load, Network.AchievesRate, Network.linearCodingCapacity (B0073/Statements/Main.lean), knowledge, ScheduledCode (B0079/Schedule/Basic.lean)
+
+The index $j\in J$ stands for one message symbol, a coordinate of $F^J$, of the session $o(j)$; the
+unit vector $\unit j$ is known at the source of that session. Condition (a) of a linear code is
+causality: every transmitted vector is a linear combination of the unit vectors of the messages held
+at its sender and of the vectors received there earlier in the list. Condition (b) is decoding. The
+load counts the transmissions on $e$ in both directions together, so a code of rate $(k,n)$ delivers
+$k$ symbols of every session while each edge carries at most $\cp(e)\,n$ symbols over the whole
+code. When we say that the value $1$ of $\lcc FN$ is \emph{attained}, we mean that $N$ achieves a
+rate $(n,n)$ over $F$ for some $n>0$. In a scheduled code every transmission has a time, and the
+usage bounds the number of all transmissions between two vertices, whatever their times.
+
+If $S$ is empty, then $N$ achieves every rate $(k,n)$ over every field $F$, and $\lcc FN=\infty$.
+Every network achieves the rate $(0,n)$ over every field, for every $n\in\N$.
+% Lean: cor_capacity_no_sessions (P0017/Girth.lean), cor_capacity_eq_top_of_isEmpty (P0017Primes/Corollaries.lean), cor_achievesRate_of_isEmpty, cor_achievesRate_zero (P0017/Corollaries.lean)
+
+\subsection{Multicommodity flows}
+
+\begin{definition}[Fractional multicommodity flow]\label{def:flow}
+Let $N$ be a network. For $f\colon E\times\{\tru,\fls\}\to\R$ and $v\in V$ let
+\[
+\netout(f,v)=\sum_{e\in E}\bigl(f(e,\tru)-f(e,\fls)\bigr)\bigl(\ind{\tail e=v}-\ind{\head e=v}\bigr).
+\]
+For $r\in\R$, a \emph{multicommodity flow of rate $r$} is a family $(f_i)_{i\in S}$ of maps
+$f_i\colon E\times\{\tru,\fls\}\to\R$ such that $f_i(e,b)\ge0$ for all $i,e,b$,
+$\sum_{i\in S}\bigl(f_i(e,\tru)+f_i(e,\fls)\bigr)\le\cp(e)$ for every edge $e$, and
+\[
+\netout(f_i,v)=r\,\ind{v=\src(i)}-r\,\ind{v=\snk(i)}\qquad\text{for all }i\in S\text{ and }v\in V.
+\]
+The \emph{fractional multicommodity flow rate} of $N$ is
+\[
+\flow(N)=\sup\{r : r\in\R,\ r\ge0,\ \text{there is a multicommodity flow of rate }r\}\in\Ri.
+\]
+\end{definition}
+% Lean: Network.netOutflow, Network.IsMulticommodityFlow, Network.fractionalFlowRate (B0073/Statements/Main.lean)
+
+Here $f_i(e,\tru)$ is the flow of session $i$ on $e$ from $\tail e$ to $\head e$ and $f_i(e,\fls)$
+the flow in the opposite direction; both directions share the capacity of $e$.
+
+\subsection{The network of Braverman and He}
+
+The network $\NBH$ is defined from a list of $91$ triples of natural numbers and three lists of
+natural numbers.
+
+\begin{definition}[The network $\NBH$]\label{def:bh}
+For $x,y\in\N$ let
+\begin{align*}
+\addn(x,y)&=\bigl((x+y)\bmod3\bigr)+3\bigl((\fl{x/3}+\fl{y/3})\bmod3\bigr),\\
+\muln(x,y)&=\bigl((xy+2\fl{x/3}\fl{y/3})\bmod3\bigr)+3\bigl((x\fl{y/3}+y\fl{x/3})\bmod3\bigr),
+\end{align*}
+and for triples $x=(x_1,x_2,x_3)$, $y=(y_1,y_2,y_3)$ of natural numbers let
+$\dotn(x,y)=\addn\bigl(\addn(\muln(x_1,y_1),\muln(x_2,y_2)),\muln(x_3,y_3)\bigr)$.
+Let $\pts$ be the list of $91$ triples consisting of $(0,0,1)$, followed by $(0,1,a)$ for
+$a=0,1,\dots,8$, followed by $(1,a,b)$ for $a=0,1,\dots,8$ and, for each $a$, $b=0,1,\dots,8$; its
+entries are $\pts_0,\dots,\pts_{90}$. Let $\incs$ be the list of the pairs $(i,91+j)$ with
+$i,j\in\nset{91}$ and $\dotn(\pts_i,\pts_j)=0$, ordered by $i$ and, for equal $i$, by $j$; its
+entries are $\incs_0,\incs_1,\dots$, and for an index $q$ beyond its end we set $\incs_q=(0,0)$.
+Let $\dels$, $\nses$ and $\topo$ be the following lists of natural numbers.
+
+{\small
+\noindent The list $\dels$: 7, 8, 9, 30, 31, 38, 39, 56, 57, 60, 68, 75, 79, 84, 88, 94, 102, 103,
+117, 122, 127, 128, 141, 151, 154, 155, 157, 163, 164, 166, 167, 168, 176, 179, 183, 187, 203, 207,
+208, 212, 215, 221, 224, 225, 231, 234, 236, 237, 238, 242, 243, 251, 253, 266, 282, 290, 300, 309,
+318, 321, 324, 325, 330, 333, 338, 341, 349, 380, 386, 387, 389, 396, 398, 400, 401, 406, 407, 409,
+411, 412, 418, 425, 426, 428, 439, 444, 454, 458, 464, 465, 468, 470, 476, 480, 481, 492, 502, 503,
+504, 513, 517, 521, 522, 527, 539, 541, 544, 548, 552, 557, 559, 569, 579, 583, 585, 588, 592, 593,
+598, 602, 603, 606, 607, 612, 619, 620, 632, 634, 643, 646, 670, 672, 673, 674, 682, 685, 688, 694,
+695, 701, 702, 703, 709, 716, 718, 737, 746, 754, 757, 759, 773, 790, 821, 835, 837, 838, 839, 841,
+842, 843, 846, 850, 853, 856, 857, 861, 862, 882, 884, 885, 887, 900, 901, 904, 907.
+
+\noindent The list $\nses$: 102, 103, 163, 164, 341, 349, 386, 406, 470, 476, 513, 517, 603, 606,
+674, 716, 861, 862.
+
+\noindent The list $\topo$: 93, 23, 16, 143, 107, 54, 88, 38, 157, 40, 171, 124, 123, 118, 90, 32,
+15, 146, 114, 179, 181, 39, 128, 0, 119, 83, 21, 6, 132, 160, 17, 79, 22, 42, 41, 174, 5, 167, 26,
+96, 8, 61, 168, 101, 75, 43, 102, 127, 99, 12, 30, 57, 147, 92, 138, 159, 113, 31, 172, 7, 116, 78,
+28, 126, 19, 120, 89, 117, 9, 14, 122, 56, 72, 115, 153, 47, 65, 103, 74, 137, 97, 10, 110, 154,
+135, 95, 4, 125, 86, 139, 34, 162, 80, 87, 129, 27, 134, 140, 36, 13, 148, 149, 82, 37, 176, 91, 73,
+1, 51, 141, 105, 109, 35, 44, 130, 66, 11, 98, 121, 25, 76, 169, 49, 53, 150, 2, 104, 29, 158, 69,
+180, 81, 52, 106, 112, 131, 164, 63, 71, 170, 155, 24, 64, 156, 62, 48, 46, 145, 163, 45, 77, 175,
+33, 142, 18, 178, 166, 144, 152, 55, 67, 70, 177, 85, 111, 20, 136, 84, 100, 58, 151, 68, 50, 133,
+165, 94, 60, 173, 3, 59, 161, 108.\par}
+
+\noindent For $x\in\N$ let $\idx(x)$ be the position of the first entry of $\topo$ equal to $x$,
+counted from $0$, and the length of $\topo$ if there is none. For $i\in\N$ let
+$\vtx(i)=i\bmod182\in\nset{182}$. For $q\in\N$ with $\incs_q=(x,y)$ let
+\[
+\Endp(q)=\begin{cases}(\vtx(x),\vtx(y))&\text{if }\idx(x)<\idx(y),\\(\vtx(y),\vtx(x))&\text{otherwise.}\end{cases}
+\]
+The network $\NBH$ has the vertex set $V=\nset{182}$, the edge set
+$E=\{q\in\nset{910} : q\notin\dels\}$, the session set
+$S=\{q\in\nset{910} : q\in\dels,\ q\notin\nses\}$, the ends $\Ends(q)=\Endp(q)$, the capacities
+$\cp(q)=1$, and $\src(q)$ and $\snk(q)$ the first and the second entry of $\Endp(q)$.
+\end{definition}
+% Lean: BravermanHe.mul9, BravermanHe.add9, BravermanHe.dot9, BravermanHe.points, BravermanHe.incidences, BravermanHe.deleted, BravermanHe.nonSessions, BravermanHe.topologicalOrder, BravermanHe.vertex, BravermanHe.endpoints, BravermanHe.network (B0073/Statements/Main.lean)
+
+The operations $\addn$ and $\muln$ encode the addition and the multiplication of $\Fp9$. There
+is $\theta\in\Fp9$ with $\theta\theta=-1$; fix one such $\theta$ and let
+$\gamma(x)=(x\bmod3)\cdot1+\fl{x/3}\cdot\theta\in\Fp9$ for $x\in\N$. Then
+\[
+\gamma(\addn(x,y))=\gamma(x)+\gamma(y)\quad\text{and}\quad\gamma(\muln(x,y))=\gamma(x)\,\gamma(y)
+\qquad\text{for all }x,y\in\N.
+\]
+% Lean: BravermanHe.exists_sqrt_neg_one, BravermanHe.sqrtNegOne, BravermanHe.sqrtNegOne_mul_self, BravermanHe.galoisElement, BravermanHe.galoisElement_add9, BravermanHe.galoisElement_mul9 (B0073/BravermanHe/Field.lean)
+
+Thus the edge or session $q$ joins the two vertices of the pair $\incs_q$, in the order of their
+positions in $\topo$; the vertices $0,\dots,90$ correspond to the triples $\pts_0,\dots,\pts_{90}$,
+and the vertex $91+j$ corresponds to $\pts_j$ a second time.

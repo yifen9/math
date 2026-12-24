@@ -1,0 +1,639 @@
+This section constructs, for every prime $p$, the base network of the amplification of
+\cref{sec:join}: a simple network $D$ with unit capacities and fewer than $4\card{S(D)}$ edges,
+every cycle of whose augmented multigraph has at least $6$ arcs, and which carries a scalar linear
+code over $\GF p{14}$ that uses every edge at most once and always in the direction of its
+reference orientation (\cref{thm:base-network}). The network comes from a graph network on a
+bipartite incidence structure over a field $K$ with $s^2$ elements whose two sides are related by
+the map $x\mapsto x^s$ (\cref{def:frobenius-square,def:biaffine}); the code is built from
+interpolation in two variables (\cref{lem:interpolation}) and from a change of basis
+that is invertible because $s=0$ in $K$ (\cref{lem:cell-basis}), and \cref{prop:oriented} turns
+the resulting scheduled code into a linear code.
+
+\subsection{Frobenius squares}
+
+\begin{definition}[Frobenius square]\label{def:frobenius-square}
+Let $K$ be a finite field and $s\in\N$. The field $K$ is a \emph{Frobenius square for $s$} if
+$s\ge1$, $\card K=s\cdot s$, $s\cdot1=0$ in $K$, and $(x-y)^s=x^s-y^s$ for all $x,y\in K$.
+\end{definition}
+% Lean: IsFrobeniusSquare (B0079/Biaffine/Pairing.lean)
+
+\begin{lemma}\label{lem:frobenius-square}
+\begin{enumerate}[label=(\alph*)]
+\item Let $K$ be a Frobenius square for $s$. Then for all $x,y,z\in K$
+\[
+(x^s)^s=x,\qquad(-1)^s=-1,\qquad(x^sy-z)^s=xy^s-z^s,
+\]
+and the map $K\to K$, $x\mapsto x^s$, is injective.
+\item For every prime $p$, the field $\GF p{14}$, which has characteristic $p$, is a Frobenius
+square for $p^7$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsFrobeniusSquare.pow_pow, IsFrobeniusSquare.neg_one_pow, IsFrobeniusSquare.mul_sub_pow, IsFrobeniusSquare.pow_injective (B0079/Biaffine/Pairing.lean), isFrobeniusSquare_galoisField (B0079/Biaffine/Main.lean)
+
+\begin{proof}
+(a) $(x^s)^s=x^{\card K}=x$ in a finite field, which also gives injectivity; the other two
+identities are the additivity $(x-y)^s=x^s-y^s$ at $(0,1)$, with $0^s=0$ as $s\ge1$, and at $(x^sy,z)$.
+(b) $\card{\GF p{14}}=p^7\cdot p^7$, $p^7\cdot1=0$ in characteristic $p$, and $x\mapsto x^{p^7}$ is
+the $7$-fold iterate of the Frobenius map.
+\end{proof}
+
+\subsection{The biaffine graph network}
+
+From here to the end of the section, except in \cref{def:poly-le,lem:interpolation,lem:cell-basis},
+the field $K$ is a set of the universe of the vertex sets of networks (\cref{sec:defs}): its elements
+are coordinates of vertices.
+
+We write $\bar\tau$ for the element of $\{\tru,\fls\}$ other than $\tau$. For $s\in\N$ let
+\[
+A=\Bigl\lfloor\frac{s^2\tm2(s\tm1)}2\Bigr\rfloor .
+\]
+An index $i\in\nset{s^2}$ is \emph{low} if $i<A$, \emph{high} if $s^2\le i+A$, and \emph{middle}
+if $A\le i$ and $i+A<s^2$.
+
+\begin{definition}[The biaffine graph network]\label{def:biaffine}
+Let $K$ be a field, $s\ge2$ and $\ell\colon\nset{s^2}\to K$ a bijection. For
+$\tau\in\{\tru,\fls\}$ and $i\in\nset{s^2}$ let $\ell_\tru(i)=\ell(i)$ and $\ell_\fls(i)=\ell(i)^s$,
+and for $i,j\in\nset{s^2}$ let
+\[
+\iota(\tau,i,j)=\ell_\tau(i)\,\ell_{\bar\tau}(j).
+\]
+A pair $(i,j)\in\nset{s^2}^2$ is a \emph{demand cell} if $i+s^2+1\le A+j$ or $j+s^2+1\le A+i$, and
+a \emph{path pair} if $i$ is middle and $j$ is low or high. The vertex set $V$ consists of the
+\emph{base vertices} $\langle\tau,i,c\rangle$ with $\tau\in\{\tru,\fls\}$, $i\in\nset{s^2}$, $c\in
+K$, one vertex $\hub$, the \emph{hub}, and the \emph{path vertices} $\langle\tau,i,c,j;b\rangle$ with
+$\tau,b\in\{\tru,\fls\}$, $i,j\in\nset{s^2}$, $c\in K$. Let $R$ be the relation on $V$ in which
+\begin{enumerate}[label=(\roman*)]
+\item $\langle\tau,i,c\rangle\,R\,\langle\tau',j,c'\rangle$ if $\tau'=\bar\tau$, $c+c'=\iota(\tau,i,j)$
+and $(i,j)$ is not a demand cell;
+\item $\langle\tau,i,c\rangle\,R\,\langle\tau,i,c,j;\fls\rangle$ and
+$\langle\tau,i,c,j;\fls\rangle\,R\,\langle\tau,i,c,j;\tru\rangle$ and
+$\langle\tau,i,c,j;\tru\rangle\,R\,\hub$ if $(i,j)$ is a path pair;
+\end{enumerate}
+and no other pairs are related. The graph $G$ on $V$ has $u$ and $w$ adjacent if $u\ne w$ and $u\,R\,w$
+or $w\,R\,u$. The session set is
+\[
+S=\{(\tau,e,l,c) : \tau\in\{\tru,\fls\},\ e\in\nset A,\ l\in\nset{A\tm1\tm e},\ c\in K\}
+\]
+and the session $\sigma=(\tau,e,l,c)$ has the source
+$\langle\tau,e,c\rangle$ and the sink $\langle\bar\tau,h,\iota(\tau,e,h)-c\rangle$ with
+$h=s^2-1-l$. The \emph{biaffine graph network} $B(K,s,\ell)$ is the graph network
+(\cref{def:network}) with vertex set $V$, graph $G$, session set $S$ and these sources and
+sinks.
+\end{definition}
+% Lean: BiaffineVertex, BiaffineVertex.equivSum, blockSize, incidenceLabel, incidenceSum, IsDemandCell, IsPathPair, biaffineRel, Session, lowIndex, highIndex, sessionSource, sessionTerminal, biaffineNetwork (B0079/Biaffine/Network.lean)
+
+A base vertex $\langle\tau,i,c\rangle$ lies on side $\tau$. The source and the sink of a session
+are base vertices on opposite sides whose coordinates add up to $\iota(\tau,e,h)$, but $(e,h)$ is a
+demand cell (\cref{lem:block-size}(e), (f)), so (i) does not relate them.
+
+\begin{lemma}\label{lem:block-size}
+Let $s\in\N$ and $A$ be as above.
+\begin{enumerate}[label=(\alph*)]
+\item If $s\ge1$, there is $r\le1$ with $2A+r+2(s-1)=s^2$ and $2A+r=(s-1)^2+1$.
+\item If $s\ge2$, then $2A+2(s-1)\le s^2$ and $A\ge1$.
+\item If $s\ge128$, then $s^2s^2+12A(s^2\tm2A)<5A(A\tm1)$.
+\end{enumerate}
+Let moreover $K$ be a field and $\ell\colon\nset{s^2}\to K$ a bijection.
+\begin{enumerate}[label=(\alph*),resume]
+\item $\iota(\bar\tau,j,i)=\iota(\tau,i,j)$ for all $\tau$, $i$, $j$.
+\item $(i,j)$ is a demand cell if and only if $(j,i)$ is one.
+\item If $s\ge2$, then $(e,s^2-1-l)$ is a demand cell for every session $(\tau,e,l,c)$.
+\end{enumerate}
+\end{lemma}
+% Lean: blockSize_spec, blockSize_lt, blockSize_card_lt, incidenceSum_comm, isDemandCell_comm, isDemandCell_session (B0079/Biaffine/Network.lean), one_le_blockSize (B0079/Biaffine/Protocol.lean)
+
+\begin{proof}
+(a) Take $r$ the remainder of $s^2-2(s-1)=(s-1)^2+1$ modulo $2$. (b) follows from (a), with
+$2A+r\ge2$ for $s\ge2$.
+
+(c) Write $s=D+1$ with $D\ge127$, so that $2A=D^2+1-r$ and $s^2-2A=2D+r$ by (a), and $A\ge1$ by (b). Multiplied by $4$,
+the claim reads $4(D+1)^4+24(2A)(2D+r)<5(2A)^2-10(2A)$, and the right side minus the left side is
+\[
+D^4-64D^3-24D^2-64D-9\quad\text{for }r=0,\qquad D^4-64D^3-58D^2-16D-4\quad\text{for }r=1.
+\]
+Both are positive for $D\ge127$, since $24D^2+64D+9$ and $58D^2+16D+4$ are at most $64(D^2+D+1)$ and $D^4-64D^3=D^3(D-64)\ge63D^3>64(D^2+D+1)$.
+
+(d) $\iota(\bar\tau,j,i)=\ell_{\bar\tau}(j)\ell_\tau(i)=\iota(\tau,i,j)$.
+
+(e) The definition is symmetric in $i$ and $j$.
+
+(f) For $h=s^2-1-l$ the inequality $e+s^2+1\le A+h$ reads $e+l+2\le A$, which holds because
+$l<A-1-e$.
+\end{proof}
+
+\begin{lemma}\label{lem:biaffine-count}
+Let $K$ be a finite field and $s\in\N$ with $\card K=s^2$. Then the set $S$ of \cref{def:biaffine},
+whose definition makes sense for every $s\in\N$, has $A(A\tm1)s^2$ elements. If moreover
+$s\ge128$ and $\ell\colon\nset{s^2}\to K$ is a bijection, the number of edges of the graph of
+$B(K,s,\ell)$ is less than $4\card S$.
+\end{lemma}
+% Lean: card_session, card_edgeSet_lt, CellParam, PathParam, middleIndex, outerIndex, paramEdge, outerIndex_of_lt, outerIndex_of_ge, exists_path_index, rel_mem_range, edgeSet_subset_range, card_edgeSet_le, sessionCell, sessionCell_injective (B0079/Biaffine/Count.lean)
+
+\begin{proof}
+The count of $S$ is $2s^2\sum_{e<A}(A\tm1\tm e)=A(A\tm1)s^2$, reversing the order of summation. For the edges, let $\mathcal C$ be the
+set of $(i,j,c)\in\nset{s^2}^2\times K$ with $(i,j)$ not a demand cell, sent to
+$\{\langle\fls,i,c\rangle,\langle\tru,j,\iota(\fls,i,j)-c\rangle\}$, and let
+$\mathcal P=\{\tru,\fls\}\times\nset{s^2-2A}\times K\times\nset{2A}\times\nset3$, sent to the edges of
+the paths of path pairs (the $s^2-2A$ middle and the $2A$ low or high indices enumerated in order,
+\cref{lem:block-size}(b)). Every edge of $G$ is an image, by \cref{lem:block-size}(d), (e) for the
+edges from side $\tru$ to side $\fls$, so $G$ has at most $\card{\mathcal C}+12s^2A(s^2-2A)$ edges.
+The map $(\fls,e,l,c)\mapsto(e,h,c)$, $(\tru,e,l,c)\mapsto(h,e,\iota(\tru,e,h)-c)$ with $h=s^2-1-l$ is
+an injection of $S$ into the demand-cell triples (\cref{lem:block-size}(e), (f); the first coordinate
+is low or high according to $\tau$), so $\card{\mathcal C}\le s^6-\card S$, and
+\cref{lem:block-size}(c) multiplied by $s^2$, $s^6+12s^2A(s^2-2A)<5\card S$, gives the bound $4\card S$.
+\end{proof}
+
+\subsection{Augmented girth six}
+
+\begin{proposition}\label{prop:biaffine-girth}
+Let $K$ be a Frobenius square for $s$, let $s\ge2$ and let $\ell\colon\nset{s^2}\to K$ be a
+bijection. Then $B(K,s,\ell)$ has augmented girth at least $6$ (\cref{def:network}).
+\end{proposition}
+% Lean: augmentedGirthAtLeast_six, full_egirth, no_four_cycle, fullRel, fullGraph, fullGraph_adj_base, fullGraph_adj_hub, fullGraph_adj_path_true, fullGraph_adj_path_false, sideOf, IsBase, incidenceLabel_injective, sideOf_adj, ne_of_sideOf, biaffineRel_le, vertexIndex, vertexCoord, isCycle_exists_adj_ne, mem_support_of_toSubgraph_adj, isCycle_mem_support_of_neighbours, isCycle_length_le_length, nodup_six (B0079/Biaffine/Girth.lean)
+
+\begin{proof}
+Let $G^{\mathrm f}$ be the graph on $V$ defined as $G$ except that in (i) of \cref{def:biaffine} the
+condition that $(i,j)$ is not a demand cell is dropped. By \cref{lem:block-size}(d), base
+vertices $\langle\tau,i,c\rangle$ and $\langle\tau',j,c'\rangle$ are adjacent in $G^{\mathrm f}$ if
+and only if $\tau'=\bar\tau$ and $c+c'=\iota(\tau,i,j)$; a path vertex has at most the two
+neighbours of (ii), and the maps $\ell_\tru$, $\ell_\fls$ are injective
+(\cref{lem:frobenius-square}(a)).
+
+No four cycle among base vertices. Let $x,z,y,y'$ be base vertices with $x\ne z$, $y\ne y'$, and $x$
+and $z$ both adjacent in $G^{\mathrm f}$ to $y$ and to $y'$. Write $x=\langle\tau,i,c\rangle$,
+$z=\langle\tau,i_2,c_2\rangle$ (it lies on the side of $x$), $y=\langle\bar\tau,j,d\rangle$,
+$y'=\langle\bar\tau,j',d'\rangle$. The four equations $c+d=\ell_\tau(i)\ell_{\bar\tau}(j)$,
+$c+d'=\ell_\tau(i)\ell_{\bar\tau}(j')$, $c_2+d=\ell_\tau(i_2)\ell_{\bar\tau}(j)$,
+$c_2+d'=\ell_\tau(i_2)\ell_{\bar\tau}(j')$, combined as second minus first plus third minus fourth,
+give
+\[
+\bigl(\ell_\tau(i)-\ell_\tau(i_2)\bigr)\bigl(\ell_{\bar\tau}(j)-\ell_{\bar\tau}(j')\bigr)=0.
+\]
+If the first factor vanishes then $i=i_2$, the first and third equations give $c=c_2$, and $x=z$; if
+the second vanishes then $j=j'$, $d=d'$ and $y=y'$. Both are excluded.
+
+Every cycle of $G^{\mathrm f}$ has at least $6$ distinct vertices. A vertex of a cycle with at most
+two neighbours has both on the cycle, so a cycle through a path vertex contains $\hub$, its two
+cycle neighbours $\langle a_k,i_k,c_k,j_k;\tru\rangle$, their neighbours
+$\langle a_k,i_k,c_k,j_k;\fls\rangle$ ($k=1,2$) and $\langle a_1,i_1,c_1\rangle$, six distinct vertices. On a cycle of base
+vertices through $u$ choose its cycle neighbours $y_1\ne y_2$, cycle neighbours $z_1\ne u$ of $y_1$
+and $z_2\ne u$ of $y_2$, and a cycle neighbour $w_1\ne y_1$ of $z_1$; then $z_1\ne z_2$ and
+$y_2\ne w_1$, since otherwise $u\ne z_1$ have two distinct common neighbours, and the other pairs
+among $u,y_1,y_2,z_1,z_2,w_1$ differ by the choices or by their sides.
+
+Conditions (a) and (b) of augmented girth in \cref{def:network}. The source and the sink of a
+session lie on opposite sides and are not adjacent in $G$ by \cref{lem:block-size}(e), (f). Two
+sessions with the same pair of endpoints are equal: equal sources and sinks determine
+$(\tau,e,l,c)$, and a source cannot be a sink, since $e<A<s^2-A\le s^2-1-l'$
+(\cref{lem:block-size}(b)). Finally $G$ and the demand graph are subgraphs of $G^{\mathrm f}$, so
+$6\le\egirth(G^{\mathrm f})\le\egirth(G\cup\dmd{B(K,s,\ell)})$.
+\end{proof}
+
+\subsection{Interpolation in one and two variables}
+
+\begin{definition}[Polynomial maps, interpolation]\label{def:poly-le}
+Let $K$ be a field and $E$ a vector space over $K$. For $d\in\N$, $\Pol Ed$ denotes the space of
+\cref{lem:polynomial-maps} with $F=K$ and $W=E$. Let
+$Z$ be a finite set and $v\colon Z\to K$ a map; write $x^{-1}$ for the inverse of $x\ne0$ in $K$ and
+$0^{-1}=0$. For $i\in Z$ the \emph{Lagrange polynomial} and the \emph{nodal polynomial} are
+\[
+L^{Z,v}_i(y)=\prod_{j\in Z,\,j\ne i}\bigl(v(i)-v(j)\bigr)^{-1}\bigl(y-v(j)\bigr),\qquad
+P^{Z,v}(y)=\prod_{j\in Z}\bigl(y-v(j)\bigr),
+\]
+and for $f\colon Z\to E$ the \emph{interpolant} is the map
+$\cn{interp}(Z,v,f)\colon K\to E$, $y\mapsto\sum_{i\in Z}L^{Z,v}_i(y)\,f(i)$. When $Z$ is a subset of
+a larger set $\Lambda$ and $v$, $f$ are defined on $\Lambda$, we use the same notation for the
+restrictions.
+\end{definition}
+% Lean: polyLE, interp (B0079/Biaffine/Interpolation.lean)
+
+\begin{lemma}\label{lem:interpolation}
+Let $K$ be a field and $E$, $E'$ vector spaces over $K$, and let $d,d',m\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For $k\le d$ and $e\in E$, the maps $y\mapsto y^ke$ and $y\mapsto e$ lie in $\Pol Ed$, and
+$\Pol Ed\subseteq\Pol E{d'}$ for $d\le d'$.
+\item Let $f\in\Pol Ed$. Then $y\mapsto y^if(y)$ lies in $\Pol E{i+d}$ for every $i\in\N$; if
+$g\in\Pol Km$, then $y\mapsto g(y)f(y)$ lies in $\Pol E{m+d}$; for a linear map
+$\varphi\colon E\to E'$, $y\mapsto\varphi(f(y))$ lies in $\Pol{E'}d$; a finite sum of elements of
+$\Pol Ed$ lies in $\Pol Ed$.
+\item If $P\in K[X]$ has degree at most $d$, then $y\mapsto P(y)$ lies in $\Pol Kd$. For
+$c,\zeta\in K$, $y\mapsto cy-\zeta$ lies in $\Pol K1$ and $y\mapsto(cy-\zeta)^m$ in $\Pol Km$.
+\item Let $\Lambda$ be a set. If $f\in\Pol{E'^{\Lambda}}d$, then $y\mapsto f(y)(\lambda)$ lies in
+$\Pol{E'}d$ for every $\lambda\in\Lambda$; if $\Lambda$ is finite and $y\mapsto f(y)(\lambda)$ lies
+in $\Pol{E'}d$ for every $\lambda$, then $f\in\Pol{E'^{\Lambda}}d$.
+\item Let $Z$ be a finite set, $v\colon Z\to K$ and $f,f'\colon Z\to E$, $a\in K$. Then
+$\cn{interp}(Z,v,f+f')=\cn{interp}(Z,v,f)+\cn{interp}(Z,v,f')$,
+$\cn{interp}(Z,v,af)=a\,\cn{interp}(Z,v,f)$, and if $f$ takes its values in a subspace
+$U\subseteq E$, so does $\cn{interp}(Z,v,f)$. If $v$ is injective, then
+$\cn{interp}(Z,v,f)\in\Pol E{\card Z\tm1}$, $\cn{interp}(Z,v,f)(v(i))=f(i)$ for $i\in Z$, and
+$\cn{interp}(Z,v,(g(v(i)))_{i\in Z})=g$ for every $g\in\Pol Ed$ with $d<\card Z$.
+\item Let $Z$ be a finite set and $v\colon Z\to K$. Then $P^{Z,v}\in\Pol K{\card Z}$. If $v$ is
+injective, then $L^{Z,v}_a\in\Pol K{\card Z\tm1}$ for $a\in Z$, and
+$\sum_{a\in Z}L^{Z,v}_a(v(b))f(a)=f(b)$ for $b\in Z$ and $f\colon Z\to E$.
+\item (Blending.) Let $\Lambda$ be a set, $v\colon\Lambda\to K$ injective, $T\in\N$, and
+$X,Y,X',Y'\subseteq\Lambda$ finite with $\card X+\card{X'}\le T+1$, $\card Y+\card{Y'}\le T+1$,
+$\card{X'}\ge1$, $\card{Y'}\ge1$, $X\cap X'=\emptyset$ and $Y\cap Y'=\emptyset$. Let
+$f_a\in\Pol ET$ for $a\in X$ and $g_b\in\Pol ET$ for $b\in Y$ (and $f_a,g_b\colon K\to E$
+arbitrary for other $a,b\in\Lambda$) with $f_a(v(b))=g_b(v(a))$ for all $a\in X$, $b\in Y$. Then
+there is $F\colon K\times K\to E$ with $F(v(a),y)=f_a(y)$ for $a\in X$, $F(x,v(b))=g_b(x)$ for $b\in
+Y$, $F(v(a),v(b))=0$ for $a\in X'$, $b\in Y'$, and $y\mapsto F(x,y)$, $x\mapsto F(x,y)$ in
+$\Pol ET$ for all $x$, $y$.
+\end{enumerate}
+\end{lemma}
+% Lean: monomial_mem_polyLE, const_mem_polyLE, polyLE_mono, sum_mem_polyLE, pow_smul_mem_polyLE, smul_mem_polyLE, mul_mem_polyLE, eval_mem_polyLE, affine_mem_polyLE, affine_pow_mem_polyLE, map_mem_polyLE, apply_mem_polyLE, pi_mem_polyLE, interp_mem_polyLE, interp_node, interp_congr, interp_add, interp_smul, interp_eq, interp_mem_submodule (B0079/Biaffine/Interpolation.lean), basis_eval_mem_polyLE, nodal_eval_mem_polyLE, sum_basis_smul, exists_extension (B0079/Biaffine/Extension.lean)
+
+\begin{proof}
+(a) to (f) follow from \cref{lem:polynomial-maps}(a) to (c), with the set $S=v(Z)$ of nodes $v(i)$,
+$i\in Z$, where $v$ is injective; the first three claims of (e) hold for every $v$,
+because $\cn{interp}(Z,v,f)(y)$ is a linear combination of the values $f(i)$ with coefficients that do
+not depend on $f$; for (d) with infinite $\Lambda$ the first claim is the linear-map claim of (b).
+
+(g) Write $u_a=L^{X,v}_a$, $w_b=L^{Y,v}_b$, $u'_a=L^{X',v}_a$, $w'_b=L^{Y',v}_b$, $P_X=P^{X,v}$,
+$P_Y=P^{Y,v}$. Let
+\[
+F_0(x,y)=\sum_{a\in X}u_a(x)f_a(y)+\sum_{b\in Y}w_b(y)g_b(x)-\sum_{a\in X}\sum_{b\in
+Y}u_a(x)w_b(y)f_a(v(b))
+\]
+and
+\[
+F(x,y)=F_0(x,y)+P_X(x)P_Y(y)\sum_{a\in X'}\sum_{b\in Y'}u'_a(x)w'_b(y)\bigl(P_X(v(a))P_Y(v(b))\bigr)^{-1}\bigl(-F_0(v(a),v(b))\bigr).
+\]
+We have $P_X(v(a))=0$ for $a\in X$, and $P_X(v(a))\ne0$ for $a\in X'$ because $X\cap X'=\emptyset$
+and $v$ is injective; likewise for $P_Y$. For $a\in X$, (f) gives
+$\sum_{a'\in X}u_{a'}(v(a))f_{a'}(y)=f_a(y)$ and, using the compatibility,
+$\sum_{a'\in X}\sum_{b\in Y}u_{a'}(v(a))w_b(y)f_{a'}(v(b))=\sum_{b\in Y}w_b(y)g_b(v(a))$, so
+$F_0(v(a),y)=f_a(y)$; and $F(v(a),y)=F_0(v(a),y)$ since $P_X(v(a))=0$. Symmetrically
+$F(x,v(b))=F_0(x,v(b))=g_b(x)$ for $b\in Y$. For $a\in X'$ and $b\in Y'$, (f) reduces the double sum
+at $(v(a),v(b))$ to $(P_X(v(a))P_Y(v(b)))^{-1}(-F_0(v(a),v(b)))$, and multiplying by
+$P_X(v(a))P_Y(v(b))\ne0$ gives $F(v(a),v(b))=F_0(v(a),v(b))-F_0(v(a),v(b))=0$. Degrees in $y$ for fixed
+$x$: the terms $u_a(x)f_a$ lie in $\Pol ET$; $w_b$ lies in $\Pol K{\card Y\tm1}\subseteq\Pol KT$ by (f),
+because $\card Y\le T+1$; so $y\mapsto F_0(x,y)$ lies in $\Pol ET$ by (b). The correction is $P_Y$,
+which lies in $\Pol K{\card Y}$, times a sum of multiples of $w'_b\in\Pol K{\card{Y'}\tm1}$, hence lies in
+$\Pol E{\card Y+(\card{Y'}-1)}\subseteq\Pol ET$ since $\card{Y'}\ge1$. The degree in $x$ is bounded in the
+same way with $X$, $X'$.
+\end{proof}
+
+\subsection{Cell coordinates}
+
+For $a\in\N$ let $\delta(a)=1$ if $a=0$ and $\delta(a)=0$ otherwise.
+
+\begin{lemma}\label{lem:cell-basis}
+Let $K$ be a finite field, $s\in\N$ and $\gamma\in K$, and define matrices $V_\gamma$ with rows
+indexed by $K$ and columns by $\nset s\times\nset s$, and $W_\gamma$ with rows indexed by
+$\nset s\times\nset s$ and columns by $K$, by
+\[
+V_\gamma\bigl(\zeta,(\alpha,\beta)\bigr)=\zeta^{s\alpha}(\gamma-\zeta)^\beta,\qquad
+W_\gamma\bigl((\alpha,\beta),\zeta\bigr)=\delta(\alpha)\delta(\beta)-\zeta^{s(s-1-\alpha)}(\gamma-\zeta)^{s-1-\beta}.
+\]
+For a vector space $E$ over $K$ let $\cn{cellValues}_\gamma(C)(\zeta)=\sum_{(\alpha,\beta)}V_\gamma(\zeta,(\alpha,\beta))C(\alpha,\beta)$
+for $C\colon\nset s\times\nset s\to E$, and
+$\cn{cellCoords}_\gamma(e)(\alpha,\beta)=\sum_{\zeta\in K}W_\gamma((\alpha,\beta),\zeta)e(\zeta)$
+for $e\colon K\to E$.
+\begin{enumerate}[label=(\alph*)]
+\item For every field $K$, all $x,y\in K$ and $s\in\N$,
+$\bigl(\sum_{a<s}x^ay^{s-1-a}\bigr)(x-y)=x^s-y^s$; if $s\ge1$, then
+$\sum_{a<s}f(a)\delta(a)=f(0)$ for every $f\colon\N\to K$.
+\item If $K$ is a Frobenius square for $s$, then $V_\gamma W_\gamma=1$ and $W_\gamma V_\gamma=1$;
+consequently $\cn{cellValues}_\gamma\circ\cn{cellCoords}_\gamma$ and
+$\cn{cellCoords}_\gamma\circ\cn{cellValues}_\gamma$ are identities, and $\cn{cellValues}_\gamma$ is
+injective.
+\item For every field $K$, all $c,\zeta\in K$, $s\in\N$ and $\alpha,\beta\in\nset s$, the map
+$y\mapsto W_{cy}((\alpha,\beta),\zeta)$ lies in $\Pol K{s\tm1}$.
+\end{enumerate}
+\end{lemma}
+% Lean: delta0, pairV, pairW, geom_fin, sum_mul_delta0, pairV_mul_pairW, pairW_mul_pairV, cellValues, cellCoords, cellValues_cellCoords, cellCoords_cellValues, cellValues_injective, pairW_mem_polyLE (B0079/Biaffine/Pairing.lean)
+
+\begin{proof}
+(a) The first identity is the geometric sum identity; in the second only $a=0$ contributes.
+
+(b) The entry $(\zeta,\zeta')$ of $V_\gamma W_\gamma$ is
+\[
+\sum_{\alpha,\beta}\zeta^{s\alpha}(\gamma-\zeta)^\beta\delta(\alpha)\delta(\beta)-\sum_{\alpha,\beta}\zeta^{s\alpha}(\gamma-\zeta)^\beta\zeta'^{s(s-1-\alpha)}(\gamma-\zeta')^{s-1-\beta}
+=1-G_1G_2
+\]
+by (a) (as $s\ge1$), with $G_1=\sum_{\alpha<s}(\zeta^s)^\alpha(\zeta'^s)^{s-1-\alpha}$ and
+$G_2=\sum_{\beta<s}(\gamma-\zeta)^\beta(\gamma-\zeta')^{s-1-\beta}$. If $\zeta=\zeta'$, every term
+of $G_1$ equals $(\zeta^s)^{s-1}$, so $G_1=s\cdot(\zeta^s)^{s-1}=0$ because $s\cdot1=0$ in $K$, and
+the entry is $1$. Let $\zeta\ne\zeta'$. By (a) and \cref{lem:frobenius-square}(a),
+$G_1(\zeta-\zeta')^s=G_1(\zeta^s-\zeta'^s)=(\zeta^s)^s-(\zeta'^s)^s=\zeta-\zeta'$. By (a),
+$G_2\bigl((\gamma-\zeta)-(\gamma-\zeta')\bigr)=(\gamma-\zeta)^s-(\gamma-\zeta')^s=\bigl(-(\zeta-\zeta')\bigr)^s=-(\zeta-\zeta')^s$
+using $(-1)^s=-1$, that is $G_2(\zeta-\zeta')=(\zeta-\zeta')^s$. Multiplying,
+$G_1G_2\,(\zeta-\zeta')^s(\zeta-\zeta')=(\zeta-\zeta')(\zeta-\zeta')^s$, and cancelling the nonzero
+factor gives $G_1G_2=1$, so the entry is $0$. Thus $V_\gamma W_\gamma=1$. Both matrices are square of
+size $\card K=s^2$, so $W_\gamma V_\gamma=1$ as well. The two compositions are multiplication by
+$V_\gamma W_\gamma$ and $W_\gamma V_\gamma$, and injectivity follows from the second.
+
+(c) $W_{cy}((\alpha,\beta),\zeta)=\delta(\alpha)\delta(\beta)-\zeta^{s(s-1-\alpha)}(cy-\zeta)^{s-1-\beta}$
+is a constant minus a multiple of $(cy-\zeta)^{s-1-\beta}\in\Pol K{s-1-\beta}\subseteq\Pol K{s\tm1}$
+(\cref{lem:interpolation}(a), (c)).
+\end{proof}
+
+\subsection{The protocol}
+
+In the rest of this section $K$ is a field, $s\ge2$, $\ell\colon\nset{s^2}\to K$ is a bijection (so
+$K$ is finite), $S$ is the session set of $B(K,s,\ell)$, and $\Msg=K^{S\times\nset1}$ is the space of
+messages; $\unit{(\sigma,0)}\in\Msg$ is the message of the session $\sigma$. We write
+$T=(s-1)+(A-1)$.
+
+\begin{definition}[The protocol]\label{def:protocol}
+For $m,n\in\N$ let $[m,m+n)=\{b\in\nset{s^2} : m\le b<m+n\}$. For
+$C\colon\nset s\times\nset s\to\Msg$ and $w,z\in K$ let
+\[
+\cn{edgeValue}(C,w,z)=\sum_{(\alpha,\beta)\in\nset s\times\nset s}w^{s\alpha}z^\beta\,C(\alpha,\beta).
+\]
+\begin{enumerate}[label=(\alph*)]
+\item For $\lambda\in\N$, a map $Z$ from $\nset{s^2}$ to finite subsets of $\nset{s^2}$ and a map
+$\vartheta\colon\{\tru,\fls\}\times\nset{s^2}\times K\times\nset{s^2}\to\Msg$, the maps
+$\cn{relay}(\tau,a,c)\colon K\to\Msg$ are defined by recursion on $a$:
+\[
+\cn{relay}(\tau,a,c)=\cn{interp}\bigl(Z(a),\ell,f\bigr),\qquad
+f(b)=\begin{cases}\cn{relay}\bigl(\bar\tau,b,\iota(\tau,a,b)-c\bigr)\bigl(\ell(a)\bigr)&\text{if }\lambda\le b<a,\\
+\vartheta(\tau,a,c,b)&\text{otherwise.}\end{cases}
+\]
+\item Low vertices: $Z_{\mathrm{low}}(a)=[0,a+1)\cup[s^2+1+a\tm A,\,s^2+1+a\tm A+(A\tm1\tm a))$;
+$\vartheta_{\mathrm{low}}(\tau,a,c,b)=\unit{(\sigma,0)}$ with $\sigma=(\tau,a,s^2-1-b,c)$ if $a<A$ and
+$(a,b)$ is a demand cell, and $0$ otherwise; $\cn{relayLow}$ is $\cn{relay}$ with $\lambda=0$,
+$Z=Z_{\mathrm{low}}$ and $\vartheta=\vartheta_{\mathrm{low}}$.
+\item Low rows and columns: for $a,b\in\nset{s^2}$ and $x,y\in K$,
+\begin{gather*}
+\cn{row}(a,y)=\cn{cellCoords}_{\ell(a)^sy}\bigl(w\mapsto\cn{relayLow}(\fls,a,w)(y)\bigr),\\
+\cn{column}(b,x)(\alpha,\beta)=\cn{cellCoords}_{\ell(b)^sx}\bigl(\zeta\mapsto\cn{relayLow}(\tru,b,\zeta^s)(x)\bigr)(\beta,\alpha).
+\end{gather*}
+\item Let $Z_{\mathrm L}=[0,A)$, $Z_{\mathrm S}=[A,A+s-1)$ and $Z_{\mathrm C}=[0,A+s-1)$. A map
+$F\colon K\times K\to\Msg^{\nset s\times\nset s}$ is a \emph{cell extension} if $F(\ell(a),y)=\cn{row}(a,y)$
+for $a<A$ and all $y$, $F(x,\ell(b))=\cn{column}(b,x)$ for $b<A$ and all $x$, $F(\ell(a),\ell(b))=0$ for
+$a,b\in Z_{\mathrm S}$, and $y\mapsto F(x,y)$ and $x\mapsto F(x,y)$ lie in $\Pol{\Msg^{\nset s\times\nset s}}T$ for all $x$, $y$.
+\item For $F\colon K\times K\to\Msg^{\nset s\times\nset s}$ the \emph{line values} are
+\begin{gather*}
+\cn{line}(F,\fls,a,c)(y)=\cn{edgeValue}\bigl(F(\ell(a),y),c,\ell(a)^sy-c\bigr),\\
+\cn{line}(F,\tru,a,c)(x)=\cn{edgeValue}\bigl(F(x,\ell(a)),x^s\ell(a)-c,c\bigr).
+\end{gather*}
+\item Hub data: for $i,j,a,b\in\nset{s^2}$,
+\begin{align*}
+\cn{hubCol}(i,b)&=\cn{cellCoords}_{\iota(\fls,i,b)}\bigl(w\mapsto\cn{relayLow}(\tru,b,\iota(\fls,i,b)-w)(\ell(i))\bigr),\\
+\cn{hubRow}(a,j)&=\cn{cellCoords}_{\iota(\fls,a,j)}\bigl(w\mapsto\cn{relayLow}(\fls,a,\iota(\tru,j,a)-(\iota(\fls,a,j)-w))(\ell(j))\bigr),\\
+\cn{sqCol}(j)&=\cn{interp}\bigl(Z_{\mathrm C},\ell,\ a\mapsto\ind{a<A}\,\cn{hubRow}(a,j)\bigr),\\
+\cn{cRow}(i)&=\cn{interp}\bigl(Z_{\mathrm C},\ell,\ b\mapsto\cn{hubCol}(i,b)\text{ if }b<A,\ \cn{sqCol}(b)(\ell(i))\text{ otherwise}\bigr),\\
+\cn{cCol}(j)&=\cn{interp}\bigl(Z_{\mathrm C},\ell,\ a\mapsto\cn{hubRow}(a,j)\text{ if }a<A,\ \cn{cRow}(a)(\ell(j))\text{ otherwise}\bigr),
+\end{align*}
+and the \emph{central values} are
+$\cn{central}(\fls,i,c,j)=\cn{edgeValue}(\cn{cRow}(i)(\ell(j)),c,\iota(\fls,i,j)-c)$ and
+$\cn{central}(\tru,i,c,j)=\cn{edgeValue}(\cn{cCol}(i)(\ell(j)),\iota(\fls,j,i)-c,c)$.
+\item High vertices: $Z_{\mathrm{high}}(a)=[A+a\tm s^2,\,A+a\tm s^2+(s^2-A))$;
+$\vartheta_{\mathrm{high}}(\tau,a,c,b)=\cn{relayLow}(\bar\tau,b,\iota(\tau,a,b)-c)(\ell(a))$ if $b<A$ and
+$\cn{central}(\bar\tau,b,\iota(\tau,a,b)-c,a)$ otherwise; $\cn{relayHigh}$ is $\cn{relay}$ with
+$\lambda=s^2-A$, $Z=Z_{\mathrm{high}}$ and $\vartheta=\vartheta_{\mathrm{high}}$.
+\end{enumerate}
+\end{definition}
+% Lean: Message, CellVector, segment, edgeValue, relay, nodesLow, lowSession, baseLow, relayLow, cellLowRow, cellLowColumn, segLow, segSquare, segCentral, IsCellExtension, lineValueLeft, lineValueRight, lineValue, hubColumn, hubRow, squareColumn, centralRow, centralColumn, central, nodesHigh, baseHigh, relayHigh (B0079/Biaffine/Protocol.lean)
+
+The function $\cn{relay}(\tau,a,c)$ is what the base vertex $\langle\tau,a,c\rangle$ computes: the
+polynomial of degree less than $\card{Z(a)}$ that takes, at the labels $\ell(b)$ of its neighbours
+with $b\in Z(a)$ and $\lambda\le b<a$, the values received from them, and the prescribed base data
+$\vartheta$ at the remaining nodes of $Z(a)$. The message on the edge between $\langle\fls,i,c\rangle$ and $\langle\tru,j,d\rangle$
+will be $\cn{edgeValue}(F(\ell(i),\ell(j)),c,d)$ for a cell extension $F$, and $\cn{line}(F,\tau,a,c)$
+lists these messages along the neighbours of $\langle\tau,a,c\rangle$.
+
+\begin{proposition}\label{prop:protocol}
+Let $K$, $s\ge2$ and $\ell$ be as above, $\tau\in\{\tru,\fls\}$ and $c\in K$.
+\begin{enumerate}[label=(\alph*)]
+\item For $a<A$: $\cn{relayLow}(\tau,a,c)\in\Pol{\Msg}{A\tm1}$ and
+$\cn{relayLow}(\tau,a,c)(\ell(a))=0$; for $a,b<A$,
+\[
+\cn{relayLow}(\tau,a,c)(\ell(b))=\cn{relayLow}\bigl(\bar\tau,b,\iota(\tau,a,b)-c\bigr)(\ell(a)).
+\]
+For $a,b<A$, $y\mapsto\cn{row}(a,y)$ and $x\mapsto\cn{column}(b,x)$ lie in $\Pol{\Msg^{\nset s\times\nset s}}T$.
+\item For every $F$ and all $a,b\in\nset{s^2}$,
+$\cn{line}(F,\bar\tau,b,\iota(\tau,a,b)-c)(\ell(a))=\cn{line}(F,\tau,a,c)(\ell(b))$.
+\end{enumerate}
+Suppose from now on that $K$ is a Frobenius square for $s$.
+\begin{enumerate}[label=(\alph*),resume]
+\item For $b\in\nset{s^2}$ and $x,z\in K$,
+$\cn{edgeValue}(\cn{column}(b,x),x^s\ell(b)-z,z)=\cn{relayLow}(\tru,b,z)(x)$, and
+$\cn{row}(a,\ell(b))=\cn{column}(b,\ell(a))$ for $a,b<A$.
+\item There is a cell extension.
+\item Let $F$ be a cell extension. Then $\cn{relayLow}(\tau,a,c)=\cn{line}(F,\tau,a,c)$ for $a<A$;
+$\cn{line}(F,\tau,a,c)\in\Pol{\Msg}{(s-1)+T}$ for every $a$; $\cn{hubCol}(i,b)=F(\ell(i),\ell(b))$
+for $b<A$ and every $i$; $\cn{hubRow}(a,j)=F(\ell(a),\ell(j))$ for $a<A$ and every $j$;
+$\cn{sqCol}(j)=F(\cdot,\ell(j))$ for $j\in Z_{\mathrm S}$; $\cn{cRow}(i)=F(\ell(i),\cdot)$ and
+$\cn{cCol}(j)=F(\cdot,\ell(j))$ for all $i$, $j$; $\cn{central}(\tau,i,c,j)=\cn{line}(F,\tau,i,c)(\ell(j))$
+for all $i$, $j$; and $\cn{relayHigh}(\tau,a,c)=\cn{line}(F,\tau,a,c)$ for every $a$ with
+$s^2-A\le a$.
+\item For every session $\sigma=(\tau,e,l,c)$, with $h=s^2-1-l$,
+\[
+\cn{relayHigh}\bigl(\bar\tau,h,\iota(\tau,e,h)-c\bigr)\bigl(\ell(e)\bigr)=\unit{(\sigma,0)}.
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: relayLow_mem_polyLE, relayLow_self, relayLow_symm, cellLowRow_mem_polyLE, cellLowColumn_mem_polyLE, lineValue_symm, cellValues_cellLowColumn, cellLow_consistent, exists_cellExtension, relayLow_eq_lineValue, lineValue_mem_polyLE, hubColumn_eq, hubRow_eq, squareColumn_eq, centralRow_eq, centralColumn_eq, central_eq, relayHigh_eq_lineValue, relayHigh_eq_lineValue_aux, relayHigh_terminal, mem_segment, card_segment_le, card_segment, relay_eq, relay_node, relay_node_base, relay_mem_polyLE, mem_nodesLow, card_nodesLow, not_isDemandCell_self, edgeValue_left, edgeValue_right, incidenceSum_false, incidenceSum_true, card_segCentral, mem_segCentral, degree_lt_card_segCentral (B0079/Biaffine/Protocol.lean)
+
+\begin{proof}
+General facts. By \cref{lem:interpolation}(e), since $\ell$ is injective, $\cn{relay}(\tau,a,c)\in\Pol\Msg{\card{Z(a)}\tm1}$,
+and for $b\in Z(a)$ its value at $\ell(b)$ is the value $f(b)$ of \cref{def:protocol}(a). Directly
+from the definitions, $\cn{edgeValue}(C,w,\gamma-w)=\cn{cellValues}_\gamma(C)(w)$,
+$\iota(\fls,i,j)=\ell(i)^s\ell(j)$ and $\iota(\tru,i,j)=\ell(i)\ell(j)^s$. For $a<A$, $b\in
+Z_{\mathrm{low}}(a)$ if and only if $b\le a$ or $(a,b)$ is a demand cell, $\card{Z_{\mathrm{low}}(a)}\le A$,
+and $(a,a)$ is not a demand cell.
+
+(a) The degree bound and $\cn{relayLow}(\tau,a,c)(\ell(a))=\vartheta_{\mathrm{low}}(\tau,a,c,a)=0$ are
+the general facts. The symmetry is the general fact at $a$ if $b<a$, holds with both sides $0$ if $b=a$, and is the general fact at $b$ if $a<b$, with
+$\iota(\bar\tau,b,a)-(\iota(\tau,a,b)-c)=c$ (\cref{lem:block-size}(d)). Each coordinate of
+$\cn{row}(a,y)$ is a sum over $w$ of products of $y\mapsto W_{\ell(a)^sy}((\alpha,\beta),w)\in\Pol
+K{s\tm1}$ (\cref{lem:cell-basis}(c)) and $\cn{relayLow}(\fls,a,w)\in\Pol\Msg{A\tm1}$, so
+\cref{lem:interpolation}(b), (d) give the degree $T$; likewise for $\cn{column}(b,x)$.
+
+(b) Substitute $\iota(\fls,a,b)=\ell(a)^s\ell(b)$, respectively $\iota(\tru,a,b)=\ell(a)\ell(b)^s$, in
+the definition of $\cn{line}$.
+
+(c) First, for every $C$ and $x,y,z$,
+\[
+\cn{edgeValue}(C,x^sy-z,z)=\cn{cellValues}_{xy^s}(C^{\mathsf T})(z^s),\qquad C^{\mathsf T}(\alpha,\beta)=C(\beta,\alpha):
+\]
+after exchanging $\alpha$ and $\beta$ the coefficient of $C(\beta,\alpha)$ on the left is
+$(x^sy-z)^{s\beta}z^\alpha=\bigl((x^sy-z)^s\bigr)^\beta z^\alpha=(xy^s-z^s)^\beta\bigl((z^s)^s\bigr)^\alpha$,
+which by \cref{lem:frobenius-square}(a) is $V_{xy^s}(z^s,(\alpha,\beta))$. With $y=\ell(b)$,
+$\cn{column}(b,x)^{\mathsf T}=\cn{cellCoords}_{x\ell(b)^s}(\zeta\mapsto\cn{relayLow}(\tru,b,\zeta^s)(x))$,
+so by \cref{lem:cell-basis}(b) the left side of the first claim is
+$\cn{relayLow}(\tru,b,(z^s)^s)(x)=\cn{relayLow}(\tru,b,z)(x)$. For the second claim let
+$\gamma=\ell(a)^s\ell(b)=\iota(\fls,a,b)$; as $\cn{cellValues}_\gamma$ is injective it suffices to
+compare $\cn{cellValues}_\gamma$ of both sides at every $w$. On the left,
+$\cn{cellValues}_\gamma(\cn{row}(a,\ell(b)))(w)=\cn{relayLow}(\fls,a,w)(\ell(b))$ by
+\cref{lem:cell-basis}(b). On the right,
+$\cn{cellValues}_\gamma(\cn{column}(b,\ell(a)))(w)=\cn{edgeValue}(\cn{column}(b,\ell(a)),w,\gamma-w)$, and
+$w=\ell(a)^s\ell(b)-(\gamma-w)$, so by the first claim this is
+$\cn{relayLow}(\tru,b,\gamma-w)(\ell(a))$. The two agree by (a).
+
+(d) Apply \cref{lem:interpolation}(g) with $\Lambda=\nset{s^2}$, $v=\ell$, $X=Y=Z_{\mathrm L}$,
+$X'=Y'=Z_{\mathrm S}$, $f_a=\cn{row}(a,\cdot)$, $g_b=\cn{column}(b,\cdot)$ and $T=(s-1)+(A-1)$. By
+\cref{lem:block-size}(b), $\card{Z_{\mathrm L}}=A\ge1$ and $\card{Z_{\mathrm S}}=s-1\ge1$, so
+$\card{Z_{\mathrm L}}+\card{Z_{\mathrm S}}=T+1$; the two sets are disjoint; the degree conditions are (a)
+and the compatibility is (c). The resulting $F$ is a cell extension.
+
+(e) First claim: for $\tau=\fls$,
+$\cn{line}(F,\fls,a,c)(y)=\cn{edgeValue}(\cn{row}(a,y),c,\ell(a)^sy-c)=\cn{cellValues}_{\ell(a)^sy}(\cn{row}(a,y))(c)=\cn{relayLow}(\fls,a,c)(y)$
+by \cref{lem:cell-basis}(b); for $\tau=\tru$,
+$\cn{line}(F,\tru,a,c)(y)=\cn{edgeValue}(\cn{column}(a,y),y^s\ell(a)-c,c)=\cn{relayLow}(\tru,a,c)(y)$ by
+(c).
+
+Degree: $\cn{line}(F,\fls,a,c)(y)$ is a sum of the coordinates of $F(\ell(a),y)$, which lie in
+$\Pol\Msg T$, times $c^{s\alpha}(\ell(a)^sy-c)^\beta\in\Pol K{s-1}$; for $\tau=\tru$ the coefficient
+$(x^s\ell(a)-c)^{s\alpha}c^\beta=(x\ell(a)^s-c^s)^\alpha c^\beta$ (\cref{lem:frobenius-square}(a))
+lies in $\Pol K{s-1}$ as a function of $x$. Apply \cref{lem:interpolation}(b), (d).
+
+Hub columns and rows. For $b<A$ and $\gamma=\iota(\fls,i,b)$, the first claim gives
+$\cn{relayLow}(\tru,b,\gamma-w)(\ell(i))=\cn{line}(F,\tru,b,\gamma-w)(\ell(i))=\cn{cellValues}_\gamma(F(\ell(i),\ell(b)))(w)$,
+so $\cn{hubCol}(i,b)=\cn{cellCoords}_\gamma\cn{cellValues}_\gamma F(\ell(i),\ell(b))=F(\ell(i),\ell(b))$
+by \cref{lem:cell-basis}(b). For $\cn{hubRow}(a,j)$ the same argument applies to
+$w\mapsto\cn{relayLow}(\fls,a,w)(\ell(j))=\cn{line}(F,\fls,a,w)(\ell(j))$, using
+$\iota(\tru,j,a)=\iota(\fls,a,j)$ (\cref{lem:block-size}(d)).
+
+Central values. By \cref{lem:block-size}(b), $\card{Z_{\mathrm C}}=A+s-1>T$. For $j\in Z_{\mathrm S}$, the
+map $x\mapsto F(x,\ell(j))$ lies in $\Pol{\Msg^{\nset s\times\nset s}}T$, so by \cref{lem:interpolation}(e) it equals its
+interpolant on $Z_{\mathrm C}$; at $a\in Z_{\mathrm C}$ with $a<A$ its value is
+$F(\ell(a),\ell(j))=\cn{hubRow}(a,j)$, and at $a\in Z_{\mathrm C}$ with $a\ge A$ we have $a\in
+Z_{\mathrm S}$ and $F(\ell(a),\ell(j))=0$. These are the values defining $\cn{sqCol}(j)$, so
+$\cn{sqCol}(j)=F(\cdot,\ell(j))$. In the same way $y\mapsto F(\ell(i),y)$ is the interpolant on
+$Z_{\mathrm C}$ of the values $\cn{hubCol}(i,b)$ ($b<A$) and $\cn{sqCol}(b)(\ell(i))=F(\ell(i),\ell(b))$
+($b\in Z_{\mathrm S}$), which gives $\cn{cRow}(i)$; and $x\mapsto F(x,\ell(j))$ is the interpolant of the
+values $\cn{hubRow}(a,j)$ ($a<A$) and $\cn{cRow}(a)(\ell(j))=F(\ell(a),\ell(j))$, which gives
+$\cn{cCol}(j)$. Then
+$\cn{central}(\fls,i,c,j)=\cn{edgeValue}(F(\ell(i),\ell(j)),c,\ell(i)^s\ell(j)-c)=\cn{line}(F,\fls,i,c)(\ell(j))$
+and
+$\cn{central}(\tru,i,c,j)=\cn{edgeValue}(F(\ell(j),\ell(i)),\ell(j)^s\ell(i)-c,c)=\cn{line}(F,\tru,i,c)(\ell(j))$.
+
+High vertices, by strong induction on $a$ with $s^2-A\le a$. The set $Z_{\mathrm{high}}(a)=[a-(s^2-A),a)$
+has $s^2-A$ elements, and $(s-1)+T<s^2-A$ because $2A+2(s-1)\le s^2$ and $A\ge1$. Since
+$\cn{line}(F,\tau,a,c)\in\Pol\Msg{(s-1)+T}$, it equals the interpolant on $Z_{\mathrm{high}}(a)$ of its
+values $\cn{line}(F,\tau,a,c)(\ell(b))$, and it suffices to show that these are the values that
+define $\cn{relayHigh}(\tau,a,c)$. Let $b\in Z_{\mathrm{high}}(a)$ and $c'=\iota(\tau,a,b)-c$. If
+$s^2-A\le b$, then $b<a$, and by the induction hypothesis and (b),
+$\cn{relayHigh}(\bar\tau,b,c')(\ell(a))=\cn{line}(F,\bar\tau,b,c')(\ell(a))=\cn{line}(F,\tau,a,c)(\ell(b))$.
+If $b<A$, then by the first claim and (b) $\cn{relayLow}(\bar\tau,b,c')(\ell(a))=\cn{line}(F,\tau,a,c)(\ell(b))$.
+Otherwise, by the central values and (b),
+$\cn{central}(\bar\tau,b,c',a)=\cn{line}(F,\bar\tau,b,c')(\ell(a))=\cn{line}(F,\tau,a,c)(\ell(b))$.
+
+(f) Let $F$ be a cell extension (d). Since $l<A$, $h\ge s^2-A$, so by (e), (b) and (e) again
+\begin{align*}
+\cn{relayHigh}(\bar\tau,h,\iota(\tau,e,h)-c)(\ell(e))&=\cn{line}(F,\bar\tau,h,\iota(\tau,e,h)-c)(\ell(e))\\
+&=\cn{line}(F,\tau,e,c)(\ell(h))=\cn{relayLow}(\tau,e,c)(\ell(h)).
+\end{align*}
+The pair $(e,h)$ is a demand cell (\cref{lem:block-size}(f)), so $h\in Z_{\mathrm{low}}(e)$, and $h<e$
+fails, so the value is $\vartheta_{\mathrm{low}}(\tau,e,c,h)=\unit{(\sigma',0)}$ with
+$\sigma'=(\tau,e,s^2-1-h,c)=(\tau,e,l,c)=\sigma$.
+\end{proof}
+
+\subsection{The scheduled code}
+
+\begin{definition}[The biaffine schedule]\label{def:biaffine-code}
+Let $K$, $s\ge2$ and $\ell$ be as above. For $a,b\in\nset{s^2}$ say that $a$ \emph{sends to} $b$ if
+$a<b$, $(a,b)$ is not a demand cell, and $a$ is low or $b$ is high. The index set is
+\[
+I=\{(\tau,a,c,b) : a\text{ sends to }b\}\ \sqcup\ \{(\tau,i,c,j,k) : (i,j)\text{ a path pair},\ k\in\nset3\},
+\]
+with $\tau\in\{\tru,\fls\}$, $c\in K$. Let $q_0,q_1,q_2,q_3$ be
+$\langle\tau,i,c\rangle$, $\langle\tau,i,c,j;\fls\rangle$, $\langle\tau,i,c,j;\tru\rangle$, $\hub$.
+The sender, receiver, time and coefficient of an index are:
+\begin{enumerate}[label=(\roman*)]
+\item for $(\tau,a,c,b)$: sender $\langle\tau,a,c\rangle$, receiver
+$\langle\bar\tau,b,\iota(\tau,a,b)-c\rangle$; time $a$ if $a$ is low, $A+6$ if $a$ is middle, $A+7+a$
+if $a$ is high; coefficient $\cn{relayLow}(\tau,a,c)(\ell(b))$, $\cn{central}(\tau,a,c,b)$ or
+$\cn{relayHigh}(\tau,a,c)(\ell(b))$ in the three cases;
+\item for $(\tau,i,c,j,k)$ with $j<A$: sender $q_k$, receiver $q_{k+1}$, time $A+k$, coefficient
+$\cn{relayLow}(\bar\tau,j,\iota(\tau,i,j)-c)(\ell(i))$;
+\item for $(\tau,i,c,j,k)$ with $j\ge A$: sender $q_{3-k}$, receiver $q_{2-k}$, time $A+3+k$,
+coefficient $\cn{central}(\tau,i,c,j)$.
+\end{enumerate}
+\end{definition}
+% Lean: Sends, Transmission, pathVertex, senderOf, receiverOf, timeOf, coeffOf, know, IsMiddle, hubSpan (B0079/Biaffine/Code.lean)
+
+So the low base vertices send in the order of their indices, every middle vertex passes the values
+from its low neighbours along its paths to the hub at times $A$, $A+1$, $A+2$, the hub returns central
+values along the paths towards high indices at times $A+3$, $A+4$, $A+5$, the middle vertices forward
+them at time $A+6$, and the high vertices send in the order of their indices from time $A+7$ on.
+
+\begin{proposition}\label{prop:biaffine-code}
+Let $K$ be a Frobenius square for $s$, let $s\ge2$ and let $\ell\colon\nset{s^2}\to K$ be a
+bijection. The data of \cref{def:biaffine-code} form a scheduled code in $\SC K{B(K,s,\ell)}11$.
+\end{proposition}
+% Lean: biaffineCode, adj_of, causal_of, decodes_of, edge_injective, coeffOf_mem, receiverOf_gamma, not_isDemandCell_of_low, relayLow_mem_know, isMiddle_of_mem_segSquare, hub_mem, hubColumn_mem, hubRow_mem, squareColumn_mem, centralRow_mem, centralColumn_mem, central_mem, relayHigh_mem_know (B0079/Biaffine/Code.lean)
+
+\begin{proof}
+Write $\Kt vn$ for the knowledge of a scheduled code (\cref{def:code}) for these data. Two facts are used
+throughout: the coefficient of an index whose receiver is $v$ and whose time is less than $n$ lies in
+$\Kt vn$; and if $b$ sends to $a$, the receiver of $(\bar\tau,b,\iota(\tau,a,b)-c,a)$ is
+$\langle\tau,a,c\rangle$, since $\iota(\bar\tau,b,a)-(\iota(\tau,a,b)-c)=c$ (\cref{lem:block-size}(d)).
+Also, if $a<A$ and $b+A<s^2$ then $(a,b)$ is not a demand cell.
+
+Adjacency of sender and receiver is (i) and (ii) of \cref{def:biaffine}.
+
+Low senders. For $a<A$ and every $y$,
+$\cn{relayLow}(\tau,a,c)(y)\in\Kt{\langle\tau,a,c\rangle}a$. Indeed, by
+\cref{lem:interpolation}(e) it suffices that the values defining $\cn{relayLow}(\tau,a,c)$ lie there.
+For $b<a$ the value $\cn{relayLow}(\bar\tau,b,\iota(\tau,a,b)-c)(\ell(a))$ is the coefficient of the
+index $(\bar\tau,b,\iota(\tau,a,b)-c,a)$, which exists because $b$ sends to $a$ ($b$ is low and
+$a+A<s^2$), has receiver $\langle\tau,a,c\rangle$ and time $b<a$. The other values are $0$ or
+$\unit{(\sigma,0)}$ with $\sigma=(\tau,a,s^2-1-b,c)$, whose source is $\langle\tau,a,c\rangle$.
+
+The hub. For $i$ middle and $j<A$,
+$\cn{relayLow}(\bar\tau,j,\iota(\tau,i,j)-c)(\ell(i))\in\Kt\hub{A+3}$, as the coefficient of
+$(\tau,i,c,j,2)$, which has receiver $\hub$ and time $A+2$. Let $\mathcal H$ be the set of maps
+$\nset s\times\nset s\to\Msg$ with all values in $\Kt\hub{A+3}$. For $i$ middle and $b<A$, the
+values of $\cn{hubCol}(i,b)$ are combinations of such elements with $\tau=\fls$, and for $a<A$ and
+$j$ middle those of $\cn{hubRow}(a,j)$ are combinations of such elements with $\tau=\tru$; so both
+lie in $\mathcal H$. Every index in $Z_{\mathrm S}$ is middle, by \cref{lem:block-size}(b). By \cref{lem:interpolation}(e), $\cn{sqCol}(j)(x)\in\mathcal H$ for $j\in
+Z_{\mathrm S}$, then $\cn{cRow}(i)(y)\in\mathcal H$ for $i$ middle, then $\cn{cCol}(j)(x)\in\mathcal H$
+for $j$ middle, and finally $\cn{central}(\tau,i,c,j)\in\Kt\hub{A+3}$ for $i$ middle, as a
+combination of values of $\cn{cRow}(i)(\ell(j))$ or $\cn{cCol}(i)(\ell(j))$.
+
+High senders. For $a$ high and every $y$,
+$\cn{relayHigh}(\tau,a,c)(y)\in\Kt{\langle\tau,a,c\rangle}{A+7+a}$. Again it suffices to consider
+the values at $b\in Z_{\mathrm{high}}(a)$, so $a-(s^2-A)\le b<a$; write $c'=\iota(\tau,a,b)-c$. Then
+$b$ sends to $a$: $(b,a)$ is not a demand cell because $b+s^2\ge a+A$ and $b<a$, and $a$ is high. The
+value is the coefficient of $(\bar\tau,b,c',a)$, whose receiver is $\langle\tau,a,c\rangle$: if $b$ is
+high this is $\cn{relayHigh}(\bar\tau,b,c')(\ell(a))$ at time $A+7+b<A+7+a$; if $b<A$ it is
+$\vartheta_{\mathrm{high}}(\tau,a,c,b)=\cn{relayLow}(\bar\tau,b,c')(\ell(a))$ at time $b$; if $b$ is middle
+it is $\cn{central}(\bar\tau,b,c',a)$ at time $A+6$.
+
+Causality. For $(\tau,a,c,b)$ with $a$ low or high this is the low or high case; if $a$ is middle,
+$b$ is high and $(a,b)$ is a path pair and $\cn{central}(\tau,a,c,b)$ is the coefficient of $(\tau,a,c,b,2)$, received
+at $\langle\tau,a,c\rangle$ at time $A+5$. A path index with $k\ge1$ carries the coefficient of the
+same path with $k-1$, received by its sender one step earlier; for $k=0$ the coefficient was received
+at $\langle\tau,i,c\rangle$ at time $j<A$ from $(\bar\tau,j,\iota(\tau,i,j)-c,i)$ ($j$ sends to $i$) if $j<A$, and is
+known at the hub at time $A+3$ by the hub case if $j\ge A$.
+
+Decoding. For $\sigma=(\tau,e,l,c)$ with $h=s^2-1-l$ (high, since $l<A$), \cref{prop:protocol}(f) and
+the high case give $\unit{(\sigma,0)}\in\Kt{\langle\bar\tau,h,\iota(\tau,e,h)-c\rangle}{A+7+h}$, and
+$\langle\bar\tau,h,\iota(\tau,e,h)-c\rangle$ is the sink of $\sigma$.
+
+Usage. The map from $I$ to unordered pairs $\{\text{sender},\text{receiver}\}$ is injective: for base
+indices the sender is the endpoint with the smaller index, since $a<b$, and the two endpoints determine
+$(\tau,a,c,b)$; the pair of a path index contains a path vertex and determines $(\tau,i,c,j)$, whether
+$j<A$, and $k$. So the usage is at most $1$.
+\end{proof}
+
+\begin{theorem}[The base network]\label{thm:base-network}
+For every prime $p$ there is a network $D$ that is simple, has $\cp(e)=1$ for every edge $e$ and
+$\card{E(D)}<4\card{S(D)}$, every cycle of whose augmented multigraph $\aug D$ has at least $6$
+arcs, and that carries a linear code $C$ over $\GF p{14}$ for the owner map $S(D)\times\nset1\to S(D)$,
+$(i,a)\mapsto i$, such that the edges $\edge t$ of the entries $t$ of $C$ are pairwise distinct and
+$\fwd t=\tru$ for every entry $t$ of $C$.
+\end{theorem}
+% Lean: exists_base_network (B0079/Biaffine/Base.lean)
+
+\begin{proof}
+Let $K=\GF p{14}$ and $s=p^7$. By \cref{lem:frobenius-square}(b), $K$ is a Frobenius square for $s$,
+and $s\ge2^7=128$. Choose a bijection $\ell\colon\nset{s^2}\to K$ (possible as $\card K=s^2$) and let
+$C_0\in\SC K{B(K,s,\ell)}11$ be the scheduled code of \cref{prop:biaffine-code}. Let $D$ be the
+network $\cn{oriented}(C_0)$ of \cref{def:oriented}: it is simple (\cref{prop:oriented}(c)), all its
+capacities are $1$, its sessions are those of $B(K,s,\ell)$, and since $B(K,s,\ell)$ has augmented girth
+at least $6$ (\cref{prop:biaffine-girth}), every cycle of $\aug D$ has at least $6$ arcs
+(\cref{prop:oriented}(e)). By \cref{prop:oriented}(g), $C=\cn{forwardCode}(C_0)$ is a linear code for
+the first projection with pairwise distinct edges and all transmissions forward. Finally, by
+\cref{prop:oriented}(h), $\card{E(D)}$ is the number of edges of the graph of
+$B(K,s,\ell)$, which is less than $4\card{S(D)}$ by \cref{lem:biaffine-count}, since $s\ge128$ and
+$\card K=s^2$.
+\end{proof}
+
+The theorem does not assert that $D$ has leaf terminals, and its code is over the single field
+$\GF p{14}$; leaves are supplied by the join of \cref{sec:join}, and the other fields of
+characteristic $p$ are reached by restriction of scalars in the proof of \cref{thm:amplification}.

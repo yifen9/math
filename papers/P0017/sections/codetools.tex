@@ -1,0 +1,174 @@
+This section collects three operations on linear codes that the later sections use. When $N$ has
+leaf terminals, all capacities are $1$ and there is a session, every rate $(k,n)$ that $N$ achieves
+satisfies $k\le n$, which gives the value $1$ of the linear coding capacity in
+\cref{sec:separation,sec:join}, and the fractional flow rate is at most $1$ (\cref{prop:leaf-cut}). Codes move between
+fields along ring homomorphisms and by restriction of scalars (\cref{prop:change-field}), which
+carries the code of \cref{sec:achievability} to every field of characteristic $p$, and contracting
+edges and identifying vertices maps codes to codes (\cref{prop:contraction}), which relates the
+networks $\Nk k$ to their cores in \cref{sec:construction}.
+
+Throughout, $N$ is a network with vertex, edge and session sets $V$, $E$, $S$, and every index set
+$J$ of coding vectors has decidable equality, as in \cref{def:code}. For a list $L$ and a map $h$
+from its entries to lists, $\bigl(h(x)\bigr)_{x\in L}$ denotes the concatenation of the lists $h(x)$
+in the order of the entries $x$ of $L$. For $k\in\N$, the owner map on $S\times\nset k$ is
+$(i,a)\mapsto i$, and knowledge in $F^{S\times\nset k}$ is taken for this owner map. In every network,
+if every entry of a list $l$ is an entry of a list $l'$, then $\Kn olv\subseteq\Kn o{l'}v$ for every
+owner map $o$ and every vertex $v$, since every generator of the first space is a generator of the second.
+% Lean: Network.knowledge_mono (B0073/Code/Scalars.lean)
+
+\subsection{Leaf cuts}
+
+\begin{proposition}[Leaf cut]\label{prop:leaf-cut}
+Let $\cp(e)=1$ for every edge $e$ of $N$, let $i\in S$ be a session and $K$ a field. In (a), (b),
+(c) and (e), assume that $N$ has leaf terminals.
+\begin{enumerate}[label=(\alph*)]
+\item If $N$ achieves the rate $(k,n)$ over $K$, then $k\le n$.
+\item $\lcc KN\le1$.
+\item If $n>0$ and $N$ achieves the rate $(n,n)$ over $K$, then $\lcc KN=1$.
+\item Assume, in place of leaf terminals, that $\src(j)\ne\snk(j')$ for all sessions $j,j'$ and that
+$\snk(i)$ is a leaf. If $N$ achieves the rate $(k,n)$ over $K$, then $k\le n$; and $\lcc KN\le1$.
+\item $\flow(N)\le1$.
+\end{enumerate}
+\end{proposition}
+% Lean: Network.le_of_achievesRate, Network.linearCodingCapacity_le_one, Network.linearCodingCapacity_eq_one (B0073/Code/LeafCut.lean), cor_leaf_cut_rate, cor_leaf_cut_capacity (P0017/Corollaries.lean), cor_flow_le_one (P0017/Separation.lean)
+
+\begin{proof}
+(d) Let $C$ be a linear code with $\load_C(e)\le n$ for every edge $e$, and let $e_0$ be the one
+edge at the leaf $\snk(i)$. As no session has source $\snk(i)$, every generator of
+$\Kn{}C{\snk(i)}$ is the coding vector of an entry of $C$ on $e_0$; these are at most
+$\load_C(e_0)\le n$ vectors, and by decoding their span contains the $k$ linearly independent
+vectors $\unit{(i,a)}$, so $k\le n$. Hence $k/n\le1$ for every achieved rate with $n>0$, and
+$\lcc KN\le1$. Leaf terminals give the hypotheses of (d), which proves (a) and (b), and (c) follows
+from (b) since $n/n=1$ is one of the values of the supremum.
+
+(e) Let $(f_j)_{j\in S}$ be a multicommodity flow of rate $r$ and $e_0$ the one edge at the leaf
+$\src(i)$. As $\src(i)\ne\snk(i)$, $r=\netout(f_i,\src(i))$ is $f_i(e_0,\tru)-f_i(e_0,\fls)$ times
+a factor in $\{-1,0,1\}$, so by nonnegativity and the capacity condition
+$r\le f_i(e_0,\tru)+f_i(e_0,\fls)\le\cp(e_0)=1$.
+\end{proof}
+
+\subsection{Changes of field}
+
+\begin{proposition}[Change of field]\label{prop:change-field}
+Let $F$, $F'$ be fields and $k,m,n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\sigma\colon F\to F'$ is a ring homomorphism and $N$ achieves the rate $(k,n)$ over $F$,
+then $N$ achieves the rate $(k,n)$ over $F'$.
+\item If $F$ is an $F'$-algebra with a basis $b=(b_0,\dots,b_{m-1})$ over $F'$ and $N$ achieves the
+rate $(k,n)$ over $F$, then $N$ achieves the rate $(km,nm)$ over $F'$.
+\item Let $p$ be a prime, $F$ a field that is a $\Z/p$-algebra with a basis of $m$ elements over
+$\Z/p$, and suppose that $N$ achieves the rate $(1,1)$ over $F$. Then $N$ achieves the rate $(m,m)$
+over every field $K$ of characteristic $p$.
+\end{enumerate}
+\end{proposition}
+% Lean: Network.achievesRate_map, Network.achievesRate_restrictScalars, Network.achievesRate_of_basis, exists_of_flatMap_eq_append_cons, Network.expand, Network.load_cons, Network.load_append, Network.load_flatMap_expand, Network.knowledge_expand, Network.achievesRate_of_expand, Network.repr_mul_apply, Network.restrictScalarsVector, Network.restrictScalarsVector_single (B0073/Code/Scalars.lean)
+
+\begin{proof}
+All three parts come from one construction, in which $m\in\N$ is arbitrary. Let $k'\in\N$ and let
+$\Phi_0,\dots,\Phi_{m-1}\colon F^{S\times\nset k}\to F'^{S\times\nset{k'}}$ be maps. For a transmission
+$t$ over $F$ let $\mathrm{ex}_\Phi(t)$ be the list of the transmissions
+$(\edge t,\fwd t,\Phi_\alpha(\vect t))$ for $\alpha=0,1,\dots,m-1$, and for a list $C$ let
+$C^\Phi=\bigl(\mathrm{ex}_\Phi(t)\bigr)_{t\in C}$. For every $\alpha\in\nset m$ assume
+\begin{enumerate}[label=(\roman*)]
+\item $\Phi_\alpha(x+y)=\Phi_\alpha(x)+\Phi_\alpha(y)$ and $\Phi_\alpha(0)=0$ for all
+$x,y\in F^{S\times\nset k}$;
+\item $\Phi_\alpha(cx)\in\spn_{F'}\{\Phi_\beta(x):\beta\in\nset m\}$ for all $c\in F$ and
+$x\in F^{S\times\nset k}$;
+\item $\Phi_\alpha(\unit{(i,a)})\in\spn_{F'}\{\unit{(i,a')}:a'\in\nset{k'}\}$ for all $i\in S$ and
+$a\in\nset k$;
+\end{enumerate}
+and assume moreover
+\begin{enumerate}[label=(\roman*),start=4]
+\item $\unit{(i,a')}\in\spn_{F'}\{\Phi_\beta(\unit{(i,a)}):(a,\beta)\in\nset k\times\nset m\}$ for
+all $i\in S$ and $a'\in\nset{k'}$.
+\end{enumerate}
+We show that if $N$ achieves the rate $(k,n)$ over $F$, then it achieves $(k',nm)$ over $F'$.
+
+Let $C$ be a linear code over $F$ for $S\times\nset k$ with $\load_C(e)\le\cp(e)\,n$. For every list
+$l$, vertex $v$ and $\alpha$, $\Phi_\alpha$ maps $\Kn{}lv$ into $\Kn{}{l^\Phi}v$: the set of $x$
+with $\Phi_\beta(x)\in\Kn{}{l^\Phi}v$ for all $\beta$ is an $F$-subspace by (i) and (ii), and it
+contains the source generators by (iii) and every received $\vect t$, since
+$(\edge t,\fwd t,\Phi_\alpha(\vect t))$ is an entry of $l^\Phi$ with the receiver of $t$. For
+causality, an induction on $C$ shows that the part of $C^\Phi$ before an entry of
+$\mathrm{ex}_\Phi(t)$, where $C=a_1\langle t\rangle a_2$, contains $a_1^\Phi$; that entry has the
+sender of $t$, so causality of $C$, the mapping property and monotonicity of knowledge give
+causality of $C^\Phi$. Decoding follows from the mapping property and (iv), and since
+$\mathrm{ex}_\Phi(t)$ consists of $m$ transmissions on $\edge t$ and load is additive under
+concatenation, $\load_{C^\Phi}(e)=m\load_C(e)\le\cp(e)\,nm$.
+
+(a) Take $m=1$, $k'=k$ and $\Phi_0(x)=\sigma\circ x$: (i) and (ii) hold since $\sigma$ is a ring
+homomorphism, with $\Phi_0(cx)=\sigma(c)\Phi_0(x)$, and (iii), (iv) since
+$\Phi_0(\unit{(i,a)})=\unit{(i,a)}$.
+
+(b) For $z\in F$ let $z_\alpha\in F'$ be its coordinate at $b_\alpha$, let
+$\varphi\colon\nset k\times\nset m\to\nset{km}$ be the bijection $(a,\beta)\mapsto\beta+ma$, and take
+$k'=km$ and $\Phi_\alpha=R_\alpha$, where
+\[
+R_\alpha(x)\bigl(i,\varphi(a,\beta)\bigr)=\bigl(x(i,a)\,b_\beta\bigr)_\alpha
+\qquad(x\in F^{S\times\nset k}).
+\]
+Condition (i) holds since multiplication by $b_\beta$ and the coordinates are additive. Expanding
+$y=\sum_\beta y_\beta b_\beta$ gives $(cy)_\alpha=\sum_\beta y_\beta\,(c\,b_\beta)_\alpha$, hence
+$R_\alpha(cx)=\sum_\beta(c\,b_\beta)_\alpha\,R_\beta(x)$, which is (ii); and $(b_\beta)_\alpha=1$ for
+$\beta=\alpha$ and $0$ otherwise gives $R_\alpha(\unit{(i,a)})=\unit{(i,\varphi(a,\alpha))}$, which
+is (iii) and, as $\varphi$ is onto, (iv).
+
+(c) By (b) with $F'=\Z/p$ and $k=n=1$, $N$ achieves the rate $(m,m)$ over $\Z/p$, and (a) along the
+ring homomorphism $\Z/p\to K$ gives it over $K$.
+\end{proof}
+
+\subsection{Contraction}
+
+\begin{proposition}[Contraction]\label{prop:contraction}
+Let $N$, $N'$ be networks, $F$ a field, $J$ a set, $\bot$ an element that is not an edge of $N'$,
+$\phi\colon E(N)\to E(N')\sqcup\{\bot\}$ and $\psi\colon V(N)\to V(N')$. For a transmission $t$ of
+$N$ with coding vector in $F^J$, let $\phi_*(t)$ be the one-entry list
+$\langle(e',\fwd t,\vect t)\rangle$ if $\phi(\edge t)=e'\in E(N')$ and the empty list if
+$\phi(\edge t)=\bot$, and for a list $C$ let $C^\phi=(\phi_*(t))_{t\in C}$. Let $o\colon J\to S(N)$
+and $o'\colon J\to S(N')$, where knowledge for $o'$ is computed in $N'$, and consider the conditions
+\begin{enumerate}[label=(H\arabic*)]
+\item $\Ends_{N'}(e')=(\psi(\tail e),\psi(\head e))$ whenever $\phi(e)=e'$;
+\item $\psi(\tail e)=\psi(\head e)$ whenever $\phi(e)=\bot$;
+\item $\src_{N'}(o'(j))=\psi(\src_N(o(j)))$ for every $j\in J$;
+\item $\snk_{N'}(o'(j))=\psi(\snk_N(o(j)))$ for every $j\in J$.
+\end{enumerate}
+\begin{enumerate}[label=(\alph*)]
+\item Assume (H1), (H2), (H3), and let $C$ be a list of transmissions of $N$ such that
+$\vect t\in\Kn o{l_1}{\snd t}$ whenever $C=l_1\langle t\rangle l_2$. Then for every $n\in\N$, all
+lists $l_1,l_2$ with $l_1$ of length $n$ and $C=l_1l_2$, and every $w\in V(N)$:
+$\Kn o{l_1}w\subseteq\Kn{o'}{l_1^\phi}{\psi(w)}$.
+\item Under (H1) to (H4), if $C$ is a linear code for $o$, then $C^\phi$ is a linear code for $o'$.
+\item If $\iota\colon E(N')\to E(N)$ satisfies $\phi(e)=e'\Leftrightarrow e=\iota(e')$ for all
+$e,e'$, then $\load_{C^\phi}(e')=\load_C(\iota(e'))$ for every list $C$ and every $e'\in E(N')$.
+\end{enumerate}
+\end{proposition}
+% Lean: Network.contractTransmission, Network.mem_contractTransmission, Network.receiver_contract, Network.sender_eq_receiver_contract, Network.knowledge_le_contract, Network.isLinearCode_contract, Network.load_contract (B0073/Code/Contraction.lean), exists_of_flatMap_eq_append_cons, Network.knowledge_mono, Network.load_cons, Network.load_append (B0073/Code/Scalars.lean)
+
+\begin{proof}
+If $t'$ is an entry of $\phi_*(t)$, then $\phi(\edge t)=\edge t'$, $\fwd t'=\fwd t$ and
+$\vect t'=\vect t$, and under (H1) the ends of $\edge t'$ are the images under $\psi$ of the ends of
+$\edge t$, so $\rcv t'=\psi(\rcv t)$ and $\snd t'=\psi(\snd t)$ by the definition of sender and
+receiver (\cref{def:code}). Under (H2), if $\phi(\edge t)=\bot$, then $\psi(\snd t)=\psi(\rcv t)$,
+since $\snd t$ and $\rcv t$ are the two ends of $\edge t$.
+
+(a) Strong induction on $n$. Let $C=l_1l_2$ with $l_1$ of length $n$. It suffices to show that every
+generator of $\Kn o{l_1}w$ lies in $\Kn{o'}{l_1^\phi}{\psi(w)}$. A generator $\unit j$ with
+$\src(o(j))=w$ is a generator on the right, since $\src(o'(j))=\psi(w)$ by (H3). Let $t$ be an entry
+of $l_1$ with $\rcv t=w$, and write $l_1=a\langle t\rangle b$. If $\phi(\edge t)=e'$, then
+$(e',\fwd t,\vect t)$ is an entry of $l_1^\phi$ with receiver $\psi(w)$, so $\vect t$ is a generator
+on the right. If $\phi(\edge t)=\bot$, then $C=a\,\langle t\rangle(b\,l_2)$, so
+$\vect t\in\Kn oa{\snd t}$ by the hypothesis on $C$. Since $a$ is shorter than $l_1$, the induction
+hypothesis gives $\Kn oa{\snd t}\subseteq\Kn{o'}{a^\phi}{\psi(\snd t)}$, and
+$\psi(\snd t)=\psi(\rcv t)=\psi(w)$. Every entry of $a^\phi$ is an entry of $l_1^\phi$, so
+$\vect t\in\Kn{o'}{l_1^\phi}{\psi(w)}$ by the monotonicity of knowledge.
+
+(b) Since $\phi_*(a)$ has at most one entry, an induction on $C$ shows that every entry $t'$ of
+$C^\phi$ comes from an entry $a$ with $C=a_1\langle a\rangle a_2$ and is preceded in $C^\phi$ by
+exactly $a_1^\phi$. As $\snd t'=\psi(\snd a)$ and $\vect t'=\vect a$, causality of $C$ and (a) give
+causality of $C^\phi$. For decoding, (a) with $l_1=C$ carries $\unit j\in\Kn oC{\snk(o(j))}$ into
+$\Kn{o'}{C^\phi}{\psi(\snk(o(j)))}=\Kn{o'}{C^\phi}{\snk(o'(j))}$ by (H4).
+
+(c) Load is additive under concatenation, so by induction on $C$ it suffices to take $C=\langle
+t\rangle$; then both sides equal $1$ if $\phi(\edge t)=e'$ and $0$ otherwise, the right side by the
+hypothesis on $\iota$.
+\end{proof}

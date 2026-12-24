@@ -1,0 +1,415 @@
+This section proves \cref{thm:finite-primes}. For one prime $p$, iterating the amplification step of
+\cref{sec:amplification} on the base network of \cref{thm:base-network} gives networks with an
+arbitrarily small flow bound that keep a scheduled code in characteristic $p$
+(\cref{thm:amplification}). For $n$ primes, one such network for each prime is glued into a
+single network, the join, along a gluing graph of large girth. If every part satisfies the flow bound
+with a constant $\rho$ and every cycle of the gluing graph has at least $g\ge2$ arcs, the join satisfies
+the flow bound with the constant $n\rho+2n/(g-1)$ (\cref{thm:join-flow}). When all parts are simple, a
+scheduled code with usage $m$ and $k\le m$ messages on one part gives one with the same parameters on
+the join (\cref{prop:join-code}), and the join has leaf terminals by construction
+(\cref{lem:join-simple}).
+
+\subsection{Amplification chains}
+
+For networks $N_0$ and $N_{\mathrm{in}}$ let $\Sigma=\Sigma_1(N_0)=(E(N_0)\sqcup S(N_0))\times\nset2$ be
+the set of segments of \cref{def:subdivision} for the length $1$. For a finite group $Q$ and a map
+$g\colon S(N_{\mathrm{in}})\times\Sigma\to Q$ we write $\mathcal N_g$ for the amplified network of
+\cref{def:amplified} with outer network $N_0$, length $1$, inner network $N_{\mathrm{in}}$, group $Q$
+and labels $g$; its capacities are all $1$ and its session set is
+$(S(N_{\mathrm{in}})\times Q)\times S(N_0)$.
+
+\begin{definition}[Steps and chains]\label{def:chain}
+Let $N_0$ and $N_{\mathrm{in}}$ be networks and $G\in\N$. Let $X=S(N_{\mathrm{in}})\times\Sigma$,
+let $\act\colon\Free X\to\Perm(\Ball(X,G))$ be the homomorphism of \cref{def:word-ball}, and for $x\in
+X$ let $g_G(x)=\act(x)$, the image of the generator $x$. The \emph{step} is
+\[
+\cn{step}(N_0,N_{\mathrm{in}},G)=\mathcal N_{g_G}\qquad\text{with }Q=\Perm(\Ball(X,G)).
+\]
+For a map $G\colon\N\to\N$ the \emph{chain} is the sequence of networks with
+$\cn{chain}(N_0,G)(0)=N_0$ and
+$\cn{chain}(N_0,G)(j+1)=\cn{step}\bigl(N_0,\cn{chain}(N_0,G)(j),G(j)\bigr)$.
+\end{definition}
+% Lean: StepGroup, stepLabel, step, chain (B0079/Amplification/Sequence.lean)
+
+The outer network of every step is $N_0$; the inner network is the previous member of the chain.
+
+\begin{lemma}\label{lem:chain}
+Let $N_0$ be a network, write $\Sigma=\Sigma_1(N_0)$, and suppose that the map $\cn{baseEnds}_{N_0}$
+(\cref{def:subdivision}) has the potential property with constant $6$
+(\cref{def:potential-property}).
+\begin{enumerate}[label=(\alph*)]
+\item If $\card{S(N_0)}>0$, $G\ge6$, $\rho\ge0$ and $N_{\mathrm{in}}$ is a network with
+$\FB{N_{\mathrm{in}}}\rho$, then
+\[
+\FB{\cn{step}(N_0,N_{\mathrm{in}},G)}{\frac{\card\Sigma\,\rho}{11\card{S(N_0)}}+\frac{2\card\Sigma}{\card{S(N_0)}(G-1)}}.
+\]
+\item If $\card{S(N_0)}>0$, $\theta=\card\Sigma/(11\card{S(N_0)})$, $\theta\le\mu$, and
+$G\colon\N\to\N$ satisfies $G(j)\ge6$ and
+$2\card\Sigma/(\card{S(N_0)}(G(j)-1))\le(\mu-\theta)\mu^j$ for every $j$, then
+$\FB{\cn{chain}(N_0,G)(j)}{\mu^j}$ for every $j\in\N$.
+\end{enumerate}
+For every network $N_0$ and every $G\colon\N\to\N$, without the hypothesis on $\cn{baseEnds}_{N_0}$:
+\begin{enumerate}[label=(\alph*),resume]
+\item if $N_0$ is simple, every $\cn{chain}(N_0,G)(j)$ is simple; if every capacity of $N_0$ is $1$,
+every capacity of every $\cn{chain}(N_0,G)(j)$ is $1$; if $S(N_0)$ is nonempty, every
+$S(\cn{chain}(N_0,G)(j))$ is nonempty.
+\end{enumerate}
+Moreover:
+\begin{enumerate}[label=(\alph*),resume]
+\item for every real $c>0$ and every real $a$ there is $G'\in\N$ with $G'\ge6$ and $a/(G'-1)\le c$.
+\end{enumerate}
+\end{lemma}
+% Lean: flowBound_step, flowBound_chain, isSimple_chain, cap_chain, nonempty_chain, exists_girth (B0079/Amplification/Sequence.lean)
+
+\begin{proof}
+(a) Apply \cref{thm:flow-recursion} with length $L=1$, $Q=\Perm(\Ball(X,G))$ and labels $g_G$; its
+condition $G\ge5$ holds as $G\ge6$. Its hypothesis on words holds, since the map $\hat g$ induced by
+$g_G$ agrees with $\act$ on the generators, hence equals $\act$, which maps no nonempty reduced word of
+length at most $G$ to $1$ (\cref{prop:word-ball}(c)). For $L=1$ the constant $6(L+1)-1$ is $11$.
+
+(b) By induction on $j$, starting from $\FB{N_0}1$ (\cref{lem:flowbound-basic}(a)); as $\mu\ge\theta\ge0$,
+(a) with $\rho=\mu^j$ gives the constant
+$\theta\mu^j+2\card\Sigma/(\card{S(N_0)}(G(j)-1))\le\mu^{j+1}$, and the flow bound is monotone in its
+constant (\cref{lem:flowbound-basic}(b)).
+
+(c) By induction on $j$: a step has length $1\ge1$, so with a simple inner network it is simple
+(\cref{lem:amplified-simple}(e)), its capacities are $1$, and its session set contains $((i,1),i_0)$
+for sessions $i$ of the inner network and $i_0$ of $N_0$.
+
+(d) Take $G'=\max(6,M+1)$ with $M\in\N$, $M>a/c$ (Archimedean property).
+\end{proof}
+
+\begin{theorem}[Amplification]\label{thm:amplification}
+\begin{enumerate}[label=(\alph*)]
+\item Let $N_0$ be a network, $F$ a field, and $C_0$ a linear code over $F$ on $N_0$ for the owner map
+$S(N_0)\times\nset1\to S(N_0)$, $(i,a)\mapsto i$, all of whose transmissions $t$ have $\fwd t=\tru$ and
+whose edges are pairwise distinct. Then for every $G\colon\N\to\N$ and every $j\in\N$ there is a
+linear code over $F$ on $\cn{chain}(N_0,G)(j)$ for the owner map $S\times\nset1\to S$,
+$(i,a)\mapsto i$, with $S=S(\cn{chain}(N_0,G)(j))$, whose edges are pairwise distinct.
+\item For every prime $p$ and every real $\varepsilon>0$ there is a network $D$ that is simple, has
+$\cp(e)=1$ for every edge $e$ and a nonempty session set, satisfies $\FB D\varepsilon$, and such
+that for every field $F$ of characteristic $p$ there are $b\in\N$ with $b>0$ and a scheduled code in
+$\SC F{\gn D}bb$.
+\end{enumerate}
+\end{theorem}
+% Lean: exists_code_chain, amplification (B0079/Amplification/Main.lean)
+
+\begin{proof}
+(a) By induction on $j$; for $j=0$ take $C_0$. Let $C$ be a code on $\cn{chain}(N_0,G)(j)$ as in the
+claim. By \cref{prop:subdivision-code} with length $1$, the subdivided network of $N_0$ carries a
+scalar linear code over $F$ with all transmissions forward and pairwise distinct edges. By
+\cref{prop:composition-code}, applied to this code, to $C$, and to the group and the labels of the step
+in \cref{def:chain}, the amplified network
+$\cn{chain}(N_0,G)(j+1)=\cn{step}(N_0,\cn{chain}(N_0,G)(j),G(j))$ carries a scalar linear code over
+$F$ with pairwise distinct edges.
+
+(b) Let $N_0$ and its code $C_0$ over $\GF p{14}$ be given by \cref{thm:base-network}. Then
+$\card{E(N_0)}<4\card{S(N_0)}$, $\card{S(N_0)}>0$ and
+$\card\Sigma=2(\card{E(N_0)}+\card{S(N_0)})<10\card{S(N_0)}$, so
+$\theta=\card\Sigma/(11\card{S(N_0)})$ satisfies $0\le\theta<1$. Let $\mu=(1+\theta)/2$, so that
+$0\le\theta<\mu<1$. For every $j$ choose $G(j)\ge6$ by \cref{lem:chain}(d) with
+$c=(\mu-\theta)\mu^j>0$ and $a=2\card\Sigma/\card{S(N_0)}$. Every cycle of
+$\cn{baseEnds}_{N_0}$ is a cycle of $\aug{N_0}$ (\cref{lem:subdivision-cycles}) and hence has at
+least $6$ arcs, so $\cn{baseEnds}_{N_0}$ has the potential property with constant $6$
+(\cref{lem:potential-girth} with $g=6$). Choose $j$ with $\mu^j<\varepsilon$ and let
+$D=\cn{chain}(N_0,G)(j)$. By \cref{lem:chain}(c), $D$ is simple, has unit capacities and a nonempty
+session set; by \cref{lem:chain}(b), $\FB D{\mu^j}$, hence $\FB D\varepsilon$
+(\cref{lem:flowbound-basic}(b)).
+
+Codes. Let $F$ have characteristic $p$. By (a) applied to $C_0$, $D$ carries a linear code $C$ over
+$\GF p{14}$ for the owner map $S(D)\times\nset1\to S(D)$ with pairwise distinct edges, so every edge
+has load at most $1=\cp(e)\cdot1$ (\cref{lem:validity}(l)). As $D$ is simple with unit capacities,
+\cref{prop:lists-schedules}(b) gives a scheduled code in $\SC{\GF p{14}}{\gn D}11$; restriction of
+scalars along a basis of $14$ elements of $\GF p{14}$ over $\Fp p$ (\cref{prop:schedule-field}(f)) and
+extension along $\Fp p\to F$ (\cref{prop:schedule-field}(c)) give one in $\SC F{\gn D}{14}{14}$. Take
+$b=14$.
+\end{proof}
+
+\subsection{Gluings and the join}
+
+\begin{definition}[Gluing, join]\label{def:join}
+Let $n\in\N$ and let $N_0,\dots,N_{n-1}$ be networks; write $V_t$, $E_t$, $S_t$, $\src_t$, $\snk_t$
+for the data of $N_t$. A \emph{gluing} $W$ of $(N_t)_{t\in\nset n}$ consists of a finite set $L$ of
+\emph{gadgets}, finite sets $R_t$ of \emph{copies} for $t\in\nset n$, and bijections
+$\omega_t\colon L\to R_t\times S_t$; we write $\omega_t(u)=(r_t(u),i_t(u))$. The \emph{join}
+$\cn{join}(W)$ is the network with
+\begin{itemize}
+\item vertices $(u,0),(u,1),(u,2),(u,3)$ for $u\in L$, and $(t,r,x)$ for $t\in\nset n$, $r\in R_t$,
+$x\in V_t$;
+\item edges: for every $u\in L$ the edge $(u,\fls)$ with ends $((u,0),(u,1))$ and the edge $(u,\tru)$
+with ends $((u,2),(u,3))$; for every $t$, $r\in R_t$ and $e\in E_t$ the \emph{inner} edge $(t,r,e)$
+with ends $((t,r,\tail e),(t,r,\head e))$; for every $u\in L$ and $t\in\nset n$ the \emph{entry}
+edge $(u,t,\tru)$ with ends $\bigl((u,1),(t,r_t(u),\src_t(i_t(u)))\bigr)$ and the \emph{exit} edge
+$(u,t,\fls)$ with ends $\bigl((t,r_t(u),\snk_t(i_t(u))),(u,2)\bigr)$;
+\item all capacities $1$, the session set $L$, and $\src(u)=(u,0)$, $\snk(u)=(u,3)$.
+\end{itemize}
+\end{definition}
+% Lean: Gluing, Gluing.Vertex, Gluing.Edge, Gluing.joinEnds, Gluing.join (B0079/Join/Network.lean)
+
+So the gadget $u$ is a session whose messages enter, for each $t$, the copy $r_t(u)$ of $N_t$ at the
+source of its session $i_t(u)$, and leave it at the sink of that session.
+
+\begin{lemma}\label{lem:join-simple}
+Let $W$ be a gluing of $(N_t)_{t\in\nset n}$.
+\begin{enumerate}[label=(\alph*)]
+\item If every $N_t$ is simple, then two inner edges $(t,r,e)$ and $(t',r',e')$ of $\cn{join}(W)$
+whose ends are equal or reversed are equal, and $\cn{join}(W)$ is simple.
+\item $\cn{join}(W)$ has leaf terminals.
+\end{enumerate}
+\end{lemma}
+% Lean: Gluing.inner_inj, Gluing.isSimple_join, Gluing.hasLeafTerminals_join, Gluing.sigma_eq_iff (B0079/Join/Network.lean)
+
+\begin{proof}
+(a) The first end of $(t,r,e)$ determines $t$ and $r$; then $e$ and $e'$ are edges of $N_t$ with
+equal or reversed ends, so $e=e'$ because $N_t$ is simple. No edge of the join has equal ends: the two
+ends of a gadget edge are distinct gadget vertices, those of an inner edge $(t,r,e)$ differ since
+$\tail e\ne\head e$, and an entry or exit edge joins a gadget vertex to a copy vertex. Two edges with
+equal or reversed ends are of the same kind, as the shapes of the ends tell the kinds apart, and
+then equal: a gadget edge is determined by $u$ and its pair of second coordinates, an inner edge by
+the first claim, an entry or exit edge by its gadget end and the index $t$ of its copy end.
+
+(b) $\src$ and $\snk$ are injective with disjoint images, and $(u,\fls)$ and $(u,\tru)$ are the only
+edges at $(u,0)$ and $(u,3)$.
+\end{proof}
+
+\begin{definition}[Gluing graph, covers]\label{def:cover}
+Let $W$ be a gluing of $(N_t)_{t\in\nset n}$. Its \emph{gluing graph} is the map $\varepsilon_W$ on the
+arc set $L\times\nset n$ with values in pairs of elements of
+$L\sqcup\{(t,r):t\in\nset n,\ r\in R_t\}$, given by $\varepsilon_W(u,t)=\bigl(u,(t,r_t(u))\bigr)$. Let
+$\mathcal X=\prod_{t\in\nset n}S_t$, let $Q$ be a finite group and
+$\varphi\colon\Free{\mathcal X\times\nset n}\to Q$ a homomorphism, and write $\varphi(x,t)$ for the
+image of the generator $(x,t)$. The \emph{cover} $\cn{cover}(Q,\varphi)$ is the gluing with
+$L=\mathcal X\times Q$, $R_t=\bigl(\prod_{j\in\nset n,\,j\ne t}S_j\bigr)\times Q$ and
+\[
+\omega_t(x,a)=\Bigl(\bigl((x_j)_{j\ne t},\ a\,\varphi(x,t)\bigr),\ x_t\Bigr),
+\]
+whose inverse sends $((y,b),i)$ to $(x,b\,\varphi(x,t)^{-1})$, where $x_t=i$ and $x_j=y_j$ for $j\ne t$.
+The \emph{label} of a vertex of the gluing graph of $\cn{cover}(Q,\varphi)$ is $a$ for a gadget
+$(x,a)$ and $b$ for a copy $(t,(y,b))$.
+\end{definition}
+% Lean: Gluing.gluingEnds, Gluing.Assignment, Gluing.coverEquiv, Gluing.cover, Gluing.label (B0079/Join/Cover.lean)
+
+\begin{lemma}\label{lem:cover-cycles}
+Let $Q$ be a finite group and $\varphi\colon\Free{\mathcal X\times\nset n}\to Q$ a homomorphism, and
+consider the gluing graph of $\cn{cover}(Q,\varphi)$.
+\begin{enumerate}[label=(\alph*)]
+\item The head of the arc $((x,a),t)$ has the label $a\,\varphi(x,t)$.
+\item Two arcs $((x,a),t)$ and $((x,a'),t)$ with the same head are equal.
+\item Let $g\in\N$. If $\varphi([w])\ne1$ for every nonempty reduced word $w$ over
+$\mathcal X\times\nset n$ with $\abs w<g$, then every cycle of the gluing graph has at least $g$ arcs.
+\end{enumerate}
+\end{lemma}
+% Lean: Gluing.label_right, Gluing.eq_of_right, Gluing.cover_cycle (B0079/Join/Cover.lean)
+
+\begin{proof}
+(a) The head is $(t,((x_j)_{j\ne t},a\varphi(x,t)))$. (b) By (a), $a\varphi(x,t)=a'\varphi(x,t)$, so
+$a=a'$. (c) Apply \cref{lem:cycle-word}(d) with the generator $(x,t)$ of the arc $((x,a),t)$, the label of
+(a) and the homomorphism $\varphi$; its hypotheses hold, as by (a) the label of the head is that of the tail times $\varphi$ of
+the generator; an arc is determined by its generator and its tail, and by (b) by its generator and its
+head.
+\end{proof}
+
+\subsection{Circulations on the join}
+
+\begin{lemma}\label{lem:entry-exit}
+Let $W$ be a gluing of $(N_t)_{t\in\nset n}$, $M$ an abelian group and $m$ a circulation on
+$\aug{\cn{join}(W)}$ with values in $M$. For $(u,t)\in L\times\nset n$ write $m^{\mathrm{in}}(u,t)$ and
+$m^{\mathrm{out}}(u,t)$ for the values of $m$ on the entry edge $(u,t,\tru)$ and the exit edge
+$(u,t,\fls)$.
+\begin{enumerate}[label=(\alph*)]
+\item For every finite multigraph $\varepsilon\colon A\to V'\times V'$ with finite vertex set, every
+circulation $m'$ of $\varepsilon$ and every subset $P\subseteq V'$,
+$\sum_{a\in A}\bigl(\ind{\varepsilon(a)_2\in P}-\ind{\varepsilon(a)_1\in P}\bigr)m'(a)=0$.
+\item The map $(u,t)\mapsto m^{\mathrm{in}}(u,t)-m^{\mathrm{out}}(u,t)$ is a circulation of the
+gluing graph $\varepsilon_W$.
+\item For every session $u\in L$ of the join, $m(u)=-\sum_{t\in\nset n}m^{\mathrm{in}}(u,t)$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_divergence_eq_zero, Gluing.gadgetOf, Gluing.copyOf, Gluing.entryValue, Gluing.exitValue, Gluing.difference, Gluing.sum_join, Gluing.gadget_sum, Gluing.copy_sum, Gluing.isCirculation_difference (B0079/Join/Difference.lean), Gluing.demand_eq (B0079/Join/FlowBound.lean)
+
+\begin{proof}
+(a) The left side equals $\sum_{v\in P}\Div m'(v)$ by \cref{lem:divergence-bookkeeping}(a), and every
+divergence vanishes.
+
+In (b) and (c) we apply (a) to $m$ on $\aug{\cn{join}(W)}$; only arcs with exactly one end in $P$
+contribute.
+
+(b) The divergence of the difference at a gadget $u$ is $-\sum_t(m^{\mathrm{in}}(u,t)-m^{\mathrm{out}}(u,t))$,
+and at a copy $(t,r)$ it is the sum of $m^{\mathrm{in}}-m^{\mathrm{out}}$ over the arcs $(u,t)$ with
+$r_t(u)=r$. For $P$ the four vertices of the gadget $u$, respectively the vertices $(t,r,x)$ of the
+copy, the arcs crossing $P$ are exactly the entry and exit edges of these arcs, in opposite
+directions, so (a) makes both sums vanish.
+
+(c) For $P=\{(u,0),(u,1)\}$ the crossing arcs are the entry edges $(u,t,\tru)$ and the session $u$, all
+leaving $P$, so $-\sum_tm^{\mathrm{in}}(u,t)-m(u)=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:copies}
+Let $W$ be a gluing of $(N_t)_{t\in\nset n}$, $M$ an abelian group and $m$ a circulation on
+$\aug{\cn{join}(W)}$ with values in $M$ such that $m^{\mathrm{in}}(u,t)=m^{\mathrm{out}}(u,t)$ for all
+$(u,t)$. For $t\in\nset n$ and $r\in R_t$ define $m_{t,r}$ on $E_t\sqcup S_t$ by
+$m_{t,r}(e)=m(t,r,e)$ for $e\in E_t$ and $m_{t,r}(j)=-m^{\mathrm{in}}(\omega_t^{-1}(r,j),t)$ for $j\in
+S_t$. Then $m_{t,r}$ is a circulation on $\aug{N_t}$.
+\end{lemma}
+% Lean: Gluing.copyFamily, Gluing.inr_ne_of_forall_ne, Gluing.isCirculation_copyFamily (B0079/Join/FlowBound.lean)
+
+\begin{proof}
+For $x\in V_t$ we show $\Div m_{t,r}(x)=\Div m((t,r,x))=0$, comparing the two sums of
+\cref{lem:divergence-bookkeeping}(a). The inner edges $(t,r,e)$ give the edge terms. The other arcs at
+the copy are the entry and exit edges of $u=\omega_t^{-1}(r,j)$, $j\in S_t$, which end at
+$(t,r,\src_t(j))$ and start at $(t,r,\snk_t(j))$ with values $m^{\mathrm{in}}(u,t)=m^{\mathrm{out}}(u,t)$;
+together they contribute as the session $j$ of $\aug{N_t}$, from $\src_t(j)$ to $\snk_t(j)$, with value
+$-m^{\mathrm{in}}(u,t)$.
+\end{proof}
+
+\begin{theorem}[Flow bound of the join]\label{thm:join-flow}
+Let $W$ be a gluing of $(N_t)_{t\in\nset n}$, let $g\in\N$ with $g\ge2$ be such that every cycle of its
+gluing graph has at least $g$ arcs, and let $\rho\in\R$ be such that $\FB{N_t}\rho$ for every $t\in\nset n$. Then
+\[
+\FB{\cn{join}(W)}{n\rho+\frac{2n}{g-1}}.
+\]
+\end{theorem}
+% Lean: Gluing.flowBound_join (B0079/Join/FlowBound.lean), IsCirculation.map (B0073/Graph/Basic.lean)
+
+\begin{proof}
+Let $X$, $Y$ be finite-dimensional complex vector spaces, $b\in\N$ and $m$ a circulation on
+$\aug{\cn{join}(W)}$ with values in $\Hom_\C(X,Y)$ and $\dim\range m_a\le b$ for every arc $a$. We use
+the notation of \cref{lem:entry-exit}.
+
+Step 1. Let $\Delta(u,t)=m^{\mathrm{in}}(u,t)-m^{\mathrm{out}}(u,t)$. By \cref{lem:entry-exit}(b),
+$\Delta$ is a circulation of the gluing graph, and $\dim\range\Delta(u,t)\le2b$
+(\cref{lem:flowbound-basic}(d)). By \cref{cor:girth-rank},
+$(g-1)\,\nu(\Delta)\le\sum_{(u,t)}\dim\range\Delta(u,t)\le2b\,n\card L$, so, as $g-1\ge1$,
+$\nu(\Delta)\le2bn\card L/(g-1)$.
+
+Step 2. Let $U\subseteq X$ attain $\nu(\Delta)=(\dim X-\dim U)+\dim V$ with $V=\imsum\Delta U$
+(\cref{lem:nc-basic}(b)). Let $\iota_U\colon U\to X$ be the inclusion, $\pi_V\colon Y\to Y/V$ the quotient
+map, and $\bar m_a=\pi_V\circ m_a\circ\iota_U\colon U\to Y/V$. Composition with $\iota_U$ and $\pi_V$
+is additive, so $\bar m$ is a circulation on $\aug{\cn{join}(W)}$; $\dim\range\bar m_a\le b$
+(\cref{lem:flowbound-basic}(c)); and $\bar m^{\mathrm{in}}=\bar m^{\mathrm{out}}$, since for $z\in U$ the
+element $\Delta(u,t)(z)$ lies in $V$.
+
+Step 3. Since $\iota_U$ is injective and $\pi_V$ surjective with kernel $V$,
+\cref{lem:nc-composition}(e) gives
+$\nu((m_u)_{u\in L})\le\nu((\bar m_u)_{u\in L})+(\dim X-\dim U)+\dim V=\nu((\bar m_u)_{u\in
+L})+\nu(\Delta)$.
+
+Step 4. By \cref{lem:entry-exit}(c), $\bar m_u=-\sum_t\bar m^{\mathrm{in}}(u,t)$, so
+$\nu((\bar m_u)_u)\le\nu((\bar m^{\mathrm{in}}(u,t))_{(u,t)})$ by \cref{lem:nc-partition}(d), and,
+partitioning $L\times\nset n$ by $(u,t)\mapsto(t,r_t(u))$, \cref{lem:nc-partition}(c) gives
+\[
+\nu\bigl((\bar m^{\mathrm{in}}(u,t))_{(u,t)}\bigr)\le\sum_{t\in\nset n}\sum_{r\in R_t}\nu\bigl((\bar m^{\mathrm{in}}(u,t))_{u:\,r_t(u)=r}\bigr).
+\]
+
+Step 5. Fix $t$ and $r\in R_t$. Each $\bar m^{\mathrm{in}}(u,t)$ with $r_t(u)=r$ is minus the value
+$\bar m_{t,r}(i_t(u))$ of the circulation $\bar m_{t,r}$ of \cref{lem:copies} on the session
+$i_t(u)$, so by \cref{lem:nc-basic}(e) the family $(\bar m^{\mathrm{in}}(u,t))_{u:\,r_t(u)=r}$ has
+$\nu$ at most $\nu((\bar m_{t,r}(j))_{j\in S_t})$. The family
+$\bar m_{t,r}$ is a circulation on $\aug{N_t}$ (\cref{lem:copies}) with values in $\Hom_\C(U,Y/V)$
+and ranks at most $b$, so $\FB{N_t}\rho$ gives $\nu((\bar m_{t,r}(j))_j)\le\rho\,b\card{S_t}$.
+
+Step 6. Since $\omega_t$ is a bijection, $\card{R_t}\card{S_t}=\card L$, so
+$\sum_t\sum_{r\in R_t}\rho b\card{S_t}=\rho bn\card L$. Combining the steps,
+\[
+\nu\bigl((m_u)_{u\in L}\bigr)\le\rho bn\card L+\frac{2bn\card L}{g-1}=\Bigl(n\rho+\frac{2n}{g-1}\Bigr)b\card L,
+\]
+and $\card L$ is the number of sessions of $\cn{join}(W)$.
+\end{proof}
+
+\subsection{Codes on the join}
+
+\begin{proposition}\label{prop:join-code}
+Let $W$ be a gluing of $(N_t)_{t\in\nset n}$ in which every $N_t$ is simple, let $F$ be a field,
+$k\le m$ natural numbers, $t\in\nset n$, and let $\SC F{\gn{N_t}}mk$ be nonempty. Then $\SC F{\gn{\cn{join}(W)}}mk$ is nonempty.
+\end{proposition}
+% Lean: Gluing.nonempty_joinCode, Gluing.embed, Gluing.embed_single, Gluing.Outer, Gluing.outerSender, Gluing.outerReceiver, Gluing.outerTime, Gluing.outerEdge, Gluing.outerSession, Gluing.ends_outerEdge, Gluing.outerEdge_injective, Gluing.horizon, Gluing.time_lt_horizon, Gluing.Index, Gluing.joinSender, Gluing.joinReceiver, Gluing.joinTime, Gluing.joinCoeff, Gluing.joinEdge, Gluing.mk_joinEdge, Gluing.map_knowledge_le, Gluing.knowledge_le_horizon, Gluing.card_subtype_sum, Gluing.card_fiber_le (B0079/Join/Forward.lean)
+
+\begin{proof}
+Let $(I_C,\sigma_C,\rho_C,\tau_C,\kappa_C)\in\SC F{\gn{N_t}}mk$, let $H=1+\max_{y\in I_C}\tau_C(y)$
+($H=1$ if $I_C$ is empty), so that $\tau_C(y)<H$ for all $y$, and for $r\in R_t$ let
+$\eta_r\colon F^{S_t\times\nset k}\to F^{L\times\nset k}$ be the linear map with
+$\eta_r(c)(u,a)=c(i_t(u),a)$ if $r_t(u)=r$ and $0$ otherwise; then
+$\eta_r(\unit{(i,a)})=\unit{(\omega_t^{-1}(r,i),a)}$. The index set of the new code is
+$I=(O\times\nset k)\sqcup(R_t\times I_C)$, where $O$ consists of four elements $o_0(u),\dots,o_3(u)$
+for every $u\in L$. The data are:
+\begin{center}
+\begin{tabular}{lllll}
+index & sender & receiver & time & coefficient\\
+$(o_0(u),a)$ & $(u,0)$ & $(u,1)$ & $0$ & $\unit{(u,a)}$\\
+$(o_1(u),a)$ & $(u,1)$ & $(t,r_t(u),\src_t(i_t(u)))$ & $1$ & $\unit{(u,a)}$\\
+$(o_2(u),a)$ & $(t,r_t(u),\snk_t(i_t(u)))$ & $(u,2)$ & $H+2$ & $\unit{(u,a)}$\\
+$(o_3(u),a)$ & $(u,2)$ & $(u,3)$ & $H+3$ & $\unit{(u,a)}$\\
+$(r,y)$ & $(t,r,\sigma_C(y))$ & $(t,r,\rho_C(y))$ & $\tau_C(y)+2$ & $\eta_r(\kappa_C(y))$
+\end{tabular}
+\end{center}
+The outer indices $o_0(u),o_1(u),o_2(u),o_3(u)$ use the edges $(u,\fls)$, $(u,t,\tru)$, $(u,t,\fls)$,
+$(u,\tru)$, whose ends are their sender and receiver; this assignment is injective. The inner index
+$(r,y)$ uses the inner edge $(t,r,e_y)$, where $e_y$ is an edge of $N_t$ with ends
+$\{\sigma_C(y),\rho_C(y)\}$ chosen as $\cn{codeEdge}(y)$ in \cref{def:lists-schedules}.
+
+Adjacency. Every index uses an edge of the join whose two ends are its sender and receiver, and the
+join is simple (\cref{lem:join-simple}), so sender and receiver are adjacent in $\gn{\cn{join}(W)}$
+(\cref{prop:lists-schedules}(a)).
+
+Knowledge transfer. Write $K^C(x,n_0)$ for the knowledge in $C$ and $\Kt v n$ for the knowledge of
+the new data. For $x\in V_t$, $r\in R_t$ and $n_0\in\N$,
+$\eta_r(K^C(x,n_0))\subseteq\Kt{(t,r,x)}{n_0+2}$: the generator $\unit{(i,a)}$ with $\src_t(i)=x$ goes
+to the coefficient of $(o_1(\omega_t^{-1}(r,i)),a)$, received at $(t,r,x)$ at time $1$, and
+$\kappa_C(y)$ with $\rho_C(y)=x$, $\tau_C(y)<n_0$ goes to that of $(r,y)$, received there at time
+$\tau_C(y)+2$. Also $K^C(x,n_0)\subseteq K^C(x,H)$, since every time of $C$ is less than $H$.
+
+Causality and decoding. The indices $(o_0(u),a)$, $(o_1(u),a)$, $(o_3(u),a)$ forward $\unit{(u,a)}$,
+known at $(u,0)$ or received one step earlier, and $\unit{(u,a)}$ reaches $\snk(u)=(u,3)$ at time
+$H+3$. For $(r,y)$, $\eta_r$ maps $\kappa_C(y)\in K^C(\sigma_C(y),\tau_C(y))$ into
+$\Kt{(t,r,\sigma_C(y))}{\tau_C(y)+2}$. For $(o_2(u),a)$, $C$ decodes $(i_t(u),a)$ at $\snk_t(i_t(u))$
+before time $H$, so $\eta_{r_t(u)}$ puts $\unit{(u,a)}$ into $\Kt{(t,r_t(u),\snk_t(i_t(u)))}{H+2}$.
+
+Usage. By \cref{prop:lists-schedules}(a), as the join is simple, it suffices that every edge is used by
+at most $m$ indices. An edge used by an outer index is used by no inner index and by the indices
+$(o,a)$ with one fixed $o$, that is by at most $k\le m$ indices. An inner edge $(t,r,e)$ is used by the
+indices $(r,y)$ with $e_y=e$, and there are at most $m$ such $y$ (\cref{prop:lists-schedules}(c)).
+\end{proof}
+
+\subsection{The separation for finite sets of primes}
+
+\begin{proof}[Proof of \cref{thm:finite-primes}]
+We first prove the statement for the first $n$ primes that follows \cref{thm:finite-primes}, together with its form in ratios. Let $n\ge1$ and $\varepsilon=1/(2^{n+1}n)>0$. For
+each $t\in\nset n$, \cref{thm:amplification}(b) with the prime $\pr t$ and $\varepsilon$ gives a
+network $D_t$ that is simple, has a nonempty session set, satisfies $\FB{D_t}\varepsilon$, and has,
+for every field $F$ of characteristic $\pr t$, some $b>0$ and a scheduled code in
+$\SC F{\gn{D_t}}bb$. Let $g=2^{n+2}n+1\ge2$, $\mathcal X=\prod_{t\in\nset n}S(D_t)$,
+$Z=\mathcal X\times\nset n$, $Q=\Perm(\Ball(Z,g))$ and $\varphi=\act\colon\Free Z\to Q$
+(\cref{def:word-ball}), and let $W=\cn{cover}(Q,\varphi)$ and $N=\cn{join}(W)$. By
+\cref{prop:word-ball}(c), $\varphi([w])\ne1$ for every nonempty reduced word $w$ over $Z$ with
+$\abs w\le g$, so every cycle of the gluing graph of $W$ has at least $g$ arcs
+(\cref{lem:cover-cycles}(c)). The network $N$ is simple (\cref{lem:join-simple}(a)), its capacities
+are $1$, and it has leaf terminals (\cref{lem:join-simple}(b)). Choosing $x_t\in S(D_t)$ for every
+$t$, the gadget $u=(x,1)$ is a session of $N$.
+
+Characteristic $\pr i$, $i<n$. Let $K$ have characteristic $\pr i$. There are $b>0$ and a scheduled
+code in $\SC K{\gn{D_i}}bb$; by \cref{prop:join-code} with $k=m=b$ there is one in
+$\SC K{\gn N}bb$, and by \cref{prop:lists-schedules}(e), since all capacities of $N$ are $1$, $N$
+achieves the rate $(b,b)$ over $K$, with $b>0$. By \cref{prop:leaf-cut}(c) with the session $u$,
+$\lcc KN=1$.
+
+Characteristic zero. By \cref{thm:join-flow} with $\rho=\varepsilon$, $N$ satisfies the flow bound with
+the constant
+\[
+n\cdot\frac1{2^{n+1}n}+\frac{2n}{(2^{n+2}n+1)-1}=\frac1{2^{n+1}}+\frac1{2^{n+1}}=\frac1{2^n}.
+\]
+Here $0\le2^{-n}<1$ since $n\ge1$, all capacities are $1$ and $\card{S(N)}>0$, so for every field $K$
+of characteristic zero \cref{prop:flowbound-capacity}(c) gives $\lcc KN\le2^{-n}=(2^n)^{-1}$. In
+particular, if $K$ has characteristic $\pr i$ for some $i<n$ and $K'$ has characteristic zero, then
+$\lcc KN=1$ and $2^n\lcc{K'}N\le2^n(2^n)^{-1}=1$, so $2^n\le\lcc KN/\lcc{K'}N$ in $\Ri$, with
+$1/0=\infty$.
+
+Now let $P$ be a nonempty finite set of primes and $\delta>0$. Let $n=\card P\ge1$, let
+$q_0,\dots,q_{n-1}$ be the elements of $P$, let $\delta'=\min(\delta,1/2)$, so that $0<\delta'<1$ and
+$\delta'\le\delta$, let $c=\ce{4n/\delta'}$ and $g=c+1\ge2$. Run the first part of this proof with
+$q_t$ in place of $\pr t$, with $\varepsilon=\delta'/(2n)$ and with this $g$. The network $N$ is
+simple, has unit capacities, leaf terminals and a session, and for every field $K$ of characteristic
+$q_t$ the argument for the characteristic $\pr i$ gives $\lcc KN=1$ and the rate $(b,b)$ over $K$ with
+$b>0$. In characteristic zero, $n\varepsilon=\delta'/2$ and $2n/(g-1)=2n/c\le\delta'/2$, so
+\cref{thm:join-flow} and \cref{lem:flowbound-basic}(b) give $\FB N{\delta'}$, and, as
+$0\le\delta'<1$, \cref{prop:flowbound-capacity}(c) gives $\lcc KN\le\delta'\le\delta$.
+\end{proof}

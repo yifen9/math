@@ -1,0 +1,191 @@
+This section proves \cref{thm:bh} and the further properties of $\NBH$ collected in
+\cref{prop:bh-upper}. The upper bound in characteristic zero is \cref{thm:girth} with $g=6$
+(\cref{lem:bh-girth}), and the code over $\Fp9$ is given by its coding vectors and by a certificate
+that expresses every transmitted vector through vectors known at its sender
+(\cref{def:bh-code,prop:bh-code}).
+
+Throughout, $V$, $E$, $S$ are the vertex, edge and session sets of $\NBH$, the index $q$ and the
+incidence $q$ are \emph{deleted} if $q\in\dels$, and for $q\in\nset{910}$ the \emph{first end} and
+the \emph{second end} of the incidence $q$ are the first and the second entry of $\Endp(q)$.
+
+\subsection{Girth and counts}
+
+\begin{lemma}[Girth and counts of $\NBH$]\label{lem:bh-girth}
+\begin{enumerate}[label=(\alph*)]
+\item $\card V=182$, $\card E=735$ and $\card S=157$; every edge $e$ has $\cp(e)=1$, so
+$\sum_{e\in E}\cp(e)=735$.
+\item Every cycle of $\aug\NBH$ has at least $6$ arcs, and $\aug\NBH$ has a cycle with exactly $6$
+arcs.
+\end{enumerate}
+\end{lemma}
+% Lean: BravermanHe.card_sessions, BravermanHe.card_edges, BravermanHe.point, BravermanHe.mem_incidences, BravermanHe.length_incidences, BravermanHe.nodup_incidences, BravermanHe.neighbors_spec, BravermanHe.fourCycleFree, BravermanHe.fourCycleFree_eq, BravermanHe.no_four_cycle, BravermanHe.mem_neighbors, BravermanHe.arcIndex, BravermanHe.incidenceOf, BravermanHe.arcIndex_injective, BravermanHe.incidenceOf_mem, BravermanHe.incidenceOf_injective, BravermanHe.vertex_val, BravermanHe.joins_incidence, BravermanHe.incidenceOf_eq_of_joins, BravermanHe.adjacent_of_joins, BravermanHe.even_of_alternating, BravermanHe.cycle_length_ge_six (B0073/BravermanHe/Girth.lean), BravermanHe.incidences_eq (B0073/BravermanHe/Facts.lean), BravermanHe.pointNeighbors, BravermanHe.incidenceTable (B0073/BravermanHe/Table.lean), cor_braverman_he_vertices, cor_braverman_he_edges, cor_braverman_he_sessions, cor_braverman_he_cap, cor_braverman_he_cap_sum, cor_braverman_he_girth_ge, cor_braverman_he_girth, hexagonArcs, hexagonVertices, isCycle_hexagon (P0017/BravermanHe.lean)
+
+\begin{proof}
+(a) $V=\nset{182}$ and $\cp(e)=1$ by \cref{def:bh}; the counts of $E$ and $S$ are finite
+computations over the $910$ incidences.
+
+(b) The proof uses three facts on the incidences.
+\begin{enumerate}[label=(\roman*)]
+\item There are $910$ incidences, they are pairwise distinct, and a pair $(a,b)$ is an incidence if
+and only if $a<91\le b<182$ and $\dotn(\pts_a,\pts_{b-91})=0$.
+\item An arc of $\aug\NBH$, that is an edge or a session, joins the two vertices of its incidence,
+and distinct arcs have distinct incidences. Hence one end of an arc is a point vertex ($<91$) and
+the other a line vertex ($\ge91$), and two arcs that join the same two vertices are equal.
+\item For all $a\ne a'$ in $\nset{91}$ there is at most one $j\in\nset{91}$ with
+$\dotn(\pts_a,\pts_j)=\dotn(\pts_{a'},\pts_j)=0$.
+\end{enumerate}
+Facts (i) and (iii) are finite computations, (iii) with the list of the neighbours of each vertex
+below $91$; (ii) follows from (i), since the edges and the sessions are distinct elements of
+$\nset{910}$.
+
+Let $(c,v)$ be a cycle of $\aug\NBH$ with $n+1$ arcs. By (ii) its vertices alternate between point
+and line vertices, so $n+1$ is even. If $n+1=2$, both arcs join $v_0$ and $v_1$ and are equal by
+(ii), against the injectivity of $c$. If $n+1=4$, beginning the cycle at $v_1$ if necessary, the
+point vertices $v_0\ne v_2$ have the distinct common neighbours $v_1$ and $v_3$, so by (i) and (ii)
+$\dotn(\pts_{v_0},\pts_j)=\dotn(\pts_{v_2},\pts_j)=0$ for $j=v_1-91$ and $j=v_3-91$, against (iii).
+Hence $n+1\ge6$. The incidences numbered $0,101,100,10,11,1$ are $(0,92)$, $(10,92)$, $(10,91)$,
+$(1,91)$, $(1,101)$, $(0,101)$, none is deleted, and these six edges form a cycle through the
+distinct vertices $0,92,10,91,1,101$.
+\end{proof}
+
+\subsection{The code over \texorpdfstring{$\Fp9$}{F9}}
+
+In the code of Braverman and He every vertex writes each neighbouring triple $y$ in local
+coordinates $y=\lambda u+\mu w$; the values on the incidences at a point vertex are the evaluations
+of a quartic form $Q(\lambda,\mu)$, those at a line vertex the evaluations of $Q(\lambda^3,\mu^3)$,
+and every vertex interpolates the five coefficients from five values it already knows and sends one
+evaluation along each outgoing edge \cite[Section~4]{BravermanHe2026}. The code below is given by
+its coding vectors, and \cref{prop:bh-code} checks it directly from them and from a certificate.
+
+\begin{definition}[The code over $\Fp9$]\label{def:bh-code}
+Let $J=S\times\nset1$. Entries of a list beyond its end are $0$, and the empty list for a list of
+lists.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\theta$ and $\gamma$ be as in the paragraph after \cref{def:bh}.
+\item Let $\Sigma=(\Sigma_0,\Sigma_1,\dots)$ be a fixed list of natural numbers, and for $s\in S$ let
+$\mathrm{pos}(s)$ be the position of the first entry of $\Sigma$ equal to $s$, counted from $0$
+(the length of $\Sigma$ if there is none).
+\item Let $T=(T_0,T_1,\dots)$ be a fixed list of lists of natural numbers, and for $q,p\in\N$ let
+$T_q(p)=\fl{w_{\fl{p/50}}/9^{p\bmod50}}\bmod9$ with $w=T_q$, the digit of place $p\bmod50$ in base
+$9$ of the entry $w_{\fl{p/50}}$. The \emph{coding vector} of $q$ is $x_q\in\Fp9^J$,
+$x_q(s,0)=\gamma(T_q(\mathrm{pos}(s)))$, and the \emph{input vector} of $i\in\N$ is $y_i=x_i$ if
+$i<910$, and otherwise $y_i(s,0)=1$ if $s=i-910$ and $y_i(s,0)=0$ if not. The \emph{digit} of the
+input $i$ at $p$ is $T_i(p)$ if $i<910$, and $1$ or $0$ according as $\Sigma_p=i-910$ or not if
+$i\ge910$.
+\item For an edge $e$ let $\kappa(e)=\idx(\tail e)$. Let $L_E$ be the list obtained from a fixed
+list of all edges, each once, by merge sort with respect to $\kappa(e)\le\kappa(e')$, and let
+$C_{\mathrm{BH}}$ be the list of the forward transmissions $(e,\tru,x_e)$ for $e$ running through
+$L_E$ in order.
+\item Let $Z=(Z_0,Z_1,\dots)$ be a fixed list of lists of pairs of natural numbers, the
+\emph{certificate}. For $q<910$ the \emph{target digit} of $q$ at $p$ is $1$ or $0$ according as
+$\Sigma_p=q$ or not if $q$ is deleted, and $T_q(p)$ otherwise; the \emph{sender} of $q$ is the
+second end of the incidence $q$ if $q$ is deleted and its first end otherwise. An index $i$ is
+\emph{available} at a vertex $v$ if either $i<910$, $i$ is an edge and its head is $v$, or
+$i\ge910$, $i-910$ is an entry of $\Sigma$ and the first end of the incidence $i-910$ is $v$.
+\end{enumerate}
+The lists $\Sigma$, $T$ and $Z$ are those of \path{B0073/BravermanHe/Table.lean}.
+\end{definition}
+% Lean: BravermanHe.exists_sqrt_neg_one, BravermanHe.sqrtNegOne, BravermanHe.galoisElement (B0073/BravermanHe/Field.lean), BravermanHe.digit, BravermanHe.inputDigit, BravermanHe.combination, BravermanHe.targetDigit, BravermanHe.valueCheck (B0073/BravermanHe/Check.lean), BravermanHe.endpointsOf, BravermanHe.senderOf, BravermanHe.isInputAt, BravermanHe.causalityCheck (B0073/BravermanHe/Facts.lean), BravermanHe.codeTable, BravermanHe.certificate, BravermanHe.sessionList (B0073/BravermanHe/Table.lean), BravermanHe.position, BravermanHe.codingVector, BravermanHe.inputVector, BravermanHe.edgeKey, BravermanHe.edgeList, BravermanHe.transmissionOf, BravermanHe.code, BravermanHe.sessionOf (B0073/BravermanHe/Code.lean)
+
+The pair $(i,c)\in Z_q$ stands for the term $\gamma(c)\,y_i$: the vector of the edge $i$ if $i<910$,
+the message of the session $i-910$ if $i\ge910$. The certificate checks only the transmissions on
+edges and the decoding of the sessions. For the $18$ deleted incidences that are not sessions the
+target digits are $0$; no part of the proof uses these rows, and these zeros need not agree with the
+values that the polynomial extension of Braverman and He assigns to these incidences.
+
+\begin{proposition}[The code over $\Fp9$]\label{prop:bh-code}
+The list $C_{\mathrm{BH}}$ is a linear code over $\Fp9$ for the owner map $J\to S$,
+$(s,a)\mapsto s$, and $\load_{C_{\mathrm{BH}}}(e)\le\cp(e)\cdot1$ for every edge $e$. In
+particular $\NBH$ achieves the rate $(1,1)$ over $\Fp9$.
+\end{proposition}
+% Lean: BravermanHe.natCast_three, BravermanHe.natCast_mod_three, BravermanHe.sqrtNegOne_mul_self, BravermanHe.galoisElement_add9, BravermanHe.galoisElement_mul9, BravermanHe.galoisElement_zero, BravermanHe.galoisElement_one (B0073/BravermanHe/Field.lean), BravermanHe.valueCheck_all (B0073/BravermanHe/Values.lean), BravermanHe.causalityCheck_all, BravermanHe.endpoints_eq, BravermanHe.endpoints_order, BravermanHe.sessionList_spec, BravermanHe.sessionList_lt, BravermanHe.sessionList_length (B0073/BravermanHe/Facts.lean), BravermanHe.mem_sessionList, BravermanHe.position_lt, BravermanHe.getD_position, BravermanHe.galoisElement_foldr, BravermanHe.galoisElement_inputDigit, BravermanHe.galoisElement_targetDigit, BravermanHe.vector_eq_sum, BravermanHe.isInputAt_of_mem, BravermanHe.mem_edgeList, BravermanHe.nodup_edgeList, BravermanHe.sorted_edgeList, BravermanHe.mem_code, BravermanHe.mem_prefix, BravermanHe.inputVector_session, BravermanHe.inputVector_edge, BravermanHe.session_mem_knowledge, BravermanHe.edge_mem_knowledge, BravermanHe.input_mem_knowledge, BravermanHe.isLinearCode_code, BravermanHe.load_code, BravermanHe.achievesRate (B0073/BravermanHe/Code.lean)
+
+\begin{proof}
+Knowledge is taken for the owner map $(s,a)\mapsto s$. Four finite computations on the lists of
+\cref{def:bh-code} are used.
+\begin{enumerate}[label=(C\arabic*)]
+\item $\Sigma$ has $157$ entries, all below $910$, and for $q<910$, $q$ is an entry of $\Sigma$ if and
+only if $q$ is a session. Hence $\mathrm{pos}(s)<157$ and $\Sigma_{\mathrm{pos}(s)}=s$ for every
+$s\in S$.
+\item For every $q<910$ and $p<157$, the target digit of $q$ at $p$ equals
+$\addn(\muln(c_1,d_1),\addn(\muln(c_2,d_2),\dots\addn(\muln(c_r,d_r),0)\dots))$, where
+$(i_1,c_1),\dots,(i_r,c_r)$ are the entries of $Z_q$ and $d_k$ is the digit of the input $i_k$ at
+$p$.
+\item For every $q<910$, every $i$ with $(i,c)\in Z_q$ is available at the sender of $q$.
+\item For every $q<910$, the first end $u_1$ and the second end $u_2$ of the incidence $q$ satisfy
+$\idx(u_1)<\idx(u_2)$.
+\end{enumerate}
+
+Values. The map $\gamma$ carries $\addn$ and $\muln$ to the operations of $\Fp9$ (paragraph after
+\cref{def:bh}), and $\gamma(0)=0$, $\gamma(1)=1$. Applying $\gamma$ to (C2) at $p=\mathrm{pos}(s)$
+for every $s\in S$, and using (C1), gives for every $q<910$
+\[
+t_q=\sum_{(i,c)\in Z_q}\gamma(c)\,y_i,\tag{$\ast$}
+\]
+where $t_q=x_q$ if $q$ is an edge and $t_q=\unit{(q,0)}$ if $q$ is a session.
+
+Inputs. If $i$ is available at $v$, then $y_i\in\Kn{}lv$ for every list $l$ of transmissions that
+contains $(i,\tru,x_i)$ when $i<910$ ($v$ is the head of the edge $i$), and for every $l$ when
+$i\ge910$ ($v$ is the source of the session $i-910$ and $y_i=\unit{(i-910,0)}$).
+
+Order. Merge sort permutes its input and sorts it by $\kappa$, so every edge occurs exactly once in
+$L_E$, and if $C_{\mathrm{BH}}=l_1\langle t\rangle l_2$ and $\kappa(e')<\kappa(\edge t)$, then
+$(e',\tru,x_{e'})\in l_1$.
+
+Causality. Let $C_{\mathrm{BH}}=l_1\langle t\rangle l_2$ with $t=(e,\tru,x_e)$; its sender $\tail e$
+is the sender of $q=e$. Every edge $e'$ with $\head e'=\tail e$ has
+$\kappa(e')<\kappa(e)$ by (C4), so its transmission lies in $l_1$, and (C3), the inputs and
+$(\ast)$ give $x_e\in\Kn{}{l_1}{\tail e}$.
+
+Decoding and load. For $j=(s,0)$ the sender of $s$ is its second end $\snk(s)$, and
+$C_{\mathrm{BH}}$ contains every edge transmission, so (C3), the inputs and $(\ast)$ give
+$\unit j\in\Kn{}{C_{\mathrm{BH}}}{\snk(s)}$. Every edge occurs once in $L_E$, so
+$\load_{C_{\mathrm{BH}}}(e)=1=\cp(e)\cdot1$, and $C_{\mathrm{BH}}$ witnesses the rate $(1,1)$ over
+$\Fp9$ (\cref{def:code}).
+\end{proof}
+
+\subsection{Capacities and fractional flow}
+
+Braverman and He state that every fractional multicommodity flow on their network has common rate
+at most $147/157$ \cite[Section~4]{BravermanHe2026}; part (c) below proves this bound for $\NBH$.
+
+\begin{proposition}[Capacities of $\NBH$]\label{prop:bh-upper}
+Let $K$ be a field of characteristic $3$ and $L$ a field of characteristic zero.
+\begin{enumerate}[label=(\alph*)]
+\item $\lcc L\NBH\le147/157$.
+\item $\NBH$ achieves the rate $(2,2)$ over $K$, so $1\le\lcc K\NBH$, and
+$\lcc L\NBH\le147/157<1\le\lcc K\NBH$.
+\item $\flow(\NBH)\le147/157$.
+\end{enumerate}
+\end{proposition}
+% Lean: BravermanHe.capacity_le (B0073/BravermanHe/Main.lean), ratio_eq_coe, cor_braverman_he_capacity, cor_braverman_he_char_three, cor_braverman_he_capacity_char_three, cor_braverman_he_separation (P0017/BravermanHe.lean), cor_braverman_he_flow, bhPotential, bhPotential_terminals, bhPotential_edge, bhSessionPotential, bhSessionPotential_terminals, bhSessionPotential_edge (P0017/Flow.lean)
+
+\begin{proof}
+(a) By \cref{def:code} it suffices to show $k/n\le147/157$ whenever $n>0$ and $C$ is a linear code
+over $L$ for the owner map $S\times\nset k\to S$, $(i,a)\mapsto i$, with $\load_C(e)\le\cp(e)\,n=n$
+for every edge $e$. By \cref{lem:bh-girth}, \cref{thm:girth} with $J=S\times\nset k$ and $g=6$
+gives $5\cdot\card S\cdot k\le\sum_{e\in E}\load_C(e)\le\card E\cdot n$, that is $785k\le735n$.
+
+(b) The field $\Fp9$ is a $\Z/3$-algebra with a basis of two elements, so \cref{prop:bh-code} and
+\cref{prop:change-field}(c) with $p=3$ and $m=2$ give the rate $(2,2)$ over $K$, whence
+$1\le\lcc K\NBH$. The rest is (a) and $147<157$.
+
+(c) For $x,y\in\N$ let $\pi_{x,y}(x)=0$, $\pi_{x,y}(y)=5$ if $y\ne x$, and for every other $v\in\N$
+let $\pi_{x,y}(v)$ be $4$ if $v<91$ and $(v,y)$ is an incidence, $2$ if $v<91$ and $(v,y)$ is not
+one, $1$ if $v\ge91$ and $(x,v)$ is an incidence, and $3$ otherwise. For a session $i$ let $(x,y)$ be
+its incidence, so that $x<91\le y$, and let $\phi_i=\pi_{x,y}$ if $\src(i)<91$ and
+$\phi_i=5-\pi_{x,y}$ otherwise. By fact (ii) of the proof of \cref{lem:bh-girth}, $(x,y)$ is
+$(\src(i),\snk(i))$ or $(\snk(i),\src(i))$ in the two cases, so $\phi_i(\snk(i))-\phi_i(\src(i))=5$.
+
+Let $e$ be an edge with incidence $(a,b)\ne(x,y)$ (fact (ii)). The values of $\pi_{x,y}$ at $a$
+and $b$ are $0$ and $1$ if $a=x$, $4$ and $5$ if $b=y$, and otherwise lie in $\{2,4\}$ and
+$\{1,3\}$; the pair $4,1$ is impossible, since then $(a,y)$, $(x,b)$, $(a,b)$, $(x,y)$ would be
+incidences with $a\ne x$ and $b\ne y$, against facts (i) and (iii). So $\abs{\phi_i(\tail e)-\phi_i(\head e)}\le1$, and
+\cref{lem:weak-duality}(c) with $\ell=1$, the capacities $1$ and \cref{lem:bh-girth}(a) give
+$5\cdot157\,r\le735$ for every multicommodity flow of rate $r$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:bh}]
+The network $\NBH$ achieves the rate $(1,1)$ over $\Fp9$ by \cref{prop:bh-code}, and
+$\lcc K\NBH\le147/157$ for every field $K$ of characteristic zero by \cref{prop:bh-upper}(a).
+\end{proof}

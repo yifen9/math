@@ -1,0 +1,525 @@
+% Voltage covers and the amplification step
+An outer network $N_0$ is subdivided, every segment of every copy of the subdivision is replaced by
+a detour through a session of a copy of an inner network $N_{\mathrm{in}}$, and the copies are glued
+along a labelling by a finite group. The flow bound of the result (\cref{thm:flow-recursion})
+combines the flow bound of $N_{\mathrm{in}}$, the potential property of the subdivided outer network
+and the girth of the graph that records the gluing, which is large when the labels kill no short
+reduced word of a free group (\cref{lem:cycle-word,lem:cover-girth}); such labels exist in finite
+permutation groups of balls of the free group (\cref{prop:word-ball}). \Cref{sec:codes} shows that codes survive the same construction, and
+\cref{sec:join} iterates both.
+
+\subsection{Words along cycles and covers of complete bipartite graphs}
+
+For a set $X$ let $\Free X$ be the free group on $X$. A \emph{word} over $X$ is a list of
+\emph{letters} $(x,\epsilon)\in X\times\{\tru,\fls\}$; its \emph{length} $\abs w$ is the number of
+its letters, and $[w]\in\Free X$ is the product of its letters in order, where $(x,\tru)$ stands for
+$x$ and $(x,\fls)$ for $x^{-1}$. A word is \emph{reduced} if no two consecutive letters have the
+form $(x,\epsilon),(x,\epsilon')$ with $\epsilon\ne\epsilon'$. Every $y\in\Free X$ is $[w]$ for
+exactly one reduced word $w$, the \emph{reduced word} of $y$, and $[w]$ has reduced word $w$ when
+$w$ is reduced. For a group $Q$ and a map $f\colon X\to Q$ we write $\hat f\colon\Free X\to Q$ for
+the homomorphism with $\hat f(x)=f(x)$ for $x\in X$. Cycles of a map $\varepsilon\colon A\to V\times
+V$ are those of \cref{def:network}; for an arc $a$ we write $\varepsilon(a)=(\varepsilon(a)_1,
+\varepsilon(a)_2)$.
+
+Let $V$, $A$, $X$ be sets, $\varepsilon\colon A\to V\times V$ and $\mathrm{gen}\colon A\to X$. For a
+cycle $(c,v)$ of $\varepsilon$ with $m+1$ arcs and $i\in\nset{m+1}$ the \emph{letter}
+$\cn{cycleLetter}(i)$ is $(\mathrm{gen}(c_i),\tru)$ if $\varepsilon(c_i)=(v_i,v_{i+1})$ and
+$(\mathrm{gen}(c_i),\fls)$ otherwise; for $k\in\N$ the word $w_k=\cn{cycleWord}(k)$ is the list of
+the letters $\cn{cycleLetter}(i\bmod(m+1))$ for $i=0,1,\dots,k-1$. Indices of $c$ and $v$ are taken
+modulo $m+1$ as in \cref{def:network}.
+
+\begin{lemma}[A cycle spells a reduced word]\label{lem:cycle-word}
+Let $V$, $A$, $X$ be sets, $Q$ a group, $\varepsilon\colon A\to V\times V$, $\mathrm{gen}\colon A\to
+X$, $\mathrm{lab}\colon V\to Q$ and $\varphi\colon\Free X\to Q$ a homomorphism such that
+\[
+\mathrm{lab}(\varepsilon(a)_2)=\mathrm{lab}(\varepsilon(a)_1)\,\varphi(\mathrm{gen}(a))\qquad\text{for every }a\in A.
+\]
+Let $(c,v)$ be a cycle of $\varepsilon$ with $m+1$ arcs.
+\begin{enumerate}[label=(\alph*)]
+\item For every $i\in\nset{m+1}$, either the letter $\cn{cycleLetter}(i)$ has second entry $\tru$ and
+$\varepsilon(c_i)=(v_i,v_{i+1})$, or it has second entry $\fls$ and $\varepsilon(c_i)=(v_{i+1},v_i)$;
+and $\mathrm{lab}(v_{i+1})=\mathrm{lab}(v_i)\,\varphi([\langle\cn{cycleLetter}(i)\rangle])$.
+\item For every $k\in\N$, $\mathrm{lab}(v_{k\bmod(m+1)})=\mathrm{lab}(v_0)\,\varphi([w_k])$; in
+particular $\varphi([w_{m+1}])=1$.
+\item If $a=a'$ for all arcs $a,a'$ with $\mathrm{gen}(a)=\mathrm{gen}(a')$ and
+$\varepsilon(a)_1=\varepsilon(a')_1$, and likewise for all arcs with $\mathrm{gen}(a)=\mathrm{gen}(a')$
+and $\varepsilon(a)_2=\varepsilon(a')_2$, then $w_{m+1}$ is reduced.
+\item Under the hypotheses of (c), if $g\in\N$ and $\varphi([w])\ne1$ for every nonempty reduced word
+$w$ over $X$ with $\abs w<g$, then $g\le m+1$.
+\end{enumerate}
+\end{lemma}
+% Lean: cycleLetter, cycleWord, cycleLetter_cases, lab_cycleLetter, ofNat_succ, lab_cycleWord, map_cycleWord_eq_one, isReduced_cycleWord, le_length_of_isCycle (B0079/Graph/Cover.lean)
+
+\begin{proof}
+(a) The alternative is the definition of the letter and the cycle condition; the hypothesis on
+$\mathrm{lab}$ at $a=c_i$ gives $\mathrm{lab}(v_{i+1})=\mathrm{lab}(v_i)\varphi(x)$ in the first case
+and $\mathrm{lab}(v_{i+1})=\mathrm{lab}(v_i)\varphi(x^{-1})$ in the second, where $x=\mathrm{gen}(c_i)$.
+
+(b) Induction on $k$ with (a): $w_{k+1}$ is $w_k$ followed by $\cn{cycleLetter}(k\bmod(m+1))$, and
+$(k+1)\bmod(m+1)$ is the successor of $k\bmod(m+1)$ in $\Z/(m+1)$. At $k=m+1$ cancellation gives
+$\varphi([w_{m+1}])=1$.
+
+(c) If the letters $i<m$ and $i+1$ of $w_{m+1}$ have the same generator and second entries
+$\tru,\fls$, then by (a) the arcs $c_i\ne c_{i+1}$ (injectivity of $c$) have the common second end
+$v_{i+1}$, and for $\fls,\tru$ the common first end $v_{i+1}$; both contradict the hypothesis.
+
+(d) If $m+1<g$, then $w_{m+1}$ is a nonempty reduced word of length below $g$ with
+$\varphi([w_{m+1}])=1$, by (b) and (c).
+\end{proof}
+
+\begin{definition}[Gluing graph]\label{def:gluing-graph}
+Let $I$ and $S$ be sets, $Q$ a group and $g\colon I\times S\to Q$. The \emph{gluing graph} of $g$ is
+the map
+\[
+\cn{gluingEnds}_g\colon(I\times Q)\times S\to(I\times Q\sqcup S\times Q)\times(I\times Q\sqcup S\times Q),\qquad
+((i,q),s)\mapsto\bigl((i,q),\,(s,\,q\,g(i,s))\bigr).
+\]
+Its vertices $(i,q)$ are the \emph{left} vertices and its vertices $(s,q)$ the \emph{right}
+vertices; $\cn{coverCoordinate}$ is the map from the vertices to $Q$ that takes the second
+coordinate.
+\end{definition}
+% Lean: gluingEnds, coverCoordinate (B0079/Graph/Cover.lean)
+
+\begin{lemma}[Covers of complete bipartite graphs]\label{lem:cover-girth}
+Let $I$, $S$ be sets, $Q$ a group, $g\colon I\times S\to Q$ and $G\in\N$, and suppose that
+$\hat g([w])\ne1$ for every nonempty reduced word $w$ over $I\times S$ with $\abs w<G$.
+\begin{enumerate}[label=(\alph*)]
+\item Every cycle of $\cn{gluingEnds}_g$ has at least $G$ arcs.
+\item Suppose $4<G$. Let $u\ne u'$ be elements of $I\times Q$, written $u=(u_1,u_2)$ and
+$u'=(u'_1,u'_2)$, and let $\sigma,\tau\in S$ with
+\[
+u_2\,g(u_1,\sigma)=u'_2\,g(u'_1,\sigma)\quad\text{and}\quad u_2\,g(u_1,\tau)=u'_2\,g(u'_1,\tau).
+\]
+Then $\sigma=\tau$.
+\end{enumerate}
+\end{lemma}
+% Lean: cycle_length_ge_of_words, eq_of_two_common_neighbours (B0079/Graph/Cover.lean)
+
+\begin{proof}
+(a) Apply \cref{lem:cycle-word}(d) with $A=(I\times Q)\times S$, $X=I\times S$,
+$\mathrm{gen}((i,q),s)=(i,s)$, $\mathrm{lab}=\cn{coverCoordinate}$ and $\varphi=\hat g$: the arc
+$((i,q),s)$ runs from coordinate $q$ to coordinate $q\,g(i,s)$, and an arc is determined by its
+generator together with either end, for the second end by cancellation in $Q$.
+
+(b) If $\sigma\ne\tau$, then $u_1\ne u'_1$, since otherwise the first equation and cancellation give
+$u=u'$. Then the word
+\[
+w=\bigl((u_1,\sigma),\tru\bigr)\,\bigl((u'_1,\sigma),\fls\bigr)\,\bigl((u'_1,\tau),\tru\bigr)\,\bigl((u_1,\tau),\fls\bigr)
+\]
+is reduced, as consecutive generators differ, and $\abs w=4<G$, while the two equations give
+$\hat g([w])=g(u_1,\sigma)\,g(u'_1,\sigma)^{-1}\,g(u'_1,\tau)\,g(u_1,\tau)^{-1}
+=u_2^{-1}u'_2\,u_2'^{-1}u_2=1$, a contradiction.
+\end{proof}
+
+\subsection{Balls of the free group}
+
+Labels as in \cref{lem:cover-girth} exist in a finite group: the free group acts on a ball around
+its identity by permutations, and a nonempty reduced word whose length is at most the radius of the
+ball moves the identity.
+
+\begin{definition}[Word ball and its action]\label{def:word-ball}
+Let $X$ be a finite set of the universe of the vertex sets of networks (\cref{sec:defs}), with
+decidable equality, and $g\in\N$. The \emph{word ball}
+$\Ball(X,g)$ is the set of the $y\in\Free X$ whose reduced word has length at most $g$; it is
+finite, and it contains the identity, denoted $1$. For $x\in X$ the map $y\mapsto xy$ is a
+bijection, $\cn{leftMulEquiv}(x)$, from $\{y\in\Ball(X,g):xy\in\Ball(X,g)\}$ onto
+$\{z\in\Ball(X,g):x^{-1}z\in\Ball(X,g)\}$, with inverse $z\mapsto x^{-1}z$. Since $\Ball(X,g)$ is
+finite, the complements of these two sets in $\Ball(X,g)$ have the same number of elements; we fix a
+bijection between them and let $\cn{leftMul}(x)$ be the permutation of $\Ball(X,g)$ that agrees with
+$\cn{leftMulEquiv}(x)$ on its domain and with the fixed bijection on the complement. The homomorphism
+\[
+\act\colon\Free X\to\Perm(\Ball(X,g)),\qquad x\mapsto\cn{leftMul}(x),
+\]
+is the \emph{ball action}; here $\Perm$ is the group of permutations under composition,
+$(\pi\pi')(y)=\pi(\pi'(y))$.
+\end{definition}
+% Lean: WordBall, WordBall.one, leftMulEquiv, leftMul, ballAction (B0079/Group/ResidualFinite.lean)
+
+\begin{proposition}[The ball action moves the identity]\label{prop:word-ball}
+Let $X$ be a finite set of the universe of the vertex sets of networks (\cref{sec:defs}), with
+decidable equality, and $g\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For $x\in X$ and $y\in\Ball(X,g)$ with $xy\in\Ball(X,g)$, $\cn{leftMul}(x)(y)=xy$.
+\item For every $y\in\Free X$ whose reduced word has length at most $g$, $\act(y)(1)=y$.
+\item For every nonempty reduced word $w$ over $X$ with $\abs w\le g$, $\act([w])\ne1$.
+\end{enumerate}
+\end{proposition}
+% Lean: leftMul_apply, ballAction_apply_one, ballAction_ne_one (B0079/Group/ResidualFinite.lean)
+
+\Cref{sec:join} takes the labels of \cref{lem:cover-girth} in the finite group $\Perm(\Ball(X,g))$ by means of (c).
+
+\begin{proof}
+(a) is the definition of $\cn{leftMul}(x)$ on the domain of $\cn{leftMulEquiv}(x)$.
+
+(b) Induction on the reduced word of $y$; the empty word gives $y=1$. If it is $a\,w$, then $w$ is
+reduced and shorter, so $[w]\in\Ball(X,g)$ and $\act([w])(1)=[w]$. For $a=(x,\tru)$, (a) gives
+$\act(y)(1)=\cn{leftMul}(x)([w])=x[w]=y$; for $a=(x,\fls)$, (a) applied to $y$ with $xy=[w]$ gives
+$\cn{leftMul}(x)(y)=[w]$, so $\act(y)(1)=\cn{leftMul}(x)^{-1}([w])=y$.
+
+(c) By (b), $\act([w])(1)=[w]$, which is not $1$ because its reduced word $w$ is nonempty.
+\end{proof}
+
+\subsection{Subdivisions}
+
+\begin{definition}[Subdivision]\label{def:subdivision}
+Let $N$ be a network and $L\in\N$. The \emph{arcs} of $N$ form the set $A(N)=E\sqcup S$. The
+\emph{subdivision vertices} form the set
+\[
+V_L(N)=V\sqcup\bigl(A(N)\times\nset L\bigr)\sqcup S;
+\]
+we write $z_{b,j}$ for the element $(b,j)$ of the middle summand (an \emph{interior} vertex) and
+$\ell_i$ for the element $i$ of the last summand (the \emph{leaf} of the session $i$). The
+\emph{segments} form the set $\Sigma_L(N)=A(N)\times\nset{L+1}$. For $e\in E$ let
+$\cn{start}(e)=\tail e$ and $\cn{finish}(e)=\head e$, and for $i\in S$ let $\cn{start}(i)=\ell_i$
+and $\cn{finish}(i)=\src(i)$. For a segment $\sigma=(b,r)$ let
+\[
+\cn{segTail}(\sigma)=\begin{cases}\cn{start}(b)&\text{if }r=0,\\ z_{b,r-1}&\text{if }r\ge1,\end{cases}
+\qquad
+\cn{segHead}(\sigma)=\begin{cases}z_{b,r}&\text{if }r<L,\\ \cn{finish}(b)&\text{if }r=L.\end{cases}
+\]
+Let $\cn{collapse}\colon V_L(N)\to V_L(N)$ map $\ell_i$ to $\snk(i)$ for every $i\in S$ and fix every
+other vertex. Finally let
+\[
+\cn{gammaEnds}_{N,L}(\sigma)=\bigl(\cn{collapse}(\cn{segTail}(\sigma)),\,\cn{collapse}(\cn{segHead}(\sigma))\bigr)\qquad(\sigma\in\Sigma_L(N)),
+\]
+and let $\cn{baseEnds}_N\colon A(N)\to V\times V$ be given by $\cn{baseEnds}_N(e)=\Ends(e)$ for
+$e\in E$ and $\cn{baseEnds}_N(i)=(\snk(i),\src(i))$ for $i\in S$.
+\end{definition}
+% Lean: Subdivision.Arc, Subdivision.Vertex, Subdivision.Segment, Subdivision.start, Subdivision.finish, Subdivision.segTail, Subdivision.segHead, Subdivision.collapse, Subdivision.gammaEnds, Subdivision.baseEnds (B0079/Network/Subdivision.lean)
+
+Thus the segments $(b,0),\dots,(b,L)$ form a walk, with distinct interior vertices, from
+$\cn{start}(b)$ to $\cn{finish}(b)$ through $z_{b,0},\dots,z_{b,L-1}$, and $\cn{gammaEnds}_{N,L}$ is
+the subdivision of $\cn{baseEnds}_N$ in which every arc is replaced by such a walk of $L+1$ arcs; the first segment of a session $i$ starts at
+$\ell_i$, which $\cn{collapse}$ identifies with $\snk(i)$. The map $\cn{baseEnds}_N$ differs from
+$\augends$ only in the orientation of the session arcs.
+The set $\Sigma_L(N)$ has $(\card E+\card S)(L+1)$ elements.
+% Lean: cor_card_segment (P0017Primes/Corollaries.lean)
+
+\begin{lemma}[Cycles of the base]\label{lem:subdivision-cycles}
+Let $N$ be a network. Every cycle of $\cn{baseEnds}_N$ is a cycle of $\aug N$.
+\end{lemma}
+% Lean: Subdivision.isCycle_baseEnds (B0079/Network/Subdivision.lean)
+
+\begin{proof}
+The map $\augends$ agrees with $\cn{baseEnds}_N$ on edges and exchanges the two entries on
+sessions, and the cycle condition $\varepsilon(c_i)\in\{(v_i,v_{i+1}),(v_{i+1},v_i)\}$ is invariant
+under this exchange.
+\end{proof}
+
+\begin{lemma}[Potentials on subdivisions]\label{lem:subdivision-potential}
+Let $N$ be a network and $L\in\N$. If $\cn{baseEnds}_N$ has the potential property with constant
+$6$ (\cref{def:potential-property}), then $\cn{gammaEnds}_{N,L}$ has the potential property with
+constant $6(L+1)$.
+\end{lemma}
+% Lean: Subdivision.potential, Subdivision.vertexPotential, Subdivision.vertexPotential_tail, Subdivision.vertexPotential_head, Subdivision.hasPotentialProperty_gammaEnds (B0079/Network/Subdivision.lean)
+
+\begin{proof}
+Write $\cn{baseEnds}_N(b)=(t_b,h_b)$ for $b\in A(N)$. Fix a segment $(a_0,r_0)$; then $r_0\le L$. By
+hypothesis there is $\pi_0\colon V\to\R$ with $\pi_0(t_{a_0})-\pi_0(h_{a_0})=5$ and
+$\abs{\pi_0(h_b)-\pi_0(t_b)}\le1$ for every arc $b\ne a_0$. For $b\in A(N)$ and $j\in\N$ let
+\[
+P(b,j)=\begin{cases}
+(L+1)\pi_0(t_b)+j&\text{if }b=a_0\text{ and }j\le r_0,\\
+(L+1)\pi_0(h_b)-(L+1-j)&\text{if }b=a_0\text{ and }j>r_0,\\
+(L+1)\pi_0(t_b)+j\bigl(\pi_0(h_b)-\pi_0(t_b)\bigr)&\text{if }b\ne a_0,
+\end{cases}
+\]
+with real arithmetic, and define $\pi\colon V_L(N)\to\R$ by $\pi(x)=(L+1)\pi_0(x)$ for $x\in V$,
+$\pi(z_{b,j})=P(b,j+1)$ and $\pi(\ell_i)=0$.
+
+The segment $(b,r)$ has $\pi$-values $P(b,r)$ at its tail and $P(b,r+1)$ at its head after
+$\cn{collapse}$: the interior ends hold by definition, the tail of $(b,0)$ becomes $t_b$ (for a
+session $\cn{collapse}(\ell_i)=\snk(i)$) with $P(b,0)=(L+1)\pi_0(t_b)$, and the head of $(b,L)$ is
+$h_b$ with $P(b,L+1)=(L+1)\pi_0(h_b)$. Hence the segment $(a_0,r_0)$ has tail value minus head value
+$P(a_0,r_0)-P(a_0,r_0+1)=5(L+1)+r_0+(L-r_0)=6(L+1)-1$, the other segments of $a_0$ lie in one case
+of $P$ and have head value minus tail value $1$, and a segment of $b\ne a_0$ has head value minus
+tail value $\pi_0(h_b)-\pi_0(t_b)$, of absolute value at most $1$.
+\end{proof}
+
+\subsection{The amplified network}
+
+\begin{definition}[Amplified network]\label{def:amplified}
+Let $N_0$ and $N_{\mathrm{in}}$ be networks, with vertex, edge and session sets $V_0,E_0,S_0$ and
+$V_{\mathrm{in}},E_{\mathrm{in}},S_{\mathrm{in}}$, let $L\in\N$, let $Q$ be a finite group with
+decidable equality whose underlying set lies in the universe of the vertex sets of networks
+(\cref{sec:defs}) and write $\Sigma=\Sigma_L(N_0)$. Let $g\colon S_{\mathrm{in}}\times\Sigma\to Q$.
+Let
+\[
+\Lambda=S_{\mathrm{in}}\times Q,\qquad\Theta=\Sigma\times Q,\qquad\Omega=\Lambda\times\Sigma,
+\]
+the \emph{left copies}, the \emph{right copies} and the \emph{joints}. For a joint
+$\omega=(u,\sigma)$ with $u=(\iota,q)$ we write $\iota(\omega)=\iota$ and
+\[
+\cn{jointRight}(\omega)=\bigl(\sigma,\,q\,g(\iota,\sigma)\bigr)\in\Theta .
+\]
+The \emph{amplified network} $\mathcal N_g$ has the vertex set
+$(\Lambda\times V_L(N_0))\sqcup(\Theta\times V_{\mathrm{in}})$, the edge set
+$(\Theta\times E_{\mathrm{in}})\sqcup(\Omega\times\{\tru,\fls\})$, the session set $\Lambda\times
+S_0$, all capacities equal to $1$, $\src(u,i)=(u,\ell_i)$ and $\snk(u,i)=(u,\snk_0(i))$ for $(u,i)\in\Lambda\times S_0$,
+and the ends
+\begin{align*}
+\Ends(w,f)&=\bigl((w,\tail f),\,(w,\head f)\bigr)&&(w\in\Theta,\ f\in E_{\mathrm{in}}),\\
+\Ends(\omega,\tru)&=\bigl((u,\cn{segTail}(\sigma)),\,(\cn{jointRight}(\omega),\src_{\mathrm{in}}(\iota))\bigr)&&(\omega=(u,\sigma),\ u=(\iota,q)),\\
+\Ends(\omega,\fls)&=\bigl((\cn{jointRight}(\omega),\snk_{\mathrm{in}}(\iota)),\,(u,\cn{segHead}(\sigma))\bigr)&&(\omega=(u,\sigma),\ u=(\iota,q)).
+\end{align*}
+The edges $(\omega,\tru)$ are the \emph{entry} edges and the edges $(\omega,\fls)$ the \emph{exit}
+edges of the joint $\omega$.
+\end{definition}
+% Lean: Amplification.Left, Amplification.Right, Amplification.Joint, Amplification.Vtx, Amplification.Edge, Amplification.jointRight, Amplification.edgeEnds, Amplification.instDecidableEqVertex, Amplification.instDecidableEqVtx, Amplification.instDecidableEqSegment, Amplification.instDecidableEqEdge, Amplification.instFintypeSegment, Amplification.instFintypeVertex, Amplification.instDecidableEqJoint, Amplification.instFintypeJoint, Amplification.instDecidableEqRight, Amplification.instFintypeRight, Amplification.instDecidableEqSide, Amplification.instFintypeSide, Amplification.network (B0079/Network/Amplification.lean)
+
+So $\mathcal N_g$ consists of one copy of the vertices of the subdivision of $N_0$, with the sessions
+of $N_0$, for every left copy $u$ and one copy of $N_{\mathrm{in}}$ for every right copy $w$. In the
+left copy $u=(\iota,q)$ the segment $\sigma$ is replaced by the detour that enters the right copy
+$\cn{jointRight}(u,\sigma)$ at the source of its session $\iota$ and leaves it at the sink of that
+session. The joints, with their left and right copies, form the gluing graph of $g$
+(\cref{def:gluing-graph}) with $I=S_{\mathrm{in}}$ and $S=\Sigma$: the arc $\omega=(u,\sigma)$ of
+$\cn{gluingEnds}_g$ runs from $u\in\Lambda$ to $\cn{jointRight}(\omega)\in\Theta$.
+
+\begin{lemma}[Ends of segments and simplicity]\label{lem:amplified-simple}
+Let $N$ be a network and $L\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $L\ge1$, then $\cn{segTail}(\sigma)\ne\cn{segHead}(\sigma)$ for every $\sigma\in\Sigma_L(N)$.
+\item $\cn{segHead}(\sigma)\ne\ell_i$ for every $\sigma\in\Sigma_L(N)$ and $i\in S$.
+\item For $\sigma\in\Sigma_L(N)$ and $i\in S$, $\cn{segTail}(\sigma)=\ell_i$ if and only if
+$\sigma=(i,0)$.
+\item $\cn{collapse}(\cn{segHead}(\sigma))=\cn{segHead}(\sigma)$ for every $\sigma\in\Sigma_L(N)$.
+\item In the situation of \cref{def:amplified}, if $L\ge1$ and $N_{\mathrm{in}}$ is simple, then
+$\mathcal N_g$ is simple.
+\end{enumerate}
+\end{lemma}
+% Lean: Subdivision.segTail_ne_segHead, Subdivision.segHead_ne_leaf, Subdivision.segTail_eq_leaf_iff, Subdivision.collapse_segHead, Amplification.isSimple (B0079/Network/Amplification.lean)
+
+\begin{proof}
+(a)--(d) are case checks on \cref{def:subdivision}, with $L\ge1$ in (a): the tail of $(b,r)$ is $\cn{start}(b)$, a vertex
+of $V$ or, for a session $b=i$, the leaf $\ell_i$, if $r=0$ and $z_{b,r-1}$ otherwise; the head is
+$z_{b,r}$ if $r<L$ and $\cn{finish}(b)\in V$ if $r=L$; and $\cn{collapse}$ fixes every vertex that
+is not a leaf.
+
+(e) Inner edges have distinct ends, joint edges have one end in each summand of the vertex set, and
+two inner edges in one copy are neither parallel nor antiparallel by simplicity of
+$N_{\mathrm{in}}$. For joint edges $((u,\sigma),\epsilon)$ and $((u',\sigma'),\epsilon')$ that are
+parallel or antiparallel, the right ends give $\sigma=\sigma'$, the first coordinate of
+$\cn{jointRight}$; if $\epsilon=\epsilon'$ the left ends give $u=u'$, and if $\epsilon\ne\epsilon'$
+they give $\cn{segTail}(\sigma)=\cn{segHead}(\sigma)$, which (a) excludes.
+\end{proof}
+
+For a statement $\Phi$ and
+an element $x$ of an abelian group we write $\ind\Phi\,x$ for $x$ if $\Phi$ holds and $0$ otherwise.
+
+\begin{lemma}[Divergence bookkeeping]\label{lem:divergence-bookkeeping}
+\begin{enumerate}[label=(\alph*)]
+\item Let $V'$ be a set with decidable equality, $A$ a finite set, $\varepsilon\colon A\to V'\times V'$,
+$M$ an abelian group and $m\colon A\to M$. For every $v\in V'$,
+\[
+\Div m(v)=\sum_{a\in A}\bigl(\ind{\varepsilon(a)_2=v}\,m(a)-\ind{\varepsilon(a)_1=v}\,m(a)\bigr),
+\]
+and if $V'$ is finite, then for every subset $P\subseteq V'$
+\[
+\sum_{v\in P}\Div m(v)=\sum_{a\in A}\bigl(\ind{\varepsilon(a)_2\in P}\,m(a)-\ind{\varepsilon(a)_1\in P}\,m(a)\bigr).
+\]
+\end{enumerate}
+In the situation of \cref{def:amplified}, let $M$ be an abelian group and $m$ a map from the arcs of
+$\aug{\mathcal N_g}$ to $M$, and write $\Div$ for the divergence of $m$ on $\aug{\mathcal N_g}$.
+\begin{enumerate}[label=(\alph*),resume]
+\item For every $u\in\Lambda$,
+$\sum_{z\in V_L(N_0)}\Div m((u,z))=\sum_{\sigma\in\Sigma}\bigl(m((u,\sigma),\fls)-m((u,\sigma),\tru)\bigr)$.
+\item For every $w\in\Theta$,
+$\sum_{y\in V_{\mathrm{in}}}\Div m((w,y))=\sum_{\omega\in\Omega,\ \cn{jointRight}(\omega)=w}\bigl(m(\omega,\tru)-m(\omega,\fls)\bigr)$.
+\item For $w\in\Theta$ and $y\in V_{\mathrm{in}}$,
+\begin{multline*}
+\Div m((w,y))=\sum_{f\in E_{\mathrm{in}}}\bigl(\ind{\head f=y}-\ind{\tail f=y}\bigr)m(w,f)\\
++\sum_{\substack{\omega\in\Omega\\ \cn{jointRight}(\omega)=w}}\bigl(\ind{\src_{\mathrm{in}}(\iota(\omega))=y}\,m(\omega,\tru)-\ind{\snk_{\mathrm{in}}(\iota(\omega))=y}\,m(\omega,\fls)\bigr).
+\end{multline*}
+\item For $u\in\Lambda$ and $z\in V_L(N_0)$,
+\begin{multline*}
+\Div m((u,z))=\sum_{\sigma\in\Sigma}\bigl(\ind{\cn{segHead}(\sigma)=z}\,m((u,\sigma),\fls)-\ind{\cn{segTail}(\sigma)=z}\,m((u,\sigma),\tru)\bigr)\\
++\sum_{i\in S_0}\bigl(\ind{\snk_0(i)=z}-\ind{\ell_i=z}\bigr)m(u,i).
+\end{multline*}
+\item For a network $N$, $L\in\N$, $z\in V_L(N)$ that is not a leaf, $\cn{collapse}(z)=z$. For
+$\sigma\in\Sigma_L(N)$, $z\in V_L(N)$ and an element $x$ of an abelian group,
+\[
+\ind{\cn{collapse}(\cn{segTail}(\sigma))=z}\,x=\ind{\cn{segTail}(\sigma)=z}\,x+\sum_{i\in S}\ind{\sigma=(i,0)}\bigl(\ind{\snk(i)=z}\,x-\ind{\ell_i=z}\,x\bigr).
+\]
+\item For $w=(\sigma,q)\in\Theta$ and $\iota\in S_{\mathrm{in}}$ let
+$\cn{rightJoint}(w,\iota)=\bigl((\iota,\,q\,g(\iota,\sigma)^{-1}),\,\sigma\bigr)\in\Omega$. The map
+$\omega\mapsto(\cn{jointRight}(\omega),\iota(\omega))$ is a bijection $\Omega\to\Theta\times
+S_{\mathrm{in}}$ with inverse $(w,\iota)\mapsto\cn{rightJoint}(w,\iota)$. In particular
+$\cn{jointRight}(\cn{rightJoint}(w,\iota))=w$; if $\cn{jointRight}(\omega)=w$, then
+$\omega=\cn{rightJoint}(w,\iota(\omega))$; and for every map $F$ from $\Omega$ to an abelian group,
+$\sum_{\omega:\,\cn{jointRight}(\omega)=w}F(\omega)=\sum_{\iota\in S_{\mathrm{in}}}F(\cn{rightJoint}(w,\iota))$.
+\end{enumerate}
+\end{lemma}
+% Lean: divergence_eq_sum_ite, sum_divergence_filter, sum_prod_fst_eq, Amplification.leftIndex, Amplification.rightIndex, Amplification.sum_augmented, Amplification.sum_divergence_leftCopy, Amplification.sum_divergence_rightCopy, Amplification.divergence_right, Amplification.divergence_left (B0079/Network/Copies.lean), Subdivision.collapse_of_ne_leaf, Subdivision.ite_collapse_segTail, Amplification.rightJoint, Amplification.jointEquiv, Amplification.jointRight_rightJoint, Amplification.sum_jointRight, Amplification.eq_rightJoint_of_jointRight (B0079/Network/Recursion.lean)
+
+\begin{proof}
+(a) The first identity is \cref{def:circulation} with both sums written over $A$; the second follows
+by summing over $v\in P$ and exchanging the sums.
+
+(b)--(e) follow from (a) by splitting the arcs of $\aug{\mathcal N_g}$ into inner edges, entry and
+exit edges and sessions. Inner edges and sessions have both ends or no end in a copy
+$\{u\}\times V_L(N_0)$ or $\{w\}\times V_{\mathrm{in}}$; the entry edge of $\omega=(u',\sigma)$ has its
+first end in $\{u\}\times V_L(N_0)$ exactly when $u'=u$ and its second end, $(w,y)$ with
+$y=\src_{\mathrm{in}}(\iota(\omega))$, in $\{w\}\times V_{\mathrm{in}}$ exactly when
+$\cn{jointRight}(\omega)=w$, and the exit edge likewise with the ends exchanged and
+$\snk_{\mathrm{in}}$; the session $(u,i)$ runs from $(u,\ell_i)$ to $(u,\snk_0(i))$.
+
+(f) The first claim is the definition of $\cn{collapse}$. If $\sigma=(i,0)$, then $\cn{segTail}(\sigma)=\ell_i$ and $\cn{collapse}(\ell_i)=\snk(i)$, so both
+sides are $\ind{\snk(i)=z}\,x$; otherwise $\cn{segTail}(\sigma)$ is not a leaf
+(\cref{lem:amplified-simple}(c)), $\cn{collapse}$ fixes it and every summand vanishes.
+
+(g) Both compositions are the identity by cancellation of $g(\iota,\sigma)$ in $Q$, and the sum
+identity is reindexing along the bijection.
+\end{proof}
+
+\begin{lemma}[Restriction of circulations]\label{lem:restriction}
+In the situation of \cref{def:amplified}, let $M$ be an abelian group and $m$ a circulation on
+$\aug{\mathcal N_g}$ with values in $M$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $u\in\Lambda$ and $i\in S_0$, $m(u,i)=-m((u,(i,0)),\tru)$.
+\item If $m(\omega,\fls)=m(\omega,\tru)$ for every $\omega\in\Omega$, then for every $u\in\Lambda$ the
+map $\sigma\mapsto m((u,\sigma),\tru)$ is a circulation of $\cn{gammaEnds}_{N_0,L}$.
+\item If $m(\omega,\fls)=m(\omega,\tru)$ for every $\omega\in\Omega$, then for every $w\in\Theta$ the
+map on $E_{\mathrm{in}}\sqcup S_{\mathrm{in}}$ given by $f\mapsto m(w,f)$ and
+$\iota\mapsto-m(\cn{rightJoint}(w,\iota),\tru)$ is a circulation on $\aug{N_{\mathrm{in}}}$.
+\end{enumerate}
+\end{lemma}
+% Lean: Amplification.session_eq_neg_entry, Amplification.isCirculation_gammaEnds, Amplification.isCirculation_rightCopy (B0079/Network/Recursion.lean)
+
+\begin{proof}
+(a) At $z=\ell_i$, \cref{lem:divergence-bookkeeping}(e) and \cref{lem:amplified-simple}(b),(c) leave
+only the entry edge of $(u,(i,0))$ and the session $(u,i)$, so
+$0=\Div m((u,\ell_i))=-m((u,(i,0)),\tru)-m(u,i)$.
+
+(b) Write $m_\sigma=m((u,\sigma),\tru)$ and let $z\in V_L(N_0)$. By
+\cref{lem:divergence-bookkeeping}(e), the hypothesis and (a),
+\[
+0=\Div m((u,z))=\sum_{\sigma}\bigl(\ind{\cn{segHead}(\sigma)=z}-\ind{\cn{segTail}(\sigma)=z}\bigr)m_\sigma
+-\sum_{i\in S_0}\bigl(\ind{\snk_0(i)=z}-\ind{\ell_i=z}\bigr)m_{(i,0)},
+\]
+and by \cref{lem:divergence-bookkeeping}(a),(f) and \cref{lem:amplified-simple}(d) the right side is
+the divergence of $(m_\sigma)_\sigma$ with respect to $\cn{gammaEnds}_{N_0,L}$ at $z$.
+
+(c) By \cref{lem:divergence-bookkeeping}(d),(g) and the hypothesis, $0=\Div m((w,y))$ is
+\[
+\sum_{f}\bigl(\ind{\head f=y}-\ind{\tail f=y}\bigr)m(w,f)
++\sum_{\iota}\bigl(\ind{\src_{\mathrm{in}}(\iota)=y}-\ind{\snk_{\mathrm{in}}(\iota)=y}\bigr)m(\cn{rightJoint}(w,\iota),\tru),
+\]
+which is the divergence of the map in question at $y$, the session $\iota$ of $\aug{N_{\mathrm{in}}}$
+carrying $-m(\cn{rightJoint}(w,\iota),\tru)$ from $\src_{\mathrm{in}}(\iota)$ to $\snk_{\mathrm{in}}(\iota)$.
+\end{proof}
+
+\subsection{The flow recursion}
+
+\begin{theorem}[Flow recursion]\label{thm:flow-recursion}
+In the situation of \cref{def:amplified}, assume that
+\begin{enumerate}[label=(\roman*)]
+\item $\cn{baseEnds}_{N_0}$ has the potential property with constant $6$,
+\item $G\in\N$ satisfies $G\ge5$, and $\hat g([w])\ne1$ for every nonempty reduced word $w$ over
+$S_{\mathrm{in}}\times\Sigma$ with $\abs w<G$,
+\item $\rho\in\R$ and $\FB{N_{\mathrm{in}}}\rho$ holds,
+\item $\card{S_0}>0$.
+\end{enumerate}
+Then
+\[
+\FB{\mathcal N_g}{\frac{\card\Sigma\,\rho}{\card{S_0}\,\bigl(6(L+1)-1\bigr)}+\frac{2\card\Sigma}{\card{S_0}\,(G-1)}}.
+\]
+\end{theorem}
+% Lean: cor_flowBound_network (P0017Primes/Recursion.lean), Amplification.flowBound_network (B0079/Network/FlowRecursion.lean), hasPotentialProperty_of_girth (B0079/Circulation/Square.lean), grouped_inequality, compHom (B0079/Circulation/Grouped.lean), IsCirculation.map (B0073/Graph/Basic.lean)
+
+\begin{proof}
+Let $X$, $Y$ be finite-dimensional complex vector spaces, $b\in\N$ and $M$ a circulation on
+$\aug{\mathcal N_g}$ of linear maps $X\to Y$ with $\dim\range M_a\le b$ for every arc $a$. We bound
+$\nu((M_s)_{s\in\Lambda\times S_0})$.
+
+Step 1 (the difference on the joints). For $\omega\in\Omega$ let
+$T_\omega=M_{(\omega,\tru)}-M_{(\omega,\fls)}$. Then $T$ is a circulation of $\cn{gluingEnds}_g$
+(\cref{def:gluing-graph}, with $I=S_{\mathrm{in}}$, $S=\Sigma$ and vertex set $\Lambda\sqcup\Theta$).
+At a left vertex $u$ the arcs with first end $u$ are the $(u,\sigma)$ and no arc ends there, so by
+\cref{lem:divergence-bookkeeping}(a),(b) the divergence of $T$ at $u$ is
+\[
+-\sum_{\sigma}T_{(u,\sigma)}=\sum_{\sigma}\bigl(M_{((u,\sigma),\fls)}-M_{((u,\sigma),\tru)}\bigr)=\sum_{z}\Div M((u,z))=0 .
+\]
+At a right vertex $w$ the arcs ending there are the $\omega$ with $\cn{jointRight}(\omega)=w$, and by
+\cref{lem:divergence-bookkeeping}(c) the divergence of $T$ at $w$ is
+$\sum_{\cn{jointRight}(\omega)=w}T_\omega=\sum_y\Div M((w,y))=0$.
+
+Step 2 (the joints carry little). By \cref{lem:cover-girth}(a) and (ii), every cycle of
+$\cn{gluingEnds}_g$ has at least $G$ arcs; as $G\ge2$, \cref{lem:potential-girth} gives the potential
+property of $\cn{gluingEnds}_g$ with constant $G>1$. Apply \cref{thm:grouped} to this graph with one
+left copy $\ast$, groups indexed by $\Omega$, the grouping $(\ast,\omega)\mapsto\omega$ and the family
+$(\ast,\omega)\mapsto T_\omega$: condition (G1) of \cref{thm:grouped} holds because the identity is
+injective, and (G2) holds because there is only one left copy. It gives
+\[
+(G-1)\,\nu\bigl((T_\omega)_{(\ast,\omega)}\bigr)\le\sum_{w\in\Omega}\nu\bigl((T_{\omega})_{(\ast,\omega):\,\omega=w}\bigr).
+\]
+Every member of the family of the group $w$ is $T_w$, so its non-commutative rank is at most
+$\dim\range T_w\le\dim\range M_{(w,\tru)}+\dim\range M_{(w,\fls)}\le2b$ by \cref{lem:flowbound-basic}.
+Every $T_\omega$ is a member of the family $((T_{\omega})_{(\ast,\omega)})$, so
+$\nu(T)\le\nu((T_\omega)_{(\ast,\omega)})$ by \cref{lem:nc-basic}. Hence
+\[
+(G-1)\,\nu(T)\le\card\Omega\cdot2b .
+\]
+
+Step 3 (quotient by the joints). By \cref{lem:nc-basic} there is a subspace $U\subseteq X$ with
+$(\dim X-\dim U)+\dim V=\nu(T)$, where $V=\imsum TU\subseteq Y$. Let $\iota_U\colon U\to X$ be the
+inclusion, $\pi_V\colon Y\to Y/V$ the quotient map and $\bar M_a=\pi_V\circ M_a\circ\iota_U$ for every
+arc $a$. The map $Z\mapsto\pi_V\circ Z\circ\iota_U$ is additive from $\Hom(X,Y)$ to $\Hom(U,Y/V)$,
+and divergences commute with additive maps, so $\bar M$ is a circulation on $\aug{\mathcal N_g}$. By
+\cref{lem:flowbound-basic}, $\dim\range\bar M_a\le\dim\range M_a\le b$. For $x\in U$,
+$M_{(\omega,\tru)}x-M_{(\omega,\fls)}x=T_\omega x\in V$, so $\bar M_{(\omega,\fls)}=\bar M_{(\omega,\tru)}$
+for every joint $\omega$.
+
+Step 4 (cost of the quotient). By \cref{lem:nc-composition} with the injective map $\iota_U$ and the
+surjective map $\pi_V$, whose kernel is $V$,
+\[
+\nu\bigl((M_s)_s\bigr)\le\nu\bigl((\bar M_s)_s\bigr)+(\dim X-\dim U)+\dim V=\nu\bigl((\bar M_s)_s\bigr)+\nu(T),
+\]
+with $s$ ranging over the sessions $\Lambda\times S_0$.
+
+Step 5 (the right copies). Let $w\in\Theta$. By Step 3 and \cref{lem:restriction}(c), the family
+$f\mapsto\bar M_{(w,f)}$, $\iota\mapsto-\bar M_{(\cn{rightJoint}(w,\iota),\tru)}$ is a circulation on
+$\aug{N_{\mathrm{in}}}$ of maps $U\to Y/V$ whose ranges have dimension at most $b$ (the range of $-Z$
+is that of $Z$). By (iii),
+\[
+\nu\bigl((-\bar M_{(\cn{rightJoint}(w,\iota),\tru)})_{\iota\in S_{\mathrm{in}}}\bigr)\le\rho\,b\,\card{S_{\mathrm{in}}}.
+\]
+
+Step 6 (the left copies). By \cref{lem:subdivision-potential} and (i), $\cn{gammaEnds}_{N_0,L}$ has the
+potential property with constant $6(L+1)>1$. By Step 3 and \cref{lem:restriction}(b), for every
+$u\in\Lambda$ the map $\sigma\mapsto\bar M_{((u,\sigma),\tru)}$ is a circulation of
+$\cn{gammaEnds}_{N_0,L}$. Apply \cref{thm:grouped} with left copies $\Lambda$, groups indexed by
+$\Theta$ and the grouping $(u,\sigma)\mapsto\cn{jointRight}(u,\sigma)$. Condition (G1) holds because
+the first coordinate of $\cn{jointRight}(u,\sigma)$ is $\sigma$. For (G2), let $u\ne u'$ with
+$\cn{jointRight}(u,\sigma)=\cn{jointRight}(u',\sigma')$ and
+$\cn{jointRight}(u,\tau)=\cn{jointRight}(u',\tau')$; the first coordinates give $\sigma=\sigma'$ and
+$\tau=\tau'$, and the second coordinates are the two equations of \cref{lem:cover-girth}(b), which
+applies as $G>4$ and gives $\sigma=\tau$; hence $\cn{jointRight}(u,\sigma)=\cn{jointRight}(u,\tau)$. The
+theorem gives
+\[
+\bigl(6(L+1)-1\bigr)\,\nu\bigl((\bar M_{((u,\sigma),\tru)})_{(u,\sigma)\in\Omega}\bigr)\le\sum_{w\in\Theta}\nu\bigl((\bar M_{((u,\sigma),\tru)})_{\cn{jointRight}(u,\sigma)=w}\bigr).
+\]
+If $\cn{jointRight}(u,\sigma)=w$, then $(u,\sigma)=\cn{rightJoint}(w,\iota)$ with $\iota$ the first
+coordinate of $u$ (\cref{lem:divergence-bookkeeping}(g)), so $\bar M_{((u,\sigma),\tru)}$ is minus a
+member of the family of Step 5. By \cref{lem:nc-basic} and Step 5 each summand on the right is at most
+$\rho\,b\,\card{S_{\mathrm{in}}}$, and therefore
+\[
+\bigl(6(L+1)-1\bigr)\,\nu\bigl((\bar M_{((u,\sigma),\tru)})_{(u,\sigma)\in\Omega}\bigr)\le\card\Theta\,\rho\,b\,\card{S_{\mathrm{in}}}.
+\]
+
+Step 7 (sessions are entries). By \cref{lem:restriction}(a) applied to $\bar M$, every session value
+$\bar M_{(u,i)}$ equals $-\bar M_{((u,(i,0)),\tru)}$, so by \cref{lem:nc-basic}
+$\nu((\bar M_s)_s)\le\nu((\bar M_{((u,\sigma),\tru)})_{(u,\sigma)\in\Omega})$.
+
+Step 8 (the constant). Steps 4, 7 and 6 and the last inequality of Step 2, with $6(L+1)-1>0$ and
+$G-1>0$, give
+\[
+\nu\bigl((M_s)_s\bigr)\le\frac{\card\Theta\,\rho\,b\,\card{S_{\mathrm{in}}}}{6(L+1)-1}+\frac{\card\Omega\cdot2b}{G-1}.
+\]
+Now $\card\Theta=\card\Sigma\,\card Q$, $\card\Omega=\card{S_{\mathrm{in}}}\,\card Q\,\card\Sigma$ and
+the session set of $\mathcal N_g$ has $\card{S_{\mathrm{in}}}\,\card Q\,\card{S_0}$ elements. Since
+$\card{S_0}>0$, the right side equals
+\[
+\Bigl(\frac{\card\Sigma\,\rho}{\card{S_0}\,(6(L+1)-1)}+\frac{2\card\Sigma}{\card{S_0}\,(G-1)}\Bigr)\,b\,\card{S_{\mathrm{in}}}\,\card Q\,\card{S_0},
+\]
+which is the flow bound claimed.
+\end{proof}

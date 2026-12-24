@@ -1,0 +1,471 @@
+% Codes on subdivisions, amplified networks and orientations
+This section shows that codes survive the constructions of \cref{sec:amplification}: a scalar
+linear code with forward transmissions on pairwise distinct edges passes to the subdivision
+(\cref{prop:subdivision-code}), and together with a code on the inner network to every amplified
+network, for every labelling (\cref{prop:composition-code}). The second half passes between scheduled
+codes (\cref{def:code}) and lists of transmissions (\cref{prop:oriented,prop:lists-schedules}) and
+changes the field of a scheduled code (\cref{prop:schedule-field}). \Cref{sec:biaffine} uses \cref{prop:oriented}, and \cref{sec:join} uses
+the other propositions of this section.
+
+\subsection{Validity of lists}
+
+For lists $l$, $l'$ we write $l\subseteq l'$ if every entry of $l$ is an entry of $l'$, and for a map
+$\Psi$ and a list $C=\langle t_0,\dots,t_{T-1}\rangle$ we write
+$\Psi(C)=\langle\Psi(t_0),\dots,\Psi(t_{T-1})\rangle$; for a map $f$ from a set to lists,
+$f(x_0)\cdots f(x_{m-1})$ is the concatenation of the lists $f(x_k)$.
+
+\begin{definition}[Validity after a list]\label{def:valid-after}
+Let $N$ be a network, $F$ a field, $J$ a set with decidable equality, $o\colon J\to S$ and $l$, $l'$
+lists of transmissions of $N$ over $F$ with coding vectors in $F^J$. The list $l'$ is \emph{valid
+after} $l$ if $\vect t\in\Kn o{l\,l_1}{\snd t}$ for all lists $l_1,l_2$ and every transmission $t$
+with $l'=l_1\,\langle t\rangle\,l_2$.
+\end{definition}
+% Lean: Network.ValidAfter (B0079/Code/Valid.lean)
+
+\begin{lemma}[Validity calculus]\label{lem:validity}
+Let $N$, $F$, $J$ and $o$ be as in \cref{def:valid-after}, and let $l,l',l''$ be lists of
+transmissions.
+\begin{enumerate}[label=(\alph*)]
+\item If $l\subseteq l'$, then $\Kn olv\subseteq\Kn o{l'}v$ for every vertex $v$.
+\item $\unit j\in\Kn ol{\src(o(j))}$ for every $j\in J$.
+\item If $t\in l$, then $\vect t\in\Kn ol{\rcv t}$.
+\item Let $J'$ be a set, $\Phi\colon F^J\to F^{J'}$ linear, $v$ a vertex and $K\subseteq F^{J'}$ a
+subspace such that $\Phi(\unit j)\in K$ for every $j$ with $\src(o(j))=v$ and $\Phi(\vect t)\in K$ for
+every $t\in l$ with $\rcv t=v$. Then $\Phi(x)\in K$ for every $x\in\Kn olv$.
+\item The empty list is valid after $l$.
+\item If $l'$ is valid after $l$ and $l''$ is valid after $l\,l'$, then $l'\,l''$ is valid after $l$.
+\item If $\vect t\in\Kn ol{\snd t}$ for every $t\in l'$, then $l'$ is valid after $l$.
+\item If $l\subseteq l_0$ and $l'$ is valid after $l$, then $l'$ is valid after $l_0$.
+\item Let $f$ map a set $\alpha$ to lists of transmissions and let $\langle x_0,\dots,x_{m-1}\rangle$ be
+a list of elements of $\alpha$. If for all lists $A$, $B$ and every $x$ with
+$\langle x_0,\dots,x_{m-1}\rangle=A\,\langle x\rangle\,B$ the list $f(x)$ is valid after $l$ followed by
+the concatenation of the $f(y)$, $y$ in $A$, then $f(x_0)\cdots f(x_{m-1})$ is valid after $l$.
+\item Let $N'$ be a network, $J'$ a set, $o'\colon J'\to S(N')$, $l$ a list of transmissions of $N'$
+with coding vectors in $F^{J'}$, $C$ a list of elements of a set $\alpha$ and $\Psi$ a map from $\alpha$
+to transmissions of $N'$. If $\vect\Psi(t)\in\Kn{o'}{l\,\Psi(l_1)}{\snd\Psi(t)}$ for all
+$l_1,l_2,t$ with $C=l_1\,\langle t\rangle\,l_2$, then $\Psi(C)$ is valid after $l$.
+\item If $C$ is valid after the empty list and $\unit j\in\Kn oC{\snk(o(j))}$ for every $j\in J$, then
+$C$ is a linear code for $o$.
+\item If the edges $\edge t$ of the entries $t$ of a list $C$ are pairwise distinct, that is, the list
+of these edges has no repeated entry, then $\load_C(e)\le1$ for every edge $e$.
+\end{enumerate}
+\end{lemma}
+% Lean: Network.knowledge_mono, Network.single_mem_knowledge, Network.codingVector_mem_knowledge, Network.map_mem_knowledge, Network.ValidAfter.nil, Network.ValidAfter.append, Network.ValidAfter.of_forall, Network.ValidAfter.mono_left, Network.ValidAfter.flatMap, Network.ValidAfter.map, Network.isLinearCode_of_validAfter, Network.load_le_one_of_nodup (B0079/Code/Valid.lean)
+
+\begin{proof}
+(a), (b), (c) and (d) hold because $\Kn olv$ is the span of the generators listed in \cref{def:code};
+for (d), $\Phi^{-1}(K)$ is a subspace containing them. (e), (g) and (h) follow from
+\cref{def:valid-after} and (a). For (f), a decomposition of $l'\,l''$ at an entry of $l''$ has
+$l_1=l'\,a$ and $l''=a\,\langle t\rangle\,l_2$, and one at an entry of $l'$ is a decomposition of $l'$.
+(i) is induction on $m$ with (e) and (f), and (j) holds because every decomposition of $\Psi(C)$ is the
+image of a decomposition of $C$. (k) restates conditions (a) and (b) of a linear code
+(\cref{def:code}), and (l) holds because $\load_C(e)$ is the number of occurrences of $e$ in the list of
+edges.
+\end{proof}
+
+\subsection{Codes on subdivisions}
+
+\begin{definition}[Subdivided network, chains and relays]\label{def:subdivision-code}
+Let $N$ be a network and $L\in\N$, with the notation of \cref{def:subdivision}. The \emph{subdivided
+network} $N^{(L)}$ has the vertex set $V_L(N)$, the edge set $\Sigma_L(N)$, the ends
+$\sigma\mapsto(\cn{segTail}(\sigma),\cn{segHead}(\sigma))$, all capacities equal to $1$, the session set
+$S$, and $\src^{(L)}(i)=\ell_i$, $\snk^{(L)}(i)=\snk(i)$. Let $F$ be a field and $J=S\times\nset1$.
+For $i\in S$ and $r\in\nset{L+1}$ the \emph{chain transmission} $\cn{chain}(i,r)$ is the transmission of
+$N^{(L)}$ on the segment $(i,r)$, forward, with coding vector $\unit{(i,0)}$. For a transmission $t$ of
+$N$ and $r\in\nset{L+1}$ the \emph{relay transmission} $\cn{relay}(t,r)$ is the transmission of
+$N^{(L)}$ on the segment $(\edge t,r)$, forward, with coding vector $\vect t$. Fixing an enumeration
+$i_1,\dots,i_{\card S}$ of $S$, let
+\[
+\cn{chains}=\prod_{k=1}^{\card S}\langle\cn{chain}(i_k,0),\dots,\cn{chain}(i_k,L)\rangle,\qquad
+\cn{relays}(C)=\prod_{t\in C}\langle\cn{relay}(t,0),\dots,\cn{relay}(t,L)\rangle,
+\]
+where the products are concatenations, the second in the order of the list $C$ of transmissions of $N$.
+\end{definition}
+% Lean: Subdivision.network, Subdivision.chainTransmission, Subdivision.relayTransmission, Subdivision.chains, Subdivision.relays (B0079/Code/Subdivision.lean)
+
+In $N^{(L)}$ every edge and every session of $N$ is a path of $L+1$ edges; the session $i$ of $N^{(L)}$
+starts at the new leaf $\ell_i$, from which the path of $i$ leads to $\src(i)$. A list of transmissions
+of a network is \emph{scalar} if its coding vectors lie in $F^{S\times\nset1}$ and it is used with the
+first projection $S\times\nset1\to S$ as owner map.
+
+\begin{proposition}[Codes on subdivisions]\label{prop:subdivision-code}
+Let $N$ be a network, $L\in\N$, $F$ a field and $C$ a list of transmissions of $N$ over $F$ with coding
+vectors in $F^{S\times\nset1}$ that is a linear code for the first projection, such that $\fwd t=\tru$
+for every $t\in C$ and the edges of the entries of $C$ are pairwise distinct. Then there is a list $C'$
+of transmissions of $N^{(L)}$ over $F$ with coding vectors in $F^{S\times\nset1}$ that is a linear code
+for the first projection, such that $\fwd t=\tru$ for every $t\in C'$ and the edges of the entries of
+$C'$ are pairwise distinct.
+\end{proposition}
+% Lean: Subdivision.mem_prefix_of_lt, Subdivision.segTail_zero, Subdivision.segTail_succ, Subdivision.segHead_last, Subdivision.single_eq, Subdivision.chain_mem, Subdivision.single_mem_chains, Subdivision.validAfter_chains, Subdivision.relay_mem, Subdivision.codingVector_mem_relays, Subdivision.validAfter_relays, Subdivision.decoding, Subdivision.nodup_edges, Subdivision.exists_code (B0079/Code/Subdivision.lean)
+
+\begin{proof}
+Take $C'=\cn{chains}\,\cn{relays}(C)$, whose entries are forward. By the identities
+$\cn{segTail}(b,0)=\cn{start}(b)$, $\cn{segTail}(b,r)=\cn{segHead}(b,r-1)$ for $r\ge1$ and
+$\cn{segHead}(b,L)=\cn{finish}(b)$ of \cref{def:subdivision}, the block of $i$ in $\cn{chains}$
+carries $\unit{(i,0)}$ from $\ell_i=\src^{(L)}(i)$ along the path of the session $i$ to $\src(i)$, and
+the block of a forward $t$ in $\cn{relays}(C)$ carries $\vect t$ from $\tail(\edge t)=\snd t$ along the
+path of $\edge t$ to $\head(\edge t)=\rcv t$, each transmission being sent from the receiver of the
+previous one with the same vector. By \cref{lem:validity}(a), (b), (c), (i) and (j), $\cn{chains}$ is
+therefore valid after the empty list, and validity of $\cn{relays}(C)$ after $\cn{chains}$ reduces to
+the first relay $\cn{relay}(t,0)$ for $C=A\,\langle t\rangle\,B$. Causality of $C$ gives
+$\vect t\in\Kn oA{\snd t}$ in $N$, and \cref{lem:validity}(d) with $\Phi$ the identity moves this to the
+knowledge of $\cn{chains}\,\cn{relays}(A)$ at $\snd t$ in $N^{(L)}$: a generator $\unit j$ with
+$\src(j_1)=\snd t$ equals $\unit{(j_1,0)}$ and arrives with $\cn{chain}(j_1,L)$, and a generator
+$\vect{t'}$ with $t'\in A$ and $\rcv{t'}=\snd t$ arrives with $\cn{relay}(t',L)$. The same transfer
+applied to decoding of $C$ at $\snk(j_1)=\snk^{(L)}(j_1)$ and \cref{lem:validity}(f) and (k) show that
+$C'$ is a linear code for the first projection. Its edges are the segments $(i,r)$ of the sessions, each once, and
+the segments $(\edge t,r)$ of the edges, pairwise distinct because the edges of $C$ are; a segment of a session is not a segment of an edge.
+\end{proof}
+
+\subsection{Codes on amplified networks}
+
+\begin{definition}[Block of a transmission]\label{def:composition-code}
+In the situation of \cref{def:amplified}, let $F$ be a field and write $J_0=S_0\times\nset1$,
+$J_{\mathrm{in}}=S_{\mathrm{in}}\times\nset1$ and $J=(\Lambda\times S_0)\times\nset1$, the message
+indices of scalar codes on $N_0^{(L)}$, $N_{\mathrm{in}}$ and $\mathcal N_g$. For $u\in\Lambda$ let
+$\cn{embed}_u\colon F^{J_0}\to F^J$ be the linear map with $\cn{embed}_u(x)((u',i),a)=x(i,a)$ if $u'=u$
+and $0$ otherwise. For $w\in\Theta$ and $c\in F^{J_0}$ let
+\[
+\cn{subst}_{w,c}\colon F^{J_{\mathrm{in}}}\to F^J,\qquad y\mapsto\sum_{\iota\in S_{\mathrm{in}}}y(\iota,0)\,\cn{embed}_{u(w,\iota)}(c),
+\]
+where $u(w,\iota)\in\Lambda$ is the left copy of the joint $\cn{rightJoint}(w,\iota)$ of
+\cref{lem:divergence-bookkeeping}(g). For a
+transmission $t$ of $N_0^{(L)}$ with coding vector in $F^{J_0}$, $u\in\Lambda$, $h\in Q$ and a
+transmission $t'$ of $N_{\mathrm{in}}$ with coding vector in $F^{J_{\mathrm{in}}}$, the transmissions
+of $\mathcal N_g$
+\begin{itemize}
+\item $\cn{entry}(u,t)$ on the edge $((u,\edge t),\tru)$, forward, with vector $\cn{embed}_u(\vect t)$,
+\item $\cn{exit}(u,t)$ on the edge $((u,\edge t),\fls)$, forward, with vector $\cn{embed}_u(\vect t)$,
+\item $\cn{inner}(h,t,t')$ on the edge $((\edge t,h),\edge t')$, with direction $\fwd t'$ and vector
+$\cn{subst}_{(\edge t,h),\vect t}(\vect t')$,
+\end{itemize}
+are the \emph{entry}, \emph{exit} and \emph{inner} transmissions. For a list $C$ of transmissions of
+$N_{\mathrm{in}}$, fixing enumerations of $\Lambda$ and of $Q$, the \emph{block} of $t$ is the list
+\[
+\cn{block}(C,t)=\langle\cn{entry}(u,t)\rangle_{u\in\Lambda}\ \prod_{h\in Q}\cn{inner}(h,t,C)\ \langle\cn{exit}(u,t)\rangle_{u\in\Lambda},
+\]
+where $\cn{inner}(h,t,C)$ is the image of $C$ under $t'\mapsto\cn{inner}(h,t,t')$ and the product is a
+concatenation. The \emph{segment key} of an edge of $\mathcal N_g$ is $\sigma$ for the inner edge
+$((\sigma,h),f)$ and for the joint edges $((u,\sigma),\epsilon)$.
+\end{definition}
+% Lean: Amplification.embed, Amplification.substitution, Amplification.entryTransmission, Amplification.exitTransmission, Amplification.innerTransmission, Amplification.block, Amplification.segmentKey (B0079/Code/Composition.lean)
+
+The entry transmission carries the vector of $t$ from the left copy $u$ into the right copy
+$\cn{jointRight}(u,\edge t)$; the copy of $C$ in a right copy $(\edge t,h)$ treats its inner message
+$\iota$ as the outer vector $\vect t$ of the left copy $u((\edge t,h),\iota)$; the exit transmission
+carries the decoded vector back.
+
+\begin{proposition}[Code composition]\label{prop:composition-code}
+In the situation of \cref{def:amplified}, let $F$ be a field. Let $C_{\mathrm B}$ be a list of
+transmissions of $N_0^{(L)}$ over $F$ with coding vectors in $F^{S_0\times\nset1}$ that is a linear
+code for the first projection, such that $\fwd t=\tru$ for every $t\in C_{\mathrm B}$ and the edges of
+its entries are pairwise distinct. Let $C$ be a list of transmissions of $N_{\mathrm{in}}$ over $F$ with
+coding vectors in $F^{S_{\mathrm{in}}\times\nset1}$ that is a linear code for the first projection and
+whose entries have pairwise distinct edges. Then there is a list $C'$ of transmissions of $\mathcal N_g$
+over $F$ with coding vectors in $F^{(\Lambda\times S_0)\times\nset1}$ that is a linear code for the first
+projection and whose entries have pairwise distinct edges.
+\end{proposition}
+% Lean: Amplification.rightJoint_jointRight, Amplification.embed_single, Amplification.substitution_single, Amplification.sender_entry, Amplification.receiver_entry, Amplification.sender_exit, Amplification.receiver_exit, Amplification.sender_inner, Amplification.receiver_inner, Amplification.receiver_entry_rightJoint, Amplification.exit_mem_block, Amplification.validAfter_block, Amplification.decoding_network, Amplification.segmentKey_block, Amplification.nodup_block, Amplification.exists_code_network (B0079/Code/Composition.lean)
+
+\begin{proof}
+We show that $C'=\prod_{t\in C_{\mathrm B}}\cn{block}(C,t)$ has the properties. Write $K(l,v)$ for the
+knowledge in $\mathcal N_g$ for the first projection. The following facts are read off the definitions.
+\begin{enumerate}[label=(\roman*)]
+\item $\cn{embed}_u(\unit j)=\unit{((u,j_1),j_2)}$, and $\cn{subst}_{w,c}(\unit j)=\cn{embed}_{u(w,j_1)}(c)$.
+\item $\cn{entry}(u,t)$ has sender $(u,\cn{segTail}(\edge t))$ and receiver
+$(\cn{jointRight}(u,\edge t),\src_{\mathrm{in}}(u_1))$, where $u=(u_1,u_2)$; $\cn{exit}(u,t)$ has
+sender $(\cn{jointRight}(u,\edge t),\snk_{\mathrm{in}}(u_1))$ and receiver $(u,\cn{segHead}(\edge t))$;
+$\cn{inner}(h,t,t')$ has sender $((\edge t,h),\snd t')$ and receiver $((\edge t,h),\rcv t')$.
+\item If $\edge t$ is the first coordinate of $w\in\Theta$, then $\cn{entry}(u(w,\iota),t)$ has receiver
+$(w,\src_{\mathrm{in}}(\iota))$, by \cref{lem:divergence-bookkeeping}(g).
+\item $\cn{rightJoint}(\cn{jointRight}(\omega),\iota(\omega))=\omega$ for every joint $\omega$, so
+$u(\cn{jointRight}(u,\sigma),u_1)=u$.
+\item Since all transmissions of $C_{\mathrm B}$ are forward, $t\in C_{\mathrm B}$ has sender
+$\cn{segTail}(\edge t)$ and receiver $\cn{segHead}(\edge t)$ in $N_0^{(L)}$.
+\end{enumerate}
+
+Validity of a block. Let $C_{\mathrm B}=A\,\langle t\rangle\,B$, and let $P$ be the concatenation of the
+blocks of the entries of $A$. Let $\mathcal E$, $\mathcal I$ and $\mathcal X$ be the entry part, the
+inner part and the exit part of $\cn{block}(C,t)$.
+
+The list $\mathcal E$ is valid after $P$, by \cref{lem:validity}(g). Let $u\in\Lambda$ and write
+$z=\cn{segTail}(\edge t)$. Causality of $C_{\mathrm B}$ and (v) give $\vect t\in\Kn oAz$ in
+$N_0^{(L)}$. Apply \cref{lem:validity}(d) with $\Phi=\cn{embed}_u$ and $K=K(P,(u,z))$. A generator
+$\unit j$ with $\src^{(L)}(j_1)=\ell_{j_1}=z$ is mapped to $\unit{((u,j_1),j_2)}$ by (i), and the source
+of the session $(u,j_1)$ is $(u,\ell_{j_1})=(u,z)$ (\cref{lem:validity}(b)). A generator $\vect{t''}$
+with $t''\in A$ and $\rcv{t''}=z$ is mapped to the vector of $\cn{exit}(u,t'')$, which belongs to the
+block of $t''$ and hence to $P$, and whose receiver is $(u,\cn{segHead}(\edge t''))=(u,z)$ by (ii) and
+(v) (\cref{lem:validity}(c)).
+
+For every $h\in Q$, the list $\cn{inner}(h,t,C)$ is valid after $\mathcal E$, by \cref{lem:validity}(j).
+Let $C=l_1\,\langle t'\rangle\,l_2$; the sender of $\cn{inner}(h,t,t')$ is $((\edge t,h),\snd t')$ and
+causality of $C$ gives $\vect t'\in\Kn o{l_1}{\snd t'}$ in $N_{\mathrm{in}}$. Apply
+\cref{lem:validity}(d) with $\Phi=\cn{subst}_{(\edge t,h),\vect t}$ and
+$K=K(\mathcal E\,\cn{inner}(h,t,l_1),((\edge t,h),\snd t'))$. A generator $\unit j$ with
+$\src_{\mathrm{in}}(j_1)=\snd t'$ is mapped to the vector of $\cn{entry}(u((\edge t,h),j_1),t)\in\mathcal E$,
+whose receiver is $((\edge t,h),\src_{\mathrm{in}}(j_1))$ by (i) and (iii). A generator $\vect{t''}$ with
+$t''\in l_1$ and $\rcv{t''}=\snd t'$ is mapped to the vector of $\cn{inner}(h,t,t'')$, whose receiver is
+$((\edge t,h),\rcv t'')$ by (ii). By \cref{lem:validity}(i) and (h), $\mathcal I$ is valid after
+$P\,\mathcal E$.
+
+The list $\mathcal X$ is valid after $P\,\mathcal E\,\mathcal I$, by \cref{lem:validity}(g). Let
+$u\in\Lambda$ and $w=\cn{jointRight}(u,\edge t)$, whose first coordinate is $\edge t$; the sender of
+$\cn{exit}(u,t)$ is $(w,\snk_{\mathrm{in}}(u_1))$. Decoding of $C$ gives
+$\unit{(u_1,0)}\in\Kn oC{\snk_{\mathrm{in}}(u_1)}$ in $N_{\mathrm{in}}$. Apply \cref{lem:validity}(d)
+with $\Phi=\cn{subst}_{w,\vect t}$ and $K=K(P\,\mathcal E\,\mathcal I,(w,\snk_{\mathrm{in}}(u_1)))$. By
+(i) and (iv), $\Phi(\unit{(u_1,0)})=\cn{embed}_u(\vect t)$, the vector of $\cn{exit}(u,t)$. A generator
+$\unit j$ with $\src_{\mathrm{in}}(j_1)=\snk_{\mathrm{in}}(u_1)$ is mapped to the vector of
+$\cn{entry}(u(w,j_1),t)$, whose receiver is $(w,\src_{\mathrm{in}}(j_1))$ by (iii). A generator
+$\vect{t''}$ with $t''\in C$ and $\rcv{t''}=\snk_{\mathrm{in}}(u_1)$ is mapped to the vector of
+$\cn{inner}(w_2,t,t'')\in\mathcal I$, where $w=(\edge t,w_2)$, whose receiver is $(w,\rcv t'')$.
+
+By \cref{lem:validity}(f), $\cn{block}(C,t)$ is valid after $P$, and by \cref{lem:validity}(i), $C'$ is
+valid after the empty list.
+
+Decoding. Let $j=((u,i),a)\in J$; the sink of the session $(u,i)$ is $(u,\snk_0(i))$. Decoding of
+$C_{\mathrm B}$ gives $\unit{(i,a)}\in\Kn o{C_{\mathrm B}}{\snk_0(i)}$ in $N_0^{(L)}$. Apply
+\cref{lem:validity}(d) with $\Phi=\cn{embed}_u$ and $K=K(C',(u,\snk_0(i)))$. No generator $\unit{j'}$
+occurs, because the source $\ell_{j'_1}$ of a session of $N_0^{(L)}$ is not the vertex $\snk_0(i)\in V_0$.
+A generator $\vect{t}$ with $t\in C_{\mathrm B}$ and $\rcv t=\snk_0(i)$ is mapped to the vector of
+$\cn{exit}(u,t)\in C'$, whose receiver is $(u,\cn{segHead}(\edge t))=(u,\snk_0(i))$ by (ii) and (v).
+Since $\cn{embed}_u(\unit{(i,a)})=\unit j$ by (i), $\unit j\in K(C',\snk(u,i))$. By
+\cref{lem:validity}(k), $C'$ is a linear code for the first projection.
+
+Distinct edges. Within a block, the entry edges $((u,\edge t),\tru)$ are distinct for distinct $u$, the
+inner edges $((\edge t,h),\edge t')$ are distinct for distinct $h$ and, for fixed $h$, for distinct
+entries of $C$, because the edges of $C$ are pairwise distinct, and the exit edges are distinct for
+distinct $u$; edges of the three kinds lie in different parts of the edge set. Every edge of
+$\cn{block}(C,t)$ has segment key $\edge t$, and the edges of $C_{\mathrm B}$ are pairwise distinct, so
+blocks of different entries of $C_{\mathrm B}$ have no common edge.
+\end{proof}
+
+\subsection{Orientation of scheduled codes}
+
+\begin{definition}[Edges, time order and walks]\label{def:schedule-lists}
+Let $F$ be a field, $N$ a graph network with graph $G$, $b,h\in\N$ and $C=(I,\sigma,\rho,\tau,\kappa)$ an
+element of $\SC FNbh$. For $t\in I$, $\cn{edgeOf}(t)$ is the edge $\{\sigma(t),\rho(t)\}$ of $G$. The
+list $\cn{sorted}(C)$ is obtained from a fixed enumeration of $I$ by a stable sort by nondecreasing time
+$\tau$. For a simple graph $H$ on a set $V$, a map $u\colon\N\to V$ with $u_k$ adjacent to $u_{k+1}$ for
+every $k$, and $k,m\in\N$, $\cn{walkUp}(k,m)$ is the walk $u_k,u_{k+1},\dots,u_{k+m}$ in $H$.
+\end{definition}
+% Lean: edgeOf, sortedTransmissions (B0079/Schedule/Network.lean), walkUp (B0079/Graph/Cycle.lean)
+
+\begin{lemma}[Time order and short cycles]\label{lem:egirth-cycle}
+\begin{enumerate}[label=(\alph*)]
+\item In the situation of \cref{def:schedule-lists}, every $t\in I$ is an entry of $\cn{sorted}(C)$, and
+if $t$ occurs before $t'$ in $\cn{sorted}(C)$, then $\tau(t)\le\tau(t')$.
+\item In the situation of \cref{def:schedule-lists}, $\cn{walkUp}(k,m)$ has length $m$, vertex sequence
+$u_k,u_{k+1},\dots,u_{k+m}$ and edge sequence $\{u_{k+i},u_{k+i+1}\}$, $i=0,\dots,m-1$.
+\item Let $H$ be a simple graph on a set $V$, $n\ge2$ and $v\colon\nset{n+1}\to V$ injective with
+$v_k$ adjacent to $v_{k+1}$ in $H$ for every $k\in\nset{n+1}$, indices modulo $n+1$. Then
+$\egirth(H)\le n+1$.
+\end{enumerate}
+\end{lemma}
+% Lean: mem_sortedTransmissions, pairwise_sortedTransmissions (B0079/Schedule/Network.lean), length_walkUp, support_walkUp, edges_walkUp, egirth_le_of_cycle (B0079/Graph/Cycle.lean)
+
+\begin{proof}
+(a) A sort permutes the enumeration of $I$, which contains every element, and its output is ordered by
+$\tau$. (b) Induction on $m$: $\cn{walkUp}(k,m+1)$ is the edge $\{u_k,u_{k+1}\}$ followed by
+$\cn{walkUp}(k+1,m)$.
+
+(c) Extend $v$ periodically by $u_k=v_{k\bmod(n+1)}$. By (b) and injectivity of $v$, the walk
+$\cn{walkUp}(1,n)$ from $u_1$ to $u_{n+1}=u_0$ is a path, and since $n\ge2$ the edge $\{u_0,u_1\}$ is
+not one of its edges; together they form a cycle of length $n+1$.
+\end{proof}
+
+\begin{definition}[Oriented network of a scheduled code]\label{def:oriented}
+Let $F$ be a field, $N$ a graph network with graph $G$, $h\in\N$ and $C\in\SC FN1h$. For an edge $e$ of
+$G$, $\cn{orientedEnds}(e)$ is $(\sigma(t),\rho(t))$ for a chosen $t\in I$ with $\cn{edgeOf}(t)=e$ if
+such $t$ exists, and otherwise a chosen ordered pair whose unordered pair is $e$. The network
+$\cn{oriented}(C)$ has the vertex set $V$, the set of edges of $G$ as edge set, the ends
+$\cn{orientedEnds}$, all capacities equal to $1$, the session set $S$, $\src$ the source map and $\snk$
+the sink map of $N$. For $t\in I$, $\cn{fwdT}(t)$ is the transmission of $\cn{oriented}(C)$ on the
+edge $\cn{edgeOf}(t)$, forward, with coding vector $\kappa(t)\in F^{S\times\nset h}$, and
+$\cn{forwardCode}(C)$ is the image of $\cn{sorted}(C)$ under $\cn{fwdT}$.
+\end{definition}
+% Lean: orientedEnds, oriented, forwardTransmission, forwardCode (B0079/Schedule/Oriented.lean)
+
+\begin{proposition}[Orienting a scheduled code with total usage at most one per edge]\label{prop:oriented}
+Let $F$ be a field, $N$ a graph network with graph $G$, $h\in\N$ and $C\in\SC FN1h$.
+\begin{enumerate}[label=(\alph*)]
+\item For every edge $e$ of $G$, the unordered pair of $\cn{orientedEnds}(e)$ is $e$.
+\item If $\cn{edgeOf}(t)=\cn{edgeOf}(t')$, then $t=t'$; and $\cn{orientedEnds}(\cn{edgeOf}(t))=(\sigma(t),\rho(t))$.
+\item $\cn{oriented}(C)$ is simple.
+\item For an arc $a$ of $\aug{\cn{oriented}(C)}$, the unordered pair of $\augends(a)$ is $a$ itself if
+$a$ is an edge and $\{\src(i),\snk(i)\}$ if $a$ is a session $i$. Let $g\in\N$ and suppose $N$ has
+augmented girth at least $g$. Then $x$ and $y$ are adjacent in $G\cup\dmd N$ whenever
+$\augends(a)=(x,y)$ for an arc $a$, and two arcs with the same unordered pair of ends are equal.
+\item Let $g\in\N$. If $N$ has augmented girth at least $g$, every cycle of $\aug{\cn{oriented}(C)}$
+has at least $g$ arcs.
+\item $\cn{fwdT}(t)$ has sender $\sigma(t)$ and receiver $\rho(t)$.
+\item The edges of the entries of $\cn{forwardCode}(C)$ are pairwise distinct, every entry is forward,
+and $\cn{forwardCode}(C)$ is a linear code of $\cn{oriented}(C)$ for the first projection
+$S\times\nset h\to S$.
+\item The number of edges of $\cn{oriented}(C)$ is the number of edges of $G$.
+\end{enumerate}
+\end{proposition}
+% Lean: mk_orientedEnds, eq_of_edgeOf, orientedEnds_edgeOf, isSimple_oriented, oriented_mk_augmentedEnds, oriented_adj_of_augmentedEnds, oriented_mk_augmentedEnds_injective, oriented_cycle, sender_forwardTransmission, receiver_forwardTransmission, nodup_forwardCode, forward_forwardCode, isLinearCode_forwardCode, card_edges_oriented (B0079/Schedule/Oriented.lean)
+
+\begin{proof}
+(a) holds by the choice of $\cn{orientedEnds}$. (b) By condition (d) of a scheduled code
+(\cref{def:code}) with $b=1$, at most one element of $I$ has a given unordered pair of ends, which is the
+first claim; the second follows, since the chosen element for $\cn{edgeOf}(t)$ has the edge of $t$. (c) By (a), a loop
+would be an edge $\{x,x\}$ of the simple graph $G$, and two edges with equal or reversed ends are equal.
+
+(d) The first claim is (a) for edges and the definition for sessions. The ends of an edge are adjacent
+in $G$, and those of a session $i$ in $\dmd N$ since $\src(i)\ne\snk(i)$ by condition (a) of augmented
+girth. An edge and a session with the same unordered pair of ends would make $\src(i)$ adjacent to
+$\snk(i)$ in $G$, contrary to condition (a); two such edges are equal, and two such sessions by condition (b).
+
+(e) Consecutive vertices of a cycle with $n+1$ arcs are adjacent in $G\cup\dmd N$ by (d). This
+excludes $n=0$; for $n=1$ the two arcs would have the same unordered pair of ends and be equal by (d);
+and for $n\ge2$ \cref{lem:egirth-cycle}(c) and condition (c) of augmented girth give $g\le\egirth(G\cup\dmd N)\le n+1$.
+
+(f) follows from (b), and (h) holds because the edge set of $\cn{oriented}(C)$ is that of $G$.
+
+(g) The list $\cn{sorted}(C)$ has no repeated entry and $\cn{edgeOf}$ is injective by (b), so the edges
+are pairwise distinct; every entry is forward by definition. Let $o$ be the first projection and $\cn{sorted}(C)=L_1\,\langle x\rangle\,L_3$.
+By condition (b) of a scheduled code (\cref{def:code}) and (f), causality at $\cn{fwdT}(x)$ follows
+from $\Kt{\sigma(x)}{\tau(x)}\subseteq\Kn o{\cn{fwdT}(L_1)}{\sigma(x)}$. The source generators are
+common to both spaces, and a generator $\kappa(t')$ with $\rho(t')=\sigma(x)$ and $\tau(t')<\tau(x)$
+comes from $t'\in L_1$, because $x$ and the entries of $L_3$ have time at least $\tau(x)$
+(\cref{lem:egirth-cycle}(a)). Decoding follows from condition (c) of a scheduled code, since every $t\in I$ occurs in
+$\cn{sorted}(C)$.
+\end{proof}
+
+\subsection{Changes of field}
+
+\begin{definition}[Field changes of scheduled codes]\label{def:schedule-field}
+Let $N$ be a graph network and $b,h\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $k$, $F$ be fields, $s\colon k\to F$ a ring homomorphism and $C=(I,\sigma,\rho,\tau,\kappa)\in
+\SC kNbh$. Then $s(C)=(I,\sigma,\rho,\tau,s\circ\kappa)$, where $(s\circ\kappa)(t)(p)=s(\kappa(t)(p))$.
+\item Let $k$ be a field, $K$ a field that is a $k$-algebra, $d\in\N$ and $\beta=(\beta_0,\dots,\beta_{d-1})$
+a basis of $K$ over $k$, with coordinate functionals $[\,\cdot\,]_r$, so that
+$x=\sum_r[x]_r\beta_r$ for $x\in K$. For a set $S$, $h\in\N$, $r\in\nset d$ and $f\colon S\times\nset
+h\to K$ let $\cn{split}_r(f)\colon S\times\nset{hd}\to k$ be given by
+\[
+\cn{split}_r(f)(i,\,dj+r')=\bigl[f(i,j)\,\beta_{r'}\bigr]_r\qquad(i\in S,\ j\in\nset h,\ r'\in\nset d),
+\]
+using the bijection $(j,r')\mapsto dj+r'$ of $\nset h\times\nset d$ onto $\nset{hd}$. For
+$C=(I,\sigma,\rho,\tau,\kappa)\in\SC KNbh$, the \emph{restriction} $C|_k$ has the index set
+$I\times\nset d$, sender $\sigma(t)$, receiver $\rho(t)$, time $\tau(t)$ and coefficients
+$\cn{split}_r(\kappa(t))$ at $(t,r)$.
+\end{enumerate}
+\end{definition}
+% Lean: ScheduledCode.map, splitCoeff, ScheduledCode.restrictScalars (B0079/Schedule/Transfer.lean)
+
+\begin{proposition}[Field changes]\label{prop:schedule-field}
+Let $N$ be a graph network, $b,h\in\N$, $I$ a set, $\rho\colon I\to V$ and $\tau\colon I\to\N$; for a
+field $F$ and $\kappa\colon I\to F^{S\times\nset h}$ write $\Kt vn$ for the knowledge with the data
+$(\rho,\tau,\kappa)$ over $F$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\src(p_1)=v$, then $\unit p\in\Kt vn$; if $\rho(t)=v$ and $\tau(t)<n$, then $\kappa(t)\in\Kt vn$.
+\item Let $s\colon k\to F$ be a ring homomorphism of fields and let $\kappa$ take values in
+$k^{S\times\nset h}$. If $f\in\Kt wn$ for the data $(\rho,\tau,\kappa)$ over $k$, then $s\circ f\in\Kt
+wn$ for the data $(\rho,\tau,s\circ\kappa)$ over $F$.
+\item For $s$ as in (b) and $C\in\SC kNbh$, $s(C)\in\SC FNbh$.
+\item In the situation of \cref{def:schedule-field}(b), $\cn{split}_r$ is additive and maps $0$ to
+$0$; $[ax]_r=\sum_{r'}[x]_{r'}[a\beta_{r'}]_r$ for $a,x\in K$; $\cn{split}_r(af)=\sum_{r'}[a\beta_{r'}]_r\,
+\cn{split}_{r'}(f)$ for $a\in K$; and $\cn{split}_r(\unit{(i,j)})=\unit{(i,dj+r)}$.
+\item In the situation of \cref{def:schedule-field}(b), let $\kappa$ take values in $K^{S\times\nset h}$.
+If $f\in\Kt wn$ for the data $(\rho,\tau,\kappa)$ over $K$, then for every $r\in\nset d$,
+$\cn{split}_r(f)\in\Kt wn$ for the data on $I\times\nset d$ given by $(t,r')\mapsto\rho(t)$,
+$(t,r')\mapsto\tau(t)$ and $(t,r')\mapsto\cn{split}_{r'}(\kappa(t))$ over $k$.
+\item In the situation of \cref{def:schedule-field}(b), for $C\in\SC KNbh$, $C|_k\in\SC kN{bd}{hd}$.
+\end{enumerate}
+\end{proposition}
+% Lean: single_mem_knowledge, coeff_mem_knowledge, map_mem_knowledge, ScheduledCode.map, splitCoeff_add, splitCoeff_zero, repr_mul_apply, splitCoeff_smul, splitCoeff_single, split_mem_knowledge, ScheduledCode.restrictScalars (B0079/Schedule/Transfer.lean)
+
+\begin{proof}
+(a) Both vectors are generators of the span $\Kt vn$.
+
+(b) Induction over the span: $f\mapsto s\circ f$ is additive, maps $af$ to $s(a)(s\circ f)$, maps
+$\unit p$ to $\unit p$, which lies in the target by (a), and maps $\kappa(t)$ to the generator
+$s\circ\kappa(t)$.
+
+(c) Senders, receivers and times are those of $C$, so conditions (a) and (d) of a scheduled code
+(\cref{def:code}) carry over, and conditions (b) and (c) follow from (b), since $s\circ\unit{(i,j)}=\unit{(i,j)}$.
+
+(d) The first claims hold because $[\,\cdot\,]_r$ and multiplication by $\beta_{r'}$ are additive; the
+second identity is the coordinate $r$ of $ax=\sum_{r'}[x]_{r'}\,a\beta_{r'}$; the third is the second
+applied to $x=f(i,j)\beta_{r''}$ at the index $(i,dj+r'')$; and the last holds because
+$[\beta_{r'}]_r=\ind{r'=r}$.
+
+(e) Induction over the span, for all $r$ at once. By (d), $\cn{split}_r$ maps $\unit{(i,j)}$ with
+$\src(i)=w$ to the generator $\unit{(i,dj+r)}$, maps $\kappa(t)$ to the coefficient vector of $(t,r)$,
+which has the receiver and time of $t$, is additive, and writes $\cn{split}_r(af)$ as a $k$-linear
+combination of the $\cn{split}_{r'}(f)$, which lie in the target by the induction hypothesis.
+
+(f) Condition (a) of a scheduled code (\cref{def:code}) carries over from $C$, and condition (b)
+follows from (e). For condition (c), every message index of $C|_k$ is some $(i,dj+r)$, and
+$\unit{(i,dj+r)}=\cn{split}_r(\unit{(i,j)})$ by (d), so (e) applies. For condition (d), each element
+$t$ with $\{\sigma(t),\rho(t)\}=\{u,v\}$ gives the $d$ elements $(t,r)$, at most $bd$ in all.
+\end{proof}
+
+\subsection{Lists and schedules}
+
+\begin{definition}[Underlying graph network and list codes]\label{def:lists-schedules}
+For a network $D$, $\gn D$ is the graph network with the vertex set $V(D)$, the underlying graph
+$\ug D$ of \cref{def:network}, the session set $S(D)$, the source map $\src$ and the sink map
+$\snk$. Let $F$ be a field, $b,h\in\N$ and $C=(I,\sigma,\rho,\tau,\kappa)\in\SC F{\gn D}bh$. For
+$t\in I$, $\cn{codeEdge}(t)$ is a chosen edge $e$ of $D$ with $\Ends(e)=(\sigma(t),\rho(t))$ or
+$\Ends(e)=(\rho(t),\sigma(t))$, which exists because $\sigma(t)$ and $\rho(t)$ are adjacent. The
+transmission $\cn{listT}(t)$ of $D$ has the edge $\cn{codeEdge}(t)$, the direction $\tru$ if
+$\tail(\cn{codeEdge}(t))=\sigma(t)$ and $\fls$ otherwise, and the coding vector $\kappa(t)$. The list
+$\cn{listCode}(C)$ is the image of $\cn{sorted}(C)$ under $\cn{listT}$.
+\end{definition}
+% Lean: toGraphNetwork, Underlying.codeEdge, Underlying.listTransmission, Underlying.listCode (B0079/Schedule/Underlying.lean)
+
+\begin{proposition}[Lists and schedules]\label{prop:lists-schedules}
+Let $D$ be a network.
+\begin{enumerate}[label=(\alph*)]
+\item For every transmission $t$ of $D$, the unordered pair of $\Ends(\edge t)$ is $\{\snd t,\rcv t\}$.
+Let $D$ be simple. If the unordered pair of $\Ends(e)$ is $\{x,y\}$, then $x$ and $y$ are adjacent in
+$\gn D$; edges with the same unordered pair of ends are equal; and for a finite set $I$, maps
+$\sigma,\rho\colon I\to V$ and $\mathrm{ed}\colon I\to E$ such that the unordered pair of
+$\Ends(\mathrm{ed}(t))$ is $\{\sigma(t),\rho(t)\}$ for every $t$, and $b\in\N$ with at most $b$
+elements $t$ satisfying $\mathrm{ed}(t)=e$ for every edge $e$, at most $b$ elements $t$ satisfy
+$\{\sigma(t),\rho(t)\}=\{x,y\}$, for all vertices $x,y$.
+\item Let $D$ be simple with $\cp(e)=1$ for every edge $e$, $F$ a field, $k,n\in\N$, and $C$ a linear
+code of $D$ over $F$ for the first projection $S\times\nset k\to S$ with $\load_C(e)\le\cp(e)\,n$ for
+every edge $e$. Then $\SC F{\gn D}nk$ is nonempty.
+\item Let $F$ be a field, $b,h\in\N$ and $C=(I,\sigma,\rho,\tau,\kappa)\in\SC F{\gn D}bh$. For every
+$t\in I$, the unordered pair of $\Ends(\cn{codeEdge}(t))$ is $\{\sigma(t),\rho(t)\}$; for every edge
+$e$, at most $b$ elements $t$ have $\cn{codeEdge}(t)=e$; and $\cn{listT}(t)$ has sender $\sigma(t)$ and
+receiver $\rho(t)$.
+\item In the situation of (c), $\cn{listCode}(C)$ is a linear code of $D$ for the first projection
+$S\times\nset h\to S$, and $\load_{\cn{listCode}(C)}(e)\le b$ for every edge $e$.
+\item In the situation of (c), if $\cp(e)=1$ for every edge $e$, then $D$ achieves the rate $(h,b)$
+over $F$.
+\end{enumerate}
+\end{proposition}
+% Lean: Underlying.mk_sender_receiver, Underlying.adj_of_mk, Underlying.eq_of_mk, Underlying.usage_le_of_edge, Underlying.exists_code_of_list, Underlying.codeEdge_spec, Underlying.mk_codeEdge, Underlying.card_codeEdge_le, Underlying.sender_receiver_listTransmission, Underlying.isLinearCode_listCode, Underlying.countP_le_card, Underlying.load_listCode, Underlying.achievesRate_listCode (B0079/Schedule/Underlying.lean)
+
+\begin{proof}
+(a) The first claim holds in both directions of $t$. If $D$ is simple, an edge with ends $\{x,y\}$ has
+$x\ne y$ and witnesses adjacency in $\ug D$ (\cref{def:network}(b)), and edges with the same unordered
+pair of ends are equal. Hence all $t$ with $\{\sigma(t),\rho(t)\}=\{x,y\}$ have the same edge
+$\mathrm{ed}(t)$, and there are at most $b$ of them.
+
+(b) Index the entries of $C=\langle t_0,\dots,t_{T-1}\rangle$ by time: $I=\nset T$,
+$\sigma(m)=\snd t_m$, $\rho(m)=\rcv t_m$, $\tau(m)=m$ and $\kappa(m)=\vect t_m$, and let $o$ be the first
+projection. Condition (a) of a scheduled code (\cref{def:code}) holds by (a). Conditions (b) and (c)
+hold because $\vect t_m\in\Kn o{\langle t_0,\dots,t_{m-1}\rangle}{\snd t_m}$
+(\cref{thm:code-circulation}(a)) and $\unit{(i,a)}\in\Kn oC{\snk(i)}$, and the knowledge of a prefix
+of length $m$ is contained in $\Kt vm$. Condition (d) is the last claim of (a) with
+$\mathrm{ed}(m)=\edge t_m$, since the number of $m$ with $\edge t_m=e$ is
+$\load_C(e)$ (\cref{thm:code-circulation}(c)), at most $\cp(e)\,n=n$.
+
+(c) The chosen edge has ends $(\sigma(t),\rho(t))$ or $(\rho(t),\sigma(t))$, and the direction is chosen
+so that the sender is $\sigma(t)$ and the receiver $\rho(t)$. The elements $t$ with $\cn{codeEdge}(t)=e$ share the unordered pair
+of ends of $e$, so condition (d) of a scheduled code (\cref{def:code}) bounds their number by $b$.
+
+(d) The linear code property follows from (c) as in the proof of \cref{prop:oriented}(g), with
+$\cn{listT}$ in place of $\cn{fwdT}$. The load of $e$ is the number of entries $t$ of $\cn{sorted}(C)$
+with $\cn{codeEdge}(t)=e$; since $\cn{sorted}(C)$ has no repeated entry, it is at most $b$ by (c). The
+counting is performed on the sorted list of indices, before the map $\cn{listT}$ is applied: different
+indices may give equal transmissions, and their occurrences are counted separately.
+
+(e) follows from (d), since $b=\cp(e)\,b$.
+\end{proof}

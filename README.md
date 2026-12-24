@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0017](papers/P0017) Girth bounds and characteristic-dependent linear coding capacity in undirected multiple-unicast networks
+  - Preprint: [doi:10.5281/zenodo.25616191](https://doi.org/10.5281/zenodo.25616191)
+  - Formalisation: [papers/P0017/lean](papers/P0017/lean), which imports batch B0073 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0017/lean-primes](papers/P0017/lean-primes), which imports batch B0079
 - [P0015](papers/P0015) A sharp lower bound for the Gaussian first moment of a convex cone
   - Preprint: [doi:10.5281/zenodo.25561171](https://doi.org/10.5281/zenodo.25561171)
   - Formalisation: [papers/P0015/lean](papers/P0015/lean), which imports batch B0049 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0015/lean-equality](papers/P0015/lean-equality), which imports batch B0068
