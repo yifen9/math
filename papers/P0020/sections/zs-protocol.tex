@@ -1,0 +1,476 @@
+This section proves part (b) of \cref{thm:zeroswap} in the form of \cref{thm:zs-upper}. We construct, for one copy of
+$\C^{d+1}\otimes\C^{d+1}$, an LOCC protocol with six rounds which, with a maximally entangled
+resource of Schmidt rank $4d$ on the ancillas, maps every input basis vector $e_{x_A}\otimes e_{x_B}$
+on every branch to the same multiple of $e_{\zs_d(x_A,x_B)}$ with clean ancillas
+(\cref{prop:zs-one-copy}(c)). Running $k$ copies in parallel (\cref{prop:zs-k-copies}) and applying
+the resource theorem \cref{thm:resource} with $D=(4d)^k$ gives an LOCC decomposition of
+$\Uzs dk$ of weight $2(4d)^k-1$. For $k=1$ this bound is used again in \cref{sec:ratio}.
+
+All local operations of the protocol are column-monomial matrices (\cref{def:column-monomial}),
+with target $\tgt_M$ and amplitude $\amp_M$, so that $Me_\xi=\amp_M(\xi)e_{\tgt_M(\xi)}$;
+$N\circ M$ denotes their composition, whose matrix is $NM$ (\cref{lem:column-monomial}), and we
+use the same letter for a column-monomial matrix and its matrix. A finite family $(M_o)_{o\in O}$
+of square matrices is \emph{complete} if $\sum_{o\in O}\ct M_oM_o=1$.
+
+\subsection{Registers and operations}\label{sec:zs-protocol-ops}
+
+\begin{definition}\label{def:zs-registers}
+Let $d\ge1$. The ancilla register of one copy is
+$\cn{Anc}_d=\Zm2\times\Zm d\times\Zm d\times\Zm2\times\Zm2\times\Zm d$, whose elements we write
+$(f,m,p,a_1,a_2,t)$ (flag, message, port, two qubits, and a qudit), and the local index set of
+one copy is $\cn{Loc}_d=\nset{d+1}\times\cn{Anc}_d$, whose elements we write
+$\xi=(s;f,m,p,a_1,a_2,t)$. Further,
+\[
+\cn{Res}_d=\Zm2\times\Zm2\times\Zm d,\qquad \cn{Bell}_d=\Zm d\times\Zm d,\qquad
+\cn{Outcome}_d=\Zm2\times\Zm2\times\cn{Bell}_d\times(\cn{Bell}_d\times\Zm2)\times\Zm2,
+\]
+and we write elements of $\cn{Outcome}_d$ as $\rho=(r_1,r_2,x,(y,c'),c)$ with
+$x=(x_1,x_2)$ and $y=(y_1,y_2)$. For $u=(u_1,u_2,\kappa)\in\cn{Res}_d$ put
+$\cn{resAnc}(u)=(0,0,0,u_1,u_2,\kappa)\in\cn{Anc}_d$, and put
+$\cn{zeroAnc}=(0,0,0,0,0,0)$. For $s\in\nset{d+1}$ and $\mu\in\Zm d$ let
+\[
+\cn{flag}(s)=\begin{cases}0&s=0,\\1&s\ne0,\end{cases}\qquad
+\cn{msg}(s)=(s\tm1)\bmod d\in\Zm d,\qquad
+\cn{unmsg}(\mu)=\val\mu+1\in\nset{d+1}.
+\]
+The map $\cn{enc}\colon\nset{d+1}\times\Zm2\times\Zm d\to\nset{d+1}\times\Zm2\times\Zm d$ is
+\[
+\cn{enc}(s,f,m)=\begin{cases}
+(0,1,\cn{msg}(s))&\text{if }s\ne0,\ f=0\text{ and }m=0,\\
+(\cn{unmsg}(m),0,0)&\text{if }s=0\text{ and }f=1,\\
+(s,f,m)&\text{otherwise.}
+\end{cases}
+\]
+\end{definition}
+% Lean: Anc, ancEquiv, Loc, Res, Bell, Outcome, resAnc, zeroAnc, flag, msg, unmsg, encodeFlagMap (B0059/ZeroSwap/Operators.lean)
+
+In the next definition, for a label $\xi\in\cn{Loc}_d$ we write, for instance,
+$\xi[a_1\mapsto0]$ for the label obtained from $\xi$ by replacing $a_1$ by $0$, and
+$\xi[m\mapsto p,\,p\mapsto m]$ for the label obtained by replacing $m$ and $p$ simultaneously by the
+old values of $p$ and $m$. We use the Bell table
+$\cn{bellAmp}_d(x;p,t)=\ind{p=t+x_1}\,d^{-1/2}\om d(-x_2t)$ for $x\in\cn{Bell}_d$ and the Hadamard
+table $\cn{hadAmp}(c,f)=2^{-1/2}\om2(cf)$ of \cref{def:tables}.
+
+\begin{definition}\label{def:zs-operations}
+Let $d\ge1$, $r,c\in\Zm2$ and $x,y\in\cn{Bell}_d$. The following are column-monomial matrices on
+$\cn{Loc}_d$; for each we give the target and the amplitude at $\xi=(s;f,m,p,a_1,a_2,t)$, and the
+amplitude is $1$ where none is given.
+\begin{itemize}
+\item $\cn{encodeFlag}$: $\xi\mapsto(s';f',m',p,a_1,a_2,t)$ with
+$(s',f',m')=\cn{enc}(s,f,m)$.
+\item $\cn{parityA}(r)$: $\xi\mapsto\xi[a_1\mapsto0]$, amplitude $\ind{a_1+f=r}$.
+\item $\cn{parityB}(r)$: $\xi\mapsto\xi[a_2\mapsto0]$, amplitude $\ind{a_2+f=r}$.
+\item $\cn{xorCopyA}(r)$: $\xi\mapsto\xi[a_2\mapsto a_2+r]$.
+\item $\cn{xorCopyB}(r)$: $\xi\mapsto\xi[a_1\mapsto a_1+r]$.
+\item $\cn{loadMsgA}$: $\xi\mapsto\xi[m\mapsto p,\,p\mapsto m]$ if $f=1$ and $a_2=0$, and
+$\xi\mapsto\xi$ otherwise.
+\item $\cn{loadMsgB}$: $\xi\mapsto\xi[m\mapsto p,\,p\mapsto m]$ if $a_1=0$ and $f=1$, and
+$\xi\mapsto\xi$ otherwise.
+\item $\cn{bellMeasureA}(x)$: if $f=0$ and $a_2=1$, $\xi\mapsto\xi$ with amplitude $d^{-1}$;
+otherwise $\xi\mapsto\xi[p\mapsto0,\,t\mapsto0]$ with amplitude $\cn{bellAmp}_d(x;p,t)$.
+\item $\cn{bellMeasureB}(y)$: if $a_1=0$ and $f=1$, $\xi\mapsto\xi[p\mapsto0,\,t\mapsto0]$ with
+amplitude $\cn{bellAmp}_d(y;p,t)$; otherwise $\xi\mapsto\xi$ with amplitude $d^{-1}$.
+\item $\cn{pauliCorrectA}(y)$: if $f=0$ and $a_2=1$, $\xi\mapsto\xi[t\mapsto t+y_1]$ with
+amplitude $\om d(y_2t)$; otherwise $\xi\mapsto\xi$.
+\item $\cn{pauliCorrectB}(x)$: if $a_1=0$ and $f=1$, $\xi\mapsto\xi$; otherwise
+$\xi\mapsto\xi[t\mapsto t+x_1]$ with amplitude $\om d(x_2t)$.
+\item $\cn{retrieveMsgA}$: $\xi\mapsto\xi[t\mapsto m,\,m\mapsto t]$ if $f=0$ and $a_2=1$, and
+$\xi\mapsto\xi$ otherwise.
+\item $\cn{retrieveMsgB}$: $\xi\mapsto\xi[t\mapsto m,\,m\mapsto t]$ if $a_1=1$ and $f=0$, and
+$\xi\mapsto\xi$ otherwise.
+\item $\cn{hadamardErase}(c)$: $\xi\mapsto\xi[f\mapsto0]$, amplitude $\cn{hadAmp}(c,f)$.
+\item $\cn{phaseFixA}(c)$: $\xi\mapsto\xi$, amplitude $\om2(ca_2)$.
+\item $\cn{phaseFixB}(c)$: $\xi\mapsto\xi$, amplitude $\om2(ca_1)$.
+\item $\cn{swapFlagA}$: $\xi\mapsto\xi[f\mapsto a_2,\,a_2\mapsto f]$.
+\item $\cn{swapFlagB}$: $\xi\mapsto\xi[f\mapsto a_1,\,a_1\mapsto f]$.
+\end{itemize}
+\end{definition}
+% Lean: encodeFlag, parityA, xorCopyA, loadMsgA, bellMeasureA, pauliCorrectA, retrieveMsgA, hadamardErase, phaseFixA, swapFlagA, xorCopyB, parityB, loadMsgB, bellMeasureB, pauliCorrectB, retrieveMsgB, phaseFixB, swapFlagB (B0059/ZeroSwap/Operators.lean), bellAmp, hadAmp (B0059/Basic/Chars.lean)
+
+\begin{definition}\label{def:zs-rounds}
+Let $d\ge1$. For $r_1,r_2,c,c'\in\Zm2$ and $x,y\in\cn{Bell}_d$ define the column-monomial
+matrices on $\cn{Loc}_d$
+\begin{align*}
+\cn{round}_1(r_1)&=\cn{parityA}(r_1)\circ\cn{encodeFlag},\\
+\cn{round}_2(r_1,r_2)&=\cn{parityB}(r_2)\circ\cn{xorCopyB}(r_1)\circ\cn{encodeFlag},\\
+\cn{round}_3(r_2,x)&=\cn{bellMeasureA}(x)\circ\cn{loadMsgA}\circ\cn{xorCopyA}(r_2),\\
+\cn{round}_4(x,(y,c'))&=\cn{hadamardErase}(c')\circ\cn{retrieveMsgB}\circ\cn{pauliCorrectB}(x)\\
+&\qquad\circ\cn{bellMeasureB}(y)\circ\cn{loadMsgB},\\
+\cn{round}_5((y,c'),c)&=\cn{encodeFlag}\circ\cn{swapFlagA}\circ\cn{phaseFixA}(c')\\
+&\qquad\circ\cn{hadamardErase}(c)\circ\cn{retrieveMsgA}\circ\cn{pauliCorrectA}(y),\\
+\cn{round}_6(c)&=\cn{encodeFlag}\circ\cn{swapFlagB}\circ\cn{phaseFixB}(c),
+\end{align*}
+and, for $\rho=(r_1,r_2,x,(y,c'),c)\in\cn{Outcome}_d$,
+\begin{gather*}
+\cn{krausA}(\rho)=\cn{round}_5((y,c'),c)\circ\cn{round}_3(r_2,x)\circ\cn{round}_1(r_1),\\
+\cn{krausB}(\rho)=\cn{round}_6(c)\circ\cn{round}_4(x,(y,c'))\circ\cn{round}_2(r_1,r_2).
+\end{gather*}
+\end{definition}
+% Lean: round1, round2, round3, round4, round5, round6, krausA, krausB (B0059/ZeroSwap/Operators.lean)
+
+Rounds $1$, $3$ and $5$ act on Alice's register and rounds $2$, $4$ and $6$ on Bob's; each round
+is chosen by the outcome of the preceding round only. The intended reading, which
+\cref{prop:zs-one-copy} verifies, is as follows. In rounds $1$ and $2$ each party moves a nonzero
+input $s$ into the flag $f=1$ and the message $m=\cn{msg}(s)$, and the flag of each party is
+copied to the other party through one of the two qubits of the resource by a parity
+measurement and a correction: afterwards Alice holds Bob's flag in $a_2$ and Bob holds Alice's
+flag in $a_1$. In rounds $3$ and $4$ the message is teleported through the qudit of the resource
+in the direction fixed by the two flags; the party that does not measure produces a uniform
+outcome with amplitude $d^{-1}$ and leaves its label unchanged. In rounds $4$ to $6$ each party
+erases its flag by a measurement with amplitude $\cn{hadAmp}$, the other party repairs the sign
+from its copy of that flag, and each party decodes its register with $\cn{encodeFlag}$.
+
+\begin{lemma}\label{lem:zs-rounds-complete}
+Let $d\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item $\cn{flag}(0)=0$, $\cn{flag}(s)=1$ for $s\ne0$, and $\cn{msg}(0)=0$; for every
+$\mu\in\Zm d$, $\cn{unmsg}(\mu)\ne0$ and $\cn{msg}(\cn{unmsg}(\mu))=\mu$; for every
+$s\in\nset{d+1}$ with $s\ne0$, $\cn{unmsg}(\cn{msg}(s))=s$.
+\item For every $s\in\nset{d+1}$ and $\mu\in\Zm d$,
+$\cn{enc}(s,0,0)=(0,\cn{flag}(s),\cn{msg}(s))$ and $\cn{enc}(0,1,\mu)=(\cn{unmsg}(\mu),0,0)$;
+and $\cn{enc}\circ\cn{enc}$ is the identity. The map $\cn{resAnc}$ is injective.
+\item For all $r,c\in\Zm2$ and $x,y\in\cn{Bell}_d$, each $M$ among $\cn{encodeFlag}$,
+$\cn{xorCopyA}(r)$, $\cn{xorCopyB}(r)$, $\cn{loadMsgA}$, $\cn{loadMsgB}$, $\cn{retrieveMsgA}$,
+$\cn{retrieveMsgB}$, $\cn{pauliCorrectA}(y)$, $\cn{pauliCorrectB}(x)$, $\cn{phaseFixA}(c)$,
+$\cn{phaseFixB}(c)$, $\cn{swapFlagA}$, $\cn{swapFlagB}$ satisfies $\ct MM=1$.
+\item The families $(\cn{parityA}(r))_{r\in\Zm2}$, $(\cn{parityB}(r))_{r\in\Zm2}$,
+$(\cn{hadamardErase}(c))_{c\in\Zm2}$, $(\cn{bellMeasureA}(x))_{x\in\cn{Bell}_d}$ and
+$(\cn{bellMeasureB}(y))_{y\in\cn{Bell}_d}$ are complete.
+\item The family $(\cn{round}_1(r_1))_{r_1}$ is complete; for every $r_1$ the family
+$(\cn{round}_2(r_1,r_2))_{r_2}$ is complete; for every $r_2$ the family
+$(\cn{round}_3(r_2,x))_{x\in\cn{Bell}_d}$ is complete; for every $x$ the family
+$(\cn{round}_4(x,(y,c')))_{(y,c')\in\cn{Bell}_d\times\Zm2}$ is complete; for every $(y,c')$ the
+family $(\cn{round}_5((y,c'),c))_{c\in\Zm2}$ is complete; and
+$\ct{\cn{round}_6(c)}\cn{round}_6(c)=1$ for every $c\in\Zm2$.
+\end{enumerate}
+\end{lemma}
+% Lean: flag_zero, flag_of_ne, msg_zero, unmsg_ne_zero, msg_unmsg, unmsg_msg, encodeFlagMap_input, encodeFlagMap_decode, encodeFlagMap_involutive, resAnc_injective, zmod2_one_ne_zero, zmod2_zero_ne_one (B0059/ZeroSwap/Operators.lean), sum_indicator_mul, unitary_mul, encodeFlag_unitary, xorCopy_unitary, conditionalSwap_unitary, pauliCorrectA_unitary, pauliCorrectB_unitary, phaseFix_unitary, swapFlag_unitary, parityA_complete, parityB_complete, hadamardErase_complete, sum_star_inv_mul_inv, bellMeasureA_complete, bellMeasureB_complete, round1_complete, round2_complete, round3_complete, round4_complete, round5_complete, round6_unitary (B0059/ZeroSwap/Rounds.lean)
+
+\begin{proof}
+(a) The values of $\cn{flag}$ are its definition, and $\cn{msg}(0)=(0\tm1)\bmod d=0$. The
+integer $\cn{unmsg}(\mu)=\val\mu+1$ is at least $1$, and
+$\cn{msg}(\cn{unmsg}(\mu))=((\val\mu+1)\tm1)\bmod d=\val\mu\bmod d=\mu$. For $1\le s\le d$ we have $s-1<d$, so
+$\val(\cn{msg}(s))=s-1$ and $\cn{unmsg}(\cn{msg}(s))=s$.
+
+(b) If $s\ne0$, the first case of $\cn{enc}$ gives $\cn{enc}(s,0,0)=(0,1,\cn{msg}(s))$, which is
+$(0,\cn{flag}(s),\cn{msg}(s))$; if $s=0$, neither of the first two cases applies and
+$\cn{enc}(0,0,0)=(0,0,0)=(0,\cn{flag}(0),\cn{msg}(0))$ by (a). The second case gives
+$\cn{enc}(0,1,\mu)=(\cn{unmsg}(\mu),0,0)$. For the involution, let $(s,f,m)$ be given. If
+$s\ne0$, $f=0$ and $m=0$, then $\cn{enc}(\cn{enc}(s,0,0))=\cn{enc}(0,1,\cn{msg}(s))
+=(\cn{unmsg}(\cn{msg}(s)),0,0)=(s,0,0)$ by (a). If $s=0$ and $f=1$, then
+$\cn{enc}(\cn{enc}(0,1,m))=\cn{enc}(\cn{unmsg}(m),0,0)=(0,1,\cn{msg}(\cn{unmsg}(m)))=(0,1,m)$,
+using $\cn{unmsg}(m)\ne0$ and (a). Otherwise $\cn{enc}$ fixes $(s,f,m)$, and so does
+$\cn{enc}\circ\cn{enc}$. Finally $\cn{resAnc}(u)$ determines its last three coordinates, which
+are $u$.
+
+(c) By \cref{lem:column-monomial}(d), a column-monomial matrix with injective target and amplitude
+of modulus $1$ everywhere satisfies $\ct MM=1$. The amplitudes in the list are $1$, values of the
+characters $\om d$ and $\om2$, all of modulus $1$. The target of $\cn{encodeFlag}$ is an
+involution of $\cn{Loc}_d$ by (b), hence injective. The targets of $\cn{xorCopyA}(r)$ and
+$\cn{xorCopyB}(r)$ are translations in one coordinate, and those of $\cn{swapFlagA}$ and
+$\cn{swapFlagB}$ exchange two coordinates. The targets of the conditional swaps
+$\cn{loadMsgA}$, $\cn{loadMsgB}$, $\cn{retrieveMsgA}$, $\cn{retrieveMsgB}$ and of the
+corrections $\cn{pauliCorrectA}(y)$, $\cn{pauliCorrectB}(x)$ leave unchanged the coordinates
+that the condition reads; so two labels with the same image satisfy the condition together, and
+in each of the two cases the target is a bijection. The targets of $\cn{phaseFixA}(c)$ and
+$\cn{phaseFixB}(c)$ are the identity.
+
+(d) We use the criterion of \cref{lem:column-monomial}(c): if all members $M_o$ of a finite family
+have the same target $\tau$, and
+$\sum_o\cj{\amp_{M_o}(\xi)}\amp_{M_o}(\xi')=\ind{\xi=\xi'}$ whenever $\tau(\xi)=\tau(\xi')$, the
+family is complete. For $\cn{parityA}$, two labels $\xi,\xi'$ with the same image agree except
+possibly in $a_1$, and for $a,b\in\Zm2$ we have
+$\sum_{r\in\Zm2}\cj{\ind{a=r}}\ind{b=r}=\ind{a=b}$; with $a=a_1+f$ and $b=a_1'+f$ this is
+$\ind{a_1=a_1'}=\ind{\xi=\xi'}$. The family $\cn{parityB}$ is treated in the same way with $a_2$.
+For $\cn{hadamardErase}$, labels with the same image agree except possibly in $f$, and
+$\sum_c\cj{\cn{hadAmp}(c,f)}\cn{hadAmp}(c,f')=\ind{f=f'}$ by \cref{lem:unitary-tables}(c). For
+$\cn{bellMeasureA}$, the target does not change $f$ and $a_2$, so two labels with the same image
+either both satisfy $f=0$ and $a_2=1$ or both fail it. If both satisfy it, the target is the
+identity, so $\xi=\xi'$, and $\sum_{x\in\cn{Bell}_d}\cj{d^{-1}}d^{-1}=d^2\cdot d^{-2}=1$. If both
+fail it, they agree except possibly in $p$ and $t$, and
+$\sum_x\cj{\cn{bellAmp}_d(x;p,t)}\cn{bellAmp}_d(x;p',t')=\ind{p=p'\text{ and }t=t'}$ by
+\cref{lem:unitary-tables}(b). The family $\cn{bellMeasureB}$ is treated in the same way with the
+condition $a_1=0$ and $f=1$ and the two cases exchanged.
+
+(e) We use two rules of \cref{lem:column-monomial}(e) and (f): if $(N_o)$ is complete and
+$\ct VV=\ct{V'}V'=1$, then $(V'N_oV)_o$ is complete; and if $(N_o)_{o\in O}$ and
+$(N'_{o'})_{o'\in O'}$ are complete, so is $(N'_{o'}N_o)_{(o,o')\in O\times O'}$. Further, if
+$\ct VV=\ct WW=1$, then $\ct{(VW)}(VW)=\ct W(\ct VV)W=\ct WW=1$. Then $\cn{round}_1(r_1)$ is
+$\cn{parityA}(r_1)$ times $\cn{encodeFlag}$; $\cn{round}_2(r_1,r_2)$ is $\cn{parityB}(r_2)$ times
+$\cn{xorCopyB}(r_1)\cn{encodeFlag}$; $\cn{round}_3(r_2,x)$ is $\cn{bellMeasureA}(x)$ times
+$\cn{loadMsgA}\,\cn{xorCopyA}(r_2)$; $\cn{round}_4(x,(y,c'))$ is $\cn{hadamardErase}(c')$ times
+$N_y=\cn{retrieveMsgB}\,\cn{pauliCorrectB}(x)\,\cn{bellMeasureB}(y)\,\cn{loadMsgB}$, and
+$(N_y)_y$ is complete by (d) and (c); $\cn{round}_5((y,c'),c)$ is
+$\cn{encodeFlag}\,\cn{swapFlagA}\,\cn{phaseFixA}(c')$ times $\cn{hadamardErase}(c)$ times
+$\cn{retrieveMsgA}\,\cn{pauliCorrectA}(y)$; and $\cn{round}_6(c)$ is a product of three matrices
+of (c). In each case (c), (d), the two rules and the last identity give the claim.
+\end{proof}
+
+\subsection{One copy}\label{sec:zs-protocol-one}
+
+\begin{proposition}\label{prop:zs-one-copy}
+Let $d\ge1$. For $x_A,x_B\in\nset{d+1}$ and $\rho=(r_1,r_2,x,(y,c'),c)\in\cn{Outcome}_d$ put
+\[
+\cn{kSol}(x_A,x_B,\rho)=\begin{cases}
+\cn{msg}(x_B)-y_1&\text{if }x_A=0\text{ and }x_B\ne0,\\
+\cn{msg}(x_A)-x_1&\text{if }x_A\ne0\text{ and }x_B=0,\\
+-x_1&\text{otherwise,}
+\end{cases}
+\]
+and $\cn{uSol}(x_A,x_B,\rho)=(r_1+\cn{flag}(x_A),\,r_2+\cn{flag}(x_B),\,
+\cn{kSol}(x_A,x_B,\rho))\in\cn{Res}_d$. Let $x_A,x_B\in\nset{d+1}$ and $\rho\in\cn{Outcome}_d$,
+write $(z_A,z_B)=\zs_d(x_A,x_B)$, $\bar u=\cn{uSol}(x_A,x_B,\rho)$, $M=\cn{krausA}(\rho)$ and
+$N=\cn{krausB}(\rho)$.
+\begin{enumerate}[label=(\alph*)]
+\item $\tgt_M(x_A,\cn{resAnc}(\bar u))=(z_A,\cn{zeroAnc})$,
+$\tgt_N(x_B,\cn{resAnc}(\bar u))=(z_B,\cn{zeroAnc})$, and
+\[
+\amp_M(x_A,\cn{resAnc}(\bar u))\,\amp_N(x_B,\cn{resAnc}(\bar u))=d^{-1/2}\cdot d^{-1}\cdot\tfrac12.
+\]
+\item For every $u\in\cn{Res}_d$ with $u\ne\bar u$,
+$\amp_M(x_A,\cn{resAnc}(u))\,\amp_N(x_B,\cn{resAnc}(u))=0$.
+\item $\card{\cn{Res}_d}=4d$, and for all $\xi_A,\xi_B\in\cn{Loc}_d$
+\begin{multline*}
+\card{\cn{Res}_d}^{-1/2}\sum_{u\in\cn{Res}_d}M_{\xi_A,(x_A,\cn{resAnc}(u))}\,
+N_{\xi_B,(x_B,\cn{resAnc}(u))}\\
+=(4d^2)^{-1}\,\ind{\xi_A=(z_A,\cn{zeroAnc})\text{ and }\xi_B=(z_B,\cn{zeroAnc})}.
+\end{multline*}
+\end{enumerate}
+\end{proposition}
+% Lean: kSol, uSol, zmod2_add_add_self, zmod2_add_add_self', zmod2_eq_add_of_add_eq, stdAddChar_two_mul_self, inv_sqrt_two_mul_self, round1_amp, round2_amp, outcome_case00, outcome_case01, outcome_case10, outcome_case11, outcome_sol, amp_eq_zero_of_ne_kSol_00, amp_eq_zero_of_ne_kSol_01, amp_eq_zero_of_ne_kSol_10, amp_eq_zero_of_ne_kSol_11, amp_product_eq_zero, card_res, outcome_scalar, outcome_single (B0059/ZeroSwap/Outcome.lean)
+
+\begin{proof}
+By the definition of $\circ$, the target of $M=\cn{krausA}(\rho)$ at a label is obtained by
+applying the targets of the elementary operations of rounds $1$, $3$ and $5$ in turn, and its
+amplitude is the product of the amplitudes of these operations, each taken at the label reached
+before it; the same holds for $N$ with rounds $2$, $4$ and $6$. We follow the labels. Write
+$f_A=\cn{flag}(x_A)$ and $f_B=\cn{flag}(x_B)$, and recall that in $\Zm2$ we have $a+b+b=a$ and
+$a+b+a=b$, and $a+b=e$ implies $a=e+b$.
+
+Rounds $1$ and $2$. Let $u=(u_1,u_2,\kappa)\in\cn{Res}_d$. By
+\cref{lem:zs-rounds-complete}(b), $\cn{encodeFlag}$ maps Alice's label
+$(x_A;0,0,0,u_1,u_2,\kappa)$ to $(0;f_A,\cn{msg}(x_A),0,u_1,u_2,\kappa)$, and $\cn{parityA}(r_1)$
+then has amplitude $\ind{u_1+f_A=r_1}$ and sets $a_1$ to $0$. So the amplitude of
+$\cn{round}_1(r_1)$ at $(x_A,\cn{resAnc}(u))$ is $\ind{u_1+f_A=r_1}$. Likewise
+$\cn{encodeFlag}$ maps Bob's label to $(0;f_B,\cn{msg}(x_B),0,u_1,u_2,\kappa)$,
+$\cn{xorCopyB}(r_1)$ replaces $a_1$ by $u_1+r_1$, and $\cn{parityB}(r_2)$ has amplitude
+$\ind{u_2+f_B=r_2}$ and sets $a_2$ to $0$; so the amplitude of $\cn{round}_2(r_1,r_2)$ at
+$(x_B,\cn{resAnc}(u))$ is $\ind{u_2+f_B=r_2}$. If $u_1+f_A\ne r_1$ or $u_2+f_B\ne r_2$, the
+product in (b) therefore vanishes. Otherwise $u_1=r_1+f_A$ and $u_2=r_2+f_B$, so that
+$u_1+r_1=f_A$ and $u_2+r_2=f_B$, and after these rounds the labels are
+\[
+\text{Alice: }(0;f_A,\cn{msg}(x_A),0,0,u_2,\kappa),\qquad
+\text{Bob: }(0;f_B,\cn{msg}(x_B),0,f_A,0,\kappa),
+\]
+with amplitude $1$ on both sides. In round $3$, $\cn{xorCopyA}(r_2)$ then replaces $a_2$ by
+$u_2+r_2=f_B$. So Alice holds $f_B$ in $a_2$, Bob holds $f_A$ in $a_1$, and $u=\bar u$ exactly
+when in addition $\kappa=\cn{kSol}(x_A,x_B,\rho)$. We assume $u_1=r_1+f_A$ and $u_2=r_2+f_B$ from
+now on, with $\kappa\in\Zm d$ arbitrary, and treat the four cases of $(x_A,x_B)$. In each case
+exactly one indicator among the amplitudes depends on $\kappa$: the indicator
+$\ind{p=\kappa+x_1}$ or $\ind{p=\kappa+y_1}$ in the Bell table of the party that measures, for
+the current port $p$; it equals $1$ exactly when $\kappa=\cn{kSol}(x_A,x_B,\rho)$.
+
+Case $x_A=x_B=0$. Here $f_A=f_B=0$, $\cn{msg}(0)=0$ and $\cn{kSol}=-x_1$. Alice:
+$\cn{loadMsgA}$ acts as the identity ($f=0$), and $\cn{bellMeasureA}(x)$ is in its measuring case
+($a_2=0$), with amplitude $\cn{bellAmp}_d(x;0,\kappa)=\ind{0=\kappa+x_1}d^{-1/2}\om d(-x_2\kappa)$,
+and sets $p,t$ to $0$. In round $5$, $\cn{pauliCorrectA}(y)$ and $\cn{retrieveMsgA}$ act as the
+identity ($a_2=0$), $\cn{hadamardErase}(c)$ has amplitude $\cn{hadAmp}(c,0)=2^{-1/2}$,
+$\cn{phaseFixA}(c')$ has amplitude $\om2(0)=1$, $\cn{swapFlagA}$ exchanges two zeros, and
+$\cn{encodeFlag}$ fixes $(0,0,0)$. Alice ends in $(0;\cn{zeroAnc})$ with amplitude
+$\ind{0=\kappa+x_1}d^{-1/2}\om d(-x_2\kappa)\,2^{-1/2}$. Bob: $\cn{loadMsgB}$ acts as the identity
+($f=0$), $\cn{bellMeasureB}(y)$ has amplitude $d^{-1}$ and acts as the identity,
+$\cn{pauliCorrectB}(x)$ replaces $t=\kappa$ by $\kappa+x_1$ with amplitude $\om d(x_2\kappa)$,
+$\cn{retrieveMsgB}$ acts as the identity ($a_1=0$), and $\cn{hadamardErase}(c')$ has amplitude
+$2^{-1/2}$. In round $6$, $\cn{phaseFixB}(c)$ has amplitude $1$ ($a_1=0$), and $\cn{swapFlagB}$
+and $\cn{encodeFlag}$ act as the identity. Bob ends in $(0;0,0,0,0,0,\kappa+x_1)$ with amplitude
+$d^{-1}\om d(x_2\kappa)2^{-1/2}$. For $\kappa=-x_1$ both labels are $(0;\cn{zeroAnc})$, and
+$\zs_d(0,0)=(0,0)$; the product of the amplitudes is
+$d^{-1/2}d^{-1}\,\om d(-x_2\kappa)\om d(x_2\kappa)\,(2^{-1/2})^2=d^{-1/2}d^{-1}\frac12$, by
+$\om d(-a)\om d(a)=1$ and $(2^{-1/2})^2=\frac12$.
+
+Case $x_A=0$, $x_B\ne0$. Here $f_A=0$, $f_B=1$ and $\cn{kSol}=\cn{msg}(x_B)-y_1$. Alice
+after $\cn{xorCopyA}$: $(0;0,0,0,0,1,\kappa)$; $\cn{loadMsgA}$ acts as the identity, and
+$\cn{bellMeasureA}(x)$ is in its receiving case ($f=0$, $a_2=1$), with amplitude $d^{-1}$. Bob:
+$\cn{loadMsgB}$ is in its active case ($a_1=0$, $f=1$) and gives
+$(0;1,0,\cn{msg}(x_B),0,0,\kappa)$; $\cn{bellMeasureB}(y)$ has amplitude
+$\cn{bellAmp}_d(y;\cn{msg}(x_B),\kappa)=\ind{\cn{msg}(x_B)=\kappa+y_1}d^{-1/2}\om d(-y_2\kappa)$ and
+sets $p,t$ to $0$; $\cn{pauliCorrectB}(x)$ and $\cn{retrieveMsgB}$ act as the identity; and
+$\cn{hadamardErase}(c')$ has amplitude $2^{-1/2}\om2(c')$ and sets $f$ to $0$. In round $6$,
+$\cn{phaseFixB}(c)$ has amplitude $1$ and the label stays $(0;\cn{zeroAnc})$. Alice in round
+$5$: $\cn{pauliCorrectA}(y)$ is in its active case and replaces $t=\kappa$ by $\kappa+y_1$ with
+amplitude $\om d(y_2\kappa)$; $\cn{retrieveMsgA}$ exchanges $t$ and $m$, giving
+$(0;0,\kappa+y_1,0,0,1,0)$; $\cn{hadamardErase}(c)$ has amplitude $2^{-1/2}$;
+$\cn{phaseFixA}(c')$ has amplitude $\om2(c')$; $\cn{swapFlagA}$ gives
+$(0;1,\kappa+y_1,0,0,0,0)$. For $\kappa=\cn{kSol}$ the message is $\cn{msg}(x_B)$, and
+$\cn{encodeFlag}$ gives $(\cn{unmsg}(\cn{msg}(x_B));\cn{zeroAnc})=(x_B;\cn{zeroAnc})$ by
+\cref{lem:zs-rounds-complete}(a), (b). Since $\zs_d(0,x_B)=(x_B,0)$, the targets are as claimed,
+and the product of the amplitudes is
+$d^{-1}d^{-1/2}\,\om d(y_2\kappa)\om d(-y_2\kappa)\,(2^{-1/2})^2\,\om2(c')^2=d^{-1/2}d^{-1}\frac12$,
+by $\om2(c')^2=\om2(2c')=1$.
+
+Case $x_A\ne0$, $x_B=0$. Here $f_A=1$, $f_B=0$ and $\cn{kSol}=\cn{msg}(x_A)-x_1$. Alice
+after $\cn{xorCopyA}$: $(0;1,\cn{msg}(x_A),0,0,0,\kappa)$; $\cn{loadMsgA}$ is in its active case
+($f=1$, $a_2=0$) and gives $(0;1,0,\cn{msg}(x_A),0,0,\kappa)$; $\cn{bellMeasureA}(x)$ has
+amplitude $\ind{\cn{msg}(x_A)=\kappa+x_1}d^{-1/2}\om d(-x_2\kappa)$ and sets $p,t$ to $0$. In
+round $5$, $\cn{pauliCorrectA}(y)$ and $\cn{retrieveMsgA}$ act as the identity ($f=1$),
+$\cn{hadamardErase}(c)$ has amplitude $2^{-1/2}\om2(c)$ and sets $f$ to $0$,
+$\cn{phaseFixA}(c')$ has amplitude $1$ ($a_2=0$), and Alice ends in $(0;\cn{zeroAnc})$. Bob after
+round $2$: $(0;0,0,0,1,0,\kappa)$; $\cn{loadMsgB}$ acts as the identity, $\cn{bellMeasureB}(y)$
+has amplitude $d^{-1}$, $\cn{pauliCorrectB}(x)$ is in its correcting case ($a_1=1$) and replaces
+$t$ by $\kappa+x_1$ with amplitude $\om d(x_2\kappa)$, $\cn{retrieveMsgB}$ is in its active case
+($a_1=1$, $f=0$) and gives $(0;0,\kappa+x_1,0,1,0,0)$, and $\cn{hadamardErase}(c')$ has amplitude
+$2^{-1/2}$. In round $6$, $\cn{phaseFixB}(c)$ has amplitude $\om2(c)$ ($a_1=1$),
+$\cn{swapFlagB}$ gives $(0;1,\kappa+x_1,0,0,0,0)$, and for $\kappa=\cn{kSol}$ $\cn{encodeFlag}$
+gives $(x_A;\cn{zeroAnc})$. Since $\zs_d(x_A,0)=(0,x_A)$, the targets are as claimed, and the
+product of the amplitudes is
+$d^{-1/2}d^{-1}\,\om d(-x_2\kappa)\om d(x_2\kappa)\,(2^{-1/2})^2\,\om2(c)^2=d^{-1/2}d^{-1}\frac12$.
+
+Case $x_A\ne0$, $x_B\ne0$. Here $f_A=f_B=1$ and $\cn{kSol}=-x_1$. Alice after
+$\cn{xorCopyA}$: $(0;1,\cn{msg}(x_A),0,0,1,\kappa)$; $\cn{loadMsgA}$ acts as the identity
+($a_2=1$), $\cn{bellMeasureA}(x)$ is in its measuring case ($f=1$) with amplitude
+$\ind{0=\kappa+x_1}d^{-1/2}\om d(-x_2\kappa)$ and sets $p,t$ to $0$. In round $5$,
+$\cn{pauliCorrectA}(y)$ and $\cn{retrieveMsgA}$ act as the identity, $\cn{hadamardErase}(c)$ has
+amplitude $2^{-1/2}\om2(c)$ and sets $f$ to $0$, $\cn{phaseFixA}(c')$ has amplitude $\om2(c')$
+($a_2=1$), $\cn{swapFlagA}$ gives $(0;1,\cn{msg}(x_A),0,0,0,0)$, and $\cn{encodeFlag}$ gives
+$(x_A;\cn{zeroAnc})$. Bob after round $2$: $(0;1,\cn{msg}(x_B),0,1,0,\kappa)$; $\cn{loadMsgB}$ acts
+as the identity ($a_1=1$), $\cn{bellMeasureB}(y)$ has amplitude $d^{-1}$, $\cn{pauliCorrectB}(x)$
+replaces $t$ by $\kappa+x_1$ with amplitude $\om d(x_2\kappa)$, $\cn{retrieveMsgB}$ acts as the
+identity ($f=1$), and $\cn{hadamardErase}(c')$ has amplitude $2^{-1/2}\om2(c')$ and sets $f$ to
+$0$. In round $6$, $\cn{phaseFixB}(c)$ has amplitude $\om2(c)$ ($a_1=1$), $\cn{swapFlagB}$ gives
+$(0;1,\cn{msg}(x_B),0,0,0,\kappa+x_1)$, and for $\kappa=-x_1$ $\cn{encodeFlag}$ gives
+$(x_B;\cn{zeroAnc})$. Since $\zs_d(x_A,x_B)=(x_A,x_B)$, the targets are as claimed, and the
+product of the amplitudes is
+$d^{-1/2}d^{-1}\,\om d(-x_2\kappa)\om d(x_2\kappa)\,(2^{-1/2})^2\,\om2(c)^2\om2(c')^2
+=d^{-1/2}d^{-1}\frac12$.
+
+This proves (a). For (b), let $u\ne\bar u$. If $u_1+f_A\ne r_1$ or $u_2+f_B\ne r_2$ the product
+vanishes by the computation of rounds $1$ and $2$. Otherwise $u_1$ and $u_2$ are the first two
+coordinates of $\bar u$, so $\kappa\ne\cn{kSol}(x_A,x_B,\rho)$, and in each of the four cases the
+Bell factor that depends on $\kappa$ vanishes: Alice's factor $\ind{0=\kappa+x_1}$ if
+$x_A=x_B=0$ or $x_A,x_B\ne0$, Bob's factor $\ind{\cn{msg}(x_B)=\kappa+y_1}$ if $x_A=0\ne x_B$,
+and Alice's factor $\ind{\cn{msg}(x_A)=\kappa+x_1}$ if $x_A\ne0=x_B$. The labels up to that
+factor were computed above for arbitrary $\kappa$.
+
+(c) $\card{\cn{Res}_d}=2\cdot2\cdot d=4d$. Since
+$M_{\xi_A,\zeta}N_{\xi_B,\zeta'}=\amp_M(\zeta)\amp_N(\zeta')
+\ind{\tgt_M(\zeta)=\xi_A}\ind{\tgt_N(\zeta')=\xi_B}$, the terms with $u\ne\bar u$ vanish by (b).
+For $u=\bar u$, (a) gives
+$d^{-1/2}d^{-1}\frac12\ind{\xi_A=(z_A,\cn{zeroAnc})\text{ and }\xi_B=(z_B,\cn{zeroAnc})}$. Finally
+$(4d)^{-1/2}=\frac12d^{-1/2}$, and $\frac12d^{-1/2}\cdot d^{-1/2}d^{-1}\frac12=(4d^2)^{-1}$.
+\end{proof}
+
+\subsection{\texorpdfstring{$k$}{k} copies and the upper bound}\label{sec:zs-protocol-k}
+
+For $k$ copies the local index set of each party is
+$\cn{Loc}^{(k)}_d=\TI dk\times\cn{Anc}_d^{\nset k}$, the index set $S^{\nset k}\times Q^{\nset k}$
+of \cref{def:tensor-power} for $S=\nset{d+1}$ and $Q=\cn{Anc}_d$, with the system indices
+first; $\piK$ is the tensor power defined there.
+
+\begin{proposition}\label{prop:zs-k-copies}
+Let $d\ge1$ and $k\in\N$. For $\rho\in\cn{Outcome}_d^{\nset k}$ and $u\in\cn{Res}_d^{\nset k}$
+put
+\begin{gather*}
+\cn{krausPowA}(\rho)=\piK_{i\in\nset k}\cn{krausA}(\rho_i),\qquad
+\cn{krausPowB}(\rho)=\piK_{i\in\nset k}\cn{krausB}(\rho_i),\\
+\cn{ancK}(u)=\bigl(i\mapsto\cn{resAnc}(u_i)\bigr)\in\cn{Anc}_d^{\nset k}.
+\end{gather*}
+\begin{enumerate}[label=(\alph*)]
+\item There is an LOCC protocol $\Lambda\in\LOCCp(\cn{Loc}^{(k)}_d,\cn{Loc}^{(k)}_d)$ with
+\[
+\Lambda(X)=\sum_{\rho\in\cn{Outcome}_d^{\nset k}}
+\Ad_{\cn{krausPowA}(\rho)\otimes\cn{krausPowB}(\rho)}(X)
+\qquad\text{for every }X.
+\]
+\item $\card{\cn{Outcome}_d}=16d^4$, and
+$\sum_{\rho\in\cn{Outcome}_d^{\nset k}}\abs{(4d^2)^{-k}}^2=1$.
+\item The map $\cn{ancK}$ is injective.
+\item For all $\rho\in\cn{Outcome}_d^{\nset k}$, $v,w\in\TI dk$ and
+$\xi_A=(\xi_{A,1},\xi_{A,2})$, $\xi_B=(\xi_{B,1},\xi_{B,2})$ in $\cn{Loc}^{(k)}_d$,
+\begin{multline*}
+\card{\cn{Res}_d^{\nset k}}^{-1/2}\sum_{u\in\cn{Res}_d^{\nset k}}
+\cn{krausPowA}(\rho)_{\xi_A,(v,\cn{ancK}(u))}\,\cn{krausPowB}(\rho)_{\xi_B,(w,\cn{ancK}(u))}\\
+=(4d^2)^{-k}\,(\Pzs dk)_{(\xi_{A,1},\xi_{B,1}),(v,w)}\,
+\ind{\xi_{A,2}=\xi_{B,2}=(i\mapsto\cn{zeroAnc})}.
+\end{multline*}
+\end{enumerate}
+\end{proposition}
+% Lean: OutcomeTuple, outcomeEquiv, LocK, krausPowA, krausPowB, ancK, ancK_injective, zeroSwap_protocol, card_outcome, norm_sum_outcomes, sqrt_pow_eq, outcome_k (B0059/ZeroSwap/Protocol.lean)
+
+\begin{proof}
+(a) We apply the six-round construction of \cref{lem:locc-build}(e). Its input consists of
+finite outcome sets $O_1,\dots,O_5$, matrices $M_1(o_1)$, $M_3(o_2,o_3)$, $M_5(o_4,o_5)$ on
+Alice's index set and $M_2(o_1,o_2)$, $M_4(o_3,o_4)$, $M_6(o_5)$ on Bob's, such that each family is
+complete in its last argument and $\ct{M_6(o_5)}M_6(o_5)=1$; it yields an LOCC protocol $\Lambda$
+with
+$\Lambda(X)=\sum_{(o_1,\dots,o_5)}\Ad_{(M_5M_3M_1)\otimes(M_6M_4M_2)}(X)$, the arguments being
+those displayed. Take $O_1=O_2=O_5=(\Zm2)^{\nset k}$, $O_3=\cn{Bell}_d^{\nset k}$,
+$O_4=(\cn{Bell}_d\times\Zm2)^{\nset k}$, and
+$M_1(o)=\piK_i\cn{round}_1(o_i)$, $M_2(o_1,o)=\piK_i\cn{round}_2(o_{1,i},o_i)$,
+$M_3(o_2,o)=\piK_i\cn{round}_3(o_{2,i},o_i)$, $M_4(o_3,o)=\piK_i\cn{round}_4(o_{3,i},o_i)$,
+$M_5(o_4,o)=\piK_i\cn{round}_5(o_{4,i},o_i)$ and $M_6(o)=\piK_i\cn{round}_6(o_i)$. By
+\cref{lem:tensor-powers}(e) and (f), if for every $i\in\nset k$ the family $(N_i(o))_{o\in O}$ is
+complete, then the family $o\mapsto\piK_iN_i(o_i)$ indexed by $O^{\nset k}$ is complete, and the
+tensor power of matrices $N_i$ with $\ct N_iN_i=1$ satisfies the same identity; with \cref{lem:zs-rounds-complete}(e) this
+gives the hypotheses. The tensor power is multiplicative (\cref{lem:tensor-powers}(b)), so
+$M_5M_3M_1=\piK_i(\cn{round}_5\,\cn{round}_3\,\cn{round}_1)(\dots)=\piK_i\cn{krausA}(\rho_i)$, where
+$\rho\in\cn{Outcome}_d^{\nset k}$ is the family with $\rho_i=(o_{1,i},o_{2,i},o_{3,i},o_{4,i},o_{5,i})$,
+and likewise $M_6M_4M_2=\piK_i\cn{krausB}(\rho_i)$. The map $\rho\mapsto(o_1,\dots,o_5)$, which
+sends $\rho$ to the five families of the components of $\rho_i$, is a bijection
+$\cn{Outcome}_d^{\nset k}\to O_1\times\dots\times O_5$; reindexing the sum along it gives (a).
+
+(b) $\card{\cn{Outcome}_d}=2\cdot2\cdot d^2\cdot2d^2\cdot2=16d^4$. The sum has $(16d^4)^k$ terms,
+each equal to $((4d^2)^{-k})^2=(16d^4)^{-k}$, and $d\ne0$.
+
+(c) $\cn{ancK}$ is injective coordinatewise by \cref{lem:zs-rounds-complete}(b).
+
+(d) Since $\card{\cn{Res}_d^{\nset k}}=\card{\cn{Res}_d}^k$ and $\sqrt{a^k}=(\sqrt a)^k$ for
+$a\ge0$, the prefactor is $\prod_{i\in\nset k}\card{\cn{Res}_d}^{-1/2}$. By the definition of the
+tensor power, the product of the two entries is
+\[
+\prod_{i\in\nset k}\cn{krausA}(\rho_i)_{(\xi_{A,1}(i),\xi_{A,2}(i)),(v(i),\cn{resAnc}(u_i))}\,
+\cn{krausB}(\rho_i)_{(\xi_{B,1}(i),\xi_{B,2}(i)),(w(i),\cn{resAnc}(u_i))}.
+\]
+The sum over $u\in\cn{Res}_d^{\nset k}$ of a product of factors each depending on one $u_i$ is the
+product over $i$ of the sums over $u_i\in\cn{Res}_d$. So the left-hand side is the product over
+$i$ of the left-hand sides of \cref{prop:zs-one-copy}(c) for $\rho_i$, $v(i)$, $w(i)$ and the
+labels $(\xi_{A,1}(i),\xi_{A,2}(i))$, $(\xi_{B,1}(i),\xi_{B,2}(i))$, which equals
+\begin{multline*}
+(4d^2)^{-k}\prod_{i\in\nset k}[\,(\xi_{A,1}(i),\xi_{A,2}(i))=(\zs_d(v(i),w(i))_1,\cn{zeroAnc})\\
+\text{ and }(\xi_{B,1}(i),\xi_{B,2}(i))=(\zs_d(v(i),w(i))_2,\cn{zeroAnc})\,],
+\end{multline*}
+where $\zs_d(\cdot)_1$ and $\zs_d(\cdot)_2$ are the two components. The product of indicators is
+the indicator of the conjunction over $i$, and this conjunction holds if and only if
+$(\xi_{A,1}(i),\xi_{B,1}(i))=\zs_d(v(i),w(i))$ for every $i$, $\xi_{A,2}=(i\mapsto\cn{zeroAnc})$
+and $\xi_{B,2}=(i\mapsto\cn{zeroAnc})$. The indicator of the first of these conditions is the
+product over $i$ of indicators that defines $(\Pzs dk)_{(\xi_{A,1},\xi_{B,1}),(v,w)}$ in
+\cref{def:zero-swap}.
+\end{proof}
+
+\begin{theorem}\label{thm:zs-upper}
+Let $d\ge1$ and $k\in\N$. There are $m\in\N$, $c_0,\dots,c_{m-1}\in\R$ and LOCC channels
+$\Lambda_0,\dots,\Lambda_{m-1}\in\Op{\TI dk\times\TI dk}$ such that
+\[
+\Pzs dk\,X\,\ct{\Pzs dk}=\sum_{t\in\nset m}c_t\Lambda_t(X)\quad\text{for every }
+X\in\Mat{\TI dk\times\TI dk},\qquad\sum_{t\in\nset m}\abs{c_t}=2(4d)^k-1.
+\]
+\end{theorem}
+% Lean: zeroSwap_upper (B0059/ZeroSwap/Protocol.lean)
+
+\begin{proof}
+Apply \cref{thm:resource} with Alice's system $A=\TI dk$ and ancilla $A'=\cn{Anc}_d^{\nset k}$,
+Bob's system $B=\TI dk$ and ancilla $B'=\cn{Anc}_d^{\nset k}$, the outcome set
+$R=\cn{Outcome}_d^{\nset k}$, the finite nonempty set $\iota=\cn{Res}_d^{\nset k}$, the LOCC
+protocol $\Lambda$ of \cref{prop:zs-k-copies}(a) with its Kraus form given there by
+$\cn{krausPowA}$ and $\cn{krausPowB}$, the injections $i_A=i_B=\cn{ancK}$
+(\cref{prop:zs-k-copies}(c)), the labels $o_A=o_B=(i\mapsto\cn{zeroAnc})$, the matrix
+$U=\Pzs dk$, and the constant coefficients $\lambda_\rho=(4d^2)^{-k}$ in place of the coefficients
+$c_\rho$ of \cref{thm:resource}, which satisfy $\sum_\rho\abs{\lambda_\rho}^2=1$ by \cref{prop:zs-k-copies}(b). The hypothesis of \cref{thm:resource}
+on the Kraus operators is \cref{prop:zs-k-copies}(d). The theorem gives LOCC channels
+$\Lambda_t$ and real $c_t$ with $\Pzs dkX\ct{\Pzs dk}=\sum_tc_t\Lambda_t(X)$ for every $X$ and
+$\sum_t\abs{c_t}=2\card\iota-1$. Finally
+$\card\iota=\card{\cn{Res}_d}^k=(4d)^k$ by \cref{prop:zs-one-copy}(c).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:zeroswap}]
+Let $d,k\ge1$. Part (a) is \cref{thm:zs-lower}, and part (b) is \cref{thm:zs-upper}.
+\end{proof}

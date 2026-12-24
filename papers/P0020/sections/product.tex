@@ -1,0 +1,253 @@
+This section proves \cref{thm:product}. In \cref{sec:elementary} every Kraus term of a map in
+$\SEPs$ was decomposed on its own, at the cost $\fro P^2\fro Q^2$, and these costs add up to $ab$.
+Here the terms of a finite head are rescaled and grouped by the weighted partition of
+\cref{cor:partition} into $q$ classes, each of which satisfies two operator inequalities with the
+constant $4(a+b)$; on each class, averaging over all sign vectors (\cref{prop:sign-average}) costs
+$16(a+b)^2$ regardless of the number of terms. The inputs of the partition are two operator
+inequalities obtained from partial traces of the normalisation of a map in $\SEPs$
+(\cref{lem:partial-trace}). The tail is treated as in \cref{prop:sep-elementary}(c).
+
+Throughout this section $A$, $B$, $A'$ and $B'$ are finite sets, $a=\card A$ and $b=\card B$.
+
+\subsection{Sign averaging}\label{sec:product-signs}
+
+\begin{proposition}\label{prop:sign-average}
+Let $A'$ and $B'$ be nonempty, let $\Gamma$ be a finite set, and let $C_\pi\in\Matr{A'}A$,
+$D_\pi\in\Matr{B'}B$ and $w_\pi\in\R$ with $\abs{w_\pi}\le1$ for $\pi\in\Gamma$. Let $l,u>0$ be real
+numbers with
+\[
+l\cdot1-\sum_{\pi\in\Gamma}\ct C_\pi C_\pi\succeq0\qquad\text{and}\qquad
+u\cdot1-\sum_{\pi\in\Gamma}\ct D_\pi D_\pi\succeq0.
+\]
+Then the map $X\mapsto\sum_{\pi\in\Gamma}w_\pi\Ad_{C_\pi\otimes D_\pi}(X)$ in
+$\Map{A\times B}{A'\times B'}$ has an $\LOpm$-decomposition of weight at most $lu$.
+\end{proposition}
+% Lean: hasDecomposition_of_gram_le, boolSign, boolSign_mul_self, abs_boolSign, sum_boolSign_mul (B0076/Kraus/SignAverage.lean)
+
+\begin{proof}
+Let $\Sigma=\{1,-1\}^\Gamma$, a set with $2^{\card\Gamma}$ elements. For $\pi,\rho\in\Gamma$,
+\[
+\sum_{\sigma\in\Sigma}\sigma_\pi\sigma_\rho=2^{\card\Gamma}\ind{\pi=\rho}.
+\]
+Indeed, for $\pi=\rho$ every term is $\sigma_\pi^2=1$. For $\pi\ne\rho$, the map that changes the sign
+of the coordinate $\pi$ is an involution of $\Sigma$ that changes the sign of every term
+$\sigma_\pi\sigma_\rho$, so the sum equals its own negative.
+
+For $\sigma\in\Sigma$ let
+\[
+G_\sigma(X)=\sum_{\pi\in\Gamma}\sum_{\rho\in\Gamma}(\sigma_\pi w_\pi)\,\sigma_\rho\,
+\Ad_{(\sqrt{l^{-1}}C_\pi)\otimes(\sqrt{u^{-1}}D_\rho)}(X).
+\]
+By \cref{prop:filler}, with the matrices $\sqrt{l^{-1}}C_\pi$ and weights $\sigma_\pi w_\pi$ on
+Alice's side and the matrices $\sqrt{u^{-1}}D_\rho$ and weights $\sigma_\rho$ on Bob's side, $G_\sigma$
+is in $\LOpm$. Its hypotheses hold: by \cref{lem:kraus-algebra}(a) and $\abs{\sigma_\pi}=1$,
+\[
+1-\sum_\pi\abs{w_\pi}\,l^{-1}\ct C_\pi C_\pi
+=l^{-1}\Bigl(l\cdot1-\sum_\pi\ct C_\pi C_\pi\Bigr)+\sum_\pi(1-\abs{w_\pi})\,l^{-1}\ct C_\pi C_\pi,
+\]
+a sum of nonnegative multiples of positive semidefinite matrices, and
+$1-\sum_\rho u^{-1}\ct D_\rho D_\rho=u^{-1}(u\cdot1-\sum_\rho\ct D_\rho D_\rho)\succeq0$.
+
+The family $(lu/2^{\card\Gamma},G_\sigma)_{\sigma\in\Sigma}$ has weight
+$2^{\card\Gamma}\cdot lu/2^{\card\Gamma}=lu$. By \cref{lem:kraus-algebra}(a) and the identity above,
+\[
+\frac{lu}{2^{\card\Gamma}}\sum_{\sigma\in\Sigma}G_\sigma(X)
+=\sum_{\pi,\rho\in\Gamma}\frac{lu}{2^{\card\Gamma}}\,w_\pi
+\Bigl(\sum_{\sigma\in\Sigma}\sigma_\pi\sigma_\rho\Bigr)l^{-1}u^{-1}\Ad_{C_\pi\otimes D_\rho}(X)
+=\sum_{\pi\in\Gamma}w_\pi\Ad_{C_\pi\otimes D_\pi}(X)
+\]
+for every $X$, so this family is the required $\LOpm$-decomposition (after relabelling its index set
+as $\nset{2^{\card\Gamma}}$).
+\end{proof}
+
+\subsection{Partial traces}\label{sec:product-ptrace}
+
+\begin{definition}\label{def:partial-trace}
+For $M\in\Mat{A\times B}$ the \emph{partial trace} $\trB M\in\Mat A$ is the matrix with the entries
+$(\trB M)_{xy}=\sum_{z\in B}M_{(x,z),(y,z)}$.
+\end{definition}
+% Lean: partialTraceRight (B0076/Kraus/PartialTrace.lean)
+
+\begin{lemma}\label{lem:partial-trace}
+\begin{enumerate}[label=(\alph*)]
+\item For $X\in\Mat A$ and $Y\in\Mat B$ we have $\trB(X\otimes Y)=\tr(Y)\,X$, and
+$\trB1=b\cdot1$. For every finite family $(M_i)_{i\in I}$ in $\Mat{A\times B}$,
+$\trB\sum_{i\in I}M_i=\sum_{i\in I}\trB M_i$. If a family $(M_i)_{i\in\N}$ in $\Mat{A\times B}$
+sums to $M$, then $(\trB M_i)_{i\in\N}$ sums to $\trB M$.
+\item Let $r\in\N$ and let $P_{i,l}\in\Matr{A'}A$ and $Q_{i,l}\in\Matr{B'}B$ for $i\in\N$ and
+$l\in\nset r$ satisfy
+$\sum_{i\in\N}\sum_{l\in\nset r}(\ct P_{i,l}P_{i,l})\otimes(\ct Q_{i,l}Q_{i,l})=1$. Then for every
+$N_0\in\N$
+\[
+b\cdot1-\sum_{i<N_0}\sum_{l\in\nset r}\fro{Q_{i,l}}^2\,\ct P_{i,l}P_{i,l}\succeq0
+\qquad\text{and}\qquad
+a\cdot1-\sum_{i<N_0}\sum_{l\in\nset r}\fro{P_{i,l}}^2\,\ct Q_{i,l}Q_{i,l}\succeq0 .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: partialTraceRight_kronecker, partialTraceRight_one, partialTraceRight_sum, hasSum_partialTraceRight, posSemidef_sub_sum_weighted_gram_left, posSemidef_sub_sum_weighted_gram_right (B0076/Kraus/PartialTrace.lean)
+
+\begin{proof}
+(a) $(\trB(X\otimes Y))_{xy}=\sum_zX_{xy}Y_{zz}=\tr(Y)X_{xy}$. Since $1_{A\times B}=1_A\otimes1_B$,
+the first identity gives $\trB1=\tr(1_B)\cdot1=b\cdot1$. Additivity over finite families is the
+exchange of two finite sums. Each entry of $\trB M_i$ is a finite sum of entries of $M_i$, and a
+matrix-valued sum converges entrywise, so the last claim follows from the convergence of finitely
+many series of entries.
+
+(b) By (a), applying $\trB$ to the normalisation gives a family that sums to $b\cdot1$, whose term
+$i$ is
+$\sum_l\tr(\ct Q_{i,l}Q_{i,l})\,\ct P_{i,l}P_{i,l}=\sum_l\fro{Q_{i,l}}^2\,\ct P_{i,l}P_{i,l}$ by
+\cref{lem:kraus-algebra}(b). Hence the matrix $b\cdot1-\sum_{i<N_0}\sum_l\fro{Q_{i,l}}^2\ct
+P_{i,l}P_{i,l}$ is the sum of the family of terms with $i\ge N_0$. Each of these terms is a
+nonnegative combination of matrices $\ct PP\succeq0$, and the sum of a convergent family of positive
+semidefinite matrices is positive semidefinite, because the set of positive semidefinite matrices is
+closed. This is the first inequality. For the second, exchange the two tensor factors: under the
+bijection $(x,y)\mapsto(y,x)$ of index sets the normalisation becomes
+$\sum_i\sum_l(\ct Q_{i,l}Q_{i,l})\otimes(\ct P_{i,l}P_{i,l})=1_{B\times A}$, and the first inequality,
+applied with the roles of $(A,A',P)$ and $(B,B',Q)$ exchanged, gives the second.
+\end{proof}
+
+\subsection{The partition step}\label{sec:product-partition}
+
+\begin{proposition}\label{prop:partition-step}
+Let $A$, $B$, $A'$ and $B'$ be nonempty, let $J$ be a finite set, and let $C_j\in\Matr{A'}A$,
+$D_j\in\Matr{B'}B$ and $s_j,p_j\in\R$ for $j\in J$ satisfy $\abs{s_j}\le1$, $p_j\ge0$,
+$\fro{C_j}^2\le a$, $\fro{D_j}^2\le b$,
+\[
+1-\sum_{j\in J}p_j\,\ct C_jC_j\succeq0\qquad\text{and}\qquad1-\sum_{j\in J}p_j\,\ct D_jD_j\succeq0 .
+\]
+Then for every $q\in\N$ with $q\ge1$ the map $X\mapsto\sum_{j\in J}p_js_j\Ad_{C_j\otimes D_j}(X)$
+in $\Map{A\times B}{A'\times B'}$ has an $\LOpm$-decomposition of weight at most
+\[
+16(a+b)+\frac{\card J\,ab}{q(a+b)} .
+\]
+\end{proposition}
+% Lean: hasDecomposition_of_partition, posSemidef_fromBlocks_zero, posSemidef_of_fromBlocks_zero, trace_fromBlocks_zero, smul_one_sub_sum_fromBlocks, posSemidef_one_sub_sum_of_le, posSemidef_smul_one_sub_sum (B0076/ProductBound.lean)
+
+\begin{proof}
+For $X\in\Mat A$ and $Y\in\Mat B$ let $\diag(X,Y)\in\Mat{A\sqcup B}$ be the block diagonal matrix
+with diagonal blocks $X$ and $Y$. If $X,Y\succeq0$ then $\diag(X,Y)\succeq0$: writing $X=\ct FF$ and
+$Y=\ct GG$ (\cref{lem:kraus-algebra}(d)) we have $\diag(X,Y)=\ct{\diag(F,G)}\diag(F,G)$. Conversely,
+if $\diag(X,Y)\succeq0$ then $X,Y\succeq0$, since a principal submatrix of a positive semidefinite
+matrix is positive semidefinite. Moreover $\tr\diag(X,Y)=\tr X+\tr Y$ and
+$c\cdot1-\sum_{i}\diag(X_i,Y_i)=\diag(c\cdot1-\sum_iX_i,\;c\cdot1-\sum_iY_i)$ for finite families.
+
+\emph{Rounding.} Let $N=q(a+b)>0$ and $n_j=\lfloor Np_j\rfloor\in\N$. Then $n_j/N\le p_j$ and
+$p_j-n_j/N\le1/N$. Let $m=\sum_jn_j$ and let $\pi\colon\nset m\to J$ take each value $j$ exactly
+$n_j$ times (an enumeration of the disjoint union of the sets $\nset{n_j}$); then
+$\sum_{i\in\nset m}f(\pi(i))=\sum_{j\in J}n_jf(j)$ for every function $f$ on $J$ with values in a
+commutative group.
+
+\emph{The matrices to be partitioned.} For $i\in\nset m$ let
+$M_i=\diag\bigl(N^{-1}\ct C_{\pi(i)}C_{\pi(i)},\;N^{-1}\ct D_{\pi(i)}D_{\pi(i)}\bigr)\in\Mat{A\sqcup B}$.
+Then $M_i\succeq0$. Next,
+\[
+1-\sum_{i\in\nset m}M_i=\diag\Bigl(1-\sum_j\tfrac{n_j}{N}\ct C_jC_j,\;1-\sum_j\tfrac{n_j}{N}\ct D_jD_j\Bigr)\succeq0,
+\]
+because $1-\sum_j\frac{n_j}N\ct C_jC_j=(1-\sum_jp_j\ct C_jC_j)+\sum_j(p_j-\frac{n_j}N)\ct C_jC_j$ is
+a sum of positive semidefinite matrices, and likewise for $D$. Finally
+$\tr M_i=N^{-1}(\fro{C_{\pi(i)}}^2+\fro{D_{\pi(i)}}^2)\le(a+b)/N=1/q$.
+
+\emph{Partition.} By \cref{cor:partition}, applied to the matrices $M_i$ with $r=q$, $t_k=1/q$ for
+$k\in\nset q$ and $\varepsilon=1/q$, there is $g\colon\nset m\to\nset q$ such that for every $k$
+\[
+\frac1q\Bigl(1+\sqrt{q\cdot\tfrac1q}\Bigr)^2\cdot1-\sum_{i:\,g(i)=k}M_i\succeq0,
+\qquad\text{where }\frac1q\Bigl(1+\sqrt{q\cdot\tfrac1q}\Bigr)^2=\frac4q=\frac{4(a+b)}N .
+\]
+The left-hand side is block diagonal, so both blocks are positive semidefinite, and multiplying them
+by $N$ gives, for every $k\in\nset q$,
+\[
+4(a+b)\cdot1-\sum_{i:\,g(i)=k}\ct C_{\pi(i)}C_{\pi(i)}\succeq0\qquad\text{and}\qquad
+4(a+b)\cdot1-\sum_{i:\,g(i)=k}\ct D_{\pi(i)}D_{\pi(i)}\succeq0 .
+\]
+
+\emph{The classes.} For each $k\in\nset q$, \cref{prop:sign-average} with $\Gamma=\{i:g(i)=k\}$, the
+matrices $C_{\pi(i)}$ and $D_{\pi(i)}$, the weights $s_{\pi(i)}$ and $l=u=4(a+b)$ gives an
+$\LOpm$-decomposition of $X\mapsto\sum_{i:\,g(i)=k}s_{\pi(i)}\Ad_{C_{\pi(i)}\otimes D_{\pi(i)}}(X)$ of
+weight at most $16(a+b)^2$. By \cref{lem:decompositions}, summing over $k$ and multiplying by $1/N$
+gives an $\LOpm$-decomposition of weight at most $q\cdot16(a+b)^2/N=16(a+b)$ of the map
+\[
+X\mapsto\frac1N\sum_{k\in\nset q}\sum_{i:\,g(i)=k}s_{\pi(i)}\Ad_{C_{\pi(i)}\otimes D_{\pi(i)}}(X)
+=\frac1N\sum_{i\in\nset m}s_{\pi(i)}\Ad_{C_{\pi(i)}\otimes D_{\pi(i)}}(X)
+=\sum_{j\in J}\frac{n_j}N\,s_j\Ad_{C_j\otimes D_j}(X).
+\]
+
+\emph{The remainder.} By \cref{cor:one-term} with $w=s_j$, each map $X\mapsto s_j\Ad_{C_j\otimes
+D_j}(X)$ has an $\LOpm$-decomposition of weight at most $\fro{C_j}^2\fro{D_j}^2\le ab$. Multiplying by
+$p_j-n_j/N\in[0,1/N]$ and summing over $j$ (\cref{lem:decompositions}) gives an
+$\LOpm$-decomposition of $X\mapsto\sum_j(p_j-\frac{n_j}N)s_j\Ad_{C_j\otimes D_j}(X)$ of weight at
+most $\card J\,ab/N=\card J\,ab/(q(a+b))$.
+
+The sum of the last two maps is $X\mapsto\sum_jp_js_j\Ad_{C_j\otimes D_j}(X)$, and
+\cref{lem:decompositions} gives the bound of the proposition.
+\end{proof}
+
+\begin{proposition}\label{prop:rescaling}
+Let $A$, $B$, $A'$ and $B'$ be nonempty, let $J$ be a finite set, and let $P_j\in\Matr{A'}A$,
+$Q_j\in\Matr{B'}B$ and $s_j\in\R$ with $\abs{s_j}\le1$ for $j\in J$ satisfy
+\[
+b\cdot1-\sum_{j\in J}\fro{Q_j}^2\,\ct P_jP_j\succeq0\qquad\text{and}\qquad
+a\cdot1-\sum_{j\in J}\fro{P_j}^2\,\ct Q_jQ_j\succeq0 .
+\]
+Then for every $q\in\N$ with $q\ge1$ the map $X\mapsto\sum_{j\in J}s_j\Ad_{P_j\otimes Q_j}(X)$ in
+$\Map{A\times B}{A'\times B'}$ has an $\LOpm$-decomposition of weight at most
+$16(a+b)+\card J\,ab/(q(a+b))$.
+\end{proposition}
+% Lean: hasDecomposition_sum_ad_le, posSemidef_one_sub_sum_div, trace_gram_rescale_le, smul_gram_rescale (B0076/ProductBound.lean)
+
+\begin{proof}
+Write $\alpha_j=\fro{P_j}^2$ and $\beta_j=\fro{Q_j}^2$. Put $C_j=\sqrt{a/\alpha_j}\,P_j$ if
+$\alpha_j>0$ and $C_j=0$ if $\alpha_j=0$; put $D_j=\sqrt{b/\beta_j}\,Q_j$ if $\beta_j>0$ and $D_j=0$ if
+$\beta_j=0$; and put $p_j=\alpha_j\beta_j/(ab)\ge0$. We check the hypotheses of
+\cref{prop:partition-step}. By \cref{lem:kraus-algebra}(a), $\fro{C_j}^2=a$ if $\alpha_j>0$ and
+$\fro{C_j}^2=0$ otherwise, so $\fro{C_j}^2\le a$; likewise $\fro{D_j}^2\le b$. If $\alpha_j>0$ then
+$p_j\ct C_jC_j=\frac{\alpha_j\beta_j}{ab}\cdot\frac a{\alpha_j}\ct P_jP_j=\frac{\beta_j}b\ct P_jP_j$, and
+if $\alpha_j=0$ then $P_j=0$ by \cref{lem:kraus-algebra}(b) and both sides vanish. Hence
+\[
+1-\sum_jp_j\ct C_jC_j=\frac1b\Bigl(b\cdot1-\sum_j\beta_j\ct P_jP_j\Bigr)\succeq0,
+\]
+and in the same way $p_j\ct D_jD_j=\frac{\alpha_j}a\ct Q_jQ_j$ and $1-\sum_jp_j\ct D_jD_j\succeq0$.
+Finally $p_j\Ad_{C_j\otimes D_j}=\Ad_{P_j\otimes Q_j}$: if $\alpha_j\beta_j>0$, then by
+\cref{lem:kraus-algebra}(a) the left-hand side is
+$\frac{\alpha_j\beta_j}{ab}\cdot\frac a{\alpha_j}\cdot\frac b{\beta_j}\Ad_{P_j\otimes Q_j}$, and if
+$\alpha_j=0$ or $\beta_j=0$, then $P_j=0$ or $Q_j=0$ and both sides vanish. So the map of the
+proposition is the map $X\mapsto\sum_jp_js_j\Ad_{C_j\otimes D_j}(X)$ of \cref{prop:partition-step},
+which gives the bound.
+\end{proof}
+
+\subsection{Maps in \texorpdfstring{$\SEPs$}{SEP-star}}\label{sec:product-sep}
+
+\begin{proposition}\label{prop:sep-linear}
+Let $A$, $B$, $A'$ and $B'$ be nonempty. Every $G\in\SEPs$ in $\Map{A\times B}{A'\times B'}$ has, for
+every real $\delta>0$, an $\LOpm$-decomposition of weight at most $16(a+b)+\delta$.
+\end{proposition}
+% Lean: hasDecomposition_of_isSEPStar_le (B0076/ProductBound.lean)
+
+\begin{proof}
+Let $r$, $P$, $Q$ and $s$ be as in \cref{def:sepstar} for $G$. By \cref{prop:sep-elementary}(c) with
+$\eta=\delta/2$ there is $N_0$ such that the tail map
+$X\mapsto G(X)-\sum_{i<N_0}s_i\sum_l\Ad_{P_{i,l}\otimes Q_{i,l}}(X)$ has an $\LOpm$-decomposition of
+weight at most $\delta/2$. The head map is
+$X\mapsto\sum_{j\in J}s_{j_1}\Ad_{P_j\otimes Q_j}(X)$ with $J=\nset{N_0}\times\nset r$, where we write
+$P_j=P_{j_1,j_2}$ and $Q_j=Q_{j_1,j_2}$ for $j=(j_1,j_2)$. By \cref{lem:partial-trace}(b) the families
+$(P_j)_{j\in J}$ and $(Q_j)_{j\in J}$ satisfy the two inequalities of \cref{prop:rescaling}. Let
+\[
+q=\Bigl\lceil\frac{\card J\,ab}{(a+b)\,\delta/2}\Bigr\rceil+1\ge1 .
+\]
+Then $q(a+b)\delta/2\ge\card J\,ab$, that is $\card J\,ab/(q(a+b))\le\delta/2$, and
+\cref{prop:rescaling} gives an $\LOpm$-decomposition of the head map of weight at most
+$16(a+b)+\delta/2$. Since $G$ is the sum of the head map and the tail map, \cref{lem:decompositions}
+gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:product}]
+As in the proof of \cref{thm:elementary}, every $G\in\SEPs$ in $\Map{A\times B}{A'\times B'}$ has, for
+every real $\delta>0$, an $\LOpm$-decomposition of weight at most $16(a+b)+\delta$: by
+\cref{prop:sep-linear} if $A'$ and $B'$ are nonempty, and by the empty decomposition of the zero map
+otherwise. Since $A$ is nonempty, $16(a+b)>0$, and the transfer in \cref{lem:decompositions}(d) gives
+$\gam{\LOpm}{\mathcal N}\le16(a+b)\,\gam{\SEPs}{\mathcal N}$ for every
+$\mathcal N\in\Map{A\times B}{A'\times B'}$, where the real number $16(a+b)$ enters $\Rext$ as
+$16$ times the sum of $a$ and $b$. In the Lean development these steps are
+\texttt{hasDecomposition\_of\_nonempty} and \texttt{cost\_isSignedLO\_le}
+(\texttt{B0076/Elementary.lean}), as for \cref{thm:elementary}.
+\end{proof}

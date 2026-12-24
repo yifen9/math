@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0020](papers/P0020) Classical communication in the quasiprobability simulation of bipartite operations: separations for unitaries and a bound linear in the local dimensions
+  - Preprint: [doi:10.5281/zenodo.25616208](https://doi.org/10.5281/zenodo.25616208)
+  - Formalisation: [papers/P0020/lean](papers/P0020/lean), which imports batch B0059 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0020/lean-product](papers/P0020/lean-product), which imports batch B0076
 - [P0019](papers/P0019) Average cut entropy and sparse product approximations of quantum states and unitaries
   - Preprint: [doi:10.5281/zenodo.25616204](https://doi.org/10.5281/zenodo.25616204)
   - Formalisation: [papers/P0019/lean](papers/P0019/lean), which imports batch B0077 of [clareLab/math](https://github.com/clareLab/math)

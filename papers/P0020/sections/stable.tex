@@ -1,0 +1,590 @@
+This section and the next one prove the selection theorem for sums of positive semidefinite
+matrices (\cref{thm:selection}) and its consequence for weighted partitions
+(\cref{cor:partition}), which \cref{sec:product} uses to split the Kraus terms of a map in $\SEPs$
+into few classes. The present section collects what is needed about polynomials: real polynomials
+in one variable and their roots (\cref{sec:stable-univariate}), pairs in proper position and the
+partial fraction form of their quotient (\cref{sec:stable-proper}), and polynomials in several
+variables whose coefficients are polynomials in a further variable $x$, in particular the stable
+ones (\cref{sec:stable-multivariate}).
+
+\subsection{Polynomials in one variable}\label{sec:stable-univariate}
+
+We write $\C[x]$ for the ring of complex polynomials in one variable. For $f\in\C[x]$ and $w\in\C$,
+$f(w)$ is the value, $f'$ the derivative, $\deg f$ the degree with $\deg0=0$, and $\lc f$ the
+leading coefficient with $\lc0=0$; $f$ is monic if $\lc f=1$. A root of $f$ is a number $w\in\C$
+with $f(w)=0$; every $w\in\C$ is a root of $0$. For $f\ne0$, $\operatorname{roots}(f)$ is the
+multiset of roots of $f$, each counted with its multiplicity, and $\operatorname{roots}(0)$ is
+empty; $\roots f$ is the set of elements of $\operatorname{roots}(f)$, and $\mult_\nu(f)$ is the
+multiplicity of $\nu$ in $\operatorname{roots}(f)$. For $g\ne0$ the quotient $f\operatorname{div}g$
+and the remainder $f\operatorname{mod}g$ of Euclidean division are the polynomials with
+$f=g\,(f\operatorname{div}g)+f\operatorname{mod}g$ and $f\operatorname{mod}g=0$ or
+$\deg(f\operatorname{mod}g)<\deg g$; we put $f\operatorname{div}0=0$. For $\nu\in\C$ we write
+$f_{/\nu}=f\operatorname{div}(x-\nu)$; if $f(\nu)=0$, then $(x-\nu)f_{/\nu}=f$. The conjugate of
+$f=\sum_kf_kx^k$ is $\cj f=\sum_k\cj{f_k}x^k$. For a real number $x$ we put $\sqrt x=0$ if $x<0$.
+
+\begin{definition}\label{def:real-poly}
+A polynomial $f\in\C[x]$ is \emph{real} if $\cj f=f$.
+\end{definition}
+% Lean: IsRealPolynomial (B0076/Polynomial/Basic.lean)
+
+\begin{lemma}\label{lem:real-poly}
+Let $f,g\in\C[x]$ be real.
+\begin{enumerate}[label=(\alph*)]
+\item For every $w\in\C$ we have $f(\cj w)=\cj{f(w)}$. For every $s\in\R$ the number $f(s)$ is
+real. Every coefficient of $f$ is real; in particular $\lc f$ is real.
+\item The polynomials $fg$ and $f^n$, $n\in\N$, are real, and so is every finite product of real
+polynomials. The quotient $f\operatorname{div}g$ is real.
+\item For $\nu\in\C$ with $\operatorname{Im}\nu=0$ the polynomial $x-\nu$ is real, and for
+$c\in\C$ with $\operatorname{Im}c=0$ the constant polynomial $c$ is real.
+\end{enumerate}
+\end{lemma}
+% Lean: IsRealPolynomial.eval_conj, IsRealPolynomial.eval_ofReal_im, IsRealPolynomial.eval_ofReal, IsRealPolynomial.coeff_im, IsRealPolynomial.coeff_eq, IsRealPolynomial.leadingCoeff_eq, IsRealPolynomial.mul, IsRealPolynomial.pow, IsRealPolynomial.prod, IsRealPolynomial.divByMonic, IsRealPolynomial.div, isRealPolynomial_X_sub_C, isRealPolynomial_C_of_im (B0076/Polynomial/Basic.lean)
+
+\begin{proof}
+(a) Applying complex conjugation to every coefficient is a ring homomorphism
+$\C[x]\to\C[x]$, and $\cj f(\cj w)=\cj{f(w)}$ for every $f$; with $\cj f=f$ this is the first claim.
+For $s\in\R$ it gives $f(s)=\cj{f(s)}$, so $f(s)$ is real. Comparing the coefficients of $\cj f=f$
+gives $\cj{f_k}=f_k$ for every $k$.
+
+(b) Conjugation of coefficients is a ring homomorphism, so it commutes with products, powers and
+finite products. It maps a monic polynomial to a monic polynomial and commutes with Euclidean
+division, because the conjugates of the quotient and the remainder of $f$ by $g$ satisfy the
+defining conditions for $\cj f$ and $\cj g$; hence $\cj{(f\operatorname{div}g)}=\cj f\operatorname{div}\cj g=f\operatorname{div}g$.
+
+(c) The conjugate of $x-\nu$ is $x-\cj\nu$, and $\cj\nu=\nu$ when $\operatorname{Im}\nu=0$; the same
+holds for a constant.
+\end{proof}
+
+\begin{lemma}\label{lem:root-facts}
+Let $h\in\C[x]$ and $w\in\C$.
+\begin{enumerate}[label=(\alph*)]
+\item $h(w)=\lc h\prod_{r\in\operatorname{roots}(h)}(w-r)$, the product taken over the multiset.
+\item If $\operatorname{Im}r\le\operatorname{Im}w$ for every root $r$ of $h$, then
+$\operatorname{Im}\bigl(h'(w)\,\cj{h(w)}\bigr)\le0$.
+\item If $\operatorname{Im}r<\operatorname{Im}w$ for every root $r$ of $h$ and $h(w)\ne0$, then
+$(h-h')(w)\ne0$.
+\item For $r\in\C$ with $\operatorname{Im}r\le\operatorname{Im}w$ and every real $y\ge0$ we have
+$\abs{w-r}\le\abs{w+\iu y-r}$. If $\operatorname{Im}r\le\operatorname{Im}w$ for every root $r$ of
+$h$, then $\abs{h(w)}\le\abs{h(w+\iu y)}$ for every real $y\ge0$.
+\item If $h\ne0$ is real and $\abs{h(s+\iu y')}\le\abs{h(s+\iu y)}$ for all real $s$, $y'$, $y$ with
+$0\le y'\le y$, then $\operatorname{Im}r=0$ for every root $r$ of $h$.
+\item If $h\ne0$ is real, $\operatorname{Im}r=0$ for every root $r$ of $h$, $s\in\R$ and
+$\operatorname{Re}r<s$ for every root $r$ of $h$, then there is a real $P>0$ with
+$h(s)=\operatorname{Re}(\lc h)\,P$.
+\end{enumerate}
+\end{lemma}
+% Lean: eval_eq_leadingCoeff_mul_prod, multiset_sum_map_nonpos, im_derivative_mul_conj_nonpos, multiset_sum_map_neg, eval_sub_derivative_ne_zero, norm_sub_le_norm_add_I_sub, norm_eval_le_norm_eval_add_I, isRoot_im_eq_zero_of_norm_le, eval_ofReal_eq_of_roots_lt (B0076/Polynomial/LogDeriv.lean)
+
+\begin{proof}
+(a) Since $\C$ is algebraically closed, the multiset $\operatorname{roots}(h)$ has $\deg h$ elements
+and $h=\lc h\prod_{r\in\operatorname{roots}(h)}(x-r)$; evaluate at $w$.
+
+(b) If $h(w)=0$ the claim is clear. Otherwise $h\ne0$, and differentiating the factorisation of (a)
+gives $h'(w)=h(w)\sum_{r\in\operatorname{roots}(h)}(w-r)^{-1}$; here $w-r\ne0$ for every root $r$.
+Hence $h'(w)\cj{h(w)}=\abs{h(w)}^2\sum_r(w-r)^{-1}$. Each term has
+$\operatorname{Im}(w-r)^{-1}=-\operatorname{Im}(w-r)/\abs{w-r}^2\le0$, and a finite sum of real
+numbers $\le0$ is $\le0$.
+
+(c) As in (b), $h\ne0$ and $(h-h')(w)=h(w)\bigl(1-\sum_r(w-r)^{-1}\bigr)$. If this vanished, then
+$\sum_r(w-r)^{-1}=1$. The multiset $\operatorname{roots}(h)$ is not empty, since the empty sum is
+$0$; every term has $\operatorname{Im}(w-r)^{-1}=-\operatorname{Im}(w-r)/\abs{w-r}^2<0$, and a sum of
+finitely many, at least one, negative real numbers is negative, while $\operatorname{Im}1=0$.
+
+(d) Write $d=\operatorname{Im}(w-r)\ge0$. Then
+$\abs{w+\iu y-r}^2-\abs{w-r}^2=(d+y)^2-d^2=y(2d+y)\ge0$. For the second claim we may assume
+$h\ne0$; by (a) both sides are $\abs{\lc h}$ times a product over $\operatorname{roots}(h)$, and the
+first claim compares the products factor by factor.
+
+(e) Suppose $h(w)=0$ and $\operatorname{Im}w>0$. For $\eta\in[0,\operatorname{Im}w]$ the hypothesis
+with $s=\operatorname{Re}w$, $y'=\eta$ and $y=\operatorname{Im}w$ gives
+$\abs{h(\operatorname{Re}w+\iu\eta)}\le\abs{h(w)}=0$, so $h$ has infinitely many roots on a
+vertical segment and $h=0$, a contradiction. If $h(w)=0$ and $\operatorname{Im}w<0$, then
+$h(\cj w)=\cj{h(w)}=0$ by \cref{lem:real-poly}(a), and $\operatorname{Im}\cj w>0$, which was
+excluded. Hence $\operatorname{Im}w=0$.
+
+(f) Put $P=\prod_{r\in\operatorname{roots}(h)}(s-\operatorname{Re}r)$, a product of positive numbers.
+Every root is real and $\lc h$ is real by \cref{lem:real-poly}(a), so (a) gives
+$h(s)=\lc h\prod_r(s-r)=\operatorname{Re}(\lc h)\,P$.
+\end{proof}
+
+\subsection{Pairs in proper position}\label{sec:stable-proper}
+
+\begin{definition}\label{def:proper-position}
+A pair $(a,b)$ of polynomials $a,b\in\C[x]$ is in \emph{proper position} if
+$\operatorname{Im}\bigl(a(w)\,\cj{b(w)}\bigr)\le0$ for every $w\in\C$ with $\operatorname{Im}w>0$.
+\end{definition}
+% Lean: IsProperPosition (B0076/Polynomial/ProperPosition.lean)
+
+The following theorem gives the partial fraction form of $a/b$ for a pair in proper position with
+real roots. Part~(f) is the result used later; parts (a) to (e) are the local estimates from which
+it is derived.
+
+\begin{theorem}\label{thm:proper-position}
+Let $a,b\in\C[x]$ be such that $(a,b)$ is in proper position.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\nu\in\R$, $u\in\C$ with $\operatorname{Im}u>0$, $k,m\in\N$ and $\alpha_0,\beta_0\in\C[x]$
+with $a=(x-\nu)^k\alpha_0$ and $b=(x-\nu)^m\beta_0$. Then
+$\operatorname{Im}\bigl(u^k\cj u^m\alpha_0(\nu)\cj{\beta_0(\nu)}\bigr)\le0$.
+\item If $a\ne0$, $b\ne0$ and $a$, $b$ are real, then $\mult_\nu(b)\le\mult_\nu(a)+1$ for every
+$\nu\in\R$.
+\item If $a$ and $b$ are real and $\nu\in\R$ is a root of $b$, then
+$\operatorname{Re}\bigl(a(\nu)\,b_{/\nu}(\nu)\bigr)\ge0$.
+\item For every $u\in\C$ with $\operatorname{Im}u>0$,
+$\operatorname{Im}\bigl(\lc a\,u^{\deg a}\,\cj{\lc b\,u^{\deg b}}\bigr)\le0$.
+\item If $a\ne0$, $b\ne0$ and $a$, $b$ are real, then $\deg a\le\deg b+1$, and
+$\operatorname{Re}(\lc a\lc b)\le0$ if $\deg a=\deg b+1$.
+\item If $b\ne0$, $a$ and $b$ are real and $\operatorname{Im}w=0$ for every root $w$ of $b$, then
+there are $\kappa,\alpha\in\R$ and $c\colon\C\to\R$ with $\alpha\ge0$, $c(\nu)\ge0$ for every
+$\nu\in\roots b$, and
+\[
+a=\kappa\,b-\alpha\,x\,b+\sum_{\nu\in\roots b}c(\nu)\,b_{/\nu}.
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: nonpos_of_pow_mul_nonpos, IsProperPosition.im_le_of_factor, IsProperPosition.rootMultiplicity_le, IsProperPosition.re_mul_nonneg, eval_eq_eval_reverse_mul_pow, IsProperPosition.im_leadingCoeff_le, IsProperPosition.natDegree_le, eval_divByMonic_eq_zero_of_isRoot, eval_divByMonic_ne_zero, IsProperPosition.representation_of_simple, IsProperPosition.representation (B0076/Polynomial/ProperPosition.lean), exp_pow_mul_conj_pow, im_exp_mul_I_pos, eq_zero_of_forall_sin_mul_nonneg (B0076/Polynomial/Basic.lean)
+
+\begin{proof}
+We use three elementary facts. First, if $t>0$, $n\in\N$ and $t^nx\le0$ for a real $x$, then
+$x\le0$. Second, for $\theta\in\R$ and $k,m\in\N$ we have
+$e^{\iu\theta k}\,\cj{e^{\iu\theta}}^{\,m}=e^{\iu(k-m)\theta}$, and $\operatorname{Im}e^{\iu\theta}=\sin\theta>0$
+for $0<\theta<\pi$. Third, if $j\ge2$ is an integer and $\gamma\in\R$ satisfies
+$\sin(j\theta)\gamma\ge0$ for all $\theta\in(0,\pi)$, then $\gamma=0$: the angle
+$\theta=\pi/(2j)$ gives $\gamma\ge0$, and $\theta=3\pi/(2j)<\pi$ gives $\sin(j\theta)=-1$ and
+$-\gamma\ge0$.
+
+(a) For $\varepsilon>0$ the point $w=\nu+\varepsilon u$ has $\operatorname{Im}w=\varepsilon\operatorname{Im}u>0$,
+and
+\[
+a(w)\,\cj{b(w)}=(\varepsilon u)^k\alpha_0(w)\,\cj{(\varepsilon u)^m\beta_0(w)}
+=\varepsilon^{k+m}\,u^k\cj u^m\alpha_0(w)\cj{\beta_0(w)} .
+\]
+By the first fact, $\operatorname{Im}\bigl(u^k\cj u^m\alpha_0(\nu+\varepsilon u)\cj{\beta_0(\nu+\varepsilon u)}\bigr)\le0$
+for every $\varepsilon>0$. This expression is continuous in $\varepsilon\in\R$, and letting
+$\varepsilon\to0^+$ gives the claim.
+
+(b) Suppose $\mult_\nu(b)=\mult_\nu(a)+j$ with $j\ge2$. Put $k=\mult_\nu(a)$, $m=\mult_\nu(b)$,
+$\alpha_0=a\operatorname{div}(x-\nu)^k$ and $\beta_0=b\operatorname{div}(x-\nu)^m$, so that
+$a=(x-\nu)^k\alpha_0$, $b=(x-\nu)^m\beta_0$ and $\alpha_0(\nu)\ne0\ne\beta_0(\nu)$. By
+\cref{lem:real-poly}(b), (c) the polynomials $\alpha_0$, $\beta_0$ are real, so $\alpha_0(\nu)$ and
+$\beta_0(\nu)$ are nonzero real numbers. For $\theta\in(0,\pi)$, (a) with $u=e^{\iu\theta}$ and the
+second fact give
+$\operatorname{Im}\bigl(e^{-\iu j\theta}\bigr)\alpha_0(\nu)\beta_0(\nu)=-\sin(j\theta)\alpha_0(\nu)\beta_0(\nu)\le0$.
+By the third fact $\alpha_0(\nu)\beta_0(\nu)=0$, a contradiction.
+
+(c) We have $b=(x-\nu)^1b_{/\nu}$ and $a=(x-\nu)^0a$. Part~(a) with $u=\iu$ gives
+$\operatorname{Im}\bigl(\cj\iu\,a(\nu)\cj{b_{/\nu}(\nu)}\bigr)\le0$. The polynomial $b_{/\nu}$ is real
+by \cref{lem:real-poly}(b), (c), so $a(\nu)$ and $b_{/\nu}(\nu)$ are real, and the last inequality
+reads $-a(\nu)b_{/\nu}(\nu)\le0$.
+
+(d) Let $\operatorname{rev}(p)$ denote the reversed polynomial of $p$, whose coefficients are those
+of $p$ in reverse order up to degree $\deg p$; for $x\ne0$ we have
+$p(x)=\operatorname{rev}(p)(x^{-1})\,x^{\deg p}$, and $\operatorname{rev}(p)(0)=\lc p$. For $t>0$ the
+point $w=u/t$ has $\operatorname{Im}w>0$, and
+\[
+a(w)\,\cj{b(w)}=t^{-(\deg a+\deg b)}\,\operatorname{rev}(a)(tu^{-1})\,u^{\deg a}\,
+\cj{\operatorname{rev}(b)(tu^{-1})\,u^{\deg b}} .
+\]
+By the first fact (with $t^{-1}$ in place of $t$), the imaginary part of
+$\operatorname{rev}(a)(tu^{-1})u^{\deg a}\cj{\operatorname{rev}(b)(tu^{-1})u^{\deg b}}$ is $\le0$ for
+every $t>0$; it is continuous in $t$, and $t\to0^+$ gives the claim.
+
+(e) By \cref{lem:real-poly}(a) the numbers $A=\operatorname{Re}\lc a$ and $B=\operatorname{Re}\lc b$
+satisfy $\lc a=A$, $\lc b=B$, and they are nonzero. For $\theta\in(0,\pi)$, (d) with $u=e^{\iu\theta}$
+and the second fact give
+\[
+\sin\bigl((\deg a-\deg b)\theta\bigr)\,AB\le0 .
+\]
+If $\deg a=\deg b+j$ with $j\ge2$, the third fact applied to $-AB$ gives $AB=0$, a contradiction. If
+$\deg a=\deg b+1$, the angle $\theta=\pi/2$ gives $AB\le0$, and $\operatorname{Re}(\lc a\lc b)=AB$.
+
+(f) We first treat the case where moreover $\mult_w(b)\le1$ for every $w\in\C$. If $a=0$ take
+$\kappa=\alpha=0$ and $c=0$. Otherwise let $Q=a\operatorname{div}b$ and $R=a\operatorname{mod}b$, so
+$a=bQ+R$ with $R=0$ or $\deg R<\deg b$; $Q$ is real by \cref{lem:real-poly}(b). If $Q\ne0$, the
+leading term of $bQ$ is not cancelled by $R$, so $\deg a=\deg b+\deg Q$, and (e) gives
+$\deg Q\le1$. Hence $Q=q_1x+q_0$ with real $q_1$, $q_0$ (\cref{lem:real-poly}(a)). If $q_1\ne0$,
+then $\deg a=\deg b+1$ and $\lc a=\lc b\,q_1$, so (e) gives
+$(\operatorname{Re}\lc b)^2q_1=\operatorname{Re}(\lc a\lc b)\le0$ with $\operatorname{Re}\lc b\ne0$;
+hence $q_1\le0$ in all cases.
+
+Since the roots of $b$ are simple, $\roots b$ has $\deg b$ elements. For distinct roots $\nu\ne\nu'$
+of $b$ we have $b_{/\nu}(\nu')=0$, because $(\nu'-\nu)b_{/\nu}(\nu')=b(\nu')=0$; and
+$b_{/\nu}(\nu)\ne0$, since otherwise $(x-\nu)^2$ would divide $b$ and $\mult_\nu(b)\ge2$. For
+$\nu\in\roots b$ also $R(\nu)=a(\nu)$, because $b(\nu)=0$. The polynomial
+\[
+R-\sum_{\nu\in\roots b}\frac{R(\nu)}{b_{/\nu}(\nu)}\,b_{/\nu}
+\]
+vanishes at every $\nu'\in\roots b$ and has degree less than $\deg b=\card{\roots b}$, since
+$\deg R<\deg b$ and $\deg b_{/\nu}<\deg b$; hence it is $0$. Every $\nu\in\roots b$ is real, and
+$a(\nu)$ and $b_{/\nu}(\nu)$ are real (\cref{lem:real-poly}). Put
+$c(\nu)=\operatorname{Re}\bigl(a(\nu)/b_{/\nu}(\nu)\bigr)$; then $a(\nu)/b_{/\nu}(\nu)=c(\nu)$ and
+$c(\nu)=a(\nu)b_{/\nu}(\nu)/b_{/\nu}(\nu)^2\ge0$ by (c). With $\kappa=q_0$ and $\alpha=-q_1\ge0$,
+\[
+a=bQ+R=\kappa b-\alpha xb+\sum_{\nu\in\roots b}c(\nu)\,b_{/\nu}.
+\]
+
+For the general case let $a\ne0$ (for $a=0$ take all constants $0$), and put
+\[
+q=\prod_{\nu\in\roots b}(x-\nu)^{\mult_\nu(b)-1},\qquad p=\prod_{\nu\in\roots b}(x-\nu),\qquad
+\tilde b=\lc b\cdot p .
+\]
+The polynomials $q$ and $p$ are monic and real (\cref{lem:real-poly}(b), (c); the roots are real),
+$\tilde b\ne0$ is real, and $b=q\tilde b$ by the factorisation of $b$. The factors
+$(x-\nu)^{\mult_\nu(b)-1}$, $\nu\in\roots b$, are pairwise coprime, and each divides $a$ because
+$\mult_\nu(b)-1\le\mult_\nu(a)$ by (b); hence $q$ divides $a$, and $a=q\tilde a$ with
+$\tilde a=a\operatorname{div}q$ real. The roots of $\tilde b$ are the elements of $\roots b$, each
+simple and real. The pair $(\tilde a,\tilde b)$ is in proper position: for $\operatorname{Im}w>0$
+we have $q(w)\ne0$, since the roots of $q$ are real, and
+$a(w)\cj{b(w)}=\abs{q(w)}^2\tilde a(w)\cj{\tilde b(w)}$, so the first fact applies. The first case
+gives $\kappa$, $\alpha$ and $c$ with $\tilde a=\kappa\tilde b-\alpha x\tilde b+\sum_{\nu}c(\nu)\tilde b_{/\nu}$,
+and $\roots{\tilde b}=\roots b$. Finally $b_{/\nu}=q\,\tilde b_{/\nu}$ for $\nu\in\roots b$, since
+$b=q(x-\nu)\tilde b_{/\nu}$; multiplying the representation of $\tilde a$ by $q$ gives the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:proper-position-lc}
+Let $(a,b)$ be in proper position with $a\ne0$, $b\ne0$, $a$ and $b$ real, and $\deg a=\deg b+1$.
+Then $\operatorname{Re}(\lc a\lc b)<0$.
+\end{corollary}
+% Lean: leadingCoeff_mul_re_neg (P0020Product/Corollaries.lean)
+
+\begin{proof}
+By \cref{thm:proper-position}(e), $\operatorname{Re}(\lc a\lc b)\le0$. The leading coefficients
+are nonzero and real (\cref{lem:real-poly}(a)), so their product is a nonzero real number.
+\end{proof}
+
+\begin{corollary}\label{cor:barrier-estimates}
+Let $a,b\in\C[x]$ and assume that $\operatorname{Im}w=0$ for every root $w$ of $b$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\kappa,\alpha\in\R$ and $c\colon\C\to\R$ with
+$a=\kappa b-\alpha xb+\sum_{\nu\in\roots b}c(\nu)\,b_{/\nu}$, and let $s\in\R$ with
+$\operatorname{Re}w<s$ for every root $w$ of $b$. Then
+\[
+\frac{a(s)}{b(s)}=\kappa-\alpha s+\sum_{\nu\in\roots b}\frac{c(\nu)}{s-\operatorname{Re}\nu},\qquad
+\frac{a'(s)b(s)-a(s)b'(s)}{b(s)^2}=-\alpha-\sum_{\nu\in\roots b}\frac{c(\nu)}{(s-\operatorname{Re}\nu)^2}.
+\]
+\item Assume moreover that $(a,b)$ is in proper position, $b\ne0$ and $a$, $b$ are real. Let
+$s_0\le s_1$ be real with $\operatorname{Re}w<s_0$ for every root $w$ of $b$, and put
+$D=\bigl(a'(s_1)b(s_1)-a(s_1)b'(s_1)\bigr)/b(s_1)^2$. Then $\operatorname{Re}D\le0$ and
+\[
+(s_1-s_0)\bigl(-\operatorname{Re}D\bigr)\le\operatorname{Re}\frac{a(s_0)}{b(s_0)}-\operatorname{Re}\frac{a(s_1)}{b(s_1)} .
+\]
+\item Assume that $(a,b)$ is in proper position, $b\ne0$, $a$ and $b$ are real, and $\deg a<\deg b$. If $s\in\R$ satisfies
+$\operatorname{Re}w<s$ for every root $w$ of $b$, then $\operatorname{Re}\bigl(a(s)/b(s)\bigr)\ge0$.
+\end{enumerate}
+\end{corollary}
+% Lean: ratio_eq_of_representation, IsProperPosition.ratio_sub_ratio, IsProperPosition.ratio_nonneg (B0076/Polynomial/PartialFraction.lean), eval_divByMonic_mul_sub, eval_derivative_divByMonic (B0076/Polynomial/ProperPosition.lean)
+
+\begin{proof}
+(a) The number $s$ is not a root of $b$, so $b(s)\ne0$, and for $\nu\in\roots b$ we have
+$s-\nu=s-\operatorname{Re}\nu\ne0$. Since $b_{/\nu}(s)(s-\nu)=b(s)$, we get
+$b_{/\nu}(s)=b(s)/(s-\nu)$, and evaluating the representation of $a$ at $s$ gives
+$a(s)=b(s)\bigl(\kappa-\alpha s+\sum_\nu c(\nu)/(s-\nu)\bigr)$. Differentiating the representation,
+$a'=\kappa b'-\alpha(b+xb')+\sum_\nu c(\nu)b_{/\nu}'$, so
+\[
+a'(s)b(s)-a(s)b'(s)=-\alpha b(s)^2+\sum_\nu c(\nu)\bigl(b_{/\nu}'(s)b(s)-b_{/\nu}(s)b'(s)\bigr).
+\]
+From $b=(x-\nu)b_{/\nu}$ one computes $b_{/\nu}'(s)b(s)-b_{/\nu}(s)b'(s)=-b_{/\nu}(s)^2=-b(s)^2/(s-\nu)^2$.
+Dividing by $b(s)$, respectively $b(s)^2$, gives the two identities.
+
+(b) \Cref{thm:proper-position}(f) gives $\kappa$, $\alpha\ge0$ and $c\ge0$ on $\roots b$, and (a)
+applies at $s_0$ and at $s_1$, because every root lies to the left of $s_0\le s_1$. Hence
+$\operatorname{Re}D=-\alpha-\sum_\nu c(\nu)/(s_1-\nu)^2\le0$. For $\nu\in\roots b$ put
+$d_0=s_0-\nu>0$ and $d_1=s_1-\nu>0$; then
+\[
+\frac{c(\nu)}{d_0}-\frac{c(\nu)}{d_1}-(s_1-s_0)\frac{c(\nu)}{d_1^2}=\frac{c(\nu)(s_1-s_0)^2}{d_0d_1^2}\ge0 .
+\]
+Summing over $\nu$ and adding $\alpha(s_1-s_0)$ to both sides gives
+\[
+(s_1-s_0)\Bigl(\alpha+\sum_\nu\frac{c(\nu)}{(s_1-\nu)^2}\Bigr)\le
+\Bigl(\kappa-\alpha s_0+\sum_\nu\frac{c(\nu)}{s_0-\nu}\Bigr)-\Bigl(\kappa-\alpha s_1+\sum_\nu\frac{c(\nu)}{s_1-\nu}\Bigr),
+\]
+which is the claim by (a).
+
+(c) Take the representation of \cref{thm:proper-position}(f) and compare coefficients. Every
+$b_{/\nu}$ has degree $\deg b-1$, and $a$ has degree $<\deg b$. The coefficient of $x^{\deg b+1}$
+gives $0=-\alpha\lc b$, so $\alpha=0$; the coefficient of $x^{\deg b}$ then gives $0=\kappa\lc b$,
+so $\kappa=0$. By (a), $a(s)/b(s)=\sum_\nu c(\nu)/(s-\nu)\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:root-location}
+Let $q\in\C[x]$, $q\ne0$, with $\operatorname{Im}w=0$ for every root $w$ of $q$.
+\begin{enumerate}[label=(\alph*)]
+\item If $s\in\R$ and $\operatorname{Re}w<s$ for every root $w$ of $q$, then
+\[
+(q-q')(s)=q(s)\Bigl(1-\sum_{r\in\operatorname{roots}(q)}\frac1{s-\operatorname{Re}r}\Bigr).
+\]
+\item If $q$ is real and $\operatorname{Re}\bigl((q-q')(s)\bigr)>0$ for every real $s\ge0$, then
+$\operatorname{Re}w<-1$ for every root $w$ of $q$.
+\end{enumerate}
+\end{lemma}
+% Lean: eval_sub_derivative_of_roots_lt, re_lt_neg_one_of_sub_derivative_pos (B0076/Polynomial/RootLocation.lean)
+
+\begin{proof}
+(a) As in the proof of \cref{lem:root-facts}(b), $q(s)\ne0$ and
+$q'(s)=q(s)\sum_r(s-r)^{-1}$, and $s-r=s-\operatorname{Re}r$ for every root.
+
+(b) For $s\in\R$ to the right of all roots, \cref{lem:root-facts}(f) gives a real $P>0$ with
+$q(s)=\operatorname{Re}(\lc q)P$, and (a) gives
+\[
+\operatorname{Re}\bigl((q-q')(s)\bigr)=\operatorname{Re}(\lc q)\,P\,\Bigl(1-\sum_r\frac1{s-\operatorname{Re}r}\Bigr),\tag{$\ast$}
+\]
+where every term of the sum is positive. First, $\operatorname{Re}\lc q>0$. It is nonzero, since
+$\lc q$ is real and $q\ne0$. If it were negative, let $n$ be the number of elements of
+$\operatorname{roots}(q)$ and $s=\sum_r\abs{\operatorname{Re}r}+n+1\ge0$. Every root has
+$\operatorname{Re}r\le\sum_r\abs{\operatorname{Re}r}$, so $s-\operatorname{Re}r\ge n+1$ and
+$\sum_r1/(s-\operatorname{Re}r)\le n/(n+1)<1$; then $(\ast)$ is negative, contrary to the hypothesis.
+
+Now let $w$ be a root of $q$, and let $M$ be the largest of the numbers $\operatorname{Re}r$,
+$r\in\operatorname{roots}(q)$, attained at $r_1$. Then $M<0$: otherwise $s=M+\frac12\ge0$ lies to
+the right of all roots, the term of $r_1$ in $(\ast)$ is $2$, the sum is at least $2$, and $(\ast)$
+is negative. Hence $s=0$ lies to the right of all roots, and $(\ast)$ at $s=0$ together with
+$\operatorname{Re}\lc q>0$ and $P>0$ gives $\sum_r1/(0-\operatorname{Re}r)<1$. In particular
+$0<1/(-\operatorname{Re}w)<1$, that is, $\operatorname{Re}w<-1$.
+\end{proof}
+
+\subsection{Polynomials in several variables}\label{sec:stable-multivariate}
+
+Let $\sigma$ be a set. We write $\mathcal R_\sigma$ for the ring of polynomials in variables
+$z_i$, $i\in\sigma$, with coefficients in $\C[x]$; an element $Q$ is a finite sum
+$\sum_dQ_dz^d$ over multi-indices $d$ with $Q_d\in\C[x]$. We write $\pd i$ for the partial derivative
+with respect to $z_i$, $e_j\in\C^\sigma$ (or $\R^\sigma$) for the vector with entry $1$ at $j$ and
+$0$ elsewhere, and, for a function $f$ on $\sigma$, $f[i\mapsto c]$ for the function that agrees
+with $f$ except that its value at $i$ is $c$. A vector $y\in\R^\sigma$ is regarded as an element
+of $\C^\sigma$, and $y\ge0$ means $y_i\ge0$ for every $i$.
+
+\begin{definition}\label{def:evaluation}
+Let $\sigma$ be a set and $Q\in\mathcal R_\sigma$.
+\begin{enumerate}[label=(\alph*)]
+\item For $x\in\C$ and $z\in\C^\sigma$, $Q(x;z)\in\C$ is the value of $Q$ at $z$ with every
+coefficient evaluated at $x$.
+\item For $x\in\C$ and $y,v\in\C^\sigma$, $\rl(Q,x,y,v)\in\C[x]$ is the polynomial obtained from
+$Q$ by replacing every coefficient $p$ by the constant $p(x)$ and every variable $z_i$ by
+the polynomial $y_i+v_i\xi$, where $\xi$ denotes the indeterminate of $\C[x]$.
+\item For $z\in\C^\sigma$, $\spz(Q,z)\in\C[x]$ is the polynomial obtained from $Q$ by replacing
+every variable $z_i$ by the constant $z_i$.
+\item The conjugate $\cj Q$ is obtained by replacing every coefficient $p$ of $Q$ by $\cj p$, and $Q$
+is \emph{real} if $\cj Q=Q$.
+\item For a finite list $L=(i_1,\dots,i_k)$ of elements of $\sigma$,
+$\prodsub L\,Q=(1-\pd{i_1})\bigl(\cdots(1-\pd{i_k})Q\cdots\bigr)$, where $(1-\pd i)P=P-\pd iP$; for
+the empty list, $\prodsub{()}Q=Q$. We write $i::L$ for the list $(i,i_1,\dots,i_k)$.
+\end{enumerate}
+\end{definition}
+% Lean: evalAt, restrictLine, specializeVars, IsRealMvPolynomial, prodOneSubPderiv (B0076/Stable/Evaluation.lean)
+
+\begin{lemma}\label{lem:evaluation}
+Let $\sigma$ be a set, $P,Q\in\mathcal R_\sigma$, $x\in\C$ and $y,v,z\in\C^\sigma$.
+\begin{enumerate}[label=(\alph*)]
+\item $(P-Q)(x;z)=P(x;z)-Q(x;z)$.
+\item For $s\in\C$, $\rl(Q,x,y,v)(s)=Q(x;y+sv)$, and $\spz(Q,z)(x)=Q(x;z)$.
+\item If $\sigma$ is finite, then $\rl(Q,x,y,v)'=\sum_{i\in\sigma}v_i\,\rl(\pd iQ,x,y,v)$; in
+particular $\rl(Q,x,y,e_j)'=\rl(\pd jQ,x,y,e_j)$ for $j\in\sigma$.
+\item For $i\in\sigma$ and a finite list $L$ in $\sigma$,
+$\prodsub{i::L}Q=\prodsub LQ-\pd i\prodsub LQ$.
+\item $\cj{Q(x;z)}=\cj Q(\cj x;\cj z)$, where $\cj z$ is taken entrywise. If $Q$ is real, then
+$\cj{Q(x;z)}=Q(\cj x;\cj z)$.
+\item Let $P$ and $Q$ be real. For $x_0\in\R$ and $y_0,v_0\in\R^\sigma$ the polynomial
+$\rl(Q,x_0,y_0,v_0)$ is real, and for $z_0\in\R^\sigma$ the polynomial $\spz(Q,z_0)$ is real. The
+elements $P-Q$, $\pd iQ$ ($i\in\sigma$) and $\prodsub LQ$ (every finite list $L$ in $\sigma$) are real.
+\item If $Q$ is real, $x_0\in\R$ and $v_0\in\R^\sigma$, then $\operatorname{Im}Q(x_0;v_0)=0$; in
+particular $Q(0;v_0)=\operatorname{Re}Q(0;v_0)$. For $\alpha,\beta\in\C$ with
+$\operatorname{Im}\alpha=\operatorname{Im}\beta=0$ we have
+$\operatorname{Re}(\alpha/\beta)=\operatorname{Re}\alpha/\operatorname{Re}\beta$, with the convention
+$t/0=0$.
+\end{enumerate}
+\end{lemma}
+% Lean: evalAt_sub, eval_restrictLine, eval_specializeVars, derivative_restrictLine, derivative_restrictLine_single, prodOneSubPderiv_cons, conj_evalAt, IsRealMvPolynomial.conj_evalAt, IsRealMvPolynomial.restrictLine, IsRealMvPolynomial.specializeVars, IsRealMvPolynomial.sub, IsRealMvPolynomial.pderiv, IsRealMvPolynomial.prodOneSubPderiv (B0076/Stable/Evaluation.lean), IsRealMvPolynomial.evalAt_im, IsRealMvPolynomial.evalAt_eq_ofReal, div_re_of_im_eq_zero (B0076/MixedCharpoly/Barrier.lean)
+
+\begin{proof}
+(a) Evaluation is a ring homomorphism.
+
+(b) Both sides of each identity are ring homomorphisms in $Q$ that agree on constants and on the
+variables: a coefficient $p$ goes to $p(x)$, and $z_i$ goes to $y_i+sv_i$, respectively to $z_i$.
+
+(c) By induction on $Q$, which is generated from constants by sums and by multiplication with
+variables. For a constant both sides vanish, and both sides are additive. If the claim holds for
+$p$, then for $pz_j$ the product rule gives
+$\rl(pz_j,x,y,v)'=\rl(p,x,y,v)'(y_j+v_j\xi)+\rl(p,x,y,v)\,v_j$, while
+$\pd i(pz_j)=(\pd ip)z_j+[i=j]\,p$; inserting the claim for $p$ gives the claim for $pz_j$. The
+second statement is the case $v=e_j$.
+
+(d) This is the definition.
+
+(e) Both sides are ring homomorphisms in $Q$ composed with conjugation, and they agree on
+coefficients and on variables. For real $Q$ replace $\cj Q$ by $Q$.
+
+(f) Two polynomials in one variable that agree at every point of $\C$ are equal. By (b) and (e),
+for every $s\in\C$,
+$\cj{\rl(Q,x_0,y_0,v_0)}(s)=\cj{\rl(Q,x_0,y_0,v_0)(\cj s)}=\cj{Q(x_0;y_0+\cj sv_0)}=Q(x_0;y_0+sv_0)$,
+which is $\rl(Q,x_0,y_0,v_0)(s)$; likewise for $\spz(Q,z_0)$. Conjugation of coefficients commutes
+with subtraction and with $\pd i$, so $P-Q$ and $\pd iQ$ are real, and $\prodsub LQ$ is real by
+induction on $L$ using (d).
+
+(g) By (e), $\cj{Q(x_0;v_0)}=Q(x_0;v_0)$. For the last claim, $\operatorname{Re}(\alpha/\beta)=
+\operatorname{Re}\alpha\operatorname{Re}\beta/(\operatorname{Re}\beta)^2$ when the imaginary parts vanish.
+\end{proof}
+
+\begin{definition}\label{def:stable}
+Let $n$ and $\sigma$ be finite sets.
+\begin{enumerate}[label=(\alph*)]
+\item For $H\in\Mat n$ and $B\colon\sigma\to\Mat n$, $\detp(H,B)\in\mathcal R_\sigma$ is the
+determinant, computed in $\mathcal R_\sigma$, of $x\cdot1-H+\sum_{i\in\sigma}z_iB_i$.
+\end{enumerate}
+Let $\sigma$ be a set and $Q\in\mathcal R_\sigma$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $Q$ is \emph{stable} if $Q(x;z)\ne0$ for all $x\in\C$ and $z\in\C^\sigma$ with
+$\operatorname{Im}x>0$ and $\operatorname{Im}z_i\ge0$ for every $i\in\sigma$.
+\item For $k\in\N$, $[x^k]Q$ is the polynomial in the variables $z_i$ with complex coefficients
+whose coefficient at $z^d$ is the coefficient of $x^k$ in $Q_d$.
+\item For $N\in\N$, $Q$ is \emph{monic in $x$} of degree $N$ if, for every $k\ge N$, $[x^k]Q$ is
+the constant $1$ if $k=N$ and the constant $0$ if $k>N$.
+\end{enumerate}
+For $M\in\Mat n$ the characteristic polynomial is $\chi_M=\det(x\cdot1-M)\in\C[x]$.
+\end{definition}
+% Lean: detPoly, IsStable (B0076/Stable/Basic.lean), coeffInX, IsMonicInX (B0076/Stable/Degree.lean)
+
+\begin{proposition}\label{prop:det-poly}
+Let $n$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\sigma$ be finite, $H\in\Mat n$ and $B\colon\sigma\to\Mat n$. Then
+$\detp(H,B)(x;z)=\det\bigl(x\cdot1-H+\sum_iz_iB_i\bigr)$ for $x\in\C$, $z\in\C^\sigma$, and
+$\spz(\detp(H,B),z)=\chi_{H-\sum_iz_iB_i}$. The element $\detp(H,B)$ is monic in $x$ of degree
+$\card n$. If $\ct H=H$ and $\ct{B_i}=B_i$ for every $i$, then $\detp(H,B)$ is real. If $\ct H=H$
+and $B_i\succeq0$ for every $i$, then $\detp(H,B)$ is stable.
+\item Let $\sigma$ be a set, $Q\in\mathcal R_\sigma$ stable, $i\in\sigma$, $x\in\C$ with
+$\operatorname{Im}x>0$ and $z\in\C^\sigma$ with $\operatorname{Im}z_k\ge0$ for every $k$. Then every
+root $r$ of $\rl(Q,x,z,e_i)$ has $\operatorname{Im}r<0$.
+\item Let $\sigma$ be finite and $Q\in\mathcal R_\sigma$ stable. Then $Q-\pd iQ$ is stable for every
+$i\in\sigma$, and $\prodsub LQ$ is stable for every finite list $L$ in $\sigma$.
+\item Let $\sigma$ be a set, $P,Q\in\mathcal R_\sigma$, $k\in\N$, $i,j\in\sigma$, $a\in\C[x]$ and
+$z\in\C^\sigma$. Then $[x^k]$ is additive, $[x^k](P-Q)=[x^k]P-[x^k]Q$, $[x^k]0=0$,
+$[x^k]a=a_k$ for the constant $a$, $[x^k](Pz_j)=([x^k]P)z_j$ and $[x^k]\pd iQ=\pd i[x^k]Q$; the
+coefficient of $x^k$ in $\spz(Q,z)$ is the value of $[x^k]Q$ at $z$.
+\item Let $\sigma$ be a set and $Q\in\mathcal R_\sigma$ monic in $x$ of degree $N$. Then $Q-\pd iQ$
+($i\in\sigma$) and $\prodsub LQ$ (every finite list $L$) are monic in $x$ of degree $N$; for every
+$z\in\C^\sigma$ the polynomial $\spz(Q,z)$ is monic of degree $N$, and the coefficient of $x^k$ in
+$\spz(\pd iQ,z)$ is $0$ for every $k\ge N$.
+\end{enumerate}
+\end{proposition}
+% Lean: evalAt_detPoly, isRealMvPolynomial_detPoly, isStable_detPoly, IsStable.isRoot_im_neg, IsStable.sub_pderiv, IsStable.prodOneSubPderiv (B0076/Stable/Basic.lean), coeff_coeffInX, coeffInX_add, coeffInX_sub, coeffInX_zero, coeffInX_C, coeffInX_mul_X, coeffInX_pderiv, coeff_specializeVars, IsMonicInX.sub_pderiv, IsMonicInX.prodOneSubPderiv, IsMonicInX.monic, IsMonicInX.coeff_pderiv, specializeVars_detPoly, isMonicInX_detPoly (B0076/Stable/Degree.lean)
+
+\begin{proof}
+(a) The determinant commutes with ring homomorphisms applied entrywise; evaluating gives the first
+identity, and replacing every $z_i$ by the constant $z_i$ turns the matrix into
+$x\cdot1-(H-\sum_iz_iB_i)$, which gives the second. For every $z$ the polynomial
+$\spz(\detp(H,B),z)$ is a characteristic polynomial, monic of degree $\card n$; by (d) its
+coefficient of $x^k$ is the value of $[x^k]\detp(H,B)$ at $z$, so $[x^k]\detp(H,B)$ takes the value
+$[k=\card n]$ for $k\ge\card n$ at every $z$, and a polynomial over $\C$ that is constant as a
+function is that constant.
+
+For reality, conjugating the coefficients of the matrix $x\cdot1-H+\sum z_iB_i$ entrywise gives its
+transpose, because $\cj{H_{ab}}=H_{ba}$ and $\cj{(B_i)_{ab}}=(B_i)_{ba}$; and a matrix and its
+transpose have the same determinant.
+
+For stability let $\operatorname{Im}x>0$, $\operatorname{Im}z_i\ge0$, and suppose that
+$M=x\cdot1-H+\sum z_iB_i$ has determinant $0$. Then $Mv=0$ for some $v\ne0$, and
+\[
+0=\operatorname{Im}\ct vMv=\operatorname{Im}x\,\sqn v-\operatorname{Im}(\ct vHv)+\sum_i\operatorname{Im}\bigl(z_i\,\ct vB_iv\bigr).
+\]
+Here $\ct vHv$ is real since $\ct H=H$, and $\ct vB_iv\ge0$, so
+$\operatorname{Im}(z_i\ct vB_iv)=\operatorname{Im}z_i\,\ct vB_iv\ge0$; the right-hand side is at least
+$\operatorname{Im}x\sqn v>0$, a contradiction.
+
+(b) Suppose $\operatorname{Im}r\ge0$. Then $z'=z+re_i$ has $\operatorname{Im}z'_k\ge0$ for all $k$,
+and $Q(x;z')=\rl(Q,x,z,e_i)(r)=0$ by \cref{lem:evaluation}(b), contradicting stability.
+
+(c) Let $\operatorname{Im}x>0$ and $\operatorname{Im}z_k\ge0$ for all $k$, and put
+$h=\rl(Q,x,z,e_i)$. Then $h(0)=Q(x;z)\ne0$, and by \cref{lem:evaluation}(a)--(c)
+$(Q-\pd iQ)(x;z)=(h-h')(0)$. By (b) every root of $h$ has imaginary part $<0=\operatorname{Im}0$, so
+$(h-h')(0)\ne0$ by \cref{lem:root-facts}(c). The claim for $\prodsub LQ$ follows by induction on $L$
+using \cref{lem:evaluation}(d).
+
+(d) The first claim is the definition, and the identities for sums, differences, $0$, constants
+and products with variables follow by comparing coefficients. The identity for $\pd i$ follows by
+induction on $Q$ from these, and the last claim by induction on $Q$ as well, since replacing
+variables by constants is a ring homomorphism.
+
+(e) By (d), $[x^k](Q-\pd iQ)=[x^k]Q-\pd i[x^k]Q$, and for $k\ge N$ the second term is the derivative
+of a constant, hence $0$; the claim for $\prodsub LQ$ follows by induction. By (d) the coefficients
+of $\spz(Q,z)$ of order $k\ge N$ are $[k=N]$, so $\spz(Q,z)$ is monic of degree $N$, and the
+coefficient of $x^k$ in $\spz(\pd iQ,z)$ is the value of $\pd i[x^k]Q=0$ at $z$.
+\end{proof}
+
+\begin{proposition}\label{prop:real-lines}
+Let $\sigma$ be a set and $Q\in\mathcal R_\sigma$. For $x_0\in\R$ and $z\in\C^\sigma$ the
+function $\eta\mapsto Q(x_0+\iu\eta;z)$ on $\R$ is continuous. Assume from now on that $Q$ is
+stable.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\sigma$ be finite, $i\in\sigma$, $x\in\C$ with $\operatorname{Im}x>0$ and $z\in\C^\sigma$
+with $\operatorname{Im}z_k\ge0$ for every $k$. Then
+$\operatorname{Im}\bigl(\pd iQ(x;z)\,\cj{Q(x;z)}\bigr)\le0$.
+\item Let $\sigma$ be finite, $i,j\in\sigma$, $x_0\in\R$ and $y\in\R^\sigma$. Then the pair
+$\bigl(\rl(\pd iQ,x_0,y,e_j),\rl(Q,x_0,y,e_j)\bigr)$ is in proper position.
+\item Let $Q$ moreover be real, $j\in\sigma$, $x_0\in\R$ and $y\in\R^\sigma$ with
+$\rl(Q,x_0,y,e_j)\ne0$. Then $\operatorname{Im}w=0$ for every root $w$ of $\rl(Q,x_0,y,e_j)$.
+\end{enumerate}
+\end{proposition}
+% Lean: continuous_evalAt_add_mul_I, ofReal_single, IsStable.im_pderiv_mul_conj_nonpos, IsStable.isProperPosition, IsStable.restrictLine_isRoot_im (B0076/Stable/RealRoots.lean)
+
+\begin{proof}
+The continuity holds because $Q(x_0+\iu\eta;z)=\spz(Q,z)(x_0+\iu\eta)$ is a polynomial in
+$x_0+\iu\eta$ (\cref{lem:evaluation}(b)).
+
+(a) Let $h=\rl(Q,x,z,e_i)$. By \cref{prop:det-poly}(b) every root of $h$ has imaginary part
+$<0=\operatorname{Im}0$, so \cref{lem:root-facts}(b) gives $\operatorname{Im}(h'(0)\cj{h(0)})\le0$,
+and $h(0)=Q(x;z)$, $h'(0)=\pd iQ(x;z)$ by \cref{lem:evaluation}(b), (c).
+
+(b) Let $\operatorname{Im}w>0$ and $z=y+we_j$; then $\operatorname{Im}z_k\ge0$ for every $k$, and
+by \cref{lem:evaluation}(b) we must show
+$\operatorname{Im}\bigl(\pd iQ(x_0;z)\cj{Q(x_0;z)}\bigr)\le0$. By (a) this holds with $x_0+\iu\eta$
+in place of $x_0$ for every $\eta>0$; the left-hand side is continuous in $\eta$, and $\eta\to0^+$
+gives the claim.
+
+(c) The polynomial $h=\rl(Q,x_0,y,e_j)$ is real by \cref{lem:evaluation}(f), and by
+\cref{lem:root-facts}(e) it suffices to show $\abs{h(s+\iu y')}\le\abs{h(s+\iu y'')}$ for real $s$
+and $0\le y'\le y''$. Let $\eta>0$. By \cref{prop:det-poly}(b) every root of
+$\rl(Q,x_0+\iu\eta,y,e_j)$ has imaginary part $<0\le y'$, so \cref{lem:root-facts}(d) with
+$w=s+\iu y'$ and $y''-y'\ge0$ gives
+\[
+\abs{Q\bigl(x_0+\iu\eta;\,y+(s+\iu y')e_j\bigr)}\le\abs{Q\bigl(x_0+\iu\eta;\,y+(s+\iu y'')e_j\bigr)} .
+\]
+Both sides are continuous in $\eta$, and $\eta\to0^+$ gives the inequality at $\eta=0$, which is the
+required one by \cref{lem:evaluation}(b).
+\end{proof}
+
+The last lemma of this section transfers identities between polynomials in different variables.
+It is used in \cref{sec:mixed} to translate, to permute and to substitute variables.
+
+\begin{lemma}\label{lem:substitutions}
+Let $\sigma$ and $\tau$ be finite sets, $F\in\mathcal R_\sigma$, $G\in\mathcal R_\tau$,
+$\varphi\colon\C\to\C$ and $\psi\colon\C\times\C^\tau\to\C^\sigma$, written $\psi_x(z)$, with
+$F(\varphi(x);\psi_x(z))=G(x;z)$ for all $x\in\C$ and $z\in\C^\tau$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $i\in\tau$ and $w\in\C^\sigma$ with $\psi_x(z+se_i)=\psi_x(z)+sw$ for all $x$, $z$ and
+$s\in\C$. Then, for all $x$ and $z$,
+\[
+\pd iG(x;z)=\sum_{k\in\sigma}w_k\,\pd kF\bigl(\varphi(x);\psi_x(z)\bigr).
+\]
+\item Let $e\colon\tau\to\sigma$ and let $L$ be a finite list in $\tau$ such that
+$\psi_x(z+se_i)=\psi_x(z)+se_{e(i)}$ for every $i$ in $L$ and all $x$, $z$, $s$. Then, for all $x$
+and $z$, $\bigl(\prodsub{e(L)}F\bigr)(\varphi(x);\psi_x(z))=\bigl(\prodsub LG\bigr)(x;z)$, where
+$e(L)$ is the list of the images.
+\item For a set $\sigma$, $Q\in\mathcal R_\sigma$ and finite lists $L_1$, $L_2$ in $\sigma$ such
+that $L_1$ is a permutation of $L_2$, we have $\prodsub{L_1}Q=\prodsub{L_2}Q$.
+\end{enumerate}
+\end{lemma}
+% Lean: evalAt_pderiv_eq_sum, evalAt_prodOneSubPderiv_eq_of_mem, prodOneSubPderiv_perm (B0076/Stable/Transfer.lean)
+
+\begin{proof}
+(a) Fix $x$ and $z$. For every $s\in\C$, by \cref{lem:evaluation}(b),
+$\rl(F,\varphi(x),\psi_x(z),w)(s)=F(\varphi(x);\psi_x(z)+sw)=F(\varphi(x);\psi_x(z+se_i))=G(x;z+se_i)=\rl(G,x,z,e_i)(s)$,
+so the two polynomials are equal. Differentiating and evaluating at $0$ with
+\cref{lem:evaluation}(b), (c) gives the claim.
+
+(b) By induction on $L$. For the empty list it is the hypothesis. For the list $i::L$ the induction
+hypothesis gives the identity $\bigl(\prodsub{e(L)}F\bigr)(\varphi(x);\psi_x(z))=\bigl(\prodsub LG\bigr)(x;z)$
+for all $x$, $z$, and (a), applied to $\prodsub{e(L)}F$, $\prodsub LG$ and $w=e_{e(i)}$, gives
+$\pd i\prodsub LG(x;z)=\pd{e(i)}\prodsub{e(L)}F(\varphi(x);\psi_x(z))$. Subtracting the two identities
+and using \cref{lem:evaluation}(a), (d) gives the claim for $i::L$.
+
+(c) The operators $1-\pd i$ and $1-\pd j$ commute, because $\pd i\pd j=\pd j\pd i$; a composition of
+pairwise commuting operators does not depend on the order.
+\end{proof}

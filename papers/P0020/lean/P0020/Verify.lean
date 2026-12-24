@@ -1,0 +1,47 @@
+module
+
+public import P0020.ZeroSwap
+public import P0020.ControlledPhase
+public import P0020.Corollaries
+public import P0020.Clifford
+
+#print axioms P0020.thm_zero_swap_costs
+#print axioms P0020.thm_controlled_phase_costs
+#print axioms P0020.cost_le
+#print axioms P0020.le_cost
+#print axioms P0020.cost_mono
+#print axioms P0020.cor_zero_swap_cost
+#print axioms P0020.bounds_nat
+#print axioms P0020.cor_bounds_cross
+#print axioms P0020.cor_cross_one
+#print axioms P0020.cor_cross_two
+#print axioms P0020.cor_cross_three
+#print axioms P0020.cor_cross_ge_four
+#print axioms P0020.cor_cross_eventually
+#print axioms P0020.ratio_of_bound
+#print axioms P0020.cor_ratio_unbounded_dim
+#print axioms P0020.cor_ratio_unbounded_copies
+#print axioms P0020.zeroSwapPower_zero_dim
+#print axioms P0020.zeroSwapPower_zero_copies
+#print axioms P0020.cor_zero_swap_dim_zero
+#print axioms P0020.cor_zero_swap_copies_zero
+#print axioms P0020.cor_controlled_phase_cost
+#print axioms P0020.cor_sepStar_cost_le_locc
+#print axioms P0020.separable_of_kraus
+#print axioms P0020.cor_locc_separable
+#print axioms P0020.cor_resource_cost
+#print axioms P0020.le_of_four_bounds_all
+#print axioms P0020.zeroSwap_zeroSwap
+#print axioms P0020.zeroSwapMap_zeroSwapMap
+#print axioms P0020.zeroSwapPower_apply
+#print axioms P0020.zeroSwapPower_unitary
+#print axioms P0020.controlledPhase_unitary
+#print axioms P0020.pauli_apply
+#print axioms P0020.ofBits_bitOf
+#print axioms P0020.bitOf_ofBits
+#print axioms P0020.reindex_controlledPhase
+#print axioms P0020.phaseBits_apply
+#print axioms P0020.encode_one
+#print axioms P0020.phase_of_val
+#print axioms P0020.phase_ne_zero
+#print axioms P0020.not_isClifford_controlledPhase

@@ -1,0 +1,278 @@
+This section fixes the conventions of the paper and defines the classes of maps, the costs and
+the two unitaries of the main theorems. Further definitions are made where they are used.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $n\in\N$ we write $\nset n=\{0,1,\dots,n-1\}$; for sets
+$X$ and $Y$, $X^Y$ is the set of functions $Y\to X$. For $a,b\in\N$ we write $a\tm b=\max(a-b,0)$
+for truncated subtraction, and $0^0=1$. For $n\ge1$, $\Zm n$ is the ring of integers modulo $n$,
+and for $a\in\Zm n$, $\val a\in\{0,1,\dots,n-1\}$ is the least nonnegative integer representing
+$a$; we put $\om n(a)=\exp(2\pi\iu\val a/n)$, with $\iu^2=-1$, the standard additive character of $\Zm n$. For a
+statement $\Phi$ we write $\ind\Phi$ for $1$ if $\Phi$ holds and $0$ otherwise. The cardinality
+of a finite set $X$ is $\card X$.
+
+Finite-dimensional complex spaces are given by finite index sets: for a finite set $\iota$ the
+space is $\C^\iota$, with standard basis $(e_x)_{x\in\iota}$. For sets $\kappa$ and $\iota$,
+$\Matr\kappa\iota$ is the set of complex matrices with rows indexed by $\kappa$ and columns indexed
+by $\iota$, that is, of functions $\kappa\times\iota\to\C$; for finite $\kappa$ and $\iota$ these
+are the linear maps $\C^\iota\to\C^\kappa$. We write $\Mat\iota=\Matr\iota\iota$, and a matrix
+product $KL$ is formed only when the index set summed over (the columns of $K$, which are the rows
+of $L$) is finite. The
+conjugate transpose of $K\in\Matr\kappa\iota$ is $\ct K\in\Matr\iota\kappa$, $1$ is the identity
+matrix, and $\cj z$ is the complex conjugate of $z\in\C$. A bipartite system is given by an index
+set $A\times B$, with the index of the first party (Alice) first. For $K\in\Matr{A'}A$ and
+$L\in\Matr{B'}B$ the Kronecker product $K\otimes L\in\Matr{A'\times B'}{A\times B}$ has the
+entries $(K\otimes L)_{(x,y),(x',y')}=K_{xx'}L_{yy'}$. For $M\in\Mat\iota$, $\tr M$ is the trace,
+and $\fro M^2=\sum_{x,y}\abs{M_{xy}}^2$ for a matrix $M$ of any shape. A matrix $X\in\Mat\iota$ is
+positive semidefinite, $X\succeq0$, if $X=\ct X$ and $\ct v Xv\ge0$ for every $v\in\C^\iota$; we
+write $X\preceq Y$ for $Y-X\succeq0$.
+
+Infinite sums are unconditional. A family $(x_t)_{t\in T}$ of complex numbers, of vectors or of
+matrices, indexed by an arbitrary set $T$, sums to $x$, written $\sum_{t\in T}x_t=x$, if the net
+of finite partial sums $\sum_{t\in F}x_t$, $F\subseteq T$ finite, converges to $x$; matrices carry
+the entrywise topology. A finite sum is a sum in this sense. Sums of real numbers are sums of
+complex numbers with real terms.
+
+The set $\Rext$ carries its usual order, addition and multiplication, with $0\cdot\infty=0$; a
+real number $x$ enters $\Rext$ as $\max(x,0)$, and the infimum of the empty set is $\infty$.
+
+\subsection{Maps and Kraus operators}\label{sec:defs-maps}
+
+\begin{definition}\label{def:maps}
+For sets $\iota$ and $\kappa$, a \emph{map} from $\iota$ to $\kappa$ is a function
+$\Mat\iota\to\Mat\kappa$; the set of these maps is $\Map\iota\kappa$, and $\Op\iota=\Map\iota\iota$.
+No linearity is assumed. Sums and real or complex multiples of maps are taken pointwise:
+$(F+G)(X)=F(X)+G(X)$ and $(zF)(X)=zF(X)$.
+\end{definition}
+% Lean: Statements.Op (B0059/Statements/Main.lean), Statements.Map (B0076/Statements/Main.lean)
+
+\begin{definition}\label{def:ad}
+Let $\iota$ and $\kappa$ be finite sets. For $K\in\Matr\kappa\iota$ the map
+$\Ad_K\in\Map\iota\kappa$ is $\Ad_K(X)=KX\ct K$. For $p,q\in\iota$ the matrix unit
+$\munit pq\in\Mat\iota$ has the entries $(\munit pq)_{xy}=\ind{x=p\text{ and }y=q}$. For
+$v\in\C^\iota$ we write $\sqn v=\sum_{x\in\iota}\abs{v_x}^2$.
+\end{definition}
+% Lean: Ad, matrixUnit, sqNorm (B0059/Basic/Matrix.lean)
+
+\subsection{Local, separable and LOCC classes}\label{sec:defs-classes}
+
+Throughout this subsection $A$, $B$, $A'$ and $B'$ are finite sets.
+
+\begin{definition}\label{def:lostar}
+A map $G\in\Op{A\times B}$ is in $\LOs$ if there are $r,s\in\N$, matrices
+$K_{i,l}\in\Mat A$ for $i\in\N$ and $l\in\nset r$, matrices $L_{j,m}\in\Mat B$ for $j\in\N$ and
+$m\in\nset s$, and real numbers $a_{ij}$ for $i,j\in\N$, such that
+\[
+\sum_{i\in\N}\sum_{l\in\nset r}\ct K_{i,l}K_{i,l}=1,\qquad
+\sum_{j\in\N}\sum_{m\in\nset s}\ct L_{j,m}L_{j,m}=1,\qquad
+\abs{a_{ij}}\le1\text{ for all }i,j\in\N,
+\]
+and, for every $X\in\Mat{A\times B}$,
+\[
+G(X)=\sum_{(i,j)\in\N\times\N}a_{ij}\sum_{l\in\nset r}\sum_{m\in\nset s}
+(K_{i,l}\otimes L_{j,m})X\ct{(K_{i,l}\otimes L_{j,m})}.
+\]
+\end{definition}
+% Lean: Statements.IsLOStar (B0059/Statements/Main.lean)
+
+\begin{definition}\label{def:locc-protocol}
+Let $\alpha$ and $\beta$ be finite sets. The set $\LOCCp(\alpha,\beta)\subseteq\Op{\alpha\times\beta}$
+of \emph{LOCC protocols} on $\alpha\times\beta$ is the least set of maps with the following three
+properties.
+\begin{enumerate}[label=(\roman*)]
+\item For $r,s\in\N$, $K_0,\dots,K_{r-1}\in\Mat\alpha$ and $L_0,\dots,L_{s-1}\in\Mat\beta$ with
+$\sum_{l\in\nset r}\ct K_lK_l=1$ and $\sum_{m\in\nset s}\ct L_mL_m=1$, the map
+$X\mapsto\sum_{l\in\nset r}\sum_{m\in\nset s}(K_l\otimes L_m)X\ct{(K_l\otimes L_m)}$ is in
+$\LOCCp(\alpha,\beta)$.
+\item For $n,r\in\N$, matrices $K_{i,l}\in\Mat\alpha$ for $i\in\nset n$ and $l\in\nset r$ with
+$\sum_{i\in\nset n}\sum_{l\in\nset r}\ct K_{i,l}K_{i,l}=1$, and
+$\Lambda_0,\dots,\Lambda_{n-1}\in\LOCCp(\alpha,\beta)$, the map
+\[
+X\mapsto\sum_{i\in\nset n}\Lambda_i\Bigl(\sum_{l\in\nset r}(K_{i,l}\otimes1)X\ct{(K_{i,l}\otimes1)}\Bigr)
+\]
+is in $\LOCCp(\alpha,\beta)$.
+\item For $n,r\in\N$, matrices $L_{i,l}\in\Mat\beta$ for $i\in\nset n$ and $l\in\nset r$ with
+$\sum_{i\in\nset n}\sum_{l\in\nset r}\ct L_{i,l}L_{i,l}=1$, and
+$\Lambda_0,\dots,\Lambda_{n-1}\in\LOCCp(\alpha,\beta)$, the map
+\[
+X\mapsto\sum_{i\in\nset n}\Lambda_i\Bigl(\sum_{l\in\nset r}(1\otimes L_{i,l})X\ct{(1\otimes L_{i,l})}\Bigr)
+\]
+is in $\LOCCp(\alpha,\beta)$.
+\end{enumerate}
+\end{definition}
+% Lean: Statements.IsLOCC (B0059/Statements/Main.lean)
+
+An LOCC protocol is thus obtained by finitely many applications of (i), (ii) and (iii), so it has
+finitely many rounds. In a round of the form (ii) or (iii) one party applies a measurement with
+finitely many outcomes $i$, and the protocol that follows is chosen by the outcome; a round of the
+form (i), in which both parties act without communication, ends the protocol.
+
+\begin{definition}\label{def:anc}
+For $X\in\Mat{A\times B}$, $a\in\C^{A'}$ and $b\in\C^{B'}$, the matrix
+$\emb(X,a,b)\in\Mat{(A\times A')\times(B\times B')}$ has the entries
+\[
+\emb(X,a,b)_{((x,x'),(y,y')),((u,u'),(v,v'))}
+=X_{(x,y),(u,v)}\,\bigl(a_{x'}\cj{a_{u'}}\bigr)\bigl(b_{y'}\cj{b_{v'}}\bigr).
+\]
+For $Y\in\Mat{(A\times A')\times(B\times B')}$ the matrix $\tranc(Y)\in\Mat{A\times B}$ has the
+entries
+\[
+\tranc(Y)_{(x,y),(u,v)}=\sum_{i\in A'}\sum_{j\in B'}Y_{((x,i),(y,j)),((u,i),(v,j))}.
+\]
+\end{definition}
+% Lean: Statements.embedAnc, Statements.traceAnc (B0059/Statements/Main.lean)
+
+\begin{definition}\label{def:locc-channel}
+A map $G\in\Op{A\times B}$ is an \emph{LOCC channel} if there are $p,q\in\N$, an LOCC protocol
+$\Lambda\in\LOCCp(A\times\nset p,B\times\nset q)$ and vectors $a\in\C^{\nset p}$ and
+$b\in\C^{\nset q}$ with $\sum_{i\in\nset p}\abs{a_i}^2=1$ and $\sum_{j\in\nset q}\abs{b_j}^2=1$,
+such that $G(X)=\tranc(\Lambda(\emb(X,a,b)))$ for every $X\in\Mat{A\times B}$. The set of LOCC
+channels on $A\times B$ is denoted $\LOCC$.
+\end{definition}
+% Lean: Statements.IsLOCCChannel (B0059/Statements/Main.lean)
+
+\begin{definition}\label{def:sepstar}
+A map $G\in\Map{A\times B}{A'\times B'}$ is in $\SEPs$ if there are $r\in\N$, matrices
+$P_{i,l}\in\Matr{A'}A$ and $Q_{i,l}\in\Matr{B'}B$ for $i\in\N$ and $l\in\nset r$, and real
+numbers $s_i$ for $i\in\N$, such that $\abs{s_i}\le1$ for every $i$,
+\[
+\sum_{i\in\N}\sum_{l\in\nset r}\bigl(\ct P_{i,l}P_{i,l}\bigr)\otimes\bigl(\ct Q_{i,l}Q_{i,l}\bigr)=1,
+\]
+and, for every $X\in\Mat{A\times B}$,
+\[
+G(X)=\sum_{i\in\N}s_i\sum_{l\in\nset r}(P_{i,l}\otimes Q_{i,l})X\ct{(P_{i,l}\otimes Q_{i,l})}.
+\]
+For $A'=A$ and $B'=B$ the same definition gives $\SEPs$ as a set of maps in $\Op{A\times B}$.
+\end{definition}
+% Lean: Statements.IsSEPStar (B0059/Statements/Main.lean), Statements.IsSEPStar (B0076/Statements/Main.lean)
+
+\begin{definition}\label{def:signed-lo}
+A map $G\in\Map{A\times B}{A'\times B'}$ is in $\LOpm$ if there are $r_1,r_2,s_1,s_2\in\N$ and
+matrices $P_l\in\Matr{A'}A$ for $l\in\nset{r_1}$, $Q_l\in\Matr{A'}A$ for $l\in\nset{r_2}$,
+$R_k\in\Matr{B'}B$ for $k\in\nset{s_1}$ and $S_k\in\Matr{B'}B$ for $k\in\nset{s_2}$ such that
+\[
+\sum_{l\in\nset{r_1}}\ct P_lP_l+\sum_{l\in\nset{r_2}}\ct Q_lQ_l=1,\qquad
+\sum_{k\in\nset{s_1}}\ct R_kR_k+\sum_{k\in\nset{s_2}}\ct S_kS_k=1,
+\]
+and, for every $X\in\Mat{A\times B}$,
+\[
+G(X)=\sum_{l,k}\Ad_{P_l\otimes R_k}(X)-\sum_{l,k}\Ad_{P_l\otimes S_k}(X)
+-\sum_{l,k}\Ad_{Q_l\otimes R_k}(X)+\sum_{l,k}\Ad_{Q_l\otimes S_k}(X),
+\]
+where in each sum $l$ and $k$ run over the index sets of the two families named in it.
+\end{definition}
+% Lean: Statements.IsSignedLO (B0076/Statements/Main.lean)
+
+\subsection{Decompositions and costs}\label{sec:defs-costs}
+
+\begin{definition}\label{def:decomposition}
+Let $\iota$ and $\kappa$ be sets, $S$ a set of maps in $\Map\iota\kappa$ and
+$\mathcal N\in\Map\iota\kappa$. An \emph{$S$-decomposition} of $\mathcal N$ is a finite family
+$(c_t,G_t)_{t\in\nset m}$, $m\in\N$, of real numbers $c_t$ and maps $G_t\in S$ such that
+$\mathcal N(X)=\sum_{t\in\nset m}c_tG_t(X)$ for every $X\in\Mat\iota$; its \emph{weight} is
+$\sum_{t\in\nset m}\abs{c_t}$. For $x\in\R$, $\mathcal N$ \emph{has an $S$-decomposition of weight
+at most $x$} if it has an $S$-decomposition whose weight is at most $x$.
+\end{definition}
+% Lean: HasDecomposition (B0076/Cost.lean)
+
+\begin{definition}\label{def:cost}
+Let $\iota$ and $\kappa$ be sets and $S$ a set of maps in $\Map\iota\kappa$. The \emph{cost} of
+$\mathcal N\in\Map\iota\kappa$ with respect to $S$ is
+\[
+\gam S{\mathcal N}=\inf\Bigl\{\textstyle\sum_{t\in\nset m}\abs{c_t} :
+(c_t,G_t)_{t\in\nset m}\text{ is an $S$-decomposition of }\mathcal N\Bigr\}\in\Rext,
+\]
+with $\gam S{\mathcal N}=\infty$ if $\mathcal N$ has no $S$-decomposition. We write
+$\gam{\LOs}{\mathcal N}$, $\gam{\SEPs}{\mathcal N}$, $\gam{\LOpm}{\mathcal N}$ and
+$\gam{\LOCC}{\mathcal N}$ for the costs with respect to the sets of
+\cref{def:lostar,def:sepstar,def:signed-lo,def:locc-channel}.
+\end{definition}
+% Lean: Statements.cost (B0076/Statements/Main.lean), cost (P0020/Costs.lean)
+
+\subsection{Sum-linear functionals}\label{sec:defs-sumlinear}
+
+\begin{definition}\label{def:sum-linear}
+Let $\iota$ be a set. A function $\Phi\colon\Op\iota\to\C$ is \emph{sum-linear} if
+\begin{enumerate}[label=(\alph*)]
+\item $\Phi(F+G)=\Phi(F)+\Phi(G)$ for all $F,G\in\Op\iota$,
+\item $\Phi(zF)=z\Phi(F)$ for all $z\in\C$ and $F\in\Op\iota$, and
+\item for every set $Q$, every family $(F_t)_{t\in Q}$ in $\Op\iota$ and every $G\in\Op\iota$
+such that $\sum_{t\in Q}F_t(X)=G(X)$ for every $X\in\Mat\iota$, we have
+$\sum_{t\in Q}\Phi(F_t)=\Phi(G)$.
+\end{enumerate}
+\end{definition}
+% Lean: IsSumLinear (B0059/Basic/Sums.lean)
+
+\subsection{The two unitaries}\label{sec:defs-unitaries}
+
+\begin{definition}\label{def:zero-swap}
+Let $d,k\in\N$. The map $\zs_d\colon\nset{d+1}^2\to\nset{d+1}^2$ is
+\[
+\zs_d(x,y)=\begin{cases}(x,y)&\text{if }x\ne0\text{ and }y\ne0,\\(y,x)&\text{otherwise.}\end{cases}
+\]
+The matrix $\Pzs dk\in\Mat{\TI dk\times\TI dk}$ has the entries
+\[
+(\Pzs dk)_{(p_1,p_2),(q_1,q_2)}=\prod_{c\in\nset k}\ind{(p_1(c),p_2(c))=\zs_d(q_1(c),q_2(c))},
+\]
+and $\Uzs dk\in\Op{\TI dk\times\TI dk}$ is the map $\Uzs dk(X)=\Pzs dkX\ct{\Pzs dk}$. We write
+$\Pch d=\Uzs d1$.
+\end{definition}
+% Lean: Statements.TensorIndex, Statements.zeroSwap, Statements.zeroSwapPower (B0059/Statements/Main.lean), Statements.swapWithBasisZeroChannel (B0076/Statements/Main.lean)
+
+The index set $\TI dk$ of each party is that of $(\C^{d+1})^{\otimes k}$; Alice holds the first
+coordinate of every copy and Bob the second. The index set of $\Pch d$ is
+$\TI d1\times\TI d1$, the index set of $\C^{d+1}\otimes\C^{d+1}$.
+
+\begin{definition}\label{def:controlled-phase}
+For $w\in\Tgt$ and $j\in\nset4$ let $\zph jw=\iu^{\,n_j}$, where $(n_0,n_1,n_2,n_3)=(0,w(0),w(1),w(2))$.
+The matrix $\Uph\in\Mat{\nset4\times\Tgt}$ is the diagonal matrix with the entries
+$(\Uph)_{(j,w),(j,w)}=\zph jw$, and $\cUph\in\Op{\nset4\times\Tgt}$ is the map
+$\cUph(X)=\Uph X\ct\Uph$.
+\end{definition}
+% Lean: Statements.Target, Statements.phase, Statements.controlledPhase (B0059/Statements/Main.lean)
+
+Alice's index set $\nset4$ is that of $\C^4$ and Bob's index set $\Tgt$, which has $64$
+elements, is that of $\C^{64}$.
+
+\begin{lemma}\label{lem:unitaries}
+For all $d,k\in\N$, $\ct{\Pzs dk}\Pzs dk=1$ and $\Pzs dk\ct{\Pzs dk}=1$. Moreover
+$\ct\Uph\Uph=1$ and $\Uph\ct\Uph=1$.
+\end{lemma}
+% Lean: zeroSwapPower_unitary, controlledPhase_unitary, zeroSwap_zeroSwap, zeroSwapMap_zeroSwapMap, zeroSwapPower_apply (P0020/Corollaries.lean), zeroSwapPower_eq (B0059/ZeroSwap/Defs.lean), star_phase_mul_self (B0059/ControlledPhase/Chars.lean)
+
+\begin{proof}
+The map $\zs_d$ is an involution: it fixes $(x,y)$ if $x\ne0$ and $y\ne0$, and otherwise $(y,x)$
+also has a coordinate $0$, so $\zs_d(y,x)=(x,y)$. Let $Z$ apply $\zs_d$ to every copy, that is
+$Z(q_1,q_2)=(p_1,p_2)$ with $(p_1(c),p_2(c))=\zs_d(q_1(c),q_2(c))$; then $Z$ is an involution of
+$\TI dk\times\TI dk$ and $(\Pzs dk)_{p,q}=\ind{p=Z(q)}$. Since $p=Z(q)$ if and only if $q=Z(p)$,
+the real matrix $\Pzs dk$ is symmetric, so $\ct{\Pzs dk}=\Pzs dk$, and
+$(\Pzs dk\Pzs dk)_{p,q}=\sum_r\ind{p=Z(r)}\ind{r=Z(q)}=\ind{p=Z(Z(q))}=\ind{p=q}$. The matrix
+$\Uph$ is diagonal with entries $\zph jw$ of absolute value $1$, so $\cj{\zph jw}\zph jw=1$ gives
+both identities for $\Uph$.
+\end{proof}
+
+The matrix $\Uph$ acts on eight qubits. Let $\mathbb F_2=\{0,1\}$ with addition modulo $2$, let
+$Q$ be the disjoint union of $\nset2$ and $\nset3\times\nset2$, and for $j\in\nset4$ let
+$\beta_0(j)=\lfloor j/2\rfloor$ and $\beta_1(j)=j-2\beta_0(j)$, so that $j=2\beta_0(j)+\beta_1(j)$.
+The map $\epsilon\colon\nset4\times\Tgt\to\mathbb F_2^Q$ with $\epsilon(j,w)(b)=\beta_b(j)$ for
+$b\in\nset2$ and $\epsilon(j,w)(c,b)=\beta_b(w(c))$ for $(c,b)\in\nset3\times\nset2$ is a bijection.
+For $v,z\in\mathbb F_2^Q$ let $X^vZ^z\in\Mat{\mathbb F_2^Q}$ be the matrix with the entries
+$(X^vZ^z)_{x,y}=\ind{x=y+v}\,(-1)^{\sum_{q\in Q}z(q)y(q)}$. We call $M\in\Mat{\mathbb F_2^Q}$ a
+Clifford matrix if $\ct MM=1$ and for all $v,z\in\mathbb F_2^Q$ there are $c\in\C$ and
+$v',z'\in\mathbb F_2^Q$ with $M\,X^vZ^z\,\ct M=c\,X^{v'}Z^{z'}$.
+
+\begin{proposition}\label{prop:not-clifford}
+The matrix $U'\in\Mat{\mathbb F_2^Q}$ with $U'_{\epsilon(p),\epsilon(q)}=(\Uph)_{p,q}$ for all
+$p,q\in\nset4\times\Tgt$ is not a Clifford matrix.
+\end{proposition}
+% Lean: not_isClifford_controlledPhase, IsClifford, pauli, pauli_apply, Qubit, bitOf, ofBits, encode, decode, ofBits_bitOf, bitOf_ofBits, bitsEquiv, phaseBits, reindex_controlledPhase, phaseBits_apply, wZero, wOne, encode_one, phase_of_val, phase_ne_zero (P0020/Clifford.lean)
+
+\begin{proof}
+Suppose it is. Let $w_0=(0,0,0)$, $w_1=(1,0,0)$ and $v=\epsilon(1,w_0)$; then
+$\epsilon(1,w)=\epsilon(0,w)+v$ for every $w\in\Tgt$. Take $c,v',z'$ for $v$ and $z=0$. The matrix
+$U'$ is diagonal with the entry $\zph jw$ at $\epsilon(j,w)$, and $X^v Z^0$ has the entry $1$ at
+$(\epsilon(1,w),\epsilon(0,w))$, so the entry of $U'X^vZ^0\ct{U'}$ there is
+$\zph1w\cj{\zph0w}=\iu^{\,w(0)}\ne0$. Hence this entry of $c\,X^{v'}Z^{z'}$ is nonzero, and it equals
+$c(-1)^n$ for some $n\in\N$. Squaring gives $c^2=\iu^{2w(0)}$, which is $1$ for $w=w_0$ and $-1$ for
+$w=w_1$; a contradiction.
+\end{proof}

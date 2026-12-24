@@ -1,0 +1,410 @@
+This section proves part (d) of \cref{thm:cphase}. We keep the notation of \cref{sec:cp} and use
+the functional $\wrob=\wit+2^{-16}\,\wtr$ (\cref{def:robust-witness}). It takes the value
+$7+2^{-16}$ at $\cUph$ and the value $\pov(K,L)-(1-2^{-16})\ptrace(K,L)$ at
+$\Ad_{K\otimes L}$ (\cref{prop:cp-witness-local}). The estimate for product terms is
+\cref{prop:robust}; its core is the Gram bound \cref{prop:gram-bound}, which rests on the fourth
+moment of \cref{lem:cp-moments}, an alignment lemma for the phase vectors (\cref{lem:alignment}), a
+spectral decomposition (\cref{lem:spectral}) and an inequality in one variable
+(\cref{lem:four-bounds}). \Cref{prop:cp-witness-local} then gives $\abs{\wrob(G)}\le1$ on $\LOs$,
+and weak duality gives part (d).
+
+\subsection{Three auxiliary lemmas}\label{sec:cp-local-aux}
+
+\begin{lemma}\label{lem:alignment}
+\begin{enumerate}[label=(\alph*)]
+\item For every $b\in\C$ there is $a\in\Zm4$ with
+  $\frac7{10}\abs b\le\operatorname{Re}\bigl(b\,\om4(a)\bigr)$.
+\item For every $v\in\C^{\nset4}$ there is $w\in\Tgt$ with
+  $\frac{31}{40}\sum_{j\in\nset4}\abs{v_j}\le\bigl|\sum_{j\in\nset4}\cj{v_j}\,\zph jw\bigr|$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_re_mul_stdAddChar_ge, exists_target_phase_aligned (B0059/ControlledPhase/Alignment.lean), stdAddChar_one_four (B0059/Basic/Chars.lean)
+
+\begin{proof}
+(a) We have $\om4(0)=1$, $\om4(1)=\iu$, $\om4(2)=\iu^2=-1$ and $\om4(3)=-\iu$, and
+$\abs b^2=(\operatorname{Re}b)^2+(\operatorname{Im}b)^2$. Suppose first
+$(\operatorname{Im}b)^2\le(\operatorname{Re}b)^2$. Then
+$(\operatorname{Re}b)^2\ge\frac12\abs b^2\ge\bigl(\frac7{10}\abs b\bigr)^2$, so
+$\abs{\operatorname{Re}b}\ge\frac7{10}\abs b$; take $a=0$ if $\operatorname{Re}b\ge0$ and $a=2$,
+for which $\operatorname{Re}(b\om4(a))=-\operatorname{Re}b$, otherwise. If
+$(\operatorname{Re}b)^2<(\operatorname{Im}b)^2$, then in the same way
+$\abs{\operatorname{Im}b}\ge\frac7{10}\abs b$; take $a=3$, for which
+$\operatorname{Re}(b\om4(a))=\operatorname{Re}(-\iu b)=\operatorname{Im}b$, if
+$\operatorname{Im}b\ge0$, and $a=1$, for which $\operatorname{Re}(\iu b)=-\operatorname{Im}b$,
+otherwise.
+
+(b) Choose $j_0\in\nset4$ with $\abs{v_{j_0}}\ge\abs{v_j}$ for every $j$. If $v_{j_0}=0$, then
+$v=0$ and any $w$ will do. Otherwise let $\mu=v_{j_0}/\abs{v_{j_0}}$, so that $\abs\mu=1$ and
+$\mu\cj{v_{j_0}}=\abs{v_{j_0}}$. For $j\ne j_0$ choose by (a) an $a(j)\in\Zm4$ with
+$\operatorname{Re}\bigl(\mu\cj{v_j}\om4(a(j))\bigr)\ge\frac7{10}\abs{\mu\cj{v_j}}=\frac7{10}\abs{v_j}$,
+and put $a(j_0)=0$, for which $\operatorname{Re}(\mu\cj{v_{j_0}}\om4(0))=\abs{v_{j_0}}
+=\frac7{10}\abs{v_{j_0}}+\frac3{10}\abs{v_{j_0}}$. Summing over $j$,
+\[
+\operatorname{Re}\Bigl(\mu\sum_j\cj{v_j}\,\om4(a(j))\Bigr)
+\ge\frac7{10}\sum_j\abs{v_j}+\frac3{10}\abs{v_{j_0}}
+\ge\frac7{10}\sum_j\abs{v_j}+\frac3{40}\sum_j\abs{v_j}=\frac{31}{40}\sum_j\abs{v_j},
+\]
+where $\sum_j\abs{v_j}\le4\abs{v_{j_0}}$ was used. The left side is at most
+$\abs{\mu}\,\bigl|\sum_j\cj{v_j}\om4(a(j))\bigr|=\bigl|\sum_j\cj{v_j}\om4(a(j))\bigr|$. By
+\cref{lem:cp-chars}(f) there are $w\in\Tgt$ and $e\in\Zm4$ with $\om4(a(j))=\om4(e)\zph jw$ for
+every $j$, so $\sum_j\cj{v_j}\om4(a(j))=\om4(e)\sum_j\cj{v_j}\zph jw$, and both sums have the same
+modulus because $\abs{\om4(e)}=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:spectral}
+Let $n$ be a finite set and let $R\in\Mat n$ be positive semidefinite. There are $\alpha\colon
+n\to\R$ and vectors $c_\rho\in\C^n$ for $\rho\in n$ such that $\alpha_\rho\ge0$ and
+$\sum_{j\in n}\abs{c_{\rho,j}}^2=1$ for every $\rho\in n$, and, for every $v\in\C^n$,
+\[
+\operatorname{Re}\sum_{i,k\in n}\cj{v_i}\,R_{ik}\,v_k=\sum_{\rho\in n}\alpha_\rho\abs{\ip{c_\rho}v}^2,
+\qquad
+\sum_{\rho\in n}\abs{\ip{c_\rho}v}^2=\sum_{j\in n}\abs{v_j}^2,
+\]
+where $\ip uv=\sum_{j\in n}\cj{u_j}v_j$.
+\end{lemma}
+% Lean: exists_spectral (B0059/ControlledPhase/Spectral.lean)
+
+\begin{proof}
+By the spectral theorem for Hermitian matrices (proved in Mathlib), there are a matrix
+$U\in\Mat n$ with $\ct UU=U\ct U=1$ and real numbers $\lambda_\rho$, $\rho\in n$, with
+$R_{ik}=\sum_\rho U_{i\rho}\lambda_\rho\cj{U_{k\rho}}$ for all $i,k$; since $R$ is positive
+semidefinite, $\lambda_\rho\ge0$ (also in Mathlib). Put $\alpha=\lambda$ and let $c_\rho$ be the
+column $\rho$ of $U$, $c_{\rho,j}=U_{j\rho}$. Then
+\[
+\sum_{i,k}\cj{v_i}R_{ik}v_k=\sum_\rho\lambda_\rho\Bigl(\sum_i\cj{v_i}U_{i\rho}\Bigr)
+\Bigl(\sum_k\cj{U_{k\rho}}v_k\Bigr)=\sum_\rho\lambda_\rho\abs{\ip{c_\rho}v}^2,
+\]
+because the first factor is the conjugate of the second; the right side is real, so it is also the
+real part of the left side. Next,
+$\sum_\rho\abs{\ip{c_\rho}v}^2=\sum_{i,k}\cj{v_i}v_k\sum_\rho U_{i\rho}\cj{U_{k\rho}}$, and the
+inner sum is $(U\ct U)_{ik}=\ind{i=k}$. Finally
+$\sum_j\abs{c_{\rho,j}}^2=(\ct UU)_{\rho\rho}=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:four-bounds}
+Let $P,B,x,\beta,c_T\in\R$ with $c_T>0$, $B\ge0$, $\beta\ge0$, $x\le1$, and
+\[
+P\le c_T-\tfrac34B,\qquad P\le xB,\qquad P\le(2x-1)\beta+(1-x)B,\qquad
+3844\,x\beta^2\le1600\,\beta c_T.
+\]
+Then $P\le\frac{23}{50}c_T$.
+\end{lemma}
+% Lean: le_of_four_bounds (B0059/ControlledPhase/GramBound.lean)
+
+\begin{proof}
+Suppose first $x<\frac12$. Then $P\le xB\le\frac12B$, because $(\frac12-x)B\ge0$, and the first
+bound gives $B\le\frac43(c_T-P)$; hence $P\le\frac23(c_T-P)$, that is $P\le\frac25c_T$, and
+$\frac25c_T\le\frac{23}{50}c_T$ because $c_T>0$.
+
+Now let $\frac12\le x\le1$. First, $12x\beta\le5c_T$: if $\beta=0$ this is $0\le5c_T$; if
+$\beta>0$, dividing the fourth bound by $\beta$ gives $3844x\beta\le1600c_T$, hence
+$12x\beta\le\frac{12\cdot1600}{3844}c_T\le5c_T$, as $c_T>0$. Multiply the third bound by $12x\ge0$, use
+$(2x-1)\cdot12x\beta\le(2x-1)\cdot5c_T$ (as $2x-1\ge0$), and use
+$12x(1-x)B\le12x(1-x)\cdot\frac43(c_T-P)$ (as $12x(1-x)\ge0$ and
+$B\le\frac43(c_T-P)$ by the first bound). This gives
+\[
+12xP\le5(2x-1)c_T+16x(1-x)(c_T-P),\qquad\text{that is}\qquad
+(28x-16x^2)P\le(26x-5-16x^2)c_T .
+\]
+Here $28x-16x^2=4x(7-4x)>0$. Suppose $P>\frac{23}{50}c_T$. Multiplying by $28x-16x^2>0$ gives
+$\frac{23}{50}(28x-16x^2)c_T<(26x-5-16x^2)c_T$, and since
+\[
+50(26x-5-16x^2)-23(28x-16x^2)=-432x^2+656x-250=-2\,(216x^2-328x+125),
+\]
+this says $(216x^2-328x+125)c_T<0$. But $216x^2-328x+125=216\bigl(x-\frac{41}{54}\bigr)^2
++\frac{13}{27}>0$ (its discriminant is $328^2-4\cdot216\cdot125=-416$), and
+$c_T>0$; a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:four-bounds}
+\Cref{lem:four-bounds} holds without the hypothesis $c_T>0$.
+\end{corollary}
+% Lean: le_of_four_bounds_all (P0020/Corollaries.lean)
+
+\begin{proof}
+For $c_T>0$ this is \cref{lem:four-bounds}. For $c_T\le0$ the first bound and $B\ge0$ give
+$P\le c_T\le\frac{23}{50}c_T$.
+\end{proof}
+
+\subsection{The Gram bound}\label{sec:cp-local-gram}
+
+\begin{proposition}\label{prop:gram-bound}
+Let $\iota_R$ and $\iota_T$ be sets, $s_R\subseteq\iota_R$ and $s_T\subseteq\iota_T$ finite
+subsets, $\kappa_l\in\C^{\nset4}$ for $l\in\iota_R$, $\xi_m\in\C^{\nset4}$ for $m\in\iota_T$, and
+$c_T\in\R$ with $c_T>0$, such that
+\[
+\sum_{l\in s_R}\abs{\kappa_{l,j}}^2\le\frac14\quad\text{for every }j\in\nset4,\qquad
+\sum_{m\in s_T}\abs{\ip{\xi_m}{z(w)}}^2\le c_T\quad\text{for every }w\in\Tgt.
+\]
+Then
+\[
+\sum_{l\in s_R}\sum_{m\in s_T}\abs{\ip{\xi_m}{\kappa_l}}^2\le\frac{23}{50}\,c_T.
+\]
+Moreover, for every finite subset $s_R\subseteq\iota_R$, all $\kappa_l\in\C^{\nset4}$ and every
+$v\in\C^{\nset4}$,
+$\operatorname{Re}\sum_{i,k\in\nset4}\cj{v_i}\bigl(\sum_{l\in s_R}\kappa_{l,i}\cj{\kappa_{l,k}}\bigr)v_k
+=\sum_{l\in s_R}\abs{\ip v{\kappa_l}}^2$.
+\end{proposition}
+% Lean: quad_form_gram, sum_sq_inner_le_of_phase_bound (B0059/ControlledPhase/GramBound.lean)
+
+\begin{proof}
+The last identity: the double sum equals
+$\sum_{l\in s_R}\bigl(\sum_i\cj{v_i}\kappa_{l,i}\bigr)\cj{\bigl(\sum_k\cj{v_k}\kappa_{l,k}\bigr)}
+=\sum_l\abs{\ip v{\kappa_l}}^2$, which is real.
+
+For the bound, let $R\in\Mat{\nset4}$ have the entries $R_{ik}=\sum_{l\in s_R}\kappa_{l,i}\cj{\kappa_{l,k}}$.
+It is positive semidefinite, since $R=\ct XX$ for the matrix $X$ with rows indexed by $s_R$ and
+entries $X_{l,i}=\cj{\kappa_{l,i}}$. Let $\alpha$ and $(c_\rho)_{\rho\in\nset4}$ be as in
+\cref{lem:spectral} for $R$, and put
+\[
+P=\sum_{l\in s_R}\sum_{m\in s_T}\abs{\ip{\xi_m}{\kappa_l}}^2,\quad
+B=\sum_{m\in s_T}\sqn{\xi_m},\quad
+A=\sum_{l\in s_R}\sqn{\kappa_l},
+\]
+\[
+\beta_\rho=\sum_{m\in s_T}\abs{\ip{c_\rho}{\xi_m}}^2,\quad
+D=\sum_{j}\Bigl(\sum_{l\in s_R}\abs{\kappa_{l,j}}^2\Bigr)\Bigl(\sum_{m\in s_T}\abs{\xi_{m,j}}^2\Bigr).
+\]
+We collect the following facts.
+\begin{enumerate}[label=(\arabic*)]
+\item $P=\sum_\rho\alpha_\rho\beta_\rho$: for each $m$, the identity proved first with $v=\xi_m$
+  and \cref{lem:spectral} give
+  $\sum_l\abs{\ip{\xi_m}{\kappa_l}}^2=\sum_\rho\alpha_\rho\abs{\ip{c_\rho}{\xi_m}}^2$; sum over $m$.
+\item $B=\sum_\rho\beta_\rho$, by the second identity of \cref{lem:spectral} with $v=\xi_m$.
+\item $\sum_\rho\alpha_\rho\abs{c_{\rho,j}}^2=\sum_l\abs{\kappa_{l,j}}^2$ for every $j$: take $v=e_j$
+  in the identity proved first and in the first identity of \cref{lem:spectral}, for which $\ip{c_\rho}{e_j}=\cj{c_{\rho,j}}$ and
+  $\ip{e_j}{\kappa_l}=\kappa_{l,j}$.
+\item $A\le1$, by summing the first hypothesis over the four values of $j$; and
+  $A=\sum_\rho\alpha_\rho$, by (3) and $\sum_j\abs{c_{\rho,j}}^2=1$.
+\item $\beta_\rho\ge0$ for every $\rho$, and $B\ge0$.
+\item $B\le c_T$: summing the second hypothesis over the $64$ elements $w\in\Tgt$ and using
+  \cref{lem:cp-moments}(a) with $c=\cj{\xi_m}$, which gives
+  $\sum_w\abs{\ip{\xi_m}{z(w)}}^2=64\sqn{\xi_m}$, we get $64B\le64c_T$.
+\item $AB+P-D\le c_TA$: by the second hypothesis and \cref{lem:cp-moments}(a),
+  \[
+  \sum_{l\in s_R}\sum_{m\in s_T}\sum_{w}\abs{\ip{\kappa_l}{z(w)}}^2\abs{\ip{\xi_m}{z(w)}}^2
+  \le\sum_{l\in s_R}\sum_w\abs{\ip{\kappa_l}{z(w)}}^2\,c_T=64\,c_TA,
+  \]
+  and by \cref{lem:cp-moments}(b) the left side is
+  $64\sum_l\sum_m\bigl(\sqn{\kappa_l}\sqn{\xi_m}+\abs{\ip{\xi_m}{\kappa_l}}^2
+  -\sum_j\abs{\kappa_{l,j}}^2\abs{\xi_{m,j}}^2\bigr)=64(AB+P-D)$.
+\item $D\le B/4$, by the first hypothesis.
+\item $P\le c_T-\frac34B$: by (7) and (8), $P\le c_TA-AB+\frac14B$, and
+  $c_T-\frac34B-\bigl(c_TA-AB+\frac14B\bigr)=(1-A)(c_T-B)\ge0$ by (4) and (6).
+\end{enumerate}
+Choose $\sigma\in\nset4$ with $\alpha_\sigma\ge\alpha_\rho$ for every $\rho$, and put
+$x=\alpha_\sigma$.
+\begin{enumerate}[label=(\arabic*),resume]
+\item $P\le xB$, by (1), (2) and $\beta_\rho\ge0$.
+\item $x\le1$: $\alpha_\sigma\le\sum_\rho\alpha_\rho=A\le1$ by (4), since all $\alpha_\rho\ge0$.
+\item $P\le(2x-1)\beta_\sigma+(1-x)B$: for $\rho\ne\sigma$,
+  $\alpha_\rho\le\sum_{\rho'\ne\sigma}\alpha_{\rho'}=A-\alpha_\sigma\le1-x$, so by (1) and (2)
+  \[
+  P=x\beta_\sigma+\sum_{\rho\ne\sigma}\alpha_\rho\beta_\rho
+  \le x\beta_\sigma+(1-x)\sum_{\rho\ne\sigma}\beta_\rho=x\beta_\sigma+(1-x)(B-\beta_\sigma).
+  \]
+\item $3844\,x\beta_\sigma^2\le1600\,\beta_\sigma c_T$. Put $y_m=\ip{\xi_m}{c_\sigma}$ for
+  $m\in s_T$ and $v=\sum_{m\in s_T}y_m\xi_m\in\C^{\nset4}$. Then
+  $\beta_\sigma=\sum_m\abs{y_m}^2$, and for every $u\in\C^{\nset4}$,
+  $\ip vu=\sum_m\cj{y_m}\ip{\xi_m}u$. With $u=c_\sigma$ this gives $\ip v{c_\sigma}=\beta_\sigma$.
+  With $u=z(w)$ the Cauchy--Schwarz inequality and the second hypothesis give
+  $\abs{\ip v{z(w)}}^2\le\sum_m\abs{y_m}^2\sum_m\abs{\ip{\xi_m}{z(w)}}^2\le\beta_\sigma c_T$ for
+  every $w$. By (3) and the first hypothesis,
+  $\alpha_\sigma\abs{c_{\sigma,i}}^2\le\sum_\rho\alpha_\rho\abs{c_{\rho,i}}^2\le\frac14$, so
+  $4x\abs{c_{\sigma,i}}^2\le1$ for every $i$. Choose $i_0$ with
+  $\abs{c_{\sigma,i_0}}\ge\abs{c_{\sigma,i}}$ for every $i$ and put $S=\sum_i\abs{v_i}$. Then
+  $\beta_\sigma=\abs{\ip v{c_\sigma}}\le\sum_i\abs{v_i}\abs{c_{\sigma,i}}\le\abs{c_{\sigma,i_0}}S$.
+  By \cref{lem:alignment}(b) there is $w$ with $\frac{31}{40}S\le\abs{\ip v{z(w)}}$. Hence
+  \[
+  4x\beta_\sigma^2\le4x\abs{c_{\sigma,i_0}}^2S^2\le S^2\le\Bigl(\frac{40}{31}\Bigr)^2
+  \abs{\ip v{z(w)}}^2\le\frac{1600}{961}\,\beta_\sigma c_T,
+  \]
+  using $x\ge0$; multiplying by $961$ gives the claim.
+\end{enumerate}
+By (5), (6), (9) to (13) the numbers $P$, $B$, $x$, $\beta_\sigma$ and $c_T$ satisfy the
+hypotheses of \cref{lem:four-bounds}, which gives $P\le\frac{23}{50}c_T$.
+\end{proof}
+
+\subsection{The robust estimate}\label{sec:cp-local-robust}
+
+\begin{proposition}\label{prop:robust}
+\begin{enumerate}[label=(\alph*)]
+\item For $K\in\Mat{\nset4}$, $L\in\Mat{\Tgt}$, $j\in\nset4$ and $w\in\Tgt$:
+  $\nrmA(K)=\frac14\sum_{i}\operatorname{Re}(\ct KK)_{ii}$,
+  $\nrmB(L)=\frac1{64}\sum_{v}\operatorname{Re}(\ct LL)_{vv}$,
+  $\abs{L_{ww}}^2\le\operatorname{Re}(\ct LL)_{ww}$ and
+  $\abs{\dhalf(K)_j}^2\le\frac14\operatorname{Re}(\ct KK)_{jj}$.
+\item Let $\theta\in\R$ with $0\le\theta\le1$, $K\in\Mat{\nset4}$ and $L\in\Mat{\Tgt}$. Then
+  \[
+  \bigl|\pov(K,L)-(1-\theta)\ptrace(K,L)\bigr|\le(1-\theta)\ptrace(K,L)+\theta\,\pov(K,L)\,
+  \ind{\nrmB(L)-\sqn{\pcoef(L)}\le\theta\,\nrmB(L)}.
+  \]
+\item Let $\iota_K$ and $\iota_L$ be sets, $s_K\subseteq\iota_K$ and $s_L\subseteq\iota_L$
+  finite subsets, and $K_l\in\Mat{\nset4}$ for $l\in\iota_K$ and $L_m\in\Mat{\Tgt}$ for
+  $m\in\iota_L$. If $\sum_{l\in s_K}\operatorname{Re}(\ct K_lK_l)_{jj}\le1$ for every
+  $j\in\nset4$, then $\sum_{l\in s_K}\nrmA(K_l)\le1$; if
+  $\sum_{m\in s_L}\operatorname{Re}(\ct L_mL_m)_{ww}\le1$ for every $w\in\Tgt$, then
+  $\sum_{m\in s_L}\nrmB(L_m)\le1$.
+\item In the situation of (c), if both hypotheses of (c) hold, then
+  \[
+  \sum_{l\in s_K}\sum_{m\in s_L}\bigl|\pov(K_l,L_m)-(1-2^{-16})\,\ptrace(K_l,L_m)\bigr|\le1.
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: normA_eq_gram, normB_eq_gram, diag_sq_le, diagHalf_diag_le, abs_phaseOverlap_sub_le, sum_normA_le, sum_normB_le, sum_abs_robustWitness_ad_le (B0059/ControlledPhase/Robust.lean), gram_diag_re (B0059/Basic/Matrix.lean)
+
+\begin{proof}
+(a) For any matrix $C$ and any column index $x$,
+$\operatorname{Re}(\ct CC)_{xx}=\sum_z\abs{C_{zx}}^2$. Summing over $x$ gives the two formulas for
+$\nrmA$ and $\nrmB$. The diagonal entry $\abs{L_{ww}}^2$ is one of the nonnegative terms of
+$\sum_v\abs{L_{vw}}^2$; likewise $\abs{K_{jj}}^2\le\sum_v\abs{K_{vj}}^2=\operatorname{Re}(\ct KK)_{jj}$,
+and $\abs{\dhalf(K)_j}^2=\abs{K_{jj}}^2/4$ by \cref{lem:cp-values}(e).
+
+(b) Write $\pov=\pov(K,L)$ and $\ptrace=\ptrace(K,L)$; by \cref{lem:cp-values}(f),
+$0\le\pov\le2\ptrace$ and $\ptrace\ge0$. The lower bound
+$\pov-(1-\theta)\ptrace\ge-(1-\theta)\ptrace$ holds because $\pov\ge0$, and the last term on the
+right is nonnegative. For the upper bound, if
+$\nrmB(L)-\sqn{\pcoef(L)}\le\theta\nrmB(L)$ we need
+$\pov-(1-\theta)\ptrace\le(1-\theta)\ptrace+\theta\pov$, that is
+$(1-\theta)\pov\le2(1-\theta)\ptrace$, which holds. Otherwise
+$\sqn{\pcoef(L)}<(1-\theta)\nrmB(L)$, and by \cref{lem:cp-values}(e), (f)
+\[
+\pov\le2\sqn{\dhalf(K)}\sqn{\pcoef(L)}\le2\nrmA(K)\sqn{\pcoef(L)}
+\le2(1-\theta)\nrmA(K)\nrmB(L)=2(1-\theta)\ptrace,
+\]
+so $\pov-(1-\theta)\ptrace\le(1-\theta)\ptrace$.
+
+(c) By (a), $\sum_l\nrmA(K_l)=\frac14\sum_{j}\sum_l\operatorname{Re}(\ct K_lK_l)_{jj}\le\frac14\cdot4$,
+and likewise $\sum_m\nrmB(L_m)\le\frac1{64}\cdot64$.
+
+(d) Put $\theta=2^{-16}$ and let $\mathcal G=\{m\in s_L:\nrmB(L_m)-\sqn{\pcoef(L_m)}\le\theta\,\nrmB(L_m)\}$.
+
+Step 1. $\sum_{l\in s_K}\sum_{m\in s_L}\ptrace(K_l,L_m)
+=\bigl(\sum_l\nrmA(K_l)\bigr)\bigl(\sum_m\nrmB(L_m)\bigr)\le1$, by (c) and the nonnegativity of
+$\nrmA$ and $\nrmB$.
+
+Step 2. We apply \cref{prop:gram-bound} with $s_R=s_K$, $s_T=\mathcal G$,
+$\kappa_l=\dhalf(K_l)$, $\xi_m=\cj{\pcoef(L_m)}$ (the entrywise conjugate) and
+$c_T=\frac{1089}{1024}$. The first hypothesis holds by (a):
+$\sum_l\abs{\dhalf(K_l)_j}^2\le\frac14\sum_l\operatorname{Re}(\ct K_lK_l)_{jj}\le\frac14$. For the
+second, fix $w$ and write $y_m=\ip{\xi_m}{z(w)}=\sum_j\pcoef(L_m)_j\zph jw$. For every $m$,
+$\abs{y_m}\le\abs{L_{m,ww}}+\abs{y_m-L_{m,ww}}$, where $L_{m,ww}$ is the diagonal entry of $L_m$
+at $w$, and $2ab\le\frac{a^2}{32}+32b^2$ for real $a,b$ (equivalently
+$32(\frac a{32}-b)^2\ge0$); hence
+\[
+\abs{y_m}^2\le\tfrac{33}{32}\abs{L_{m,ww}}^2+33\,\abs{y_m-L_{m,ww}}^2 .
+\]
+For $m\in\mathcal G$, \cref{lem:cp-values}(e) gives
+$\abs{y_m-L_{m,ww}}^2\le64(\nrmB(L_m)-\sqn{\pcoef(L_m)})\le64\,\theta\,\nrmB(L_m)$. With (a),
+\[
+\sum_{m\in\mathcal G}\abs{y_m}^2
+\le\sum_{m\in\mathcal G}\Bigl(\tfrac{33}{32}\operatorname{Re}(\ct L_mL_m)_{ww}
++33\cdot64\,\theta\,\nrmB(L_m)\Bigr)
+\le\sum_{m\in s_L}\Bigl(\tfrac{33}{32}\operatorname{Re}(\ct L_mL_m)_{ww}
++33\cdot64\,\theta\,\nrmB(L_m)\Bigr),
+\]
+since the terms are nonnegative, and by the hypothesis on $(L_m)$ and (c) this is at most
+$\frac{33}{32}+\frac{33\cdot64}{65536}=\frac{33}{32}+\frac{33}{1024}=\frac{1089}{1024}$. Since
+$\ip{\xi_m}{\kappa_l}=\sum_j\pcoef(L_m)_j\dhalf(K_l)_j$, we have
+$\pov(K_l,L_m)=2\abs{\ip{\xi_m}{\kappa_l}}^2$, and \cref{prop:gram-bound} gives
+\[
+\sum_{l\in s_K}\sum_{m\in\mathcal G}\pov(K_l,L_m)\le2\cdot\frac{23}{50}\cdot\frac{1089}{1024}.
+\]
+
+Step 3. By (b) for each pair $(l,m)$, and since the indicator in (b) is that of
+$m\in\mathcal G$,
+\[
+\sum_{l\in s_K}\sum_{m\in s_L}\bigl|\pov(K_l,L_m)-(1-\theta)\ptrace(K_l,L_m)\bigr|
+\le(1-\theta)\sum_{l,m}\ptrace(K_l,L_m)+\theta\sum_{l\in s_K}\sum_{m\in\mathcal G}\pov(K_l,L_m)
+\le(1-\theta)+\theta\cdot\frac{50094}{51200},
+\]
+by Steps 1 and 2 and $1-\theta\ge0$, $\theta\ge0$; here $2\cdot23\cdot1089=50094$ and
+$50\cdot1024=51200$. The right side is at most $1$.
+\end{proof}
+
+\subsection{The robust witness and the bound for local operations}\label{sec:cp-local-witness}
+
+\begin{definition}\label{def:robust-witness}
+For $\mathcal N\in\Op{\nset4\times\Tgt}$ put
+$\wrob(\mathcal N)=\wit(\mathcal N)+\frac1{65536}\,\wtr(\mathcal N)$, with $\wit$ and $\wtr$ as in
+\cref{def:cp-witness}.
+\end{definition}
+% Lean: robustWitness (B0059/ControlledPhase/Local.lean)
+
+\begin{proposition}\label{prop:cp-witness-local}
+\begin{enumerate}[label=(\alph*)]
+\item $\wrob$ is sum-linear.
+\item For all $K\in\Mat{\nset4}$ and $L\in\Mat{\Tgt}$,
+  $\wrob(\Ad_{K\otimes L})=\pov(K,L)-(1-2^{-16})\,\ptrace(K,L)$.
+\item $\wrob(\cUph)=7+2^{-16}$.
+\item Let $r,s\in\N$, $K_{i,l}\in\Mat{\nset4}$ for $i\in\N$ and $l\in\nset r$, and
+  $L_{i,m}\in\Mat{\Tgt}$ for $i\in\N$ and $m\in\nset s$, such that for every finite set
+  $F\subseteq\N$
+  \[
+  \sum_{i\in F}\sum_{l\in\nset r}\operatorname{Re}\bigl(\ct K_{i,l}K_{i,l}\bigr)_{jj}\le1
+  \quad\text{for every }j\in\nset4,\qquad
+  \sum_{i\in F}\sum_{m\in\nset s}\operatorname{Re}\bigl(\ct L_{i,m}L_{i,m}\bigr)_{ww}\le1
+  \quad\text{for every }w\in\Tgt.
+  \]
+  Then for every finite set $F\subseteq\N\times\N$,
+  \[
+  \sum_{(i,i')\in F}\sum_{l\in\nset r}\sum_{m\in\nset s}
+  \bigl|\pov(K_{i,l},L_{i',m})-(1-2^{-16})\,\ptrace(K_{i,l},L_{i',m})\bigr|\le1.
+  \]
+\item If $G\in\Op{\nset4\times\Tgt}$ is in $\LOs$, then $\abs{\wrob(G)}\le1$.
+\end{enumerate}
+\end{proposition}
+% Lean: robustWitness_isSumLinear, robustWitness_ad, robustWitness_controlledPhase, sum_abs_robustWitness_ad_le_finset, witness_loStar (B0059/ControlledPhase/Local.lean)
+
+\begin{proof}
+(a) $\wit$ and $\wtr$ are sum-linear (\cref{lem:cp-values}(a)), and so are constant multiples and
+sums of sum-linear functions (\cref{lem:sum-linear}(b)).
+
+(b) By \cref{lem:cp-values}(d),
+$\wrob(\Ad_{K\otimes L})=\pov-\ptrace+2^{-16}\ptrace=\pov-(1-2^{-16})\ptrace$.
+
+(c) By \cref{lem:cp-values}(c), $\wrob(\cUph)=7+2^{-16}\cdot1$.
+
+(d) Let $F_1$ and $F_2$ be the images of $F$ under the two projections, so that
+$F\subseteq F_1\times F_2$. All terms are nonnegative, so the left side is at most the same sum
+over $F_1\times F_2$, which, after reordering, is
+\[
+\sum_{(i,l)\in F_1\times\nset r}\;\sum_{(i',m)\in F_2\times\nset s}
+\bigl|\pov(K_{i,l},L_{i',m})-(1-2^{-16})\,\ptrace(K_{i,l},L_{i',m})\bigr|.
+\]
+This is at most $1$ by \cref{prop:robust}(d), applied to the finite sets
+$s_K=F_1\times\nset r\subseteq\N\times\nset r$ and $s_L=F_2\times\nset s\subseteq\N\times\nset s$
+and the families $(i,l)\mapsto K_{i,l}$ and $(i',m)\mapsto L_{i',m}$, whose hypotheses are the
+hypotheses of (d) for the finite sets $F_1$ and $F_2$.
+
+(e) Let $r,s$, $K_{i,l}$, $L_{j,m}$ and $a_{ij}$ be as in \cref{def:lostar} for $G$. For
+$(i,j)\in\N\times\N$ let $G_{ij}$ be the map
+$X\mapsto a_{ij}\sum_{l\in\nset r}\sum_{m\in\nset s}\Ad_{K_{i,l}\otimes L_{j,m}}(X)$. Then
+$\sum_{(i,j)}G_{ij}(X)=G(X)$ for every $X$, so property (c) of \cref{def:sum-linear} and part (a)
+give $\sum_{(i,j)\in\N\times\N}\wrob(G_{ij})=\wrob(G)$. By \cref{lem:sum-linear}(c) and part (b),
+\[
+\wrob(G_{ij})=y_{ij}:=a_{ij}\sum_{l\in\nset r}\sum_{m\in\nset s}
+\bigl(\pov(K_{i,l},L_{j,m})-(1-2^{-16})\,\ptrace(K_{i,l},L_{j,m})\bigr).
+\]
+We apply \cref{lem:majorant} to $y$ and
+$g_{ij}=\sum_l\sum_m\bigl|\pov(K_{i,l},L_{j,m})-(1-2^{-16})\ptrace(K_{i,l},L_{j,m})\bigr|\ge0$.
+Since $\abs{a_{ij}}\le1$, the triangle inequality gives $\abs{y_{ij}}\le g_{ij}$. By
+\cref{lem:instruments}(c), applied to Alice's family $(K_{i,l})$ and to Bob's family $(L_{j,m})$,
+both of which satisfy the normalisation of \cref{def:lostar}, the hypotheses of (d) hold, and (d)
+shows that every finite partial sum of $g$ is at most $1$. \Cref{lem:majorant} gives
+$\abs{\wrob(G)}\le1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cphase}(d)]
+Apply \cref{lem:weak-duality} to the sum-linear functional $\wrob$
+(\cref{prop:cp-witness-local}(a)), the set $\LOs$ of maps in $\Op{\nset4\times\Tgt}$, on which
+$\abs\wrob\le1$ by \cref{prop:cp-witness-local}(e), and the map $\cUph$, with the real value
+$\wrob(\cUph)=7+2^{-16}$ (\cref{prop:cp-witness-local}(c)). Every $\LOs$-decomposition of $\cUph$
+therefore has weight at least $7+2^{-16}=7+\frac1{65536}$. In the Lean development this step is
+\texttt{phase\_lower\_loStar} (\texttt{B0059/ControlledPhase/Local.lean}).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cphase}]
+Part (a) is \cref{prop:locc-sep}(b) for $A=\nset4$ and $B=\Tgt$. Parts (b) and (c) are proved in
+\cref{sec:cp}, and part (d) is proved above.
+\end{proof}

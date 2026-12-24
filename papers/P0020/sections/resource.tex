@@ -1,0 +1,358 @@
+Every LOCC decomposition constructed in the paper comes from one mechanism. Suppose that an LOCC
+protocol, run on the input together with a maximally entangled state of Schmidt rank $D$ shared by
+the two parties, produces in each of its branches the output $U\ket{x,y}$ up to a factor that
+depends on the branch but not on the input. An LOCC channel in the sense of
+\cref{def:locc-channel} prepares its ancillas in a product state $a\otimes b$; but the projector onto
+the maximally entangled state is a real
+combination of projectors onto product states with total weight $2D-1$
+(\cref{prop:phase-states}), and substituting this expansion into the protocol gives an LOCC
+decomposition of $X\mapsto UX\ct U$ of weight $2D-1$ (\cref{thm:resource}). The protocols for the
+zero swap (\cref{sec:zs-protocol}, with $D=(4d)^k$) and for the controlled phase (\cref{sec:cp},
+with $D=4$) are of this form. The last subsection provides the calculus in which these protocols are
+written: column-monomial matrices (\cref{def:column-monomial,lem:column-monomial}), tensor powers
+(\cref{def:tensor-power,lem:tensor-powers}) and three tables of amplitudes with orthonormal columns
+(\cref{def:tables,lem:unitary-tables}).
+
+\subsection{Product-state expansion of the maximally entangled state}\label{sec:resource-expansion}
+
+For a finite set $\iota$ and a vector $v\in\C^\iota$ we write $\cj v$ for the vector with the
+entries $\cj{v_u}$.
+
+\begin{proposition}\label{prop:phase-states}
+Let $\iota$ be a finite nonempty set and $D=\card\iota$. For $\theta\in(\Zm3)^\iota$ let
+$\phv\theta\in\C^\iota$ be the vector with the entries
+$\phv\theta(u)=D^{-1/2}\,\om3(\theta(u))$. Let $T_\iota=(\Zm3)^\iota\sqcup(\iota\times\iota)$ be the
+disjoint union, and define $c_t\in\R$ and $L_t,R_t\in\C^\iota$ for $t\in T_\iota$ by
+\[
+c_\theta=\frac D{3^D},\quad L_\theta=\phv\theta,\quad R_\theta=\cj{\phv\theta}
+\qquad\text{for }\theta\in(\Zm3)^\iota,
+\]
+\[
+c_{(u,v)}=\begin{cases}0&\text{if }u=v,\\-1/D&\text{if }u\ne v,\end{cases}\quad
+L_{(u,v)}=e_u,\quad R_{(u,v)}=e_v\qquad\text{for }(u,v)\in\iota\times\iota.
+\]
+\begin{enumerate}[label=(\alph*)]
+\item For all $u,v,u',v'\in\iota$,
+  \[
+  \sum_{t\in T_\iota}c_t\,\bigl(L_t(u)\cj{L_t(u')}\bigr)\bigl(R_t(v)\cj{R_t(v')}\bigr)
+  =\frac1D\,\ind{u=v\text{ and }u'=v'}.
+  \]
+\item $\sum_{t\in T_\iota}\abs{c_t}=2D-1$.
+\item $\sqn{L_t}=1$ and $\sqn{R_t}=1$ for every $t\in T_\iota$.
+\end{enumerate}
+\end{proposition}
+% Lean: phaseVec, PhaseIdx, phaseCoef, phaseLeft, phaseRight, phase_decomposition, sum_abs_phaseCoef, sqNorm_phaseLeft, sqNorm_phaseRight, phaseVec_quad, star_phaseVec, indic, eval_sum, exponent_eq, phase_theta_sum, indic_cond, phase_scalar, phase_theta_part, star_single, phase_pairs_part, sqNorm_phaseVec, sqNorm_star (B0059/Basic/PhaseStates.lean), sqNorm_single (B0059/Basic/Matrix.lean)
+
+With $\mes D=D^{-1/2}\sum_{u\in\iota}e_u\otimes e_u\in\C^{\iota\times\iota}$, the left side of (a) is
+the entry at $((u,v),(u',v'))$ of $\sum_tc_t(L_t\ct L_t)\otimes(R_t\ct R_t)$ and the right side is the
+entry there of $\mes D\ct{\mes D}$; so (a) expands the projector onto the maximally entangled vector
+into projectors onto product vectors, and (b) is the weight of the expansion.
+
+\begin{proof}
+We use the following facts on the characters $\om n$ of $\Zm n$, $n\ge1$, which are parts of
+\cref{lem:unitary-tables}(a) (the proof of that part uses nothing from this section):
+$\om n(\sum_{q\in s}a_q)=\prod_{q\in s}\om n(a_q)$ for every finite family $(a_q)_{q\in s}$ in $\Zm n$, $\abs{\om n(a)}=1$, $\cj{\om n(a)}=\om n(-a)$, and
+$\sum_{b\in\Zm n}\om n(bc)=n\ind{c=0}$ for $c\in\Zm n$.
+
+(a) We compute the sum over $(\Zm3)^\iota$ and the sum over $\iota\times\iota$ separately. Fix
+$\theta$. Since $\cj{\phv\theta(u)}=D^{-1/2}\om3(-\theta(u))$ and $D^{-1/2}D^{-1/2}=D^{-1}$,
+\[
+\phv\theta(u)\cj{\phv\theta(u')}\cj{\phv\theta(v)}\phv\theta(v')
+=D^{-2}\,\om3\bigl(\theta(u)-\theta(u')-\theta(v)+\theta(v')\bigr).
+\]
+For $s\in\iota$ put $\delta_u(s)=\ind{u=s}\in\Zm3$ and $n(s)=\delta_u(s)-\delta_{u'}(s)-\delta_v(s)
++\delta_{v'}(s)$. Since $\sum_s\theta(s)\delta_u(s)=\theta(u)$, the argument of $\om3$ above is
+$\sum_{s\in\iota}\theta(s)n(s)$. By multiplicativity, $\om3(\sum_s\theta(s)n(s))=\prod_s\om3(\theta(s)n(s))$,
+and distributing the product over the sum over $\theta\in(\Zm3)^\iota$,
+\[
+\sum_{\theta}\om3\Bigl(\sum_s\theta(s)n(s)\Bigr)=\prod_{s\in\iota}\sum_{b\in\Zm3}\om3(bn(s))
+=\prod_{s\in\iota}3\ind{n(s)=0}
+=3^D\ind{n(s)=0\text{ for every }s}.
+\]
+Next, $n(s)=0$ for every $s\in\iota$ if and only if ($u=u'$ and $v=v'$) or ($u=v$ and $u'=v'$). The
+reverse implication is checked directly. For the forward one, suppose first $u=u'$; then
+$n(v)=-1+\ind{v'=v}$, which is $-1\ne0$ unless $v'=v$. Suppose now $u\ne u'$, so that
+$n(u)=1-\ind{v=u}+\ind{v'=u}$. If $v=u$, then $n(u')=-1+\ind{v'=u'}$, which forces $v'=u'$, and
+($u=v$ and $u'=v'$) holds. If $v\ne u$, then $n(u)=1+\ind{v'=u}$ is $1$ or $2$, and both are nonzero in
+$\Zm3$; this case does not occur. Since $(D/3^D)\cdot D^{-2}\cdot3^D=D^{-1}$, the sum over
+$(\Zm3)^\iota$ equals
+\[
+\frac1D\ind{(u=u'\text{ and }v=v')\text{ or }(u=v\text{ and }u'=v')}.
+\]
+For $(a,b)\in\iota\times\iota$ the term is
+$c_{(a,b)}\ind{u=a}\ind{u'=a}\ind{v=b}\ind{v'=b}$, since $e_a(u)=\ind{u=a}$ is real. Only
+$(a,b)=(u,v)$ can contribute, so the sum over $\iota\times\iota$ equals
+$c_{(u,v)}\ind{u'=u\text{ and }v'=v}=-D^{-1}\ind{u=u'\text{ and }v=v'\text{ and }u\ne v}$. Adding
+the two parts: if $u=v$ and $u'=v'$, the first is $1/D$ and the second $0$; if this fails but
+$u=u'$ and $v=v'$, then $u\ne v$ (otherwise $u'=u=v=v'$), and the parts are $1/D$ and $-1/D$; in all
+other cases both are $0$.
+
+(b) The set $(\Zm3)^\iota$ has $3^D$ elements, so $\sum_\theta\abs{c_\theta}=3^D\cdot D/3^D=D$. For
+the pairs, $\abs{c_{(a,b)}}=D^{-1}-\ind{a=b}D^{-1}$, whose sum over the $D^2$ pairs is
+$D-1$. The total is $2D-1$.
+
+(c) Each entry of $\phv\theta$ has absolute value $D^{-1/2}$, so $\sqn{\phv\theta}=D\cdot D^{-1}=1$,
+and $\sqn{\cj v}=\sqn v$ for every vector $v$. For the pairs, $\sqn{e_a}=1$.
+\end{proof}
+
+\subsection{The resource theorem}\label{sec:resource-theorem}
+
+\begin{theorem}\label{thm:resource}
+Let $A$, $B$, $A'$, $B'$ and $R$ be finite sets, $\iota$ a finite nonempty set and $D=\card\iota$.
+Let $\Lambda\in\LOCCp(A\times A',B\times B')$, and let $K^A_\rho\in\Mat{A\times A'}$ and
+$K^B_\rho\in\Mat{B\times B'}$ for $\rho\in R$ be such that
+$\Lambda(X)=\sum_{\rho\in R}\Ad_{K^A_\rho\otimes K^B_\rho}(X)$ for every $X$. Let
+$i_A\colon\iota\to A'$ and $i_B\colon\iota\to B'$ be injective, $o_A\in A'$, $o_B\in B'$,
+$U\in\Mat{A\times B}$, and $c_\rho\in\C$ for $\rho\in R$ with $\sum_{\rho\in R}\abs{c_\rho}^2=1$,
+and suppose that
+\[
+D^{-1/2}\sum_{u\in\iota}\bigl(K^A_\rho\bigr)_{(x',a'),(x,i_A(u))}\bigl(K^B_\rho\bigr)_{(y',b'),(y,i_B(u))}
+=c_\rho\,U_{(x',y'),(x,y)}\,\ind{a'=o_A\text{ and }b'=o_B}
+\]
+for all $\rho\in R$, $x,x'\in A$, $y,y'\in B$, $a'\in A'$ and $b'\in B'$. Then there are $m\in\N$,
+real numbers $c'_t$ and LOCC channels $\Lambda'_t$ on $A\times B$, $t\in\nset m$, such that
+\[
+UX\ct U=\sum_{t\in\nset m}c'_t\Lambda'_t(X)\quad\text{for every }X\in\Mat{A\times B},\qquad
+\sum_{t\in\nset m}\abs{c'_t}=2D-1.
+\]
+\end{theorem}
+% Lean: resource_decomposition, lift, lift_apply_of_injective, lift_apply_of_not_mem, sqNorm_lift, ad_smul_left, traceAnc_smul, resVec, resVec_apply, resVec_of_not_mem_left, resVec_of_not_mem_right, resource_entry, resMat, outMat, resMat_mul, mul_resMat_conj, ad_resMat_apply, ad_resMat_decomp, resMat_eq, kron_mul_resMat, outMat_mul, mul_outMat_conj, ad_outMat_apply, traceAnc_ad_outMat (B0059/Basic/Resource.lean), traceAnc_sum, isLOCCChannel_of (B0059/Basic/LOCC.lean), ad_ad, ad_smul, ad_sum (B0059/Basic/Matrix.lean)
+
+The matrix $U$ is not assumed to have any further property.
+
+\begin{proof}
+Step 1. For an injective map $i\colon\iota\to\kappa$ into a finite set $\kappa$ and
+$v\in\C^\iota$ let $\lift_i(v)\in\C^\kappa$ have the entries
+$\lift_i(v)_y=\sum_{u\in\iota}\ind{i(u)=y}v_u$. Then $\lift_i(v)_{i(u)}=v_u$,
+$\lift_i(v)_y=0$ for $y\notin i(\iota)$, and hence $\sqn{\lift_i(v)}=\sqn v$.
+
+Step 2. Let $\Psi\in\C^{A'\times B'}$ have the entries
+$\Psi_{a',b'}=D^{-1/2}\sum_{u\in\iota}\ind{i_A(u)=a'\text{ and }i_B(u)=b'}$. By injectivity,
+$\Psi_{i_A(u),i_B(v)}=D^{-1/2}\ind{u=v}$, and $\Psi_{a',b'}=0$ if $a'\notin i_A(\iota)$ or
+$b'\notin i_B(\iota)$. Let $c_t$, $L_t$, $R_t$ ($t\in T_\iota$) be as in \cref{prop:phase-states}.
+We claim that
+\begin{equation}\tag{R1}
+\Psi_{a',b'}\cj{\Psi_{a'',b''}}=\sum_{t\in T_\iota}c_t\,
+\bigl(\lift_{i_A}(L_t)_{a'}\cj{\lift_{i_A}(L_t)_{a''}}\bigr)
+\bigl(\lift_{i_B}(R_t)_{b'}\cj{\lift_{i_B}(R_t)_{b''}}\bigr)
+\end{equation}
+for all $a',a''\in A'$ and $b',b''\in B'$. If one of the four indices lies outside the image of
+$i_A$ or of $i_B$, both sides vanish by the properties just stated. Otherwise
+$a'=i_A(u)$, $a''=i_A(u')$, $b'=i_B(v)$ and $b''=i_B(v')$, the right side is the left side of
+\cref{prop:phase-states}(a), and the left side is
+$D^{-1/2}\ind{u=v}\cdot D^{-1/2}\ind{u'=v'}=D^{-1}\ind{u=v\text{ and }u'=v'}$, since $D^{-1/2}$ is
+real.
+
+Step 3. Let $W,O\in\Matr{((A\times A')\times(B\times B'))}{(A\times B)}$
+have the entries
+\begin{gather*}
+W_{((x,a'),(y,b')),(x_0,y_0)}=\ind{x=x_0\text{ and }y=y_0}\,\Psi_{a',b'},\\
+O_{((x,a'),(y,b')),(x_0,y_0)}=\ind{x=x_0,\ y=y_0,\ a'=o_A\text{ and }b'=o_B}.
+\end{gather*}
+The column of $W$ at $(x_0,y_0)$ is $\ket{x_0,y_0}$ together with $\Psi$, and that of $O$ is
+$\ket{x_0,y_0}$ together with $\ket{o_A,o_B}$. Computing the products entrywise,
+$(\Ad_WX)$ has at $(((x,a'),(y,b')),((x_1,a''),(y_1,b'')))$ the entry
+$X_{(x,y),(x_1,y_1)}\Psi_{a',b'}\cj{\Psi_{a'',b''}}$. By (R1) and \cref{def:anc},
+\begin{equation}\tag{R2}
+\Ad_W(X)=\sum_{t\in T_\iota}c_t\,\emb\bigl(X,\lift_{i_A}(L_t),\lift_{i_B}(R_t)\bigr).
+\end{equation}
+Similarly, since the column of $W$ at $(x,y)$ is $D^{-1/2}\sum_ue_{((x,i_A(u)),(y,i_B(u)))}$,
+\[
+\bigl((K^A_\rho\otimes K^B_\rho)W\bigr)_{((x',a'),(y',b')),(x,y)}
+=D^{-1/2}\sum_{u\in\iota}\bigl(K^A_\rho\bigr)_{(x',a'),(x,i_A(u))}\bigl(K^B_\rho\bigr)_{(y',b'),(y,i_B(u))},
+\]
+and $(OU)_{((x',a'),(y',b')),(x,y)}=\ind{a'=o_A\text{ and }b'=o_B}U_{(x',y'),(x,y)}$. The hypothesis
+therefore says
+\begin{equation}\tag{R3}
+(K^A_\rho\otimes K^B_\rho)W=c_\rho\,OU\qquad\text{for every }\rho\in R.
+\end{equation}
+
+Step 4. Since $\Ad_{zM}=\cj zz\Ad_M$ for $z\in\C$ and
+$\Ad_M\Ad_N=\Ad_{MN}$, (R3) gives
+\[
+\Lambda(\Ad_WX)=\sum_\rho\Ad_{(K^A_\rho\otimes K^B_\rho)W}(X)=\sum_\rho\abs{c_\rho}^2\Ad_{OU}(X)
+=\Ad_O(UX\ct U).
+\]
+The entry of $\Ad_O(Y)$ at $(((x,a'),(y,b')),((x_1,a''),(y_1,b'')))$ is $Y_{(x,y),(x_1,y_1)}$ if
+$a'=a''=o_A$ and $b'=b''=o_B$, and $0$ otherwise; hence $\tranc(\Ad_OY)=Y$ for every
+$Y\in\Mat{A\times B}$. Finally, the Kraus form makes $\Lambda$ linear:
+$\Lambda(\sum_tz_tY_t)=\sum_tz_t\Lambda(Y_t)$ for finite families, because each $\Ad_M$ is linear;
+and $\tranc$ is linear. Combining these facts with (R2),
+\[
+UX\ct U=\tranc\bigl(\Ad_O(UX\ct U)\bigr)=\tranc\bigl(\Lambda(\Ad_WX)\bigr)
+=\sum_{t\in T_\iota}c_t\,\tranc\Bigl(\Lambda\bigl(\emb(X,\lift_{i_A}(L_t),\lift_{i_B}(R_t))\bigr)\Bigr)
+\]
+for every $X\in\Mat{A\times B}$.
+
+Step 5. For $t\in T_\iota$ let
+$\Lambda'_t(X)=\tranc(\Lambda(\emb(X,\lift_{i_A}(L_t),\lift_{i_B}(R_t))))$. By
+\cref{prop:phase-states}(c) and the isometry of the push-forward,
+$\sqn{\lift_{i_A}(L_t)}=\sqn{\lift_{i_B}(R_t)}=1$, so $\Lambda'_t$ is an LOCC channel by
+\cref{lem:ancillas}(b). Enumerating $T_\iota$ by $\nset m$, $m=\card{T_\iota}$, gives the
+decomposition, and its weight is $\sum_t\abs{c_t}=2D-1$ by \cref{prop:phase-states}(b).
+\end{proof}
+
+\subsection{Column-monomial matrices, tensor powers and orthonormal tables}\label{sec:resource-calculus}
+
+\begin{definition}\label{def:column-monomial}
+Let $\iota$ and $\kappa$ be sets. A \emph{column-monomial matrix} from $\iota$ to $\kappa$ is a pair
+$M=(\tgt_M,\amp_M)$ of maps $\tgt_M\colon\iota\to\kappa$ and $\amp_M\colon\iota\to\C$. Its matrix
+is $\cn{mat}(M)\in\Matr\kappa\iota$ with the entries
+$\cn{mat}(M)_{yx}=\ind{\tgt_M(x)=y}\amp_M(x)$, so that $\cn{mat}(M)e_x=\amp_M(x)e_{\tgt_M(x)}$ for
+finite $\iota$ and $\kappa$. For a column-monomial matrix $N$ from $\kappa$ to a set $\mu$, the composite
+$N\circ M$ is the column-monomial matrix from $\iota$ to $\mu$ with $\tgt_{N\circ M}=\tgt_N\circ\tgt_M$
+and $\amp_{N\circ M}(x)=\amp_N(\tgt_M(x))\amp_M(x)$.
+\end{definition}
+% Lean: ColumnMonomial, ColumnMonomial.mat, ColumnMonomial.comp, ColumnMonomial.mat_apply, ColumnMonomial.comp_tgt, ColumnMonomial.comp_amp (B0059/Basic/ColumnMonomial.lean)
+
+\begin{lemma}\label{lem:column-monomial}
+Let $\iota$, $\kappa$ and $\mu$ be sets and $M$, $N$ column-monomial matrices from $\iota$ to
+$\kappa$ and from $\kappa$ to $\mu$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\kappa$ is finite, then $\cn{mat}(N)\cn{mat}(M)=\cn{mat}(N\circ M)$.
+\item If $\kappa$ is finite, then
+  $\bigl(\ct{\cn{mat}(M)}\cn{mat}(M)\bigr)_{xx'}=\ind{\tgt_M(x)=\tgt_M(x')}\cj{\amp_M(x)}\amp_M(x')$
+  for all $x,x'\in\iota$.
+\item Let $\iota$, $\kappa$ and $O$ be finite, $M_o$ column-monomial matrices from $\iota$ to
+  $\kappa$ for $o\in O$, and $\tau\colon\iota\to\kappa$ with $\tgt_{M_o}=\tau$ for every $o$. If
+  $\sum_{o\in O}\cj{\amp_{M_o}(x)}\amp_{M_o}(x')=\ind{x=x'}$ for all $x,x'\in\iota$ with
+  $\tau(x)=\tau(x')$, then $\sum_{o\in O}\ct{\cn{mat}(M_o)}\cn{mat}(M_o)=1$.
+\item If $\iota$ is finite, $M$ is a column-monomial matrix from $\iota$ to $\iota$, $\tgt_M$ is
+  injective and $\abs{\amp_M(x)}=1$ for every $x$, then $\ct{\cn{mat}(M)}\cn{mat}(M)=1$.
+\item Let $\iota$ and $O$ be finite and $N_o\in\Mat\iota$ for $o\in O$ with
+  $\sum_{o\in O}\ct N_oN_o=1$. If $V\in\Mat\iota$ satisfies $\ct VV=1$, then
+  $\sum_o\ct{(N_oV)}(N_oV)=1$ and $\sum_o\ct{(VN_o)}(VN_o)=1$; if moreover $V'\in\Mat\iota$
+  satisfies $\ct{V'}V'=1$, then $\sum_o\ct{(V'N_oV)}(V'N_oV)=1$.
+\item Let $\iota$, $O$ and $O'$ be finite, and $N_o,N'_{o'}\in\Mat\iota$ for $o\in O$ and $o'\in O'$
+  with $\sum_{o\in O}\ct N_oN_o=1$ and $\sum_{o'\in O'}\ct{N'_{o'}}N'_{o'}=1$. Then
+  $\sum_{(o,o')\in O\times O'}\ct{(N'_{o'}N_o)}(N'_{o'}N_o)=1$.
+\end{enumerate}
+\end{lemma}
+% Lean: ColumnMonomial.mat_comp, ColumnMonomial.gram_apply, ColumnMonomial.complete_of_tgt, ColumnMonomial.unitary_of, complete_sandwich, complete_mul_right, complete_mul_left, complete_prod (B0059/Basic/ColumnMonomial.lean)
+
+\begin{proof}
+(a) The entry of $\cn{mat}(N)\cn{mat}(M)$ at $(z,x)$ is
+$\sum_{y\in\kappa}\cn{mat}(N)_{zy}\cn{mat}(M)_{yx}$; only $y=\tgt_M(x)$ contributes, and the term is
+$\ind{\tgt_N(\tgt_M(x))=z}\amp_N(\tgt_M(x))\amp_M(x)=\cn{mat}(N\circ M)_{zx}$.
+
+(b) The entry is $\sum_{y\in\kappa}\cj{\cn{mat}(M)_{yx}}\cn{mat}(M)_{yx'}$, in which only
+$y=\tgt_M(x)$ contributes, with the term $\cj{\amp_M(x)}\,\ind{\tgt_M(x')=\tgt_M(x)}\amp_M(x')$.
+
+(c) By (b) the entry of the sum at $(x,x')$ is
+$\ind{\tau(x)=\tau(x')}\sum_o\cj{\amp_{M_o}(x)}\amp_{M_o}(x')$. If $\tau(x)=\tau(x')$, this is
+$\ind{x=x'}$ by hypothesis; otherwise it is $0$, and $x\ne x'$.
+
+(d) By (b) the diagonal entries are $\abs{\amp_M(x)}^2=1$, and for $x\ne x'$ injectivity gives
+$\tgt_M(x)\ne\tgt_M(x')$, so the entry is $0$.
+
+(e) $\ct{(V'N_oV)}(V'N_oV)=\ct V\ct N_o(\ct{V'}V')N_oV=\ct V(\ct N_oN_o)V$; summing over $o$ gives
+$\ct V1V=1$. The first two identities are the cases $V'=1$ and $(V,V')=(1,V)$ of the third.
+
+(f) For fixed $o$, $\sum_{o'}\ct{(N'_{o'}N_o)}(N'_{o'}N_o)=\ct N_o\bigl(\sum_{o'}\ct{N'_{o'}}N'_{o'}\bigr)N_o
+=\ct N_oN_o$, and the sum over $o$ is $1$.
+\end{proof}
+
+\begin{definition}\label{def:tensor-power}
+Let $S$ and $Q$ be sets, $k\in\N$, and $M_c\in\Mat{S\times Q}$ for $c\in\nset k$. The matrix
+$\piK_cM_c\in\Mat{S^{\nset k}\times Q^{\nset k}}$ has the entries
+\[
+\Bigl(\piK_cM_c\Bigr)_{(p_1,p_2),(q_1,q_2)}=\prod_{c\in\nset k}(M_c)_{(p_1(c),p_2(c)),(q_1(c),q_2(c))}.
+\]
+\end{definition}
+% Lean: piKronecker, piKronecker_apply (B0059/Basic/PiKronecker.lean)
+
+The index $(p_1,p_2)$ lists the first coordinates of the $k$ factors in $p_1$ and the second
+coordinates in $p_2$; in the bipartite setting the first party holds $p_1$ and the second $p_2$, as in
+\cref{def:zero-swap}.
+
+\begin{lemma}\label{lem:tensor-powers}
+Let $S$ and $Q$ be sets and $k\in\N$, and let $M_c,N_c\in\Mat{S\times Q}$ for $c\in\nset k$; in
+(a), (b), (e) and (f) the sets $S$ and $Q$ are finite.
+\begin{enumerate}[label=(\alph*)]
+\item For functions $f_c\colon S\times Q\to\C$, $c\in\nset k$,
+  $\sum_{(p_1,p_2)\in S^{\nset k}\times Q^{\nset k}}\prod_cf_c(p_1(c),p_2(c))=\prod_c\sum_{y\in S\times Q}f_c(y)$.
+\item $\bigl(\piK_cM_c\bigr)\bigl(\piK_cN_c\bigr)=\piK_c(M_cN_c)$.
+\item $\ct{\bigl(\piK_cM_c\bigr)}=\piK_c\ct M_c$.
+\item $\piK_c1=1$.
+\item Let $O$ be a finite set and $M_c(o)\in\Mat{S\times Q}$ for $c\in\nset k$ and $o\in O$ with
+  $\sum_{o\in O}\ct{M_c(o)}M_c(o)=1$ for every $c$. Then
+  $\sum_{o\in O^{\nset k}}\ct{\bigl(\piK_cM_c(o(c))\bigr)}\bigl(\piK_cM_c(o(c))\bigr)=1$.
+\item If $\ct M_cM_c=1$ for every $c$, then $\ct{\bigl(\piK_cM_c\bigr)}\bigl(\piK_cM_c\bigr)=1$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_pairs_prod, piKronecker_mul, piKronecker_conjTranspose, piKronecker_one, piKronecker_complete (B0059/Basic/PiKronecker.lean), piKronecker_unitary (B0059/ZeroSwap/Protocol.lean)
+
+\begin{proof}
+(a) By distributivity, $\prod_c\sum_yf_c(y)=\sum_{r}\prod_cf_c(r(c))$ over all $r\colon\nset k\to S\times Q$,
+and $r\mapsto(\mathrm{pr}_1\circ r,\mathrm{pr}_2\circ r)$ is a bijection of $(S\times Q)^{\nset k}$ onto
+$S^{\nset k}\times Q^{\nset k}$.
+
+(b) The entry of the product at $(p,q)$ is
+$\sum_r\prod_c(M_c)_{p(c),r(c)}\prod_c(N_c)_{r(c),q(c)}=\sum_r\prod_c(M_c)_{p(c),r(c)}(N_c)_{r(c),q(c)}$,
+where $p(c)=(p_1(c),p_2(c))$ and similarly for $q$ and $r$; by (a) this is
+$\prod_c\sum_{y}(M_c)_{p(c),y}(N_c)_{y,q(c)}=\prod_c(M_cN_c)_{p(c),q(c)}$.
+
+(c) The complex conjugate of a product is the product of the complex conjugates.
+
+(d) $\prod_c\ind{p(c)=q(c)}$ is $1$ if $p(c)=q(c)$ for every $c$, that is if $p=q$, and $0$
+otherwise.
+
+(e) By (c) and (b) the left side is $\sum_o\piK_c\bigl(\ct{M_c(o(c))}M_c(o(c))\bigr)$. Its entry at
+$(p,q)$ is $\sum_{o\in O^{\nset k}}\prod_cg_c(o(c))$ with
+$g_c(o')=(\ct{M_c(o')}M_c(o'))_{p(c),q(c)}$; by distributivity this is
+$\prod_c\sum_{o'\in O}g_c(o')$, the entry of $\piK_c\sum_{o'}\ct{M_c(o')}M_c(o')=\piK_c1$, which is
+$1$ by (d).
+
+(f) By (c), (b) and (d), $\ct{(\piK_cM_c)}(\piK_cM_c)=\piK_c(\ct M_cM_c)=\piK_c1=1$.
+\end{proof}
+
+\begin{definition}\label{def:tables}
+Let $d\in\N$ with $d\ge1$. For $x=(x_1,x_2)\in(\Zm d)^2$ and $p,t\in\Zm d$ put
+\[
+\cn{bellAmp}_d(x;p,t)=\begin{cases}d^{-1/2}\,\om d(-x_2t)&\text{if }p=t+x_1,\\0&\text{otherwise.}\end{cases}
+\]
+For $c,f\in\Zm2$ put $\cn{hadAmp}(c,f)=2^{-1/2}\,\om2(cf)$, and for $s,t\in\Zm4$ put
+$\cn{fourierAmp}(s,t)=\tfrac12\,\om4(-st)$.
+\end{definition}
+% Lean: bellAmp, hadAmp, fourierAmp (B0059/Basic/Chars.lean)
+
+\begin{lemma}\label{lem:unitary-tables}
+\begin{enumerate}[label=(\alph*)]
+\item Let $n\in\N$ with $n\ge1$. For all $a,c\in\Zm n$ and every finite family $(a_q)_{q\in s}$ in
+  $\Zm n$: $\abs{\om n(a)}=1$, $\cj{\om n(a)}=\om n(-a)$, $\om n(-a)\om n(a)=1$,
+  $\om n(\sum_{q\in s}a_q)=\prod_{q\in s}\om n(a_q)$, and
+  $\sum_{b\in\Zm n}\om n(bc)=n\ind{c=0}$.
+\item Let $d\ge1$. For all $p,t,p',t'\in\Zm d$,
+  $\sum_{x\in(\Zm d)^2}\cj{\cn{bellAmp}_d(x;p,t)}\,\cn{bellAmp}_d(x;p',t')=\ind{p=p'\text{ and }t=t'}$.
+\item For all $f,f'\in\Zm2$, $\sum_{c\in\Zm2}\cj{\cn{hadAmp}(c,f)}\,\cn{hadAmp}(c,f')=\ind{f=f'}$.
+\item For all $t,t'\in\Zm4$, $\sum_{s\in\Zm4}\cj{\cn{fourierAmp}(s,t)}\,\cn{fourierAmp}(s,t')=\ind{t=t'}$.
+\end{enumerate}
+\end{lemma}
+% Lean: norm_stdAddChar, star_stdAddChar, stdAddChar_neg_mul, stdAddChar_sum, sum_stdAddChar_mul, star_scale_mul, bell_term, bell_complete, hadamard_complete, fourier_complete (B0059/Basic/Chars.lean)
+
+\begin{proof}
+(a) The map $\om n$ is a homomorphism from the additive group $\Zm n$ to the multiplicative group of
+complex numbers of absolute value $1$. Hence $\abs{\om n(a)}=1$, $\om n(-a)\om n(a)=\om n(0)=1$,
+$\cj{\om n(a)}=\om n(a)^{-1}=\om n(-a)$, and the identity for finite sums follows by induction on
+$s$. The character $\om n$ is primitive: for $c\ne0$ the character $b\mapsto\om n(bc)$ is
+nontrivial, since its value at $b=1$ is $\om n(c)=\exp(2\pi\iu\val c/n)\ne1$ because $0<\val c<n$, so its sum over $\Zm n$ vanishes, while for $c=0$ every term is $1$ and the sum is
+$\card{\Zm n}=n$.
+
+In (b) to (d) we use that, for $\sigma\in\R$ and $a,b\in\Zm n$, by (a),
+\[
+\cj{\sigma\om n(a)}\,\sigma\om n(b)=\sigma^2\om n(b-a).
+\]
+(b) Write $x=(x_1,x_2)$. By the displayed identity and $d^{-1/2}d^{-1/2}=d^{-1}$,
+\[
+\cj{\cn{bellAmp}_d(x;p,t)}\,\cn{bellAmp}_d(x;p',t')
+=\ind{p=t+x_1\text{ and }p'=t'+x_1}\,d^{-1}\om d\bigl(x_2(t-t')\bigr).
+\]
+For fixed $x_1$, the sum over $x_2\in\Zm d$ is, by (a),
+$\ind{p=t+x_1\text{ and }p'=t'+x_1}\ind{t=t'}$. In the sum over $x_1$ only $x_1=p-t$ can
+contribute, and it gives $\ind{p'=t'+p-t\text{ and }t=t'}=\ind{p=p'\text{ and }t=t'}$.
+
+(c) The terms are $\frac12\om2(c(f'-f))$, and by (a) their sum is $\frac12\cdot2\ind{f'-f=0}$.
+
+(d) The terms are $\frac14\om4(s(t-t'))$, since $-st'-(-st)=s(t-t')$, and by (a) their sum is
+$\frac14\cdot4\ind{t-t'=0}$.
+\end{proof}
