@@ -1,0 +1,259 @@
+% Combinations of permuted product unitaries
+This section proves \cref{thm:unitary}. For the forward direction, after the permutation of
+\cref{cor:relabelling-choi} the Choi vector is a unit vector on $n$ sites of dimension $q^2$ with mean
+cut entropy at most $312\,\eU U$, \cref{prop:product-basis} gives a product basis of small measurement
+entropy, \cref{lem:product-operator} writes each heavy basis vector as the pair vector of a positive
+multiple of an average of $2^n$ products of unitaries, and \cref{lem:sampling} shortens the resulting
+combination without increasing its coefficient $\ell_1$ norm (\cref{prop:forward}). The converse,
+\cref{prop:converse}, is a rank bound for one cut, summed over the cuts at the end.
+
+We use the pair vector $\mathrm{pv}(A)$ of $A\in\C^{\nset q^n\times\nset q^n}$ and the pair matrix
+$\mathrm{pm}(a)$ of a vector $a$ on $\nset{q^2}$ (\cref{def:choi-pair-vector}).
+
+\subsection{Products of matrices and sampling}\label{sec:unitary-tools}
+
+\begin{lemma}\label{lem:product-operator}
+Let $n,q\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For $V,V'\colon\nset n\to\C^{\nset q\times\nset q}$:
+  $\adj{(\tens V)}=\tens{(\adj{V_i})_i}$, $(\tens V)(\tens{V'})=\tens{(V_iV'_i)_i}$, and
+  $\tens{(1)_i}=1$; if $V_i\in\Ug{\nset q}$ for every $i$, then $\tens V\in\Ug{\nset q^n}$. For
+  $s\colon\nset n\to\C^{\nset q}$, $\tens{(\diag(s_i))_i}=\diag\bigl(x\mapsto\prod_is_i(x_i)\bigr)$; for
+  $c\in\C^{\nset n}$, $\tens{(c_iV_i)_i}=\bigl(\prod_ic_i\bigr)\tens V$; for a finite set $\kappa$ and
+  $V_{i,c}\in\C^{\nset q\times\nset q}$ ($i\in\nset n$, $c\in\kappa$),
+  \[
+  \tens{\Bigl(\sum_{c\in\kappa}V_{i,c}\Bigr)_i}=\sum_{b\colon\nset n\to\kappa}\tens{(V_{i,b(i)})_i}.
+  \]
+  For every finite set $\kappa$, every $W\in\Ug\kappa$ and all $a,b\in\kappa$, $\abs{W(a,b)}\le1$.
+\item Let $A_i,B_i\in\Ug{\nset q}$ and $s_{ik}\ge0$ ($i\in\nset n$, $k\in\nset q$) be real, and
+  $U\in\Ug{\nset q^n}$. Then, with $P=\tens{\bigl(A_i\diag(s_{i\cdot})\adj{B_i}\bigr)_i}$,
+  \[
+  \Bigl|\sum_{y,x\in\nset q^n}\conj{P(y,x)}\,U(y,x)\Bigr|\le\prod_{i\in\nset n}\sum_{k\in\nset q}s_{ik}.
+  \]
+\item Let $s\colon\nset q\to\R$ with $\sum_ks_k^2=q$. Then $\sum_ks_k\le q$, and
+  $s_k\le1+\sqrt{2q\bigl(1-(\sum_ls_l)/q\bigr)}$ for every $k\in\nset q$. For $a\in\R^{\nset n}$ with
+  $a_i\ge0$, $\sum_i\sqrt{a_i}\le\sqrt{n\sum_ia_i}$. For $f\in\R^{\nset n}$ with $0<f_i\le1$, $c>0$ with
+  $c\le\prod_if_i$, and $t\ge0$,
+  \[
+  \prod_{i\in\nset n}\Bigl(1+\sqrt{2t(1-f_i)}\Bigr)\le\exp\Bigl(\sqrt{n\,t\,(-2\ln c)}\Bigr).
+  \]
+\item Let $q>0$, $W\colon\nset n\to\C^{\nset q\times\nset q}$ with
+  $\sum_{y,x\in\nset q}\abs{W_i(y,x)}^2=q$ for every $i$, $U\in\Ug{\nset q^n}$, and $\tau\in\R$ with
+  \[
+  \exp(-\tau)\le\Bigl|\frac1{q^n}\sum_{y,x\in\nset q^n}\conj{(\tens W)(y,x)}\,U(y,x)\Bigr|^2.
+  \]
+  Then there are $t\in\R$ and matrices $V_{b,i}\in\Ug{\nset q}$ ($b\in\nset2^n$, $i\in\nset n$) with
+  $0<t\le\exp\bigl(\sqrt{nq\tau}\bigr)$ and
+  \[
+  \tens W=\frac t{2^n}\sum_{b\in\nset2^n}\tens{V_b}.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: conjTranspose_productOperator, productOperator_mem_unitaryGroup, productOperator_diagonal, productOperator_smul, productOperator_sum, norm_sum_star_productOperator_mul_le, le_one_add_sqrt, sum_le_of_sum_sq_eq, sum_sqrt_le_sqrt_mul_sum, prod_one_add_sqrt_le_exp (B0077/Choi/ProductTrace.lean), exists_productOperator_eq_sum (B0077/Choi/Factorization.lean), productOperator_mul, productOperator_one (B0077/Determinant/Unitary.lean), norm_apply_le_one_of_mem_unitaryGroup (B0077/Determinant/Permutation.lean)
+
+\begin{proof}
+(a) All identities are checked entrywise from $(\tens V)(y,x)=\prod_iV_i(y_i,x_i)$ by expanding a
+product of sums into a sum of products; unitarity follows from the product and adjoint identities. For
+$W\in\Ug\kappa$, each column of $W$ has $\sum_c\abs{W(c,b)}^2=1$ (\cref{lem:overlap}).
+
+(b) Put $d(x)=\prod_is_{i,x_i}\ge0$. By (a), $P=(\tens A)\diag(d)\adj{(\tens B)}$, and by cyclicity
+of the trace the sum on the left is $\tr(\adj PU)=\sum_xd(x)X(x,x)$ with $X=\adj{(\tens A)}U(\tens B)$,
+which is unitary by (a). Since $\abs{X(x,x)}\le1$ by (a),
+$\abs{\tr(\adj PU)}\le\sum_xd(x)=\prod_i\sum_ks_{ik}$. The singular vectors are absorbed into the
+unitary $X$, so the overlap with a unitary sees only the sums of the singular values.
+
+(c) The first assertion is the Cauchy--Schwarz inequality $(\sum_ks_k)^2\le q\sum_ks_k^2=q^2$, valid for
+every $q$, including the empty sum when $q=0$. For the second assertion fix $k\in\nset q$, so $q>0$; then
+$(s_k-1)^2\le\sum_l(s_l-1)^2=\sum_ls_l^2-2\sum_ls_l+q=2q\bigl(1-(\sum_ls_l)/q\bigr)$. Thus, when the
+squares of the $s_l$ have mean $1$, a mean of the $s_l$ close to $1$ forces every $s_l$ close to $1$.
+The inequality for $\sqrt{a_i}$ is the Cauchy--Schwarz inequality for $(\sqrt{a_i})_i$ and $(1)_i$. For
+the last inequality, $1+u\le e^u$ and the previous inequality for $a_i=2t(1-f_i)$ bound the product by
+$\exp\bigl(\sqrt{2nt\sum_i(1-f_i)}\bigr)$, and $1-f_i\le-\ln f_i$ gives
+$\sum_i(1-f_i)\le-\ln\prod_if_i\le-\ln c$.
+
+(d) By \cref{lem:svd}, $W_i=A_i\diag(s_{i\cdot})\adj{B_i}$ with $A_i,B_i\in\Ug{\nset q}$, $s_{ik}\ge0$ and
+$\sum_ks_{ik}^2=\sum_{y,x}\abs{W_i(y,x)}^2=q$. Put $f_i=(\sum_ks_{ik})/q$ and
+$t_i=1+\sqrt{2q(1-f_i)}>0$; by (c), $s_{ik}\le t_i$ for every $k$. By \cref{lem:svd}(b) (each
+$s_{ik}/t_i\in[0,1]$ is the real part of a number of modulus $1$) there are
+$V_{i,0},V_{i,1}\in\Ug{\nset q}$ with $W_i=\frac{t_i}2(V_{i,0}+V_{i,1})$. Expanding the product by (a)
+gives the identity with $t=\prod_it_i>0$ and $V_{b,i}=V_{i,b(i)}$. By (b) the modulus in
+the hypothesis is at most $\prod_if_i$, where $0\le f_i\le1$ by (c), so $\exp(-\tau)\le(\prod_if_i)^2$, $c_0=\exp(-\tau/2)\le\prod_if_i$
+and every $f_i>0$. Large overlap thus forces every mean singular value $f_i$ close to $1$, and the last
+inequality of (c) with $c=c_0$ and $t=q$ gives $\prod_it_i\le\exp\bigl(\sqrt{nq(-2\ln c_0)}\bigr)
+=\exp\bigl(\sqrt{nq\tau}\bigr)$.
+\end{proof}
+
+\begin{lemma}\label{lem:sampling}
+\begin{enumerate}[label=(\alph*)]
+\item Let $T$ be a finite set and $w\colon T\to\R$ with $\sum_{\omega\in T}w(\omega)=1$, and let $\mathbb E_w$ be the expectation of \cref{def:expectation}.
+  \begin{enumerate}[label=(\roman*)]
+  \item For $b\colon T\to\R$ with $\sum_\omega w(\omega)b(\omega)=0$ and $M\in\N$,
+    $\Ex w{\gamma\mapsto\sum_{t\in\nset M}b(\gamma_t)}=0$ and
+    $\Ex w{\gamma\mapsto(\sum_{t\in\nset M}b(\gamma_t))^2}=M\sum_\omega w(\omega)b(\omega)^2$.
+  \item If $w\ge0$, then for every $M\in\N$ and $F\colon T^{\nset M}\to\R$ there is $\gamma$ with
+    $F(\gamma)\le\Ex wF$.
+  \item For $a\colon T\to\R$,
+    $\sum_\omega w(\omega)\bigl(a(\omega)-\sum_{\omega'}w(\omega')a(\omega')\bigr)^2\le\sum_\omega w(\omega)a(\omega)^2$.
+  \item Let $w\ge0$, let $\kappa,\mu$ be finite sets, $Z\colon T\to\C^{\kappa\times\mu}$, $L\in\R$ with
+    $\fnrm{Z_\omega}^2\le L$ for every $\omega$, and $M\in\N$ with $M>0$. There is $\gamma\in T^{\nset M}$ with
+    \[
+    \Bigl\|\frac1M\sum_{t\in\nset M}Z_{\gamma_t}-\sum_{\omega\in T}w(\omega)Z_\omega\Bigr\|_{\mathrm F}^2\le\frac LM.
+    \]
+  \end{enumerate}
+\item For finite sets $\kappa,\mu$, $a\in\C$ and $A\in\C^{\kappa\times\mu}$,
+  $\fnrm{aA}^2=\abs a^2\fnrm A^2$. For a finite set $\kappa$ and $U\in\C^{\kappa\times\kappa}$ with
+  $\adj UU=1$, $\sum_{a,b}\abs{U(a,b)}^2=\card\kappa$; in particular $\fnrm U^2=\card\kappa$ for
+  $U\in\Ug\kappa$.
+\item Let $q,n\in\N$ with $q>0$ and $n>0$, $X$ a finite set, $L\subseteq X$, $c\colon X\to\C$,
+  $t\colon X\to\R$ and $V_{x,b,i}\in\C^{\nset q\times\nset q}$ ($x\in X$, $b\in\nset2^n$, $i\in\nset n$),
+  such that for every $x\in L$: $c_x\ne0$, $t_x>0$, and $V_{x,b,i}\in\Ug{\nset q}$ for all $b,i$. Put
+  $S=\sum_{x\in L}\abs{c_x}t_x$. There are $M\in\N$, $c'\colon\nset M\to\C$ and
+  $V'_{a,i}\in\Ug{\nset q}$ ($a\in\nset M$, $i\in\nset n$) with $M\le nS^2+2$,
+  $\lone{c'}\le S$ and
+  \[
+  \Bigl\|\sum_{a\in\nset M}c'_a\tens{V'_a}-\sum_{x\in L}c_x\frac{t_x}{2^n}\sum_{b\in\nset2^n}\tens{V_{x,b}}\Bigr\|_{\mathrm F}^2
+  \le\frac{q^n}n.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: expectation_sum_sq, exists_le_expectation, sum_mul_sub_sq_le, exists_sample_frobeniusNorm_le (B0077/Choi/Sampling.lean), frobeniusNorm_sq_smul, exists_sum_productOperator_approximation (B0077/Choi/Approximation.lean), frobeniusNorm_sq_of_mem_unitaryGroup (B0077/Determinant/CutEntropy.lean), sum_norm_sq_of_conjTranspose_mul_self (B0077/Determinant/Norms.lean)
+
+\begin{proof}
+(a) The argument for (iv) is the variance identity for the mean of $M$ independent samples, applied entrywise to
+real and imaginary parts, and (i) to (iii) are its scalar ingredients. Part (i) is an induction on $M$,
+splitting off the first sample and using that the expectation is linear, is $C$ on constants $C$
+and is the $w$-average of the expectations over the remaining samples (\cref{lem:quadrature}); the
+cross term vanishes because $b$ has mean $0$. In (ii) the weights $\prod_aw(\gamma_a)$ are nonnegative
+with sum $1$, so if $F>\Ex wF$ everywhere then $\Ex wF>\Ex wF$. Part (iii) follows from
+$\sum_\omega w(\omega)(a(\omega)-\bar a)^2=\sum_\omega w(\omega)a(\omega)^2-\bar a^2$ for
+$\bar a=\sum_\omega w(\omega)a(\omega)$. For (iv), let $\Phi=\sum_\omega w(\omega)Z_\omega$; the squared
+norm in the claim is the sum over the entries $(y,x)$ of $M^{-2}(\sum_tb(\gamma_t))^2$ for
+$b=\operatorname{Re}(Z_\cdot(y,x)-\Phi(y,x))$ and $b=\operatorname{Im}(Z_\cdot(y,x)-\Phi(y,x))$, both of
+mean $0$. By (i) and (iii) its expectation is at most $\sum_\omega w(\omega)\fnrm{Z_\omega}^2/M\le L/M$,
+and (ii) gives $\gamma$.
+
+(b) The first identity is entrywise; for the second, sum the column identities
+$\sum_a\abs{U(a,b)}^2=1$ (\cref{lem:overlap}) over the $\card\kappa$ columns.
+
+(c) If $L=\emptyset$, take $M=1$, $c'_0=0$ and $V'_{0,i}=1$. Otherwise $S>0$; on $T=L\times\nset2^n$ put
+\[
+w(x,b)=\frac{\abs{c_x}t_x}{2^nS}\ge0,\qquad
+Z_{(x,b)}=S\,\frac{c_x}{\abs{c_x}}\,\tens{V_{x,b}},
+\]
+so that $\sum w=1$, $\sum_\omega w(\omega)Z_\omega$ is the second sum in the claim, and
+$\fnrm{Z_\omega}^2=S^2q^n$ by \cref{lem:product-operator}(a) and part (b). Part (a)(iv) with
+$M=\lceil nS^2\rceil+1$ and $L$ replaced by $S^2q^n$ gives $\gamma$ with error at most
+$S^2q^n/M\le q^n/n$, and $c'_a=M^{-1}S\,c_{x_a}/\abs{c_{x_a}}$, $V'_{a,i}=V_{x_a,b_a,i}$ for
+$\gamma_a=(x_a,b_a)$ give $\lone{c'}=S$.
+\end{proof}
+
+\subsection{The two bounds at fixed \texorpdfstring{$n$}{n}}\label{sec:unitary-bounds}
+
+\begin{proposition}\label{prop:forward}
+Let $q\ge2$, $n\ge1$ and $U\in\Ug{\nset q^n}$, with $\eU U$ as in \cref{cor:relabelling-choi}. There are
+$\sigma\in\Sym(\nset n)$, $M\in\N$, $c\colon\nset M\to\C$, matrices
+$V_{a,i}\in\C^{\nset q\times\nset q}$ ($a\in\nset M$, $i\in\nset n$) and $H\in\R$ such that, with
+\[
+\tau=n\sqrt{H/n+1/n}\qquad\text{and}\qquad G=\exp\bigl(\tau+\sqrt{nq\tau}\bigr),
+\]
+\begin{enumerate}[label=(\roman*)]
+\item $V_{a,i}\in\Ug{\nset q}$ for all $a$ and $i$;
+\item $0\le H\le n\,\fent{q^2}{500\cdot(312\,\eU U)/n}$;
+\item $M\le nG^2+2$ and $\lone c=\sum_{a\in\nset M}\abs{c_a}\le G$;
+\item $\displaystyle\frac{\fnrm{U-\perm\sigma\sum_{a\in\nset M}c_a\tens{V_a}}}{\sqrt{q^n}}
+  \le\sqrt{\sqrt{H/n}}+\sqrt{1/n}$.
+\end{enumerate}
+\end{proposition}
+% Lean: exists_unitary_approximation, sqrt_pow_eq (B0077/Choi/ProductApproximation.lean)
+
+\begin{proof}
+Step 1: the permutation and the pair vector. By \cref{cor:relabelling-choi} there is
+$\sigma\in\Sym(\nset n)$ with $\ent{\rs{\dsum K{\sigma(K)}}{\choi U}}\le312\,\eU U$ for every $K$. Let
+$U'=\perm{\sigma^{-1}}U$, which is unitary with $\perm\sigma U'=U$, and $\psi=\mathrm{pv}(U')$, a unit
+vector on $n$ sites of dimension $q^2$. By \cref{lem:relabel-pair,lem:choi}, the entropy of $\psi$
+across the cut at $K$ is $\ent{\rs{\dsum KK}{\choi{U'}}}=\ent{\rs{\dsum K{\sigma(K)}}{\choi U}}$, so
+$0\le\avE\psi\le312\,\eU U$, each entropy being nonnegative by \cref{lem:reduced}(b).
+
+Step 2: a product basis. \Cref{prop:product-basis} with $d=q^2\ge2$ gives an orthonormal product basis
+$(v(x))_{x\in\nset{q^2}^n}$ with
+\[
+H=\sum_x\eta(p_x)\le n\,\fent{q^2}{500\,\avE\psi/n},\qquad p_x=\abs{\ip{\tens{v(x)}}\psi}^2,
+\]
+where $\sum_xp_x=1$ (\cref{lem:reduced}), so $H\ge0$; (ii) follows since $\fent{q^2}\cdot$ is
+nondecreasing (\cref{lem:fd}).
+
+Step 3: thresholding. Here $\tau>0$. For $L=\{x:e^{-\tau}\le p_x\}$, \cref{lem:threshold} gives
+$\card L\le e^\tau$ and $\sum_{x\notin L}p_x\le H/\tau\le\sqrt{H/n}$, the last since
+$H\le n\sqrt{H/n}\sqrt{H/n+1/n}=\sqrt{H/n}\,\tau$.
+
+Step 4: the basis vectors as product matrices. Let $N_{x,i}=\sum_k\abs{v(x)_i(k)}^2$; then
+$\prod_iN_{x,i}=\nrm{\tens{v(x)}}^2=1$, so every $N_{x,i}>0$. Put
+$W_{x,i}=\sqrt{q/N_{x,i}}\,\mathrm{pm}(v(x)_i)$, so that $\sum_{y,z}\abs{W_{x,i}(y,z)}^2=q$, and
+$\tens{v(x)}=\mathrm{pv}(\tens{W_x})$ by \cref{lem:product-operator}(a) and \cref{lem:relabel-pair}.
+Hence, by \cref{lem:relabel-pair},
+\[
+c_x=\ip{\tens{v(x)}}\psi=\frac1{q^n}\sum_{y,z}\conj{(\tens{W_x})(y,z)}\,U'(y,z),\qquad\abs{c_x}^2=p_x.
+\]
+
+Step 5: factorisation of the heavy terms. For $x\in L$, $\abs{c_x}^2\ge e^{-\tau}$, so
+\cref{lem:product-operator}(d) gives $0<t_x\le\exp(\sqrt{nq\tau})$ and unitaries $V_{x,b,i}$ with
+$\tens{W_x}=\frac{t_x}{2^n}\sum_b\tens{V_{x,b}}$; also $0<\abs{c_x}\le1$.
+
+Step 6: sampling. Let $\Phi=\sum_{x\in L}c_x\tens{W_x}$. \Cref{lem:sampling}(c), with the $t_x$ and
+$V_{x,b,i}$ extended arbitrarily to $x\notin L$, gives $M$, $c'$ and unitaries $V'_{a,i}$ with
+$M\le nS^2+2$, $\lone{c'}\le S$ and $\fnrm{\sum_ac'_a\tens{V'_a}-\Phi}^2\le q^n/n$, where
+$S=\sum_{x\in L}\abs{c_x}t_x\le\card L\exp(\sqrt{nq\tau})\le G$ by Steps 3 and 5. This gives (i) to (iii).
+
+Step 7: the errors, and (iv). By Step 4, $\mathrm{pv}(U'-\Phi)=\psi-\sum_{x\in L}c_x\tens{v(x)}$, so by
+orthonormality (\cref{lem:threshold}) and Step 3 its squared norm is $\sum_{x\notin L}p_x\le\sqrt{H/n}$. As
+$\nrm{\mathrm{pv}(A)}=\fnrm A/\sqrt{q^n}$ and $\fnrm{\perm\sigma A}=\fnrm A$ (\cref{lem:relabel-pair}),
+the triangle inequality with Step 6 gives (iv).
+\end{proof}
+
+\begin{proposition}\label{prop:converse}
+Let $q,n\in\N$ with $q>0$, $U\in\Ug{\nset q^n}$, $\pi\in\Sym(\nset n)$, $M\in\N$, $c\colon\nset M\to\C$,
+matrices $V_{a,i}\in\C^{\nset q\times\nset q}$ ($a\in\nset M$, $i\in\nset n$) and $I\subseteq\nset n$. Then
+\[
+\min_{J\subseteq\nset n}\ent{\rs{\dsum IJ}{\choi U}}\le1+\lb M
++\biggl(\frac{\fnrm{U-\perm\pi\sum_{a\in\nset M}c_a\tens{V_a}}}{\sqrt{q^n}}\biggr)^2\cdot2\card I\lb q.
+\]
+\end{proposition}
+% Lean: iInf_vonNeumannEntropy_choiVector_le_card, vonNeumannEntropy_choiVector_le_card, logb_card_le_card (P0019/Corollaries.lean), vonNeumannEntropy_choiVector_permutationOperator_mul (B0077/Choi/ProductApproximation.lean), rank_matricization_choiVector_le (B0077/Determinant/OperatorRank.lean)
+
+\begin{proof}
+Take $J=\pi(I)$ and $U'=\perm{\pi^{-1}}U$, so that
+$\ent{\rs{\dsum I{\pi(I)}}{\choi U}}=\ent{\rs{\dsum II}{\choi{U'}}}$ and
+$\fnrm{U'-Y}=\fnrm{U-\perm\pi Y}$ for $Y=\sum_ac_a\tens{V_a}$ (\cref{lem:relabel-pair}). Write
+$Y(y,x)=f(\pc yx)$ with $f(w)=\sum_ac_a\prod_iV_{a,i}(w(i))$; each product has
+$\operatorname{SR}_I\le1$, so $\SR I fM$ (\cref{lem:rank-closure}). The proof of \cref{lem:choi}(c) for the unit vector
+$\choi{U'}$, $Y$, $A=I$ and $R=M$, with $\lb\card{\Cf{\dsum II}}\le2\card I\lb q$ by
+\cref{lem:rank-entropy}(c) for the $2\card I$ sites of $\dsum II$, gives the bound.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:unitary}}{Theorem D}}\label{sec:unitary-proof}
+
+\begin{proof}[Proof of \cref{thm:unitary}]
+(a) Let $\varepsilon$ be the normalised distance of $U$ from $\perm\pi\sum_ac_a\tens{V_a}$. By
+\cref{prop:converse},
+$\min_{J\subseteq\nset n}\ent{\rs{\dsum IJ}{\choi U}}\le1+\lb M+\varepsilon^2\cdot2\card I\lb q$ for every
+$I\subseteq\nset n$. Every $i\in\nset n$ lies in $2^{n-1}$ of the sets $I$, so
+$\sum_I\card I=\frac n2\,2^n$; summing the bound over the $2^n$ sets $I$ and dividing by $2^n$ gives (a).
+
+(b) Write $e_n=\eU{U_n}\ge0$ (\cref{lem:choi,lem:reduced}); all limits are along $n\to\infty$.
+
+Forward direction. Assume $e_n/n\to0$, for $n\ge1$ take the data $\sigma_n$, $M_n$, $c_n$, $V_n$,
+$H_n$ of \cref{prop:forward} for $U_n$, and for $n=0$ take $\sigma_0$ the identity and $M_0=0$. By (ii), $0\le H_n/n\le\fent{q^2}{500\cdot312\,e_n/n}\to0$, since
+$\fent{q^2}\cdot$ is continuous with value $0$ at $0$ (\cref{lem:fd}). With $b_n=\sqrt{H_n/n+1/n}\to0$
+and $g_n=b_n+\sqrt{qb_n}\to0$, the number $G_n$ of \cref{prop:forward} is $\exp(ng_n)\ge1$. By (iii),
+$M_n\le(n+2)G_n^2$ and $1+\lone{c_n}\le2G_n$, so
+\[
+\frac{\lb M_n}n\le\frac{\ln(n+2)}{n\ln2}+\frac{2g_n}{\ln2}\to0,\qquad
+\frac{\lb\bigl(1+\lone{c_n}\bigr)}n\le\frac1n+\frac{g_n}{\ln2}\to0,
+\]
+and by (iv) the normalised distance is at most $\sqrt{\sqrt{H_n/n}}+\sqrt{1/n}\to0$. So
+$\pi_n=\sigma_n$, $M_n$, $c_n$, $V_n$ have the properties in (b).
+
+Converse direction. If $\varepsilon_n$ is the normalised distance of $U_n$ from
+$\perm{\pi_n}\sum_ac_{n,a}\tens{V_{n,a}}$, part (a) divided by $n$ gives
+$0\le e_n/n\le1/n+\lb(M_n)/n+\varepsilon_n^2\lb q\to0$.
+\end{proof}

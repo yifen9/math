@@ -1,0 +1,72 @@
+% Approximation by sums of product vectors
+This subsection proves \cref{thm:sublinear}: first the bounds (a) and (b) at fixed $n$, then the
+limit equivalence (c). In the forward direction the squared absolute values $p_x$ of the coefficients
+of $\psi$ in an orthonormal product basis are thresholded at $e^{-\tau}$: the discarded weight is at
+most $\sum_x\eta(p_x)/\tau$, and at most $e^\tau$ coefficients survive. The converse direction is the
+rank bound of \cref{lem:rank-entropy}.
+
+\begin{lemma}\label{lem:threshold}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $\kappa$ be a finite set, $p\colon\kappa\to\R$ with $0\le p_x\le1$ for all $x$, and $\tau>0$. Then
+  \[
+  \sum_{x\in\kappa,\ p_x<e^{-\tau}}p_x\le\frac1\tau\sum_{x\in\kappa}\eta(p_x).
+  \]
+\item Let $\kappa$ be a finite set, $p\colon\kappa\to\R$ with $p_x\ge0$ for all $x$ and $\sum_xp_x=1$,
+  and $\tau\in\R$. Then $\card{\{x\in\kappa:e^{-\tau}\le p_x\}}\le e^\tau$.
+\item Let $\kappa$ be a finite set and $(b_x)_{x\in\kappa}$ vectors on $\kappa$ with
+  $\ip{b_x}{b_y}=\ind{x=y}$, let $\psi$ be a vector on $\kappa$, $S\subseteq\kappa$ and
+  $c_x=\ip{b_x}\psi$. Then
+  \[
+  \Bigl\langle\psi-\sum_{x\in S}c_xb_x,\ \psi-\sum_{x\in S}c_xb_x\Bigr\rangle=\ip\psi\psi-\sum_{x\in S}\conj{c_x}c_x .
+  \]
+\item Let $n\ge1$, $D\colon\nset n\to\N$, $c\in\C$ and let $w=(w_i)_i$ be a family of vectors $w_i$ on
+  $\nset{D_i}$. Let $w'_i=c\,w_i$ for $i=0$ and $w'_i=w_i$ for $i\ne0$. Then $\tens{w'}=c\,\tens w$.
+\item $\lb K\ge0$ for every $K\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_filter_le_div, card_filter_le_exp, star_sub_sum_dotProduct, productVector_smul_first, logb_two_natCast_nonneg (B0077/ProductBasis/Approximation.lean)
+
+\begin{proof}
+(a) If $p_x<e^{-\tau}$ then $\tau p_x\le-p_x\ln p_x=\eta(p_x)$ (trivially if $p_x=0$); sum over these
+$x$ and use $\eta\ge0$ on $[0,1]$. (b) Each counted $x$ contributes at least $e^{-\tau}$ to
+$\sum_xp_x=1$. (c) Expand; by orthonormality both cross terms and the squared norm of $\sum_{x\in S}c_xb_x$ equal
+$\sum_{x\in S}\conj{c_x}c_x$. (d) $\tens w$ is linear in the factor $w_0$ at site $0$, which exists since
+$n\ge1$. (e) $\lb0=0$ and $\lb K\ge0$ for $K\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:sublinear}]
+(a) Let $\Omega$ be the set of configurations of the sites. We first show: for every orthonormal
+product basis $(u(x))_{x\in\Omega}$,
+with $p_x=\abs{\ip{\tens{u(x)}}\psi}^2$, there are $K\in\N$ and families $w_0,\dots,w_{K-1}$ of
+vectors $w_{k,i}$ on $\nset{D_i}$ with $K\le2^t$ and
+\[
+\Bigl\lVert\psi-\sum_{k\in\nset K}\tens{w_k}\Bigr\rVert^2\le\frac{\shan p}t.
+\]
+By \cref{lem:reduced}(d), applied to the orthonormal family $(\tens{u(x)})_{x\in\Omega}$,
+$\sum_xp_x=\ip\psi\psi=1$, so $0\le p_x\le1$. Put $\tau=t\ln2$ and keep the set
+$L=\{x\in\Omega:e^{-\tau}\le p_x\}$ of large coefficients. By \cref{lem:threshold}(b),
+$\card L\le e^\tau=2^t$. By \cref{lem:threshold}(c) with $S=L$, the vector
+$\psi-\sum_{x\in L}\ip{\tens{u(x)}}\psi\,\tens{u(x)}$ has squared norm $\sum_{x\notin L}p_x$, which by
+\cref{lem:threshold}(a) is at most $\tau^{-1}\sum_x\eta(p_x)=\shan p/t$. Each term
+$\ip{\tens{u(x)}}\psi\,\tens{u(x)}$ is a product vector $\tens{w}$, the coefficient being absorbed into
+the factor at site $0$ (\cref{lem:threshold}(d), $n\ge1$); with $K=\card L$ this proves the claim. Now
+let $u$ be the basis of \cref{thm:basis}(a). Then
+$\shan p=H_u(\psi)\le n\bigl(\Hb\alpha+\alpha\lb(d-1)\bigr)$, and dividing by $t$ proves (a).
+
+(b) By \cref{lem:rank-entropy}(b), $\ent{\rs A\psi}\le1+\lb K+\varepsilon^2\lb\card{\Cf A}$, and
+$1\le\card{\Cf A}=\prod_{i\in A}D_i\le d^{\card A}$ as $1\le D_i\le d$, so $\lb\card{\Cf A}\le\card A\lb d$; this is the first bound. Averaging it over the $2^n$ sets $A$ with
+$\sum_{A\subseteq\nset n}\card A=\frac n2\,2^n$ (pair $A$ with its complement) gives the bound on
+$\avE\psi$.
+
+(c) Write $E_n=\avE{\psi_n}$. Assume $E_n/n\to0$ and let $n\ge1$. \Cref{prop:product-basis} gives an
+orthonormal product basis $(v_n(x))_x$ with
+$H_n:=\sum_x\eta(p_{n,x})\le n\,\fent d{500E_n/n}$, where $p_{n,x}=\abs{\ip{\tens{v_n(x)}}{\psi_n}}^2$;
+since $H_n\ge0$ (as in (a), $0\le p_{n,x}\le1$) and $f_d$ is continuous with $\fent d0=0$ (\cref{lem:fd}(a),(c)), $H_n/n\to0$. Apply
+the claim of (a) to $v_n$ with $t=\tau_n/\ln2$, $\tau_n=n\sqrt{H_n/n+1/n}>0$: it gives $K_n\le e^{\tau_n}$
+and, as $\shan{x\mapsto p_{n,x}}=H_n/\ln2$, a squared error at most $H_n/\tau_n\le\sqrt{H_n/n}\to0$, and
+$0\le\lb K_n/n\le\sqrt{H_n/n+1/n}/\ln2\to0$ by \cref{lem:threshold}(e) (also for $K_n=0$). For $n=0$ put
+$K_0=0$. Conversely, given approximations with errors $\varepsilon_n\to0$ and $\lb K_n/n\to0$, part (b)
+and $E_n\ge0$ (\cref{lem:glue}(c)) give
+$0\le E_n/n\le1/n+\lb K_n/n+\varepsilon_n^2\lb d/2\to0$ for $n\ge1$.
+\end{proof}

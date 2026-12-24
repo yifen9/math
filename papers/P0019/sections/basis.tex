@@ -1,0 +1,229 @@
+% Orthonormal product bases of small measurement entropy
+This subsection proves \cref{thm:basis} by induction on the number of sites: site $0$ is measured in
+the basis of \cref{prop:one-site}, the induction hypothesis is applied to each normalised
+post-measurement vector, and the bases are glued (\cref{lem:glue}) into an adaptive basis. By the
+chain rule (\cref{lem:glue}(b)) its measurement entropy in nats is the entropy of the outcome at site
+$0$ plus the average entropy of the branches, and since site $0$ has at most $d$ outcomes, the first
+term is at most $\fent d{1-p_{z_1}}$ for any single outcome $z_1$ (\cref{lem:fd}(e)); this is why
+controlling one outcome suffices, and \cref{prop:one-site} bounds $1-p_{z_1}$ by $500$ times the drop
+of the mean cut entropy. Concavity of $f_d$ (\cref{lem:fd}(c),(d)) merges this bound with those of the
+branches into $f_d$ of the total drop, and the drops weighted by the branch probabilities telescope
+along the tree to at most $\avE\psi$, because the mean cut entropy is nonnegative (\cref{lem:glue}(c)).
+
+\begin{definition}\label{def:truncated-entropy}
+For $q\in\N$ and $p\in\R$ the \emph{$q$-ary entropy} in nats is
+\[
+\qent qp=p\ln(q-1)+\hb p,
+\]
+where $\ln(q-1)=0$ for $q\le2$ by the conventions on the logarithm. For $d\in\N$ and $x\in\R$ the
+\emph{truncated $q$-ary entropy} in nats is
+\[
+\fent dx=\qent d{\min(1-1/d,\,x)}.
+\]
+\end{definition}
+% Lean: truncatedQaryEntropy (B0077/ProductBasis/Entropy.lean), Real.qaryEntropy, Real.binEntropy (Mathlib/Analysis/SpecialFunctions/BinaryEntropy.lean)
+
+\begin{lemma}\label{lem:fd}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item For every $d\in\N$ the function $f_d$ is continuous on $\R$.
+\end{enumerate}
+Let now $d\in\N$ with $d\ge2$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $0\le1-1/d\le1$, and $0\le\min(1-1/d,x)\le1-1/d$ for every $x\ge0$.
+\item $f_d$ is monotone and concave on $[0,\infty)$, and $f_d(0)=0$.
+\item For every $m\in\N$ and all real $t\ge0$, $X\ge0$,
+  \[
+  \fent dt+m\,\fent d{X/m}\le(m+1)\,\fent d{\frac{t+X}{m+1}},
+  \]
+  where for $m=0$ the second term on the left is $0$.
+\item Let $\kappa$ be a finite set with $\card\kappa\le d$, let $p\colon\kappa\to\R$ satisfy $p_k\ge0$
+  for all $k$ and $\sum_kp_k=1$, and let $z_1\in\kappa$. Then
+  \[
+  \sum_{k\in\kappa}\eta(p_k)\le\fent d{1-p_{z_1}}.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: continuous_truncatedQaryEntropy (B0077/ProductBasis/Approximation.lean), one_sub_inv_mem_Icc, min_mem_Icc, monotoneOn_truncatedQaryEntropy, truncatedQaryEntropy_zero, concaveOn_truncatedQaryEntropy, add_mul_truncatedQaryEntropy_le, sum_negMulLog_le_truncatedQaryEntropy (B0077/ProductBasis/Entropy.lean)
+
+\begin{proof}
+Write $c=1-1/d$. Mathlib provides that $h_q$ is continuous on $\R$, concave on $[0,1]$, increasing on
+$[0,1-1/q]$ for $q\ge2$, and $h_q(0)=0$. This gives (a), as $x\mapsto\min(c,x)$ is continuous; (b) holds since $0\le1/d\le1$; and it gives monotonicity and
+$f_d(0)=0$ in (c), since $x\mapsto\min(c,x)$ is monotone with values in $[0,c]$ on $[0,\infty)$. For
+concavity let $a,b\ge0$ with $a+b=1$ and $x,y\ge0$: concavity of $h_d$ gives
+$a\fent dx+b\fent dy\le h_d(a\min(c,x)+b\min(c,y))$, and $a\min(c,x)+b\min(c,y)\le\min(c,ax+by)$ with
+both sides in $[0,c]$, where $h_d$ increases. For (d) with $m\ge1$ apply concavity to $t$ and $X/m$
+with the weights $1/(m+1)$ and $m/(m+1)$ and multiply by $m+1$; for $m=0$, (d) is monotonicity.
+
+(e) Let $z$ maximise $p$; then $p_z\ge1/\card\kappa\ge1/d$, so $t=1-p_z$
+lies in $[0,c]$ and $h_d(t)=\fent dt\le\fent d{1-p_{z_1}}$ by monotonicity. With $N=\card\kappa-1$
+and $\sum_{k\ne z}p_k=t$, Jensen's inequality for the concave function $\eta$ gives, if $N\ge1$,
+$\sum_{k\ne z}\eta(p_k)\le N\eta(t/N)=\eta(t)+t\ln N\le\eta(t)+t\ln(d-1)$; if $N=0$, both sides
+vanish. Adding $\eta(p_z)=\eta(1-t)$ gives $\sum_k\eta(p_k)\le h_d(t)$.
+\end{proof}
+
+The next lemma collects the identities used to glue a basis of site $0$ with bases of the remaining
+sites. We use the notation of \cref{def:measurement}; for a vector $b$ on $\nset{D_0}$ and a family
+$v=(v_i)_{i\in\nset m}$ of vectors $v_i$ on $\nset{D_{i+1}}$, $(b,v)$ denotes the family on the sites
+$\nset{m+1}$ with entry $b$ at site $0$ and $v_i$ at site $i+1$, and for $x\in\Omega$,
+$\operatorname{tail}x\in\Omega'$ is the configuration $(x_{i+1})_{i\in\nset m}$.
+
+\begin{lemma}\label{lem:glue}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $\kappa$ be a finite set and $y$ a vector on $\kappa$. If $\operatorname{Re}\ip yy=0$, then
+  $y=0$. If $\operatorname{Re}\ip yy\ne0$, then $\ip{\nv y}{\nv y}=1$,
+  $\sqrt{\operatorname{Re}\ip yy}\;\nv y=y$, and for every vector $w$ on $\kappa$
+  \[
+  \Bigl|\sum_kw_ky_k\Bigr|^2=\operatorname{Re}\ip yy\,\Bigl|\sum_kw_k\nv y_k\Bigr|^2.
+  \]
+\item Let $Z,Y$ be finite sets, $p\colon Z\to\R$ and $q\colon Z\times Y\to\R$ with
+  $\sum_{y}q(z,y)=1$ for every $z\in Z$. Then
+  \[
+  \sum_{z\in Z}\sum_{y\in Y}\eta\bigl(p_zq(z,y)\bigr)=\sum_z\eta(p_z)+\sum_zp_z\sum_y\eta\bigl(q(z,y)\bigr).
+  \]
+\item For every site set $(\iota,D)$ and every vector $y$ on its sites with $\ip yy=1$, $\avE y\ge0$.
+\item Let $m\in\N$ and $D\colon\nset{m+1}\to\N$. For all vectors $b,c$ on $\nset{D_0}$ and families
+  $v,w$ on the sites $1,\dots,m$,
+  $\ip{\tens{(b,v)}}{\tens{(c,w)}}=\ip bc\,\ip{\tens v}{\tens w}$. For every
+  $B\in\C^{\nset{D_0}\times\nset{D_0}}$, $z\in\nset{D_0}$, family $v$ and vector $\psi$ on $\Omega$,
+  $\ip{\tens{(B_{\cdot z},v)}}\psi=\ip{\tens v}{\postv\psi Bz}$.
+\item Let $m$, $D$ be as in (d), let $B\adj B=1$, and for every $z\in\nset{D_0}$ let $(u(z,y))_{y\in\Omega'}$
+  be an orthonormal product basis on the sites $1,\dots,m$. Then
+  $x\mapsto\bigl(B_{\cdot x_0},u(x_0,\operatorname{tail}x)\bigr)$ is an orthonormal product basis on the
+  sites $\nset{m+1}$.
+\end{enumerate}
+\end{lemma}
+% Lean: eq_zero_of_re_star_dotProduct_self, star_normalizedVector_dotProduct, smul_normalizedVector, norm_sq_dotProduct_eq, sum_negMulLog_mul_eq, averageEntanglementEntropy_nonneg, dotProduct_productVector_cons, star_productVector_cons_dotProduct, orthonormal_cons (B0077/ProductBasis/Main.lean)
+
+\begin{proof}
+(a) $\operatorname{Re}\ip yy=\sum_k\abs{y_k}^2$, and for $r=\operatorname{Re}\ip yy>0$ one has
+$\ip yy=r$ and $\nv y=y/\sqrt r$, from which the three identities follow. (b) Sum
+$\eta(ab)=b\,\eta(a)+a\,\eta(b)$ over $y$ and use $\sum_yq(z,y)=1$. (c) Every reduced state $\rs Ay$ is
+positive semidefinite of trace $1$ (\cref{lem:reduced}(a)), so its entropy is nonnegative
+(\cref{lem:entropy-basic}(b)). (d) The first identity is the factorisation
+$\ip{\tens u}{\tens{u'}}=\prod_i\ip{u_i}{u'_i}$ of \cref{lem:reduced}(e); for the second write
+$\Omega=\nset{D_0}\times\Omega'$ and sum over the value at site $0$ first, which produces
+$\postv\psi Bz$. (e) As $B$ is square, $\adj BB=1$, so its columns are orthonormal; by (d) the inner
+product of the vectors at $x$ and $y$ is $\ind{x_0=y_0}$ times that of $u(x_0,\operatorname{tail}x)$
+and $u(y_0,\operatorname{tail}y)$, hence $\ind{x=y}$ by orthonormality of $u(x_0,\cdot)$.
+\end{proof}
+
+\begin{proposition}\label{prop:product-basis}
+Let $d,m\in\N$ with $d\ge2$. For every $D\colon\nset m\to\N$ with $1\le D_i\le d$ for all $i$ and every
+vector $\psi$ on the sites $\nset m$ with $\ip\psi\psi=1$ there is an adaptive orthonormal product
+basis $u=(u(x))_{x\in\Omega}\in\Bad$ (\cref{def:product-vector}) with
+\[
+\sum_{x\in\Omega}\eta\bigl(\abs{\ip{\tens{u(x)}}\psi}^2\bigr)\le m\,\fent d{\frac{500\,\avE\psi}m}.
+\]
+\end{proposition}
+% Lean: exists_productBasis (B0077/ProductBasis/Main.lean), exists_adaptiveProductBasis (P0019/ProductBasis.lean)
+
+The left-hand side is in nats and $\avE\psi$ in bits.
+
+\begin{proof}
+Induction on $m$, for all $D$ and $\psi$ at once. For $m=0$, $\Omega$ has one element $\ast$, the
+empty family $u(\ast)$ has $\tens{u(\ast)}=1$, the conditions (i), (ii) of \cref{def:product-vector}
+are empty, and the only squared coefficient is $\abs{\psi(\ast)}^2=\ip\psi\psi=1$, with $\eta(1)=0$.
+
+For the step from $m$ to $m+1$ let $D\colon\nset{m+1}\to\N$ and $\psi$ be given. Since $D_0\ge1$,
+\cref{prop:one-site} gives $B$ with $B\adj B=1$ and $z_1$ with
+\[
+1-p_{z_1}\le500\Bigl(\avE\psi-\sum_zp_z\avE{\nv{\psi_z}}\Bigr),\qquad\psi_z=\postv\psi Bz,\ p_z=\prob\psi Bz.
+\]
+Let $e_0$ be the vector on $\Omega'$ that is $1$ at the configuration with all entries $0$ (it exists
+because $D_{i+1}\ge1$) and $0$ elsewhere; $\ip{e_0}{e_0}=1$. Put $\phi_z=e_0$ if $p_z=0$ and
+$\phi_z=\nv{\psi_z}$ otherwise. Then $\ip{\phi_z}{\phi_z}=1$ for every $z$ (\cref{lem:glue}(a)). The
+induction hypothesis, applied for every $z$ to the dimensions $i\mapsto D_{i+1}$, which lie in
+$[1,d]$, and to $\phi_z$, gives $(u(z,y))_{y\in\Omega'}$ in $\Bad$ on the sites $1,\dots,m$ with
+\[
+\sum_y\eta\bigl(q(z,y)\bigr)\le m\,\fent d{\frac{500\,\avE{\phi_z}}m},\qquad q(z,y)=\abs{\ip{\tens{u(z,y)}}{\phi_z}}^2.
+\]
+By \cref{lem:glue}(e), $u(x)=\bigl(B_{\cdot x_0},u(x_0,\operatorname{tail}x)\bigr)$ is an orthonormal
+product basis on $\nset{m+1}$, and it is adaptive: at site $0$, condition (i) of
+\cref{def:product-vector} holds because $u(x)_0=B_{\cdot x_0}$, and (ii) is the orthonormality of the
+columns of $B$; at site $k+1$ both conditions are those of $u(x_0,\cdot)$ at site $k$, because
+$\operatorname{tail}$ shifts the sites by one and $\operatorname{tail}(x[k+1\mapsto a])=(\operatorname{tail}x)[k\mapsto a]$.
+
+For the entropy we use four facts. (i) $\abs{\ip{\tens{(B_{\cdot z},u(z,y))}}\psi}^2=p_z\,q(z,y)$:
+the left side is $\abs{\ip{\tens{u(z,y)}}{\psi_z}}^2$ by \cref{lem:glue}(d), both sides vanish if
+$p_z=0$ since then $\psi_z=0$ (\cref{lem:glue}(a)), and otherwise \cref{lem:glue}(a) with $w=\conj{\tens{u(z,y)}}$ applies.
+(ii) $\sum_yq(z,y)=\ip{\phi_z}{\phi_z}=1$, by Parseval (\cref{lem:reduced}(d)). (iii) $p_z\ge0$ and $\sum_zp_z=1$
+(\cref{lem:two-vector}(a), \cref{lem:peel}(c)). (iv) $\avE{\phi_z}\ge0$ and $\avE\psi\ge0$
+(\cref{lem:glue}(c)), and $\sum_zp_z\avE{\phi_z}=\sum_zp_z\avE{\nv{\psi_z}}$, the terms with $p_z=0$
+vanishing on both sides. Writing $x=(x_0,\operatorname{tail}x)$ and using (i), (ii) and
+\cref{lem:glue}(b), then \cref{lem:fd}(e) with $\kappa=\nset{D_0}$, $\card\kappa\le d$, and the
+induction hypothesis,
+\begin{align*}
+\sum_x\eta\bigl(\abs{\ip{\tens{u(x)}}\psi}^2\bigr)
+&=\sum_z\eta(p_z)+\sum_zp_z\sum_y\eta\bigl(q(z,y)\bigr)\\
+&\le\fent d{1-p_{z_1}}+\sum_zp_z\,m\,\fent d{\frac{500\,\avE{\phi_z}}m}.
+\end{align*}
+The points $500\,\avE{\phi_z}/m$ are nonnegative by (iv) and the weights $p_z$ form a probability
+vector by (iii), so Jensen's inequality for the concave function $f_d$ (\cref{lem:fd}(c)) bounds the
+last sum by $m\,\fent d{X/m}$ with $X=500\sum_zp_z\avE{\phi_z}\ge0$, and \cref{lem:fd}(d) with
+$t=1-p_{z_1}\ge0$ bounds the whole right side by $(m+1)\,\fent d{(1-p_{z_1}+X)/(m+1)}$. By the choice of $B$
+and $z_1$ and by (iv), $1-p_{z_1}+X\le500\,\avE\psi$: the drop of the mean cut entropy pays for the
+outcome at site $0$, and the remaining $500\sum_zp_z\avE{\phi_z}$ is what the branches use.
+Monotonicity of $f_d$ on $[0,\infty)$ gives the bound $(m+1)\,\fent d{500\,\avE\psi/(m+1)}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:basis}]
+(a) and (b). \Cref{prop:product-basis} with $m=n$ gives $u\in\Bad\subseteq\Bopb$ whose measurement
+entropy in nats is at most $n\,\fent d{500\,\avE\psi/n}=n(\alpha\ln(d-1)+\hb\alpha)$
+(\cref{def:truncated-entropy}); dividing by $\ln2$ gives the bound in bits.
+
+(c) Transport along a bijection $\tau\colon\iota\to\nset N$, $N=\card\iota$: the vector
+$\varphi(w)=\psi(w\circ\tau)$ on the sites $\nset N$ is a unit vector with $\avE\varphi=\avE\psi$,
+since its reduced state on $A$ is that of $\psi$ on $\tau^{-1}(A)$ up to a renaming of rows and
+columns (\cref{lem:reduced}(c), \cref{lem:entropy-basic}(a)). If $v$ is the basis of (a) for $\varphi$,
+then $u(x)_i=v(x\circ\tau^{-1})_{\tau(i)}$ is an orthonormal product basis on the sites $\iota$ with
+$\ip{\tens{u(x)}}\psi=\ip{\tens{v(x\circ\tau^{-1})}}\varphi$, by reindexing the sums, so
+$H_u(\psi)=H_v(\varphi)$.
+
+(d) Here $\alpha=500\,\avE\psi/n\in(0,1)$. From $\ln y\le y-1$ at $y=(1-\alpha)^{-1}$ we get
+$-(1-\alpha)\ln(1-\alpha)\le\alpha$, hence $n\,\hb\alpha\le n\alpha(1-\ln\alpha)
+=500\,\avE\psi\ln\bigl(en/(500\,\avE\psi)\bigr)$; insert this into (a) and divide by $\ln2$.
+\end{proof}
+
+The adaptive basis of \cref{thm:basis}(b) also gives a product of unit vectors with large overlap with
+$\psi$, and a separable state close to $\psi\adj\psi$ in relative entropy. A matrix
+$\omega\in\C^{\Omega\times\Omega}$ is separable if $\omega=\sum_{k\in\kappa}p_k\tens{v_k}\adj{(\tens{v_k})}$
+for a finite set $\kappa$, real numbers $p_k\ge0$ with $\sum_kp_k=1$ and families
+$v_k=(v_{k,i})_{i\in\nset n}$ of vectors $v_{k,i}$ on $\nset{D_i}$ with $\ip{v_{k,i}}{v_{k,i}}=1$.
+
+\begin{corollary}\label{cor:separable}
+Let $n,d\in\N$ with $d\ge2$, let $D\colon\nset n\to\N$ satisfy $1\le D_i\le d$ for all $i$, let $\psi$ be
+a vector on the sites $\nset n$ with site dimensions $D$ and $\ip\psi\psi=1$, and put
+$\alpha=\min(1-1/d,\,500\,\avE\psi/n)$ and $b=n\bigl(\Hb\alpha+\alpha\lb(d-1)\bigr)$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a family $w=(w_i)_{i\in\nset n}$ of vectors $w_i$ on $\nset{D_i}$ with
+  $\ip{w_i}{w_i}=1$ for every $i$ and $\abs{\ip{\tens w}\psi}^2\ge2^{-b}$.
+\item There is an orthonormal product basis $u$ such that, with $p_x=\abs{\ip{\tens{u(x)}}\psi}^2$ and
+  $\omega=\sum_{x\in\Omega}p_x\tens{u(x)}\adj{(\tens{u(x)})}$, the matrix $\omega$ is Hermitian and
+  separable and
+  \[
+  \relent{\psi\adj\psi}\omega=\ln2\cdot H_u(\psi)\le\ln2\cdot b.
+  \]
+\end{enumerate}
+\end{corollary}
+% Lean: cor_geometric_measure, cor_relative_entropy_entanglement, IsSeparableState, isHermitian_vecMulVec_star, sum_vecMulVec_eq_one, vecMulVec_mul_vecMulVec_star, pow_sum_smul_vecMulVec, aeval_sum_smul_vecMulVec, cfc_sum_smul_vecMulVec, trace_vecMulVec_mul_vecMulVec (P0019/Corollaries.lean), cor_adaptive_basis (P0019/ProductBasis.lean), relativeEntropy_eq (B0077/Entropy/StrongSubadditivity.lean), vonNeumannEntropy_le_logb_rank (B0077/Spectral/Entropy.lean), sum_norm_sq_inner_eq (B0077/States/Reduced.lean)
+
+\begin{proof}
+Let $u\in\Bad$ be the basis of \cref{thm:basis}(b), so that $H_u(\psi)\le b$. Then $p_x\ge0$ and
+$\sum_xp_x=1$ (\cref{lem:reduced}(d)), and \cref{def:product-vector}(ii) with both values equal to $x_i$
+gives $\ip{u(x)_i}{u(x)_i}=1$ for all $x$ and $i$.
+
+(a) Let $y$ maximise $p$ over $\Omega$, which is nonempty as $D_i\ge1$; then $p_y>0$ and
+$-\ln p_y=\sum_xp_x(-\ln p_y)\le\sum_x\eta(p_x)\le\ln2\cdot b$, so $w=u(y)$ works.
+
+(b) Put $P_x=\tens{u(x)}\adj{(\tens{u(x)})}$; $\omega$ is Hermitian, and separable with the weights
+$p_x$ and the families $u(x)$. By orthonormality $P_xP_y=\ind{x=y}P_x$ and $\sum_xP_x=1$, so
+$\omega^k=\sum_xp_x^kP_x$, and for every $f\colon\R\to\R$ a polynomial that agrees with $f$ on the numbers $p_x$ and the
+eigenvalues of $\omega$ gives $f(\omega)=\sum_xf(p_x)P_x$ (\cref{lem:cfc}(b)). As $\psi\adj\psi$ is
+positive semidefinite of trace $1$ and rank at most $1$, its entropy is $0$
+(\cref{lem:entropy-basic}(a)--(c)); with $\relent\rho\sigma=-\sum_j\eta(\lambda_j(\rho))-\operatorname{Re}\tr(\rho\ln\sigma)$ (\cref{def:spectral}), $f=\ln$ and $\tr(\psi\adj\psi P_x)=p_x$,
+\[
+\relent{\psi\adj\psi}\omega=-\sum_x\ln(p_x)\,p_x=\sum_x\eta(p_x)=\ln2\cdot H_u(\psi)\le\ln2\cdot b.\qedhere
+\]
+\end{proof}

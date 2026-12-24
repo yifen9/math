@@ -1,0 +1,627 @@
+% A unitary with small operator entanglement entropy across every cut
+This section and the next prove \cref{thm:cost}. For $r,K,n\in\N$ with $Kr^2+K=n$, the bijection
+$\qe$, the parts $\ctrl x$, $\tgt x$ and the matrices $\DU$, $\DW$, $\DY$ are those of
+\cref{def:determinant-unitary} in \cref{sec:costentropy-unitary}. We write
+$\mathcal X_r=\nset2^{\nset r\times\nset r}$ for the set of functions $X\colon\nset r\times\nset r\to\nset2$;
+sums $\sum_c$ run over all $c\in\mathcal X_r^{\nset K}$, and sums $\sum_X$ over all $X\in\mathcal X_r$.
+For a finite set $\kappa$ and $A,B\in\C^{\kappa\times\kappa}$ we write
+\[
+\ip AB_{\mathrm F}=\sum_{y\in\kappa}\sum_{x\in\kappa}\conj{A(y,x)}\,B(y,x).
+\]
+For a matrix $Y$ with real entries, $Y^{\mathsf T}$ is its transpose, and for real
+vectors $s,t$ on the same finite set, $s^{\mathsf T}t=\sum_is_it_i$.
+
+\Cref{lem:construction} shows that $\DU$ is unitary. \Cref{lem:quadrature,lem:quadratic-form,lem:sign-det,lem:construction-moments}
+compute the second moment of the normalised determinant of a random sign matrix and bound its higher
+even moments through order eight, by comparison with Gaussian moments through a five-point quadrature
+rule; \cref{lem:norms} turns them into the Frobenius distance between $\DU$ and $\DY$ and the pairing
+of $\DW$ with $\DU$. \Cref{lem:construction-rank} bounds the operator Schmidt ranks of $\DY$ and $\DW$
+across every cut $\dsum AA$, and \cref{prop:cut-entropy} combines this with \cref{lem:choi} into part
+(i) of \cref{thm:cost}; \cref{sec:cost-overlap} uses $\DW$ as a witness for part (ii).
+
+\subsubsection{The unitary}\label{sec:costentropy-unitary}
+
+\begin{definition}\label{def:jordan-wigner}
+The \emph{Pauli matrices} are $\PX=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ and
+$\PZ=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ in $\C^{\nset2\times\nset2}$. For $K\in\N$ and
+$l,t\in\nset K$ let $\jwf lt=\PZ$ if $t<l$, $\jwf lt=\PX$ if $t=l$ and $\jwf lt=1$ if $t>l$. The
+\emph{Jordan--Wigner operator} $\jw l\in\C^{\nset2^K\times\nset2^K}$ is the product operator
+$\jw l=\jwf l0\otimes\jwf l1\otimes\dots\otimes\jwf l{K-1}$.
+\end{definition}
+% Lean: pauliX, pauliZ, jordanWignerFactor, jordanWignerOperator (B0077/Determinant/Unitary.lean)
+
+\begin{definition}\label{def:block-operator}
+Let $r,K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For $j\in\N$ and $X\colon\nset j\times\nset r\to\nset2$, the \emph{sign matrix}
+  $\sgm X\in\R^{\nset j\times\nset r}$ has entries $\sgm X_{ik}=\rv{X(i,k)}$, with the signs
+  $\rv b$ of \cref{def:expectation}.
+\item For $X\colon\nset r\times\nset r\to\nset2$, the \emph{determinant amplitude} is
+  $\amp X=\det\sgm X/\sqrt{r!}$.
+\item For a family $c=(c_l)_{l\in\nset K}$ of functions $c_l\colon\nset r\times\nset r\to\nset2$,
+  \[
+  \msq c=\frac1K\sum_{l\in\nset K}\amp{c_l}^2,\qquad
+  \blkop c=\sum_{l\in\nset K}\frac{\amp{c_l}}{\sqrt K}\,\jw l\in\C^{\nset2^K\times\nset2^K},
+  \]
+  and $\blkU c=1$ if $\msq c=0$, $\blkU c=\msq c^{-1/2}\blkop c$ otherwise.
+\end{enumerate}
+\end{definition}
+% Lean: signMatrix (B0077/Determinant/SignMatrix.lean), rademacherValue (B0077/Determinant/Moments.lean), detAmplitude, meanSquare, blockOperator, blockUnitary (B0077/Determinant/Unitary.lean)
+
+\begin{definition}\label{def:determinant-unitary}
+Let $r,K,n\in\N$ with $Kr^2+K=n$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\qe\colon(\nset K\times\nset r\times\nset r)\sqcup\nset K\to\nset n$ be a bijection, fixed
+  once and for all for every such $r,K,n$. The qubits $\qe(l,i,j)$ are the \emph{control qubits}
+  and the qubits $\qe(t)$, $t\in\nset K$, the \emph{target qubits}. For $x\in\nset2^n$ the control
+  part $\ctrl x=(c_l)_{l\in\nset K}$, $c_l(i,j)=x(\qe(l,i,j))$, and the target part
+  $\tgt x\in\nset2^K$, $(\tgt x)_t=x(\qe(t))$, determine $x$, and $x\mapsto(\tgt x,\ctrl x)$ is a
+  bijection from $\nset2^n$ onto $\nset2^K\times(\nset2^{\nset r\times\nset r})^K$.
+\item The matrices $\DU,\DW,\DY\in\C^{\nset2^n\times\nset2^n}$ are, for $y,x\in\nset2^n$,
+  \begin{align*}
+  \DU(y,x)&=\ind{\ctrl y=\ctrl x}\;\blkU{\ctrl y}(\tgt y,\tgt x),\\
+  \DW(y,x)&=\ind{\ctrl y=\ctrl x}\;\blkop{\ctrl y}(\tgt y,\tgt x),\\
+  \DY(y,x)&=\ind{\ctrl y=\ctrl x}\;\frac{3-\msq{\ctrl y}}{2}\,\blkop{\ctrl y}(\tgt y,\tgt x).
+  \end{align*}
+  They are the block-diagonal matrices with the blocks $\blkU c$, $\blkop c$ and
+  $((3-\msq c)/2)\blkop c$, indexed by $c\in(\nset2^{\nset r\times\nset r})^K$, transported to
+  $\nset2^n$ by the bijection of (a).
+\end{enumerate}
+In \cref{thm:cost}, $K=r^{10}$ and $n=r^{10}(r^2+1)$.
+\end{definition}
+% Lean: qubitEquiv, controlPart, targetPart, configurationEquiv, determinantUnitary, determinantOperator, determinantApproximant (B0077/Determinant/Unitary.lean), Matrix.blockDiagonal (Mathlib/Data/Matrix/Block.lean)
+
+\begin{lemma}\label{lem:construction}
+Let $K\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $\PX\PX=1$, $\PZ\PZ=1$, $\PX\PZ=-\PZ\PX$, and $\PX$ and $\PZ$ are Hermitian.
+\item Let $q\in\N$ and $V_t\in\C^{\nset q\times\nset q}$ for $t\in\nset K$. If every $V_t$ is
+  Hermitian, then $\tens V$ is Hermitian. If $q=2$, $V'_t\in\C^{\nset2\times\nset2}$ for
+  $t\in\nset K$, and $t_0\in\nset K$ satisfies $V_{t_0}=-V'_{t_0}$ and $V_t=V'_t$ for all $t\ne t_0$,
+  then $\tens V=-\tens{V'}$.
+\item For $l,m\in\nset K$: $\jw l$ is Hermitian, $\jw l\jw l=1$, $\jw l\jw m=-\jw m\jw l$ if $l<m$,
+  and $\jw l\jw m+\jw m\jw l=2\ind{l=m}\cdot1$.
+\item Let $\mu$ be a finite set and $C_l\in\C^{\mu\times\mu}$ for $l\in\nset K$ with
+  $C_lC_m+C_mC_l=2\ind{l=m}\cdot1$ for all $l,m\in\nset K$. Then for every $a\in\C^{\nset K}$,
+  \[
+  \Bigl(\sum_{l\in\nset K}a_lC_l\Bigr)\Bigl(\sum_{l\in\nset K}a_lC_l\Bigr)
+  =\Bigl(\sum_{l\in\nset K}a_l^2\Bigr)\cdot1.
+  \]
+\item Let $r\in\N$ and $c\in\mathcal X_r^{\nset K}$. Then $\msq c\ge0$, $\blkop c$ is Hermitian,
+  $\blkop c\blkop c=\msq c\cdot1$ and $\adj{\blkU c}\blkU c=1$.
+\item If $r,n\in\N$ and $Kr^2+K=n$, then $\DU\in\Ug{\nset2^n}$.
+\end{enumerate}
+\end{lemma}
+% Lean: pauliX_mul_self, pauliZ_mul_self, pauliX_mul_pauliZ, isHermitian_pauliX, isHermitian_pauliZ, isHermitian_productOperator, productOperator_eq_neg, isHermitian_jordanWignerOperator, jordanWignerOperator_mul_self, jordanWignerOperator_anticomm_of_lt, jordanWignerOperator_anticomm, sum_smul_mul_sum_smul, meanSquare_nonneg, isHermitian_blockOperator, blockOperator_mul_self, conjTranspose_blockUnitary_mul, configurationEquiv_apply, determinantUnitary_mem_unitaryGroup (B0077/Determinant/Unitary.lean)
+
+\begin{proof}
+(a) is checked on the entries. (b) The entries of $\tens V$ are products of entries of the $V_t$
+(\cref{def:product-operator}), so conjugate transposition acts factorwise, and changing the sign of
+one factor changes the sign of every entry.
+
+(c) $\jw l$ is Hermitian by (a) and (b). By \cref{lem:product-operator}(a) products of the $\jw l$ are
+product operators of the factorwise products. These factors square to $1$ by (a); for $l<m$ they
+commute at every $t\ne l$ (both are $\PZ$ for $t<l$, and $\jwf lt=1$ for $t>l$) and anticommute at
+$t=l$, where they are $\PX$ and $\PZ$, so the second claim of (b) with $t_0=l$ gives
+$\jw l\jw m=-\jw m\jw l$; the last identity follows by the cases $l<m$, $l=m$, $l>m$.
+
+(d) Expand $T=\sum_la_lC_l$ and symmetrise in the two summation indices:
+$2\,TT=\sum_{l,m}a_la_m(C_lC_m+C_mC_l)=2\sum_la_l^2\cdot1$.
+
+(e) $\msq c\ge0$ as a mean of squares. $\blkop c$ is a real combination of the Hermitian $\jw l$, and (d) with $a_l=\amp{c_l}/\sqrt K$,
+whose hypothesis holds by (c), gives $\blkop c\blkop c=\msq c\cdot1$. Hence
+$\adj{\blkU c}\blkU c=\msq c^{-1}\blkop c\blkop c=1$ if $\msq c\ne0$, and $\blkU c=1$ otherwise.
+
+(f) $\DU$ is the block-diagonal matrix with the blocks $\blkU c$, transported by the bijection of
+\cref{def:determinant-unitary}(a); by (e), $\adj\DU\DU=1$, and for a square matrix this implies
+$\DU\adj\DU=1$.
+\end{proof}
+
+\subsubsection{Gaussian comparison and moments of sign determinants}\label{sec:costentropy-moments}
+
+The moment computations use finite expectations.
+
+\begin{definition}\label{def:expectation}
+Let $T$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item For a weight $w\colon T\to\R$, $m\in\N$ and $F\colon T^{\nset m}\to\R$, the \emph{expectation}
+  is
+  \[
+  \Ex wF=\sum_{\gamma\in T^{\nset m}}\Bigl(\prod_{a\in\nset m}w(\gamma_a)\Bigr)F(\gamma).
+  \]
+\item For $j\in\N$ and $s\in\R$, the \emph{Gaussian moment} is $\gm js=(j\tm1)!!\,s^{j/2}$ if $j$ is
+  even and $\gm js=0$ if $j$ is odd; here $j/2$ is the quotient in $\N$ and $k!!$ is the double
+  factorial, $0!!=1!!=1$ and $(k+2)!!=(k+2)\,k!!$.
+\item The \emph{sign} of $b\in\nset2$ is $\rv b$, with $\rv0=1$ and $\rv1=-1$, and the
+  \emph{Rademacher weight} is $\rw b=1/2$ for $b\in\nset2$.
+\end{enumerate}
+\end{definition}
+% Lean: expectation, gaussianMoment, rademacherWeight, rademacherValue (B0077/Determinant/Moments.lean)
+
+In an expression
+$\Ex w{F(\gamma)}$ the variable $\gamma$ runs over $T^{\nset m}$, with $T$ and $m$ given by the
+context. For $\xi\in T$ and $\gamma\in T^{\nset m}$, $(\xi,\gamma)\in T^{\nset{m+1}}$ is the
+tuple with entry $\xi$ at $0$ and entry $\gamma_a$ at $a+1$, and $(\gamma,\xi)\in T^{\nset{m+1}}$
+the tuple with entry $\gamma_a$ at $a<m$ and entry $\xi$ at $m$.
+
+\begin{definition}\label{def:costentropy-gauss-hermite}
+The \emph{Gauss--Hermite nodes} and \emph{weights} are the vectors $\nu,\omega\in\R^{\nset5}$,
+\begin{align*}
+\nu&=\Bigl(0,\ \sqrt{5-\sqrt{10}},\ -\sqrt{5-\sqrt{10}},\ \sqrt{5+\sqrt{10}},\ -\sqrt{5+\sqrt{10}}\Bigr),\\
+\omega&=\Bigl(\tfrac8{15},\ \tfrac{7+2\sqrt{10}}{60},\ \tfrac{7+2\sqrt{10}}{60},\ \tfrac{7-2\sqrt{10}}{60},\ \tfrac{7-2\sqrt{10}}{60}\Bigr).
+\end{align*}
+\end{definition}
+% Lean: gaussHermiteNode, gaussHermiteWeight (B0077/Determinant/Quadrature.lean)
+
+\begin{lemma}\label{lem:quadrature}
+Let $T$ be a finite set, $w,g\colon T\to\R$ and $m\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $\omega_i\ge0$ for every $i\in\nset5$; $\sum_{i\in\nset5}\omega_i\nu_i^k=0$ for every odd $k\in\N$;
+  $\sum_{i\in\nset5}\omega_i\nu_i^{2j}=(2j\tm1)!!$ for every $j\le4$; and
+  $\sum_{i\in\nset5}\omega_i\nu_i^k=\gm k1$ for every $k\le8$.
+\item For $F\colon T^{\nset0}\to\R$ and the unique $\gamma\in T^{\nset0}$, $\Ex wF=F(\gamma)$. For
+  $F\colon T^{\nset{m+1}}\to\R$,
+  \[
+  \Ex w{F(\gamma)}=\sum_{\xi\in T}w(\xi)\,\Ex w{F(\xi,\gamma)}
+  =\Ex w{\textstyle\sum_{\xi\in T}w(\xi)\,F(\gamma,\xi)},
+  \]
+  where on the right $\gamma$ runs over $T^{\nset m}$. For $F,G\colon T^{\nset m}\to\R$, $c\in\R$,
+  a finite set $s$ and $f_i\colon T^{\nset m}\to\R$ ($i\in s$):
+  $\Ex w{F+G}=\Ex wF+\Ex wG$, $\Ex w{cF}=c\,\Ex wF$,
+  $\Ex w{\sum_{i\in s}f_i}=\sum_{i\in s}\Ex w{f_i}$. If $w\ge0$, then $F\le G$ pointwise implies
+  $\Ex wF\le\Ex wG$, and $F\ge0$ pointwise implies $\Ex wF\ge0$. If $\sum_{\xi\in T}w(\xi)=1$,
+  then $\Ex w{c}=c$ for every constant $c\in\R$. For a finite set $T'$, $w'\colon T'\to\R$, $m'\in\N$
+  and $F\colon T^{\nset m}\times T'^{\nset{m'}}\to\R$,
+  \[
+  \Ex w{\Ex{w'}{F(\gamma,\delta)}}=\Ex{w'}{\Ex w{F(\gamma,\delta)}},
+  \]
+  where $\gamma$ runs over $T^{\nset m}$ and $\delta$ over $T'^{\nset{m'}}$. For $c\in\R^{\nset{m+1}}$ and
+  $j\in\N$,
+  \[
+  \Ex w{\Bigl(\sum_{a\in\nset{m+1}}c_ag(\gamma_a)\Bigr)^j}
+  =\sum_{i=0}^{j}\binom ji\,c_0^{\,i}\Bigl(\sum_{\xi\in T}w(\xi)g(\xi)^i\Bigr)
+  \Ex w{\Bigl(\sum_{a\in\nset m}c_{a+1}g(\gamma_a)\Bigr)^{j-i}}.
+  \]
+\item For $j\in\N$ and $s\ge0$, $\gm js\ge0$. For $k\in\N$ and $s\in\R$, $\gm{2k}s=(2k\tm1)!!\,s^k$.
+  For $j\le8$ and $a,s\in\R$,
+  $\sum_{i=0}^{j}\binom ji\,a^i\,\gm i1\,\gm{j-i}s=\gm j{a^2+s}$.
+\item Let $N\le8$ and suppose $\sum_{\xi\in T}w(\xi)g(\xi)^i=\gm i1$ for every $i\le N$. Then
+  for every $m\in\N$, $c\in\R^{\nset m}$ and $j\le N$,
+  \[
+  \Ex w{\Bigl(\sum_{a\in\nset m}c_ag(\gamma_a)\Bigr)^j}=\gm j{\textstyle\sum_{a\in\nset m}c_a^2}.
+  \]
+\item Suppose $w\ge0$, $\sum_{\xi\in T}w(\xi)=1$, and for every $i\le8$:
+  $0\le\sum_{\xi}w(\xi)g(\xi)^i\le\gm i1$, and $\sum_\xi w(\xi)g(\xi)^i=0$ if $i$ is
+  odd. Then for every $m\in\N$, $c\in\R^{\nset m}$ and $j\le8$: if $j$ is odd, then
+  $\Ex w{(\sum_ac_ag(\gamma_a))^j}=0$; and
+  $\Ex w{(\sum_ac_ag(\gamma_a))^j}\le\gm j{\sum_ac_a^2}$.
+\item Suppose $\sum_{\xi\in T}w(\xi)g(\xi)^i=\gm i1$ for every $i\le8$. Then for every
+  $m\in\N$, every $c\in\R^{\nset m}$ with $c_a\in\{0,1\}$ for all $a$, and every $k\le4$,
+  \[
+  \Ex w{\Bigl(\sum_{a\in\nset m}c_ag(\gamma_a)^2\Bigr)^k}=\prod_{t\in\nset k}\Bigl(\sum_{a\in\nset m}c_a+2t\Bigr).
+  \]
+\item For every $i\in\N$, $\sum_{b\in\nset2}\rw b\,\rv b^i$ is $1$ if $i$ is even and $0$ if $i$ is
+  odd. For every $m\in\N$ and $c\in\R^{\nset m}$, with $T=\nset2$,
+  \[
+  \Ex{\pm}{\Bigl(\sum_{a\in\nset m}c_a\rv{\gamma_a}\Bigr)^j}\le\gm j{\textstyle\sum_ac_a^2}\quad(j\le8),
+  \qquad
+  \Ex{\pm}{\Bigl(\sum_{a\in\nset m}c_a\rv{\gamma_a}\Bigr)^2}=\sum_{a\in\nset m}c_a^2,
+  \]
+  where $\mathbb E_\pm$ is the expectation with the weight $w_\pm$.
+\end{enumerate}
+\end{lemma}
+% Lean: sqrt_ten_lt, gaussHermiteWeight_nonneg, sum_gaussHermiteWeight_mul_pow_of_odd, sum_gaussHermiteWeight_mul_pow_two_mul (B0077/Determinant/Quadrature.lean), sum_gaussHermiteWeight_mul_pow, expectation_zero, expectation_succ, expectation_snoc, expectation_add, expectation_const_mul, expectation_sum, expectation_mono, expectation_nonneg, expectation_const, expectation_comm, expectation_linear_pow_succ, gaussianMoment_nonneg, gaussianMoment_two_mul, sum_gaussianMoment, expectation_linear_pow_eq, expectation_linear_pow_le, expectation_sum_sq_pow, sum_rademacherWeight_mul_pow, expectation_rademacher_linear_pow_le, expectation_rademacher_linear_sq (B0077/Determinant/Moments.lean)
+
+\begin{proof}
+(a) Put $s=\sqrt{10}<7/2$, so the weights are nonnegative. Odd moments cancel in the pairs
+$\pm\nu_i$ of equal weight. The weights sum to $1$, and for $1\le j\le4$ the moment
+$\bigl((7+2s)(5-s)^j+(7-2s)(5+s)^j\bigr)/30$ is, by $s^2=10$, equal to $1$, $3$, $15$, $105$. The
+last claim combines the previous ones.
+
+(b) The expectation is a finite sum with the coefficients $\prod_aw(\gamma_a)$, so linearity,
+monotonicity (the coefficients are nonnegative if $w\ge0$), the case $m=0$ and the exchange of
+expectations are properties of finite sums. Splitting off the first or the last coordinate factors the
+coefficient as $w(\xi)\prod_{a\in\nset m}w(\gamma_a)$, which gives the recursions, and with
+$\sum_\xi w(\xi)=1$ they give $\Ex wc=c$ by induction on $m$; the last identity is the first recursion applied to the binomial expansion in
+powers of $c_0g(\xi)$.
+
+(c) Nonnegativity and the formula for $\gm{2k}s$ follow from the definition. If $j$ is odd, every
+term of the sum has $i$ or $j-i$ odd and vanishes, and so does $\gm js$. If $j=2k$, only the terms with
+$i=2p$ remain, and $\binom{2k}{2p}(2p\tm1)!!\,(2k-2p\tm1)!!=(2k\tm1)!!\binom kp$ because
+$(2t)!=2^t\,t!\,(2t\tm1)!!$ for every $t\in\N$; the binomial theorem then gives
+$(2k\tm1)!!(a^2+s)^k=\gm{2k}{a^2+s}$.
+
+(d) This is the comparison of the moments of $\sum_ac_ag(\gamma_a)$ with those of a centred Gaussian
+variable of variance $\sum_ac_a^2$. The hypothesis for $i=0$ gives $\sum_\xi w(\xi)=1$. We argue by
+induction on $m$, for all $j\le N$ at once. For $m=0$ both sides equal $0^j=\gm j0$ by (b). For the
+step write $c'=(c_{a+1})_{a\in\nset m}$ and $s=\sum_ac_a'^2$. The last identity of (b), the
+hypothesis on the moments of $g$ and the induction hypothesis for $c'$ turn the left-hand side into
+$\sum_{i=0}^j\binom ji c_0^{\,i}\gm i1\gm{j-i}s$, which is $\gm j{c_0^2+s}$ by (c).
+
+(e) Induction on $m$ as in (d), for all $j\le8$ at once; for $m=0$ the left-hand side is $0^j$, so
+both sides are $1$ for $j=0$, and for $j>0$ it is $0\le\gm j0$ by (c). In the expansion of the step, every term with $i$ or
+$j-i$ odd vanishes, by the hypothesis on odd moments of $g$ or by the induction hypothesis (for odd $j$
+these are all terms), and every other term is a product of nonnegative factors bounded by the corresponding factors of
+$\binom ji c_0^{\,i}\gm i1\gm{j-i}s$; summing gives $\gm j{c_0^2+s}$ by (c).
+
+(f) Induction on $m$ as in (d), for all $k\le4$, applying the last identity of (b) to $g^2$, whose
+moments are $(2i\tm1)!!$ for $i\le4$. With $P_l(s)=\prod_{t\in\nset l}(s+2t)$ and
+$s=\sum_{a\in\nset m}c_{a+1}$, the step gives $\sum_{i=0}^k\binom ki\,c_0^{\,i}\,(2i\tm1)!!\,P_{k-i}(s)$.
+This is $P_k(s)$ if $c_0=0$, and $P_k(s+1)$ if $c_0=1$ by a polynomial identity checked by expansion
+for each $k\le4$ (for $k=4$ both sides equal $s^4+16s^3+86s^2+176s+105$).
+
+(g) $\sum_b\rw b\rv b^i=(1+(-1)^i)/2$. The weight $w_\pm\ge0$ has sum $1$, its moments are $1$ or $0$,
+hence nonnegative, vanish for odd $i$, and are at most $\gm i1$, which is $(i\tm1)!!\ge1$ for even
+$i$; so (e) gives the first claim. For $i\le2$ the moments are $1,0,1=\gm01,\gm11,\gm21$, so (d) with
+$N=2$ gives the second, since $\gm2s=s$.
+\end{proof}
+
+
+\begin{lemma}\label{lem:quadratic-form}
+Let $r\in\N$ and $P\in\R^{\nset r\times\nset r}$. For $x\in\nset2^{\nset r}$ let
+$\varepsilon(x)\in\R^{\nset r}$ be the vector with entries $\rv{x_i}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $P^{\mathsf T}=P$, there are $U\in\R^{\nset r\times\nset r}$ and $\mu\in\R^{\nset r}$ with $U^{\mathsf T}U=1$,
+  $UU^{\mathsf T}=1$ and $P=U\diag(\mu)U^{\mathsf T}$.
+\item Let $U\in\R^{\nset r\times\nset r}$ and $\mu\in\R^{\nset r}$ with $P=U\diag(\mu)U^{\mathsf T}$. Then
+  $s^{\mathsf T}Ps=\sum_a\mu_a\bigl((U^{\mathsf T}s)_a\bigr)^2$ for every $s\in\R^{\nset r}$. If moreover
+  $U^{\mathsf T}U=1$, then $\tr P=\sum_a\mu_a$, $(Uz)^{\mathsf T}(Uz)=z^{\mathsf T}z$ for every
+  $z\in\R^{\nset r}$, and, if $PP=P$, $\mu_a\in\{0,1\}$ for every $a\in\nset r$.
+\item If $P^{\mathsf T}=P$, then $\Ex{\pm}{\varepsilon(x)^{\mathsf T}P\,\varepsilon(x)}=\tr P$, where $x$ runs over
+  $\nset2^{\nset r}$.
+\item If $P^{\mathsf T}=P$, $PP=P$ and $k\le4$, then
+  $\Ex{\pm}{(\varepsilon(x)^{\mathsf T}P\,\varepsilon(x))^k}\le\prod_{t\in\nset k}(\tr P+2t)$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_orthogonal_diagonalization, eigenvalue_eq_zero_or_one, trace_eq_sum_eigenvalues, dotProduct_mulVec_eq_sum, dotProduct_mulVec_self, expectation_quadraticForm, expectation_quadraticForm_pow_le (B0077/Determinant/QuadraticForm.lean)
+
+\begin{proof}
+(a) is the spectral theorem for real symmetric matrices. (b) follows from
+$s^{\mathsf T}Ps=(U^{\mathsf T}s)^{\mathsf T}\diag(\mu)(U^{\mathsf T}s)$, the cyclicity of the trace, and,
+for the last claim, conjugation of $PP=P$ by $U$, which gives $\diag(\mu)^2=\diag(\mu)$.
+
+(c) Take $U,\mu$ from (a). By (b) and linearity,
+$\Ex\pm{\varepsilon^{\mathsf T}P\varepsilon}=\sum_a\mu_a\Ex\pm{(\sum_iU_{ia}\rv{x_i})^2}
+=\sum_a\mu_a\sum_iU_{ia}^2$ by \cref{lem:quadrature}(g). The diagonal of $U^{\mathsf T}U=1$ gives
+$\sum_iU_{ia}^2=1$, and $\sum_a\mu_a=\tr P$ by (b).
+
+(d) The argument is the classical Gaussian decoupling of a quadratic form, with the five-point rule
+of \cref{def:costentropy-gauss-hermite} in place of a standard Gaussian vector; the rule is exact here
+because only moments of order at most eight occur.
+Take $U,\mu$ from (a); by (b), $\mu_a\in\{0,1\}$, so $\mu_a^2=\mu_a$. Let $T=\nset5$ with the
+weight $\omega$ of \cref{def:costentropy-gauss-hermite}; by \cref{lem:quadrature}(a) its moments are
+$\gm i1$ for $i\le8$. For $\gamma\in\nset5^{\nset r}$ let $h(\gamma)=U(\mu_a\nu_{\gamma_a})_{a\in\nset r}$.
+Write $\varepsilon=\varepsilon(x)$.
+
+Step 1. For every $x$,
+$(2k\tm1)!!\,(\varepsilon^{\mathsf T}P\varepsilon)^k=\Ex\omega{(\sum_ih(\gamma)_i\rv{x_i})^{2k}}$.
+Indeed $\sum_ih(\gamma)_i\rv{x_i}=\varepsilon^{\mathsf T}h(\gamma)=\sum_a\mu_a(U^{\mathsf T}\varepsilon)_a\nu_{\gamma_a}$,
+and \cref{lem:quadrature}(d) with $N=8$, $j=2k\le8$ and coefficients $\mu_a(U^{\mathsf T}\varepsilon)_a$
+gives $\gm{2k}{\sum_a\mu_a^2(U^{\mathsf T}\varepsilon)_a^2}=(2k\tm1)!!(\varepsilon^{\mathsf T}P\varepsilon)^k$
+by (c) of that lemma, $\mu_a^2=\mu_a$ and (b).
+
+Step 2. For every $\gamma$,
+$\Ex\pm{(\sum_ih(\gamma)_i\rv{x_i})^{2k}}\le(2k\tm1)!!\,(\sum_a\mu_a\nu_{\gamma_a}^2)^k$. Indeed
+\cref{lem:quadrature}(g) bounds the left-hand side by $\gm{2k}{h(\gamma)^{\mathsf T}h(\gamma)}$, and
+$h(\gamma)^{\mathsf T}h(\gamma)=\sum_a\mu_a^2\nu_{\gamma_a}^2=\sum_a\mu_a\nu_{\gamma_a}^2$ by (b).
+
+Step 3. By \cref{lem:quadrature}(f) with $c=\mu$,
+$\Ex\omega{(\sum_a\mu_a\nu_{\gamma_a}^2)^k}=\prod_{t\in\nset k}(\sum_a\mu_a+2t)=\prod_{t\in\nset k}(\tr P+2t)$.
+
+Combining, by linearity, the exchange of expectations, monotonicity ($\omega\ge0$) and linearity
+(\cref{lem:quadrature}(b)),
+\begin{align*}
+(2k\tm1)!!\,\Ex\pm{(\varepsilon^{\mathsf T}P\varepsilon)^k}
+&=\Ex\pm{\Ex\omega{(\textstyle\sum_ih(\gamma)_i\rv{x_i})^{2k}}}
+=\Ex\omega{\Ex\pm{(\textstyle\sum_ih(\gamma)_i\rv{x_i})^{2k}}}\\
+&\le(2k\tm1)!!\,\Ex\omega{(\textstyle\sum_a\mu_a\nu_{\gamma_a}^2)^k}
+=(2k\tm1)!!\prod_{t\in\nset k}(\tr P+2t),
+\end{align*}
+and we divide by $(2k\tm1)!!>0$.
+\end{proof}
+
+\begin{definition}\label{def:costentropy-gram}
+Let $r,j\in\N$. For $X\colon\nset j\times\nset r\to\nset2$ the \emph{Gram determinant} is
+$G(X)=\det\bigl(\sgm X\sgm X^{\mathsf T}\bigr)$. For $x\in\nset2^{\nset r}$ the \emph{row weight} is
+$\varrho(x)=\prod_{a\in\nset r}\rw{x_a}$. For $X\colon\nset j\times\nset r\to\nset2$ and
+$x\in\nset2^{\nset r}$, $X{\frown}x\colon\nset{j+1}\times\nset r\to\nset2$ has the rows of $X$ followed
+by the row $x$.
+\end{definition}
+% Lean: gramDeterminant, rowWeight (B0077/Determinant/SignMatrix.lean)
+
+In the next lemma, expectations $\mathbb E_\varrho$ are over $X\in T^{\nset j}$ with
+$T=\nset2^{\nset r}$, a tuple of $j$ rows being identified with a function
+$\nset j\times\nset r\to\nset2$. For $Y\in\R^{\nset j\times\nset r}$ let $Q_Y$ be the matrix $P_Y$ of
+\cref{lem:gram}, and let $\varepsilon(x)$ be as in \cref{lem:quadratic-form}.
+
+\begin{lemma}\label{lem:sign-det}
+Let $r,j\in\N$, $X\colon\nset j\times\nset r\to\nset2$ and $x\in\nset2^{\nset r}$.
+\begin{enumerate}[label=(\alph*)]
+\item $G(X)\ge0$, and $G(X{\frown}x)=G(X)\cdot\varepsilon(x)^{\mathsf T}Q_{\sgm X}\varepsilon(x)$.
+\item $\sum_{x}\varrho(x)\,G(X{\frown}x)=G(X)\,(r-j)$, and for $1\le k\le4$,
+  $\sum_x\varrho(x)\,G(X{\frown}x)^k\le G(X)^k\prod_{t\in\nset k}(r-j+2t)$; the sums are over
+  $x\in\nset2^{\nset r}$ and $r-j$ is a real number.
+\item If $j\le r$, then $\Ex\varrho{G(X)}=\prod_{i\in\nset j}(r-i)$, and for $1\le k\le4$,
+  $\Ex\varrho{G(X)^k}\le\prod_{i\in\nset j}\prod_{t\in\nset k}(r-i+2t)$.
+\item For $m\in\N$: $\bigl(\prod_{i\in\nset r}(i+1+m)\bigr)\,m!=(r+m)!$,
+  $(r+m)!\le r!\,(r+1)^m\,m!$ and $\prod_{i\in\nset r}(i+1+m)\le r!\,(r+1)^m$; and for every
+  $f\colon\R\to\R$, $\prod_{i\in\nset r}f(r-i)=\prod_{i\in\nset r}f(i+1)$.
+\item $\sum_{X\in\mathcal X_r}\det\sgm X^2=2^{r^2}\,r!$, and for $1\le k\le4$,
+  $\sum_{X\in\mathcal X_r}\det\sgm X^{2k}\le2^{r^2}\,(r!)^k\,(r+1)^{k(k-1)}$.
+\end{enumerate}
+\end{lemma}
+% Lean: gramDeterminant_nonneg, signMatrix_snoc_castSucc, signMatrix_snoc_last, gramDeterminant_snoc, sum_rowWeight_mul_gramDeterminant_snoc_pow_le, sum_rowWeight_mul_gramDeterminant_snoc, expectation_gramDeterminant_pow_le, expectation_gramDeterminant, prod_range_sub_eq, prod_range_add_mul_factorial, factorial_add_le, prod_range_add_le, expectation_rowWeight_eq, gramDeterminant_eq_det_sq, sum_det_signMatrix_sq, sum_det_signMatrix_pow_le (B0077/Determinant/SignMatrix.lean)
+
+\begin{proof}
+(a) $\sgm X\sgm X^{\mathsf T}$ is positive semidefinite, so its determinant is nonnegative. The first
+$j$ rows of $\sgm{X{\frown}x}$ form $\sgm X$ and its last row is $\varepsilon(x)$. If $G(X)=0$, then
+$G(X{\frown}x)=0$ by \cref{lem:gram}, and both sides vanish. Otherwise \cref{lem:gram} gives
+$G(X{\frown}x)=G(X)\,\varepsilon(x)^{\mathsf T}Q_{\sgm X}\varepsilon(x)$.
+
+(b) If $G(X)=0$ every term vanishes by (a). Otherwise $Q=Q_{\sgm X}$ is symmetric, satisfies $QQ=Q$
+and has trace $r-j$ (\cref{lem:gram}). Since $\varrho(x)=\prod_a\rw{x_a}$, a sum
+$\sum_x\varrho(x)F(x)$ is the expectation $\Ex\pm{F(x)}$ over $x\in\nset2^{\nset r}$. By (a),
+$\sum_x\varrho(x)G(X{\frown}x)^k=G(X)^k\,\Ex\pm{(\varepsilon(x)^{\mathsf T}Q\varepsilon(x))^k}$, and
+\cref{lem:quadratic-form}(c) for $k=1$ and \cref{lem:quadratic-form}(d) with $G(X)^k\ge0$ for
+$1\le k\le4$ give the claims.
+
+(c) Induction on $j$. For $j=0$ the Gram matrix is the empty matrix, $G=1$, and both sides are $1$
+(\cref{lem:quadrature}(b)). For $j+1\le r$ split off the last row (\cref{lem:quadrature}(b)):
+$\Ex\varrho{G(X')^k}=\Ex\varrho{\sum_x\varrho(x)G(X{\frown}x)^k}$, where $X'$ runs over $j+1$ rows and $X$
+over $j$ rows. By (b) and monotonicity this is at most
+$\prod_{t\in\nset k}(r-j+2t)\cdot\Ex\varrho{G(X)^k}$, and the factor $\prod_t(r-j+2t)$ is nonnegative
+because $j+1\le r$. The induction hypothesis completes the step; for $k=1$ the same computation is an
+equality.
+
+(d) The first identity holds by induction on $r$, since $(r+1+m)\,(r+m)!=(r+1+m)!$. The inequality
+holds by induction on $m$: $(r+m+1)!=(r+m+1)(r+m)!$ and $r+m+1\le(r+1)(m+1)$. The third claim follows
+from the first two after cancelling $m!>0$. The last identity is the substitution $i\mapsto r-1-i$.
+
+(e) For $j=r$ the weight of $X$ is $\prod_{i}\varrho(X_i)=(1/2)^{r^2}$, so
+$\Ex\varrho F=(1/2)^{r^2}\sum_XF(X)$, and $G(X)=\det\sgm X\det\sgm X^{\mathsf T}=\det\sgm X^2$. By (c) and
+(d), $\Ex\varrho G=\prod_{i\in\nset r}(r-i)=\prod_{i\in\nset r}(i+1)=r!$; multiplying by $2^{r^2}$ gives
+the identity. For $1\le k\le4$, (c) and (d) give
+\[
+\Ex\varrho{G^k}\le\prod_{t\in\nset k}\prod_{i\in\nset r}(i+1+2t)
+\le\prod_{t\in\nset k}r!\,(r+1)^{2t}=(r!)^k(r+1)^{k(k-1)},
+\]
+since $\sum_{t\in\nset k}2t=k(k-1)$, and again we multiply by $2^{r^2}$.
+\end{proof}
+
+\begin{definition}\label{def:construction-moments}
+Let $r\in\N$. For $X\colon\nset r\times\nset r\to\nset2$ put $\bw rX=(1/2)^{r^2}$ and
+$\dev X=\amp X^2-1$, and write
+\[
+\Mtwo=\sum_X\bw rX\,\dev X^2,\qquad \Mfour=\sum_X\bw rX\,\dev X^4,
+\]
+the sums over all $X\colon\nset r\times\nset r\to\nset2$. For $s\in\R$ the \emph{approximation
+defect} is $\dfc s=\bigl(1-\sqrt s\,(3-s)/2\bigr)^2$.
+\end{definition}
+% Lean: blockWeight, amplitudeDeviation (B0077/Determinant/Variance.lean), approximationDefect (B0077/Determinant/Norms.lean)
+
+\begin{lemma}\label{lem:construction-moments}
+\begin{enumerate}[label=(\alph*)]
+\item Let $T$ be a finite set and $w,f\colon T\to\R$ with $\sum_{\xi}w(\xi)=1$ and
+  $\sum_\xi w(\xi)f(\xi)=0$; put $\mu_i=\sum_\xi w(\xi)f(\xi)^i$, and for $m\in\N$ and
+  $\gamma\in T^{\nset m}$ put $S(\gamma)=\sum_{a\in\nset m}f(\gamma_a)$. Then for every $m\in\N$,
+  \[
+  \Ex wS=0,\quad\Ex w{S^2}=m\mu_2,\quad\Ex w{S^3}=m\mu_3,\quad\Ex w{S^4}=m\mu_4+3m(m-1)\mu_2^2,
+  \]
+  with $m-1$ computed in $\R$. Moreover, for all $w,f$ without hypothesis and every $j\in\N$,
+  $\Ex w{(\sum_{a\in\nset{m+1}}f(\gamma_a))^j}=\sum_{i=0}^j\binom ji\mu_i\,
+  \Ex w{(\sum_{a\in\nset m}f(\gamma_a))^{j-i}}$.
+\item Let $r\in\N$. Then $\card{\mathcal X_r}=2^{r^2}$, $\sum_X\bw rX=1$,
+  $\sum_X\bw rXF(X)=(1/2)^{r^2}\sum_XF(X)$ for every $F\colon\mathcal X_r\to\R$,
+  $\sum_X\bw rX\amp X^2=1$, $\sum_X\bw rX\amp X^{2k}\le(r+1)^{k(k-1)}$ for $1\le k\le4$,
+  $\sum_X\bw rX\dev X=0$, $\Mtwo\le(r+1)^2$ and $\Mfour\le(r+1)^{12}+1$.
+\item For $s\ge0$: $s(3-s)/2\le\sqrt s$ and $\dfc s\le(s-1)^4$. For $a\ge0$: $(a-1)^4\le a^4+1$.
+\end{enumerate}
+\end{lemma}
+% Lean: expectation_sum_succ_pow, expectation_sum_moments, sqrt_ge_mul_three_sub_div, approximationDefect_le, sub_one_pow_four_le, card_signConfigurations, sum_blockWeight, sum_blockWeight_mul, sum_blockWeight_mul_detAmplitude_sq, sum_blockWeight_mul_detAmplitude_pow_le, sum_blockWeight_mul_amplitudeDeviation, sum_blockWeight_mul_amplitudeDeviation_sq_le, sum_blockWeight_mul_amplitudeDeviation_pow_four_le (B0077/Determinant/Variance.lean)
+
+\begin{proof}
+(a) The last identity is \cref{lem:quadrature}(b) with $c_a=1$ and $g=f$. Under the hypotheses,
+$\mu_0=1$ and $\mu_1=0$, and the four formulas follow by induction on $m$ from this identity; in the
+fourth, $\mathbb E S_{m+1}^4=\mathbb E S_m^4+6\mu_2\,\mathbb E S_m^2+\mu_4$ and $3m(m-1)+6m=3(m+1)m$.
+
+(b) $\card{\mathcal X_r}=2^{r\cdot r}$, and the next two claims follow from it and
+$\bw rX=(1/2)^{r^2}$. Since
+$\amp X^{2k}=\det\sgm X^{2k}/(r!)^k$, \cref{lem:sign-det}(e) gives the moments of $\amp X^2$, hence
+$\sum_X\bw rX\dev X=0$, and with $k=2$, $\Mtwo=\sum_X\bw rX\amp X^4-1\le(r+1)^2$. By (c) with
+$a=\amp X^2$, $\dev X^4\le\amp X^8+1$, and $k=4$ gives the bound on $\Mfour$.
+
+(c) Let $v=\sqrt s$, so $s=v^2$ and $v\ge0$. Then
+$v-v^2(3-v^2)/2=v(v-1)^2(v+2)/2\ge0$, which is the first claim. Next,
+$1-v(3-v^2)/2=(v-1)^2(v+2)/2$, which lies between $0$ and $(v-1)^2(v+1)^2$ because
+$v+2\le2(v+1)^2$; squaring, $\dfc s\le((v-1)^2(v+1)^2)^2=(v^2-1)^4=(s-1)^4$. Finally
+$a^4+1-(a-1)^4=4a^3-6a^2+4a=2a\bigl(2(a-\tfrac34)^2+\tfrac78\bigr)\ge0$.
+\end{proof}
+
+\subsubsection{Norms and Schmidt ranks of the construction}\label{sec:costentropy-norms}
+
+\begin{lemma}\label{lem:norms}
+Let $r,K,n\in\N$ with $Kr^2+K=n$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $c\in\mathcal X_r^{\nset K}$: if $\msq c=0$, then $\blkop c=0$; if $\msq c\ne0$, then
+  $\blkop c=\sqrt{\msq c}\,\blkU c$; and, with the sums over $i,j\in\nset2^K$,
+  \begin{gather*}
+  \sum_{i,j}\Bigl\lvert\blkU c_{ij}-\tfrac{3-\msq c}2\blkop c_{ij}\Bigr\rvert^2=2^K\dfc{\msq c},\\
+  \sum_{i,j}\conj{\blkop c_{ij}}\,\blkU c_{ij}=\sqrt{\msq c}\,2^K,\qquad
+  \sum_{i,j}\abs{\blkop c_{ij}}^2=\msq c\,2^K.
+  \end{gather*}
+\item $\fnrm{\DU-\DY}^2=2^K\sum_c\dfc{\msq c}$, $\ip\DW\DU_{\mathrm F}=2^K\sum_c\sqrt{\msq c}$ and
+  $\fnrm\DW^2=2^K\sum_c\msq c$.
+\item For every $G\colon\mathcal X_r^{\nset K}\to\R$, $\Ex{\beta_r}{G(c)}=((1/2)^{r^2})^K\sum_cG(c)$,
+  where $c$ runs over $\mathcal X_r^{\nset K}$.
+\item If $K>0$, then for every $c$, $\msq c-1=\bigl(\sum_{l\in\nset K}\dev{c_l}\bigr)/K$, and
+  \begin{gather*}
+  \sum_c\msq c=(2^{r^2})^K,\qquad
+  (2^{r^2})^K\Bigl(1-\frac{\Mtwo}{2K}\Bigr)\le\sum_c\sqrt{\msq c},\\
+  \sum_c\dfc{\msq c}\le(2^{r^2})^K\Bigl(\frac{\Mfour}{K^3}+\frac{3\Mtwo^2}{K^2}\Bigr).
+  \end{gather*}
+\end{enumerate}
+\end{lemma}
+% Lean: sum_blockDiagonal_submatrix, sum_norm_sq_of_conjTranspose_mul_self, blockOperator_eq_zero, blockOperator_eq_smul_blockUnitary, sum_norm_sq_blockUnitary_sub, sum_star_mul_eq_trace, sum_star_blockOperator_mul_blockUnitary, sum_norm_sq_blockOperator, frobeniusNorm_sq_determinantUnitary_sub, sum_star_determinantOperator_mul, frobeniusNorm_sq_determinantOperator (B0077/Determinant/Norms.lean), expectation_blockWeight, meanSquare_sub_one, sum_approximationDefect_le (B0077/Determinant/CutEntropy.lean), sum_meanSquare, sum_sqrt_meanSquare_ge (B0077/Determinant/Main.lean)
+
+\begin{proof}
+(a) Write $m=\msq c$, $B=\blkop c$, $U=\blkU c$, and use \cref{lem:construction}(e) and
+$\sum_{i,j}\conj{A_{ij}}B'_{ij}=\tr(\adj AB')$. If $m=0$, then $\tr(\adj BB)=\tr(BB)=0$, so $B=0$ and
+$U=1$, and the three sums are $2^K=2^K\dfc0$, $0$ and $0$. If $m\ne0$, then $B=\sqrt m\,U$,
+$U-\frac{3-m}2B=\bigl(1-\sqrt m(3-m)/2\bigr)U$, $\adj BU=\sqrt m\cdot1$ and $\adj BB=m\cdot1$, and
+$\sum_{i,j}\abs{U_{ij}}^2=\tr(\adj UU)=2^K$ gives the three sums.
+
+(b) Each of $\DU,\DW,\DY$ is block-diagonal with the blocks of (a), transported by a bijection, and
+the entries outside the blocks vanish; so each sum over $y,x$ is the sum over $c$ of the
+corresponding blockwise sum of (a).
+
+(c) The weight of $c$ is $\prod_{l\in\nset K}\bw r{c_l}=((1/2)^{r^2})^K$.
+
+(d) The identity for $\msq c-1$ is
+$\sum_l\amp{c_l}^2/K-1=\sum_l(\amp{c_l}^2-1)/K$. Apply
+\cref{lem:construction-moments}(a) with $T=\mathcal X_r$, $w=\beta_r$, $f=\Delta$ and $m=K$; its
+hypotheses hold by \cref{lem:construction-moments}(b), and $\mu_2=\Mtwo$, $\mu_4=\Mfour$. With (c) and
+$((1/2)^{r^2})^K(2^{r^2})^K=1$, writing $D_c=\sum_l\dev{c_l}$ and $N=(2^{r^2})^K$:
+\[
+\sum_cD_c=0,\qquad\sum_cD_c^2=N\,K\,\Mtwo,\qquad\sum_cD_c^4=N\bigl(K\Mfour+3K(K-1)\Mtwo^2\bigr).
+\]
+Since $\msq c=1+D_c/K$ and the number of $c$ is $N$, $\sum_c\msq c=N$. By
+\cref{lem:construction-moments}(c), $\sqrt{\msq c}\ge\msq c(3-\msq c)/2=1+D_c/(2K)-D_c^2/(2K^2)$, and
+summing gives $\sum_c\sqrt{\msq c}\ge N-NK\Mtwo/(2K^2)=N(1-\Mtwo/(2K))$. By
+\cref{lem:construction-moments}(c), $\dfc{\msq c}\le(\msq c-1)^4=D_c^4/K^4$, so
+\[
+\sum_c\dfc{\msq c}\le N\Bigl(\frac{\Mfour}{K^3}+\frac{3\Mtwo^2}{K^2}-\frac{3\Mtwo^2}{K^3}\Bigr)
+\le N\Bigl(\frac{\Mfour}{K^3}+\frac{3\Mtwo^2}{K^2}\Bigr).\qedhere
+\]
+\end{proof}
+
+The Schmidt ranks are computed for functions of the pair configurations $\pc yx$ of
+\cref{def:schmidt-rank}, with $q=2$. For $w\colon\nset n\to\nset2\times\nset2$ we write
+$w_i=(w_i^{(1)},w_i^{(2)})$; thus $\pc yx_i^{(1)}=y_i$ and $\pc yx_i^{(2)}=x_i$.
+
+\begin{definition}\label{def:costentropy-functions}
+Let $r,K,n\in\N$ with $Kr^2+K=n$, $i\in\nset n$ and $(a,b)\in\nset2\times\nset2$.
+\begin{enumerate}[label=(\alph*)]
+\item $\chi_i(a,b)=\ind{a=b}$ if $i$ is a control qubit and $\chi_i(a,b)=1$ if $i$ is a target
+  qubit. For $l\in\nset K$, $\tau^l_i(a,b)=1$ if $i$ is a control qubit and
+  $\tau^l_i(a,b)=\jwf lt(a,b)$ if $i=\qe(t)$.
+\item For $w\colon\nset n\to\nset2\times\nset2$, $\mathrm c(w)\in\mathcal X_r^{\nset K}$ is the family
+  with $\mathrm c(w)_l(i',j')=w^{(2)}_{\qe(l,i',j')}$, and
+  \begin{align*}
+  f_{\DW}(w)&=\Bigl(\prod_{i\in\nset n}\chi_i(w_i)\Bigr)\sum_{l\in\nset K}
+  \frac{\amp{\mathrm c(w)_l}}{\sqrt K}\prod_{i\in\nset n}\tau^l_i(w_i),\\
+  f_{\DY}(w)&=\Bigl(\prod_{i\in\nset n}\chi_i(w_i)\Bigr)\,\frac{3-\msq{\mathrm c(w)}}2\,\sum_{l\in\nset K}
+  \frac{\amp{\mathrm c(w)_l}}{\sqrt K}\prod_{i\in\nset n}\tau^l_i(w_i).
+  \end{align*}
+\end{enumerate}
+\end{definition}
+% Lean: controlIndicator, targetFactor, readControls, approximantFunction (B0077/Determinant/CutRank.lean), operatorFunction (B0077/Determinant/ProductOverlap.lean)
+
+\begin{lemma}\label{lem:construction-rank}
+Let $r\in\N$ and $C=\binom{2r}r$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\alpha,\beta$ be sets, $S\subseteq\alpha$ finite, $p\colon\nset r\times\nset r\to\alpha$ and
+  $v\colon\beta\to\nset2$, and let $\varphi\colon\beta^\alpha\to\C$ be the function
+  $\varphi(w)=\det\sgm{(i,j)\mapsto v(w(p(i,j)))}$. Then $\SR S\varphi C$.
+\item Let $K,n\in\N$ with $Kr^2+K=n$, and $y,x\in\nset2^n$. Then
+  $\prod_i\chi_i(\pc yx_i)=\ind{\ctrl y=\ctrl x}$,
+  $\prod_i\tau^l_i(\pc yx_i)=\jw l(\tgt y,\tgt x)$ for $l\in\nset K$,
+  $\DY(y,x)=f_{\DY}(\pc yx)$ and $\DW(y,x)=f_{\DW}(\pc yx)$.
+\item In the situation of (b), for every $A\subseteq\nset n$ and $l\in\nset K$, as functions of
+  $w\colon\nset n\to\nset2\times\nset2$:
+  \begin{gather*}
+  \SR A{\amp{\mathrm c(w)_l}}C,\qquad\SR A{\msq{\mathrm c(w)}}{K(CC)},\qquad
+  \SR A{\tfrac{3-\msq{\mathrm c(w)}}2}{1+K(CC)},\\
+  \SR A{\tfrac{\amp{\mathrm c(w)_l}}{\sqrt K}\textstyle\prod_i\tau^l_i(w_i)}C,\qquad
+  \SR A{f_{\DY}}{(1+K(CC))(KC)},\qquad\SR A{f_{\DW}}{KC}.
+  \end{gather*}
+\end{enumerate}
+\end{lemma}
+% Lean: det_signMatrix_eq, schmidtRankLE_det, prod_controlIndicator, prod_targetFactor, determinantApproximant_apply, schmidtRankLE_detAmplitude, schmidtRankLE_meanSquare, schmidtRankLE_correction, schmidtRankLE_term, schmidtRankLE_approximantFunction (B0077/Determinant/CutRank.lean), determinantOperator_apply (B0077/Determinant/Unitary.lean), determinantOperator_eq (B0077/Determinant/ProductOverlap.lean), schmidtRankLE_operatorFunction (B0077/Determinant/ChoiBound.lean)
+
+\begin{proof}
+(a) By the Leibniz formula, for every $X\in\mathcal X_r$,
+$\det\sgm X=\sum_{\sigma\in\Sym(\nset r)}\sgn\sigma\prod_{i}\rv{X(i,\sigma(i))}$. Let
+$A=\{s\in\nset r\times\nset r:p(s)\in S\}$ and use the notation of \cref{def:antisym-rowset,def:antisym-splice}
+for this $A$. For $w\in\beta^\alpha$ and $\sigma\in\Sym(\nset r)$ put
+$t(w,i,\sigma)=\rv{v(w(p(i,\sigma(i))))}$,
+\[
+a_w(\sigma)=\prod_{i\in\mathrm{row}_A(\sigma)}t(w,i,\sigma),\qquad
+b_w(\sigma)=\prod_{i\notin\mathrm{row}_A(\sigma)}t(w,i,\sigma),
+\]
+so that the determinant is $\sum_\sigma\sgn\sigma\,a_w(\sigma)b_w(\sigma)$. If
+$\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$, then $\sigma\ltimes_A\tau$ has the row set
+$\mathrm{row}_A(\sigma)$ and agrees with $\sigma$ there, so $a_w(\sigma\ltimes_A\tau)=a_w(\sigma)$; and
+$\tau\ltimes_A\sigma$ has the row set $\mathrm{row}_A(\tau)=\mathrm{row}_A(\sigma)$ and agrees with
+$\sigma$ off it, so $b_w(\tau\ltimes_A\sigma)=b_w(\sigma)$ (\cref{lem:class}(a)). By \cref{lem:class}(e),
+the determinant equals $\sum_{c\in\mathcal P_r}F_c(w)G_c(w)$ with
+\[
+F_c(w)=\sum_{\tau\in\mathcal L_A(c)}\sgn\tau\,a_w(\tau),\qquad
+G_c(w)=\sgn\theta_c\sum_{\tau\in\mathcal R_A(c)}\sgn\tau\,b_w(\tau).
+\]
+For $i\in\mathrm{row}_A(\tau)$ the point $p(i,\tau(i))$ lies in $S$, and for $i\notin\mathrm{row}_A(\tau)$
+it lies outside $S$; hence $F_c$ depends only on $S$ and $G_c$ only on $\alpha\setminus S$. By
+\cref{lem:rank-closure}(g) the Schmidt rank is at most $\card{\mathcal P_r}$, which is $C$ by
+\cref{lem:class}(f).
+
+(b) Reindexing the products over $i\in\nset n$ by $\qe$ gives the first two identities
+(\cref{def:jordan-wigner}); since $\mathrm c(\pc yx)=\ctrl x$, the last two follow from
+\cref{def:block-operator,def:determinant-unitary}, both sides vanishing when $\ctrl y\ne\ctrl x$.
+
+(c) By the closure rules of \cref{lem:rank-closure} (constant multiples keep a bound, products
+multiply bounds, sums add them, and products of functions of single coordinates have bound $1$):
+$\amp{\mathrm c(w)_l}$ is $1/\sqrt{r!}$ times the determinant of (a) with $\alpha=\nset n$,
+$\beta=\nset2\times\nset2$, $p(i',j')=\qe(l,i',j')$ and $v$ the second projection;
+$\msq{\mathrm c(w)}=K^{-1}\sum_l\amp{\mathrm c(w)_l}^2$; $(3-\msq{\cdot})/2$ is a constant plus a
+multiple of $\msq{\cdot}$; and $f_{\DY}$, $f_{\DW}$ are built from these and from the products of
+$\chi_i$ and $\tau^l_i$ as in \cref{def:costentropy-functions}.
+\end{proof}
+
+\subsubsection{Operator entanglement across the cuts \texorpdfstring{$A\mid A^c$}{A|Ac}}\label{sec:costentropy-entropy}
+
+The bound of the next proposition concerns the cuts $\dsum AA$, which contain the inputs and the
+outputs of the same set $A$ of qubits; the entropy of the reduced state of $\choi\DU$ on $\dsum AA$
+is the operator entanglement entropy of $\DU$ across $A\mid A^c$. Other cuts $\dsum IJ$ do not
+occur in \cref{thm:cost}.
+
+\begin{proposition}\label{prop:cut-entropy}
+Let $r\ge2$, $K=r^{10}$ and $n=r^{10}(r^2+1)$, so that $Kr^2+K=n$, and let $\DU,\DY$ be the
+matrices of \cref{def:determinant-unitary} for these $r,K,n$. Let $C=\binom{2r}r$.
+\begin{enumerate}[label=(\alph*)]
+\item For every real $x\ge2$,
+  \[
+  2(x^2+1)\Bigl(\frac{(x+1)^{12}+1}{x^{20}}+\frac{3((x+1)^2)^2}{x^{10}}\Bigr)\le10.
+  \]
+\item $\lb\bigl((1+r^{10}(CC))(r^{10}C)\bigr)\le6r+20\lb r+1$.
+\item $\bigl(\fnrm{\DU-\DY}/\sqrt{2^n}\bigr)^2\cdot2n\le10$.
+\item For every $A\subseteq\nset n$, $\ent{\rs{\dsum AA}{\choi\DU}}\le6r+20\lb r+12$.
+\end{enumerate}
+\end{proposition}
+% Lean: sum_moments_bound, logb_rank_le, frobeniusNorm_determinantUnitary_sub_bound, vonNeumannEntropy_choiVector_determinantUnitary_le (B0077/Determinant/CutEntropy.lean), Nat.centralBinom_le_four_pow (Mathlib/Data/Nat/Choose/Central.lean)
+
+\begin{proof}
+(a) For $x\ge2$, $x+1\le\frac32x$ and $x^2+1\le\frac54x^2$ give $(x+1)^{12}+1\le130\,x^{12}$ and
+$((x+1)^2)^2\le\frac{81}{16}x^4$, so the left-hand side is at most
+$\frac52\bigl(130x^{-6}+\frac{243}{16}x^{-4}\bigr)\le\frac{3815}{512}<10$.
+
+(b) $1\le C\le4^r$ by the bound $\binom{2r}r\le4^r$ for central binomial coefficients. Since $r^{10}CC\ge1$,
+$1+r^{10}CC\le2r^{10}CC$, so $(1+r^{10}CC)(r^{10}C)\le2r^{20}C^3\le2r^{20}4^{3r}$, and
+$\lb(2r^{20}2^{6r})=1+20\lb r+6r$.
+
+(c) By \cref{lem:norms}(b),(d) with $K=r^{10}>0$,
+$\fnrm{\DU-\DY}^2\le2^K(2^{r^2})^K(\Mfour/K^3+3\Mtwo^2/K^2)$, and $2^n=2^K(2^{r^2})^K$ because
+$K+r^2K=n$. Hence the left-hand side of (c) is at most
+\[
+\Bigl(\frac{\Mfour}{r^{30}}+\frac{3\Mtwo^2}{r^{20}}\Bigr)\cdot2r^{10}(r^2+1)
+=2(r^2+1)\Bigl(\frac{\Mfour}{r^{20}}+\frac{3\Mtwo^2}{r^{10}}\Bigr).
+\]
+By \cref{lem:construction-moments}(b), $\Mfour\le(r+1)^{12}+1$ and $\Mtwo\le(r+1)^2$, and $\Mtwo\ge0$ as a sum of squares with
+positive weights. Then (a) with $x=r$ gives the bound $10$.
+
+(d) $\DU$ is unitary (\cref{lem:construction}(f)), so $\ip{\choi\DU}{\choi\DU}=1$ (\cref{lem:choi}(a)). By
+\cref{lem:construction-rank}(b),(c), $\DY(y,x)=f_{\DY}(\pc yx)$ and $f_{\DY}$ has operator Schmidt rank
+at most $R=(1+KCC)(KC)$ across $A$. By \cref{lem:choi}(c) with $q=2$, $U=\DU$ and $Y=\DY$,
+\[
+\ent{\rs{\dsum AA}{\choi\DU}}\le1+\lb R+\Bigl(\frac{\fnrm{\DU-\DY}}{\sqrt{2^n}}\Bigr)^2\,2n\lb2.
+\]
+Since $\lb2=1$, (b) and (c) bound the right-hand side by $1+(6r+20\lb r+1)+10$.
+\end{proof}

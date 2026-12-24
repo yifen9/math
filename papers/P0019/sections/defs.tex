@@ -1,0 +1,213 @@
+This subsection fixes the conventions of the paper and defines the objects that occur in the main
+theorems and in their proofs: norms and entropies of vectors and matrices, reduced states and the mean cut entropy of a
+vector on finitely many sites, product vectors, orthonormal product bases and the measurement
+entropy, product and permutation operators and Choi vectors, the antisymmetric state, and the
+measurement of one site. Further objects are defined where they are first used.
+
+\subsubsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$, and for $n\in\N$ we write $\nset n=\{0,1,\dots,n-1\}$; sites,
+coordinates and indices are numbered from $0$. For $a,b\in\N$, $a\tm b=\max(a-b,0)$ is truncated
+subtraction; where $b\le a$ is evident we write $a-b$. Natural numbers that occur in real or complex
+expressions are cast to $\R$ or $\C$. Division by zero gives zero: $x/0=0$ and $0^{-1}=0$ for real and
+complex $x$. The square root of a real number $t$ is $\sqrt t$ for $t\ge0$ and $0$ for $t<0$. For
+real $x>0$ and real $y$ the power is $x^y=\exp(y\ln x)$; we use real exponents only for positive
+bases. The natural logarithm is extended to $\R$ by $\ln0=0$ and $\ln x=\ln\abs x$ for $x\ne0$, and
+$\lb x=\ln x/\ln2$, so that $\lb0=0$. For real $t$ we put $\eta(t)=-t\ln t$, so $\eta(0)=0$, and for
+real $p$ the binary entropy in nats is
+\[
+\hb p=-p\ln p-(1-p)\ln(1-p)=\eta(p)+\eta(1-p);
+\]
+the binary entropy in bits is $\Hb p=\hb p/\ln2$. The von Neumann entropy $S$ and the Shannon
+entropy $H$ of \cref{def:entropies}, the measurement entropy $H_u$, the mean cut entropy $E$ and the
+quantity $\eU U$ of \cref{thm:unitary} are in bits. The functions $\eta$ and $h$, the $q$-ary entropy
+$h_q$ and the truncated $q$-ary entropy $f_d$ of \cref{def:truncated-entropy}, the relative entropy
+$D$ of \cref{def:spectral} and sums of values of $\eta$ without the factor $1/\ln2$ are in nats; among
+the latter are the auxiliary sums $H_n$ in the proof of \cref{thm:sublinear} and $H$ and $H_n$ in
+\cref{sec:unitary}. For a statement $\Phi$, $\ind\Phi$ is $1$ if $\Phi$ holds and
+$0$ otherwise. The cardinality of a finite set $A$ is $\card A$. For a finite set $X$, $\Sym(X)$ is
+the group of permutations of $X$, with $(\sigma\tau)(x)=\sigma(\tau(x))$, and $\sgn\sigma\in\{1,-1\}$
+is the sign of $\sigma$.
+
+Vectors and matrices are complex unless said otherwise and are indexed by finite sets: a vector on
+a finite set $\kappa$ is a function $v\colon\kappa\to\C$, and a matrix $M\in\C^{\kappa\times\mu}$ is a
+function $\kappa\times\mu\to\C$, with entries $M_{xy}=M(x,y)$; no ordering of the index sets is
+used. Matrices are multiplied as usual, $1$ is the identity matrix, $\tr$ is the trace and
+$\diag(s)$ the diagonal matrix with diagonal $s$. The complex conjugate of $z$ is $\conj z$, the
+conjugate transpose of $M$ is $\adj M$, $(\adj M)_{yx}=\conj{M_{xy}}$, and
+\[
+\ip ab=\sum_{k\in\kappa}\conj{a_k}\,b_k
+\]
+is the inner product of vectors on $\kappa$, conjugate-linear in the first argument. A square matrix
+$M$ is Hermitian if $\adj M=M$, positive semidefinite if it is Hermitian and $\ip v{Mv}$ is a
+nonnegative real number for every vector $v$, and positive definite if moreover $\ip v{Mv}>0$ for
+$v\ne0$. The unitary group is $\Ug\kappa=\{U\in\C^{\kappa\times\kappa}:\adj UU=1\text{ and }U\adj U=1\}$.
+A Hermitian matrix $X\in\C^{\kappa\times\kappa}$ has real eigenvalues $\lambda_k(X)$, $k\in\kappa$,
+listed with multiplicity, and a unitary $U_X\in\Ug\kappa$ whose column $k$ is an eigenvector for
+$\lambda_k(X)$, so that $X=U_X\diag(\lambda(X))\adj{U_X}$; both are fixed once and for all for every
+Hermitian $X$, as the choices made in Mathlib. For a Hermitian $X$ and $f\colon\R\to\R$ we put
+\[
+f(X)=U_X\diag\bigl(f(\lambda_k(X))\bigr)_{k\in\kappa}\adj{U_X};
+\]
+in particular $\sqrt X$ is defined for every Hermitian $X$.
+
+\subsubsection{Norms and entropies}\label{sec:defs-entropies}
+
+\begin{definition}\label{def:norms}
+Let $\kappa,\mu$ be finite sets. The \emph{Euclidean norm} of a vector $v$ on $\kappa$ and the
+\emph{Frobenius norm} of a matrix $M\in\C^{\kappa\times\mu}$ are
+\[
+\nrm v=\Bigl(\sum_{k\in\kappa}\abs{v_k}^2\Bigr)^{1/2},\qquad
+\fnrm M=\Bigl(\sum_{x\in\kappa}\sum_{y\in\mu}\abs{M_{xy}}^2\Bigr)^{1/2}.
+\]
+\end{definition}
+% Lean: euclideanNorm, frobeniusNorm (B0077/Statements/Main.lean)
+
+\begin{definition}\label{def:entropies}
+Let $\kappa$ be a finite set. The \emph{von Neumann entropy} of a square matrix
+$X\in\C^{\kappa\times\kappa}$ is
+\[
+\ent X=\sum_{k\in\kappa}\frac{\eta(\lambda_k(X))}{\ln2}\quad\text{if $X$ is Hermitian},\qquad
+\ent X=0\quad\text{otherwise}.
+\]
+The \emph{Shannon entropy} of a function $p\colon\kappa\to\R$ is
+$\shan p=\sum_{k\in\kappa}\eta(p_k)/\ln2$; no normalisation of $p$ is assumed.
+\end{definition}
+% Lean: vonNeumannEntropy, shannonEntropy (B0077/Statements/Main.lean), Real.negMulLog (Mathlib/Analysis/SpecialFunctions/Log/NegMulLog.lean), Matrix.IsHermitian.eigenvalues (Mathlib/Analysis/Matrix/Spectrum.lean)
+
+\subsubsection{Sites, reduced states and product vectors}\label{sec:defs-states}
+
+Throughout, a \emph{site set} is a finite set $\iota$ together with \emph{site dimensions}
+$D\colon\iota\to\N$; site $i$ carries the index set $\nset{D_i}$. Site dimensions $D_i=1$ and $D_i=0$
+are allowed.
+
+\begin{definition}\label{def:reduced}
+Let $(\iota,D)$ be a site set.
+\begin{enumerate}[label=(\alph*)]
+\item For $P\subseteq\iota$, a \emph{configuration} on $P$ is a family $y=(y_i)_{i\in P}$ with
+  $y_i\in\nset{D_i}$; we write $\Cf P$ for the finite set of configurations on $P$ and
+  $\Omega=\Cf\iota=\prod_{i\in\iota}\nset{D_i}$. For $A\subseteq\iota$, $A^c=\iota\setminus A$,
+  $y\in\Cf A$ and $z\in\Cf{A^c}$, the configuration $\glue yz\in\Omega$ agrees with $y$ on $A$ and
+  with $z$ on $A^c$.
+\item A \emph{vector on the sites} is a function $\psi\colon\Omega\to\C$; it is not assumed to be
+  normalised. For $A\subseteq\iota$, the \emph{matricization} of $\psi$ along $A$ is the matrix
+  $\mtz A\psi\in\C^{\Cf A\times\Cf{A^c}}$ with $\mtz A\psi_{yz}=\psi(\glue yz)$, and the
+  \emph{reduced state} of $\psi$ on $A$ is the matrix $\rs A\psi\in\C^{\Cf A\times\Cf A}$ with
+  \[
+  \rs A\psi_{xx'}=\sum_{z\in\Cf{A^c}}\psi(\glue xz)\,\conj{\psi(\glue{x'}z)}.
+  \]
+\end{enumerate}
+\end{definition}
+% Lean: Configuration (B0077/States/Marginal.lean), matricization (B0077/States/Reduced.lean), reducedState (B0077/Statements/Main.lean)
+
+\begin{definition}\label{def:average-entropy}
+Let $(\iota,D)$ be a site set and $\psi$ a vector on the sites. The \emph{mean cut entropy} of
+$\psi$ is
+\[
+\avE\psi=\frac{1}{2^{\card\iota}}\sum_{A\subseteq\iota}\ent{\rs A\psi},
+\]
+the mean of the von Neumann entropy of the reduced state $\rs A\psi$ of the fixed vector $\psi$ when
+the set $A$ is uniformly distributed over all $2^{\card\iota}$ subsets of $\iota$.
+\end{definition}
+% Lean: averageEntanglementEntropy (B0077/Statements/Main.lean)
+
+\begin{definition}\label{def:product-vector}
+Let $(\iota,D)$ be a site set. For a family $u=(u_i)_{i\in\iota}$ of vectors $u_i$ on $\nset{D_i}$,
+the \emph{product vector} $\tens u$ is the vector on the sites with
+\[
+(\tens u)(x)=\prod_{i\in\iota}u_i(x_i)\qquad(x\in\Omega).
+\]
+A family $u=(u(x))_{x\in\Omega}$ of such families is an \emph{orthonormal product basis}, and we
+write $u\in\Bopb$, if $\ip{\tens{u(x)}}{\tens{u(y)}}=\ind{x=y}$ for all $x,y\in\Omega$. For a vector
+$\psi$ on the sites, the \emph{measurement entropy} of $\psi$ in $u$ is
+\[
+H_u(\psi)=\shan{x\mapsto\abs{\ip{\tens{u(x)}}{\psi}}^2}.
+\]
+For the site set $\iota=\nset n$, an orthonormal product basis $u$ is \emph{adaptive}, and we write
+$u\in\Bad$, if
+\begin{enumerate}[label=(\roman*)]
+\item $u(x)_i=u(y)_i$ for all $x,y\in\Omega$ and $i\in\nset n$ with $x_j=y_j$ for every $j\le i$, and
+\item $\ip{u(x[i\mapsto a])_i}{u(x[i\mapsto b])_i}=\ind{a=b}$ for all $x\in\Omega$, $i\in\nset n$ and
+  $a,b\in\nset{D_i}$, where $x[i\mapsto a]$ is the configuration that agrees with $x$ at every site
+  other than $i$ and has the value $a$ at site $i$.
+\end{enumerate}
+Thus the vector at site $i$ depends only on the values at the sites $0,\dots,i$, and for fixed values
+at the sites $0,\dots,i-1$ the $D_i$ vectors at site $i$ are orthonormal.
+\end{definition}
+% Lean: productVector, shannonEntropy (B0077/Statements/Main.lean), cor_adaptive_basis (P0019/ProductBasis.lean)
+
+\subsubsection{Operators on qudits and Choi vectors}\label{sec:defs-operators}
+
+For $n,q\in\N$, operators on $n$ qudits of dimension $q$ are matrices in
+$\C^{\nset q^n\times\nset q^n}$, where $\nset q^n$ is the set of functions $\nset n\to\nset q$; they
+are the operators on the site set $\nset n$ with all site dimensions $q$.
+
+\begin{definition}\label{def:product-operator}
+Let $n,q\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For matrices $V_0,\dots,V_{n-1}\in\C^{\nset q\times\nset q}$, the \emph{product operator}
+  $\tens V=V_0\otimes\dots\otimes V_{n-1}\in\C^{\nset q^n\times\nset q^n}$ is
+  \[
+  (\tens V)(y,x)=\prod_{i\in\nset n}V_i(y_i,x_i).
+  \]
+\item For $\pi\in\Sym(\nset n)$, the \emph{permutation operator} $\perm\pi\in\C^{\nset q^n\times\nset q^n}$
+  is $\perm\pi(y,x)=\ind{x=y\circ\pi}$.
+\end{enumerate}
+\end{definition}
+% Lean: productOperator, permutationOperator (B0077/Statements/Main.lean)
+
+\begin{definition}\label{def:choi}
+Let $n,q\in\N$. The site set $\nset n\sqcup\nset n$ consists of the \emph{inputs} $\mathrm{inl}(i)$
+and the \emph{outputs} $\mathrm{inr}(i)$, $i\in\nset n$, all of dimension $q$; a configuration on it is
+a function $w\colon\nset n\sqcup\nset n\to\nset q$, and $w\circ\mathrm{inl},w\circ\mathrm{inr}\in\nset q^n$
+are its input and output parts. The \emph{Choi vector} of $U\in\C^{\nset q^n\times\nset q^n}$ is the
+vector $\choi U$ on these $2n$ sites with
+\[
+\choi U(w)=\frac{U(w\circ\mathrm{inr},\,w\circ\mathrm{inl})}{\sqrt{q^n}}.
+\]
+For $I,J\subseteq\nset n$ we write
+$\dsum IJ=\{\mathrm{inl}(i):i\in I\}\cup\{\mathrm{inr}(j):j\in J\}$, so that $\rs{\dsum IJ}{\choi U}$ is
+the reduced state of the Choi vector on the inputs in $I$ and the outputs in $J$.
+\end{definition}
+% Lean: choiVector (B0077/Statements/Main.lean), Finset.disjSum (Mathlib/Data/Finset/Sum.lean)
+
+\subsubsection{The antisymmetric state}\label{sec:defs-antisym}
+
+\begin{definition}\label{def:antisym-state}
+Let $r\in\N$ and consider the site set $\nset r\times\nset r$ with all site dimensions $2$, whose
+configurations are the functions $x\colon\nset r\times\nset r\to\nset2$. For a configuration $x$,
+$\bv x$ is the standard basis vector, $\bv x(y)=\ind{x=y}$. For $\sigma\in\Sym(\nset r)$ let
+$\eperm\sigma$ be the permutation matrix of $\sigma$ read as a configuration: $\eperm\sigma(i,j)=1$ if
+$\sigma(i)=j$ and $\eperm\sigma(i,j)=0$ otherwise. The \emph{antisymmetric state} on $r^2$ qubits is
+the vector
+\[
+\psr r=\frac1{\sqrt{r!}}\sum_{\sigma\in\Sym(\nset r)}\sgn\sigma\,\bv{\eperm\sigma},\qquad\text{that is,}\qquad
+\psr r(x)=\sum_{\sigma\in\Sym(\nset r)}\ind{x=\eperm\sigma}\,\frac{\sgn\sigma}{\sqrt{r!}}.
+\]
+\end{definition}
+% Lean: permutationMatrixState (B0077/Statements/Main.lean)
+
+\subsubsection{Measuring the first site}\label{sec:defs-measurement}
+
+\begin{definition}\label{def:measurement}
+Let $m\in\N$ and let $D\colon\nset{m+1}\to\N$ be site dimensions on $\nset{m+1}$; the sites
+$1,\dots,m$ form the site set $\nset m$ with dimensions $i\mapsto D_{i+1}$, with configurations
+$\Omega'=\prod_{i\in\nset m}\nset{D_{i+1}}$. For $x\in\nset{D_0}$ and $w\in\Omega'$, $(x,w)\in\Omega$ is
+the configuration with value $x$ at site $0$ and value $w_i$ at site $i+1$. Let $\psi$ be a vector
+on the sites $\nset{m+1}$.
+\begin{enumerate}[label=(\alph*)]
+\item For $x\in\nset{D_0}$, the \emph{slice} $\slice\psi x$ is the vector $w\mapsto\psi(x,w)$ on
+  $\Omega'$.
+\item For $B\in\C^{\nset{D_0}\times\nset{D_0}}$ and $z\in\nset{D_0}$, the
+  \emph{post-measurement vector} is the vector on $\Omega'$
+  \[
+  \postv\psi Bz(w)=\sum_{x\in\nset{D_0}}\conj{B_{xz}}\,\psi(x,w),
+  \]
+  and the \emph{outcome weight} is the real number $\prob\psi Bz$, the real part of
+  $\ip{\postv\psi Bz}{\postv\psi Bz}$. Outcome weights are nonnegative, and if $\ip\psi\psi=1$
+  and $B\adj B=1$ they sum to $1$ (\cref{lem:peel}(c)), so that they are outcome probabilities.
+\item For a finite set $\kappa$ and a vector $y$ on $\kappa$, the \emph{normalised vector} is
+  $\nv y=t^{-1}y$ with $t=\sqrt{\operatorname{Re}\ip yy}$; thus $\nv y=0$ if $y=0$.
+\end{enumerate}
+\end{definition}
+% Lean: siteSlice, postMeasurementVector (B0077/States/Site.lean), measurementProbability, normalizedVector (B0077/Measurement/Basis.lean), re_star_dotProduct_self_nonneg (B0077/Measurement/Pair.lean), sum_star_postMeasurementVector_dotProduct (B0077/Measurement/Site.lean)

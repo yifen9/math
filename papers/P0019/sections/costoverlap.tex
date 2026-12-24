@@ -1,0 +1,250 @@
+% Overlaps with permuted products and the coefficient bound
+This subsection proves part (ii) of \cref{thm:cost}, with the notation of \cref{sec:cost-entropy}:
+$r,K,n\in\N$ with $Kr^2+K=n$, the pairing $\ip AB_{\mathrm F}$ and the functions of
+\cref{def:costentropy-functions}. The matrix $\DW$ serves as a witness: $\ip\DW\DU_{\mathrm F}\ge2^n(1-\Mtwo/(2K))$
+for $K>0$ by \cref{lem:norms}(b),(d), whereas its pairing with every permuted product $\perm\pi\tens V$
+is small (\cref{lem:overlap-all}). A permutation that moves $b$ qubits reduces to $2^b$ product
+operators, each paired with $\DW$ through one determinant per block of control qubits
+(\cref{lem:overlap-product,lem:overlap-few}), and a permutation that moves many qubits gives a
+matricization of the Choi vector of $\perm\pi\tens V$ with a flat nonzero singular-value spectrum
+(\cref{lem:overlap-many}).
+
+\begin{definition}\label{def:costoverlap-moved}
+Let $n\in\N$ and $\pi\in\Sym(\nset n)$. The \emph{moved set} of $\pi$ is
+$\mathrm{mv}(\pi)=\{i\in\nset n:\pi(i)\ne i\}$. A set $S\subseteq\nset n$ is \emph{separated} for $\pi$
+if $\pi(i)\notin S$ for every $i\in S$, and then
+$\mathrm{fr}(\pi,S)=\{i\in\nset n:i\notin S,\ \pi(i)\notin S\}$ is its \emph{free set}.
+\end{definition}
+% Lean: movedSet (B0077/Determinant/Permutation.lean), freeSet (B0077/Determinant/ChoiPermutation.lean)
+
+\subsubsection{Product operators}\label{sec:costoverlap-product}
+
+For $Y\in\C^{\nset2\times\nset2}$ put
+\[
+s(Y)=\conj{Y(0,0)}+\conj{Y(1,1)},\qquad d(Y)=\conj{Y(0,0)}-\conj{Y(1,1)}.
+\]
+
+\begin{lemma}\label{lem:overlap-product}
+Let $r,K,n\in\N$ with $Kr^2+K=n$, and let $Y_p\in\C^{\nset2\times\nset2}$ for $p\in\nset n$ satisfy
+$\abs{Y_p(a,b)}\le1$ for all $p,a,b$. For $l\in\nset K$ let $M_l\in\C^{\nset r\times\nset r}$ be the
+matrix with
+\[
+M_l(i,k)=\prod_{j\in\nset r}\begin{cases}d(Y_{\qe(l,i,j)})&\text{if }j=k,\\ s(Y_{\qe(l,i,j)})&\text{if }j\ne k.\end{cases}
+\]
+\begin{enumerate}[label=(\alph*)]
+\item For every $Y\in\C^{\nset2\times\nset2}$ with $\abs{Y(a,b)}\le1$ for all $a,b$, and all
+  $l,t\in\nset K$: $\abs{\ip Y{\jwf lt}_{\mathrm F}}\le2$, $\abs{s(Y)}\le2$ and
+  $\abs{d(Y)}^2+\abs{s(Y)}^2\le4$.
+\item $\abs{\det M_l}\le2^{r^2}$ for every $l\in\nset K$.
+\item If $K>0$, then $\abs{\ip{\tens Y}\DW_{\mathrm F}}\le2^n\sqrt K/\sqrt{r!}$.
+\end{enumerate}
+\end{lemma}
+% Lean: signFactor, prod_signFactor, detAmplitude_readControls, overlapFactor, sum_star_productOperator_mul_determinantOperator, diagonalSum, signedDiagonalSum, sum_overlapFactor_control, targetOverlap, sum_overlapFactor_target, norm_targetOverlap_le, norm_diagonalSum_le, norm_sq_signedDiagonalSum_add_le, blockOverlapMatrix, norm_det_blockOverlapMatrix_le, sum_sign_mul_prod_sum_overlapFactor, norm_sum_star_productOperator_mul_determinantOperator_le (B0077/Determinant/ProductOverlap.lean)
+
+\begin{proof}
+(a) Each of $\PZ$, $\PX$, $1$ has two entries of modulus $1$ and two entries $0$; the other two bounds
+are the triangle inequality and the parallelogram law
+$\abs{d(Y)}^2+\abs{s(Y)}^2=2\abs{Y(0,0)}^2+2\abs{Y(1,1)}^2$.
+
+(b) With $x_j(1)=\abs{d(Y_{\qe(l,i,j)})}^2$ and $x_j(0)=\abs{s(Y_{\qe(l,i,j)})}^2$ we have
+$\abs{M_l(i,k)}^2=\prod_jx_j(\ind{k=j})$, so by \cref{lem:antisym-overlap}(a) and (a) every row
+satisfies $\sum_k\abs{M_l(i,k)}^2\le\prod_j(x_j(0)+x_j(1))\le4^r$. Hadamard's inequality
+(\cref{lem:hadamard}) gives $\abs{\det M_l}^2\le(4^r)^r$.
+
+(c) Step 1. By \cref{lem:construction-rank}(b), $\DW(y,x)=f_{\DW}(\pc yx)$, and
+$(\tens Y)(y,x)=\prod_pY_p(y_p,x_p)$, and $(y,x)\mapsto\pc yx$ is a bijection onto the functions
+$w\colon\nset n\to\nset2\times\nset2$, so
+\[
+\ip{\tens Y}\DW_{\mathrm F}=\sum_w\Bigl(\prod_{p\in\nset n}\conj{Y_p(w_p)}\Bigr)f_{\DW}(w).
+\]
+
+Step 2. For $l\in\nset K$, $\sigma\in\Sym(\nset r)$, $p\in\nset n$ and $(a,b)\in\nset2\times\nset2$ let
+$\varsigma_{l,\sigma}(p,(a,b))=\rv b$ if $p=\qe(l,i,\sigma(i))$ for some $i\in\nset r$, and
+$\varsigma_{l,\sigma}(p,(a,b))=1$ otherwise. By the Leibniz formula,
+$\amp{\mathrm c(w)_l}=\sum_\sigma\frac{\sgn\sigma}{\sqrt{r!}}\prod_i\rv{w^{(2)}_{\qe(l,i,\sigma(i))}}
+=\sum_\sigma\frac{\sgn\sigma}{\sqrt{r!}}\prod_p\varsigma_{l,\sigma}(p,w_p)$. Inserting this into
+\cref{def:costentropy-functions} and multiplying out,
+\[
+\ip{\tens Y}\DW_{\mathrm F}=\sum_{l\in\nset K}\sum_{\sigma\in\Sym(\nset r)}\frac{\sgn\sigma}{\sqrt K\sqrt{r!}}
+\prod_{p\in\nset n}\sum_{a\in\nset2\times\nset2}o_{l,\sigma}(p,a),
+\]
+with $o_{l,\sigma}(p,a)=\conj{Y_p(a)}\,\chi_p(a)\,\tau^l_p(a)\,\varsigma_{l,\sigma}(p,a)$, since the summand
+is a product over $p$ of functions of $w_p$.
+
+Step 3. For a control qubit $p=\qe(l',i,j)$, the factor $\chi_p(a,b)=\ind{a=b}$ restricts the sum to
+$a=b$, and $\tau^l_p=1$; hence $\sum_ao_{l,\sigma}(p,a)$ is $d(Y_p)$ if $l'=l$ and $j=\sigma(i)$, and
+$s(Y_p)$ otherwise. For a target qubit $p=\qe(t)$, $\chi_p=\varsigma_{l,\sigma}(p,\cdot)=1$ and
+$\tau^l_p=\jwf lt$, so the sum is $\ip{Y_p}{\jwf lt}_{\mathrm F}$. Grouping the control qubits of block
+$l$ by rows,
+\[
+\prod_p\sum_ao_{l,\sigma}(p,a)=\Bigl(\prod_{t\in\nset K}\ip{Y_{\qe(t)}}{\jwf lt}_{\mathrm F}\Bigr)
+\Bigl(\prod_{l'\ne l}\prod_{i,j\in\nset r}s(Y_{\qe(l',i,j)})\Bigr)\prod_{i\in\nset r}M_l(i,\sigma(i)),
+\]
+and by the Leibniz formula $\sum_\sigma\sgn\sigma\prod_iM_l(i,\sigma(i))=\det M_l$.
+
+Step 4. By (a) and (b), the term of $l$ has modulus at most
+$2^K(2^{r^2})^{K-1}2^{r^2}/(\sqrt K\sqrt{r!})=2^n/(\sqrt K\sqrt{r!})$, and there are $K$ terms.
+\end{proof}
+
+\subsubsection{Permuted products}\label{sec:costoverlap-relabelled}
+
+\begin{lemma}\label{lem:overlap-few}
+Let $n\in\N$, $\pi\in\Sym(\nset n)$ and $V_p\in\C^{\nset2\times\nset2}$ for $p\in\nset n$.
+\begin{enumerate}[label=(\alph*)]
+\item $(\perm\pi\tens V)(y,x)=\prod_{i\in\nset n}V_i(y_{\pi(i)},x_i)$ for all $y,x\in\nset2^n$.
+\item For $z\in\nset2^n$ and $p\in\nset n$ let $\Phi^z_p\in\C^{\nset2\times\nset2}$ be the matrix with
+  $\Phi^z_p(a,b)=\ind{a=z_{\pi^{-1}(p)}}\,V_p(z_p,b)$ if $p\in\mathrm{mv}(\pi)$, and $\Phi^z_p=V_p$ if
+  $p\notin\mathrm{mv}(\pi)$. Let $Z_\pi$ be the set of $z\in\nset2^n$ with $z_p=0$ for all
+  $p\notin\mathrm{mv}(\pi)$. Then $\card{Z_\pi}=2^{\card{\mathrm{mv}(\pi)}}$ and
+  $\perm\pi\tens V=\sum_{z\in Z_\pi}\tens{\Phi^z}$.
+\item Let $r,K\in\N$ with $Kr^2+K=n$ and $K>0$, and let $V_p\in\Ug{\nset2}$ for every $p$. Then
+  \[
+  \abs{\ip{\perm\pi\tens V}\DW_{\mathrm F}}\le2^{\card{\mathrm{mv}(\pi)}}\cdot\frac{2^n\sqrt K}{\sqrt{r!}}.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: movedSet, permutationFactor, movedConfigurations, card_movedConfigurations, permutationOperator_mul_productOperator_apply, permutationOperator_mul_productOperator_eq_sum, norm_sum_star_permutation_mul_determinantOperator_le (B0077/Determinant/Permutation.lean)
+
+\begin{proof}
+(a) $(\perm\pi\tens V)(y,x)=\sum_z\ind{z=y\circ\pi}(\tens V)(z,x)=(\tens V)(y\circ\pi,x)$.
+
+(b) The count is clear. Fix $y,x$ and let $z^0\in Z_\pi$ have $z^0_i=y_{\pi(i)}$ for
+$i\in\mathrm{mv}(\pi)$. Since $\pi$ maps $\mathrm{mv}(\pi)$ onto itself, $z^0_{\pi^{-1}(p)}=y_p$ and
+$\Phi^{z^0}_p(y_p,x_p)=V_p(y_{\pi(p)},x_p)$ for every $p$, so
+$(\tens{\Phi^{z^0}})(y,x)=(\perm\pi\tens V)(y,x)$ by (a). If $z\in Z_\pi$ differs from $z^0$ at $i$,
+then $i\in\mathrm{mv}(\pi)$ and $z_i\ne y_{\pi(i)}$, so the factor
+$\Phi^z_{\pi(i)}(y_{\pi(i)},x_{\pi(i)})$ contains $\ind{y_{\pi(i)}=z_i}=0$. Hence only $z^0$ contributes.
+
+(c) By (b) and conjugate linearity the pairing is a sum of $2^{\card{\mathrm{mv}(\pi)}}$ pairings
+$\ip{\tens{\Phi^z}}\DW_{\mathrm F}$. The entries of $\Phi^z_p$ are $0$ or entries of the unitary $V_p$,
+hence of modulus at most $1$ (\cref{lem:product-operator}(a)), and \cref{lem:overlap-product}(c)
+bounds each term.
+\end{proof}
+
+\begin{lemma}\label{lem:overlap-many}
+Let $n\in\N$ and $\pi\in\Sym(\nset n)$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a set $S\subseteq\mathrm{mv}(\pi)$ that is separated for $\pi$ and satisfies
+  $\card{\mathrm{mv}(\pi)}\le3\card S$. For every set $S$ that is separated for $\pi$,
+  $\card{\mathrm{fr}(\pi,S)}+2\card S\le n$.
+\item Let $V_i\in\Ug{\nset2}$ for $i\in\nset n$, let $S$ be separated for $\pi$, and let
+  $M=\mtz{\dsum SS}{\choi{\perm\pi\tens V}}$ be the matricization of the Choi vector (with $q=2$) along
+  the inputs and outputs in $S$. Then
+  \[
+  M\adj M=\frac{2^{\card{\mathrm{fr}(\pi,S)}}}{2^n}\cdot1.
+  \]
+\item Let $\lambda,\kappa$ be finite sets, $A,B\in\C^{\lambda\times\kappa}$, $t\in\R$ with
+  $B\adj B=t\cdot1$, and $R\in\N$ with $\rank A\le R$. Then
+  \[
+  \Bigl\lvert\sum_{u\in\lambda}\sum_{v\in\kappa}\conj{B_{uv}}A_{uv}\Bigr\rvert\le\sqrt R\,\sqrt t\,\fnrm A.
+  \]
+\item For vectors $\psi,\varphi$ on the $2n$ sites $\nset n\sqcup\nset n$ of dimension $2$ and every
+  $A\subseteq\nset n\sqcup\nset n$,
+  $\ip\psi\varphi=\sum_u\sum_v\conj{\mtz A\psi_{uv}}\,\mtz A\varphi_{uv}$.
+\item Let $r,K\in\N$ with $Kr^2+K=n$, $C=\binom{2r}r$, let $V_i\in\Ug{\nset2}$ for $i\in\nset n$, and
+  let $S$ be separated for $\pi$. Then
+  \[
+  \abs{\ip{\perm\pi\tens V}\DW_{\mathrm F}}\le2^n\Bigl(\sqrt{KC}\,\sqrt{\frac{2^{\card{\mathrm{fr}(\pi,S)}}}{2^n}}\,
+  \frac{\fnrm\DW}{\sqrt{2^n}}\Bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: exists_separatedSet, card_freeSet_add_le, sum_star_mul_eq_sum_choiVector, sum_choiVector_eq_matricization, norm_sum_star_permutation_mul_le (B0077/Determinant/ChoiBound.lean), pairEquiv, pairProduct, sum_mul_star_col, sum_mul_star_row, freeSet, extendRow, extendRow_apply, sum_cut_eq, pairTerm, pairProduct_mul_star_eq, sum_pairTerm, prod_sum_pairTerm, sum_pairProduct_mul_star, choiVector_permutationOperator_mul, matricization_mul_conjTranspose (B0077/Determinant/ChoiPermutation.lean), euclideanNorm_sq_col, norm_sum_star_mul_le (B0077/Determinant/ChoiOverlap.lean)
+
+\begin{proof}
+(a) Among the subsets of $\mathrm{mv}(\pi)$ that are separated for $\pi$ (the empty set is one) choose
+$S$ of largest cardinality. Then $\mathrm{mv}(\pi)\subseteq S\cup\pi^{-1}(S)\cup\pi(S)$, which gives
+$\card{\mathrm{mv}(\pi)}\le3\card S$: a moved $j$ outside the three sets could be added to $S$, since
+$\pi(j)\ne j$, $\pi(j)\notin S$ and $\pi(i)\ne j$ for $i\in S$. For the second claim, a separated $S$
+is disjoint from $\pi^{-1}(S)$, and $\mathrm{fr}(\pi,S)$ lies in the complement of
+$S\cup\pi^{-1}(S)$, which has $n-2\card S$ elements.
+
+(b) By \cref{def:choi} and \cref{lem:overlap-few}(a),
+$\choi{\perm\pi\tens V}(w)=g(w)/\sqrt{2^n}$ with $g(w)=\prod_{i\in\nset n}V_i\bigl(w(\mathrm{inr}(\pi(i))),w(\mathrm{inl}(i))\bigr)$.
+For configurations $u,u'$ on $\dsum SS$ and $v$ on its complement, $(M\adj M)(u,u')=2^{-n}\sum_vg(\glue uv)\conj{g(\glue{u'}v)}$.
+Write the sum over $v$ as a sum over all configurations $w$ on $\nset n\sqcup\nset n$ that agree with
+$u$ on $\dsum SS$, and reindex $w$ by $\zeta\colon\nset n\to\nset2\times\nset2$,
+$\zeta_i=(w(\mathrm{inl}(i)),w(\mathrm{inr}(\pi(i))))$, which is a bijection. The constraint and the
+summand factor over $i$: the summand is $\prod_iT_i(\zeta_i)$, where for $(a_1,a_2)\in\nset2\times\nset2$
+the factor $T_i(a_1,a_2)$ is $0$ unless $a_1=u(\mathrm{inl}(i))$ when $i\in S$ and
+$a_2=u(\mathrm{inr}(\pi(i)))$ when $\pi(i)\in S$, and otherwise equals
+$V_i(a_2,a_1)\,\conj{V_i(a'_2,a'_1)}$, with $a'_1=u'(\mathrm{inl}(i))$ if $i\in S$ and $a'_1=a_1$
+otherwise, $a'_2=u'(\mathrm{inr}(\pi(i)))$ if $\pi(i)\in S$ and $a'_2=a_2$ otherwise. Hence
+\[
+\sum_vg(\glue uv)\conj{g(\glue{u'}v)}=\prod_{i\in\nset n}\sum_{a\in\nset2\times\nset2}T_i(a).
+\]
+Since $S$ is separated, every $i$ falls in exactly one of three cases. If $i\in S$ (so
+$\pi(i)\notin S$), the sum is
+$\sum_dV_i(d,u(\mathrm{inl}(i)))\conj{V_i(d,u'(\mathrm{inl}(i)))}=\ind{u'(\mathrm{inl}(i))=u(\mathrm{inl}(i))}$
+because the columns of $V_i$ are orthonormal. If $i\notin S$ and $\pi(i)\in S$, the sum is
+$\sum_cV_i(u(\mathrm{inr}(\pi(i))),c)\conj{V_i(u'(\mathrm{inr}(\pi(i))),c)}=\ind{u(\mathrm{inr}(\pi(i)))=u'(\mathrm{inr}(\pi(i)))}$
+because the rows of $V_i$ are orthonormal. If $i\in\mathrm{fr}(\pi,S)$, the sum is
+$\sum_{c,d}\abs{V_i(d,c)}^2=2$. So the product is $2^{\card{\mathrm{fr}(\pi,S)}}$ if $u=u'$, and $0$
+otherwise, because $u\ne u'$ differ at some $\mathrm{inl}(i)$ with $i\in S$ or some
+$\mathrm{inr}(\pi(i))$ with $\pi(i)\in S$.
+
+(c) Write $\adj U(A\adj A)U=\diag(\mu)$ with $U\in\Ug\lambda$ and $\mu\ge0$ (\cref{lem:cfc}(a)), and put
+$P=\adj AU$, $Q=\adj BU$. Then $\sum_{u,v}\conj{B_{uv}}A_{uv}=\tr(A\adj B)=\sum_k\ip{P_{\cdot k}}{Q_{\cdot k}}$,
+where the columns satisfy $\nrm{P_{\cdot k}}^2=\mu_k$ and $\nrm{Q_{\cdot k}}^2=t$, so the
+Cauchy--Schwarz inequality (\cref{lem:contraction}(a)) bounds the modulus by $\sqrt t\sum_k\sqrt{\mu_k}$.
+At most $\rank A\le R$ of the $\mu_k$ are nonzero and $\sum_k\mu_k=\fnrm A^2$, so the Cauchy--Schwarz
+inequality on the nonzero $\mu_k$ gives $\sum_k\sqrt{\mu_k}\le\sqrt R\,\fnrm A$.
+
+(d) This is the reindexing $w=\glue uv$ of \cref{def:reduced}.
+
+(e) Put $B=\mtz{\dsum SS}{\choi{\perm\pi\tens V}}$ and $G=\mtz{\dsum SS}{\choi\DW}$. By \cref{lem:choi}(a)
+with $q=2$ and (d),
+\[
+\ip{\perm\pi\tens V}\DW_{\mathrm F}=2^n\sum_u\sum_v\conj{B_{uv}}\,G_{uv}.
+\]
+By (b), $B\adj B=t\cdot1$ with $t=2^{\card{\mathrm{fr}(\pi,S)}}/2^n$. By
+\cref{lem:construction-rank}(b),(c), $\DW(y,x)=f_{\DW}(\pc yx)$ and $\SR S{f_{\DW}}{KC}$, so $G$ has
+rank at most $KC$ by \cref{lem:choi}(b) (with $q=2$ and $S$ in place of $A$). Now (c) with $G$ in
+place of $A$ bounds the double sum by $\sqrt{KC}\sqrt t\,\fnrm G$, and
+$\fnrm G=\nrm{\choi\DW}=\fnrm\DW/\sqrt{2^n}$ by \cref{lem:reduced}(a) and \cref{lem:choi}(a).
+\end{proof}
+
+\subsubsection{The coefficient bound}\label{sec:costoverlap-bound}
+
+\begin{lemma}\label{lem:overlap-all}
+Let $r\ge2$, $K=r^{10}$ and $n=r^{10}(r^2+1)$, and let $\DW$ be the matrix of
+\cref{def:determinant-unitary} for these $r,K,n$. Then $\fnrm\DW=\sqrt{2^n}$,
+\[
+\frac56\le1-\frac{\Mtwo}{2r^{10}},
+\]
+and for every $\pi\in\Sym(\nset n)$ and all $V_i\in\Ug{\nset2}$ ($i\in\nset n$),
+\[
+\abs{\ip{\perm\pi\tens V}\DW_{\mathrm F}}\le2^n\cdot r^5\,2^r\,(r!)^{-1/16}.
+\]
+\end{lemma}
+% Lean: norm_sum_star_mul_le_frobeniusNorm, norm_sum_star_mul_comm, sqrt_two_pow_div_le, sqrt_natCast_pow_ten, frobeniusNorm_determinantOperator, one_sub_le_of_two_le, norm_term_le (B0077/Determinant/Main.lean)
+
+\begin{proof}
+By \cref{lem:norms}(b),(d), $\fnrm\DW^2=2^K(2^{r^2})^K=2^n$. By \cref{lem:construction-moments}(b),
+$\Mtwo\le(r+1)^2\le4r^2$, and $12r^2\le r^{10}$ for $r\ge2$, which gives the second claim.
+
+For the last claim put $F=r!\ge1$ and $b=\card{\mathrm{mv}(\pi)}$. If $2^b\le F^{1/4}$,
+\cref{lem:overlap-few}(c) with $\sqrt K=r^5$ gives the bound $2^nr^5F^{-1/4}$. Otherwise take $S$ from
+\cref{lem:overlap-many}(a), so that $2^{3\card S}\ge2^b>F^{1/4}$; then \cref{lem:overlap-many}(e) with
+$\fnrm\DW=\sqrt{2^n}$, $C=\binom{2r}r\le4^r$ and $2^{\card{\mathrm{fr}(\pi,S)}}\le2^{n-2\card S}$ gives
+the bound $2^nr^52^r2^{-\card S}\le2^nr^52^rF^{-1/12}$. Since $F\ge1$, both bounds are at most
+$2^nr^52^rF^{-1/16}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cost}]
+Let $r\ge2$, $K=r^{10}$ and $n=r^{10}(r^2+1)$, so that $Kr^2+K=n$, and take the matrix $\DU$ of
+\cref{def:determinant-unitary}. It is unitary by \cref{lem:construction}(f), and part (i) is
+\cref{prop:cut-entropy}(d).
+
+For part (ii) let $m\in\N$, $\pi_j\in\Sym(\nset n)$, $c_j\in\C$ and $V_{j,i}\in\Ug{\nset2}$ for
+$j\in\nset m$ and $i\in\nset n$, let $\Phi=\sum_{j\in\nset m}c_j\perm{\pi_j}\tens{V_j}$, and assume
+$\fnrm{\DU-\Phi}/\sqrt{2^n}\le1/3$. Put $\delta=r^5\,2^r\,(r!)^{-1/16}=1/(2L(r))$.
+
+By \cref{lem:norms}(b),(d) and \cref{lem:overlap-all}, $\ip\DW\DU_{\mathrm F}=2^K\sum_c\sqrt{\msq c}$ is
+real and at least $2^n(1-\Mtwo/(2r^{10}))\ge\frac56\,2^n$. On the other hand
+$\ip\DW\DU_{\mathrm F}=\ip\DW{\DU-\Phi}_{\mathrm F}+\sum_jc_j\ip\DW{\perm{\pi_j}\tens{V_j}}_{\mathrm F}$.
+The Cauchy--Schwarz inequality $\abs{\ip AB_{\mathrm F}}\le\fnrm A\fnrm B$ (\cref{lem:overlap}(a),
+\cref{lem:contraction}(a)) and $\fnrm\DW=\sqrt{2^n}$ bound the first term by $2^n/3$, and
+\cref{lem:overlap-all}, with $\abs{\ip BA_{\mathrm F}}=\abs{\ip AB_{\mathrm F}}$, bounds each pairing in
+the sum by $2^n\delta$. Hence $\frac56\le\frac13+\delta\lone c$, that is, $L(r)\le\lone c$.
+\end{proof}

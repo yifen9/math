@@ -1,0 +1,190 @@
+% Operator Schmidt rank and Choi vectors
+This subsection collects the facts about Choi vectors used for \cref{thm:unitary,thm:cost}. An
+operator whose entries are a function of bounded operator Schmidt rank across $A$ of the pair
+configuration has a Choi vector of bounded rank along $\dsum AA$, which with \cref{lem:rank-entropy}
+bounds the operator entanglement entropy across $A\mid A^c$ of every unitary close to it
+(\cref{lem:rank-closure,lem:choi}). A permutation $\sigma$ of the output factors moves the cut
+$\dsum KJ$ to $\dsum K{\sigma(J)}$, and pairing input $i$ with output $i$ turns the Choi vector into a
+vector on $n$ sites of dimension $q^2$ whose mean cut entropy is the mean of the operator entanglement
+entropies across $K\mid K^c$ (\cref{lem:relabel-pair}), which is how \cref{sec:unitary} applies
+\cref{sec:basis} to unitaries.
+
+\subsubsection{Closure properties of the operator Schmidt rank}\label{sec:choi-closure}
+
+\begin{definition}\label{def:schmidt-rank}
+Let $\alpha$ and $\beta$ be sets. A function $F\colon\beta^\alpha\to\C$ on the functions
+$w\colon\alpha\to\beta$ \emph{depends only on} a set $T\subseteq\alpha$ if $F(w)=F(w')$ whenever
+$w$ and $w'$ agree on $T$.
+\begin{enumerate}[label=(\alph*)]
+\item For a finite set $S\subseteq\alpha$, a function $f\colon\beta^\alpha\to\C$ and $R\in\N$, we
+  write $\SR Sf R$ if there are functions $F_0,\dots,F_{R-1}$ that depend only on $S$ and functions
+  $G_0,\dots,G_{R-1}$ that depend only on $\alpha\setminus S$ with
+  $f(w)=\sum_{k\in\nset R}F_k(w)\,G_k(w)$ for every $w$.
+\item For $n,q\in\N$ and $y,x\in\nset q^n$, the \emph{pair configuration} is
+  $\pc yx\colon\nset n\to\nset q\times\nset q$, $\pc yx(i)=(y_i,x_i)$.
+\end{enumerate}
+\end{definition}
+% Lean: SchmidtRankLE, pairConfiguration (B0077/Determinant/OperatorRank.lean), DependsOn (Mathlib/Logic/Function/DependsOn.lean)
+
+In \cref{lem:rank-closure}, $\alpha$ and $\beta$ are sets and $S\subseteq\alpha$ is finite.
+
+\begin{lemma}\label{lem:rank-closure}
+Let $f,g\colon\beta^\alpha\to\C$ and $R,R'\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $F,G\colon\beta^\alpha\to\C$ depend only on $T\subseteq\alpha$, then so does
+  $w\mapsto F(w)G(w)$; every constant function depends only on every $T\subseteq\alpha$.
+\item If $f$ depends only on $S$, then $\SR Sf1$; every constant function $c\in\C$ satisfies
+  $\SR Sc1$.
+\item If $\SR SfR$ and $g(w)=f(w)$ for every $w$, then $\SR SgR$.
+\item If $\SR SfR$ and $\SR Sg{R'}$, then $\SR S{f+g}{R+R'}$ and $\SR S{fg}{RR'}$, and
+  $\SR S{cf}R$ for every $c\in\C$.
+\item If $K\in\N$ and $f_0,\dots,f_{K-1}\colon\beta^\alpha\to\C$ satisfy $\SR S{f_l}R$ for every
+  $l\in\nset K$, then $\SR S{\textstyle\sum_{l\in\nset K}f_l}{KR}$.
+\item If $\alpha$ is finite and $u_i\colon\beta\to\C$ for $i\in\alpha$, then
+  $p(w)=\prod_{i\in\alpha}u_i(w_i)$ satisfies $\SR Sp1$.
+\item If $C$ is a finite set and $F_c,G_c\colon\beta^\alpha\to\C$ $(c\in C)$ are such that each
+  $F_c$ depends only on $S$, each $G_c$ depends only on $\alpha\setminus S$, and
+  $f(w)=\sum_{c\in C}F_c(w)G_c(w)$ for every $w$, then $\SR Sf{\card C}$.
+\end{enumerate}
+\end{lemma}
+% Lean: dependsOn_mul, dependsOn_const_fun, SchmidtRankLE.of_dependsOn, SchmidtRankLE.const, SchmidtRankLE.congr, SchmidtRankLE.add, SchmidtRankLE.mul, SchmidtRankLE.const_mul, SchmidtRankLE.sum, SchmidtRankLE.prod_apply (B0077/Determinant/OperatorRank.lean), SchmidtRankLE.of_fintype_sum (B0077/Determinant/CutRank.lean)
+
+\begin{proof}
+These are the closure properties of the rank of a flattening. For sums one concatenates
+decompositions, for $fg$ one takes the termwise products $(F_kF'_{k'})(G_kG'_{k'})$, which depend
+only on $S$ and on $\alpha\setminus S$ by (a), for (b) one takes $(F_0,G_0)=(f,1)$, for (f)
+$F_0=\prod_{i\in S}u_i(w_i)$ and $G_0=\prod_{i\notin S}u_i(w_i)$, and in (d), (e) and (g) the index
+set is renumbered by a bijection.
+\end{proof}
+
+\subsubsection{Choi vectors}\label{sec:choi-vectors}
+
+\begin{lemma}\label{lem:choi}
+Let $n,q\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For all $Y,Y',A,B\in\C^{\nset q^n\times\nset q^n}$,
+  \[
+  \nrm{\choi Y}=\frac{\fnrm Y}{\sqrt{q^n}},\qquad \choi{Y-Y'}=\choi Y-\choi{Y'},\qquad
+  \ip{\choi A}{\choi B}=\frac1{q^n}\sum_{y,x\in\nset q^n}\conj{A(y,x)}\,B(y,x).
+  \]
+  If $q>0$ and $U\in\Ug{\nset q^n}$, then $\ip{\choi U}{\choi U}=1$.
+\item Let $q>0$, $Y\in\C^{\nset q^n\times\nset q^n}$, $A\subseteq\nset n$, $R\in\N$, and
+  $f\colon(\nset q\times\nset q)^{\nset n}\to\C$ with $\SR AfR$ and $Y(y,x)=f(\pc yx)$ for all
+  $y,x\in\nset q^n$. Then $\rank\mtz{\dsum AA}{\choi Y}\le R$.
+\item Let $q>0$, let $U,Y\in\C^{\nset q^n\times\nset q^n}$ with $\ip{\choi U}{\choi U}=1$, let
+  $A\subseteq\nset n$, $R\in\N$, and $f\colon(\nset q\times\nset q)^{\nset n}\to\C$ with $\SR AfR$
+  and $Y(y,x)=f(\pc yx)$ for all $y,x\in\nset q^n$. Then
+  \[
+  \ent{\rs{\dsum AA}{\choi U}}\le1+\lb R+\Bigl(\frac{\fnrm{U-Y}}{\sqrt{q^n}}\Bigr)^2\,2n\lb q.
+  \]
+\item Let $q>0$ and $U\in\Ug{\nset q^n}$. For all $I,J\subseteq\nset n$,
+  \[
+  \ent{\rs{\dsum I\emptyset}{\choi U}}=\card I\lb q,\qquad
+  \ent{\rs{\dsum\emptyset J}{\choi U}}=\card J\lb q.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: euclideanNorm_choiVector, choiVector_sub, ofReal_sqrt_pow_mul_self, choiVector_norm, rank_matricization_choiVector_le, vonNeumannEntropy_choiVector_le (B0077/Determinant/OperatorRank.lean), star_choiVector_dotProduct (B0077/Choi/PairVector.lean), inputEquiv, inputComplementEquiv, outputEquiv, outputComplementEquiv, card_subtype_notMem, mul_conjTranspose_eq_smul_one, card_coe_fun, vonNeumannEntropy_choiVector_inputs, vonNeumannEntropy_choiVector_outputs (B0077/Choi/Basic.lean)
+
+\begin{proof}
+A configuration $w$ on $\nset n\sqcup\nset n$ is the same as the pair
+$(x,y)=(w\circ\mathrm{inl},w\circ\mathrm{inr})\in\nset q^n\times\nset q^n$, and
+$\choi Y(w)=Y(y,x)/\sqrt{q^n}$ (\cref{def:choi}).
+
+(a) is this substitution, with $\ip{\choi U}{\choi U}=q^{-n}\tr(\adj UU)=q^{-n}q^n=1$ for unitary $U$, as $q>0$.
+
+(b) With $f=\sum_{k\in\nset R}F_kG_k$ and $g(w)=\pc{w\circ\mathrm{inr}}{w\circ\mathrm{inl}}$ we have
+$\choi Y=(f\circ g)/\sqrt{q^n}$, and for configurations $u$ on $\dsum AA$ and $v$ on its complement
+$g(\glue uv)(i)$ depends only on $u$ if $i\in A$ and only on $v$ otherwise. Fixing configurations
+$u_0,v_0$ (they exist since $q>0$), $F_k(g(\glue uv))=F_k(g(\glue u{v_0}))$ and $G_k(g(\glue uv))=G_k(g(\glue{u_0}v))$ because $F_k$ depends only on $A$ and $G_k$ only on $\nset n\setminus A$, so $\mtz{\dsum AA}{\choi Y}=PQ$ with
+$P_{uk}=F_k(g(\glue u{v_0}))/\sqrt{q^n}$ and $Q_{kv}=G_k(g(\glue{u_0}v))$, and $P$ has $R$ columns.
+
+(c) Apply \cref{lem:rank-entropy}(a) to $M=\mtz{\dsum AA}{\choi U}$, for which
+$M\adj M=\rs{\dsum AA}{\choi U}$ has trace $1$ (\cref{lem:reduced}(a)), and to
+$N=\mtz{\dsum AA}{\choi Y}$ of rank at most $R$ by (b); by \cref{lem:reduced}(a) and (a),
+$\fnrm{M-N}=\nrm{\choi{U-Y}}=\fnrm{U-Y}/\sqrt{q^n}$, and $\lb\card{\Cf{\dsum AA}}\le2n\lb q$ by
+\cref{lem:rank-entropy}(c) with $d=q$, since the $2n$ sites have dimension $q\ge1$.
+
+(d) By \cref{lem:reduced}(a),(c), $\rs{\dsum I\emptyset}{\choi U}=\Psi\adj\Psi$ with
+$\Psi_{u,(v,y)}=U(y,\glue uv)/\sqrt{q^n}$, $u\in\nset q^I$, $v$ the remaining inputs and $y$ the
+outputs. Orthonormality of the columns of $U$ gives $(\Psi\adj\Psi)_{uu'}=\ind{u=u'}q^{n-\card I}/q^n$,
+so the reduced state is $q^{-\card I}\cdot1$, of entropy $\card I\lb q$ by
+\cref{lem:entropy-basic}(a),(d); for the outputs one uses the rows of $U$.
+\end{proof}
+
+\subsubsection{Permutation of tensor factors and pairing}\label{sec:choi-pairing}
+
+\begin{definition}\label{def:choi-pair-vector}
+Let $n,q\in\N$, and identify $\nset q\times\nset q$ with $\nset{q^2}$ by the bijection
+$(a,b)\mapsto qa+b$. For $z\in\nset{q^2}^n$ the configuration $\mathrm{split}(z)$ on
+$\nset n\sqcup\nset n$ is given by $\mathrm{split}(z)(\mathrm{inl}(i))=a_i$ and
+$\mathrm{split}(z)(\mathrm{inr}(i))=b_i$, where $z_i=(a_i,b_i)$; the map $\mathrm{split}$ is a
+bijection from $\nset{q^2}^n$ onto the configurations on $\nset n\sqcup\nset n$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{pair vector} of $A\in\C^{\nset q^n\times\nset q^n}$ is the vector
+  $\mathrm{pv}(A)=\choi A\circ\mathrm{split}$ on the site set $\nset n$ with all site dimensions
+  $q^2$; thus $\mathrm{pv}(A)(z)=A(b,a)/\sqrt{q^n}$ when $z_i=(a_i,b_i)$ for all $i$.
+\item The \emph{pair matrix} of a vector $a$ on $\nset{q^2}$ is
+  $\mathrm{pm}(a)\in\C^{\nset q\times\nset q}$, $\mathrm{pm}(a)(y,x)=a(x,y)$.
+\end{enumerate}
+\end{definition}
+% Lean: pairSplit, pairSplitEquiv, pairVector, pairMatrix (B0077/Choi/PairVector.lean)
+
+\begin{lemma}\label{lem:relabel-pair}
+Let $n,q\in\N$ and $A,B\in\C^{\nset q^n\times\nset q^n}$.
+\begin{enumerate}[label=(\alph*)]
+\item For $\pi\in\Sym(\nset n)$: $(\perm\pi A)(y,x)=A(y\circ\pi,x)$ for all $y,x$;
+  $\perm\pi\in\Ug{\nset q^n}$; $\fnrm{\perm\pi A}=\fnrm A$; and
+  $\perm\pi(\perm{\pi^{-1}}A)=A$.
+\item For $\pi\in\Sym(\nset n)$, $\choi{\perm\pi A}(w)=\choi A(w\circ(\mathrm{id}\sqcup\pi))$ for every
+  configuration $w$ on $\nset n\sqcup\nset n$, where $\mathrm{id}\sqcup\pi$ maps $\mathrm{inl}(i)$ to
+  $\mathrm{inl}(i)$ and $\mathrm{inr}(i)$ to $\mathrm{inr}(\pi(i))$. Let $\iota$ be a finite set,
+  $\psi$ a vector on $\nset q^\iota$, $\tau\in\Sym(\iota)$ and $C\subseteq\iota$; then
+  \[
+  \ent{\rs C{w\mapsto\psi(w\circ\tau)}}=\ent{\rs{\tau^{-1}(C)}\psi}.
+  \]
+  For $\sigma,\sigma'\in\Sym(\nset n)$ and $K,J\subseteq\nset n$,
+  $(\sigma\sqcup\sigma')(\dsum KJ)=\dsum{\sigma(K)}{\sigma'(J)}$, and for $\sigma\in\Sym(\nset n)$,
+  \[
+  \ent{\rs{\dsum K{\sigma(J)}}{\choi{\perm\sigma A}}}=\ent{\rs{\dsum KJ}{\choi A}}.
+  \]
+\item For every $K\subseteq\nset n$,
+  $\ent{\rs K{\mathrm{pv}(A)}}=\ent{\rs{\dsum KK}{\choi A}}$, and
+  \[
+  \avE{\mathrm{pv}(A)}=\frac1{2^n}\sum_{K\subseteq\nset n}\ent{\rs{\dsum KK}{\choi A}}.
+  \]
+  For every function $f$ on the configurations on $\nset n\sqcup\nset n$ with values in a commutative
+  additive monoid, $\sum_{z}f(\mathrm{split}(z))=\sum_wf(w)$. Moreover
+  \[
+  \ip{\mathrm{pv}(A)}{\mathrm{pv}(B)}=\frac1{q^n}\sum_{y,x}\conj{A(y,x)}B(y,x),\qquad
+  \nrm{\mathrm{pv}(A)}=\frac{\fnrm A}{\sqrt{q^n}},
+  \]
+  $\mathrm{pv}(A-B)=\mathrm{pv}(A)-\mathrm{pv}(B)$, $\mathrm{pv}(cA)=c\,\mathrm{pv}(A)$ for $c\in\C$,
+  and $\mathrm{pv}(\sum_{k\in T}c_kA_k)=\sum_{k\in T}c_k\,\mathrm{pv}(A_k)$ for every finite family
+  $(c_k,A_k)_{k\in T}$.
+\item For matrices $W_0,\dots,W_{n-1}\in\C^{\nset q\times\nset q}$ and $z$ with $z_i=(a_i,b_i)$,
+  $\mathrm{pv}(\tens W)(z)=\prod_{i}W_i(b_i,a_i)/\sqrt{q^n}$. If $q>0$, then for vectors
+  $v_0,\dots,v_{n-1}$ on $\nset{q^2}$,
+  \[
+  \tens v=\sqrt{q^n}\;\mathrm{pv}\bigl(\tens{(\mathrm{pm}(v_i))_{i\in\nset n}}\bigr),
+  \]
+  where on the left $\tens v$ is the product vector on $n$ sites of dimension $q^2$. For every vector
+  $a$ on $\nset{q^2}$, $\sum_{y,x\in\nset q}\abs{\mathrm{pm}(a)(y,x)}^2=\sum_{k}\abs{a_k}^2$.
+\end{enumerate}
+\end{lemma}
+% Lean: permutationOperator_mul_apply, permutationOperator_mem_unitaryGroup, frobeniusNorm_permutationOperator_mul, permutationOperator_mul_permutationOperator_inv_mul, choiVector_permutationOperator_mul_eq_comp, vonNeumannEntropy_reducedState_comp, pairConfigEquiv, vonNeumannEntropy_reducedState_pairVector, averageEntanglementEntropy_pairVector, sum_pairVector, star_pairVector_dotProduct, euclideanNorm_pairVector, pairVector_sub, pairVector_sum_smul, pairVector_productOperator, productVector_eq_pairVector, sum_norm_sq_pairMatrix (B0077/Choi/PairVector.lean), disjSum_map_sumCongr, vonNeumannEntropy_choiVector_permutationOperator_mul, pairVector_smul (B0077/Choi/ProductApproximation.lean)
+
+\begin{proof}
+All parts are transports along bijections of configurations. (a) $\perm\pi$ is the permutation
+matrix of the bijection $y\mapsto y\circ\pi$ of $\nset q^n$, which gives all four claims. (b) The first identity is (a) read on the output part of $w$. Precomposition with $\tau$ maps
+$\Cf C$ and $\Cf{C^c}$ bijectively onto $\Cf{\tau^{-1}(C)}$ and $\Cf{\tau^{-1}(C)^c}$ compatibly with
+gluing, so by \cref{lem:reduced}(a),(c) the two reduced states differ by a reindexing, which leaves
+the entropy unchanged (\cref{lem:entropy-basic}(a)); the last claim follows from the first identity and this with $\psi=\choi A$ and
+$\tau=\mathrm{id}\sqcup\sigma$, since $(\mathrm{id}\sqcup\sigma^{-1})(\dsum K{\sigma(J)})=\dsum KJ$.
+(c) $\mathrm{split}$ maps the configurations on $K$ and on $\nset n\setminus K$ onto those on
+$\dsum KK$ and on its complement compatibly with gluing, so the entropies agree as in (b) and
+averaging over $K$ gives $\avE{\mathrm{pv}(A)}$; the remaining claims follow by the substitution
+$w=\mathrm{split}(z)$ from \cref{lem:choi}(a) and entrywise. (d) is the formula
+$\mathrm{pv}(A)(z)=A(b,a)/\sqrt{q^n}$ applied to $\tens W$ and to $W_i=\mathrm{pm}(v_i)$, with
+$\sqrt{q^n}\ne0$, and the last identity reindexes $\nset q\times\nset q$ as $\nset{q^2}$.
+\end{proof}

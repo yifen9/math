@@ -1,0 +1,292 @@
+% The antisymmetric state
+This section proves \cref{thm:antisym}. Across every cut $A\subseteq\nset r\times\nset r$ the
+matricization of $\psr r$ factors through a space of dimension $\binom{2r}{r}$
+(\cref{lem:antisym-rank}), by a decomposition of $\Sym(\nset r)$ into classes determined by $A$ with a
+splicing operation on each class (\cref{lem:class-a,lem:class}); this is the combinatorial form of the
+expansion of a determinant in complementary minors, a class being a pair of a row set and a column set
+of equal size. The overlap of $\psr r$ with a product vector is a determinant divided by $\sqrt{r!}$,
+which Hadamard's inequality bounds (\cref{lem:antisym-overlap,lem:antisym-coefficient}).
+\Cref{cor:determinant-state} relates $\psr r$ to the signed sum of product vectors of Lê, Cai, Wu and
+Scarani, and the class decomposition is used again in \cref{sec:cost-entropy}.
+
+\subsection{Classes of permutations along a cut}\label{sec:antisym-classes}
+
+Throughout this subsection $r\in\N$ and $A\subseteq\nset r\times\nset r$ are fixed.
+
+\begin{definition}\label{def:antisym-rowset}
+For $\sigma\in\Sym(\nset r)$ the \emph{row set} of $\sigma$ along $A$ is
+$\mathrm{row}_A(\sigma)=\{i\in\nset r:(i,\sigma(i))\in A\}$, and its \emph{class} is the pair of
+subsets of $\nset r$
+\[
+\mathrm{cls}_A(\sigma)=\bigl(\mathrm{row}_A(\sigma),\,\sigma(\mathrm{row}_A(\sigma))\bigr).
+\]
+For $\sigma,\tau\in\Sym(\nset r)$ let $f^A_{\sigma,\tau}\colon\nset r\to\nset r$ be the map with
+$f^A_{\sigma,\tau}(i)=\sigma(i)$ if $(i,\sigma(i))\in A$ and $f^A_{\sigma,\tau}(i)=\tau(i)$ otherwise.
+\end{definition}
+% Lean: rowSet, rowColumnSets, piecewiseFun (B0077/Antisymmetric/Sign.lean)
+
+\begin{lemma}\label{lem:class-a}
+Let $\sigma,\tau\in\Sym(\nset r)$.
+\begin{enumerate}[label=(\alph*)]
+\item $i\in\mathrm{row}_A(\sigma)$ if and only if $(i,\sigma(i))\in A$, and
+  $\card{\mathrm{row}_A(\sigma)}=\card{\sigma(\mathrm{row}_A(\sigma))}$.
+\item If $\mathrm{row}_A(\sigma)=\mathrm{row}_A(\tau)$, then $(i,\sigma(i))\in A$ if and only if
+  $(i,\tau(i))\in A$, for every $i\in\nset r$. If $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$, then
+  $\mathrm{row}_A(\sigma)=\mathrm{row}_A(\tau)$.
+\item If $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$ and $i,k\in\nset r$ satisfy
+  $\sigma(i)=\tau(k)$, then $(i,\sigma(i))\in A$ if and only if $(k,\tau(k))\in A$.
+\item If $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$, then $f^A_{\sigma,\tau}$ is injective.
+\end{enumerate}
+\end{lemma}
+% Lean: mem_rowSet, card_rowColumnSets, mem_iff_of_rowSet_eq, rowSet_eq_of, mem_of_apply_eq, mem_iff_of_apply_eq, piecewiseFun_injective (B0077/Antisymmetric/Sign.lean)
+
+\begin{proof}
+(a) and (b) follow from the definition, the injectivity of $\sigma$ and a comparison of first
+components of the classes. (c) If $(i,\sigma(i))\in A$, then
+$\sigma(i)\in\sigma(\mathrm{row}_A(\sigma))=\tau(\mathrm{row}_A(\tau))$ (second components of the
+classes), so $\sigma(i)=\tau(k')$ with $k'\in\mathrm{row}_A(\tau)$, and $k'=k$ by injectivity of
+$\tau$; the converse is symmetric. (d) If $f^A_{\sigma,\tau}(i)=f^A_{\sigma,\tau}(k)$ and
+$(i,\sigma(i))$, $(k,\sigma(k))$ both lie in $A$ or both outside, injectivity of $\sigma$ or $\tau$
+gives $i=k$; if $(i,\sigma(i))\in A$ and $(k,\sigma(k))\notin A$, then $\sigma(i)=\tau(k)$, and (c) and (b) give $(k,\sigma(k))\in A$, a
+contradiction.
+\end{proof}
+
+\begin{definition}\label{def:antisym-splice}
+\begin{enumerate}[label=(\alph*)]
+\item For $\sigma,\tau\in\Sym(\nset r)$ the \emph{splice} $\sigma\ltimes_A\tau\in\Sym(\nset r)$ is the
+  map $f^A_{\sigma,\tau}$, a bijection of the finite set $\nset r$ since it is injective
+  (\cref{lem:class-a}(d)), if $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$, and
+  $\sigma\ltimes_A\tau=\sigma$ otherwise.
+\item For a pair $c=(I,J)$ of subsets of $\nset r$, the \emph{class representative} $\theta_c$ is a
+  permutation $\sigma$ with $\mathrm{cls}_A(\sigma)=c$, fixed once and for all, if there is one, and
+  $\theta_c=1$ otherwise. The \emph{left} and \emph{right factor sets} of $c$ are
+  \begin{align*}
+  \mathcal L_A(c)&=\{\tau\in\Sym(\nset r):\mathrm{cls}_A(\tau)=c,\ \tau\ltimes_A\theta_c=\tau\},\\
+  \mathcal R_A(c)&=\{\tau\in\Sym(\nset r):\mathrm{cls}_A(\tau)=c,\ \theta_c\ltimes_A\tau=\tau\}.
+  \end{align*}
+\item $\mathcal P_r$ is the set of pairs $(I,J)$ of subsets of $\nset r$ with $\card I=\card J$.
+\end{enumerate}
+\end{definition}
+% Lean: piecewise, classRepresentative, leftFactorSet, rightFactorSet, EqualCardPairs (B0077/Antisymmetric/Sign.lean)
+
+\begin{lemma}\label{lem:class}
+Let $\sigma,\tau,\varrho\in\Sym(\nset r)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$, then for every $i\in\nset r$,
+  $(\sigma\ltimes_A\tau)(i)=\sigma(i)$ if $(i,\sigma(i))\in A$ and
+  $(\sigma\ltimes_A\tau)(i)=\tau(i)$ otherwise; moreover
+  $\mathrm{row}_A(\sigma\ltimes_A\tau)=\mathrm{row}_A(\sigma)$ and
+  $\mathrm{cls}_A(\sigma\ltimes_A\tau)=\mathrm{cls}_A(\sigma)$.
+\item $\sigma\ltimes_A\sigma=\sigma$.
+\item If $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)=\mathrm{cls}_A(\varrho)$, then
+  $(\sigma\ltimes_A\tau)\ltimes_A\varrho=\sigma\ltimes_A\varrho$ and
+  $\sigma\ltimes_A(\tau\ltimes_A\varrho)=\sigma\ltimes_A\varrho$.
+\item If $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$, then
+  $\sgn(\sigma\ltimes_A\tau)\,\sgn(\tau\ltimes_A\sigma)=\sgn\sigma\,\sgn\tau$.
+\item Let $a,b\colon\Sym(\nset r)\to\C$ satisfy $a(\sigma'\ltimes_A\tau')=a(\sigma')$ and
+  $b(\tau'\ltimes_A\sigma')=b(\sigma')$ for all $\sigma',\tau'$ with
+  $\mathrm{cls}_A(\sigma')=\mathrm{cls}_A(\tau')$. Then
+  \[
+  \sum_{\sigma'\in\Sym(\nset r)}\sgn\sigma'\,a(\sigma')\,b(\sigma')
+  =\sum_{c\in\mathcal P_r}\Bigl(\sum_{\tau'\in\mathcal L_A(c)}\sgn\tau'\,a(\tau')\Bigr)
+  \Bigl(\sgn\theta_c\sum_{\tau'\in\mathcal R_A(c)}\sgn\tau'\,b(\tau')\Bigr).
+  \]
+\item $\card{\mathcal P_r}=\binom{2r}{r}$.
+\end{enumerate}
+\end{lemma}
+% Lean: piecewise_apply, piecewise_apply_of_mem, piecewise_apply_of_notMem, rowSet_piecewise, rowColumnSets_piecewise, piecewise_self, piecewise_piecewise_left, piecewise_piecewise_right, sign_piecewise_mul_sign_piecewise, sum_sign_mul_eq_sum_classes, card_equalCardPairs (B0077/Antisymmetric/Sign.lean), Nat.sum_range_choose_sq (Mathlib/Data/Nat/Choose/Vandermonde.lean)
+
+\begin{proof}
+(a) The values are those of $f^A_{\sigma,\tau}$, and where $(i,\sigma(i))\notin A$ also
+$(i,\tau(i))\notin A$ (\cref{lem:class-a}(b)); so the splice has the row set of $\sigma$ and agrees
+with $\sigma$ on it. (b) is (a) with $\tau=\sigma$. (c) By (a) all splices involved have the class and
+the row set of $\sigma$, so (a) and \cref{lem:class-a}(b) apply to each: at $i\in\mathrm{row}_A(\sigma)$
+the three permutations take the value $\sigma(i)$, and elsewhere the value $\varrho(i)$.
+
+(d) Write $\sigma\ltimes_A\tau=\sigma\varphi$ and $\tau\ltimes_A\sigma=\tau\varphi'$. By the
+multiplicativity of $\sgn$ it suffices to show $\varphi\varphi'=1$, that is,
+$(\sigma\ltimes_A\tau)(k)=\sigma(i)$ for every $i$, where $\tau(k)=(\tau\ltimes_A\sigma)(i)$. If
+$(i,\tau(i))\in A$, then $k=i$ and $(i,\sigma(i))\in A$ by \cref{lem:class-a}(b). Otherwise
+$\tau(k)=\sigma(i)$, and \cref{lem:class-a}(b) and (c), the latter for the pair $\tau,\sigma$, show
+that $(k,\sigma(k))$, $(k,\tau(k))$, $(i,\sigma(i))$ and $(i,\tau(i))$ lie in $A$ together or not at
+all; hence none does, and $(\sigma\ltimes_A\tau)(k)=\tau(k)=\sigma(i)$.
+
+(e) By (a) a splice takes its values on the row set from its first argument and the other values
+from its second, so each fibre is in bijection with $\mathcal L_A(c)\times\mathcal R_A(c)$. By \cref{lem:class-a}(a) every class lies in $\mathcal P_r$, so the left side is the sum
+over $c\in\mathcal P_r$ of the sums over the fibres $\{\sigma':\mathrm{cls}_A(\sigma')=c\}$. If the fibre of $c$ is empty, so is
+$\mathcal L_A(c)$, and both the fibre sum and the term of $c$ are $0$. Otherwise $\theta=\theta_c$ has
+class $c$. By (a) and (c), $\sigma'\mapsto(\sigma'\ltimes_A\theta,\theta\ltimes_A\sigma')$ maps the
+fibre into $\mathcal L_A(c)\times\mathcal R_A(c)$, since
+$(\sigma'\ltimes_A\theta)\ltimes_A\theta=\sigma'\ltimes_A\theta$ and
+$\theta\ltimes_A(\theta\ltimes_A\sigma')=\theta\ltimes_A\sigma'$, and by (a)
+$(\tau',\tau'')\mapsto\tau'\ltimes_A\tau''$ maps back into the fibre. The two maps are inverse: by (c)
+and (b),
+$(\sigma'\ltimes_A\theta)\ltimes_A(\theta\ltimes_A\sigma')=\sigma'\ltimes_A\sigma'=\sigma'$, and by (c)
+and the defining equations of the factor sets,
+$(\tau'\ltimes_A\tau'')\ltimes_A\theta=\tau'\ltimes_A\theta=\tau'$ and
+$\theta\ltimes_A(\tau'\ltimes_A\tau'')=\theta\ltimes_A\tau''=\tau''$. For $\sigma'$ in the fibre the
+hypotheses give $a(\sigma')=a(\sigma'\ltimes_A\theta)$ and $b(\sigma')=b(\theta\ltimes_A\sigma')$, and
+(d) with $(\sgn\theta)^2=1$ gives
+$\sgn\sigma'=\sgn\theta\,\sgn(\sigma'\ltimes_A\theta)\,\sgn(\theta\ltimes_A\sigma')$. Summing over the
+fibre through the bijection gives the term of $c$ on the right.
+
+(f) Each $I$ has $\binom r{\card I}$ partners $J$; grouping the sets $I$ by size gives
+$\card{\mathcal P_r}=\sum_{k=0}^r\binom rk^2=\binom{2r}r$, by Vandermonde's identity.
+\end{proof}
+
+\subsection{Schmidt rank and normalisation}\label{sec:antisym-rank}
+
+For a configuration $x$ on $\nset r\times\nset r$ and $A\subseteq\nset r\times\nset r$ we write
+$x|_A\in\Cf A$ and $x|_{A^c}\in\Cf{A^c}$ for its restrictions, so that $x=\glue{x|_A}{x|_{A^c}}$.
+
+\begin{lemma}\label{lem:antisym-rank}
+Let $r\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item The map $\sigma\mapsto\eperm\sigma$ is injective, $\psr r(\eperm\sigma)=\sgn\sigma/\sqrt{r!}$
+  for every $\sigma\in\Sym(\nset r)$, and for every function $f$ on the configurations,
+  $\sum_xf(x)\psr r(x)=\sum_{\sigma}f(\eperm\sigma)\sgn\sigma/\sqrt{r!}$.
+\item $\ip{\psr r}{\psr r}=1$.
+\item Let $A\subseteq\nset r\times\nset r$ and $\sigma,\tau\in\Sym(\nset r)$ with
+  $\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$. Then $\eperm{\sigma\ltimes_A\tau}(p)=\eperm\sigma(p)$
+  for $p\in A$ and $\eperm{\sigma\ltimes_A\tau}(p)=\eperm\tau(p)$ for $p\notin A$; hence
+  $\eperm{\sigma\ltimes_A\tau}|_A=\eperm\sigma|_A$ and
+  $\eperm{\sigma\ltimes_A\tau}|_{A^c}=\eperm\tau|_{A^c}$.
+\item For every $A\subseteq\nset r\times\nset r$, $\rank\mtz A{\psr r}\le\binom{2r}r$.
+\item For every $A\subseteq\nset r\times\nset r$, $\ent{\rs A{\psr r}}\le\lb\binom{2r}r$.
+\end{enumerate}
+\end{lemma}
+% Lean: permutationMatrix, permutationMatrix_injective, permutationMatrixState_eq, sum_mul_permutationMatrixState, permutationMatrixState_permutationMatrix, star_sign_div_mul_self, permutationMatrixState_norm, permutationMatrixRestrict, permutationMatrixRestrictCompl, symm_eq_permutationMatrix_iff, permutationMatrix_piecewise_of_mem, permutationMatrix_piecewise_of_notMem, permutationMatrixRestrict_piecewise, permutationMatrixRestrictCompl_piecewise, rank_matricization_permutationMatrixState_le, vonNeumannEntropy_reducedState_permutationMatrixState_le (B0077/Antisymmetric/State.lean)
+
+\begin{proof}
+(a) The entry $(i,\sigma(i))$ separates $\eperm\sigma$ from $\eperm\tau$ when $\sigma(i)\ne\tau(i)$.
+By injectivity only the term of $\sigma$ survives in the sum defining $\psr r(\eperm\sigma)$
+(\cref{def:antisym-state}), and the last claim follows by expanding $\psr r(x)$ and exchanging the
+sums. (b) By (a) with $f=\conj{\psr r}$, $\ip{\psr r}{\psr r}$ is a sum of $r!$ terms
+$(\sgn\sigma)^2/r!$. (c) Let $p=(i,j)$; recall $\eperm\sigma(i,j)=\ind{\sigma(i)=j}$. By
+\cref{lem:class}(a) and \cref{lem:class-a}(b), if $(i,\sigma(i))\in A$, then $(i,\tau(i))\in A$ and the
+splice takes the value $\sigma(i)$ at $i$; otherwise $(i,\tau(i))\notin A$ and it takes the value
+$\tau(i)$. In the two mixed cases ($p\in A$ with $(i,\sigma(i))\notin A$, or $p\notin A$ with
+$(i,\sigma(i))\in A$) none of $\sigma(i)$, $\tau(i)$ equals $j$ and all values at $p$ are $0$; in the
+other two cases the claimed equality is immediate. The restrictions follow.
+
+(d) A configuration $\glue yz$ with $y\in\Cf A$, $z\in\Cf{A^c}$ equals $\eperm\sigma$ exactly when
+$y=\eperm\sigma|_A$ and $z=\eperm\sigma|_{A^c}$. Put $a_y(\sigma)=\ind{y=\eperm\sigma|_A}$ and
+$b_z(\sigma)=\ind{z=\eperm\sigma|_{A^c}}$. By \cref{def:antisym-state},
+\[
+\mtz A{\psr r}_{yz}=\psr r(\glue yz)=\frac1{\sqrt{r!}}\sum_{\sigma}\sgn\sigma\,a_y(\sigma)\,b_z(\sigma).
+\]
+By (c), $a_y(\sigma\ltimes_A\tau)=a_y(\sigma)$ and $b_z(\tau\ltimes_A\sigma)=b_z(\sigma)$ whenever
+$\mathrm{cls}_A(\sigma)=\mathrm{cls}_A(\tau)$. By \cref{lem:class}(e), $\mtz A{\psr r}=PQ$ with
+$P\in\C^{\Cf A\times\mathcal P_r}$ and $Q\in\C^{\mathcal P_r\times\Cf{A^c}}$,
+\[
+P_{yc}=\frac1{\sqrt{r!}}\sum_{\tau\in\mathcal L_A(c)}\sgn\tau\,a_y(\tau),\qquad
+Q_{cz}=\sgn\theta_c\sum_{\tau\in\mathcal R_A(c)}\sgn\tau\,b_z(\tau).
+\]
+Hence $\rank\mtz A{\psr r}\le\rank Q\le\card{\mathcal P_r}=\binom{2r}r$ by \cref{lem:class}(f).
+
+(e) The matrix $\rs A{\psr r}=\mtz A{\psr r}\adj{\mtz A{\psr r}}$ is positive semidefinite with trace
+$\ip{\psr r}{\psr r}=1$ (\cref{lem:reduced}(a) and (b)), and its rank equals $\rank\mtz A{\psr r}$, which
+is at most $\binom{2r}r$ by (d). \Cref{lem:entropy-basic}(c) gives the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:determinant-state}
+Let $r\in\N$, let $e_0,e_1$ be the standard basis vectors on $\nset2$, $a=(e_0+e_1)/\sqrt2$, and let
+$A\in\C^{\nset2\times\nset2}$ have the columns $Ae_0=a$ and $Ae_1=e_1$. For $\sigma\in\Sym(\nset r)$ let
+$v_\sigma$ be the family on $\nset r\times\nset r$ with $v_{\sigma,(i,j)}=e_1$ if $\sigma(i)=j$ and
+$v_{\sigma,(i,j)}=a$ otherwise. Then $\det A=1/\sqrt2$, $\adj AA\ne1$, and
+\[
+\sum_{\sigma\in\Sym(\nset r)}\sgn\sigma\,\tens{v_\sigma}=\sqrt{r!}\,\bigl(A\otimes\dots\otimes A\bigr)\psr r,
+\]
+where $A\otimes\dots\otimes A$ has the entries $\prod_pA(y_p,x_p)$ for $y,x\colon\nset r\times\nset r\to\nset2$.
+\end{corollary}
+% Lean: cor_permutationProductState, plusMatrix_det, plusMatrix_conjTranspose_mul_ne_one, plusVector, oneVector, plusMatrix, siteProduct, permutationProductState (P0019/Corollaries.lean), sum_mul_permutationMatrixState (B0077/Antisymmetric/State.lean)
+
+\begin{proof}
+$\det A=a_0\cdot1-0\cdot a_1=1/\sqrt2$, and the entry $(0,1)$ of $\adj AA$ is $\ip a{e_1}=1/\sqrt2\ne0$.
+Fix $y$. By \cref{lem:antisym-rank}(a) with $f(x)=\prod_pA(y_p,x_p)$,
+\[
+\bigl((A\otimes\dots\otimes A)\psr r\bigr)(y)=\frac1{\sqrt{r!}}\sum_\sigma\sgn\sigma\prod_pA(y_p,\eperm\sigma(p)),
+\]
+and $\prod_pA(y_p,\eperm\sigma(p))=\tens{v_\sigma}(y)$, since the column $\eperm\sigma(i,j)$ of $A$ is
+$e_1$ if $\sigma(i)=j$ and $a$ otherwise. Multiplying by $\sqrt{r!}$ gives the claim.
+\end{proof}
+
+\subsection{Overlaps with product vectors}\label{sec:antisym-overlap}
+
+For the state $(n!)^{-1/2}\sum_\sigma\sgn\sigma\,\lvert\sigma(1),\dots,\sigma(n)\rangle$ on $n$ sites of
+dimension $n$, Bravyi \cite[eq.~(11), p.~3]{Bravyi2003} states that its squared overlap with every
+unit product vector is at most $1/n!$, \cite[Section~VII, p.~6]{Bravyi2003} that this remains valid
+when the factors are taken from a larger space, and \cite[eq.~(10), p.~3]{Bravyi2003} that the least
+Shannon entropy in bits of its coefficients over products of one orthonormal basis per site is
+$\lb n!$. \Cref{lem:antisym-overlap}(d) and \cref{lem:antisym-coefficient} are this overlap bound
+and its consequence for the measurement entropy, for the layout by permutation matrices.
+
+\begin{lemma}\label{lem:antisym-overlap}
+\begin{enumerate}[label=(\alph*)]
+\item Let $m\in\N$ and $x\colon\nset m\times\nset2\to\R$ with $x_j(c)\ge0$ for all $j,c$. Then
+  \[
+  \sum_{k\in\nset m}\prod_{j\in\nset m}x_j(\ind{k=j})\le\prod_{j\in\nset m}\bigl(x_j(0)+x_j(1)\bigr).
+  \]
+\end{enumerate}
+Let $r\in\N$ and let $u=(u_p)_{p\in\nset r\times\nset r}$ be a family of vectors $u_p$ on $\nset2$.
+Let $W_u\in\C^{\nset r\times\nset r}$ be the matrix
+$(W_u)_{ik}=\prod_{j\in\nset r}\conj{u_{(i,j)}(\ind{k=j})}$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $\ip{\tens u}{\psr r}=\det W_u/\sqrt{r!}$.
+\item $\sum_{k\in\nset r}\abs{(W_u)_{ik}}^2\le\prod_{j\in\nset r}\sum_{c\in\nset2}\abs{u_{(i,j)}(c)}^2$ for
+  every $i\in\nset r$.
+\item If $\prod_{p\in\nset r\times\nset r}\sum_{k\in\nset2}\abs{u_p(k)}^2=1$, then
+  $\abs{\ip{\tens u}{\psr r}}^2\le1/r!$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_prod_indicator_le, overlapMatrix, dotProduct_productVector_permutationMatrixState, sum_norm_sq_overlapMatrix_le, norm_sq_inner_productVector_le (B0077/Antisymmetric/State.lean)
+
+By \cref{lem:reduced}(e) the hypothesis of (d) says $\ip{\tens u}{\tens u}=1$; the factors need not
+have norm $1$.
+
+\begin{proof}
+(a) Expanding, $\prod_j(x_j(0)+x_j(1))=\sum_{f\in\nset2^{\nset m}}\prod_jx_j(f_j)$; the left side of
+the claim is the part of this sum over the image of the injective map $k\mapsto(\ind{k=j})_j$, and all
+terms are nonnegative.
+
+(b) By \cref{lem:antisym-rank}(a) with $f=\conj{\tens u}$,
+\[
+\ip{\tens u}{\psr r}=\sum_{\sigma}\frac{\sgn\sigma}{\sqrt{r!}}\prod_{(i,j)\in\nset r\times\nset r}
+\conj{u_{(i,j)}(\eperm\sigma(i,j))}
+=\frac1{\sqrt{r!}}\sum_\sigma\sgn\sigma\prod_{i\in\nset r}(W_u)_{i\,\sigma(i)},
+\]
+because $\eperm\sigma(i,j)=\ind{\sigma(i)=j}$, so the product over $j$ for fixed $i$ is
+$(W_u)_{i\,\sigma(i)}$. The last sum is the Leibniz expansion of $\det W_u^{\mathsf T}=\det W_u$.
+
+(c) $\abs{(W_u)_{ik}}^2=\prod_j\abs{u_{(i,j)}(\ind{k=j})}^2$; apply (a) with
+$x_j(c)=\abs{u_{(i,j)}(c)}^2$.
+
+(d) By \cref{lem:hadamard}, (c) and the hypothesis,
+\[
+\abs{\det W_u}^2\le\prod_i\sum_k\abs{(W_u)_{ik}}^2\le\prod_i\prod_j\sum_c\abs{u_{(i,j)}(c)}^2
+=\prod_p\sum_c\abs{u_p(c)}^2=1.
+\]
+By (b), $\abs{\ip{\tens u}{\psr r}}^2=\abs{\det W_u}^2/r!\le1/r!$.
+\end{proof}
+
+\begin{lemma}\label{lem:antisym-coefficient}
+Let $r\in\N$ and let $(u(x))_x$, indexed by the configurations $x\colon\nset r\times\nset r\to\nset2$,
+be an orthonormal product basis on the qubits $\nset r\times\nset r$ (\cref{def:product-vector}). Then
+\[
+\lb r!\le\shan{x\mapsto\abs{\ip{\tens{u(x)}}{\psr r}}^2}.
+\]
+\end{lemma}
+% Lean: logb_factorial_le_shannonEntropy (B0077/Antisymmetric/State.lean)
+
+\begin{proof}
+The idea is that every coefficient is at most $1/r!$. Put $p_x=\abs{\ip{\tens{u(x)}}{\psr r}}^2$. By
+Parseval's identity (\cref{lem:reduced}(d)) and \cref{lem:antisym-rank}(b), $\sum_xp_x=1$; by
+\cref{lem:reduced}(e) the hypothesis of \cref{lem:antisym-overlap}(d) holds for $u(x)$, so
+$p_x\le1/r!$. Hence $p_x\ln r!\le-p_x\ln p_x=\eta(p_x)$ for every $x$ (both sides vanish when
+$p_x=0$), and summing over $x$ and dividing by $\ln2$ gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:antisym}]
+Parts (i) to (iv) are \cref{lem:antisym-rank}(b), \cref{lem:antisym-rank}(e),
+\cref{lem:antisym-overlap}(d) and \cref{lem:antisym-coefficient}.
+\end{proof}

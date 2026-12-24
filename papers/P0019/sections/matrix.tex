@@ -1,0 +1,210 @@
+% Matrix functions, entropy and rank
+\Cref{lem:cfc,lem:entropy-basic,lem:reduced,lem:hadamard,lem:gram,lem:svd} are standard facts of
+matrix analysis, stated in the form in which the later sections use them: the functional calculus of
+Hermitian matrices, in which $f(A)=p(A)$ for every polynomial $p$ that agrees with $f$ on the spectrum
+of $A$, and the elementary properties of the entropy and of reduced states, among them
+$\ent{\rs{A^c}\psi}=\ent{\rs A\psi}$ for complementary sets of sites. The determinant
+inequality of \cref{lem:hadamard} and the Gram determinant recursion of \cref{lem:gram} are used for the antisymmetric
+state in \cref{sec:antisym} and for the unitary of \cref{thm:cost} in \cref{sec:cost-entropy} and \cref{sec:cost-overlap}, the
+singular value decomposition of \cref{lem:svd} for the factorisation of product operators in
+\cref{sec:unitary}, and the entropy bound of \cref{lem:rank-entropy} for approximations of low
+Schmidt rank in the converse directions of \cref{thm:sublinear} and \cref{thm:unitary}.
+
+Throughout, for a matrix $X\in\C^{\kappa\times\kappa}$ and a bijection $e\colon\mu\to\kappa$ we write
+$X_{e,e}\in\C^{\mu\times\mu}$ for the matrix with entries $(X_{e,e})_{ab}=X_{e(a)e(b)}$, and $X^{\mathsf T}$ is the
+transpose of $X$. For a polynomial $p=\sum_ip_iX^i\in\R[X]$ and a square complex matrix $B$ we put
+$p(B)=\sum_ip_iB^i$; since $f(A)$ is defined only for Hermitian $A$, the notation $p(B)$ is used for
+polynomials and $f(A)$ for functions $f\colon\R\to\R$.
+
+\subsubsection{Functions of Hermitian matrices}\label{sec:matrix-cfc}
+
+\begin{lemma}\label{lem:cfc}
+Let $\kappa$ be a finite set, let $A\in\C^{\kappa\times\kappa}$ be Hermitian, let
+$f,g\colon\R\to\R$, and let $u_k$ denote the column $k$ of $U_A$.
+\begin{enumerate}[label=(\alph*)]
+\item $\adj{U_A}U_A=1$, $U_A\adj{U_A}=1$, $A=U_A\diag(\lambda(A))\adj{U_A}$,
+  $\adj{U_A}AU_A=\diag(\lambda(A))$ and $\ip{u_k}{Au_j}=\ind{k=j}\lambda_k(A)$ for all $j,k\in\kappa$.
+  Moreover $f(A)g(A)=(x\mapsto f(x)g(x))(A)$, the matrix $f(A)$ is Hermitian,
+  $\tr f(A)=\sum_{k\in\kappa}f(\lambda_k(A))$, and $f(A)=g(A)$ if $f(\lambda_k(A))=g(\lambda_k(A))$ for
+  every $k$. Finally $(x\mapsto x)(A)=A$, $(x\mapsto\sum_{i\in s}F_i(x))(A)=\sum_{i\in s}F_i(A)$ for
+  every finite family $(F_i)_{i\in s}$ of functions $\R\to\R$, $(x\mapsto cf(x))(A)=c\,f(A)$ for
+  $c\in\R$, $(x\mapsto x^k)(A)=A^k$ for $k\in\N$, and $(x\mapsto p(x))(A)=p(A)$ for $p\in\R[X]$.
+\item For every finite set $s\subset\R$ there is $p\in\R[X]$ with $p(x)=f(x)$ for all $x\in s$. If
+  $s\subset\R$ is finite, $\lambda_k(A)\in s$ for every $k$, and $p\in\R[X]$ satisfies $p(x)=f(x)$
+  for all $x\in s$, then $f(A)=p(A)$.
+\end{enumerate}
+\end{lemma}
+% Lean: cfc_eq_conj, eigenvectorUnitary_conjTranspose_mul, eigenvectorUnitary_mul_conjTranspose, cfc_mul_cfc, IsHermitian.isHermitian_cfc, IsHermitian.trace_cfc, cfc_congr_eigenvalues, cfc_id_eq, IsHermitian.cfc_sum, IsHermitian.cfc_const_mul, IsHermitian.cfc_pow, cfc_eval, exists_polynomial_eval_eq, cfc_eq_aeval (B0077/Spectral/Interpolation.lean), conjTranspose_mul_mul_eigenvectorUnitary, star_dotProduct_mulVec_eigenvectorUnitary (B0077/Measurement/Schmidt.lean), eq_conj_diagonal (B0077/Entropy/Monotonicity.lean)
+
+\subsubsection{Entropy}\label{sec:matrix-entropy}
+
+\begin{lemma}\label{lem:entropy-basic}
+Let $\kappa,\mu$ be finite sets.
+\begin{enumerate}[label=(\alph*)]
+\item For Hermitian $X\in\C^{\kappa\times\kappa}$, $\ent X=\sum_k\eta(\lambda_k(X))/\ln2$; for every
+  bijection $e\colon\mu\to\kappa$, $\ent{X_{e,e}}=\ent X$; for every $f\colon\R\to\R$,
+  $\sum_kf(\lambda_k(X^{\mathsf T}))=\sum_kf(\lambda_k(X))$; and $\ent{X^{\mathsf T}}=\ent X$. For every
+  $M\in\C^{\kappa\times\mu}$, $\ent{M\adj M}=\ent{\adj MM}$.
+\item If $\rho\in\C^{\kappa\times\kappa}$ is positive semidefinite and $\tr\rho=1$, then $\ent\rho\ge0$.
+\item Let $p\colon\kappa\to\R$ with $p_k\ge0$ for all $k$ and $\sum_kp_k=1$, and let $N\in\N$ with
+  $\card{\{k:p_k\ne0\}}\le N$. Then $\sum_k\eta(p_k)\le\ln N$. Consequently, if
+  $\rho\in\C^{\kappa\times\kappa}$ is positive semidefinite, $\tr\rho=1$, $R\in\N$ and
+  $\rank\rho\le R$, then $\ent\rho\le\lb R$.
+\item For every finite set $P$, $\ent{\card P^{-1}\cdot1}=\lb\card P$, where $1$ is the identity
+  matrix in $\C^{P\times P}$.
+\end{enumerate}
+\end{lemma}
+% Lean: vonNeumannEntropy_eq, vonNeumannEntropy_submatrix, sum_eigenvalues_transpose, vonNeumannEntropy_mul_conjTranspose_comm, vonNeumannEntropy_transpose, vonNeumannEntropy_nonneg (B0077/States/Complement.lean), sum_negMulLog_le_log_card, vonNeumannEntropy_le_logb_rank (B0077/Spectral/Entropy.lean), vonNeumannEntropy_inv_card_smul_one (B0077/Choi/Basic.lean)
+
+\subsubsection{Reduced states}\label{sec:matrix-reduced}
+
+For a site set $(\iota,D)$ and a set $P\subseteq\iota$ we write $\Cf P$ for the configurations on $P$ as in
+\cref{def:reduced}; for $A\subseteq\iota$ the set $\Cf{(A^c)^c}$ is $\Cf A$, so that $\mtz{A^c}\psi$ is a
+matrix in $\C^{\Cf{A^c}\times\Cf A}$.
+
+\begin{lemma}\label{lem:reduced}
+Let $(\iota,D)$ be a site set, $\psi,u,v$ vectors on the sites and $A\subseteq\iota$.
+\begin{enumerate}[label=(\alph*)]
+\item $\rs A\psi=\mtz A\psi\adj{\mtz A\psi}$, the matrix $\rs A\psi$ is positive semidefinite,
+  $\tr\rs A\psi=\ip\psi\psi$, and $\tr\rs A\psi$ is the real number $\operatorname{Re}\ip\psi\psi$.
+  Moreover $\fnrm{\mtz A\psi}=\nrm\psi$, and $\mtz A{u+v}=\mtz Au+\mtz Av$,
+  $\mtz A{u-v}=\mtz Au-\mtz Av$ and $\mtz A{cu}=c\,\mtz Au$ for $c\in\C$.
+\item $\mtz{A^c}\psi=\mtz A\psi^{\mathsf T}$ and $\ent{\rs{A^c}\psi}=\ent{\rs A\psi}$. If $\ip\psi\psi=1$, then
+  $\ent{\rs A\psi}\ge0$; $\ent{\rs A\psi}=0$ whenever $\card{\Cf{A^c}}=1$; and
+  $\ent{\rs\iota\psi}=\ent{\rs\emptyset\psi}=0$.
+\item Let $P_1,P_2,P\subseteq\iota$ with $P=P_1\cup P_2$ and $P_1\cap P_2=\emptyset$. Then
+  $y\mapsto(y|_{P_1},y|_{P_2})$ is a bijection $\Cf P\to\Cf{P_1}\times\Cf{P_2}$. Let $P'$ and $Q$ be
+  finite sets, $g_A\colon\Cf A\to P'$ and $g_B\colon\Cf{A^c}\to Q$ bijections, and
+  $\Psi\in\C^{P'\times Q}$ with $\Psi(g_A(x),g_B(z))=\psi(\glue xz)$ for all $x\in\Cf A$,
+  $z\in\Cf{A^c}$. Then $\rs A\psi=(\Psi\adj\Psi)_{g_A,g_A}$.
+\item Let $\kappa$ be a finite set and $(u_x)_{x\in\kappa}$ a family of vectors on $\kappa$ with
+  $\ip{u_x}{u_y}=\ind{x=y}$ for all $x,y$. Then $\sum_{x\in\kappa}\abs{\ip{u_x}\varphi}^2=\ip\varphi\varphi$
+  for every vector $\varphi$ on $\kappa$.
+\item For families $w=(w_i)_{i\in\iota}$ and $w'=(w'_i)_{i\in\iota}$ of vectors $w_i,w'_i$ on
+  $\nset{D_i}$, $\ip{\tens w}{\tens{w'}}=\prod_{i\in\iota}\ip{w_i}{w'_i}$; in particular
+  $\ip{\tens w}{\tens w}=\prod_{i\in\iota}\sum_{k\in\nset{D_i}}\abs{w_i(k)}^2$.
+\item For $a,b,c\in\C$,
+  \[
+  \rs A{au+bv}=\abs a^2\rs Au+\abs b^2\rs Av+a\conj b\,\mtz Au\adj{\mtz Av}+\conj ab\,\mtz Av\adj{\mtz Au},
+  \]
+  $\rs A{cu}=\abs c^2\rs Au$, and $\rs{A^c}v=(\adj{\mtz Av}\mtz Av)^{\mathsf T}$.
+\item If $q\in\N$, $D_i=q$ for all $i$ and $\ip\psi\psi=1$, then $\ent{\rs A\psi}\le\card A\lb q$.
+\end{enumerate}
+\end{lemma}
+% Lean: matricization, reducedState_eq_mul_conjTranspose, posSemidef_reducedState, trace_reducedState, sum_norm_sq_inner_eq, dotProduct_productVector, norm_sq_dotProduct_productVector (B0077/States/Reduced.lean), subtypeConfigEquiv, matricization_compl, vonNeumannEntropy_reducedState_compl, vonNeumannEntropy_reducedState_eq_zero_of_card, vonNeumannEntropy_reducedState_univ, vonNeumannEntropy_reducedState_empty (B0077/States/Complement.lean), Configuration, splitEquiv, reducedState_eq_submatrix (B0077/States/Marginal.lean), matricization_add, matricization_smul, reducedState_add_smul, reducedState_compl_eq (B0077/States/Pair.lean), matricization_sub, frobeniusNorm_matricization (B0077/States/Rank.lean), reducedState_smul (B0077/Measurement/Pair.lean), vonNeumannEntropy_reducedState_le_card (B0077/Choi/Basic.lean), vonNeumannEntropy_reducedState_nonneg (B0077/Entropy/PureState.lean), trace_reducedState_eq_re (B0077/Measurement/Site.lean)
+
+\subsubsection{Determinant inequalities}\label{sec:matrix-det}
+
+\begin{lemma}\label{lem:hadamard}
+Let $r\in\N$ and $W\in\C^{\nset r\times\nset r}$. Then
+$\abs{\det W}^2\le\prod_{i\in\nset r}\sum_{k\in\nset r}\abs{W_{ik}}^2$.
+\end{lemma}
+% Lean: norm_det_sq_le_prod_sum_norm_sq (B0077/Spectral/Gram.lean)
+
+The next lemma is the recursion for Gram determinants used for moments of random sign determinants
+in \cref{lem:sign-det}. Here the matrices are real, $X^{\mathsf T}$ is the transpose, and for a
+square real matrix $G$ we write $G^{-1}$ for the inverse of $G$ if $\det G\ne0$ and $G^{-1}=0$ if
+$\det G=0$.
+
+\begin{lemma}\label{lem:gram}
+Let $\kappa$ be a finite set and $j\in\N$. For $Y\in\R^{\nset j\times\kappa}$ put
+$P_Y=1-Y^{\mathsf T}(YY^{\mathsf T})^{-1}Y\in\R^{\kappa\times\kappa}$. Then $P_Y^{\mathsf T}=P_Y$, and if
+$\det(YY^{\mathsf T})\ne0$, then $P_Y^2=P_Y$ and $\tr P_Y=\card\kappa-j$. Let
+$X\in\R^{\nset{j+1}\times\kappa}$, let $Y\in\R^{\nset j\times\kappa}$ consist of the rows $0,\dots,j-1$
+of $X$ and let $x\in\R^\kappa$ be its row $j$. If $\det(YY^{\mathsf T})\ne0$, then
+\[
+\det(XX^{\mathsf T})=\det(YY^{\mathsf T})\,\sum_{k\in\kappa}x_k(P_Yx)_k,
+\]
+and if $\det(YY^{\mathsf T})=0$, then $\det(XX^{\mathsf T})=0$.
+\end{lemma}
+% Lean: orthogonalComplementProjection, transpose_orthogonalComplementProjection, orthogonalComplementProjection_mul_self, trace_orthogonalComplementProjection, det_mul_transpose_succ, det_mul_transpose_eq_zero (B0077/Spectral/GramDeterminant.lean)
+
+\subsubsection{Singular values}\label{sec:matrix-svd}
+
+\begin{lemma}\label{lem:svd}
+Let $q\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $W\in\C^{\nset q\times\nset q}$ there are $A,B\in\Ug{\nset q}$ and $s\colon\nset q\to\R$
+  with $s_k\ge0$ for all $k$, $\sum_ks_k^2=\sum_{i,j}\abs{W_{ij}}^2$ and $W=A\diag(s)\adj B$.
+\item Let $A,B\in\Ug{\nset q}$, $t>0$ and $s\colon\nset q\to\R$ with $0\le s_k\le t$ for all $k$. Then
+  there are $V_0,V_1\in\Ug{\nset q}$ with $A\diag(s)\adj B=(t/2)(V_0+V_1)$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_singularValueDecomposition, exists_two_unitary_average (B0077/Spectral/SingularValue.lean)
+
+\subsubsection{Entropy of matrices close to low rank}\label{sec:matrix-rank}
+
+\begin{lemma}\label{lem:rank-entropy}
+Let $\kappa,\kappa'$ be finite sets.
+\begin{enumerate}[label=(\alph*)]
+\item Let $M,N\in\C^{\kappa\times\kappa'}$ with $\tr(M\adj M)=1$, and $K\in\N$ with $\rank N\le K$. Then
+  \[
+  \ent{M\adj M}\le1+\lb K+\fnrm{M-N}^2\lb\card\kappa.
+  \]
+\item Let $(\iota,D)$ be a site set, $\psi$ a vector on the sites with $\ip\psi\psi=1$, $K\in\N$,
+  $u_0,\dots,u_{K-1}$ families $u_k=(u_{k,i})_{i\in\iota}$ of vectors $u_{k,i}$ on $\nset{D_i}$, and
+  $A\subseteq\iota$. Then
+  \[
+  \ent{\rs A\psi}\le1+\lb K+\Bigl\lVert\psi-\sum_{k\in\nset K}\tens{u_k}\Bigr\rVert^2\lb\card{\Cf A}.
+  \]
+  Here $\mtz A{\sum_k\tens{u_k}}=LR$ with $L_{yk}=\prod_{i\in A}u_{k,i}(y_i)$ and
+  $R_{kz}=\prod_{i\notin A}u_{k,i}(z_i)$, and $\rank\mtz A{\sum_k\tens{u_k}}\le K$.
+\item If $d\in\N$, $d\ge1$, and $1\le D_i\le d$ for all $i\in\iota$, then
+  $\lb\card{\Cf A}\le\card\iota\lb d$ for every $A\subseteq\iota$.
+\item For Hermitian $X\in\C^{\kappa\times\kappa}$ and $j\in\kappa$,
+  $\operatorname{Re}X_{jj}=\sum_k\abs{(U_X)_{jk}}^2\lambda_k(X)$; if $X$ is positive semidefinite, then
+  $\sum_k\eta(\lambda_k(X))\le\sum_j\eta(\operatorname{Re}X_{jj})$.
+\item For a finite set $S$ and $p\colon S\to\R$ with $p_k\ge0$ for $k\in S$, writing $P=\sum_{k\in S}p_k$,
+  \[
+  \sum_{k\in S}\eta(p_k)\le\eta(P)+P\ln\card S.
+  \]
+\item If $U\in\C^{\kappa\times\kappa}$ satisfies $U\adj U=1$, then $\fnrm{\adj UY}^2=\fnrm Y^2$ for every
+  $Y\in\C^{\kappa\times\kappa'}$; and $\operatorname{Re}(W\adj W)_{jj}=\sum_{w}\abs{W_{jw}}^2$ for every
+  $W\in\C^{\kappa\times\kappa'}$ and $j\in\kappa$.
+\end{enumerate}
+\end{lemma}
+% Lean: vonNeumannEntropy_le_of_rank, vonNeumannEntropy_reducedState_le_of_sum, matricization_sum_productVector, rank_matricization_sum_productVector_le, logb_card_le, re_diag_eq_sum, sum_negMulLog_eigenvalues_le, sum_negMulLog_le_of_subset, frobeniusNorm_sq_conjTranspose_mul, re_mul_conjTranspose_apply (B0077/States/Rank.lean)
+
+\begin{proof}
+(d) The formula for $X_{jj}$ is the diagonal of $X=U_X\diag(\lambda(X))\adj{U_X}$ (\cref{lem:cfc}(a)).
+By \cref{lem:overlap}(a) for $U_X$ and $\adj{U_X}$ the matrix $(\abs{(U_X)_{jk}}^2)_{j,k}$ is doubly
+stochastic, so for positive semidefinite $X$ Jensen's inequality for the concave $\eta$ in each row,
+summed over $j$ with the column sums equal to $1$, gives the inequality.
+
+(e) Jensen's inequality with the weights $1/\card S$ gives
+$\sum_{k\in S}\eta(p_k)\le\card S\,\eta(P/\card S)=\eta(P)+P\ln\card S$, where both sides vanish if
+$S=\emptyset$ or $P=0$.
+
+(f) $\fnrm{\adj UY}^2=\operatorname{Re}\tr(\adj Y U\adj UY)=\fnrm Y^2$ by \cref{lem:overlap}(a), and
+$(W\adj W)_{jj}=\sum_wW_{jw}\conj{W_{jw}}$.
+
+(a) The idea is to read $M$ in an eigenbasis of $N\adj N$: there at most $K$ rows carry the range of
+$N$, the remaining rows of $M$ carry mass at most $\fnrm{M-N}^2$, and the entropy is bounded by that of
+the diagonal. Let $U=U_{N\adj N}$, so $U\adj U=1$, and put $X=\adj UM$. Then $\adj XX=\adj MM$, so
+$\ent{M\adj M}=\ent{X\adj X}$ by \cref{lem:entropy-basic}(a) applied twice. With
+$p_j=\operatorname{Re}(X\adj X)_{jj}=\sum_w\abs{X_{jw}}^2\ge0$ (by (f)), (d) gives
+\[
+\ln2\cdot\ent{X\adj X}\le\sum_{j\in\kappa}\eta(p_j),
+\]
+and $\sum_jp_j=\fnrm X^2=\operatorname{Re}\tr(M\adj M)=1$ by \cref{lem:overlap}(a).
+
+Let $T=\{j\in\kappa:\lambda_j(N\adj N)\ne0\}$; then $\card T=\rank(N\adj N)=\rank N\le K$. For $j\notin T$
+the row $j$ of $\adj UN$ vanishes, since $(\adj UN)\adj{(\adj UN)}=\diag(\lambda(N\adj N))$ by
+\cref{lem:cfc}(a) and its diagonal entries are the squared row norms by (f). Hence for $j\notin T$
+the row $j$ of $X$ equals the row $j$ of $\adj U(M-N)$, so
+$P_2=\sum_{j\notin T}p_j\le\fnrm{\adj U(M-N)}^2=\fnrm{M-N}^2$ by (f); moreover $0\le P_2\le1$ and
+$\sum_{j\in T}p_j=1-P_2$. Applying (e) to $T$ and to its complement $T'$,
+\[
+\sum_j\eta(p_j)\le\hb{P_2}+(1-P_2)\ln\card T+P_2\ln\card{T'}
+\le\ln2+\ln K+\fnrm{M-N}^2\ln\card\kappa,
+\]
+using $\hb{P_2}=\eta(1-P_2)+\eta(P_2)\le\ln2$ and $0\le\ln\card T\le\ln K$ when $T\ne\emptyset$ (the
+term vanishes otherwise). Dividing by $\ln2$ gives (a).
+
+(b) Apply (a) to $M=\mtz A\psi$ and $N=\mtz A{\sum_k\tens{u_k}}$, whose rows are indexed by $\Cf A$.
+By \cref{lem:reduced}(a), $M\adj M=\rs A\psi$, $\tr(M\adj M)=\ip\psi\psi=1$ and, by linearity of the matricization,
+$\fnrm{M-N}=\nrm{\psi-\sum_k\tens{u_k}}$. Evaluating $\sum_k\tens{u_k}$ at $\glue yz$ gives $N=LR$, and
+$L$ has $K$ columns, so $\rank N\le K$.
+
+(c) $1\le\card{\Cf A}=\prod_{i\in A}D_i\le d^{\card\iota}$ and $\lb$ is increasing.
+\end{proof}

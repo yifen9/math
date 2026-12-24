@@ -1,0 +1,302 @@
+% One permutation of tensor factors for all cuts
+The quantity $\eU U$ of \cref{thm:unitary} lets every input set $I$ choose its own output set,
+while the product-basis bound of \cref{thm:basis} needs a single pairing of inputs with outputs;
+\cref{cor:relabelling-choi}, the starting point of \cref{prop:forward}, gives one permutation
+$\sigma$ of the tensor factors that serves all input sets at once. The proof uses only seven
+inequalities satisfied by the normalised entropies of a Choi vector (\cref{lem:choi-axioms}), which
+\cref{def:entropy-function} collects and \cref{prop:relabelling} exploits.
+
+Throughout, subsets of $\nset n$ are finite sets, $I^c=\nset n\setminus I$, $X\triangle Y$ is the
+symmetric difference, and for $\sigma\in\Sym(\nset n)$ we write $\sigma(K)=\{\sigma(k):k\in K\}$.
+Sums over $I$, $J$, $K$, $X$, $Y$, $S$ without a range are over all $2^n$ subsets of $\nset n$.
+
+\subsubsection{Entropy inequalities for Choi vectors}\label{sec:relabel-axioms}
+
+\begin{lemma}\label{lem:choi-axioms-set}
+Let $\alpha$ be a set and $g$ a real function on the finite subsets of $\alpha$ with
+$\abs{g(J\cup\{j\})-g(J)}\le1$ for every finite $J\subseteq\alpha$ and every $j\in\alpha\setminus J$.
+\begin{enumerate}[label=(\alph*)]
+\item For all disjoint finite $A,B\subseteq\alpha$, $\abs{g(A\cup B)-g(A)}\le\card B$.
+\item For all finite $J,J'\subseteq\alpha$, $g(J')\le g(J)+\card{J\triangle J'}$.
+\end{enumerate}
+\end{lemma}
+% Lean: abs_sub_le_card_of_disjoint, le_add_card_symmDiff (B0077/Choi/Basic.lean)
+
+\begin{proof}
+(a) follows by induction on $B$, adding one element at a time, with the triangle inequality. For (b),
+apply (a) to the pairs $(J\cap J',J'\setminus J)$ and $(J\cap J',J\setminus J')$ and add.
+\end{proof}
+
+\begin{lemma}\label{lem:choi-axioms}
+Let $n\in\N$ and $q\ge2$. For $U\in\C^{\nset q^n\times\nset q^n}$ and $I,J\subseteq\nset n$ put
+\[
+e_U(I,J)=\frac{\ent{\rs{\dsum IJ}{\choi U}}}{\lb q}.
+\]
+\begin{enumerate}[label=(\alph*)]
+\item $\lb q>0$, and for every $U\in\C^{\nset q^n\times\nset q^n}$ and all $I,I',J,J'\subseteq\nset n$,
+  \[
+  e_U(I\cap I',J\cap J')+e_U(I\cup I',J\cup J')\le e_U(I,J)+e_U(I',J').
+  \]
+\item Let $U\in\Ug{\nset q^n}$. Then for all $I,I',J,J'\subseteq\nset n$:
+  \begin{enumerate}[label=(\arabic*)]
+  \item $0\le e_U(I,J)$ and $e_U(\emptyset,\emptyset)=0$;
+  \item $\ent{\rs{\{a\}}{\choi U}}\le\lb q$ for every site $a\in\nset n\sqcup\nset n$;
+  \item $\bigl|\card I-\card J\bigr|\le e_U(I,J)$;
+  \item $\abs{e_U(I,J\cup\{j\})-e_U(I,J)}\le1$ for every $j\in\nset n\setminus J$;
+  \item $e_U(I,J')\le e_U(I,J)+\card{J\triangle J'}$;
+  \item $\card{J\triangle J'}\le e_U(I,J)+e_U(I,J')$;
+  \item $\card{I\triangle I'}\le e_U(I,J)+\card{J\triangle J'}+e_U(I',J')$.
+  \end{enumerate}
+\end{enumerate}
+\end{lemma}
+% Lean: choiEntropy, logb_two_pos, choiEntropy_nonneg, choiEntropy_empty, choiEntropy_inter_add_union, vonNeumannEntropy_choiVector_singleton_le, abs_card_sub_le_choiEntropy, abs_choiEntropy_insert_sub_le, choiEntropy_le_add_card, card_symmDiff_le_choiEntropy_add, card_symmDiff_le_choiEntropy_add_card_add, card_symmDiff_eq_add (B0077/Choi/Entropy.lean), disjSum_inter, disjSum_union, disjSum_sdiff, disjSum_empty_union, disjoint_disjSum_empty, empty_disjSum_empty, insert_inr_disjSum (B0077/Choi/Basic.lean)
+
+\begin{proof}
+The map $(I,J)\mapsto\dsum IJ$ commutes with intersection, union and difference, and
+$\lb q>0$, so each item is an inequality of \cref{lem:site-entropy,lem:reduced} for $\psi=\choi U$
+divided by $\lb q$. (a) is strong subadditivity, \cref{lem:site-entropy}(a), for
+$T_1=\dsum IJ$, $T_2=\dsum{I'}{J'}$. In (b), $\choi U$ is a unit vector whose reduced states on
+$\dsum I\emptyset$ and $\dsum\emptyset J$ have entropies $\card I\lb q$ and $\card J\lb q$
+(\cref{lem:choi}(a),(d)). Then (1) and (2) are \cref{lem:reduced}(b),(g); (3) is the Araki--Lieb
+inequality of \cref{lem:site-entropy}(b) for $\dsum I\emptyset$ and $\dsum\emptyset J$; (4) is
+subadditivity together with the same inequality for $\dsum IJ$ and $\{\mathrm{inr}(j)\}$, and (2);
+(5) is \cref{lem:choi-axioms-set}(b) for $J\mapsto e_U(I,J)$, which satisfies its hypothesis by (4).
+(6) and (7) are weak monotonicity,
+$\ent{\rs{T_1\setminus T_2}\psi}+\ent{\rs{T_2\setminus T_1}\psi}\le\ent{\rs{T_1}\psi}+\ent{\rs{T_2}\psi}$
+(\cref{lem:site-entropy}(a)), for $T_1=\dsum IJ$ and $T_2=\dsum I{J'}$, respectively $T_2=\dsum{I'}J$,
+whose differences consist of outputs only, respectively inputs only; in (7) this gives
+$\card{I\triangle I'}\le e_U(I,J)+e_U(I',J)$, and (5) bounds $e_U(I',J)$ by
+$e_U(I',J')+\card{J\triangle J'}$.
+\end{proof}
+
+\begin{definition}\label{def:entropy-function}
+Let $n\in\N$. An \emph{entropy function} on $\nset n$ is a function $e$ that assigns a real number
+$e(I,J)$ to every pair of subsets $I,J\subseteq\nset n$ such that for all $I,I',J,J'\subseteq\nset n$:
+\begin{enumerate}[label=(E\arabic*)]
+\item $0\le e(I,J)$;
+\item $e(\emptyset,\emptyset)=0$;
+\item $e(I\cap I',J\cap J')+e(I\cup I',J\cup J')\le e(I,J)+e(I',J')$;
+\item $\bigl|\card I-\card J\bigr|\le e(I,J)$;
+\item $e(I,J')\le e(I,J)+\card{J\triangle J'}$;
+\item $\card{J\triangle J'}\le e(I,J)+e(I,J')$;
+\item $\card{I\triangle I'}\le e(I,J)+\card{J\triangle J'}+e(I',J')$.
+\end{enumerate}
+For an entropy function $e$ and $I\subseteq\nset n$, the \emph{minimiser} $m(I)\subseteq\nset n$ is a
+set $J$ at which $J\mapsto e(I,J)$ attains its minimum, chosen once and for all for every $I$, so that
+$e(I,m(I))\le e(I,J)$ for every $J$; the \emph{minimum} is $\mu(I)=e(I,m(I))$.
+\end{definition}
+% Lean: EntropyFunction, EntropyFunction.minimizer, EntropyFunction.entropy_minimizer_le, EntropyFunction.minimum (B0077/Choi/Relabelling.lean)
+
+\subsubsection{Walsh functions and parity maps}\label{sec:relabel-walsh}
+
+\begin{lemma}\label{lem:walsh}
+\begin{enumerate}[label=(\alph*)]
+\item For finite sets $X,Y$:
+  $\card{X\triangle Y}+\card{X\cap Y}=\card{X\cup Y}$,
+  $\card{X\triangle Y}+2\card{X\cap Y}=\card X+\card Y$, $\card{X\triangle Y}\le\card X+\card Y$, and
+  $S\cap(X\triangle Y)=(S\cap X)\triangle(S\cap Y)$ for every finite set $S$.
+\item Let $n\in\N$, $F$ a function from the subsets of $\nset n$ to an additive commutative monoid,
+  $K\subseteq\nset n$ and $c\in\R$. Then $\sum_IF(I^c)=\sum_IF(I)$, $\sum_IF(I\triangle K)=\sum_IF(I)$
+  and $\sum_Ic=2^nc$.
+\end{enumerate}
+For $S,X\subseteq\nset n$ let $\chi_S(X)=(-1)^{\card{S\cap X}}\in\R$, and for a function $g$ from the
+subsets of $\nset n$ to $\R$ let $\hat g(S)=\sum_Xg(X)\chi_S(X)$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $\chi_S(X)=\chi_X(S)$, $\chi_S(X\triangle Y)=\chi_S(X)\chi_S(Y)$ and $\chi_\emptyset(X)=1$.
+\item $\sum_X\chi_U(X)=2^n$ if $U=\emptyset$ and $\sum_X\chi_U(X)=0$ otherwise;
+  $\sum_S\chi_S(X)\chi_S(Y)=2^n\ind{X=Y}$.
+\item For every $g$ and every $Y$: $\sum_S\hat g(S)\chi_S(Y)=2^ng(Y)$,
+  $\sum_S\hat g(S)^2=2^n\sum_Xg(X)^2$ and
+  $2^n\sum_X\sum_Yg(X)g(Y)g(X\triangle Y)=\sum_S\hat g(S)^3$.
+\item For every function $f$ from the subsets of $\nset n$ to $\{0,1\}$ there is $S\subseteq\nset n$
+  with
+  \[
+  2^n\cdot\card{\bigl\{X:f(X)\ne\ind{\card{S\cap X}\text{ odd}}\bigr\}}
+  \le\card{\bigl\{(X,Y):f(X\triangle Y)\ne f(X)\oplus f(Y)\bigr\}},
+  \]
+  where $\oplus$ is addition modulo $2$ and $(X,Y)$ runs over pairs of subsets of $\nset n$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_symmDiff_add_card_inter, card_symmDiff_add_two_mul, card_symmDiff_le, inter_symmDiff_eq, sum_compl_eq, sum_symmDiff_eq, sum_const_finset, walsh, boolSign, neg_one_pow_eq_boolSign, walsh_eq_boolSign, boolSign_mul_boolSign, boolSign_mul_boolSign_mul_boolSign, boolSign_sq, walsh_comm, walsh_symmDiff, walsh_empty, sum_walsh, sum_walsh_mul_walsh, walshCoeff, walsh_inversion, walsh_parseval, walsh_triple, exists_parity_close (B0077/Choi/Walsh.lean)
+
+\begin{proof}
+Parts (a) to (e) are the standard identities of Fourier analysis on the group
+$(2^{\nset n},\triangle)$: (a) follows from $X\triangle Y=(X\cup Y)\setminus(X\cap Y)$,
+$\card{X\cup Y}+\card{X\cap Y}=\card X+\card Y$ and the distributivity of $\cap$ over $\triangle$, and (c)
+from (a); (b) holds because $I\mapsto I^c$ and $I\mapsto I\triangle K$ are bijections; in (d),
+$X\mapsto X\triangle\{u\}$ with $u\in U$ reverses every sign, and $\chi_S(X)\chi_S(Y)=\chi_{X\triangle Y}(S)$
+by (c); and (e) is inversion, Parseval and the convolution identity, obtained from (c) and (d) by
+exchanging sums.
+
+Part (f) is the Fourier analysis of the linearity test \cite{BellareEtAl1996}. Put
+$g(X)=(-1)^{f(X)}$, choose $S$ maximising $\hat g$, and let $d$ and $B$ be the two cardinalities of the
+claim. Since $\chi_S(X)=(-1)^{\ind{\card{S\cap X}\text{ odd}}}$ and a product of signs is $1$ minus twice
+the indicator of a disagreement, $\hat g(S)=2^n-2d$, $\sum_Xg(X)^2=2^n$ and
+$\sum_{X,Y}g(X)g(Y)g(X\triangle Y)=4^n-2B$. By (e) and $\hat g(S')^3\le\hat g(S)\hat g(S')^2$,
+\[
+2^n\bigl(4^n-2B\bigr)=\sum_{S'}\hat g(S')^3\le\hat g(S)\sum_{S'}\hat g(S')^2=(2^n-2d)\,4^n,
+\]
+that is, $2^nd\le B$.
+\end{proof}
+
+\begin{lemma}\label{lem:parity}
+Let $n\in\N$ and $S\colon\nset n\to\{\text{subsets of }\nset n\}$, $\ell\mapsto S_\ell$. For
+$X\subseteq\nset n$ put $L_S(X)=\{\ell\in\nset n:\card{S_\ell\cap X}\text{ odd}\}$, and for
+$K\subseteq\nset n$ let $w_{1/4}(K)=(1/4)^{\card K}(3/4)^{n-\card K}$.
+\begin{enumerate}[label=(\alph*)]
+\item For $P,Q\subseteq\nset n$, $\card{P\triangle Q}$ is even if and only if $\card P$ and $\card Q$ are both
+  even or both odd. For all $X,Y\subseteq\nset n$, $L_S(X\triangle Y)=L_S(X)\triangle L_S(Y)$. For
+  $i\in\nset n$ and $K\subseteq\nset n$, $\card{\{i\}\cap K}$ is odd if and only if $i\in K$.
+\item $w_{1/4}(K)>0$ for every $K$; for every $U\subseteq\nset n$,
+  \[
+  \sum_Kw_{1/4}(K)\,(-1)^{\card{U\cap K}}=(1/2)^{\card U},\qquad
+  \sum_Kw_{1/4}(K)\,\ind{\card{U\cap K}\text{ odd}}=\frac{1-(1/2)^{\card U}}2;
+  \]
+  and $\sum_Kw_{1/4}(K)=1$, $\sum_Kw_{1/4}(K)\card K=n/4$. For $k\in\N$,
+  $\ind{k\text{ odd}}=(1-(-1)^k)/2$.
+\item Let $c\in\R$ with $\bigl|\card{L_S(K)}-\card K\bigr|\le c$ for every $K\subseteq\nset n$. Then there
+  is $\sigma\in\Sym(\nset n)$ with $\card{L_S(K)\triangle\sigma(K)}\le11c$ for every $K\subseteq\nset n$.
+\end{enumerate}
+\end{lemma}
+% Lean: parityMap, mem_parityMap, even_card_symmDiff_iff, parityMap_symmDiff, odd_card_singleton_inter, bernoulliWeight, bernoulliWeight_pos, sum_bernoulliWeight_walsh, sum_bernoulliWeight, ite_odd_eq, sum_bernoulliWeight_odd, sum_bernoulliWeight_mul_card, exists_perm_near_parityMap (B0077/Choi/Parity.lean)
+
+\begin{proof}
+(a) follows from the second and fourth identities of \cref{lem:walsh}(a). (b) The first sum factorises
+as $\prod_{i\in\nset n}\bigl(\frac34\pm\frac14\bigr)$ with the minus sign exactly for $i\in U$; the
+other identities follow from it with $U=\emptyset$, $\ind{k\text{ odd}}=(1-(-1)^k)/2$ and
+$\card K=\sum_i\ind{\card{\{i\}\cap K}\text{ odd}}$.
+
+(c) An empty $S_\ell$ makes $\card{L_S(\nset n)}$ smaller than $n$, and an $S_\ell$ with at least
+two elements contributes at least $3/8$ to the $w_{1/4}$-mean of $\card{L_S(K)}$, against $1/4$ for a
+singleton and $n/4$ for the mean of $\card K$; so the hypothesis
+forces all but $O(c)$ of the $S_\ell$ to be singletons, and these define $\sigma$. Put
+$m_0=\card{\{\ell:S_\ell=\emptyset\}}$ and $n_2=\card{\{\ell:\card{S_\ell}\ge2\}}$.
+
+Step 1: $m_0\le c$. $L_S(\nset n)=\{\ell:\card{S_\ell}\text{ odd}\}$ is contained in
+$\{\ell:S_\ell\ne\emptyset\}$, so $\card{L_S(\nset n)}+m_0\le n$, while the hypothesis for $K=\nset n$ gives
+$n-c\le\card{L_S(\nset n)}$.
+
+Step 2: $n_2\le2m_0+8c$. We have
+$\card{L_S(K)}=\sum_\ell\ind{\card{S_\ell\cap K}\text{ odd}}$, so by (b)
+\[
+\sum_Kw_{1/4}(K)\card{L_S(K)}=\sum_{\ell\in\nset n}\frac{1-(1/2)^{\card{S_\ell}}}2,
+\]
+and by the hypothesis and (b)
+$\sum_Kw_{1/4}(K)\card{L_S(K)}\le\sum_Kw_{1/4}(K)(\card K+c)=n/4+c$. For every $k\in\N$,
+\[
+\frac14+\frac18\ind{k\ge2}-\frac14\ind{k=0}\le\frac{1-(1/2)^k}2:
+\]
+for $k=0$ and $k=1$ both sides are equal, and for $k\ge2$ the left side is $3/8$ and $(1/2)^k\le1/4$.
+Summing this over $k=\card{S_\ell}$, $\ell\in\nset n$, gives $n/4+n_2/8-m_0/4\le n/4+c$.
+
+Step 3. Let $K_0$ be the set of $i\in\nset n$ such that $S_\ell\ne\{i\}$ for every $\ell$. We claim
+$L_S(K_0)\subseteq\{\ell:\card{S_\ell}\ge2\}$. If $\card{S_\ell}=0$, then $\card{S_\ell\cap K_0}=0$ is
+even. If $S_\ell=\{i\}$, then by (a) $\ell\in L_S(K_0)$ would mean $i\in K_0$, which the definition of
+$K_0$ excludes for this $\ell$. Hence $\card{L_S(K_0)}\le n_2$, and the hypothesis for $K_0$ together with
+Steps 1 and 2 gives
+$\card{K_0}\le\card{L_S(K_0)}+c\le n_2+c\le2m_0+9c\le11c$.
+
+Step 4. For $i\notin K_0$ choose $\lambda(i)$ with $S_{\lambda(i)}=\{i\}$. The map $\lambda$ is
+injective on $\nset n\setminus K_0$, since $S_{\lambda(i)}$ determines $i$; extend it to a permutation
+$\sigma$ of $\nset n$ with $\sigma(i)=\lambda(i)$ for $i\notin K_0$. Let $K\subseteq\nset n$ and
+$\ell\in L_S(K)\triangle\sigma(K)$, and suppose $i=\sigma^{-1}(\ell)\notin K_0$. Then $\ell=\lambda(i)$,
+$S_\ell=\{i\}$, and by (a) $\ell\in L_S(K)$ if and only if $i\in K$, that is, if and only if
+$\ell\in\sigma(K)$; this contradicts the choice of $\ell$. Hence
+$L_S(K)\triangle\sigma(K)\subseteq\sigma(K_0)$, and $\card{L_S(K)\triangle\sigma(K)}\le\card{K_0}\le11c$ by
+Step 3.
+\end{proof}
+
+\subsubsection{The common permutation}\label{sec:relabel-main}
+
+\begin{proposition}\label{prop:relabelling}
+Let $n\in\N$ and let $e$ be an entropy function on $\nset n$ with minima $\mu(I)$
+(\cref{def:entropy-function}). There is $\sigma\in\Sym(\nset n)$ such that
+\[
+e\bigl(K,\sigma(K)\bigr)\le312\cdot\frac{\sum_I\mu(I)}{2^n}\qquad\text{for every }K\subseteq\nset n.
+\]
+\end{proposition}
+% Lean: EntropyFunction.exists_perm_entropy_le, EntropyFunction.halfMean, EntropyFunction.sum_minimum_le, four_pow_eq_two_pow_mul_two_pow, EntropyFunction.compl_symmDiff_eq, EntropyFunction.card_compl_symmDiff_le, EntropyFunction.entropy_compl_le, EntropyFunction.symmDiff_eq_union_inter, EntropyFunction.entropy_symmDiff_le, EntropyFunction.sum_minimum_compl, EntropyFunction.sum_minimum_symmDiff, EntropyFunction.sum_minimum_symmDiff_compl, EntropyFunction.sum_entropy_translate_le, EntropyFunction.sum_symmDiffDefect_le, EntropyFunction.sum_card_eq_sum_card_filter, EntropyFunction.mem_symmDiff_symmDiff_iff, EntropyFunction.exists_parityMap_close, EntropyFunction.entropy_parityMap_le (B0077/Choi/Relabelling.lean)
+
+\begin{proof}
+Let $m(I)$ be the minimisers and $\bar\mu=2^{-n}\sum_I\mu(I)$ the mean of the minima. The minimisers
+nearly commute with complements, because (E7) forces $m(I)$ and $m(I^c)$ to be nearly
+complementary (Steps 1, 2), and then with symmetric differences, because (E3) glues good pairs on the
+disjoint pieces $I\cap J^c$ and $I^c\cap J$ into a good pair on $I\triangle J$ (Step 3).
+
+Step 1: for every $I$, $\card{m(I)^c\triangle m(I^c)}\le\mu(I)+\mu(I^c)$. This is (E7) for
+$(I,I^c,m(I),m(I^c))$, since $\card{I\triangle I^c}=n$ and
+$\card{m(I)^c\triangle m(I^c)}=n-\card{m(I)\triangle m(I^c)}$.
+
+Step 2: for every $I$, $e(I^c,m(I)^c)\le\mu(I)+2\mu(I^c)$. By (E5),
+$e(I^c,m(I)^c)\le e(I^c,m(I^c))+\card{m(I^c)\triangle m(I)^c}$; use Step 1.
+
+Step 3: for all $I,J$,
+$e\bigl(I\triangle J,m(I)\triangle m(J)\bigr)\le2\bigl(\mu(I)+\mu(I^c)+\mu(J)+\mu(J^c)\bigr)$.
+Axiom (E3) for $(I,J^c,m(I),m(J)^c)$, with the union term dropped by (E1), and Step 2 for $J$ give
+$e(I\cap J^c,m(I)\cap m(J)^c)\le\mu(I)+\mu(J)+2\mu(J^c)$; symmetrically
+$e(I^c\cap J,m(I)^c\cap m(J))\le\mu(I)+2\mu(I^c)+\mu(J)$. Apply (E3) to these two pairs: their
+intersections are empty, so (E2) applies, and since $X\triangle Y=(X\cap Y^c)\cup(X^c\cap Y)$ their
+unions are $(I\triangle J,m(I)\triangle m(J))$.
+
+Step 4: by \cref{lem:walsh}(b), $\sum_I\mu(I^c)=\sum_I\mu(I\triangle K)=\sum_I\mu((I\triangle K)^c)=2^n\bar\mu$
+for every $K$.
+
+Step 5: for every $K$, $\sum_Ie\bigl(K,m(I)\triangle m(I\triangle K)\bigr)\le2^n\cdot8\bar\mu$, by Step 3
+for $(I,I\triangle K)$ and Step 4.
+
+Step 6:
+$\sum_I\sum_J\card{m(I\triangle J)\triangle\bigl(m(I)\triangle m(J)\bigr)}\le4^n\cdot9\bar\mu$. For each pair,
+(E6) with first argument $I\triangle J$ and Step 3 bound the summand by
+$\mu(I\triangle J)+2\mu(I)+2\mu(I^c)+2\mu(J)+2\mu(J^c)$; sum with \cref{lem:walsh}(b) and Step 4.
+
+Step 7: there is $S\colon\nset n\to\{\text{subsets of }\nset n\}$ with
+$\sum_I\card{m(I)\triangle L_S(I)}\le2^n\cdot9\bar\mu$, where $L_S$ is the map of \cref{lem:parity}.
+For $\ell\in\nset n$ let $f_\ell(X)=\ind{\ell\in m(X)}$, and let $S_\ell$ be the set given by
+\cref{lem:walsh}(f) for $f_\ell$. Counting the elements $\ell$ of the sets on the left coordinate by
+coordinate gives
+\begin{align*}
+\sum_I\card{m(I)\triangle L_S(I)}
+&=\sum_\ell\card{\bigl\{X:f_\ell(X)\ne\ind{\card{S_\ell\cap X}\text{ odd}}\bigr\}},\\
+\sum_I\sum_J\card{m(I\triangle J)\triangle\bigl(m(I)\triangle m(J)\bigr)}
+&=\sum_\ell\card{\bigl\{(X,Y):f_\ell(X\triangle Y)\ne f_\ell(X)\oplus f_\ell(Y)\bigr\}},
+\end{align*}
+so \cref{lem:walsh}(f) for each $\ell$ and Step 6 give
+$2^n\sum_I\card{m(I)\triangle L_S(I)}\le4^n\cdot9\bar\mu$.
+
+Step 8: if $S$ is as in Step 7, then $e(K,L_S(K))\le26\bar\mu$ for every $K$. Fix $K$ and $I$. Since
+$L_S(K)=L_S(I)\triangle L_S(I\triangle K)$ (\cref{lem:parity}(a)), the set
+$\bigl(m(I)\triangle m(I\triangle K)\bigr)\triangle L_S(K)$ is the symmetric difference of
+$m(I)\triangle L_S(I)$ and $m(I\triangle K)\triangle L_S(I\triangle K)$, and (E5) gives
+\[
+e\bigl(K,L_S(K)\bigr)\le e\bigl(K,m(I)\triangle m(I\triangle K)\bigr)
++\card{m(I)\triangle L_S(I)}+\card{m(I\triangle K)\triangle L_S(I\triangle K)}.
+\]
+Averaging over $I$ bounds the three terms by $8\bar\mu$ (Step 5), $9\bar\mu$ (Step 7) and $9\bar\mu$
+(Step 7 after $I\mapsto I\triangle K$).
+
+Step 9. Let $S$ be as in Step 7. By (E4) and Step 8, $\bigl|\card{L_S(K)}-\card K\bigr|\le26\bar\mu$ for every $K$, so
+\cref{lem:parity}(c) with $c=26\bar\mu$ gives $\sigma$ with $\card{L_S(K)\triangle\sigma(K)}\le286\bar\mu$.
+By (E5) and Step 8,
+\[
+e\bigl(K,\sigma(K)\bigr)\le e\bigl(K,L_S(K)\bigr)+\card{L_S(K)\triangle\sigma(K)}\le26\bar\mu+286\bar\mu
+=312\cdot\frac{\sum_I\mu(I)}{2^n}.
+\qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:relabelling-choi}
+Let $n\in\N$, $q\ge2$ and $U\in\Ug{\nset q^n}$. There is $\sigma\in\Sym(\nset n)$ such that for every
+$K\subseteq\nset n$
+\[
+\ent{\rs{\dsum K{\sigma(K)}}{\choi U}}\le312\cdot\frac{1}{2^n}\sum_{I\subseteq\nset n}
+\min_{J\subseteq\nset n}\ent{\rs{\dsum IJ}{\choi U}}=312\,\eU U.
+\]
+\end{corollary}
+% Lean: exists_perm_vonNeumannEntropy_choiVector_le, iInf_vonNeumannEntropy_choiVector_eq, choiEntropyFunction (B0077/Choi/Entropy.lean)
+
+\begin{proof}
+By \cref{lem:choi-axioms}, $e_U$ is an entropy function: (E1), (E2) are (b)(1), (E3) is (a), and
+(E4) to (E7) are (b)(3), (b)(5) to (b)(7). Its minima satisfy
+$\lb q\cdot\mu(I)=\min_J\ent{\rs{\dsum IJ}{\choi U}}$, so \cref{prop:relabelling} multiplied by $\lb q$
+is the claim.
+\end{proof}

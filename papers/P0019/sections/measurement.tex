@@ -1,0 +1,440 @@
+% Measuring one site
+This section proves the inequality on which the proof of \cref{thm:basis} rests
+(\cref{prop:one-site}): for a unit vector $\psi$ on the sites $\nset{m+1}$ there is an orthonormal
+basis of site $0$ such that the probability of one outcome is close to $1$ unless measuring site $0$
+in this basis lowers the mean cut entropy, in expectation over the outcomes, by a
+fixed fraction of the deficit. We use the notation of \cref{def:measurement}, with
+$\Omega'=\prod_{i\in\nset m}\nset{D_{i+1}}$; vectors on $\Omega'$ are vectors on the site set $\nset m$
+with site dimensions $i\mapsto D_{i+1}$, and their reduced states, configurations $\Cf A$ and mean cut
+entropy refer to this site set. For $A\subseteq\nset m$ we write $A+1=\{i+1:i\in A\}\subseteq\nset{m+1}$.
+
+\subsection{Peeling off site 0}\label{sec:measurement-peel}
+
+\begin{definition}\label{def:measurement-normalized}
+Let $(\iota,D)$ be a site set, $y$ a vector on the sites and $A\subseteq\iota$. The
+\emph{normalised reduced state} of $y$ on $A$ is
+\[
+\widehat\rho_A(y)=\bigl(\operatorname{Re}\ip yy\bigr)^{-1}\rs Ay,
+\]
+with $0^{-1}=0$, so that $\widehat\rho_A(0)=0$.
+\end{definition}
+% Lean: normalizedReducedState (B0077/Measurement/Pair.lean)
+
+For $A\subseteq\nset m$ let $r_A\colon\Cf{A+1}\to\Cf A$ be the map with $r_A(y)_i=y_{i+1}$; here
+$\Cf{A+1}$ refers to the site set $\nset{m+1}$ with dimensions $D$ and $\Cf A$ to the site set
+$\nset m$ with dimensions $i\mapsto D_{i+1}$.
+
+\begin{lemma}\label{lem:peel}
+Let $m\in\N$, $D\colon\nset{m+1}\to\N$ and let $\psi$ be a vector on the sites $\nset{m+1}$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $A\subseteq\nset m$ the map $r_A$ is a bijection, and for all $y,y'\in\Cf{A+1}$
+  \[
+  \rs{A+1}\psi_{yy'}=\sum_{x\in\nset{D_0}}\rs A{\slice\psi x}_{r_A(y)\,r_A(y')}.
+  \]
+\item $\displaystyle\avE\psi=\frac1{2^m}\sum_{A\subseteq\nset m}\ent{\rs{A+1}\psi}$.
+\item If $B\in\C^{\nset{D_0}\times\nset{D_0}}$ satisfies $B\adj B=1$, then for every
+  $A\subseteq\nset m$
+  \[
+  \sum_{z\in\nset{D_0}}\rs A{\postv\psi Bz}=\sum_{x\in\nset{D_0}}\rs A{\slice\psi x}.
+  \]
+  Moreover $\sum_{x\in\nset{D_0}}\ip{\slice\psi x}{\slice\psi x}=\ip\psi\psi$, and if $\ip\psi\psi=1$
+  and $B\adj B=1$, then $\sum_{z\in\nset{D_0}}\prob\psi Bz=1$.
+\item For every site set $(\iota,D')$, every vector $y$ on its sites and every $A\subseteq\iota$, $\rs A{\nv y}=\widehat\rho_A(y)$.
+\end{enumerate}
+\end{lemma}
+% Lean: zero_notMem_map_succ, succ_mem_map_succ_iff, restrictSucc, restrictSucc_bijective, splitCompl, splitCompl_bijective, symm_splitCompl, reducedState_map_succ, averageEntanglementEntropy_succ, sum_mul_star_of_mul_conjTranspose, sum_reducedState_postMeasurementVector (B0077/States/Site.lean), sum_star_siteSlice_dotProduct, sum_star_postMeasurementVector_dotProduct (B0077/Measurement/Site.lean), reducedState_normalizedVector (B0077/Measurement/Basis.lean)
+
+\begin{proof}
+(a) Since $0\notin A+1$ and $i+1\in A+1$ if and only if $i\in A$, $r_A$ is a bijection, and the
+complement of $A+1$ consists of $0$ and the sites $i+1$ with $i\notin A$. So the sum over its
+configurations in the definition of $\rs{A+1}\psi_{yy'}$ is a sum over $x\in\nset{D_0}$ and
+$v\in\Cf{\nset m\setminus A}$ of $\psi(x,\glue{r_A(y)}v)\,\conj{\psi(x,\glue{r_A(y')}v)}$, which is the
+right side.
+
+(b) The subsets of $\nset{m+1}$ are the sets $A+1$ and their complements, each once. Complementary
+reduced states have the same entropy (\cref{lem:reduced}), so every $A\subseteq\nset m$ contributes
+$2\ent{\rs{A+1}\psi}$ to the $2^{m+1}$ terms of $\avE\psi$.
+
+(c) In the entry $(y,y')$ of the left side, $\sum_z\conj{B_{xz}}B_{x'z}=(B\adj B)_{x'x}=\ind{x=x'}$
+collapses the sum over $z$ to the entry of the right side. The second identity splits the sum over
+$\Omega=\nset{D_0}\times\Omega'$; the third is the trace of the first with $A=\emptyset$, together with the second and $\ip\psi\psi=1$,
+since $\prob\psi Bz$ is the real part of $\ip{\postv\psi Bz}{\postv\psi Bz}=\tr\rs\emptyset{\postv\psi Bz}$ (\cref{lem:reduced}).
+
+(d) Let $t=\sqrt{\operatorname{Re}\ip yy}$. By \cref{lem:reduced}(f), $\rs A{t^{-1}y}=t^{-2}\rs Ay$, and
+$t^{-2}=(\operatorname{Re}\ip yy)^{-1}$ because $\operatorname{Re}\ip yy\ge0$.
+\end{proof}
+
+\subsection{Two orthonormal vectors}\label{sec:measurement-pair}
+
+In the core of the proof, \cref{lem:two-vector}, two orthonormal vectors $v_1,v_2$ with weights
+$s^2,t^2$ are measured in one of five bases of $\C^2$. We first obtain a lower bound summed over five
+candidate measurements and complementary cuts. Averaging over cuts then selects one measurement for
+the pair, independent of the cut.
+
+\begin{definition}\label{def:measurement-pair}
+Let $s,t\in\R$. Let $\beta$ range over the five-element set $\{\ast,0,1,2,3\}$, and put
+\[
+C_\ast(s,t)=1,\qquad
+C_k(s,t)=\begin{pmatrix}t&s\\ i^k s&-i^k t\end{pmatrix}\quad(k\in\nset4),
+\]
+matrices in $\C^{\nset2\times\nset2}$ with rows and columns indexed by $\nset2$, and
+\[
+w^{s,t}_\ast=(s^2,\,t^2),\qquad w^{s,t}_k=(2s^2t^2,\,s^4+t^4)\quad(k\in\nset4),
+\]
+functions on $\nset2$. Let $(\iota,D)$ be a site set and $v_1,v_2$ vectors on its sites. For
+$C\in\C^{\nset2\times\nset2}$ and $a\in\nset2$ the \emph{outcome vector} is
+\[
+o_a(C)=\conj{C_{0a}}\,s\,v_1+\conj{C_{1a}}\,t\,v_2,
+\]
+and for $A\subseteq\iota$ the \emph{mixture} is $\sigma_A=s^2\rs A{v_1}+t^2\rs A{v_2}$. For
+$A\subseteq\iota$ put, with $o_a=o_a(C_\beta(s,t))$,
+\begin{align*}
+\theta_\beta(A)&=\sum_{a\in\nset2}w^{s,t}_\beta(a)\,\dH{\widehat\rho_A(o_a)}{\sigma_A}^2,\\
+\chi_\beta(A)&=\ent{\sigma_A}-\sum_{a\in\nset2}w^{s,t}_\beta(a)\,\ent{\widehat\rho_A(o_a)}.
+\end{align*}
+The Hellinger distance is defined because $\widehat\rho_A(o_a)$ and $\sigma_A$ are positive
+semidefinite (\cref{lem:two-vector}(a)). When the data have to be named we write
+$\theta^{s,t}_\beta(v_1,v_2;A)$ and $\chi^{s,t}_\beta(v_1,v_2;A)$.
+\end{definition}
+% Lean: phase, pairBasis, pairWeight, pairOutcome, mixture, meanSquaredHellingerDistance, holevoQuantity (B0077/Measurement/Pair.lean)
+
+\begin{lemma}\label{lem:two-vector}
+Let $(\iota,D)$ be a site set and let $s,t\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item For all vectors $y,u$ on the sites, every $c\in\C$ and every $A\subseteq\iota$:
+  $\ip yy=\operatorname{Re}\ip yy\ge0$; $\widehat\rho_A(y)$ is positive semidefinite; if $\operatorname{Re}\ip yy\ne0$, then $\tr\widehat\rho_A(y)=1$ and
+  $(\operatorname{Re}\ip yy)\,\widehat\rho_A(y)=\rs Ay$; $\ip{cu}{cu}=\abs c^2\operatorname{Re}\ip uu$;
+  if $c\ne0$, then $\widehat\rho_A(cu)=\widehat\rho_A(u)$; if $\ip uu=1$, then
+  $\widehat\rho_A(u)=\rs Au$. For all $v_1,v_2$ the mixture $\sigma_A$ is positive semidefinite.
+\item For every $\beta$ and $a\in\nset2$, $w^{s,t}_\beta(a)\ge0$, and $w^{s,t}_\beta(a)>0$ if $s>0$
+  and $t>0$. If $s^2+t^2=1$, then $C_\beta(s,t)\adj{C_\beta(s,t)}=1$,
+  $\sum_{a\in\nset2}w^{s,t}_\beta(a)=1$, and there is $a\in\nset2$ with
+  $s^2-t^2\le w^{s,t}_\beta(a)$. For all vectors $v_1,v_2$ on the sites, every $\beta$ and every
+  $A\subseteq\iota$, $\theta_\beta(A)\ge0$.
+\item For all vectors $v_1,v_2$, every $C\in\C^{\nset2\times\nset2}$ with $C\adj C=1$ and every
+  $A\subseteq\iota$, $\sum_{a\in\nset2}\rs A{o_a(C)}=\sigma_A$. Moreover
+  $o_0(C_\ast(s,t))=s\,v_1$ and $o_1(C_\ast(s,t))=t\,v_2$.
+\item Let $v_1,v_2$ satisfy $\ip{v_1}{v_1}=\ip{v_2}{v_2}=1$ and $\ip{v_2}{v_1}=0$. Then for every
+  $\beta$ and $a$, $\ip{o_a}{o_a}=w^{s,t}_\beta(a)$ with $o_a=o_a(C_\beta(s,t))$. If moreover $s>0$
+  and $t>0$, then for every $k\in\nset4$ and $A\subseteq\iota$, with $M_j=\mtz A{v_j}$,
+  \[
+  \widehat\rho_A\bigl(o_0(C_k(s,t))\bigr)=\tfrac12\rs A{v_1}+\tfrac12\rs A{v_2}
+  +\tfrac{i^k}2\,M_1\adj{M_2}+\tfrac{\conj{i^k}}2\,M_2\adj{M_1}.
+  \]
+\item For all vectors $v,w$ on the sites and every $A\subseteq\iota$,
+  $\aff{\rs{\iota\setminus A}v}{\rs{\iota\setminus A}w}
+  =\aff{\adj{\mtz Av}\mtz Av}{\adj{\mtz Aw}\mtz Aw}$.
+\item Let $v_1,v_2$ be as in (d), $s>0$, $t>0$ and $s^2+t^2=1$. Then for every $\beta$ and every
+  $A\subseteq\iota$
+  \[
+  \theta_\beta(A)\le\ln2\cdot\chi_\beta(A),
+  \]
+  for every $A\subseteq\iota$
+  \[
+  \frac{s^2t^2}9\le\sum_{\beta\in\{\ast,0,1,2,3\}}\bigl(\theta_\beta(A)+\theta_\beta(\iota\setminus A)\bigr),
+  \]
+  and there is $\beta$ with
+  \[
+  \frac{2^{\card\iota}s^2t^2}{90}\le\ln2\sum_{A\subseteq\iota}\chi_\beta(A).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: star_dotProduct_self_eq_re, re_star_dotProduct_self_nonneg, star_dotProduct_add_smul, posSemidef_normalizedReducedState, trace_normalizedReducedState, smul_normalizedReducedState, star_smul_dotProduct_smul, normalizedReducedState_smul, normalizedReducedState_of_unit, phase_zero, phase_one, phase_two, phase_three, star_I, star_phase_mul_phase, pairBasis_mul_conjTranspose, pairWeight_nonneg, sum_pairWeight, pairWeight_pos, exists_sub_le_pairWeight, posSemidef_mixture, sum_reducedState_pairOutcome, star_pairOutcome_dotProduct, re_star_pairOutcome_dotProduct, pairOutcome_none_zero, pairOutcome_none_one, normalizedReducedState_pairOutcome_some, affinity_reducedState_compl, meanSquaredHellingerDistance_nonneg, meanSquaredHellingerDistance_le, mul_sq_div_nine_le, exists_pairBasis_holevoQuantity (B0077/Measurement/Pair.lean)
+
+\begin{proof}
+(a) $\ip yy=\sum_k\abs{y_k}^2$, and $\rs Ay$ is positive semidefinite with trace $\ip yy$
+(\cref{lem:reduced}); the claims on $cu$ follow from $\rs A{cu}=\abs c^2\rs Au$ (\cref{lem:reduced}),
+and $\sigma_A$ is a nonnegative combination of positive semidefinite matrices.
+
+(b) The weights are squares, sums or products of squares, hence positive if $s,t>0$. Let $s^2+t^2=1$. Then
+$C_k\adj{C_k}=1$ is a direct computation with $\abs{i^k}=1$, $2s^2t^2+s^4+t^4=(s^2+t^2)^2=1$, and the
+outcome $a=0$ for $\beta=\ast$ and $a=1$ for $\beta=k$ has $s^2-t^2\le w^{s,t}_\beta(a)$, since
+$s^2-t^2=s^4-t^4$. Each $\theta_\beta(A)$ is a sum of nonnegative weights times squares.
+
+(c) By \cref{lem:reduced}, with $M_j=\mtz A{v_j}$,
+\[
+\rs A{\alpha v_1+\gamma v_2}=\abs\alpha^2\rs A{v_1}+\abs\gamma^2\rs A{v_2}
++\alpha\conj\gamma\,M_1\adj{M_2}+\conj\alpha\gamma\,M_2\adj{M_1}\qquad(\alpha,\gamma\in\C).
+\]
+For $o_a(C)$, $\alpha_a=\conj{C_{0a}}s$ and $\gamma_a=\conj{C_{1a}}t$, and the orthonormality of the rows of
+$C$ gives $\sum_a\abs{\alpha_a}^2=s^2$, $\sum_a\abs{\gamma_a}^2=t^2$ and $\sum_a\alpha_a\conj{\gamma_a}=0$.
+
+(d) For orthonormal $v_1,v_2$ the squared norm of $\alpha v_1+\gamma v_2$ is $\abs\alpha^2+\abs\gamma^2$;
+with $o_0(C_k)=ts\,v_1+\conj{i^k}st\,v_2$ and $o_1(C_k)=s^2v_1-\conj{i^k}t^2v_2$ this gives the weights,
+and the expansion of (c) for $o_0(C_k)$, divided by $2s^2t^2$, gives the formula.
+
+(e) By \cref{lem:reduced}(f), $\rs{\iota\setminus A}v=(\adj{\mtz Av}\mtz Av)^{\mathsf T}$ and likewise
+for $w$, and the affinity is invariant under transposition of both arguments (\cref{lem:overlap}(c)).
+
+(f) For the first inequality, by (b) and (d) every outcome $o_a=o_a(C_\beta)$ has $\operatorname{Re}\ip{o_a}{o_a}=w_\beta(a)>0$,
+so by (a) the matrices $\widehat\rho_A(o_a)$ are positive semidefinite of trace $1$, and
+$\sum_aw_\beta(a)\widehat\rho_A(o_a)=\sum_a\rs A{o_a}=\sigma_A$ by (a) and (c), as $C_\beta$ is
+unitary by (b). The weights are nonnegative with sum $1$ by (b), so \cref{lem:holevo} gives
+$\theta_\beta(A)\le\ln2\,\chi_\beta(A)$.
+
+For the second inequality fix $A$, let $\rho_j=\rs{\iota\setminus A}{v_j}$ for $j=1,2$, and
+$\delta=\dH{\rho_1}{\rho_2}^2$. All terms $\theta_\beta(\cdot)$ are nonnegative, so it suffices to
+bound one group of them from below.
+
+Case $\delta\ge1/9$. By (c), $o_0(C_\ast)=sv_1$ and $o_1(C_\ast)=tv_2$, and by (a) with $s,t\ne0$ and
+$\ip{v_j}{v_j}=1$, $\widehat\rho_{\iota\setminus A}(o_0)=\rho_1$ and $\widehat\rho_{\iota\setminus A}(o_1)=\rho_2$.
+With $\sigma=\sigma_{\iota\setminus A}$, $y_1=\dH{\rho_1}\sigma$, $y_2=\dH{\rho_2}\sigma$, the triangle
+inequality and symmetry of $d_{\mathrm H}$ and the inequality $ab(y_1+y_2)^2\le ay_1^2+by_2^2$ for
+$a+b=1$ (\cref{lem:overlap}), applied with $a=s^2$, $b=t^2$, give
+\[
+\frac{s^2t^2}9\le s^2t^2\delta\le s^2t^2(y_1+y_2)^2\le s^2y_1^2+t^2y_2^2=\theta_\ast(\iota\setminus A).
+\]
+
+Case $\delta<1/9$. Now measuring in the basis of the branches may separate nothing on
+$\iota\setminus A$; but the branches purify nearly equal states on $\iota\setminus A$, so by Uhlmann's
+theorem a contraction on $A$ carries one nearly onto the other, and their cross term
+$M_1\adj{M_2}$ on $A$ is large. By (d) the normalised reduced state on $A$ of the first outcome of
+$C_k$ is $\tfrac12\rs A{v_1}+\tfrac12\rs A{v_2}$ plus this cross term with phase $i^k$ and its adjoint, so the
+differences of the four states recover the cross term, and one of these four states is far from $\sigma_A$. In detail: the traces of $\rho_1,\rho_2$ are $1$, so $\delta=2-2\aff{\rho_1}{\rho_2}$ by
+\cref{lem:overlap}, and by (e), with $M_j=\mtz A{v_j}$,
+$\aff{\rho_1}{\rho_2}=\aff{\adj{M_1}M_1}{\adj{M_2}M_2}$. By \cref{lem:uhlmann} there is a contraction $K$
+with $\tr(KM_1\adj{M_2})=\tr\bigl(\sqrt{\adj{M_2}M_2}\sqrt{\adj{M_1}M_1}\bigr)$. Since
+$\aff XY=\operatorname{Re}\tr(\sqrt X\sqrt Y)$ (\cref{lem:overlap}) and the trace is cyclic,
+\[
+1-\tfrac\delta2=\aff{\adj{M_1}M_1}{\adj{M_2}M_2}\le\abs{\tr(KM_1\adj{M_2})}.
+\]
+Let $\tau_k=\widehat\rho_A(o_0(C_k))$ for $k\in\nset4$; these are positive semidefinite of trace $1$.
+By (d), with the values $i^0=1$, $i^1=i$, $i^2=-1$, $i^3=-i$,
+\[
+\tau_0-\tau_2=M_1\adj{M_2}+M_2\adj{M_1},\qquad
+\tau_1-\tau_3=i\,M_1\adj{M_2}-i\,M_2\adj{M_1},
+\]
+so $2M_1\adj{M_2}=(\tau_0-\tau_2)-i(\tau_1-\tau_3)$. By \cref{lem:contraction}, applied with the
+Hermitian matrix $\sigma_A$, $\abs{\tr(KM_1\adj{M_2})}\le\sum_kH_k$ with $H_k=\dH{\tau_k}{\sigma_A}$.
+Hence $17/18<1-\delta/2\le H_0+H_1+H_2+H_3$, and since
+$(H_0+H_1+H_2+H_3)^2\le4\sum_kH_k^2$ we get $\sum_kH_k^2\ge(17/18)^2/4\ge1/18$. The term $a=0$ of
+$\theta_k(A)$ is $2s^2t^2H_k^2$, so
+\[
+\sum_{k\in\nset4}\theta_k(A)\ge2s^2t^2\sum_kH_k^2\ge\frac{s^2t^2}9.
+\]
+
+For the last inequality sum the second over all $A\subseteq\iota$; since $A\mapsto\iota\setminus A$ is a
+bijection of the subsets of $\iota$, and by the first inequality,
+\[
+\frac{2^{\card\iota}s^2t^2}9\le2\sum_\beta\sum_{A\subseteq\iota}\theta_\beta(A)
+\le2\ln2\sum_\beta\sum_{A\subseteq\iota}\chi_\beta(A),
+\]
+so one of the five values of $\beta$ has $\ln2\sum_A\chi_\beta(A)\ge2^{\card\iota}s^2t^2/90$.
+\end{proof}
+
+\subsection{Pairing Schmidt vectors}\label{sec:measurement-schmidt}
+
+The vectors $\varphi_c$ of \cref{def:measurement-schmidt} are the Schmidt vectors of $\psi$ across
+site $0$, in the order of decreasing eigenvalue of the site marginal $\varrho_\psi$, grouped in
+consecutive pairs. The basis $B_\psi(C)$ is the matrix of the sorted eigenvectors of $\varrho_\psi$
+multiplied on the right by the block diagonal matrix $G(C)$, with a $2\times2$ block $C_g$ on the
+$g$-th pair and $1$ on the last eigenvector when $D_0$ is odd. So measuring site $0$ in $B_\psi(C)$
+splits into one two-dimensional measurement for each pair, to which \cref{sec:measurement-pair}
+applies when $\lambda^\downarrow_{2g+1}>0$ (\cref{lem:pairing}(d)), and, when $D_0$ is odd, the unpaired
+outcome, whose post-measurement vector is the last Schmidt vector (\cref{lem:pairing}(c)).
+
+\begin{definition}\label{def:measurement-schmidt}
+Let $m\in\N$, $D\colon\nset{m+1}\to\N$ and let $\psi$ be a vector on the sites $\nset{m+1}$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{site matrix} is $N_\psi\in\C^{\nset{D_0}\times\Omega'}$, $(N_\psi)_{xw}=\psi(x,w)$, and the
+  \emph{site marginal} is $\varrho_\psi=N_\psi\adj{N_\psi}$. For a vector $b$ on $\nset{D_0}$ the
+  \emph{measurement vector} is the vector $\psi[b]$ on $\Omega'$ with
+  $\psi[b](w)=\sum_x\conj{b_x}\psi(x,w)$.
+\item For a Hermitian matrix $X$ indexed by a finite set $\kappa$ with eigenvalues $\lambda_k(X)$, and a
+  bijection $e\colon\kappa\to\nset d$, let $\tau_{X,e}\in\Sym(\nset d)$ be the permutation that sorts
+  the tuple $j\mapsto-\lambda_{e^{-1}(j)}(X)$ into increasing order (Mathlib's \texttt{Tuple.sort}).
+  Write $\tau_\psi=\tau_{\varrho_\psi,\mathrm{id}}$ and $\lambda_k=\lambda_k(\varrho_\psi)$. The
+  \emph{sorted eigenvalues} are $\lambda^\downarrow_j=\lambda_{\tau_\psi(j)}$ for $j\in\N$, $j<D_0$, and
+  $\lambda^\downarrow_j=0$ for $j\ge D_0$.
+\item The \emph{outcome set} is $Z=(\nset{\lfloor D_0/2\rfloor}\times\nset2)\sqcup\nset{D_0\bmod2}$, and
+  $\nu\colon Z\to\nset{D_0}$ is the bijection with $\nu(g,a)=2g+a$ and
+  $\nu(i)=2\lfloor D_0/2\rfloor+i$ for $i\in\nset{D_0\bmod2}$. The elements $(g,a)$ are the
+  \emph{paired} outcomes and the element of $\nset{D_0\bmod2}$, if any, is the \emph{unpaired} outcome.
+  Put $\pi_\psi=\tau_\psi\circ\nu\colon Z\to\nset{D_0}$.
+\item Let $u_k$ be column $k$ of the eigenvector unitary $U_{\varrho_\psi}$. The \emph{Schmidt vectors}
+  are $\varphi_c=\psi[u_{\pi_\psi(c)}]$ for $c\in Z$, and the \emph{normalised Schmidt vectors} are
+  $\widehat\varphi_c=\bigl(\sqrt{\lambda^\downarrow_{\nu(c)}}\bigr)^{-1}\varphi_c$.
+\item For a family $C=(C_g)_{g\in\nset{\lfloor D_0/2\rfloor}}$ of matrices in $\C^{\nset2\times\nset2}$,
+  the \emph{composite matrix} $G(C)\in\C^{Z\times Z}$ has entries $G(C)_{(g,a),(g',b)}=\ind{g=g'}(C_g)_{ab}$,
+  $G(C)_{ij}=\ind{i=j}$ on unpaired outcomes and $0$ between paired and unpaired outcomes, and the
+  \emph{composite basis} $B_\psi(C)\in\C^{\nset{D_0}\times\nset{D_0}}$ is
+  \[
+  B_\psi(C)_{x\,\nu(c)}=\sum_{c'\in Z}(U_{\varrho_\psi})_{x\,\pi_\psi(c')}\,G(C)_{c'c}\qquad(x\in\nset{D_0},\ c\in Z).
+  \]
+\item The \emph{outcome vectors} and \emph{outcome weights} are
+  $y_c=\postv\psi{B_\psi(C)}{\nu(c)}$ and $\mu_c=\operatorname{Re}\ip{y_c}{y_c}$ for $c\in Z$, and the
+  \emph{group Holevo quantity} of $g\in\nset{\lfloor D_0/2\rfloor}$ on $A\subseteq\nset m$ is, with
+  $P=\mu_{(g,0)}+\mu_{(g,1)}$,
+  \[
+  \chi^C_g(A)=P\,\ent{P^{-1}\textstyle\sum_{a\in\nset2}\rs A{y_{(g,a)}}}
+  -\textstyle\sum_{a\in\nset2}\mu_{(g,a)}\,\ent{\widehat\rho_A(y_{(g,a)})}.
+  \]
+\item The \emph{group weight} and \emph{group coefficients} of $g\in\nset{\lfloor D_0/2\rfloor}$ are
+  $P_g=\lambda^\downarrow_{2g}+\lambda^\downarrow_{2g+1}$ and
+  $s_{g,a}=\sqrt{\lambda^\downarrow_{2g+a}}/\sqrt{P_g}$ for $a\in\nset2$.
+\end{enumerate}
+\end{definition}
+% Lean: siteMatrix, siteMarginal, measurementVector, sortPerm (B0077/Measurement/Schmidt.lean), outcomeIndex, outcomeEquiv, outcomeEquiv_inl, outcomeEquiv_inr, sortedPosition, sortedEigenvalue, schmidtVector, compositeMatrix, compositeBasis, outcomeVector, outcomeWeight, groupHolevoQuantity (B0077/Measurement/Site.lean), groupWeight, groupSchmidtCoefficient, normalizedSchmidtVector (B0077/Measurement/Group.lean)
+
+\begin{lemma}\label{lem:pairing}
+Let $m\in\N$, $D\colon\nset{m+1}\to\N$ and let $\psi$ be a vector on the sites $\nset{m+1}$; the
+notation is that of \cref{def:measurement-schmidt}, and $C=(C_g)_g$ is a family of matrices in
+$\C^{\nset2\times\nset2}$. For $g\in\nset{\lfloor D_0/2\rfloor}$ and $\beta\in\{\ast,0,1,2,3\}$ write
+$C_{g,\beta}=C_\beta(s_{g,0},s_{g,1})$ and $w_{g,\beta}=w^{s_{g,0},s_{g,1}}_\beta$ (\cref{def:measurement-pair}).
+\begin{enumerate}[label=(\alph*)]
+\item $\varrho_\psi$ is positive semidefinite and $\tr\varrho_\psi=\ip\psi\psi$. For every Hermitian $X$
+  and bijection $e$ as in \cref{def:measurement-schmidt}(b), $j\mapsto\lambda_{e^{-1}(\tau_{X,e}(j))}(X)$
+  is antitone on $\nset d$. For all vectors $b,b'$ on $\nset{D_0}$, every $B$, every $z$, every finite
+  family $(b_c)_{c\in\kappa}$ and every $(\alpha_c)_{c\in\kappa}$ in $\C$:
+  $\postv\psi Bz=\psi[B_{\cdot z}]$, $\psi\bigl[\sum_cb_c\alpha_c\bigr]=\sum_c\conj{\alpha_c}\,\psi[b_c]$ and
+  $\ip{\psi[b]}{\psi[b']}=\ip{b'}{\varrho_\psi b}$.
+\item $\lambda^\downarrow_j\ge0$ for all $j$, $j\mapsto\lambda^\downarrow_j$ is antitone on $\N$,
+  $\lambda_{\pi_\psi(c)}=\lambda^\downarrow_{\nu(c)}$ for $c\in Z$, and
+  $\ip{\varphi_{c'}}{\varphi_c}=\ind{c=c'}\lambda^\downarrow_{\nu(c)}$ for $c,c'\in Z$. If
+  $\ip\psi\psi=1$, then $\sum_{j<D_0}\lambda^\downarrow_j=1$. For every $c\in Z$ with
+  $\lambda^\downarrow_{\nu(c)}>0$ and every $c'\in Z$, $\ip{\widehat\varphi_{c'}}{\widehat\varphi_c}=\ind{c=c'}$.
+\item If $C_g\adj{C_g}=1$ for every $g$, then $G(C)\adj{G(C)}=1$ and $B_\psi(C)\adj{B_\psi(C)}=1$.
+  For all $C$ and $c\in Z$, $y_c=\sum_{c'}\conj{G(C)_{c'c}}\,\varphi_{c'}$; in particular
+  $y_{(g,a)}=\conj{(C_g)_{0a}}\varphi_{(g,0)}+\conj{(C_g)_{1a}}\varphi_{(g,1)}$ and $y_i=\varphi_i$
+  for the unpaired outcome $i$.
+\item Let $g\in\nset{\lfloor D_0/2\rfloor}$ with $\lambda^\downarrow_{2g+1}>0$. Then
+  $\lambda^\downarrow_{2g+a}>0$ for $a\in\nset2$, $P_g>0$, $s_{g,a}>0$,
+  $s_{g,a}^2=\lambda^\downarrow_{2g+a}/P_g$ and $s_{g,0}^2+s_{g,1}^2=1$; the vectors
+  $\widehat\varphi_{(g,0)},\widehat\varphi_{(g,1)}$ are orthonormal; and for every $C$ and $a$,
+  \[
+  y_{(g,a)}=\sqrt{P_g}\;o_a(C_g),
+  \]
+  where $o_a$ is the outcome vector of \cref{def:measurement-pair} for $s=s_{g,0}$, $t=s_{g,1}$,
+  $v_1=\widehat\varphi_{(g,0)}$, $v_2=\widehat\varphi_{(g,1)}$. If moreover $C_g=C_{g,\beta}$,
+  then $\mu_{(g,a)}=P_g\,w_{g,\beta}(a)$ and, for every $A\subseteq\nset m$,
+  $\chi^C_g(A)=P_g\,\chi^{s_{g,0},s_{g,1}}_\beta(\widehat\varphi_{(g,0)},\widehat\varphi_{(g,1)};A)$.
+\item For all $C$, $g$ and $A$, $\chi^C_g(A)\ge0$. If $\ip\psi\psi=1$ and $C_g\adj{C_g}=1$ for every
+  $g$, then with $B=B_\psi(C)$, for every $A\subseteq\nset m$,
+  \[
+  \sum_g\chi^C_g(A)\le\ent{\textstyle\sum_z\rs A{\postv\psi Bz}}
+  -\textstyle\sum_z\prob\psi Bz\,\ent{\widehat\rho_A(\postv\psi Bz)}.
+  \]
+\item For every $g\in\nset{\lfloor D_0/2\rfloor}$ there is $\beta\in\{\ast,0,1,2,3\}$ such that
+  $C_{g,\beta}\adj{C_{g,\beta}}=1$, $\beta=\ast$ if $\lambda^\downarrow_{2g+1}=0$, and every family $C$
+  with $C_g=C_{g,\beta}$ satisfies
+  \[
+  \frac{2^m\lambda^\downarrow_{2g+1}}{180}\le\ln2\sum_{A\subseteq\nset m}\chi^C_g(A).
+  \]
+\item For every $k\in\N$,
+  $\sum_{j<2k}\lambda^\downarrow_{j+1}\le2\sum_{g<k}\lambda^\downarrow_{2g+1}$. If $\ip\psi\psi=1$ and
+  $D_0\ge1$, then $\lambda^\downarrow_0\le1$ and
+  $1-\lambda^\downarrow_0\le2\sum_{g\in\nset{\lfloor D_0/2\rfloor}}\lambda^\downarrow_{2g+1}$; if
+  $\ip\psi\psi=1$ and $D_0\ge2$, then $\lambda^\downarrow_0+\lambda^\downarrow_1\le1$.
+\item If $\ip\psi\psi=1$ and $D_0\ge1$, there is a family $C$ with $C_g\adj{C_g}=1$ for every $g$,
+  \[
+  \frac{2^m(1-\lambda^\downarrow_0)}{360}\le\ln2\sum_{A\subseteq\nset m}\sum_g\chi^C_g(A),
+  \]
+  and an outcome $c\in Z$ with $1-\mu_c\le2(1-\lambda^\downarrow_0)$.
+\end{enumerate}
+\end{lemma}
+% Lean: antitone_eigenvalues_sortPerm, posSemidef_siteMarginal, postMeasurementVector_eq, measurementVector_sum, star_measurementVector_dotProduct, trace_siteMarginal (B0077/Measurement/Schmidt.lean), compositeMatrix_mul_conjTranspose, sortedEigenvalue_nonneg, antitone_sortedEigenvalue, eigenvalues_sortedPosition, sum_sortedEigenvalue, star_schmidtVector_dotProduct, compositeBasis_mul_conjTranspose, postMeasurementVector_compositeBasis, postMeasurementVector_inl, postMeasurementVector_inr, groupHolevoQuantity_nonneg, sum_groupHolevoQuantity_le (B0077/Measurement/Site.lean), sortedEigenvalue_inl, two_mul_add_zero, two_mul_add_one, star_normalizedSchmidtVector_dotProduct, pos_sortedEigenvalue_add, pos_groupWeight, orthonormal_normalizedSchmidtVector, sq_groupSchmidtCoefficient, pos_groupSchmidtCoefficient, sum_sq_groupSchmidtCoefficient, outcomeVector_inl, outcomeWeight_inl, groupHolevoQuantity_eq (B0077/Measurement/Group.lean), exists_groupBasis, sum_range_sortedEigenvalue_le, one_sub_sortedEigenvalue_le, sortedEigenvalue_zero_le_one, sortedEigenvalue_zero_add_one_le, exists_compositeBasis (B0077/Measurement/Basis.lean)
+
+\begin{proof}
+(a) $\varrho_\psi=N_\psi\adj{N_\psi}$ has trace $\sum_{x,w}\abs{\psi(x,w)}^2=\ip\psi\psi$; the
+antitonicity is the defining property of the sorting permutation; and $\psi[b]=\adj bN_\psi$ as a row
+vector, which gives the three identities.
+
+(b) Nonnegativity and antitonicity for $j<D_0$ come from (a) with $e=\mathrm{id}$, and
+$\lambda^\downarrow_j=0$ for $j\ge D_0$. By (a),
+$\ip{\varphi_{c'}}{\varphi_c}=\ip{u_{\pi_\psi(c)}}{\varrho_\psi u_{\pi_\psi(c')}}$, which is
+$\ind{c=c'}\lambda^\downarrow_{\nu(c)}$ because $\adj{U_{\varrho_\psi}}\varrho_\psi U_{\varrho_\psi}=\diag(\lambda)$
+(\cref{lem:cfc}) and $\pi_\psi$ is injective; dividing gives the identity for $\widehat\varphi$. The sum
+$\sum_{j<D_0}\lambda^\downarrow_j$ is the sum of the eigenvalues, $\operatorname{Re}\tr\varrho_\psi=1$
+(\cref{lem:overlap}).
+
+(c) $G(C)$ is block diagonal with unitary blocks, and $B_\psi(C)$ is the product of $U_{\varrho_\psi}$
+and $G(C)$ with indices relabelled by the bijections $\pi_\psi$ and $\nu$, which preserves unitarity.
+By (a), $y_c=\psi\bigl[\sum_{c'}u_{\pi_\psi(c')}G(C)_{c'c}\bigr]=\sum_{c'}\conj{G(C)_{c'c}}\varphi_{c'}$,
+and the special cases are read off from the entries of $G(C)$.
+
+(d) By (b), $\lambda^\downarrow_{2g}\ge\lambda^\downarrow_{2g+1}>0$, which gives the claims on $P_g$ and
+$s_{g,a}$, and the orthonormality by the last claim of (b), as $\nu(g,a)=2g+a$. Since
+$\varphi_{(g,b)}=\sqrt{P_g}\,s_{g,b}\,\widehat\varphi_{(g,b)}$, (c) gives $y_{(g,a)}=\sqrt{P_g}\,o_a(C_g)$.
+If $C_g=C_{g,\beta}$, then \cref{lem:two-vector}(a),(d) give $\mu_{(g,a)}=P_gw_{g,\beta}(a)$, with sum
+$P_g$ by \cref{lem:two-vector}(b); \cref{lem:two-vector}(c), applicable as $C_{g,\beta}$ is unitary by
+\cref{lem:two-vector}(b), gives $\sum_a\rs A{y_{(g,a)}}=P_g\sigma_A$; and \cref{lem:two-vector}(a) gives
+$\widehat\rho_A(y_{(g,a)})=\widehat\rho_A(o_a)$. Substituting into \cref{def:measurement-schmidt}(f)
+gives $\chi^C_g(A)=P_g\chi_\beta(A)$.
+
+(e) The first claim is \cref{lem:concavity} for $Q_a=\rs A{y_{(g,a)}}$, positive semidefinite of trace
+$\mu_{(g,a)}$ (\cref{lem:reduced}), with $\mu_{(g,a)}^{-1}Q_a=\widehat\rho_A(y_{(g,a)})$. For the second
+apply \cref{lem:concavity} to the matrices $\sum_a\rs A{y_{(g,a)}}$ with weight
+$\mu_{(g,0)}+\mu_{(g,1)}$, one for each $g$, and $\rs A{y_i}$ with weight $\mu_i$ for the unpaired
+outcome $i$: the weights sum to $\sum_z\prob\psi Bz=1$, as $B$ is unitary by (c) (\cref{lem:peel}(c)),
+and the matrices sum to $\sum_z\rs A{\postv\psi Bz}$. Subtracting
+$\sum_{c\in Z}\mu_c\ent{\widehat\rho_A(y_c)}$ from both sides leaves $\sum_g\chi^C_g(A)$, since the
+term of the unpaired outcome cancels.
+
+(f) If $\lambda^\downarrow_{2g+1}=0$, take $\beta=\ast$: $C_\ast=1$, the left side is $0$ and the right
+side is nonnegative by (e). Otherwise (d) puts the pair in the setting of \cref{lem:two-vector}(f) on the
+site set $\nset m$, with $v_1=\widehat\varphi_{(g,0)}$, $v_2=\widehat\varphi_{(g,1)}$, $s=s_{g,0}$ and
+$t=s_{g,1}$. It gives $\beta$ with $2^ms^2t^2/90\le\ln2\sum_A\chi_\beta(A)$, and $C_{g,\beta}$ is unitary
+by \cref{lem:two-vector}(b). For $C$ with $C_g=C_{g,\beta}$, (d) gives
+$\ln2\sum_A\chi^C_g(A)=P_g\ln2\sum_A\chi_\beta(A)\ge P_g\,2^ms^2t^2/90$, and
+\[
+P_gs^2t^2=\frac{\lambda^\downarrow_{2g}\lambda^\downarrow_{2g+1}}{P_g}\ge\frac{\lambda^\downarrow_{2g+1}}2
+\]
+because $2\lambda^\downarrow_{2g}\lambda^\downarrow_{2g+1}\ge\lambda^\downarrow_{2g+1}P_g$ follows from $0\le\lambda^\downarrow_{2g+1}\le\lambda^\downarrow_{2g}$ (b). Hence $2^m\lambda^\downarrow_{2g+1}/180\le P_g2^ms^2t^2/90\le\ln2\sum_A\chi^C_g(A)$.
+
+(g) The first inequality follows by induction on $k$, since each step adds
+$\lambda^\downarrow_{2k+1}+\lambda^\downarrow_{2k+2}\le2\lambda^\downarrow_{2k+1}$ by (b). If $\ip\psi\psi=1$, the
+$\lambda^\downarrow_j$ with $j<D_0$ are nonnegative with sum $1$ by (b); this gives $\lambda^\downarrow_0\le1$
+and $\lambda^\downarrow_0+\lambda^\downarrow_1\le1$, and
+$1-\lambda^\downarrow_0=\sum_{j<D_0-1}\lambda^\downarrow_{j+1}\le\sum_{j<2\lfloor D_0/2\rfloor}\lambda^\downarrow_{j+1}$,
+to which the first inequality applies.
+
+(h) Choose $\beta_g$ for every $g$ by (f) and let $C_g=C_{g,\beta_g}$, unitary by (f). Summing (f) over $g$ gives
+$2^m\sum_g\lambda^\downarrow_{2g+1}/180\le\ln2\sum_A\sum_g\chi^C_g(A)$, and (g) gives the first
+inequality. For the outcome: if $D_0=1$, the unpaired outcome $i$ has $\mu_i=\lambda^\downarrow_0$ by (c)
+and (b), which suffices as $\lambda^\downarrow_0\le1$ by (g). If $D_0\ge2$ and $\lambda^\downarrow_1=0$, then $C_0=C_\ast=1$ and
+$\mu_{(0,0)}=\lambda^\downarrow_0$ likewise. If $\lambda^\downarrow_1>0$, \cref{lem:two-vector}(b) gives $a$
+with $s_{0,0}^2-s_{0,1}^2\le w_{0,\beta_0}(a)$, so by (d)
+$\mu_{(0,a)}\ge P_0(s_{0,0}^2-s_{0,1}^2)=\lambda^\downarrow_0-\lambda^\downarrow_1$, and
+$1-\mu_{(0,a)}\le1-\lambda^\downarrow_0+\lambda^\downarrow_1\le2(1-\lambda^\downarrow_0)$ since
+$\lambda^\downarrow_1\le1-\lambda^\downarrow_0$ by (g).
+\end{proof}
+
+\subsection{The one-site inequality}\label{sec:measurement-site}
+
+\begin{proposition}\label{prop:one-site}
+Let $m\in\N$, $D\colon\nset{m+1}\to\N$ with $D_0\ge1$, and let $\psi$ be a vector on the sites
+$\nset{m+1}$ with $\ip\psi\psi=1$. Then there are $B\in\C^{\nset{D_0}\times\nset{D_0}}$ with $B\adj B=1$
+and $z_1\in\nset{D_0}$ such that
+\[
+1-\prob\psi B{z_1}\le500\Bigl(\avE\psi-\sum_{z\in\nset{D_0}}\prob\psi Bz\,\avE{\nv{\postv\psi Bz}}\Bigr),
+\]
+where $\avE\psi$ is the average over the $2^{m+1}$ subsets of $\nset{m+1}$ and
+$\avE{\nv{\postv\psi Bz}}$ the average over the $2^m$ subsets of $\nset m$.
+\end{proposition}
+% Lean: exists_siteBasis (B0077/Measurement/Basis.lean)
+
+\begin{proof}
+Take $C$ and $c$ from \cref{lem:pairing}(h), let $B=B_\psi(C)$, unitary by \cref{lem:pairing}(c), and
+$z_1=\nu(c)$, so that $\prob\psi B{z_1}=\mu_c$ and $1-\prob\psi B{z_1}\le2(1-\lambda^\downarrow_0)$. Write
+$\psi_z=\postv\psi Bz$ and $p_z=\prob\psi Bz$.
+
+By \cref{lem:peel}(a),(c), for $A\subseteq\nset m$, $\rs{A+1}\psi$ is the Hermitian matrix
+$\sum_x\rs A{\slice\psi x}=\sum_z\rs A{\psi_z}$ with rows and columns relabelled by the bijection
+$r_A$, which does not change the entropy (\cref{lem:entropy-basic}). With \cref{lem:peel}(b) for $\psi$
+and \cref{lem:peel}(d) for $\nv{\psi_z}$ this gives
+\[
+\avE\psi-\sum_zp_z\avE{\nv{\psi_z}}=\frac T{2^m},\qquad
+T=\sum_{A\subseteq\nset m}\Bigl(\ent{\textstyle\sum_z\rs A{\psi_z}}-\sum_zp_z\ent{\widehat\rho_A(\psi_z)}\Bigr).
+\]
+By \cref{lem:pairing}(e), summed over $A$, $\sum_A\sum_g\chi^C_g(A)\le T$, so by \cref{lem:pairing}(h),
+\[
+\frac{1-\lambda^\downarrow_0}{360}\le\ln2\cdot\frac T{2^m}.
+\]
+The left side is nonnegative by \cref{lem:pairing}(g), so $T\ge0$, and with $\ln2<25/36$,
+\[
+1-\prob\psi B{z_1}\le2(1-\lambda^\downarrow_0)\le720\ln2\cdot\frac T{2^m}\le500\cdot\frac T{2^m}.
+\]
+\end{proof}
+
+\Cref{prop:one-site} is applied in \cref{sec:basis} once for every site, to the normalised
+post-measurement vectors of the previous step.
