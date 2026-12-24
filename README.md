@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0022](papers/P0022) Multiple zeros of primitive functions of the Selberg class at the zeros of the Riemann zeta function
+  - Preprint: [doi:10.5281/zenodo.25616218](https://doi.org/10.5281/zenodo.25616218)
+  - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math)
 - [P0021](papers/P0021) Embeddings into Kazhdan groups that extend normal p-chains, and mod p ranks that depend on the chain
   - Preprint: [doi:10.5281/zenodo.25616210](https://doi.org/10.5281/zenodo.25616210)
   - Formalisation: [papers/P0021/lean](papers/P0021/lean), which imports batch B0080 of [clareLab/math](https://github.com/clareLab/math)
