@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0023](papers/P0023) Finite-dimensional operator solutions of incidence systems of prisms and near-additive maps on the integers
+  - Preprint: [doi:10.5281/zenodo.25616220](https://doi.org/10.5281/zenodo.25616220)
+  - Formalisation: [papers/P0023/lean](papers/P0023/lean), which imports batch B0074 of [clareLab/math](https://github.com/clareLab/math)
 - [P0022](papers/P0022) Multiple zeros of primitive functions of the Selberg class at the zeros of the Riemann zeta function
   - Preprint: [doi:10.5281/zenodo.25616218](https://doi.org/10.5281/zenodo.25616218)
   - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math)
