@@ -1,0 +1,27 @@
+module
+
+public import P0018Homogeneous.Corollaries
+
+#print axioms P0018Homogeneous.thm_weakly_homogeneous
+#print axioms P0018Homogeneous.thm_step_homogeneous
+#print axioms P0018Homogeneous.cor_homogeneity_forms
+#print axioms P0018Homogeneous.cor_cube_extension
+#print axioms P0018Homogeneous.cor_structure_group_top
+#print axioms P0018Homogeneous.cor_structure_group_factor
+#print axioms P0018Homogeneous.card_eq_mul
+#print axioms P0018Homogeneous.card_eq_prime_pow
+#print axioms P0018Homogeneous.cor_card
+#print axioms P0018Homogeneous.cor_step_zero
+#print axioms P0018Homogeneous.cor_empty
+#print axioms P0018Homogeneous.subsingleton_factor_zero
+#print axioms P0018Homogeneous.periodize_zero
+#print axioms P0018Homogeneous.cocycle_eq_zero_of_fin_zero
+#print axioms P0018Homogeneous.mem_cubeOn_of_faces_of_card_le
+#print axioms P0018Homogeneous.exists_cube_of_downward_closed_of_forall_not
+#print axioms P0018Homogeneous.tricube_mem_partial_of_forall
+#print axioms P0018Homogeneous.isDegreeLT_zero_iff
+#print axioms P0018Homogeneous.isPeriodic_zero
+#print axioms P0018Homogeneous.periodDifference_zero
+#print axioms P0018Homogeneous.fin_zero_false
+#print axioms P0018Homogeneous.subsingleton_of_forall_one_nsmul
+#print axioms P0018Homogeneous.rel_zero

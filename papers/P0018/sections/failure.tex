@@ -1,0 +1,477 @@
+This section proves \cref{thm:field,thm:square}. The first part proves a general failure theorem,
+\cref{thm:admissible}, for every admissible family whose parameters satisfy
+$k+1\le pa+b$ and $k+1\le a+pb$: a member $V$ of $R_n$ chosen by \cref{prop:equidistribution} gives
+$f=\ee(\ph p\circ V)$, which correlates with a phase of degree at most $k$ by
+\cref{prop:correlation,lem:correlation-degree}, while an approximation of $\ee(P)$ by a function of the
+samples $f(x+\sum_ia_ih_i)$ would contradict the cube correlation bound (\cref{prop:key-inequality}).
+The second part constructs the two admissible families, over $\F_p$ for $k\ge p+3$ and over
+$\Zm{p^2}$ for $k\ge2$ (\cref{prop:field-family,prop:square-family}), and checks the numerical
+conditions.
+
+\subsection{Transfer to the derived subgroup}\label{sec:failure-transfer}
+
+\begin{lemma}\label{lem:vertex-average}
+Let $\alpha$ be a finite abelian group, $s\in\N$, $S\subseteq\nset s$, $\mathcal M$ a commutative
+monoid that is a module over the semiring of non-negative rationals, and $g\colon\alpha\to\mathcal M$.
+Then
+\[
+\Ex_{c\in\alpha^{s+1}}g\Bigl(c_0+\sum_{i\in S}c_{i+1}\Bigr)=\Ex_{x\in\alpha}g(x),
+\]
+where for a finite set $Y$ and $\psi\colon Y\to\mathcal M$ we put
+$\Ex_{y\in Y}\psi(y)=\card Y^{-1}\cdot\sum_{y\in Y}\psi(y)$, with $\card Y^{-1}$ a non-negative rational
+acting on $\mathcal M$ and $0^{-1}=0$; for $\mathcal M=\R$ or $\C$ this is the expectation of
+\cref{sec:conventions}.
+\end{lemma}
+% Lean: expect_vertex_eq (B0057/Failure.lean)
+
+\begin{proof}
+Write $c=(c_0,c')$ with $c'\in\alpha^s$; the average over $\alpha^{s+1}$ is the average over $c_0$ of the
+average over $c'$. Exchange the two averages. For fixed $c'$, the map $c_0\mapsto c_0+\sum_{i\in
+S}c'_i$ is a bijection of $\alpha$, so the inner average is $\Ex_xg(x)$, and the outer average of
+this constant is $\Ex_xg(x)$.
+\end{proof}
+
+\begin{lemma}\label{lem:pattern-transfer}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\alpha$ and $\beta$ be finite sets, $f\colon\alpha\to\beta$ and $g\colon\beta\to\C$. Then
+  $\Ex_{x\in\alpha}g(f(x))=\sum_{b\in\beta}\bigl(\Ex_{x\in\alpha}\mathbf 1[f(x)=b]\bigr)g(b)$.
+\item Let $q\in\N$ with $q\ne0$, let $E$ be a finite abelian group of the universe $\mathcal U_0$,
+  $R$ an affine-invariant family over $\Zm q$ with values in $E$, $M,n,s\in\N$,
+  $h\in((\Zm q)^n)^M$ and $V\colon(\Zm q)^n\to E$. Let $G$ be a map from the set of patterns
+  $\mathcal P(\nset s)\to((\Zm q)^M\to E)$ to $\C$ and $B\in\R$ with $\abs{G(\pi)}\le B$ for every
+  pattern $\pi$. Then
+  \[
+  \Bigl\lvert\Ex_{c\in((\Zm q)^n)^{s+1}}G(\pat_{h,V}(c))-\Ex_{\kappa\in\CP{\fsub RM\cdot}s}
+  G\bigl(\cpat(\restr hV(0),\kappa)\bigr)\Bigr\rvert\le B\cdot D_V(h).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: expect_comp_eq_sum_law (B0057/Equidistribution.lean), AffineInvariantFamily.norm_expect_pattern_sub_le (B0057/Failure.lean)
+
+\begin{proof}
+(a) Insert $g(f(x))=\sum_b\mathbf 1[f(x)=b]g(b)$ and exchange the average and the sum.
+
+(b) By (a), applied to $c\mapsto\pat_{h,V}(c)$ and to $\kappa\mapsto\cpat(\restr hV(0),\kappa)$, the
+difference of the two averages is
+$\sum_\pi\bigl(\plaw_{h,V}(\pi)-\claw(\restr hV(0),\pi)\bigr)G(\pi)$. By the triangle inequality and
+$\abs{G(\pi)}\le B$ its modulus is at most
+$\sum_\pi\abs{\plaw_{h,V}(\pi)-\claw(\restr hV(0),\pi)}\cdot B=B\cdot D_V(h)$.
+\end{proof}
+
+\begin{lemma}\label{lem:alternating-pattern}
+Let $q\in\N$ with $q\ne0$, let $E$ be an abelian group of the universe $\mathcal U_0$, $M,n,k\in\N$,
+$h\in((\Zm q)^n)^M$, $V\colon(\Zm q)^n\to E$, $\Theta\colon((\Zm q)^M\to E)\to\T$, and let
+$P\colon(\Zm q)^n\to\T$ be a non-classical polynomial of degree at most $k$. Then, with patterns
+taken for $s=k+1$,
+\[
+\Ex_{c\in((\Zm q)^n)^{k+2}}\bigl\lvert\ee\bigl(\alt_\Theta(\pat_{h,V}(c))\bigr)-1\bigr\rvert
+\le2^{k+1}\,\Ex_{x\in(\Zm q)^n}\bigl\lvert\ee(P(x))-\ee\bigl(\Theta(\restr hV(x))\bigr)\bigr\rvert.
+\]
+\end{lemma}
+% Lean: expect_alternatingSum_pattern_le (B0057/Failure.lean)
+
+\begin{proof}
+Fix $c$ and write $x_S=c_0+\sum_{i\in S}c_{i+1}$ for $S\subseteq\nset{k+1}$, so that
+$\pat_{h,V}(c)(S)=\restr hV(x_S)$. Since $P$ has degree at most $k$,
+$\cdiff{(c_1,\dots,c_{k+1})}P(c_0)=\sum_S(-1)^{k+1-\card S}P(x_S)=0$. Hence
+\[
+\alt_\Theta(\pat_{h,V}(c))=\sum_{S\subseteq\nset{k+1}}(-1)^{k+1-\card S}
+\bigl(\Theta(\restr hV(x_S))-P(x_S)\bigr).
+\]
+By \cref{lem:circle}(d) (a signed sum of elements of $\T$) and the identity
+$\abs{\ee(\theta-\theta')-1}=\abs{\ee(\theta)-\ee(\theta')}$ of \cref{lem:circle}(b),
+\[
+\bigl\lvert\ee\bigl(\alt_\Theta(\pat_{h,V}(c))\bigr)-1\bigr\rvert\le
+\sum_S\bigl\lvert\ee(P(x_S))-\ee\bigl(\Theta(\restr hV(x_S))\bigr)\bigr\rvert.
+\]
+Average over $c$ and exchange the average with the sum over $S$. By \cref{lem:vertex-average} each of
+the $2^{k+1}$ terms equals $\Ex_x\abs{\ee(P(x))-\ee(\Theta(\restr hV(x)))}$.
+\end{proof}
+
+\begin{lemma}\label{lem:ccb-apply}
+Let $p$ be a prime and $q,a,b,k\in\N$ with $q\ne0$ and $k,a,b\ge1$. Let $R$ be an admissible family
+with parameters $(p,q,a,b,k)$, $C\in\R$ with $\CCB(p,k,a,b,C)$, $M\in\N$, $\rho_0\in R_M$ and
+$\theta\colon((\Zm q)^M\to\C)\to\T$. Then
+\[
+\Bigl\lvert\Ex_{x\in\dsub RM1}\eph(\rho_0+x)(0)\cdot\cj{\ee\bigl(\theta(\eph(\rho_0+x))\bigr)}\Bigr\rvert
+\le C\cdot\Ex_{\kappa\in\CP{\fsub RM\cdot}{k+1}}
+\bigl\lvert\ee\bigl(\alt_{\theta\circ\eph}(\cpat(\rho_0,\kappa))\bigr)-1\bigr\rvert,
+\]
+where $\theta\circ\eph$ is the map $W\mapsto\theta(\eph(W))$ on maps $(\Zm q)^M\to\RT p$.
+\end{lemma}
+% Lean: AdmissibleFamily.norm_expect_le_of_cubeCorrelationBound (B0057/Failure.lean)
+
+\begin{proof}
+Apply $\CCB(p,k,a,b,C)$ (\cref{def:ccb}) to the following data. $X=\dsub RM1$, a finite abelian group
+of $\mathcal U_0$; $F(j)=\fsub RMj$, which is antitone with $F(1)=X$ (\cref{lem:derived}(e)); and, for
+$x\in X$,
+\[
+\Theta(x)=\theta(\eph(\rho_0+x)),\quad f_0(x)=\eph(\rho_0+x)(0),\quad
+\delta(x)=\shift(\rho_0+x),\quad y(x)=v\bigl((\rho_0+x)(0)\bigr),
+\]
+with the constant maps $z=(0,0,p)$ and $\beta=(0,1,0)$ and the subgroup $K=K(M)\cap X$. Since
+$X\subseteq R_M$ (\cref{lem:derived}(c)), $\rho_0+x\in R_M$ for $x\in X$. The memberships hold:
+$z\in\dsub RMk\subseteq\dsub RM1$ and $\beta\in\dsub RMb\subseteq\dsub RM1$ by
+\cref{def:admissible}(c), (b), $k,b\ge1$ and \cref{lem:derived}(b), so $z\in F(k)$ and $\beta\in F(b)$;
+$\delta(x)\in\dsub RMa\subseteq\dsub RM1$ by \cref{lem:shift}(c), $a\ge1$ and \cref{lem:derived}(b), so $\delta(x)\in F(a)$;
+$\delta(x)\in K(M)$ by \cref{lem:shift}(e); $\beta\in K(M)$ since its second coordinate is constant.
+Now the conditions of \cref{def:ccb}: (1) holds since $\abs{\ee(\theta)}=1$. In (2), $p\beta=0$ since
+$p\cdot1=0$ in $\Zm p$. In (3), $\delta(x+\kappa)=\shift(\rho_0+x+\kappa)=\shift(\rho_0+x)$ for
+$\kappa\in K$ by \cref{lem:shift}(e). (4) holds since the second coordinate of $\beta$ is $1$. (5) is
+\cref{lem:shift}(a) with $W=\rho_0+x$ and $j=1$. For (6), $\rho_0+(x+p\delta(x))=W+p\,\shift(W)$ and
+$\rho_0+(x+\val(y(x))z)=W+\val(v(W(0)))\cdot(0,0,p)$ with $W=\rho_0+x$, and the two values of
+$\eph$ agree by \cref{lem:shift}(f). The conclusion of \cref{def:ccb} is the claim, because
+$\Theta(\vtx_\kappa(S))=\theta(\eph(\cpat(\rho_0,\kappa)(S)))$ for every $S$, so that
+$\cdev_F^{k+1}(\Theta)$ is the average on the right.
+\end{proof}
+
+\begin{proposition}\label{prop:key-inequality}
+Let $p$ be a prime and $q,a,b,k,M,n\in\N$ with $q\ne0$ and $k,a,b\ge1$. Let $R$ be an admissible
+family with parameters $(p,q,a,b,k)$, $C\in\R$ with $C\ge0$ and $\CCB(p,k,a,b,C)$, $V\in R_n$,
+$h\in((\Zm q)^n)^M$ and $\tau\in\R$ with $D_V(h)\le\tau$, where $D_V(h)$ is taken for $s=k+1$. Let
+$P\colon(\Zm q)^n\to\T$ be a non-classical polynomial of degree at most $k$ and
+$F\colon\C^{(\Zm q)^M}\to\C$. Then
+\begin{multline*}
+\Bigl\lvert\Ex_{x\in(\Zm q)^n}\ee\bigl(\ph p(V(x))\bigr)\cdot\cj{\ee(P(x))}\Bigr\rvert-\tau(1+2C)\\
+\le(2+C\,2^{k+2})\cdot\Ex_{x\in(\Zm q)^n}\Bigl\lvert\ee(P(x))-
+F\Bigl(\Bigl(\ee\Bigl(\ph p\Bigl(V\Bigl(x+\sum_{i\in\nset M}a_ih_i\Bigr)\Bigr)\Bigr)\Bigr)_{a\in(\Zm q)^M}\Bigr)\Bigr\rvert.
+\end{multline*}
+\end{proposition}
+% Lean: AdmissibleFamily.norm_expect_sub_le_mul_expect_norm (B0057/Failure.lean)
+
+\begin{proof}
+Write $\rho=\restr hV$. Then $\ee(\ph p(V(x+\sum_ia_ih_i)))=\eph(\rho(x))(a)$ for every $a$, and
+$\ee(\ph p(V(x)))=\eph(\rho(x))(0)$. Let $\varepsilon$ be the average on the right. For every
+$o\in\C^{(\Zm q)^M}$ choose, by \cref{lem:circle-near}(b) with $z=F(o)$, an element $\theta(o)\in\T$
+with $\abs{u-\ee(\theta(o))}\le2\abs{u-F(o)}$ for every $u\in\C$ with $\abs u=1$. Put
+$U(x)=\ee(\theta(\eph(\rho(x))))$. With $u=\ee(P(x))$ this gives
+\[
+\Ex_x\abs{\ee(P(x))-U(x)}\le2\varepsilon.\tag{0}
+\]
+Step 1. Let $\gamma_G=\abs{\Ex_x\eph(\rho(x))(0)\,\cj{U(x)}}$. Writing
+$\cj{\ee(P(x))}=\cj{U(x)}+\cj{\ee(P(x))-U(x)}$ and using $\abs{\eph(\rho(x))(0)}=1$ and (0),
+\[
+\Bigl\lvert\Ex_x\eph(\rho(x))(0)\,\cj{\ee(P(x))}\Bigr\rvert\le\gamma_G+2\varepsilon.
+\]
+Step 2. Let $\rho_0=\rho(0)\in R_M$ (\cref{lem:derived}(d)), and let $\gamma$ be the left side of
+\cref{lem:ccb-apply} for $\rho_0$ and $\theta$. Then $\gamma_G\le\gamma+D_V(h)$. Indeed, let
+$G_1(\pi)=\eph(\pi(\emptyset))(0)\cdot\cj{\ee(\theta(\eph(\pi(\emptyset))))}$, so $\abs{G_1}\le1$. Since
+$\pat_{h,V}(c)(\emptyset)=\rho(c_0)$, \cref{lem:vertex-average} with $S=\emptyset$ gives
+$\Ex_cG_1(\pat_{h,V}(c))=\Ex_x\eph(\rho(x))(0)\cj{U(x)}$. Since
+$\cpat(\rho_0,\kappa)(\emptyset)=\rho_0+\kappa_\emptyset$, and $\CP{\fsub RM\cdot}{k+1}$ is the product
+of the finite non-empty sets $\fsub RM{\card I}$ ($I\subseteq\nset{k+1}$), whose factor at
+$I=\emptyset$ is $\fsub RM0=\dsub RM1$ (\cref{lem:derived}(e)), the average over $\kappa$ of a function
+of $\kappa_\emptyset$ is its average over $\dsub RM1$; hence $\Ex_\kappa G_1(\cpat(\rho_0,\kappa))$ is
+the average in \cref{lem:ccb-apply}. Now
+\cref{lem:pattern-transfer}(b) with $B=1$ and $\abs{\abs\xi-\abs{\xi'}}\le\abs{\xi-\xi'}$ give the claim.
+
+Step 3. Let $\xi$ be the average on the right of \cref{lem:ccb-apply}. Then $\gamma\le C\xi$ by
+\cref{lem:ccb-apply}.
+
+Step 4. Let
+$\xi_G=\Ex_c\abs{\ee(\alt_{\theta\circ\eph}(\pat_{h,V}(c)))-1}$. Then $\xi\le\xi_G+2D_V(h)$, by
+\cref{lem:pattern-transfer}(b) applied to the real-valued
+$G_2(\pi)=\abs{\ee(\alt_{\theta\circ\eph}(\pi))-1}$, for which $\abs{G_2}\le2$ (\cref{lem:circle}(c)).
+
+Step 5. $\xi_G\le2^{k+1}\cdot2\varepsilon$, by \cref{lem:alternating-pattern} with
+$\Theta=\theta\circ\eph$, since $\ee(\Theta(\rho(x)))=U(x)$, together with (0).
+
+Step 6. Combining Steps 1 to 5, and using $C\ge0$ and $D_V(h)\le\tau$,
+\begin{align*}
+\Bigl\lvert\Ex_x\eph(\rho(x))(0)\,\cj{\ee(P(x))}\Bigr\rvert
+&\le C\xi+D_V(h)+2\varepsilon\le C\xi_G+2CD_V(h)+D_V(h)+2\varepsilon\\
+&\le C\,2^{k+2}\varepsilon+2\varepsilon+(1+2C)\tau=(2+C\,2^{k+2})\varepsilon+\tau(1+2C).\qedhere
+\end{align*}
+\end{proof}
+
+\begin{theorem}\label{thm:admissible}
+Let $p$ be a prime and $q,e,a,b,k\in\N$ with $q=p^e$ (so $q\ne0$), $e\ge1$, $k\ge1$, $a\ge1$,
+$b\ge1$, $k+1\le pa+b$ and $k+1\le a+pb$, and suppose that there is an admissible family with
+parameters $(p,q,a,b,k)$. Then there is $c\in\R$ with $c>0$ such that for every $M\in\N$ and every
+$\eta\in\R$ with $\eta>0$ there is $n_0\in\N$ such that for every $n\ge n_0$ there is
+$f\colon(\Zm q)^n\to\C$ with the following properties.
+\begin{enumerate}[label=(\arabic*)]
+\item $\abs{f(x)}=1$ for every $x$.
+\item There is a non-classical polynomial $P_0\colon(\Zm q)^n\to\T$ of degree at most $k$ with
+  $p^{-3/2}\le\bigl\lvert\Ex_xf(x)\,\cj{\ee(P_0(x))}\bigr\rvert$.
+\item $p^{-3/2}\le\gnorm f{k+1}$.
+\item There is a finite set $H\subseteq((\Zm q)^n)^M$ with $(1-\eta)\,q^{nM}\le\card H$ such that for
+  every $h\in H$, every $m\in\N$ with $1\le m\le M$, every non-classical polynomial
+  $P\colon(\Zm q)^n\to\T$ of degree at most $k$ with
+  $1/m\le\bigl\lvert\Ex_xf(x)\,\cj{\ee(P(x))}\bigr\rvert$ and every map $F\colon\C^{(\Zm q)^M}\to\C$,
+  \[
+  \frac cm\le\Ex_{x\in(\Zm q)^n}\Bigl\lvert\ee(P(x))-F\Bigl(\Bigl(f\Bigl(x+\sum_{i\in\nset M}a_ih_i\Bigr)\Bigr)_{a\in(\Zm q)^M}\Bigr)\Bigr\rvert.
+  \]
+\end{enumerate}
+\end{theorem}
+% Lean: strongInverseFails_of_admissible (B0057/Failure.lean), thm_admissible (P0018/Theorems.lean)
+
+For $M=0$ no $m$ satisfies $1\le m\le M$, and property (4) holds for every $f$ and every $c$
+(\cref{cor:field-degenerate}(a)). For $\eta\ge1$ property (4) holds for every $f$, every $M$ and
+every $c$ (\cref{cor:field-degenerate}(c)).
+% Lean: cor_prime_field_zero, cor_prime_field_large_eta (P0018/Corollaries.lean)
+
+\begin{proof}
+Let $R$ be an admissible family with parameters $(p,q,a,b,k)$. By \cref{prop:ccb} there is $C\ge0$
+with $\CCB(p,k,a,b,C)$; put $c=1/(2(2+C\,2^{k+2}))>0$. Let $M\in\N$ and $\eta>0$. Put
+\[
+\tau=\frac1{2(1+2C)(M+1)}>0,\qquad r=M+2(k+2),
+\]
+and let $N$ be the number of patterns $\mathcal P(\nset{k+1})\to((\Zm q)^M\to\RT p)$. Since $p>1$,
+there is $n_0$ with $N^2rp^r/(\tau^2\eta)<p^{n_0}$. Let $n\ge n_0$.
+
+By \cref{prop:equidistribution} with $s=k+1$ and $E=\RT p$ there is $V\in R_n$ with
+$(1-N^2(rp^r/p^n)/\tau^2)\,q^{nM}\le\card H$, where $H=\{h\in((\Zm q)^n)^M:D_V(h)\le\tau\}$ and
+$\card{((\Zm q)^n)^M}=q^{nM}$. Since $p^n\ge p^{n_0}>N^2rp^r/(\tau^2\eta)$, we have
+$N^2(rp^r/p^n)/\tau^2\le\eta$, hence $(1-\eta)q^{nM}\le\card H$.
+
+Let $f(x)=\ee(\ph p(V(x)))$; then (1) holds. By \cref{prop:correlation}(c) there are $\xi,\eta'$ with
+$p^{-3/2}\le\abs{\Ex_xf(x)\cj{\ee(P_0(x))}}$ for
+$P_0(x)=\tc{p^2}(w(V(x)))+\tc{p^2}(\xi u(V(x)))+\tc p(\eta'v(V(x)))$, and $P_0$ has degree at most $k$
+by \cref{lem:correlation-degree}; this is (2). By \cref{prop:phase-invariance},
+$\abs{\Ex_xf(x)\cj{\ee(P_0(x))}}\le\gnorm f{k+1}$, which gives (3).
+
+For (4), let $h\in H$, $1\le m\le M$, $P$ of degree at most $k$ with
+$1/m\le\abs{\Ex_xf(x)\cj{\ee(P(x))}}$, and $F$ arbitrary. The samples are
+$f(x+\sum_ia_ih_i)=\ee(\ph p(V(x+\sum_ia_ih_i)))$. By \cref{prop:key-inequality},
+\[
+\frac1m-\tau(1+2C)\le(2+C\,2^{k+2})\,\Ex_x\Bigl\lvert\ee(P(x))-F\bigl((f(x+\textstyle\sum_ia_ih_i))_a\bigr)\Bigr\rvert.
+\]
+Since $m\le M<M+1$, $\tau(1+2C)=1/(2(M+1))\le1/(2m)$, so the left side is at least
+$1/m-1/(2m)=1/(2m)$. Dividing by $2+C\,2^{k+2}>0$ gives $c/m\le\Ex_x\abs{\cdots}$.
+\end{proof}
+
+\subsection{The two admissible families}\label{sec:failure-families}
+
+\begin{lemma}\label{lem:triple-families}
+\begin{enumerate}[label=(\alph*)]
+\item Let $V$ and $G$ be abelian groups, $\iota\colon G\to\T$ an additive map and $d\in\N$. The set of
+  maps $Q\colon V\to G$ for which $x\mapsto\iota(Q(x))$ is a non-classical polynomial of degree at most
+  $d$ is a subgroup of the group of maps $V\to G$. If $V'$ is an abelian group, $Q\colon V'\to G$ lies in
+  the corresponding subgroup for $V'$, $L\colon V\to V'$ is additive and $c\in V'$, then
+  $x\mapsto Q(L(x)+c)$ lies in the subgroup for $V$.
+\item Let $p,q\in\N$, and for every $r\in\N$ let $R^1_r$ and $R^3_r$ be subgroups of the group of
+  maps $(\Zm q)^r\to\Zm{p^2}$ and $R^2_r$ a subgroup of the group of maps $(\Zm q)^r\to\Zm p$, such that
+  for $i=1,2,3$, all $r,r'\in\N$, every additive $\varphi\colon(\Zm q)^r\to(\Zm q)^{r'}$, every
+  $c\in(\Zm q)^{r'}$ and every $Q\in R^i_{r'}$, the map $t\mapsto Q(\varphi(t)+c)$ lies in $R^i_r$. Then
+  the subgroups
+  \[
+  R_r=\bigl\{V\colon(\Zm q)^r\to\RT p:\ u\circ V\in R^1_r,\ v\circ V\in R^2_r,\ w\circ V\in R^3_r\bigr\}
+  \]
+  form an affine-invariant family $R$ over $\Zm q$ with values in $\RT p$, the \emph{triple family}
+  of $(R^1,R^2,R^3)$.
+\item Let $q,M,j\in\N$, $E,E'$ abelian groups of $\mathcal U_0$, $\varphi\colon E\to E'$ additive and
+  $Q\colon(\Zm q)^{M+j}\to E$. Then $\uder j(\varphi\circ Q)=\varphi\circ\uder jQ$. In the situation of
+  (b), if $Q\in R^1_{M+j}$ then $\bigl(t\mapsto(\uder jQ(t),0,0)\bigr)\in\dsub RMj$; if
+  $Q\in R^2_{M+j}$ then $\bigl(t\mapsto(0,\uder jQ(t),0)\bigr)\in\dsub RMj$; and if $Q\in R^3_{M+j}$
+  then $\bigl(t\mapsto(0,0,\uder jQ(t))\bigr)\in\dsub RMj$.
+\item Let $q,M,j\in\N$, $A$ a commutative ring of $\mathcal U_0$ and $f_i\colon\Zm q\to A$ for
+  $i\in\nset j$. Then for every $t\in(\Zm q)^M$,
+  \[
+  \uder j\Bigl[w\mapsto\prod_{i\in\nset j}f_i(w_{M+i})\Bigr](t)=\prod_{i\in\nset j}\bigl(f_i(1)-f_i(0)\bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: degreeSubgroup, mem_degreeSubgroup, degreeSubgroup_comp, tripleFamily, unitDerivative_comp_hom, mem_tripleFamily, fst_mem_derivSubgroup, snd_mem_derivSubgroup, thd_mem_derivSubgroup, unitDerivative_prod (B0057/TripleFamily.lean)
+
+\begin{proof}
+(a) Constants have every degree, and sums, integer multiples (in particular negatives) and affine
+precompositions of maps of degree at most $d$ have degree at most $d$ (\cref{lem:ncpoly}(b),(c)); since
+$\iota$ is additive, $\iota\circ(Q+Q')=\iota\circ Q+\iota\circ Q'$ and $\iota\circ(-Q)=-\iota\circ Q$.
+
+(b) $R_r$ is a subgroup because the three conditions are, and the coordinate maps are additive. The
+closure under $t\mapsto V(\varphi(t)+c)$ holds coordinatewise by the hypothesis.
+
+(c) By \cref{def:unitder}, $\uder jQ(t)$ is a cube difference of $u\mapsto Q(t,u)$, and a cube
+difference commutes with additive maps (\cref{lem:mixed-diff}(b),(h)). If $Q\in R^1_{M+j}$, the map
+$w\mapsto(Q(w),0,0)$ lies in $R_{M+j}$ since $0\in R^2_{M+j}$ and $0\in R^3_{M+j}$; by the first part,
+applied to the additive embedding $x\mapsto(x,0,0)$ of $\Zm{p^2}$ into $\RT p$, its unit derivative is
+$t\mapsto(\uder jQ(t),0,0)$, which therefore lies in $\dsub RMj$. The other two coordinates are
+treated in the same way with the embeddings $x\mapsto(0,x,0)$ and $x\mapsto(0,0,x)$.
+
+(d) For fixed $t$, the map $u\mapsto Q(t,u)$ is $u\mapsto\prod_if_i(u_i)$, and
+\cref{lem:products}(c) evaluates its cube difference along the unit vectors at $0$.
+\end{proof}
+
+\begin{proposition}\label{prop:field-family}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p,b,r\in\N$. The set $L^b_r$ of maps $g\colon(\Zm p)^r\to\Zm p$ for which there is
+  $\Psi\colon(\Zm p)^r\to\Z$ of $p$-adic degree $b$ with $\Psi(t)\equiv g(t)$ in $\Zm p$ for every $t$
+  is a subgroup, and for every $r'\in\N$, every additive $\varphi\colon(\Zm p)^r\to(\Zm p)^{r'}$, every
+  $c\in(\Zm p)^{r'}$ and every $g\in L^b_{r'}$, the map $t\mapsto g(\varphi(t)+c)$ lies in $L^b_r$.
+\item Let $p$ be a prime and $k\in\N$ with $k\ge p+3$. For $r\in\N$ let $R^1_r$ be the subgroup of maps
+  $Q\colon(\Zm p)^r\to\Zm{p^2}$ such that $\tc{p^2}\circ Q$ has degree at most $2+(p-1)$, let
+  $R^2_r=L^{k-p-1}_r$, and let $R^3_r$ be the subgroup of maps $Q\colon(\Zm p)^r\to\Zm{p^2}$ such that
+  $\tc{p^2}\circ Q$ has degree at most $k$. The triple family of $(R^1,R^2,R^3)$ is an admissible family
+  with parameters $(p,p,2,k-p-1,k)$.
+\end{enumerate}
+\end{proposition}
+% Lean: liftSubgroup, mem_liftSubgroup, liftSubgroup_comp, PrimeField.fstSubgroup, PrimeField.sndSubgroup, PrimeField.thdSubgroup, PrimeField.fstSubgroup_comp, PrimeField.sndSubgroup_comp, PrimeField.thdSubgroup_comp, PrimeField.family, PrimeField.unitDerivative_prod_val, PrimeField.prod_val_mem_degree, PrimeField.unitDerivative_prod_id, PrimeField.prod_mem_lift, PrimeField.admissible (B0057/PrimeField.lean)
+
+\begin{proof}
+(a) The constant $0$ has every $p$-adic degree, and $p$-adic degree $b$ is preserved by sums, by
+multiplication by $-1$ and by affine precomposition (\cref{lem:padic-closure}(a)); lifts of $g+g'$, $-g$
+and $t\mapsto g(\varphi(t)+c)$ are $\Psi+\Psi'$, $-\Psi$ and $t\mapsto\Psi(\varphi(t)+c)$.
+
+(b) By \cref{lem:triple-families}(a), $R^1$ and $R^3$ are subgroups closed under affine
+precomposition, and so is $R^2$ by (a); let $R$ be the triple family (\cref{lem:triple-families}(b)).
+We use four facts, for $M,j\in\N$ and $t\in(\Zm p)^M$, where $w_{M+i}$ are the last $j$ coordinates of
+$w\in(\Zm p)^{M+j}$ and the integer $\prod_i\val(w_{M+i})$ has $p$-adic degree $j$
+(\cref{cor:prod-val}(a)):
+\begin{enumerate}[label=(\roman*)]
+\item $\uder j\bigl[w\mapsto\prod_{i\in\nset j}\val(w_{M+i})\bmod p^2\bigr](t)=1$, by
+  \cref{lem:triple-families}(d) with $f_i(x)=\val x\bmod p^2$ and $\val1-\val0=1$;
+\item $w\mapsto\prod_{i\in\nset j}\val(w_{M+i})\bmod p^2$ composed with $\tc{p^2}$ has degree at most
+  $j+1\cdot(p-1)$: by \cref{lem:digits}(c) the composite is $w\mapsto\cdv{\prod_i\val(w_{M+i})}{p^2}$,
+  and \cref{lem:padic-closure}(b) applies with $s=j$ and with $1$ in place of the $j$ of that lemma;
+\item $\uder j\bigl[w\mapsto\prod_{i\in\nset j}w_{M+i}\bigr](t)=1$ in $\Zm p$, by
+  \cref{lem:triple-families}(d);
+\item $w\mapsto\prod_{i\in\nset j}w_{M+i}$ lies in $L^j_{M+j}$, with the lift
+  $\prod_i\val(w_{M+i})$.
+\end{enumerate}
+We check conditions (a) to (e) of \cref{def:admissible} for every $M$.
+
+Condition (a). By (ii) with $j=2$, $Q(w)=\val(w_M)\val(w_{M+1})\bmod p^2$ lies in $R^1_{M+2}$; by (i) its unit
+derivative is $1$, so the constant $(1,0,0)$ lies in $\dsub RM2$ by \cref{lem:triple-families}(c).
+
+Condition (b). By (iv) with $j=k-p-1$, $Q(w)=\prod_{i<k-p-1}w_{M+i}$ lies in $R^2_{M+k-p-1}$; by (iii) its unit
+derivative is $1$, so $(0,1,0)\in\dsub RM{k-p-1}$.
+
+Condition (c). Let $Q(w)=p\cdot\bigl(\prod_{i<k}\val(w_{M+i})\bmod p^2\bigr)$. By \cref{lem:digits}(d), the
+reduction of the image of an integer $m$ in $\Zm{p^2}$ to $\Zm p$, and \cref{lem:fractions}(d),
+$\tc{p^2}(Q(w))=\tc p\bigl(\prod_i\val(w_{M+i})\bmod p\bigr)=\cdv{\prod_i\val(w_{M+i})}{p^{0+1}}$, which
+has degree at most $k+0\cdot(p-1)=k$ by \cref{cor:prod-val}(a) and \cref{lem:padic-closure}(b) with $j=0$. So
+$Q\in R^3_{M+k}$, and by (i) and the first part of \cref{lem:triple-families}(c) applied to
+multiplication by $p$, $\uder kQ(t)=p$. Hence $(0,0,p)\in\dsub RMk$.
+
+Condition (d). Let $W\in R_M$. Then $v\circ W\in L^{k-p-1}_M$, and the constant $v(W(0))$ lies in $L^{k-p-1}_M$
+with the constant lift $\val(v(W(0)))$, which has every $p$-adic degree. Their difference
+$g(t)=v(W(t))-v(W(0))$ therefore has a lift $\Psi\colon(\Zm p)^M\to\Z$ of $p$-adic degree $k-p-1$. Let
+$\pi_M\colon(\Zm p)^{M+2}\to(\Zm p)^M$ be the projection to the first $M$ coordinates and
+\[
+Q(w')=\Bigl(\prod_{i\in\nset2}\val(w'_{M+i})\Bigr)\cdot\Psi(\pi_M(w'))\bmod p^2.
+\]
+The integer-valued map $w'\mapsto\prod_{i<2}\val(w'_{M+i})\cdot\Psi(\pi_M(w'))$ has $p$-adic degree
+$2+(k-p-1)$ by \cref{prop:binomial-products}, applied to the two factors with $p$-adic degrees $2$
+(\cref{cor:prod-val}(a)) and $k-p-1$ (\cref{lem:padic-closure}(a)), both at least $1$ since $k\ge p+3$, with
+exponents $m_0=m_1=1$ and $\binom x1=x$. By \cref{lem:digits}(c) and \cref{lem:padic-closure}(b) with
+$j=1$, $\tc{p^2}\circ Q$ has degree at most $2+(k-p-1)+(p-1)=k$, so $Q\in R^3_{M+2}$. For
+fixed $t$, $u\mapsto Q(t,u)$ is the image of $u\mapsto\prod_{i<2}(\val u_i\bmod p^2)$ under the additive
+map $x\mapsto(\Psi(t)\bmod p^2)\,x$ of $\Zm{p^2}$. Since $\uder2Q(t)$ depends only on this map
+(\cref{def:unitder}), \cref{lem:mixed-diff}(b) and \cref{lem:products}(c) give
+$\uder2Q(t)=\Psi(t)\bmod p^2$. Put $\ell(t)=\Psi(t)\bmod p^2$. Then
+$\bigl(t\mapsto(0,0,\ell(t))\bigr)\in\dsub RM2$ by \cref{lem:triple-families}(c), and
+$\red(\ell(t))=\Psi(t)\bmod p=g(t)$.
+
+Condition (e). Let $V\in R_n$. The map $\tc{p^2}\circ u\circ V$ has degree at most $2+(p-1)\le k$. For the second
+coordinate, $v\circ V$ has a lift $\Psi$ of $p$-adic degree $k-p-1$, so
+$\tc p(v(V(x)))=\cdv{\Psi(x)}{p^{0+1}}$ by \cref{lem:fractions}(d), which has degree at most
+$k-p-1\le k$ by \cref{lem:padic-closure}(b) with $j=0$. The map $\tc{p^2}\circ w\circ V$ has degree at most $k$.
+Degree at most $d$ implies degree at most $d'$ for $d\le d'$ (\cref{lem:ncpoly}(b)).
+\end{proof}
+
+\begin{proposition}\label{prop:square-family}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p,d,r\in\N$. The set $L'^d_r$ of maps $g\colon(\Zm{p^2})^r\to\Zm p$ for which there is a
+  non-classical polynomial $\ell\colon(\Zm{p^2})^r\to\Zm{p^2}$ of degree at most $d$ with
+  $\red(\ell(t))=g(t)$ for every $t$ is a subgroup, and for every $r'\in\N$, every additive
+  $\varphi\colon(\Zm{p^2})^r\to(\Zm{p^2})^{r'}$, every $c\in(\Zm{p^2})^{r'}$ and every
+  $g\in L'^d_{r'}$, the map
+  $t\mapsto g(\varphi(t)+c)$ lies in $L'^d_r$.
+\item Let $p,M,j\in\N$. The map $w\mapsto\prod_{i\in\nset j}w_{M+i}$ from $(\Zm{p^2})^{M+j}$ to
+  $\Zm{p^2}$ is a non-classical polynomial of degree at most $j$, and its unit derivative
+  $\uder j$ is the constant $1$.
+\item Let $p$ be a prime and $k\in\N$ with $k\ge2$. For $r\in\N$ let $R^1_r$ be the subgroup of maps
+  $Q\colon(\Zm{p^2})^r\to\Zm{p^2}$ such that $\tc{p^2}\circ Q$ has degree at most $1$, let
+  $R^2_r=L'^{k-1}_r$, and let $R^3_r$ be the subgroup of maps $Q\colon(\Zm{p^2})^r\to\Zm{p^2}$ such
+  that $\tc{p^2}\circ Q$ has degree at most $k$. The triple family of $(R^1,R^2,R^3)$ is an admissible
+  family with parameters $(p,p^2,1,k-1,k)$.
+\end{enumerate}
+\end{proposition}
+% Lean: PrimeSquare.liftSubgroup, PrimeSquare.mem_liftSubgroup, PrimeSquare.fstSubgroup, PrimeSquare.sndSubgroup, PrimeSquare.thdSubgroup, PrimeSquare.fstSubgroup_comp, PrimeSquare.sndSubgroup_comp, PrimeSquare.thdSubgroup_comp, PrimeSquare.family, PrimeSquare.isNonclassicalPoly_coord_prod, PrimeSquare.unitDerivative_coord_prod, PrimeSquare.admissible (B0057/PrimeSquare.lean)
+
+\begin{proof}
+(a) As in \cref{prop:field-family}(a), with \cref{lem:ncpoly}(b),(c) in place of \cref{lem:padic-closure}(a)
+and the additivity of $\red$.
+
+(b) The map is a product of $j$ additive maps (coordinate projections), so it has degree at most $j$
+by \cref{lem:products}(b). Its unit derivative is $\prod_i(1-0)=1$ by \cref{lem:triple-families}(d).
+
+(c) By \cref{lem:triple-families}(a) and part (a), the triple family $R$ is defined. We check
+conditions (a) to (e) of \cref{def:admissible} for every $M$.
+
+Condition (a). $Q(w)=\prod_{i<1}w_{M+i}=w_M$ has degree at most $1$ by part (b), hence so has $\tc{p^2}\circ Q$
+(\cref{lem:ncpoly}(b)); its unit derivative is $1$, so $(1,0,0)\in\dsub RM1$ by
+\cref{lem:triple-families}(c).
+
+Condition (b). $Q(w)=\red\bigl(\prod_{i<k-1}w_{M+i}\bigr)$ lies in $R^2_{M+k-1}$ with the lift
+$\prod_{i<k-1}w_{M+i}$ of degree at most $k-1$ (by part (b)); by \cref{lem:triple-families}(c) and part (b) its
+unit derivative is $\red1=1$, so $(0,1,0)\in\dsub RM{k-1}$.
+
+Condition (c). $Q(w)=p\cdot\prod_{i<k}w_{M+i}$: $\tc{p^2}\circ Q$ is the product of part (b) followed by the additive
+map $x\mapsto\tc{p^2}(px)$, so it has degree at most $k$ (\cref{lem:ncpoly}(b)), and $\uder kQ=p$ by
+\cref{lem:triple-families}(c) and part (b). So $(0,0,p)\in\dsub RMk$.
+
+Condition (d). Let $W\in R_M$. Then $v\circ W\in L'^{k-1}_M$; the constant $v(W(0))$ lies in $L'^{k-1}_M$ with
+the constant lift $\val(v(W(0)))\bmod p^2$, whose reduction is $v(W(0))$. So
+$g(t)=v(W(t))-v(W(0))$ has a lift $\ell$ of degree at most $k-1$. Let $\pi_M\colon(\Zm{p^2})^{M+1}\to
+(\Zm{p^2})^M$ be the projection to the first $M$ coordinates and
+$Q(w')=\bigl(\prod_{i<1}w'_{M+i}\bigr)\cdot\ell(\pi_M(w'))$. The first factor has degree at most $1$ by
+part (b), the second degree at most $k-1$ (\cref{lem:ncpoly}(b)), so $Q$ has degree at most $1+(k-1)=k$ by
+\cref{lem:products}(a), and so has $\tc{p^2}\circ Q$; thus $Q\in R^3_{M+1}$. For fixed $t$,
+$u\mapsto Q(t,u)=\ell(t)\,u_0$ is the image of $u\mapsto u_0$ under the additive map $x\mapsto\ell(t)x$,
+so \cref{def:unitder}, \cref{lem:mixed-diff}(b) and \cref{lem:products}(c) give $\uder1Q(t)=\ell(t)$. Hence
+$\bigl(t\mapsto(0,0,\ell(t))\bigr)\in\dsub RM1$, and $\red(\ell(t))=g(t)$.
+
+Condition (e). Let $V\in R_n$. The map $\tc{p^2}\circ u\circ V$ has degree at most $1\le k$. Since
+$v\circ V\in R^2_n=L'^{k-1}_n$, there is a lift $\ell$ of $v\circ V$ of degree at most $k-1$, and $\tc p(v(V(x)))=\tc p(\red\ell(x))=\tc{p^2}(p\,\ell(x))$
+by \cref{lem:digits}(d), the composite of $\ell$ with the additive map $x\mapsto\tc{p^2}(px)$, which
+has degree at most $k-1\le k$ (\cref{lem:ncpoly}(b)). The map $\tc{p^2}\circ w\circ V$ has degree at
+most $k$.
+\end{proof}
+
+\subsection{Proofs of Theorems \texorpdfstring{\ref{thm:field} and \ref{thm:square}}{A and B}}\label{sec:failure-proofs}
+
+\begin{proof}[Proof of \cref{thm:field}]
+Let $p$ be a prime and $k\ge p+3$; write $k=p+3+t$ with $t\in\N$. Apply \cref{thm:admissible} with
+$q=p$, $e=1$, $a=2$, $b=k-p-1=t+2$ and the admissible family of \cref{prop:field-family}(b). Its
+conditions hold: $k,a,b\ge1$; $k+1=p+t+4\le2p+t+2=pa+b$ since $p\ge2$; and
+$k+1=p+t+4\le2+p(t+2)=a+pb$, which is equivalent to $(p-1)(t+1)\ge1$. The conclusion of
+\cref{thm:admissible} for $q=p$ is that of \cref{thm:field}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:square}]
+Let $p$ be a prime and $k\ge2$; write $k=t+2$ with $t\in\N$. Apply \cref{thm:admissible} with
+$q=p^2$, $e=2$, $a=1$, $b=k-1=t+1$ and the admissible family of \cref{prop:square-family}(c). Its
+conditions hold: $k,a,b\ge1$; $k+1=t+3\le p+t+1=pa+b$ since $p\ge2$; and $t+3\le1+p(t+1)=a+pb$ since
+$p(t+1)\ge2t+2\ge t+2$. The conclusion of \cref{thm:admissible} for $q=p^2$ is that of
+\cref{thm:square}, since $(p^2)^{nM}=p^{2nM}$.
+\end{proof}
+
+\begin{corollary}\label{cor:nonvacuous}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p$ be a prime and $k\in\N$ with $k\ge p+3$. There is $c\in\R$ with $c>0$ such that for every
+  $M\in\N$ with $p^{3/2}\le M$ and every $\eta\in\R$ with $\eta>0$ there is $n_0\in\N$ such that for
+  every $n\ge n_0$ there are $f\colon\F_p^n\to\C$ with $\abs{f(x)}=1$ for every $x$ and
+  $p^{-3/2}\le\gnorm f{k+1}$, a non-classical polynomial $P_0\colon\F_p^n\to\T$ of degree at most $k$
+  with $p^{-3/2}\le\abs{\Ex_xf(x)\cj{\ee(P_0(x))}}$, and a finite set $H\subseteq(\F_p^n)^M$ with
+  $(1-\eta)p^{nM}\le\card H$, such that for every $h\in H$ and every $F\colon\C^{\F_p^M}\to\C$,
+  \[
+  c\le\Ex_{x\in\F_p^n}\Bigl\lvert\ee(P_0(x))-F\Bigl(\Bigl(f\Bigl(x+\sum_{i\in\nset M}a_ih_i\Bigr)\Bigr)_{a\in\F_p^M}\Bigr)\Bigr\rvert.
+  \]
+\item The same holds with $\F_p$ replaced by $\Zm{p^2}$, the hypothesis $k\ge p+3$ replaced by $k\ge2$,
+  and the bound $(1-\eta)p^{nM}\le\card H$ replaced by $(1-\eta)p^{2nM}\le\card H$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_prime_field_phase, cor_prime_square_phase, ceil_rpow_pos, one_div_ceil_rpow_le (P0018/Corollaries.lean)
+
+\begin{proof}
+(a) Let $c'>0$ be the constant of \cref{thm:field} for $p$ and $k$, and $m_0=\lceil p^{3/2}\rceil$. Then
+$m_0\ge1$ since $p^{3/2}>0$, and $1/m_0\le p^{-3/2}$ since $p^{3/2}\le m_0$. Put $c=c'/m_0>0$. Let
+$M\ge p^{3/2}$ and $\eta>0$; then $m_0\le M$, since $M$ is an integer. Take $n_0$ from
+\cref{thm:field} for $M$ and $\eta$, and for $n\ge n_0$ take $f$, $P_0$ and $H$ from it. For $h\in H$
+and $F$, apply its last property with $m=m_0$ and $P=P_0$, which is allowed since
+$1/m_0\le p^{-3/2}\le\abs{\Ex_xf(x)\cj{\ee(P_0(x))}}$; it gives $c'/m_0\le\Ex_x\abs{\cdots}$.
+
+(b) The same argument with \cref{thm:square}.
+\end{proof}

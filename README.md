@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0018](papers/P0018) The strong inverse conjecture for the Gowers U^{k+1} norm fails over F_p for k ≥ p + 3, and finite p-homogeneous nilspaces of step at most p + 2 are sub-abelian
+  - Preprint: [doi:10.5281/zenodo.25616197](https://doi.org/10.5281/zenodo.25616197)
+  - Formalisation: [papers/P0018/lean](papers/P0018/lean), which imports batch B0057 of [clareLab/math](https://github.com/clareLab/math), [papers/P0018/lean-homogeneous](papers/P0018/lean-homogeneous), which imports batch B0058, and [papers/P0018/lean-structure](papers/P0018/lean-structure), which imports batch B0063
 - [P0017](papers/P0017) Girth bounds and characteristic-dependent linear coding capacity in undirected multiple-unicast networks
   - Preprint: [doi:10.5281/zenodo.25616191](https://doi.org/10.5281/zenodo.25616191)
   - Formalisation: [papers/P0017/lean](papers/P0017/lean), which imports batch B0073 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0017/lean-primes](papers/P0017/lean-primes), which imports batch B0079

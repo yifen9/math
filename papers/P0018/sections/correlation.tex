@@ -1,0 +1,421 @@
+This section treats the two ingredients that are specific to the phase $\ph p$. The first part shows
+that $\ee(\ph p\circ V)$ correlates with a phase of degree at most $k$ for every member $V$ of an
+admissible family (\cref{prop:correlation,lem:correlation-degree}), and introduces the shift, which
+converts multiplication by $p$ in the first coordinate of $\RT p$ into a translation in the third
+(\cref{lem:shift}). The second part proves the cube correlation bound (\cref{def:ccb,prop:ccb}): on a
+finite abelian group with an antitone family of subgroups, a correlation of the kind produced by the
+shift is bounded by a constant times the cube deviation of order $k+1$. Both parts are combined in
+\cref{lem:ccb-apply}.
+
+\subsection{Digits, the shift and the correlation}\label{sec:correlation-phase}
+
+\begin{lemma}\label{lem:digits}
+Let $p$ be a prime.
+\begin{enumerate}[label=(\alph*)]
+\item For $m\in\N$, $\dig(m)$ is the image of $\fl{m/p}$ in $\Zm p$, where on the left $m$ stands for
+  its image in $\Zm{p^2}$.
+\item For $r\in\Zm{p^2}$, $\dig(r+p)=\dig(r)+1$.
+\item For $m\in\Z$, $\tc{p^2}(m)=\cdv m{p^2}$, where on the left $m$ stands for its image in
+  $\Zm{p^2}$.
+\item For $\ell\in\Zm{p^2}$, $\tc{p^2}(p\ell)=\tc p(\red\ell)$.
+\item $\tc{p^2}(p)=\tc p(1)$.
+\end{enumerate}
+\end{lemma}
+% Lean: secondDigit_natCast, secondDigit_add, toCircle_sq_intCast, toCircle_sq_mul, toCircle_sq_self (B0057/Construction.lean)
+
+\begin{proof}
+(a) The value of the image of $m$ in $\Zm{p^2}$ is $m\bmod p^2$. From
+$m=p^2\fl{m/p^2}+(m\bmod p^2)$ we get $\fl{m/p}=p\fl{m/p^2}+\fl{(m\bmod p^2)/p}$, and the first term
+vanishes in $\Zm p$. Hence $\dig(m)=\fl{(m\bmod p^2)/p}=\fl{m/p}$ in $\Zm p$.
+
+(b) $r+p$ is the image of the natural number $\val r+p$, so by (a)
+$\dig(r+p)=\fl{(\val r+p)/p}=\fl{\val r/p}+1=\dig(r)+1$ in $\Zm p$.
+
+(c) By definition $\tc{p^2}(a)$ is the image of $\val a/p^2$, which is $\cdv{\val a}{p^2}$. Since
+$\val$ of the image of $m$ is congruent to $m$ modulo $p^2$, \cref{lem:fractions} gives
+$\cdv{\val a}{p^2}=\cdv m{p^2}$.
+
+(d) $p\ell$ is the image of the integer $p\cdot\val\ell$. By (c) and \cref{lem:fractions},
+$\tc{p^2}(p\ell)=\cdv{p\val\ell}{p^2}=\cdv{\val\ell}p=\tc p(\val\ell)$, and the image of $\val\ell$
+in $\Zm p$ is $\red\ell$.
+
+(e) is (d) with $\ell=1$, since $\red1=1$.
+\end{proof}
+
+In the rest of Part~I an admissible family with parameters $(p,q,a,b,k)$ is fixed where stated; we
+write $R$ for it, $\dsub RMj$ and $\fsub RMj$ for its derived subgroups and their intersections with
+$\dsub RM1$ (\cref{def:unitder}), and $u(\cdot),v(\cdot),w(\cdot)$ for the three coordinates of
+$\RT p$.
+
+\begin{definition}\label{def:shift}
+Let $p$ be a prime, $q,a,b,k,M\in\N$ and $R$ an admissible family with parameters $(p,q,a,b,k)$.
+\begin{enumerate}[label=(\alph*)]
+\item $K(M)$ is the subgroup of maps $\kappa\colon(\Zm q)^M\to\RT p$ with
+  $v(\kappa(t))=v(\kappa(0))$ for every $t$.
+\item For $g\colon(\Zm q)^M\to\Zm p$, the \emph{chosen lift} $\ell_g\colon(\Zm q)^M\to\Zm{p^2}$ is
+  an element, fixed by a choice operator, of the set of maps $\ell$ with
+  $\bigl(t\mapsto(0,0,\ell(t))\bigr)\in\dsub RMa$ and $\red(\ell(t))=g(t)$ for every $t$, if this set
+  is non-empty, and $\ell_g=0$ otherwise.
+\item For $W\colon(\Zm q)^M\to\RT p$ let $g_W(t)=v(W(t))-v(W(0))$. The \emph{shift} of $W$ is the map
+  $\shift(W)\colon(\Zm q)^M\to\RT p$, $t\mapsto\bigl(1,0,-\ell_{g_W}(t)\bigr)$.
+\end{enumerate}
+\end{definition}
+% Lean: AdmissibleFamily.sndConstSubgroup, AdmissibleFamily.chosenLift, AdmissibleFamily.shift (B0057/Construction.lean)
+
+Only the values of $\ell_{g_W}$ for $W\in R_M$ are used; for these the set in (b) is non-empty by
+\cref{def:admissible}(d).
+
+\begin{lemma}\label{lem:shift}
+Let $p$ be a prime, $q,M\in\N$ and $W\colon(\Zm q)^M\to\RT p$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $j\in\N$ and every $t$,
+  $\eph\bigl(W+j\cdot(0,0,p)\bigr)(t)=\ee\bigl(j\cdot\tc p(1)\bigr)\cdot\eph(W)(t)$, where $(0,0,p)$
+  stands for the constant map.
+\end{enumerate}
+Let moreover $a,b,k\in\N$ and let $R$ be an admissible family with parameters $(p,q,a,b,k)$.
+\begin{enumerate}[label=(\alph*),resume]
+\item If $W\in R_M$, then $\bigl(t\mapsto(0,0,\ell_{g_W}(t))\bigr)\in\dsub RMa$ and
+  $\red(\ell_{g_W}(t))=v(W(t))-v(W(0))$ for every $t$.
+\item If $W\in R_M$, then $\shift(W)\in\dsub RMa$.
+\item If $W\in R_M$, then $\red\bigl(w(\shift(W)(t))\bigr)=-\bigl(v(W(t))-v(W(0))\bigr)$ for every $t$.
+\item $\shift(W)\in K(M)$, and $\shift(W+\kappa)=\shift(W)$ for every $\kappa\in K(M)$.
+\item If $W\in R_M$, then
+  $\eph\bigl(W+p\cdot\shift(W)\bigr)=\eph\bigl(W+\val(v(W(0)))\cdot(0,0,p)\bigr)$.
+\end{enumerate}
+\end{lemma}
+% Lean: AdmissibleFamily.expPhase_add_const_thd, AdmissibleFamily.chosenLift_spec, AdmissibleFamily.shift_mem, AdmissibleFamily.shift_lift, AdmissibleFamily.shift_mem_sndConstSubgroup, AdmissibleFamily.shift_add, AdmissibleFamily.expPhase_add_shift (B0057/Construction.lean)
+
+\begin{proof}
+(a) The first two coordinates of $W(t)+j(0,0,p)$ are those of $W(t)$, and the third is $w(W(t))+jp$.
+Since $\tc{p^2}$ is additive (\cref{lem:fractions}) and $\tc{p^2}(p)=\tc p(1)$
+(\cref{lem:digits}(e)),
+$\ph p\bigl(W(t)+j(0,0,p)\bigr)=\ph p(W(t))+j\,\tc p(1)$. As $\ee$ is a homomorphism
+(\cref{lem:circle}), the claim follows.
+
+(b) By \cref{def:admissible}(d) the set of \cref{def:shift}(b) for $g=g_W$ is non-empty, so
+$\ell_{g_W}$ is one of its elements.
+
+(c) $\shift(W)=(1,0,0)-\bigl(t\mapsto(0,0,\ell_{g_W}(t))\bigr)$, a difference of two elements of the
+subgroup $\dsub RMa$ by \cref{def:admissible}(a) and part (b) of this lemma.
+
+(d) $\red$ is additive, so $\red(-\ell_{g_W}(t))=-\red(\ell_{g_W}(t))$, and (b) applies.
+
+(e) The second coordinate of $\shift(W)$ is constantly $0$. For $\kappa\in K(M)$,
+$g_{W+\kappa}(t)=v(W(t))+v(\kappa(t))-v(W(0))-v(\kappa(0))=g_W(t)$, so the two shifts coincide.
+
+(f) Write $W(t)=(u,v,w)$ and $\ell=\ell_{g_W}$. Then
+$(W+p\,\shift(W))(t)=(u+p,\,v,\,w+p\cdot(-\ell(t)))$. By the additivity of $\tc{p^2}$ and $\tc p$,
+\cref{lem:digits}(b) and (d), and (b),
+\begin{align*}
+\ph p\bigl((W+p\,\shift(W))(t)\bigr)
+&=\tc{p^2}(w)+\tc{p^2}(p\cdot(-\ell(t)))+\tc p\bigl((\dig(u)+1)v\bigr)\\
+&=\tc{p^2}(w)-\bigl(\tc p(v(W(t)))-\tc p(v(W(0)))\bigr)+\tc p(\dig(u)v)+\tc p(v)\\
+&=\ph p(W(t))+\tc p(v(W(0))),
+\end{align*}
+since $v=v(W(t))$. By \cref{lem:fractions}, $\tc p(v(W(0)))=\tc p(v(W(0))\cdot1)
+=\val(v(W(0)))\cdot\tc p(1)$. By (a) with $j=\val(v(W(0)))$, the right side of (f) at $t$ is
+$\ee\bigl(j\,\tc p(1)\bigr)\ee(\ph p(W(t)))=\ee\bigl(\ph p(W(t))+j\,\tc p(1)\bigr)$, which is the left
+side at $t$.
+\end{proof}
+
+\begin{proposition}\label{prop:correlation}
+\begin{enumerate}[label=(\alph*)]
+\item Let $N\in\N$ with $N\ne0$. For $a\in\Zm N$, $\ee(\tc N(a))=\exp(2\pi i\val a/N)$, the value at
+  $a$ of the standard additive character of $\Zm N$. For $d\in\Zm N$,
+  $\sum_{\xi\in\Zm N}\ee(\tc N(\xi d))$ equals $N$ if $d=0$ and $0$ otherwise. For $r,r'\in\Zm N$,
+  \[
+  \sum_{\xi\in\Zm N}\cj{\ee(\tc N(\xi r))}\,\ee(\tc N(\xi r'))=N\cdot\mathbf 1[r=r'].
+  \]
+\item Let $\alpha$ be a non-empty finite set, $\beta$ a finite set and $u\colon\alpha\to\beta$. Then
+  $1\le\card\beta\cdot\Ex_{x\in\alpha}\Ex_{x'\in\alpha}\mathbf 1[u(x)=u(x')]$.
+\item Let $p$ be a prime and $q,n\in\N$ with $q\ne0$, and let $V\colon(\Zm q)^n\to\RT p$. Write
+  $V(x)=(u_x,v_x,w_x)$. There are $\xi\in\Zm{p^2}$ and $\eta\in\Zm p$ with
+  \[
+  p^{-3/2}\le\Bigl\lvert\Ex_{x\in(\Zm q)^n}\ee\bigl(\ph p(V(x))\bigr)\cdot
+  \cj{\ee\bigl(\tc{p^2}(w_x)+\tc{p^2}(\xi u_x)+\tc p(\eta v_x)\bigr)}\Bigr\rvert.
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: coe_toCircle_toCircle, sum_toCircle_mul, sum_conj_mul_toCircle, one_le_card_mul_expect_eq, exists_correlation (B0057/Correlation.lean)
+
+Part (c) holds for every map $V$; the degree of the correlating phase is bounded by
+\cref{lem:correlation-degree} when $V$ lies in an admissible family.
+
+\begin{proof}
+(a) The first identity is the definition of $\tc N$ and of $\ee$. The character
+$\psi(a)=\exp(2\pi i\val a/N)$ of $\Zm N$ is primitive, so $\sum_\xi\psi(\xi d)=N$ for $d=0$ and $0$
+otherwise (Mathlib, \texttt{AddChar.sum\_mulShift} with
+\texttt{ZMod.isPrimitive\_stdAddChar}). Finally
+$\cj{\ee(\tc N(\xi r))}\ee(\tc N(\xi r'))=\ee(\tc N(\xi(r'-r)))$ because $\tc N$ is additive and
+$\ee(-\theta)=\cj{\ee(\theta)}$ (\cref{lem:fractions,lem:circle}), and $r'-r=0$ if and only if $r=r'$.
+
+(b) Let $\omega(b)=\Ex_x\mathbf 1[u(x)=b]$ for $b\in\beta$. Then $\sum_b\omega(b)=1$, and
+$\Ex_x\Ex_{x'}\mathbf 1[u(x)=u(x')]=\sum_b\omega(b)^2$, since
+$\mathbf 1[u(x)=u(x')]=\sum_b\mathbf 1[u(x)=b]\mathbf 1[u(x')=b]$. By the Cauchy--Schwarz inequality,
+$1=(\sum_b\omega(b))^2\le\card\beta\sum_b\omega(b)^2$.
+
+(c) For $x\in(\Zm q)^n$, $\xi\in\Zm{p^2}$ and $\eta\in\Zm p$ put
+$A(x)=\ee\bigl(\tc p(\dig(u_x)v_x)\bigr)$, $e_1(\xi,x)=\ee(\tc{p^2}(\xi u_x))$,
+$e_2(\eta,x)=\ee(\tc p(\eta v_x))$, and for $\zeta=(\xi,\eta)$
+\[
+a(\zeta)=\Ex_xA(x)\,\cj{e_1(\xi,x)e_2(\eta,x)}.
+\]
+Since $\ph p(V(x))=\tc{p^2}(w_x)+\tc p(\dig(u_x)v_x)$ and $\ee$ is a homomorphism with
+$\ee(\theta)\cj{\ee(\theta)}=1$ (\cref{lem:circle}), the average in (c) for the pair $(\xi,\eta)$ is
+$a(\xi,\eta)$. By (a) for $N=p^2$ and $N=p$,
+\[
+\sum_{\zeta\in\Zm{p^2}\times\Zm p}\cj{e_1(\xi,x)e_2(\eta,x)}\,e_1(\xi,x')e_2(\eta,x')
+=p^3\cdot\mathbf 1[u_x=u_{x'}\text{ and }v_x=v_{x'}].
+\]
+If $u_x=u_{x'}$ and $v_x=v_{x'}$ then $A(x)=A(x')$ and $A(x)\cj{A(x')}=1$. Expanding
+$a(\zeta)\cj{a(\zeta)}$ as a double average over $x,x'$ and summing over $\zeta$ therefore gives
+\[
+\sum_\zeta\abs{a(\zeta)}^2=p^3\,\Ex_x\Ex_{x'}\mathbf 1[(u_x,v_x)=(u_{x'},v_{x'})]\ge1,
+\]
+by (b) applied to $x\mapsto(u_x,v_x)\in\Zm{p^2}\times\Zm p$, a set of $p^3$ elements. The sum has $p^3$
+terms, and $\sum_\zeta p^{-3}=1$; hence some $\zeta$ has $\abs{a(\zeta)}^2\ge p^{-3}=(p^{-3/2})^2$, that
+is $\abs{a(\zeta)}\ge p^{-3/2}$. Take $(\xi,\eta)=\zeta$.
+\end{proof}
+
+\begin{lemma}\label{lem:correlation-degree}
+Let $p$ be a prime, $q,a,b,k,n\in\N$, $R$ an admissible family with parameters $(p,q,a,b,k)$,
+$V\in R_n$, $\xi\in\Zm{p^2}$ and $\eta\in\Zm p$. Then the map
+\[
+x\mapsto\tc{p^2}(w(V(x)))+\tc{p^2}(\xi\,u(V(x)))+\tc p(\eta\,v(V(x)))
+\]
+on $(\Zm q)^n$ is a non-classical polynomial of degree at most $k$.
+\end{lemma}
+% Lean: AdmissibleFamily.isNonclassicalPoly_correlation (B0057/Failure.lean)
+
+\begin{proof}
+By \cref{lem:fractions}, $\tc{p^2}(\xi u)=\val(\xi)\cdot\tc{p^2}(u)$ and
+$\tc p(\eta v)=\val(\eta)\cdot\tc p(v)$. By \cref{def:admissible}(e) the maps
+$x\mapsto\tc{p^2}(u(V(x)))$, $x\mapsto\tc p(v(V(x)))$ and $x\mapsto\tc{p^2}(w(V(x)))$ have degree at
+most $k$; integer multiples and sums of maps of degree at most $k$ have degree at most $k$
+(\cref{lem:ncpoly}).
+\end{proof}
+
+\subsection{The cube correlation bound}\label{sec:correlation-ccb}
+
+\begin{lemma}\label{lem:commuting-diff}
+Let $X$ be an abelian group, $u,v\in X$ and $H\colon X\to\T$. Then
+$\fdiff u\fdiff vH=\fdiff v\fdiff uH$, and $\fdiff u^a\fdiff v^bH=\fdiff v^b\fdiff u^aH$ for all
+$a,b\in\N$.
+\end{lemma}
+% Lean: fwdDiff_fwdDiff_comm, fwdDiff_iter_comm (B0057/CorrelationBound.lean)
+
+\begin{proof}
+Both sides of the first identity at $w$ equal $H(w+u+v)-H(w+u)-H(w+v)+H(w)$. Iterates of
+commuting maps commute.
+\end{proof}
+
+\begin{lemma}\label{lem:doubling}
+Let $Y$ be a finite set and $g\colon\N\to(Y\to\T)$ with $\dev(g_{l+1})\le2\dev(g_l)$ for every
+$l\in\N$. Then $\dev(g_{l+t})\le2^t\dev(g_l)$ for all $l,t\in\N$.
+\end{lemma}
+% Lean: deviation_iterate_le (B0057/CorrelationBound.lean)
+
+\begin{proof}
+Induction on $t$: $\dev(g_{l+t+1})\le2\dev(g_{l+t})\le2\cdot2^t\dev(g_l)$.
+\end{proof}
+
+\begin{lemma}\label{lem:nsmul-deviation}
+Let $p$ be a prime. For all $n,j\in\N$ with $j\ge1$ and $2p\le j+n$ there is $B\in\R$ with the
+following property. For every finite set $Y$ of the universe $\mathcal U_0$ and every
+$g\colon\N\to(Y\to\T)$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $\dev(g_{l+1})\le2\dev(g_l)$ for every $l\in\N$, and
+\item $\sum_{m=0}^{p}\binom pm\,g_{m+l}(w)=g_l(w)$ for every $l\in\N$ and $w\in Y$,
+\end{enumerate}
+one has $\dev(w\mapsto p\cdot g_j(w))\le B\cdot\dev(g_p)$.
+\end{lemma}
+% Lean: exists_deviation_nsmul_le (B0057/CorrelationBound.lean)
+
+\begin{proof}
+First, if $p\le j$ then $B=p\,2^{j-p}$ works for every $Y$ and every $g$ with (i): by
+\cref{lem:deviation} and \cref{lem:doubling} with $l=p$, $t=j-p$,
+\[
+\dev(w\mapsto p\cdot g_j(w))\le p\dev(g_j)\le p\,2^{j-p}\dev(g_p).
+\]
+We prove the statement for all $j$ by induction on $n$. For $n=0$ the hypothesis gives $j\ge2p\ge p$,
+and the first case applies. Let $n\ge0$, assume the statement for $n$ and all $j$, and let $j\ge1$
+with $2p\le j+n+1$. If $p\le j$ the first case applies. Otherwise $1\le j<p$. For every $m$ with
+$2\le m\le p-1$ we have $m+j-1\ge1$ and $2p\le(m+j-1)+n$, so the induction hypothesis gives a
+constant $B_m$ for the index $m+j-1$. Put
+\[
+B=2^{j-1}+\sum_{m=2}^{p-1}\frac{\binom pm}{p}\,B_m,
+\]
+where $\binom pm/p\in\N$ because $p$ divides $\binom pm$ for $0<m<p$. Let $Y$ and $g$ satisfy (i) and
+(ii). Applying (ii) with $l=j-1$ and splitting the sum, using $p\ge2$,
+into $m=0$, $m=1$, $2\le m\le p-1$ and $m=p$, we get, pointwise in $w$,
+\[
+p\cdot g_j+\sum_{m=2}^{p-1}\binom pm g_{m+j-1}+g_{p+j-1}=0,\quad\text{hence}\quad
+p\cdot g_j=-\Bigl(g_{p+j-1}+\sum_{m=2}^{p-1}\frac{\binom pm}{p}\bigl(p\cdot g_{m+j-1}\bigr)\Bigr).
+\]
+By \cref{lem:deviation} (negation, sums and integer multiples), \cref{lem:doubling} with $l=p$,
+$t=j-1$, and the induction hypothesis,
+\begin{align*}
+\dev(w\mapsto p\cdot g_j(w))&\le\dev(g_{p+j-1})+\sum_{m=2}^{p-1}\frac{\binom pm}{p}
+\dev(w\mapsto p\cdot g_{m+j-1}(w))\\
+&\le2^{j-1}\dev(g_p)+\sum_{m=2}^{p-1}\frac{\binom pm}{p}B_m\dev(g_p)=B\dev(g_p).\qedhere
+\end{align*}
+\end{proof}
+
+\begin{definition}\label{def:ccb}
+Let $p,k,a,b\in\N$ and $C\in\R$. The \emph{cube correlation bound} $\CCB(p,k,a,b,C)$ is the
+following statement. Let $X$ be a finite abelian group of the universe $\mathcal U_0$,
+$F=(F(i))_{i\in\N}$ an antitone family of subgroups of $X$ with $F(1)=X$, $\Theta\colon X\to\T$,
+$f_0\colon X\to\C$, $z,\beta\in X$, $K$ a subgroup of $X$, $\delta\colon X\to X$ and $y\colon X\to\Zm p$,
+such that for all $w\in X$ and $\kappa\in K$:
+\begin{enumerate}[label=(\arabic*)]
+\item $\abs{f_0(w)}=1$;
+\item $z\in F(k)$, $\beta\in F(b)$, $p\beta=0$ and $\beta\in K$;
+\item $\delta(w)\in F(a)$, $\delta(w)\in K$ and $\delta(w+\kappa)=\delta(w)$;
+\item $y(w+\beta)=y(w)+1$;
+\item $f_0(w+z)=\ee(\tc p(1))\,f_0(w)$;
+\item $\Theta(w+p\,\delta(w))=\Theta(w+\val(y(w))\,z)$.
+\end{enumerate}
+Then
+\[
+\Bigl\lvert\Ex_{w\in X}f_0(w)\,\cj{\ee(\Theta(w))}\Bigr\rvert\le C\cdot\cdev_F^{k+1}(\Theta).
+\]
+\end{definition}
+% Lean: CubeCorrelationBound (B0057/CorrelationBound.lean)
+
+\begin{proposition}\label{prop:ccb}
+Let $p$ be a prime and $k,a,b\in\N$ with $k,a,b\ge1$, $k+1\le pa+b$ and $k+1\le a+pb$. Then there is
+$C\in\R$ with $C\ge0$ such that $\CCB(p,k,a,b,C)$ holds.
+\end{proposition}
+% Lean: exists_cubeCorrelationBound (B0057/CorrelationBound.lean)
+
+\begin{proof}
+\Cref{lem:nsmul-deviation} with $n=2p$ and $j=1$, allowed since $2p\le1+2p$, gives $B_1$; put
+$B_2=\max(B_1,0)$, so $B_2\ge0$ and $B_1\le B_2$, and put
+\[
+C_5=2^p\,2^{k+1}+\sum_{i=1}^{p-1}\frac{\binom pi}{p}\,B_2\,2^{i-1}\,2^p\,2^{k+1}\ge0,\qquad
+C=p\,(C_5+4p^2\,2^{k+1})\ge0.
+\]
+Let
+$X,F,\Theta,f_0,z,\beta,K,\delta,y$ satisfy (1) to (6) of \cref{def:ccb}. Since $F$ is antitone and
+$F(1)=X$, also $F(0)=X$. Write $\mathcal D=\cdev_F^{k+1}(\Theta)\ge0$ (\cref{prop:filtered-cube}(a)),
+$\varepsilon_1=2^{k+1}\mathcal D$ and $A=\Ex_wf_0(w)\cj{\ee(\Theta(w))}$. All deviations are over $X$.
+
+Step 1 (injectivity). For all $m,n\in\N$ the map $w\mapsto w+m\delta(w)+n\beta$ is injective.
+If $w+m\delta(w)+n\beta=w'+m\delta(w')+n\beta$, then $w'-w=m\delta(w)-m\delta(w')\in K$ by (3), so
+$\delta(w')=\delta(w+(w'-w))=\delta(w)$ by (3), and cancelling gives $w=w'$.
+
+Step 2 (the first difference along $z$). Let $\varphi(w)=\Theta(w+z)-\Theta(w)$. For every
+$v\in X$, $\dev\bigl(w\mapsto\varphi(w+v)-\varphi(w)\bigr)\le\varepsilon_1$: this is
+\cref{cor:filtered-two} with $s=k+1$, $i=j=1$, $j_a=1$, $j_b=k$, the constant map $w\mapsto v$ in the role of $D$
+(with values in $F(1)=X$) and $z\in F(k)$ in the role of $v$; its conditions are $k\ge1$,
+$2\le k+1\le1+k$, and the maps
+$w\mapsto w+mv+nz$ are translations, hence injective; and $(\fdiff v\fdiff z\Theta)(w)
+=\varphi(w+v)-\varphi(w)$. Averaging over $v$, using $\abs{\ee(-\theta)-1}=\abs{\ee(\theta)-1}$
+(\cref{lem:circle}), exchanging averages and substituting $w'=w+v$,
+\[
+\Ex_{w'}\Ex_w\abs{\ee(\varphi(w)-\varphi(w'))-1}
+=\Ex_v\Ex_w\abs{\ee(\varphi(w+v)-\varphi(w))-1}\le\varepsilon_1.
+\]
+Hence there is $w'\in X$ with $\Ex_w\abs{\ee(\varphi(w)-\varphi(w'))-1}\le\varepsilon_1$. Fix it and put
+$r=\abs{\ee(\varphi(w')-\tc p(1))-1}\ge0$.
+
+Step 3 ($\abs A\,r\le\varepsilon_1$). Translating by $z$, and using (5) and
+$\Theta(w+z)=\Theta(w)+\varphi(w)$,
+\[
+A=\Ex_wf_0(w+z)\cj{\ee(\Theta(w+z))}=\ee(\tc p(1))\cdot A',\qquad
+A'=\Ex_wf_0(w)\cj{\ee(\Theta(w))}\,\cj{\ee(\varphi(w))}.
+\]
+Since $\abs{f_0(w)\cj{\ee(\Theta(w))}}=1$ and $\abs{\ee(\theta)-\ee(\theta')}=\abs{\ee(\theta-\theta')-1}$
+(\cref{lem:circle}),
+\[
+\bigl\lvert A'-\cj{\ee(\varphi(w'))}A\bigr\rvert\le\Ex_w\bigl\lvert\ee(\varphi(w))-\ee(\varphi(w'))\bigr\rvert
+=\Ex_w\abs{\ee(\varphi(w)-\varphi(w'))-1}\le\varepsilon_1.
+\]
+On the other hand $\cj{\ee(\tc p(1))}A=A'$, and
+$\abs A\,r=\bigl\lvert\cj{\ee(\varphi(w'))}A-\cj{\ee(\tc p(1))}A\bigr\rvert$ by the same identity.
+Hence $\abs Ar\le\varepsilon_1$.
+
+Step 4 (multiples of $z$). For every $m\in\N$,
+$\dev\bigl(w\mapsto\Theta(w+mz)-\Theta(w)-m\,\tc p(1)\bigr)\le m(\varepsilon_1+r)$. For $m=0$ the
+deviation is $0$. For the step from $m$ to $m+1$,
+\[
+\Theta(w+(m+1)z)-\Theta(w)-(m+1)\tc p(1)=\bigl[\Theta((w+z)+mz)-\Theta(w+z)-m\,\tc p(1)\bigr]
++\bigl[(\varphi(w)-\varphi(w'))+(\varphi(w')-\tc p(1))\bigr].
+\]
+The deviation of the first bracket equals the one for $m$, since $w\mapsto w+z$ is a bijection; that of
+the second is at most $\varepsilon_1+r$ by Step 2 and because the deviation of the constant
+$\varphi(w')-\tc p(1)$ is $r$ (\cref{lem:deviation}). Apply \cref{lem:deviation} for sums.
+
+Step 5 (the defect $\gamma$). Let $\gamma(w)=\Theta(w+p\delta(w))-\Theta(w)-\tc p(y(w))$. By
+(6) and $\tc p(y(w))=\val(y(w))\cdot\tc p(1)$ (\cref{lem:fractions}),
+$\gamma(w)=\Theta(w+mz)-\Theta(w)-m\,\tc p(1)$ with $m=\val(y(w))<p$. Bounding the single term by the
+sum of the non-negative terms over all $m<p$, averaging, and applying Step 4 with $m\le p$,
+\[
+\dev(\gamma)\le\sum_{m=0}^{p-1}\dev\bigl(w\mapsto\Theta(w+mz)-\Theta(w)-m\,\tc p(1)\bigr)\le p\cdot
+p(\varepsilon_1+r).
+\]
+
+Step 6 (the second difference $\Phi$). Let
+$\Phi(w)=\Theta(w+\beta+p\delta(w))-\Theta(w+\beta)-\Theta(w+p\delta(w))+\Theta(w)$. Since
+$\delta(w+\beta)=\delta(w)$ by (2) and (3), $y(w+\beta)=y(w)+1$ by (4) and $\tc p$ is additive,
+$\Phi(w)-\tc p(1)=\gamma(w+\beta)-\gamma(w)$. By \cref{lem:deviation} and the bijectivity of
+$w\mapsto w+\beta$,
+\[
+\dev\bigl(w\mapsto\Phi(w)-\tc p(1)\bigr)\le2\dev(\gamma)\le2p^2(\varepsilon_1+r).
+\]
+
+Step 7 (the array $G_{i,j}$). For $i,j\in\N$ let
+$G_{i,j}(w)=\bigl(\fdiff{\delta(w)}^i\fdiff\beta^j\Theta\bigr)(w)$, the direction $\delta(w)$ being
+frozen at the evaluation point. Since $\delta(w)\in K$ and $\beta\in K$, (3) gives
+$\delta(w+\delta(w))=\delta(w+\beta)=\delta(w)$, and with \cref{lem:commuting-diff},
+\[
+G_{i+1,j}(w)=G_{i,j}(w+\delta(w))-G_{i,j}(w),\qquad G_{i,j+1}(w)=G_{i,j}(w+\beta)-G_{i,j}(w).
+\]
+The map $w\mapsto w+\delta(w)$ is injective by Step 1, hence bijective as $X$ is finite. By
+\cref{lem:deviation} (differences and bijective changes of variables),
+$\dev(G_{i+1,j})\le2\dev(G_{i,j})$ and $\dev(G_{i,j+1})\le2\dev(G_{i,j})$. Newton's formula
+$H(x+nv)=\sum_{m=0}^n\binom nm\fdiff v^mH(x)$ (Mathlib, \texttt{shift\_eq\_sum\_fwdDiff\_iter}),
+applied with $v=\beta$, $n=p$ and $H=\fdiff\beta^l\fdiff{\delta(w)}^i\Theta$ at $x=w$, together with
+$p\beta=0$ and \cref{lem:commuting-diff}, gives
+$\sum_{m=0}^{p}\binom pmG_{i,m+l}(w)=G_{i,l}(w)$ for all $l$ and $w$. So for each $i$ the sequence
+$j\mapsto G_{i,j}$ satisfies (i) and (ii) of \cref{lem:nsmul-deviation} with $Y=X$, and
+\[
+\dev(w\mapsto p\cdot G_{i,1}(w))\le B_1\dev(G_{i,p})\le B_2\dev(G_{i,p}).
+\]
+
+Step 8 (bounds from the cube deviation). Let $m_0=\min(p,k)$. Then $k+1\le m_0a+b$ and
+$k+1\le a+m_0b$: if $p\le k$ these are the hypotheses, and if $k<p$ they follow from $a,b\ge1$.
+\Cref{cor:filtered-two} with $s=k+1$, $(i,j)=(m_0,1)$, $j_a=a$, $j_b=b$, $\delta$ in the role of $D$
+and $\beta$ in the role of $v$
+(its conditions are $a,b\ge1$, $m_0+1\le k+1\le m_0a+b$, (2), (3) and Step 1) gives
+$\dev(G_{m_0,1})\le\varepsilon_1$, and likewise with $(i,j)=(1,m_0)$ it gives
+$\dev(G_{1,m_0})\le\varepsilon_1$. By Step 7 and \cref{lem:doubling} with $t=p-m_0$,
+$\dev(G_{p,1})\le2^{p-m_0}\varepsilon_1\le2^p\varepsilon_1$ and $\dev(G_{1,p})\le2^p\varepsilon_1$,
+and for $i\ge1$, with $t=i-1$, $\dev(G_{i,p})\le2^{i-1}\dev(G_{1,p})\le2^{i-1}2^p\varepsilon_1$.
+
+Step 9 ($\dev(\Phi)\le C_5\mathcal D$). We have
+$\Phi(w)=\fdiff\beta\Theta(w+p\delta(w))-\fdiff\beta\Theta(w)$. Newton's formula with $v=\delta(w)$,
+$n=p$ and $H=\fdiff\beta\Theta$, and $p\mid\binom pi$ for $0<i<p$ give
+\[
+\Phi(w)=G_{p,1}(w)+\sum_{i=1}^{p-1}\frac{\binom pi}{p}\bigl(p\cdot G_{i,1}(w)\bigr).
+\]
+By \cref{lem:deviation}, Step 7 and Step 8,
+\[
+\dev(\Phi)\le2^p\varepsilon_1+\sum_{i=1}^{p-1}\frac{\binom pi}{p}B_2\,2^{i-1}2^p\varepsilon_1=C_5\mathcal D.
+\]
+
+Step 10 (conclusion). By \cref{lem:circle-lower}, $\tc p(1)$ being the image of $1/p$,
+\[
+\frac4p\le\abs{\ee(\tc p(1))-1}=\Ex_w\abs{\ee(\tc p(1))-1}
+\le\Ex_w\bigl(\abs{\ee(\Phi(w))-1}+\abs{\ee(\Phi(w)-\tc p(1))-1}\bigr)
+=\dev(\Phi)+\dev\bigl(w\mapsto\Phi(w)-\tc p(1)\bigr),
+\]
+using $\abs{\ee(\theta-\theta')-1}\le\abs{\ee(\theta)-1}+\abs{\ee(\theta')-1}$ with $\theta=\Phi(w)$,
+$\theta'=\Phi(w)-\tc p(1)$ (\cref{lem:circle}). Since $\abs{f_0}=1$, $\abs A\le1$. Multiplying by
+$\abs A$ and using Steps 9, 6 and 3,
+\[
+\abs A\cdot\frac4p\le\abs A\,C_5\mathcal D+2p^2\abs A\,\varepsilon_1+2p^2\abs A\,r
+\le C_5\mathcal D+2p^2\varepsilon_1+2p^2\varepsilon_1=(C_5+4p^2\,2^{k+1})\mathcal D.
+\]
+Multiplying by $p$ gives $4\abs A\le C\mathcal D$, and since $\abs A\ge0$ and $C\mathcal D\ge0$, $\abs A\le C\mathcal D$.
+\end{proof}
