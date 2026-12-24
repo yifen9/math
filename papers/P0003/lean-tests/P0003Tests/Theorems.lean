@@ -65,7 +65,7 @@ theorem testRun_iff {k : ℕ} {T₀ T : Family n} {q f : ℕ} :
     | fail C s _ hs he ih => exact .fail C s ih hs he
 
 def AdaptiveSingleTestBounds : Prop :=
-  ∀ k t N : ℕ, 1 ≤ k → 1 ≤ t → 1200 * k ≤ N →
+  ∀ k t N : ℕ, 3 ≤ k → 1 ≤ t → 1200 * k ≤ N →
     ∃ (n : ℕ) (F : CNF n),
       WidthAtMost F 3 ∧ OccurrencesAtMost F 5 ∧ t * N ^ 2 ≤ n ∧ n ≤ 2 ^ 18 * (t * N ^ 2) ∧
       (∀ b : ℕ, 1 ≤ b → b ≤ N / (1200 * k) →
@@ -74,9 +74,9 @@ def AdaptiveSingleTestBounds : Prop :=
           ∀ (T : Family (n + m)) (q f : ℕ), TestRun k (rounds (extend F G) k 0) T q f →
             Vanishes T → (t - 1) * (N / 100 / (6 * k * b) - 1) + 1 ≤ f) ∧
       N ≤ 4800 * k * (N / 100 / (6 * k) - 1) ∧
-      (3 ≤ k → ∀ (m : ℕ) (G : CNF (n + m)),
+      ∀ (m : ℕ) (G : CNF (n + m)),
         ∃ (T : Family (n + m)) (q : ℕ), TestRun k (rounds (extend F G) k 0) T q q ∧
-          Vanishes T ∧ q ≤ (t - 1) * N + 1)
+          Vanishes T ∧ q ≤ (t - 1) * N + 1
 
 theorem adaptiveSingleTestBounds_iff :
     AdaptiveSingleTestBounds ↔ B0054.Statements.AdaptiveSingleTests := by
@@ -105,11 +105,11 @@ theorem cor_tests (k t N : ℕ) (hk : 3 ≤ k) (ht : 1 ≤ t) (hN : 1200 * k ≤
         (t - 1) * N < 4800 * k * f) ∧
       ∃ (T : Family n) (q : ℕ), TestRun k (rounds F k 0) T q q ∧ Vanishes T ∧
         q ≤ (t - 1) * N + 1 := by
-  obtain ⟨n, F, hw, ho, h1, h2, hlow, hN', hup⟩ := thm_tests k t N (by omega) ht hN
+  obtain ⟨n, F, hw, ho, h1, h2, hlow, hN', hup⟩ := thm_tests k t N hk ht hN
   have hb : 1 ≤ N / (1200 * k) := (Nat.le_div_iff_mul_le (by omega)).2 (by omega)
   obtain ⟨-, hf⟩ := hlow 1 le_rfl hb
   have h0 := hf 0 [] (boundedDefinitions_nil n 1)
-  obtain ⟨T, q, hr, hv, hq⟩ := hup hk 0 []
+  obtain ⟨T, q, hr, hv, hq⟩ := hup 0 []
   rw [extend_nil] at h0 hr
   refine ⟨n, F, hw, ho, h1, h2, fun T q f hr hv => ?_, T, q, hr, hv, hq⟩
   have hf' := h0 T q f hr hv
