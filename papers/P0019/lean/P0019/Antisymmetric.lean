@@ -339,4 +339,88 @@ theorem cor_antisymmetric_rank_small {r : ℕ} (hr : r ≤ 3) (ψ : (Fin r × Fi
     omega
   exact hS.trans (two_pow_le_choose hr hm2)
 
+theorem antisymmetric_regime {r : ℕ} (hr : 2000 ≤ r) :
+    500 * averageEntanglementEntropy (D := fun _ => 2) (permutationMatrixState r) /
+        (r : ℝ) ^ 2 ≤ 1 / 2 ∧
+    0 < averageEntanglementEntropy (D := fun _ => 2) (permutationMatrixState r) := by
+  obtain ⟨hψ, -, -, hlow⟩ := thm_antisymmetric_state r (by omega)
+  have hE0 := averageEntanglementEntropy_nonneg (D := fun _ : Fin r × Fin r => 2)
+    (permutationMatrixState r) hψ
+  have hE := (cor_antisymmetric_average r).1.trans (cor_antisymmetric_average r).2
+  have hr0 : (2000 : ℝ) ≤ r := by exact_mod_cast hr
+  refine ⟨?_, ?_⟩
+  · rw [div_le_iff₀ (pow_pos (by linarith) 2)]
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ r) (by linarith : (0 : ℝ) ≤ r - 2000)]
+  · by_contra hneg
+    have hE00 : averageEntanglementEntropy (D := fun _ : Fin r × Fin r => 2)
+        (permutationMatrixState r) = 0 := le_antisymm (not_lt.mp hneg) hE0
+    have hcard1 : 1 ≤ Fintype.card (Fin r × Fin r) := by
+      simp only [Fintype.card_prod, Fintype.card_fin]
+      nlinarith
+    obtain ⟨u, hu, hH⟩ := cor_product_basis_sites (ι := Fin r × Fin r) (q := 2) le_rfl hcard1
+      (permutationMatrixState r) hψ
+    have hb : (Fintype.card (Fin r × Fin r) : ℝ) *
+        (Real.binEntropy (min (1 - 1 / ((2 : ℕ) : ℝ)) (500 * 0 / Fintype.card (Fin r × Fin r))) /
+            Real.log 2 +
+          min (1 - 1 / ((2 : ℕ) : ℝ)) (500 * 0 / Fintype.card (Fin r × Fin r)) *
+            Real.logb 2 (((2 : ℕ) : ℝ) - 1)) = 0 := by
+      rw [mul_zero, zero_div, min_eq_right (show (0 : ℝ) ≤ 1 - 1 / ((2 : ℕ) : ℝ) by norm_num),
+        Real.binEntropy_zero]
+      ring
+    rw [hE00, hb] at hH
+    have h4 := hlow u hu
+    have hpos : 0 < Real.logb 2 r.factorial :=
+      Real.logb_pos one_lt_two
+        (by exact_mod_cast (Nat.one_lt_factorial.mpr (by omega : 1 < r)))
+    linarith
+
+theorem cor_antisymmetric_log_factor (c : ℝ) : ∃ r : ℕ, 2000 ≤ r ∧
+    500 * averageEntanglementEntropy (D := fun _ => 2) (permutationMatrixState r) /
+        (r : ℝ) ^ 2 ≤ 1 / 2 ∧
+    0 < averageEntanglementEntropy (D := fun _ => 2) (permutationMatrixState r) ∧
+    ∀ u : (Fin r × Fin r → Fin 2) → Fin r × Fin r → Fin 2 → ℂ,
+      (∀ x y, star (productVector (D := fun _ => 2) (u x)) ⬝ᵥ
+          productVector (D := fun _ => 2) (u y) = if x = y then 1 else 0) →
+      c * averageEntanglementEntropy (D := fun _ => 2) (permutationMatrixState r) <
+        shannonEntropy (fun x =>
+          ‖star (productVector (D := fun _ => 2) (u x)) ⬝ᵥ permutationMatrixState r‖ ^ 2) := by
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ⌈3 * |c|⌉₊ + 11 := ⟨_, rfl⟩
+  have h2N : 2048 ≤ 2 ^ N := by
+    calc 2048 = 2 ^ 11 := by norm_num
+      _ ≤ 2 ^ N := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hr : 2000 ≤ 3 * 2 ^ N := by omega
+  obtain ⟨hreg, hpos⟩ := antisymmetric_regime hr
+  refine ⟨3 * 2 ^ N, hr, hreg, hpos, fun u hu => ?_⟩
+  have hl := Real.log_pos one_lt_two
+  obtain ⟨hψ, -, -, hlow⟩ := thm_antisymmetric_state (3 * 2 ^ N) (by omega)
+  have hrR : ((3 * 2 ^ N : ℕ) : ℝ) = 3 * 2 ^ N := by norm_num
+  have hr0 : (0 : ℝ) < ((3 * 2 ^ N : ℕ) : ℝ) := by rw [hrR]; positivity
+  have hlogr : Real.log ((3 * 2 ^ N : ℕ) : ℝ) = Real.log 3 + N * Real.log 2 := by
+    rw [hrR, Real.log_mul (by norm_num) (by positivity), Real.log_pow]
+  have hfac := log_factorial_ge (3 * 2 ^ N) (by omega)
+  rw [hlogr] at hfac
+  have hF : ((3 * 2 ^ N : ℕ) : ℝ) * N ≤ Real.logb 2 ((3 * 2 ^ N).factorial) := by
+    rw [Real.logb, le_div_iff₀ hl]
+    linarith
+  have hE := (cor_antisymmetric_average (3 * 2 ^ N)).1.trans
+    (cor_antisymmetric_average (3 * 2 ^ N)).2
+  have hcN : 3 * |c| + 10 < N := by
+    have := Nat.le_ceil (3 * |c|)
+    rw [hN]
+    push_cast
+    linarith
+  have h1 : c * averageEntanglementEntropy (D := fun _ => 2)
+      (permutationMatrixState (3 * 2 ^ N)) ≤
+        |c| * averageEntanglementEntropy (D := fun _ => 2)
+          (permutationMatrixState (3 * 2 ^ N)) :=
+    mul_le_mul_of_nonneg_right (le_abs_self c) hpos.le
+  have h2 : |c| * averageEntanglementEntropy (D := fun _ => 2)
+      (permutationMatrixState (3 * 2 ^ N)) ≤ |c| * (2 * ((3 * 2 ^ N : ℕ) : ℝ)) :=
+    mul_le_mul_of_nonneg_left hE (abs_nonneg c)
+  have h3 : |c| * (2 * ((3 * 2 ^ N : ℕ) : ℝ)) < ((3 * 2 ^ N : ℕ) : ℝ) * N := by
+    have := mul_pos hr0 (show (0 : ℝ) < N - 2 * |c| by linarith [abs_nonneg c])
+    nlinarith
+  have h4 := hlow u hu
+  linarith
+
 end P0019

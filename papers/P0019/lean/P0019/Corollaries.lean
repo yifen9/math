@@ -1095,4 +1095,177 @@ theorem cor_dotProduct_eq_zero_of_dim_zero {ι : Type*} [Fintype ι] [DecidableE
     exact Fin.elim0 y⟩
   simp only [dotProduct, Finset.univ_eq_empty, Finset.sum_empty]
 
+theorem cor_entropy_symmDiff_le {ι : Type*} [Fintype ι] [DecidableEq ι] {D : ι → ℕ}
+    (hD : ∀ i, 0 < D i) (ψ : (∀ i, Fin (D i)) → ℂ) (hψ : star ψ ⬝ᵥ ψ = 1) (X Y : Finset ι) :
+    vonNeumannEntropy (reducedState ψ (symmDiff X Y)) ≤
+      vonNeumannEntropy (reducedState ψ X) + vonNeumannEntropy (reducedState ψ Y) := by
+  have e : symmDiff X Y = (X \ Y) ∪ (Y \ X) := by
+    ext i
+    simp only [Finset.mem_symmDiff, Finset.mem_union, Finset.mem_sdiff]
+  rw [e]
+  exact (vonNeumannEntropy_union_le hD ψ hψ (X \ Y) (Y \ X)).trans
+    (vonNeumannEntropy_sdiff_add_sdiff_le hD ψ X Y)
+
+theorem cor_entropy_le_two_mul_average {ι : Type*} [Fintype ι] [DecidableEq ι] {D : ι → ℕ}
+    (hD : ∀ i, 0 < D i) (ψ : (∀ i, Fin (D i)) → ℂ) (hψ : star ψ ⬝ᵥ ψ = 1) (A : Finset ι) :
+    vonNeumannEntropy (reducedState ψ A) ≤ 2 * averageEntanglementEntropy ψ := by
+  have key : ∀ B : Finset ι, vonNeumannEntropy (reducedState ψ A) ≤
+      vonNeumannEntropy (reducedState ψ B) +
+        vonNeumannEntropy (reducedState ψ (symmDiff A B)) := by
+    intro B
+    have h := cor_entropy_symmDiff_le hD ψ hψ B (symmDiff A B)
+    have e : symmDiff B (symmDiff A B) = A := by
+      ext i
+      simp only [Finset.mem_symmDiff]
+      tauto
+    rwa [e] at h
+  have hinv : Function.Involutive (fun B : Finset ι => symmDiff A B) := by
+    intro B
+    ext i
+    simp only [Finset.mem_symmDiff]
+    tauto
+  have hbij : ∑ B : Finset ι, vonNeumannEntropy (reducedState ψ (symmDiff A B)) =
+      ∑ B : Finset ι, vonNeumannEntropy (reducedState ψ B) :=
+    Fintype.sum_bijective _ hinv.bijective _ _ fun _ => rfl
+  have hsum := Finset.sum_le_sum fun B (_ : B ∈ (Finset.univ : Finset (Finset ι))) => key B
+  rw [Finset.sum_add_distrib, hbij, Finset.sum_const, Finset.card_univ, Fintype.card_finset,
+    nsmul_eq_mul] at hsum
+  push_cast at hsum
+  have hp : (0 : ℝ) < 2 ^ Fintype.card ι := by positivity
+  rw [averageEntanglementEntropy, mul_div_assoc', le_div_iff₀ hp]
+  linarith
+
+theorem relativeEntropy_eq_re_trace {n : Type*} [Fintype n] [DecidableEq n]
+    {X Y : Matrix n n ℂ} (hX : X.IsHermitian) (hY : Y.IsHermitian) :
+    relativeEntropy hX hY = (X * (hX.cfc Real.log - hY.cfc Real.log)).trace.re := by
+  have h1 : (X * hX.cfc Real.log).trace.re = -∑ j, Real.negMulLog (hX.eigenvalues j) := by
+    have h := B0077.cfc_mul_cfc hX (fun x => x) Real.log
+    rw [B0077.cfc_id_eq] at h
+    rw [h, B0077.IsHermitian.trace_cfc, Complex.re_sum]
+    simp only [Complex.ofReal_re, Real.negMulLog, Finset.sum_neg_distrib, neg_mul, neg_neg]
+  rw [relativeEntropy_eq hX hY, Matrix.mul_sub, Matrix.trace_sub, Complex.sub_re, h1]
+
+theorem vecMulVec_mulVec_eq_smul {κ : Type*} [Fintype κ] (a b v : κ → ℂ) :
+    vecMulVec a b *ᵥ v = (b ⬝ᵥ v) • a := by
+  ext i
+  simp only [Matrix.mulVec, dotProduct, vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
+    Finset.sum_mul]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+theorem mulVec_sum_smul_vecMulVec {κ : Type*} [Fintype κ] (V : κ → κ → ℂ) (p : κ → ℝ)
+    (v : κ → ℂ) :
+    (∑ x, p x • vecMulVec (V x) (star (V x))) *ᵥ v =
+      ∑ x, ((p x : ℂ) * (star (V x) ⬝ᵥ v)) • V x := by
+  rw [Matrix.sum_mulVec]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [Matrix.smul_mulVec, vecMulVec_mulVec_eq_smul]
+  ext a
+  simp only [Pi.smul_apply, smul_eq_mul, Complex.real_smul]
+  ring
+
+theorem support_sum_smul_vecMulVec {κ : Type*} [Fintype κ] [DecidableEq κ] (V : κ → κ → ℂ)
+    (hV : ∀ x y, star (V x) ⬝ᵥ V y = if x = y then 1 else 0) (ψ : κ → ℂ) :
+    (∀ x, (∑ y, ‖star (V y) ⬝ᵥ ψ‖ ^ 2 • vecMulVec (V y) (star (V y))) *ᵥ V x = 0 ↔
+      star (V x) ⬝ᵥ ψ = 0) ∧
+    ∀ v, (∑ y, ‖star (V y) ⬝ᵥ ψ‖ ^ 2 • vecMulVec (V y) (star (V y))) *ᵥ v = 0 →
+      star v ⬝ᵥ ψ = 0 := by
+  have hcoef : ∀ v x, star (V x) ⬝ᵥ
+      ((∑ y, ‖star (V y) ⬝ᵥ ψ‖ ^ 2 • vecMulVec (V y) (star (V y))) *ᵥ v) =
+      ((‖star (V x) ⬝ᵥ ψ‖ ^ 2 : ℝ) : ℂ) * (star (V x) ⬝ᵥ v) := by
+    intro v x
+    rw [mulVec_sum_smul_vecMulVec, dotProduct_sum]
+    simp only [dotProduct_smul, smul_eq_mul, hV]
+    rw [Finset.sum_eq_single x]
+    · simp
+    · intro y _ hy
+      simp [Ne.symm hy]
+    · intro h
+      exact absurd (Finset.mem_univ x) h
+  have hnz : ∀ x, ((‖star (V x) ⬝ᵥ ψ‖ ^ 2 : ℝ) : ℂ) = 0 ↔ star (V x) ⬝ᵥ ψ = 0 := by
+    intro x
+    rw [Complex.ofReal_eq_zero, pow_eq_zero_iff two_ne_zero, norm_eq_zero]
+  refine ⟨fun x => ⟨fun h => ?_, fun h => ?_⟩, fun v hv => ?_⟩
+  · have e := hcoef (V x) x
+    rw [h, dotProduct_zero, hV x x, ite_eq_left rfl, mul_one] at e
+    exact (hnz x).mp e.symm
+  · rw [mulVec_sum_smul_vecMulVec]
+    refine Finset.sum_eq_zero fun y _ => ?_
+    by_cases hxy : y = x
+    · rw [hxy, (hnz x).mpr h, zero_mul, zero_smul]
+    · rw [hV y x, ite_eq_right hxy, mul_zero, zero_smul]
+  · have hexp : star v ⬝ᵥ ψ = ∑ y, star (star (V y) ⬝ᵥ v) * (star (V y) ⬝ᵥ ψ) := by
+      have hone := sum_vecMulVec_eq_one V hV
+      have e1 : star v ⬝ᵥ ψ = star v ⬝ᵥ ((∑ y, vecMulVec (V y) (star (V y))) *ᵥ ψ) := by
+        rw [hone, Matrix.one_mulVec]
+      rw [e1, Matrix.sum_mulVec, dotProduct_sum]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      rw [vecMulVec_mulVec_eq_smul, dotProduct_smul, smul_eq_mul, mul_comm]
+      congr 1
+      simp only [dotProduct, Pi.star_apply, star_sum, star_mul', star_star]
+      exact Finset.sum_congr rfl fun a _ => mul_comm _ _
+    rw [hexp]
+    refine Finset.sum_eq_zero fun y _ => ?_
+    have e := hcoef v y
+    rw [hv, dotProduct_zero] at e
+    rcases mul_eq_zero.mp e.symm with h | h
+    · rw [(hnz y).mp h, mul_zero]
+    · rw [h, star_zero, zero_mul]
+
+theorem cor_relative_entropy_support {ι : Type*} [Fintype ι] [DecidableEq ι] {D : ι → ℕ}
+    (u : (∀ i, Fin (D i)) → ∀ i, Fin (D i) → ℂ)
+    (hu : ∀ x y, star (productVector (u x)) ⬝ᵥ productVector (u y) = if x = y then 1 else 0)
+    (ψ : (∀ i, Fin (D i)) → ℂ) :
+    (∀ x, (∑ y, ‖star (productVector (u y)) ⬝ᵥ ψ‖ ^ 2 •
+        vecMulVec (productVector (u y)) (star (productVector (u y)))) *ᵥ
+          productVector (u x) = 0 ↔ star (productVector (u x)) ⬝ᵥ ψ = 0) ∧
+    ∀ v, (∑ y, ‖star (productVector (u y)) ⬝ᵥ ψ‖ ^ 2 •
+        vecMulVec (productVector (u y)) (star (productVector (u y)))) *ᵥ v = 0 →
+      star v ⬝ᵥ ψ = 0 :=
+  support_sum_smul_vecMulVec (fun x => productVector (u x)) hu ψ
+
+theorem oneVector_eq_val (k : Fin 2) : oneVector k = ((k : ℕ) : ℂ) := by
+  fin_cases k <;> simp [oneVector]
+
+theorem cor_determinant_amplitude (r : ℕ) :
+    (fun x : Fin r × Fin r → Fin 2 => (Matrix.of fun i j => ((x (i, j) : ℕ) : ℂ)).det) =
+      ((Real.sqrt 2 : ℂ) ^ (r ^ 2 - r) * (Real.sqrt r.factorial : ℂ)) •
+        (siteProduct r plusMatrix *ᵥ permutationMatrixState r) := by
+  rw [mul_smul, ← cor_permutationProductState]
+  have hs : (Real.sqrt 2 : ℂ) * (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) = 1 := by
+    rw [Complex.ofReal_inv]
+    exact mul_inv_cancel₀ (by exact_mod_cast (Real.sqrt_pos.mpr two_pos).ne')
+  have hexp : r ^ 2 - r = (r - 1) * r := by rw [Nat.sub_one_mul, sq]
+  funext x
+  have hrow : ∀ (σ : Equiv.Perm (Fin r)) (i : Fin r), ∏ j : Fin r,
+      (if σ i = j then oneVector else plusVector) (x (i, j)) =
+        ((x (i, σ i) : ℕ) : ℂ) * (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ (r - 1) := by
+    intro σ i
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ (σ i)), ite_eq_left rfl, oneVector_eq_val]
+    congr 1
+    rw [Finset.prod_congr rfl (g := fun _ => (((Real.sqrt 2)⁻¹ : ℝ) : ℂ)), Finset.prod_const,
+      Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
+    intro j hj
+    rw [ite_eq_right (Finset.ne_of_mem_erase hj).symm, plusVector]
+  have hprod : ∀ σ : Equiv.Perm (Fin r), ∏ p : Fin r × Fin r,
+      (if σ p.1 = p.2 then oneVector else plusVector) (x p) =
+        (∏ i, ((x (i, σ i) : ℕ) : ℂ)) * (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ ((r - 1) * r) := by
+    intro σ
+    rw [Fintype.prod_prod_type]
+    calc ∏ i, ∏ j, (if σ (i, j).1 = (i, j).2 then oneVector else plusVector) (x (i, j))
+        = ∏ i, (((x (i, σ i) : ℕ) : ℂ) * (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ (r - 1)) :=
+          Finset.prod_congr rfl fun i _ => hrow σ i
+      _ = _ := by
+          rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+            ← pow_mul]
+  simp only [Pi.smul_apply, smul_eq_mul, permutationProductState, Finset.sum_apply,
+    productVector]
+  rw [Finset.mul_sum, ← Matrix.det_transpose, Matrix.det_apply]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [hprod σ, Units.smul_def, zsmul_eq_mul, hexp]
+  simp only [Matrix.transpose_apply, Matrix.of_apply]
+  have hc : (Real.sqrt 2 : ℂ) ^ ((r - 1) * r) *
+      (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ ((r - 1) * r) = 1 := by
+    rw [← mul_pow, hs, one_pow]
+  linear_combination (-(((Equiv.Perm.sign σ : ℤ) : ℂ) * ∏ i, ((x (i, σ i) : ℕ) : ℂ))) * hc
+
 end P0019

@@ -48,12 +48,16 @@ GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "varep
          "Λ": "Lambda", "Π": "Pi", "Σ": "Sigma", "Φ": "Phi", "Ψ": "Psi", "Ω": "Omega"}
 
 
+BLACKBOARD = {"\u2102": "C", "\u2115": "N", "\u211a": "Q", "\u211d": "R", "\u2124": "Z"}
+
+
 def fmt(name):
-    if not re.search("[\u2080-\u2089\u0391-\u03a9\u03b1-\u03c9\u2113]", name):
+    if not re.search("[\u2080-\u2089\u0391-\u03a9\u03b1-\u03c9\u2113\u2102\u2115\u211a\u211d\u2124]", name):
         return r"\path{%s}" % name
     out = name.replace("_", r"\_")
     out = re.sub("[\u2080-\u2089]", lambda m: r"\textsubscript{%d}" % (ord(m.group(0)) - 0x2080), out)
     out = re.sub("[\u0391-\u03a9\u03b1-\u03c9\u2113]", lambda m: r"$\%s$" % GREEK.get(m.group(0), "ast"), out)
+    out = re.sub("[\u2102\u2115\u211a\u211d\u2124]", lambda m: r"$\mathbb{%s}$" % BLACKBOARD[m.group(0)], out)
     return r"\texttt{%s}" % out
 
 

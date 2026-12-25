@@ -372,4 +372,41 @@ theorem cor_adaptive_basis (n d : ℕ) (hd : 2 ≤ d) (D : Fin n → ℕ) (hD : 
   rw [e]
   exact hH
 
+theorem cor_bounded_schmidt_rank (n d χ : ℕ) (hn : 1 ≤ n) (hd : 2 ≤ d) (D : Fin n → ℕ)
+    (hD : ∀ i, 1 ≤ D i ∧ D i ≤ d) (ψ : (∀ i, Fin (D i)) → ℂ) (hψ : star ψ ⬝ᵥ ψ = 1)
+    (hχ : ∀ A, (reducedState ψ A).rank ≤ χ) (t : ℝ) (ht : 0 < t) :
+    averageEntanglementEntropy ψ ≤ Real.logb 2 χ ∧
+    ∃ (K : ℕ) (w : Fin K → ∀ i, Fin (D i) → ℂ), (K : ℝ) ≤ 2 ^ t ∧
+      euclideanNorm (ψ - ∑ k, productVector (w k)) ^ 2 ≤
+        n * (Real.binEntropy (min (1 - 1 / (d : ℝ)) (500 * Real.logb 2 χ / n)) /
+            Real.log 2 +
+          min (1 - 1 / (d : ℝ)) (500 * Real.logb 2 χ / n) *
+            Real.logb 2 ((d : ℝ) - 1)) / t := by
+  have hE : averageEntanglementEntropy ψ ≤ Real.logb 2 χ :=
+    averageEntanglementEntropy_le_of_forall ψ fun A =>
+      vonNeumannEntropy_le_logb_rank (posSemidef_reducedState ψ A)
+        ((trace_reducedState ψ A).trans hψ) (hχ A)
+  refine ⟨hE, ?_⟩
+  obtain ⟨K, w, hK, hw⟩ := cor_product_approximation n d hn hd D hD ψ hψ t ht
+  refine ⟨K, w, hK, hw.trans (div_le_div_of_nonneg_right ?_ ht.le)⟩
+  have hE0 : 0 ≤ averageEntanglementEntropy ψ := averageEntanglementEntropy_nonneg ψ hψ
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hl := Real.log_pos one_lt_two
+  have hl0 : Real.log 2 ≠ 0 := hl.ne'
+  have key : ∀ x : ℝ, (n : ℝ) * (Real.binEntropy (min (1 - 1 / (d : ℝ)) x) / Real.log 2 +
+      min (1 - 1 / (d : ℝ)) x * Real.logb 2 ((d : ℝ) - 1)) =
+      n * B0077.truncatedQaryEntropy d x / Real.log 2 := by
+    intro x
+    rw [B0077.truncatedQaryEntropy, B0077.qaryEntropy_eq]
+    push_cast
+    simp only [Real.logb]
+    field_simp
+    ring
+  rw [key, key]
+  refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hn0.le) hl.le
+  refine B0077.monotoneOn_truncatedQaryEntropy hd ?_ ?_ ?_
+  · exact div_nonneg (by linarith) hn0.le
+  · exact div_nonneg (by linarith) hn0.le
+  · exact div_le_div_of_nonneg_right (by linarith) hn0.le
+
 end P0019
