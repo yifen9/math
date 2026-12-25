@@ -23,4 +23,11 @@ theorem augmentationKernel_fg (p : ℕ) [Fact p.Prime] (P : Type) [Group P] [Gro
     Group.FG (augmentationKernel p P) :=
   inferInstance
 
+instance heisenbergGroup_group (n : Type*) [Fintype n] : Group (HeisenbergGroup n) :=
+  inferInstance
+
+theorem heisenbergGroup_group_eq (n : Type*) [Fintype n] :
+    heisenbergGroup_group n = HeisenbergGroup.instGroup :=
+  rfl
+
 end P0021

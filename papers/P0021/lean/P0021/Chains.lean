@@ -59,6 +59,12 @@ theorem half_add_div_le {b m x V : ℝ} (hx : 1 ≤ x) (hV : 0 < V) :
   rw [sub_div] at h
   linarith
 
+theorem tendsto_index_of_infinite {G : Type*} [Group G] [Infinite G] {c : ℕ → Subgroup G}
+    (hc : IsResidualChain c) : Tendsto (fun j => (c j).index) atTop atTop :=
+  Lueck.ResidualChain.tendsto_index
+    { term := c, normal := hc.1, finiteIndex := hc.2.1, antitone := hc.2.2.1,
+      iInf_eq_bot := hc.2.2.2 }
+
 def IsResiduallyP (p : ℕ) (F : Type*) [Group F] : Prop :=
   ∀ g : F, g ≠ 1 → ∃ N : Subgroup F, N.Normal ∧ (∃ e, N.index = p ^ e) ∧ g ∉ N
 

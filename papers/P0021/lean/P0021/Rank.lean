@@ -84,4 +84,91 @@ theorem cor_rank_nested : ∀ (p : ℕ) [Fact p.Prime], ∃ (G : Type) (_ : Grou
   exact ⟨G, inferInstance, a, b, M.map fun x => x.mapDomain ι, fun j => d₁ j ⊓ d₂ j, d₁,
     b - L₁, hfg, hT, hinf, he₂, hd₁, hi₂', hi₁, hle, hlim, hbd, hlim', by linarith, hsmall⟩
 
+theorem explicit_counterexample (p : ℕ) [Fact p.Prime] :
+    ∃ (r : ℕ) (M : Matrix (Fin (6 * p ^ 12)) (Fin (12 * p ^ 6 * (2 * p ^ 3 + 1)))
+      (MonoidAlgebra (ZMod p) (FreeGroup (Fin r))))
+      (c₁ c₂ : Lueck.ResidualChain (FreeGroup (Fin r))) (L₁ : ℝ),
+      Lueck.HasLimit M c₁ L₁ ∧ c₁.IsPChain p ∧ 6 ≤ L₁ ∧
+      (∀ n, 6 ≤ Lueck.normalizedNullity M (c₁.term n)) ∧ Lueck.HasLimit M c₂ 0 ∧
+      c₂.IsPChain p := by
+  have : CharP (ZMod p) (Lueck.Setting.ofPrime p).p := ZMod.charP p
+  obtain ⟨e⟩ := (Lueck.Setting.ofPrime p).nonempty_mulEquiv_freeGroup
+  have hfr : Module.finrank (ZMod (Lueck.Setting.ofPrime p).p) (Lueck.Setting.ofPrime p).F = 6 :=
+    GaloisField.finrank p (by decide : (6 : ℕ) ≠ 0)
+  have hF : Fintype.card (Lueck.Setting.ofPrime p).F = p ^ 6 := by
+    rw [(Lueck.Setting.ofPrime p).card_F]
+    change (p ^ 3) ^ 2 = p ^ 6
+    ring
+  have hI : Fintype.card ((Lueck.Setting.ofPrime p).Equation ×
+      Fin (Module.finrank (ZMod (Lueck.Setting.ofPrime p).p) (Lueck.Setting.ofPrime p).F)) =
+      6 * p ^ 12 := by
+    simp only [Lueck.Setting.Equation, Fintype.card_prod, Fintype.card_fin, hF, hfr]
+    ring
+  have hJ : Fintype.card ((Lueck.Setting.ofPrime p).Unknown ×
+      Fin (Module.finrank (ZMod (Lueck.Setting.ofPrime p).p) (Lueck.Setting.ofPrime p).F)) =
+      12 * p ^ 6 * (2 * p ^ 3 + 1) := by
+    simp only [Lueck.Setting.Unknown, Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, hF,
+      hfr]
+    change (p ^ 6 + p ^ 6) * (2 * p ^ 3 + 1) * 6 = 12 * p ^ 6 * (2 * p ^ 3 + 1)
+    ring
+  let basis := Module.finBasis (ZMod (Lueck.Setting.ofPrime p).p) (Lueck.Setting.ofPrime p).F
+  let M := ((Lueck.inCoordinates basis (Lueck.Setting.ofPrime p).M).submatrix
+    (Fintype.equivFinOfCardEq hI).symm (Fintype.equivFinOfCardEq hJ).symm).map fun x =>
+      (x.map (ZMod.castHom dvd_rfl (ZMod p)).toAddMonoidHom).mapDomain e
+  have same : ∀ (N : Subgroup (FreeGroup (Fin (((Lueck.Setting.ofPrime p).q - 1) ^ 2))))
+      [N.Normal] [N.FiniteIndex], Lueck.nullity M N =
+        6 * Lueck.nullity (Lueck.Setting.ofPrime p).M (N.comap e.toMonoidHom) := by
+    intro N _ _
+    exact ((Lueck.nullity_transport (Lueck.inCoordinates basis (Lueck.Setting.ofPrime p).M)
+      (ZMod.castHom dvd_rfl (ZMod p)) e (Fintype.equivFinOfCardEq hI).symm
+      (Fintype.equivFinOfCardEq hJ).symm N).trans
+        (Lueck.nullity_inCoordinates basis (Lueck.Setting.ofPrime p).M _)).trans (by rw [hfr])
+  let move (c : Lueck.ResidualChain (Lueck.Setting.ofPrime p).H) :=
+    c.comap e.symm.toMonoidHom e.symm.injective
+  have scale : ∀ c n, Lueck.normalizedNullity M ((move c).term n) =
+      6 * Lueck.normalizedNullity (Lueck.Setting.ofPrime p).M (c.term n) := by
+    intro c n
+    have back : ((move c).term n).comap e.toMonoidHom = c.term n :=
+      Subgroup.ext fun g => by simp [move, Lueck.ResidualChain.comap]
+    rw [Lueck.normalizedNullity, same,
+      ← Subgroup.index_comap_of_surjective _ (f := e.toMonoidHom) e.surjective]
+    simp only [back, Nat.cast_mul, Nat.cast_ofNat, mul_div_assoc, Lueck.normalizedNullity]
+  obtain ⟨L, h, large⟩ := (Lueck.Setting.ofPrime p).large_limit
+  refine ⟨_, M, move (Lueck.Setting.ofPrime p).congruenceChain, move
+    ((Lueck.Setting.ofPrime p).unwoundChain ⟨(· + 2), fun _ _ h => Nat.add_le_add_right h 2⟩),
+    6 * L, ?_, fun n => ((Lueck.Setting.ofPrime p).isPChain_congruenceChain n).comap _, by linarith,
+    fun n => ?_, ?_, fun n => ((Lueck.Setting.ofPrime p).isPChain_unwoundChain _ n).comap _⟩
+  · exact (h.const_mul (6 : ℝ)).congr fun n => (scale _ n).symm
+  · rw [scale]
+    linarith [(Lueck.Setting.ofPrime p).one_le_congruenceChain n]
+  · have h0 : Lueck.HasLimit M (move ((Lueck.Setting.ofPrime p).unwoundChain
+        ⟨(· + 2), fun _ _ h => Nat.add_le_add_right h 2⟩)) (6 * 0) :=
+      ((Lueck.Setting.ofPrime p).zero_limit.const_mul (6 : ℝ)).congr fun n => (scale _ n).symm
+    rwa [mul_zero] at h0
+
+theorem thm_rank_explicit : ∀ (p : ℕ) [Fact p.Prime], ∃ (G : Type) (_ : Group G)
+    (A : Matrix (Fin (6 * p ^ 12)) (Fin (12 * p ^ 6 * (2 * p ^ 3 + 1))) (MonoidAlgebra (ZMod p) G))
+    (c c' : ℕ → Subgroup G),
+    Group.FG G ∧ HasPropertyT G ∧ IsResidualChain c ∧ IsResidualChain c' ∧
+    (∀ j, ∃ e, (c j).index = p ^ e) ∧ (∀ j, ∃ e, (c' j).index = p ^ e) ∧
+    Tendsto (fun j => normalizedRank A (c j)) atTop
+      (𝓝 ((12 * p ^ 6 * (2 * p ^ 3 + 1) : ℕ) : ℝ)) ∧
+    (∀ j, normalizedRank A (c' j) ≤ ((12 * p ^ 6 * (2 * p ^ 3 + 1) : ℕ) : ℝ) - 6) ∧
+    ∃ L : ℝ, Tendsto (fun j => normalizedRank A (c' j)) atTop (𝓝 L) := by
+  intro p _
+  obtain ⟨r, M, c₁, c₂, L₁, h₁, p₁, -, terms, h₂, p₂⟩ := explicit_counterexample p
+  obtain ⟨G, _, ι, hfg, hT, -, hchain⟩ := thm_embedding p Fact.out (FreeGroup (Fin r))
+  obtain ⟨d₁, hd₁, hi₁, hc₁, -⟩ := hchain c₁.term (isResidualChain_term c₁) p₁
+  obtain ⟨d₂, hd₂, hi₂, hc₂, -⟩ := hchain c₂.term (isResidualChain_term c₂) p₂
+  refine ⟨G, inferInstance, M.map fun x => x.mapDomain ι, d₂, d₁, hfg, hT, hd₂, hd₁, hi₂, hi₁,
+    ?_, fun j => ?_, ((12 * p ^ 6 * (2 * p ^ 3 + 1) : ℕ) : ℝ) - L₁, ?_⟩
+  · rw [funext (normalizedRank_map_chain ι M c₂ d₂ hd₂ hc₂)]
+    have h := h₂.const_sub ((12 * p ^ 6 * (2 * p ^ 3 + 1) : ℕ) : ℝ)
+    rw [sub_zero] at h
+    exact h
+  · rw [normalizedRank_map_chain ι M c₁ d₁ hd₁ hc₁]
+    linarith [terms j]
+  · rw [funext (normalizedRank_map_chain ι M c₁ d₁ hd₁ hc₁)]
+    exact h₁.const_sub ((12 * p ^ 6 * (2 * p ^ 3 + 1) : ℕ) : ℝ)
+
 end P0021

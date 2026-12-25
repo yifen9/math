@@ -288,6 +288,104 @@ theorem cor_expander {Γ : Type} [Group Γ] (hT : HasPropertyT Γ) (S : Finset �
   rw [← hFn, ← hDn, ← mul_pow]
   exact pow_le_pow_left₀ (mul_nonneg (div_pos hκ hpos2).le (norm_nonneg _)) hD 2
 
+theorem cayleyAdjacency_mulVec {Γ : Type*} [Group Γ] (N : Subgroup Γ) [Fintype (Γ ⧸ N)]
+    (S : Finset Γ) (f : Γ ⧸ N → ℂ) (x : Γ ⧸ N) :
+    (cayleyAdjacency ℂ N S).mulVec f x = ∑ s ∈ S, f (s⁻¹ • x) := by
+  classical
+  simp only [Matrix.mulVec, dotProduct, cayleyAdjacency, Matrix.of_apply, Finset.card_filter,
+    Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, Finset.sum_mul, ite_mul, one_mul,
+    zero_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rw [Finset.sum_eq_single (s⁻¹ • x)]
+  · simp
+  · intro y _ hy
+    exact ite_eq_right_iff.mpr fun h => absurd (by rw [← h, inv_smul_smul]) hy
+  · intro h
+    exact absurd (Finset.mem_univ _) h
+
+def correlation {Γ : Type*} [Group Γ] (N : Subgroup Γ) [Fintype (Γ ⧸ N)] (f : Γ ⧸ N → ℂ)
+    (s : Γ) : ℂ :=
+  ∑ x, (starRingEnd ℂ) (f x) * f (s⁻¹ • x)
+
+theorem conj_correlation {Γ : Type*} [Group Γ] (N : Subgroup Γ) [Fintype (Γ ⧸ N)]
+    (f : Γ ⧸ N → ℂ) (s : Γ) :
+    (starRingEnd ℂ) (correlation N f s) = correlation N f s⁻¹ := by
+  rw [correlation, correlation, map_sum]
+  refine Fintype.sum_equiv (MulAction.toPerm s⁻¹) _ _ fun x => ?_
+  show (starRingEnd ℂ) ((starRingEnd ℂ) (f x) * f (s⁻¹ • x)) =
+    (starRingEnd ℂ) (f (s⁻¹ • x)) * f (s⁻¹⁻¹ • s⁻¹ • x)
+  rw [map_mul, starRingEnd_self_apply, inv_inv, smul_inv_smul, mul_comm]
+
+theorem sum_correlation_inv {Γ : Type*} [Group Γ] (N : Subgroup Γ) [Fintype (Γ ⧸ N)]
+    (S : Finset Γ) (hinv : ∀ s ∈ S, s⁻¹ ∈ S) (f : Γ ⧸ N → ℂ) :
+    ∑ s ∈ S, correlation N f s⁻¹ = ∑ s ∈ S, correlation N f s :=
+  Finset.sum_nbij' (fun s => s⁻¹) (fun s => s⁻¹) (fun s hs => hinv s hs) (fun s hs => hinv s hs)
+    (fun s _ => inv_inv s) (fun s _ => inv_inv s) (fun _ _ => rfl)
+
+theorem sum_norm_sub_sq {Γ : Type*} [Group Γ] (N : Subgroup Γ) [Fintype (Γ ⧸ N)]
+    (f : Γ ⧸ N → ℂ) (s : Γ) :
+    ∑ x, ‖f (s⁻¹ • x) - f x‖ ^ 2 = 2 * ∑ x, ‖f x‖ ^ 2 - 2 * (correlation N f s).re := by
+  have hperm : ∑ x, ‖f (s⁻¹ • x)‖ ^ 2 = ∑ x, ‖f x‖ ^ 2 :=
+    Fintype.sum_equiv (MulAction.toPerm s⁻¹) _ _ fun _ => rfl
+  have hterm : ∀ x, ‖f (s⁻¹ • x) - f x‖ ^ 2 = ‖f (s⁻¹ • x)‖ ^ 2 + ‖f x‖ ^ 2 -
+      2 * ((starRingEnd ℂ) (f x) * f (s⁻¹ • x)).re := by
+    intro x
+    rw [Complex.sq_norm, Complex.sq_norm, Complex.sq_norm, Complex.normSq_sub,
+      mul_comm (f (s⁻¹ • x))]
+  simp only [hterm, Finset.sum_sub_distrib, Finset.sum_add_distrib, hperm, ← Finset.mul_sum,
+    correlation, Complex.re_sum]
+  ring
+
+theorem quadratic_identity {Γ : Type*} [Group Γ] (N : Subgroup Γ) [Fintype (Γ ⧸ N)]
+    (S : Finset Γ) (hinv : ∀ s ∈ S, s⁻¹ ∈ S) (f : Γ ⧸ N → ℂ) :
+    ∑ x, (starRingEnd ℂ) (f x) * ((S.card : ℂ) * f x - (cayleyAdjacency ℂ N S).mulVec f x) =
+      ((1 / 2 * ∑ s ∈ S, ∑ x, ‖f (s⁻¹ • x) - f x‖ ^ 2 : ℝ) : ℂ) := by
+  have hsq : ∀ z : ℂ, (starRingEnd ℂ) z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := fun z => by
+    rw [Complex.sq_norm, Complex.normSq_eq_conj_mul_self]
+  have hL : ∑ x, (starRingEnd ℂ) (f x) * ((S.card : ℂ) * f x -
+      (cayleyAdjacency ℂ N S).mulVec f x) =
+      (S.card : ℂ) * ((∑ x, ‖f x‖ ^ 2 : ℝ) : ℂ) - ∑ s ∈ S, correlation N f s := by
+    simp only [cayleyAdjacency_mulVec, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum,
+      correlation]
+    congr 1
+    · rw [Complex.ofReal_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [← hsq]
+      ring
+    · exact Finset.sum_comm
+  have hreal : (((∑ s ∈ S, correlation N f s).re : ℝ) : ℂ) = ∑ s ∈ S, correlation N f s := by
+    refine Complex.conj_eq_iff_re.mp ?_
+    rw [map_sum]
+    simp only [conj_correlation]
+    exact sum_correlation_inv N S hinv f
+  have hR : ∑ s ∈ S, ∑ x, ‖f (s⁻¹ • x) - f x‖ ^ 2 =
+      ∑ s ∈ S, (2 * ∑ x, ‖f x‖ ^ 2 - 2 * (correlation N f s).re) :=
+    Finset.sum_congr rfl fun s _ => sum_norm_sub_sq N f s
+  rw [hL, ← hreal, Complex.re_sum, hR, Finset.sum_sub_distrib, Finset.sum_const, ← Finset.mul_sum,
+    nsmul_eq_mul]
+  push_cast
+  ring
+
+theorem cor_expander_quadratic {Γ : Type} [Group Γ] (hT : HasPropertyT Γ) (S : Finset Γ)
+    (hS : Subgroup.closure (S : Set Γ) = ⊤) (hinv : ∀ s ∈ S, s⁻¹ ∈ S) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ (N : Subgroup Γ) [Fintype (Γ ⧸ N)] (f : Γ ⧸ N → ℂ), ∑ x, f x = 0 →
+      ∑ x, (starRingEnd ℂ) (f x) * ((S.card : ℂ) * f x - (cayleyAdjacency ℂ N S).mulVec f x) =
+        ((1 / 2 * ∑ s ∈ S, ∑ x, ‖f (s⁻¹ • x) - f x‖ ^ 2 : ℝ) : ℂ) ∧
+      ε ^ 2 / 2 * ∑ x, ‖f x‖ ^ 2 ≤ 1 / 2 * ∑ s ∈ S, ∑ x, ‖f (s⁻¹ • x) - f x‖ ^ 2 := by
+  obtain ⟨ε, hε, hexp⟩ := cor_expander hT S hS
+  refine ⟨ε, hε, ?_⟩
+  intro N _ f hf
+  refine ⟨quadratic_identity N S hinv f, ?_⟩
+  by_cases h0 : f = 0
+  · subst h0
+    simp
+  · obtain ⟨s, hs, hle⟩ := hexp N f hf h0
+    have hnn : ∀ t ∈ S, 0 ≤ ∑ x, ‖f (t⁻¹ • x) - f x‖ ^ 2 :=
+      fun t _ => Finset.sum_nonneg fun x _ => sq_nonneg _
+    have h1 := Finset.single_le_sum hnn hs
+    nlinarith
+
 end
 
 end P0021

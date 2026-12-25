@@ -10,7 +10,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0022](papers/P0022) Multiple zeros of primitive functions of the Selberg class at the zeros of the Riemann zeta function
   - Preprint: [doi:10.5281/zenodo.25616218](https://doi.org/10.5281/zenodo.25616218)
   - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math)
-- [P0021](papers/P0021) Embeddings into Kazhdan groups that extend normal p-chains, and mod p ranks that depend on the chain
+- [P0021](papers/P0021) Chain-dependent mod p ranks in Kazhdan groups
   - Preprint: [doi:10.5281/zenodo.25616210](https://doi.org/10.5281/zenodo.25616210)
   - Formalisation: [papers/P0021/lean](papers/P0021/lean), which imports batch B0080 of [clareLab/math](https://github.com/clareLab/math)
 - [P0020](papers/P0020) Classical communication in the quasiprobability simulation of bipartite operations: separations for unitaries and a bound linear in the local dimensions

@@ -1,211 +1,20 @@
-This section collects the matrix identities that \cref{sec:generators,sec:adjacency} use to encode a
-matrix over the group algebra of a free group into a single element of a group algebra. A matrix whose
-entries are signed group elements is written as a sum of matrix units (\cref{def:entry-matrix}), and
-\cref{lem:entry-bookkeeping} records how such sums behave under selection matrices, block matrices,
-adjoints and pushforwards. \Cref{lem:symmetrisation} computes the rank of the regular matrix of a
-symmetrised matrix, and \cref{lem:schur} is a Schur complement identity. \Cref{lem:monomial} writes
-every matrix over $\ga{\Z/p}F$ as a sum of matrix units with entries $\dl g$, and the linearisation of
-\cref{def:linearisation,lem:linearisation,lem:linearisation-rank} replaces such a matrix by a larger one
-whose nonzero entries are signed group elements at pairwise distinct positions, at the cost of an
-explicit additive constant in the rank. These results are used in the proof of
-\cref{prop:adjacency-rank} and, through \cref{lem:entry-bookkeeping,lem:monomial}, in the proof of
-\cref{thm:cayley}.
+We first express an arbitrary matrix over $\ga{\Z/p}F$ as a sum of group-labelled matrix units, allowing
+repeated positions. We then replace it by a larger matrix with signed group elements in distinct positions.
+Both steps, with the rank of a symmetrised matrix, form \cref{lem:linearisation-rank}, which the proofs of
+\cref{prop:adjacency-rank} and \cref{thm:cayley} use.
 
-We use the notation of \cref{sec:ranks}: $[P]$ for the indicator of a statement $P$, block matrices
-$\begin{psmallmatrix}A&B\\C&D\end{psmallmatrix}$ indexed by disjoint unions, and $\reg$ and $\adj A$ of
-\cref{def:regular}. For sets $I$ and $J$ we write $\mathrm{in}_1\colon I\to I\sqcup J$ and
-$\mathrm{in}_2\colon J\to I\sqcup J$ for the two inclusions. A \emph{semiring} is a ring in which additive
-inverses are not required to exist; every ring is a semiring, and matrix units, sums and products of
-matrices over a semiring are defined as in \cref{sec:conventions}. For a monoid $H$ and a commutative
-ring $k$, the monoid algebra $\ga kH$, its elements $c\dl h$ and the pushforward $\push\varphi$ along a
-map $\varphi\colon H\to H'$ into a monoid $H'$ are defined by the formulas of \cref{sec:conventions};
-for groups they are those of that section.
+We use the indicator $[P]$ of \cref{sec:ranks}, the entry matrices $\ent$ and the block matrices of
+\cref{sec:conventions}, and $\reg$ and $\adj A$ of \cref{def:regular}. For sets $I$ and $J$ we write
+$\mathrm{in}_1\colon I\to I\sqcup J$ and $\mathrm{in}_2\colon J\to I\sqcup J$ for the two inclusions. For a
+monoid $F$ and a commutative ring $k$, the monoid algebra $\ga kF$ and its elements $c\dl h$ are defined by the
+formulas of \cref{sec:conventions}.
 
-\subsection{Entry matrices and selection matrices}\label{sec:monomials-entries}
+\subsubsection{Monomial decompositions and linearisation}\label{sec:monomials-linear}
 
-\begin{definition}\label{def:entry-matrix}
-Let $R$ be a semiring.
-\begin{enumerate}[label=(\alph*)]
-\item Let $E$ be a finite set, $I$ and $J$ sets, and $\erow\colon E\to I$, $\ecol\colon E\to J$ and
-$c\colon E\to R$ maps. The \emph{entry matrix} is
-\[
-\ent(\erow,\ecol,c)=\sum_{e\in E}\Eu{\erow(e)}{\ecol(e)}{c(e)}\in M_{I\times J}(R).
-\]
-\item Let $X$ and $V$ be sets and $\kappa\colon X\to V$ a map. The \emph{selection matrix}
-$\sel\kappa\in M_{X\times V}(R)$ has the entries $(\sel\kappa)_{x,a}=[\kappa(x)=a]$.
-\end{enumerate}
-\end{definition}
-% Lean: entryMatrix, selectionMatrix (B0080/Cayley/Matrix.lean)
-
-Thus the entry of $\ent(\erow,\ecol,c)$ at $(i,j)$ is the sum of the $c(e)$ over the $e\in E$ with
-$\erow(e)=i$ and $\ecol(e)=j$.
-
-\begin{lemma}\label{lem:entry-bookkeeping}
-Let $R$ be a semiring, $X$, $Y$ and $V$ sets, $\kappa\colon X\to V$ a map and $r\in R$.
-\begin{enumerate}[label=(\alph*)]
-\item If $V$ is finite and $\kappa$ is injective, then $\sel\kappa\tp{\sel\kappa}=1$ in $M_X(R)$.
-\item If $X$ is finite, then $\tp{\sel\kappa}\,\Eu xyr=\Eu{\kappa(x)}yr$ for all $x\in X$ and $y\in Y$, and
-$\Eu ayr\,\sel\kappa=\Eu a{\kappa(y)}r$ for all $a\in Y$ and $y\in X$.
-\item If $X$ is finite, then $\tp{\sel\kappa}\,\Eu xyr\,\sel\kappa=\Eu{\kappa(x)}{\kappa(y)}r$ for all
-$x,y\in X$.
-\item Let $E$ be a finite set, suppose that $X$ is finite, and let $\erow,\ecol\colon E\to X$ and
-$c\colon E\to R$ be maps. Then
-$\tp{\sel\kappa}\,\ent(\erow,\ecol,c)\,\sel\kappa=\ent(\kappa\circ\erow,\kappa\circ\ecol,c)$.
-\item Let $E$ be a finite set, $I$ and $J$ sets, and $\erow\colon E\to I$, $\ecol\colon E\to J$ and
-$c,c'\colon E\to R$ maps. Then, in $M_{(I\sqcup J)\times(I\sqcup J)}(R)$,
-\[
-\begin{pmatrix}0&\ent(\erow,\ecol,c)\\\ent(\ecol,\erow,c')&0\end{pmatrix}
-=\ent(\mathrm{in}_1\circ\erow,\mathrm{in}_2\circ\ecol,c)+\ent(\mathrm{in}_2\circ\ecol,\mathrm{in}_1\circ\erow,c').
-\]
-\item Let $k$ be a field, $Q$ a group, $E$ a finite set, $I$ and $J$ sets, and $\erow\colon E\to I$,
-$\ecol\colon E\to J$ and $c\colon E\to\ga kQ$ maps. Then
-$\adj{\ent(\erow,\ecol,c)}=\ent(\ecol,\erow,\adj c)$, where $\adj c(e)=\adj{(c(e))}$.
-\item Let $k$ be a field, $H$ and $H'$ monoids, $\varphi\colon H\to H'$ a map, $E$ a finite set, $I$ and
-$J$ sets, and $\erow\colon E\to I$, $\ecol\colon E\to J$ and $c\colon E\to\ga kH$ maps. Then
-$\push\varphi\ent(\erow,\ecol,c)=\ent(\erow,\ecol,\push\varphi\circ c)$.
-\end{enumerate}
-\end{lemma}
-% Lean: selectionMatrix_mul_transpose, transpose_selectionMatrix_mul_single, single_mul_selectionMatrix, transpose_mul_single_mul, transpose_mul_entryMatrix_mul, fromBlocks_entryMatrix, adjoint_entryMatrix (B0080/Cayley/Matrix.lean), entryMatrix_mapDomain (B0080/Cayley/Main.lean)
-
-\begin{proof}
-(a) For $x,y\in X$, the entry of $\sel\kappa\tp{\sel\kappa}$ at $(x,y)$ is
-$\sum_{a\in V}[\kappa(x)=a][\kappa(y)=a]=[\kappa(x)=\kappa(y)]$, which is $[x=y]$ because $\kappa$ is
-injective.
-
-(b) In the product $\tp{\sel\kappa}\,\Eu xyr$, the entry at $(a,b)$ is
-$\sum_{x'\in X}[\kappa(x')=a]\,\Eu xyr_{x',b}$, and only $x'=x$ contributes; it equals $r$ if
-$\kappa(x)=a$ and $y=b$, and $0$ otherwise, which is the entry of $\Eu{\kappa(x)}yr$. The second
-identity is proved in the same way, the only contributing index being $y$.
-
-(c) Apply the two identities of~(b) one after the other.
-
-(d) Matrix multiplication distributes over the finite sum defining $\ent(\erow,\ecol,c)$; apply~(c) to
-each term $\Eu{\erow(e)}{\ecol(e)}{c(e)}$.
-
-(e) Compare entries in the four blocks. At $(\mathrm{in}_1(i),\mathrm{in}_2(j))$ both sides equal the sum of the
-$c(e)$ with $\erow(e)=i$ and $\ecol(e)=j$; at $(\mathrm{in}_2(j),\mathrm{in}_1(i))$ both equal the sum of the $c'(e)$
-with $\ecol(e)=j$ and $\erow(e)=i$; in the two diagonal blocks both sides vanish, since no term of the
-right side has both indices in $I$ or both in $J$.
-
-(f) Let $j\in J$ and $i\in I$. By \cref{def:regular}(b) the entry of the left side at $(j,i)$ is
-$\push{\mathrm{inv}}$ of $\sum_{e\in E}[\erow(e)=i\text{ and }\ecol(e)=j]\,c(e)$. By
-\cref{lem:regular}(a), $\push{\mathrm{inv}}$ commutes with this finite sum, and $\push{\mathrm{inv}}0=0$; so the entry is
-$\sum_{e\in E}[\ecol(e)=j\text{ and }\erow(e)=i]\,\adj{(c(e))}$, the entry of the right side.
-
-(g) The entry of the left side at $(i,j)$ is $\push\varphi$ of
-$\sum_{e\in E}[\erow(e)=i\text{ and }\ecol(e)=j]\,c(e)$; since $\push\varphi$ commutes with finite sums
-and $\push\varphi0=0$, it is $\sum_{e\in E}[\erow(e)=i\text{ and }\ecol(e)=j]\,\push\varphi(c(e))$.
-\end{proof}
-
-\subsection{Three rank identities}\label{sec:monomials-ranks}
-
-\begin{lemma}\label{lem:symmetrisation}
-Let $k$ be a field, $Q$ a finite group, $E$, $I$, $J$ and $V$ finite sets, $\kappa\colon I\sqcup J\to V$
-an injective map, and $\erow\colon E\to I$, $\ecol\colon E\to J$ and $c\colon E\to\ga kQ$ maps. Then
-\[
-\rk\reg\bigl(\ent(\kappa\circ\mathrm{in}_1\circ\erow,\kappa\circ\mathrm{in}_2\circ\ecol,c)
-+\ent(\kappa\circ\mathrm{in}_2\circ\ecol,\kappa\circ\mathrm{in}_1\circ\erow,\adj c)\bigr)
-=2\rk\reg\bigl(\ent(\erow,\ecol,c)\bigr),
-\]
-where $\adj c(e)=\adj{(c(e))}$.
-\end{lemma}
-% Lean: rank_regularMatrix_entryMatrix_add_adjoint (B0080/Cayley/Matrix.lean)
-
-\begin{proof}
-Put $A=\ent(\erow,\ecol,c)\in M_{I\times J}(\ga kQ)$ and $\sigma=\sel\kappa\in M_{(I\sqcup J)\times V}(\ga kQ)$.
-By \cref{lem:entry-bookkeeping}(d), applied to the finite set $I\sqcup J$ and the maps
-$\mathrm{in}_1\circ\erow$, $\mathrm{in}_2\circ\ecol$ (and with the roles of the two maps exchanged), and by
-distributivity, the matrix on the left is
-\[
-\tp\sigma\bigl(\ent(\mathrm{in}_1\circ\erow,\mathrm{in}_2\circ\ecol,c)+\ent(\mathrm{in}_2\circ\ecol,\mathrm{in}_1\circ\erow,\adj c)\bigr)\sigma
-=\tp\sigma\begin{pmatrix}0&A\\\ent(\ecol,\erow,\adj c)&0\end{pmatrix}\sigma
-=\tp\sigma\begin{pmatrix}0&A\\\adj A&0\end{pmatrix}\sigma,
-\]
-by \cref{lem:entry-bookkeeping}(e) and~(f). By \cref{lem:entry-bookkeeping}(a), $\sigma\tp\sigma=1$, so
-\cref{lem:rank-rules}(a), applied to $X=\tp\sigma$ and $Z=\sigma$, shows that the left side equals
-$\rk\reg\begin{psmallmatrix}0&A\\\adj A&0\end{psmallmatrix}$. By \cref{lem:rank-rules}(d) this is
-$\rk\reg(A)+\rk\reg(\adj A)$, and by \cref{lem:rank-rules}(e) it is $2\rk\reg(A)$.
-\end{proof}
-
-\begin{lemma}\label{lem:schur}
-Let $k$ be a field, $Q$ a finite group and $I$, $J$ finite sets.
-\begin{enumerate}[label=(\alph*)]
-\item Let $E_0$ be a finite set and $M\in M_{I\times J}(\ga kQ)$, $U\in M_{I\times E_0}(\ga kQ)$ and
-$W\in M_{E_0\times J}(\ga kQ)$ with $M+UW=0$. Then
-\[
-\rk\reg\begin{pmatrix}0&U\\W&1\end{pmatrix}=\rk\reg(M)+\card{E_0}\cdot\card Q,
-\]
-where the block matrix lies in $M_{(I\sqcup E_0)\times(J\sqcup E_0)}(\ga kQ)$ and $1$ is the identity
-matrix of $M_{E_0}(\ga kQ)$.
-\item For every $\tau\in Q$ and $A\in M_{I\times J}(\ga kQ)$,
-$\rk\reg\bigl(\diag(\dl\tau)_{i\in I}\,A\bigr)=\rk\reg(A)$, where $\diag(\dl\tau)_{i\in I}$ is the diagonal
-matrix in $M_I(\ga kQ)$ all of whose diagonal entries are $\dl\tau$.
-\end{enumerate}
-\end{lemma}
-% Lean: rank_regularMatrix_schur, rank_regularMatrix_diagonal_mul (B0080/Cayley/Matrix.lean)
-
-\begin{proof}
-(a) Put
-\[
-X_1=\begin{pmatrix}1&U\\0&1\end{pmatrix},\quad
-X_1'=\begin{pmatrix}1&-U\\0&1\end{pmatrix},\quad
-Y=\begin{pmatrix}M&0\\0&1\end{pmatrix},\quad
-X_2=\begin{pmatrix}1&0\\W&1\end{pmatrix},\quad
-X_2'=\begin{pmatrix}1&0\\-W&1\end{pmatrix},
-\]
-with $X_1,X_1'\in M_{I\sqcup E_0}(\ga kQ)$, $Y\in M_{(I\sqcup E_0)\times(J\sqcup E_0)}(\ga kQ)$ and
-$X_2,X_2'\in M_{J\sqcup E_0}(\ga kQ)$. Block multiplication gives
-$X_1Y=\begin{psmallmatrix}M&U\\0&1\end{psmallmatrix}$ and
-$X_1YX_2=\begin{psmallmatrix}M+UW&U\\W&1\end{psmallmatrix}=\begin{psmallmatrix}0&U\\W&1\end{psmallmatrix}$,
-and also $X_1'X_1=1$ and $X_2X_2'=1$. By \cref{lem:rank-rules}(b), applied first on the left with $X_1$
-and then on the right with $X_2$,
-$\rk\reg\begin{psmallmatrix}0&U\\W&1\end{psmallmatrix}=\rk\reg(YX_2)=\rk\reg(Y)$. By
-\cref{lem:rank-rules}(d), $\rk\reg(Y)=\rk\reg(M)+\rk\reg(1)$, and by \cref{lem:rank-rules}(c),
-$\rk\reg(1)=\card{E_0}\cdot\card Q$.
-
-(b) The diagonal matrix $\diag(\dl{\tau^{-1}})_{i\in I}$ satisfies
-$\diag(\dl{\tau^{-1}})_{i\in I}\,\diag(\dl\tau)_{i\in I}=\diag(\dl{\tau^{-1}\tau})_{i\in I}=1$, so the claim
-is \cref{lem:rank-rules}(b).
-\end{proof}
-
-\subsection{Monomial decompositions and linearisation}\label{sec:monomials-linear}
-
-\begin{lemma}\label{lem:monomial}
-Let $p\in\N$ with $p\ne0$, $F$ a monoid, $I$ and $J$ finite sets and $M\in M_{I\times J}(\ga{\Z/p}F)$.
-There are a finite set $E_0$ and maps $i_0\colon E_0\to I$, $j_0\colon E_0\to J$ and $g\colon E_0\to F$
-such that
-\[
-M=\ent(i_0,j_0,e\mapsto\dl{g(e)}).
-\]
-\end{lemma}
-% Lean: MonomialDecomposition, exists_monomialDecomposition (B0080/Cayley/GeneratingSet.lean)
-
-We call such a quadruple $(E_0,i_0,j_0,g)$ a \emph{monomial decomposition} of type $(F,I,J)$; the lemma
-says that $M$ is the matrix of one of them.
-
-\begin{proof}
-Let $\mathcal M$ be the set of matrices $\ent(i_0,j_0,e\mapsto\dl{g(e)})$ for all monomial decompositions
-$(E_0,i_0,j_0,g)$ of type $(F,I,J)$. It contains $0$, the matrix of the decomposition with $E_0=\emptyset$.
-It is closed under addition: the sum of the matrices of $(E_0,i_0,j_0,g)$ and $(E_0',i_0',j_0',g')$ is the
-matrix of the decomposition with index set $E_0\sqcup E_0'$ and the maps $i_0,j_0,g$ on $E_0$ and
-$i_0',j_0',g'$ on $E_0'$, because the sum over $E_0\sqcup E_0'$ splits into the two sums. It contains
-$\Eu ij{\dl h}$ for all $i\in I$, $j\in J$ and $h\in F$, the matrix of the decomposition whose index set has
-one element $e$, with $i_0(e)=i$, $j_0(e)=j$ and $g(e)=h$. Hence $\mathcal M$ contains every finite sum of
-such matrices.
-
-For $c\in\Z/p$ let $\bar c\in\{0,\dots,p-1\}$ be its representative. Then $c\dl h$ is the sum of $\bar c$
-copies of $\dl h$, so $\Eu ij{c\dl h}$ is the sum of $\bar c$ copies of $\Eu ij{\dl h}$ and lies in
-$\mathcal M$. Every $x\in\ga{\Z/p}F$ is a finite sum of elements $c\dl h$, and $\Eu ijx$ is additive in $x$
-with $\Eu ij0=0$, so $\Eu ijx\in\mathcal M$. Finally $M=\sum_{i\in I}\sum_{j\in J}\Eu ij{M_{ij}}$ lies in
-$\mathcal M$.
-\end{proof}
-
-For a set $E_0$ we write $\ME=E_0\sqcup E_0\sqcup E_0$ and $e_1$, $e_2$, $e_3$ for the copies of $e\in E_0$ in
-the first, second and third summand.
-
-\begin{definition}\label{def:linearisation}
-Let $I$, $J$ and $E_0$ be sets and $i_0\colon E_0\to I$, $j_0\colon E_0\to J$ maps. The maps
-$\erow_{i_0}\colon\ME\to I\sqcup E_0$, $\ecol_{j_0}\colon\ME\to J\sqcup E_0$ and $\esgn\colon\ME\to\F_2$ are
+Let $I$, $J$ and $E_0$ be sets and $i_0\colon E_0\to I$, $j_0\colon E_0\to J$ maps. We write
+$\ME=E_0\sqcup E_0\sqcup E_0$ and $e_1$, $e_2$, $e_3$ for the copies of $e\in E_0$ in the first, second and
+third summand, and define $\erow_{i_0}\colon\ME\to I\sqcup E_0$, $\ecol_{j_0}\colon\ME\to J\sqcup E_0$ and
+$\esgn\colon\ME\to\F_2$ by
 \[
 \begin{array}{lll}
 \erow_{i_0}(e_1)=i_0(e)\in I,&\erow_{i_0}(e_2)=e\in E_0,&\erow_{i_0}(e_3)=e\in E_0,\\
@@ -214,68 +23,84 @@ $\erow_{i_0}\colon\ME\to I\sqcup E_0$, $\ecol_{j_0}\colon\ME\to J\sqcup E_0$ and
 \end{array}
 \]
 For a set $H$ with a multiplication, $\tau\in H$ and a map $\gamma\colon E_0\to H$, the map
-$\elab_{\tau,\gamma}\colon\ME\to H$ is $\elab_{\tau,\gamma}(e_1)=\tau$, $\elab_{\tau,\gamma}(e_2)=\tau\gamma(e)$ and
-$\elab_{\tau,\gamma}(e_3)=\tau$.
-\end{definition}
-% Lean: entryRow, entryCol, entrySign, entryLabel (B0080/Cayley/GeneratingSet.lean)
-
-\begin{lemma}\label{lem:linearisation}
-Let $I$, $J$ and $E_0$ be sets and $i_0\colon E_0\to I$, $j_0\colon E_0\to J$ maps.
-\begin{enumerate}[label=(\alph*)]
-\item The map $\ME\to(I\sqcup E_0)\times(J\sqcup E_0)$, $e\mapsto(\erow_{i_0}(e),\ecol_{j_0}(e))$, is
-injective.
-\item For monoids $H$ and $H'$, a monoid homomorphism $\varphi\colon H\to H'$, $\tau\in H$, a map
-$\gamma\colon E_0\to H$ and $e\in\ME$, $\varphi(\elab_{\tau,\gamma}(e))=\elab_{\varphi(\tau),\varphi\circ\gamma}(e)$.
-\end{enumerate}
-\end{lemma}
-% Lean: entryRow_entryCol_injective, map_entryLabel (B0080/Cayley/GeneratingSet.lean)
-
-\begin{proof}
-(a) The pair of $e_1$ has its first component in $I$, those of $e_2$ and $e_3$ in $E_0$; the pair of $e_2$
-has its second component in $J$, that of $e_3$ in $E_0$. So two elements with the same pair lie in the same
-summand of $\ME$, and the component in $E_0$ of the pair ($\ecol$ for $e_1$, $\erow$ for $e_2$ and $e_3$)
-determines $e$.
-
-(b) For $e_1$ and $e_3$ both sides are $\varphi(\tau)$, and for $e_2$ both are
-$\varphi(\tau\gamma(e))=\varphi(\tau)\varphi(\gamma(e))$.
-\end{proof}
+$\elab_{\tau,\gamma}\colon\ME\to H$ is given by $\elab_{\tau,\gamma}(e_1)=\elab_{\tau,\gamma}(e_3)=\tau$ and
+$\elab_{\tau,\gamma}(e_2)=\tau\gamma(e)$. For a monoid $F$, a \emph{monomial decomposition} of type $(F,I,J)$ is a
+quadruple $(E_0,i_0,j_0,g)$ of a finite set $E_0$ and maps $i_0\colon E_0\to I$, $j_0\colon E_0\to J$ and
+$g\colon E_0\to F$.
 
 \begin{lemma}\label{lem:linearisation-rank}
-Let $k$ be a field, $Q$ a group, $I$ and $E_0$ finite sets, $J$ a set, $i_0\colon E_0\to I$ and
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $p\in\N$ with $p\ne0$, $F$ a monoid, $I$ and $J$ finite sets and $M\in M_{I\times J}(\ga{\Z/p}F)$.
+There is a monomial decomposition $(E_0,i_0,j_0,g)$ of type $(F,I,J)$ with
+$M=\ent(i_0,j_0,e\mapsto\dl{g(e)})$.
+\item Let $I$, $J$ and $E_0$ be sets and $i_0\colon E_0\to I$, $j_0\colon E_0\to J$ maps. The map
+$\ME\to(I\sqcup E_0)\times(J\sqcup E_0)$, $e\mapsto(\erow_{i_0}(e),\ecol_{j_0}(e))$, is injective.
+\item Let $E_0$ be a set, $H$ and $H'$ monoids, $\varphi\colon H\to H'$ a monoid homomorphism, $\tau\in H$ and
+$\gamma\colon E_0\to H$ a map. Then $\varphi(\elab_{\tau,\gamma}(e))=\elab_{\varphi(\tau),\varphi\circ\gamma}(e)$
+for every $e\in\ME$.
+\item Let $k$ be a field, $Q$ a group, $I$ and $E_0$ finite sets, $J$ a set, $i_0\colon E_0\to I$ and
 $j_0\colon E_0\to J$ maps, $\tau\in Q$ and $q\colon E_0\to Q$ a map. Put
 $\hat M=\ent(\erow_{i_0},\ecol_{j_0},e\mapsto(-1)^{\esgn(e)}\dl{\elab_{\tau,q}(e)})\in
-M_{(I\sqcup E_0)\times(J\sqcup E_0)}(\ga kQ)$, with $(-1)^a$ as in \cref{def:schroedinger}(a).
-\begin{enumerate}[label=(\alph*)]
-\item Let $U\in M_{I\times E_0}(\ga kQ)$ and $W\in M_{E_0\times J}(\ga kQ)$ be the matrices with the entries
+M_{(I\sqcup E_0)\times(J\sqcup E_0)}(\ga kQ)$, with $(-1)^a$ as in \cref{def:heisenberg}(b), and let
+$U\in M_{I\times E_0}(\ga kQ)$ and $W\in M_{E_0\times J}(\ga kQ)$ be the matrices with the entries
 $U_{i,e}=[i_0(e)=i]$ and $W_{e,j}=-[j_0(e)=j]\,\dl{q(e)}$. Then
 \[
-\hat M=\diag(\dl\tau)_{x\in I\sqcup E_0}\begin{pmatrix}0&U\\W&1\end{pmatrix}.
+\hat M=D_\tau\begin{pmatrix}0&U\\W&1\end{pmatrix},
 \]
-\item If $Q$ and $J$ are finite, then
+where $D_\tau\in M_{I\sqcup E_0}(\ga kQ)$ is the diagonal matrix all of whose diagonal entries are $\dl\tau$.
+\item In the situation of~(d), if $Q$ and $J$ are finite, then
 $\rk\reg(\hat M)=\rk\reg\bigl(\ent(i_0,j_0,e\mapsto\dl{q(e)})\bigr)+\card{E_0}\cdot\card Q$.
+\item Let $k$ be a field, $Q$ a finite group, $E$, $I$, $J$ and $X$ finite sets, $\kappa\colon I\sqcup J\to X$
+an injective map, and $\alpha\colon E\to I$, $\beta\colon E\to J$ and $c\colon E\to\ga kQ$ maps. Then
+\[
+\rk\reg\bigl(\ent(\kappa\circ\mathrm{in}_1\circ\alpha,\kappa\circ\mathrm{in}_2\circ\beta,c)
++\ent(\kappa\circ\mathrm{in}_2\circ\beta,\kappa\circ\mathrm{in}_1\circ\alpha,\adj c)\bigr)
+=2\rk\reg\bigl(\ent(\alpha,\beta,c)\bigr),
+\]
+where $\adj c(e)=\adj{(c(e))}$.
 \end{enumerate}
 \end{lemma}
-% Lean: sum_ite_and_eq, sum_ite_eq_and, entryMatrix_eq_diagonal_mul, rank_regularMatrix_entryMatrix (B0080/Cayley/Rank.lean)
+% Lean: MonomialDecomposition, exists_monomialDecomposition, entryRow, entryCol, entrySign, entryLabel, entryRow_entryCol_injective, map_entryLabel (B0080/Cayley/GeneratingSet.lean), sum_ite_and_eq, sum_ite_eq_and, entryMatrix_eq_diagonal_mul, rank_regularMatrix_entryMatrix (B0080/Cayley/Rank.lean), rank_regularMatrix_schur, rank_regularMatrix_diagonal_mul, rank_regularMatrix_entryMatrix_add_adjoint, selectionMatrix, selectionMatrix_mul_transpose, transpose_mul_single_mul, transpose_mul_entryMatrix_mul, fromBlocks_entryMatrix, adjoint_entryMatrix (B0080/Cayley/Matrix.lean)
 
 \begin{proof}
-(a) The entry of the right side at $(x,y)$ is $\dl\tau$ times the entry of the block matrix at $(x,y)$.
-We compare entries in the four blocks, using \cref{def:linearisation};
-each entry of $\hat M$ is a sum over $\ME$ in which, by \cref{lem:linearisation}(a), at most one term is
-nonzero, and the evaluation of such sums is the elementary identity
-$\sum_{x}[P(x)\text{ and }x=a]f(x)=[P(a)]f(a)$ for a finite set, a predicate $P$, an element $a$ and a map
-$f$, together with its variant with the conjunction reversed. At $(i,j)\in I\times J$: no $e'\in\ME$ has
-$\erow_{i_0}(e')\in I$ and $\ecol_{j_0}(e')\in J$, so both sides are $0$. At $(i,e)\in I\times E_0$: the only
-candidate is $e_1$, which contributes $\dl\tau$ if $i_0(e)=i$; the right side is $\dl\tau U_{i,e}$. At
-$(e,j)\in E_0\times J$: the only candidate is $e_2$, which contributes $(-1)^1\dl{\tau q(e)}=-\dl\tau\dl{q(e)}$
-if $j_0(e)=j$; the right side is $\dl\tau W_{e,j}$. At $(e,e')\in E_0\times E_0$: the only candidate is
-$e_3$, which contributes $\dl\tau$ if $e=e'$; the right side is $\dl\tau[e=e']$.
+(a) The matrices $\ent(i_0,j_0,e\mapsto\dl{g(e)})$ of monomial decompositions of type $(F,I,J)$ form an
+additive submonoid of $M_{I\times J}(\ga{\Z/p}F)$: the empty index set gives $0$, and the disjoint union of two
+index sets gives the sum. It contains $\Eu ij{\dl h}$ (one index), hence $\Eu ij{c\dl h}$ for $c\in\Z/p$, the sum
+of $\bar c$ copies of $\Eu ij{\dl h}$ with $\bar c\in\{0,\dots,p-1\}$ the representative of $c$. As every $x\in\ga{\Z/p}F$ is
+a finite sum of elements $c\dl h$ and $\Eu ijx$ is additive in $x$, it contains $\Eu ijx$ for every such $x$, and so
+it contains $M=\sum_{i,j}\Eu ij{M_{ij}}$.
 
-(b) Put $M=\ent(i_0,j_0,e\mapsto\dl{q(e)})$. For $i\in I$ and $j\in J$,
+(b) The first component of the pair lies in $I$ only for $e_1$, and the second lies in $J$ only for $e_2$; so two
+elements with the same pair lie in the same summand of $\ME$, and the component of the pair in $E_0$ determines $e$.
+
+(c) Both sides are $\varphi(\tau)$ at $e_1$ and $e_3$, and $\varphi(\tau\gamma(e))=\varphi(\tau)\varphi(\gamma(e))$
+at $e_2$.
+
+(d) By~(b), each entry of $\hat M$ is a sum over $\ME$ with at most one nonzero term. At $(i,j)\in I\times J$ there
+is none. At $(i,e)\in I\times E_0$ the only term comes from $e_1$ and is $\dl\tau$ if $i_0(e)=i$; at
+$(e,j)\in E_0\times J$ it comes from $e_2$ and is $-\dl{\tau q(e)}=-\dl\tau\dl{q(e)}$ if $j_0(e)=j$; at
+$(e,e')\in E_0\times E_0$ it comes from $e_3$ and is $\dl\tau$ if $e=e'$. These are the entries of the right side.
+
+(e) Put $M=\ent(i_0,j_0,e\mapsto\dl{q(e)})$. Both $M_{ij}$ and $-(UW)_{ij}$ are the sum of the $\dl{q(e)}$ over the
+$e\in E_0$ with $i_0(e)=i$ and $j_0(e)=j$, so $M+UW=0$. The matrix $D_\tau$ has the left inverse
+$D_{\tau^{-1}}$, so by~(d) and \cref{lem:rank-rules}(b), $\rk\reg(\hat M)$ is the rank of the regular
+matrix of $\begin{psmallmatrix}0&U\\W&1\end{psmallmatrix}$. Since $M+UW=0$,
 \[
-(M+UW)_{ij}=\sum_{e\in E_0}[i_0(e)=i\text{ and }j_0(e)=j]\,\dl{q(e)}
--\sum_{e\in E_0}[i_0(e)=i]\,[j_0(e)=j]\,\dl{q(e)}=0.
+\begin{pmatrix}0&U\\W&1\end{pmatrix}
+=\begin{pmatrix}1&U\\0&1\end{pmatrix}\begin{pmatrix}M&0\\0&1\end{pmatrix}\begin{pmatrix}1&0\\W&1\end{pmatrix},
 \]
-By~(a) and \cref{lem:schur}(b), applied to the finite set $I\sqcup E_0$, $\rk\reg(\hat M)=
-\rk\reg\begin{psmallmatrix}0&U\\W&1\end{psmallmatrix}$, and by \cref{lem:schur}(a) this is
-$\rk\reg(M)+\card{E_0}\cdot\card Q$.
+where the outer factors have the inverses $\begin{psmallmatrix}1&-U\\0&1\end{psmallmatrix}$ and
+$\begin{psmallmatrix}1&0\\-W&1\end{psmallmatrix}$. By \cref{lem:rank-rules}(b), (d) and~(c), the rank is therefore
+$\rk\reg(M)+\rk\reg(1)=\rk\reg(M)+\card{E_0}\cdot\card Q$.
+
+(f) Let $A=\ent(\alpha,\beta,c)$ and let $\sigma\in M_{(I\sqcup J)\times X}(\ga kQ)$ have the entries
+$\sigma_{x,y}=[\kappa(x)=y]$. Since $\tp\sigma\,\Eu xy r\,\sigma=\Eu{\kappa(x)}{\kappa(y)}r$ for $x,y\in I\sqcup J$
+and $r\in\ga kQ$, conjugation by $\sigma$ composes the row and column maps of an entry matrix with $\kappa$. Since
+$\adj A=\ent(\beta,\alpha,\adj c)$, comparing entries in the four blocks gives
+$\ent(\mathrm{in}_1\circ\alpha,\mathrm{in}_2\circ\beta,c)+\ent(\mathrm{in}_2\circ\beta,\mathrm{in}_1\circ\alpha,\adj c)
+=\begin{psmallmatrix}0&A\\\adj A&0\end{psmallmatrix}$. So the matrix on the left is
+$\tp\sigma\begin{psmallmatrix}0&A\\\adj A&0\end{psmallmatrix}\sigma$. As $\kappa$ is injective,
+$\sigma\tp\sigma=1$, and by \cref{lem:rank-rules}(a), (d) and~(e) the rank of the left side is
+$\rk\reg\begin{psmallmatrix}0&A\\\adj A&0\end{psmallmatrix}=\rk\reg(A)+\rk\reg(\adj A)=2\rk\reg(A)$.
 \end{proof}
