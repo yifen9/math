@@ -1,0 +1,114 @@
+This appendix gives the inductive definition of the LOCC protocols of \cref{def:locc-channel},
+the embedding of ancillas and the partial trace over them, and the constructions of protocols used
+in the main text: the protocol for the zero swap in \cref{sec:zs-protocol} uses
+\cref{lem:locc-build}(e), the protocol for the controlled phase in \cref{sec:cp} uses
+\cref{lem:locc-build}(d), and \cref{thm:resource} uses \cref{lem:ancillas}(b). Throughout,
+$A$, $B$, $A'$ and $B'$ are finite sets.
+
+\begin{definition}\label{def:locc-protocol}
+Let $\alpha$ and $\beta$ be finite sets. The set $\LOCCp(\alpha,\beta)\subseteq\Op{\alpha\times\beta}$
+of \emph{LOCC protocols} on $\alpha\times\beta$ is the least set of maps with the following three
+properties.
+\begin{enumerate}[label=(\roman*)]
+\item For $r,s\in\N$, $K_0,\dots,K_{r-1}\in\Mat\alpha$ and $L_0,\dots,L_{s-1}\in\Mat\beta$ with
+$\sum_{l\in\nset r}\ct K_lK_l=\Id$ and $\sum_{m\in\nset s}\ct L_mL_m=\Id$, the map
+$X\mapsto\sum_{l\in\nset r}\sum_{m\in\nset s}\Ad_{K_l\otimes L_m}(X)$ is in $\LOCCp(\alpha,\beta)$.
+\item For $n,r\in\N$, matrices $K_{i,l}\in\Mat\alpha$ for $i\in\nset n$ and $l\in\nset r$ with
+$\sum_{i\in\nset n}\sum_{l\in\nset r}\ct K_{i,l}K_{i,l}=\Id$, and
+$\Lambda_0,\dots,\Lambda_{n-1}\in\LOCCp(\alpha,\beta)$, the map
+$X\mapsto\sum_{i\in\nset n}\Lambda_i\bigl(\sum_{l\in\nset r}\Ad_{K_{i,l}\otimes\Id}(X)\bigr)$
+is in $\LOCCp(\alpha,\beta)$.
+\item For $n,r\in\N$, matrices $L_{i,l}\in\Mat\beta$ for $i\in\nset n$ and $l\in\nset r$ with
+$\sum_{i\in\nset n}\sum_{l\in\nset r}\ct L_{i,l}L_{i,l}=\Id$, and
+$\Lambda_0,\dots,\Lambda_{n-1}\in\LOCCp(\alpha,\beta)$, the map
+$X\mapsto\sum_{i\in\nset n}\Lambda_i\bigl(\sum_{l\in\nset r}\Ad_{\Id\otimes L_{i,l}}(X)\bigr)$
+is in $\LOCCp(\alpha,\beta)$.
+\end{enumerate}
+\end{definition}
+% Lean: Statements.IsLOCC (B0059/Statements/Main.lean)
+
+In the explicit protocols of \cref{lem:locc-build}(d) and (e) the final product channel (rule (i))
+is a unitary of one party and is counted as a round.
+
+\begin{definition}\label{def:anc}
+For $X\in\Mat{A\times B}$, $a\in\C^{A'}$ and $b\in\C^{B'}$, the matrix
+$\emb(X,a,b)\in\Mat{(A\times A')\times(B\times B')}$ has the entries
+\[
+\emb(X,a,b)_{((x,x'),(y,y')),((u,u'),(v,v'))}
+=X_{(x,y),(u,v)}\,\bigl(a_{x'}\cj{a_{u'}}\bigr)\bigl(b_{y'}\cj{b_{v'}}\bigr).
+\]
+For $Y\in\Mat{(A\times A')\times(B\times B')}$ the matrix $\tranc(Y)\in\Mat{A\times B}$ has the
+entries
+\[
+\tranc(Y)_{(x,y),(u,v)}=\sum_{i\in A'}\sum_{j\in B'}Y_{((x,i),(y,j)),((u,i),(v,j))}.
+\]
+\end{definition}
+% Lean: Statements.embedAnc, Statements.traceAnc (B0059/Statements/Main.lean)
+
+\begin{lemma}\label{lem:locc-build}
+Let $\alpha$ and $\beta$ be finite sets.
+\begin{enumerate}[label=(\alph*)]
+\item If $P\in\Mat\alpha$ and $Q\in\Mat\beta$ satisfy $\ct PP=\Id$ and $\ct QQ=\Id$, then
+  $X\mapsto\Ad_{P\otimes Q}(X)$ is in $\LOCCp(\alpha,\beta)$.
+\item Let $O$ be a finite set, $K_o\in\Mat\alpha$ for $o\in O$ with $\sum_{o\in O}\ct K_oK_o=\Id$, and
+  $\Lambda_o\in\LOCCp(\alpha,\beta)$ for $o\in O$. Then
+  $X\mapsto\sum_{o\in O}\Lambda_o\bigl(\Ad_{K_o\otimes\Id}(X)\bigr)$ is in $\LOCCp(\alpha,\beta)$.
+\item Let $O$ be a finite set, $L_o\in\Mat\beta$ for $o\in O$ with $\sum_{o\in O}\ct L_oL_o=\Id$, and
+  $\Lambda_o\in\LOCCp(\alpha,\beta)$ for $o\in O$. Then
+  $X\mapsto\sum_{o\in O}\Lambda_o\bigl(\Ad_{\Id\otimes L_o}(X)\bigr)$ is in $\LOCCp(\alpha,\beta)$.
+\item Let $O_1$ and $O_2$ be finite sets, $M_1(o_1)\in\Mat\alpha$, $M_2(o_1,o_2)\in\Mat\beta$ and
+  $M_3(o_2)\in\Mat\alpha$ for $o_1\in O_1$ and $o_2\in O_2$, such that
+  $\sum_{o\in O_1}\ct{M_1(o)}M_1(o)=\Id$, $\sum_{o\in O_2}\ct{M_2(o_1,o)}M_2(o_1,o)=\Id$ for every
+  $o_1\in O_1$, and $\ct{M_3(o_2)}M_3(o_2)=\Id$ for every $o_2\in O_2$. Then there is
+  $\Lambda\in\LOCCp(\alpha,\beta)$ with
+  \[
+  \Lambda(X)=\sum_{(o_1,o_2)\in O_1\times O_2}\Ad_{(M_3(o_2)M_1(o_1))\otimes M_2(o_1,o_2)}(X)
+  \quad\text{for every }X\in\Mat{\alpha\times\beta}.
+  \]
+\item Let $O_1,\dots,O_5$ be finite sets and let $M_1(o_1)$, $M_3(o_2,o_3)$, $M_5(o_4,o_5)\in\Mat\alpha$
+  and $M_2(o_1,o_2)$, $M_4(o_3,o_4)$, $M_6(o_5)\in\Mat\beta$ for $o_j\in O_j$, such that
+  \begin{gather*}
+  \sum_{o\in O_1}\ct{M_1(o)}M_1(o)=\Id,\qquad
+  \sum_{o\in O_{j+1}}\ct{M_{j+1}(o_j,o)}M_{j+1}(o_j,o)=\Id\ \text{ for }j=1,2,3,4\text{ and every }o_j\in O_j,\\
+  \ct{M_6(o_5)}M_6(o_5)=\Id\ \text{ for every }o_5\in O_5.
+  \end{gather*}
+  Then there is $\Lambda\in\LOCCp(\alpha,\beta)$ with
+  \[
+  \Lambda(X)=\sum_{(o_1,\dots,o_5)\in O_1\times\dots\times O_5}
+  \Ad_{(M_5(o_4,o_5)M_3(o_2,o_3)M_1(o_1))\otimes(M_6(o_5)M_4(o_3,o_4)M_2(o_1,o_2))}(X)
+  \quad\text{for every }X\in\Mat{\alpha\times\beta}.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: IsLOCC.ad_kron, IsLOCC.alice_round, IsLOCC.bob_round, isLOCC_threeRound, isLOCC_sixRound (B0059/Basic/LOCC.lean), ad_kron_ad (B0059/Basic/Matrix.lean)
+
+\begin{proof}
+(a)--(c) are rules (i)--(iii) of \cref{def:locc-protocol} with $r=s=1$ and $r=1$; (d) and (e)
+follow by applying (a) to the last round and then (b) and (c) alternately backwards, the composed
+terms collapsing by $\Ad_{P\otimes Q}(\Ad_{P'\otimes Q'}(X))=\Ad_{PP'\otimes QQ'}(X)$.
+\end{proof}
+
+For finite sets $\iota$ and $\iota'$, a bijection $e\colon\iota\to\iota'$ and $M\in\Mat\iota$, let
+$M^e\in\Mat{\iota'}$ have the entries $(M^e)_{x'y'}=M_{e^{-1}(x'),e^{-1}(y')}$. For bijections
+$e_\alpha\colon\alpha\to\alpha'$ and $e_\beta\colon\beta\to\beta'$, $e_\alpha\times e_\beta$ is the
+bijection $(x,y)\mapsto(e_\alpha(x),e_\beta(y))$ of $\alpha\times\beta$ onto $\alpha'\times\beta'$.
+
+\begin{lemma}\label{lem:ancillas}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\alpha$, $\beta$, $\alpha'$ and $\beta'$ be finite sets, $e_\alpha\colon\alpha\to\alpha'$
+  and $e_\beta\colon\beta\to\beta'$ bijections, $e=e_\alpha\times e_\beta$, and
+  $\Lambda\in\LOCCp(\alpha,\beta)$. Then the map
+  $X\mapsto\bigl(\Lambda(X^{e^{-1}})\bigr)^{e}$ is in $\LOCCp(\alpha',\beta')$.
+\item Let $\Lambda\in\LOCCp(A\times A',B\times B')$, and let $a\in\C^{A'}$ and $b\in\C^{B'}$ with
+  $\sqn a=1$ and $\sqn b=1$. Then the map $X\mapsto\tranc\bigl(\Lambda(\emb(X,a,b))\bigr)$ is an
+  LOCC channel on $A\times B$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsLOCC.reindex, reindex_sum, reindex_ad', reindex_one', reindex_gram, finAnc, traceAnc_reindex, embedAnc_reindex, isLOCCChannel_of (B0059/Basic/LOCC.lean)
+
+\begin{proof}
+(a) follows by induction on \cref{def:locc-protocol}, since reindexing along a bijection commutes
+with finite sums, products, conjugate transposition and Kronecker products and fixes $\Id$; (b)
+follows from (a) by enumerating $A'$ and $B'$, which reindexes $\emb(X,a,b)$ and leaves $\tranc$
+unchanged.
+\end{proof}

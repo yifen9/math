@@ -13,7 +13,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0021](papers/P0021) Chain-dependent mod p ranks in Kazhdan groups
   - Preprint: [doi:10.5281/zenodo.25616210](https://doi.org/10.5281/zenodo.25616210)
   - Formalisation: [papers/P0021/lean](papers/P0021/lean), which imports batch B0080 of [clareLab/math](https://github.com/clareLab/math)
-- [P0020](papers/P0020) Classical communication in the quasiprobability simulation of bipartite operations: separations for unitaries and a bound linear in the local dimensions
+- [P0020](papers/P0020) The advantage of classical communication in quantum circuit cutting
   - Preprint: [doi:10.5281/zenodo.25616208](https://doi.org/10.5281/zenodo.25616208)
   - Formalisation: [papers/P0020/lean](papers/P0020/lean), which imports batch B0059 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0020/lean-product](papers/P0020/lean-product), which imports batch B0076
 - [P0019](papers/P0019) Average cut entropy and sparse product approximations of quantum states and unitaries

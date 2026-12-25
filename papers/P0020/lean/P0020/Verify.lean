@@ -45,3 +45,10 @@ public import P0020.Clifford
 #print axioms P0020.phase_of_val
 #print axioms P0020.phase_ne_zero
 #print axioms P0020.not_isClifford_controlledPhase
+#print axioms P0020.trace_traceAnc
+#print axioms P0020.trace_isLOCC
+#print axioms P0020.trace_mul_matrixUnit
+#print axioms P0020.trace_ad_outMat
+#print axioms P0020.resVec_sqsum
+#print axioms P0020.trace_ad_resMat
+#print axioms P0020.resource_unitary

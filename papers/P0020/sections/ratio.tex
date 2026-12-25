@@ -1,217 +1,93 @@
-This section proves \cref{thm:ratio} and states consequences of the main theorems in terms of
-costs. Part (a) of \cref{thm:ratio} combines \cref{thm:product} for $A'=A$ and $B'=B$ with two
-inclusions of classes, $\LOpm\subseteq\LOs$ (\cref{lem:signed-in-lostar}) and $\LOCC\subseteq\SEPs$
-(\cref{prop:locc-sep}); part (b) is the case $k=1$ of \cref{thm:zs-lower,thm:zs-upper}.
+This section proves \cref{thm:ratio} and bounds the costs of the zero swap per copy. Part (a) of
+\cref{thm:ratio} combines \cref{thm:product} for $A'=A$ and $B'=B$ with the inclusions
+$\LOpm\subseteq\LOs$ and $\LOCC\subseteq\SEPs$ of \cref{prop:locc-sep}; part (b) is the case $k=1$ of
+\cref{thm:zs-lower,thm:zs-upper}; part (c) follows from (a) and \cref{prop:measure-prepare}, which
+concerns the channel that measures Alice's system in the computational basis and prepares the
+outcome in Bob's system.
 
-Throughout this section $A$ and $B$ are finite sets, $a=\card A$ and $b=\card B$. For $A'=A$ and
-$B'=B$ the set $\SEPs\subseteq\Map{A\times B}{A\times B}$ is the set $\SEPs\subseteq\Op{A\times B}$
-(\cref{def:sepstar}).
+Throughout this section $A$ and $B$ are finite sets, $a=\card A$ and $b=\card B$.
 
-\subsection{Two inclusions of classes and the proof}\label{sec:ratio-proof}
-
-\begin{lemma}\label{lem:signed-in-lostar}
-Every map $G\in\Op{A\times B}$ that is in $\LOpm$ (with $A'=A$ and $B'=B$) is in $\LOs$.
-\end{lemma}
-% Lean: isLOStar_of_isSignedLO, hasSum_of_eq_zero_of_two_le, hasSum_prod_of_eq_zero_of_two_le, exists_seq_append (B0076/Ratio.lean)
-
-\begin{proof}
-Let $r_1,r_2,s_1,s_2$ and $P,Q,R,S$ be as in \cref{def:signed-lo} for $G$. Put $r=r_1+r_2$ and
-$s=s_1+s_2$, and define $K_{i,l}\in\Mat A$ for $i\in\N$, $l\in\nset r$ by $K_{0,l}=P_l$ and
-$K_{1,l}=0$ for $l<r_1$, $K_{0,l}=0$ and $K_{1,l}=Q_{l-r_1}$ for $r_1\le l<r$, and $K_{i,l}=0$ for
-$i\ge2$; define $L_{j,m}\in\Mat B$ from $R$ and $S$ in the same way. Let $a_{ij}=1$ if $i=j<2$,
-$a_{ij}=-1$ if $i\ne j$ and $i,j<2$, and $a_{ij}=0$ otherwise; then $\abs{a_{ij}}\le1$. A family
-indexed by $\N$ whose terms vanish from the index $2$ on sums to the sum of its first two terms, and a
-family indexed by $\N\times\N$ whose terms vanish when one index is at least $2$ sums to the sum of its
-four terms with both indices in $\{0,1\}$. Hence
-$\sum_{i\in\N}\sum_l\ct K_{i,l}K_{i,l}=\sum_l\ct P_lP_l+\sum_l\ct Q_lQ_l=1$, likewise for $L$, and for
-every $X$
-\[
-\sum_{(i,j)\in\N\times\N}a_{ij}\sum_{l,m}\Ad_{K_{i,l}\otimes L_{j,m}}(X)
-=\sum\Ad_{P_l\otimes R_k}(X)-\sum\Ad_{P_l\otimes S_k}(X)-\sum\Ad_{Q_l\otimes R_k}(X)+\sum\Ad_{Q_l\otimes S_k}(X),
-\]
-the four terms coming from $(i,j)=(0,0),(0,1),(1,0),(1,1)$ in this order. The right-hand side is
-$G(X)$, so $G\in\LOs$ with these data (\cref{def:lostar}).
-\end{proof}
-
-\begin{lemma}\label{lem:zs-cost-lower}
-For every $d\in\N$, $d^2\le\gam{\LOs}{\Pch d}$.
-\end{lemma}
-% Lean: sq_le_cost_swapWithBasisZeroChannel (B0076/Ratio.lean)
+\begin{proposition}\label{prop:measure-prepare}
+For $n\in\N$ let $\mathcal M_n\in\Op{\nset n\times\nset n}$ be the map
+$\mathcal M_n(X)=\sum_{j\in\nset n}\sum_{w\in\nset n}\Ad_{\munit jj\otimes\munit jw}(X)$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $n\in\N$, $\mathcal M_n$ is an LOCC channel and $\gam{\LOCC}{\mathcal M_n}\le1$.
+\item Let $n\ge1$, $m\in\N$, $c_0,\dots,c_{m-1}\in\R$ and
+$G_0,\dots,G_{m-1}\in\Op{\nset n\times\nset n}$ with $G_t\in\LOs$ for every $t$, such that
+$\mathcal M_n(X)=\sum_{t\in\nset m}c_tG_t(X)$ for every $X\in\Mat{\nset n\times\nset n}$. Then
+$n\le\sum_{t\in\nset m}\abs{c_t}$.
+\item For every $n\ge1$, $n\le\gam{\LOs}{\mathcal M_n}$.
+\end{enumerate}
+\end{proposition}
+% Lean: measurePrepare, matrixUnit_gram, sum_matrixUnit_diag, sum_matrixUnit_gram, isLOCCChannel_of_isLOCC, measurePrepare_isLOCC, measurePrepare_isLOCCChannel, cost_locc_measurePrepare_le, diagWitness, diagWitness_isSumLinear, diagWitness_measurePrepare, diagWitness_ad, sum_sq_norm_col, col_bound, diag_bound, sum_reorder, diag_majorant, diagWitness_ad_sum, norm_real_mul_le, diagWitness_loStar, measurePrepare_lower, cost_loStar_measurePrepare_ge (P0020Product/Measure.lean)
 
 \begin{proof}
-Let $(c_t,G_t)_{t\in\nset m}$ be an $\LOs$-decomposition of $\Pch d=\Uzs d1$. By \cref{thm:zs-lower}
-with $k=1$, $d^2\le\sum_t\abs{c_t}$. Hence every $\LOs$-decomposition of $\Pch d$ has weight at least
-$d^2$, and so has the infimum of these weights in $\Rext$ (\cref{def:cost}).
+(a) Since $\sum_j\ct{\munit jj}\munit jj=\Id$ and $\sum_w\ct{\munit jw}\munit jw=\Id$ for every
+$j$, rule (i) of \cref{def:locc-protocol} gives for each $j$ the protocol
+$X\mapsto\sum_w\Ad_{\Id\otimes\munit jw}(X)$, and \cref{lem:locc-build}(b) with the outcomes
+$j\in\nset n$ and $K_j=\munit jj$ gives that $\mathcal M_n$ is an LOCC protocol, by
+$\Ad_{\Id\otimes\munit jw}\circ\Ad_{\munit jj\otimes\Id}=\Ad_{\munit jj\otimes\munit jw}$.
+Carried by \cref{lem:ancillas}(a) along the bijections $x\mapsto(x,0)$ of $\nset n$ onto
+$\nset n\times\nset1$, it gives a protocol on $(\nset n\times\nset1)\times(\nset n\times\nset1)$;
+with the vector $(1)\in\C^{\nset1}$ as the ancilla of each party, $\emb(X,(1),(1))$ and $\tranc$
+only rename indices, so $\mathcal M_n$ is
+an LOCC channel (\cref{def:locc-channel}), and \cref{lem:decompositions}(b)(iv)
+and (a) give $\gam{\LOCC}{\mathcal M_n}\le1$.
+
+(b) Fix $o\in\nset n$ and let
+$\Phi(N)=\sum_{j\in\nset n}N\bigl(\munit{(j,o)}{(j,o)}\bigr)_{(j,j),(j,j)}$. As in
+\cref{prop:msg-lostar}(d), $\Phi$ is sum-linear. Since
+$\Ad_M(\munit pq)_{xy}=M_{xp}\cj{M_{yq}}$, the term of $\Phi(\mathcal M_n)$ indexed by $j$ is
+$\sum_{i,w}\ind{j=i\text{ and }o=w}=1$, so $\Phi(\mathcal M_n)=n$, and
+$\Phi(\Ad_{K\otimes L})=\sum_j\abs{K_{jj}}^2\abs{L_{jo}}^2$ for all $K,L\in\Mat{\nset n}$. Let
+$r,s$, $K_{i,l}$, $L_{j',m}$ and $a_{ij'}$ be as in \cref{def:lostar} for some $G\in\LOs$. As in the
+proof of \cref{prop:msg-lostar}(i), $\Phi(G)=\sum_{(i,j')}a_{ij'}g_{ij'}$ with
+$g_{ij'}=\sum_l\sum_m\sum_j\abs{(K_{i,l})_{jj}}^2\abs{(L_{j',m})_{jo}}^2\ge0$, and
+$\abs{a_{ij'}g_{ij'}}\le g_{ij'}$. Let $F\subseteq\N\times\N$ be finite with projections $F_1$
+and $F_2$. Since $\abs{(K_{i,l})_{jj}}^2\le\sqn{K_{i,l}e_j}$, \cref{lem:instruments}(b) applied to
+$e_j$ gives $\sum_{i\in F_1}\sum_l\abs{(K_{i,l})_{jj}}^2\le1$ for every $j$, and applied to $e_o$
+it gives $\sum_{j'\in F_2}\sum_m\sum_j\abs{(L_{j',m})_{jo}}^2\le1$; hence
+$\sum_{(i,j')\in F}g_{ij'}\le\sum_{(i,j')\in F_1\times F_2}g_{ij'}\le1$, and
+\cref{lem:instruments}(d) gives $\abs{\Phi(G)}\le1$. Weak duality (\cref{lem:decompositions}(f)) gives
+$\sum_t\abs{c_t}\ge n$.
+
+(c) follows from (b) as \cref{cor:zs-range}(b) follows from \cref{cor:zs-range}(a).
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:ratio}]
-(a) Let $A$ and $B$ be nonempty and $\mathcal N\in\Op{A\times B}$. If a class $S$ is contained in a
-class $T$, every $S$-decomposition is a $T$-decomposition, so
-$\gam T{\mathcal N}\le\gam S{\mathcal N}$ (\cref{lem:decompositions}(c)). By \cref{lem:signed-in-lostar}
-this gives $\gam{\LOs}{\mathcal N}\le\gam{\LOpm}{\mathcal N}$. By \cref{thm:product} with $A'=A$
-and $B'=B$,
-$\gam{\LOpm}{\mathcal N}\le16(a+b)\,\gam{\SEPs}{\mathcal N}$. By \cref{prop:locc-sep}(b) every
-LOCC channel is in $\SEPs$, so $\gam{\SEPs}{\mathcal N}\le\gam{\LOCC}{\mathcal N}$, and
-multiplication by $16(a+b)$ is monotone on $\Rext$. Hence
-$\gam{\LOs}{\mathcal N}\le16(a+b)\,\gam{\LOCC}{\mathcal N}$. In the Lean development this chain is
-\texttt{local\_cost\_le} (\texttt{B0076/Ratio.lean}).
-
-(b) Let $d\ge1$. By \cref{thm:zs-upper} with $k=1$, the map $\Uzs d1=\Pch d$ has an
-$\LOCC$-decomposition of weight $2(4d)^1-1=8d-1$, so $\gam{\LOCC}{\Pch d}\le8d-1$ by
-\cref{lem:decompositions}(a); in the Lean development this step is
-\texttt{cost\_swapWithBasisZeroChannel\_le} (\texttt{B0076/Ratio.lean}). The second inequality is
-\cref{lem:zs-cost-lower}.
-\end{proof}
-
-\subsection{Consequences in terms of costs}\label{sec:ratio-costs}
-
-The following statements restate the main theorems as inequalities between costs and combine them.
-The maps $\Uzs dk$ and $\Pch d$ are those of \cref{def:zero-swap}.
-
-\begin{corollary}\label{cor:sep-le-locc}
-For every $\mathcal N\in\Op{A\times B}$,
-$\gam{\LOs}{\mathcal N}\le\gam{\LOpm}{\mathcal N}$ and
-$\gam{\SEPs}{\mathcal N}\le\gam{\LOCC}{\mathcal N}$.
-\end{corollary}
-% Lean: cor_cost_order (P0020Product/Costs.lean), cor_sepStar_cost_le_locc (P0020/ControlledPhase.lean)
-
-\begin{proof}
-Both inequalities are the monotonicity of costs under inclusion of classes used in the proof of
-\cref{thm:ratio}(a), with \cref{lem:signed-in-lostar} and \cref{prop:locc-sep}(b); neither uses
-that $A$ or $B$ is nonempty.
-\end{proof}
-
-\begin{corollary}\label{cor:combined}
-\begin{enumerate}[label=(\alph*)]
-\item Let $A$ and $B$ be nonempty, $A'$ and $B'$ finite and
-$\mathcal N\in\Map{A\times B}{A'\times B'}$. Then
-$\gam{\LOpm}{\mathcal N}\le\min\bigl(ab,16(a+b)\bigr)\,\gam{\SEPs}{\mathcal N}$.
-\item Let $A$ and $B$ be nonempty and $\mathcal N\in\Op{A\times B}$. Then
-$\gam{\LOs}{\mathcal N}\le\min\bigl(ab,16(a+b)\bigr)\,\gam{\LOCC}{\mathcal N}$.
-\item Let $A$ and $B$ be nonempty with $a=b=n$, let $A'$ and $B'$ be finite and
-$\mathcal N\in\Map{A\times B}{A'\times B'}$. Then
-$\gam{\LOpm}{\mathcal N}\le\min(n^2,32n)\,\gam{\SEPs}{\mathcal N}$.
-\item For all $a,b\in\N$: if $16(a+b)<ab$ then $a\ge17$ and $b\ge17$; and $32a<a^2$ if and only if
-$a\ge33$.
-\end{enumerate}
-\end{corollary}
-% Lean: cor_min_bound, cor_min_bound_locc, cor_equal_dim, cor_bound_comparison (P0020Product/Costs.lean)
-
-\begin{proof}
-(a) If $ab\le16(a+b)$, the minimum is $ab$ and the claim is \cref{thm:elementary}; otherwise it is
-$16(a+b)$ and the claim is \cref{thm:product}. (b) By \cref{cor:sep-le-locc} and (a) with $A'=A$ and
-$B'=B$,
-$\gam{\LOs}{\mathcal N}\le\gam{\LOpm}{\mathcal N}\le\min(ab,16(a+b))\gam{\SEPs}{\mathcal N}
-\le\min(ab,16(a+b))\gam{\LOCC}{\mathcal N}$, the last step by monotonicity of multiplication on
-$\Rext$. (c) Substitute $a=b=n$ in (a): $n\cdot n=n^2$ and $16(n+n)=32n$. (d) If $a\le16$ then
-$ab\le16b\le16(a+b)$, and symmetrically if $b\le16$; so $16(a+b)<ab$ forces $a,b\ge17$. If $a\le32$
-then $a^2\le32a$; if $a\ge33$ then $a^2\ge33a>32a$.
-\end{proof}
-
-\begin{corollary}\label{cor:ratio-range}
-For finite sets $A$ and $B$ let
+(a) Let $A$ and $B$ be nonempty, $\mathcal N\in\Op{A\times B}$ and $c=\min\{ab,16(a+b)\}$. By
+\cref{prop:locc-sep}(f), $\gam{\LOs}{\mathcal N}\le\gam{\LOpm}{\mathcal N}$ and
+$\gam{\SEPs}{\mathcal N}\le\gam{\LOCC}{\mathcal N}$. By \cref{thm:product} with $A'=A$ and $B'=B$,
+$\gam{\LOpm}{\mathcal N}\le c\,\gam{\SEPs}{\mathcal N}$. Since multiplication by $c$ is monotone on
+$\Rext$,
 \[
-\rho(A,B)=\sup\Bigl\{\frac{\gam{\LOs}{\mathcal N}}{\gam{\LOCC}{\mathcal N}} :
-\mathcal N\in\Op{A\times B},\ 0<\gam{\LOCC}{\mathcal N}<\infty\Bigr\}\in\Rext,
+\gam{\LOs}{\mathcal N}\le\gam{\LOpm}{\mathcal N}\le c\,\gam{\SEPs}{\mathcal N}
+\le c\,\gam{\LOCC}{\mathcal N}.
 \]
-with $x/y=x\cdot y^{-1}$ in $\Rext$ and $\sup\emptyset=0$.
-\begin{enumerate}[label=(\alph*)]
-\item If $A$ and $B$ are nonempty, then $\rho(A,B)\le16(a+b)$.
-\item For every integer $d\ge1$,
-$\frac{d^2}{8d-1}\le\rho\bigl(\nset{d+1}^{\nset1},\nset{d+1}^{\nset1}\bigr)\le32(d+1)$.
-\end{enumerate}
-\end{corollary}
-% Lean: maxCostRatio, maxCostRatio_le (P0020Product/Costs.lean), cor_max_ratio (P0020Product/ZeroSwap.lean)
 
-The index set $\nset{d+1}^{\nset1}\times\nset{d+1}^{\nset1}$ in (b) is that of $\Pch d$, the index
-set of $\C^{d+1}\otimes\C^{d+1}$.
+(b) Let $d\ge1$. By \cref{thm:zs-upper} with $k=1$, the map $\Pch d=\Uzs d1$ has an
+$\LOCC$-decomposition of weight $2\cdot4d-1=8d-1$, so $\gam{\LOCC}{\Pch d}\le8d-1$ by
+\cref{lem:decompositions}(a). By \cref{thm:zs-lower} with $k=1$, every $\LOs$-decomposition of
+$\Pch d$ has weight at least $d^2$; hence so has the infimum of these weights in $\Rext$, which is
+$\gam{\LOs}{\Pch d}$ (\cref{def:cost}).
 
-\begin{proof}
-(a) Let $\mathcal N$ be a map with $0<\gam{\LOCC}{\mathcal N}<\infty$. By \cref{thm:ratio}(a),
-$\gam{\LOs}{\mathcal N}\le16(a+b)\gam{\LOCC}{\mathcal N}$, and dividing by the finite nonzero element
+(c) Let $A$ and $B$ be nonempty and $\mathcal N\in\Op{A\times B}$ with
+$0<\gam{\LOCC}{\mathcal N}<\infty$. By (a), and since $\min\{ab,16(a+b)\}\le16(a+b)$,
+$\gam{\LOs}{\mathcal N}\le16(a+b)\,\gam{\LOCC}{\mathcal N}$; dividing by the finite nonzero element
 $\gam{\LOCC}{\mathcal N}$ of $\Rext$ gives
-$\gam{\LOs}{\mathcal N}/\gam{\LOCC}{\mathcal N}\le16(a+b)$.
+$\gam{\LOs}{\mathcal N}/\gam{\LOCC}{\mathcal N}\le16(a+b)$. Hence $\rho(A,B)\le16(a+b)$.
 
-(b) By \cref{thm:ratio}(b), $\gam{\LOCC}{\Pch d}\le8d-1<\infty$ and $d^2\le\gam{\LOs}{\Pch d}$. If
-$\gam{\LOCC}{\Pch d}=0$, then \cref{thm:ratio}(a) would give $\gam{\LOs}{\Pch d}=0<d^2$; hence
-$0<\gam{\LOCC}{\Pch d}<\infty$, and $\Pch d$ is one of the maps in the supremum. Its quotient is at
-least $d^2/(8d-1)$, since its numerator is at least $d^2$ and its denominator at most $8d-1>0$; this
-is the lower bound. The upper bound is (a), since
-$\card{\nset{d+1}^{\nset1}}=d+1$ and $16\bigl((d+1)+(d+1)\bigr)=32(d+1)$.
+Now let $n\ge1$ and $A=B=\nset n$, so that $a=b=n$ and $16(a+b)=32n$; this is the upper bound.
+By \cref{prop:measure-prepare}, $\gam{\LOCC}{\mathcal M_n}\le1<\infty$ and
+$n\le\gam{\LOs}{\mathcal M_n}$. If $\gam{\LOCC}{\mathcal M_n}$ were $0$, then (a) would give
+$\gam{\LOs}{\mathcal M_n}=0<n$. Hence $0<\gam{\LOCC}{\mathcal M_n}<\infty$, and $\mathcal M_n$ is
+one of the maps in the supremum defining $\rho(A,B)$. Its quotient is at least $n/1=n$; this is the
+lower bound.
 \end{proof}
 
-\begin{corollary}\label{cor:zs-costs}
-\begin{enumerate}[label=(\alph*)]
-\item For all $d,k\in\N$, $d^{2k}\le\gam{\LOs}{\Uzs dk}$. For every $d\ge1$ and every $k\in\N$,
-$\gam{\LOCC}{\Uzs dk}\le2(4d)^k-1$.
-\item Let $d,k\ge1$ with $d\ge8$, or $d\ge6$ and $k\ge2$, or $d=5$ and $k\ge4$. Then
-$\gam{\LOCC}{\Uzs dk}<\gam{\LOs}{\Uzs dk}$.
-\item For every $k\ge1$ and every $M\in\R$ there is $d_0\in\N$ such that
-$\max(M,0)\,\gam{\LOCC}{\Uzs dk}\le\gam{\LOs}{\Uzs dk}$ for every $d\ge d_0$. For every $d\ge5$ and
-every $M\in\R$ there is $k_0\in\N$ such that
-$\max(M,0)\,\gam{\LOCC}{\Uzs dk}\le\gam{\LOs}{\Uzs dk}$ for every $k\ge k_0$.
-\end{enumerate}
-\end{corollary}
-% Lean: zeroSwapChannel, cost_loStar_zeroSwapChannel_ge, cost_locc_zeroSwapChannel_le, cor_zeroSwap_costs, cor_zeroSwap_cost_separation, ratio_large_d, ratio_large_k, scaled_cost_le, cor_zeroSwap_ratio_unbounded (P0020Product/ZeroSwap.lean), cor_zero_swap_cost, ratio_of_bound, cor_ratio_unbounded_dim, cor_ratio_unbounded_copies (P0020/ZeroSwap.lean)
-
-By \cref{cor:zs-range}, the cases of (b) are exactly
-those with $d,k\ge1$ in which the two bounds of \cref{thm:zeroswap} separate. Part (c) states,
-without dividing, that $\gam{\LOs}{\Uzs dk}$ is at least every fixed nonnegative multiple of
-$\gam{\LOCC}{\Uzs dk}$ for all large $d$ when $k\ge1$ is fixed, and for all large $k$ when $d\ge5$ is
-fixed.
-
-\begin{proof}
-(a) The first inequality follows from \cref{thm:zs-lower} as in the proof of
-\cref{lem:zs-cost-lower}, with $k$ in place of $1$. For $d\ge1$, \cref{thm:zs-upper} gives an
-$\LOCC$-decomposition of $\Uzs dk$ of weight $2(4d)^k-1$, and \cref{lem:decompositions}(a) gives the
-second inequality.
-
-(b) In each of these cases $2(4d)^k-1<d^{2k}$ by \cref{cor:zs-range}, and by (a)
-\[
-\gam{\LOCC}{\Uzs dk}\le2(4d)^k-1<d^{2k}\le\gam{\LOs}{\Uzs dk},
-\]
-where the middle inequality holds in $\Rext$ because $d^{2k}>0$.
-
-(c) First, if $d\ge1$ and $M(2(4d)^k-1)\le d^{2k}$, then
-$\max(M,0)\gam{\LOCC}{\Uzs dk}\le\gam{\LOs}{\Uzs dk}$: for $M\le0$ the left-hand side is $0$, and for
-$M>0$, by (a),
-$M\gam{\LOCC}{\Uzs dk}\le M(2(4d)^k-1)\le d^{2k}\le\gam{\LOs}{\Uzs dk}$.
-
-Let $k\ge1$ and $M\in\R$, and let $d_0=\lceil2\cdot4^kM\rceil+2$ (with $\lceil x\rceil=0$ for
-$x\le0$). Let $d\ge d_0$; then $d\ge1$ and $2\cdot4^kM\le d$. If $M\le0$, then
-$M(2(4d)^k-1)\le0\le d^{2k}$, because $(4d)^k\ge1$. If $M>0$, then, since $d\le d^k$,
-\[
-M\bigl(2(4d)^k-1\bigr)\le2M(4d)^k=(2\cdot4^kM)\,d^k\le d\cdot d^k\le d^k\cdot d^k=d^{2k}.
-\]
-In both cases the first paragraph gives the inequality.
-
-Let $d\ge5$ and $M\in\R$. Since $d/4>1$, the powers $(d/4)^k$ tend to infinity, so there is $k_0$ with
-$(d/4)^k\ge2M$ for every $k\ge k_0$. For such $k$, $d^{2k}=(d/4)^k(4d)^k$. If $M\le0$, then
-$M(2(4d)^k-1)\le0\le d^{2k}$. If $M>0$, then
-$M(2(4d)^k-1)\le2M(4d)^k\le(d/4)^k(4d)^k=d^{2k}$. The first paragraph gives the inequality.
-\end{proof}
-
-\begin{corollary}\label{cor:zs-locc-lower}
-For all $d,k\in\N$,
-\[
-d^{2k}\le32(d+1)^k\,\gam{\SEPs}{\Uzs dk}\qquad\text{and}\qquad
-\gam{\SEPs}{\Uzs dk}\le\gam{\LOCC}{\Uzs dk}.
-\]
-\end{corollary}
-% Lean: cor_zeroSwap_sepStar (P0020Product/ZeroSwap.lean)
-
-\begin{proof}
-The index set of each party is $\nset{d+1}^{\nset k}$, which has $(d+1)^k$ elements. By
-\cref{cor:zs-costs}(a), \cref{cor:sep-le-locc} and \cref{thm:product},
-\[
-d^{2k}\le\gam{\LOs}{\Uzs dk}\le\gam{\LOpm}{\Uzs dk}\le16\bigl((d+1)^k+(d+1)^k\bigr)\gam{\SEPs}{\Uzs dk}
-=32(d+1)^k\gam{\SEPs}{\Uzs dk}.
-\]
-The second inequality is \cref{cor:sep-le-locc}.
-\end{proof}
-
-The separation persists for the costs per copy; here $x^{1/k}$ for $x\in\Rext$ is the real power
-with $\infty^{1/k}=\infty$.
+The separation of \cref{thm:zeroswap} persists for the costs per copy; here $x^{1/k}$ for
+$x\in\Rext$ is the real power with $\infty^{1/k}=\infty$, and $\Uzs dk$ is the map of
+\cref{def:zero-swap}.
 
 \begin{corollary}\label{cor:zs-regularised}
 \begin{enumerate}[label=(\alph*)]
@@ -225,43 +101,10 @@ $\limsup_{k\to\infty}\gam{\LOCC}{\Uzs dk}^{1/k}\le4d$ and $4d<d^2$.
 % Lean: loStar_zeroSwap_root_ge, locc_zeroSwap_root_le, tendsto_two_rpow_inv, cor_zeroSwap_regularised (P0020Product/Corollaries.lean)
 
 \begin{proof}
-(a) By \cref{cor:zs-costs}(a), $d^{2k}\le\gam{\LOs}{\Uzs dk}$; the map $x\mapsto x^{1/k}$ is monotone
-on $\Rext$ and $(d^{2k})^{1/k}=d^2$. (b) By \cref{cor:zs-costs}(a),
+(a) By \cref{thm:zs-lower}, every $\LOs$-decomposition of $\Uzs dk$ has weight at least $d^{2k}$, so
+$d^{2k}\le\gam{\LOs}{\Uzs dk}$ (\cref{def:cost}); the map $x\mapsto x^{1/k}$ is monotone on $\Rext$
+and $(d^{2k})^{1/k}=d^2$. (b) By \cref{thm:zs-upper} and \cref{lem:decompositions}(a),
 $\gam{\LOCC}{\Uzs dk}\le2(4d)^k-1\le2(4d)^k$, and $(2(4d)^k)^{1/k}=2^{1/k}\cdot4d$. (c) The first
 inequality follows from (a), which holds for every $k\ge1$; the second from (b), since
 $2^{1/k}\cdot4d\to4d$ as $k\to\infty$; and $4d<d\cdot d$ as $d\ge5$.
-\end{proof}
-
-The next corollary states \cref{thm:cphase} in terms of costs; the maps $\Uph$ and $\cUph$ are those
-of \cref{def:controlled-phase}.
-
-\begin{corollary}\label{cor:cp-costs}
-$\gam{\SEPs}{\cUph}=7$, $\gam{\LOCC}{\cUph}=7$, $7+2^{-16}\le\gam{\LOs}{\cUph}$ and
-$\gam{\LOCC}{\cUph}<\gam{\LOs}{\cUph}$.
-\end{corollary}
-% Lean: cor_controlled_phase_cost (P0020/ControlledPhase.lean), cost, controlledPhaseChannel, cost_le, le_cost, cost_mono (P0020/Costs.lean)
-
-\begin{proof}
-By \cref{thm:cphase}(b), $\cUph$ has an $\LOCC$-decomposition of weight $7$, so
-$\gam{\LOCC}{\cUph}\le7$ by \cref{lem:decompositions}(a). By \cref{prop:locc-sep}(b) every LOCC
-channel on $\nset4\times\Tgt$ is in $\SEPs$, so $\gam{\SEPs}{\cUph}\le\gam{\LOCC}{\cUph}$ by
-\cref{lem:decompositions}(c). By \cref{thm:cphase}(c) every $\SEPs$-decomposition of $\cUph$ has
-weight at least $7$, so $7\le\gam{\SEPs}{\cUph}$ as in the proof of \cref{lem:zs-cost-lower}. Hence
-$7\le\gam{\SEPs}{\cUph}\le\gam{\LOCC}{\cUph}\le7$, which gives the two equalities. In the same way
-\cref{thm:cphase}(d) gives $7+2^{-16}\le\gam{\LOs}{\cUph}$, and then
-$\gam{\LOCC}{\cUph}=7<7+2^{-16}\le\gam{\LOs}{\cUph}$.
-\end{proof}
-
-The last corollary states \cref{thm:resource} in terms of costs.
-
-\begin{corollary}\label{cor:resource-cost}
-Let $A$, $B$, $A'$, $B'$, $R$, $\iota$, $D=\card\iota$, $\Lambda$, $K^A_\rho$, $K^B_\rho$, $i_A$, $i_B$,
-$o_A$, $o_B$, $U\in\Mat{A\times B}$ and $c_\rho$ satisfy the hypotheses of \cref{thm:resource}.
-Then $\gam{\LOCC}{\Ad_U}\le2D-1$.
-\end{corollary}
-% Lean: cor_resource_cost (P0020/ControlledPhase.lean), cost, cost_le (P0020/Costs.lean)
-
-\begin{proof}
-\Cref{thm:resource} gives an $\LOCC$-decomposition $(c'_t,\Lambda'_t)_{t\in\nset m}$ of
-$\Ad_U\colon X\mapsto UX\ct U$ of weight $2D-1$, and \cref{lem:decompositions}(a) gives the bound.
 \end{proof}

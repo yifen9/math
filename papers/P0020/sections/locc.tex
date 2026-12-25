@@ -1,258 +1,87 @@
-This section relates the LOCC protocols and LOCC channels of
-\cref{def:locc-protocol,def:locc-channel} to product Kraus families and provides the means of
-constructing LOCC channels. \Cref{prop:locc-kraus} shows by induction over the rounds that every
-LOCC protocol is a finite sum $X\mapsto\sum_\rho\Ad_{P_\rho\otimes Q_\rho}(X)$ with
-$\sum_\rho(\ct P_\rho P_\rho)\otimes(\ct Q_\rho Q_\rho)=1$, and \cref{prop:locc-sep} deduces that
-every LOCC channel is in $\SEPs$, and with it every lower
-bound for $\SEPs$-decompositions applies to LOCC decompositions. \Cref{lem:locc-build} constructs
-LOCC protocols round by round; the protocols of \cref{sec:zs-protocol,sec:cp} are obtained from its
-parts (d) and (e). \Cref{lem:ancillas} allows ancillas indexed by arbitrary finite sets in place of
-the sets $\nset p$ and $\nset q$ of \cref{def:locc-channel}; it is used in \cref{thm:resource}.
-
-Throughout the section $\alpha$, $\beta$, $A$ and $B$ are finite sets.
-
-\subsection{Product Kraus forms}\label{sec:locc-kraus}
-
-\begin{proposition}\label{prop:locc-kraus}
-Let $\Lambda\in\LOCCp(\alpha,\beta)$. Then $\Lambda$ has a \emph{finite product Kraus form}: there
-are $n\in\N$ and matrices $P_\rho\in\Mat\alpha$ and $Q_\rho\in\Mat\beta$ for $\rho\in\nset n$ such
-that
-\[
-\Lambda(X)=\sum_{\rho\in\nset n}\Ad_{P_\rho\otimes Q_\rho}(X)\quad\text{for every }
-X\in\Mat{\alpha\times\beta},\qquad
-\sum_{\rho\in\nset n}\bigl(\ct P_\rho P_\rho\bigr)\otimes\bigl(\ct Q_\rho Q_\rho\bigr)=1.
-\]
-\end{proposition}
-% Lean: HasKraus, hasKraus_of, IsLOCC.hasKraus (B0059/Basic/LOCC.lean), ad_ad, ad_sum, ad_kron_ad, sum_kronecker, kronecker_sum (B0059/Basic/Matrix.lean)
-
-\begin{proof}
-If the two identities hold for a family $(P_\rho,Q_\rho)_{\rho\in R}$ indexed by a finite set $R$,
-then they hold for the family indexed by $\nset{\card R}$ obtained through a bijection
-$\nset{\card R}\to R$, since finite sums are invariant under reindexing. It therefore suffices to
-produce families indexed by finite sets. We use the identities
-\begin{equation}
-\Ad_M(\Ad_NX)=\Ad_{MN}(X),\qquad
-\Ad_{P\otimes Q}\bigl(\Ad_{P'\otimes Q'}(X)\bigr)=\Ad_{PP'\otimes QQ'}(X),\qquad
-\Ad_M\Bigl(\sum_qX_q\Bigr)=\sum_q\Ad_M(X_q),\tag{$\ast$}
-\end{equation}
-of which the second follows from the first and the mixed-product rule
-$(P\otimes Q)(P'\otimes Q')=PP'\otimes QQ'$; we also use the bilinearity of the Kronecker product,
-$(\sum_qA_q)\otimes B=\sum_qA_q\otimes B$ and $A\otimes\sum_qB_q=\sum_qA\otimes B_q$. The proof is
-by induction on the construction of $\Lambda$ (\cref{def:locc-protocol}).
-
-If $\Lambda$ is given by (i) from $K_0,\dots,K_{r-1}$ and $L_0,\dots,L_{s-1}$, take the index set
-$\nset r\times\nset s$ and the pairs $(K_l,L_m)$. The first identity is the definition, and
-$\sum_{l,m}(\ct K_lK_l)\otimes(\ct L_mL_m)=(\sum_l\ct K_lK_l)\otimes(\sum_m\ct L_mL_m)=1\otimes1=1$.
-
-If $\Lambda$ is given by (ii) from $K_{i,l}$ ($i\in\nset n$, $l\in\nset r$) and
-$\Lambda_0,\dots,\Lambda_{n-1}$, the induction hypothesis gives for each $i$ a family
-$(P_{i,\rho},Q_{i,\rho})_{\rho\in\nset{N_i}}$ for $\Lambda_i$. Take the index set of the triples
-$(i,\rho,l)$ with $i\in\nset n$, $\rho\in\nset{N_i}$ and $l\in\nset r$, and the pairs
-$(P_{i,\rho}K_{i,l},Q_{i,\rho})$. By the induction hypothesis and ($\ast$),
-\[
-\Lambda(X)=\sum_i\sum_\rho\Ad_{P_{i,\rho}\otimes Q_{i,\rho}}\Bigl(\sum_l\Ad_{K_{i,l}\otimes1}(X)\Bigr)
-=\sum_i\sum_\rho\sum_l\Ad_{P_{i,\rho}K_{i,l}\otimes Q_{i,\rho}}(X).
-\]
-For the completeness identity, the mixed-product rule gives
-\[
-\bigl(\ct{(P_{i,\rho}K_{i,l})}P_{i,\rho}K_{i,l}\bigr)\otimes\bigl(\ct Q_{i,\rho}Q_{i,\rho}\bigr)
-=(\ct K_{i,l}\otimes1)\bigl((\ct P_{i,\rho}P_{i,\rho})\otimes(\ct Q_{i,\rho}Q_{i,\rho})\bigr)
-(K_{i,l}\otimes1),
-\]
-and summing over $\rho$ with the induction hypothesis gives
-$(\ct K_{i,l}\otimes1)(K_{i,l}\otimes1)=(\ct K_{i,l}K_{i,l})\otimes1$; summing over $i$ and $l$ gives
-$(\sum_{i,l}\ct K_{i,l}K_{i,l})\otimes1=1$.
-
-If $\Lambda$ is given by (iii), the same argument with the pairs $(P_{i,\rho},Q_{i,\rho}L_{i,l})$
-and $1\otimes L_{i,l}$ in place of $K_{i,l}\otimes1$ applies.
-\end{proof}
+This section shows that every LOCC channel is in $\SEPs$ and collects the inclusions between the
+classes of \cref{sec:defs} that the comparisons of costs use.
 
 \begin{proposition}\label{prop:locc-sep}
+Let $A$ and $B$ be finite sets.
 \begin{enumerate}[label=(\alph*)]
 \item Let $T$ be a finite set, $P_t\in\Mat A$ and $Q_t\in\Mat B$ for $t\in T$, and
   $G\in\Op{A\times B}$ such that $G(X)=\sum_{t\in T}\Ad_{P_t\otimes Q_t}(X)$ for every
-  $X\in\Mat{A\times B}$ and $\sum_{t\in T}(\ct P_tP_t)\otimes(\ct Q_tQ_t)=1$. Then $G\in\SEPs$.
+  $X\in\Mat{A\times B}$ and $\sum_{t\in T}(\ct P_tP_t)\otimes(\ct Q_tQ_t)=\Id$. Then $G\in\SEPs$.
 \item Every LOCC channel $G\in\Op{A\times B}$ is in $\SEPs$.
+\item Let $\alpha$ and $\beta$ be finite sets and $\Lambda\in\LOCCp(\alpha,\beta)$. Then $\Lambda$
+  has a \emph{finite product Kraus form}: there are $n\in\N$ and matrices $P_\rho\in\Mat\alpha$
+  and $Q_\rho\in\Mat\beta$ for $\rho\in\nset n$ such that
+  $\Lambda(X)=\sum_{\rho\in\nset n}\Ad_{P_\rho\otimes Q_\rho}(X)$ for every
+  $X\in\Mat{\alpha\times\beta}$ and
+  $\sum_{\rho\in\nset n}(\ct P_\rho P_\rho)\otimes(\ct Q_\rho Q_\rho)=\Id$.
+\item Every LOCC channel $G\in\Op{A\times B}$ has a finite product Kraus form: there are
+  $n\in\N$ and matrices $P_\rho\in\Mat A$ and $Q_\rho\in\Mat B$ for $\rho\in\nset n$ with
+  $G(X)=\sum_{\rho\in\nset n}\Ad_{P_\rho\otimes Q_\rho}(X)$ for every $X\in\Mat{A\times B}$ and
+  $\sum_{\rho\in\nset n}(\ct P_\rho P_\rho)\otimes(\ct Q_\rho Q_\rho)=\Id$.
+\item Every map $G\in\Op{A\times B}$ that is in $\LOpm$ (with $A'=A$ and $B'=B$) is in $\LOs$.
+\item For every $\mathcal N\in\Op{A\times B}$,
+  $\gam{\LOs}{\mathcal N}\le\gam{\LOpm}{\mathcal N}$ and
+  $\gam{\SEPs}{\mathcal N}\le\gam{\LOCC}{\mathcal N}$.
 \end{enumerate}
 \end{proposition}
-% Lean: isSEPStar_of_kraus, IsLOCCChannel.isSEPStar, embedVec, rowSel, embedVec_kron_mul, mul_embedVec_kron_conj, embedAnc_eq_ad, traceAnc_ad_kron, traceAnc_sum, sum_rowSel_gram, embedVec_gram (B0059/Basic/LOCC.lean)
-
-Here $\SEPs$ is the class of \cref{def:sepstar} for maps in $\Op{A\times B}$.
+% Lean: isSEPStar_of_kraus, IsLOCCChannel.isSEPStar, embedVec, rowSel, embedVec_kron_mul, mul_embedVec_kron_conj, embedAnc_eq_ad, traceAnc_ad_kron, traceAnc_sum, sum_rowSel_gram, embedVec_gram, HasKraus, hasKraus_of, IsLOCC.hasKraus (B0059/Basic/LOCC.lean), ad_ad, ad_sum, ad_kron_ad, sum_kronecker, kronecker_sum (B0059/Basic/Matrix.lean), cor_locc_separable, separable_of_kraus, cor_sepStar_cost_le_locc (P0020/ControlledPhase.lean), isLOStar_of_isSignedLO, hasSum_of_eq_zero_of_two_le, hasSum_prod_of_eq_zero_of_two_le, exists_seq_append (B0076/Ratio.lean), cor_cost_order (P0020Product/Costs.lean)
 
 \begin{proof}
-(a) Let $r=\card T$ and fix a bijection $\tau\colon\nset r\to T$. Put $P_{0,l}=P_{\tau(l)}$,
-$Q_{0,l}=Q_{\tau(l)}$, $P_{i,l}=0$ and $Q_{i,l}=0$ for $i\ge1$, and $s_i=1$ for every $i\in\N$. Then
-$\abs{s_i}\le1$, and in both series of \cref{def:sepstar} every term with $i\ge1$ vanishes, so they
-sum to their terms with $i=0$, which are
-$\sum_t(\ct P_tP_t)\otimes(\ct Q_tQ_t)=1$ and $\sum_t\Ad_{P_t\otimes Q_t}(X)=G(X)$.
+In (c) and (d) a family indexed by a finite set $R$ that satisfies the two identities gives one
+indexed by $\nset{\card R}$ through a bijection $\nset{\card R}\to R$, so it suffices to produce
+families indexed by finite sets. We use $\ct{(MN)}=\ct N\ct M$, hence
+$\Ad_M(\Ad_N(X))=\Ad_{MN}(X)$, and, with $(P\otimes Q)(P'\otimes Q')=PP'\otimes QQ'$, the rule
+$\Ad_{P\otimes Q}(\Ad_{P'\otimes Q'}(X))=\Ad_{PP'\otimes QQ'}(X)$, together with the additivity
+of $\Ad_M$ and the bilinearity of the Kronecker product.
 
-(b) Let $p,q$, $\Lambda\in\LOCCp(A\times\nset p,B\times\nset q)$, $a\in\C^{\nset p}$ and
-$b\in\C^{\nset q}$ be as in \cref{def:locc-channel}, and let $(P_\rho,Q_\rho)_{\rho\in\nset n}$ be a
-finite product Kraus form of $\Lambda$ (\cref{prop:locc-kraus}). For a finite set $A'$ and
-$a\in\C^{A'}$ let $V_a\in\Matr{(A\times A')}A$ be the matrix with the entries
-$(V_a)_{(x,i),x'}=\ind{x=x'}a_i$, and for a finite set $\kappa$, $i\in A'$ and
-$M\in\Matr{(A\times A')}\kappa$ let $\operatorname{row}_i(M)\in\Matr A\kappa$ be the matrix with the entries
-$\operatorname{row}_i(M)_{x,y}=M_{(x,i),y}$; the same notation is used for $B$. We use four
-identities, each checked entrywise from the definitions.
-\begin{enumerate}[label=(\roman*)]
-\item $\emb(X,a,b)=\Ad_{V_a\otimes V_b}(X)$: the entry of $(V_a\otimes V_b)X$ at
-  $(((x,i),(y,j)),w)$ is $a_ib_jX_{(x,y),w}$, and the entry of $Z\ct{(V_a\otimes V_b)}$ at
-  $(w,((u,i'),(v,j')))$ is $\cj{a_{i'}b_{j'}}Z_{w,(u,v)}$.
-\item For $M_1\in\Matr{(A\times A')}A$ and $M_2\in\Matr{(B\times B')}B$,
-  $\tranc\bigl(\Ad_{M_1\otimes M_2}(X)\bigr)=\sum_{i\in A'}\sum_{j\in B'}
-  \Ad_{\operatorname{row}_i(M_1)\otimes\operatorname{row}_j(M_2)}(X)$, since the entry of
-  $\Ad_{M_1\otimes M_2}(X)$ at $(((x,i),(y,j)),((u,i),(v,j)))$ is the entry of
-  $\Ad_{\operatorname{row}_i(M_1)\otimes\operatorname{row}_j(M_2)}(X)$ at $((x,y),(u,v))$;
-  moreover $\tranc$ commutes with finite sums.
-\item $\sum_{i\in A'}\ct{\operatorname{row}_i(M)}\operatorname{row}_i(M)=\ct MM$, which is the
-  splitting of the sum over $A\times A'$ in the entries of $\ct MM$.
-\item $\ct V_aV_a=\sqn a\,1$.
-\end{enumerate}
-By (i), ($\ast$) in the proof of \cref{prop:locc-kraus} and the mixed-product rule,
-$\Lambda(\emb(X,a,b))=\sum_\rho\Ad_{(P_\rho V_a)\otimes(Q_\rho V_b)}(X)$, and by (ii)
+(c) By induction on the construction of $\Lambda$ (\cref{def:locc-protocol}). For rule (i) take the
+pairs $(K_l,L_m)$ indexed by $\nset r\times\nset s$; the completeness identity is
+$(\sum_l\ct K_lK_l)\otimes(\sum_m\ct L_mL_m)=\Id\otimes\Id=\Id$. For rule (ii), let
+$(P_{i,\rho},Q_{i,\rho})_{\rho\in\nset{N_i}}$ be a finite product Kraus form of $\Lambda_i$ and take
+the pairs $(P_{i,\rho}K_{i,l},Q_{i,\rho})$ indexed by the triples $(i,\rho,l)$. The rule above gives
+$\Lambda(X)=\sum_{i,\rho,l}\Ad_{P_{i,\rho}K_{i,l}\otimes Q_{i,\rho}}(X)$, and
+\[
+\sum_\rho\bigl(\ct K_{i,l}\ct P_{i,\rho}P_{i,\rho}K_{i,l}\bigr)\otimes\bigl(\ct Q_{i,\rho}Q_{i,\rho}\bigr)
+=(\ct K_{i,l}\otimes\Id)\Bigl(\sum_\rho(\ct P_{i,\rho}P_{i,\rho})\otimes(\ct Q_{i,\rho}Q_{i,\rho})\Bigr)
+(K_{i,l}\otimes\Id)=(\ct K_{i,l}K_{i,l})\otimes\Id,
+\]
+whose sum over $i$ and $l$ is $\Id$. Rule (iii) is the same with the pairs
+$(P_{i,\rho},Q_{i,\rho}L_{i,l})$.
+
+(a) Enumerate $T$ by $\nset r$, $r=\card T$, put the $P_t$ and $Q_t$ at the index $i=0$ of
+\cref{def:sepstar}, the zero matrix at every index $i\ge1$, and $s_i=1$ for every $i$, so that $\abs{s_i}\le1$. Both series
+of \cref{def:sepstar} then reduce to their terms with $i=0$, which are $\Id$ and $G(X)$.
+
+(d) Let $p,q$, $\Lambda$, $a$ and $b$ be as in \cref{def:locc-channel}, and let
+$(P_\rho,Q_\rho)_{\rho\in\nset n}$ be a finite product Kraus form of $\Lambda$ by (c). Let
+$V_a\in\Matr{(A\times\nset p)}A$ have the entries $(V_a)_{(x,i),x'}=\ind{x=x'}a_i$, and for a finite
+set $\kappa$, $i\in\nset p$ and $M\in\Matr{(A\times\nset p)}\kappa$ let
+$\operatorname{row}_i(M)\in\Matr A\kappa$ have the entries
+$\operatorname{row}_i(M)_{x,y}=M_{(x,i),y}$; likewise $V_b$ and $\operatorname{row}_j$ for $B$. From
+\cref{def:anc}, entry by entry, $\emb(X,a,b)=\Ad_{V_a\otimes V_b}(X)$,
+$\tranc(\Ad_{M_1\otimes M_2}(X))=\sum_{i,j}\Ad_{\operatorname{row}_i(M_1)\otimes\operatorname{row}_j(M_2)}(X)$
+for $M_1\in\Matr{(A\times\nset p)}A$ and $M_2\in\Matr{(B\times\nset q)}B$,
+$\tranc$ is additive, $\sum_i\ct{\operatorname{row}_i(M)}\operatorname{row}_i(M)=\ct MM$, and
+$\ct V_aV_a=\sqn a\,\Id=\Id$, $\ct V_bV_b=\Id$. Hence
 \[
 G(X)=\tranc\bigl(\Lambda(\emb(X,a,b))\bigr)=\sum_{\rho\in\nset n}\sum_{i\in\nset p}\sum_{j\in\nset q}
-\Ad_{\operatorname{row}_i(P_\rho V_a)\otimes\operatorname{row}_j(Q_\rho V_b)}(X).
+\Ad_{\operatorname{row}_i(P_\rho V_a)\otimes\operatorname{row}_j(Q_\rho V_b)}(X),
 \]
-For the completeness identity of this family, indexed by $\nset n\times\nset p\times\nset q$, (iii),
-bilinearity, $\ct{(MN)}=\ct N\ct M$, the mixed-product rule and $\ct{(V_a\otimes V_b)}=\ct V_a\otimes\ct V_b$ give, for each $\rho$,
-\[
-\sum_{i,j}\bigl(\ct{\operatorname{row}_i(P_\rho V_a)}\operatorname{row}_i(P_\rho V_a)\bigr)\otimes
-\bigl(\ct{\operatorname{row}_j(Q_\rho V_b)}\operatorname{row}_j(Q_\rho V_b)\bigr)
-=\ct{(V_a\otimes V_b)}\bigl((\ct P_\rho P_\rho)\otimes(\ct Q_\rho Q_\rho)\bigr)(V_a\otimes V_b),
-\]
-and summing over $\rho$ with \cref{prop:locc-kraus} and (iv) gives
-$\ct{(V_a\otimes V_b)}(V_a\otimes V_b)=(\ct V_aV_a)\otimes(\ct V_bV_b)
-=(\sqn a\,1)\otimes(\sqn b\,1)=1$, since $\sqn a=\sqn b=1$. Part (a) now gives $G\in\SEPs$.
-\end{proof}
+and for each $\rho$ the sum over $i$ and $j$ of the completeness terms of this family is
+$\ct{(V_a\otimes V_b)}\bigl((\ct P_\rho P_\rho)\otimes(\ct Q_\rho Q_\rho)\bigr)(V_a\otimes V_b)$;
+summing over $\rho$ gives $(\ct V_aV_a)\otimes(\ct V_bV_b)=\Id$.
 
-\begin{corollary}\label{cor:locc-separable}
-Every LOCC channel $G\in\Op{A\times B}$ has a finite product Kraus form: there are $n\in\N$ and
-matrices $P_\rho\in\Mat A$ and $Q_\rho\in\Mat B$ for $\rho\in\nset n$ with
-$G(X)=\sum_{\rho\in\nset n}\Ad_{P_\rho\otimes Q_\rho}(X)$ for every $X\in\Mat{A\times B}$ and
-$\sum_{\rho\in\nset n}(\ct P_\rho P_\rho)\otimes(\ct Q_\rho Q_\rho)=1$.
-\end{corollary}
-% Lean: cor_locc_separable, separable_of_kraus (P0020/ControlledPhase.lean)
+(b) follows from (d) and (a).
 
-\begin{proof}
-The family $(\operatorname{row}_i(P_\rho V_a),\operatorname{row}_j(Q_\rho V_b))$ constructed in the
-proof of \cref{prop:locc-sep}(b), indexed by $\nset n\times\nset p\times\nset q$ and reindexed by
-$\nset{npq}$, satisfies both identities.
-\end{proof}
+(e) Let $r_1,r_2,s_1,s_2$ and $P,Q,R,S$ be as in \cref{def:signed-lo} for $G$. In
+\cref{def:lostar} take $r=r_1+r_2$, Alice's operators $K_{0,l}$ equal to $P_l$ for $l<r_1$ and to
+$0$ otherwise, $K_{1,l}$ equal to $Q_{l-r_1}$ for $r_1\le l<r$ and to $0$ otherwise, $K_{i,l}=0$
+for $i\ge2$, Bob's operators $L_{j,m}$ from $R$ and $S$ in the same way, and $a_{ij}=1$ for
+$i=j<2$, $a_{ij}=-1$ for $i\ne j$ with $i,j<2$, and $a_{ij}=0$ otherwise. Then
+$\abs{a_{ij}}\le1$, and the series of \cref{def:lostar} reduce to their terms with indices in
+$\{0,1\}$: the two completeness series to the two completeness identities of
+\cref{def:signed-lo}, and the series for $G(X)$ to its terms $(i,j)=(0,0),(0,1),(1,0),(1,1)$,
+which are the four sums of \cref{def:signed-lo} with their signs.
 
-\subsection{Building protocols}\label{sec:locc-build}
-
-\begin{lemma}\label{lem:locc-build}
-\begin{enumerate}[label=(\alph*)]
-\item If $P\in\Mat\alpha$ and $Q\in\Mat\beta$ satisfy $\ct PP=1$ and $\ct QQ=1$, then
-  $X\mapsto\Ad_{P\otimes Q}(X)$ is in $\LOCCp(\alpha,\beta)$.
-\item Let $O$ be a finite set, $K_o\in\Mat\alpha$ for $o\in O$ with $\sum_{o\in O}\ct K_oK_o=1$, and
-  $\Lambda_o\in\LOCCp(\alpha,\beta)$ for $o\in O$. Then
-  $X\mapsto\sum_{o\in O}\Lambda_o\bigl(\Ad_{K_o\otimes1}(X)\bigr)$ is in $\LOCCp(\alpha,\beta)$.
-\item Let $O$ be a finite set, $L_o\in\Mat\beta$ for $o\in O$ with $\sum_{o\in O}\ct L_oL_o=1$, and
-  $\Lambda_o\in\LOCCp(\alpha,\beta)$ for $o\in O$. Then
-  $X\mapsto\sum_{o\in O}\Lambda_o\bigl(\Ad_{1\otimes L_o}(X)\bigr)$ is in $\LOCCp(\alpha,\beta)$.
-\item Let $O_1$ and $O_2$ be finite sets, $M_1(o_1)\in\Mat\alpha$, $M_2(o_1,o_2)\in\Mat\beta$ and
-  $M_3(o_2)\in\Mat\alpha$ for $o_1\in O_1$ and $o_2\in O_2$, such that
-  $\sum_{o\in O_1}\ct{M_1(o)}M_1(o)=1$, $\sum_{o\in O_2}\ct{M_2(o_1,o)}M_2(o_1,o)=1$ for every
-  $o_1\in O_1$, and $\ct{M_3(o_2)}M_3(o_2)=1$ for every $o_2\in O_2$. Then there is
-  $\Lambda\in\LOCCp(\alpha,\beta)$ with
-  \[
-  \Lambda(X)=\sum_{(o_1,o_2)\in O_1\times O_2}\Ad_{(M_3(o_2)M_1(o_1))\otimes M_2(o_1,o_2)}(X)
-  \quad\text{for every }X\in\Mat{\alpha\times\beta}.
-  \]
-\item Let $O_1,\dots,O_5$ be finite sets and let $M_1(o_1)$, $M_3(o_2,o_3)$, $M_5(o_4,o_5)\in\Mat\alpha$
-  and $M_2(o_1,o_2)$, $M_4(o_3,o_4)$, $M_6(o_5)\in\Mat\beta$ for $o_j\in O_j$, such that
-  \begin{gather*}
-  \sum_{o\in O_1}\ct{M_1(o)}M_1(o)=1,\qquad
-  \sum_{o\in O_{j+1}}\ct{M_{j+1}(o_j,o)}M_{j+1}(o_j,o)=1\ \text{ for }j=1,2,3,4\text{ and every }o_j\in O_j,\\
-  \ct{M_6(o_5)}M_6(o_5)=1\ \text{ for every }o_5\in O_5.
-  \end{gather*}
-  Then there is $\Lambda\in\LOCCp(\alpha,\beta)$ with
-  \[
-  \Lambda(X)=\sum_{(o_1,\dots,o_5)\in O_1\times\dots\times O_5}
-  \Ad_{(M_5(o_4,o_5)M_3(o_2,o_3)M_1(o_1))\otimes(M_6(o_5)M_4(o_3,o_4)M_2(o_1,o_2))}(X)
-  \quad\text{for every }X\in\Mat{\alpha\times\beta}.
-  \]
-\end{enumerate}
-\end{lemma}
-% Lean: IsLOCC.ad_kron, IsLOCC.alice_round, IsLOCC.bob_round, isLOCC_threeRound, isLOCC_sixRound (B0059/Basic/LOCC.lean), ad_kron_ad (B0059/Basic/Matrix.lean)
-
-\begin{proof}
-(a) This is (i) of \cref{def:locc-protocol} with $r=s=1$, $K_0=P$ and $L_0=Q$.
-
-(b) Let $n=\card O$ and fix a bijection $\tau\colon\nset n\to O$. Rule (ii) of
-\cref{def:locc-protocol} with $r=1$, $K_{i,0}=K_{\tau(i)}$ and the protocols $\Lambda_{\tau(i)}$
-gives the map $X\mapsto\sum_{i\in\nset n}\Lambda_{\tau(i)}(\Ad_{K_{\tau(i)}\otimes1}(X))$, which is
-the map of (b) after reindexing the sum; the completeness hypothesis of (ii) is that of (b) after the
-same reindexing. (c) is the same argument with rule (iii).
-
-(d) For $o_2\in O_2$ the map $\Lambda^{(2)}_{o_2}\colon X\mapsto\Ad_{M_3(o_2)\otimes1}(X)$ is in
-$\LOCCp(\alpha,\beta)$ by (a), since $\ct11=1$. For $o_1\in O_1$ the map
-$\Lambda^{(1)}_{o_1}\colon X\mapsto\sum_{o_2}\Lambda^{(2)}_{o_2}(\Ad_{1\otimes M_2(o_1,o_2)}(X))$ is
-in $\LOCCp(\alpha,\beta)$ by (c), and
-$\Lambda\colon X\mapsto\sum_{o_1}\Lambda^{(1)}_{o_1}(\Ad_{M_1(o_1)\otimes1}(X))$ is in
-$\LOCCp(\alpha,\beta)$ by (b). By the second identity of ($\ast$) in the proof of \cref{prop:locc-kraus} the term of $\Lambda(X)$
-for $(o_1,o_2)$ is
-$\Ad_{(M_3(o_2)\cdot1\cdot M_1(o_1))\otimes(1\cdot M_2(o_1,o_2)\cdot1)}(X)$, and the iterated sum over
-$o_1$ and $o_2$ is the sum over $O_1\times O_2$.
-
-(e) In the same way, starting from the last round: for $o_5\in O_5$ the map
-$X\mapsto\Ad_{1\otimes M_6(o_5)}(X)$ is in $\LOCCp(\alpha,\beta)$ by (a); applying (b) with the
-family $M_5(o_4,\cdot)$ for each $o_4$, then (c) with $M_4(o_3,\cdot)$ for each $o_3$, then (b) with
-$M_3(o_2,\cdot)$ for each $o_2$, then (c) with $M_2(o_1,\cdot)$ for each $o_1$, and finally (b) with
-$M_1$, gives $\Lambda\in\LOCCp(\alpha,\beta)$ whose value at $X$ is the iterated sum over
-$o_1,\dots,o_5$ of
-\[
-\Ad_{1\otimes M_6(o_5)}\Ad_{M_5(o_4,o_5)\otimes1}\Ad_{1\otimes M_4(o_3,o_4)}\Ad_{M_3(o_2,o_3)\otimes1}
-\Ad_{1\otimes M_2(o_1,o_2)}\Ad_{M_1(o_1)\otimes1}(X).
-\]
-Repeated use of the second identity of ($\ast$) collapses this to the term of the claim,
-and the iterated sum is the sum over $O_1\times\dots\times O_5$.
-\end{proof}
-
-\subsection{Ancillas of arbitrary finite type}\label{sec:locc-ancillas}
-
-For finite sets $\iota$ and $\iota'$, a bijection $e\colon\iota\to\iota'$ and $M\in\Mat\iota$, let
-$M^e\in\Mat{\iota'}$ be the matrix with the entries $(M^e)_{x'y'}=M_{e^{-1}(x'),e^{-1}(y')}$.
-For bijections $e_\alpha\colon\alpha\to\alpha'$ and $e_\beta\colon\beta\to\beta'$ we write
-$e_\alpha\times e_\beta$ for the bijection $(x,y)\mapsto(e_\alpha(x),e_\beta(y))$ of
-$\alpha\times\beta$ onto $\alpha'\times\beta'$.
-
-\begin{lemma}\label{lem:ancillas}
-\begin{enumerate}[label=(\alph*)]
-\item Let $\alpha'$ and $\beta'$ be finite sets, $e_\alpha\colon\alpha\to\alpha'$ and
-  $e_\beta\colon\beta\to\beta'$ bijections, $e=e_\alpha\times e_\beta$, and
-  $\Lambda\in\LOCCp(\alpha,\beta)$. Then the map
-  $X\mapsto\bigl(\Lambda(X^{e^{-1}})\bigr)^{e}$ is in $\LOCCp(\alpha',\beta')$.
-\item Let $A'$ and $B'$ be finite sets, $\Lambda\in\LOCCp(A\times A',B\times B')$, and
-  $a\in\C^{A'}$ and $b\in\C^{B'}$ with $\sqn a=1$ and $\sqn b=1$. Then the map
-  $X\mapsto\tranc\bigl(\Lambda(\emb(X,a,b))\bigr)$ is an LOCC channel on $A\times B$.
-\end{enumerate}
-\end{lemma}
-% Lean: IsLOCC.reindex, reindex_sum, reindex_ad', reindex_one', reindex_gram, finAnc, traceAnc_reindex, embedAnc_reindex, isLOCCChannel_of (B0059/Basic/LOCC.lean)
-
-\begin{proof}
-(a) Reindexing along a bijection commutes with finite sums, with products and with conjugate
-transposition, and maps $1$ to $1$; hence $(\ct KK)^{e}=\ct{(K^e)}K^e$,
-$(\Ad_MY)^e=\Ad_{M^e}(Y^e)$, and $(K\otimes L)^{e_\alpha\times e_\beta}=K^{e_\alpha}\otimes L^{e_\beta}$.
-The proof is by induction on the construction of $\Lambda$. In each rule of
-\cref{def:locc-protocol} the reindexed families are complete by the first identity, and the
-reindexed map is the map of the same rule for them by the second and third, with the induction
-hypothesis for the $\Lambda_i$ in rules (ii) and (iii).
-
-(b) Let $p=\card{A'}$ and $q=\card{B'}$, and fix bijections $f\colon A'\to\nset p$ and
-$g\colon B'\to\nset q$. Let $e_A=\mathrm{id}_A\times f$ and $e_B=\mathrm{id}_B\times g$, bijections of
-$A\times A'$ onto $A\times\nset p$ and of $B\times B'$ onto $B\times\nset q$, and $e=e_A\times e_B$. By
-(a) the map $\Lambda'\colon Y\mapsto(\Lambda(Y^{e^{-1}}))^e$ is in
-$\LOCCp(A\times\nset p,B\times\nset q)$. The vectors $a'=a\circ f^{-1}$ and $b'=b\circ g^{-1}$ satisfy
-$\sqn{a'}=\sqn a=1$ and $\sqn{b'}=\sqn b=1$. Directly from \cref{def:anc},
-$\emb(X,a',b')^{e^{-1}}=\emb(X,a,b)$, and $\tranc(Y^e)=\tranc(Y)$ for every
-$Y\in\Mat{(A\times A')\times(B\times B')}$, since the bijections $f$ and $g$ only reindex the sums
-over $A'$ and $B'$ in the definition of $\tranc$. Hence
-\[
-\tranc\bigl(\Lambda'(\emb(X,a',b'))\bigr)=\tranc\bigl((\Lambda(\emb(X,a,b)))^e\bigr)
-=\tranc\bigl(\Lambda(\emb(X,a,b))\bigr)
-\]
-for every $X$, and $p$, $q$, $\Lambda'$, $a'$ and $b'$ witness \cref{def:locc-channel}.
+(f) Both inequalities are \cref{lem:decompositions}(c), with the inclusions of (e) and (b).
 \end{proof}

@@ -1,532 +1,81 @@
-This section proves the selection theorem (\cref{thm:selection}) and the weighted partition
-(\cref{cor:partition}) used in \cref{sec:product}. The selection theorem is known. Read for
-independent random matrices $X_i$ taking the value $X_i(\omega)$ with probability $p_i(\omega)$, it
-is, for $\varepsilon>0$, Theorem~2.1 of Bownik~\cite[p.~4]{Bownik2026}, restated as Theorem~1.1 of
-Bownik~\cite[p.~2]{Bownik2024}; Brändén~\cite[Theorem~6.1, p.~14]{Branden2018} proves an extension to
-hyperbolic polynomials, and Marcus, Spielman and Srivastava~\cite[Theorem~1.4,
-p.~3]{MarcusSpielmanSrivastava2015} proved the case in which every $X_i(\omega)$ has the form
-$vv^\ast$ and $\sum_i\sum_\omega p_i(\omega)X_i(\omega)=1$. The
-bound on the roots in \cref{thm:mss-root-bound} is Theorem~5.1
-of~\cite[p.~11]{MarcusSpielmanSrivastava2015}, the reality of the roots is their Corollary~4.4
-\cite[p.~10]{MarcusSpielmanSrivastava2015}, and their Corollary~1.5~\cite[p.~3]{MarcusSpielmanSrivastava2015} gives, for vectors $u_i$ with
-$\sum_iu_iu_i^\ast=1$ and $\sqn{u_i}\le\delta$, a partition into $r$ classes on each of which
-$\nrm{\sum u_iu_i^\ast}\le(1/\sqrt r+\sqrt\delta)^2$; this is the bound of \cref{cor:partition} for
-$t_k=1/r$.
-The proof below follows the method of Marcus, Spielman and Srivastava: a barrier argument bounds the
-roots of a mixed characteristic polynomial (\cref{sec:mixed-roots}), one random matrix at a time is
-replaced by one of its values without letting the largest root grow (\cref{sec:mixed-interlacing}),
-and a bound on the roots gives an operator inequality (\cref{sec:mixed-norm}).
-
-Throughout, $n$ is a finite set, and the notation of \cref{sec:stable} is used. A matrix
-$X\in\Mat n$ is \emph{positive definite}, $X\succ0$, if $\ct X=X$ and $\ct vXv>0$ for every
-$v\in\C^n\setminus\{0\}$. For $m\in\N$ the list $(0,1,\dots,m-1)$ of elements of $\nset m$ is again
-written $\nset m$, so that $\prodsub{\nset m}=(1-\pd0)\cdots(1-\pd{m-1})$.
-
-\subsection{The barrier argument and the root bound}\label{sec:mixed-roots}
-
-\begin{definition}\label{def:mixed-charpoly}
-For $m\in\N$ and $A\colon\nset m\to\Mat n$ the \emph{mixed characteristic polynomial} is
-\[
-\mcp A=\spz\bigl(\prodsub{\nset m}\detp(0,A),\,0\bigr)\in\C[x],\qquad\text{that is,}\qquad
-\mcp A(x)=\Bigl[\prod_{i<m}(1-\pd i)\det\Bigl(x\cdot1+\sum_{i<m}z_iA_i\Bigr)\Bigr]_{z=0}.
-\]
-\end{definition}
-% Lean: mixedCharpoly (B0076/MixedCharpoly/RootBound.lean)
-
-\begin{definition}\label{def:barrier}
-Let $\sigma$ be a set, $P\in\mathcal R_\sigma$ and $y\in\R^\sigma$. The vector $y$ is \emph{above the
-roots} of $P$ if $\operatorname{Re}P(0;y+w)>0$ for every $w\in\R^\sigma$ with $w\ge0$. For
-$i\in\sigma$ the \emph{barrier} is
-$\barr Piy=\operatorname{Re}\bigl(\pd iP(0;y)/P(0;y)\bigr)$, with the convention $t/0=0$.
-\end{definition}
-% Lean: IsAboveRoots, barrier (B0076/MixedCharpoly/Barrier.lean)
-
-\begin{proposition}\label{prop:barrier-step}
-\begin{enumerate}[label=(\alph*)]
-\item Let $q,q_i,q_j,q_{ij},\Phi,\delta$ be real numbers with $q>0$, $\delta>0$,
-$D=(q_{ij}q-q_iq_j)/q^2\le0$, $\delta(-D)\le\Phi-q_i/q$ and $1/\delta\le1-q_j/q$. Then
-$(q_i-q_{ij})/(q-q_j)\le\Phi$.
-\item Let $\sigma$ be a set, $P\in\mathcal R_\sigma$ and $y\in\R^\sigma$ above the roots of $P$.
-Then $y+u$ is above the roots of $P$ for every $u\in\R^\sigma$ with $u\ge0$, and
-$\operatorname{Re}P(0;y)>0$.
-\end{enumerate}
-In (c) to (e), $\sigma$ is finite, $P\in\mathcal R_\sigma$ is stable and real, and $y\in\R^\sigma$ is
-above the roots of $P$.
-\begin{enumerate}[label=(\alph*),resume]
-\item Let $i,j\in\sigma$ and $\delta\ge0$, put $Y=y+\delta e_j$ and
-\[
-D=\operatorname{Re}\frac{\pd j\pd iP(0;Y)\,P(0;Y)-\pd iP(0;Y)\,\pd jP(0;Y)}{P(0;Y)^2}.
-\]
-Then $D\le0$ and $\delta(-D)\le\barr Piy-\barr Pi{y+\delta e_j}$.
-\item For $i,j\in\sigma$ and $\delta\ge0$, $\barr Pi{y+\delta e_j}\le\barr Piy$; for $i\in\sigma$
-and $u\in\R^\sigma$ with $u\ge0$, $\barr Pi{y+u}\le\barr Piy$.
-\item Let $j\in\sigma$ and $\delta>1$ with $\barr Pjy\le1-1/\delta$. Then $y+\delta e_j$ is above
-the roots of $P-\pd jP$, and $\barr{P-\pd jP}i{y+\delta e_j}\le\barr Piy$ for every $i\in\sigma$
-with $i\ne j$.
-\end{enumerate}
-\end{proposition}
-% Lean: barrier_step_ineq, IsAboveRoots.add, IsAboveRoots.re_pos, IsAboveRoots.barrier_le, IsAboveRoots.barrier_add_single_le, IsAboveRoots.barrier_antitone, IsAboveRoots.sub_pderiv, ofReal_add_smul_single (B0076/MixedCharpoly/Barrier.lean)
-
-\begin{proof}
-(a) From $1/\delta>0$ and $1/\delta\le1-q_j/q$ we get $q-q_j=q(1-q_j/q)>0$. A direct computation gives
-\[
-\frac{q_i-q_{ij}}{q-q_j}=\frac{q_i}q+(-D)\,\frac q{q-q_j},
-\]
-and $q/(q-q_j)\le\delta$ because $q=\frac1\delta\cdot\delta q\le(1-\frac{q_j}q)\delta q=\delta(q-q_j)$.
-Since $-D\ge0$, the right-hand side is at most $q_i/q+\delta(-D)\le\Phi$.
-
-(b) For $w\ge0$ we have $u+w\ge0$ and $(y+u)+w=y+(u+w)$; the second claim is the case $w=0$.
-
-(c) Put $b=\rl(P,0,y,e_j)$ and $a=\rl(\pd iP,0,y,e_j)$. By \cref{lem:evaluation}(b),
-$b(0)=P(0;y)$, which has positive real part by (b), so $b\ne0$. The polynomials $a$ and $b$ are
-real (\cref{lem:evaluation}(f)), the roots of $b$ are real (\cref{prop:real-lines}(c)), and $(a,b)$
-is in proper position (\cref{prop:real-lines}(b)). Every root $w$ of $b$ has $\operatorname{Re}w<0$:
-otherwise $w=\operatorname{Re}w\ge0$ and $P(0;y+(\operatorname{Re}w)e_j)=b(w)=0$, while
-$(\operatorname{Re}w)e_j\ge0$ and $y$ is above the roots. Now
-\cref{cor:barrier-estimates}(b) with $s_0=0$ and $s_1=\delta$ applies. By
-\cref{lem:evaluation}(b), (c) we have $a'=\rl(\pd j\pd iP,0,y,e_j)$, $b'=\rl(\pd jP,0,y,e_j)$, the
-values of $a$, $b$, $a'$, $b'$ at $\delta$ are those of $\pd iP$, $P$, $\pd j\pd iP$, $\pd jP$ at
-$(0;Y)$, and $a(0)/b(0)$, $a(\delta)/b(\delta)$ have real parts $\barr Piy$ and
-$\barr Pi{y+\delta e_j}$. The two conclusions of \cref{cor:barrier-estimates}(b) are the two claims.
-
-(d) By (c), $\delta(-D)\ge0$, which gives the first claim. For the second, we show by induction on a
-finite set $S\subseteq\sigma$ that $\barr Pi{y+u_S}\le\barr Piy$, where $u_S$ agrees with $u$ on $S$
-and vanishes outside $S$; for $S=\sigma$ this is the claim. For $S=\emptyset$ there is nothing to
-show. For $S\cup\{a\}$ with $a\notin S$ we have $u_{S\cup\{a\}}=u_S+u_ae_a$; the vector $y+u_S$ is
-above the roots by (b), so the first claim gives
-$\barr Pi{y+u_S+u_ae_a}\le\barr Pi{y+u_S}\le\barr Piy$.
-
-(e) For every $v\in\R^\sigma$ and every real $Q\in\mathcal R_\sigma$ the values $Q(0;v)$ and
-$\pd lQ(0;v)$ are real (\cref{lem:evaluation}(f), (g)), so
-$\barr Qlv=\operatorname{Re}\pd lQ(0;v)/\operatorname{Re}Q(0;v)$. Note $1-1/\delta<1$.
-
-First, let $w\ge0$ and $u=\delta e_j+w\ge0$. Put $p=\operatorname{Re}P(0;y+u)>0$ (above the roots)
-and $p_j=\operatorname{Re}\pd jP(0;y+u)$. By (d), $p_j/p=\barr Pj{y+u}\le\barr Pjy\le1-1/\delta<1$,
-so $p_j<p$, and
-$\operatorname{Re}(P-\pd jP)(0;y+\delta e_j+w)=p-p_j>0$ by \cref{lem:evaluation}(a). Hence
-$y+\delta e_j$ is above the roots of $P-\pd jP$.
-
-Second, let $i\ne j$ and $Y=y+\delta e_j$. Put $q=P(0;Y)$, $q_i=\pd iP(0;Y)$, $q_j=\pd jP(0;Y)$ and
-$q_{ij}=\pd j\pd iP(0;Y)$, real numbers, with $q>0$ because $y$ is above the roots and $\delta e_j\ge0$.
-Since $\pd i(P-\pd jP)=\pd iP-\pd j\pd iP$, we have
-$\barr{P-\pd jP}iY=(q_i-q_{ij})/(q-q_j)$. By (c), $D=(q_{ij}q-q_iq_j)/q^2\le0$ and
-$\delta(-D)\le\barr Piy-q_i/q$. By (d), $q_j/q=\barr PjY\le\barr Pjy\le1-1/\delta$. Part~(a) with
-$\Phi=\barr Piy$ gives the claim.
-\end{proof}
-
-\begin{theorem}\label{thm:mss-root-bound}
-Let $m\in\N$, $\varepsilon\in\R$ and $A\colon\nset m\to\Mat n$ with $A_i\succeq0$ for every $i$,
-$\sum_{i<m}A_i=1$ and $\operatorname{Re}\tr A_i\le\varepsilon$ for every $i$. Then every root $w$
-of $\mcp A$ satisfies $\operatorname{Im}w=0$ and $\operatorname{Re}w\le(1+\sqrt\varepsilon)^2$.
-\end{theorem}
-% Lean: mixedCharpoly_roots_le, evalAt_detPoly_translate, evalAt_prodOneSubPderiv_translate, detPoly_restrictLine_eq, barrier_detPoly, isAboveRoots_detPoly, isAboveRoots_prodOneSubPderiv (B0076/MixedCharpoly/RootBound.lean)
-
-\begin{proof}
-Let $Q=\prodsub{\nset m}\detp(0,A)$, so $\mcp A=\spz(Q,0)$. By \cref{prop:det-poly}(a), (c) and
-\cref{lem:evaluation}(f), $Q$ is stable and real, and $\mcp A$ is real.
-
-\emph{Real roots.} Every root of $\mcp A=\spz(Q,0)$ has imaginary part $0$ by
-\cref{lem:largest-root}(a) with $S=Q$ and $z=0$.
-
-\emph{Empty $n$.} The determinant of the empty matrix is $1$, so $\detp(0,A)=1$; since $\pd i1=0$,
-induction on the list gives $Q=1$, and $\mcp A=1$ has no root.
-
-\emph{Nonempty $n$.} Then $\varepsilon>0$: indeed
-$\sum_i\operatorname{Re}\tr A_i=\operatorname{Re}\tr1=\card n>0$, which is impossible if every term is
-at most $\varepsilon\le0$. We use four facts, valid when $\sum_iA_i=1$.
-\begin{enumerate}[label=(\roman*)]
-\item For $x\in\C$ and $z\in\C^{\nset m}$, $\detp(0,A)(0;z+x\mathbf 1)=\detp(0,A)(x;z)$, where
-$\mathbf1$ is the vector with all entries $1$, because $\sum_k(z_k+x)A_k=x\cdot1+\sum_kz_kA_k$. By
-\cref{lem:substitutions}(b) with $\varphi=0$, $\psi_x(z)=z+x\mathbf1$, $e$ the identity and
-$L=\nset m$, this gives $Q(x;0)=Q(0;x\mathbf1)$.
-\item For real $t>0$ and $i<m$, $\rl(\detp(0,A),0,t\mathbf1,e_i)$ is the polynomial
-$s\mapsto t^{\card n}\det\bigl(1+(s/t)A_i\bigr)$, since $\sum_k(t+s[k=i])A_k=t\cdot1+sA_i$.
-\item For real $t>0$ and $i<m$, $\barr{\detp(0,A)}i{t\mathbf1}=\operatorname{Re}\tr A_i/t$. Indeed,
-by (ii) and \cref{lem:evaluation}(b), (c), $\detp(0,A)(0;t\mathbf1)=t^{\card n}$ and
-$\pd i\detp(0,A)(0;t\mathbf1)=t^{\card n}t^{-1}\tr A_i$, where we used Jacobi's formula: the
-derivative of $s\mapsto\det(1+sA_i)$ at $s=0$ is $\tr A_i$.
-\item If moreover $A_i\succeq0$ for every $i$ and $t>0$, then $t\mathbf1$ is above the roots of
-$\detp(0,A)$: for $w\ge0$, $\detp(0,A)(0;t\mathbf1+w)=\det\bigl(t\cdot1+\sum_kw_kA_k\bigr)$, and
-$t\cdot1+\sum_kw_kA_k\succ0$, so its determinant is a positive real number.
-\end{enumerate}
-
-Put $t=\varepsilon+\sqrt\varepsilon>0$ and $\delta=1+\sqrt\varepsilon>1$; then
-$\varepsilon/t=1-1/\delta$. For a list $L$ in $\nset m$ without repetitions let $y_L\in\R^{\nset m}$
-have the entries $t+\delta$ at the elements of $L$ and $t$ elsewhere. We show by induction on $L$:
-$y_L$ is above the roots of $\prodsub L\detp(0,A)$, and
-$\barr{\prodsub L\detp(0,A)}i{y_L}\le\varepsilon/t$ for every $i$ not in $L$. For the empty list
-this is (iv) and (iii) with $\operatorname{Re}\tr A_i\le\varepsilon$. For $j::L$ with $j$ not in $L$,
-the element $P=\prodsub L\detp(0,A)$ is stable and real (\cref{prop:det-poly}(a), (c),
-\cref{lem:evaluation}(f)), $y_L$ is above its roots, and $\barr Pj{y_L}\le\varepsilon/t=1-1/\delta$.
-\Cref{prop:barrier-step}(e) shows that $y_L+\delta e_j=y_{j::L}$ is above the roots of
-$P-\pd jP=\prodsub{j::L}\detp(0,A)$, and for $i$ not in $j::L$ that
-$\barr{P-\pd jP}i{y_{j::L}}\le\barr Pi{y_L}\le\varepsilon/t$. For $L=\nset m$ every entry of $y_L$
-is $t+\delta=(1+\sqrt\varepsilon)^2$, so $(1+\sqrt\varepsilon)^2\mathbf1$ is above the roots of $Q$.
-
-Now suppose that a root $w$ of $\mcp A$ has $\operatorname{Re}w>(1+\sqrt\varepsilon)^2$. Since $w$
-is real, (i) gives $0=Q(w;0)=Q(0;w\mathbf1)$, while $w\mathbf1=(1+\sqrt\varepsilon)^2\mathbf1+u$
-with $u=(w-(1+\sqrt\varepsilon)^2)\mathbf1\ge0$, so $\operatorname{Re}Q(0;w\mathbf1)>0$, a
-contradiction.
-\end{proof}
-
-\subsection{Replacing one matrix by one of its values}\label{sec:mixed-interlacing}
-
-For $A\colon\sigma\to\Mat n$, $i_0\in\sigma$ and $M\in\Mat n$ we write $A[i_0\mapsto M]$ for the
-family $A$ with the matrix at $i_0$ replaced by $M$.
-
-\begin{lemma}\label{lem:affine}
-Let $\sigma$ be a finite set, $H\in\Mat n$, $A\colon\sigma\to\Mat n$, $i_0\in\sigma$ and $L$ a finite
-list in $\sigma$ not containing $i_0$. For $M\in\Mat n$ put
-$Q_M=\prodsub L\detp(H,A[i_0\mapsto M])$. Let $x\in\C$.
-\begin{enumerate}[label=(\alph*)]
-\item For $B\in\Mat n$ and $z\in\C^\sigma$, $Q_B(x;z[i_0\mapsto0])=Q_0(x;z)$; in particular
-$Q_B(x;0)=Q_0(x;0)$.
-\item For $B\in\Mat n$ and $c\in\C$, $\pd{i_0}Q_{cB}(x;0)=c\,\pd{i_0}Q_B(x;0)$.
-\item For $B,C\in\Mat n$, $\pd{i_0}Q_{B+C}(x;0)=\pd{i_0}Q_B(x;0)+\pd{i_0}Q_C(x;0)$.
-\item For a finite set $\Omega$, $t\colon\Omega\to\C$ and $B\colon\Omega\to\Mat n$,
-$\pd{i_0}Q_{\sum_\omega t_\omega B_\omega}(x;0)=\sum_\omega t_\omega\,\pd{i_0}Q_{B_\omega}(x;0)$.
-\end{enumerate}
-\end{lemma}
-% Lean: update_add_mul_single, evalAt_prodOneSubPderiv_update_zero, evalAt_prodOneSubPderiv_update_zero_zero, evalAt_pderiv_update_smul, sum_smul_update, evalAt_pderiv_update_add (B0076/MixedCharpoly/Affine.lean), evalAt_pderiv_update_sum (B0076/MixedCharpoly/Interlacing.lean)
-
-\begin{proof}
-Two facts are used throughout: for $i\ne i_0$,
-$(z+se_i)[i_0\mapsto c]=z[i_0\mapsto c]+se_i$; and
-$\sum_jz_j\,A[i_0\mapsto M]_j=z_{i_0}M+\sum_jz[i_0\mapsto0]_jA_j$.
-
-(a) Apply \cref{lem:substitutions}(b) with $F=\detp(H,A[i_0\mapsto B])$, $G=\detp(H,A[i_0\mapsto0])$,
-$\varphi$ and $e$ the identities and $\psi_x(z)=z[i_0\mapsto0]$. The hypothesis on $\psi$ holds for
-every $i$ in $L$ by the first fact, since $i\ne i_0$, and $F(x;\psi_x(z))=G(x;z)$ by the second
-fact, because the term at $i_0$ vanishes on both sides. Take $z=0$ for the last claim.
-
-(b) Let $\psi_x(z)=z[i_0\mapsto cz_{i_0}]$. Then
-$\detp(H,A[i_0\mapsto B])(x;\psi_x(z))=\detp(H,A[i_0\mapsto cB])(x;z)$, and for $i$ in $L$ the first
-fact gives $\psi_x(z+se_i)=\psi_x(z)+se_i$. By \cref{lem:substitutions}(b),
-$Q_B(x;\psi_x(z))=Q_{cB}(x;z)$ for all $x$, $z$. Moreover
-$\psi_x(z+se_{i_0})=\psi_x(z)+s\,ce_{i_0}$, so \cref{lem:substitutions}(a) with $w=ce_{i_0}$ gives
-$\pd{i_0}Q_{cB}(x;z)=c\,\pd{i_0}Q_B(x;\psi_x(z))$; at $z=0$, $\psi_x(0)=0$.
-
-(c) Let $\sigma'=\sigma\sqcup\{\ast\}$ and $F=\detp(H,\tilde A)\in\mathcal R_{\sigma'}$, where
-$\tilde A_\ast=C$ and $\tilde A_i=A[i_0\mapsto B]_i$ for $i\in\sigma$. Consider the three maps
-$\psi^{(1)},\psi^{(2)},\psi^{(3)}\colon\C^\sigma\to\C^{\sigma'}$ given by
-\[
-\psi^{(1)}(z)=(z;\ z_{i_0}\text{ at }\ast),\qquad\psi^{(2)}(z)=(z;\ 0\text{ at }\ast),\qquad
-\psi^{(3)}(z)=(z[i_0\mapsto0];\ z_{i_0}\text{ at }\ast).
-\]
-By the second fact, $F(x;\psi^{(1)}(z))=\detp(H,A[i_0\mapsto B+C])(x;z)$,
-$F(x;\psi^{(2)}(z))=\detp(H,A[i_0\mapsto B])(x;z)$ and
-$F(x;\psi^{(3)}(z))=\detp(H,A[i_0\mapsto C])(x;z)$. Each $\psi^{(k)}$ maps $0$ to $0$ and satisfies
-$\psi^{(k)}(z+se_i)=\psi^{(k)}(z)+se_i$ for every $i$ in $L$, and
-$\psi^{(k)}(z+se_{i_0})=\psi^{(k)}(z)+sw^{(k)}$ with $w^{(1)}=e_{i_0}+e_\ast$, $w^{(2)}=e_{i_0}$ and
-$w^{(3)}=e_\ast$. \Cref{lem:substitutions}(b) and then (a) give, for $k=1,2,3$ and the corresponding
-matrices $B+C$, $B$, $C$ in place of $M$,
-\[
-\pd{i_0}Q_M(x;0)=\sum_{\kappa\in\sigma'}w^{(k)}_\kappa\,\pd\kappa\bigl(\prodsub LF\bigr)(x;0).
-\]
-Since $w^{(1)}=w^{(2)}+w^{(3)}$, the claim follows.
-
-(d) By induction on $\Omega$: for the empty sum, (b) with $c=0$ and $B=0$ gives
-$\pd{i_0}Q_0(x;0)=0$; the induction step is (c) followed by (b).
-\end{proof}
-
-\begin{lemma}\label{lem:largest-root}
-Let $\sigma$ be a set, $S\in\mathcal R_\sigma$, $N\in\N$ and $z\in\R^\sigma$.
-\begin{enumerate}[label=(\alph*)]
-\item If $S$ is stable and real, then every root $w$ of $\spz(S,z)$ has $\operatorname{Im}w=0$.
-\item If $S$ is stable and real, $x_1\in\R$ and $S(x';z)\ne0$ for every real $x'\ge x_1$, then every
-root $w$ of $\spz(S,z)$ has $\operatorname{Re}w<x_1$.
-\item If moreover $S$ is monic in $x$ of degree $N$, then $\operatorname{Re}S(x;z)>0$ for every real
-$x\ge x_1$.
-\item If $\sigma$ is finite, $N>0$, $S$ is stable, real and monic in $x$ of degree $N$, $j\in\sigma$,
-$x_1\in\R$ and $S(x';z)\ne0$ for every real $x'\ge x_1$, then
-$\operatorname{Re}\bigl(\pd jS(x;z)/S(x;z)\bigr)\ge0$ for every real $x\ge x_1$.
-\item If $S$ is monic in $x$ of degree $N$, then
-$S(x;v)=\sum_{k=0}^N([x^k]S)(v)\,x^k$ for all $x\in\C$ and $v\in\C^\sigma$.
-\item If $N>0$ and $S$ is monic in $x$ of degree $N$, then for all $y\in\R^\sigma$, $j\in\sigma$ and
-$s_1\in\R$ there is $X_0\in\R$ with $\operatorname{Re}S(x;y+se_j)>0$ for every real $x\ge X_0$ and
-every $s\in[0,s_1]$.
-\item Let $\sigma$ be finite, $N>0$, $S$ stable, real and monic in $x$ of degree $N$,
-$y\in\R^\sigma$, $j\in\sigma$ and $\rho\in\R$ with $S(x;y)\ne0$ for every real $x>\rho$. Then
-$S(x_1;y+s_1e_j)\ne0$ for every real $x_1>\rho$ and every real $s_1\ge0$.
-\end{enumerate}
-\end{lemma}
-% Lean: specializeVars_isRoot_im, specializeVars_roots_lt, evalAt_re_pos, evalAt_pderiv_div_re_nonneg, evalAt_eq_sum, exists_evalAt_re_pos_of_le, evalAt_ne_zero_of_nonneg_direction (B0076/MixedCharpoly/LargestRoot.lean)
-
-\begin{proof}
-(a) By \cref{lem:evaluation}(b), $\spz(S,z)(w)=S(w;z)$. Stability excludes $\operatorname{Im}w>0$,
-since $z$ is real. The polynomial $\spz(S,z)$ is real (\cref{lem:evaluation}(f)), so a root with
-$\operatorname{Im}w<0$ would give the root $\cj w$ with $\operatorname{Im}\cj w>0$.
-
-(b) If $\operatorname{Re}w\ge x_1$, then $w=\operatorname{Re}w$ by (a) and
-$S(\operatorname{Re}w;z)=\spz(S,z)(w)=0$, contrary to the hypothesis.
-
-(c) By \cref{prop:det-poly}(e), $\spz(S,z)$ is monic, hence nonzero, and it is real with real roots
-by (a). By (b) its roots lie to the left of $x_1\le x$, so \cref{lem:root-facts}(f) gives
-$S(x;z)=\spz(S,z)(x)=P>0$.
-
-(d) Put $a=\spz(\pd jS,z)$ and $b=\spz(S,z)$; $b$ is monic of degree $N$ by
-\cref{prop:det-poly}(e). The pair $(a,b)$ is in proper position by \cref{prop:real-lines}(a), since
-$\operatorname{Im}z_k=0$. We have $\deg a<N$: if $\deg a\ge N$, then either $a=0$ and $\deg a=0<N$,
-or $\lc a$ is the coefficient of $x^{\deg a}$, which vanishes by \cref{prop:det-poly}(e), so $a=0$;
-both are contradictions. The polynomials $a$ and $b$ are real (\cref{lem:evaluation}(f)), the roots
-of $b$ are real by (a) and lie to the left of $x$ by (b). \Cref{cor:barrier-estimates}(c) gives the
-claim.
-
-(e) By \cref{prop:det-poly}(e), $\spz(S,v)$ has degree $N$, and by \cref{prop:det-poly}(d) its
-coefficient of $x^k$ is $([x^k]S)(v)$.
-
-(f) By (e) and $[x^N]S=1$, for real $x$ and $v_s=y+se_j$,
-\[
-\operatorname{Re}S(x;v_s)=x^N+\sum_{k<N}\operatorname{Re}\bigl(([x^k]S)(v_s)\bigr)\,x^k .
-\]
-The function $s\mapsto\sum_{k<N}\abs{([x^k]S)(v_s)}$ is continuous, hence bounded by some $K$ on the
-compact interval $[0,s_1]$. Put $K'=\max(K,0)$ and $X_0=\max(1,K'+1)$. For $x\ge X_0$ and $k<N$ we
-have $0\le x^k\le x^{N-1}$, so the sum is at least $-K'x^{N-1}$, and
-$\operatorname{Re}S(x;v_s)\ge x^{N-1}(x-K')>0$.
-
-(g) Suppose $S(x_1;y+s_1e_j)=0$. Let $F(x,s)=\operatorname{Re}S(x;y+se_j)$ for real $x$ and $s$; by
-(e), $F$ is continuous on $\R^2$. By (c), applied with $x$ in place of $x_1$, $F(x,0)>0$ for every
-$x>\rho$. Hence $s_1>0$, since $s_1=0$ would contradict the hypothesis at $x_1$. Let $X_0$ be given
-by (f) for $y$, $j$, $s_1$, and let
-\[
-Z=\bigl\{(x,s)\in[x_1,\max(X_0,x_1)]\times[0,s_1]:F(x,s)\le0\bigr\},
-\]
-a compact set containing $(x_1,s_1)$. Choose $p=(p_1,p_2)\in Z$ with the least second coordinate.
-Then $p_2>0$, since $F(p_1,0)>0$. For $s\in[0,p_2)$ and $x\ge x_1$ we have $F(x,s)>0$: for
-$x\ge X_0$ by (f), and otherwise because $(x,s)\in Z$ would contradict the choice of $p$.
-
-The function $g(s)=F(p_1,s)=\operatorname{Re}\rl(S,p_1,y,e_j)(s)$ is differentiable with
-$g'(s)=\operatorname{Re}\pd jS(p_1;y+se_j)$ (\cref{lem:evaluation}(b), (c)). For $s\in(0,p_2)$, the
-previous paragraph gives $S(x';y+se_j)\ne0$ for every $x'\ge x_1$ and $F(p_1,s)>0$; by (d) and
-\cref{lem:evaluation}(g) the number $\operatorname{Re}\pd jS(p_1;y+se_j)/F(p_1,s)$ is $\ge0$, so
-$g'(s)\ge0$. Thus $g$ is nondecreasing on $[0,p_2]$, and $F(p)=g(p_2)\ge g(0)=F(p_1,0)>0$, which
-contradicts $p\in Z$.
-\end{proof}
-
-\begin{proposition}\label{prop:interlacing-step}
-Let $n$ be nonempty, $\sigma$ a finite set, $A\colon\sigma\to\Mat n$ with $A_j\succeq0$ for every $j$,
-$i_0\in\sigma$, $L$ a finite list in $\sigma$ not containing $i_0$, $\Omega$ a finite set,
-$t\colon\Omega\to\R$ with $t_\omega\ge0$ and $\sum_\omega t_\omega=1$, $B\colon\Omega\to\Mat n$ with
-$B_\omega\succeq0$ for every $\omega$, and $\rho\in\R$. For $M\in\Mat n$ put
-$p_M(x)=\bigl[\prodsub{i_0::L}\detp(0,A[i_0\mapsto M])\bigr](x;0)$. If
-$p_{\sum_\omega t_\omega B_\omega}(x)\ne0$ for every real $x>\rho$, then there is $\omega\in\Omega$
-with $t_\omega>0$ and $p_{B_\omega}(x)\ne0$ for every real $x>\rho$.
-\end{proposition}
-% Lean: posSemidef_update, exists_summand_root_bound (B0076/MixedCharpoly/Interlacing.lean)
-
-\begin{proof}
-For $M\succeq0$ the family $A[i_0\mapsto M]$ consists of positive semidefinite matrices. Let
-$Q_M=\prodsub L\detp(0,A[i_0\mapsto M])$ and $N=\card n>0$. For $M\succeq0$, $Q_M$ and
-$\prodsub{i_0::L}\detp(0,A[i_0\mapsto M])$ are stable and real, and for every $M$ both are monic
-in $x$ of degree $N$ (\cref{prop:det-poly}, \cref{lem:evaluation}(f)). Put
-$\bar A=\sum_\omega t_\omega B_\omega\succeq0$.
-
-\emph{The fixed polynomial.} Let $\nu=\spz(Q_0,0)$. By \cref{lem:affine}(a),
-$Q_M(x;0)=\nu(x)$ for every $M$ and $x\in\C$. The polynomial $\nu$ is monic of degree $N\ge1$, real,
-and its roots are real (\cref{lem:largest-root}(a)); it has at least one root. Let $M_0$ be the
-largest real part of a root; it is attained at a real root, so $\nu(M_0)=0$, and $\operatorname{Re}w\le M_0$ for
-every root $w$. For real $x>M_0$, \cref{lem:root-facts}(f) gives $\nu(x)>0$.
-
-\emph{The varying polynomials.} For $M\succeq0$ let $a_M=\spz(\pd{i_0}Q_M,0)$. Then $a_M$ is real,
-$(a_M,\nu)$ is in proper position, since $a_M(w)\cj{\nu(w)}=\pd{i_0}Q_M(w;0)\cj{Q_M(w;0)}$ and
-\cref{prop:real-lines}(a) applies, and $\deg a_M<\deg\nu$, by the argument of
-\cref{lem:largest-root}(d). By \cref{lem:evaluation}(a), (d),
-\[
-p_M(x)=\nu(x)-a_M(x)\qquad(x\in\R).
-\]
-For real $x>M_0$ put $g_M(x)=\operatorname{Re}\bigl(a_M(x)/\nu(x)\bigr)$. By
-\cref{cor:barrier-estimates}(c), $g_M(x)\ge0$, and by \cref{cor:barrier-estimates}(b) with
-$s_0=x_0\le s_1=x_1$, $g_M(x_1)\le g_M(x_0)$ whenever $M_0<x_0\le x_1$. As $a_M(x)$ and $\nu(x)$
-are real, $\operatorname{Re}a_M(x)=\nu(x)g_M(x)\ge0$ for $x>M_0$, and by continuity
-$\operatorname{Re}a_M(M_0)\ge0$. Finally, if $M\succeq0$, $x_1\in\R$ and $p_M(x)\ne0$ for every real
-$x\ge x_1$, then $\operatorname{Re}p_M(x_1)>0$ by \cref{lem:largest-root}(c) with $z=0$.
-
-\emph{$M_0\le\rho$.} Otherwise $p_{\bar A}(x)\ne0$ for every $x\ge M_0>\rho$, so
-$\operatorname{Re}p_{\bar A}(M_0)>0$; but $p_{\bar A}(M_0)=\nu(M_0)-a_{\bar A}(M_0)=-a_{\bar A}(M_0)$
-has real part $\le0$.
-
-\emph{Conclusion.} Suppose that no $\omega$ has the stated property. The set
-$T=\{\omega:t_\omega>0\}$ is not empty, since $\sum_\omega t_\omega=1$. For $\omega\in T$ choose a
-real $X_\omega>\rho$ with $p_{B_\omega}(X_\omega)=0$, and let $x_s=\min_{\omega\in T}X_\omega>\rho\ge M_0$.
-For $\omega\in T$ we have $a_{B_\omega}(X_\omega)=\nu(X_\omega)\ne0$, so $g_{B_\omega}(X_\omega)=1$, and
-monotonicity gives $g_{B_\omega}(x_s)\ge1$. By \cref{lem:affine}(d) with the coefficients $t_\omega$,
-$a_{\bar A}(x_s)=\sum_\omega t_\omega a_{B_\omega}(x_s)$, so
-\[
-g_{\bar A}(x_s)=\sum_\omega t_\omega\,g_{B_\omega}(x_s)\ge\sum_{\omega\in T}t_\omega=1 .
-\]
-On the other hand $p_{\bar A}(x)\ne0$ for every $x\ge x_s>\rho$, so
-$0<\operatorname{Re}p_{\bar A}(x_s)=\nu(x_s)\bigl(1-g_{\bar A}(x_s)\bigr)\le0$, since $\nu(x_s)>0$.
-This contradiction proves the proposition.
-\end{proof}
-
-\begin{corollary}\label{cor:interlacing-step}
-\Cref{prop:interlacing-step} holds with the hypothesis $A_j\succeq0$ for every $j\ne i_0$ in place
-of $A_j\succeq0$ for every $j$.
-\end{corollary}
-% Lean: exists_summand_root_bound_of_ne (P0020Product/Corollaries.lean)
-
-\begin{proof}
-The family $A'=A[i_0\mapsto0]$ satisfies $A'_j\succeq0$ for every $j$, and
-$A'[i_0\mapsto M]=A[i_0\mapsto M]$ for every $M$, so \cref{prop:interlacing-step} for $A'$ is the
-claim for $A$.
-\end{proof}
-
-\subsection{From a root bound to an operator inequality}\label{sec:mixed-norm}
-
-\begin{proposition}\label{prop:norm-bound}
-Let $m\in\N$, $B\colon\nset m\to\Mat n$ with $B_i\succeq0$ for every $i$, and $\rho\in\R$ with
-$\mcp B(x)\ne0$ for every real $x>\rho$. Then $\rho\cdot1-\sum_{i<m}B_i\succeq0$.
-\end{proposition}
-% Lean: posSemidef_of_mixedCharpoly_roots_le, posDef_smul_one_sub_of_det_ne_zero, evalAt_detPoly_cons, cons_add_mul_single, evalAt_prodOneSubPderiv_cons, posDef_of_prodOneSubPderiv, posSemidef_of_isEmpty (B0076/MixedCharpoly/NormBound.lean)
-
-No normalisation of $\sum_iB_i$ is assumed.
-
-\begin{proof}
-If $n$ is empty, every matrix in $\Mat n$ is positive semidefinite. Let $n$ be nonempty.
-
-\emph{Step 1.} If $\ct H=H$ and $\det(x\cdot1-H)\ne0$ for every real $x>\rho$, then
-$x\cdot1-H\succ0$ for every real $x>\rho$. By the spectral theorem $H=U\diag(l)\ct U$ with
-$U\ct U=1$ and real eigenvalues $l_k$, so $\det(x\cdot1-H)=\prod_k(x-l_k)$. If some $l_k>\rho$, then
-$x=l_k$ gives a zero of the determinant; hence $l_k\le\rho<x$ for every $k$, and
-$x\cdot1-H=U\diag(x-l)\ct U$ is positive definite, since $\diag(x-l)\succ0$ and $\ct U$ is injective.
-
-\emph{Step 2.} For $H\in\Mat n$, $B\colon\nset{m+1}\to\Mat n$, $x\in\C$ and $z\in\C^{\nset m}$, let
-$(-1,z)\in\C^{\nset{m+1}}$ have the entry $-1$ at $0$ and $z_k$ at $k+1$. Then
-$\detp(H,B)(x;(-1,z))=\detp(H+B_0,B')(x;z)$ with $B'_k=B_{k+1}$, because both determinants are
-taken of $x\cdot1-H-B_0+\sum_kz_kB_{k+1}$. Since $(-1,z+se_k)=(-1,z)+se_{k+1}$,
-\cref{lem:substitutions}(b) gives, for every list $L$ in $\nset m$ and with $L+1$ the shifted list,
-\[
-\bigl(\prodsub{L+1}\detp(H,B)\bigr)(x;(-1,z))=\bigl(\prodsub L\detp(H+B_0,B')\bigr)(x;z).
-\]
-
-\emph{Step 3.} We show by induction on $m$: for every $H$ with $\ct H=H$, every
-$B\colon\nset m\to\Mat n$ with $B_i\succeq0$ and every $\rho$, if
-$\bigl(\prodsub{\nset m}\detp(H,B)\bigr)(x;0)\ne0$ for every real $x>\rho$, then
-$x\cdot1-H-\sum_iB_i\succ0$ for every real $x>\rho$. For $m=0$ the hypothesis says
-$\det(x\cdot1-H)\ne0$ (\cref{prop:det-poly}(a)), and Step~1 applies. For $m+1$, write
-$x\cdot1-H-\sum_{i\le m}B_i=x\cdot1-(H+B_0)-\sum_{k<m}B_{k+1}$; the matrix $H+B_0$ is Hermitian, so by
-the induction hypothesis it suffices to show
-$\bigl(\prodsub{\nset m}\detp(H+B_0,B')\bigr)(x';0)\ne0$ for real $x'>\rho$. By Step~2 this number
-is $Q(x';-e_0)$ with $Q=\prodsub{(\nset m)+1}\detp(H,B)$, and the list $\nset{m+1}$ is $0::((\nset m)+1)$,
-so the hypothesis reads $(Q-\pd0Q)(x;0)\ne0$ for real $x>\rho$.
-
-The element $Q$ is stable and real, and $S=Q-\pd0Q$ is stable, real and monic in $x$ of degree
-$\card n>0$ (\cref{prop:det-poly}, \cref{lem:evaluation}(f)).
-For real $s\ge0$ we have $\operatorname{Re}S(x';se_0)>0$: by \cref{lem:largest-root}(g) with $y=0$
-and $j=0$, $S(x'';se_0)\ne0$ for every $x''\ge x'>\rho$, and \cref{lem:largest-root}(c) applies. Let
-$q=\rl(Q,x',0,e_0)$, a real polynomial (\cref{lem:evaluation}(f)). By \cref{lem:evaluation}(a)--(c),
-$(q-q')(s)=S(x';se_0)$, so $\operatorname{Re}(q-q')(s)>0$ for every real $s\ge0$; in particular
-$q\ne0$, and the roots of $q$ are real by \cref{prop:real-lines}(c). By \cref{lem:root-location}(b)
-every root of $q$ has real part $<-1$. Hence $Q(x';-e_0)=q(-1)\ne0$.
-
-\emph{Step 4.} Let $K=\sum_iB_i$, which is Hermitian, so $\ct v Kv$ is real for every $v$. By the
-definition of $\mcp B$ and \cref{lem:evaluation}(b), Step~3 with $H=0$ gives $x\cdot1-K\succ0$ for
-every real $x>\rho$. The matrix $\rho\cdot1-K$ is Hermitian, and by \cref{lem:kraus-algebra}(c) it
-suffices to show $\rho\sqn v-\ct vKv\ge0$, which is clear for $v=0$. Let $v\ne0$. If $\ct vKv>\rho\sqn v$, then
-$x=\bigl(\rho+\ct vKv/\sqn v\bigr)/2>\rho$, and $x\cdot1-K\succ0$ gives
-$\ct vKv<x\sqn v=(\rho\sqn v+\ct vKv)/2$, that is, $\ct vKv<\rho\sqn v$, a contradiction.
-\end{proof}
-
-\subsection{The selection theorem}\label{sec:mixed-selection}
+This section states the selection theorem for sums of independent random positive semidefinite
+matrices and the weighted partition derived from it, which \cref{sec:product} uses. Throughout,
+$n$ is a finite set, and we put $\sqrt x=0$ for $x<0$.
 
 \begin{theorem}\label{thm:selection}
 Let $m\in\N$, let $\Omega_i$ be a finite set for every $i<m$, $p_i\colon\Omega_i\to\R$ and
 $X_i\colon\Omega_i\to\Mat n$ for $i<m$, and $\varepsilon\in\R$, such that $p_i(\omega)\ge0$,
 $\sum_{\omega\in\Omega_i}p_i(\omega)=1$ and $X_i(\omega)\succeq0$ for all $i$ and $\omega$,
 \[
-1-\sum_{i<m}\sum_{\omega\in\Omega_i}p_i(\omega)X_i(\omega)\succeq0,\qquad
+\Id-\sum_{i<m}\sum_{\omega\in\Omega_i}p_i(\omega)X_i(\omega)\succeq0,\qquad
 \sum_{\omega\in\Omega_i}p_i(\omega)\operatorname{Re}\tr X_i(\omega)\le\varepsilon\quad\text{for every }i<m.
 \]
 Then there is $\omega\in\prod_{i<m}\Omega_i$ with $p_i(\omega_i)>0$ for every $i<m$ and
 \[
-(1+\sqrt\varepsilon)^2\cdot1-\sum_{i<m}X_i(\omega_i)\succeq0 .
+(1+\sqrt\varepsilon)^2\cdot\Id-\sum_{i<m}X_i(\omega_i)\succeq0 .
 \]
 \end{theorem}
-% Lean: exists_choice_posSemidef_sum, evalAt_ne_zero_of_roots_le, evalAt_ne_zero_perm_iff, exists_summand_root_bound_fin (B0076/Selection.lean)
+% Lean: exists_choice_posSemidef_sum, evalAt_ne_zero_of_roots_le, evalAt_ne_zero_perm_iff, exists_summand_root_bound_fin (B0076/Selection.lean), isStable_detPoly, isRealMvPolynomial_detPoly, IsStable.prodOneSubPderiv (B0076/Stable/Basic.lean), IsRealMvPolynomial.prodOneSubPderiv (B0076/Stable/Evaluation.lean), mixedCharpoly, mixedCharpoly_roots_le (B0076/MixedCharpoly/RootBound.lean), IsAboveRoots, barrier, barrier_step_ineq, IsAboveRoots.sub_pderiv (B0076/MixedCharpoly/Barrier.lean), exists_summand_root_bound (B0076/MixedCharpoly/Interlacing.lean), posSemidef_of_mixedCharpoly_roots_le (B0076/MixedCharpoly/NormBound.lean)
 
-\begin{proof}
-For every $i$ there is $\omega^0_i$ with $p_i(\omega^0_i)>0$, since otherwise
-$\sum_\omega p_i(\omega)=0$. If $n$ is empty, $\omega^0$ satisfies the claim, because every matrix
-is positive semidefinite. Let $n$ be nonempty. If $m=0$, $\omega^0$ satisfies the claim. Let $m\ge1$.
-The trace of a positive semidefinite matrix is a nonnegative real number, so
-$0\le\sum_\omega p_0(\omega)\operatorname{Re}\tr X_0(\omega)\le\varepsilon$.
+Let $\omega_i$ be independent random variables with laws $p_i$, and set $Y_i=X_i(\omega_i)$. The
+hypotheses of \cref{thm:selection} say that the $Y_i$ are positive semidefinite,
+$\sum_i\mathbb E\,Y_i\preceq\Id$ and
+$\mathbb E\operatorname{Re}\tr Y_i\le\varepsilon$ for every $i$, and its conclusion gives an outcome
+of positive probability at which $\sum_iY_i\preceq(1+\sqrt\varepsilon)^2\Id$.
 
-\emph{The case $\varepsilon=0$.} For every $i$ the sum
-$\sum_\omega p_i(\omega)\operatorname{Re}\tr X_i(\omega)$ of nonnegative terms is $\le0$, so every
-term vanishes; as $p_i(\omega^0_i)>0$, $\tr X_i(\omega^0_i)=0$, and a positive semidefinite matrix
-with trace $0$ is $0$. Hence $\sum_iX_i(\omega^0_i)=0$, and $\omega^0$ satisfies the claim.
+Marcus, Spielman and Srivastava proved the selection theorem for rank one
+\cite[Theorem~1.4, p.~3]{MarcusSpielmanSrivastava2015}, together with the case of \cref{cor:partition}
+with matrices of rank one, $\sum_iA_i=\Id$ and $t_k=1/r$ \cite[Corollary~1.5,
+p.~3]{MarcusSpielmanSrivastava2015}, and the bound on
+the roots of the mixed characteristic polynomial \cite[Theorem~5.1,
+p.~11]{MarcusSpielmanSrivastava2015}. Cohen announced the extension to higher rank \cite{Cohen2016}.
+Brändén proved a theorem for hyperbolic polynomials with bounds depending on the rank
+\cite[Theorem~6.1, p.~14]{Branden2018}. In the matrix formulation of \cref{thm:selection}, and for
+$\varepsilon>0$, the theorem is due to Bownik, who gave a direct proof for matrices of higher rank
+\cite[Theorem~2.1, pp.~4--5]{Bownik2026}, restated as Theorem~1.1 of \cite[p.~2]{Bownik2024}; his
+proof includes the comparison of the operator norm with the largest root \cite[equation~(2.31),
+p.~15]{Bownik2026}, and he derives the weighted partition \cite[Corollary~4.3, equation~(4.6),
+p.~25]{Bownik2026}, which is the case $\varepsilon>0$ of \cref{cor:partition}.
 
-\emph{The case $\varepsilon>0$.} Let $R=1-\sum_i\sum_\omega p_i(\omega)X_i(\omega)\succeq0$,
-$\tau=\operatorname{Re}\tr R\ge0$ and $N=\lceil\tau/\varepsilon\rceil+1$, so $N\ge1$,
-$\tau/N\le\varepsilon$ and $\sum_{j<N}N^{-1}R=R$. For $S\subseteq\nset m$ and
-$\omega\in\prod_i\Omega_i$ let $F(S,\omega)\colon\nset{m+N}\to\Mat n$ have the entries
+The proof follows Marcus, Spielman and Srivastava and Bownik. If $\varepsilon\le0$ and $m\ge1$, the
+hypotheses force $\varepsilon=0$ and give, for every $i$, a value of positive probability at which
+$Y_i=0$. For $\varepsilon>0$, splitting the residual
+$\Id-\sum_i\mathbb E\,Y_i$ into sufficiently many equal summands, each of trace at most
+$\varepsilon$, reduces the theorem to the case $\sum_i\mathbb E\,Y_i=\Id$. For positive semidefinite $A_1,\dots,A_m$ the polynomial
+$\det(x\Id+\sum_iz_iA_i)$ is real stable, and the mixed characteristic polynomial is
 \[
-F(S,\omega)_i=\begin{cases}X_i(\omega_i)&i\in S,\\ \sum_{\omega'\in\Omega_i}p_i(\omega')X_i(\omega')&i\notin S,\end{cases}
-\quad(i<m),\qquad F(S,\omega)_{m+j}=N^{-1}R\quad(j<N).
+\mu[A_1,\dots,A_m](x)=\prod_{i}(1-\partial_{z_i})\det\Bigl(x\Id+\sum_iz_iA_i\Bigr)\Big|_{z=0}.
 \]
-All entries are positive semidefinite. Put $\lambda=(1+\sqrt\varepsilon)^2$.
-
-Two reformulations are used. First, if every root $w$ of $\mcp F$ for a family
-$F\colon\nset{m+N}\to\Mat n$ satisfies $\operatorname{Im}w=0$ and $\operatorname{Re}w\le\lambda$,
-then $\bigl(\prodsub{\nset{m+N}}\detp(0,F)\bigr)(x;0)=\mcp F(x)\ne0$ for every real $x>\lambda$.
-Second, by \cref{lem:substitutions}(c), for $i_0<m+N$ the list $\nset{m+N}$ may be replaced by the
-list $i_0::L$, where $L$ is $\nset{m+N}$ with $i_0$ removed; $i_0$ does not occur in $L$. With this
-replacement, \cref{prop:interlacing-step} gives: if $F$ consists of positive semidefinite
-matrices, $F_{i_0}=\sum_{\omega'}t_{\omega'}B_{\omega'}$ with $t$, $B$ as there, and
-$\bigl(\prodsub{\nset{m+N}}\detp(0,F)\bigr)(x;0)\ne0$ for every real $x>\rho$, then some $\omega'$
-with $t_{\omega'}>0$ has $\bigl(\prodsub{\nset{m+N}}\detp(0,F[i_0\mapsto B_{\omega'}])\bigr)(x;0)\ne0$
-for every real $x>\rho$.
-
-\emph{Base.} The family $F(\emptyset,\omega^0)$ sums to $(1-R)+R=1$; its entry $i<m$ has
-$\operatorname{Re}\tr=\sum_\omega p_i(\omega)\operatorname{Re}\tr X_i(\omega)\le\varepsilon$, and its
-entry $m+j$ has $\operatorname{Re}\tr=\tau/N\le\varepsilon$. By \cref{thm:mss-root-bound} and the
-first reformulation, $\bigl(\prodsub{\nset{m+N}}\detp(0,F(\emptyset,\omega^0))\bigr)(x;0)\ne0$ for
-every real $x>\lambda$.
-
-\emph{Induction.} We show for every $S\subseteq\nset m$ that some $\omega$ has $p_i(\omega_i)>0$ for
-$i\in S$ and $\bigl(\prodsub{\nset{m+N}}\detp(0,F(S,\omega))\bigr)(x;0)\ne0$ for every real
-$x>\lambda$. For $S=\emptyset$ this is the base, with $\omega^0$. Let it hold for $S$, with $\omega$,
-and let $a\notin S$. The entry $a$ of $F(S,\omega)$ is $\sum_{\omega'}p_a(\omega')X_a(\omega')$, so
-the second reformulation with $i_0=a$, $t=p_a$ and $B=X_a$ gives $\omega_a'$ with
-$p_a(\omega_a')>0$ and nonvanishing for $F(S,\omega)[a\mapsto X_a(\omega_a')]$, which equals
-$F(S\cup\{a\},\omega[a\mapsto\omega_a'])$. The vector $\omega[a\mapsto\omega'_a]$ has the required
-properties for $S\cup\{a\}$.
-
-\emph{Conclusion.} For $S=\nset m$ we obtain $\omega$ with $p_i(\omega_i)>0$ for every $i$ and
-$\mcp{F(\nset m,\omega)}(x)\ne0$ for every real $x>\lambda$. By \cref{prop:norm-bound},
-$\lambda\cdot1-\sum_kF(\nset m,\omega)_k\succeq0$, and $\sum_kF(\nset m,\omega)_k=\sum_iX_i(\omega_i)+R$.
-Adding $R\succeq0$ gives $\lambda\cdot1-\sum_iX_i(\omega_i)\succeq0$.
-\end{proof}
+When $\sum_iA_i=\Id$ and $\operatorname{Re}\tr A_i\le\varepsilon$ for every $i$, the roots of
+$\mu[A_1,\dots,A_m]$ are real, since the operators $1-\partial_{z_i}$ preserve real stability, and a
+barrier argument, which applies these operators one at a time and controls the logarithmic
+derivatives of the polynomial in each variable at points above its roots, shows that they are at
+most $(1+\sqrt\varepsilon)^2$; this is applied to
+$A_i=\mathbb E\,Y_i$. The mixed characteristic polynomial is affine in each $A_i$, so the
+expectation of one $Y_i$ can be replaced by one of its values of positive probability without
+creating a real root above this bound. After $m$ replacements one obtains the outcome $\omega$, and
+an induction on the number of matrices shows that positive semidefinite matrices whose mixed
+characteristic polynomial has no real root above $\rho$ have sum at most $\rho\Id$.
 
 \begin{corollary}\label{cor:partition}
 Let $m,r\in\N$, $A\colon\nset m\to\Mat n$ with $A_i\succeq0$ for every $i$, $t\colon\nset r\to\R$
-and $\varepsilon\in\R$, such that $1-\sum_{i<m}A_i\succeq0$, $\operatorname{Re}\tr A_i\le\varepsilon$
+and $\varepsilon\in\R$, such that $\Id-\sum_{i<m}A_i\succeq0$, $\operatorname{Re}\tr A_i\le\varepsilon$
 for every $i$, $t_k>0$ for every $k$ and $\sum_{k<r}t_k=1$. Then there is $g\colon\nset m\to\nset r$
 with
 \[
-t_k\bigl(1+\sqrt{r\varepsilon}\bigr)^2\cdot1-\sum_{i<m,\ g(i)=k}A_i\succeq0\qquad\text{for every }k<r.
+t_k\bigl(1+\sqrt{r\varepsilon}\bigr)^2\cdot\Id-\sum_{i<m,\ g(i)=k}A_i\succeq0\qquad\text{for every }k<r.
 \]
 \end{corollary}
 % Lean: exists_partition_posSemidef, sub_kronecker (B0076/Partition.lean)
 
 \begin{proof}
-For $k<r$ let $E_k\in\Mat{\nset r}$ be the diagonal matrix with entry $1$ at $(k,k)$ and $0$
-elsewhere; then $E_k\succeq0$, $\sum_kE_k=1$ and $\tr E_k=1$. On the index set $n\times\nset r$ put
-$X_i(k)=t_k^{-1}(A_i\otimes E_k)$ for $i<m$ and $k<r$. These matrices are positive semidefinite, as
-Kronecker products of positive semidefinite matrices scaled by $t_k^{-1}>0$. We apply
-\cref{thm:selection} with $\Omega_i=\nset r$, $p_i=t$, $\varepsilon'=r\varepsilon$ and the matrices
-$X_i(k)$. Its hypotheses hold: $\sum_kt_kX_i(k)=A_i\otimes\sum_kE_k=A_i\otimes1$, so
-\[
-1-\sum_i\sum_kt_kX_i(k)=1\otimes1-\Bigl(\sum_iA_i\Bigr)\otimes1=\Bigl(1-\sum_iA_i\Bigr)\otimes1\succeq0,
-\]
-using $(K-K')\otimes L=K\otimes L-K'\otimes L$; and
-$t_k\operatorname{Re}\tr X_i(k)=\operatorname{Re}(\tr A_i\tr E_k)=\operatorname{Re}\tr A_i$, so
-$\sum_kt_k\operatorname{Re}\tr X_i(k)=r\operatorname{Re}\tr A_i\le r\varepsilon$.
-
-The theorem gives $g\colon\nset m\to\nset r$ with
-$Y=(1+\sqrt{r\varepsilon})^2\cdot1-\sum_iX_i(g(i))\succeq0$. Fix $k<r$. The entry of $X_i(g(i))$ at
-$((a,k),(b,k))$ is $t_k^{-1}(A_i)_{ab}$ if $g(i)=k$ and $0$ otherwise, so the principal submatrix of
-$Y$ on the indices $(a,k)$, $a\in n$, is
-$(1+\sqrt{r\varepsilon})^2\cdot1-t_k^{-1}\sum_{g(i)=k}A_i$. A principal submatrix of a positive
-semidefinite matrix is positive semidefinite, and multiplying by $t_k>0$ gives the claim.
+On the index set $n\times\nset r$ put $X_i(k)=t_k^{-1}(A_i\otimes\munit kk)$, a positive
+semidefinite matrix, and apply \cref{thm:selection} with $\Omega_i=\nset r$, $p_i=t$ and
+$r\varepsilon$ in place of $\varepsilon$. Its hypotheses hold: $\sum_kt_kX_i(k)=A_i\otimes\Id$, so
+the first is $(\Id-\sum_iA_i)\otimes\Id\succeq0$, and
+$\sum_kt_k\operatorname{Re}\tr X_i(k)=r\operatorname{Re}\tr A_i\le r\varepsilon$. The theorem gives
+$g\colon\nset m\to\nset r$ with $(1+\sqrt{r\varepsilon})^2\Id-\sum_iX_i(g(i))\succeq0$. For each
+$k$ the principal submatrix of this matrix on the indices $(a,k)$, $a\in n$, is
+$(1+\sqrt{r\varepsilon})^2\Id-t_k^{-1}\sum_{g(i)=k}A_i$; it is positive semidefinite, and
+multiplying by $t_k>0$ gives the claim.
 \end{proof}

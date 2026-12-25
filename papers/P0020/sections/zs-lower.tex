@@ -1,144 +1,109 @@
-This section proves part (a) of \cref{thm:zeroswap} in the form of \cref{thm:zs-lower}, which
-holds for all $d,k\in\N$. The proof is an application of weak duality (\cref{lem:weak-duality}):
-we define a sum-linear functional $\Phimsg$ on $\Op{\TI dk\times\TI dk}$, compute its value
-$d^{2k}$ at $\Uzs dk$ (\cref{lem:msg-value}), and show that $\abs{\Phimsg(G)}\le1$ for every
-$G\in\LOs$ (\cref{prop:msg-lostar}). The functional prepares Alice in the index $0$ and Bob in a
-coherent combination of indices all of whose coordinates are nonzero, and it reads the coherence
-of this combination on Alice's side, with Bob's output traced. For $k=1$ the bound of
-\cref{thm:zs-lower} is used again in \cref{sec:ratio} (\cref{lem:zs-cost-lower}).
+This section defines the zero swap and proves part (a) of \cref{thm:zeroswap} in the form of
+\cref{thm:zs-lower}, which holds for all $d,k\in\N$, and proves \cref{cor:zs-range}. The proof is an application of weak duality
+(\cref{lem:decompositions}(f)) to the message witness $\Phimsg$ of \cref{prop:msg-lostar}, a
+sum-linear functional with the value $d^{2k}$ at $\Uzs dk$ and absolute value at most $1$ on
+$\LOs$. The functional applies a map to the matrix units $\munit{(0,a)}{(0,b)}$, in which Alice's
+index is $0$ and Bob's indices $a$ and $b$ are messages, and adds up the entries at
+$((a,c),(b,c))$, in which the messages stand on Alice's side and Bob's indices agree; it is a sum
+of matrix-unit coherences, which the zero swap carries from Bob to Alice. For $k=1$ the bound of
+\cref{thm:zs-lower} is used again in the proof of \cref{thm:ratio}.
 
-Throughout this section $d,k\in\N$, and the maps $\zs_d$, the matrix $\Pzs dk$ and the map
-$\Uzs dk$ are those of \cref{def:zero-swap}. We write $0\in\TI dk$ for the constant function with
-value $0$, and $e_0\in\C^{\TI dk}$ for the standard basis vector at this index. For a matrix
+\begin{definition}\label{def:zero-swap}
+Let $d,k\in\N$. The map $\zs_d\colon\nset{d+1}^2\to\nset{d+1}^2$ is
+\[
+\zs_d(x,y)=\begin{cases}(x,y)&\text{if }x\ne0\text{ and }y\ne0,\\(y,x)&\text{otherwise.}\end{cases}
+\]
+The matrix $\Pzs dk\in\Mat{\TI dk\times\TI dk}$ has the entries
+\[
+(\Pzs dk)_{(p_1,p_2),(q_1,q_2)}=\prod_{c\in\nset k}\ind{(p_1(c),p_2(c))=\zs_d(q_1(c),q_2(c))},
+\]
+and $\Uzs dk\in\Op{\TI dk\times\TI dk}$ is the map $\Uzs dk(X)=\Pzs dkX\ct{\Pzs dk}$. We write
+$\Pch d=\Uzs d1$. Since $\zs_d$ is an involution, $\ct{\Pzs dk}\Pzs dk=\Id$ and
+$\Pzs dk\ct{\Pzs dk}=\Id$.
+\end{definition}
+% Lean: Statements.TensorIndex, Statements.zeroSwap, Statements.zeroSwapPower (B0059/Statements/Main.lean), Statements.swapWithBasisZeroChannel (B0076/Statements/Main.lean), zeroSwapPower_unitary, zeroSwap_zeroSwap, zeroSwapMap_zeroSwapMap, zeroSwapPower_apply (P0020/Corollaries.lean), zeroSwapPower_eq (B0059/ZeroSwap/Defs.lean)
+
+The index set $\TI dk$ of each party is that of $(\C^{d+1})^{\otimes k}$; Alice holds the first
+coordinate of every copy and Bob the second. The index set of $\Pch d$ is
+$\TI d1\times\TI d1$, the index set of $\C^{d+1}\otimes\C^{d+1}$.
+
+Throughout the rest of this section $d,k\in\N$. We write $0\in\TI dk$ for the constant function
+with value $0$, and $e_0\in\C^{\TI dk}$ for the standard basis vector at this index. For a matrix
 $K\in\Mat{\TI dk}$ we write $Ke_0\in\C^{\TI dk}$ for its column at $0$, that is,
 $(Ke_0)_a=K_{a,0}$.
 
-\subsection{The combinatorics of the zero swap}\label{sec:zs-lower-comb}
-
-\begin{definition}\label{def:zs-map}
-For $q=(q_1,q_2)\in\TI dk\times\TI dk$ write $\zs_d(q_1(c),q_2(c))=(\sigma_1(c),\sigma_2(c))$ for
-$c\in\nset k$, and put $\zs_d^{(k)}(q)=(\sigma_1,\sigma_2)\in\TI dk\times\TI dk$; thus
-$\zs_d^{(k)}$ applies $\zs_d$ to every coordinate. The \emph{message set} is
+\begin{proposition}\label{prop:msg-lostar}
+Let $d,k\in\N$. For $q=(q_1,q_2)\in\TI dk\times\TI dk$ let
+$\zs_d^{(k)}(q)=(\sigma_1,\sigma_2)\in\TI dk\times\TI dk$ be given by
+$(\sigma_1(c),\sigma_2(c))=\zs_d(q_1(c),q_2(c))$ for $c\in\nset k$. The \emph{message set} is
+$\Msg=\{x\in\TI dk : x(c)\ne0\text{ for every }c\in\nset k\}$. For $v\in\C^{\TI dk}$ let
+$\rmsg v\in\C^{\TI dk}$ be its restriction to $\Msg$, with $(\rmsg v)_a=v_a$ if $a\in\Msg$ and
+$(\rmsg v)_a=0$ otherwise. The \emph{message witness} $\Phimsg\colon\Op{\TI dk\times\TI dk}\to\C$
+is
 \[
-\Msg=\{x\in\TI dk : x(c)\ne0\text{ for every }c\in\nset k\}.
+\Phimsg(N)=\sum_{a\in\Msg}\sum_{b\in\Msg}\sum_{c\in\TI dk}
+N\bigl(\munit{(0,a)}{(0,b)}\bigr)_{(a,c),(b,c)}.
 \]
-\end{definition}
-% Lean: zeroSwapMap, origin, msgs (B0059/ZeroSwap/Defs.lean)
-
-\begin{lemma}\label{lem:zs-comb}
-Let $d,k\in\N$.
+Then the following hold.
 \begin{enumerate}[label=(\alph*)]
 \item For all $p,q\in\TI dk\times\TI dk$, $(\Pzs dk)_{p,q}=\ind{p=\zs_d^{(k)}(q)}$.
 \item For every $y\in\TI dk$, $\zs_d^{(k)}(0,y)=(y,0)$.
 \item $\card\Msg=d^k$.
+\item $\Phimsg$ is sum-linear.
+\item $\Phimsg(\Uzs dk)=d^{2k}$.
+\item For all $L\in\Mat{\TI dk}$, $v\in\C^{\TI dk}$ and $c\in\TI dk$,
+  $(L\,\rmsg v)_c=\sum_{a\in\Msg}L_{ca}v_a$.
+\item For all $K,L\in\Mat{\TI dk}$, $\Phimsg(\Ad_{K\otimes L})=\sqn{L\,\rmsg(Ke_0)}$.
+\item For every $K\in\Mat{\TI dk}$, $\sqn{\rmsg(Ke_0)}\le\sqn{Ke_0}$.
+\item For every $G\in\Op{\TI dk\times\TI dk}$ in $\LOs$, $\abs{\Phimsg(G)}\le1$.
 \end{enumerate}
-\end{lemma}
-% Lean: zeroSwapPower_eq, zeroSwapMap_origin, card_msgs (B0059/ZeroSwap/Defs.lean)
+\end{proposition}
+% Lean: zeroSwapMap, origin, msgs, zeroSwapPower_eq, zeroSwapMap_origin, card_msgs (B0059/ZeroSwap/Defs.lean), msgWitness, restrictMsgs, msgWitness_isSumLinear, msgWitness_zeroSwap, mulVec_restrictMsgs, msgWitness_ad, sqNorm_restrict_le, msgWitness_loStar (B0059/ZeroSwap/Lower.lean), ad_matrixUnit_apply (B0059/Basic/Matrix.lean)
 
 \begin{proof}
-(a) By \cref{def:zero-swap}, $(\Pzs dk)_{p,q}$ is the product over $c\in\nset k$ of the
-indicators of $(p_1(c),p_2(c))=\zs_d(q_1(c),q_2(c))$. A finite product of indicators is the
-indicator of the conjunction, and the conjunction over $c$ of these equations says that the
-two components of $p$ agree coordinatewise with those of $\zs_d^{(k)}(q)$, that is,
-$p=\zs_d^{(k)}(q)$.
+(a) A finite product of indicators is the indicator of the conjunction, and the conjunction over
+$c\in\nset k$ of the equations $(p_1(c),p_2(c))=\zs_d(q_1(c),q_2(c))$ says $p=\zs_d^{(k)}(q)$.
 
-(b) For every $y_0\in\nset{d+1}$ the first argument of $\zs_d(0,y_0)$ is $0$, so the second case
-of \cref{def:zero-swap} applies and $\zs_d(0,y_0)=(y_0,0)$. Applied to every coordinate this
-gives $\zs_d^{(k)}(0,y)=(y,0)$.
+(b) Since the first argument of $\zs_d(0,y_0)$ is $0$, the second case of \cref{def:zero-swap}
+gives $\zs_d(0,y_0)=(y_0,0)$ for every $y_0\in\nset{d+1}$; apply this to every coordinate.
 
 (c) $\Msg$ is the set of functions $\nset k\to\nset{d+1}\setminus\{0\}$, and
 $\card{\nset{d+1}\setminus\{0\}}=d$.
-\end{proof}
 
-\subsection{The message witness}\label{sec:zs-lower-witness}
+(d) For fixed $Y$ and indices $p,q$ the functional $N\mapsto N(Y)_{pq}$ is sum-linear, and finite
+sums of sum-linear functionals are sum-linear (\cref{lem:decompositions}(e)(i) and (ii));
+$\Phimsg$ is the finite sum of the functionals $N\mapsto N(\munit{(0,a)}{(0,b)})_{(a,c),(b,c)}$.
 
-\begin{definition}\label{def:msg-witness}
-For $v\in\C^{\TI dk}$ let $\rmsg v\in\C^{\TI dk}$ be its restriction to $\Msg$:
-$(\rmsg v)_a=v_a$ if $a\in\Msg$ and $(\rmsg v)_a=0$ otherwise. The \emph{message witness}
-$\Phimsg\colon\Op{\TI dk\times\TI dk}\to\C$ is
-\[
-\Phimsg(N)=\sum_{a\in\Msg}\sum_{b\in\Msg}\sum_{c\in\TI dk}
-N\bigl(\munit{(0,a)}{(0,b)}\bigr)_{(a,c),(b,c)},
-\]
-where $\munit{(0,a)}{(0,b)}\in\Mat{\TI dk\times\TI dk}$ is the matrix unit of the indices $(0,a)$
-and $(0,b)$ (Alice's index $0$, Bob's indices $a$ and $b$).
-\end{definition}
-% Lean: msgWitness, restrictMsgs (B0059/ZeroSwap/Lower.lean)
+(e) For every matrix $M$ with finite index sets, $\Ad_M(\munit pq)_{xy}=M_{xp}\cj{M_{yq}}$. With
+$P=\Pzs dk$ and $\Uzs dk=\Ad_P$, the term of $\Phimsg(\Uzs dk)$ indexed by $a,b,c$ is therefore
+$P_{(a,c),(0,a)}\cj{P_{(b,c),(0,b)}}$. By (a) and (b),
+$P_{(a,c),(0,a)}=\ind{(a,c)=(a,0)}=\ind{c=0}$, and likewise for $b$, so the term is $\ind{c=0}$.
+Summing over $c$ gives $1$ for every pair $a,b\in\Msg$, and summing over these pairs gives
+$\card\Msg^2=d^{2k}$ by (c).
 
-\begin{lemma}\label{lem:msg-value}
-Let $d,k\in\N$.
-\begin{enumerate}[label=(\alph*)]
-\item $\Phimsg$ is sum-linear.
-\item $\Phimsg(\Uzs dk)=d^{2k}$.
-\end{enumerate}
-\end{lemma}
-% Lean: msgWitness_isSumLinear, msgWitness_zeroSwap (B0059/ZeroSwap/Lower.lean), ad_matrixUnit_apply (B0059/Basic/Matrix.lean)
-
-\begin{proof}
-(a) For fixed $Y\in\Mat{\TI dk\times\TI dk}$ and indices $p,q$ the functional
-$N\mapsto N(Y)_{pq}$ is sum-linear (\cref{lem:sum-linear}(a)), and finite sums of sum-linear
-functionals are sum-linear (\cref{lem:sum-linear}(b)). $\Phimsg$ is the finite sum of the functionals
-$N\mapsto N(\munit{(0,a)}{(0,b)})_{(a,c),(b,c)}$ over $a,b\in\Msg$ and $c\in\TI dk$.
-
-(b) For every matrix $M$ with finite index sets and all indices $p,q,x,y$ we have
-$\Ad_M(\munit pq)_{xy}=M_{xp}\cj{M_{yq}}$. Write $P=\Pzs dk$. Since $\Uzs dk=\Ad_P$, the term of
-$\Phimsg(\Uzs dk)$ indexed by $a,b,c$ is
-\[
-\Ad_P\bigl(\munit{(0,a)}{(0,b)}\bigr)_{(a,c),(b,c)}=P_{(a,c),(0,a)}\,\cj{P_{(b,c),(0,b)}}.
-\]
-By \cref{lem:zs-comb}(a) and (b), $P_{(a,c),(0,a)}=\ind{(a,c)=(a,0)}=\ind{c=0}$, and likewise
-$P_{(b,c),(0,b)}=\ind{c=0}$; so the term is $\ind{c=0}$. Summing over $c$ gives $1$ for every
-pair $a,b$, and summing over $a,b\in\Msg$ gives $\card\Msg^2=d^{2k}$ by \cref{lem:zs-comb}(c).
-\end{proof}
-
-\begin{lemma}\label{lem:msg-product}
-Let $d,k\in\N$ and $K,L\in\Mat{\TI dk}$.
-\begin{enumerate}[label=(\alph*)]
-\item For every $v\in\C^{\TI dk}$ and $c\in\TI dk$,
-$(L\,\rmsg v)_c=\sum_{a\in\Msg}L_{ca}v_a$.
-\item $\Phimsg(\Ad_{K\otimes L})=\sqn{L\,\rmsg(Ke_0)}$.
-\item $\sqn{\rmsg(Ke_0)}\le\sqn{Ke_0}$.
-\end{enumerate}
-\end{lemma}
-% Lean: mulVec_restrictMsgs, msgWitness_ad, sqNorm_restrict_le (B0059/ZeroSwap/Lower.lean)
-
-\begin{proof}
-(a) The terms with $a\notin\Msg$ of $\sum_aL_{ca}(\rmsg v)_a$ vanish, and the others are
+(f) The terms with $a\notin\Msg$ of $\sum_aL_{ca}(\rmsg v)_a$ vanish, and the others are
 $L_{ca}v_a$.
 
-(b) As in the proof of \cref{lem:msg-value}(b), and with
-$(K\otimes L)_{(a,c),(0,a)}=K_{a,0}L_{ca}$,
-\[
-\Ad_{K\otimes L}\bigl(\munit{(0,a)}{(0,b)}\bigr)_{(a,c),(b,c)}
-=(L_{ca}K_{a,0})\,\cj{(L_{cb}K_{b,0})}.
-\]
-For fixed $c$, the sum of this over $a,b\in\Msg$ is
-$z\cj z=\abs z^2$ with $z=\sum_{a\in\Msg}L_{ca}K_{a,0}$, and $z=(L\,\rmsg(Ke_0))_c$ by (a).
-Exchanging the finite sums so that the sum over $c$ is outermost and summing over $c$ gives
-$\sum_c\abs{(L\,\rmsg(Ke_0))_c}^2=\sqn{L\,\rmsg(Ke_0)}$.
+(g) As in (e), and since $(K\otimes L)_{(a,c),(0,a)}=K_{a,0}L_{ca}$, the term indexed by $a,b,c$ of
+$\Phimsg(\Ad_{K\otimes L})$ is $(L_{ca}K_{a,0})\cj{(L_{cb}K_{b,0})}$. For fixed $c$ the sum of these
+terms over $a,b\in\Msg$ is $\abs{z_c}^2$ with $z_c=\sum_{a\in\Msg}L_{ca}K_{a,0}$, and
+$z_c=(L\,\rmsg(Ke_0))_c$ by (f). Summing over $c$ gives $\sqn{L\,\rmsg(Ke_0)}$.
 
-(c) Termwise, $\abs{(\rmsg(Ke_0))_a}^2$ equals $\abs{K_{a,0}}^2$ for $a\in\Msg$ and $0$ otherwise.
-\end{proof}
+(h) Termwise, $\abs{(\rmsg(Ke_0))_a}^2$ equals $\abs{K_{a,0}}^2$ for $a\in\Msg$ and $0$ otherwise.
 
-\begin{proposition}\label{prop:msg-lostar}
-Let $d,k\in\N$ and let $G\in\Op{\TI dk\times\TI dk}$ be in $\LOs$. Then $\abs{\Phimsg(G)}\le1$.
-\end{proposition}
-% Lean: msgWitness_loStar (B0059/ZeroSwap/Lower.lean)
-
-\begin{proof}
-Let $r,s$, $K_{i,l}$, $L_{j,m}$ and $a_{ij}$ be as in \cref{def:lostar} for $G$. For
+(i) Let $r,s$, $K_{i,l}$, $L_{j,m}$ and $a_{ij}$ be as in \cref{def:lostar} for $G$. For
 $(i,j)\in\N\times\N$ let $G_{ij}$ be the map
 $X\mapsto a_{ij}\sum_{l\in\nset r}\sum_{m\in\nset s}\Ad_{K_{i,l}\otimes L_{j,m}}(X)$. Then
-$\sum_{(i,j)}G_{ij}(X)=G(X)$ for every $X$, so property (c) of \cref{def:sum-linear} and
-\cref{lem:msg-value}(a) give $\sum_{(i,j)\in\N\times\N}\Phimsg(G_{ij})=\Phimsg(G)$ as an
-unconditional sum. By \cref{lem:sum-linear}(c), which evaluates a sum-linear functional on a
-multiple of a finite sum of maps $\Ad_M$, and by \cref{lem:msg-product}(b),
+$\sum_{(i,j)}G_{ij}(X)=G(X)$ for every $X$, so property (c) of \cref{def:sum-linear} and (d) give
+$\sum_{(i,j)\in\N\times\N}\Phimsg(G_{ij})=\Phimsg(G)$ as an unconditional sum. By
+\cref{lem:decompositions}(e)(iii), which evaluates a sum-linear functional on a multiple of a
+finite sum of maps $\Ad_M$, and by (g),
 \[
 \Phimsg(G_{ij})=y_{ij}:=a_{ij}\,g_{ij},\qquad
 g_{ij}=\sum_{l\in\nset r}\sum_{m\in\nset s}\sqn{L_{j,m}\,\rmsg(K_{i,l}e_0)}.
 \]
-We apply \cref{lem:majorant} to $y$ and the majorant $g$ on the index set $\N\times\N$. Clearly
-$g_{ij}\ge0$, and $\abs{y_{ij}}\le g_{ij}$ because $\abs{a_{ij}}\le1$. Let
+We apply \cref{lem:instruments}(d) to $y$ and the majorant $g$ on the index set $\N\times\N$.
+Clearly $g_{ij}\ge0$, and $\abs{y_{ij}}\le g_{ij}$ because $\abs{a_{ij}}\le1$. Let
 $F\subseteq\N\times\N$ be finite, and let $F_1$ and $F_2$ be its images under the two
 projections, so that $F\subseteq F_1\times F_2$. Since $g\ge0$,
 \begin{align*}
@@ -150,14 +115,12 @@ projections, so that $F\subseteq F_1\times F_2$. Since $g\ge0$,
 \le\sqn{e_0}=1.
 \end{align*}
 The second inequality is \cref{lem:instruments}(b) for Bob's family $(L_{j,m})$, which satisfies
-$\sum_j\sum_m\ct L_{j,m}L_{j,m}=1$, applied for each $(i,l)$ to the vector
-$\rmsg(K_{i,l}e_0)$ and the finite set $F_2$; the third is \cref{lem:msg-product}(c); the
-fourth is \cref{lem:instruments}(b) for Alice's family $(K_{i,l})$, applied to $e_0$ and $F_1$.
-So every finite partial sum of $g$ is at most $1$, and \cref{lem:majorant} gives
+$\sum_j\sum_m\ct L_{j,m}L_{j,m}=\Id$, applied for each $(i,l)$ to the vector
+$\rmsg(K_{i,l}e_0)$ and the finite set $F_2$; the third is (h); the fourth is
+\cref{lem:instruments}(b) for Alice's family $(K_{i,l})$, applied to $e_0$ and $F_1$. So every
+finite partial sum of $g$ is at most $1$, and \cref{lem:instruments}(d) gives
 $\abs{\Phimsg(G)}\le1$.
 \end{proof}
-
-\subsection{The lower bound}\label{sec:zs-lower-bound}
 
 \begin{theorem}\label{thm:zs-lower}
 Let $d,k,m\in\N$, let $c_0,\dots,c_{m-1}\in\R$, and let
@@ -171,9 +134,34 @@ Then $d^{2k}\le\sum_{t\in\nset m}\abs{c_t}$.
 % Lean: zeroSwap_lower (B0059/ZeroSwap/Lower.lean)
 
 \begin{proof}
-Apply \cref{lem:weak-duality} to the sum-linear functional $\Phimsg$
-(\cref{lem:msg-value}(a)), the set $\LOs$, on which $\abs{\Phimsg}\le1$ by
-\cref{prop:msg-lostar}, and the map $\Uzs dk$, whose value $\Phimsg(\Uzs dk)=d^{2k}$ is real by
-\cref{lem:msg-value}(b). The hypothesis says that $(c_t,G_t)_{t\in\nset m}$ is an
-$\LOs$-decomposition of $\Uzs dk$, so its weight $\sum_t\abs{c_t}$ is at least $d^{2k}$.
+The hypothesis says that $(c_t,G_t)_{t\in\nset m}$ is an $\LOs$-decomposition of $\Uzs dk$. By
+\cref{prop:msg-lostar}, $\Phimsg$ is sum-linear (part (d)), $\abs{\Phimsg}\le1$ on $\LOs$
+(part (i)), and $\Phimsg(\Uzs dk)=d^{2k}$ is real (part (e)). Weak duality
+(\cref{lem:decompositions}(f)) gives $\sum_t\abs{c_t}\ge d^{2k}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:zs-range}]
+(a) Let $\Phi(N)=\sum_{a\in\TI dk}\sum_{b\in\TI dk}\sum_{c\in\TI dk}
+N\bigl(\munit{(0,a)}{(0,b)}\bigr)_{(a,c),(b,c)}$, the message witness with $\TI dk$ in place of
+$\Msg$. The proofs of parts (d), (e) and (g) of \cref{prop:msg-lostar}, with $\TI dk$ in place of
+$\Msg$ and the identity in place of $\rmsg$, show that $\Phi$ is sum-linear, that
+$\Phi(\Uzs dk)=\card{\TI dk}^2=(d+1)^{2k}$, and that $\Phi(\Ad_{K\otimes L})=\sqn{LKe_0}$ for all
+$K,L\in\Mat{\TI dk}$. The proof of part (i), with the step that uses part (h) omitted, gives
+$\abs{\Phi(G)}\le1$ for every $G\in\LOs$, and weak duality (\cref{lem:decompositions}(f)) gives
+$\sum_t\abs{c_t}\ge(d+1)^{2k}$.
+
+(b) By (a), every $\LOs$-decomposition of $\Uzs dk$ has weight at least $(d+1)^{2k}$, and so has
+the infimum of these weights (\cref{def:cost}).
+
+(c) Let $q=(d+1)^2$, so that $4d\le q$. If $2(4d)^{k_0}\le q^{k_0}$ and $k\ge k_0$, then
+$2(4d)^k\le q^k$, since $(4d)^{k-k_0}\le q^{k-k_0}$. For $d\ge6$, $8d\le(d+1)^2$ because
+$d^2-6d+1>0$; for $d=4,5$ and $k=2$, $2\cdot16^2=512\le625$ and $2\cdot20^2=800\le1296$; for $d=3$ and $k=3$,
+$2\cdot12^3=3456\le4096$; for $d=2$ and $k=6$, $2\cdot8^6=524288\le531441=3^{12}$. This gives the
+condition as sufficient. Conversely, $2\cdot4^k>4^k$ for $d=1$; $2\cdot8^k>9^k$ for $d=2$ and
+$k\le5$, since $9^5=59049<65536=2\cdot8^5$; $24>16$ and $288>256$ for $d=3$ and $k\le2$; and
+$32>25$ and $40>36$ for $d=4,5$ and $k=1$.
+
+(d) Under the condition of (c), $2(4d)^k\le(d+1)^{2k}$, so
+$\gam{\LOCC}{\Uzs dk}\le2(4d)^k-1<(d+1)^{2k}\le\gam{\LOs}{\Uzs dk}$ by \cref{thm:zeroswap}(c) and
+(b).
 \end{proof}
