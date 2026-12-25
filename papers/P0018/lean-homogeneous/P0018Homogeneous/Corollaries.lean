@@ -195,4 +195,36 @@ theorem rel_zero {X : Type u} (N : Nilspace X) (x y : X) : N.Rel 0 x y := by
   show pointArrow (α := Fin (0 + 1)) x y ∈ N.cubeOn (Fin (0 + 1))
   exact mem_cubeOn_of_card_le_one (N := N) (by simp) _
 
+theorem cor_degree_zero_ergodic_iff {A : Type u} [AddCommGroup A] :
+    ((∀ c : (Fin 1 → Fin 2) → A, c ∈ (CubeStructure.degree 0 A).cube 1) ↔ Subsingleton A) ∧
+      ((∃ N : Nilspace A, N.toCubeStructure = CubeStructure.degree 0 A) ↔ Subsingleton A) := by
+  have hmem : Subsingleton A → ∀ (n : ℕ) (c : (Fin n → Fin 2) → A),
+      c ∈ (CubeStructure.degree 0 A).cube n :=
+    fun _ _ _ => ⟨0, fun _ _ => rfl, fun _ => Subsingleton.elim _ _⟩
+  have h1 : (∀ c : (Fin 1 → Fin 2) → A, c ∈ (CubeStructure.degree 0 A).cube 1) →
+      Subsingleton A := by
+    intro h
+    refine ⟨fun x y => ?_⟩
+    obtain ⟨a, ha, hc⟩ := h fun v => if v 0 = 1 then y else x
+    have hv : ∀ v : Fin 1 → Fin 2,
+        (fun v : Fin 1 → Fin 2 => if v 0 = 1 then y else x) v = a ∅ := by
+      intro v
+      rw [hc v, Finset.sum_eq_single ∅]
+      · exact ite_eq_left fun i hi => by simp at hi
+      · intro S _ hS
+        rw [ha S (Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hS)), ite_self]
+      · intro h'
+        exact absurd (Finset.mem_univ _) h'
+    have hx := hv 0
+    have hy := hv 1
+    simp at hx hy
+    exact hx.trans hy.symm
+  refine ⟨⟨h1, fun hA c => hmem hA 1 c⟩, ⟨?_, fun hA => ?_⟩⟩
+  · rintro ⟨N, hN⟩
+    refine h1 fun c => ?_
+    rw [← hN]
+    exact N.ergodic c
+  · exact ⟨⟨CubeStructure.degree 0 A, fun _ _ _ _ => hmem hA _ _, fun c => hmem hA 1 c,
+      fun _ c _ => ⟨c, hmem hA _ c, fun _ _ => rfl⟩⟩, rfl⟩
+
 end P0018Homogeneous

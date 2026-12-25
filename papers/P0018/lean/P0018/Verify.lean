@@ -1,6 +1,7 @@
 module
 
 public import P0018.Corollaries
+public import P0018.Norm
 
 #print axioms P0018.thm_prime_field
 #print axioms P0018.thm_prime_square
@@ -26,3 +27,34 @@ public import P0018.Corollaries
 #print axioms P0018.cor_strong_inverse_fails_field
 #print axioms P0018.cor_strong_inverse_fails_square
 #print axioms P0018.cor_sum_abs_patternLaw_sub_le_two
+#print axioms P0018.cor_literal_display_constant
+#print axioms P0018.cor_admissible_threshold
+#print axioms P0018.conjPow_add
+#print axioms P0018.sum_cube_succ
+#print axioms P0018.sum_gowersAvg_cube_succ
+#print axioms P0018.sum_prod_ite
+#print axioms P0018.sum_prod_ite_real
+#print axioms P0018.expect_cubeProduct_fin_zero
+#print axioms P0018.gowersNorm_nonneg
+#print axioms P0018.gowersNorm_pow
+#print axioms P0018.rpow_two_pow_inv
+#print axioms P0018.norm_gowersAvg_succ
+#print axioms P0018.norm_gowersAvg_succ_succ
+#print axioms P0018.norm_gowersInner_succ_le
+#print axioms P0018.norm_gowersInner_le_sum
+#print axioms P0018.gowersInner_mul
+#print axioms P0018.norm_gowersInner_smul
+#print axioms P0018.norm_gowersInner_ofReal_mul
+#print axioms P0018.norm_gowersAvg_smul
+#print axioms P0018.norm_gowersInner_le_prod
+#print axioms P0018.cubeProduct_add
+#print axioms P0018.gowersInner_add
+#print axioms P0018.gowersNorm_add_le
+#print axioms P0018.gowersNorm_smul
+#print axioms P0018.gowersAvg_eq_expect
+#print axioms P0018.norm_gowersAvg_sq_le
+#print axioms P0018.norm_gowersAvg_two_eq_zero
+#print axioms P0018.eq_zero_of_expect_eq_zero
+#print axioms P0018.norm_gowersAvg_one
+#print axioms P0018.eq_zero_of_norm_gowersAvg_two
+#print axioms P0018.cor_gowersNorm_isNorm

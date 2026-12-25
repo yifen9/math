@@ -334,4 +334,32 @@ theorem cor_sum_abs_patternLaw_sub_le_two {q : ℕ} [NeZero q] {E : Type} [AddCo
         Finset.sum_add_distrib
     _ ≤ 2 := by linarith
 
+theorem cor_literal_display_constant : ∀ (p n M : ℕ) [NeZero p] (f : (Fin n → ZMod p) → ℂ)
+    (h : Fin M → Fin n → ZMod p) (P : (Fin n → ZMod p) → UnitAddCircle),
+    let F : ((Fin M → ZMod p) → ℂ) → ℂ := fun _ => 𝔼 x, (AddCircle.toCircle (P x) : ℂ)
+    LipschitzWith 0 F ∧
+      𝔼 x, ((AddCircle.toCircle (P x) : ℂ) - F (fun a => f (x + ∑ i, a i • h i))) = 0 := by
+  intro p n M _ f h P F
+  refine ⟨?_, ?_⟩
+  · exact LipschitzWith.const _
+  · show 𝔼 x, ((AddCircle.toCircle (P x) : ℂ) - 𝔼 y, (AddCircle.toCircle (P y) : ℂ)) = 0
+    rw [Finset.expect_sub_distrib, Fintype.expect_const, sub_self]
+
+theorem cor_admissible_threshold : ∀ p k : ℕ, 2 ≤ p → p + 1 ≤ k →
+    ((k + 1 ≤ p * 2 + (k - p - 1) ∧ k + 1 ≤ 2 + p * (k - p - 1)) ↔ p + 3 ≤ k) := by
+  intro p k hp hk
+  obtain ⟨j, rfl⟩ : ∃ j, k = p + 1 + j := ⟨k - (p + 1), by omega⟩
+  have e : p + 1 + j - p - 1 = j := by omega
+  rw [e]
+  constructor
+  · rintro ⟨-, h2⟩
+    by_contra hc
+    have hj : j ≤ 1 := by omega
+    interval_cases j <;> omega
+  · intro h
+    refine ⟨by omega, ?_⟩
+    obtain ⟨a, rfl⟩ : ∃ a, p = a + 2 := ⟨p - 2, by omega⟩
+    obtain ⟨b, rfl⟩ : ∃ b, j = b + 2 := ⟨j - 2, by omega⟩
+    nlinarith [Nat.zero_le (a * b)]
+
 end P0018

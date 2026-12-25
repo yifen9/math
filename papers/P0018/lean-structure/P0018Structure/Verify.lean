@@ -1,6 +1,6 @@
 module
 
-public import P0018Structure.Corollaries
+public import P0018Structure.Supplement
 
 #print axioms P0018Structure.thm_abelian
 #print axioms P0018Structure.thm_subabelian
@@ -26,3 +26,9 @@ public import P0018Structure.Corollaries
 #print axioms P0018Structure.subsingleton_cyclicProduct_of_le_one
 #print axioms P0018Structure.mem_cubeOn_iff_faces
 #print axioms P0018Structure.isParallel_zero
+#print axioms P0018Structure.addCircle_rat_nsmul_eq_zero
+#print axioms P0018Structure.pi_addCircle_rat_nsmul_eq_zero
+#print axioms P0018Structure.isMorphism_degree_comp
+#print axioms P0018Structure.cor_subabelian_finite
+#print axioms P0018Structure.cor_subabelian_finite_topology
+#print axioms P0018Structure.cor_adapted_coefficient_equiv

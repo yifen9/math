@@ -1,12 +1,187 @@
-This section and the next two prepare the proofs of \cref{thm:weak,thm:step}. Here we develop the
-calculus of the discrete cubes $\cube\iota$ (discrete cube morphisms, Möbius coefficients and
-parallelepipeds) and the elementary theory of a nilspace in the generality of
-\cref{def:nilspace}: cubes indexed by finite sets, completion of corners, a gluing lemma, the
-tricube lemma and its consequences for arrows, the relations $\sim_s$, the factor nilspaces
-$\fac Ns$, and a criterion that reduces cubehood in a $k$-step nilspace to faces of dimension at
-most $k+1$. The factors are the objects of the induction on the step in
-\cref{sec:structure,sec:homogeneity}, and the criterion reduces polynomial maps into a $k$-step
-nilspace to parallelepipeds of dimension at most $k+1$ (\cref{prop:polymaps}).
+This section fixes the conventions on nilspaces, polynomials on $\Z^n$ and filtered abelian groups,
+and recalls the standard cube calculus: corner completion, gluing, arrows, the relations $\sim_s$, the
+factors $\fac Ns$ on which the induction on the step in \cref{sec:structure,sec:homogeneity} runs, and
+the detection of cubes of a $k$-step nilspace on faces of dimension at most $k+1$ (\cref{prop:factor}).
+
+\subsection{Cube structures and nilspaces}
+
+For a finite set $\iota$, the elements of $\cube\iota$ are the \emph{vertices}; we read $0,1$ as
+integers where needed, $\onev\in\cube\iota$ is the vertex with all coordinates $1$, $\supp
+v=\{i:v_i=1\}$, and for $T\subseteq\iota$ the vertex $\indv T$ has $(\indv T)_i=1$ exactly for $i\in
+T$. We write $\cube n$ for $\cube{\nset n}$.
+
+\begin{definition}\label{def:discrete}
+Let $\iota$ be a finite set and $\kappa$ a set. A map $\varphi\colon\cube\iota\to\cube\kappa$ is a
+\emph{discrete cube morphism} if there are integers $A_{ij}$ and $t_i$ ($i\in\kappa$, $j\in\iota$)
+with $\varphi(v)_i=t_i+\sum_{j\in\iota}A_{ij}v_j$ for every $v\in\cube\iota$ and every $i\in\kappa$.
+\end{definition}
+% Lean: IsDiscreteCubeMorphism (B0058/Statements/Main.lean)
+
+For maps on discrete cubes and on $\Z^n$ degrees are strict: such a map has degree $<r$; for a
+filtration, degree at most $k$ means $G_{k+1}=0$.
+
+\begin{definition}\label{def:mobius}
+Let $\iota$ be a finite set and $A$ an abelian group. The \emph{Möbius coefficients} of
+$f\colon\cube\iota\to A$ are
+\[
+\mu f(S)=\sum_{T\subseteq S}(-1)^{\card S-\card T}f(\indv T)\qquad(S\subseteq\iota).
+\]
+For $a\colon\mathcal P(\iota)\to A$ the \emph{monomial sum} is
+$\ms_a(v)=\sum_{S\subseteq\supp v}a(S)$. For $r\in\N$, $f$ \emph{has degree $<r$} if $f=\ms_a$ for some
+$a\colon\mathcal P(\iota)\to A$ with $a(S)=0$ whenever $\card S\ge r$.
+\end{definition}
+% Lean: indicatorVertex, mobius, monomialSum, IsDegreeLT (B0058/Cube/Degree.lean), support (B0058/Cube/Basic.lean)
+
+\begin{definition}\label{def:cubestructure}
+A \emph{cube structure} $\mathcal S$ on a set $X$ is a family $(\cubes{\mathcal S}n)_{n\in\N}$ of sets
+of maps $\cube n\to X$; the elements of $\cubes{\mathcal S}n$ are the \emph{$n$-cubes} of $\mathcal S$.
+For cube structures $\mathcal S$ on $X$ and $\mathcal S'$ on $Y$, a map $f\colon X\to Y$ is a
+\emph{morphism} $\mathcal S\to\mathcal S'$ if $f\circ c\in\cubes{\mathcal S'}n$ for every $n\in\N$
+and every $c\in\cubes{\mathcal S}n$. For $k\in\N$ and an abelian group $A$, $\Dg kA$ is the cube
+structure on $A$ whose $n$-cubes are the maps $c=\ms_a$ with $a\colon\mathcal P(\nset n)\to A$ and
+$a(S)=0$ whenever $k<\card S$.
+\end{definition}
+% Lean: CubeStructure, CubeStructure.IsMorphism, CubeStructure.degree (B0058/Statements/Main.lean)
+
+For $k=0$ we regard $\Dg0A$ only as a cube structure: every map $\cube1\to A$ is a $1$-cube of $\Dg0A$ if and only
+if $A$ has at most one element, and there is a nilspace on $A$ (\cref{def:nilspace}) whose cube structure is
+$\Dg0A$ if and only if $A$ has at most one element.
+% Lean: cor_degree_zero_ergodic_iff (P0018Homogeneous/Corollaries.lean)
+
+\begin{definition}\label{def:nilspace}
+A \emph{nilspace} $N$ on a set $X$ is a cube structure on $X$ with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item (Composition) For $m,n\in\N$, every discrete cube morphism $\varphi\colon\cube m\to\cube n$
+  and every $c\in\cubes Nn$, $c\circ\varphi\in\cubes Nm$.
+\item (Ergodicity) Every map $\cube1\to X$ lies in $\cubes N1$.
+\item (Corner completion) For $n\in\N$ and $c\colon\cube{n+1}\to X$, if for every $i\in\nset{n+1}$
+  the map $w\mapsto c(\ins_i(w))$ lies in $\cubes Nn$, where $\ins_i(w)\in\cube{n+1}$ is obtained
+  from $w\in\cube n$ by inserting the coordinate $0$ at position $i$, then there is
+  $c'\in\cubes N{n+1}$ with $c'(v)=c(v)$ for every $v\ne\onev$.
+\end{enumerate}
+For $k\in\N$, $N$ is \emph{$k$-step} if any $c,c'\in\cubes N{k+1}$ with $c(v)=c'(v)$ for every
+$v\ne\onev$ are equal. For a finite set $\iota$, $\cubes N\iota$ is the set of maps
+$c\colon\cube\iota\to X$ for which there are $n\in\N$ and a bijection $e\colon\nset n\to\iota$ with
+$(v\mapsto c(v\circ e^{-1}))\in\cubes Nn$.
+\end{definition}
+% Lean: Nilspace, Nilspace.IsStep (B0058/Statements/Main.lean), Nilspace.cubeOn (B0058/Nilspace/Basic.lean)
+
+\begin{definition}\label{def:polymap}
+Let $G$ be an abelian group and $\iota$ a finite set. For $x\in G$ and $h\in G^\iota$, the
+\emph{parallelepiped} $\ppd(x,h)\colon\cube\iota\to G$ is $v\mapsto x+\sum_{i\in\iota}v_ih_i$. Let $N$
+be a nilspace on $X$. A map $g\colon G\to X$ is a \emph{polynomial map} into $N$ if
+$g\circ\ppd(x,h)\in\cubes Nm$ for every $m\in\N$, $x\in G$ and $h\in G^m$.
+\end{definition}
+% Lean: parallelepiped, Nilspace.IsPolynomialMap (B0058/Lattice/Morphism.lean)
+
+\begin{definition}\label{def:homogeneous}
+Let $N$ be a nilspace on $X$ and $p,n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $N$ is \emph{$p$-homogeneous} if for every $m\in\N$ and every morphism
+  $f\colon\Dg1{\Z^m}\to N$, the map $(\Zm p)^m\to X$,
+  $x\mapsto f(\val x_0,\dots,\val x_{m-1})$, is a morphism $\Dg1{(\Zm p)^m}\to N$.
+\item $N$ is \emph{weakly $p$-homogeneous in dimension $n$} if for every $c\in\cubes Nn$ there is a
+  morphism $f\colon\Dg1{(\Zm p)^n}\to N$ with $f(v)=c(v)$ for every $v\in\cube n$, where on the left
+  $v$ stands for the element of $(\Zm p)^n$ with coordinates $v_i\in\{0,1\}$.
+\item $N$ is \emph{weakly $p$-homogeneous} if it is weakly $p$-homogeneous in dimension $n$ for every
+  $n\in\N$.
+\end{enumerate}
+\end{definition}
+% Lean: Nilspace.IsHomogeneous, Nilspace.IsWeaklyHomogeneousInDimension, Nilspace.IsWeaklyHomogeneous (B0058/Statements/Main.lean)
+
+\begin{lemma}\label{lem:zero-step}
+\begin{enumerate}[label=(\alph*)]
+\item Let $N$ be a $0$-step nilspace on a set $X$. Then $x=y$ for all $x,y\in X$, and $N$ is
+  $p$-homogeneous for every prime $p$.
+\item There is a nilspace on the empty set, and every nilspace $N$ on the empty set is $k$-step,
+  $p$-homogeneous and weakly $p$-homogeneous for all $p,k\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: Nilspace.eq_of_isStep_zero (B0058/Structure/Extension.lean), cor_step_zero, cor_empty (P0018Homogeneous/Corollaries.lean)
+
+\begin{proof}
+(a) By ergodicity the maps $\cube1\to X$ with values $(x,y)$ and $(x,x)$ are $1$-cubes agreeing off
+$\onev$, so $x=y$ by the $0$-step property. A $0$-cube $c$ then extends to the constant morphism
+$\Dg1{\F_p^0}\to N$ with value $c(0)$ (constant maps are cubes, \cref{lem:nilspace-basic}(a)), so $N$ is $p$-homogeneous by \cref{thm:step} with $k=0$,
+whose proof uses only the first claim of (a).
+
+(b) Declaring every map $\cube n\to\emptyset$ an $n$-cube gives a nilspace, and every condition of
+\cref{def:nilspace,def:homogeneous} holds vacuously on $\emptyset$, since there is no map
+$\cube{n+1}\to\emptyset$ and no morphism into $\emptyset$ from a non-empty set.
+\end{proof}
+
+\begin{definition}\label{def:lattice}
+Let $n\in\N$ and let $A$ be an abelian group. For $i\in\nset n$, $e_i\in\Z^n$ is the $i$-th unit
+vector. For $r\in\N$, $h\in(\Z^n)^r$, $F\colon\Z^n\to A$ and $x\in\Z^n$, the \emph{iterated difference}
+is $\idiff hF(x)=\mu\bigl(F\circ\ppd(x,h)\bigr)(\nset r)$, so that
+$\idiff hF(x)=\sum_{S\subseteq\nset r}(-1)^{r-\card S}F(x+h_S)$ is the cube difference of
+\cref{def:cubediff} on $\Z^n$. The map $F$ \emph{has degree $<r$} if $F\circ\ppd(x,h)$ has degree $<r$
+for every $m\in\N$, $x\in\Z^n$ and $h\in(\Z^n)^m$; for $U\subseteq\Z^n$, $F$ \emph{has degree $<r$ on
+$U$} if this holds for those $m$, $x$, $h$ with $\ppd(x,h)(v)\in U$ for every $v\in\cube m$.
+\end{definition}
+% Lean: unitVector (B0058/Lattice/Antidifference.lean), iteratedDiff, mobius_univ_eq_sum, vertexSign (B0058/Lattice/Difference.lean), IsPolynomialLT, IsPolynomialLTOn (B0058/Lattice/Polynomial.lean)
+
+\begin{definition}\label{def:periodic}
+Let $n,p\in\N$ and let $\alpha$ be a set. A map $F\colon\Z^n\to\alpha$ is \emph{$p$-periodic} if
+$F(x+pe_i)=F(x)$ for every $x\in\Z^n$ and $i\in\nset n$. Its \emph{periodisation} is
+$\per_pF(x)=F(\val x_0,\dots,\val x_{n-1})$, where $\val x_i$ is taken of the image of $x_i$ in
+$\Zm p$. For a list $l$ of elements of $\nset n$,
+$\slab(l)=\{x\in\Z^n: x_a\in\{0,1\}\text{ for every }a\in l\}$ and
+$\bx_p(l)=\{x\in\Z^n:0\le x_a<p\text{ for every }a\in l\}$.
+\end{definition}
+% Lean: IsPeriodic, periodize (B0058/Lattice/Periodic.lean), slab, box (B0058/Lattice/Interpolation.lean)
+
+\begin{lemma}\label{lem:periodicity}
+Let $p\in\N$, $\alpha$ a set and $F\colon\Z^n\to\alpha$.
+\begin{enumerate}[label=(\alph*)]
+\item $\per_pF$ is $p$-periodic.
+\item If $F$ is $p$-periodic, then $F(x+(pz)e_i)=F(x)$ and $F(x+pw)=F(x)$ for all $x,w\in\Z^n$, $i\in\nset
+  n$ and $z\in\Z$; and if $p\ne0$, then $\per_pF=F$.
+\item If $F$ is $p$-periodic, then so are $y\mapsto F(\Lambda y+c)$ on $\Z^m$ for every additive
+  $\Lambda\colon\Z^m\to\Z^n$ and $c\in\Z^n$, $x\mapsto F(x[i{:=}t])$, with the $i$-th coordinate replaced by $t$, for $i\in\nset n$ and $t\in\Z$,
+  $x\mapsto F(x+c)$ for $c\in\Z^n$, and $y\mapsto F(\mathrm{init}(y))$ on $\Z^{n+1}$, where
+  $\mathrm{init}(y)\in\Z^n$ consists of the first $n$ coordinates of $y$. If $\alpha=A$ is an abelian
+  group and $F$ is $p$-periodic, then $\fdiff u^jF$ is $p$-periodic for every $u\in\Z^n$ and $j\in\N$.
+\item Let $A$ be an abelian group with $pz=0$ for every $z\in A$, $y\in\Z^n$, $j,k\in\nset n$ and $z\in
+  A$. Then $(y+pe_j)_kz=y_kz$. If moreover $p$ is prime, $c\in\Z$ and $m<p$, then
+  $\binom{(y+pe_j)_k-c}mz=\binom{y_k-c}mz$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsPeriodic, periodize, periodize_isPeriodic, IsPeriodic.add_zsmul, IsPeriodic.add_smul, IsPeriodic.periodize_eq (B0058/Lattice/Periodic.lean), IsPeriodic.comp_affine, IsPeriodic.comp_update (B0058/Lattice/Region.lean), IsPeriodic.comp_add_const, IsPeriodic.comp_init, IsPeriodic.fwdDiff_iterate, add_prime_smul_unitVector_apply_smul, choose_add_prime_smul_unitVector_apply_smul (B0058/Lattice/Planes.lean)
+
+\begin{proof}
+For (a) and (b), $x+pe_i$ and $x$ have the same image in $(\Zm p)^n$; the identities of (b) follow by
+induction on $z$ and coordinate by coordinate, and for $p\ne0$ from
+$x=(\val\bar x_l)_l+p(\fl{x_l/p})_l$. For (c), $\Lambda(y+pe_i)+c=(\Lambda y+c)+p\Lambda e_i$, the other
+maps are of this form, and $\fdiff u$ commutes with translation by $pe_i$. For (d), $(y_j+p)z=y_jz$ and
+$\binom{(y_j-c)+p}mz=\binom{y_j-c}mz$ by \cref{lem:lattice-degree}(f).
+\end{proof}
+
+\begin{definition}\label{def:filtration}
+Let $A$ be an abelian group and $G=(G_i)_{i\in\N}$ a family of subgroups of $A$. It is a
+\emph{filtration} if $G_0=G_1=A$ and $G_{i+1}\subseteq G_i$ for every $i$. For $p\in\N$, $G$ is
+\emph{$p$-homogeneous} if $pa\in G_{(i+p)\tm1}$ for every $i\in\N$ and every $a\in G_i$.
+\end{definition}
+% Lean: IsFiltration, IsHomogeneousFiltration (B0063/Statements/Main.lean)
+
+\begin{definition}\label{def:hostkra}
+Let $A$ be an abelian group, $G=(G_i)_{i\in\N}$ a family of subgroups of $A$, and $\iota$ a finite set.
+A map $c\colon\cube\iota\to A$ is a \emph{Host--Kra cube} of $G$ if $c=\ms_a$ for some
+$a\colon\mathcal P(\iota)\to A$ with $a(S)\in G_{\card S}$ for every $S\subseteq\iota$. The cube
+structure $\Df G$ on $A$ has as $n$-cubes the Host--Kra cubes of $G$ on $\nset n$. If $G$ is a
+filtration, $\Df G$ is a nilspace (\cref{prop:group-nilspace}), the \emph{group nilspace} of $G$. For
+cube structures $\mathcal S$ on $X$ and $\mathcal S'$ on $Y$, a bijection $e\colon X\to Y$ is a
+\emph{cube isomorphism} $\mathcal S\to\mathcal S'$ if $e$ is a morphism $\mathcal S\to\mathcal S'$
+and $e^{-1}$ is a morphism $\mathcal S'\to\mathcal S$.
+\end{definition}
+% Lean: IsHostKraCube, Nilspace.ofFiltration (B0063/Filtered/Basic.lean), CubeStructure.filtered, CubeStructure.IsIsomorphism (B0063/Statements/Main.lean)
+
+\begin{definition}\label{def:degfilt}
+Let $A$ be an abelian group and $t\in\N$. The family $\degF At$ has $\degF At_i=A$ for $i\le t$ and
+$\degF At_i=0$ for $i>t$. For $t\ge1$ it is a filtration (\cref{lem:degree-nilspace}), and its group
+nilspace is the \emph{degree-$t$ nilspace} $\Df{\degF At}$ of $A$.
+\end{definition}
+% Lean: degreeFiltration, degreeNilspace (B0063/Extension/Basic.lean)
 
 \subsection{Discrete cubes}\label{sec:nilspaces-cubes}
 
@@ -91,38 +266,13 @@ $s\in\{0,1\}$, and $(y,t)\in\Z^{n+1}$ for $y\in\Z^n$ and $t\in\Z$.
 % Lean: IsDiscreteCubeMorphism.of_coord, IsDiscreteCubeMorphism.of_forall, IsDiscreteCubeMorphism.comp, IsDiscreteCubeMorphism.reindex, IsDiscreteCubeMorphism.const, IsDiscreteCubeMorphism.extend, extend_one_eq_one_iff, mem_support, faceProj_univ, faceProj_eq_faceMap, faceMap_apply_val, faceMap_injective, support_faceMap_one, IsDiscreteCubeMorphism.faceProj, IsDiscreteCubeMorphism.faceMap, ite_eq_ite_of_iff, fin_two_cases (B0058/Cube/Basic.lean), reflect_reflect, reflect_one, reflect_eq_one_iff, IsDiscreteCubeMorphism.reflect (B0058/Nilspace/Relation.lean), IsDiscreteCubeMorphism.sumElim (B0058/Nilspace/Arrow.lean), eq_of_support_eq, support_update_zero, faceMap_support_one, faceProj_faceMap (B0058/Nilspace/Factor.lean), Nilspace.faceMap_update_zero, Nilspace.faceMap_upper (B0058/Nilspace/Criterion.lean), IsDiscreteCubeMorphism.insertNth, IsDiscreteCubeMorphism.update (B0063/Extension/Basic.lean), IsDiscreteCubeMorphism.sumElimFaceMap (B0063/Extension/Block.lean), IsDiscreteCubeMorphism.sumElim_comp (B0063/Translation/ArrowSpace.lean)
 
 \begin{proof}
-(a) For the first claim choose, for every $i\in\kappa$, such $a$ and $t$, and put $A_{ij}=a_j$ and
-$t_i=t$; this is \cref{def:discrete}. For the second claim it suffices by the first to give $a$ and
-$t$ for each coordinate. If $\varphi(\cdot)_i$ is constant with value $b$, take $a=0$ and $t=b$. If
-$\varphi(v)_i=g(v_j)$, then $g(x)=g(0)+(g(1)-g(0))x$ for $x\in\{0,1\}$, so $t=g(0)$ and $a$ with
-$a_j=g(1)-g(0)$ and $a_l=0$ for $l\ne j$ will do.
-
-(b) If $\varphi(u)_i=t_i+\sum_jA_{ij}u_j$ and $\psi(v)_j=s_j+\sum_lB_{jl}v_l$, then exchanging the
-order of summation gives
-$\varphi(\psi(v))_i=\bigl(t_i+\sum_jA_{ij}s_j\bigr)+\sum_l\bigl(\sum_jA_{ij}B_{jl}\bigr)v_l$.
-
-(c) to (h) In each case every coordinate of the map is constant or a function of a single input
-coordinate, and the second part of (a) applies: in (c) coordinate $i$ of $v\circ\sigma$ is
-$v_{\sigma(i)}$; in (d) coordinate $j(a)$ of $\mathrm{ext}_j(v,w)$ is $v_a$ (by injectivity of $j$)
-and every other coordinate $i$ is the constant $w_i$; in (e) coordinate $i$ of $\fmap_{T,b}(w)$ is
-$w_i$ or $b_i$ and of $\fproj_T(v)$ is $v_i$ or $0$; in (f) coordinate $i$ of $\rfl_w(v)$ is $v_i$ or
-$1-v_i$; in (g) coordinate $i$ is the constant $b$ and every other coordinate is a coordinate of the
-input; in (h) coordinate $a\in\alpha$ is $g_a(v_a)$, resp.\ $u_a$, and coordinate $b\in\beta$ is
-$v_b$, resp.\ $u_b$ for $b\in S$ and $0$ for $b\notin S$. The last claim of (h) is a computation of
-coefficients: if $\varphi(u)_i=t_i+\sum_lM_{il}u_l$, coordinate $a\in\alpha$ of the image of $v$ is
-$v_a$ and coordinate $i\in\mu$ is $t_i+\sum_{l\in\kappa}M_{il}v_l$, which are of the form of the first
-part of (a).
-
-The remaining identities are checked coordinate by coordinate. In (d), if
-$\mathrm{ext}_j(v,\onev)=\onev$ then evaluation at $j(a)$ gives $v_a=1$; conversely for $v=\onev$
-every coordinate is $1$. In (e), $\fmap_{T,b}(w)_j=w_j$ for $j\in T$ gives injectivity;
-$\fproj_T(v)$ and $\fmap_{T,0}(v|_T)$ agree on $T$ and vanish off $T$; and $\fmap_{T,0}(\onev)$ has
-coordinate $1$ exactly on $T$. In (f), $\rfl_w(\onev)_i$ is $1$ if $w_i=1$ and $0$ if $w_i=0$, and
-$\rfl_w(v)_i=1$ holds exactly when $v_i=w_i$. In (i), $\supp u=\supp v$ determines every coordinate
-since coordinates lie in $\{0,1\}$; the other identities are compared at $i\in T'$, $i\in T\setminus
-T'$, $i=j$ and $i\notin T$ separately.
+This is standard and is checked coordinate by coordinate from \cref{def:discrete}. In (c) to (h) every
+coordinate of the map is constant or a function $g(v_j)=g(0)+(g(1)-g(0))v_j$ of a single input
+coordinate, so the second part of (a) applies; (b) and the last claim of (h) follow by substituting
+one affine formula into another, and the identities of (d), (e), (f) and (i) compare coordinates.
 \end{proof}
 
+\needspace{8\baselineskip}
 \begin{lemma}\label{lem:mobius-degree}
 Let $\iota$ be a finite set and $A$ an abelian group.
 \begin{enumerate}[label=(\alph*)]
@@ -151,8 +301,8 @@ Let $\iota$ be a finite set and $A$ an abelian group.
     $v\mapsto v_j\in\Z$ has degree $<2$.
   \item If $S\subseteq\iota$ and $g$ has degree $<r$, the map equal to $g(v)$ if
     $S\subseteq\supp v$ and to $0$ otherwise has degree $<\card S+r$.
-  \item If $f\colon\cube\iota\to\Z$ has degree $<r$ and $g$ has degree $<r'$, then $v\mapsto
-    f(v)g(v)$ has degree $<r+r'\tm1$.
+  \item If $u\colon\cube\iota\to\Z$ has degree $<r$ and $g\colon\cube\iota\to A$ has degree $<r'$,
+    then $v\mapsto u(v)g(v)$ has degree $<(r+r')\tm1$.
   \item If $s$ is a finite set and $g_a\colon\cube\iota\to\Z$ has degree $<2$ for every $a\in s$,
     then $v\mapsto\prod_{a\in s}g_a(v)$ has degree $<\card s+1$.
   \item Let $\kappa$ be a finite set, $\iota''$ a set, $\varphi\colon\cube\kappa\to\cube{\iota''}$
@@ -176,82 +326,14 @@ Let $\iota$ be a finite set and $A$ an abelian group.
 \end{lemma}
 % Lean: forall_mem_iff_subset_support, indicatorVertex_support, sum_filter_subset_neg_one_pow, sum_filter_subset_neg_one_pow', sum_powerset_sum_powerset, monomialSum_eq_sum_powerset, monomialSum_add, monomialSum_single, support_indicatorVertex, sum_mobius, mobius_eq_of_sum, isDegreeLT_iff, mem_degree_iff, IsDegreeLT.zero, IsDegreeLT.add, IsDegreeLT.neg, IsDegreeLT.sub, IsDegreeLT.zsmul, IsDegreeLT.sum, IsDegreeLT.mono, IsDegreeLT.of_card_lt, IsDegreeLT.const, IsDegreeLT.coord, IsDegreeLT.monomial_mul, IsDegreeLT.smul, IsDegreeLT.prod, isDegreeLT_two_of_isDiscreteCubeMorphism, IsDegreeLT.comp, mobius_univ_eq_zero, support_faceProj, mobius_comp_faceProj (B0058/Cube/Degree.lean), mobius_univ_eq_sum, vertexSign_comp_equiv, mobius_univ_comp_equiv, vertexSign_snoc, mobius_univ_snoc, mobius_add, mobius_neg (B0058/Lattice/Difference.lean), isDegreeLT_zero_iff (P0018Homogeneous/Corollaries.lean)
 
-By (c), a map of degree $<0$ is the zero map; for $r=0$ every claim of (d) and (e) whose hypothesis is
-degree $<r$ is therefore trivially true, and so is (d)(iii) for $r'=0$.
-% Lean: isDegreeLT_zero_iff (P0018Homogeneous/Corollaries.lean), IsDegreeLT.zero (B0058/Cube/Degree.lean)
-
 \begin{proof}
-(a) The map $R\mapsto T\cup R$ is a bijection from the subsets of $U\setminus T$ onto the sets $S$
-with $T\subseteq S\subseteq U$, with inverse $S\mapsto S\setminus T$ and
-$\card S-\card T=\card R$; for the second sum use the bijection $R\mapsto U\setminus R$, with
-$\card U-\card S=\card R$. In both cases the sum becomes $\sum_{R\subseteq U\setminus
-T}(-1)^{\card R}$, which is $1$ if $U\setminus T=\emptyset$ and $0$ otherwise.
-
-(b) The first four identities are checked coordinate by coordinate. The monomial sums are additive
-term by term, and in the sum defining the monomial sum of the family concentrated at $S$ only the
-term of $S$ can be non-zero.
-
-(c) By the definition of $\mu f$, by exchanging the order of summation over $T\subseteq S\subseteq\supp
-v$, and by (a) and (b),
-\[
-\sum_{S\subseteq\supp v}\mu f(S)=\sum_{T\subseteq\supp v}\Bigl(\sum_{T\subseteq S\subseteq\supp
-v}(-1)^{\card S-\card T}\Bigr)f(\indv T)=f(\indv{\supp v})=f(v).
-\]
-If $f=\ms_a$, then $f(\indv T)=\sum_{S\subseteq T}a(S)$ by (b), and for $U\subseteq\iota$
-\[
-\mu f(U)=\sum_{T\subseteq U}(-1)^{\card U-\card T}\sum_{S\subseteq T}a(S)
-=\sum_{S\subseteq U}\Bigl(\sum_{S\subseteq T\subseteq U}(-1)^{\card U-\card T}\Bigr)a(S)=a(U)
-\]
-by (a). If $f$ has degree $<r$, then $f=\ms_a$ with $a(S)=0$ for $\card S\ge r$, and $\mu f=a$;
-conversely, if $\mu f(S)=0$ for $\card S\ge r$, then $a=\mu f$ witnesses degree $<r$. The
-description of $\cubes{\Dg kA}n$ is \cref{def:cubestructure}, since $k<\card S$ if and only if
-$k+1\le\card S$.
-
-(d)(i) If $f=\ms_a$ and $g=\ms_b$ with $a,b$ vanishing on sets of size at least $r$, then $f+g$,
-$-f$, $f-g$ and $mf$ are the monomial sums of $a+b$, $-a$, $a-b$ and $ma$ by (b), and finite sums
-follow by induction. Monotonicity is immediate. If $\card\iota<r$ no set has size at least $r$ and
-$a=\mu f$ will do. The constant $c$ is the monomial sum of the family equal to $c$ at $\emptyset$,
-and $v\mapsto v_j$ that of the family equal to $1$ at $\{j\}$.
-
-(ii) Let $g=\ms_b$ with $b(T)=0$ for $\card T\ge r$, and put $a(U)=\sum_{T:\,S\cup T=U}b(T)$. If
-$\card U\ge\card S+r$ and $S\cup T=U$ then $\card T\ge\card U-\card S\ge r$, so $a(U)=0$. Moreover
-\[
-\sum_{U\subseteq\supp v}a(U)=\sum_{T:\,S\cup T\subseteq\supp v}b(T),
-\]
-which is $0$ if $S\not\subseteq\supp v$ and $\sum_{T\subseteq\supp v}b(T)=g(v)$ otherwise.
-
-(iii) Write $f(v)=\sum_Sa(S)\mathbf 1[S\subseteq\supp v]$ with $a(S)=0$ for $\card S\ge r$. Then
-$f(v)g(v)=\sum_Sa(S)\cdot\bigl(\mathbf 1[S\subseteq\supp v]\,g(v)\bigr)$. A term with $\card S\ge r$
-is $0$; for $\card S<r$ the term has degree $<\card S+r'\le r+r'\tm1$ by (ii) and (i). Sum over $S$.
-
-(iv) Induction on $s$: the empty product is the constant $1$, of degree $<1$, and inserting a factor
-of degree $<2$ into a product of degree $<\card s+1$ gives degree $<2+(\card s+1)\tm1=\card s+2$ by
-(iii).
-
-(v) If $\varphi(v)_i=t_i+\sum_jM_{ij}v_j$, the map $v\mapsto\varphi(v)_i$ is a constant plus a sum of
-integer multiples of coordinates, so it has degree $<2$ by (i). For the second claim let $f=\ms_a$
-with $a(S)=0$ for $\card S\ge r$. Since $\mathbf 1[S\subseteq\supp\varphi(v)]=\prod_{i\in
-S}\varphi(v)_i$,
-\[
-f(\varphi(v))=\sum_{S\subseteq\iota}\Bigl(\prod_{i\in S}\varphi(v)_i\Bigr)a(S).
-\]
-For $\card S<r$ the product has degree $<\card S+1\le r$ by (iv) and the first claim, and multiplying
-by the constant $a(S)$ (of degree $<1$) keeps degree $<r$ by (iii); the other terms vanish. Sum over
-$S$ by (i).
-
-(e) The first claim is (c) with $S=\iota$. For the second, by (c) it suffices to show
-$f(\fproj_T(v))=\sum_{S\subseteq\supp v,\,S\subseteq T}\mu f(S)$. By (b) the right side is
-$\sum_{S\subseteq\supp\fproj_T(v)}\mu f(S)$, which is $f(\fproj_T(v))$ by (c).
-
-(f) The map $T\mapsto\indv T$ is a bijection from $\mathcal P(\iota)$ onto $\cube\iota$ with inverse
-$\supp$ (by (b)), and $(-1)^{\card\iota-\card T}=\prod_{i\in\iota}\epsilon_i$ with $\epsilon_i=1$
-for $i\in T$ and $-1$ otherwise, which is $\sgn(\indv T)$. The relabelling claims follow by
-reindexing the product and the sum along $e$. For the recursion split $v\in\cube{r+1}$ as $(w,s)$:
-the factor of the last coordinate in $\sgn((w,s))$ is $1$ for $s=1$ and $-1$ for $s=0$, so
-\[
-\mu f(\nset{r+1})=\sum_w\sgn(w)f(w,1)-\sum_w\sgn(w)f(w,0),
-\]
-which is the claim by the first identity. Additivity and $\mu(-f)=-\mu f$ hold term by term.
+This is Möbius inversion on the subsets of $\iota$ and is standard. Part (a) reduces both sums to
+$\sum_{R\subseteq U\setminus T}(-1)^{\card R}$, and with (b) and an exchange of the order of summation
+it gives both formulas of (c). Parts (d) and (e) follow from (c) by computing monomial sums: (iii) from
+(ii) term by term, (iv) from (iii) by induction, and (v) from
+$\mathbf 1[S\subseteq\supp\varphi(v)]=\prod_{i\in S}\varphi(v)_i$ and (iv); (f) is \cref{def:mobius} for
+$S=\iota$ written through the bijection $T\mapsto\indv T$, since $\sgn(\indv T)=(-1)^{\card\iota-\card
+T}$, followed by splitting off the last coordinate.
 \end{proof}
 
 \begin{lemma}\label{lem:parallelepipeds}
@@ -275,22 +357,11 @@ Let $G$ and $H$ be abelian groups, $\iota$ and $\kappa$ finite sets, $x\in G$ an
 % Lean: parallelepiped_comp_equiv, parallelepiped_faceMap, isDegreeLT_two_parallelepiped, isDegreeLT_two_parallelepiped_apply, parallelepiped_map, mem_degree_one_iff (B0058/Lattice/Morphism.lean), parallelepiped_snoc (B0058/Lattice/Difference.lean), parallelepiped_snoc_eq (B0058/Lattice/Region.lean), isDegreeLT_two_parallelepiped_apply_fintype (B0063/Translation/Power.lean)
 
 \begin{proof}
-(a) to (d) are rearrangements of the finite sum $\sum_iv_ih_i$: in (a) reindex along $e$; in (b)
-split the sum into $i\in T$, where the coordinate is $w_i$, and $i\notin T$, where it is $b_i$; in
-(c) split off the last term; in (d) use additivity of $\Lambda$.
-
-(e) $\ppd(x,h)$ is the constant $x$ (degree $<1$, hence $<2$) plus the sum over $i$ of the maps
-$v\mapsto v_ih_i$, each the product of the coordinate $v\mapsto v_i$ (degree $<2$) and the constant
-$h_i$ (degree $<1$), hence of degree $<2+1\tm1=2$ by \cref{lem:mobius-degree}(d). The coordinate
-$j$ of $\ppd(x,h)(v)$ is $x_j+\sum_ih_{i,j}v_i$, a constant plus integer multiples of coordinates.
-
-(f) Suppose $c\in\cubes{\Dg1G}m$; by \cref{lem:mobius-degree}(c), $c$ has degree $<2$. Put
-$x'=\mu c(\emptyset)$ and $h'_i=\mu c(\{i\})$. The map $\ppd(x',h')$ has degree $<2$ by (e). By
-\cref{lem:mobius-degree}(c) it suffices to show that $c$ and $\ppd(x',h')$ have the same Möbius
-coefficients. For $\card S\ge2$ both vanish. For $S=\emptyset$, $\mu\ppd(x',h')(\emptyset)=
-\ppd(x',h')(0)=x'$. For $S=\{i\}$, $\mu\ppd(x',h')(\{i\})=\ppd(x',h')(\indv{\{i\}})-\ppd(x',h')(0)=
-h'_i$. Conversely every parallelepiped has degree $<2$ by (e), so lies in $\cubes{\Dg1G}m$ by
-\cref{lem:mobius-degree}(c).
+Parts (a) to (d) rearrange the finite sum $\sum_iv_ih_i$. For (e), a parallelepiped and each of its
+coordinates is a constant plus integer multiples of the coordinates $v_i$ (\cref{lem:mobius-degree}(d)).
+For (f), the cubes of $\Dg1G$ are the maps of degree $<2$ (\cref{lem:mobius-degree}(c)); a
+parallelepiped is one by (e), and a map $c$ of degree $<2$ has the same Möbius coefficients as $\ppd(\mu c(\emptyset),(\mu
+c(\{i\}))_i)$, so the two are equal by \cref{lem:mobius-degree}(c).
 \end{proof}
 
 \subsection{Cubes of a nilspace}\label{sec:nilspaces-basic}
@@ -318,49 +389,12 @@ Let $\iota$ and $\kappa$ be finite sets.
 \end{lemma}
 % Lean: Nilspace.cube_zero, Nilspace.cubeOn, Nilspace.comp_mem_cubeOn, Nilspace.mem_cubeOn_fin, Nilspace.mem_cubeOn_equiv, Nilspace.const_mem_cubeOn, Nilspace.mem_cubeOn_of_card_le_one, Nilspace.IsCorner, Nilspace.exists_completion, Nilspace.IsStep.eq_of_card_eq, Nilspace.IsStep.eq (B0058/Nilspace/Basic.lean), Nilspace.mem_cubeOn_iff_equivFin (B0063/Extension/Basic.lean)
 
-For $\card\iota\le1$ every map $\cube\iota\to X$ is a cube by (a), and (c) holds with $c=l$.
-% Lean: Nilspace.mem_cubeOn_of_card_le_one (B0058/Nilspace/Basic.lean)
-
 \begin{proof}
-(a) Let $c\colon\cube0\to X$. The constant map $\cube1\to X$ with value the single value of $c$ lies in
-$\cubes N1$ by ergodicity, and composing it with the constant discrete cube morphism $\cube0\to\cube1$
-(\cref{lem:discrete}(c)) gives $c$, which lies in $\cubes N0$ by axiom (i). The other two claims are
-proved after (b).
-
-(b) Let $c\in\cubes N\kappa$, witnessed by $n$ and a bijection $e\colon\nset n\to\kappa$ with
-$(v\mapsto c(v\circ e^{-1}))\in\cubes Nn$. The map $\psi\colon\cube{\card\iota}\to\cube n$,
-$\psi(v)=\varphi(v\circ e_\iota)\circ e$, is a discrete cube morphism by \cref{lem:discrete}(b),(c),
-and $v\mapsto c(\varphi(v\circ e_\iota))$ is the composite of the $n$-cube above with $\psi$; by
-axiom (i) it lies in $\cubes N{\card\iota}$, so $c\circ\varphi\in\cubes N\iota$ with the bijection
-$e_\iota^{-1}$. If $c\in\cubes N{\nset n}$ with witness $e\colon\nset m\to\nset n$, composing the
-witnessing $m$-cube with the reindexing $v\mapsto v\circ e$ gives $c\in\cubes Nn$ by axiom (i);
-conversely take $e$ the identity. The claim on $e\colon\iota\to\kappa$ follows in both directions
-from the first claim applied to the reindexings along $e$ and $e^{-1}$. The last claim follows from
-the first two claims applied to the reindexing along $e_\iota$, and conversely from the definition
-with the bijection $e_\iota^{-1}$.
-
-(a), continued. A constant map on $\cube0$ lies in $\cubes N{\nset0}$ by the first claim and (b);
-composing with the constant discrete cube morphism $\cube\iota\to\cube0$ gives the constant map on
-$\cube\iota$. If $\card\iota=0$ use a bijection $\nset0\to\iota$ and the first claim; if
-$\card\iota=1$ use a bijection $\nset1\to\iota$ and ergodicity.
-
-(c) If $\card\iota=0$, take $c=l$, which is a cube by (a). Let $\card\iota=m+1$ and fix a bijection
-$e\colon\nset{m+1}\to\iota$. For $i\in\nset{m+1}$ consider $w\mapsto l(\ins_i(w)\circ e^{-1})$ on
-$\cube m$. Since $(\ins_i(w)\circ e^{-1})[e(i){:=}0]=\ins_i(w)\circ e^{-1}$, this is the cube
-$v\mapsto l(v[e(i){:=}0])$ composed with $w\mapsto\ins_i(w)\circ e^{-1}$, which is a discrete cube
-morphism by \cref{lem:discrete}(a) (coordinate $x$ is the constant $0$ if $e^{-1}(x)=i$, and is a
-coordinate of $w$ otherwise). By (b) it lies in $\cubes Nm$. Corner completion (axiom (iii)) applied
-to $v\mapsto l(v\circ e^{-1})$ gives $c'\in\cubes N{m+1}$ with $c'(v)=l(v\circ e^{-1})$ for $v\ne\onev$.
-Put $c(u)=c'(u\circ e)$; then $c\in\cubes N\iota$ by definition, and for $u\ne\onev$ also $u\circ
-e\ne\onev$, so $c(u)=l(u)$.
-
-(d) First let $\card\iota=k+1$. Transport $c$ and $c'$ along a bijection $\iota\to\nset{k+1}$ by (b);
-the transported cubes agree off $\onev$, hence are equal because $N$ is $k$-step, and so $c=c'$. In
-general choose an injective map $j\colon\nset{k+1}\to\iota$ and put $\psi(w)=\mathrm{ext}_j(w,\onev)$, a
-discrete cube morphism by \cref{lem:discrete}(d). The maps $c\circ\psi$ and $c'\circ\psi$ lie in
-$\cubes N{\nset{k+1}}$ by (b), and agree at every $w\ne\onev$ because then $\psi(w)\ne\onev$
-(\cref{lem:discrete}(d)). By the first case they are equal, and at $w=\onev$, where $\psi(\onev)=\onev$,
-this gives $c(\onev)=c'(\onev)$.
+These are the standard consequences of \cref{def:nilspace} for cubes indexed by finite sets. Parts (a)
+and (b) follow from axioms (i) and (ii) by composing with constant maps and with reindexings along
+bijections, (c) from axiom (iii) after transport along a bijection $\iota\to\nset{\card\iota}$, and (d)
+from the $k$-step property after restriction along $w\mapsto\mathrm{ext}_j(w,\onev)$ for an injective
+$j\colon\nset{k+1}\to\iota$ (\cref{lem:discrete}(d)).
 \end{proof}
 
 \begin{lemma}\label{lem:simplicial}
@@ -370,30 +404,12 @@ $T\in H$. Then there is $c\in\cubes N\iota$ with $c(v)=f(v)$ for every $v$ with 
 \end{lemma}
 % Lean: Nilspace.exists_cube_of_downward_closed (B0058/Nilspace/Simplicial.lean)
 
-If no subset of $\iota$ lies in $H$, the constant map with value $f(0)$ lies in $\cubes N\iota$ and
-equals $f$ at every $v$ with $\supp v\in H$, there being no such $v$; the lemma is then trivially true.
-% Lean: exists_cube_of_downward_closed_of_forall_not (P0018Homogeneous/Corollaries.lean)
-
 \begin{proof}
-By strong induction on the number $m$ of subsets of $\iota$ not in $H$, for all $H$ and $f$ at once.
-If every subset lies in $H$, then $f=f\circ\fproj_\iota$ (\cref{lem:discrete}(e)) is a cube and
-$c=f$ will do. Otherwise choose $T_0\notin H$ of least cardinality; every proper subset of $T_0$
-lies in $H$. The map $l(w)=f(\fmap_{T_0,0}(w))$ on $\cube{T_0}$ is a corner: for $j\in T_0$,
-$\fmap_{T_0,0}(w[j{:=}0])=\fproj_{T_0\setminus\{j\}}(\fmap_{T_0,0}(w))$ (compare coordinates), so
-$w\mapsto l(w[j{:=}0])$ is $f\circ\fproj_{T_0\setminus\{j\}}$, a cube since $T_0\setminus\{j\}\in
-H$, composed with the discrete cube morphism $\fmap_{T_0,0}$, and lies in $\cubes N{T_0}$ by
-\cref{lem:nilspace-basic}(b). Let $d\in\cubes N{T_0}$ complete it (\cref{lem:nilspace-basic}(c)), and
-let $f'$ equal $f$ except at the vertex $\fmap_{T_0,0}(\onev)=\indv{T_0}$, where $f'$ takes the value
-$d(\onev)$.
-
-For $T\in H$, $f'\circ\fproj_T=f\circ\fproj_T$: if $\fproj_T(v)=\indv{T_0}$, then $T_0\subseteq T$ and
-$T_0\in H$, a contradiction. Moreover $f'\circ\fproj_{T_0}$ is the cube $d$ composed with the
-restriction $v\mapsto v|_{T_0}$: since $\fproj_{T_0}(v)=\fmap_{T_0,0}(v|_{T_0})$ and $\fmap_{T_0,0}$ is
-injective, $f'(\fproj_{T_0}(v))$ is $d(\onev)$ if $v|_{T_0}=\onev$ and $l(v|_{T_0})=d(v|_{T_0})$
-otherwise. Let $H'=H\cup\{T_0\}$. It is closed under subsets (a subset of $T_0$ is $T_0$ or a proper
-subset), it has $m-1$ subsets outside it, and $f'\circ\fproj_T$ is a cube for every $T\in H'$. By
-induction there is $c\in\cubes N\iota$ with $c(v)=f'(v)$ whenever $\supp v\in H'$. If $\supp v\in H$
-then $v\ne\indv{T_0}$, because $\supp\indv{T_0}=T_0\notin H$, so $c(v)=f'(v)=f(v)$.
+This is the standard simplicial completion. By induction on the number of subsets of $\iota$ outside
+$H$, one adds to $H$ a subset $T_0\notin H$ of least cardinality: the map $w\mapsto f(\fmap_{T_0,0}(w))$
+is a corner, since its lower faces are faces of the cubes $f\circ\fproj_T$ with $T\subsetneq T_0$, and
+changing $f$ at the vertex $\indv{T_0}$ to the value of a completion (\cref{lem:nilspace-basic}(c))
+keeps the cubes $f\circ\fproj_T$, $T\in H$, and makes $f\circ\fproj_{T_0}$ a cube.
 \end{proof}
 
 For $\epsilon,v\in\cube\iota$ we write $\epsilon+v\in\{0,1,2\}^\iota$ for the coordinatewise sum
@@ -414,40 +430,27 @@ Let $\iota$ be a finite set and $G\colon\{0,1,2\}^\iota\to X$.
 \end{lemma}
 % Lean: finAdd, finAdd_zero_zero, finAdd_zero_one, finAdd_one_zero, finAdd_one_one, Nilspace.tricube_mem, Nilspace.tricube_mem_partial (B0058/Nilspace/Tricube.lean), ite_finAdd_zero, Nilspace.tricube_mem_block (B0058/Nilspace/Arrow.lean)
 
-For $P=\iota$ the only $\epsilon$ in the hypothesis of (b) is $\epsilon=0$, and
-$(v\mapsto G(t(v)))\in\cubes N\iota$ if and only if $(v\mapsto G(0+v))\in\cubes N\iota$; (b) is then
-trivially true.
-% Lean: tricube_mem_partial_of_forall (P0018Homogeneous/Corollaries.lean)
-
 \begin{proof}
-(a) On $\cube{\iota\sqcup\iota}$, whose coordinates we write $u_{i}^{-}$ and $u_i^{+}$ for the two
-copies of $i\in\iota$, put $F(u)=G(t(u))$ with $t(u)_i=0$ if $u_i^-=1$, $t(u)_i=2$ if $u_i^-=0$ and
-$u_i^+=1$, and $t(u)_i=1$ otherwise. Let $H$ be the family of sets $T\subseteq\iota\sqcup\iota$ that
-contain no pair $\{i^-,i^+\}$; it is closed under subsets. For $T\in H$ let $\epsilon_i=1$ if
-$i^+\in T$ and $0$ otherwise, and let $\varphi_T(u)_i=u_i^+$ if $i^+\in T$, $1-u_i^-$ if $i^-\in T$,
-and $1$ otherwise; $\varphi_T$ is a discrete cube morphism by \cref{lem:discrete}(a). Comparing the
-three cases one finds $F(\fproj_T(u))=G(\epsilon+\varphi_T(u))$ for every $u$, so $F\circ\fproj_T$ is
-a cube by hypothesis and \cref{lem:nilspace-basic}(b). \Cref{lem:simplicial} gives
-$c\in\cubes N{\iota\sqcup\iota}$ with $c(u)=F(u)$ whenever $\supp u\in H$. The map
-$\omega(v)=((1-v_i)_{i},(v_i)_{i})$ is a discrete cube morphism, $\supp\omega(v)\in H$ for every $v$,
-and $F(\omega(v))=G(2v)$ because $t(\omega(v))_i=0$ if $v_i=0$ and $2$ if $v_i=1$. Hence $v\mapsto
-G(2v)=c(\omega(v))$ is a cube.
-
-(b) Apply (a) to $G'(t)=G(t')$, where $t'_i=1$ if $i\in P$ and $t_i=2$, and $t'_i=t_i$ otherwise. For
-$\epsilon\in\cube\iota$ let $\epsilon'_i=0$ for $i\in P$ and $\epsilon'_i=\epsilon_i$ otherwise, and
-$\varphi(v)_i=1$ if $i\in P$ and $\epsilon_i=1$, $\varphi(v)_i=v_i$ otherwise. A check of the cases
-gives $G'(\epsilon+v)=G(\epsilon'+\varphi(v))$, so the hypothesis of (a) holds by
-\cref{lem:discrete}(a) and \cref{lem:nilspace-basic}(b), and $G'(2v)=G(t(v))$.
-
-(c) Apply (b) on $\alpha\sqcup\beta$ with $P=\beta$ to $G(t)=\Phi(t_\alpha,t'_\beta)$, where $t'_b=0$ if
-$t_b=0$ and $t'_b=1$ otherwise. For $\epsilon$ vanishing on $\beta$, $(\epsilon+v)'_b=v_b$, so
-$G(\epsilon+v)=\Phi(\epsilon_\alpha+v_\alpha,v_\beta)$; and $G(t(v))=\Phi(2v_\alpha,v_\beta)$.
+This is the standard tricube lemma. For (a), put $F(u)=G(t(u))$ on $\cube{\iota\sqcup\iota}$, with
+coordinates $u_i^-,u_i^+$ for the two copies of $i$, where $t(u)_i$ is $0$ if $u_i^-=1$, $2$ if
+$(u_i^-,u_i^+)=(0,1)$ and $1$ otherwise. For every $T$ that contains no pair $\{i^-,i^+\}$ the map
+$F\circ\fproj_T$ is one of the hypothesised cubes composed with a discrete cube morphism, so
+\cref{lem:simplicial} gives a cube $c$ that agrees with $F$ on these supports, and
+$G(2v)=c\bigl((1-v_i)_i,(v_i)_i\bigr)$. Parts (b) and (c) are (a) applied to maps that freeze the
+coordinates in $P$, respectively in $\beta$.
 \end{proof}
 
 \subsection{Arrows and the relations \texorpdfstring{$\sim_s$}{\textasciitilde s}}\label{sec:nilspaces-arrows}
 
-For the arrow $\arr_\alpha(f_0,f_1)$ of \cref{def:translation} with $\alpha$ and $\beta$ finite we
-have $\arr_\alpha(f_0,f_1)(v)=f_1(v_\beta)$ if $v_\alpha=\onev_\alpha$ and $f_0(v_\beta)$ otherwise.
+\begin{definition}\label{def:translation}
+Let $\alpha$ be a finite set, $\beta$ a set, $X$ a set and $f_0,f_1\colon\cube\beta\to X$. The
+\emph{arrow} $\arr_\alpha(f_0,f_1)\colon\cube{\alpha\sqcup\beta}\to X$ sends $v$ to $f_1(v|_\beta)$ if
+$v_a=1$ for every $a\in\alpha$, and to $f_0(v|_\beta)$ otherwise. Let $N$ be a nilspace on $X$ and
+$i\in\N$. A map $\sigma\colon X\to X$ is a \emph{translation of height $i$} if
+$\arr_{\nset i}(c,\sigma\circ c)\in\cubes N{\nset i\sqcup\nset n}$ for every $n\in\N$ and every
+$c\in\cubes Nn$.
+\end{definition}
+% Lean: Nilspace.arrow (B0058/Nilspace/Arrow.lean), Nilspace.IsTranslationOfHeight (B0063/Translation/Basic.lean)
 
 \begin{lemma}\label{lem:arrows}
 Let $\alpha,\beta$ be finite sets and $f_0,f_1,f_2\colon\cube\beta\to X$.
@@ -467,52 +470,22 @@ Let $\alpha,\beta$ be finite sets and $f_0,f_1,f_2\colon\cube\beta\to X$.
 \end{lemma}
 % Lean: Nilspace.arrow, Nilspace.arrow_of_forall, Nilspace.arrow_of_not, Nilspace.sumElim_eq_of_forall, Nilspace.tricube_mem_block, Nilspace.arrow_trans, Nilspace.arrow_mem_of_eqOn, Nilspace.update_mem_of_arrow, Nilspace.arrow_symm, finAdd_eq_two_iff, not_finAdd_eq_zero_iff, finAdd_self_eq_two_iff, not_finAdd_self_eq_zero_iff, finAdd_self_ne_one, finAdd_one_eq_one_iff, finAdd_one_ne_zero, not_forall_finAdd_eq_two, ite_finAdd_self, ite_eq_zero_self (B0058/Nilspace/Arrow.lean)
 
-For $\alpha=\emptyset$ the arrow is $v\mapsto f_1(v_\beta)$, so (a) to (c) are then trivially true,
-and (d) fails: there are a set $X$ of the universe $\mathcal U_0$, a nilspace $N$ on $X$ and $f_0,f_1\colon\cube{\nset2}\to X$ with
-$\arr_\emptyset(f_0,f_1)\in\cubes N{\emptyset\sqcup\nset2}$ and
-$\arr_\emptyset(f_1,f_0)\notin\cubes N{\emptyset\sqcup\nset2}$. Indeed, in the degree-$1$ nilspace
-$\Df{\degF\Z1}$ of $\Z$ (\cref{def:degfilt}) take $f_1=0$ and $f_0$ equal to $1$ at $\onev$ and to $0$
-elsewhere. Then $\arr_\emptyset(f_0,f_1)$ is constant, and $\arr_\emptyset(f_1,f_0)$ is $f_0$ read on
-$\emptyset\sqcup\nset2$, which is not a cube since $\mu f_0(\nset2)=1$ (\cref{lem:mobius-degree}(c),
-\cref{lem:degree-nilspace}(c)).
-% Lean: arrow_empty_not_symm (P0018Structure/Corollaries.lean), Nilspace.arrow_of_forall (B0058/Nilspace/Arrow.lean)
-
 \begin{proof}
-Each of (a) to (c) is \cref{lem:tricube}(c) for a map $\Phi$ on $\{0,1,2\}^\alpha\times\cube\beta$.
-Write $\tau\equiv2$ if $\tau_a=2$ for every $a$. For $\epsilon\in\cube\alpha$ and $v$ put
-$\tau=\epsilon+v_\alpha$. If $\epsilon=\onev_\alpha$, then $\tau_a\in\{1,2\}$, and $\tau\equiv2$ if
-and only if $v_\alpha=\onev_\alpha$. If $\epsilon\ne\onev_\alpha$, then $\tau\not\equiv2$. For
-$\tau=2v_\alpha$ every $\tau_a$ lies in $\{0,2\}$, and $\tau\equiv2$ if and only if
-$v_\alpha=\onev_\alpha$.
-
-(a) Let $\Phi(\tau,y)=f_2(y)$ if $\tau\equiv2$; $\Phi(\tau,y)=f_1(y)$ if $\tau\not\equiv2$ and
-$\tau_a\ne0$ for every $a$; and $\Phi(\tau,y)=f_0(y)$ otherwise. For $\epsilon=\onev_\alpha$ no
-$\tau_a$ is $0$, so $v\mapsto\Phi(\epsilon+v_\alpha,v_\beta)$ is $\arr_\alpha(f_1,f_2)$. For
-$\epsilon\ne\onev_\alpha$, $\tau_a\ne0$ for every $a$ holds exactly when $g_a(v_a)=1$ for every $a$,
-where $g_a(x)=1$ if $\epsilon_a=1$ and $g_a(x)=x$ otherwise; so the map is $\arr_\alpha(f_0,f_1)$
-composed with the discrete cube morphism $v\mapsto((g_a(v_a))_a,v_\beta)$ of \cref{lem:discrete}(h),
-a cube by \cref{lem:nilspace-basic}(b). For $\tau=2v_\alpha$, if $v_\alpha\ne\onev_\alpha$ some
-$\tau_a$ is $0$, so the outer map is $\arr_\alpha(f_0,f_2)$.
-
-(b) Let $\Phi(\tau,y)=c'(\onev_\alpha,y)$ if $\tau\equiv2$, and $\Phi(\tau,y)=c(u(\tau),y)$
-otherwise, where $u(\tau)_a=0$ if $\tau_a=1$ and $1$ otherwise. For $\epsilon=\onev_\alpha$,
-$u(\tau)=v_\alpha$; so the map is $c'(v)$ if $v_\alpha=\onev_\alpha$ and $c(v)=c'(v)$ otherwise, that
-is, $c'$. For $\epsilon\ne\onev_\alpha$ the map is $c$ composed with the discrete cube morphism
-$v\mapsto((g_a(v_a))_a,v_\beta)$, $g_a(x)=0$ if $\epsilon_a+x=1$ and $1$ otherwise. For
-$\tau=2v_\alpha$ no $\tau_a$ equals $1$, so $u(\tau)=\onev_\alpha$, and the outer map is the arrow in
-the claim.
-
-(c) Let $\Phi(\tau,y)=f(y)$ if $\tau\equiv2$, and $\Phi(\tau,y)=c(u(\tau),y)$ otherwise, where now
-$u(\tau)_a=0$ if $\tau_a=0$ and $1$ otherwise. For $\epsilon=\onev_\alpha$ no $\tau_a$ is $0$, so the
-map is $\arr_\alpha(y\mapsto c(\onev_\alpha,y),f)$. For $\epsilon\ne\onev_\alpha$ it is $c$ composed with
-$v\mapsto((g_a(v_a))_a,v_\beta)$, $g_a(x)=0$ if $\epsilon_a+x=0$ and $1$ otherwise. For
-$\tau=2v_\alpha$, $u(\tau)=v_\alpha$, so the outer map is the map in the claim.
-
-(d) Composing $\arr_\alpha(f_0,f_1)$ with the discrete cube morphism $v\mapsto(0_\alpha,v_\beta)$ gives
-a cube $c'$, and $c'(v)=f_0(v_\beta)$ because $0_\alpha\ne\onev_\alpha$ when $\alpha\ne\emptyset$.
-The cubes $c=\arr_\alpha(f_0,f_1)$ and $c'$ agree whenever $v_\alpha\ne\onev_\alpha$, and (b) gives
-$\arr_\alpha(c(\onev_\alpha,\cdot),c'(\onev_\alpha,\cdot))=\arr_\alpha(f_1,f_0)$.
+This is the standard arrow calculus. Each of (a) to (c) is \cref{lem:tricube}(c) for a map $\Phi$ on
+$\{0,1,2\}^\alpha\times\cube\beta$ whose restrictions $v\mapsto\Phi(\epsilon+v_\alpha,v_\beta)$ are the
+given cubes composed with the discrete cube morphisms of \cref{lem:discrete}(h), and whose restriction
+to $2v_\alpha$ is the claimed map. Part (d) is (b) for the cube $\arr_\alpha(f_0,f_1)$ and its composite
+with $v\mapsto(0_\alpha,v_\beta)$, which agree whenever $v_\alpha\ne\onev_\alpha$ because
+$0_\alpha\ne\onev_\alpha$ for $\alpha\ne\emptyset$.
 \end{proof}
+
+The hypothesis $\alpha\ne\emptyset$ in (d) cannot be omitted: there are a set $X$, a nilspace $N$ on $X$
+and maps $f_0,f_1\colon\cube{\nset2}\to X$ such that $\arr_\emptyset(f_0,f_1)$ is a cube of $N$ on
+$\emptyset\sqcup\nset2$ and $\arr_\emptyset(f_1,f_0)$ is not. The proof takes the degree-$1$ nilspace
+$\Df{\degF\Z1}$ of $\Z$, $f_1=0$ and $f_0$ equal to $1$ at $\onev$ and to $0$ elsewhere: then
+$\arr_\emptyset(f_0,f_1)$ is constant, and $\arr_\emptyset(f_1,f_0)$ is $f_0$ read on
+$\emptyset\sqcup\nset2$, with $\mu f_0(\nset2)=1$ (\cref{lem:mobius-degree}(c), \cref{lem:degree-nilspace}(c)).
+% Lean: arrow_empty_not_symm (P0018Structure/Corollaries.lean), Nilspace.arrow_of_forall (B0058/Nilspace/Arrow.lean)
 
 \begin{definition}\label{def:relation}
 Let $\alpha$ be a finite set and $x,y\in X$. The \emph{point arrow} $\parr xy\colon\cube\alpha\to X$
@@ -521,9 +494,35 @@ $\parr xy\in\cubes N{\nset{s+1}}$ for the point arrow on $\cube{\nset{s+1}}$.
 \end{definition}
 % Lean: Nilspace.pointArrow, Nilspace.Rel (B0058/Nilspace/Relation.lean)
 
-\begin{proposition}\label{prop:relations}
-Let $s\in\N$, $x,y,z\in X$, and let $\alpha,\beta,\gamma$ be finite sets.
+\subsection{Factors}\label{sec:nilspaces-factors}
+
+\begin{definition}\label{def:factor}
+Let $s\in\N$. By \cref{prop:factor}(i), $\sim_s$ is an equivalence relation on $X$. The quotient set
+is $X/{\sim_s}$, and $\pi_s\colon X\to X/{\sim_s}$ is the quotient map. The cube structure $\fac Ns$
+on $X/{\sim_s}$ has as $n$-cubes the maps $\pi_s\circ c'$ with $c'\in\cubes Nn$.
+\end{definition}
+% Lean: Nilspace.relSetoid, Nilspace.Factor, Nilspace.factorMap, Nilspace.factor (B0058/Nilspace/Factor.lean)
+
+\begin{proposition}\label{prop:factor}
+Let $s\in\N$, $x,y,z\in X$, and let $\iota,\alpha,\beta,\gamma$ be finite sets.
 \begin{enumerate}[label=(\alph*)]
+\item $\pi_s(x)=\pi_s(y)$ if and only if $x\sim_sy$.
+\item If $s+1\le\card\iota$ and $c_1,c_2\in\cubes N\iota$ satisfy $c_1(v)\sim_sc_2(v)$ for every
+  $v\ne\onev$, then $c_1(\onev)\sim_sc_2(\onev)$.
+\item If $l\colon\cube\iota\to X$ is a corner, $c\in\cubes N\iota$, and $l(v)\sim_sc(v)$ for every
+  $v\ne\onev$, then there is $x'\in X$ with $x'\sim_sc(\onev)$ and $l[\onev{:=}x']\in\cubes N\iota$.
+\item Let $D$ be a finite set of vertices of $\cube\iota$ such that $v\in D$ and $\supp
+  u\subseteq\supp v$ imply $u\in D$, and let $b\colon\cube\iota\to X$ be such that for every $v\in D$
+  there is $c\in\cubes N\iota$ with $b(\fproj_{\supp v}(u))\sim_sc(u)$ for every $u$. Then there is
+  $a\colon\cube\iota\to X$ with $a(v)\sim_sb(v)$ and $a\circ\fproj_{\supp v}\in\cubes N\iota$ for
+  every $v\in D$.
+\item $\fac Ns$ is a nilspace, and it is $s$-step.
+\item For $c\colon\cube\iota\to X/{\sim_s}$, $c\in\cubes{\fac Ns}\iota$ if and only if
+  $c=\pi_s\circ c'$ for some $c'\in\cubes N\iota$. In particular $\pi_s\circ c\in\cubes{\fac
+  Ns}\iota$ for every $c\in\cubes N\iota$.
+\item If $\card\iota\le s+1$, $c\colon\cube\iota\to X$ and $\pi_s\circ c\in\cubes{\fac Ns}\iota$, then
+  $c\in\cubes N\iota$. Consequently, for every $c\colon\cube\iota\to X$, $c\in\cubes N\iota$ if and
+  only if $\pi_{\card\iota\tm1}\circ c\in\cubes{\fac N{\card\iota\tm1}}\iota$.
 \item For a surjective map $\sigma\colon\gamma\to\alpha$ and $v\in\cube\alpha$, the point arrow on
   $\cube\gamma$ takes at $v\circ\sigma$ the value of the point arrow on $\cube\alpha$ at $v$. If
   $\card\alpha=s+1$, then $x\sim_sy$ if and only if $\parr xy\in\cubes N\alpha$. Moreover
@@ -538,176 +537,33 @@ Let $s\in\N$, $x,y,z\in X$, and let $\alpha,\beta,\gamma$ be finite sets.
   $c[w{:=}y]\in\cubes N\alpha$.
 \item If $\card\alpha\le s+1$, $c\in\cubes N\alpha$ and $c'\colon\cube\alpha\to X$ satisfies
   $c'(v)\sim_sc(v)$ for every $v$, then $c'\in\cubes N\alpha$.
+\item Let $k\in\N$, let $N$ be $k$-step and $c\colon\cube\iota\to X$. If for every $T\subseteq\iota$
+  with $\card T\le k+1$ and every $b\in\cube\iota$ the map $w\mapsto c(\fmap_{T,b}(w))$ lies in
+  $\cubes NT$, then $c\in\cubes N\iota$.
 \end{enumerate}
 \end{proposition}
-% Lean: Nilspace.pointArrow_comp, Nilspace.rel_iff_of_card, Nilspace.arrow_const_mem_iff, Nilspace.rel_iff_arrow, Nilspace.Rel.refl, Nilspace.Rel.symm, Nilspace.Rel.trans, Nilspace.Rel.of_succ, Nilspace.Rel.of_le, Nilspace.rel_of_eqOn, Nilspace.update_one_mem, Nilspace.update_mem, Nilspace.mem_of_rel (B0058/Nilspace/Relation.lean)
-
-By \cref{lem:nilspace-basic}(a) every map on $\cube{\nset1}$ is a cube, so $x\sim_0y$ for all
-$x,y\in X$. For $s=0$, (c) holds for this reason, and (d) and (e) hold for all maps by
-\cref{lem:nilspace-basic}(a).
-% Lean: rel_zero (P0018Homogeneous/Corollaries.lean), Nilspace.mem_cubeOn_of_card_le_one (B0058/Nilspace/Basic.lean)
+% Lean: Nilspace.factorMap_eq_iff, Nilspace.factorMap_out, Nilspace.rel_one_of_rel_of_card, Nilspace.rel_one_of_rel, Nilspace.exists_update_mem, Nilspace.exists_lift_of_downward_closed, Nilspace.factor_corner_completion, Nilspace.factor, Nilspace.factor_isStep, Nilspace.mem_factor_cubeOn_iff, Nilspace.factorMap_comp_mem, Nilspace.mem_cubeOn_of_factor, Nilspace.mem_cubeOn_iff_factor (B0058/Nilspace/Factor.lean), Nilspace.pointArrow_comp, Nilspace.rel_iff_of_card, Nilspace.arrow_const_mem_iff, Nilspace.rel_iff_arrow, Nilspace.Rel.refl, Nilspace.Rel.symm, Nilspace.Rel.trans, Nilspace.Rel.of_succ, Nilspace.Rel.of_le, Nilspace.rel_of_eqOn, Nilspace.update_one_mem, Nilspace.update_mem, Nilspace.mem_of_rel (B0058/Nilspace/Relation.lean), Nilspace.faceMap_update_zero, Nilspace.faceMap_upper, Nilspace.mem_cubeOn_of_faces (B0058/Nilspace/Criterion.lean)
 
 \begin{proof}
-(a) $\onev_\gamma=v\circ\sigma$ holds if and only if $v=\onev_\alpha$, by surjectivity of $\sigma$.
-For $\card\alpha=s+1$ choose a bijection $e\colon\alpha\to\nset{s+1}$; by
-\cref{lem:nilspace-basic}(b) and the first claim, the point arrow on $\cube{\nset{s+1}}$ is a cube if
-and only if the point arrow on $\cube\alpha$ is. If the arrow of constants is a cube, composing with
-the discrete cube morphism $w\mapsto(w,0_\beta)$ gives $\parr xy$ on $\cube\alpha$; conversely the
-arrow of constants is $\parr xy$ composed with $v\mapsto v_\alpha$. The last claim is the case
-$\beta=\emptyset$.
+Part (h) holds because $v\circ\sigma=\onev$ only for $v=\onev$, by transport along a bijection
+(\cref{lem:nilspace-basic}(b)), and because the arrow of constants and the point arrow are composites
+of each other with discrete cube morphisms. In (i), $\parr xx$ is constant, symmetry and transitivity are
+\cref{lem:arrows}(d),(a) for the arrows of constants on $\nset{s+1}\sqcup\emptyset$, and $x\sim_{s+1}y$ restricts to $x\sim_sy$ on the
+face $w\mapsto(1,w)$. Parts (j) and (k) are \cref{lem:arrows}(b),(c), for (k) after composing with
+$\rfl_w$. For (l), every map is a cube if $\alpha=\emptyset$; otherwise $c(v)\sim_{\card\alpha-1}c'(v)$
+by (i), and (k) changes $c$ into $c'$ one vertex at a time.
 
-(b) $\parr xx$ is constant, hence a cube by \cref{lem:nilspace-basic}(a). Symmetry and transitivity
-are \cref{lem:arrows}(d) and (a) for the arrows of constants on $\nset{s+1}\sqcup\emptyset$ given by
-(a); $\nset{s+1}$ is non-empty. For the descent from $s+1$ to $s$, compose the point arrow on
-$\cube{s+2}$ with the discrete cube morphism $w\mapsto(1,w)$ from $\cube{s+1}$, which inserts $1$ as
-first coordinate; the result is the point arrow on $\cube{s+1}$. The last claim follows by induction
-on $s$.
+For (b) with $\card\iota=s+1$ the map $c_1[\onev{:=}c_2(\onev)]$ is a cube by (l), and (j) compares it
+with $c_1$; the general case restricts to a face through $\onev$ of dimension $s+1$. Part (c) is (l) if $\card\iota\le s+1$ and otherwise (b) for a completion
+of $l$. Part (d) is proved by induction on $D$: at a vertex $\omega\in D$ of largest support, the map
+$w\mapsto a'(\fmap_{\supp\omega,0}(w))$ built from the earlier vertices is a corner, and (c) provides
+the new value at $\omega$. In (e), corner completion in $\fac Ns$ is (d) for the vertices other than
+$\onev$ followed by \cref{lem:nilspace-basic}(c), and the $s$-step property is (b). Parts (a) and (f)
+unfold \cref{def:factor,def:nilspace}, and (g) follows from (f), (a) and (l).
 
-(c) Composing $c$ and $c'$ with the reindexing $\cube{\alpha\sqcup\emptyset}\to\cube\alpha$ gives cubes
-on $\alpha\sqcup\emptyset$ that agree whenever the $\alpha$-part is not $\onev$; \cref{lem:arrows}(b)
-shows that the arrow of the constants $c(\onev)$ and $c'(\onev)$ is a cube, and (a) gives
-$c(\onev)\sim_sc'(\onev)$.
-
-(d) First let $w=\onev$. By (a), $c(\onev)\sim_sy$ says that the arrow of the constants $c(\onev)$ and
-$y$ on $\alpha\sqcup\emptyset$ is a cube, and \cref{lem:arrows}(c), applied to $c$ composed with the
-reindexing, shows that the map equal to $y$ if $v_\alpha=\onev$ and to $c(v_\alpha)$ otherwise is a
-cube on $\alpha\sqcup\emptyset$; composing with $w\mapsto(w,\emptyset)$ gives $c[\onev{:=}y]$. For
-general $w$, $c\circ\rfl_w$ is a cube (\cref{lem:discrete}(f), \cref{lem:nilspace-basic}(b)) with
-value $c(w)$ at $\onev$, since $\rfl_w(\onev)=w$. By the first case $(c\circ\rfl_w)[\onev{:=}y]$ is a
-cube, and composing it with $\rfl_w$ gives $c[w{:=}y]$, because $\rfl_w\circ\rfl_w$ is the identity
-and $\rfl_w(v)=\onev$ if and only if $v=w$.
-
-(e) If $\card\alpha=0$ every map is a cube (\cref{lem:nilspace-basic}(a)). Let $\card\alpha=n+1\le
-s+1$; by (b), $c(v)\sim_nc'(v)$ for every $v$. We show by induction on a finite set $D$ of vertices:
-every $d$ with $d(v)=c(v)$ for $v\notin D$ and $c(v)\sim_nd(v)$ for all $v$ is a cube. For
-$D=\emptyset$, $d=c$. For $D\cup\{w\}$, the map $d[w{:=}c(w)]$ is a cube by induction, its value at
-$w$ is $c(w)\sim_nd(w)$, and (d) with $s=n$ shows that $d=d[w{:=}c(w)][w{:=}d(w)]$ is a cube. Take
-$D$ the set of all vertices and $d=c'$.
-\end{proof}
-
-\subsection{Factors}\label{sec:nilspaces-factors}
-
-\begin{definition}\label{def:factor}
-Let $s\in\N$. By \cref{prop:relations}(b), $\sim_s$ is an equivalence relation on $X$. The quotient set
-is $X/{\sim_s}$, and $\pi_s\colon X\to X/{\sim_s}$ is the quotient map. The cube structure $\fac Ns$
-on $X/{\sim_s}$ has as $n$-cubes the maps $\pi_s\circ c'$ with $c'\in\cubes Nn$.
-\end{definition}
-% Lean: Nilspace.relSetoid, Nilspace.Factor, Nilspace.factorMap, Nilspace.factor (B0058/Nilspace/Factor.lean)
-
-\begin{proposition}\label{prop:factor}
-Let $s\in\N$ and let $\iota$ be a finite set.
-\begin{enumerate}[label=(\alph*)]
-\item For $x,y\in X$, $\pi_s(x)=\pi_s(y)$ if and only if $x\sim_sy$.
-\item If $s+1\le\card\iota$ and $c_1,c_2\in\cubes N\iota$ satisfy $c_1(v)\sim_sc_2(v)$ for every
-  $v\ne\onev$, then $c_1(\onev)\sim_sc_2(\onev)$.
-\item If $l\colon\cube\iota\to X$ is a corner, $c\in\cubes N\iota$, and $l(v)\sim_sc(v)$ for every
-  $v\ne\onev$, then there is $x\in X$ with $x\sim_sc(\onev)$ and $l[\onev{:=}x]\in\cubes N\iota$.
-\item Let $D$ be a finite set of vertices of $\cube\iota$ such that $v\in D$ and $\supp
-  u\subseteq\supp v$ imply $u\in D$, and let $b\colon\cube\iota\to X$ be such that for every $v\in D$
-  there is $c\in\cubes N\iota$ with $b(\fproj_{\supp v}(u))\sim_sc(u)$ for every $u$. Then there is
-  $a\colon\cube\iota\to X$ with $a(v)\sim_sb(v)$ and $a\circ\fproj_{\supp v}\in\cubes N\iota$ for
-  every $v\in D$.
-\item $\fac Ns$ is a nilspace, and it is $s$-step.
-\item For $c\colon\cube\iota\to X/{\sim_s}$, $c\in\cubes{\fac Ns}\iota$ if and only if
-  $c=\pi_s\circ c'$ for some $c'\in\cubes N\iota$. In particular $\pi_s\circ c\in\cubes{\fac
-  Ns}\iota$ for every $c\in\cubes N\iota$.
-\item If $\card\iota\le s+1$, $c\colon\cube\iota\to X$ and $\pi_s\circ c\in\cubes{\fac Ns}\iota$, then
-  $c\in\cubes N\iota$. Consequently, for every $c\colon\cube\iota\to X$, $c\in\cubes N\iota$ if and
-  only if $\pi_{\card\iota\tm1}\circ c\in\cubes{\fac N{\card\iota\tm1}}\iota$.
-\end{enumerate}
-\end{proposition}
-% Lean: Nilspace.factorMap_eq_iff, Nilspace.factorMap_out, Nilspace.rel_one_of_rel_of_card, Nilspace.rel_one_of_rel, Nilspace.exists_update_mem, Nilspace.exists_lift_of_downward_closed, Nilspace.factor_corner_completion, Nilspace.factor, Nilspace.factor_isStep, Nilspace.mem_factor_cubeOn_iff, Nilspace.factorMap_comp_mem, Nilspace.mem_cubeOn_of_factor, Nilspace.mem_cubeOn_iff_factor (B0058/Nilspace/Factor.lean)
-
-For $s=0$, (b) holds since $x\sim_0y$ for all $x,y\in X$ (see after \cref{prop:relations}), and
-$\fac N0$ has at most one point. For $\card\iota=0$ both sides of the equivalence in (g) hold by
-\cref{lem:nilspace-basic}(a) applied to $N$ and to the nilspace $\fac N0$ of (e).
-% Lean: rel_zero, subsingleton_factor_zero (P0018Homogeneous/Corollaries.lean), Nilspace.mem_cubeOn_of_card_le_one (B0058/Nilspace/Basic.lean)
-
-\begin{proof}
-(a) is the definition of the quotient.
-
-(b) First let $\card\iota=s+1$. Let $d=c_1[\onev{:=}c_2(\onev)]$. Then $d(v)\sim_sc_2(v)$ for every $v$
-(reflexivity at $\onev$), so $d\in\cubes N\iota$ by \cref{prop:relations}(e). Since $c_1$ and $d$ agree
-off $\onev$, \cref{prop:relations}(c) gives $c_1(\onev)\sim_sd(\onev)=c_2(\onev)$. In general choose an
-injective $j\colon\nset{s+1}\to\iota$ and pull $c_1$, $c_2$ back along $w\mapsto\mathrm{ext}_j(w,\onev)$,
-as in the proof of \cref{lem:nilspace-basic}(d).
-
-(c) If $\card\iota\le s+1$, take $x=c(\onev)$: the values of $l[\onev{:=}c(\onev)]$ are $\sim_s$ to
-those of $c$, so it is a cube by \cref{prop:relations}(e). Otherwise complete $l$ to $c'$
-(\cref{lem:nilspace-basic}(c)) and take $x=c'(\onev)$; then $l[\onev{:=}x]=c'$, and $x\sim_sc(\onev)$
-by (b), since $c'(v)=l(v)\sim_sc(v)$ for $v\ne\onev$ and $\card\iota\ge s+1$.
-
-(d) By strong induction on $D$. For $D=\emptyset$ take $a=b$. Otherwise choose $\omega\in D$ with
-$\card{\supp\omega}$ maximal. If $v\in D$ and $\supp\omega\subseteq\supp v$, then $\supp v=\supp\omega$
-by maximality, so $v=\omega$ (\cref{lem:discrete}(i)). Hence $D\setminus\{\omega\}$ satisfies the
-hypothesis on $D$, and the induction hypothesis gives $a'$ for it. Write $S=\supp\omega$ and consider
-$l(w)=a'(\fmap_{S,0}(w))$ on $\cube S$. For $j\in S$ the vertex $\omega[j{:=}0]$ lies in
-$D\setminus\{\omega\}$ and has support $S\setminus\{j\}$ (\cref{lem:discrete}(i)); since
-$\fmap_{S,0}(w[j{:=}0])=\fproj_{S\setminus\{j\}}(\fmap_{S,0}(w))$, the face $w\mapsto l(w[j{:=}0])$ is
-the cube $a'\circ\fproj_{S\setminus\{j\}}$ composed with $\fmap_{S,0}$, so $l$ is a corner. Let $c$ be
-the cube that the hypothesis provides for $\omega$; then $c\circ\fmap_{S,0}\in\cubes NS$. For
-$w\ne\onev$ the vertex $\fmap_{S,0}(w)$ lies in $D\setminus\{\omega\}$ (its support is contained in
-$S$, and it differs from $\fmap_{S,0}(\onev)=\omega$ by injectivity), so
-\[
-l(w)=a'(\fmap_{S,0}(w))\sim_sb(\fmap_{S,0}(w))=b\bigl(\fproj_S(\fmap_{S,0}(w))\bigr)\sim_sc(\fmap_{S,0}(w)),
-\]
-using \cref{lem:discrete}(i). By (c) there is $x\sim_sc(\omega)$ with $l[\onev{:=}x]\in\cubes NS$. Let
-$a=a'[\omega{:=}x]$. Then $a(\omega)=x\sim_sc(\omega)\sim_sb(\fproj_S(\omega))=b(\omega)$, and
-$a(v)=a'(v)\sim_sb(v)$ for the other $v\in D$. Moreover $a\circ\fproj_S$ is the cube
-$l[\onev{:=}x]$ composed with $u\mapsto u|_S$, since $\fproj_S(u)=\fmap_{S,0}(u|_S)$ equals $\omega$
-exactly when $u|_S=\onev$. For $v\in D$ with $v\ne\omega$, $\fproj_{\supp v}(u)$ is never $\omega$
-(otherwise $S\subseteq\supp v$ and $v=\omega$), so $a\circ\fproj_{\supp v}=a'\circ\fproj_{\supp v}$ is
-a cube.
-
-(e) Composition: $(\pi_s\circ c')\circ\varphi=\pi_s\circ(c'\circ\varphi)$ with $c'\circ\varphi$ a cube
-of $N$. Ergodicity: for $c\colon\cube1\to X/{\sim_s}$ choose representatives $b(v)$ of $c(v)$; $b$ is a
-$1$-cube of $N$ and $c=\pi_s\circ b$. Corner completion: let $c\colon\cube{n+1}\to X/{\sim_s}$ be such
-that for every $i\in\nset{n+1}$ there is $c'_i\in\cubes Nn$ with $c(\ins_i(w))=\pi_s(c'_i(w))$ for all
-$w$. Choose representatives $b(v)$ of $c(v)$ and apply (d) with $D=\{v:v\ne\onev\}$, which is closed
-under smaller supports. For $v\ne\onev$ choose $i$ with $v_i=0$ and let $r_i\colon\cube{n+1}\to\cube n$
-delete coordinate $i$ (a discrete cube morphism). The map $c'_i\circ r_i\circ\fproj_{\supp v}$ is a
-cube, and since $\fproj_{\supp v}(u)_i=0$ we have $\fproj_{\supp v}(u)=\ins_i(r_i(\fproj_{\supp v}(u)))$,
-so $\pi_s(b(\fproj_{\supp v}(u)))=c(\fproj_{\supp v}(u))=\pi_s(c'_i(r_i(\fproj_{\supp v}(u))))$; by (a)
-the hypothesis of (d) holds. Let $a$ be given by (d). It is a corner: for every $i$,
-$u\mapsto a(u[i{:=}0])$ is $a\circ\fproj_{\supp\onev[i{:=}0]}$, and $\onev[i{:=}0]\in D$. Complete $a$
-to $c''\in\cubes N{n+1}$ (\cref{lem:nilspace-basic}(c),(b)); then $\pi_s\circ c''$ is an $(n+1)$-cube of
-$\fac Ns$, and for $v\ne\onev$, $\pi_s(c''(v))=\pi_s(a(v))=\pi_s(b(v))=c(v)$ by (a). So $\fac Ns$ is a
-nilspace. It is $s$-step: if $\pi_s\circ c_1$ and $\pi_s\circ c_2$ are $(s+1)$-cubes that agree off
-$\onev$, then $c_1(v)\sim_sc_2(v)$ for $v\ne\onev$ by (a), and (b) gives the same at $\onev$.
-
-(f) Unfold \cref{def:nilspace} for $\fac Ns$: a witness $e\colon\nset n\to\iota$ and an $n$-cube
-$\pi_s\circ c''$ of $\fac Ns$ give $c'(u)=c''(u\circ e)$ with $c'\in\cubes N\iota$, and conversely.
-
-(g) By (f), $\pi_s\circ c=\pi_s\circ c'$ for some $c'\in\cubes N\iota$, so $c(v)\sim_sc'(v)$ for all $v$
-by (a), and $c\in\cubes N\iota$ by \cref{prop:relations}(e). The equivalence follows from this and
-(f), since $\card\iota\le(\card\iota\tm1)+1$.
-\end{proof}
-
-\begin{proposition}\label{prop:face-criterion}
-Let $k\in\N$, let $N$ be $k$-step, let $\iota$ be a finite set and $c\colon\cube\iota\to X$. If for
-every $T\subseteq\iota$ with $\card T\le k+1$ and every $b\in\cube\iota$ the map
-$w\mapsto c(\fmap_{T,b}(w))$ lies in $\cubes NT$, then $c\in\cubes N\iota$.
-\end{proposition}
-% Lean: Nilspace.faceMap_update_zero, Nilspace.faceMap_upper, Nilspace.mem_cubeOn_of_faces (B0058/Nilspace/Criterion.lean)
-
-For $\card\iota\le k+1$ the conclusion holds for every nilspace $N$, $k$-step or not, since the
-hypothesis for $T=\iota$ and $b=0$ already gives $c\in\cubes N\iota$ (see the end of the proof).
-% Lean: mem_cubeOn_of_faces_of_card_le (P0018Homogeneous/Corollaries.lean)
-
-\begin{proof}
-We show by strong induction on $n$ that $w\mapsto c(\fmap_{T,b}(w))$ lies in $\cubes NT$ for every
-$T$ with $\card T=n$ and every $b$. For $n\le k+1$ this is the hypothesis. Let $n>k+1$. The face
-$l(w)=c(\fmap_{T,b}(w))$ is a corner: for $j\in T$, by \cref{lem:discrete}(i),
-$l(w[j{:=}0])=c(\fmap_{T\setminus\{j\},\,b[j{:=}0]}(w|_{T\setminus\{j\}}))$, which is the face
-$(T\setminus\{j\},b[j{:=}0])$, a cube by induction, composed with the restriction $w\mapsto
-w|_{T\setminus\{j\}}$, a discrete cube morphism. Complete $l$ to $c'\in\cubes NT$
-(\cref{lem:nilspace-basic}(c)). Choose $T'\subseteq T$ with $\card{T'}=k+1$, and let
-$\varphi\colon\cube{T'}\to\cube T$ send $w'$ to the vertex $\tilde w'$ equal to $w'$ on $T'$ and $1$ on
-$T\setminus T'$; it is a discrete cube morphism, and $\varphi(w')=\onev$ if and only if $w'=\onev$. The
-cubes $c'\circ\varphi$ and $w'\mapsto c(\fmap_{T',\fmap_{T,b}(\onev)}(w'))$ (a cube by hypothesis) agree
-at every $w'\ne\onev$, since there $c'(\varphi(w'))=l(\tilde w')=c(\fmap_{T,b}(\tilde w'))$ and
-$\fmap_{T,b}(\tilde w')=\fmap_{T',\fmap_{T,b}(\onev)}(w')$ by \cref{lem:discrete}(i). By
-\cref{lem:nilspace-basic}(d) they agree at $\onev$, which gives $c'(\onev)=c(\fmap_{T,b}(\onev))=l(\onev)$.
-Hence $l=c'$ is a cube. For $T=\iota$ and $b=0$ the face is $c$ composed with the identification of
-$\cube\iota$ with the vertices of the subset $\iota$, and $c\in\cubes N\iota$.
+Part (m) is proved by induction on $\card T$ for all faces $w\mapsto c(\fmap_{T,b}(w))$ at once. For
+$\card T>k+1$ such a face is a corner whose lower faces are smaller faces (\cref{lem:discrete}(i)); its
+completion agrees with it off $\onev$, and also at $\onev$ by \cref{lem:nilspace-basic}(d) applied on a
+face of dimension $k+1$ through $\onev$, where both are cubes by hypothesis. For $T=\iota$ and $b=0$
+the face is $c$.
 \end{proof}

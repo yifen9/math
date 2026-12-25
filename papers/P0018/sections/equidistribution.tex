@@ -1,15 +1,12 @@
-This section proves the equidistribution statement on which the failure theorems rest. For an
-affine-invariant family $R$ over $\Zm q$ with $q=p^e$, a member $V$ of $R_n$ and a tuple
-$h\in((\Zm q)^n)^M$, the values of the restrictions $\restr hV$ on the vertices of a random
-parallelepiped form a pattern; \cref{prop:equidistribution} shows that some $V\in R_n$ has, for
-most $h$, a pattern law close to the law of $\restr hV(0)+\vtx_\kappa$ for a uniform cube
-parameter $\kappa$ of the family $\fsub RM\cdot$ of subgroups of $\dsub RM1$. The input is a count of tuples without a left inverse
-(\cref{lem:dependent,lem:left-inverse,prop:no-left-inverse}) together with the surjectivity of
-the cube map (\cref{prop:cube-map}). The proposition is used in the proof of
-\cref{thm:admissible} through \cref{lem:pattern-transfer,prop:key-inequality}.
+This section proves the equidistribution statement on which the failure theorems rest:
+\cref{prop:equidistribution} gives a member $V\in R_n$ whose pattern law, the law of the values of
+$\restr hV$ on a random parallelepiped, is close to the cube law for most $h$. The input is the bound
+of \cref{prop:no-left-inverse} on tuples without a left inverse together with the surjectivity of
+the cube map (\cref{prop:cube-map}), and the proposition enters the proof of \cref{thm:admissible}
+through \cref{lem:pattern-transfer,prop:key-inequality}.
 
 \begin{definition}\label{def:pattern}
-Let $q,M,n,s\in\N$ with $q\ne0$, let $E$ be a finite abelian group of the universe $\mathcal U_0$, and
+Let $q,M,n,s\in\N$ with $q\ne0$, let $E$ be a finite abelian group, and
 let $R$ be an affine-invariant family over $\Zm q$ with values in $E$. A \emph{pattern} is a map
 $\pi\colon\mathcal P(\nset s)\to\bigl((\Zm q)^M\to E\bigr)$.
 \begin{enumerate}[label=(\alph*)]
@@ -41,15 +38,16 @@ the sum running over all patterns.
 \end{definition}
 % Lean: AffineInvariantFamily.pattern, AffineInvariantFamily.cubePattern, AffineInvariantFamily.patternLaw, AffineInvariantFamily.cubeLaw, AffineInvariantFamily.centeredIndicator (B0057/Equidistribution.lean)
 
-Here $\mathbf 1[\cdot]$ is $1$ if the condition holds and $0$ otherwise. By
-\cref{lem:mobius-expansion}(a),(d), for $V\in R_n$ the pattern $\pat_{h,V}(c)$ equals
-$\cpat(\restr hV(0),\kappa)$ with $\kappa_I=\mcoef hcVI$; this identity is the link between the two
-laws.
+Here $\mathbf 1[\cdot]$ is $1$ if the condition holds and $0$ otherwise.
 
 \subsection{Tuples without a left inverse}\label{sec:equidistribution-left}
 
-\begin{lemma}\label{lem:dependent}
+\begin{proposition}\label{prop:no-left-inverse}
 \begin{enumerate}[label=(\alph*)]
+\item Let $p$ be a prime and $q,e,n,r\in\N$ with $q\ne0$, $q=p^e$ and $e\ge1$. Then
+  \[
+  \Ex_{y\in((\Zm q)^n)^r}\mathbf 1[y\text{ has no left inverse}]\le\frac{r\,p^r}{p^n}.
+  \]
 \item Let $I$ be a finite set and $a\colon I\to\R$ with $0\le a_i\le1$ for every $i$. Then
   $1-\prod_{i\in I}(1-a_i)\le\sum_{i\in I}a_i$.
 \item Let $\alpha$ be a non-empty finite set and $P$ a property of elements of $\alpha$. Then
@@ -59,37 +57,6 @@ laws.
   \Ex_{v\in((\Zm p)^n)^r}\mathbf 1[v_0,\dots,v_{r-1}\text{ are not linearly independent over }\Zm p]
   \le\frac{r\,p^r}{p^n}.
   \]
-\end{enumerate}
-\end{lemma}
-% Lean: one_sub_prod_le_sum, expect_ite_not_le_card_div, expect_not_linearIndependent_le (B0057/Configuration.lean)
-
-For $p,n,r\in\N$ with $p\ge2$, $r\ge1$ and $p^n\le rp^r$ the bound in (c) satisfies
-$1\le rp^r/p^n$, so (c) is trivial in this range (its left side is at most $1$).
-% Lean: cor_dependent_bound_one_le, cor_expect_indicator_le_one (P0018/Corollaries.lean)
-
-\begin{proof}
-(a) Induction on $I$. For $I=\emptyset$ both sides are $0$. Let $I=I'\cup\{j\}$ with $j\notin I'$
-and $\Pi=\prod_{i\in I'}(1-a_i)$; then $0\le\Pi\le1$ since every factor lies in $[0,1]$. Hence
-$1-(1-a_j)\Pi=(1-\Pi)+a_j\Pi\le\sum_{i\in I'}a_i+a_j$ by the induction hypothesis and $\Pi\le1$.
-
-(b) $\sum_v\mathbf 1[\text{not }P(v)]=\sum_v\bigl(1-\mathbf 1[P(v)]\bigr)=\card\alpha-\card{\{v:P(v)\}}$.
-
-(c) The left side is an average of values in $\{0,1\}$, so it is at most $1$. Suppose first $r\le n$.
-The number of linearly independent $r$-tuples in the $n$-dimensional space $(\Zm p)^n$ is
-$\prod_{i\in\nset r}(p^n-p^i)$: the vector $v_i$ must avoid the span of $v_0,\dots,v_{i-1}$, which has
-$p^i$ elements (Mathlib, \texttt{card\_linearIndependent}). There are $(p^n)^r$ tuples in all, so by
-(b) the left side equals
-\[
-\frac{(p^n)^r-\prod_{i\in\nset r}(p^n-p^i)}{(p^n)^r}=1-\prod_{i\in\nset r}\Bigl(1-\frac{p^i}{p^n}\Bigr)
-\le\sum_{i\in\nset r}\frac{p^i}{p^n}\le\frac{r\,p^r}{p^n},
-\]
-where (a) applies because $0\le p^i/p^n\le1$ for $i<r\le n$, and the last step uses $p^i\le p^r$.
-Suppose now $r>n$. Then $r\ge1$ and $p^n\le p^r\le rp^r$, so the right side is at least $1$, and the
-claim follows from the bound by $1$.
-\end{proof}
-
-\begin{lemma}\label{lem:left-inverse}
-\begin{enumerate}[label=(\alph*)]
 \item Let $p$ be a prime, $n,r\in\N$, and let $v\in((\Zm p)^n)^r$ be linearly independent over
   $\Zm p$. There is a $\Zm p$-linear map $g\colon(\Zm p)^n\to(\Zm p)^r$ with $g(v_i)=e_i$ for every
   $i\in\nset r$.
@@ -99,114 +66,66 @@ claim follows from the bound by $1$.
 \item Let $p$ be a prime and $q,e,n,r\in\N$ with $q\ne0$, $q=p^e$ and $p\mid q$. Let
   $y\in((\Zm q)^n)^r$ be such that the tuple of its reductions modulo $p$ (taken entrywise) is
   linearly independent over $\Zm p$. Then $y$ has a left inverse (\cref{def:leftinv}).
+\item Let $A$ and $B$ be finite abelian groups, $\varphi\colon A\to B$ a surjective homomorphism and
+  $F\colon B\to\R$. Then $\Ex_{a\in A}F(\varphi(a))=\Ex_{b\in B}F(b)$.
 \end{enumerate}
-\end{lemma}
-% Lean: exists_left_inverse_of_linearIndependent, eq_mul_of_castHom_eq_zero, eq_sum_single_smul, hasLeftInverse_of_linearIndependent (B0057/Configuration.lean)
-
-In (d) the hypotheses $q=p^e$ and $p\mid q$ exclude $e=0$, since $p\nmid1$ (Mathlib,
-\texttt{Nat.Prime.not\_dvd\_one}).
-
-\begin{proof}
-(a) The linear map $f\colon(\Zm p)^r\to(\Zm p)^n$, $t\mapsto\sum_it_iv_i$, is injective because
-$v$ is linearly independent. An injective linear map between vector spaces over a field has a
-linear left inverse $g$ (Mathlib, \texttt{LinearMap.exists\_leftInverse\_of\_injective}), and
-$g(v_i)=g(f(e_i))=e_i$.
-
-(b) The image of $x$ in $\Zm p$ is the image of the natural number $\val x$, so $p\mid\val x$, say
-$\val x=pm$. Then $x=\val x=p\cdot m$ in $\Zm q$, and $y=m$ works.
-
-(c) Compare coordinates.
-
-(d) Write $\red\colon\Zm q\to\Zm p$ for reduction, a ring homomorphism since $p\mid q$, and apply
-it entrywise. By (a) there is a linear $g\colon(\Zm p)^n\to(\Zm p)^r$ with $g(\red(y_i))=e_i$ for
-every $i$. Let $b$ be the $r\times n$ matrix over $\Zm q$ with entries
-$b_{kj}=\val\bigl(g(e_j)_k\bigr)$, read in $\Zm q$, so that $\red(b_{kj})=g(e_j)_k$. Let
-$B\colon(\Zm q)^n\to(\Zm q)^r$ be multiplication by $b$, let $f\colon(\Zm q)^r\to(\Zm q)^n$,
-$t\mapsto\sum_it_iy_i$, and let $N=B\circ f$, a $\Zm q$-linear endomorphism of $(\Zm q)^r$.
-
-First, $\red(N(t)_k)=\red(t_k)$ for every $t$ and $k$. Indeed
-$N(t)_k=\sum_jb_{kj}\sum_it_iy_{ij}$, and by (c) applied to $u=\red(y_i)$ and linearity of $g$,
-$g(\red(y_i))_k=\sum_j\red(y_{ij})\,g(e_j)_k$. Hence
-\[
-\red(N(t)_k)=\sum_i\red(t_i)\sum_j\red(y_{ij})\,g(e_j)_k=\sum_i\red(t_i)\,g(\red(y_i))_k
-=\sum_i\red(t_i)\,(e_i)_k=\red(t_k).
-\]
-Second, by (b) every coordinate of $(N-1)t$ is $p$ times an element of $\Zm q$, so
-$(N-1)t=p\cdot w$ for some $w\in(\Zm q)^r$. By induction on $j$, for every $t$ there is $w$ with
-$(N-1)^jt=p^jw$: given $(N-1)^jt=p^jw$ and $(N-1)w=pw'$, linearity gives
-$(N-1)^{j+1}t=p^j(N-1)w=p^{j+1}w'$. For $j=e$ this is $q\cdot w=0$. So $N-1$ is nilpotent, and
-$N=1+(N-1)$ is a unit of the endomorphism ring. Put $L=N^{-1}\circ B$. Since
-$B(y_i)=B(f(e_i))=N(e_i)$, we get $L(y_i)=N^{-1}N(e_i)=e_i$ for every $i$.
-\end{proof}
-
-\begin{lemma}\label{lem:surjective-average}
-Let $A$ and $B$ be finite abelian groups, $\varphi\colon A\to B$ a surjective homomorphism and
-$F\colon B\to\R$. Then $\Ex_{a\in A}F(\varphi(a))=\Ex_{b\in B}F(b)$.
-\end{lemma}
-% Lean: expect_comp_surjective (B0057/Configuration.lean)
-
-\begin{proof}
-Let $m$ be the number of $a$ with $\varphi(a)=0$; it is at least $1$. Since $\varphi$ is a
-surjective homomorphism, every fibre $\varphi^{-1}(b)$ is a coset of the kernel and has $m$
-elements. Summing over fibres, $\sum_aF(\varphi(a))=m\sum_bF(b)$ and $\card A=m\card B$;
-dividing gives the claim.
-\end{proof}
-
-\begin{proposition}\label{prop:no-left-inverse}
-Let $p$ be a prime and $q,e,n,r\in\N$ with $q\ne0$, $q=p^e$ and $e\ge1$. Then
-\[
-\Ex_{y\in((\Zm q)^n)^r}\mathbf 1[y\text{ has no left inverse}]\le\frac{r\,p^r}{p^n}.
-\]
 \end{proposition}
-% Lean: expect_not_hasLeftInverse_le (B0057/Configuration.lean)
-
-As for \cref{lem:dependent}(c), the bound is at least $1$ when $r\ge1$ and $p^n\le rp^r$, while the
-left side is at most $1$; the statement is then trivial.
-% Lean: cor_dependent_bound_one_le, cor_expect_indicator_le_one (P0018/Corollaries.lean)
+% Lean: expect_not_hasLeftInverse_le, one_sub_prod_le_sum, expect_ite_not_le_card_div, expect_not_linearIndependent_le, exists_left_inverse_of_linearIndependent, eq_mul_of_castHom_eq_zero, eq_sum_single_smul, hasLeftInverse_of_linearIndependent, expect_comp_surjective (B0057/Configuration.lean)
 
 \begin{proof}
-Since $e\ge1$, $p\mid q$. Let $\red\colon((\Zm q)^n)^r\to((\Zm p)^n)^r$ be reduction modulo $p$ in
-every entry, an additive map. It is surjective: $v$ is the image of the tuple with entries
-$\val(v_{ij})$ read in $\Zm q$. By \cref{lem:left-inverse}(d),
-$\mathbf 1[y\text{ has no left inverse}]\le\mathbf 1[\red(y)\text{ is not linearly independent}]$ for
-every $y$. Averaging, then applying \cref{lem:surjective-average} to $\red$ and
-\cref{lem:dependent}(c),
-\[
-\Ex_y\mathbf 1[y\text{ has no left inverse}]\le\Ex_y\mathbf 1[\red(y)\text{ not independent}]
-=\Ex_{v\in((\Zm p)^n)^r}\mathbf 1[v\text{ not independent}]\le\frac{rp^r}{p^n}.\qedhere
-\]
+(b) Induction on $I$: for $I=I'\cup\{j\}$ with $j\notin I'$ put $\Pi=\prod_{i\in I'}(1-a_i)$; then
+$0\le\Pi\le1$, and $1-(1-a_j)\Pi=(1-\Pi)+a_j\Pi\le\sum_{i\in I'}a_i+a_j$ by the induction
+hypothesis. (c) Sum $1-\mathbf 1[P(v)]$ over $v$. (g) Compare coordinates.
+
+(d) The left side is at most $1$, and for $r>n$ the right side is at least $1$. For $r\le n$ the
+vector $v_i$ must avoid the span of $v_0,\dots,v_{i-1}$, so there are $\prod_{i\in\nset r}(p^n-p^i)$
+independent tuples, and (c) and (b) with $a_i=p^i/p^n$ bound the left side by
+$1-\prod_i(1-p^i/p^n)\le\sum_ip^i/p^n\le rp^r/p^n$.
+
+(e) The map $t\mapsto\sum_it_iv_i$ is linear and injective, so it has a linear left inverse.
+(f) The reduction of $x$ is that of the natural number $\val x$, so $\val x=pm$ with $m\in\N$ and $x=p\cdot m$ in $\Zm q$.
+(i) Since $\varphi$ is surjective, its fibres are the cosets of its kernel, so all have the same size $m\ge1$; hence
+$\sum_aF(\varphi(a))=m\sum_bF(b)$ and $\card A=m\card B$, and dividing gives the claim.
+
+(h) Write $\red$ for entrywise reduction modulo $p$. By (e) there is a linear
+$g\colon(\Zm p)^n\to(\Zm p)^r$ with $g(\red(y_i))=e_i$; let $B\colon(\Zm q)^n\to(\Zm q)^r$ be
+multiplication by the entrywise lift of its matrix through $\val$, let $f(t)=\sum_it_iy_i$ and
+$N=B\circ f$. Expanding by (g) gives $\red\circ B=g\circ\red$, hence $\red(N(t))=\red(t)$, so by (f)
+$(N-1)t\in p(\Zm q)^r$ for every $t$; then $(N-1)^e=0$ since $p^e=q$, so $N$ is invertible and
+$L=N^{-1}\circ B$ satisfies $L(y_i)=N^{-1}(N(e_i))=e_i$.
+
+(a) Since $e\ge1$, $p\mid q$, and entrywise reduction $\red\colon((\Zm q)^n)^r\to((\Zm p)^n)^r$ is an
+additive map, surjective by lifting entries through $\val$. By (h) the indicator that $y$ has no left
+inverse is at most the indicator that $\red(y)$ is not independent; averaging over $y$, then
+applying (i) to $\red$ and (d), gives the bound.
 \end{proof}
 
 \subsection{Equidistribution of patterns}\label{sec:equidistribution-patterns}
 
 \begin{proposition}\label{prop:equidistribution}
-Let $q\in\N$ with $q\ne0$, let $E$ be a finite abelian group of the universe $\mathcal U_0$, and
+Let $q\in\N$ with $q\ne0$, let $E$ be a finite abelian group, and
 let $R$ be an affine-invariant family over $\Zm q$ with values in $E$. Let $p$ be a prime and
 $e\in\N$ with $q=p^e$ and $e\ge1$, let $M,n,s\in\N$ and $\tau\in\R$ with $\tau>0$. Let $N$ be the
 number of patterns $\mathcal P(\nset s)\to((\Zm q)^M\to E)$ and $r=M+2(s+1)$. Then there is
 $V\in R_n$ with
 \[
 \Bigl(1-\frac{N^2\,(r\,p^r/p^n)}{\tau^2}\Bigr)\cdot\card{((\Zm q)^n)^M}
-\le\card{\bigl\{h\in((\Zm q)^n)^M:D_V(h)\le\tau\bigr\}}.
+\le\card{\bigl\{h\in((\Zm q)^n)^M:D_V(h)\le\tau\bigr\}},
 \]
+where $D_V(h)$ is taken with the parameter $s$ (\cref{def:pattern}).
 \end{proposition}
 % Lean: AffineInvariantFamily.exists_sum_abs_patternLaw_sub_le, AffineInvariantFamily.pattern_eq_cubePattern, AffineInvariantFamily.cubeLaw_nonneg, AffineInvariantFamily.cubeLaw_le_one, AffineInvariantFamily.abs_centeredIndicator_le, AffineInvariantFamily.expect_centeredIndicator, AffineInvariantFamily.expect_mul_centeredIndicator, AffineInvariantFamily.cubeMap_apply, AffineInvariantFamily.indicator_pattern_sub_eq, AffineInvariantFamily.expect_mul_indicator_eq_zero, AffineInvariantFamily.expect_sq_patternLaw_sub_le, AffineInvariantFamily.expect_append_eq (B0057/Equidistribution.lean)
-
-Here $\card{((\Zm q)^n)^M}=q^{nM}$, and $D_V(h)$ is taken with the parameter $s$
-(\cref{def:pattern}). The left side is positive only when
-$N^2rp^r<\tau^2p^n$; otherwise it is at most $0$ and the statement holds trivially.
-% Lean: cor_equidistribution_pos (P0018/Corollaries.lean)
 
 \begin{proof}
 All averages over $V$ are over the finite group $R_n$, which is non-empty. For a pattern $\pi$ and
 $V\in R_n$, write $\rho_V=\restr hV(0)\in R_M$ (\cref{lem:derived}(d)) and
-$\kappa(c,V)=(\mcoef hcVI)_{I\subseteq\nset s}\in\CP{\fsub RM\cdot}s$ (\cref{lem:mobius-expansion}(d));
+$\kappa(c,V)=(\mcoef hcVI)_{I\subseteq\nset s}\in\CP{\fsub RM\cdot}s$ (\cref{lem:derived}(i));
 both depend additively on $V$, and $V\mapsto(\rho_V,\kappa(c,V),\kappa(c',V))$ is the cube map of
 \cref{prop:cube-map}.
 
-Step 1 (properties of the centred indicator). Since $\claw(\rho,\pi)$ is an average of values
-in $\{0,1\}$, $0\le\claw(\rho,\pi)\le1$, hence $\abs{\chi_\pi(\rho,\kappa)}\le1$. By definition of
-$\claw$, $\Ex_\kappa\chi_\pi(\rho,\kappa)=0$ for every $\rho$. Consequently
+Step 1 (properties of the centred indicator). Since $\claw(\rho,\pi)\in[0,1]$ is an average of
+values in $\{0,1\}$, $\abs{\chi_\pi(\rho,\kappa)}\le1$, and $\Ex_\kappa\chi_\pi(\rho,\kappa)=0$ for
+every $\rho$. Consequently
 \[
 \Ex_{(\rho,\kappa,\kappa')\in R_M\times\CP{\fsub RM\cdot}s\times\CP{\fsub RM\cdot}s}
 \chi_\pi(\rho,\kappa)\chi_\pi(\rho,\kappa')
@@ -214,7 +133,7 @@ $\claw$, $\Ex_\kappa\chi_\pi(\rho,\kappa)=0$ for every $\rho$. Consequently
 \]
 
 Step 2 (the pattern law as an average of centred indicators). For $V\in R_n$,
-$\pat_{h,V}(c)=\cpat(\rho_V,\kappa(c,V))$ (\cref{lem:mobius-expansion}(a),(d)), so
+$\pat_{h,V}(c)=\cpat(\rho_V,\kappa(c,V))$ (\cref{lem:derived}(f),(i)), so
 $\mathbf 1[\pat_{h,V}(c)=\pi]-\claw(\rho_V,\pi)=\chi_\pi(\rho_V,\kappa(c,V))$. Averaging over $c$,
 \begin{gather*}
 \plaw_{h,V}(\pi)-\claw(\rho_V,\pi)=\Ex_c\chi_\pi(\rho_V,\kappa(c,V)),\\
@@ -227,10 +146,10 @@ Step 3 (the second moment). For all $h$ and $\pi$,
 \Ex_{V\in R_n}\bigl(\plaw_{h,V}(\pi)-\claw(\rho_V,\pi)\bigr)^2
 \le\Ex_{c}\Ex_{c'}\mathbf 1[(h,c,c')\text{ has no left inverse}],
 \]
-where $(h,c,c')\in((\Zm q)^n)^{M+2(s+1)}$ is the concatenation. Indeed, by Step 2 and an exchange of
+where $(h,c,c')\in((\Zm q)^n)^{M+2(s+1)}$ is the concatenation. By Step 2 and an exchange of
 averages it suffices to bound $\Ex_V\chi_\pi(\rho_V,\kappa(c,V))\chi_\pi(\rho_V,\kappa(c',V))$ for
 fixed $c,c'$. If $(h,c,c')$ has a left inverse, the cube map is a surjective homomorphism
-(\cref{prop:cube-map}), so by \cref{lem:surjective-average} this average equals the average of
+(\cref{prop:cube-map}), so by \cref{prop:no-left-inverse}(i) this average equals the average of
 Step 1, which is $0$. Otherwise it is at most $1$, since each factor has modulus at most $1$.
 
 Step 4 (averaging over $h$ and $V$). Put
@@ -239,22 +158,16 @@ Step 3 over the $N$ patterns gives
 $\Ex_VZ(V,h)\le N\,\Ex_c\Ex_{c'}\mathbf 1[(h,c,c')\text{ has no left inverse}]$. Concatenation is a
 bijection $((\Zm q)^n)^a\times((\Zm q)^n)^b\to((\Zm q)^n)^{a+b}$, so averaging successively over
 $c'$, $c$ and $h$ is averaging over a uniform tuple $y\in((\Zm q)^n)^r$, and by
-\cref{prop:no-left-inverse}
+\cref{prop:no-left-inverse}(a)
 \[
 \Ex_h\Ex_c\Ex_{c'}\mathbf 1[(h,c,c')\text{ has no left inverse}]
 =\Ex_{y\in((\Zm q)^n)^r}\mathbf 1[y\text{ has no left inverse}]\le\beta.
 \]
-Hence $\Ex_V\Ex_hZ(V,h)\le N\beta$, and since an average is at least its smallest term there is
-$V\in R_n$ with $\Ex_hZ(V,h)\le N\beta$. Fix this $V$ and write $H_0=\card{((\Zm q)^n)^M}$, so that
-$\sum_hZ(V,h)\le H_0N\beta$.
+Hence $\Ex_V\Ex_hZ(V,h)\le N\beta$, so some $V\in R_n$ has $\sum_hZ(V,h)\le H_0N\beta$, where
+$H_0=\card{((\Zm q)^n)^M}$; fix it.
 
 Step 5 (Cauchy--Schwarz and Markov). By the Cauchy--Schwarz inequality over the $N$ patterns,
-$D_V(h)^2\le N\,Z(V,h)$. If $D_V(h)>\tau$ then $\tau^2<D_V(h)^2\le NZ(V,h)$. Summing over these $h$
-and using $Z\ge0$,
-\[
-\tau^2\,\card{\{h:D_V(h)>\tau\}}\le N\sum_hZ(V,h)\le N\cdot H_0N\beta.
-\]
-Therefore
-$\card{\{h:D_V(h)\le\tau\}}=H_0-\card{\{h:D_V(h)>\tau\}}\ge H_0-N^2\beta H_0/\tau^2
-=(1-N^2\beta/\tau^2)H_0$.
+$D_V(h)^2\le N\,Z(V,h)$, so $\tau^2<NZ(V,h)$ whenever $D_V(h)>\tau$. Summing over these $h$ and
+using $Z\ge0$ gives $\tau^2\,\card{\{h:D_V(h)>\tau\}}\le N^2\beta H_0$, and the claim follows by
+passing to the complement.
 \end{proof}
