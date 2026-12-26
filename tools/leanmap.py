@@ -32,7 +32,7 @@ def parse(comment):
             files.append(f)
     bare = re.sub(r"\([^()]*\)", " ", comment)
     names = []
-    for tok in re.findall(r"[A-Za-z_\u0391-\u03a9\u03b1-\u03c9\u2113][A-Za-z0-9_.'\u2080-\u2089\u0391-\u03a9\u03b1-\u03c9\u2113]*", bare):
+    for tok in re.findall(r"[A-Za-z_\u0391-\u03a9\u03b1-\u03c9\u2113\u2102\u2115\u211a\u211d\u2124][A-Za-z0-9_.'\u2080-\u2089\u0391-\u03a9\u03b1-\u03c9\u2113\u2102\u2115\u211a\u211d\u2124]*", bare):
         tok = tok.rstrip(".")
         if tok in STOP or not tok:
             continue

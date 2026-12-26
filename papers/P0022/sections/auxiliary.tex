@@ -1,128 +1,122 @@
-% The auxiliary L-function
-This section constructs the Euler product that replaces the gamma factor $\GR^{128}$ of
+% The auxiliary Euler product and its completion
+This section constructs the Euler product whose completion replaces the gamma factor $\GR^{128}$ of
 $\zeta^{128}$ by $L^s\,\Gamma(s/\sqrt2)^{128}$: an entire function $\Lambda$ of finite order with
-$\Lambda(s)=\RQ L(s)\Lser{\cmult t}s$ for $\Re s>1$, with $\Lambda(1-s)=\Lambda(s)$ and $\Lambda(\cj s)=\cj{\Lambda(s)}$.
-\Cref{prop:aux-exists} obtains it from the existence theorem for Euler products with a prescribed
-gamma function (\cref{thm:v-prop-rh}), with the gamma datum provided by \cref{thm:v-gamma-gen} for
-$G_\ast=\RQ L$ and the order bounded by \cref{thm:v-order-rh}; the hypotheses on $\RQ L$ are those
-of \cref{sec:ratio}. Steps~3, 6 and~7 of the proof follow the proof of the
-declaration \texttt{Selberg.aux\_of\_data} of \cite{FireflySentinelSelbergLean}, which constructs in
-the same way an Euler product whose completion has the gamma function
-$(Q\pi^{-D})^s\,\Gamma(Ds+u)\prod_j(s+\beta_j)$ in place of $\RQ L$; the choice of kernel in Step~2
-follows \texttt{Selberg.aux\_exists}, and \cref{def:aux} follows the structure
-\texttt{Selberg.AuxProduct} of the same library. \Cref{sec:construction} uses the auxiliary $L$-function to define
+$\Lambda(s)=\RQ L(s)\Lser{\cmult t}s$ for $\Re s>1$, with $\Lambda(1-s)=\Lambda(s)$ and
+$\Lambda(\cj s)=\cj{\Lambda(s)}$. \Cref{lem:aux-reflection} specialises the reflection statement
+(\cref{thm:v-kernel}) to the gamma ratio $\RQ L$, whose hypotheses are those of
+\cref{prop:ratio-lower}, and \cref{prop:aux-exists} obtains the Euler product from it. The application of the reflection statement, the proof of finite order and the identification of the Euler product follow the proof of the declaration \texttt{Selberg.aux\_of\_data} of \cite{FireflySentinelSelbergLean}, which takes a gamma datum as a hypothesis and constructs in the same way an Euler product whose completion has the gamma function $(Q\pi^{-D})^s\,\Gamma(Ds+u)\prod_j(s+\beta_j)$ in place of $\RQ L$; the choice of kernel follows \texttt{Selberg.aux\_exists}. The conditions of \cref{prop:aux-exists} are those of the structure
+\texttt{Selberg.AuxProduct} of the same library with an integer $L\ge1$ in place of $Q>0$ and $\RQ L$ as gamma function, except that the
+summability of $\sum_p\abs{t(p)}/p$ is not required and the conditions on the zeros are stated
+for the triple that the proposition provides. In \cref{sec:construction} an auxiliary triple defines
 the function $F$ of \cref{thm:A}.
 
-\begin{definition}\label{def:aux}
-An \emph{auxiliary $L$-function} is a triple $X=(L,t,\Lambda)$ of an integer $L\ge1$, a function
-$t\colon\N\to\R$ and a function $\Lambda\colon\C\to\C$ such that
+\begin{lemma}\label{lem:aux-reflection}
+Let $\theta=r_0=1/8$ and $C_1=C_{\mathrm{th}}(\theta)$ (\cref{thm:v-kernel}). For every sufficiently
+large $L\in\N$ there are a real function $p\mapsto t_p$ on the primes and a function
+$\Lambda\colon\C\to\C$ with the following properties:
+\begin{enumerate}[label=(\arabic*)]
+\item for every $s$ with $\Re s>1/2+\theta$ the family
+$f_s(p,k)=t_p^{\,k+1}(p^{-s})^{k+1}/(k+1)$, indexed by the pairs of a prime $p$ and $k\in\N$, is
+absolutely summable, and there is $F_s\in\C$ such that the products of the numbers
+$\exp\bigl(\sum_{k\in\N}f_s(p,k)\bigr)$ over the finite sets of primes converge to $F_s$, and
+$\Lambda(s)=\RQ L(s)F_s$;
+\item $\Lambda$ is entire;
+\item $\Lambda(s)=\Lambda(1-s)$ and $\Lambda(s)=\cj{\Lambda(\cj s)}$ for every $s\in\C$;
+\item every zero $s$ of $\Lambda$ has $\Re s=1/2$ and $\Lambda'(s)\ne0$, and $\Lambda$ has infinitely
+many zeros;
+\item $\abs{\Lambda(1/2+z)}\le\exp\bigl(C_1+r_0\log(L+\abs{\Im z})\bigr)\bigl(\abs{\RQ L(1/2+z)}+
+\abs{\RQ L(1/2-\cj z)}\bigr)$ for $\abs{\Re z}\le\theta/2$ and
+$\abs{\Lambda(1/2+z)}\le\exp\bigl(C_1+r_0\log(L+\abs{\Im z})\bigr)\abs{\RQ L(1/2+z)}$ for
+$\Re z\ge\theta/2$;
+\item $\Lambda$ has finite order in the strict sense (\cref{app:lean}).
+\end{enumerate}
+\end{lemma}
+% Lean: aux_reflection (P0022/Corollaries.lean), kernelParams (B0072/Completion.lean), gammaRatio, re_logDeriv_gammaRatio_ge (B0072/GammaRatio.lean), Selberg.chars0 (SelbergDefinitions/Factorization/AuxRH.lean), Selberg.powLocal (SelbergOrthogonality/Factorization/AuxRH.lean), Selberg.Reflection.Lfac (SelbergDefinitions/Reflection/Main.lean), Selberg.Reflection.Cth (SelbergDefinitions/Reflection/Sol.lean), Selberg.Reflection.prop_rh (SelbergOrthogonality/Reflection/Main.lean), Selberg.Reflection.kernel_zeta (SelbergOrthogonality/Reflection/Kernel.lean), Selberg.Artin.gammaGen (SelbergOrthogonality/Artin/GammaGen.lean), Selberg.order_of_rh (SelbergOrthogonality/Factorization/AuxRH.lean)
+
+\begin{proof}
+These are the conclusions of \cref{thm:v-kernel}(ii) for the character family $X_0$, the local
+datum $S_{\mathrm{pow}}$, the perturbation $u=0$, the gamma function $\RQ L$, $\omega=1$ and
+$\ell(y)=\log(L+\abs y)$, written out with $\chi_\ast=1$, $q_\ast=1$ and $S(p,k,x)=x^k$, together
+with the finite order given by \cref{thm:v-kernel}(iv).
+
+Data and hypotheses. We apply \cref{thm:v-kernel} with the parameter set $P$ with entries $\theta=1/8$, $r_0=1/8$,
+$t_s=1$, $C_L=1$, with $\kappa=0$ (so that $0<\theta<1/4$, $0<r_0<1/2$, $0<t_s\le1$, $C_L\ge1$, $0\le\kappa\le t_s$ and
+$\kappa\le1/4$), to the character family $X_0$, whose conductor is $1$, and to a kernel for $(X_0,5/8,C_H)$ with $C_H\ge0$, which item~(i) of \cref{thm:v-kernel} gives for $\sigma_0=3/4-\theta=5/8>1/2$; to the local datum $S(p,k,x)=x^k$ and the perturbation $u=0$, and,
+for the gamma datum, to $D=32$ and $A=0$, for which $(D-2r_0)\theta=(32-\frac14)\cdot\frac18=
+\frac{127}{32}$ exceeds $1$ and $0$. The family $X_0$ has $q_{\ast^\dagger}=q_\ast$, and $(q_\ast^{-a})$ has a single term, so it is summable for every $a\in\R$. Item~(ii) with $C_H$ and $\kappa=0$ gives $\eta^*(P,C_H)>0$; we apply item~(iii) with $\varepsilon=\eta^*(P,C_H)$ and $\ell_0=\ell^*(P,0)$. Since $\abs{u(p)}=0\le\kappa/p$ for every prime $p$, the
+condition on the perturbation holds. Let $C\ge0$ be a constant as in \cref{prop:ratio-lower}(iii). The
+gamma datum exists for every sufficiently large $L\in\N$; let $L\ge1$ be such an integer, and take
+$G=\RQ L$ and $\omega=1$. Then $\abs\omega=1$ and $\cj\omega=\omega$. By \cref{prop:ratio-lower}(i) and~(ii)
+with $Q=L>0$, $\RQ L$ is differentiable at $s$ and $\RQ L(s)\ne0$ whenever $\Re s>0$, and
+$\cj{\RQ L(\cj s)}=\RQ L(s)$ for every $s\in\C$. Since the conductor is $1$ and $D/2-1=15$, the
+inequality required of the logarithmic derivative for $1/4\le\Re s\le3/4$ is
+\[
+\log(L+\abs{\Im s})+15\log(2+\abs{\Im s})-C\le\ReLD{\RQ L}{s},
+\]
+which holds by \cref{prop:ratio-lower}(iii). This gives a gamma datum with the function $\RQ L$, the
+number $\omega=1$ and $\ell(y)=\log(L+\abs y)$ for $y\in\R$ with $\ell^*(P,0)\le\ell(y)$ for every $y\in\R$ and $\eta(\Gamma)\le\eta^*(P,C_H)$, which are the two threshold conditions of item~(ii) of \cref{thm:v-kernel}. Its conclusion gives real numbers $t_p$, one for each prime $p$, with
+\[
+\abs{t_p}\le\frac2\pi\,\eta(\Gamma)\log p\;p^{\theta-1/2}\le t_s=1,
+\tag{$\dagger$}
+\]
+and a function $\Lambda$ with (a) to (h) of \cref{thm:v-kernel}(ii), which are (1) to (5).
+
+Finite order. Let $M\ge0$ be a constant as in \cref{prop:ratio-lower}(iv) for $Q=L>0$, so that
+$\abs{\RQ L(w)}\le\exp\bigl(M(1+\abs w)^2\bigr)$ for every $w$ with $\Re w\ge3/8$. The finite-order
+part of \cref{thm:v-kernel}, applied to $\Lambda$, $G=\RQ L$, $\theta=1/8<1/4$, $r_0=1/8\ge0$, the
+constant $C_1$, $Q=L>0$ and $M$, requires this bound, the first identity of~(3), and the two bounds of~(5) with
+$\log(L+\abs{\Im z})$ replaced by $\log\bigl(L(2+\abs{\Im z})\bigr)$. For every $y\in\R$,
+$L+\abs y\le L(2+\abs y)$ because $L\ge1$, so $\ell(y)\le\log\bigl(L(2+\abs y)\bigr)$; since
+$r_0>0$ and the factors $\abs{\RQ L(1/2+z)}+\abs{\RQ L(1/2-\cj z)}$ and $\abs{\RQ L(1/2+z)}$ are
+non-negative, the bounds of~(5) imply the required ones. Hence $\Lambda$ has finite order in the
+strict sense, which is (6).
+\end{proof}
+
+
+
+\begin{proposition}\label{prop:aux-exists}
+Let $L\ge1$ be an integer, $t\colon\N\to\R$ a function and $\Lambda\colon\C\to\C$ a function. Let $\cmult t$ be the arithmetic function of \cref{thm:v-member} for $c=t$. We call $X=(L,t,\Lambda)$ an \emph{auxiliary triple}, $\Lser{\cmult t}s$ its
+\emph{auxiliary Euler product} and $\Lambda$ its \emph{completion}, if
 \begin{enumerate}[label=(\alph*)]
 \item $\abs{t(p)}\le1$ for every prime $p$;
-\item $\Lambda$ is entire and has finite order in the strict sense;
-\item $\Lambda(s)=\RQ L(s)\,\Lser{\cmult t}s$ for every $s\in\C$ with $\Re s>1$, where $\cmult t$ is
-the arithmetic function of \cref{def:cmult} for the function $n\mapsto t(n)$ with values in
-$\R\subseteq\C$;
+\item $\Lambda$ is entire and has finite order in the strict sense (\cref{app:lean});
+\item $\Lambda(s)=\RQ L(s)\,\Lser{\cmult t}s$ for every $s\in\C$ with $\Re s>1$;
 \item $\Lambda(1-s)=\Lambda(s)$ for every $s\in\C$;
 \item $\Lambda(\cj s)=\cj{\Lambda(s)}$ for every $s\in\C$.
 \end{enumerate}
-\end{definition}
-% Lean: AuxiliaryLFunction (B0072/Completion.lean)
-
-\begin{proposition}\label{prop:aux-exists}
-There is an auxiliary $L$-function.
+There is an auxiliary triple $(L,t,\Lambda)$ such that every $s\in\C$ with $\Lambda(s)=0$ satisfies
+$\Re s=1/2$ and $\Lambda'(s)\ne0$, the set of zeros of $\Lambda$ is infinite, and there is $C\in\R$
+with $\abs{t(p)}\le C\log p\;p^{-3/8}$ for every prime $p$.
 \end{proposition}
-% Lean: nonempty_auxiliaryLFunction, kernelParams (B0072/Completion.lean)
+% Lean: AuxiliaryLFunction, nonempty_auxiliaryLFunction, kernelParams (B0072/Completion.lean), exists_aux_simple_zeros, exists_aux_prime_bound (P0022/Corollaries.lean), Selberg.cmult (SelbergDefinitions/Factorization/Basic.lean)
 
 \begin{proof}
-Let $P$ be the parameter set (\cref{def:v-params}) with entries $\theta=1/8$, $r=1/8$, $t_s=1$ and
-$C_L=1$; the conditions $0<\theta<1/4$, $r>0$, $0<t_s\le1$ and $C_L\ge1$ hold. Recall that $X_0$ is
-the character family on $\{\ast\}$ with $\ast^\dagger=\ast$, $\chi_\ast(n)=1$ and $q_\ast=1$.
+Fix $L\ge1$, the real numbers $t_p$ and the function $\Lambda$ given by the proof of
+\cref{lem:aux-reflection}, so that $(\dagger)$ and (1) to (6) of \cref{lem:aux-reflection} hold.
 
-Step~1. Let $C\ge0$ be a constant as in \cref{prop:ratio-lower}.
+Let $t\colon\N\to\R$ be given by $t(m)=t_m$ if $m$ is prime and $t(m)=0$ otherwise. We show that
+$(L,t,\Lambda)$ is an auxiliary triple; its zeros have the stated properties by~(4), and since $\theta-1/2=-3/8$, $(\dagger)$ gives the bound
+on $t(p)$ with $C=(2/\pi)\eta(\Gamma)$. Condition (a)
+holds since $\abs{t(p)}=\abs{t_p}\le1$, and $\Lambda$ is entire by~(2). Condition (d) is the first
+identity of~(3) at the point $1-s$, and condition (e) is the second identity of~(3) at the point
+$\cj s$, since $\cj{\cj s}=s$. Condition (b) is (6).
 
-Step~2. \Cref{thm:v-kernel}, applied to $X_0$ and $\sigma_0=3/4-\theta=5/8>1/2$, gives
-$C_H\ge0$ and a kernel $K$ for $(X_0,3/4-\theta,C_H)$.
-
-Step~3. \Cref{thm:v-prop-rh}, applied to $P$, $C_H$ and $\kappa=0$ (the conditions
-$0\le C_H$, $0\le\kappa\le t_s$ and $\kappa\le1/4$ hold), gives $\eta^*(P,C_H)>0$ and the second
-part of its conclusion, which we use in Step~6.
-
-Step~4. Apply \cref{thm:v-gamma-gen} to $P$, which has $r=1/8<1/2$, to $D=32$ and $A=0$, for
-which $(D-2r)\theta=(32-\frac14)\cdot\frac18=\frac{127}{32}$ exceeds $1$ and $0$, to the constant
-$C\ge0$ of Step~1, to $X_0$, for which $q_{\ast^\dagger}=q_\ast$ and every family indexed by
-$\{\ast\}$ is summable, to $\varepsilon=\eta^*(P,C_H)>0$ and to $\ell_0=\ell^*(P,0)$. Its conclusion
-holds for every sufficiently large $L\in\N$; fix such an $L$ with $L\ge1$.
-
-Step~5. Apply the conclusion of Step~4 with $\omega_\ast=1$ and $G_\ast=\RQ L$. The hypotheses
-hold: $\abs1=1$ and $\cj1=1$; $\RQ L$ is differentiable at $s$ and $\RQ L(s)\ne0$ whenever $\Re s>0$,
-by \cref{lem:ratio-analytic}(iv) with $Q=L>0$; $G_{\ast^\dagger}=G_\ast$ because
-$\ast^\dagger=\ast$; $\cj{\RQ L(\cj s)}=\RQ L(s)$ for every $s$ by \cref{lem:ratio-analytic}(v); and,
-since $\log q_\ast=0$ and $D/2-1=15$, the required inequality for $1/4\le\Re s\le3/4$ is
-\[
-\log(L+\abs{\Im s})+15\log(2+\abs{\Im s})-C\le\Re\frac{\RQ L'(s)}{\RQ L(s)},
-\]
-which holds by \cref{prop:ratio-lower}. We obtain a gamma datum $\Gamma$ for $(P,X_0)$ with the
-function $G_\ast=\RQ L$, the number $\omega_\ast=1$ and $\ell_\ast(y)=\log(L+\abs y)$ for $y\in\R$,
-such that $\ell^*(P,0)\le\ell_\ast(y)$ for every $y\in\R$ and $\eta(\Gamma)\le\eta^*(P,C_H)$.
-
-Step~6. Apply the conclusion of Step~3 to $X_0$, the gamma datum $\Gamma$ of Step~5, the local
-datum $S_{\mathrm{pow}}$, the kernel $K$ of Step~2 and $u=0$; then $\abs{u(p)}=0\le\kappa/p$ for every
-prime $p$, and the two remaining hypotheses are those obtained in Step~5. This gives real numbers
-$t_p$, one for each prime $p$, with
-\[
-\abs{t_p}\le\frac2\pi\,\eta(\Gamma)\log p\;p^{\theta-1/2}\le t_s=1,
-\]
-and a function $\Lambda=\Lambda_\ast\colon\C\to\C$ with the properties (a) to (h) of
-\cref{thm:v-prop-rh} for $i=\ast$. Since $\ast^\dagger=\ast$, $\chi_\ast(p)=1$, $u=0$ and
-$S_{\mathrm{pow}}(p,k,x)=x^k$, property (a) says: for every $s$ with $\Re s>1/2+\theta=5/8$ the family
-\[
-f_s(p,k)=\frac{t_p^{\,k+1}\,(p^{-s})^{k+1}}{k+1},
-\]
-indexed by the pairs of a prime $p$ and $k\in\N$, is absolutely summable, and there is $F_s\in\C$ such
-that the products of the numbers $\exp\bigl(\sum_{k\in\N}f_s(p,k)\bigr)$ over the finite sets of
-primes converge to $F_s$, and $\Lambda(s)=\RQ L(s)F_s$.
-
-Step~7. Let $t\colon\N\to\R$ be given by $t(m)=t_m$ if $m$ is prime and $t(m)=0$ otherwise. We
-show that $(L,t,\Lambda)$ is an auxiliary $L$-function.
-
-(a) For every prime $p$, $\abs{t(p)}=\abs{t_p}\le1$ by Step~6.
-
-(b) $\Lambda$ is entire by property (b) of \cref{thm:v-prop-rh}.
-
-(d) Property (c) at the point $1-s$ gives $\Lambda(1-s)=\omega_\ast\Lambda(1-(1-s))=\Lambda(s)$, since
-$\omega_\ast=1$ and $\ast^\dagger=\ast$.
-
-(e) Property (d) at the point $\cj s$ gives $\Lambda(\cj s)=\cj{\Lambda(\cj{\cj s})}=\cj{\Lambda(s)}$.
-
-(b), order. Let $M\ge0$ be a constant given by \cref{lem:ratio-growth}(iii) for $Q=L>0$. We apply
-\cref{thm:v-order-rh} to $\Lambda$, $G=\RQ L$, $\theta=1/8<1/4$, $r=1/8\ge0$,
-$C=C_{\mathrm{th}}(1/8)$, $Q=L>0$ and $M$. Its first hypothesis is \cref{lem:ratio-growth}(iii), and
-its second is (d) above. For every $y\in\R$, $L+\abs y\le L(2+\abs y)$ because $L\ge1$, so
-\[
-\ell_\ast(y)=\log(L+\abs y)\le\log\bigl(L(2+\abs y)\bigr),
-\]
-and since $r>0$,
-$\exp\bigl(C_{\mathrm{th}}(\theta)+r\ell_\ast(y)\bigr)\le
-\exp\bigl(C_{\mathrm{th}}(\theta)+r\log(L(2+\abs y))\bigr)$. Multiplying by the non-negative factors
-$\abs{\RQ L(1/2+z)}+\abs{\RQ L(1/2-\cj z)}$ and $\abs{\RQ L(1/2+z)}$, with $y=\Im z$, properties (g)
-and (h) of \cref{thm:v-prop-rh} give the two remaining hypotheses of \cref{thm:v-order-rh}. Hence
-$\Lambda$ has finite order in the strict sense.
-
-(c) Let $\Re s>1$. Then $\Re s>5/8$, and Step~6 applies to $s$. Since the family $f_s$ is summable
-over the pairs $(p,k)$, its sum may be computed by summing first over $k$ for each fixed $p$: the
-family $\bigl(\sum_{k\in\N}f_s(p,k)\bigr)_p$ has sum $\sum_{(p,k)}f_s(p,k)$. Applying the exponential,
-which is continuous and turns finite sums into finite products, the products of the numbers
+Euler identification. Let $\Re s>1$. Then $\Re s>5/8$, and~(1) applies to $s$. Since the family
+$f_s$ is summable over the pairs $(p,k)$, its sum may be computed by summing first over $k$ for each
+fixed $p$: the family $\bigl(\sum_{k\in\N}f_s(p,k)\bigr)_p$ has sum $\sum_{(p,k)}f_s(p,k)$. The
+exponential is continuous and turns finite sums into finite products, so the products of the numbers
 $\exp\bigl(\sum_kf_s(p,k)\bigr)$ over the finite sets of primes converge to
 $\exp\bigl(\sum_{(p,k)}f_s(p,k)\bigr)$. Limits are unique, so
 \[
 F_s=\exp\Bigl(\sum_{(p,k)}f_s(p,k)\Bigr)=\exp\Bigl(\sum_p\sum_{k\in\N}f_s(p,k)\Bigr),
 \]
-the second equality again by summability over the pairs. On the other hand $\abs{t(p)}\le1$ for every
-prime $p$, so \cref{thm:v-cmult}(ii) with $c=t$ gives
+the second equality again by summability over the pairs. On the other hand $\abs{t(p)}\le1$ for
+every prime $p$, so the exponential form of the Euler product of $\cmult t$ in \cref{thm:v-member}
+gives
 \[
 \Lser{\cmult t}s=\exp\Bigl(\sum_p\sum_{k\in\N}\frac{t(p)^{k+1}\,p^{-(k+1)s}}{k+1}\Bigr).
 \]
 The two double sums agree term by term: $t(p)=t_p$ for every prime $p$, and
 $p^{-(k+1)s}=(p^{-s})^{k+1}$ because $x^{nz}=(x^z)^n$ for $x>0$, $n\in\N$ and $z\in\C$. Hence
-$F_s=\Lser{\cmult t}s$ and $\Lambda(s)=\RQ L(s)F_s=\RQ L(s)\Lser{\cmult t}s$.
+$F_s=\Lser{\cmult t}s$ and $\Lambda(s)=\RQ L(s)F_s=\RQ L(s)\Lser{\cmult t}s$, which is (c).
 \end{proof}

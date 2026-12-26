@@ -69,6 +69,81 @@ theorem cor_factor_shape {F b c : ArithmeticFunction ℂ} {G : GammaFactor} {m :
   rw [degree_eq hb hbFE]
   exact ⟨h2, hirr, hzb, hw⟩
 
+theorem cor_factor_gamma {F b c : ArithmeticFunction ℂ} {G : GammaFactor} {m : ℕ} {g : ℂ → ℂ}
+    (hFE : HasFunctionalEquation F G m g)
+    (htriv : ∀ s : ℂ, s.re < 0 → (g s = 0 ↔ ∃ n : ℕ, 0 < n ∧ s = ((-(n * √2) : ℝ) : ℂ)))
+    (hb : SelbergClass b) (hc : SelbergClass c) (hbc : F = b * c) (hb1 : b ≠ 1)
+    {Gb : GammaFactor} {mb : ℕ} {gb : ℂ → ℂ} (hbFE : HasFunctionalEquation b Gb mb gb)
+    (j : Fin Gb.r) :
+    ∃ k a : ℕ, 0 < k ∧ Gb.lambda j = 1 / (k * √2) ∧ Gb.mu j = a / k := by
+  obtain ⟨-, -, hzb, hw⟩ := cor_factor_shape hFE htriv hb hc hbc hb1
+  obtain ⟨k, hk, hkj⟩ := hw Gb mb gb hbFE j
+  have hB := (hasFunctionalEquation_iff b Gb mb gb).mp hbFE
+  have hl := Gb.lambda_pos j
+  have hμ := Gb.mu_re_nonneg j
+  have hl0 : (Gb.lambda j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hl.ne'
+  have hsq : √2 ≠ 0 := by positivity
+  have hkR : (0 : ℝ) < k := Nat.cast_pos.mpr hk
+  have hk0 : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hk.ne'
+  set s : ℂ := -(Gb.mu j + ((1 : ℕ) : ℂ)) / Gb.lambda j with hs
+  have hre : s.re < 0 := by
+    simp only [hs, Complex.div_ofReal_re, Complex.neg_re, Complex.add_re,
+      Complex.natCast_re]
+    exact div_neg_of_neg_of_pos (by norm_num; linarith) hl
+  have hpole : Gb.toArchimedean.weight j * s + Gb.toArchimedean.shift j = -((1 : ℕ) : ℂ) := by
+    change (Gb.lambda j : ℂ) * s + Gb.mu j = -((1 : ℕ) : ℂ)
+    rw [hs, mul_div_cancel₀ _ hl0]
+    ring
+  obtain ⟨n, -, hsn⟩ := hzb Gb mb gb hbFE s hre (hB.zero_of_pole j hre 1 hpole)
+  have h1 : s * (Gb.lambda j : ℂ) = -(Gb.mu j + ((1 : ℕ) : ℂ)) := by
+    rw [hs, div_mul_cancel₀ _ hl0]
+  have hr : (-((n : ℝ) * √2)) * (1 / ((k : ℝ) * √2)) = -((n : ℝ) / k) := by
+    rw [mul_one_div, neg_div, mul_div_mul_right _ _ hsq]
+  have h2 : -(Gb.mu j + ((1 : ℕ) : ℂ)) = (((-((n : ℝ) / k)) : ℝ) : ℂ) := by
+    rw [← h1, hsn, hkj, ← Complex.ofReal_mul, hr]
+  push_cast at h2
+  have h3' : Gb.mu j = (n : ℂ) / k - 1 := by linear_combination -h2
+  have h3 : Gb.mu j = (((n : ℝ) / k - 1 : ℝ) : ℂ) := by
+    rw [h3', Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_natCast,
+      Complex.ofReal_natCast, Complex.ofReal_one]
+  rw [h3, Complex.ofReal_re] at hμ
+  have hkn' : (k : ℝ) ≤ n := by
+    have := (le_div_iff₀ hkR).mp (by linarith : (1 : ℝ) ≤ n / k)
+    linarith
+  have hkn : k ≤ n := by exact_mod_cast hkn'
+  refine ⟨k, n - k, hk, hkj, ?_⟩
+  rw [h3', Nat.cast_sub hkn, sub_div, div_self hk0]
+
+theorem cor_weight_ne_half {F : ArithmeticFunction ℂ} {G : GammaFactor} {m : ℕ} {g : ℂ → ℂ}
+    (hF : SelbergClass F) (hr : G.r = 128) (hl : ∀ j, G.lambda j = 1 / √2)
+    (hFE : HasFunctionalEquation F G m g)
+    (htriv : ∀ s : ℂ, s.re < 0 → (g s = 0 ↔ ∃ n : ℕ, 0 < n ∧ s = ((-(n * √2) : ℝ) : ℂ)))
+    {G' : GammaFactor} {m' : ℕ} {g' : ℂ → ℂ} (hFE' : HasFunctionalEquation F G' m' g') :
+    ∃ j, G'.lambda j ≠ 1 / 2 := by
+  have h1 : SelbergClass (1 : ArithmeticFunction ℂ) :=
+    (selbergClass_iff _).mpr Selberg.SelbergClass.one
+  have hdF := cor_degree hF hr hl hFE
+  have hpos : (0 : ℝ) < 128 * √2 := by positivity
+  have hF1 : F ≠ 1 := by
+    intro h
+    rw [h, degree_one] at hdF
+    linarith
+  obtain ⟨-, -, -, hw⟩ := cor_factor_shape hFE htriv hF h1 (mul_one F).symm hF1
+  have hrpos : 0 < G'.r := by
+    by_contra h0
+    have h0' : G'.r = 0 := by omega
+    have : IsEmpty (Fin G'.r) := by
+      rw [h0']
+      infer_instance
+    have hd : G'.degree = 0 := by
+      simp only [GammaFactor.degree, univ_eq_empty, sum_empty, mul_zero]
+    rw [degree_eq hF hFE', hd] at hdF
+    linarith
+  obtain ⟨k, hk, hkj⟩ := hw G' m' g' hFE' ⟨0, hrpos⟩
+  refine ⟨⟨0, hrpos⟩, fun h => ?_⟩
+  rw [hkj, one_div, one_div, inv_inj] at h
+  exact (irrational_sqrt_two.natCast_mul hk.ne').ne_nat 2 (by exact_mod_cast h)
+
 theorem cor_zeta_not_dvd {F : ArithmeticFunction ℂ} {G : GammaFactor} {m : ℕ} {g : ℂ → ℂ}
     (hFE : HasFunctionalEquation F G m g)
     (htriv : ∀ s : ℂ, s.re < 0 → (g s = 0 ↔ ∃ n : ℕ, 0 < n ∧ s = ((-(n * √2) : ℝ) : ℂ)))

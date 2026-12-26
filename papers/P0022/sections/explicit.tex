@@ -1,0 +1,355 @@
+% The zeros of zeta up to a height, their count, the logarithmic derivative, and the explicit formula with the Mellin kernel (batch B0095)
+
+This section bounds $\frac{\zeta'}\zeta$ on the line $\Re s=-\frac12$ (\cref{prop:logderiv-left}) and the
+sums over the zeros of $\zeta$ that weight a zero at height $\gamma$ by $1/(1+(t-\gamma)^2)$
+(\cref{prop:zero-tails}), shows that $\ZZ T$ has at least $(1-\varepsilon)\frac T{2\pi}\log T$ elements
+counted with multiplicity for large $T$ (\cref{prop:zero-count-sharp}), and expresses such a sum by a sum
+over prime powers up to a remainder bounded uniformly in the height (\cref{thm:explicit-formula}), for
+\cref{thm:D}. For $f\colon\C\to\C$ and $s\in\C$ we write $\frac{f'}f(s)=f'(s)/f(s)$, with $f'$ as in
+\cref{sec:libraries-zeros}; it is $0$ where $f(s)=0$, since $z/0=0$ (\cref{app:lean}).
+% Lean: norm_logDeriv_riemannZeta_left (B0095/LogDeriv.lean), norm_sum_zeroTerm_le (B0095/Zeros.lean), eventually_zeroCount_ge (B0095/ZeroCount.lean), explicit_formula (B0095/ExplicitFormula.lean)
+
+\subsection{Notation}\label{sec:explicit-notation}
+
+\begin{definition}\label{def:explicit-kernel}
+For $w\in\C$ let $K(w)=1/\bigl((w+\frac12)(\frac32-w)\bigr)$, so that $K(-\frac12)=K(\frac32)=0$. For
+real $y>0$ let $W(y)=\min(y^{-1/2},y^{3/2})$, and for real $u>0$ let
+\[
+f_R(u)=\tfrac12W(u^{-1}),\qquad f_L(u)=\tfrac12\bigl(\min(u^{-3/2},u^{1/2})-u^{1/2}\bigr),
+\]
+extended to functions $\R\to\C$ in any way (their Mellin transforms
+$\int_0^\infty u^{s-1}f(u)\,du$ do not depend on the extension). For real $x>0$ and $t$ and for $z\in\C$ let $p_t=-\frac12+it$,
+\[
+\phi_{x,t}(z)=x^{z-it}K(z-it),\qquad H_{x,t}(z)=-\frac{\zeta'}\zeta(z)\,\phi_{x,t}(z),\qquad
+\mathcal D(x,t)=\sum_{n\in\N}\vM(n)\,W(x/n)\,n^{-it},
+\]
+where the term $n=0$ of $\mathcal D(x,t)$ is $0$. For $z\in\C$ let
+$\psi_2(z)=\frac12\bigl(\psi(z/2)+\psi((1-z)/2)\bigr)$, and for real $\sigma$ let
+$V(\sigma)=\sum_{n\ge1}\vM(n)n^{-\sigma}$, which is $0$ where the series diverges (\cref{app:lean}). Let
+$C_{\mathrm{dg}}=\sum_{n\in\N}(\frac12+n)^{-2}$ and $C_{\mathrm{st}}=C_{\mathrm{dg}}+10+\pi/2$, for real
+$v$ let
+\[
+M(v)=\bigl(V(\tfrac74)+4C_{\mathrm{st}}+\log(1+\abs v)\bigr)\,\frac{16}{1+v^2},
+\]
+and let $C_E=\frac1{2\pi}\int_\R M(v)\,dv$. Finally, for real $T$ let $R_T=R(-\frac34-iT,\frac54+iT)$
+(\cref{def:v-rectangle}), which for $T\ge0$ is the set of $s$ with $-\frac34\le\Re s\le\frac54$ and
+$\abs{\Im s}\le T$, and let $Z^\square_T$ be the set of $\rho\in R_T$ with $\zeta(\rho)=0$.
+\end{definition}
+% Lean: mellinKernel, mellinWeight, inverseMellinRight, inverseMellinLeft (B0095/MellinKernel.lean), leftPole, explicitFactor, explicitIntegrand (B0095/Residues.lean), primeSum (B0095/LineIntegrals.lean), digammaPair, vonMangoldtSum (B0095/LogDeriv.lean), leftLineMajorant, explicitRemainderConstant (B0095/ExplicitFormula.lean), rectLow, rectHigh, rectZeros (B0095/Contour.lean), digammaConstant, digammaStripConstant (B0095/Digamma.lean)
+
+\begin{definition}\label{def:explicit-zeros}
+For $\rho\in\C$ let $w(\rho)=\ordN_\rho\zeta$ if $0<\Re\rho<1$ and $w(\rho)=0$ otherwise, and for real
+$u$ let $k(u)=1/(1+u^2)$. For real $x$ and $t$ let
+\[
+Z_\rho(x,t)=w(\rho)\,x^{i\Im\rho}\,k(t-\Im\rho),\qquad
+\Sigma(x,t)=\sum_{\rho\in\C}Z_\rho(x,t),\qquad
+\Sigma_T(x,t)=\sum_{\rho\in\ZZ T}Z_\rho(x,t)\quad(T\in\R),
+\]
+where the first sum is not a finite-support sum but the sum of the family $(Z_\rho(x,t))_{\rho\in\C}$,
+and is $0$ if this family is not summable (\cref{app:lean}), the second is finite by
+\cref{prop:zeta}(ix), and for real $x\le0$ the power is $0^s=0$ for $s\ne0$, $0^0=1$ and
+$x^s=e^{s(\log\abs x+i\pi)}$ for $x<0$. Let $A_{\mathrm w}\ge0$ be a constant $A$ of
+\cref{thm:v-window}, fixed once and for all, let $C_{\mathrm j}=\sum_{j\in\N}(1+j)^{-9/8}$ and
+$C_{\mathrm z}=36A_{\mathrm w}C_{\mathrm j}$, for real $T$ and $t$ let
+\[
+B(T,t)=C_{\mathrm z}\log(T+6)\bigl((1+\abs t)^{-3/4}+(1+\abs{t-T})^{-3/4}\bigr),
+\]
+and let $C_{\mathrm{ld}}=V(\frac32)+\log\pi+2C_{\mathrm{st}}$.
+\end{definition}
+% Lean: zeroWeight, pairKernel, zeroTerm, zeroSum, zeroSumTrunc, truncationBound, windowConstant, tailConstant, zeroTailConstant (B0095/Zeros.lean), logDerivLeftConstant (B0095/LogDeriv.lean)
+
+\subsection{The digamma function and the logarithmic derivative of \texorpdfstring{$\zeta$}{zeta}}\label{sec:explicit-logderiv}
+
+\begin{lemma}\label{lem:digamma}
+\begin{enumerate}[label=(\roman*)]
+\item If $\Re z\ge\frac12$, then $\abs{\Im\psi(z)}\le1+\pi/2$.
+\item If $\frac12\le\Re z\le2$, then $\bigl\lvert\Re\psi(z)-\frac12\log(1+(\Im z)^2)\bigr\rvert\le C_{\mathrm{dg}}+1$.
+\item If $-\frac38\le\Re w\le\frac78$ and $\abs w\ge\frac14$, then
+$\bigl\lvert\Re\psi(w)-\frac12\log(1+(\Im w)^2)\bigr\rvert\le C_{\mathrm{st}}$ and
+$\abs{\Im\psi(w)}\le C_{\mathrm{st}}$.
+\item For all real $a$ and $b$, $\abs{\log(1+a^2)-\log(1+b^2)}\le2\log(1+\abs{a-b})$.
+\item If $-\frac34\le\Re z\le\frac74$, $\abs z\ge\frac12$ and $\abs{1-z}\ge\frac12$, then
+$\bigl\lvert\Re\psi_2(z)-\frac12\log(1+(\Im z/2)^2)\bigr\rvert\le C_{\mathrm{st}}$,
+$\abs{\Im\psi_2(z)}\le C_{\mathrm{st}}$ and
+$\abs{\psi_2(z)}\le\frac12\log(1+(\Im z/2)^2)+2C_{\mathrm{st}}$.
+\item For every real $y$, $\frac12\log(1+(y/2)^2)\le\log(\abs y+2)$ and
+$\frac12\log(1+(y/2)^2)\le\abs y$.
+\end{enumerate}
+\end{lemma}
+% Lean: integral_abs_div_sq_add_sq_le, sum_abs_div_sq_add_sq_le, abs_im_digamma_le, abs_log_sq_add_sq_sub_le, digammaConstant_nonneg, abs_re_digamma_sub_log_le, digamma_strip_bound, abs_log_one_add_sq_sub_le (B0095/Digamma.lean), digammaPair_bound, norm_digammaPair_le, log_one_add_sq_div_le, log_one_add_sq_div_le_abs (B0095/LogDeriv.lean)
+
+\begin{proof}
+(i) By \cref{thm:v-digamma-series}, $\Im\psi(z)=\sum_n\Im z/((n+\Re z)^2+(\Im z)^2)$; the term $n=0$
+is at most $1$, the others sum to at most $\int_0^\infty\abs y/(u^2+y^2)\,du=\pi/2$. (ii)
+\Cref{thm:v-member}(viii) with $x_0=\frac12$ gives $\abs{\Re\psi(z)-\log\abs z}\le C_{\mathrm{dg}}$, and
+$\abs{\log(x^2+y^2)-\log(1+y^2)}\le\log4$ for $\frac12\le x\le2$. (iii) Apply (i) and (ii) to $w+1$, with
+$\psi(w)=\psi(w+1)-1/w$ and $\abs{1/w}\le4$. (iv) $1+a^2\le(1+b^2)(1+\abs{a-b})^2$. (v) Apply (iii) at
+$z/2$ and $(1-z)/2$ and average. (vi) $1+(y/2)^2\le(\abs y+2)^2$ and $1+(y/2)^2\le(1+\abs y)^2\le e^{2\abs y}$.
+\end{proof}
+
+\begin{lemma}\label{lem:logderiv}
+\begin{enumerate}[label=(\roman*)]
+\item If $\zeta(s)=0$ and $\Im s\ne0$, then $\Re s=\frac12$.
+\item If $\Im s\ne0$ and $\Re s\ne\frac12$, then $\zeta(s)\ne0$. If $-2<\Re s\le0$, then
+$\zeta(s)\ne0$.
+\item Let $s\in\C$ with $s/2\ne-n$ for every $n\in\N$. Then $\GR(s)\ne0$, $\GR$ is differentiable at
+$s$, and $\frac{\GR'}{\GR}(s)=-\frac12\log\pi+\frac12\psi(s/2)$.
+\item Let $s,z\in\C$.
+\begin{enumerate}[label=(\alph*)]
+\item If $s\ne0$ and $\GR(s)\ne0$, then $\Lz(s)=\GR(s)\zeta(s)$.
+\item If $z\ne0,1$, $z/2\ne-n$ for every $n\in\N$ and $\zeta(z)\ne0$, then
+$\frac{\Lz'}{\Lz}(z)=\frac{\GR'}{\GR}(z)+\frac{\zeta'}\zeta(z)$.
+\item $\frac{\Lz'}{\Lz}(z)=-\frac{\Lz'}{\Lz}(1-z)$.
+\item If $z\ne0,1$, $z/2\ne-n$ and $(1-z)/2\ne-n$ for every $n\in\N$, $\zeta(z)\ne0$ and
+$\zeta(1-z)\ne0$, then
+\[
+-\frac{\zeta'}\zeta(z)=\frac{\zeta'}\zeta(1-z)-\log\pi+\psi_2(z).
+\]
+\end{enumerate}
+\item Let $\sigma>1$ be real and $\Re s\ge\sigma$. Then $\bigl\lvert\frac{\zeta'}\zeta(s)\bigr\rvert\le V(\sigma)$.
+Moreover $V(\sigma)\ge0$ for every real $\sigma$.
+\end{enumerate}
+\end{lemma}
+% Lean: riemannZeta_zero_re_eq_half, riemannZeta_ne_zero_of_im_ne_zero, riemannZeta_ne_zero_of_re_nonpos, gammaℝ_ne_zero, gammaℝ_eq, hasDerivAt_Gammaℝ, logDeriv_Gammaℝ, differentiableAt_Gammaℝ, completedRiemannZeta_eq_mul, logDeriv_completedRiemannZeta_eq, logDeriv_completedRiemannZeta_one_sub, neg_logDeriv_riemannZeta_eq, norm_logDeriv_riemannZeta_le, vonMangoldtSum_nonneg (B0095/LogDeriv.lean)
+
+\begin{proof}
+(i) Since $\Im s\ne0$, $s\ne1$ and $s$ is not of the form $-2(n+1)$; apply \cref{thm:v-rh}. (ii) The
+first claim is (i); for the second, the zeros of $\zeta$ in $\Re s\le0$ are the points $-2(n+1)$
+(Mathlib). (iii) $\GR(s)=\pi^{-s/2}\Gamma(s/2)$ with $s/2$ not a pole of $\Gamma$;
+product and chain rule. (iv) (a) is $\zeta(s)=\Lz(s)/\GR(s)$ for $s\ne0$ (\cref{sec:defs}), multiplied by $\GR(s)\ne0$; (b) follows from (a) near $z$ by the product rule;
+(c) is the derivative of the functional equation $\Lz(1-s)=\Lz(s)$ (Mathlib), both sides being $0$ where
+$\Lz(z)=0$; (d) inserts (b) at $z$ and at $1-z$, and (iii) at both points, into (c). (v) For $\Re s>1$,
+$-\frac{\zeta'}\zeta(s)=\sum_{n\ge1}\vM(n)n^{-s}$ with absolute convergence (Mathlib), and
+$\abs{\vM(n)n^{-s}}\le\vM(n)n^{-\sigma}$.
+\end{proof}
+
+\begin{proposition}\label{prop:logderiv-left}
+For every real $t$,
+\[
+\Bigl\lvert\frac{\zeta'}\zeta\bigl(-\tfrac12+it\bigr)\Bigr\rvert\le\log(\abs t+2)+C_{\mathrm{ld}}.
+\]
+\end{proposition}
+% Lean: norm_logDeriv_riemannZeta_left (B0095/LogDeriv.lean)
+
+\begin{proof}
+The point $z=-\frac12+it$ satisfies the hypotheses of \cref{lem:logderiv}(iv)(d): $\zeta(z)\ne0$ by
+\cref{lem:logderiv}(ii), and $\zeta(1-z)\ne0$ since $\Re(1-z)=\frac32$. Bound
+$\frac{\zeta'}\zeta(1-z)$ by $V(\frac32)$ (\cref{lem:logderiv}(v)) and $\psi_2(z)$ by
+\cref{lem:digamma}(v),(vi), using $\abs z\ge\frac12$ and $\abs{1-z}\ge\frac32$.
+\end{proof}
+
+\subsection{Sums over the zeros}\label{sec:explicit-zeros}
+
+\begin{lemma}\label{lem:zero-weight}
+\begin{enumerate}[label=(\roman*)]
+\item $w(\rho)\ge0$ for every $\rho\in\C$, and $0<k(u)\le1$ for every real $u$.
+\item Let $\rho\in\C$ with $w(\rho)\ne0$. Then $\zeta(\rho)=0$, $0<\Re\rho<1$, $w(\rho)=\ordN_\rho\zeta$
+and $\Re\rho=\frac12$. If moreover $T$ is real and $0<\Im\rho\le T$, then $\rho\in\ZZ T$.
+\item For every real $T$ and every $\rho\in\ZZ T$, $\ordN_\rho\zeta=w(\rho)$.
+\end{enumerate}
+\end{lemma}
+% Lean: zeroWeight_nonneg, pairKernel_pos, pairKernel_le_one, zeroWeight_ne_zero, zeroWeight_eq, re_eq_half_of_zeroWeight_ne_zero, mem_zetaZeros_of_zeroWeight_ne_zero, zeroWeight_ne_zero_of_mem (B0095/Zeros.lean)
+
+\begin{proof}
+(i) is clear. (ii) If $0<\Re\rho<1$ and $\zeta(\rho)\ne0$, then $\ordN_\rho\zeta=0$, since $\zeta$ is
+analytic at $\rho\ne1$; so $w(\rho)\ne0$ forces $0<\Re\rho<1$ and $\zeta(\rho)=0$, and
+$\Re\rho=\frac12$ by \cref{thm:v-rh}. (iii) A point of $\ZZ T$ has $\Im\rho>0$, hence $0<\Re\rho<1$ by
+\cref{prop:zeta}(viii).
+\end{proof}
+
+\begin{proposition}\label{prop:zero-tails}
+\begin{enumerate}[label=(\roman*)]
+\item Let $S\subset\C$ be finite, $t$ real and $u\ge0$, and suppose that $\abs{\Im\rho-t}\ge u$ for
+every $\rho\in S$ with $w(\rho)\ne0$. Then
+\[
+\sum_{\rho\in S}w(\rho)\,k(t-\Im\rho)\le C_{\mathrm z}\log(\abs t+6)\,(1+u)^{-3/4}.
+\]
+If moreover $H\ge0$ and $\abs{\Im\rho}\le H$ for every $\rho\in S$ with $w(\rho)\ne0$, then the sum is
+at most $C_{\mathrm z}\log(H+4)(1+u)^{-3/4}$.
+\item Let $x>0$ and $t$ be real. Then $\abs{Z_\rho(x,t)}=w(\rho)k(t-\Im\rho)$ for every $\rho\in\C$, and
+the family $(Z_\rho(x,t))_{\rho\in\C}$ is summable. For every real $t$ the family
+$(w(\rho)k(t-\Im\rho))_{\rho\in\C}$ is summable.
+\item Let $x>0$, $t$ real and $u\ge0$.
+\begin{enumerate}[label=(\alph*)]
+\item If $S\subset\C$ is finite and $\abs{\Im\rho-t}\ge u$ for every $\rho\in\C\setminus S$ with
+$w(\rho)\ne0$, then
+$\bigl\lvert\Sigma(x,t)-\sum_{\rho\in S}Z_\rho(x,t)\bigr\rvert\le C_{\mathrm z}\log(\abs t+6)(1+u)^{-3/4}$.
+\item If $H\ge0$, $S\subset\C$ is finite, and $\abs{\Im\rho-t}\ge u$ and $\abs{\Im\rho}\le H$ for every
+$\rho\in S$ with $w(\rho)\ne0$, then
+$\bigl\lvert\sum_{\rho\in S}Z_\rho(x,t)\bigr\rvert\le C_{\mathrm z}\log(H+4)(1+u)^{-3/4}$.
+\end{enumerate}
+\item For real $x>0$ the function $t\mapsto\Sigma(x,t)$ is continuous on $\R$. For all real $T$ and
+$x$ the function $t\mapsto\Sigma_T(x,t)$ is continuous on $\R$.
+\item For real $x>0$, $T>0$ and $t$,
+$\abs{\Sigma_T(x,t)-\one_{[0,T]}(t)\,\Sigma(x,t)}\le B(T,t)$.
+\end{enumerate}
+\end{proposition}
+% Lean: windowConstant_nonneg, sum_zeroWeight_window, sum_zeroWeight_mul_le, pairKernel_le_rpow, summable_tail, tailConstant_nonneg, log_add_le_mul_rpow, zeroTailConstant_nonneg, sum_range_rpow_le, sum_zeroWeight_pairKernel_le, sum_zeroWeight_pairKernel_le_of_height, norm_zeroTerm, summable_zeroWeight_pairKernel, summable_zeroTerm, norm_zeroSum_sub_sum_le, norm_sum_zeroTerm_le, pairKernel_sub_le, continuous_zeroSum, continuous_zeroSumTrunc, norm_zeroSumTrunc_sub_le (B0095/Zeros.lean)
+
+\begin{proof}
+(i) By \cref{lem:zero-weight}(ii) and \cref{thm:v-window}, the weights $w(\rho)$ of the $\rho\in S$ in a
+window $\abs{\Im\rho-\tau}\le\frac12$ with $\abs{\Im\rho}\le H$ sum to at most $A_{\mathrm w}\log(H+4)$.
+Split $S$ into layers $j=\lfloor\abs{\Im\rho-t}\rfloor$, each covered by two such windows with
+$H=\abs t+j+1$ (with the given $H$ for the second bound), and use
+$k(t-\Im\rho)\le2(1+u)^{-3/4}(1+j)^{-5/4}$, from $(1+\abs d)^2\le2(1+d^2)$, and
+$\log(\abs t+j+5)\le9\log(\abs t+6)(1+j)^{1/8}$; summing over $j$ gives the constant
+$36A_{\mathrm w}C_{\mathrm j}$. (ii) and (iii) follow from (i), since $\abs{x^{i\Im\rho}}=1$ for $x>0$.
+(iv) For $\abs t\le a$, $k(t-\gamma)\le2(1+a^2)k(\gamma)$, so the Weierstrass test applies with the
+family of (ii) at $t=0$; $\Sigma_T$ is a finite sum. (v) For $0\le t\le T$ apply (iii)(a) with $S=\ZZ T$
+and $u=\min(t,T-t)$, using \cref{lem:zero-weight}(ii); otherwise apply (iii)(b) with $S=\ZZ T$, $H=T$
+and $u$ the distance from $t$ to $[0,T]$.
+\end{proof}
+
+\begin{proposition}\label{prop:zero-count-sharp}
+For real $T$ let $N(T)=\sum_{\rho\in\ZZ T}\ordN_\rho\zeta$. For every real $\varepsilon>0$ there is
+$T_1\in\R$ such that for every real $T\ge T_1$
+\[
+(1-\varepsilon)\,\frac T{2\pi}\log T\le N(T).
+\]
+\end{proposition}
+% Lean: zerosIn_le_filter, sum_geom_half, sum_mul_geom_half_le, eventually_zeroCount_ge, zeroCount (B0095/ZeroCount.lean)
+
+\begin{proof}
+The Riemann--von Mangoldt formula \cref{thm:v-gap-one}(iv), applied to $\zetaA$, which has $\zetaA(1)=1$, the functional equation $(G_\zeta,1,\zetaone)$ in the strict sense with $\dG{G_\zeta}=1$ (\cref{prop:zeta}(i), (v)) and, being in $\Sel$ (\cref{prop:zeta}(vii)), an Euler product in the strict sense (\cref{app:lean}), gives $C$ and $T_0$ with
+$\abs{\zin{\zetaone}{t_0}U-\frac1{2\pi}U\log t_0}\le C(U+\log t_0)$ for $T_0\le t_0$ and $1\le U\le t_0$,
+where $\zin{\zetaone}{t_0}U$ counts the zeros of $\zetaone$ with $t_0\le\Im\rho\le t_0+U$ with multiplicity
+(\cref{app:lean}). For $k<K$ let $t_k=T/2^{k+1}$. The windows $[t_k,2t_k-1]$ are disjoint subsets of
+$(0,T]$, and a zero of $\zetaone$ in one of them is a point of $\ZZ T$ of the same multiplicity, so for
+large $T$ the counts $\zin{\zetaone}{t_k}{t_k-1}$, $k<K$, sum to at most $N(T)$. Take $K$ with
+$2^{-K}<\varepsilon/2$; with $\log t_k=\log T-(k+1)\log2$, $\sum_{k<K}t_k=T(1-2^{-K})$ and
+$\sum_{k<K}(k+1)t_k\le2T$ this gives
+$N(T)\ge\frac1{2\pi}\bigl(T(1-2^{-K})\log T-2T\log2-K\log T\bigr)-\abs C(T+K\log T)$, and the error
+terms are at most $\frac\varepsilon2\cdot\frac T{2\pi}\log T$ for large $T$.
+\end{proof}
+
+\subsection{The explicit formula}\label{sec:explicit-formula}
+
+Integrating $H_{x,t}$ around $R_T$ and letting $T$ tend to infinity along good heights gives
+\cref{thm:explicit-formula}: the line $\Re z=\frac54$ produces $\mathcal D(x,t)$, the zeros produce
+$\Sigma(x,t)$, and the line $\Re z=-\frac34$ is small.
+
+\begin{lemma}\label{lem:mellin-kernel}
+\begin{enumerate}[label=(\roman*)]
+\item Let $y>0$ be real. Then $0<W(y)\le1$, $W$ is continuous at $y$, $W(y)=y^{-1/2}$ if $y\ge1$, and
+$W(y)=y^{3/2}$ if $y\le1$.
+\item Let $w\in\C$ with $\abs{\Re w+\frac12}\ge\frac14$ and $\abs{\frac32-\Re w}\ge\frac14$. Then
+$\abs{K(w)}\le16/(1+(\Im w)^2)$. In particular $\abs{K(\sigma+iv)}\le16/(1+v^2)$ for all real $v$ and
+$\sigma$ with $\abs{\sigma+\frac12}\ge\frac14$ and $\abs{\frac32-\sigma}\ge\frac14$, and
+$\abs{K(1-it)}\le16/(1+t^2)$ for every real $t$.
+\item Let $\sigma\ne-\frac12,\frac32$ be real. Then $v\mapsto K(\sigma+iv)$ is continuous on $\R$; if
+$\abs{\sigma+\frac12}\ge\frac14$ and $\abs{\frac32-\sigma}\ge\frac14$, it is integrable on $\R$.
+\item If $\Im w\ne0$, then $\abs{K(w)}\le1/(\Im w)^2$.
+\item If $-\frac12<\Re s<\frac32$, then $u\mapsto u^{s-1}f_R(u)$ is integrable on $(0,\infty)$ and the
+Mellin transform of $f_R$ at $s$ is $K(s)$. If $\Re s<-\frac12$, the same holds for $f_L$.
+\item For real $u>0$,
+$\int_\R u^{-(5/4+iv)}K(\frac54+iv)\,dv=\pi W(u^{-1})$, and for real $0<u\le1$,
+$\int_\R u^{-(-3/4+iv)}K(-\frac34+iv)\,dv=0$.
+\end{enumerate}
+\end{lemma}
+% Lean: mellinWeight_pos, mellinWeight_le_one, mellinWeight_of_one_le, mellinWeight_of_le_one, continuousAt_mellinWeight, norm_mellinKernel_le, norm_mellinKernel_line, norm_mellinKernel_one_sub, mellinKernel_denom_ne_zero, continuous_mellinKernel_line, integrable_mellinKernel_line, cpow_mul_ofReal_rpow, inverseMellinRight_of_le_one, inverseMellinRight_of_one_lt, inverseMellinLeft_of_le_one, inverseMellinLeft_of_one_lt, integrableOn_Ioc_cpow, integral_Ioc_cpow, integral_Ioi_one_cpow, mellinKernel_eq_add, mellinConvergent_inverseMellinRight, mellin_inverseMellinRight, mellinConvergent_inverseMellinLeft, mellin_inverseMellinLeft, integral_mellinKernel_right, integral_mellinKernel_left, ofReal_inv_cpow_neg (B0095/MellinKernel.lean), norm_mellinKernel_le_inv_sq (B0095/Contour.lean)
+
+\begin{proof}
+(i) to (iv) are elementary: under the hypothesis of (ii), $\abs{w+\frac12}^2$ and
+$\abs{\frac32-w}^2$ are at least $(1+(\Im w)^2)/16$, and both factors of the denominator have modulus at
+least $\abs{\Im w}$. (v) On $(0,1]$ and on $(1,\infty)$ the functions $u^{s-1}f_R(u)$ and $u^{s-1}f_L(u)$
+are combinations of the powers $u^{s-1/2}$ and $u^{s-5/2}$ ($f_L$ vanishes on $(0,1]$); integrating them
+and using $K(s)=\frac12\bigl(\frac1{s+1/2}+\frac1{3/2-s}\bigr)$ gives the claim. (vi) The Mellin
+inversion theorem of Mathlib, applied to $f_R$ on the line $\Re s=\frac54$ and to $f_L$ on the line
+$\Re s=-\frac34$ with (iii), (v) and the continuity of $f_R$ and $f_L$, gives $2\pi f_R(u)=\pi W(u^{-1})$
+and $2\pi f_L(u)=0$ for $u\le1$.
+\end{proof}
+
+\begin{proposition}\label{prop:rectangle}
+\begin{enumerate}[label=(\roman*)]
+\item Let $x>0$ and $t$ be real. At each of the following points the function $H_{x,t}$ is
+meromorphic with at most a simple pole, and its residue is as follows.
+\begin{enumerate}[label=(\alph*)]
+\item $\operatorname{res}_1H_{x,t}=\phi_{x,t}(1)$.
+\item $\operatorname{res}_{p_t}H_{x,t}=-\frac{\zeta'}\zeta(p_t)\,x^{-1/2}/2$.
+\item If $\rho\ne1$, $\rho\ne p_t$ and $\Re\rho<\frac32$, then
+$\operatorname{res}_\rho H_{x,t}=-\ordN_\rho\zeta\cdot\phi_{x,t}(\rho)$.
+\end{enumerate}
+Moreover, if $\Re\rho=\frac12$, then $\phi_{x,t}(\rho)=x^{1/2-it}x^{i\Im\rho}k(t-\Im\rho)$.
+\item For every real $T$ the set $Z^\square_T$ is finite. Let $x>0$, $t$ and $T$ be real with
+$\abs t+1<T$, and suppose that $\zeta(s)\ne0$ for every $s$ with $-\frac34\le\Re s\le\frac54$ and
+$\abs{\Im s}=T$. Then
+\[
+\oint_{\partial R_T}H_{x,t}=2\pi i\Bigl(\phi_{x,t}(1)-\frac{\zeta'}\zeta(p_t)\,\frac{x^{-1/2}}2
+-x^{1/2-it}\sum_{\rho\in Z^\square_T}Z_\rho(x,t)\Bigr).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: simple_pole, residue_of_nonneg_order, analyticOrderAt_riemannZeta_ne_top, analyticAt_logDeriv_riemannZeta, analyticAt_cpow_sub, mellinKernel_sub_eq, analyticAt_explicitFactor, zetaMulSubOne_one_ne_zero, logDeriv_riemannZeta_eq_near_one, analyticAt_explicitIntegrand, residue_explicitIntegrand_one, residue_explicitIntegrand_leftPole, residue_explicitIntegrand_zero, explicitFactor_zero (B0095/Residues.lean), re_eq_half_of_strip, strip_of_zero, mem_rect, rect_zeros_finite, mem_rectZeros, rectLow_re, rectLow_im, rectHigh_re, rectHigh_im, rectangle_identity (B0095/Contour.lean)
+
+\begin{proof}
+This is the residue theorem for $H_{x,t}$ on $R_T$. For $s\ne1$ the order $\ord_s\zeta$ is finite, since
+$\zeta$ is analytic and not identically zero on the connected set $\C\setminus\{1\}$, so
+$\frac{\zeta'}\zeta$ is analytic wherever $s\ne1$ and $\zeta(s)\ne0$, and $\phi_{x,t}$ is analytic at
+every $s\ne p_t$ with $\Re s<\frac32$, because $K(z-it)=\frac{1/(3/2-(z-it))}{z-p_t}$. (i) Each residue
+is that of a simple pole, computed with \cref{thm:v-residue}(i): at $1$ from
+$\frac{\zeta'}\zeta(z)=\frac{\zetaone'}{\zetaone}(z)-\frac1{z-1}$ with $\zetaone(1)\ne0$, at $p_t$ from the
+factor $1/(z-p_t)$ of $K(z-it)$ and $\zeta(p_t)\ne0$ (\cref{lem:logderiv}(ii)), and at $\rho$ from
+\cref{thm:v-logderiv-local}; the last claim is
+$(\rho-it+\frac12)(\frac32-\rho+it)=1+(t-\Im\rho)^2$ for $\Re\rho=\frac12$. (ii) $Z^\square_T$ is finite,
+since $R_T$ is compact and the zeros of $\zeta$ have no accumulation point in $\C$: $\zeta$ is analytic and not identically zero on $\C\setminus\{1\}$, and $\abs{\zeta(s)}\to\infty$ as $s\to1$.
+$H_{x,t}$ is analytic on $\partial R_T$ (by hypothesis on the horizontal sides, by
+\cref{lem:logderiv}(ii) on $\Re s=-\frac34$, since $\zeta(s)\ne0$ for $\Re s\ge1$ on $\Re s=\frac54$, and
+$1,p_t\notin\partial R_T$ as $\abs t<T$), so \cref{thm:v-residue}(ii) applies; its set $Q$ of poles lies
+in $\{1,p_t\}\cup Z^\square_T$, and at a point of this set with non-negative order the residue is $0$ by
+\cref{thm:v-residue}(i). A point $\rho\in Z^\square_T$ has $0<\Re\rho<1$ by \cref{lem:logderiv}(ii) and
+since $\zeta(s)\ne0$ for $\Re s\ge1$, hence $\Re\rho=\frac12$
+by \cref{thm:v-rh} and $w(\rho)=\ordN_\rho\zeta$, so (i) gives
+$\operatorname{res}_\rho H_{x,t}=-x^{1/2-it}Z_\rho(x,t)$.
+\end{proof}
+
+\begin{proposition}\label{prop:contour-limit}
+Let $x\ge1$ and $t$ be real, and suppose that $y\mapsto H_{x,t}(\frac54+iy)$ and
+$y\mapsto H_{x,t}(-\frac34+iy)$ are integrable on $\R$. Then
+\[
+i\Bigl(\int_\R H_{x,t}\bigl(\tfrac54+iy\bigr)\,dy-\int_\R H_{x,t}\bigl(-\tfrac34+iy\bigr)\,dy\Bigr)
+=2\pi i\Bigl(\phi_{x,t}(1)-\frac{\zeta'}\zeta(p_t)\,\frac{x^{-1/2}}2-x^{1/2-it}\,\Sigma(x,t)\Bigr).
+\]
+\end{proposition}
+% Lean: log_sq_le, exists_good_height_strip, norm_explicitFactor, norm_HIntegral_le, contour_limit (B0095/ContourLimit.lean)
+
+\begin{proof}
+There is $C>0$ such that every real $X\ge4$ has a $T\in[X,X+1]$ with $\zeta(s)\ne0$ and
+$\abs{\frac{\zeta'}\zeta(s)}\le C(X+4)$ whenever $-\frac34\le\Re s\le\frac54$ and $\abs{\Im s}=T$: by
+\cref{thm:v-good-height} for $\frac14\le\Re s\le\frac34$ (with $(\log y)^2\le4y$), by
+\cref{thm:v-zeta-disc} with $\delta=\frac14$ for $\frac34<\Re s\le\frac54$, both with \cref{thm:v-rh},
+and for $\Re s<\frac14$ by \cref{lem:logderiv}(iv)(d) and \cref{lem:digamma}(v),(vi). Apply
+\cref{prop:rectangle}(ii) at such heights $T_n$ for $X_n=n+\abs t+4$ and let $n\to\infty$: by
+\cref{lem:mellin-kernel}(iv) the horizontal sides are at most $2C(X_n+4)x^{5/4}/(T_n-\abs t)^2\to0$, and
+$\sum_{\rho\in Z^\square_{T_n}}Z_\rho(x,t)\to\Sigma(x,t)$ by \cref{prop:zero-tails}(iii)(a) with
+$u=T_n-\abs t$, since by \cref{lem:zero-weight}(ii) a $\rho\notin Z^\square_{T_n}$ with $w(\rho)\ne0$ has
+$\abs{\Im\rho}>T_n$.
+\end{proof}
+
+\begin{theorem}\label{thm:explicit-formula}
+For all real $x\ge1$ and $t$,
+\[
+\Bigl\lvert\Sigma(x,t)-\Bigl(-\tfrac12x^{-1/2+it}\mathcal D(x,t)
++\tfrac12x^{-1+it}\Bigl(-\frac{\zeta'}\zeta(p_t)\Bigr)\Bigr)\Bigr\rvert
+\le\frac{16x^{1/2}}{1+t^2}+C_Ex^{-5/4}.
+\]
+\end{theorem}
+% Lean: line_sub_eq, continuous_explicitFactor_line, norm_explicitFactor_line_le, integrable_explicitFactor_line, continuous_explicitIntegrand_line, cpow_ofReal_eq_exp, cpow_neg_mul_cpow, norm_term_vonMangoldt_line, integral_term_mul_explicitFactor, integral_explicitIntegrand_right, integrable_log_div_one_add_sq (B0095/LineIntegrals.lean), norm_digammaPair_sub_le, integrable_leftLineMajorant, left_line, explicit_formula (B0095/ExplicitFormula.lean)
+
+\begin{proof}
+On $\Re z=\frac54$ insert $-\frac{\zeta'}\zeta(z)=\sum_{n\ge1}\vM(n)n^{-z}$, where
+$\abs{\vM(n)n^{-z}}=\vM(n)n^{-5/4}$, and integrate termwise, as \cref{lem:mellin-kernel}(ii)
+allows; after $y=v+t$ the term $n$ is $\pi\vM(n)W(x/n)n^{-it}$ by \cref{lem:mellin-kernel}(vi) with
+$u=n/x$, so $y\mapsto H_{x,t}(\frac54+iy)$ is integrable with integral $\pi\mathcal D(x,t)$. On
+$\Re z=-\frac34$, \cref{lem:logderiv}(iv)(d) (applicable by \cref{lem:logderiv}(ii) and
+$\Re(1-z)=\frac74$) gives $H_{x,t}(z)=c_0\phi_{x,t}(z)+q(z)$ with $c_0=-\log\pi+\psi_2(-\frac34+it)$;
+the integral of $\phi_{x,t}$ over this line is $0$ by \cref{lem:mellin-kernel}(vi) with $u=x^{-1}\le1$
+(here $x\ge1$ is used), and \cref{lem:logderiv}(v) with $\sigma=\frac74$, the bound
+$\abs{\psi_2(-\frac34+i(t+v))-\psi_2(-\frac34+it)}\le\log(1+\abs v)+4C_{\mathrm{st}}$ from
+\cref{lem:digamma}(iv),(v), and \cref{lem:mellin-kernel}(ii) give $\abs{q(-\frac34+iy)}\le x^{-3/4}M(y-t)$,
+with $M$ integrable since $\log(1+\abs v)/(1+v^2)\le4(1+\abs v)^{-3/2}$. So
+$y\mapsto H_{x,t}(-\frac34+iy)$ is integrable, with integral $L_-$ of modulus at most
+$x^{-3/4}\int_\R M(v)\,dv$. Solving \cref{prop:contour-limit} for $\Sigma(x,t)$ and multiplying by
+$x^{-1/2+it}$, the left-hand side of the claim is $\abs{x^{1/2}K(1-it)+x^{-1/2+it}L_-/(2\pi)}$, since
+$\phi_{x,t}(1)=x^{1-it}K(1-it)$, and \cref{lem:mellin-kernel}(ii) bounds it by
+$16x^{1/2}/(1+t^2)+C_Ex^{-5/4}$.
+\end{proof}

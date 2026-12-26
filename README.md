@@ -7,7 +7,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0023](papers/P0023) Finite-dimensional solutions of prism incidence systems and rank stability on the integers
   - Preprint: [doi:10.5281/zenodo.25616220](https://doi.org/10.5281/zenodo.25616220)
   - Formalisation: [papers/P0023/lean](papers/P0023/lean), which imports batch B0074 of [clareLab/math](https://github.com/clareLab/math)
-- [P0022](papers/P0022) Multiple zeros of primitive functions of the Selberg class at the zeros of the Riemann zeta function
+- [P0022](papers/P0022) Primitive functions in the Selberg class with a positive proportion of multiple zeros shared with the Riemann zeta function
   - Preprint: [doi:10.5281/zenodo.25616218](https://doi.org/10.5281/zenodo.25616218)
   - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math)
 - [P0021](papers/P0021) Chain-dependent mod p ranks in Kazhdan groups

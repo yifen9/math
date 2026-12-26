@@ -1,215 +1,149 @@
-This section states the results of the libraries shipped with batch \texttt{B0072} that the proofs
-of \cref{sec:selberg,sec:zeta,sec:ratio,sec:auxiliary,sec:construction,sec:factors} use. Except
-for \cref{thm:v-rh}, they are declarations of the libraries SelbergDefinitions and
-SelbergOrthogonality of \cite{FireflySentinelSelbergLean}, which formalise the work of Gu and Iskander
-\cite{GuIskander2026Selberg}; \cref{thm:v-rh} is a declaration of the library of Alp\"oge and Sernau
-\cite{AlpogeSernauAbcLean}. They are stated as the libraries state them and are used without proof
-here. The libraries formulate them with the notions in the strict sense of
-\cref{def:finite-order,def:fe,def:selberg}, with the class $\SelS$ and with the set $\Mem$ of
-\cref{def:member}; \cref{lem:dictionary} shows that the strict notions agree with those of
-\cref{def:finite-order,def:fe,def:selberg}, that $\SelS=\Sel$, and that $\Sel\subseteq\Mem$, so that
-every statement below applies to the functions of $\Sel$.
+This section states the results of the libraries shipped with batches \texttt{B0072} and
+\texttt{B0095} that the proofs of
+\cref{sec:selberg,sec:zeta,sec:ratio,sec:auxiliary,sec:construction,sec:factors,sec:explicit,sec:meansquare,sec:simple}
+cite. Except for \cref{thm:v-rh,def:v-rectangle,thm:v-residue,thm:v-digamma-series}, they are
+declarations of the libraries SelbergDefinitions and SelbergOrthogonality of
+\cite{FireflySentinelSelbergLean}, a formalisation of the work of Gu and Iskander
+\cite{GuIskander2026Selberg}; \cref{thm:v-rh} is a declaration of the library abc-lean
+\cite{AlpogeSernauAbcLean}, a rewriting by Luke Sernau of the Lean proofs of Alp\"oge et al., and
+\cref{def:v-rectangle,thm:v-residue,thm:v-digamma-series} are declarations of the project Prime
+Number Theorem and More (PNT+) \cite{PNTplus}, organised by Kontorovich and Tao, of which these
+batches ship an adapted part. They are stated as the libraries state them and are used without
+proof here. The libraries formulate them with the strict forms of the notions of
+\cref{def:selberg}, with the class $\SelS$ and with the class $\Mem$, all defined in
+\cref{app:lean}; by the dictionary stated there, the strict notions agree with those of
+\cref{def:selberg}, $\SelS=\Sel$, and $\Sel\subseteq\Mem$. Consequently, whenever a result below
+requires membership in $\SelS$ or $\Mem$, an element of $\Sel$ satisfies that requirement. The
+other hypotheses are verified separately.
 
-\subsection{Continuations, products and completely multiplicative functions}\label{sec:libraries-basic}
+\subsection{Standard facts}\label{sec:libraries-basic}
 
 \begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-member}
-Let $a$ be an arithmetic function. Then $a\in\Mem$ if and only if $a\in\SelS$, and $a$ is primitive
-in $\Mem$ if and only if $a$ is primitive in $\SelS$.
-\end{theorem}
-% Lean: Selberg.member_iff_selbergClass, Selberg.primitive_iff_selbergClass (SelbergOrthogonality/GlobalLog.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-entire}
+In items (i), (iii) to (v) and (ix), $a$ and $b$ denote arithmetic functions.
 \begin{enumerate}[label=(\roman*)]
-\item Let $f,g\colon\C\to\C$ be entire and suppose that $f$ and $g$ agree on a neighbourhood of
-some point $z\in\C$. Then $f=g$.
-\item For every $s\in\C$, $\Lser{\one}s$ has sum $1$.
-\end{enumerate}
-\end{theorem}
-% Lean: Selberg.entire_identity, Selberg.unit_series (SelbergOrthogonality/EulerProduct.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-reflection}
-Let $a$ be an arithmetic function with the functional equation $(A,m,g)$ in the strict sense, where
-$A$ has the data $Q_A$, $r_A$, $\lambda_j$, $\mu_j$, $\omega_A$, and let $s\in\C$ with $\Re s<0$. Put
-$w=1-\cj s$.
-\begin{enumerate}[label=(\roman*)]
-\item
+\item $a\in\Mem$ if and only if $a\in\SelS$, and $a$ is primitive in $\Mem$ if and only if $a$ is
+primitive in $\SelS$.
+\item Two entire functions that agree on a neighbourhood of some point of $\C$ are equal. For every
+$s\in\C$, $\Lser{\one}s$ has sum $1$.
+\item Let $a$ have the functional equation $(A,m,g)$ in the strict sense, where $A$ has the data
+$Q_A$, $n_A$, $\lambda_j$, $\mu_j$, $\omega_A$, and let $s\in\C$ with $\Re s<0$ and $w=1-\cj s$.
+Then
 \[
 \frac{g(s)}{(s-1)^m}=\omega_A\,\cj{\Bigl(\gf A(w)\,\frac{g(w)}{(w-1)^m}\Bigr)}\;
-Q_A^{-s}\prod_{j=1}^{r_A}\Gamma(\lambda_js+\mu_j)^{-1}.
+Q_A^{-s}\prod_{j=1}^{n_A}\Gamma(\lambda_js+\mu_j)^{-1},
 \]
-\item If $\lambda_js+\mu_j=-k$ for some $j\in\{1,\dots,r_A\}$ and some $k\in\N$, then $g(s)=0$.
-\end{enumerate}
-\end{theorem}
-% Lean: Selberg.Continuation.left_equation (SelbergOrthogonality/Reflection.lean), Selberg.value, Selberg.Archimedean.reciprocal (SelbergDefinitions/Reflection.lean), Selberg.Continuation.zero_of_pole (SelbergOrthogonality/Factorization/Surgery.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-mul}
-Let $a$ and $b$ be arithmetic functions such that $a$ has the functional equation $(A,m,g)$ and $b$
-has the functional equation $(B,n,h)$, both in the strict sense. Then $a*b$ has the functional
-equation $(A\join B,m+n,gh)$ in the strict sense, where $(gh)(z)=g(z)h(z)$.
-\end{theorem}
-% Lean: Selberg.Continuation.mul (SelbergOrthogonality/Products.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-closure}
-\begin{enumerate}[label=(\roman*)]
-\item $\one\in\SelS$.
-\item If $a,b\in\SelS$, then $a*b\in\SelS$.
-\item Let $\iota$ be a set, $s\subseteq\iota$ a finite subset and $(f_i)_{i\in\iota}$ a family of
-arithmetic functions with $f_i\in\SelS$ for every $i\in\iota$. Then $\prod_{i\in s}f_i\in\SelS$, the
-product being taken in the ring of arithmetic functions.
-\item If $a$ and $b$ satisfy the Ramanujan bound, then so does $a*b$.
-\item If $a$ and $b$ have Euler products in the strict sense and $\Lser{a*b}s=\Lser as\,\Lser bs$
-for every $s$ with $\Re s>1$, then $a*b$ has an Euler product in the strict sense.
-\end{enumerate}
-\end{theorem}
-% Lean: Selberg.SelbergClass.one, Selberg.SelbergClass.mul, Selberg.SelbergClass.prod, Selberg.GlobalEuler.mul (SelbergOrthogonality/Products.lean), Selberg.Ramanujan.mul (SelbergOrthogonality/DivisorBound.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-cmult}
-Let $c\colon\N\to\C$.
-\begin{enumerate}[label=(\roman*)]
-\item For $n\ge1$, $\cmult c(n)=\prod_{p\mid n}c(p)^{v_p(n)}$; moreover $\cmult c(1)=1$, and
-$\cmult c$ is multiplicative.
-\item Suppose that $\abs{c(p)}\le1$ for every prime $p$. Then $\abs{\cmult c(n)}\le1$ for every
-$n\in\N$, $\cmult c$ satisfies the Ramanujan bound, $\cmult c$ has a local Euler product, and for
-every $s$ with $\Re s>1$
+and $g(s)=0$ if $\lambda_js+\mu_j=-k$ for some $j\in\{1,\dots,n_A\}$ and some $k\in\N$.
+\item If $a$ has the functional equation $(A,m_1,g_1)$ and $b$ has the functional equation
+$(B,m_2,g_2)$, both in the strict sense, then $a*b$ has the functional equation
+$(A\join B,m_1+m_2,g_1g_2)$ in the strict sense, where $(g_1g_2)(z)=g_1(z)g_2(z)$.
+\item $\one\in\SelS$; if $a,b\in\SelS$, then $a*b\in\SelS$; and $\prod_{i\in J}f_i\in\SelS$ for
+every finite subset $J$ of a set $\iota$ and every family $(f_i)_{i\in\iota}$ of elements of
+$\SelS$, the product being taken in the ring of arithmetic functions. If $a$ and $b$ satisfy the
+Ramanujan bound, then so does $a*b$. If $a$ and $b$ have Euler products in the strict sense and
+$\Lser{a*b}s=\Lser as\,\Lser bs$ for every $s$ with $\Re s>1$, then $a*b$ has an Euler product in
+the strict sense.
+\item Let $c\colon\N\to\C$, and let $\cmult c$ be the arithmetic function with $\cmult c(0)=0$ and
+$\cmult c(n)=\prod_{p\mid n}c(p)^{v_p(n)}$ for $n\ge1$, where $v_p(n)$ is the exponent of the prime $p$
+in $n$. Then $\cmult c(1)=1$, and $\cmult c$ is multiplicative. If $\abs{c(p)}\le1$ for every prime $p$, then
+$\abs{\cmult c(n)}\le1$ for every $n\in\N$, $\cmult c$ satisfies the Ramanujan bound and has a
+local Euler product, and for every $s$ with $\Re s>1$
 \[
 \Lser{\cmult c}s=\exp\Bigl(\sum_{p}\sum_{k\in\N}\frac{c(p)^{k+1}\,p^{-(k+1)s}}{k+1}\Bigr),
 \]
-the outer sum running over the primes.
-\item If an arithmetic function $a$ is multiplicative, satisfies the Ramanujan bound and has a local
-Euler product, then $a$ has an Euler product in the strict sense.
-\end{enumerate}
-\end{theorem}
-% Lean: Selberg.cmult_apply, Selberg.cmult_one, Selberg.cmult_mult, Selberg.cmult_norm_le, Selberg.cmult_ramanujan, Selberg.cmult_euler, Selberg.globalEuler_of_local (SelbergOrthogonality/Factorization/Basic.lean), Selberg.cmult_lseries_exp (SelbergOrthogonality/Factorization/AuxProduct.lean)
-
-\subsection{Growth and special functions}\label{sec:libraries-growth}
-
-For a function $h\colon\R\to\C$, its \emph{Mellin transform} is
-$s\mapsto\int_0^\infty t^{s-1}h(t)\,dt$, where the integral is $0$ if the integrand is not
-integrable on $(0,\infty)$.
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-growth}
-\begin{enumerate}[label=(\roman*)]
-\item A function of quadratic growth has finite order in the strict sense.
-\item If $f,g\colon\C\to\C$ have quadratic growth, then $z\mapsto f(z)g(z)$ and $z\mapsto f(z)+g(z)$
-have quadratic growth, and so has $z\mapsto f(\alpha z+\beta)$ for all $\alpha,\beta\in\C$. Every
-constant function has quadratic growth, $z\mapsto x^{cz}$ has quadratic growth for every real $x>0$
-and every $c\in\C$, and $z\mapsto\Gamma(z)^{-1}$ has quadratic growth.
-\item If $f,g\colon\C\to\C$ have finite order in the strict sense, then so has $z\mapsto f(z)g(z)$.
-For real $q>0$ the function $z\mapsto q^{-z}$ is entire and has finite order in the strict sense. For
-$\alpha,\beta\in\C$ the function $z\mapsto\Gamma(\alpha z+\beta)^{-1}$ is entire.
-\item Let $f\colon\R\to\R$ be continuous on $(0,\infty)$, and suppose that there is $p>0$ with
-$f(x)=O(e^{-px})$ as $x\to\infty$. Then $t\mapsto f(t)$, as a function $\R\to\C$, decays
-exponentially.
-\item Let $k>0$ and let $f,g\colon\R\to\C$ decay exponentially and satisfy
-$\abs{f(1/t)}=t^k\abs{g(t)}$ for every $t>0$. Then the Mellin transform of $f$ has quadratic growth.
-\end{enumerate}
-\end{theorem}
-% Lean: Selberg.QuadraticGrowth.finiteOrder, Selberg.QuadraticGrowth.mul, Selberg.reciprocal_gamma_growth (SelbergOrthogonality/Growth.lean), Selberg.qg_add, Selberg.qg_const, Selberg.qg_affine, Selberg.qg_cpow (SelbergOrthogonality/Factorization/Basic.lean), Selberg.FiniteOrder.mul (SelbergOrthogonality/Scale.lean), Selberg.finiteOrder_cpow_neg, Selberg.differentiable_cpow_neg, Selberg.differentiable_inv_gamma (SelbergOrthogonality/Factorization/AuxProduct.lean), Selberg.expDecay_of_bigO (SelbergOrthogonality/Factorization/Dirichlet.lean), Selberg.mellin_growth_of_pair (SelbergOrthogonality/MellinGrowth.lean), mellin (Mathlib/Analysis/MellinTransform.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-gamma}
-\begin{enumerate}[label=(\roman*)]
-\item If $z\in\C$ and $x_0\in\R$ satisfy $0<x_0\le\Re z$, then
-$\abs{\Re\psi(z)-\log\abs z}\le\sum_{n\in\N}(x_0+n)^{-2}$.
-\item If $\Re w\ge1/8$, then $\log\abs w-\Bpsi\le\Re\psi(w)$.
-\item If $a\in\R$ and $w\in\C$ satisfy $0<a\le\Re w$, then
-$\log\bigl((a+\abs{\Im w})/2\bigr)\le\log\abs w$.
-\item If $\Re w>0$, then $w\ne-m$ for every $m\in\N$.
-\item Let $c\ge0$ be real and $\Re s>0$. Then $z\mapsto\GR(z+c)$ is differentiable at $s$,
-$\GR(s+c)\ne0$, and
+the outer sum running over the primes. A multiplicative arithmetic function that satisfies the
+Ramanujan bound and has a local Euler product has an Euler product in the strict sense.
+\item A function of quadratic growth has finite order in the strict sense. If $f,g\colon\C\to\C$
+have quadratic growth, then so have $z\mapsto f(z)g(z)$, $z\mapsto f(z)+g(z)$ and
+$z\mapsto f(\alpha z+\beta)$ for all $\alpha,\beta\in\C$; every constant function, the function
+$z\mapsto x^{cz}$ for every real $x>0$ and every $c\in\C$, and $z\mapsto\Gamma(z)^{-1}$ have
+quadratic growth. If $f,g\colon\C\to\C$ have finite order in the strict sense, then so has
+$z\mapsto f(z)g(z)$. For real $q>0$ the function $z\mapsto q^{-z}$ is entire and has finite order
+in the strict sense. For $\alpha,\beta\in\C$ the function $z\mapsto\Gamma(\alpha z+\beta)^{-1}$ is
+entire. If $f\colon\R\to\R$ is continuous on $(0,\infty)$ and $f(x)=O(e^{-bx})$ as $x\to\infty$ for
+some $b>0$, then $t\mapsto f(t)$, as a function $\R\to\C$, decays exponentially. If $k>0$ and
+$f,g\colon\R\to\C$ decay exponentially and satisfy $\abs{f(1/t)}=t^k\abs{g(t)}$ for every $t>0$,
+then the Mellin transform $s\mapsto\int_0^\infty t^{s-1}f(t)\,dt$ of $f$ has quadratic growth, the
+integral being $0$ where the integrand is not integrable on $(0,\infty)$.
+\item Put $\Bpsi=\sum_{n\in\N}(1/8+n)^{-2}$; then $\Bpsi\ge0$. If $z\in\C$ and $x_0\in\R$ satisfy
+$0<x_0\le\Re z$, then $\abs{\Re\psi(z)-\log\abs z}\le\sum_{n\in\N}(x_0+n)^{-2}$. If
+$\Re w\ge1/8$, then $\log\abs w-\Bpsi\le\Re\psi(w)$. If $x_1\in\R$ and $w\in\C$ satisfy
+$0<x_1\le\Re w$, then $\log\bigl((x_1+\abs{\Im w})/2\bigr)\le\log\abs w$. If $\Re w>0$, then $w\ne-m$
+for every $m\in\N$. If $c\ge0$ is real and $\Re s>0$, then $z\mapsto\GR(z+c)$ is differentiable at
+$s$, $\GR(s+c)\ne0$, and
 \[
 \frac{\frac{d}{dz}\GR(z+c)\big|_{z=s}}{\GR(s+c)}=-\frac{\log\pi}2+\frac12\,\psi\Bigl(\frac{s+c}2\Bigr).
 \]
-\item If $c\in\R$ and $w\in\C$ satisfy $0<c\le\Re w$, then
-$\abs{\Gamma(w)}\le(2/c)\exp\bigl(2\abs w^2\bigr)$.
-\item $\Bpsi\ge0$.
+If $c\in\R$ and $w\in\C$ satisfy $0<c\le\Re w$, then $\abs{\Gamma(w)}\le(2/c)\exp\bigl(2\abs w^2\bigr)$.
+\item If $a$ has growth degree $d$, then $\deg a=d$. If $a$ has the functional equation $(A,m,g)$
+in the strict sense and $a(1)=1$, then $a$ has growth degree $\dG A$. If $a,b\in\Mem$, then
+$\deg(a*b)=\deg a+\deg b$. The function $\one$ has the functional equation $(\Aunit,0,z\mapsto1)$ in
+the strict sense.
 \end{enumerate}
 \end{theorem}
-% Lean: Selberg.digamma_re_sub_log_le (SelbergOrthogonality/Recovery/Trigamma.lean), Selberg.PowerRH.re_digamma_low, Selberg.PowerRH.log_norm_low, Selberg.PowerRH.gam_ne, Selberg.PowerRH.gR_diff, Selberg.PowerRH.gR_logDeriv, Selberg.PowerRH.Bd_nonneg (SelbergOrthogonality/PowerRH/ArchGamma.lean), Selberg.norm_gamma_le_exp (SelbergOrthogonality/Factorization/AuxRH.lean)
+% Lean: Selberg.member_iff_selbergClass, Selberg.primitive_iff_selbergClass (SelbergOrthogonality/GlobalLog.lean), Selberg.entire_identity, Selberg.unit_series (SelbergOrthogonality/EulerProduct.lean), Selberg.Continuation.left_equation (SelbergOrthogonality/Reflection.lean), Selberg.value, Selberg.Archimedean.reciprocal (SelbergDefinitions/Reflection.lean), Selberg.Continuation.zero_of_pole, Selberg.unitArch, Selberg.unit_continuation (SelbergOrthogonality/Factorization/Surgery.lean), Selberg.Continuation.mul, Selberg.SelbergClass.one, Selberg.SelbergClass.mul, Selberg.SelbergClass.prod, Selberg.GlobalEuler.mul (SelbergOrthogonality/Products.lean), Selberg.Ramanujan.mul (SelbergOrthogonality/DivisorBound.lean), Selberg.cmult (SelbergDefinitions/Factorization/Basic.lean), Selberg.cmult_apply, Selberg.cmult_one, Selberg.cmult_mult, Selberg.cmult_norm_le, Selberg.cmult_ramanujan, Selberg.cmult_euler, Selberg.globalEuler_of_local, Selberg.qg_add, Selberg.qg_const, Selberg.qg_affine, Selberg.qg_cpow (SelbergOrthogonality/Factorization/Basic.lean), Selberg.cmult_lseries_exp, Selberg.finiteOrder_cpow_neg, Selberg.differentiable_cpow_neg, Selberg.differentiable_inv_gamma (SelbergOrthogonality/Factorization/AuxProduct.lean), Selberg.QuadraticGrowth.finiteOrder, Selberg.QuadraticGrowth.mul, Selberg.reciprocal_gamma_growth (SelbergOrthogonality/Growth.lean), Selberg.FiniteOrder.mul (SelbergOrthogonality/Scale.lean), Selberg.expDecay_of_bigO (SelbergOrthogonality/Factorization/Dirichlet.lean), Selberg.mellin_growth_of_pair (SelbergOrthogonality/MellinGrowth.lean), mellin (Mathlib/Analysis/MellinTransform.lean), Selberg.digamma_re_sub_log_le (SelbergOrthogonality/Recovery/Trigamma.lean), Selberg.PowerRH.Bd, Selberg.PowerRH.Bd_nonneg, Selberg.PowerRH.re_digamma_low, Selberg.PowerRH.log_norm_low, Selberg.PowerRH.gam_ne, Selberg.PowerRH.gR_diff, Selberg.PowerRH.gR_logDeriv (SelbergOrthogonality/PowerRH/ArchGamma.lean), Selberg.norm_gamma_le_exp (SelbergOrthogonality/Factorization/AuxRH.lean), Selberg.GrowthDegree.eq, Selberg.Continuation.hasDegree, Selberg.degree_add (SelbergOrthogonality/Degree.lean)
 
-\subsection{Degree, factorisation and zeros}\label{sec:libraries-degree}
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-degree}
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}; \cite[Theorem~3.1, p.~7, and Corollary~3.3, p.~10]{ConreyGhosh1993}; see \cite[Theorem~1.1, p.~2]{BalasubramanianRaghunathan2020}}]\label{thm:v-gap-one}
 \begin{enumerate}[label=(\roman*)]
-\item If an arithmetic function $a$ has growth degree $d$, then $\deg a=d$.
+\item If $a\in\Mem$ and $a\ne\one$, then $\deg a\ge1$.
 \item If an arithmetic function $a$ has the functional equation $(A,m,g)$ in the strict sense and
-$a(1)=1$, then $a$ has growth degree $\dG A$.
-\item If $a,b\in\Mem$, then $\deg(a*b)=\deg a+\deg b$.
-\item $\one$ has the functional equation $(\Aunit,0,z\mapsto1)$ in the strict sense.
-\end{enumerate}
-\end{theorem}
-% Lean: Selberg.GrowthDegree.eq, Selberg.Continuation.hasDegree, Selberg.degree_add (SelbergOrthogonality/Degree.lean), Selberg.unitArch, Selberg.unit_continuation (SelbergOrthogonality/Factorization/Surgery.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}; \cite[Theorem~3.1, p.~7]{ConreyGhosh1993}}]\label{thm:v-gap-one}
-If $a\in\Mem$ and $a\ne\one$, then $\deg a\ge1$.
-\end{theorem}
-% Lean: Selberg.degree_gap (SelbergOrthogonality/Factorization.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}; see \cite[Theorem~1.1, p.~2]{BalasubramanianRaghunathan2020}}]\label{thm:v-gap-two}
-If an arithmetic function $a$ has the functional equation $(A,m,g)$ in the strict sense and
 $a(1)=1$, then it is not the case that $1<\dG A<2$.
-\end{theorem}
-% Lean: Selberg.GapTwo.gap_two (SelbergOrthogonality/GapTwo/Assemble.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}; \cite[Corollary~3.3, p.~10]{ConreyGhosh1993}}]\label{thm:v-factor}
-If $a\in\Mem$, then there are $r\in\N$ and arithmetic functions $f_1,\dots,f_r$, each primitive in
-$\Mem$, with $f_1*\dots*f_r=a$.
-\end{theorem}
-% Lean: Selberg.Member.factors (SelbergOrthogonality/Factorization.lean), Selberg.Factors (SelbergOrthogonality/PrimePairing.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-rvm}
-Let $a$ be an arithmetic function with the functional equation $(A,m,g)$ in the strict sense, with
-$a(1)=1$ and with an Euler product in the strict sense. Then there are $C,T_0\in\R$ such that for
-all real $t_0$ and $U$ with $T_0\le t_0$ and $1\le U\le t_0$
+\item If $a\in\Mem$, then there are $h\in\N$ and arithmetic functions $f_1,\dots,f_h$, each
+primitive in $\Mem$, with $f_1*\dots*f_h=a$.
+\item Let $a$ be an arithmetic function with the functional equation $(A,m,g)$ in the strict sense,
+with $a(1)=1$ and with an Euler product in the strict sense. Then there are $C,T_0\in\R$ such that
+for all real $t_0$ and $U$ with $T_0\le t_0$ and $1\le U\le t_0$, with the counting function
+$\zin g{t_0}U$ of \cref{app:lean},
 \[
 \Bigl\lvert\zin g{t_0}U-\frac{\dG A}{2\pi}\,U\log t_0\Bigr\rvert\le C\,(U+\log t_0).
 \]
+\end{enumerate}
 \end{theorem}
-% Lean: Selberg.Continuation.rvm, Selberg.zerosIn (SelbergOrthogonality/ZeroCount/RvM.lean)
+% Lean: Selberg.degree_gap, Selberg.Member.factors (SelbergOrthogonality/Factorization.lean), Selberg.GapTwo.gap_two (SelbergOrthogonality/GapTwo/Assemble.lean), Selberg.Factors (SelbergOrthogonality/PrimePairing.lean), Selberg.Continuation.rvm, Selberg.zerosIn (SelbergOrthogonality/ZeroCount/RvM.lean)
 
-\subsection{Euler products with a prescribed gamma function}\label{sec:libraries-reflection}
+\subsection{The reflection statement}\label{sec:libraries-reflection}
 
-The existence theorem for Euler products with a prescribed gamma function (\cref{thm:v-prop-rh})
-and its two companions (\cref{thm:v-gamma-gen,thm:v-order-rh}) are formulated with the following
-data. In the application (\cref{prop:aux-exists}) the index set has one element, the character family
-is $X_0$ and the local datum is $S_{\mathrm{pow}}$.
+We use the following formal version and extension of the reflection construction of Gu and
+Iskander, Proposition~10.1 and Section~11.2 of version~4 \cite[pp.~34 and~40]{GuIskander2026Selberg}.
+The precise hypotheses and constants are those of the declarations on the Lean line of
+\cref{thm:v-kernel}. Item~(ii) produces, from a gamma function $G_i$ and a kernel, completed
+functions $\Lambda_i$ with an Euler product, a functional equation, all zeros simple and on
+$\Re s=1/2$, and growth bounds; item~(i) supplies the kernel for the one character of this paper;
+item~(iii) supplies the gamma datum that item~(ii) needs from a function $G_i$ that is analytic and
+non-zero on $\Re s>0$, real on the real axis, and whose logarithmic derivative has real part at
+least $(D/2)\log q_i+\log(L+\abs{\Im s})+(D/2-1)\log(2+\abs{\Im s})-C$ on $1/4\le\Re s\le3/4$;
+item~(iv) turns the growth bounds of item~(ii) into finite order, given a bound
+$\exp\bigl(M(1+\abs w)^2\bigr)$ for the gamma function on $\Re w\ge3/8$. In the application
+(\cref{prop:aux-exists}) the index set has one element, the character family is $X_0$, the local
+datum is $S_{\mathrm{pow}}$, the perturbation $u$ is $0$, and the gamma function is the gamma ratio
+$\RQ L$ of \cref{prop:ratio-lower}, with $D=32$ and $A=0$; the zero conclusions are~(e) and~(f) of
+item~(ii).
 
-\begin{definition}\label{def:v-params}
-\begin{enumerate}[label=(\alph*)]
-\item A \emph{parameter set} $P$ consists of real numbers $\theta$, $r$, $t_s$, $C_L$ with
-$0<\theta<1/4$, $r>0$, $0<t_s\le1$ and $C_L\ge1$.
-\item A \emph{character family} $X$ on a set $\iota$ consists of a map $i\mapsto i^\dagger$ of
-$\iota$ to itself with $(i^\dagger)^\dagger=i$ for every $i$, complex numbers $\chi_i(n)$
-($i\in\iota$, $n\in\N$) with $\abs{\chi_i(n)}\le1$ and $\chi_{i^\dagger}(n)=\cj{\chi_i(n)}$, and
-real numbers $q_i\ge1$ ($i\in\iota$), the \emph{conductors}.
-\item $X_0$ is the character family on a one-element set $\{\ast\}$ with $\ast^\dagger=\ast$,
-$\chi_\ast(n)=1$ for every $n\in\N$, and $q_\ast=1$.
-\end{enumerate}
-\end{definition}
-% Lean: Selberg.Reflection.Params, Selberg.Reflection.Chars (SelbergDefinitions/Reflection/Setup.lean), Selberg.chars0 (SelbergDefinitions/Factorization/AuxRH.lean)
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-kernel}
+We use the following notions; logarithms and quotients of real numbers are taken with the
+conventions of \cref{app:lean}, and an integral is $0$ if its integrand is not integrable.
 
-\begin{definition}\label{def:v-kernel}
-Let $X$ be a character family on $\iota$ and let $\sigma_0,C_H\in\R$. A \emph{kernel} for
+A \emph{parameter set} $P$ consists of real numbers $\theta$, $r_0$, $t_s$, $C_L$ with
+$0<\theta<1/4$, $r_0>0$, $0<t_s\le1$ and $C_L\ge1$. A \emph{character family} $X$ on a set $\iota$
+consists of a map $i\mapsto i^\dagger$ of $\iota$ to itself with $(i^\dagger)^\dagger=i$, complex
+numbers $\chi_i(n)$ ($i\in\iota$, $n\in\N$) with $\abs{\chi_i(n)}\le1$ and
+$\chi_{i^\dagger}(n)=\cj{\chi_i(n)}$, and real numbers $q_i\ge1$, the \emph{conductors}; $X_0$ is
+the character family on a one-element set $\{\ast\}$ with $\ast^\dagger=\ast$, $\chi_\ast(n)=1$ for
+every $n\in\N$ and $q_\ast=1$.
+
+For a character family $X$ on $\iota$ and $\sigma_0,C_H\in\R$, a \emph{kernel} for
 $(X,\sigma_0,C_H)$ is a family of functions $H_{ij}\colon\C\to\C$ ($i,j\in\iota$) such that for all
-$i,j\in\iota$:
-\begin{enumerate}[label=(\alph*)]
-\item for $\Re u>1$,
+$i,j$: for $\Re u>1$,
 $H_{ij}(u)=\sum_p\chi_i(p)\,\cj{\chi_j(p)}\,\log p\;p^{-u}-\delta_{ij}/(u-1)$, the sum running over
-the primes and $\delta_{ij}$ being $1$ if $i=j$ and $0$ otherwise;
-\item $H_{ij}$ is holomorphic on the half-plane $\Re u>1/2$;
-\item for $\Re u>1/2$, $H_{i^\dagger j^\dagger}(\cj u)=\cj{H_{ij}(u)}$;
-\item for $\Re u\ge\sigma_0$,
-$\abs{H_{ij}(u)}+\abs{H_{ij}'(u)}\le C_H\log\bigl(q_iq_j(2+\abs{\Im u})\bigr)$, where $H_{ij}'(u)$ is
-the complex derivative, taken to be $0$ where $H_{ij}$ is not differentiable.
-\end{enumerate}
-\end{definition}
-% Lean: Selberg.Reflection.Kernel (SelbergDefinitions/Reflection/Setup.lean)
+the primes and $\delta_{ij}$ being $1$ if $i=j$ and $0$ otherwise; $H_{ij}$ is holomorphic on
+$\Re u>1/2$; $H_{i^\dagger j^\dagger}(\cj u)=\cj{H_{ij}(u)}$ for $\Re u>1/2$; and
+$\abs{H_{ij}(u)}+\abs{H_{ij}'(u)}\le C_H\log\bigl(q_iq_j(2+\abs{\Im u})\bigr)$ for
+$\Re u\ge\sigma_0$, where $H_{ij}'(u)$ is the complex derivative, taken to be $0$ where $H_{ij}$ is
+not differentiable.
 
-\begin{definition}\label{def:v-gamma-datum}
-Let $P$ be a parameter set with entries $\theta,r,t_s,C_L$ and $X$ a character family on $\iota$.
-\begin{enumerate}[label=(\alph*)]
-\item A \emph{gamma datum} $\Gamma$ for $(P,X)$ consists of functions $G_i\colon\C\to\C$, numbers
-$\omega_i\in\C$ and functions $\ell_i,E_i\colon\R\to\R$ ($i\in\iota$) such that for all $i\in\iota$,
-$t\in\R$ and $s\in\C$:
+Let $P$ be a parameter set with entries $\theta,r_0,t_s,C_L$ and $X$ a character family on $\iota$;
+in the rest of this paragraph $\theta,r_0,t_s,C_L$ are the entries of $P$. A \emph{gamma datum} $\Gamma$ for
+$(P,X)$ consists of functions $G_i\colon\C\to\C$, numbers $\omega_i\in\C$ and functions
+$\ell_i,E_i\colon\R\to\R$ ($i\in\iota$) such that for all $i\in\iota$, $t\in\R$ and $s\in\C$:
 \begin{enumerate}[label=(\arabic*)]
 \item if $\Re s\ge1/2-\theta$, then $G_i$ is analytic at $s$, $G_i(s)\ne0$, and
 $G_{i^\dagger}(s)=\cj{G_i(\cj s)}$;
@@ -218,61 +152,47 @@ $G_{i^\dagger}(s)=\cj{G_i(\cj s)}$;
 $\log\bigl(q_i(2+\abs t)\bigr)\le\ell_i(t)$;
 \item $0\le E_i(t)\le1/2$ and $E_{i^\dagger}=E_i$;
 \item for every real $x$ with $\abs x\le\theta$, with $z=1/2+x+it$,
-$(1/2+r)\,\ell_i(t)\le\Re\bigl(G_i'(z)/G_i(z)\bigr)$;
-\item $\exp\bigl(2\theta r\,\ell_i(t)\bigr)\abs{G_i(1/2-\theta+it)}\le
+$(1/2+r_0)\,\ell_i(t)\le\ReLD{G_i}{z}$;
+\item $\exp\bigl(2\theta r_0\,\ell_i(t)\bigr)\abs{G_i(1/2-\theta+it)}\le
 E_i(t)\abs{G_i(1/2+\theta+it)}$;
 \item $t\mapsto E_i(t)\ell_i(t)^2$ is integrable on $\R$;
 \end{enumerate}
-and the family $\bigl(\int_\R E_i(t)\ell_i(t)^2\,dt\bigr)_{i\in\iota}$ is summable. We put
-$\eta(\Gamma)=\sum_{i\in\iota}\int_\R E_i(t)\ell_i(t)^2\,dt$.
-\item A \emph{local datum} $S$ for $P$ is a function $(p,k,t)\mapsto S(p,k,t)\in\R$ of a prime
-$p$, $k\in\N$ and $t\in\R$ such that for all $p$, $k$ and all real $t,t'$ with
-$\abs t,\abs{t'}\le t_s$: $S(p,k,t)=t^k$ if $1\le k\le3$; $\abs{S(p,k,t)}\le C_L$ if $k\ge4$; and
-$\abs{S(p,k,t)-S(p,k,t')}\le C_L(k+1)^{C_L}\abs{t-t'}$ if $k\ge4$. The local datum $S_{\mathrm{pow}}$
-is $S_{\mathrm{pow}}(p,k,t)=t^k$. For a local datum $S$, a prime $p$, $t\in\R$ and $x\in\C$ we put
+and the family $\bigl(\int_\R E_i(t)\ell_i(t)^2\,dt\bigr)_{i\in\iota}$ is summable; we put
+$\eta(\Gamma)=\sum_{i\in\iota}\int_\R E_i(t)\ell_i(t)^2\,dt$. A \emph{local datum} $S$ for $P$ is a
+real function $(p,k,t)\mapsto S(p,k,t)$ of a prime $p$, $k\in\N$ and $t\in\R$ such that for all
+$p$, $k$ and all real $t,t'$ with $\abs t,\abs{t'}\le t_s$: $S(p,k,t)=t^k$ if $1\le k\le3$, and
+$\abs{S(p,k,t)}\le C_L$ and $\abs{S(p,k,t)-S(p,k,t')}\le C_L(k+1)^{C_L}\abs{t-t'}$ if $k\ge4$. The
+local datum $S_{\mathrm{pow}}$ is $S_{\mathrm{pow}}(p,k,t)=t^k$. For a local datum $S$, a prime $p$,
+$t\in\R$ and $x\in\C$ put
+$\mathcal E_S(p,t,x)=\exp\bigl(\sum_{k\in\N}S(p,k+1,t)\,x^{k+1}/(k+1)\bigr)$, and for a family
+$G=(G_i)_{i\in\iota}$ of functions $\C\to\C$, the parameter set $P$, $L\in\R$, $i\in\iota$ and $t\in\R$ put
 \[
-\mathcal E_S(p,t,x)=\exp\Bigl(\sum_{k\in\N}\frac{S(p,k+1,t)\,x^{k+1}}{k+1}\Bigr).
-\]
-\item For a family $G=(G_i)_{i\in\iota}$ of functions $\C\to\C$, $L\in\R$, $i\in\iota$ and $t\in\R$
-we put
-\[
-e^G_{L,i}(t)=\exp\bigl(2\theta r\log(q_i(L+\abs t))\bigr)\,
+e^G_{L,i}(t)=\exp\bigl(2\theta r_0\log(q_i(L+\abs t))\bigr)\,
 \frac{\abs{G_i(1/2-\theta+it)}}{\abs{G_i(1/2+\theta+it)}}.
 \]
-\end{enumerate}
-\end{definition}
-% Lean: Selberg.Reflection.GammaData, Selberg.Reflection.GammaData.η, Selberg.Reflection.Local, Selberg.Reflection.pt (SelbergDefinitions/Reflection/Setup.lean), Selberg.powLocal (SelbergOrthogonality/Factorization/AuxRH.lean), Selberg.Reflection.Lfac (SelbergDefinitions/Reflection/Main.lean), Selberg.Artin.EfG (SelbergOrthogonality/Artin/GammaGen.lean)
-
-\begin{definition}\label{def:v-constants}
-For real $c$ let $q_E(c)=(2/c)/(2/c-1)$, and put
+For real $c$ let $q_E(c)=(2/c)/(2/c-1)$,
 \[
 K_2=\int_\R(2+\abs t)^{-2}\,dt,\qquad K_q(c)=\int_\R(1+\abs u)^{-q_E(c)}\,du,\qquad
 C_b(c,d)=\frac2{\pi d}\bigl(2K_2+2K_q(c)\bigr),
 \]
-each integral being $0$ if its integrand is not integrable, and
-$C_{\mathrm{th}}(\theta)=C_b(\theta,\theta/2)+C_b(\theta/4,\theta/4)$. For a parameter set $P$ with
-entries $\theta,r,t_s,C_L$ put $a_P=3/8-\theta/2$, $c_P=(1/4-\theta)/4$,
+and $C_{\mathrm{th}}(\theta)=C_b(\theta,\theta/2)+C_b(\theta/4,\theta/4)$. For a parameter set $P$
+put $a_P=3/8-\theta/2$, $c_P=(1/4-\theta)/4$,
 \[
 U_P=4(1+C_L)\Bigl(\sum_p(1+\log p)^3p^{-4a_P}\Bigr)\sum_{k\in\N}(k+3)^{C_L}\bigl(2^{-a_P}\bigr)^k,
 \qquad Z_P=\sum_pp^{-(1+a_P)},
 \]
 with sums over the primes $p$, and for $\kappa,C_H\in\R$
 \begin{align*}
-\ell^*(P,\kappa)&=\max\Bigl(\frac{2(U_P+\kappa Z_P)}{r\,c_P},\ \frac{8\log2}\theta\Bigr),\\
-\eta^*(P,C_H)&=\min\Bigl(\frac{r\,c_P/6}{2(C_H+1)/\pi},\ \frac{1/2}{(4/\pi)(U_P+2C_H+1)},\
+\ell^*(P,\kappa)&=\max\Bigl(\frac{2(U_P+\kappa Z_P)}{r_0\,c_P},\ \frac{8\log2}\theta\Bigr),\\
+\eta^*(P,C_H)&=\min\Bigl(\frac{r_0\,c_P/6}{2(C_H+1)/\pi},\ \frac{1/2}{(4/\pi)(U_P+2C_H+1)},\
 \frac{\pi t_s}{16}\Bigr).
 \end{align*}
-\end{definition}
-% Lean: Selberg.Reflection.qE, Selberg.Reflection.K2, Selberg.Reflection.Kq, Selberg.Reflection.Cb, Selberg.Reflection.Cth (SelbergDefinitions/Reflection/Sol.lean), Selberg.Reflection.aP, Selberg.Reflection.CUP, Selberg.Reflection.ZlP, Selberg.Reflection.rcP, Selberg.Reflection.lstar, Selberg.Reflection.etastar (SelbergOrthogonality/Reflection/Main.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-kernel}
-Let $X$ be a character family on a one-element set with $\chi(n)=1$ for every $n\in\N$ and conductor
-$1$, and let $\sigma_0>1/2$. Then there are $C_H\ge0$ and a kernel for $(X,\sigma_0,C_H)$.
-\end{theorem}
-% Lean: Selberg.Reflection.kernel_zeta (SelbergOrthogonality/Reflection/Kernel.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}; \cite[Proposition~10.1, pp.~34--35]{GuIskander2026Selberg}}]\label{thm:v-prop-rh}
-Let $P$ be a parameter set with entries $\theta,r,t_s,C_L$, and let $C_H,\kappa\in\R$ with
+Then the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item Let $X$ be a character family on a one-element set with $\chi(n)=1$ for every $n\in\N$ and
+conductor $1$, and let $\sigma_0>1/2$. Then there are $C_H\ge0$ and a kernel for
+$(X,\sigma_0,C_H)$.
+\item Let $P$ be a parameter set with entries $\theta,r_0,t_s,C_L$, and let $C_H,\kappa\in\R$ with
 $0\le C_H$, $0\le\kappa\le t_s$ and $\kappa\le1/4$. Then $\eta^*(P,C_H)>0$, and the following
 holds. Let $X$ be a character family on a set $\iota$, $\Gamma$ a gamma datum for $(P,X)$ with
 entries $G_i,\omega_i,\ell_i,E_i$, $S$ a local datum for $P$, $K$ a kernel for
@@ -285,9 +205,7 @@ $\eta(\Gamma)\le\eta^*(P,C_H)$. Then there are a real function $p\mapsto t_p$ on
 and functions $\Lambda_i\colon\C\to\C$ ($i\in\iota$) such that for every $i\in\iota$:
 \begin{enumerate}[label=(\alph*)]
 \item for every $s$ with $\Re s>1/2+\theta$, the family
-\[
-\Bigl(\Bigl\lvert S(p,k+1,t_p+u(p))\,\frac{(\chi_i(p)p^{-s})^{k+1}}{k+1}\Bigr\rvert\Bigr)_{(p,k)},
-\]
+$\bigl(\bigl\lvert S(p,k+1,t_p+u(p))\,(\chi_i(p)p^{-s})^{k+1}/(k+1)\bigr\rvert\bigr)_{(p,k)}$,
 indexed by the pairs of a prime $p$ and $k\in\N$, is summable, and there is $F_s\in\C$ such that the
 products of the numbers $\mathcal E_S(p,t_p+u(p),\chi_i(p)p^{-s})$ over the finite sets of primes
 converge to $F_s$ along the directed set of these finite sets, and $\Lambda_i(s)=G_i(s)F_s$;
@@ -297,56 +215,157 @@ converge to $F_s$ along the directed set of these finite sets, and $\Lambda_i(s)
 \item every $s$ with $\Lambda_i(s)=0$ has $\Re s=1/2$ and $\Lambda_i'(s)\ne0$;
 \item the set of zeros of $\Lambda_i$ is infinite;
 \item for every $z$ with $\abs{\Re z}\le\theta/2$,
-\[
-\abs{\Lambda_i(1/2+z)}\le\exp\bigl(C_{\mathrm{th}}(\theta)+r\,\ell_i(\Im z)\bigr)
-\bigl(\abs{G_i(1/2+z)}+\abs{G_i(1/2-\cj z)}\bigr);
-\]
+$\abs{\Lambda_i(1/2+z)}\le\exp\bigl(C_{\mathrm{th}}(\theta)+r_0\,\ell_i(\Im z)\bigr)
+\bigl(\abs{G_i(1/2+z)}+\abs{G_i(1/2-\cj z)}\bigr)$;
 \item for every $z$ with $\Re z\ge\theta/2$,
-\[
-\abs{\Lambda_i(1/2+z)}\le\exp\bigl(C_{\mathrm{th}}(\theta)+r\,\ell_i(\Im z)\bigr)
-\abs{G_i(1/2+z)}.
-\]
+$\abs{\Lambda_i(1/2+z)}\le\exp\bigl(C_{\mathrm{th}}(\theta)+r_0\,\ell_i(\Im z)\bigr)
+\abs{G_i(1/2+z)}$.
 \end{enumerate}
-\end{theorem}
-% Lean: Selberg.Reflection.prop_rh (SelbergOrthogonality/Reflection/Main.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-gamma-gen}
-Let $P$ be a parameter set with entries $\theta,r,t_s,C_L$ and $r<1/2$, let $D,A\in\R$ with
-$1<(D-2r)\theta$ and $A<(D-2r)\theta$, let $C\ge0$, let $X$ be a character family on a set $\iota$
-with $q_{i^\dagger}=q_i$ for every $i$ and such that $(q_i^{-a})_{i\in\iota}$ is summable for every
-$a>A$, and let $\varepsilon>0$ and $\ell_0\in\R$. Then for every sufficiently large $L\in\N$ the
-following holds. Let $(\omega_i)_{i\in\iota}$ be complex numbers with $\abs{\omega_i}=1$ and
-$\omega_{i^\dagger}=\cj{\omega_i}$, and let $(G_i)_{i\in\iota}$ be functions $\C\to\C$ such that
-$G_i$ is differentiable at $s$ and $G_i(s)\ne0$ for all $i$ and all $s$ with $\Re s>0$,
-$G_{i^\dagger}=G_i$ and $\cj{G_i(\cj s)}=G_i(s)$ for all $i$ and $s$, and
+\item Let $P$ be a parameter set with entries $\theta,r_0,t_s,C_L$ and $r_0<1/2$, let $D,A\in\R$
+with $1<(D-2r_0)\theta$ and $A<(D-2r_0)\theta$, let $C\ge0$, let $X$ be a character family on a
+set $\iota$ with $q_{i^\dagger}=q_i$ for every $i$ and such that $(q_i^{-a})_{i\in\iota}$ is
+summable for every $a>A$, and let $\varepsilon>0$ and $\ell_0\in\R$. Then for every sufficiently
+large $L\in\N$ the following holds. Let $(\omega_i)_{i\in\iota}$ be complex numbers with
+$\abs{\omega_i}=1$ and $\omega_{i^\dagger}=\cj{\omega_i}$, and let $(G_i)_{i\in\iota}$ be functions
+$\C\to\C$ such that $G_i$ is differentiable at $s$ and $G_i(s)\ne0$ for all $i$ and all $s$ with
+$\Re s>0$, $G_{i^\dagger}=G_i$ and $\cj{G_i(\cj s)}=G_i(s)$ for all $i$ and $s$, and
 \[
 \frac D2\log q_i+\log(L+\abs{\Im s})+\Bigl(\frac D2-1\Bigr)\log(2+\abs{\Im s})-C
-\le\Re\frac{G_i'(s)}{G_i(s)}
+\le\ReLD{G_i}{s}
 \]
-for all $i$ and all $s$ with $1/4\le\Re s\le3/4$. Then there is a gamma datum $\Gamma$ for $(P,X)$ with the
-functions $G_i$ and the numbers $\omega_i$, with $\ell_i(t)=\log\bigl(q_i(L+\abs t)\bigr)$ and
-$E_i(t)=e^G_{L,i}(t)$, such that $\ell_0\le\ell_i(t)$ for all $i$ and $t$, $\eta(\Gamma)\le\varepsilon$,
-and $E_i(t)\le e^{2\theta C}(2+\abs t)^{-(D-2r)\theta}$ for all $i$ and $t$.
-\end{theorem}
-% Lean: Selberg.Artin.gammaGen (SelbergOrthogonality/Artin/GammaGen.lean)
-
-\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-order-rh}
-Let $\Lambda,G\colon\C\to\C$ and $\theta,r,C,Q,M\in\R$ with $\theta<1/4$, $r\ge0$, $Q>0$ and
-$M\ge0$. Suppose that $\abs{G(w)}\le\exp\bigl(M(1+\abs w)^2\bigr)$ for every $w$ with $\Re w\ge3/8$,
-that $\Lambda(1-s)=\Lambda(s)$ for every $s\in\C$, that
+for all $i$ and all $s$ with $1/4\le\Re s\le3/4$. Then there is a gamma datum $\Gamma$ for $(P,X)$
+with the functions $G_i$ and the numbers $\omega_i$, with $\ell_i(t)=\log\bigl(q_i(L+\abs t)\bigr)$
+and $E_i(t)=e^G_{L,i}(t)$, such that $\ell_0\le\ell_i(t)$ for all $i$ and $t$,
+$\eta(\Gamma)\le\varepsilon$, and $E_i(t)\le e^{2\theta C}(2+\abs t)^{-(D-2r_0)\theta}$ for all
+$i$ and $t$.
+\item Let $\Lambda,G\colon\C\to\C$ and $\theta,r_0,C,Q,M\in\R$ with $\theta<1/4$, $r_0\ge0$,
+$Q>0$ and $M\ge0$. Suppose that $\abs{G(w)}\le\exp\bigl(M(1+\abs w)^2\bigr)$ for every $w$ with
+$\Re w\ge3/8$, that $\Lambda(1-s)=\Lambda(s)$ for every $s\in\C$, that
 \[
-\abs{\Lambda(1/2+z)}\le\exp\bigl(C+r\log(Q(2+\abs{\Im z}))\bigr)\bigl(\abs{G(1/2+z)}+\abs{G(1/2-\cj z)}\bigr)
+\abs{\Lambda(1/2+z)}\le\exp\bigl(C+r_0\log(Q(2+\abs{\Im z}))\bigr)\bigl(\abs{G(1/2+z)}+\abs{G(1/2-\cj z)}\bigr)
 \]
 for every $z$ with $\abs{\Re z}\le\theta/2$, and that
 \[
-\abs{\Lambda(1/2+z)}\le\exp\bigl(C+r\log(Q(2+\abs{\Im z}))\bigr)\abs{G(1/2+z)}
+\abs{\Lambda(1/2+z)}\le\exp\bigl(C+r_0\log(Q(2+\abs{\Im z}))\bigr)\abs{G(1/2+z)}
 \]
 for every $z$ with $\Re z\ge\theta/2$. Then $\Lambda$ has finite order in the strict sense.
+\end{enumerate}
 \end{theorem}
-% Lean: Selberg.order_of_rh (SelbergOrthogonality/Factorization/AuxRH.lean)
+% Lean: Selberg.Reflection.Params, Selberg.Reflection.Chars, Selberg.Reflection.Kernel, Selberg.Reflection.GammaData, Selberg.Reflection.GammaData.η, Selberg.Reflection.Local, Selberg.Reflection.pt (SelbergDefinitions/Reflection/Setup.lean), Selberg.chars0 (SelbergDefinitions/Factorization/AuxRH.lean), Selberg.powLocal, Selberg.order_of_rh (SelbergOrthogonality/Factorization/AuxRH.lean), Selberg.Reflection.Lfac (SelbergDefinitions/Reflection/Main.lean), Selberg.Reflection.qE, Selberg.Reflection.K2, Selberg.Reflection.Kq, Selberg.Reflection.Cb, Selberg.Reflection.Cth (SelbergDefinitions/Reflection/Sol.lean), Selberg.Reflection.aP, Selberg.Reflection.CUP, Selberg.Reflection.ZlP, Selberg.Reflection.rcP, Selberg.Reflection.lstar, Selberg.Reflection.etastar, Selberg.Reflection.prop_rh (SelbergOrthogonality/Reflection/Main.lean), Selberg.Reflection.kernel_zeta (SelbergOrthogonality/Reflection/Kernel.lean), Selberg.Artin.EfG, Selberg.Artin.gammaGen (SelbergOrthogonality/Artin/GammaGen.lean)
 
 \begin{theorem}[{\cite{AlpogeSernauAbcLean}}]\label{thm:v-rh}
 Let $s\in\C$ with $\zeta(s)=0$ and $s\ne1$, and suppose that $s\ne-2(n+1)$ for every $n\in\N$. Then
 $\Re s=1/2$.
 \end{theorem}
 % Lean: Theorems.riemannHypothesis (Theorems/Riemann.lean), RiemannHypothesis (Mathlib/NumberTheory/LSeries/RiemannZeta.lean)
+
+\subsection{Prime numbers, zeros of \texorpdfstring{$\zeta$}{zeta} and contour integrals}\label{sec:libraries-zeros}
+
+The statements of this subsection are used in \cref{sec:explicit,sec:meansquare}. We write $\vM$
+for the von Mangoldt function: $\vM(n)=\log p$ if $n=p^k$ for a prime $p$ and an integer $k\ge1$,
+and $\vM(n)=0$ otherwise, in particular $\vM(0)=0$. For real $y$ let
+$\PsiC(y)=\sum_{1\le n\le y}\vM(n)$. For $f\colon\C\to\C$ and $z\in\C$, $f'(z)$ denotes the complex
+derivative of $f$ at $z$, taken to be $0$ where $f$ is not differentiable, and $\ordM_zf\in\Z\cup\{\infty\}$
+denotes the order of $f$ at $z$ as a meromorphic function, taken to be $0$ where $f$ is not meromorphic
+at $z$.
+
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-psi}
+There is $A\in\R$ such that for every real $y\ge0$
+\[
+\abs{\PsiC(y)-y}\le A\bigl(\sqrt y\,\log(y+2)^2+1\bigr).
+\]
+\end{theorem}
+% Lean: Selberg.ShortPrimes.errPsi_le (SelbergOrthogonality/ShortPrimes/Main.lean), Selberg.ShortPrimes.errPsi (SelbergOrthogonality/ShortPrimes/Grid.lean)
+
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-mean-value}
+There is $C\in\R$ such that for all $N\in\N$, all functions $c\colon\N\to\C$ and all real $t_0$ and
+$U$
+\[
+\Bigl\lvert\int_{t_0}^{t_0+U}\Bigl\lvert\sum_{n=1}^Nc(n)\,n^{-it}\Bigr\rvert^2dt
+-\sum_{n=1}^N\abs{c(n)}^2\,U\Bigr\rvert\le C\sum_{n=1}^N\abs{c(n)}^2\,n,
+\]
+where for $U<0$ the integral is the negative of the integral over $[t_0+U,t_0]$.
+\end{theorem}
+% Lean: Selberg.ShortPrimes.mean_value_theorem (SelbergOrthogonality/ShortPrimes/MeanValue.lean)
+
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-window}
+There is a real $A\ge0$ with the following property. Let $T\ge0$ be real and let $W$ be a finite
+multiset of complex numbers such that $\Re\rho=1/2$ and $\abs{\Im\rho}\le T$ for every element
+$\rho$ of $W$, and such that the multiplicity of every $\rho\in\C$ in $W$ is at most $\ord_\rho\zeta$.
+Then for every real $\tau$ the number of elements $\rho$ of $W$ with $\abs{\Im\rho-\tau}\le1/2$,
+counted with their multiplicities in $W$, is at most $A\log(T+4)$.
+\end{theorem}
+% Lean: Selberg.ShortPrimes.exists_window_card_le (SelbergOrthogonality/ShortPrimes/ZetaWindow.lean)
+
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-zeta-disc}
+Suppose that every $s\in\C$ with $\zeta(s)=0$ and $s\ne1$ such that $s\ne-2(n+1)$ for every
+$n\in\N$ satisfies $\Re s=1/2$. Then there is a real $C>0$ such that for all $s\in\C$ and real
+$\delta$ with $1/4\le\Re s\le2$, $\abs{\Im s}\ge3$ and $0<\delta\le1$, and with $\abs{s-\rho}\ge\delta$
+for every $\rho\in\C$ such that $\Re\rho=1/2$ and $\zeta(\rho)=0$,
+\[
+\Bigl\lvert\frac{\zeta'(s)}{\zeta(s)}\Bigr\rvert\le\frac{C\log\abs{\Im s}}{\delta}.
+\]
+\end{theorem}
+% Lean: Selberg.ShortPrimes.zeta_disc_bound (SelbergOrthogonality/ShortPrimes/ZetaDisc.lean)
+
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-good-height}
+Suppose that every $s\in\C$ with $\zeta(s)=0$ and $s\ne1$ such that $s\ne-2(n+1)$ for every
+$n\in\N$ satisfies $\Re s=1/2$. Then there is a real $C>0$ such that for every real $X\ge4$ there is
+$T\in[X,X+1]$ with $\zeta(s)\ne0$ and
+\[
+\Bigl\lvert\frac{\zeta'(s)}{\zeta(s)}\Bigr\rvert\le C\log(X+4)^2
+\]
+for every $s\in\C$ with $1/4\le\Re s\le3/4$ and $\abs{\Im s}=T$.
+\end{theorem}
+% Lean: Selberg.ShortPrimes.exists_good_height (SelbergOrthogonality/ShortPrimes/ZetaHeight.lean)
+
+\begin{theorem}[{\cite{FireflySentinelSelbergLean}}]\label{thm:v-logderiv-local}
+Let $f\colon\C\to\C$ be analytic at $s\in\C$ with $\ord_sf\ne\infty$. Then there are a function
+$\tilde g\colon\C\to\C$, analytic at $s$, and a neighbourhood $V$ of $s$ such that for every $z\in V$
+with $z\ne s$
+\[
+\frac{f'(z)}{f(z)}=\frac{\ordN_sf}{z-s}+\tilde g(z).
+\]
+\end{theorem}
+% Lean: Selberg.ZeroCount.logDeriv_local (SelbergOrthogonality/ZeroCount/RvMArg.lean)
+
+\begin{definition}\label{def:v-rectangle}
+Let $z,w\in\C$.
+\begin{enumerate}[label=(\alph*)]
+\item $R(z,w)$ is the set of $u\in\C$ such that $\Re u$ lies in the closed interval with end points
+$\Re z,\Re w$ and $\Im u$ lies in the closed interval with end points $\Im z,\Im w$, and
+$\partial R(z,w)$ is the set of $u\in R(z,w)$ with $\Im u=\Im z$, $\Re u=\Re z$, $\Im u=\Im w$ or
+$\Re u=\Re w$.
+\item For $f\colon\C\to\C$,
+\[
+\oint_{\partial R(z,w)}f=\int_{\Re z}^{\Re w}f(x+i\Im z)\,dx-\int_{\Re z}^{\Re w}f(x+i\Im w)\,dx
++i\int_{\Im z}^{\Im w}f(\Re w+iy)\,dy-i\int_{\Im z}^{\Im w}f(\Re z+iy)\,dy,
+\]
+where $\int_a^b=-\int_b^a$ for $b<a$.
+\item For $f\colon\C\to\C$ and $z_0\in\C$, the residue $\operatorname{res}_{z_0}f$ is the limit of
+$(z-z_0)f(z)$ as $z\to z_0$ with $z\ne z_0$ if this limit exists, and an unspecified complex number
+otherwise.
+\end{enumerate}
+\end{definition}
+% Lean: HIntegral, VIntegral, RectangleIntegral, RectangleIntegral', residue, sumResiduesIn, HasSimplePolesOn (PrimeNumberTheoremAnd/ResidueCalcOnRectangles.lean), RectangleBorder (PrimeNumberTheoremAnd/Rectangle.lean)
+
+\begin{theorem}[{\cite{PNTplus}}]\label{thm:v-residue}
+\begin{enumerate}[label=(\roman*)]
+\item Let $f\colon\C\to\C$ and $z_0,c\in\C$, and suppose that $(z-z_0)f(z)\to c$ as $z\to z_0$ with
+$z\ne z_0$. Then $\operatorname{res}_{z_0}f=c$.
+\item Let $z,w\in\C$ with $\Re z\le\Re w$ and $\Im z\le\Im w$, and let $f\colon\C\to\C$ be
+meromorphic at every point of $R(z,w)$. Suppose that $\ordM_uf\ge0$ for every $u\in\partial R(z,w)$,
+that the set $Q$ of the points $u\in R(z,w)$ with $\ordM_uf<0$ is finite, and that
+$\ordM_uf\ge-1$ for every $u\in R(z,w)$. Then
+\[
+\frac1{2\pi i}\oint_{\partial R(z,w)}f=\sum_{u\in Q}\operatorname{res}_uf.
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: residue_eq_of_tendsto, RectangleIntegral'_eq_sumResiduesIn (PrimeNumberTheoremAnd/ResidueCalcOnRectangles.lean)
+
+\begin{theorem}[{\cite{PNTplus}}]\label{thm:v-digamma-series}
+Let $z\in\C$ with $z\ne-n$ for every $n\in\N$, and let $\gamma_{\mathrm E}$ be Euler's constant.
+Then the family $\bigl(1/(n+1)-1/(n+z)\bigr)_{n\in\N}$ is summable with sum $\psi(z)+\gamma_{\mathrm E}$.
+\end{theorem}
+% Lean: Complex.hasSum_digamma (PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma/DigammaSeries.lean)
