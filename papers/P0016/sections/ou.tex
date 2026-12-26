@@ -1,0 +1,201 @@
+This section collects the properties of the operators $\T\rho$ of \cref{def:ou} on which the rest
+of the paper rests: the Mehler formula, which writes $\T s$ for $s\in(-1,1)$ as an integral against
+a kernel; linearity, positivity, self-adjointness and the semigroup law on the class of functions of
+linear growth; the explicit form of $\T s\ind H$ for a half-space $H$; and the bilinear identities for
+noise stability, among them the identity $\Delta=2\eta-\int f\,\T\rho f\,\dd\gamma$ for
+$f=\ind H-\ind A$ that underlies the upper bound of \cref{thm:robust}. Throughout, $n\in\N$ and
+$\gamma=\gamma_n$.
+
+\subsection{The Mehler formula}\label{sec:ou-mehler}
+
+\begin{definition}\label{def:mehler}
+Let $n\in\N$. For $s\in\R$ and $x,z\in\R^n$, the Mehler kernel is
+\[
+\Kmeh s(x,z)=\Bigl(\bigl(\sqrt{1-s^2}\bigr)^{n}\Bigr)^{-1}
+\exp\Bigl(\frac{2s\ip xz-s^2(\abs x^2+\abs z^2)}{2(1-s^2)}\Bigr).
+\]
+\end{definition}
+% Lean: mehlerKernel (B0070/Gaussian/Mehler.lean)
+
+\begin{lemma}\label{lem:mehler}
+Let $s\in(-1,1)$ and $x\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $z\in\R^n$, $\Kmeh s(x,z)>0$,
+\[
+\Kmeh s(x,z)=\Bigl(\bigl(\sqrt{1-s^2}\bigr)^n\Bigr)^{-1}
+\exp\Bigl(\frac{\abs z^2}2-\frac{\abs{z-sx}^2}{2(1-s^2)}\Bigr),
+\]
+and
+\[
+\gdens n(z)\,\Kmeh s(x,z)=\Bigl(\bigl(\sqrt{1-s^2}\bigr)^n\Bigr)^{-1}\,
+\gdens n\Bigl(\frac{z-sx}{\sqrt{1-s^2}}\Bigr).
+\]
+\item For every real normed space $V$ and every function $g\colon\R^n\to V$ (Bochner integrals),
+\[
+\int g\bigl(sx+\sqrt{1-s^2}\,w\bigr)\,\dd\gamma(w)=\int\Kmeh s(x,z)\,g(z)\,\dd\gamma(z).
+\]
+In particular $\T sg(x)=\int g(z)\Kmeh s(x,z)\,\dd\gamma(z)$ for every $g\colon\R^n\to\R$, and
+$\T s\ind A(x)=\int\ind A(z)\Kmeh s(x,z)\,\dd\gamma(z)$ for every $A\subseteq\R^n$.
+\item For every $k\in\N$ and every $\beta\in\R$, the function $z\mapsto(1+\abs z)^ke^{\beta\abs z}$
+is $\gamma$-integrable. For every $R\in\R$ with $\abs x\le R$ and every $z\in\R^n$,
+\[
+\Kmeh s(x,z)\le\Bigl(\bigl(\sqrt{1-s^2}\bigr)^n\Bigr)^{-1}\exp\Bigl(\frac{R\abs z}{1-s^2}\Bigr).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: mehlerKernel, mehlerKernel_pos, mehlerKernel_eq, gaussianDensity_mul_mehlerKernel, integral_comp_eq_integral_mehlerKernel_smul, integral_comp_eq_integral_mul_mehlerKernel, integrable_mul_exp_norm, mehlerKernel_le (B0070/Gaussian/Mehler.lean), ornsteinUhlenbeck_indicator_eq (B0070/Interpolation/Derivatives.lean)
+
+\begin{proof}
+(a) Positivity is clear since $1-s^2>0$, and the first identity follows by expanding
+$\abs{z-sx}^2=\abs z^2-2s\ip xz+s^2\abs x^2$. Multiplying it by $\gdens n(z)=(2\pi)^{-n/2}e^{-\abs z^2/2}$
+cancels $\abs z^2/2$, so that, with $c=\sqrt{1-s^2}$,
+\[
+\gdens n(z)\,\Kmeh s(x,z)=c^{-n}(2\pi)^{-n/2}\exp\Bigl(-\frac{\abs{z-sx}^2}{2c^2}\Bigr)
+=c^{-n}\gdens n\bigl((z-sx)/c\bigr).
+\]
+
+(b) If $V$ is not complete, both sides are $0$ by convention. Otherwise write both sides as
+Lebesgue integrals by \cref{lem:density}(c); the affine change of variables $z=sx+cw$, valid for
+every function with the convention for non-integrable ones, turns the left-hand side into
+$c^{-n}\int\gdens n\bigl((z-sx)/c\bigr)g(z)\,\dd z$, which is the right-hand side by (a). The
+particular cases are the definition of $\T s$ and $g=\ind A$.
+
+(c) From $(1+r)^k\le e^{kr}$ and $(k+\abs\beta)r\le(k+\abs\beta)^2+r^2/4$ we get
+$(1+\abs z)^ke^{\beta\abs z}\le e^{(k+\abs\beta)^2}e^{\abs z^2/4}$, which is $\gamma$-integrable by
+\cref{lem:density}(d). The kernel bound follows from $-s^2(\abs x^2+\abs z^2)\le0$ and
+$2s\ip xz\le2R\abs z$.
+\end{proof}
+
+\subsection{Linear growth, self-adjointness and the semigroup law}\label{sec:ou-elementary}
+
+\begin{definition}\label{def:linear-growth}
+Let $n\in\N$. A function $g\colon\R^n\to\R$ has linear growth if it is measurable and there is a
+real $C$ with $\abs{g(x)}\le C(1+\abs x)$ for all $x\in\R^n$. We write $\LG$ for the set of these
+functions.
+\end{definition}
+% Lean: LinearGrowth (B0070/OrnsteinUhlenbeck/Basic.lean)
+
+For a function $h\colon\R^n\to\R$ and $\tau\in\R$ we write $\chi_h(\tau)=\int h\,\T\tau h\,\dd\gamma$.
+
+\begin{lemma}\label{lem:ou-elementary}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item For every $k\in\N$, the function $x\mapsto(1+\abs x)^k$ is $\gamma$-integrable and
+$(x,y)\mapsto(1+\abs x)^k(1+\abs y)^k$ is $\gamma\otimes\gamma$-integrable. If $f,g\in\LG$, then $f$
+and $fg$ are $\gamma$-integrable. The class $\LG$ contains: $\ind B$ for every measurable
+$B\subseteq\R^n$; $x\mapsto\ip vx$ for every $v\in\R^n$; every constant function; every measurable
+$g$ with $\abs{g(x)}\le C$ for all $x$, for some $C\in\R$; $x\mapsto\abs{\ip ux-b}$ for all
+$u\in\R^n$ and $b\in\R$; $x\mapsto\bigl\lvert\Phi\bigl((r\ip ux-b)/c\bigr)-\Phi\bigl((rb-b)/c\bigr)\bigr\rvert$
+for all $u\in\R^n$ and $r,b,c\in\R$; and $x\mapsto\abs{\ind B(x)-\ind A(x)}$ for all measurable
+$A,B\subseteq\R^n$. If $f,g\in\LG$ and $c\in\R$, then $f+g$, $f-g$ and $cg$ belong to $\LG$, and for
+all $a,c\in\R$ and $x\in\R^n$ the function $y\mapsto g(ax+cy)$ belongs to $\LG$ and is
+$\gamma$-integrable.
+\item Let $\rho,c\in\R$, $v,x\in\R^n$ and $g\colon\R^n\to\R$. If $g$ is measurable, then $\T\rho g$ is
+measurable; in particular $\T\rho\ind A$ is measurable for every measurable $A\subseteq\R^n$. Further
+$\T1g=g$, $\T0g(x)=\int g\,\dd\gamma$, $\T\rho c=c$ for the constant function $c$,
+$\T\rho\ip v\cdot(x)=\rho\ip vx$, and $\T\rho(cg)(x)=c\,\T\rho g(x)$. If $g(y)\ge0$ for all $y$,
+then $\T\rho g(x)\ge0$. If $f,g\in\LG$, then $\T\rho(f+g)(x)=\T\rho f(x)+\T\rho g(x)$,
+$\T\rho(f-g)(x)=\T\rho f(x)-\T\rho g(x)$, and $f\le g$ pointwise implies
+$\T\rho f(x)\le\T\rho g(x)$. For every measurable $B\subseteq\R^n$, $0\le\T\rho\ind B(x)\le1$.
+\item If $g\in\LG$ and $\abs\rho\le1$, then $\T\rho g\in\LG$.
+\item If $\rho\in(-1,1)$ and $f,g\colon\R^n\to\R$ satisfy $f=g$ $\gamma$-almost everywhere, then
+$\T\rho f(x)=\T\rho g(x)$ for every $x\in\R^n$.
+\item Let $\rho\in[-1,1]$ and $g\in\LG$. The map
+$(x,y)\mapsto\bigl(\rho x+\sqrt{1-\rho^2}\,y,\ \sqrt{1-\rho^2}\,x-\rho y\bigr)$ of $\R^n\times\R^n$
+preserves $\gamma\otimes\gamma$, and the image of $\gamma\otimes\gamma$ under
+$(x,y)\mapsto\rho x+\sqrt{1-\rho^2}\,y$ is $\gamma$. For all reals $\beta,\beta',\kappa\ge0$ with
+$\beta^2+\beta'^2=\kappa^2$, the image of $\gamma\otimes\gamma$ under $(x,y)\mapsto\beta x+\beta'y$
+equals the image of $\gamma$ under $x\mapsto\kappa x$. The function
+$(x,y)\mapsto g(\rho x+\sqrt{1-\rho^2}\,y)$ is $\gamma\otimes\gamma$-integrable.
+\item Let $\rho\in[-1,1]$ and $f,g\in\LG$. Then $\int\T\rho g\,\dd\gamma=\int g\,\dd\gamma$, the
+function $(x,y)\mapsto f(x)\,g(\rho x+\sqrt{1-\rho^2}\,y)$ is $\gamma\otimes\gamma$-integrable, and
+\[
+\int f\,\T\rho g\,\dd\gamma=\int f(x)\,g\bigl(\rho x+\sqrt{1-\rho^2}\,y\bigr)\,\dd(\gamma\otimes\gamma)(x,y).
+\]
+\item If $\rho\in[-1,1]$ and $f,g\in\LG$, then $\int f\,\T\rho g\,\dd\gamma=\int g\,\T\rho f\,\dd\gamma$.
+\item If $g\in\LG$ and $a,b\in[0,1]$, then $\T a(\T bg)=\T{ab}g$.
+\item Let $g\in\LG$. For every $s\in[0,1]$, $\int g\,\T{s^2}g\,\dd\gamma=\int(\T sg)^2\,\dd\gamma$. For
+all $a,b\in[0,1]$, $\int\T ag\,\T bg\,\dd\gamma=\int g\,\T{ab}g\,\dd\gamma$.
+\item If $g\in\LG$ and $\rho\in[0,1]$, then $\chi_g(\rho)\ge0$.
+\end{enumerate}
+\end{lemma}
+% Lean: LinearGrowth, integrable_one_add_norm_pow, integrable_prod_one_add_norm_pow, LinearGrowth.integrable, LinearGrowth.integrable_mul, linearGrowth_indicator, linearGrowth_inner, linearGrowth_const, LinearGrowth.add, LinearGrowth.const_mul, LinearGrowth.sub, LinearGrowth.comp_affine, integrable_comp_affine, measurable_ornsteinUhlenbeck, ornsteinUhlenbeck_one, ornsteinUhlenbeck_zero, ornsteinUhlenbeck_const, ornsteinUhlenbeck_inner, ornsteinUhlenbeck_add, ornsteinUhlenbeck_sub, ornsteinUhlenbeck_const_mul, ornsteinUhlenbeck_nonneg, ornsteinUhlenbeck_mono, ornsteinUhlenbeck_indicator_mem_Icc, linearGrowth_ornsteinUhlenbeck, ornsteinUhlenbeck_congr_ae (B0070/OrnsteinUhlenbeck/Basic.lean), measurable_ornsteinUhlenbeck_indicator (B0070/Interpolation/Monotonicity.lean), linearGrowth_of_abs_le, linearGrowth_abs_inner_sub (B0070/Robust/Deficit.lean), linearGrowth_abs_normalCdf_affine_sub, linearGrowth_abs_indicator_sub (B0070/Robust/SmallCorrelation.lean), map_prod_reflection_stdGaussian, map_prod_add_stdGaussian, map_prod_add_stdGaussian', integrable_comp_prod_add, integral_ornsteinUhlenbeck, integrable_mul_comp_prod_add, integral_mul_ornsteinUhlenbeck_eq, integral_mul_ornsteinUhlenbeck_comm, ornsteinUhlenbeck_comp, integral_mul_ornsteinUhlenbeck_eq_integral_sq, integral_mul_ornsteinUhlenbeck_nonneg (B0070/OrnsteinUhlenbeck/Semigroup.lean), integral_ornsteinUhlenbeck_mul_ornsteinUhlenbeck (B0070/OrnsteinUhlenbeck/SpectralGap.lean)
+
+Items (e)--(g) follow from the
+invariance of $\gamma\otimes\gamma$ under rotations of $\R^n\times\R^n$ and under $(x,y)\mapsto(x,-y)$, and Fubini's theorem, the
+integrability coming from (a); (h) follows from the third statement of (e) with
+$\beta=b\sqrt{1-a^2}$, $\beta'=\sqrt{1-b^2}$ and $\kappa=\sqrt{1-a^2b^2}$; and (i), (j) follow from
+(c), (g) and (h), with $s=\sqrt\rho$ in (j). The statements of (b) made for arbitrary $g$ hold with the convention that the integral of a
+non-integrable function is $0$: homogeneity of this totalised integral gives $\T\rho(cg)=c\,\T\rho g$
+for arbitrary $g$, while additivity, subtraction and monotonicity use integrability.
+
+\subsection{Half-spaces}\label{sec:ou-halfspace}
+
+\begin{lemma}\label{lem:halfspace}
+Let $u\in\R^n$ and $b\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item The half-space $\hs ub$ is measurable. If $\abs u=1$, then $\gamma(\hs ub)=\Phibar(b)$ and
+$0<\gamma(\hs ub)<1$.
+\item If $\abs u=1$ and $s\in(-1,1)$, then for every $x\in\R^n$
+\[
+\T s\ind{\hs ub}(x)=\Phi\Bigl(\frac{s\ip ux-b}{\sqrt{1-s^2}}\Bigr).
+\]
+\item For every measurable $A\subseteq\R^n$ and every $s\in[0,1]$,
+$\Stab{s^2}A=\int(\T s\ind A)^2\,\dd\gamma$. For every measurable $A\subseteq\R^n$,
+$\Stab0A=\gamma(A)^2$.
+\end{enumerate}
+\end{lemma}
+% Lean: measurableSet_halfSpace, stdGaussian_real_halfSpace, ornsteinUhlenbeck_indicator_halfSpace, noiseStability_eq_integral_sq, noiseStability_zero (B0070/OrnsteinUhlenbeck/HalfSpace.lean), stdGaussian_real_halfSpace_mem_Ioo (B0070/Interpolation/Borell.lean)
+
+\begin{proof}
+(a) $\hs ub$ is a superlevel set of the continuous function $\ip u\cdot$; its measure is
+\cref{lem:marginals}(b), and $0<\Phibar(b)<1$ by \cref{lem:phi}(d).
+
+(b) With $c=\sqrt{1-s^2}$, $sx+cy\in\hs ub$ if and only if $(b-s\ip ux)/c\le\ip uy$, so
+\cref{lem:marginals}(b) gives $\T s\ind{\hs ub}(x)=\Phibar\bigl((b-s\ip ux)/c\bigr)$, and
+$\Phibar(-z)=\Phi(z)$ (\cref{lem:phi}(d)).
+
+(c) The first identity is \cref{lem:ou-elementary}(i) for $g=\ind A\in\LG$; the second follows
+from $\T0\ind A=\gamma(A)$ (\cref{lem:ou-elementary}(b)).
+\end{proof}
+
+\subsection{Bilinear identities for noise stability}\label{sec:ou-bilinear}
+
+\begin{lemma}\label{lem:bilinear}
+Let $f,g\in\LG$ and $B,C\subseteq\R^n$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $\rho\in[-1,1]$,
+\begin{align*}
+\int(f-g)\,\T\rho(f-g)\,\dd\gamma&=\int f\,\T\rho f\,\dd\gamma-2\int g\,\T\rho f\,\dd\gamma+\int g\,\T\rho g\,\dd\gamma,\\
+\int(f+g)\,\T\rho(f+g)\,\dd\gamma&=\int f\,\T\rho f\,\dd\gamma+2\int g\,\T\rho f\,\dd\gamma+\int g\,\T\rho g\,\dd\gamma.
+\end{align*}
+\item For every $\rho\in[0,1]$,
+$\int(f+g)\,\T\rho(f+g)\,\dd\gamma\le2\int f\,\T\rho f\,\dd\gamma+2\int g\,\T\rho g\,\dd\gamma$.
+\item If $B$ and $C$ are measurable and $\rho\in[-1,1]$, then
+\[
+\Stab\rho C-\Stab\rho B=2\int(\ind C-\ind B)\,\T\rho\ind C\,\dd\gamma-\int(\ind C-\ind B)\,\T\rho(\ind C-\ind B)\,\dd\gamma .
+\]
+\item $\ind{B^{\mathrm c}}=1-\ind B$. If $B$ is measurable and $\rho\in[-1,1]$, then
+$\Stab\rho{B^{\mathrm c}}=1-2\gamma(B)+\Stab\rho B$.
+\item If $B$ and $C$ agree $\gamma$-almost everywhere, that is, $B\symdiff C$ is contained in a
+$\gamma$-null set, and $\rho\in(-1,1)$, then $\Stab\rho B=\Stab\rho C$.
+\item If $B$ is measurable and $\rho\in[-1,1]$, then $\Stab\rho B\le\gamma(B)$.
+\item If $B$ and $C$ are measurable and $\rho\in[0,1]$, then
+$\Stab\rho C-\Stab\rho B\le2\int(\ind C-\ind B)\,\T\rho\ind C\,\dd\gamma$.
+\item If $B$ and $C$ are measurable and $\rho\in[-1,1]$, then
+$\int(\ind C-\ind B)\,\T\rho\ind C\,\dd\gamma\le\gamma(B\symdiff C)$.
+\item If $B$ and $C$ are measurable and $\rho\in[0,1]$, then
+$\Stab\rho C-\Stab\rho B\le2\gamma(B\symdiff C)$.
+\end{enumerate}
+\end{lemma}
+% Lean: integral_sub_mul_ornsteinUhlenbeck_sub, integral_add_mul_ornsteinUhlenbeck_add, integral_add_mul_ornsteinUhlenbeck_add_le, noiseStability_sub_noiseStability, indicator_compl_eq_one_sub, noiseStability_compl, noiseStability_congr_ae, noiseStability_le_measureReal (B0070/OrnsteinUhlenbeck/Bilinear.lean), abs_indicator_sub_indicator (B0070/Robust/Deficit.lean), cor_upper, integral_indicator_sub_mul_le, cor_deficit_le_symmDiff (P0016/Corollaries.lean)
+
+These are standard facts on noise stability and the quadratic forms $\chi_h$. Item (a) is the polarisation identity,
+by the linearity, the integrability and the symmetry in \cref{lem:ou-elementary}(b),(a),(c),(g); (b)
+follows from (a) and \cref{lem:ou-elementary}(j) applied to $f-g$; (c) is the first identity of (a)
+applied to $\ind C$ and $\ind C-\ind B$; (d) is the first identity of (a) applied to the constant $1$
+and $\ind B$; (e) follows from \cref{lem:ou-elementary}(d); and (f) from $\T\rho\ind B\le1$. Item (g)
+follows from (c), since $\chi_{\ind C-\ind B}(\rho)\ge0$ by \cref{lem:ou-elementary}(j). For (h), the
+bound $0\le\T\rho\ind C\le1$ of \cref{lem:ou-elementary}(b) gives pointwise
+$(\ind C-\ind B)\,\T\rho\ind C\le\abs{\ind C-\ind B}=\ind{B\symdiff C}$, both sides being
+integrable by \cref{lem:ou-elementary}(a),(c). Item (i) combines (g) and (h).

@@ -1,0 +1,79 @@
+This section fixes the conventions of the paper and the notation of the main theorems: the normal
+distribution, the standard Gaussian measure, the Ornstein--Uhlenbeck operator, noise stability,
+half-spaces and the deficits $\Delta$ and $\eta$, together with the notation of the proof of
+\cref{thm:robust}. The remaining definitions are given where they are first used.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $n\in\N$, $\R^n$ is the space of functions
+$\{0,\dots,n-1\}\to\R$ with the inner product $\ip xy=\sum_{i<n}x_iy_i$, the norm
+$\abs x=\ip xx^{1/2}$ and the standard basis $e_0,\dots,e_{n-1}$. Logarithms are natural.
+
+The following conventions describe the corresponding Lean expressions. For real $x$ we put $x/0=0$ and $0^{-1}=0$, and $\sqrt t=0$ for $t<0$. Integrals are
+Bochner integrals: for a measure $\mu$ and a function $f$ with values in a real normed space $V$,
+$\int f\,\dd\mu$ is the integral of $f$ if $V$ is complete and $f$ is $\mu$-integrable, and $0$ otherwise, and
+$\int_Bf\,\dd\mu$ is the integral with respect to the restriction of $\mu$ to $B$. For real $a$ and
+$c$, $\int_a^cf(r)\,\dd r$ is the oriented integral, equal to $\int_{(a,c]}f$ if $a\le c$ and to
+$-\int_{(c,a]}f$ if $c<a$. For a measure $\mu$ and an arbitrary set $B$, $\mu(B)$ is the outer
+measure of $B$; for the probability measures $\Nor$ and $\gamma$ of \cref{def:gaussian} it is a real
+number in $[0,1]$. Measurability refers to the Borel $\sigma$-algebra. For a set $A$, $\ind A$ is
+its indicator function, $A^{\mathrm c}$ its complement, and $A\symdiff B=(A\setminus B)\cup(B\setminus A)$.
+
+\subsection{The Gaussian measure and noise stability}\label{sec:defs-gaussian}
+
+\begin{definition}\label{def:normal}
+For $t,z\in\R$ put $\varphi(t)=e^{-t^2/2}/\sqrt{2\pi}$, $\Phi(z)=\int_{(-\infty,z]}\varphi(t)\,\dd t$
+and $\Phibar(z)=1-\Phi(z)$. For $q\in(0,1)$, $\Phiinv(q)$ is the real number $z$ with $\Phi(z)=q$,
+which exists by \cref{lem:quantile} and is unique since $\Phi$ is strictly increasing
+(\cref{lem:phi}); for $q\notin(0,1)$, $\Phiinv(q)=0$. For $a\in(0,1)$ we write
+$\Iso(a)=\varphi\bigl(\Phiinv(a)\bigr)$.
+\end{definition}
+% Lean: phi, normalCdf, strictMono_normalCdf (B0070/Normal/Basic.lean), normalQuantile, exists_normalCdf_eq (B0070/Normal/Quantile.lean)
+
+\begin{definition}\label{def:gaussian}
+$\Nor$ is the measure on $\R$ with density $\varphi$ with respect to Lebesgue measure. For $n\in\N$,
+the standard Gaussian measure $\gamma=\gamma_n$ on $\R^n$ is the image of $\Nor^{\otimes n}$ under
+$x\mapsto\sum_{i<n}x_if_i$ for an orthonormal basis $(f_i)_{i<n}$ of $\R^n$; it does not depend on
+the basis.
+\end{definition}
+% Lean: ProbabilityTheory.gaussianReal, ProbabilityTheory.gaussianPDF, ProbabilityTheory.gaussianPDFReal (Mathlib/Probability/Distributions/Gaussian/Real.lean), ProbabilityTheory.stdGaussian, ProbabilityTheory.stdGaussian_eq_map_pi_orthonormalBasis (Mathlib/Probability/Distributions/Gaussian/Multivariate.lean), gaussianPDFReal_zero_one (B0070/Normal/Basic.lean)
+
+\begin{definition}\label{def:density}
+For $n\in\N$ and $x\in\R^n$, $\gdens n(x)=\bigl(\sqrt{2\pi}\bigr)^{-n}e^{-\abs x^2/2}$.
+\end{definition}
+% Lean: gaussianDensity (B0070/Gaussian/Density.lean)
+
+\begin{definition}\label{def:ou}
+Let $n\in\N$ and $\gamma=\gamma_n$. For $\rho\in\R$, $f\colon\R^n\to\R$, $x\in\R^n$ and
+$A\subseteq\R^n$, the Ornstein--Uhlenbeck operator and the noise stability of $A$ at correlation
+$\rho$ are
+\[
+\T\rho f(x)=\int f\bigl(\rho x+\sqrt{1-\rho^2}\,y\bigr)\,\dd\gamma(y),\qquad
+\Stab\rho A=\int\ind A\,\T\rho\ind A\,\dd\gamma .
+\]
+For $u\in\R^n$ and $b\in\R$, $\hs ub=\{x\in\R^n:\ip ux\ge b\}$.
+\end{definition}
+% Lean: ornsteinUhlenbeck, noiseStability, halfSpace (B0070/Statements/Main.lean)
+
+\begin{definition}\label{def:deficits}
+Let $n\in\N$, $A\subseteq\R^n$, $u\in\R^n$, $b\in\R$ and $H=\hs ub$. For $\sigma\in\R$, the
+deficit of $A$ at correlation $\sigma$ is $\Delta_\sigma=\Stab\sigma H-\Stab\sigma A$, and
+$\eta_\sigma=\int(\ind H-\ind A)\,\T\sigma\ind H\,\dd\gamma$. For fixed $\rho$ we write
+$\Delta=\Delta_\rho$ and $\eta=\eta_\rho$; both depend on $A$, $u$ and $b$, which are clear from the
+context.
+\end{definition}
+% Lean: Statements.BorellDeficitComparison, Statements.RobustNoiseStability (B0070/Statements/Main.lean)
+
+\subsection{Notation for the robust inequality}\label{sec:defs-robust}
+
+Let $n\in\N$, let $A\subseteq\R^n$ be measurable, $u\in\R^n$ with $\abs u=1$, $b\in\R$ and
+$H=\hs ub$. We write $\theta(x)=\ip ux$ for $x\in\R^n$, $f=\ind H-\ind A$, $p=\Phibar(b)$,
+$\eta_r$ and $\Delta_r$ as in \cref{def:deficits}, and, for $r\in\R$,
+$L_r(s)=\Phi\bigl((rs-b)/\sqrt{1-r^2}\bigr)$ for $s\in\R$. The following three quantities are used
+only for $b\ge0$, which is the case to which the proof of \cref{thm:robust} is reduced by passing
+to complements (\cref{sec:robust}). For $b\ge0$ put $B=1+b$ and
+\[
+\Dtr=\int\abs f\,\min\bigl(\abs{\theta-b},8B\bigr)\,\dd\gamma,\qquad
+\sigb=\bigl(4B^2\bigr)^{-1},\qquad
+\rb=2^{-12}B^{-2}.
+\]

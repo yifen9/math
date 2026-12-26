@@ -9,7 +9,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
   - Formalisation: [papers/P0023/lean](papers/P0023/lean), which imports batch B0074 of [clareLab/math](https://github.com/clareLab/math)
 - [P0022](papers/P0022) Primitive functions in the Selberg class with a positive proportion of multiple zeros shared with the Riemann zeta function
   - Preprint: [doi:10.5281/zenodo.25616218](https://doi.org/10.5281/zenodo.25616218)
-  - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0022/lean-simple](papers/P0022/lean-simple), which imports batch B0095
 - [P0021](papers/P0021) Chain-dependent mod p ranks in Kazhdan groups
   - Preprint: [doi:10.5281/zenodo.25616210](https://doi.org/10.5281/zenodo.25616210)
   - Formalisation: [papers/P0021/lean](papers/P0021/lean), which imports batch B0080 of [clareLab/math](https://github.com/clareLab/math)
@@ -25,6 +25,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0017](papers/P0017) Girth bounds and characteristic-dependent linear coding capacity in undirected multiple-unicast networks
   - Preprint: [doi:10.5281/zenodo.25616191](https://doi.org/10.5281/zenodo.25616191)
   - Formalisation: [papers/P0017/lean](papers/P0017/lean), which imports batch B0073 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0017/lean-primes](papers/P0017/lean-primes), which imports batch B0079
+- [P0016](papers/P0016) Comparison and stability of Gaussian noise-stability deficits
+  - Preprint: [doi:10.5281/zenodo.25656705](https://doi.org/10.5281/zenodo.25656705)
+  - Formalisation: [papers/P0016/lean](papers/P0016/lean), which imports batch B0070 of [clareLab/math](https://github.com/clareLab/math)
 - [P0015](papers/P0015) A sharp lower bound for the Gaussian first moment of a convex cone
   - Preprint: [doi:10.5281/zenodo.25561171](https://doi.org/10.5281/zenodo.25561171)
   - Formalisation: [papers/P0015/lean](papers/P0015/lean), which imports batch B0049 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0015/lean-equality](papers/P0015/lean-equality), which imports batch B0068
