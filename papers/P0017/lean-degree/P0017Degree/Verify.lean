@@ -1,0 +1,40 @@
+module
+
+public import P0017Degree.Corollaries
+public import P0017Degree.Contraction
+public import P0017Degree.Tight
+public import P0017Degree.Exact
+
+#print axioms P0017Degree.thm_degree_three_separation
+#print axioms P0017Degree.ofReal_inv_le_div
+#print axioms P0017Degree.cor_degree_three_ratio
+#print axioms P0017Degree.cor_degree_reduction
+#print axioms P0017Degree.separation_arith
+#print axioms P0017Degree.cor_degree_three_vertices
+#print axioms P0017Degree.achievesRate_of_degreeReduction_of_one_le
+#print axioms P0017Degree.linearCodingCapacity_degreeReduction_le_of_one_le
+#print axioms P0017Degree.fractionalFlowRate_degreeReduction_le_of_one_le
+#print axioms P0017Degree.tight_key
+#print axioms P0017Degree.tight_poly
+#print axioms P0017Degree.tight_count
+#print axioms P0017Degree.card_coreEdge_le_tight
+#print axioms P0017Degree.fractionalFlowRate_le_tight
+#print axioms P0017Degree.capacity_charZero_le_tight
+#print axioms P0017Degree.log_card_vertex_le_tight
+#print axioms P0017Degree.log_card_degreeReduction_le_tight
+#print axioms P0017Degree.tight_le_loglog_degreeReduction
+#print axioms P0017Degree.cor_degree_three_tight
+#print axioms P0017Degree.cor_degree_three_loglog
+#print axioms P0017Degree.card_terminal_eq
+#print axioms P0017Degree.card_terminalDart_eq
+#print axioms P0017Degree.card_degreeReduction_eq
+#print axioms P0017Degree.card_demand_le
+#print axioms P0017Degree.card_edge_network_core
+#print axioms P0017Degree.card_edge_network
+#print axioms P0017Degree.card_degreeReduction_network_eq
+#print axioms P0017Degree.log_card_degreeReduction_ge_sharp
+#print axioms P0017Degree.card_degreeReduction_network_le
+#print axioms P0017Degree.log_card_degreeReduction_le_sharp
+#print axioms P0017Degree.tendsto_log_card_degreeReduction
+#print axioms P0017Degree.sharp_le_loglog_degreeReduction
+#print axioms P0017Degree.cor_degree_three_loglog_sharp

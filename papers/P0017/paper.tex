@@ -8,6 +8,8 @@
 
 \newcommand{\rev}{e562506e510b8ce7aab603872ae92de9731323a5c122f0439b327d46c1381fc9}
 \newcommand{\revB}{25547bd750b4a9208b04820e667b51a9bbeacd1fa31cd2c23ed0c4ae0bca49fa}
+\newcommand{\revC}{528e112eedc0c1d5776a617f6b7eca005fa512c896c40999fa26242e33328b3e}
+\newcommand{\revD}{0c8c7d3679c8eff7a2ea66a7492484befe7a52cea002fda9ce96a716a80c475c}
 
 % Numbers, fields and general notation
 \newcommand{\N}{\mathbb N}
@@ -110,6 +112,15 @@
 \newcommand{\Pol}[2]{\mathcal P(#1,#2)}
 \DeclareMathOperator{\ps}{ps}
 
+% The reduction to maximum degree three
+\newcommand{\Dr}[1]{\mathrm{DR}(#1)}
+\newcommand{\Dart}{\mathrm{Dart}}
+\DeclareMathOperator{\rk}{rk}
+
+% Split networks and round codes
+\newcommand{\Sp}[3]{\mathrm{SP}_{#1,#2}(#3)}
+\newcommand{\Crd}[2]{\mathcal C^{\mathrm{rd}}_{#1}(#2)}
+
 % Non-commutative rank, flow bounds, covers and joins
 \newcommand{\Free}[1]{\mathbf F(#1)}
 \DeclareMathOperator{\Ball}{Ball}
@@ -131,7 +142,7 @@ multiple-unicast networks}
 \hypersetup{
   pdftitle={Girth bounds and characteristic-dependent linear coding capacity in undirected multiple-unicast networks},
   pdfauthor={Yifeng Li},
-  pdfsubject={We study causal linear network codes on undirected multiple-unicast networks in which the two directions of an edge share its capacity. Each transmission carries one field symbol, a fixed linear combination of the message symbols, and the load of an edge counts all its uses in both directions. If adding one edge between the two terminals of every session gives a multigraph in which every cycle has at least g edges, then every linear code over a field of characteristic zero that delivers m message symbols has total load at least (g-1)m. We prove a weighted version by matrix-valued circulations and positive semidefinite matrices. It bounds by 147/157 the linear coding capacity over every field of characteristic zero of the network of Braverman and He, which has a causal linear code over F\_9 of rate 1. For every prime p we construct connected simple unit-capacity networks N\_k with distinct leaf terminals and log|V(N\_k)| = Theta(k log k) whose linear coding capacity over every field of characteristic p is 1, while their linear coding capacity over every field of characteristic zero and their fractional multicommodity flow rate are at most (3+eps\_k)/(k+3) with eps\_k tending to 0. The value 1 is attained by a finite code, the load of an edge counting all its uses over the whole code. A second construction separates any prescribed nonempty finite set of prime characteristics from characteristic zero by an arbitrarily large factor. All statements are verified in Lean 4},
+  pdfsubject={We study causal linear network codes on undirected multiple-unicast networks in which the two directions of an edge share its capacity. Each transmission carries one field symbol, a fixed linear combination of the message symbols, and the load of an edge counts its uses in both directions. If adding one edge between the two terminals of every session gives a multigraph in which every cycle has at least g edges, then every linear code over a field of characteristic zero that delivers m message symbols has total load at least (g-1)m. We prove a weighted version, equivalent to a bound by fractional covers of the cycles, by matrix-valued circulations and determinant inequalities. For the network of Braverman and He the linear coding capacity is at most 147/157 over every field of characteristic zero and equal to 1 over every field of characteristic three. For every prime p we construct connected simple unit-capacity networks N\_k with distinct leaf terminals and log|V(N\_k)| = Theta(k log k) whose linear coding capacity over every field of characteristic p is 1, while their linear coding capacity over every field of characteristic zero and their fractional multicommodity flow rate are at most (3+21/k)/(k+3); the same holds for the networks of maximum degree at most three obtained from N\_k by a reduction of the degree. Rate 1 is attained by one finite code in the model of total load, and the linear coding capacity equals the supremum of the rates of linear codes in rounds. For every prime p there are also connected simple unit-capacity networks X\_k of maximum degree at most three with distinct leaf terminals and 6k log k <= log|V(X\_k)| = O(k log k) that have a scalar linear solution over F\_p and over every field of characteristic p, while their linear coding capacity over every field of characteristic zero and their fractional multicommodity flow rate are at most (3+21/k)/(k+3). With a smaller field the first construction gives networks with linear coding capacity 1 in characteristic p and log|V|/(k log k) tending to 4 whose linear coding capacity in characteristic zero and fractional flow rate are at most B\_k = (3+88/log k)/(k+3), where B\_k log|V|/log log|V| tends to 12. For every nonempty finite set of primes and every delta > 0 there is one network of maximum degree at most three with a scalar linear solution over every field whose characteristic lies in the set, and with linear coding capacity over every field of characteristic zero and fractional flow rate at most delta. The results are formalised in Lean 4.},
   pdfkeywords={network coding, linear network coding, multiple unicast, undirected networks, characteristic of a field, girth, multicommodity flow, non-commutative rank, formal verification}
 }
 
@@ -144,20 +155,32 @@ multiple-unicast networks}
 \begin{abstract}
 We study causal linear network codes on undirected multiple-unicast networks in which the two
 directions of an edge share its capacity. Each transmission carries one field symbol, a fixed linear
-combination of the message symbols, and the load of an edge counts all its uses in both directions.
-If adding one edge between the two terminals of every session gives a multigraph in which every
-cycle has at least $g$ edges, then every linear code over a field of characteristic zero that
-delivers $m$ message symbols has total load at least $(g-1)m$. We prove a weighted version by
-matrix-valued circulations and positive semidefinite matrices. It bounds by $147/157$ the linear
-coding capacity over every field of characteristic zero of the network of Braverman and He, which
-has a causal linear code over $\Fp9$ of rate $1$. For every prime $p$ we construct connected simple
-unit-capacity networks $\Nk k$ with distinct leaf terminals and $\log\card{V(\Nk k)}=\Theta(k\log k)$
-whose linear coding capacity over every field of characteristic $p$ is $1$, while their linear
-coding capacity over every field of characteristic zero and their fractional multicommodity flow
-rate are at most $(3+\varepsilon_k)/(k+3)$ with $\varepsilon_k\to0$. The value $1$ is attained by
-a finite code, the load of an edge counting all its uses over the whole code. A second construction
-separates any prescribed nonempty finite set of prime characteristics from characteristic zero by an
-arbitrarily large factor. All statements are verified in Lean~4.
+combination of the message symbols, and the load of an edge counts its uses in both directions. If
+adding one edge between the two terminals of every session gives a multigraph in which every cycle
+has at least $g$ edges, then every linear code over a field of characteristic zero that delivers $m$
+message symbols has total load at least $(g-1)m$. We prove a weighted version, equivalent to a bound
+by fractional covers of the cycles, by matrix-valued circulations and determinant inequalities. For
+the network of Braverman and He the linear coding capacity is at most $147/157$ over every field of
+characteristic zero and equal to $1$ over every field of characteristic three. For every prime $p$
+we construct connected simple unit-capacity networks $\Nk k$ with distinct leaf terminals and
+$\log\card{V(\Nk k)}=\Theta(k\log k)$ whose linear coding capacity over every field of
+characteristic $p$ is $1$, while their linear coding capacity over every field of characteristic
+zero and their fractional multicommodity flow rate are at most $(3+21/k)/(k+3)$; the same holds for
+the networks of maximum degree at most three obtained from $\Nk k$ by a reduction of the degree.
+Rate $1$ is attained by one finite code in the model of total load, and the linear coding capacity
+equals the supremum of the rates of linear codes in rounds. For every prime $p$ there are also
+connected simple unit-capacity networks $X_k$ of maximum degree at most three with distinct leaf
+terminals and $6k\log k\le\log\card{V(X_k)}=O(k\log k)$ that have a scalar linear solution over
+$\Fp p$ and over every field of characteristic $p$, while their linear coding capacity over every
+field of characteristic zero and their fractional multicommodity flow rate are at most
+$(3+21/k)/(k+3)$. With a smaller field the first construction gives networks with linear coding
+capacity $1$ in characteristic $p$ and $\log\card V/(k\log k)\to4$ whose linear coding capacity in
+characteristic zero and fractional flow rate are at most $B_k=(3+88/\log k)/(k+3)$, where
+$B_k\log\card V/\log\log\card V\to12$. For every nonempty finite set of primes and every
+$\delta>0$ there is one network of maximum degree at most three with a scalar linear solution over
+every field whose characteristic lies in the set, and with linear coding capacity over every field
+of characteristic zero and fractional flow rate at most $\delta$. The results are formalised in
+Lean~4.
 \end{abstract}
 
 \keywords{network coding, linear network coding, multiple unicast, undirected networks,
@@ -167,13 +190,17 @@ characteristic of a field, girth, multicommodity flow, non-commutative rank, for
 
 \input{sections/intro}
 
-\section{Networks, linear codes and the network of Braverman and He}\label{sec:defs}
+\section{Networks and linear codes}\label{sec:defs}
 
 \input{sections/defs}
 
 \section{Leaf cuts, changes of field and contraction}\label{sec:codetools}
 
 \input{sections/codetools}
+
+\section{Flows below linear codes and round codes}\label{sec:models}
+
+\input{sections/models}
 
 \section{The circulation of a linear code}\label{sec:circulation}
 
@@ -199,29 +226,29 @@ characteristic of a field, girth, multicommodity flow, non-commutative rank, for
 
 \input{sections/achievability}
 
-\section{Fractional flow and the proof of the separation for one prime}\label{sec:separation}
+\section{The proof of the separation for one prime}\label{sec:separation}
 
 \input{sections/separation}
+
+\section{A smaller field and the limit 12}\label{sec:smallfield}
+
+\input{sections/smallfield}
+
+\section{Reduction to maximum degree three}\label{sec:degree}
+
+\input{sections/degree}
+
+\section{Scalar solutions in maximum degree three}\label{sec:scalar}
+
+\input{sections/scalar}
 
 \section{The grouped rank inequality and the flow bound}\label{sec:grouped}
 
 \input{sections/grouped}
 
-\section{Voltage covers and the amplification step}\label{sec:amplification}
+\section{The separation for finite sets of primes}\label{sec:amplification}
 
 \input{sections/amplification}
-
-\section{Codes on subdivisions, amplified networks and orientations}\label{sec:codes}
-
-\input{sections/codes}
-
-\section{The biaffine base network}\label{sec:biaffine}
-
-\input{sections/biaffine}
-
-\section{Amplification chains, the join and the separation for finite sets of primes}\label{sec:join}
-
-\input{sections/join}
 
 \section{Open questions}\label{sec:open}
 
@@ -229,9 +256,16 @@ characteristic of a field, girth, multicommodity flow, non-commutative rank, for
 \item Let $p$ be a prime and $k\ge2$. Does the network $\Nk k$ of the construction for $p$, built
 with the bijection $\lambda$ that \cref{def:network-k} fixes, achieve the rate $(1,1)$ over the prime
 field $\Fp p$? Does the network built in the same way with some other bijection $\lambda$ achieve it?
-\item Is there, for every prime $p$, a constant $C_p$ and an infinite family of networks $N$ with
-unit capacities and leaf terminals such that $\lcc KN=1$ for every field $K$ of characteristic $p$
-and $\lcc KN\le C_p/\log\card{V(N)}$ for every field $K$ of characteristic zero?
+\item Is there, for every prime $p$, a constant $C_p$ and a sequence of connected simple networks
+$N_j$ with unit capacities and leaf terminals and with $\card{V(N_j)}\to\infty$ such that
+$\lcc K{N_j}=1$ for every field $K$ of characteristic $p$ and $\lcc K{N_j}\le C_p/\log\card{V(N_j)}$
+for every field $K$ of characteristic zero? Can the networks $N_j$ be chosen with maximum degree at
+most three? Cao states that his networks have linear coding capacity $1$ over $\Fp{4096}$
+\cite[Theorem~2.1]{Cao2026}; their linear coding capacity in characteristic zero is not stated
+there. For the linear locally verifiable certificates of batch \texttt{B0082} of
+\cite{clarelab2026math}, the result \texttt{R0185} states, for every prime $p$, connected simple networks with unit capacities and
+leaf terminals on which a field of characteristic $p$ certifies one symbol per session and per edge,
+while in characteristic zero their certificate rate is at most $C_p/\log\card V$.
 \item Let $n\ge1$. Is there a network $N$ with unit capacities and leaf terminals such that
 $\lcc KN=1$ for every field $K$ whose characteristic is one of $\pr0,\dots,\pr{n-1}$, and
 $\lcc KN<1$ for every field $K$ whose characteristic is zero or a prime other than
@@ -251,6 +285,10 @@ for all content.
 \appendix
 \crefalias{section}{appendix}
 
+\section{The lists of the network of Braverman and He}\label{app:bh}
+
+\input{sections/bhdata}
+
 \section{Elementary properties of non-commutative rank}\label{sec:ncrank}
 
 \input{sections/ncrank}
@@ -260,7 +298,7 @@ for all content.
 Each row lists, for one numbered statement, the declarations that state it, including definitions
 and auxiliary declarations where the printed statement combines several facts or a definition is
 encoded in the hypotheses of the declarations, and the files that contain them. A path begins with
-one of four roots:
+one of eight roots:
 
 \medskip
 \begin{tabular}{@{}lp{0.6\textwidth}l@{}}
@@ -269,8 +307,14 @@ Root & Directory & Namespace\\
 \href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}} (tag \texttt{B0073}) & \texttt{B0073}\\
 \texttt{B0079/} & \path{batches/B0079/B0079/} of \cite{clarelab2026math} at commit
 \href{https://github.com/clareLab/math/tree/\revB}{\texttt{\StrLeft{\revB}{8}}} (tag \texttt{B0079}) & \texttt{B0079}\\
+\texttt{B0083/} & \path{batches/B0083/B0083/} of \cite{clarelab2026math} at commit
+\href{https://github.com/clareLab/math/tree/\revC}{\texttt{\StrLeft{\revC}{8}}} (tag \texttt{B0083}) & \texttt{B0083}\\
+\texttt{B0126/} & \path{batches/B0126/B0126/} of \cite{clarelab2026math} at commit
+\href{https://github.com/clareLab/math/tree/\revD}{\texttt{\StrLeft{\revD}{8}}} (tag \texttt{B0126}) & \texttt{B0126}\\
 \texttt{P0017/} & \path{papers/P0017/lean/P0017/} of \cite{li2026math} & \texttt{P0017}\\
-\texttt{P0017Primes/} & \path{papers/P0017/lean-primes/P0017Primes/} of \cite{li2026math} & \texttt{P0017Primes}
+\texttt{P0017Primes/} & \path{papers/P0017/lean-primes/P0017Primes/} of \cite{li2026math} & \texttt{P0017Primes}\\
+\texttt{P0017Degree/} & \path{papers/P0017/lean-degree/P0017Degree/} of \cite{li2026math} & \texttt{P0017Degree}\\
+\texttt{P0017Scalar/} & \path{papers/P0017/lean-scalar/P0017Scalar/} of \cite{li2026math} & \texttt{P0017Scalar}
 \end{tabular}
 \medskip
 
@@ -282,7 +326,24 @@ contains, in its directory \path{batches/B0079/B0073}, unchanged copies of those
 \path{Code/Duality.lean}, \path{Code/LeafCut.lean} and \path{GirthBound.lean}; declarations of these
 files are cited with the root \texttt{B0073/}, also where a statement of batch \texttt{B0079} uses
 them, and in particular the networks, linear codes and linear coding capacities in
-\cref{thm:finite-primes} are those of \texttt{B0073/Statements/Main.lean}.
+\cref{thm:finite-primes} are those of \texttt{B0073/Statements/Main.lean}. Batch \texttt{B0083}
+contains, in its directory \path{batches/B0083/B0073}, unchanged copies of those files of batch
+\texttt{B0073} that its own files import directly or indirectly; declarations of these files are
+cited with the root \texttt{B0073/}, also where a statement of batch \texttt{B0083} uses them, and
+the networks, linear codes, linear coding capacities and flow rates in \cref{sec:degree} are those of \texttt{B0073/Statements/Main.lean}. The project
+\path{papers/P0017/lean-degree} requires batch \texttt{B0083} and no other batch, so its declarations refer to
+these copies. Batch \texttt{B0126} contains, in its directories \path{batches/B0126/B0073},
+\path{batches/B0126/B0079} and \path{batches/B0126/B0083}, unchanged copies of those files of batches
+\texttt{B0073}, \texttt{B0079} and \texttt{B0083} that its own files import directly or indirectly;
+declarations of these files are cited with the roots \texttt{B0073/}, \texttt{B0079/} and
+\texttt{B0083/}, also where a statement of batch \texttt{B0126} uses them, and the networks, linear
+codes, linear coding capacities and flow rates in
+\cref{thm:scalar,thm:sep-scalar,thm:first-primes-scalar,thm:log-ratio} and in
+\cref{sec:models,sec:smallfield,sec:scalar} are those of \texttt{B0073/Statements/Main.lean}. Its
+directory \path{batches/B0126/B0126/LogRatio} contains files adapted from batch \texttt{B0073} to the
+parameters of \cref{def:small-parameters}, in the namespace \texttt{B0126.LogRatio}; their
+declarations are cited with the root \texttt{B0126/}. The project \path{papers/P0017/lean-scalar}
+requires batch \texttt{B0126} and no other batch, so its declarations refer to these copies.
 
 \input{leanmap}
 

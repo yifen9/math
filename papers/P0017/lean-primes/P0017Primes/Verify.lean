@@ -2,6 +2,7 @@ module
 
 public import P0017Primes.Corollaries
 public import P0017Primes.Recursion
+public import P0017Primes.Path
 
 #print axioms P0017Primes.thm_first_primes_separation
 #print axioms P0017Primes.separation_of_primes
@@ -33,3 +34,25 @@ public import P0017Primes.Recursion
 #print axioms P0017Primes.cor_scheduledCode_of_isEmpty
 #print axioms P0017Primes.cor_session_isEmpty_two
 #print axioms P0017Primes.cor_chain_hypothesis_of_eq
+#print axioms P0017Primes.cor_capacity_le_of_one_le
+#print axioms P0017Primes.cor_nonempty_sessions_of_capacity_eq_one
+#print axioms P0017Primes.path_card_V
+#print axioms P0017Primes.path_card_E
+#print axioms P0017Primes.path_card_S
+#print axioms P0017Primes.path_isSimple
+#print axioms P0017Primes.path_leaf_src
+#print axioms P0017Primes.path_leaf_snk
+#print axioms P0017Primes.path_hasLeafTerminals
+#print axioms P0017Primes.path_ends_ne
+#print axioms P0017Primes.mem_range_of_incident
+#print axioms P0017Primes.path_incident_mid
+#print axioms P0017Primes.path_incident_last
+#print axioms P0017Primes.path_incident_zero
+#print axioms P0017Primes.path_le_of_isCycle
+#print axioms P0017Primes.path_isCycle
+#print axioms P0017Primes.pathCode_isLinearCode
+#print axioms P0017Primes.pathCode_load
+#print axioms P0017Primes.path_filter_card
+#print axioms P0017Primes.path_girth_eq
+#print axioms P0017Primes.path_cover
+#print axioms P0017Primes.cor_path_network

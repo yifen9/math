@@ -1,0 +1,394 @@
+This section relates the linear coding capacity to two other models. In every network the fractional
+multicommodity flow rate is at most the linear coding capacity over every field
+(\cref{prop:flow-capacity}). If the transmissions are grouped into rounds, so that every edge carries
+at most its capacity in every round and a transmission uses only what arrived in earlier rounds, then
+the supremum of the rates is again the linear coding capacity, and on a path with one session it is
+not attained (\cref{prop:round}). Codes are assembled from lists that are valid after what precedes
+them (\cref{def:valid-after,lem:validity}), and a code with one transmission per edge at prescribed
+stages is a linear code when it is causal and decoding (\cref{lem:edge-schedule}).
+
+\subsection{Lists of transmissions}\label{sec:models-lists}
+
+For a list $l$ and $m\in\N$, $\take_ml$ is the list of the first $\min(m,\card l)$ entries of $l$,
+where $\card l$ is the length of $l$. For $k\in\N$, knowledge $\Kn{}lv$ in $F^{S\times\nset k}$,
+written without an index, is taken for the owner map $S\times\nset k\to S$, $(i,a)\mapsto i$.
+
+\begin{definition}[Occurrence numbers, block embeddings and relabelling]\label{def:occurrence}
+\begin{enumerate}[label=(\alph*)]
+\item Let $C=\langle t_0,\dots,t_{L-1}\rangle$ be a list of transmissions of a network. The
+\emph{occurrence number} of $\ell\in\nset L$ is
+$\cn{occ}_C(\ell)=\load_{\take_\ell C}(\edge t_\ell)$, the number of entries before $t_\ell$ on the edge
+of $t_\ell$.
+\item For $m,n\in\N$ let $\beta_{m,n}\colon\nset m\times\nset n\to\nset{mn}$ be the bijection
+$(x,y)\mapsto y+nx$. For a field $F$, a set $S$, $B,k\in\N$ and $b\in\nset B$, the \emph{block
+embedding} $\iota_b\colon F^{S\times\nset k}\to F^{S\times\nset{Bk}}$ is the $F$-linear map with
+$\iota_b(x)\bigl(i,\beta_{B,k}(b',a)\bigr)=x(i,a)$ if $b'=b$ and $0$ if $b'\ne b$.
+\item For a bijection $\sigma\colon J\to J'$ and a transmission $t$ with $\vect t\in F^J$ let
+$t^\sigma=(\edge t,\fwd t,\vect t\circ\sigma^{-1})$, and for a list $C$ of such transmissions let
+$C^\sigma=(t^\sigma)_{t\in C}$.
+\end{enumerate}
+\end{definition}
+% Lean: Network.occurrence (B0126/Code/Occurrence.lean), Network.blockEmbedding (B0126/Code/Block.lean), Network.relabelTransmission (B0126/Code/Relabel.lean)
+
+\begin{lemma}[Loads, occurrence numbers, relabelling and block repetition]\label{lem:lists}
+Let $N$ be a network, $F$ a field, $e\in E$, and let $C=\langle t_0,\dots,t_{L-1}\rangle$ be a list of
+transmissions of $N$ over $F$.
+\begin{enumerate}[label=(\alph*)]
+\item For a map $g$ from a set $X$ to lists of transmissions and a list
+$\langle a_1,\dots,a_r\rangle$ of elements of $X$,
+$\load_{g(a_1)\cdots g(a_r)}(e)=\sum_{s=1}^r\load_{g(a_s)}(e)$.
+\item $\load_C(e)=\sum_{\ell\in\nset L}\ind{\edge t_\ell=e}$.
+\item For a map $g$ from a set $X$ to transmissions, a finite set $Y\subseteq X$ and the list $l$ of
+the $g(a)$, $a\in Y$, each once, $\load_l(e)=\card{\{a\in Y:\edge g(a)=e\}}$.
+\item For $\ell\in\nset L$, $\cn{occ}_C(\ell)<\load_C(\edge t_\ell)$ and
+$\load_{\take_{\ell+1}C}(e)=\load_{\take_\ell C}(e)+\ind{\edge t_\ell=e}$; and
+$\load_{\take_mC}(e)\le\load_{\take_{m'}C}(e)$ for $m\le m'$.
+\item If $\ell<\ell'$ in $\nset L$ and $\edge t_\ell=\edge t_{\ell'}$, then
+$\cn{occ}_C(\ell)<\cn{occ}_C(\ell')$. Hence, if $\edge t_\ell=\edge t_{\ell'}$ and
+$\cn{occ}_C(\ell)=\cn{occ}_C(\ell')$, then $\ell=\ell'$.
+\item For a list $l=\langle x_0,x_1,\dots\rangle$ over any set, $m\in\N$ and an entry $x$ of
+$\take_ml$, there is $i<\card l$ with $i<m$ and $x_i=x$.
+\item Let $\sigma\colon J\to J'$ be a bijection, and let $o\colon J\to S$ and $o'\colon J'\to S$ satisfy
+$o'(\sigma(j))=o(j)$ for every $j\in J$. Then $\unit j\circ\sigma^{-1}=\unit{\sigma(j)}$ for $j\in J$; if
+$x\in\Kn olv$ for a list $l$ and a vertex $v$, then $x\circ\sigma^{-1}\in\Kn{o'}{l^\sigma}v$; if a list
+$C'$ is a linear code for $o$, then $C'^\sigma$ is a linear code for $o'$; and
+$\load_{l^\sigma}(e)=\load_l(e)$ for every list $l$.
+\item Let $B,k,n\in\N$. Then $\iota_b(\unit{(i,a)})=\unit{(i,\beta_{B,k}(b,a))}$ for $b\in\nset B$,
+$i\in S$ and $a\in\nset k$; and if $N$ achieves the rate $(k,n)$ over $F$, then $N$ achieves the rate
+$(Bk,nB)$ over $F$.
+\end{enumerate}
+\end{lemma}
+% Lean: Network.load_flatMap, Network.load_eq_sum, Network.load_map_toList (B0126/Code/Load.lean), Network.occurrence_lt_load, Network.load_take_mono, Network.load_take_succ, Network.occurrence_lt_of_lt, Network.eq_of_occurrence_eq, Network.exists_get_of_mem_take (B0126/Code/Occurrence.lean), Network.funLeft_symm_single, Network.relabel_mem_knowledge, Network.isLinearCode_relabel, Network.load_relabel (B0126/Code/Relabel.lean), Network.blockEmbedding_single, Network.achievesRate_mul_left (B0126/Code/Block.lean), Network.achievesRate_of_expand (B0073/Code/Scalars.lean)
+
+\begin{proof}
+Parts (a), (b) and (d) follow from the additivity of the load under concatenation, by induction on
+the list for (a) and (b) and by splitting $C$ at the entry $t_\ell$ for (d); (c) is (b) for the list
+$l$, and (f) is the definition of $\take_ml$. In (e),
+$\cn{occ}_C(\ell)+1=\load_{\take_{\ell+1}C}(\edge t_\ell)\le\load_{\take_{\ell'}C}(\edge t_\ell)
+=\cn{occ}_C(\ell')$ by (d). In (g), the linear map $x\mapsto x\circ\sigma^{-1}$ sends $\unit j$ to
+$\unit{\sigma(j)}$ and the vector of $t$ to that of $t^\sigma$, so it maps the generators of
+$\Kn olv$ to generators of $\Kn{o'}{l^\sigma}v$; causality and decoding follow, and edges are kept. In
+(h), the first claim is the definition of $\iota_b$, and the second is the construction of the proof
+of \cref{prop:change-field} with $m=B$, $F'=F$, $k'=Bk$ and $\Phi_b=\iota_b$: conditions (i) and (ii)
+there hold by linearity, and (iii) and (iv) by the first claim, since $\beta_{B,k}$ is a bijection.
+\end{proof}
+
+By (d) and (e), the entries of $C$ on one edge $e$ have distinct occurrence numbers smaller than
+$\load_C(e)$, which increase in the order of $C$.
+
+For lists $l$, $l'$ we write $l\subseteq l'$ if every entry of $l$ is an entry of $l'$, and for a map
+$\Psi$ and a list $C=\langle t_0,\dots,t_{T-1}\rangle$ we write
+$\Psi(C)=\langle\Psi(t_0),\dots,\Psi(t_{T-1})\rangle$; for a map $f$ from a set to lists,
+$f(x_0)\cdots f(x_{m-1})$ is the concatenation of the lists $f(x_\alpha)$.
+
+\begin{definition}[Validity after a list]\label{def:valid-after}
+Let $N$ be a network, $F$ a field, $J$ a set with decidable equality, $o\colon J\to S$ and $l$, $l'$
+lists of transmissions of $N$ over $F$ with coding vectors in $F^J$. The list $l'$ is \emph{valid
+after} $l$ if $\vect t\in\Kn o{l\,l_1}{\snd t}$ for all lists $l_1,l_2$ and every transmission $t$
+with $l'=l_1\,\langle t\rangle\,l_2$.
+\end{definition}
+% Lean: Network.ValidAfter (B0079/Code/Valid.lean)
+
+\begin{lemma}[Validity calculus]\label{lem:validity}
+Let $N$, $F$, $J$ and $o$ be as in \cref{def:valid-after}, and let $l,l',l''$ be lists of
+transmissions.
+\begin{enumerate}[label=(\alph*)]
+\item If $l\subseteq l'$, then $\Kn olv\subseteq\Kn o{l'}v$ for every vertex $v$.
+\item $\unit j\in\Kn ol{\src(o(j))}$ for every $j\in J$.
+\item If $t\in l$, then $\vect t\in\Kn ol{\rcv t}$.
+\item Let $J'$ be a set, $\Phi\colon F^J\to F^{J'}$ linear, $v$ a vertex and $K\subseteq F^{J'}$ a
+subspace such that $\Phi(\unit j)\in K$ for every $j$ with $\src(o(j))=v$ and $\Phi(\vect t)\in K$ for
+every $t\in l$ with $\rcv t=v$. Then $\Phi(x)\in K$ for every $x\in\Kn olv$.
+\item The empty list is valid after $l$.
+\item If $l'$ is valid after $l$ and $l''$ is valid after $l\,l'$, then $l'\,l''$ is valid after $l$.
+\item If $\vect t\in\Kn ol{\snd t}$ for every $t\in l'$, then $l'$ is valid after $l$.
+\item If $l\subseteq l_0$ and $l'$ is valid after $l$, then $l'$ is valid after $l_0$.
+\item Let $f$ map a set $\alpha$ to lists of transmissions and let $\langle x_0,\dots,x_{m-1}\rangle$ be
+a list of elements of $\alpha$. If for all lists $A$, $B$ and every $x$ with
+$\langle x_0,\dots,x_{m-1}\rangle=A\,\langle x\rangle\,B$ the list $f(x)$ is valid after $l$ followed by
+the concatenation of the $f(y)$, $y$ in $A$, then $f(x_0)\cdots f(x_{m-1})$ is valid after $l$.
+\item Let $N'$ be a network, $J'$ a set, $o'\colon J'\to S(N')$, $l$ a list of transmissions of $N'$
+with coding vectors in $F^{J'}$, $C$ a list of elements of a set $\alpha$ and $\Psi$ a map from $\alpha$
+to transmissions of $N'$. If $\vect\Psi(t)\in\Kn{o'}{l\,\Psi(l_1)}{\snd\Psi(t)}$ for all
+$l_1,l_2,t$ with $C=l_1\,\langle t\rangle\,l_2$, then $\Psi(C)$ is valid after $l$.
+\item If $C$ is valid after the empty list and $\unit j\in\Kn oC{\snk(o(j))}$ for every $j\in J$, then
+$C$ is a linear code for $o$.
+\item If the edges $\edge t$ of the entries $t$ of a list $C$ are pairwise distinct, that is, the list
+of these edges has no repeated entry, then $\load_C(e)\le1$ for every edge $e$.
+\end{enumerate}
+\end{lemma}
+% Lean: Network.knowledge_mono, Network.single_mem_knowledge, Network.codingVector_mem_knowledge, Network.map_mem_knowledge, Network.ValidAfter.nil, Network.ValidAfter.append, Network.ValidAfter.of_forall, Network.ValidAfter.mono_left, Network.ValidAfter.flatMap, Network.ValidAfter.map, Network.isLinearCode_of_validAfter, Network.load_le_one_of_nodup (B0079/Code/Valid.lean)
+
+\begin{proof}
+Parts (a) to (d) hold because $\Kn olv$ is the span of the generators of \cref{def:code}, and
+$\Phi^{-1}(K)$ is a subspace containing them; (e), (g) and (h) follow from \cref{def:valid-after} and
+(a). In (f), a decomposition of $l'\,l''$ at an entry of $l''$ has $l_1=l'\,a$ with
+$l''=a\,\langle t\rangle\,l_2$, and one at an entry of $l'$ is a decomposition of $l'$. Part (i) is an
+induction on $m$ with (e) and (f), (j) holds because every decomposition of $\Psi(C)$ is the image of a
+decomposition of $C$, (k) restates conditions (a) and (b) of a linear code, and in (l) the load is the
+number of occurrences of $e$ in the list of edges.
+\end{proof}
+
+\subsection{Fractional flows below linear codes}\label{sec:models-flow}
+
+A flow of one commodity is a sum of weighted walks and a remainder. Rounding the weights down to
+multiples of $1/D$ gives a code that forwards every message along one walk.
+
+\begin{definition}[Heads of darts, walks and forwarding blocks]\label{def:walk}
+Let $N$ be a network and $\Dart(N)=E\times\{\tru,\fls\}$ the set of its darts, with
+$\tail(e,\tru)=\tail e$ and $\tail(e,\fls)=\head e$. The
+\emph{head} of a dart is $\head(e,\tru)=\head e$ and $\head(e,\fls)=\tail e$. A \emph{walk} from $u$
+to $w$, for $u,w\in V$, is a list $W=\langle d_0,\dots,d_{m-1}\rangle$ of darts with $\tail d_0=u$,
+$\tail d_{\alpha+1}=\head d_\alpha$ for $\alpha+1<m$, and $\head d_{m-1}=w$; the empty list is a walk
+from $u$ to $w$ if and only if $u=w$. For a list $W$ of darts and a dart $d$, $c_W(d)\in\N$ is the
+number of entries of $W$ equal to $d$. For a field $F$, a set $J$ and $j\in J$, the
+\emph{forwarding block} $\cn{fw}_F(W,j)$ of $W=\langle(e_0,b_0),\dots,(e_{m-1},b_{m-1})\rangle$ is the
+list of transmissions $\langle(e_0,b_0,\unit j),\dots,(e_{m-1},b_{m-1},\unit j)\rangle$.
+\end{definition}
+% Lean: Network.tail, Network.head, Network.IsWalk (B0126/Flow/Walk.lean), Network.forwardingBlock (B0126/Flow/Forwarding.lean)
+
+A walk may repeat darts and vertices. The sender of a transmission $t$ is $\tail(\edge t,\fwd t)$
+and its receiver is $\head(\edge t,\fwd t)$.
+
+\begin{lemma}[Walks and the decomposition of a commodity]\label{lem:walk-decomposition}
+Let $N$ be a network, $f,g\colon\Dart(N)\to\R$ and $s,t\in V$. For a dart $d$ let
+$\mathbf 1_d\colon\Dart(N)\to\R$ be $1$ at $d$ and $0$ elsewhere.
+\begin{enumerate}[label=(\alph*)]
+\item For a dart $d$ and a list $W$ of darts, $\langle d\rangle\,W$ is a walk from $s$ to $t$ if and
+only if $\tail d=s$ and $W$ is a walk from $\head d$ to $t$; $\langle d\rangle$ is a walk from
+$\tail d$ to $\head d$; and if $W$ is a walk from $s$ to $u$ and $W'$ a walk from $u$ to $t$, then
+$W\,W'$ is a walk from $s$ to $t$.
+\item $\netout(f+g,v)=\netout(f,v)+\netout(g,v)$ and $\netout(f-cg,v)=\netout(f,v)-c\,\netout(g,v)$
+for $c\in\R$ and $v\in V$.
+\item $\netout(\mathbf 1_d,v)=\ind{\tail d=v}-\ind{\head d=v}$ for every dart $d$ and $v\in V$.
+\item If $W$ is a walk from $s$ to $t$, then $\netout(c_W,v)=\ind{s=v}-\ind{t=v}$ for every $v\in V$.
+\item Let $g\ge0$ and $r>0$ with $\netout(g,v)=r\,\ind{s=v}-r\,\ind{t=v}$ for every $v\in V$. Then
+there is a walk $W$ from $s$ to $t$ with $g(d)>0$ for every entry $d$ of $W$.
+\item Let $g\ge0$ and $r\ge0$ with $\netout(g,v)=r\,\ind{s=v}-r\,\ind{t=v}$ for every $v\in V$. Then
+there is a finite list $\langle(W_1,w_1),\dots,(W_m,w_m)\rangle$ of walks $W_\alpha$ from $s$ to $t$
+with real weights $w_\alpha\ge0$ such that $\sum_\alpha w_\alpha=r$ and
+$\sum_\alpha w_\alpha\,c_{W_\alpha}(d)\le g(d)$ for every dart $d$.
+\end{enumerate}
+\end{lemma}
+% Lean: Network.isWalk_nil, Network.isWalk_cons, Network.IsWalk.append, Network.isWalk_singleton, Network.netOutflow_add, Network.netOutflow_sub_mul, Network.netOutflow_dart, Network.netOutflow_count (B0126/Flow/Walk.lean), Network.exists_walk_of_netOutflow, Network.exists_walk_decomposition (B0126/Flow/Decomposition.lean)
+
+\begin{proof}
+Parts (a) to (c) are immediate from the definitions, and (d) is an induction on $W$ with
+$c_{\langle d\rangle W}=c_W+\mathbf 1_d$, (b) and (c), in which the sum telescopes.
+
+(e) Suppose there is no such walk, and let $R$ be the set of the vertices that are reached from $s$ by
+a walk all of whose darts $d$ have $g(d)>0$. Then $s\in R$ and $t\notin R$, and by (a) $g(d)=0$ for
+every dart $d$ with $\tail d\in R$ and $\head d\notin R$. Summing the equations over $R$ gives
+$\sum_{v\in R}\netout(g,v)=r$. In this sum the edge $e$ contributes
+$\bigl(g(e,\tru)-g(e,\fls)\bigr)\bigl(\ind{\tail e\in R}-\ind{\head e\in R}\bigr)$, which is $0$ if
+both ends or neither end lie in $R$, $-g(e,\fls)$ if only $\tail e$ does, and $-g(e,\tru)$ if only
+$\head e$ does. So $r\le0$, a contradiction.
+
+(f) Strong induction on the number of darts $d$ with $g(d)>0$. If $s=t$, the empty walk with weight
+$r$ suffices, and if $r=0$ the empty list. Otherwise let $W$ be the walk of (e), which is not empty,
+let $d_0$ be an entry of $W$ at which $g(d)/c_W(d)$ is least, and put $w_0=g(d_0)/c_W(d_0)>0$ and
+$w=\min(r,w_0)$. Then $g'=g-w\,c_W\ge0$, and by (b) and (d) $g'$ satisfies the equations with $r-w$ in
+place of $r$. If $r\le w_0$, the list $\langle(W,r)\rangle$ suffices. Otherwise $g'(d_0)=0$ and
+$g'\le g$, so $g'$ is positive on fewer darts, and $(W,w)$ followed by a list for $g'$ and $r-w$
+suffices.
+\end{proof}
+
+\begin{lemma}[Forwarding along walks]\label{lem:forwarding}
+Let $N$ be a network and $F$ a field.
+\begin{enumerate}[label=(\alph*)]
+\item Let $J$ be a set, $o\colon J\to S$, $j\in J$, $W$ a walk from $s$ to $t$ and $l$ a list of
+transmissions with coding vectors in $F^J$ such that $\unit j\in\Kn ols$. Then $\cn{fw}_F(W,j)$ is
+valid after $l$ in the sense of \cref{def:valid-after}, and $\unit j\in\Kn o{l\,\cn{fw}_F(W,j)}t$.
+\item $\load_{\cn{fw}_F(W,j)}(e)=c_W(e,\tru)+c_W(e,\fls)$ for every list $W$ of darts, every element $j$
+of a set $J$ and every edge $e$.
+\item Let $k,n\in\N$, and for every $j=(i,a)\in S\times\nset k$ let $W_j$ be a walk from $\src(i)$ to
+$\snk(i)$, such that $\sum_{j\in S\times\nset k}\bigl(c_{W_j}(e,\tru)+c_{W_j}(e,\fls)\bigr)\le\cp(e)\,n$
+for every edge $e$. Then $N$ achieves the rate $(k,n)$ over $F$.
+\end{enumerate}
+\end{lemma}
+% Lean: Network.validAfter_forwardingBlock, Network.load_forwardingBlock, Network.achievesRate_of_walks (B0126/Flow/Forwarding.lean), Network.ValidAfter.nil, Network.ValidAfter.append, Network.ValidAfter.of_forall, Network.ValidAfter.flatMap, Network.single_mem_knowledge, Network.codingVector_mem_knowledge, Network.knowledge_mono, Network.isLinearCode_of_validAfter (B0079/Code/Valid.lean)
+
+\begin{proof}
+(a) Induction on $W$: the first transmission is sent from $s$, where $\unit j$ is known, and makes
+$\unit j$ known at the head of its dart, from which the rest of $W$ continues
+(\cref{lem:validity}(c),(e),(f),(g)). Part (b) is an induction on $W$. (c) Let $C$ be the
+concatenation of the blocks $\cn{fw}_F(W_j,j)$ over an enumeration of $S\times\nset k$. As $\unit j$ is
+known at $\src(i)$ after every list, each block is valid after the blocks before it by (a), so $C$ is
+valid after the empty list (\cref{lem:validity}(b),(i)). By (a) and the monotonicity of knowledge,
+$\unit j\in\Kn{}C{\snk(i)}$ for $j=(i,a)$, so $C$ is a linear code (\cref{lem:validity}(k)), and its
+load is bounded by (b), \cref{lem:lists}(a) and the hypothesis.
+\end{proof}
+
+\begin{proposition}[Fractional flow below linear coding]\label{prop:flow-capacity}
+For every network $N$ and every field $F$, $\flow(N)\le\lcc FN$.
+\end{proposition}
+% Lean: Network.fractionalFlowRate_le_linearCodingCapacity, Network.ofReal_le_linearCodingCapacity, Network.achievesRate_of_flow, Network.sum_range_getD, Network.sum_getD_le, Network.sum_map_flatMap_replicate, Network.length_flatMap_replicate, Network.mul_sum_le_sum_floor_add_length, Network.sum_floor_mul_le (B0126/Flow/Main.lean), thm_flow_le_capacity (P0017Scalar/Theorems.lean)
+
+\begin{proof}
+Let $r\ge0$ and let $(f_i)_{i\in S}$ be a multicommodity flow of rate $r$. It suffices to show
+$r\le\lcc FN$. For every session $i$ let $P_i$ be a list of weighted walks for $g=f_i$, $s=\src(i)$ and
+$t=\snk(i)$ as in \cref{lem:walk-decomposition}(f), and let $M=\sum_{i\in S}\card{P_i}$.
+
+Let $D\in\N$ and $K=\fl{Dr}\tm M$. We show that $N$ achieves the rate $(K,D)$ over $F$. Let $Q_i$ be the
+concatenation, over the entries $(W,w)$ of $P_i$, of $\fl{Dw}$ copies of $W$. Since
+$Dr=\sum_{(W,w)\in P_i}Dw\le\sum_{(W,w)\in P_i}\fl{Dw}+\card{P_i}$, we have
+$\fl{Dr}\le\card{Q_i}+\card{P_i}\le\card{Q_i}+M$, so $K\le\card{Q_i}$. Assign to the symbol
+$(i,a)\in S\times\nset K$ the entry $a$ of $Q_i$, counted from $0$, which is a walk from $\src(i)$ to
+$\snk(i)$. The walks of session $i$ use a dart $d$ at most
+\[
+\sum_{(W,w)\in P_i}\fl{Dw}\,c_W(d)\le D\sum_{(W,w)\in P_i}w\,c_W(d)\le D\,f_i(d)
+\]
+times, so all walks together use the two darts of an edge $e$ at most
+$D\sum_{i\in S}\bigl(f_i(e,\tru)+f_i(e,\fls)\bigr)\le\cp(e)\,D$ times, and
+\cref{lem:forwarding}(c) gives the rate $(K,D)$.
+
+Now let $\varepsilon>0$ be real and take $D\in\N$ with $D>(M+1)/\varepsilon$. Then $K+M\ge\fl{Dr}>Dr-1$,
+so $r-\varepsilon<r-(M+1)/D<K/D\le\lcc FN$. As $\varepsilon$ was arbitrary, $r\le\lcc FN$.
+\end{proof}
+
+By \cref{prop:flow-capacity}, every upper bound on $\lcc KN$ over a field $K$ of characteristic zero
+is an upper bound on $\flow(N)$.
+
+\subsection{Round codes}\label{sec:models-rounds}
+
+\begin{definition}[Round codes]\label{def:round}
+Let $N$ be a network, $F$ a field and $k,T\in\N$. The network $N$ \emph{achieves $k$ symbols in $T$
+rounds over $F$} if there are lists $R_0,R_1,\dots$ of transmissions with coding vectors in
+$F^{S\times\nset k}$ such that
+\begin{enumerate}[label=(\alph*)]
+\item $\load_{R_\tau}(e)\le\cp(e)$ for every $\tau<T$ and every edge $e$,
+\item $\vect t\in\Kn{}{R_0R_1\cdots R_{\tau-1}}{\snd t}$ for every $\tau<T$ and every entry $t$ of
+$R_\tau$, and
+\item $\unit{(i,a)}\in\Kn{}{R_0R_1\cdots R_{T-1}}{\snk(i)}$ for every $(i,a)\in S\times\nset k$.
+\end{enumerate}
+The \emph{round capacity} of $N$ over $F$ is
+\[
+\Crd FN=\sup\Bigl\{\frac kT:k,T\in\N,\ T>0,\ N\text{ achieves $k$ symbols in $T$ rounds over }F\Bigr\}
+\in\Ri.
+\]
+\end{definition}
+% Lean: Network.RoundAchievesRate, Network.roundCapacity (B0126/Statements/Main.lean)
+
+In every round an edge carries at most its capacity in both directions together, and a transmission
+is a linear combination of the messages of its sender and of what the sender received in earlier
+rounds.
+
+\begin{proposition}[Round codes]\label{prop:round}
+\begin{enumerate}[label=(\alph*)]
+\item For every network $N$ and every field $F$, $\Crd FN=\lcc FN$.
+\item There is a network $P$ with $\cp(e)=1$ for every edge $e$ and $\card{S(P)}=1$ such that for
+every field $F$: $\lcc FP=1$, $P$ achieves the rate $(1,1)$ over $F$, and for all $k,T\in\N$ with
+$T>0$, if $P$ achieves $k$ symbols in $T$ rounds over $F$, then $k<T$.
+\end{enumerate}
+\end{proposition}
+% Lean: Statements.RoundCapacity (B0126/Statements/Main.lean), round_capacity, Network.pathNetwork, Network.pathNetwork_hasLeafTerminals, Network.pathNetwork_achievesRate, Network.pathNetwork_linearCodingCapacity, Network.pathNetwork_lt_of_roundAchievesRate (B0126/Round/Path.lean), Network.roundCapacity_eq_linearCodingCapacity (B0126/Round/Main.lean), Network.mem_of_range_eq_append_cons, Network.achievesRate_of_roundAchievesRate, Network.roundCapacity_le_linearCodingCapacity (B0126/Round/Serial.lean), Network.roundOf, Network.pipelineTransmission, Network.pipelineRounds, Network.mem_pipelineRounds, Network.occurrence_lt_mul, Network.cap_pos, Network.occurrence_div_lt, Network.roundOf_lt_roundOf, Network.roundOf_lt, Network.load_pipelineRounds_le, Network.blockEmbedding_mem_knowledge, Network.roundAchievesRate_of_code (B0126/Round/Pipeline.lean), R0304 (B0126/Verify.lean), thm_round_capacity (P0017Scalar/Theorems.lean), cor_round_capacity_eq (P0017Scalar/Corollaries.lean)
+
+\begin{proof}
+(a) Step 1: $\Crd FN\le\lcc FN$. Let $R_0,R_1,\dots$ be as in \cref{def:round} for $k$ and $T$, and let
+$C=R_0R_1\cdots R_{T-1}$. The entries of $C$ before an entry of $R_\tau$ include all entries of
+$R_0,\dots,R_{\tau-1}$, so (b) of \cref{def:round} and the monotonicity of knowledge give causality of
+$C$; decoding is (c), and $\load_C(e)=\sum_{\tau<T}\load_{R_\tau}(e)\le\cp(e)\,T$. So $N$ achieves the
+rate $(k,T)$ over $F$, and every value $k/T$ of the first supremum is a value of the second.
+
+Step 2: the pipeline. Let $n>0$, and let $C=\langle t_0,\dots,t_{L-1}\rangle$ be a linear code for
+$S\times\nset k$ with $\load_C(e)\le\cp(e)\,n$ for every edge $e$. Let $B\in\N$. For $b\in\nset B$ and
+$\ell\in\nset L$ let
+\[
+\rho_b(\ell)=(\ell+b)\,n+\fl{\cn{occ}_C(\ell)/\cp(\edge t_\ell)},\qquad
+\pi(b,\ell)=\bigl(\edge t_\ell,\fwd t_\ell,\iota_b(\vect t_\ell)\bigr),
+\]
+with $\iota_b\colon F^{S\times\nset k}\to F^{S\times\nset{Bk}}$ from \cref{def:occurrence}, and for
+$\tau\in\N$ let $R_\tau$ be a list of the $\pi(b,\ell)$ with $\rho_b(\ell)=\tau$, one entry for each such
+pair $(b,\ell)$. Thus copy $b$ of the code starts $bn$ rounds after copy $0$, and entry $\ell$ of a copy has a
+window of $n$ rounds. By \cref{lem:lists}(d), $\cn{occ}_C(\ell)<\load_C(\edge t_\ell)\le\cp(\edge t_\ell)\,n$,
+so $\cp(\edge t_\ell)>0$ and $\fl{\cn{occ}_C(\ell)/\cp(\edge t_\ell)}<n$. Hence
+\[
+\rho_b(\ell')<(\ell'+b+1)\,n\le\rho_b(\ell)\quad\text{for }\ell'<\ell,\qquad
+\rho_b(\ell)<(L+B)\,n .
+\]
+
+Step 3: the load of a round. We show $\load_{R_\tau}(e)\le\cp(e)$ for every $\tau$ and $e$. By
+\cref{lem:lists}(c) the load is the number of pairs $(b,\ell)$ with $\rho_b(\ell)=\tau$ and
+$\edge t_\ell=e$. For such a pair $\fl{\cn{occ}_C(\ell)/\cp(e)}=\tau\bmod n$, since this quotient is
+smaller than $n$ and congruent to $\tau$ modulo $n$, so $\cn{occ}_C(\ell)$ is one of the $\cp(e)$ integers $x$ with
+$(\tau\bmod n)\,\cp(e)\le x<(\tau\bmod n+1)\,\cp(e)$. The number $\cn{occ}_C(\ell)$ determines the pair:
+it determines $\ell$ by \cref{lem:lists}(e), and then $(\ell+b)\,n$, and so $b$, is determined by
+$\tau$.
+
+Step 4: causality and decoding. Let $b\in\nset B$, $\tau\in\N$, and let $l$ be a list each of whose
+entries is some $t_{\ell'}$ with $\rho_b(\ell')<\tau$. Then $\iota_b$ maps $\Kn{}lv$ into
+$\Kn{}{R_0\cdots R_{\tau-1}}v$ for every vertex $v$: by \cref{lem:lists}(h) it sends the unit vector
+$\unit{(i,a)}$ with $\src(i)=v$ to a unit vector of the same session, and it sends the vector of an entry
+$t_{\ell'}$ received at $v$ to the vector of $\pi(b,\ell')$, which is an entry of $R_{\rho_b(\ell')}$
+received at $v$. For an entry $\pi(b,\ell)$ of $R_\tau$ take $l=\take_\ell C$, which is allowed
+since $\rho_b(\ell')<\rho_b(\ell)=\tau$ for $\ell'<\ell$: causality of $C$ gives (b) of \cref{def:round}, since $\pi(b,\ell)$ has the
+sender of $t_\ell$. For decoding take $l=C$ and $\tau=(L+B)\,n$, which exceeds every $\rho_b(\ell)$: every unit vector of
+$F^{S\times\nset{Bk}}$ is $\iota_b(\unit{(i,a)})$ for some $b$, $i$ and $a$, and
+$\unit{(i,a)}\in\Kn{}C{\snk(i)}$. So $N$ achieves $Bk$ symbols in $(L+B)\,n$ rounds over $F$.
+
+Step 5: the limit. For every $B>0$, Step 4 gives
+\[
+\frac B{B+L}\cdot\frac kn=\frac{Bk}{(L+B)\,n}\le\Crd FN ,
+\]
+and $B\to\infty$ gives $k/n\le\Crd FN$. As $k/n$ was any value of the supremum defining $\lcc FN$,
+$\lcc FN\le\Crd FN$.
+
+(b) Let $P$ be the path with $V=\nset3$, $E=\nset2$, $\Ends(e)=(e,e+1)$, all capacities $1$ and one
+session $i$ with $\src(i)=0$ and $\snk(i)=2$. The walk $\langle(0,\tru),(1,\tru)\rangle$ and
+\cref{lem:forwarding}(c) give the rate $(1,1)$ over $F$, and since $P$ has leaf terminals,
+$\lcc FP=1$ by \cref{prop:leaf-cut}(c). Now let $P$ achieve $k$ symbols in $T>0$ rounds
+$R_0,\dots,R_{T-1}$, and let $\Sigma$ be the set of the coding vectors of the transmissions on edge $1$
+in the rounds $R_1,\dots,R_{T-1}$. Each of these rounds has at most one transmission on edge $1$, so
+$\card\Sigma\le T-1$. No session has its source at the vertex $2$, and every transmission received at $2$ is
+sent from the vertex $1$ on edge $1$. If it belongs to the round $R_0$, its vector lies in the knowledge
+of $1$ after the empty list, which is $\{0\}$. Hence $\Kn{}{R_0\cdots R_{T-1}}2\subseteq\spn\Sigma$.
+By decoding, $\spn\Sigma$ contains the $k$ linearly independent vectors $\unit{(i,a)}$, $a\in\nset k$, so
+$k\le\card\Sigma\le T-1$.
+\end{proof}
+
+So $\Crd FP=1$, while $k/T<1$ whenever $P$ achieves $k$ symbols in $T>0$ rounds over $F$: the
+supremum is not attained, because a round cannot forward what arrives in the same round.
+% Lean: cor_round_not_attained (P0017Scalar/Corollaries.lean)
+
+\subsection{Edge schedules}
+
+A code in which every edge carries one transmission at a prescribed stage is described by three maps
+on the edges.
+
+\begin{lemma}[Edge schedules]\label{lem:edge-schedule}
+Let $N$ be a network, $F$ a field, $J$ a set with decidable equality and $o\colon J\to S$. An
+\emph{edge schedule} is a triple of maps $\cn{dir}\colon E\to\{\tru,\fls\}$, $w\colon E\to F^J$ and
+$\cn{st}\colon E\to\N$. The transmission of $e\in E$ is $(e,\cn{dir}(e),w(e))$, and $\snd e$ and $\rcv
+e$ denote its sender and receiver (\cref{def:code}); thus $\snd e=\tail(e,\cn{dir}(e))$
+(\cref{def:walk}). For $v\in V$ and $\mu\in\N$ let
+\[
+K_v(\mu)=\spn_F\bigl(\{\unit j:j\in J,\ \src(o(j))=v\}\cup\{w(e):e\in E,\ \cn{st}(e)<\mu,\ \rcv e=v\}\bigr).
+\]
+The \emph{list} of the edge schedule consists of the transmissions of all edges, obtained by sorting a
+fixed list that contains every edge exactly once by merge sort with respect to $\cn{st}$. The edge
+schedule is \emph{causal} if $w(e)\in K_{\snd e}(\cn{st}(e))$ for every $e\in E$, and \emph{decoding} if
+for every $j\in J$ some $e\in E$ has $\rcv e=\snk(o(j))$ and $w(e)=\unit j$. It has \emph{$m$ messages
+per session} if $J=S\times\nset m$ and $o(i,a)=i$.
+\begin{enumerate}[label=(\alph*)]
+\item $\rcv e=\tail(e,\lnot\cn{dir}(e))$ for every $e\in E$, and $K_v(\mu)\subseteq K_v(\nu)$ for
+$\mu\le\nu$.
+\item If $e\in E$, $\rcv e=v$ and $\cn{st}(e)<\mu$, then $w(e)\in K_v(\mu)$.
+\item $\unit j\in K_{\src(o(j))}(\mu)$ for every $j\in J$ and $\mu\in\N$.
+\item If the edge schedule is causal and decoding, then its list is a linear code for $o$.
+\item Every edge has load $1$ in the list.
+\end{enumerate}
+\end{lemma}
+% Lean: Network.transmissionOf, Network.scheduledCode, Network.earlierKnowledge, Network.earlierKnowledge_mono, Network.vector_mem_earlierKnowledge, Network.single_mem_earlierKnowledge, Network.isLinearCode_scheduledCode, Network.load_scheduledCode (B0073/Code/Schedule.lean), Network.receiver_transmissionOf, Network.mem_earlierKnowledge_of_edge (B0083/DegreeReduction/Code.lean)
+
+\begin{proof}
+Part (a) is the definition of the receiver together with the inclusion of the generators, and (b) and
+(c) name generators. For (d), merge sort returns the edges sorted by stage, so every edge of smaller
+stage than an entry $t$ precedes $t$ in the list, and every generator of $K_{\snd t}(\cn{st}(\edge t))$
+lies in the knowledge of $\snd t$ after the entries before $t$; this gives causality, and the edge with
+$w(e)=\unit j$ is an entry with receiver $\snk(o(j))$, which gives decoding. For (e), every edge occurs
+exactly once in the list.
+\end{proof}
+
+Decoding of an edge schedule asks that the unit vector $\unit j$ itself is transmitted to
+$\snk(o(j))$; for a causal edge schedule it implies, by (d), condition (b) of a linear code for its
+list, which asks only that $\unit j$ lies in the knowledge of $\snk(o(j))$ after the list.

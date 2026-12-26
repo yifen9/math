@@ -194,4 +194,18 @@ theorem cor_flow_mul_le_of_nonpos (p k : ℕ) [Fact p.Prime] {r : ℝ} (hr : r �
 
 end
 
+theorem cor_separation_bound_degenerate (k : ℕ) (hk : 2 ≤ k) (hk' : k ≤ 33) (N : Network)
+    (hleaf : N.HasLeafTerminals) (hcap : ∀ e, N.cap e = 1) (hS : Nonempty N.S) :
+    (∀ (K : Type u) [Field K],
+      N.linearCodingCapacity K ≤ ENNReal.ofReal ((3 + 1152 / (k : ℝ)) / (k + 3))) ∧
+    N.fractionalFlowRate ≤ ENNReal.ofReal ((3 + 1152 / (k : ℝ)) / (k + 3)) := by
+  obtain ⟨i⟩ := hS
+  have h1 : (1 : ℝ) ≤ (3 + 1152 / (k : ℝ)) / (k + 3) :=
+    not_lt.mp fun h => by have := (cor_separation_bound_lt_one k (by omega)).mp h; omega
+  have h1' : (1 : ENNReal) ≤ ENNReal.ofReal ((3 + 1152 / (k : ℝ)) / (k + 3)) := by
+    rw [← ENNReal.ofReal_one]
+    exact ENNReal.ofReal_le_ofReal h1
+  exact ⟨fun K _ => (N.linearCodingCapacity_le_one (K := K) hleaf hcap i).trans h1',
+    (cor_flow_le_one N hleaf hcap i).trans h1'⟩
+
 end P0017

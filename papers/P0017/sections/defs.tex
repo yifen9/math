@@ -1,6 +1,6 @@
 This section fixes the model of undirected networks and linear codes in which all results are
-stated, the multicommodity flows with which linear codes are compared, and the network of Braverman
-and He.
+stated, and the multicommodity flows with which linear codes are compared. The network $\NBH$ of
+Braverman and He is defined in \cref{app:bh}.
 
 \subsection{Conventions}
 
@@ -40,7 +40,6 @@ number for every $x$.
 
 \subsection{Networks}
 
-\needspace{0.6\textheight}
 \begin{definition}[Network]\label{def:network}
 A \emph{network} $N$ consists of finite sets $V$ of \emph{vertices}, $E$ of \emph{edges} and $S$ of
 \emph{sessions}, each with decidable equality, a map $\Ends\colon E\to V\times V$, a map
@@ -72,34 +71,24 @@ is a cycle of $\augends$.
 
 \emph{Graph networks.} A \emph{graph network} $N$ consists of a finite set $V$ with decidable
 equality, a simple graph $G$ on $V$, a finite set $S$ of sessions with decidable equality, and maps
-$\src,\snk\colon S\to V$, the \emph{source} and the \emph{sink}. Its \emph{demand graph}
-$\dmd N$ is the simple graph on $V$ in which $u$ and $w$ are adjacent if $u\ne w$ and
-$(\src(i),\snk(i))\in\{(u,w),(w,u)\}$ for some session $i$. For a simple graph $H$, a \emph{cycle} of
-$H$ of length $L$ is a sequence of vertices $c_0,\dots,c_L$ with $L\ge3$, $c_L=c_0$,
+$\src,\snk\colon S\to V$, the \emph{source} and the \emph{sink}. For a simple graph $H$, a
+\emph{cycle} of $H$ of length $L$ is a sequence of vertices $c_0,\dots,c_L$ with $L\ge3$, $c_L=c_0$,
 $c_0,\dots,c_{L-1}$ distinct and $c_i$ adjacent to $c_{i+1}$ for $i<L$; $\egirth(H)$ is the least
-length of a cycle of $H$, in $\N\cup\{\infty\}$, and $\infty$ if $H$ has no cycle;
-$G\cup H$ is the simple graph whose edges are those of $G$ and those of $H$. For $g\in\N$, $N$ has
-\emph{augmented girth at least $g$} if
-\begin{enumerate}[label=(\alph*)]
-\item $\src(i)\ne\snk(i)$ and $\src(i)$ is not adjacent to $\snk(i)$ in $G$, for every session $i$,
-\item $i=j$ for all sessions $i,j$ with $\{\src(i),\snk(i)\}=\{\src(j),\snk(j)\}$, and
-\item $g\le\egirth(G\cup\dmd N)$.
-\end{enumerate}
+length of a cycle of $H$, in $\N\cup\{\infty\}$, and $\infty$ if $H$ has no cycle.
 \end{definition}
-% Lean: Network, Network.IsSimple, Network.underlyingGraph, Network.IsLeaf, Network.HasLeafTerminals, Network.augmentedEnds, IsCycle (B0073/Statements/Main.lean), GraphNetwork, GraphNetwork.demandGraph, GraphNetwork.AugmentedGirthAtLeast (B0079/Schedule/Basic.lean)
+% Lean: Network, Network.IsSimple, Network.underlyingGraph, Network.IsLeaf, Network.HasLeafTerminals, Network.augmentedEnds, IsCycle (B0073/Statements/Main.lean), GraphNetwork (B0079/Schedule/Basic.lean)
 
 Edges are undirected: the order of $\Ends(e)$ is a reference orientation, and an edge can be used in
 both directions (\cref{def:code}). Loops, that is edges $e$ with $\tail e=\head e$, and distinct
 edges with the same ends are allowed. A loop at $v$ counts as one edge in the definition of a leaf. The underlying graph
 discards loops and identifies parallel edges, while the augmented multigraph keeps both: a cycle of
 $\aug N$ with one arc is an edge or a session whose two ends coincide, and a cycle with two arcs consists of two distinct arcs joining the
-same two distinct vertices. A graph network has neither loops nor parallel edges, and conditions (a)
-and (b) of augmented girth do not depend on $g$: they exclude a session whose terminals coincide or
-are adjacent in $G$, and two sessions with the same set of terminals.
+same two distinct vertices. A graph network has neither loops nor parallel edges.
+
+Ring homomorphisms preserve the identity, and equality on index sets is decided classically where needed.
 
 \subsection{Linear codes}
 
-\needspace{0.6\textheight}
 \begin{definition}[Linear code, load, rate, scheduled code]\label{def:code}
 Let $N$ be a network, $F$ a field and $J$ a set with decidable equality. A \emph{transmission} is a
 triple $t=(\edge t,\fwd t,\vect t)$ of an edge $\edge t\in E$, a direction
@@ -154,18 +143,21 @@ $\unit{(i,a)}\in\Kt{\snk(i)}n$, and
 % Lean: Network.Transmission, Network.sender, Network.receiver, Network.knowledge, Network.IsLinearCode, Network.load, Network.AchievesRate, Network.linearCodingCapacity (B0073/Statements/Main.lean), knowledge, ScheduledCode (B0079/Schedule/Basic.lean)
 
 The index $j\in J$ stands for one message symbol, a coordinate of $F^J$, of the session $o(j)$; the
-unit vector $\unit j$ is known at the source of that session. Condition (a) of a linear code is
+unit vector $\unit j$ is known at the source of that session. In the operational reading $J$ is
+finite, and for message symbols $x\in F^J$ the transmission $t$ carries the single field symbol
+$\sum_{j\in J}\vect t(j)\,x_j$. Condition (a) of a linear code is
 causality: every transmitted vector is a linear combination of the unit vectors of the messages held
-at its sender and of the vectors received there earlier in the list. Condition (b) is decoding. The
-load counts the transmissions on $e$ in both directions together, so a code of rate $(k,n)$ delivers
+at its sender and of the vectors received there earlier in the list. Condition (b) is decoding.
+Decoding by arbitrary functions of the received symbols gives nothing more: if $J$ is finite,
+$c_i\in F^J$ for $i$ in a set $I$, $j\in J$, and some map $g\colon F^I\to F$ satisfies
+$g\bigl((\sum_{l\in J}c_i(l)x_l)_{i\in I}\bigr)=x_j$ for every $x\in F^J$, then
+$\unit j\in\spn_F\{c_i:i\in I\}$.
+% Lean: cor_single_mem_span_of_recovers (P0017/Corollaries.lean)
+The load counts the transmissions on $e$ in both directions together, so a code of rate $(k,n)$ delivers
 $k$ symbols of every session while each edge carries at most $\cp(e)\,n$ symbols over the whole
 code. When we say that the value $1$ of $\lcc FN$ is \emph{attained}, we mean that $N$ achieves a
 rate $(n,n)$ over $F$ for some $n>0$. In a scheduled code every transmission has a time, and the
 usage bounds the number of all transmissions between two vertices, whatever their times.
-
-If $S$ is empty, then $N$ achieves every rate $(k,n)$ over every field $F$, and $\lcc FN=\infty$.
-Every network achieves the rate $(0,n)$ over every field, for every $n\in\N$.
-% Lean: cor_capacity_no_sessions (P0017/Girth.lean), cor_capacity_eq_top_of_isEmpty (P0017Primes/Corollaries.lean), cor_achievesRate_of_isEmpty, cor_achievesRate_zero (P0017/Corollaries.lean)
 
 \subsection{Multicommodity flows}
 
@@ -190,72 +182,9 @@ The \emph{fractional multicommodity flow rate} of $N$ is
 Here $f_i(e,\tru)$ is the flow of session $i$ on $e$ from $\tail e$ to $\head e$ and $f_i(e,\fls)$
 the flow in the opposite direction; both directions share the capacity of $e$.
 
-\subsection{The network of Braverman and He}
-
-The network $\NBH$ is defined from a list of $91$ triples of natural numbers and three lists of
-natural numbers.
-
-\begin{definition}[The network $\NBH$]\label{def:bh}
-For $x,y\in\N$ let
-\begin{align*}
-\addn(x,y)&=\bigl((x+y)\bmod3\bigr)+3\bigl((\fl{x/3}+\fl{y/3})\bmod3\bigr),\\
-\muln(x,y)&=\bigl((xy+2\fl{x/3}\fl{y/3})\bmod3\bigr)+3\bigl((x\fl{y/3}+y\fl{x/3})\bmod3\bigr),
-\end{align*}
-and for triples $x=(x_1,x_2,x_3)$, $y=(y_1,y_2,y_3)$ of natural numbers let
-$\dotn(x,y)=\addn\bigl(\addn(\muln(x_1,y_1),\muln(x_2,y_2)),\muln(x_3,y_3)\bigr)$.
-Let $\pts$ be the list of $91$ triples consisting of $(0,0,1)$, followed by $(0,1,a)$ for
-$a=0,1,\dots,8$, followed by $(1,a,b)$ for $a=0,1,\dots,8$ and, for each $a$, $b=0,1,\dots,8$; its
-entries are $\pts_0,\dots,\pts_{90}$. Let $\incs$ be the list of the pairs $(i,91+j)$ with
-$i,j\in\nset{91}$ and $\dotn(\pts_i,\pts_j)=0$, ordered by $i$ and, for equal $i$, by $j$; its
-entries are $\incs_0,\incs_1,\dots$, and for an index $q$ beyond its end we set $\incs_q=(0,0)$.
-Let $\dels$, $\nses$ and $\topo$ be the following lists of natural numbers.
-
-{\small
-\noindent The list $\dels$: 7, 8, 9, 30, 31, 38, 39, 56, 57, 60, 68, 75, 79, 84, 88, 94, 102, 103,
-117, 122, 127, 128, 141, 151, 154, 155, 157, 163, 164, 166, 167, 168, 176, 179, 183, 187, 203, 207,
-208, 212, 215, 221, 224, 225, 231, 234, 236, 237, 238, 242, 243, 251, 253, 266, 282, 290, 300, 309,
-318, 321, 324, 325, 330, 333, 338, 341, 349, 380, 386, 387, 389, 396, 398, 400, 401, 406, 407, 409,
-411, 412, 418, 425, 426, 428, 439, 444, 454, 458, 464, 465, 468, 470, 476, 480, 481, 492, 502, 503,
-504, 513, 517, 521, 522, 527, 539, 541, 544, 548, 552, 557, 559, 569, 579, 583, 585, 588, 592, 593,
-598, 602, 603, 606, 607, 612, 619, 620, 632, 634, 643, 646, 670, 672, 673, 674, 682, 685, 688, 694,
-695, 701, 702, 703, 709, 716, 718, 737, 746, 754, 757, 759, 773, 790, 821, 835, 837, 838, 839, 841,
-842, 843, 846, 850, 853, 856, 857, 861, 862, 882, 884, 885, 887, 900, 901, 904, 907.
-
-\noindent The list $\nses$: 102, 103, 163, 164, 341, 349, 386, 406, 470, 476, 513, 517, 603, 606,
-674, 716, 861, 862.
-
-\noindent The list $\topo$: 93, 23, 16, 143, 107, 54, 88, 38, 157, 40, 171, 124, 123, 118, 90, 32,
-15, 146, 114, 179, 181, 39, 128, 0, 119, 83, 21, 6, 132, 160, 17, 79, 22, 42, 41, 174, 5, 167, 26,
-96, 8, 61, 168, 101, 75, 43, 102, 127, 99, 12, 30, 57, 147, 92, 138, 159, 113, 31, 172, 7, 116, 78,
-28, 126, 19, 120, 89, 117, 9, 14, 122, 56, 72, 115, 153, 47, 65, 103, 74, 137, 97, 10, 110, 154,
-135, 95, 4, 125, 86, 139, 34, 162, 80, 87, 129, 27, 134, 140, 36, 13, 148, 149, 82, 37, 176, 91, 73,
-1, 51, 141, 105, 109, 35, 44, 130, 66, 11, 98, 121, 25, 76, 169, 49, 53, 150, 2, 104, 29, 158, 69,
-180, 81, 52, 106, 112, 131, 164, 63, 71, 170, 155, 24, 64, 156, 62, 48, 46, 145, 163, 45, 77, 175,
-33, 142, 18, 178, 166, 144, 152, 55, 67, 70, 177, 85, 111, 20, 136, 84, 100, 58, 151, 68, 50, 133,
-165, 94, 60, 173, 3, 59, 161, 108.\par}
-
-\noindent For $x\in\N$ let $\idx(x)$ be the position of the first entry of $\topo$ equal to $x$,
-counted from $0$, and the length of $\topo$ if there is none. For $i\in\N$ let
-$\vtx(i)=i\bmod182\in\nset{182}$. For $q\in\N$ with $\incs_q=(x,y)$ let
-\[
-\Endp(q)=\begin{cases}(\vtx(x),\vtx(y))&\text{if }\idx(x)<\idx(y),\\(\vtx(y),\vtx(x))&\text{otherwise.}\end{cases}
-\]
-The network $\NBH$ has the vertex set $V=\nset{182}$, the edge set
-$E=\{q\in\nset{910} : q\notin\dels\}$, the session set
-$S=\{q\in\nset{910} : q\in\dels,\ q\notin\nses\}$, the ends $\Ends(q)=\Endp(q)$, the capacities
-$\cp(q)=1$, and $\src(q)$ and $\snk(q)$ the first and the second entry of $\Endp(q)$.
-\end{definition}
-% Lean: BravermanHe.mul9, BravermanHe.add9, BravermanHe.dot9, BravermanHe.points, BravermanHe.incidences, BravermanHe.deleted, BravermanHe.nonSessions, BravermanHe.topologicalOrder, BravermanHe.vertex, BravermanHe.endpoints, BravermanHe.network (B0073/Statements/Main.lean)
-
-The operations $\addn$ and $\muln$ encode the addition and the multiplication of $\Fp9$. There
-is $\theta\in\Fp9$ with $\theta\theta=-1$; fix one such $\theta$ and let
-$\gamma(x)=(x\bmod3)\cdot1+\fl{x/3}\cdot\theta\in\Fp9$ for $x\in\N$. Then
-\[
-\gamma(\addn(x,y))=\gamma(x)+\gamma(y)\quad\text{and}\quad\gamma(\muln(x,y))=\gamma(x)\,\gamma(y)
-\qquad\text{for all }x,y\in\N.
-\]
-% Lean: BravermanHe.exists_sqrt_neg_one, BravermanHe.sqrtNegOne, BravermanHe.sqrtNegOne_mul_self, BravermanHe.galoisElement, BravermanHe.galoisElement_add9, BravermanHe.galoisElement_mul9 (B0073/BravermanHe/Field.lean)
-
-Thus the edge or session $q$ joins the two vertices of the pair $\incs_q$, in the order of their
-positions in $\topo$; the vertices $0,\dots,90$ correspond to the triples $\pts_0,\dots,\pts_{90}$,
-and the vertex $91+j$ corresponds to $\pts_j$ a second time.
+If $V$ is empty, then $E$ and $S$ are empty. If $\src(i)=\snk(i)$ for every session $i$, in particular
+if $S$ is empty, then $N$ achieves every rate $(k,n)$ over every field $F$, $\lcc FN=\infty$ and
+$\flow(N)=\infty$. Every network achieves the rate
+$(0,n)$ over every field, for every $n\in\N$; and $N$ achieves a rate $(k,0)$ over a field $F$ if
+and only if $k=0$ or $\src(i)=\snk(i)$ for every session $i$.
+% Lean: cor_isEmpty_of_isEmpty_vertex, cor_fractionalFlowRate_of_isEmpty, cor_achievesRate_of_isEmpty, cor_achievesRate_zero, cor_achievesRate_zero_iff, single_mem_span_singles, cor_achievesRate_of_local, cor_capacity_of_local, cor_fractionalFlowRate_of_local (P0017/Corollaries.lean), cor_capacity_no_sessions (P0017/Girth.lean), cor_capacity_eq_top_of_isEmpty (P0017Primes/Corollaries.lean)

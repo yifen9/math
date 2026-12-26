@@ -99,4 +99,159 @@ theorem cor_braverman_he_separation (K L : Type u) [Field K] [CharP K 3] [Field 
   rw [ratio_eq_coe, ENNReal.coe_lt_one_iff, div_lt_one (by norm_num)]
   norm_num
 
+
+theorem cor_source_cut_rate (N : Network) {K : Type*} [Field K] (v₀ : N.V) (I : Finset N.S)
+    (E₀ : Finset N.E) (hI : ∀ i ∈ I, N.src i = v₀ ∧ N.snk i ≠ v₀)
+    (hE : ∀ e, (N.ends e).1 = v₀ ∨ (N.ends e).2 = v₀ → e ∈ E₀)
+    {k n : ℕ} (h : N.AchievesRate K k n) : I.card * k ≤ (∑ e ∈ E₀, N.cap e) * n := by
+  classical
+  obtain ⟨C, ⟨henc, hdec⟩, hload⟩ := h
+  obtain ⟨T, hTdef⟩ : ∃ T : Finset (N.S × Fin k → K), T = E₀.biUnion fun e =>
+      ((C.filter fun t => decide (t.edge = e)).map (·.codingVector)).toFinset := ⟨_, rfl⟩
+  obtain ⟨W, hW⟩ : ∃ W : Submodule K (N.S × Fin k → K), W = Submodule.span K
+      ({x | ∃ j : N.S × Fin k, N.src j.1 ≠ v₀ ∧ x = Pi.single j 1} ∪
+        (T : Set (N.S × Fin k → K))) := ⟨_, rfl⟩
+  have hT : ∀ t ∈ C, t.edge ∈ E₀ → t.codingVector ∈ W := by
+    intro t ht he
+    rw [hW]
+    refine Submodule.subset_span (Or.inr (Finset.mem_coe.mpr ?_))
+    rw [hTdef]
+    exact Finset.mem_biUnion.mpr ⟨t.edge, he,
+      List.mem_toFinset.mpr (List.mem_map.mpr ⟨t, List.mem_filter.mpr ⟨ht, by simp⟩, rfl⟩)⟩
+  have key : ∀ (m : ℕ) (l₁ l₂ : List (N.Transmission K (N.S × Fin k))), l₁.length = m →
+      C = l₁ ++ l₂ → ∀ w, w ≠ v₀ → N.knowledge Prod.fst l₁ w ≤ W := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+      intro l₁ l₂ hlen hC w hw
+      apply Submodule.span_le.mpr
+      rintro x (⟨j, hj, rfl⟩ | ⟨t, ht, -, rfl⟩)
+      · rw [hW]
+        exact Submodule.subset_span (Or.inl ⟨j, by rw [hj]; exact hw, rfl⟩)
+      · by_cases he : t.edge ∈ E₀
+        · exact hT t (by rw [hC]; exact List.mem_append_left l₂ ht) he
+        · obtain ⟨l', l'', rfl⟩ := List.append_of_mem ht
+          have hs : N.sender t ≠ v₀ := by
+            intro hs
+            apply he
+            apply hE
+            unfold Network.sender at hs
+            split_ifs at hs
+            exacts [Or.inl hs, Or.inr hs]
+          have hc := henc l' t (l'' ++ l₂) (by rw [hC]; simp)
+          exact ih l'.length (by rw [← hlen, List.length_append, List.length_cons]; omega) l'
+            (t :: (l'' ++ l₂)) rfl (by rw [hC]; simp) _ hs hc
+  have hsingle : ∀ i ∈ I, ∀ a : Fin k, (Pi.single (i, a) 1 : N.S × Fin k → K) ∈ W :=
+    fun i hi a => key C.length C [] rfl (by simp) (N.snk i) (hI i hi).2 (hdec (i, a))
+  obtain ⟨P, hP⟩ : ∃ P : (N.S × Fin k → K) →ₗ[K] (↥I × Fin k → K),
+      ∀ g y, P g y = g ((y.1 : N.S), y.2) :=
+    ⟨{ toFun := fun g y => g ((y.1 : N.S), y.2)
+       map_add' := fun _ _ => rfl
+       map_smul' := fun _ _ => rfl }, fun _ _ => rfl⟩
+  have hP0 : ∀ j : N.S × Fin k, N.src j.1 ≠ v₀ → P (Pi.single j 1) = 0 := by
+    intro j hj
+    funext y
+    rw [hP, Pi.zero_apply, Pi.single_apply, ite_eq_right]
+    intro hy
+    apply hj
+    rw [← hy]
+    exact (hI _ y.1.2).1
+  have hP1 : ∀ y : ↥I × Fin k, P (Pi.single ((y.1 : N.S), y.2) 1) = Pi.single y 1 := by
+    intro y
+    funext z
+    rw [hP, Pi.single_apply, Pi.single_apply]
+    by_cases hzy : z = y
+    · subst hzy
+      simp
+    · rw [ite_eq_right hzy, ite_eq_right]
+      intro h'
+      exact hzy (Prod.ext (Subtype.ext (Prod.mk.inj h').1) (Prod.mk.inj h').2)
+  have hWP : W.map P ≤ Submodule.span K ((T.image P : Finset (↥I × Fin k → K)) :
+      Set (↥I × Fin k → K)) := by
+    rw [hW, Submodule.map_span]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨x, hx, rfl⟩
+    rcases hx with ⟨j, hj, rfl⟩ | hx
+    · rw [hP0 j hj]
+      exact Submodule.zero_mem _
+    · exact Submodule.subset_span
+        (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_coe.mp hx)))
+  have hmem : ∀ y : ↥I × Fin k, (Pi.single y 1 : ↥I × Fin k → K) ∈
+      Submodule.span K ((T.image P : Finset (↥I × Fin k → K)) : Set (↥I × Fin k → K)) := by
+    intro y
+    rw [← hP1 y]
+    exact hWP (Submodule.mem_map_of_mem (hsingle y.1 y.1.2 y.2))
+  have hli : LinearIndependent K fun y : ↥I × Fin k => (Pi.single y 1 : ↥I × Fin k → K) := by
+    have := (Pi.basisFun K (↥I × Fin k)).linearIndependent
+    convert this using 1
+    funext y
+    simp [Pi.basisFun_apply]
+  have hli' : LinearIndependent K fun y : ↥I × Fin k =>
+      (⟨_, hmem y⟩ : Submodule.span K ((T.image P : Finset (↥I × Fin k → K)) :
+        Set (↥I × Fin k → K))) :=
+    LinearIndependent.of_comp (Submodule.subtype _) hli
+  have h1 := hli'.fintype_card_le_finrank
+  have h2 := finrank_span_finset_le_card (R := K) (T.image P)
+  have h3 : (T.image P).card ≤ T.card := Finset.card_image_le
+  have h4 : T.card ≤ ∑ e ∈ E₀, N.load C e := by
+    rw [hTdef]
+    refine Finset.card_biUnion_le.trans (Finset.sum_le_sum fun e _ => ?_)
+    calc _ ≤ ((C.filter fun t => decide (t.edge = e)).map (·.codingVector)).length :=
+          List.toFinset_card_le _
+      _ = N.load C e := by simp [Network.load, List.countP_eq_length_filter]
+  have h5 : ∑ e ∈ E₀, N.load C e ≤ (∑ e ∈ E₀, N.cap e) * n := by
+    rw [Finset.sum_mul]
+    exact Finset.sum_le_sum fun e _ => hload e
+  rw [Fintype.card_prod, Fintype.card_coe, Fintype.card_fin] at h1
+  exact h1.trans (h2.trans (h3.trans (h4.trans h5)))
+
+theorem cut_edges_check : ∀ q : Fin 910, q.val ∉ deleted →
+    ((endpointsOf incidenceTable q.val).1 = 23 ∨ (endpointsOf incidenceTable q.val).2 = 23) →
+      q.val ∈ [230, 232, 233, 235, 239] := by
+  decide +kernel
+
+theorem cut_sessions_check : ∀ q ∈ [231, 234, 236, 237, 238],
+    (endpointsOf incidenceTable q).1 = 23 ∧ (endpointsOf incidenceTable q).2 ≠ 23 := by
+  decide +kernel
+
+theorem cut_edges_card :
+    (Finset.univ.filter fun e : BravermanHe.network.E =>
+      e.1.1 ∈ [230, 232, 233, 235, 239]).card = 5 := by
+  decide +kernel
+
+theorem cut_sessions_card :
+    (Finset.univ.filter fun i : BravermanHe.network.S =>
+      i.1.1 ∈ [231, 234, 236, 237, 238]).card = 5 := by
+  decide +kernel
+
+theorem cor_braverman_he_rate_le (K : Type*) [Field K] {k n : ℕ}
+    (h : BravermanHe.network.AchievesRate K k n) : k ≤ n := by
+  have hcut := cor_source_cut_rate BravermanHe.network ((23 : Fin 182) : BravermanHe.network.V)
+    (Finset.univ.filter fun i : BravermanHe.network.S => i.1.1 ∈ [231, 234, 236, 237, 238])
+    (Finset.univ.filter fun e : BravermanHe.network.E => e.1.1 ∈ [230, 232, 233, 235, 239])
+    (fun i hi => by
+      have hc := cut_sessions_check _ (Finset.mem_filter.mp hi).2
+      rw [← endpoints_eq] at hc
+      exact hc)
+    (fun e he => Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      cut_edges_check e.1 e.2 (by rw [← endpoints_eq]; exact he)⟩) h
+  have hsum : ∑ e ∈ Finset.univ.filter (fun e : BravermanHe.network.E =>
+      e.1.1 ∈ [230, 232, 233, 235, 239]), BravermanHe.network.cap e = 5 := by
+    rw [← cut_edges_card, Finset.card_eq_sum_ones]
+    rfl
+  rw [cut_sessions_card, hsum] at hcut
+  omega
+
+theorem cor_braverman_he_capacity_le_one (K : Type*) [Field K] :
+    BravermanHe.network.linearCodingCapacity K ≤ 1 := by
+  unfold Network.linearCodingCapacity
+  refine iSup₂_le fun k n => iSup₂_le fun _ h => ?_
+  refine ENNReal.div_le_of_le_mul ?_
+  rw [one_mul]
+  exact_mod_cast cor_braverman_he_rate_le K h
+
+theorem cor_braverman_he_capacity_char_three_eq (K : Type*) [Field K] [CharP K 3] :
+    BravermanHe.network.linearCodingCapacity K = 1 :=
+  le_antisymm (cor_braverman_he_capacity_le_one K) (cor_braverman_he_capacity_char_three K)
+
 end P0017

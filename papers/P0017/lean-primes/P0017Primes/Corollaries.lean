@@ -327,4 +327,19 @@ theorem cor_chain_hypothesis_of_eq (N₀ : Network) (hk₀ : 0 < Fintype.card N�
     div_pos (by linarith) (mul_pos hk hG')
   linarith
 
+theorem cor_capacity_le_of_one_le (N : Network) (hleaf : N.HasLeafTerminals)
+    (hcap : ∀ e, N.cap e = 1) (hS : Nonempty N.S) (K : Type u) [Field K] {δ : ℝ} (hδ : 1 ≤ δ) :
+    N.linearCodingCapacity K ≤ ENNReal.ofReal δ := by
+  obtain ⟨i⟩ := hS
+  refine (N.linearCodingCapacity_le_one (K := K) hleaf hcap i).trans ?_
+  rw [← ENNReal.ofReal_one]
+  exact ENNReal.ofReal_le_ofReal hδ
+
+theorem cor_nonempty_sessions_of_capacity_eq_one (N : Network) (K : Type u) [Field K]
+    (h : N.linearCodingCapacity K = 1) : Nonempty N.S := by
+  by_contra hS
+  have : IsEmpty N.S := not_nonempty_iff.mp hS
+  rw [cor_capacity_eq_top_of_isEmpty N K] at h
+  exact ENNReal.top_ne_one h
+
 end P0017Primes

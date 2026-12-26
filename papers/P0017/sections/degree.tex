@@ -1,0 +1,359 @@
+% Reduction to maximum degree three (batch B0083, R0187)
+The reduction leaves the terminals unchanged and replaces every other vertex by ports joined by paths
+and links (\cref{def:degree-reduction}). If the terminals are leaves, every vertex of the reduced
+network lies on at most three edges (\cref{prop:dr-structure}(c)). If every capacity of the
+original network is at least $1$, contraction sends linear codes and flows of the reduced network to
+linear codes and flows of the original network with the same rate (\cref{cor:degree-reduction}).
+Conversely, edge schedules with one transmission per edge can be implemented on the reduced network
+(\cref{prop:dr-code}); for the networks $\Nk k$ this gives \cref{cor:sep-degree}.
+
+\subsection{The reduction}\label{sec:degree-reduction}
+
+\needspace{16\baselineskip}
+\begin{definition}[Degree reduction]\label{def:degree-reduction}
+Let $N$ be a network.
+\begin{enumerate}[label=(\alph*)]
+\item A vertex $v$ is a \emph{terminal} if $v=\src(i)$ or $v=\snk(i)$ for some session $i$, and
+$T(N)\subseteq V$ is the set of terminals. A \emph{dart} is an element $\pi=(\pi_1,\pi_2)$ of
+$\Dart(N)=E\times\{\tru,\fls\}$, with \emph{tail} $\tail(e,\tru)=\tail e$ and $\tail(e,\fls)=\head e$; the \emph{nonterminal darts} form
+the set $\Dart^\circ(N)$ of darts $\pi$ with $\tail\pi\notin T(N)$. Let $\Delta=\card{\Dart(N)}$, and let
+$\rk\colon\Dart(N)\to\nset\Delta$ be a bijection fixed once and for all; if $E\ne\emptyset$, then
+$\Delta>0$. A \emph{dart pair} is a pair $(\pi,\sigma)$ with $\pi\in\Dart^\circ(N)$, $\sigma\in\Dart(N)$,
+$\tail\sigma=\tail\pi$ and $\sigma\ne\pi$, and $P(N)$ is the set of dart pairs; then
+$\sigma\in\Dart^\circ(N)$.
+\item The network $\Dr N$ has the vertex set
+$T(N)\sqcup\Dart^\circ(N)\sqcup\bigl(\Dart^\circ(N)\times\nset\Delta\times\{\tru,\fls\}\bigr)$, in which
+we write $\hat\pi$ for the \emph{port} $\pi\in\Dart^\circ(N)$ and $(\pi,i,b)$ for a \emph{path vertex},
+and the edge set $E\sqcup P(N)\sqcup\bigl(\Dart^\circ(N)\times\nset\Delta\times\{\tru,\fls\}\bigr)$ of
+\emph{original edges} $e$, \emph{links} $[\pi,\sigma]$ and \emph{path edges} $[\pi,i,b]$. For
+$\pi\in\Dart(N)$ let $\cn{im}(\pi)=\tail\pi$ if $\tail\pi\in T(N)$ and $\cn{im}(\pi)=\hat\pi$ otherwise;
+for $\pi\in\Dart^\circ(N)$, $i\in\nset\Delta$ and $b\in\{\tru,\fls\}$ let $\cn{pred}(\pi,0,b)=\hat\pi$
+and $\cn{pred}(\pi,i,b)=(\pi,i-1,b)$ for $i\ge1$. The ends are
+\begin{gather*}
+\Ends(e)=\bigl(\cn{im}(e,\tru),\cn{im}(e,\fls)\bigr),\qquad
+\Ends[\pi,\sigma]=\bigl((\pi,\rk\sigma,\tru),(\sigma,\rk\pi,\fls)\bigr),\\
+\Ends[\pi,i,b]=\bigl(\cn{pred}(\pi,i,b),(\pi,i,b)\bigr),
+\end{gather*}
+every capacity is $1$, the session set is $S$, and $\src_{\Dr N}(i)=\src(i)$ and
+$\snk_{\Dr N}(i)=\snk(i)$ in the summand $T(N)$.
+\item The \emph{contraction maps} are $\psi\colon V(\Dr N)\to V$ with $\psi(v)=v$ for $v\in T(N)$ and
+$\psi(\hat\pi)=\psi(\pi,i,b)=\tail\pi$, and $\phi\colon E(\Dr N)\to E\sqcup\{\bot\}$ with $\phi(e)=e$
+for original edges and $\phi(x)=\bot$ for links and path edges.
+\end{enumerate}
+\end{definition}
+% Lean: Network.IsTerminal, Network.Dart, Network.tail, Network.tail_true, Network.tail_false, Network.NonterminalDart, Network.dartCount, Network.dartRank, Network.dartCount_pos, Network.DartPair, Network.not_isTerminal_of_dartPair, Network.DegreeReductionVertex, Network.DegreeReductionEdge, Network.dartImage, Network.predecessor, Network.degreeReductionEnds, Network.degreeReduction, Network.contractVertex, Network.contractEdge (B0083/DegreeReduction/Basic.lean)
+
+Terminals and original edges stay, and a vertex $v\notin T(N)$ becomes one port for each dart with
+tail $v$. From the port $\hat\pi$ hang the $\tru$-path $\hat\pi,(\pi,0,\tru),\dots,(\pi,\Delta-1,\tru)$ and
+the $\fls$-path, and for distinct darts $\pi$, $\sigma$ with tail $v$ the link $[\pi,\sigma]$ joins position
+$\rk\sigma$ of the $\tru$-path of $\pi$ to position $\rk\pi$ of the $\fls$-path of $\sigma$; so
+position $i$ of a path is reserved for the one dart $\rk^{-1}(i)$. A vertex that is not a terminal and is
+an end of no edge is the tail of no dart, so no vertex of $\Dr N$ lies over it under $\psi$; a terminal
+stays, whatever its degree.
+
+For the path $N$ with the vertices $s,v,t$, the edges $e_1$ and $e_2$ with $\Ends(e_1)=(s,v)$ and
+$\Ends(e_2)=(v,t)$, one session from $s$ to $t$, and $\rk(e_1,\tru)=0$, $\rk(e_1,\fls)=1$,
+$\rk(e_2,\tru)=2$, $\rk(e_2,\fls)=3$, we have $\Delta=4$, the nonterminal darts are $\pi=(e_1,\fls)$ and
+$\sigma=(e_2,\tru)$, and $\Dr N$ is drawn below: the $\tru$-paths in the upper row, the $\fls$-paths in
+the lower row, positions $0$ to $3$ counted from the port, and the links $[\pi,\sigma]$ from
+$(\pi,2,\tru)$ to $(\sigma,1,\fls)$ and $[\sigma,\pi]$ from $(\sigma,1,\tru)$ to $(\pi,2,\fls)$.
+\begin{center}
+\setlength{\unitlength}{0.6cm}
+\begin{picture}(15,4.2)(0,0.2)
+\put(0,2){\line(1,0){2}}\put(13,2){\line(1,0){2}}
+\put(2,2){\line(1,1){1}}\put(2,2){\line(1,-1){1}}
+\put(13,2){\line(-1,1){1}}\put(13,2){\line(-1,-1){1}}
+\put(3,3){\line(1,0){3}}\put(3,1){\line(1,0){3}}
+\put(9,3){\line(1,0){3}}\put(9,1){\line(1,0){3}}
+\qbezier(5,3)(8,2)(11,1)\qbezier(11,3)(8,2)(5,1)
+\multiput(3,3)(1,0){4}{\circle*{0.2}}\multiput(3,1)(1,0){4}{\circle*{0.2}}
+\multiput(9,3)(1,0){4}{\circle*{0.2}}\multiput(9,1)(1,0){4}{\circle*{0.2}}
+\put(0,2){\circle*{0.2}}\put(2,2){\circle*{0.2}}\put(13,2){\circle*{0.2}}\put(15,2){\circle*{0.2}}
+\put(0,2.3){\makebox(0,0)[b]{$s$}}\put(15,2.3){\makebox(0,0)[b]{$t$}}
+\put(2,2.35){\makebox(0,0)[b]{$\hat\pi$}}\put(13,2.35){\makebox(0,0)[b]{$\hat\sigma$}}
+\put(1,1.8){\makebox(0,0)[t]{$e_1$}}\put(14,1.8){\makebox(0,0)[t]{$e_2$}}
+\put(4.5,3.3){\makebox(0,0)[b]{$\tru$-path of $\pi$}}\put(10.5,3.3){\makebox(0,0)[b]{$\tru$-path of $\sigma$}}
+\put(4.5,0.7){\makebox(0,0)[t]{$\fls$-path of $\pi$}}\put(10.5,0.7){\makebox(0,0)[t]{$\fls$-path of $\sigma$}}
+\end{picture}
+\end{center}
+
+\begin{proposition}[Structure of $\Dr N$]\label{prop:dr-structure}
+Let $N$ be a network.
+\begin{enumerate}[label=(\alph*)]
+\item If $N$ is simple, then $\Dr N$ is simple.
+\item For $v\in T(N)$, the edges of $\Dr N$ with an end at $v$ are the original edges $e$ with
+$\tail e=v$ or $\head e=v$. If moreover $v$ is a leaf of $N$, then $v$ is a leaf of $\Dr N$.
+\item If $N$ has leaf terminals, then $\Dr N$ has leaf terminals, and for every vertex $x$ of $\Dr N$
+at most three edges of $\Dr N$ have $x$ as an end.
+\item If $\ug N$ is connected and $V$ has two distinct elements, then every vertex of $N$ is an end of
+some edge.
+\item If $N$ is simple, $N$ has leaf terminals, $\ug N$ is connected and $S\ne\emptyset$, then
+$\ug{\Dr N}$ is connected.
+\item If $N$ is simple, then $\card E\le\card V^2$ and $\card{V(\Dr N)}\le11\card V^4$.
+\item If every vertex of $N$ is an end of some edge, then $\card V\le\card{V(\Dr N)}$.
+\item If $\tail e\ne\head e$ for every $e\in E$ and $N$ has leaf terminals, then $\card S\le\card E$ and
+$\card{V(\Dr N)}=2\card S+(1+4\card E)(2\card E-2\card S)$.
+\item Let $\pi\in\Dart(N)$, $\rho,\sigma\in\Dart^\circ(N)$, $i,j\in\nset\Delta$, $b,b'\in\{\tru,\fls\}$
+and $v\in T(N)$. Then $\psi(\cn{im}(\pi))=\tail\pi$; $\cn{im}(\sigma)=\hat\sigma$; if $\tail\pi\in T(N)$,
+then $\cn{im}(\pi)=\tail\pi$; $\cn{im}(\pi)=v$ if and only if $\tail\pi=v$; $\cn{im}(\pi)=\hat\sigma$ if
+and only if $\pi=\sigma$; $\cn{im}(\pi)$ is not a path vertex; $\cn{pred}(\rho,i,b)\notin T(N)$;
+$\cn{pred}(\rho,i,b)=\hat\sigma$ if and only if $i=0$ and $\sigma=\rho$; $\cn{pred}(\rho,i,b)=(\sigma,j,b')$
+if and only if $\sigma=\rho$, $j+1=i$ and $b'=b$; and $\psi(\cn{pred}(\rho,i,b))=\tail\rho$.
+\item For $e'\in E$ and $x\in E(\Dr N)$: $\bigl(\psi(\tail_{\Dr N}e'),\psi(\head_{\Dr N}e')\bigr)=\Ends_N(e')$
+for the original edge $e'$; $\psi(\tail_{\Dr N}x)=\psi(\head_{\Dr N}x)$ if $\phi(x)=\bot$, that is, if $x$
+is not an original edge; and
+$\phi(x)=e'$ if and only if $x$ is the original edge $e'$.
+\end{enumerate}
+\end{proposition}
+% Lean: Network.contractVertex_dartImage, Network.dartImage_nonterminal, Network.dartImage_terminal, Network.dartImage_eq_inl_iff, Network.dartImage_eq_nonterminal_iff, Network.dartImage_ne_path, Network.predecessor_ne_inl, Network.predecessor_eq_nonterminal_iff, Network.predecessor_eq_path_iff, Network.contractVertex_predecessor, Network.contractVertex_degreeReductionEnds_inl, Network.contractVertex_degreeReductionEnds_of_none, Network.contractEdge_eq_some_iff (B0083/DegreeReduction/Basic.lean), Network.degreeReductionEnds_fst_ne_snd, Network.eq_of_degreeReductionEnds, Network.degreeReduction_isSimple, Network.degreeReduction_incident_terminal, Network.isLeaf_degreeReduction, Network.degreeReduction_hasLeafTerminals, Network.pathEdgeIndex, Network.incident_path, Network.degreeReduction_degree_le_three (B0083/DegreeReduction/Simple.lean), Network.adj_of_ends, Network.reachable_path, Network.reachable_dart_of_dartPair, Network.reachable_dartImage_of_tail_eq, Network.reachable_dartImage_of_walk, Network.exists_edge_of_connected, Network.exists_reachable_dartImage, Network.degreeReduction_connected (B0083/DegreeReduction/Connected.lean), Network.card_edge_le, Network.card_degreeReduction_le, Network.card_le_card_degreeReduction (B0083/DegreeReduction/Card.lean), Network.contractVertex_degreeReductionEnds_of_not_mem_range (B0083/DegreeReduction/Contraction.lean), card_terminal_eq, card_terminalDart_eq, card_degreeReduction_eq (P0017Degree/Exact.lean)
+
+\begin{proof}
+Parts (i) and (j) follow from the definitions, with the cases $\tail\pi\in T(N)$ or not for $\cn{im}$ and
+$i=0$ or not for $\cn{pred}$; in (j), both ends of a link $[\pi',\sigma]$ map to $\tail\pi'=\tail\sigma$,
+and both ends of $[\rho,i,b]$ map to $\tail\rho$. (a) By (j), the ends of an original edge map under
+$\psi$ to the distinct ends of an edge of $N$; the ends of a link carry the flags $\tru$ and $\fls$; and
+$\cn{pred}(\rho,i,b)\ne(\rho,i,b)$ by (i). Comparing the kinds of their ends by (i), two edges with equal or
+swapped ends are two original edges, equal by the simplicity of $N$, two links, equal as $\rk$ is
+injective, or two path edges, equal by the flag and the relation $j+1=i$. (b), (c) A link joins
+two path vertices and a path edge joins a path vertex to a port or to a path vertex (by (i)), so the edges at a
+terminal $v$ are the original edges at $v$, and leaf terminals carry over. A port $\hat\rho$ has its
+original edge $\rho_1$ and its two initial path edges $[\rho,0,\tru]$ and $[\rho,0,\fls]$. A path vertex
+$(\rho,i,b)$ has its predecessor edge $[\rho,i,b]$, its successor edge $[\rho,i+1,b]$ if $i+1<\Delta$, and
+possibly one link. Such a link exists only when the dart $\rk^{-1}(i)$ is distinct from $\rho$ and has
+the same tail, and it is $[\rho,\rk^{-1}(i)]$ if $b=\tru$ and $[\rk^{-1}(i),\rho]$ if $b=\fls$. (d) The
+first step of a walk from $v$ to a vertex $x\ne v$ in $\ug N$ is an edge at $v$. (e) Every path vertex is
+joined to its port along path edges, the ports of two distinct darts with the same tail are joined
+through a link, and so a walk in $\ug N$ lifts, along the original edges, to walks between the images of
+darts; every vertex of $\Dr N$ is joined to the image of a dart, since a terminal is a leaf, and $\src(i)$
+is a vertex for a session $i$. (f) to (h) The vertices are counted by
+\[
+\card{V(\Dr N)}=\card{T(N)}+(1+2\Delta)\card{\Dart^\circ(N)},\qquad\Delta=2\card E.
+\]
+If $N$ is simple, $\Ends\colon E\to V\times V$ is injective, so $\card E\le a^2$ with $a=\card V$ and
+$\card{V(\Dr N)}\le a+2a^2+8a^4\le11a^4$. If every vertex is an end of an edge, $\psi$ is onto: a
+terminal $v$ is $\psi(v)$, and another end $v$ of $e$ is $\psi$ of the port of $(e,\tru)$ or of
+$(e,\fls)$. Under the hypotheses of (h), the $2\card S$ terminals are pairwise distinct leaves, each the
+tail of exactly one dart, so $\card{T(N)}=2\card S\le\card{\Dart(N)}=2\card E$ and $\card{\Dart^\circ(N)}=2\card E-2\card S$.
+\end{proof}
+
+\subsection{Upper bounds}\label{sec:degree-bounds}
+
+\begin{corollary}[Reduction to maximum degree three]\label{cor:degree-reduction}
+Let $N$ be a network.
+\begin{enumerate}[label=(\alph*)]
+\item If $1\le\cp(e)$ for every edge $e$, then for every field $K$ and all $m,n\in\N$, if $\Dr N$ achieves
+the rate $(m,n)$ over $K$, then $N$ achieves the rate $(m,n)$ over $K$; moreover $\lcc K{\Dr N}\le\lcc KN$
+for every field $K$, and $\flow(\Dr N)\le\flow(N)$.
+\item If $N$ is simple, $\ug N$ is connected, $N$ has leaf terminals, $\cp(e)=1$ for every edge $e$ and
+$S\ne\emptyset$, then $\Dr N$ is simple, $\ug{\Dr N}$ is connected, every edge of $\Dr N$ has capacity
+$1$, $\Dr N$ has leaf terminals, for every vertex $x$ of $\Dr N$ at most three edges of $\Dr N$ have $x$
+as an end,
+\[
+\card V\le\card{V(\Dr N)}\le11\card V^4,
+\]
+$\lcc K{\Dr N}\le\lcc KN$ for every field $K$, and $\flow(\Dr N)\le\flow(N)$.
+\end{enumerate}
+\end{corollary}
+% Lean: achievesRate_of_degreeReduction_of_one_le, linearCodingCapacity_degreeReduction_le_of_one_le, fractionalFlowRate_degreeReduction_le_of_one_le (P0017Degree/Contraction.lean), cor_degree_reduction (P0017Degree/Corollaries.lean)
+
+\begin{proof}
+(a) Let $C$ be a linear code of $\Dr N$ for the owner map $o\colon S\times\nset m\to S$, $(i,a)\mapsto i$,
+with load at most $n$ on every edge. By \cref{prop:dr-structure}(j), the maps $\phi$ and $\psi$ satisfy
+(H1) and (H2) of \cref{prop:contraction}, and (H3) and (H4) with $o'=o$ hold because $\psi$ fixes the
+terminals. So $C^\phi$ is a linear code of $N$ for $o$ (\cref{prop:contraction}(b)), and by
+\cref{prop:contraction}(c) with the inclusion $\iota$ of the original edges,
+$\load_{C^\phi}(e)=\load_C(e)\le n\le\cp(e)\,n$. Every value $m/n$ with $n>0$ in the supremum that
+defines $\lcc K{\Dr N}$ is therefore one in the supremum that defines $\lcc KN$. For flows apply
+\cref{prop:contraction}(d) with $\psi$, $\iota$ and the identity of $S$: (F1) and (F2) are
+\cref{prop:dr-structure}(j), (F3) is $1\le\cp(e)$, and (F4) holds as $\psi$ fixes the terminals;
+so every rate of a multicommodity flow in $\Dr N$ is the rate of one in $N$.
+
+(b) The properties of $\Dr N$ are \cref{prop:dr-structure}(a), (e) and (c) and the capacities of
+\cref{def:degree-reduction}; the inequalities between capacities and flow rates are (a). As $\src(i)\ne\snk(i)$
+by leaf terminals, every vertex of $N$ is an end of an edge (\cref{prop:dr-structure}(d)), and
+\cref{prop:dr-structure}(g), (f) give the two bounds on $\card{V(\Dr N)}$.
+\end{proof}
+
+\subsection{Edge schedules on the reduced network}\label{sec:degree-codes}
+
+Edge schedules and their lists are defined in \cref{lem:edge-schedule}. In the applications below
+their decoding condition holds because the leaf edge at the sink carries the unit vector.
+
+The reduced network carries an edge schedule as follows: at a vertex $u\notin T(N)$, every incoming
+vector runs along the $\tru$-path of its dart and is copied by the links to the $\fls$-paths of the
+other darts at $u$, where the $\fls$-path of the outgoing dart accumulates the required linear
+combination as partial sums, in decreasing rank, towards its port.
+
+\begin{proposition}[Edge schedules pass to $\Dr N$]\label{prop:dr-code}
+Let $N$ be a network, $F$ a field and $m\in\N$, and let $(\cn{dir},w,\cn{st})$ be an edge schedule of $N$
+over $F$ with $m$ messages per session that is causal and decoding. Then $\Dr N$ achieves the rate
+$(m,1)$ over $F$.
+\end{proposition}
+% Lean: Network.exists_coefficients_of_mem_earlierKnowledge, Network.dartSummand, Network.summand, Network.partialSum, Network.partialSum_eq_add, Network.partialSum_eq_zero, Network.partialSum_zero_eq, Network.partialSum_zero_of_coefficients, Network.blockStart, Network.blockStart_add_le, Network.degreeReductionDirection, Network.degreeReductionVector, Network.degreeReductionStage, Network.degreeReduction_sender_inl, Network.degreeReduction_receiver_inl, Network.degreeReductionVector_mem, Network.degreeReduction_decode, Network.degreeReduction_achievesRate (B0083/DegreeReduction/Code.lean)
+
+\begin{proof}
+Let $J=S\times\nset m$ and $o(i,a)=i$. A dart $\tau$ is \emph{incoming} if $\tau_2\ne\cn{dir}(\tau_1)$
+and \emph{outgoing} otherwise; so $\rcv e$ is the tail of the incoming dart $(e,\lnot\cn{dir}(e))$ and
+$\snd e$ that of the outgoing dart $(e,\cn{dir}(e))$ (\cref{lem:edge-schedule}(a)).
+
+\emph{Step 1 (coefficients).} If $u=\snd e\notin T(N)$, no unit vector generates $K_u(\cn{st}(e))$, as
+$u$ would be a terminal, so causality gives $c_e\colon E\to F$ with
+\[
+w(e)=\sum_{e'\in E}c_e(e')\,w(e'),\qquad c_e(e')\ne0\ \Rightarrow\ \cn{st}(e')<\cn{st}(e)\text{ and }
+\tail(e',\lnot\cn{dir}(e'))=u;
+\]
+if $\snd e\in T(N)$, let $c_e=0$.
+
+\emph{Step 2 (the lifted edge schedule).} For $c\colon E\to F$, $u\in V$ and $n\in\N$ let
+$\cn{sm}_{c,u}(n)=c(\tau_1)\,w(\tau_1)$ if $n<\Delta$, $\tau=\rk^{-1}(n)$ is incoming and $\tail\tau=u$,
+and $\cn{sm}_{c,u}(n)=0$ otherwise, and let
+\[
+\Sigma_{c,u}(n)=\sum_{n\le r<\Delta}\cn{sm}_{c,u}(r),\qquad\cn{blk}(e)=(2\Delta+4)\,\cn{st}(e)\quad(e\in E).
+\]
+The lifted edge schedule $(\cn{dir}',w',\cn{st}')$ of $\Dr N$ is
+\begin{center}
+\begin{tabular}{llll}
+edge & $\cn{dir}'$ & $w'$ & $\cn{st}'$\\
+original edge $e$ & $\cn{dir}(e)$ & $w(e)$ & $\cn{blk}(e)+\Delta+1$\\
+link $[\pi,\sigma]$ & $\tru$ & $0$ if $\pi$ is outgoing, else $w(\pi_1)$ & $\cn{blk}(\pi_1)+\Delta+3+\rk\sigma$\\
+path edge $[\pi,i,\tru]$ & $\tru$ & $0$ if $\pi$ is outgoing, else $w(\pi_1)$ & $\cn{blk}(\pi_1)+\Delta+2+i$\\
+path edge $[\pi,i,\fls]$ & $\fls$ & $\Sigma_{c_{\pi_1},\tail\pi}(i)$ if $\pi$ is outgoing, else $0$ & $\cn{blk}(\pi_1)+\Delta-i$
+\end{tabular}
+\end{center}
+Thus a link is sent from $(\pi,\rk\sigma,\tru)$ to $(\sigma,\rk\pi,\fls)$, a $\tru$-path edge away from
+the port and a $\fls$-path edge towards it. We write $\snd'$, $\rcv'$ and $K'_x(\mu)$ for senders,
+receivers and the spaces of \cref{lem:edge-schedule} in $\Dr N$, with the same $J$ and $o$, as
+$S(\Dr N)=S$.
+
+\emph{Step 3 (partial sums).} $\Sigma_{c,u}(n)=\cn{sm}_{c,u}(n)+\Sigma_{c,u}(n+1)$ for $n<\Delta$ and
+$\Sigma_{c,u}(n)=0$ for $n\ge\Delta$; and since only the incoming one of the two darts of an edge
+contributes, $\Sigma_{c_e,\snd e}(0)=\sum_{e'}c_e(e')\,w(e')=w(e)$ if $\snd e\notin T(N)$, by Step 1.
+
+\emph{Step 4 (blocks).} If $\cn{st}(e')<\cn{st}(e)$, then $\cn{blk}(e')+2\Delta+4\le\cn{blk}(e)$. In
+$\Dr N$ the original edge $e$ has the sender $\cn{im}(e,\cn{dir}(e))$ and the receiver
+$\cn{im}(e,\lnot\cn{dir}(e))$, by \cref{def:code} and the ends of $e$ in \cref{def:degree-reduction}.
+
+\emph{Step 5 (causality).} We show $w'(x)\in K'_{\snd'x}(\cn{st}'(x))$ for every edge $x$ of $\Dr N$.
+A zero vector lies in every such space, so only the nonzero entries of the table need an argument;
+each case ends with \cref{lem:edge-schedule}(b) in $\Dr N$.
+\begin{enumerate}[label=(\roman*)]
+\item An original edge $e$ with $u=\snd e\in T(N)$. By Step 4 and \cref{prop:dr-structure}(i), $\snd'e=u$.
+Every generator of $K_u(\cn{st}(e))$ lies in $K'_u(\cn{st}'(e))$: a unit vector $\unit j$ with
+$\src(o(j))=u$ by \cref{lem:edge-schedule}(c), as $\src_{\Dr N}(o(j))=u$; and a vector $w(e')$ with
+$\cn{st}(e')<\cn{st}(e)$ and $\rcv e'=u$ because $\rcv'e'=\cn{im}(e',\lnot\cn{dir}(e'))=u$ (Step 4 and
+\cref{prop:dr-structure}(i), as $u$ is a terminal), $w'(e')=w(e')$, and
+$\cn{st}'(e')=\cn{blk}(e')+\Delta+1<\cn{blk}(e)+\Delta+1=\cn{st}'(e)$ by Step 4. Causality of the edge
+schedule gives the claim.
+\item An original edge $e$ with $\snd e\notin T(N)$. Let $\pi=(e,\cn{dir}(e))\in\Dart^\circ(N)$, so
+$\snd'e=\hat\pi$ and $\pi$ is outgoing. The path edge $[\pi,0,\fls]$ has direction $\fls$, so its
+receiver is $\cn{pred}(\pi,0,\fls)=\hat\pi$; its stage is $\cn{blk}(e)+\Delta<\cn{st}'(e)$; and its
+vector is $\Sigma_{c_e,\tail\pi}(0)=\sum_{e'}c_e(e')\,w(e')=w(e)$ by Steps 3 and 1.
+\item A link $[\pi,\sigma]$ with $\pi$ incoming. Its sender $(\pi,\rk\sigma,\tru)$ is the receiver of
+the path edge $[\pi,\rk\sigma,\tru]$, which carries $w(\pi_1)$ at the stage
+$\cn{blk}(\pi_1)+\Delta+2+\rk\sigma<\cn{blk}(\pi_1)+\Delta+3+\rk\sigma$.
+\item A path edge $[\pi,i,\tru]$ with $\pi$ incoming, with sender $\cn{pred}(\pi,i,\tru)$. If $i=0$,
+the sender is $\hat\pi=\cn{im}(\pi_1,\lnot\cn{dir}(\pi_1))$, the receiver of the original edge $\pi_1$
+(Step 4), which carries $w(\pi_1)$ at the stage $\cn{blk}(\pi_1)+\Delta+1<\cn{blk}(\pi_1)+\Delta+2$. If
+$i\ge1$, the sender $(\pi,i-1,\tru)$ is the receiver of $[\pi,i-1,\tru]$, which carries $w(\pi_1)$ at
+the stage $\cn{blk}(\pi_1)+\Delta+1+i<\cn{blk}(\pi_1)+\Delta+2+i$.
+\item A path edge $[\pi,i,\fls]$ with $\pi=(e,\cn{dir}(e))$ outgoing, $u=\tail\pi\notin T(N)$. Its sender
+is $(\pi,i,\fls)$, its stage is $\mu=\cn{blk}(e)+\Delta-i$, and its vector is
+$\cn{sm}_{c_e,u}(i)+\Sigma_{c_e,u}(i+1)$ by Step 3; we show that both summands lie in
+$K'_{(\pi,i,\fls)}(\mu)$. Let $\tau=\rk^{-1}(i)$. The first summand is $0$ unless $\tau$ is incoming,
+$\tail\tau=u$ and $c_e(\tau_1)\ne0$. Then $\tau\ne\pi$, $\tau\in\Dart^\circ(N)$ and $(\tau,\pi)\in P(N)$,
+and the link $[\tau,\pi]$ has receiver $(\pi,\rk\tau,\fls)=(\pi,i,\fls)$, vector $w(\tau_1)$ and stage
+$\cn{blk}(\tau_1)+\Delta+3+\rk\pi$. By Step 1, $\cn{st}(\tau_1)<\cn{st}(e)$, so by Step 4 and
+$\rk\pi,i\le\Delta-1$,
+\[
+\cn{blk}(\tau_1)+3+\rk\pi+i\le\cn{blk}(\tau_1)+2\Delta+1<\cn{blk}(e),
+\]
+that is, the stage of the link is less than $\mu$; so $w(\tau_1)$, and with it $c_e(\tau_1)\,w(\tau_1)$,
+lies in $K'_{(\pi,i,\fls)}(\mu)$. If $i+1=\Delta$, the second summand is $0$ (Step 3). Otherwise it is the
+vector of $[\pi,i+1,\fls]$, whose receiver is $\cn{pred}(\pi,i+1,\fls)=(\pi,i,\fls)$ and whose stage is
+$\mu-1$.
+\end{enumerate}
+
+\emph{Step 6 (decoding).} Let $j\in J$ and let $e$ have $\rcv e=\snk(o(j))$ and $w(e)=\unit j$. Then
+$\rcv'e=\cn{im}(e,\lnot\cn{dir}(e))$ by Step 4, and $\tail(e,\lnot\cn{dir}(e))=\snk(o(j))$ is a terminal,
+so $\rcv'e=\snk_{\Dr N}(o(j))$ by \cref{prop:dr-structure}(i); and $w'(e)=w(e)=\unit j$.
+
+\emph{Step 7.} By Steps 5 and 6 and \cref{lem:edge-schedule}(d),(e) applied to $\Dr N$, the list of the
+lifted edge schedule is a linear code of $\Dr N$ for $o$ in which every edge $x$ has load
+$1=\cp_{\Dr N}(x)\cdot1$. So $\Dr N$ achieves the rate $(m,1)$ over $F$.
+\end{proof}
+
+\subsection{The separation for one prime in maximum degree three}\label{sec:degree-proof}
+
+\needspace{8\baselineskip}
+\begin{corollary}[Separation for one prime in maximum degree three]\label{cor:sep-degree}
+Let $p$ be a prime and $M_k=\Dr{\Nk k}$ for $k\in\N$. For every $k\ge2$, with $e$ and $F=\GF p{2e}$ as in
+\cref{lem:parameters,def:network-k}:
+\begin{enumerate}[label=(\alph*)]
+\item $M_k$ is simple, $\ug{M_k}$ is connected, every capacity of $M_k$ is $1$, $M_k$ has leaf
+terminals, and for every vertex $v$ of $M_k$ at most three edges $x$ of $M_k$ have $\tail x=v$ or
+$\head x=v$;
+\item $M_k$ achieves the rate $(1,1)$ over $F$; for every field $K$ of characteristic $p$, $M_k$ achieves
+the rate $(2e,2e)$ over $K$, $\lcc K{M_k}=1$, and $M_k$ achieves the rate $(n,n)$ over $K$ for some
+$n\in\N$ with $n>0$;
+\item $0<\card{V(\Nk k)}\le\card{V(M_k)}$; with $d=\card\Dem$, $m=\card{E(\Nk k)}$, $A,M,L,q$ as in
+\cref{lem:parameters} and $h$ as in \cref{lem:counting},
+\begin{gather*}
+m=\card\CBE+\card\PIdx\cdot L+2d=q^2h+4MAhL+d,\qquad d\le q^2h,\\
+\card{V(M_k)}=2d+(1+4m)(2m-2d)\le2^{11}d^2,\\
+12\,k\log k\le\log\card{V(M_k)}\le12\,k\log k+(35+8\log p)\,k;
+\end{gather*}
+\item $\lcc K{M_k}\le\ofr{(3+21/k)/(k+3)}$ for every field $K$ of characteristic zero, and
+$\flow(M_k)\le\ofr{(3+21/k)/(k+3)}$.
+\end{enumerate}
+Moreover $\log\card{V(M_k)}/(k\log k)\to12$ as $k\to\infty$, and there is $\eta\colon\N\to\R$ with
+$\eta(k)\to0$ such that for every $k\ge2$, with $\nu_k=\log\card{V(M_k)}$,
+$\lcc K{M_k}\le\ofr{(36+\eta(k))\log\nu_k/\nu_k}$ for every field $K$ of characteristic zero and
+$\flow(M_k)\le\ofr{(36+\eta(k))\log\nu_k/\nu_k}$.
+\end{corollary}
+% Lean: cor_degree_reduction (P0017Degree/Corollaries.lean), Construction.degreeReduction_achievesRate_codingField, Construction.degreeReduction_achievesRate_charP, Construction.degreeReduction_capacity_charP, Construction.card_vertex_pos, Construction.card_le_card_degreeReduction_network (B0083/Separation/DegreeThree.lean), card_edge_network_core, card_edge_network, card_demand_le, card_degreeReduction_network_eq, card_degreeReduction_network_le, log_card_degreeReduction_ge_sharp, log_card_degreeReduction_le_sharp, tendsto_log_card_degreeReduction, sharp_le_loglog_degreeReduction, cor_degree_three_loglog_sharp (P0017Degree/Exact.lean), cor_degree_three_tight (P0017Degree/Tight.lean), Network.fractionalFlowRate_le_linearCodingCapacity (B0126/Flow/Main.lean), Statements.CharacteristicSeparationDegreeThree (B0083/Statements/Main.lean), characteristic_separation_degree_three (B0083/Separation/DegreeThree.lean), R0187 (B0083/Verify.lean), thm_degree_three_separation (P0017Degree/Theorems.lean)
+
+\begin{proof}
+Let $k\ge2$. The network $\Nk k$ is simple, $\ug{\Nk k}$ is connected, $\Nk k$ has leaf terminals
+(\cref{lem:structure}(c),(d)), its capacities are $1$ (\cref{def:network-k}), and it has a session
+(\cref{lem:demand-pos}).
+
+(a) This is \cref{cor:degree-reduction}(b) for $N=\Nk k$.
+
+(b) For $J=\Dem\times\nset1$, $o(d,a)=d$ and the direction, vector and stage of
+\cref{def:schedule-k}, the spaces $K_x(\mu)$ of \cref{lem:edge-schedule} are those of
+\cref{def:schedule-k}, and the senders agree; so this edge schedule of $\Nk k$ is causal by
+\cref{thm:scalar-code}(a). It is decoding, since for $j=(d,0)$ the leaf edge $(d,\fls)$ has direction
+$\tru$, receiver $\snk(d)$ and vector $\unit d=\unit{(d,0)}$ (\cref{def:network-k,def:schedule-k}).
+\Cref{prop:dr-code} with $m=1$ gives the rate $(1,1)$ over $F$. Let $K$ be a field of characteristic
+$p$. As $e\ge1$ (\cref{lem:parameters}(a)), $F$ has a basis of $2e$ elements over $\Z/p$, and
+\cref{prop:change-field}(c) gives the rate $(2e,2e)$ over $K$. With (a), the unit capacities and a session, \cref{prop:leaf-cut}(c) gives $\lcc K{M_k}=1$,
+and $n=2e$.
+
+(c) A session $d$ gives the vertex $\src(d)$ of $\Nk k$, and \cref{cor:degree-reduction}(b) gives
+$\card{V(\Nk k)}\le\card{V(M_k)}$. The formulas for $m$ are \cref{def:network-k} and
+\cref{lem:counting}(d), and $d=A(A\tm1)h\le q^2h$ as $A\le q$. The formula for $\card{V(M_k)}$ is
+\cref{prop:dr-structure}(h). As $m\ge m-d\ge q^2h\ge q^k\ge k^{6k}$ (\cref{prop:size}(a) and
+$k^6\le q$) and $2m-2d\ge m-d$, we get $\card{V(M_k)}\ge(m-d)^2\ge k^{12k}$. For the upper bounds,
+$m-2d=\card\CBE+\card\PIdx\cdot L\le(3+21/k)\,d\le14d$ (\cref{prop:size}(e)), so
+$\card{V(M_k)}\le2d+(1+64d)\,30d\le2^{11}d^2$. Since $d\le q^2h\le q^{k+2}\le(p^2k^6)^{k+2}$
+(\cref{prop:size}(d)),
+\[
+\log\card{V(M_k)}\le11\log2+2(k+2)(2\log p+6\log k),
+\]
+and $\log2\le1$, $\log k\le k-1$ and $k\ge2$ give the upper bound. The limit follows on dividing by
+$k\log k$.
+
+(d) By \cref{cor:degree-reduction}(a), $\lcc K{M_k}\le\lcc K{\Nk k}$, and $\lcc K{\Nk k}\le
+\ofr{(3+21/k)/(k+3)}$ in characteristic zero (\cref{cor:sep-vertices}(a)). By \cref{prop:flow-capacity},
+$\flow(M_k)\le\lcc\Q{M_k}$, which gives the bound on the flow rate.
+
+For the last claim let $\eta(k)=144/(k+3)+(3+12/(k+3))(35+8\log p)/\log k$ for $k\ge2$, and
+$\eta(0)=48$ and $\eta(1)=36$, the values of the same expression with $\log0=\log1=0$ and $x/0=0$;
+then $\eta(k)\to0$. By (c), $\nu_k\ge12k\log k\ge k$, so $\log k\le\log\nu_k$. As $k(3+21/k)/(k+3)=3+12/(k+3)$,
+(c) gives
+\[
+\frac{3+21/k}{k+3}\,\nu_k\le\Bigl(3+\frac{12}{k+3}\Bigr)(12\log k+35+8\log p)=(36+\eta(k))\log k
+\le(36+\eta(k))\log\nu_k,
+\]
+and (d) gives the claim.
+\end{proof}

@@ -250,4 +250,141 @@ theorem cor_core_rate_trivial (p k : ℕ) [Fact p.Prime] (K : Type*) [Field K] (
     have h2 := congrFun h1 (d, ⟨0, Nat.pos_of_ne_zero hm⟩)
     simp at h2
 
+theorem cor_cycle_cover_iff (N : Network) (F : Type*) [Field F] (J : Type) [Fintype J]
+    [DecidableEq J] (owner : J → N.S) (C : List (N.Transmission F J)) :
+    (∀ w : N.E ⊕ N.S → ℝ, (∀ a, 0 ≤ w a) →
+      (∀ (n : ℕ) (c : Fin (n + 1) → N.E ⊕ N.S) (v : Fin (n + 1) → N.V),
+        B0073.IsCycle N.augmentedEnds c v → 1 ≤ ∑ k, w (c k)) →
+      (Fintype.card J : ℝ) ≤ ∑ e, w (.inl e) * N.load C e +
+        ∑ i, w (.inr i) * (Finset.univ.filter fun j => owner j = i).card) ↔
+    (∀ l γ : N.E ⊕ N.S → ℝ, (∀ a, 0 < l a) → (∀ a, 0 < γ a) →
+      (∀ (n : ℕ) (c : Fin (n + 1) → N.E ⊕ N.S) (v : Fin (n + 1) → N.V),
+        B0073.IsCycle N.augmentedEnds c v → ∀ i, γ (c i) ≤ ∑ k, l (c k)) →
+      (Fintype.card J : ℝ) ≤ ∑ e, l (.inl e) * N.load C e / γ (.inl e) +
+        ∑ i, l (.inr i) * (Finset.univ.filter fun j => owner j = i).card / γ (.inr i)) := by
+  constructor
+  · intro H l γ hl hγ hcyc
+    have h := H (fun a => l a / γ a) (fun a => div_nonneg (hl a).le (hγ a).le) (by
+      intro n c v hcv
+      have hL : 0 < ∑ k, l (c k) := Finset.sum_pos (fun k _ => hl (c k)) Finset.univ_nonempty
+      calc (1 : ℝ) = ∑ k, l (c k) / ∑ k, l (c k) := by
+            rw [← Finset.sum_div, div_self hL.ne']
+        _ ≤ ∑ k, l (c k) / γ (c k) := Finset.sum_le_sum fun k _ =>
+          div_le_div_of_nonneg_left (hl (c k)).le (hγ (c k)) (hcyc n c v hcv k))
+    refine h.trans (le_of_eq ?_)
+    simp only [div_mul_eq_mul_div]
+  · intro H w hw hcyc
+    refine le_of_forall_pos_add_mul (B := ∑ e, (N.load C e : ℝ) +
+        ∑ i, ((Finset.univ.filter fun j => owner j = i).card : ℝ))
+      (add_nonneg (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _)
+        (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _)) fun δ hδ => ?_
+    have hcyc' : ∀ (n : ℕ) (c : Fin (n + 1) → N.E ⊕ N.S) (v : Fin (n + 1) → N.V),
+        B0073.IsCycle N.augmentedEnds c v → ∀ _i : Fin (n + 1),
+          (1 : ℝ) ≤ ∑ k, (w (c k) + δ) := by
+      intro n c v hcv _
+      have h1 := hcyc n c v hcv
+      have h2 : ∑ k, w (c k) ≤ ∑ k, (w (c k) + δ) :=
+        Finset.sum_le_sum fun _ _ => by linarith
+      linarith
+    have h := H (fun a => w a + δ) (fun _ => 1)
+      (fun a => add_pos_of_nonneg_of_pos (hw a) hδ) (fun _ => one_pos) hcyc'
+    refine h.trans (le_of_eq ?_)
+    simp only [div_one, add_mul, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
+    ring
+
+theorem cor_fractionalFlowRate_of_isEmpty (N : Network) [IsEmpty N.S] :
+    N.fractionalFlowRate = ⊤ := by
+  refine ENNReal.eq_top_of_forall_nnreal_le fun r => ?_
+  unfold Network.fractionalFlowRate
+  refine le_iSup_of_le (r : ℝ) (le_iSup_of_le r.2 (le_iSup_of_le
+    ⟨fun _ _ _ => 0, fun i => (IsEmpty.false i).elim, fun e => by simp,
+      fun i => (IsEmpty.false i).elim⟩ ?_))
+  simp
+
+theorem cor_isEmpty_of_isEmpty_vertex (N : Network) [IsEmpty N.V] :
+    IsEmpty N.E ∧ IsEmpty N.S :=
+  ⟨⟨fun e => IsEmpty.false (N.ends e).1⟩, ⟨fun i => IsEmpty.false (N.src i)⟩⟩
+
+theorem single_mem_span_singles {F J : Type*} [Field F] [DecidableEq J] (T : Set J) (j₀ : J)
+    (h : (Pi.single j₀ 1 : J → F) ∈ Submodule.span F {x | ∃ j ∈ T, x = Pi.single j 1}) :
+    j₀ ∈ T := by
+  by_contra hj
+  have hle : Submodule.span F {x : J → F | ∃ j ∈ T, x = Pi.single j 1} ≤
+      LinearMap.ker (LinearMap.proj j₀ : (J → F) →ₗ[F] F) := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨j, hjT, rfl⟩
+    have hne : j₀ ≠ j := fun h => hj (h ▸ hjT)
+    simp [hne]
+  have h1 := hle h
+  simp at h1
+
+theorem cor_achievesRate_zero_iff (N : Network) (F : Type*) [Field F] (k : ℕ) :
+    N.AchievesRate F k 0 ↔ k = 0 ∨ ∀ i, N.src i = N.snk i := by
+  constructor
+  · rintro ⟨C, ⟨-, hdec⟩, hload⟩
+    have hC : C = [] := by
+      rcases C with _ | ⟨t, C⟩
+      · rfl
+      · have := hload t.edge
+        simp [Network.load] at this
+    subst hC
+    by_contra hc
+    rw [not_or] at hc
+    obtain ⟨hk, hi⟩ := hc
+    push Not at hi
+    obtain ⟨i, hi⟩ := hi
+    have h1 := hdec (i, ⟨0, Nat.pos_of_ne_zero hk⟩)
+    have hset : N.knowledge (F := F) Prod.fst [] (N.snk i) = Submodule.span F
+        {x | ∃ j ∈ {j : N.S × Fin k | N.src j.1 = N.snk i}, x = Pi.single j 1} := by
+      unfold Network.knowledge
+      congr 1
+      ext x
+      simp
+    rw [hset] at h1
+    exact hi (single_mem_span_singles _ _ h1)
+  · rintro (rfl | h)
+    · exact cor_achievesRate_zero N F 0
+    · refine ⟨[], ⟨fun _ _ _ h => by simp at h, fun j => ?_⟩, fun _ => by simp [Network.load]⟩
+      exact Submodule.subset_span (Or.inl ⟨j, h j.1, rfl⟩)
+
+theorem cor_achievesRate_of_local (N : Network) (hN : ∀ i, N.src i = N.snk i) (F : Type*)
+    [Field F] (k n : ℕ) : N.AchievesRate F k n :=
+  ⟨[], ⟨fun l₁ t l₂ h => by simp at h,
+    fun j => Submodule.subset_span (Or.inl ⟨j, hN _, rfl⟩)⟩, fun e => Nat.zero_le _⟩
+
+theorem cor_capacity_of_local (N : Network) (hN : ∀ i, N.src i = N.snk i) (F : Type*)
+    [Field F] : N.linearCodingCapacity F = ⊤ := by
+  refine ENNReal.eq_top_of_forall_nnreal_le fun r => ?_
+  calc (r : ENNReal) ≤ (⌈r⌉₊ : ENNReal) := by exact_mod_cast Nat.le_ceil r
+    _ = (⌈r⌉₊ : ENNReal) / ((1 : ℕ) : ENNReal) := by simp
+    _ ≤ N.linearCodingCapacity F := by
+      unfold Network.linearCodingCapacity
+      exact le_iSup₂_of_le ⌈r⌉₊ 1
+        (le_iSup₂_of_le one_pos (cor_achievesRate_of_local N hN F _ _) le_rfl)
+
+theorem cor_fractionalFlowRate_of_local (N : Network) (hN : ∀ i, N.src i = N.snk i) :
+    N.fractionalFlowRate = ⊤ := by
+  refine ENNReal.eq_top_of_forall_nnreal_le fun r => ?_
+  unfold Network.fractionalFlowRate
+  refine le_iSup_of_le (r : ℝ) (le_iSup_of_le r.2 (le_iSup_of_le
+    ⟨fun _ _ _ => 0, fun _ _ _ => le_rfl, fun e => by simp,
+      fun i v => by simp [Network.netOutflow, hN i]⟩ ?_))
+  simp
+
+theorem cor_single_mem_span_of_recovers {F J ι : Type*} [Field F] [Fintype J] [DecidableEq J]
+    (c : ι → J → F) (j : J) (g : (ι → F) → F)
+    (hg : ∀ x : J → F, g (fun i => ∑ l, c i l * x l) = x j) :
+    (Pi.single j 1 : J → F) ∈ Submodule.span F (Set.range c) := by
+  by_contra h
+  obtain ⟨f, hf, hle⟩ := Submodule.exists_le_ker_of_notMem h
+  have hsum : ∀ i, ∑ l, c i l * f (Pi.single l 1) = 0 := fun i => by
+    have h1 : f (c i) = 0 := hle (Submodule.subset_span ⟨i, rfl⟩)
+    rw [pi_eq_sum_univ' (c i), map_sum] at h1
+    simpa only [map_smul, smul_eq_mul] using h1
+  have h1 := hg fun l => f (Pi.single l 1)
+  have h0 := hg 0
+  simp only [hsum] at h1
+  simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero] at h0
+  exact hf (h1.symm.trans h0)
+
 end P0017

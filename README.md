@@ -24,7 +24,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
   - Formalisation: [papers/P0018/lean](papers/P0018/lean), which imports batch B0057 of [clareLab/math](https://github.com/clareLab/math), [papers/P0018/lean-homogeneous](papers/P0018/lean-homogeneous), which imports batch B0058, and [papers/P0018/lean-structure](papers/P0018/lean-structure), which imports batch B0063
 - [P0017](papers/P0017) Girth bounds and characteristic-dependent linear coding capacity in undirected multiple-unicast networks
   - Preprint: [doi:10.5281/zenodo.25616191](https://doi.org/10.5281/zenodo.25616191)
-  - Formalisation: [papers/P0017/lean](papers/P0017/lean), which imports batch B0073 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0017/lean-primes](papers/P0017/lean-primes), which imports batch B0079
+  - Formalisation: [papers/P0017/lean](papers/P0017/lean), which imports batch B0073 of [clareLab/math](https://github.com/clareLab/math), [papers/P0017/lean-primes](papers/P0017/lean-primes), which imports batch B0079, [papers/P0017/lean-degree](papers/P0017/lean-degree), which imports batch B0083, and [papers/P0017/lean-scalar](papers/P0017/lean-scalar), which imports batch B0126
 - [P0016](papers/P0016) Comparison and stability of Gaussian noise-stability deficits
   - Preprint: [doi:10.5281/zenodo.25656705](https://doi.org/10.5281/zenodo.25656705)
   - Formalisation: [papers/P0016/lean](papers/P0016/lean), which imports batch B0070 of [clareLab/math](https://github.com/clareLab/math)
