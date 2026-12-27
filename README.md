@@ -7,6 +7,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0050](papers/P0050) Ingleton stability and induced matchings of linear size: a converse for palette parity laws
   - Preprint: [doi:10.5281/zenodo.25694516](https://doi.org/10.5281/zenodo.25694516)
   - Formalisation: [papers/P0050/lean](papers/P0050/lean), which imports batch B0154 of [clareLab/math](https://github.com/clareLab/math)
+- [P0049](papers/P0049) The cost of labels in exclusion and interchange, and reversals of comparison with independent walks
+  - Preprint: [doi:10.5281/zenodo.25695223](https://doi.org/10.5281/zenodo.25695223)
+  - Formalisation: [papers/P0049/lean](papers/P0049/lean), which imports batch B0155 of [clareLab/math](https://github.com/clareLab/math)
 - [P0047](papers/P0047) Weak recovery and weak detection in Gaussian channels with sharp relative-entropy and binary classification bounds
   - Preprint: [doi:10.5281/zenodo.25693350](https://doi.org/10.5281/zenodo.25693350)
   - Formalisation: [papers/P0047/lean](papers/P0047/lean), which imports batch B0142 of [clareLab/math](https://github.com/clareLab/math)
