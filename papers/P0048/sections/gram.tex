@@ -1,0 +1,203 @@
+% Semistability and balancing: Gram determinants and the capacity bound
+This section proves the expansion estimate for semistable subspaces, \cref{prop:expansion}. By
+\cref{prop:exact-loss}, the loss in \eqref{eq:loss} is the term $\kappa h\hsq S$, where $S$ is the
+deviation of the commutant projection of $\Pj K$ from $(w/N)\Id$, and a commuting automorphism $g$
+changes $K=gW$ without changing the defect. Balancing moves $W$ along this orbit until $\hsq S$ is
+small. Its potential is a normalised logarithm of Gram determinants along the orbit. For semistable
+$W$ the potential is bounded below on the whole orbit (\cref{prop:gram-lower}), and one commuting
+change of scale lowers it by an amount proportional to $\hsq S$ (\cref{prop:descent}).
+
+Throughout, for $N,m\in\N$ a matrix $M\in\C^{N\times m}$ has rows indexed by $\nset N$ and columns
+indexed by $\nset m$; its rank is the dimension of the image of $x\mapsto Mx$, and $M_i\in\C^m$ is
+its row $i$. For $T\subseteq\nset N$ with $\card T=m$ let $t_T\colon\nset m\to T$ be the increasing
+enumeration of $T$ and $M_T\in\Mat m$ the matrix $(M_T)_{ka}=M_{t_T(k),a}$ of the rows in $T$.
+
+\subsection{Gram determinants and weighted minors}\label{sec:gram-det}
+
+Let $E$ be an inner product space and $N,m\in\N$. The \emph{Gram matrix} of a family
+$v=(v_a)_{a\in\nset m}$ in $E$ is $\Gm v\in\Mat m$, $\Gm v_{ab}=\ip{v_a}{v_b}$, and its \emph{Gram
+determinant} is the real number $\gd v=\Re\det\Gm v$. The \emph{coordinate matrix} of families
+$\phi=(\phi_i)_{i\in\nset N}$ and $v$ is $M(\phi,v)\in\C^{N\times m}$,
+$M(\phi,v)_{ia}=\ip{\phi_i}{v_a}$. For $M\in\C^{N\times m}$ and $T\subseteq\nset N$ the \emph{minor
+weight} is $\mw TM=\abs{\det M_T}^2$ if $\card T=m$ and $\mw TM=0$ otherwise, and for
+$d\colon\nset N\to\R$ the \emph{weighted minor sum} is
+\[
+\Sigma(M,d)=\sum_{T\subseteq\nset N,\ \card T=m}\Bigl(\prod_{i\in T}d_i\Bigr)\abs{\det M_T}^2 .
+\]
+Here $\diag(d)\in\Mat N$ is the diagonal matrix with entries $d_i$, regarded as complex numbers.
+
+\begin{lemma}\label{lem:weighted-minors}
+Let $E$ be an inner product space, $N,m\in\N$, $M\in\C^{N\times m}$ and $d\colon\nset N\to\R$.
+\begin{enumerate}[label=(\alph*)]
+\item In $\C$,
+\begin{equation}\label{eq:cauchy-binet}
+\det\bigl(\adj M\diag(d)M\bigr)=\Sigma(M,d).
+\end{equation}
+\item $\Sigma(M,d)=\sum_{T\subseteq\nset N}\bigl(\prod_{i\in T}d_i\bigr)\mw TM$, and $\mw TM\ge0$
+for every $T\subseteq\nset N$.
+\item If $m=N$, then $\det\bigl(\adj M\diag(d)M\bigr)=\bigl(\prod_{i\in\nset N}d_i\bigr)\abs{\det M}^2$.
+\item Let $\phi=(\phi_i)_{i\in\nset N}$, $v=(v_a)_{a\in\nset m}$ and $u=(u_a)_{a\in\nset m}$ be
+families in $E$ such that
+\[
+\ip{v_a}{v_b}=\sum_{i\in\nset N}d_i\,\overline{\ip{\phi_i}{u_a}}\,\ip{\phi_i}{u_b}
+\qquad\text{for all }a,b\in\nset m .
+\]
+Then $\Gm v=\adj{M(\phi,u)}\diag(d)M(\phi,u)$ and $\gd v=\Sigma(M(\phi,u),d)$; if moreover
+$m=N$, then $\gd v=\bigl(\prod_{i\in\nset N}d_i\bigr)\abs{\det M(\phi,u)}^2$.
+\item If $\phi=(\phi_i)_{i\in\nset N}$ is an orthonormal basis of $E$, then
+$\ip xy=\sum_{i\in\nset N}\overline{\ip{\phi_i}x}\,\ip{\phi_i}y$ for all $x,y\in E$, and
+$\gd v=\Sigma(M(\phi,v),1)$ for every family $v=(v_a)_{a\in\nset m}$ in $E$, where $1$ is the
+constant function with value $1$.
+\item Let $v=(v_a)_{a\in\nset m}$ be a family in $E$ and $A\in\Mat m$, and let $vA$ be the family
+$(vA)_a=\sum_{b\in\nset m}A_{ba}v_b$. Then $\Gm{vA}=\adj A\,\Gm v\,A$ and
+$\gd{vA}=\abs{\det A}^2\gd v$. If $v$ is orthonormal, then $\Gm v=\Id$ and $\gd v=1$.
+\end{enumerate}
+\end{lemma}
+% Lean: det_mul_eq_sum (B0034/Height/CauchyBinet.lean), gramMatrix, gramDeterminant, coordinateMatrix, weightedMinorSum, det_conjTranspose_diagonal_mul, det_conjTranspose_diagonal_mul_square, gramMatrix_eq_of_inner, gramDeterminant_eq_weightedMinorSum, gramDeterminant_eq_prod_mul, inner_eq_sum_orthonormalBasis, gramDeterminant_eq_minorSum, gramMatrix_combination, gramDeterminant_combination, gramMatrix_orthonormal, gramDeterminant_orthonormal (B0139/Commutant/Gram.lean), minorWeight, weightedMinorSum_eq, minorWeight_nonneg (B0139/Commutant/Descent.lean)
+
+\begin{proof}
+(a) is the Cauchy--Binet formula $\det(XY)=\sum_{\card T=m}\det X^T\det Y_T$, where $X^T$ consists of
+the columns of $X$ with indices in $T$ in increasing order, applied to $X=\adj M$ and
+$Y=\diag(d)M$: one has $(\adj M)^T=\adj{(M_T)}$, $(\diag(d)M)_T=\diag(d\circ t_T)M_T$ and
+$\det\adj A=\overline{\det A}$, so the term of $T$ is $(\prod_{i\in T}d_i)\abs{\det M_T}^2$. Part (b)
+is the definition of $\mw TM$, and (c) is the multiplicativity of the determinant. In (d) the entry
+$(a,b)$ of $\adj{M(\phi,u)}\diag(d)M(\phi,u)$ is the right side of the hypothesis, and (a), (c) give
+the determinants. In (e) Parseval's identity is the hypothesis of (d) with $d=1$ and $u=v$. In (f)
+the inner product, conjugate linear in the first slot, gives
+$\ip{(vA)_a}{(vA)_c}=\sum_{b,b'}\overline{A_{ba}}\ip{v_b}{v_{b'}}A_{b'c}$, and the determinant is
+multiplicative; an orthonormal family has Gram matrix $\Id$.
+\end{proof}
+
+\subsection{The capacity bound along commuting changes of coordinates}\label{sec:gram-lower}
+
+For a linear map $g\colon E\to E$ and a family $v=(v_a)_{a\in\nset m}$ we write $gv=(gv_a)_{a\in\nset m}$.
+Let $E$ be an inner product space, $h\in\N$, $U=(U_1,\dots,U_h)$ a tuple of unitaries of $E$ and
+$N,w\in\N$. For a finite set $B\subseteq\N$, a set $T\subseteq\nset N$ is \emph{admissible} for $B$ if
+$\card T=w$ and $wn\le N\card{\{i\in T:i<n\}}$ for every $n\in B$; $\Fr B$ is the set of orthonormal
+families $\Phi=(\Phi_i)_{i\in\nset N}$ in $E$ with
+\[
+\ip{\Phi_k}{U_j\Phi_i}=0\quad\text{and}\quad\ip{\Phi_i}{U_j\Phi_k}=0
+\qquad\text{for all }n\in B,\ i,k\in\nset N\text{ with }i<n\le k,\text{ and every }j;
+\]
+and for families $c=(c_a)_{a\in\nset w}$ and $\Phi=(\Phi_i)_{i\in\nset N}$ in $E$ the
+\emph{admissible minor sum} is
+$\Sigma_B(c,\Phi)=\sum_{T\text{ admissible for }B}\mw T{M(\Phi,c)}$.
+
+\begin{proposition}[Capacity bound]\label{prop:gram-lower}
+Let $E$ be an inner product space, $N=\dim E$, $h\in\N$ and $U=(U_1,\dots,U_h)$ a tuple of unitaries
+of $E$. Let $W\le E$ be a subspace, $w\in\N$ and $c=(c_a)_{a\in\nset w}$ an orthonormal family with
+$c_a\in W$ for every $a$, and suppose that $N\dim(W\cap Y)\le w\dim Y$ in $\N$ for every subspace
+$Y\le E$ invariant under $U$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a real number $m>0$ such that
+\begin{equation}\label{eq:admissible-mass}
+m\le\Sigma_B(c,\Phi)\qquad\text{for every }B\subseteq\{0,1,\dots,N\}\text{ and every }\Phi\in\Fr B.
+\end{equation}
+\item Suppose $N>0$ and let $e=(e_i)_{i\in\nset N}$ be an orthonormal basis of $E$. Then there is a
+real number $m>0$ such that every linear automorphism $g$ of $E$ with $U_j(gv)=g(U_jv)$ for every $j$
+and every $v\in E$ satisfies $\gd{ge}>0$, $\gd{gc}>0$ and
+\begin{equation}\label{eq:gram-lower}
+\log m+\frac wN\log\gd{ge}\le\log\gd{gc}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+% Lean: IsAdmissible, flagFrames, admissibleMinorSum, frameBasis, frameBasis_apply, lowerAnnihilator, mem_lowerAnnihilator, card_lt_subtype, finrank_lowerAnnihilator_le, lowerAnnihilator_invariant, coordinateMatrix_mulVec, rank_coordinateMatrix, admissibleMinorSum_pos, isCompact_flagFrames, continuous_admissibleMinorSum, exists_admissibleMinorSum_lower_bound (B0139/Commutant/Capacity.lean), lowerCount, lowerCount_zero, lowerCount_succ, lowerCount_of_le, indicatorWeight, sum_indicatorWeight, abel_nonneg, abel_admissible, pivotRows, rowSpan, pivotSpan, mem_pivotRows, finrank_sup_span_singleton, image_lt_succ, rowSpan_pivot, rowSpan_eq_span_rows, pivotRows_card, pivotRows_linearIndependent, det_pivot_ne_zero (B0139/Commutant/Pivot.lean), eq_of_inner_basis, inner_eq_zero_of_commute (B0139/Commutant/Spectral.lean), gram_lower_bound (B0139/Commutant/Semistable.lean)
+
+For $g$ as in (b) we write $\Lf g=\log\gd{gc}-\frac wN\log\gd{ge}$, so that \eqref{eq:gram-lower}
+reads $\Lf g\ge\log m$.
+
+The idea is as follows. For a commuting automorphism $g$ the operator $\adj gg$ is self-adjoint,
+positive and commutes with $U$, so in an orthonormal eigenbasis $\phi$ ordered by decreasing
+eigenvalues, eigenvectors for different eigenvalues are not connected by any $U_j$: at every place
+$n$ where the eigenvalues drop, $\ip{\phi_k}{U_j\phi_i}=0=\ip{\phi_i}{U_j\phi_k}$ for $i<n\le k$,
+that is, $\phi\in\Fr B$ for the set $B$ of these places, and the span $L_n$ of the $\phi_k$ with
+$k\ge n$ is invariant. By \cref{lem:weighted-minors}, $\gd{gc}$ is the sum over
+$T$ of $(\prod_{i\in T}\sigma_i)\mw T{M(\phi,c)}$, and $\gd{ge}=\prod_i\sigma_i$. Semistability,
+tested on the invariant spaces $L_n$, bounds $\dim(W\cap L_n)$ by $w(N-n)/N$, so the first $n$ rows of
+$M(\phi,c)$ have rank at least $wn/N$, and the greedy choice of pivot rows yields a nonvanishing
+maximal minor whose row set $T$ has at least $wn/N$ elements below every drop. For such $T$, summation
+by parts gives $\prod_{i\in T}\sigma_i\ge(\prod_i\sigma_i)^{w/N}$, since the larger eigenvalues come
+first. The eigenbasis depends on $g$, but it lies in one of finitely many compact sets $\Fr B$ on which
+the admissible minor sum is continuous and positive; this gives the uniform constant $m$.
+
+\begin{proof}
+(a) Fix $B\subseteq\{0,\dots,N\}$ and $\Phi\in\Fr B$, and put $M=M(\Phi,c)$. The orthonormal family
+$\Phi$ has $N=\dim E$ members, so it is an orthonormal basis of $E$. For $n\le N$ let $L_n$ be the
+subspace of vectors $v$ with $\ip{\Phi_k}v=0$ for all $k<n$; it meets the span of the $n$ vectors
+$\Phi_k$, $k<n$, only in $0$, so $\dim L_n\le N-n$. For $n\in B$ the subspace $L_n$ is invariant under
+$U$: for $v\in L_n$ and $k<n$, $\ip{\Phi_k}{U_jv}=\sum_i\ip{\Phi_i}v\ip{\Phi_k}{U_j\Phi_i}$, and the
+term of $i$ vanishes for $i<n$ because $v\in L_n$ and for $i\ge n$ because $\Phi\in\Fr B$.
+
+Let $f(x)=\sum_ax_ac_a$ for $x\in\C^w$. Then $(Mx)_k=\ip{\Phi_k}{f(x)}$, so $Mx=0$ implies $f(x)=0$, as
+all coordinates of $f(x)$ in the basis $\Phi$ vanish, and then $x=0$ since $c$ is orthonormal. Hence
+$\rank M=w$. Let $P$ be the set of pivot rows, the $i\in\nset N$ such that $M_i$ does not lie in the
+span of the rows $M_k$, $k<i$. By induction on $n$, the span of the rows $M_k$ with $k<n$ equals the
+span of the pivot rows below $n$, and its dimension is $\card{\{i\in P:i<n\}}$: for $n<N$, passing from $n$
+to $n+1$ adds the row $M_n$, which raises the dimension by one exactly when $n\in P$. For $n=N$ this
+gives $\card P=\rank M=w$ and the linear independence of the rows indexed by $P$, so
+$\mw PM=\abs{\det M_P}^2>0$.
+
+Let $n\in B$ and let $M_{<n}$ be the matrix of the rows $M_k$, $k<n$. By the previous paragraph and
+rank--nullity, $\card{\{i\in P:i<n\}}+\dim\ker M_{<n}=w$. The injective map $f$ sends $\ker M_{<n}$
+into $W\cap L_n$, and $L_n$ is invariant, so the hypothesis gives
+\[
+N\dim\ker M_{<n}\le N\dim(W\cap L_n)\le w\dim L_n\le w(N-n).
+\]
+Hence $wn\le N\card{\{i\in P:i<n\}}$, and $P$ is admissible for $B$. All terms of $\Sigma_B(c,\Phi)$
+are nonnegative by \cref{lem:weighted-minors}(b), so $\Sigma_B(c,\Phi)\ge\mw PM>0$.
+
+The set $\Fr B$ is closed and bounded in the finite-dimensional space $E^N$, being defined by
+equations between continuous functions of $\Phi$ and consisting of families of unit vectors; hence it
+is compact. The function $\Phi\mapsto\Sigma_B(c,\Phi)$ is continuous, each $\mw T{M(\Phi,c)}$ being
+$0$ or the squared modulus of a determinant of the entries $\ip{\Phi_{t_T(k)}}{c_a}$. If $\Fr B$ is
+nonempty, the function attains on $\Fr B$ a minimum $m_B$, which is positive by the preceding
+paragraphs; otherwise put $m_B=1$. The minimum $m$ of the finitely many $m_B$,
+$B\subseteq\{0,\dots,N\}$, satisfies \eqref{eq:admissible-mass}.
+
+(b) Let $m>0$ be the number of (a); it does not depend on $g$. Let $g$ be a linear automorphism of
+$E$ commuting with every $U_j$, and put $H=\adj gg$. Then $\ip{gx}{gy}=\ip x{Hy}$ for all $x,y$, $H$
+is self-adjoint, and $H$ commutes with $U$, since the commutant is closed under adjoints and
+products (\cref{lem:standard}(e)). By the spectral theorem there are an orthonormal basis
+$\phi=(\phi_i)_{i\in\nset N}$ of $E$ and real numbers $\sigma_i$ with $H\phi_i=\sigma_i\phi_i$, which
+after a permutation of the indices we take antitone in $i$; each $\sigma_i=\nrm{g\phi_i}^2$ is positive
+because $g$ is injective.
+
+Let $B=\{n+1:n\in\N,\ n+1<N,\ \sigma_{n+1}\ne\sigma_n\}\subseteq\{0,\dots,N\}$. Then $\phi\in\Fr B$. Indeed,
+if $H'$ is self-adjoint and commutes with $u$, and $H'\phi'=\mu\phi'$, $H'\chi=\nu\chi$ with real
+$\mu\ne\nu$, then $\mu\ip{\phi'}{u\chi}=\ip{H'\phi'}{u\chi}=\ip{\phi'}{uH'\chi}=\nu\ip{\phi'}{u\chi}$, so
+$\ip{\phi'}{u\chi}=0$; and for $n\in B$ and $i<n\le k$ the antitone sequence gives
+$\sigma_k\le\sigma_n<\sigma_{n-1}\le\sigma_i$. This applies with $H'=H$ and $u=U_j$ to the pairs
+$(\phi_k,\phi_i)$ and $(\phi_i,\phi_k)$.
+
+Since $\ip{gx}{gy}=\ip x{Hy}=\sum_i\sigma_i\overline{\ip{\phi_i}x}\,\ip{\phi_i}y$ by Parseval's
+identity, \cref{lem:weighted-minors}(d) with $d=\sigma$ gives $\gd{gc}=\Sigma(M(\phi,c),\sigma)$ and
+$\gd{ge}=(\prod_i\sigma_i)\abs{\det M(\phi,e)}^2$, and with $d=1$, together with
+\cref{lem:weighted-minors}(f), $1=\gd e=\abs{\det M(\phi,e)}^2$. Hence $\gd{ge}=\prod_i\sigma_i>0$.
+
+We use summation by parts in the following form. Let $x\colon\nset N\to\R$ be antitone and
+$T\subseteq\nset N$ with $\card T=w$ such that
+\[
+w(n+1)\le N\,\card{\{i\in T:i<n+1\}}\qquad\text{for every }n\in\N\text{ with }n+1<N\text{ and }x_{n+1}\ne x_n .
+\]
+Then $w\sum_{i\in\nset N}x_i\le N\sum_{i\in T}x_i$. For $N=0$ the assertion is immediate. Suppose
+$N\ge1$ and put $G_k=\sum_{j<k}y_j$, where $y_j=N-w$ for $j\in T$ and $y_j=-w$ otherwise, so that
+$G_k=N\card{\{i\in T:i<k\}}-wk$ and $G_N=0$. Then
+\[
+\sum_{i<N}x_iy_i=x_{N-1}G_N+\sum_{i+1<N}(x_i-x_{i+1})G_{i+1}=\sum_{i+1<N}(x_i-x_{i+1})G_{i+1},
+\]
+and every term is nonnegative: it vanishes if $x_{i+1}=x_i$, and otherwise $x_i-x_{i+1}\ge0$ and
+$G_{i+1}\ge0$ by the hypothesis. Since $\sum_ix_iy_i=N\sum_{i\in T}x_i-w\sum_ix_i$, the assertion
+follows.
+
+Let $T$ be admissible for $B$ and apply this to the antitone sequence $x_i=\log\sigma_i$: where
+$\log\sigma_{n+1}\ne\log\sigma_n$ one has $n+1\in B$, and admissibility gives the displayed
+hypothesis. Dividing by $N>0$, $\beta=\exp\bigl(\frac wN\sum_i\log\sigma_i\bigr)\le\prod_{i\in T}\sigma_i$.
+By (a) and $\phi\in\Fr B$, and since the terms of the sets $T$ that are not admissible are
+nonnegative,
+\[
+\beta m\le\beta\,\Sigma_B(c,\phi)\le\sum_{T\subseteq\nset N}\Bigl(\prod_{i\in T}\sigma_i\Bigr)\mw T{M(\phi,c)}
+=\Sigma(M(\phi,c),\sigma)=\gd{gc}
+\]
+by \cref{lem:weighted-minors}(b). Hence $\gd{gc}>0$, and taking logarithms,
+$\log m+\frac wN\log\gd{ge}\le\log\gd{gc}$, as $\sum_i\log\sigma_i=\log\gd{ge}$.
+\end{proof}
