@@ -1,0 +1,89 @@
+To apply \cref{prop:conversion} simultaneously at every length, we must certify its unique-run
+hypothesis for every eligible input, that is, for every $n$ and every $X\subseteq\rng n$ with
+$d\le\card X$. This section reduces it to finitely many conditions on a second machine, whose rows
+describe the lists of states that the automaton can occupy after reading a part of the binary word
+of $X$, together with the number of elements of $X$ read so far, truncated at $d$. Without a time
+coordinate such a machine is an ordinary certificate and gives the hypothesis at every length; with
+a time modulo $d+1$ it is a periodic certificate and gives it at the lengths $n$ with
+$n\bmod(d+1)=d$ (\cref{prop:counting}). Both are applied in \cref{sec:certificates}, the first in
+degrees one and two and the second in degree three. The prefix counts $\pre Xn$ are those of
+\cref{def:prefix}.
+
+\begin{definition}\label{def:ordinary}
+A \emph{counting machine} $\mathcal D$ consists of three functions: $i\mapsto Q_i$, which assigns a list of
+states to every \emph{row} $i\in\N$; $i\mapsto u_i\in\N$, the \emph{count} of the row; and
+$(i,b)\mapsto i_b\in\N$, defined for rows $i$ and bits $b$, the \emph{destinations}. A \emph{time
+coordinate} for $\mathcal D$ is a function $\tau\colon\N\to\N$, and $\tau_i=\tau(i)$ is the \emph{time} of
+the row $i$. Let $M$ be an automaton and $d,K\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item For a row $i$ and a bit $b$, the \emph{transition} of $\mathcal D$ from $i$ with $b$ is \emph{valid}
+for $M$, $d$ and $K$ if $i_b<K$, $u_{i_b}=\min(d,u_i+b)$, and $\adv bQ_i$ is a permutation of
+$Q_{i_b}$.
+\item A row $i$ is \emph{consistent} for $M$, $d$ and $K$ if $\wt(Q_i)=\ind{d\le u_i}$ and the
+transitions from $i$ with $b=0$ and with $b=1$ are valid for $M$, $d$ and $K$.
+\item $\mathcal D$ is an \emph{ordinary certificate} for $M$, $d$ and $K$ if $0<K$, $Q_0=[1]$, $u_0=0$
+and every row $i<K$ is consistent for $M$, $d$ and $K$.
+\item For a time coordinate $\tau$, a row $i$ is \emph{periodically consistent} for $M$, $\tau$,
+$d$ and $K$ if $\wt(Q_i)=1$ whenever $d\le u_i$ and $\tau_i\bmod(d+1)=d$, the transitions from $i$
+with $b=0$ and with $b=1$ are valid for $M$, $d$ and $K$, and
+$\tau_{i_0}=\tau_{i_1}=(\tau_i+1)\bmod(d+1)$.
+\item For a time coordinate $\tau$, $\mathcal D$ is a \emph{periodic certificate} for $M$, $\tau$, $d$ and
+$K$ if $0<K$, $Q_0=[1]$, $u_0=0$, $\tau_0=0$ and every row $i<K$ is periodically consistent for
+$M$, $\tau$, $d$ and $K$.
+\end{enumerate}
+\end{definition}
+% Lean: Words.SubsetDFA, Words.StepValid, Words.Consistent, Words.UniqueRuns (B0029/Words/Unique.lean), Words.ConsistentMod, Words.Periodic (B0029/Words/Periodic.lean)
+
+\begin{proposition}\label{prop:counting}
+Let $M$ be an automaton, $\mathcal D$ a counting machine and $d,K,\Lambda,o,n\in\N$, and suppose that $M$ is
+correct for $d$, $\Lambda$ and $o$, that $0<d$ and that $d\le n$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mathcal D$ is an ordinary certificate for $M$, $d$ and $K$, then $\Hp(n,d,T(n,d))$.
+\item If $\tau$ is a time coordinate for $\mathcal D$, $\mathcal D$ is a periodic certificate for $M$, $\tau$, $d$
+and $K$, and $n\bmod(d+1)=d$, then $\Hp(n,d,T(n,d))$.
+\end{enumerate}
+\end{proposition}
+% Lean: Words.UniqueRuns.count_eq, Words.UniqueRuns.unique, Words.hasPartition_of_certs (B0029/Words/Unique.lean), Words.Periodic.count_eq, Words.hasPartition_of_periodic (B0029/Words/Periodic.lean)
+
+\begin{proof}
+In both parts we show that $\card{\runs1(n,X)}=1$ for every $X\subseteq\rng n$ with
+$d\le\card X$; a list of length one is $[p]$ for its entry $p$, so \cref{prop:conversion} then gives
+$\Hp(n,d,T(n,d))$. For such $X$ every element is smaller than $n$, so $\pre Xn=\card X$, and
+$\cnt(n,X,[1])=\card{\runs1(n,X)}$.
+
+(a) We first show that for every finite set $X\subseteq\N$, every row $i<K$ and every $m\in\N$,
+\[
+\cnt(m,X,Q_i)=\ind{d\le u_i+\pre Xm},
+\]
+by induction on $m$, for all rows $i<K$ at once. For $m=0$, \cref{lem:runs}(a) and the
+consistency of $i$ give $\cnt(0,X,Q_i)=\wt(Q_i)=\ind{d\le u_i}$, and $\pre X0=0$. For the length
+$m+1$ put $b=\ind{m\in X}$. The transition from $i$ with $b$ is valid, so $i_b<K$,
+$u_{i_b}=\min(d,u_i+b)$ and $\adv bQ_i$ is a permutation of $Q_{i_b}$. By \cref{lem:runs}(b),
+\cref{lem:runs}(c) and the induction hypothesis at the row $i_b$,
+\[
+\cnt(m+1,X,Q_i)=\cnt(m,X,\adv bQ_i)=\cnt(m,X,Q_{i_b})=\ind{d\le\min(d,u_i+b)+\pre Xm}.
+\]
+By \cref{lem:prefix}(b), $\pre X{m+1}=\pre Xm+b$. The conditions $d\le\min(d,u_i+b)+\pre Xm$ and
+$d\le u_i+b+\pre Xm$ are equivalent: if $u_i+b\ge d$ both hold, and otherwise
+$\min(d,u_i+b)=u_i+b$. Hence $\cnt(m+1,X,Q_i)=\ind{d\le u_i+\pre X{m+1}}$.
+
+Now let $X\subseteq\rng n$ with $d\le\card X$. The identity at the row $0<K$ and the length $n$,
+with $Q_0=[1]$ and $u_0=0$, gives $\card{\runs1(n,X)}=\ind{d\le\card X}=1$.
+
+(b) We first show that for every finite set $X\subseteq\N$, every row $i<K$ and every $m\in\N$
+with $(\tau_i+m)\bmod(d+1)=d$ and $d\le u_i+\pre Xm$ we have $\cnt(m,X,Q_i)=1$, by induction on
+$m$, for all rows $i<K$ at once. For $m=0$, $\pre X0=0$ gives $d\le u_i$ and the hypothesis gives
+$\tau_i\bmod(d+1)=d$, so periodic consistency and \cref{lem:runs}(a) give
+$\cnt(0,X,Q_i)=\wt(Q_i)=1$. For the length $m+1$ put $b=\ind{m\in X}$. The transition from $i$
+with $b$ is valid, and $\tau_{i_b}=(\tau_i+1)\bmod(d+1)$. By \cref{lem:runs}(b) and~(c),
+$\cnt(m+1,X,Q_i)=\cnt(m,X,Q_{i_b})$, and the induction hypothesis applies at the row $i_b<K$:
+\[
+(\tau_{i_b}+m)\bmod(d+1)=\bigl((\tau_i+1)\bmod(d+1)+m\bigr)\bmod(d+1)=(\tau_i+(m+1))\bmod(d+1)=d,
+\]
+and, by \cref{lem:prefix}(b), $d\le u_i+\pre X{m+1}=u_i+b+\pre Xm$, which gives
+$d\le\min(d,u_i+b)+\pre Xm=u_{i_b}+\pre Xm$ as in part~(a).
+
+Now let $X\subseteq\rng n$ with $d\le\card X$. The assertion at the row $0<K$ and the length $n$
+applies, since $\tau_0=0$, $n\bmod(d+1)=d$ and $u_0+\pre Xn=\card X\ge d$, and with $Q_0=[1]$ it
+gives $\card{\runs1(n,X)}=1$.
+\end{proof}

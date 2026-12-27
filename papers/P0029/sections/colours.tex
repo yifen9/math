@@ -1,0 +1,104 @@
+Throughout this section $G$ is a schedule with modulus $p$ and extra $e$ (\cref{def:schedule}), and
+$\upat{A}$ is the set of \cref{def:colour-upper}. A colouring of points is an arbitrary function
+$c\colon\N\to\N$. For a finite input $X\subseteq\N$ the selection below chooses a set of colours
+$A$ from the colours that occur in $X$, by the same recursion on size as \cref{def:selection} but
+with the size test applied to the points of $X$ whose colours lie in $A$. \Cref{lem:colour-selection}
+shows that a selected set exists and is unique in the sense needed later, and \cref{lem:few-classes}
+shows that for each fixed $A\subseteq\rng p$, among inputs representing every colour of $A$, the
+selection tests at $A$ and its predecessors are determined by the input on fewer than $d$ colour
+classes. Both are used in \cref{sec:combining}.
+
+\begin{definition}\label{def:colour-selection}
+Let $c\colon\N\to\N$ and let $X,A,B\subseteq\N$ be finite. Put
+\[
+\col{X}=c[X]=\{c(x):x\in X\},\qquad \fib XA=\{x\in X:c(x)\in A\}.
+\]
+Write $B\prec A$ if $b<a$, $B\subseteq A$ and $A\subseteq\upat{B}$. For $d\in\N$ the
+\emph{selection} $\sel X$ for the input $X$ is the predicate on finite sets $A\subseteq\N$ defined by
+recursion on $a$: $\sel X(A)$ holds if $d\le\card{\fib XA}$ and no finite set $B$ with $B\prec A$
+satisfies $\sel X(B)$. The relation $\prec$ depends on $G$, and $\sel X$ depends on $G$, $c$ and $d$.
+\end{definition}
+% Lean: ResidueColoring.colorPreimage, ResidueColoring.StrictlyBelow, ResidueColoring.IsColorLowerEnd (B0029/ResidueColoring/Stable.lean)
+
+\begin{lemma}\label{lem:colour-selection}
+Let $c\colon\N\to\N$, $d\in\N$, and let $X\subseteq\N$ be finite.
+\begin{enumerate}[label=(\alph*)]
+\item If $A\subseteq\N$ is finite and $A\subseteq\col X$, then $a\le\card{\fib XA}$.
+\item If $d\le\card X$, then there is a finite set $A$ with $\sel X(A)$, $A\subseteq\col X$ and
+$\col X\subseteq\upat{A}$.
+\item If $A,B\subseteq\rng p$, $\sel X(A)$, $\sel X(B)$, $A\subseteq\upat{B}$ and
+$B\subseteq\upat{A}$, then $A=B$.
+\end{enumerate}
+\end{lemma}
+% Lean: ResidueColoring.card_le_card_colorPreimage, ResidueColoring.exists_isColorLowerEnd, ResidueColoring.eq_of_mutual_upperEndAt (B0029/ResidueColoring/Stable.lean)
+
+\begin{proof}
+For (a), every $i\in A$ is the colour of a point of $\fib XA$, so $a\le\card{c[\fib XA]}\le
+\card{\fib XA}$.
+
+Part (b) is the selection principle. Since $\fib X{\col X}=X$, the size test holds at $\col X$.
+Either $\sel X(\col X)$ holds, and $A=\col X$ works because $\col X\subseteq\upat{\col X}$
+(\cref{prop:colour-comparability}(a)); or the definition of $\sel X(\col X)$ fails at a set
+$B\prec\col X$ with $\sel X(B)$, and $A=B$ works because $B\subseteq\col X\subseteq\upat{B}$.
+
+Part (c) is comparability. Let $a\le b$; the other case is symmetric. Then
+\cref{prop:colour-comparability}(d) gives $A\subseteq B$. If $a<b$, then $A\prec B$, since $A\subseteq B$ and
+$B\subseteq\upat{A}$, and $\sel X(A)$ contradicts $\sel X(B)$; hence $a=b$ and $A=B$.
+\end{proof}
+
+\begin{definition}\label{def:determined}
+Let $c\colon\N\to\N$, $d\in\N$, and let $X,Y,A,J\subseteq\N$ be finite. The inputs $X$ and $Y$
+\emph{select alike at} $A$ if $\sel X(A)\iff\sel Y(A)$ and $\sel X(B)\iff\sel Y(B)$ for every finite
+$B$ with $B\prec A$. The set $J$ is a \emph{determining set} for $A$ if any two finite sets $X,Y$
+with $A\subseteq\col X$, $A\subseteq\col Y$ and
+\[
+x\in X\iff x\in Y\qquad\text{for every }x\in\N\text{ with }c(x)\in J
+\]
+select alike at $A$.
+\end{definition}
+% Lean: ResidueColoring.SameSelection, ResidueColoring.DeterminedBy (B0029/ResidueColoring/Stable.lean)
+
+\begin{lemma}\label{lem:few-classes}
+Let $c\colon\N\to\N$, let $0<d$, and let $A\subseteq\rng p$ be finite. Then there is a set
+$\fixd A\subseteq A$ with $\card{\fixd A}<d$ that is a determining set for $A$.
+\end{lemma}
+% Lean: ResidueColoring.exists_determinedBy (B0029/ResidueColoring/Stable.lean)
+
+\begin{proof}
+We use induction on $A$ with respect to strict inclusion: assume the assertion for every strict
+subset of $A$ (each of which lies in $\rng p$). Call a set $B$ with $B\prec A$ a predecessor of
+$A$; every predecessor is a subset of $A$, so there are finitely many. The argument rests on the
+fact, shown below, that every predecessor of $A$ other than a largest one $B$ is a predecessor of
+$B$. A determining set for $B$ therefore fixes the selection at all predecessors of $A$, and the
+selection at $A$ itself then needs further classes only when $a<d$, where all of $A$ is used.
+
+We first find $J\subseteq A$ with $\card J<d$ such that any two finite sets $X,Y$ with
+$A\subseteq\col X$, $A\subseteq\col Y$ that agree at every point $x$ with $c(x)\in J$ satisfy
+$\sel X(B)\iff\sel Y(B)$ for every predecessor $B$ of $A$. If $A$ has no predecessor, $J=\varnothing$
+does this, since $0<d$. Otherwise choose a predecessor $B$ of largest size. Then $B\subseteq A$ and
+$b<a$, so $B$ is a strict subset of $A$, and the induction hypothesis gives a determining set
+$\fixd B\subseteq B$ for $B$ with $\card{\fixd B}<d$; put $J=\fixd B$, a subset of $A$. Let $X,Y$
+be as above. Since $B\subseteq A$, also $B\subseteq\col X$ and $B\subseteq\col Y$, so $X$ and $Y$
+select alike at $B$. Let $B'$ be any predecessor of $A$. Then $\card{B'}\le b$ by the choice of $B$,
+and $B'\subseteq A\subseteq\upat{B}$ and $B\subseteq A\subseteq\upat{B'}$, where $B,B'\subseteq\rng p$.
+\Cref{prop:colour-comparability}(d) gives $B'\subseteq B$. If $\card{B'}=b$, then $B'=B$, and
+$\sel X(B')\iff\sel Y(B')$ holds. If $\card{B'}<b$, then $B'\prec B$, since $B'\subseteq B$ and
+$B\subseteq A\subseteq\upat{B'}$, and again $\sel X(B')\iff\sel Y(B')$, because $X$ and $Y$ select
+alike at $B$.
+
+Suppose now that $d\le a$; we show that $J$ is a determining set for $A$. Let $X,Y$ be as in
+\cref{def:determined} for $J$. By \cref{lem:colour-selection}(a),
+$d\le a\le\card{\fib XA}$ and $d\le a\le\card{\fib YA}$, so the size tests in the definitions of
+$\sel X(A)$ and $\sel Y(A)$ both hold. Hence $\sel X(A)$ holds if and only if no predecessor $B$
+satisfies $\sel X(B)$, and by the property of $J$ this holds if and only if no predecessor $B$
+satisfies $\sel Y(B)$, that is, if and only if $\sel Y(A)$. Together with the property of $J$ at the
+predecessors, $X$ and $Y$ select alike at $A$, and $\fixd A=J$ satisfies the lemma.
+
+Suppose finally that $a<d$; we take $\fixd A=A$, so that $\card{\fixd A}<d$. Let $X,Y$ be finite sets
+with $A\subseteq\col X$, $A\subseteq\col Y$ that agree at every point whose colour lies in $A$. Since
+$J\subseteq A$, they agree at every point whose colour lies in $J$, so $\sel X(B)\iff\sel Y(B)$ for
+every predecessor $B$ of $A$. Moreover $\fib XA=\fib YA$, since a point $x$ with $c(x)\in A$ lies
+in $X$ if and only if it lies in $Y$. Hence the size tests for $\sel X(A)$ and $\sel Y(A)$
+coincide, and so do the conditions on the predecessors; thus $\sel X(A)\iff\sel Y(A)$, and $X$ and
+$Y$ select alike at $A$.
+\end{proof}

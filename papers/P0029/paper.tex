@@ -1,0 +1,193 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+\usepackage{paper}
+\usepackage{xstring}
+\usepackage{needspace}
+\addbibresource{refs.bib}
+
+\newcommand{\rev}{d72babe4b612a54692959cb3218a8e9b23c31d74d137f88753382dbb3703211f}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\tm}{\mathbin{\dot{-}}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\Fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\rng}[1]{N_{#1}}
+\newcommand{\fs}{\mathcal F}
+\newcommand{\lay}[1]{\mathcal L_{#1}}
+\newcommand{\ivl}[2]{[#1,#2]}
+\newcommand{\ind}[1]{[#1]}
+\DeclareMathOperator{\isqrt}{isqrt}
+\newcommand{\Prt}{\Pi}
+\newcommand{\Hp}{H}
+
+\newcommand{\shad}[2]{\partial_{#1}#2}
+\newcommand{\pre}[2]{p_{#1}(#2)}
+\newcommand{\rc}[1]{F_{#1}}
+\newcommand{\slk}[1]{s_{#1}}
+\newcommand{\ext}[1]{E(#1)}
+\newcommand{\up}[1]{U(#1)}
+\newcommand{\upq}[1]{V(#1)}
+
+\newcommand{\free}{\ast}
+\newcommand{\runs}[1]{P_{#1}}
+\newcommand{\adv}[1]{A_{#1}}
+\newcommand{\cnt}{C}
+\newcommand{\wt}{\operatorname{acc}}
+\DeclareMathOperator{\bits}{bits}
+
+\newcommand{\upat}[1]{E_{#1}}
+\newcommand{\col}[1]{C_{#1}}
+\newcommand{\fib}[2]{#1[#2]}
+\newcommand{\sel}[1]{S_{#1}}
+\newcommand{\fixd}[1]{J_{#1}}
+\newcommand{\cls}[1]{\Gamma_{#1}}
+\newcommand{\Ivl}{I}
+
+\newcommand{\lQ}{Q}
+\newcommand{\Dopt}{D}
+\DeclareMathOperator{\sdepth}{sdepth}
+\newcommand{\Ver}[2]{I_{#1,#2}}
+
+\title{Prefix counts and finite automata for interval partitions of the Boolean lattice}
+
+\author{Yifeng Li\,\orcidlink{0009-0001-3340-8104}\\
+  Department of Information Engineering and Computer Science\\
+  University of Trento, Trento, Italy\\
+  \texttt{yifeng.li@studenti.unitn.it}}
+
+\date{}
+
+\renewcommand{\shorttitle}{Prefix counts and automata for interval partitions}
+
+\hypersetup{
+  pdftitle={Prefix counts and finite automata for interval partitions of the Boolean lattice},
+  pdfauthor={Yifeng Li},
+  pdfsubject={For 1 <= d <= n let D(n,d) be the largest q such that the subsets of \{0,...,n-1\} with at least d elements can be partitioned into intervals [L,U] with |L| >= d and |U| >= q, and put r = floor((n-d)/(d+1)) and T = d+r. Keller, Shen, Streib and Young state, as the squarefree form of a theorem of Herzog, Vladoiu and Zheng, that D(n,d) is the Stanley depth of the squarefree Veronese ideal I(n,d), and conjecture that it equals T. A count of the two lowest ranks gives D(n,d) <= T. We construct upper ends from rounded prefix counts and prove that admissible sets lying in each other's upper ends are comparable; selection by increasing size then gives D(n,d) = T when n <= d\textasciicircum 2+5d+2, and D(n,d) >= floor(2 sqrt(n+1)) - 2 for every n. Finite automata whose numbers of runs are verified for every length give D(n,d) = T for d <= 3. A construction on residue classes, with a selection that is stable inside its own intervals, gives D(n,d) >= floor(n/(d+3)) + floor((d-1)/2) and d(T-D(n,d)) <= 5r+2d, so that 1-D(n,d)/T <= 5/d. The results are formalised in Lean 4.},
+  pdfkeywords={interval partitions, Boolean lattice, Stanley depth, squarefree Veronese ideals, finite automata, formal verification}
+}
+
+\def\UrlBreaks{\do\/}
+\appto\biburlsetup{\def\UrlBreaks{\do\/}}
+\setlist[enumerate]{align=left}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $1\le d\le n$ let $\Dopt(n,d)$ be the largest $q$ such that the subsets of
+$\{0,\dots,n-1\}$ with at least $d$ elements can be partitioned into intervals
+$\ivl LU=\{S:L\subseteq S\subseteq U\}$ with $\card L\ge d$ and $\card U\ge q$, and put
+$r=\fl{(n-d)/(d+1)}$ and $T=d+r$. Keller, Shen, Streib and Young state, as the
+squarefree form of a theorem of Herzog, Vl\u{a}doiu and Zheng, that $\Dopt(n,d)$ is the Stanley
+depth of the squarefree Veronese ideal $\Ver nd$, and conjecture that it equals $T$. A count
+of the two lowest ranks gives $\Dopt(n,d)\le T$. We construct upper ends from rounded prefix counts
+and prove that admissible sets lying in each other's upper ends are comparable; selection by
+increasing size then gives $\Dopt(n,d)=T$ when $n\le d^2+5d+2$, and $\Dopt(n,d)\ge\fl{2\sqrt{n+1}}-2$
+for every $n$.
+% Lean: sqrt_four_mul (P0029/Estimates.lean)
+Finite automata whose numbers of runs are verified for every length give
+$\Dopt(n,d)=T$ for $d\le3$. A construction on residue classes, with a selection that is stable
+inside its own intervals, gives $\Dopt(n,d)\ge\fl{n/(d+3)}+\fl{(d-1)/2}$ and
+$d\,(T-\Dopt(n,d))\le5r+2d$, so that $1-\Dopt(n,d)/T\le5/d$. The results are formalised in
+Lean~4.
+% Lean: cor_maxThreshold_le, cor_maxThreshold_eq, cor_lower_bounds, cor_deficit, cor_ratio (P0029/Threshold.lean)
+\end{abstract}
+
+\keywords{interval partitions, Boolean lattice, Stanley depth, squarefree Veronese ideals, finite
+automata, formal verification}
+
+\section{Introduction}\label{sec:intro}
+
+\input{sections/intro}
+
+\section{Notation and the interval problem}\label{sec:defs}
+
+\input{sections/defs}
+
+\input{sections/layers}
+
+\section{Upper ends from prefix counts}\label{sec:upper}
+
+\input{sections/upper}
+
+\section{Comparability, selection and the exceptional rank}\label{sec:selection}
+
+\input{sections/selection}
+
+\section{Intervals read from words}\label{sec:words}
+
+\input{sections/words}
+
+\section{Counting the outputs for every length}\label{sec:counting}
+
+\input{sections/counting}
+
+\section{The three certificates and the last point}\label{sec:certificates}
+
+\input{sections/certificates}
+
+\section{Upper ends with varying targets}\label{sec:schedules}
+
+\input{sections/schedules}
+
+\section{Selection on colours}\label{sec:colours}
+
+\input{sections/colours}
+
+\section{Combining intervals inside the colour classes}\label{sec:combining}
+
+\input{sections/combining}
+
+\section{Counting the available points in a coloured interval}\label{sec:estimates}
+
+\input{sections/estimates}
+
+\section{Optimising the schedule}\label{sec:optimise}
+
+\input{sections/linear}
+
+\input{sections/scaled}
+
+\section{Open questions}\label{sec:open}
+
+For which $d\ge4$ are there a correct automaton and a counting machine that satisfy the hypotheses
+of \cref{prop:counting}(b)?
+
+\section*{Disclosure on AI Use}
+
+AI systems were used in this work under the author's direction. The proofs were found and
+formalised in Lean~4 with large language models, and the Lean kernel checked every formalised
+statement. The text was drafted with Claude (Anthropic) from the formal proofs, and the literature
+search and the reference list were prepared with its assistance. The author assumes responsibility
+for all content.
+
+\printbibliography
+
+\appendix
+\crefalias{section}{appendix}
+
+\section{Correspondence with the Lean development}\label{app:lean}
+
+Each row lists the declarations corresponding to the numbered result, including definitions and
+auxiliary declarations where the printed statement combines several facts, and the files that
+contain them. A path such as \texttt{B0029/Statements/Main.lean} denotes the file
+\path{batches/B0029/B0029/Statements/Main.lean} of \cite{clarelab2026math} at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}}, and the names in it
+are relative to the namespace \texttt{B0029}. A path such as \texttt{P0029/Theorems.lean} denotes
+the file \path{papers/P0029/lean/P0029/Theorems.lean} of \cite{li2026math}, and the names in it are
+relative to the namespace \texttt{P0029}. The Lake project \texttt{papers/P0029/lean} requires
+Mathlib and batch \texttt{B0029} at that commit. A declaration marked private is a private
+declaration of the file named with it. The automata and counting machines of \cref{lem:finite} are
+the integer tables of \path{B0029/Words/One.lean}, \path{B0029/Words/Two.lean} and
+\path{B0029/Words/Three/Data.lean}, read by \path{B0029/Words/Table.lean}, and its finite
+verification consists of the theorems proved by kernel computation through \path{of_every} and
+\path{window} of \path{B0029/Words/Table.lean} in \path{B0029/Words/One.lean},
+\path{B0029/Words/Two.lean} and the files \path{B0029/Words/Three/Safe*.lean} and
+\path{B0029/Words/Three/Consistent*.lean}, which \path{B0029/Words/Three.lean} collects;
+the row of \cref{lem:finite} lists the theorems that collect them.
+
+\input{leanmap}
+
+\end{document}

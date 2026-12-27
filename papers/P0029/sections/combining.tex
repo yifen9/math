@@ -1,0 +1,169 @@
+This section turns the selection of \cref{sec:colours} into a partition. A colouring divides
+$\rng n$ into classes indexed by the colours $\rng p$. Inside each class a local choice of intervals,
+obtained from the degree-one case of part (c) of \cref{thm:main}, is fixed once and for all. For an input
+$X$ with selected colour set $A$ the interval $\Ivl(X,A)$ is assembled class by class: it keeps $X$
+unchanged in the classes of a determining set of $A$, uses the local choice in the other classes of
+$A$, admits the whole class for the colours of $\upat{A}\setminus A$ and nothing elsewhere.
+\Cref{prop:stability} shows that these intervals form a partition as soon as their tops are large
+enough; \cref{sec:estimates} bounds the tops.
+
+\begin{definition}\label{def:interval-fn}
+Let $S\subseteq\N$ be finite. A function $f$ from the finite subsets of $\N$ to intervals
+(\cref{def:partition}) is an \emph{interval function} on $S$ if the following hold, where
+$f(X)=(L_X,U_X)$.
+\begin{enumerate}[label=(\roman*)]
+\item For every nonempty $X\subseteq S$: $X\in\ivl{L_X}{U_X}$, $L_X\ne\varnothing$,
+$U_X\subseteq S$ and $\card S\le2\card{U_X}$.
+\item For every nonempty $X\subseteq S$ and every finite $Y\subseteq\N$ with $Y\in\ivl{L_X}{U_X}$:
+$f(Y)=f(X)$.
+\end{enumerate}
+\end{definition}
+% Lean: ResidueColoring.IsIntervalFn, ResidueColoring.InInterval (B0029/ResidueColoring/IntervalFn.lean)
+
+\begin{lemma}\label{lem:local}
+For every nonempty finite set $S\subseteq\N$ there is an interval function on $S$.
+\end{lemma}
+% Lean: ResidueColoring.exists_isIntervalFn_range (private, B0029/ResidueColoring/IntervalFn.lean), ResidueColoring.exists_isIntervalFn (B0029/ResidueColoring/IntervalFn.lean), Words.One.hasPartition_one (B0029/Words/One.lean)
+
+\begin{proof}
+First let $S=\rng s$ with $0<s$. By part (c) of \cref{thm:main} with $d=1$ there is a family $P$
+with $\Prt(s,1,T(s,1),P)$, and $T(s,1)=\fl{(s+1)/2}$ for $s\ge1$. Let $f(X)$ be the pair of $P$
+that contains $X$ if $X\subseteq\rng s$ is nonempty, and arbitrary otherwise. For nonempty
+$X\subseteq\rng s$ with $f(X)=(L,U)$, condition (i) of \cref{def:partition} gives
+$L\ne\varnothing$, $U\subseteq\rng s$ and $s\le2\fl{(s+1)/2}\le2\card U$, which is (i). If
+$Y\in\ivl LU$, then $Y\subseteq\rng s$ and $\card Y\ge\card L\ge1$, so $(L,U)$ is the unique pair
+of $P$ containing $Y$ and $f(Y)=f(X)$, which is (ii).
+
+For a general $S$ we transport $f$ along a bijection. Let $s=\card S$, which is positive since $S$ is nonempty, fix a bijection
+$\varepsilon\colon S\to\rng s$, and extend $\varepsilon$ and $\varepsilon^{-1}$ by $0$ to maps
+$\iota,\kappa\colon\N\to\N$. Then $X\mapsto\iota[X]$ and $X\mapsto\kappa[X]$ are mutually inverse
+bijections, preserving inclusion and size, between the subsets of $S$ and those of $\rng s$. Let
+$f$ be the interval function on $\rng s$ of the first step and put $g(X)=(\kappa[L],\kappa[U])$,
+where $(L,U)=f(\iota[X])$. Property (i) for $g$ at a nonempty $X\subseteq S$ follows from (i) for
+$f$ at $\iota[X]$ by applying $\kappa$, since $\card{\kappa[U]}=\card U$. For (ii) let
+$\kappa[L]\subseteq Y\subseteq\kappa[U]$. Applying $\iota$ gives $L\subseteq\iota[Y]\subseteq U$,
+so (ii) for $f$ gives $f(\iota[Y])=f(\iota[X])$, and hence $g(Y)=g(X)$.
+\end{proof}
+
+\begin{definition}\label{def:colouring}
+Let $c\colon\N\to\N$ and $n\in\N$. For a finite set $X\subseteq\N$ and $i\in\N$ put
+$X_i=\{x\in X:c(x)=i\}$, and write $\cls i=(\rng n)_i=\{x<n:c(x)=i\}$ for the \emph{colour
+class} of $i$. For a function $v$ from $\N$ to the finite subsets of $\N$ put
+\[
+\operatorname{comb}(v)=\{x\in\rng n:x\in v(c(x))\}.
+\]
+Let $G$ be a schedule with modulus $p$ and extra $e$, and let $d,m\in\N$. A \emph{colouring} for
+$G$, $n$, $d$ and $m$ consists of
+\begin{enumerate}[label=(\roman*)]
+\item a function $c\colon\N\to\N$ with $c[\rng n]\subseteq\rng p$ and $m\le\card{\cls i}$ for every
+$i<p$;
+\item a function $A\mapsto\fixd A$ on the finite subsets of $\N$ such that, for every
+$A\subseteq\rng p$, $\fixd A\subseteq A$, $\card{\fixd A}<d$ and $\fixd A$ is a determining set for
+$A$ (\cref{def:determined}, with this $G$, $c$ and $d$);
+\item functions $f_i$, $i\in\N$, from the finite subsets of $\N$ to intervals such that $f_i$ is an
+interval function on $\cls i$ for every $i<p$.
+\end{enumerate}
+For such a colouring and finite sets $X,A\subseteq\N$, the pair $(X,A)$ is \emph{assigned} if
+$X\subseteq\rng n$, $A\subseteq\col X$, $\col X\subseteq\upat{A}$ and $\sel X(A)$, where $\col X$
+and $\sel X$ are formed with $c$ (\cref{def:colour-selection}). The \emph{piece} of $(X,A)$ at
+$i\in\N$ is the interval
+\[
+\Ivl_i(X,A)=\begin{cases}
+(X_i,X_i)&\text{if }i\in\fixd A,\\
+f_i(X_i)&\text{if }i\notin\fixd A\text{ and }i\in A,\\
+(\varnothing,\cls i)&\text{if }i\notin\fixd A\text{, }i\notin A\text{ and }i\in\upat{A},\\
+(\varnothing,\varnothing)&\text{if }i\notin\fixd A\text{, }i\notin A\text{ and }i\notin\upat{A}.
+\end{cases}
+\]
+Writing $\Ivl_i(X,A)=(L^i,U^i)$, the \emph{combined interval} of $(X,A)$ is
+\[
+\Ivl(X,A)=\bigl(\operatorname{comb}(i\mapsto L^i),\ \operatorname{comb}(i\mapsto U^i)\bigr).
+\]
+\end{definition}
+% Lean: ResidueColoring.colorClass, ResidueColoring.Coloring, ResidueColoring.combine, ResidueColoring.Coloring.Assigned, ResidueColoring.Coloring.piece, ResidueColoring.Coloring.interval (B0029/ResidueColoring/Coloring.lean)
+
+\begin{proposition}\label{prop:stability}
+Let a colouring for a schedule $G$, for $n$, $d$ and $m$ be given, and let $X,Y,A,B\subseteq\N$ be
+finite.
+\begin{enumerate}[label=(\alph*)]
+\item If $(X,A)$ is assigned and $Y\in\Ivl(X,A)$, then $(Y,A)$ is assigned and
+$\Ivl(Y,A)=\Ivl(X,A)$.
+\item If $(X,A)$ is assigned and $\Ivl(X,A)=(L,U)$, then $d\le\card L$.
+\item If $(X,A)$ and $(Y,B)$ are assigned and $X\in\Ivl(Y,B)$, then $\Ivl(Y,B)=\Ivl(X,A)$.
+\item Let $q\in\N$. If $q\le\card U$ for every assigned pair $(X,A)$, where $\Ivl(X,A)=(L,U)$, then
+$\Hp(n,d,q)$.
+\end{enumerate}
+\end{proposition}
+% Lean: ResidueColoring.colorClass_mono, ResidueColoring.colorClass_nonempty, ResidueColoring.subset_iff_colorClass, ResidueColoring.colorClass_combine, ResidueColoring.Coloring.Assigned.inside, ResidueColoring.Coloring.valid, ResidueColoring.Coloring.colorClass_interval, ResidueColoring.Coloring.interval_contains (B0029/ResidueColoring/Coloring.lean), ResidueColoring.Coloring.assigned_of_inInterval, ResidueColoring.Coloring.le_card_interval_fst, ResidueColoring.Coloring.interval_eq (private, B0029/ResidueColoring/Partition.lean), ResidueColoring.Coloring.hasPartition (B0029/ResidueColoring/Partition.lean)
+
+\begin{proof}
+We first record eight assertions about the colour classes. Assertions (a) to (d) hold for every
+$c\colon\N\to\N$, $n\in\N$ and finite $X,Y\subseteq\N$, and (e) to (h) for every assigned pair
+$(X,A)$ of the given colouring, where $\Ivl_i(X,A)=(L^i,U^i)$ and $\Ivl(X,A)=(L,U)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $X\subseteq Y$, then $X_i\subseteq Y_i$ for every $i$.
+\item For every $i$, $X_i\ne\varnothing$ if and only if $i\in\col X$.
+\item $X\subseteq Y$ if and only if $X_i\subseteq Y_i$ for every $i$.
+\item If $v$ is a function from $\N$ to the finite subsets of $\N$ and $v(i)\subseteq\cls i$, then
+$\operatorname{comb}(v)_i=v(i)$.
+\item $A\subseteq\rng p$.
+\item For every $i$: $X_i\in\ivl{L^i}{U^i}$, $U^i\subseteq\cls i$, and $L^i\ne\varnothing$ if $i\in A$.
+\item For every $i$: $L_i=L^i$ and $U_i=U^i$.
+\item $X\in\Ivl(X,A)$.
+\end{enumerate}
+Assertions (a) to (c) hold because every $x\in X$ lies in $X_{c(x)}$ and $X_i$ consists of the
+points of $X$ of colour $i$. For (d), a point of $\operatorname{comb}(v)_i$ is a point $x<n$ with
+$c(x)=i$ and $x\in v(i)$, and every point of $v(i)\subseteq\cls i$ is such a point. For (e),
+$A\subseteq\col X\subseteq c[\rng n]\subseteq\rng p$ by condition (i) of \cref{def:colouring}. For
+(f), $X_i\subseteq\cls i$ by (a), and we go through the four cases of the piece. The piece
+$(X_i,X_i)$ at $i\in\fixd A$ contains $X_i$, and $X_i\ne\varnothing$ for $i\in A$ by (b). At
+$i\in A\setminus\fixd A$ we have $i<p$ by (e) and $X_i\ne\varnothing$ by (b), so property (i) of
+\cref{def:interval-fn} applies to $f_i(X_i)$. The piece $(\varnothing,\cls i)$ contains $X_i$. In
+the last case $i\notin\upat A$, so $i\notin\col X$ and $X_i=\varnothing$ by (b). In the last two
+cases $i\notin A$. Assertion (g) is (d) applied to $i\mapsto L^i$ and to $i\mapsto U^i$, whose
+values lie in $\cls i$ by (f), and (h) follows from (f), (g) and (c).
+
+For part (a), write $\Ivl_i(X,A)=(L^i,U^i)$ and $\Ivl(X,A)=(L,U)$, so $L\subseteq Y\subseteq U$. By
+assertions (a) and (g), $L^i=L_i\subseteq Y_i\subseteq U_i=U^i$, that is,
+$Y_i\in\ivl{L^i}{U^i}$ for every $i$. We check the four conditions of an assignment for $(Y,A)$.
+First, $Y\subseteq U\subseteq\rng n$, since $\operatorname{comb}(v)\subseteq\rng n$ for every $v$.
+Second, for $i\in A$ the bottom $L^i$ is nonempty by assertion (f) and contained
+in $Y_i$, so $i\in\col Y$ by assertion (b); thus $A\subseteq\col Y$. Third, for
+$i\in\fixd A$ the piece is $(X_i,X_i)$, so $Y_i=X_i$; hence $x\in X\iff x\in Y$ for every $x$ with
+$c(x)\in\fixd A$, since such an $x$ lies in $X$ exactly if it lies in $X_{c(x)}$, and in $Y$ exactly
+if it lies in $Y_{c(x)}$. As $A\subseteq\rng p$ by assertion (e), $\fixd A$ is a
+determining set for $A$, and $A\subseteq\col X$, $A\subseteq\col Y$; so $X$ and $Y$ select alike
+at $A$, and $\sel X(A)$ gives $\sel Y(A)$. Fourth, let $i\in\col Y$ and suppose $i\notin\upat{A}$.
+Then $i\notin A$ by \cref{prop:colour-comparability}(a), and $i\notin\fixd A$ since
+$\fixd A\subseteq A$; so the piece at $i$ is $(\varnothing,\varnothing)$ and $Y_i\subseteq\varnothing$,
+contradicting $Y_i\ne\varnothing$ (assertion (b)). Hence $\col Y\subseteq\upat{A}$,
+and $(Y,A)$ is assigned.
+
+It remains to show $\Ivl_i(Y,A)=\Ivl_i(X,A)$ for every $i$; then $\Ivl(Y,A)=\Ivl(X,A)$ by
+\cref{def:colouring}. If $i\in\fixd A$, both pieces are $(X_i,X_i)=(Y_i,Y_i)$. If $i\notin\fixd A$ and
+$i\in A$, then $i<p$, $X_i\subseteq\cls i$ is nonempty and $Y_i\in f_i(X_i)$, so property (ii) of
+\cref{def:interval-fn} gives $f_i(Y_i)=f_i(X_i)$. In the remaining cases the piece does not depend on
+the input.
+
+For part (b), let $\Ivl(X,A)=(L,U)$. By assertion (h), $L\subseteq X\subseteq U$, so
+$L\in\Ivl(X,A)$, and part (a) shows that $(L,A)$ is assigned. In particular $\sel L(A)$ holds, so
+$d\le\card{\fib LA}\le\card L$.
+
+For part (c), part (a) applied to $(Y,B)$ and $X\in\Ivl(Y,B)$ shows that $(X,B)$ is assigned and
+$\Ivl(X,B)=\Ivl(Y,B)$. Now $(X,A)$ and $(X,B)$ are both assigned, so $A,B\subseteq\rng p$ by
+assertion (e), $\sel X(A)$ and $\sel X(B)$ hold, and
+$A\subseteq\col X\subseteq\upat{B}$, $B\subseteq\col X\subseteq\upat{A}$.
+\Cref{lem:colour-selection}(c) gives $A=B$, hence $\Ivl(Y,B)=\Ivl(X,B)=\Ivl(X,A)$.
+
+For part (d), let $P$ be the set of the pairs $(L,U)$ with $L,U\subseteq\rng n$ such that
+$(L,U)=\Ivl(X,A)$ for some assigned pair $(X,A)$; it is finite. We verify the two conditions of
+\cref{def:partition}. Let $(L,U)=\Ivl(X,A)\in P$ with $(X,A)$ assigned. Then $d\le\card L$ by part (b),
+$L\subseteq X\subseteq U$ by assertion (h), $U\subseteq\rng n$ by the definition
+of $\operatorname{comb}$, and $q\le\card U$ by hypothesis. Now let $X\subseteq\rng n$ be finite
+with $d\le\card X$. By \cref{lem:colour-selection}(b) there is $A$ with $\sel X(A)$,
+$A\subseteq\col X$ and $\col X\subseteq\upat{A}$, so $(X,A)$ is assigned. Write
+$\Ivl(X,A)=(L,U)$. Then $L\subseteq X\subseteq\rng n$ and $U\subseteq\rng n$, so
+$\Ivl(X,A)\in P$, and $X\in\Ivl(X,A)$ by assertion (h). If a pair of $P$
+contains $X$, it is $\Ivl(Y,B)$ for an assigned pair $(Y,B)$ with $X\in\Ivl(Y,B)$, and part (c) gives
+$\Ivl(Y,B)=\Ivl(X,A)$. Hence $\Prt(n,d,q,P)$, and $\Hp(n,d,q)$ holds.
+\end{proof}

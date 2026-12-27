@@ -31,6 +31,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0035](papers/P0035) Spectral sparsification of Cayley graphs with logarithmically many generators
   - Preprint: [doi:10.5281/zenodo.25676266](https://doi.org/10.5281/zenodo.25676266)
   - Formalisation: [papers/P0035/lean](papers/P0035/lean), which imports batch B0088 of [clareLab/math](https://github.com/clareLab/math)
+- [P0029](papers/P0029) Prefix counts and finite automata for interval partitions of the Boolean lattice
+  - Preprint: [doi:10.5281/zenodo.25693739](https://doi.org/10.5281/zenodo.25693739)
+  - Formalisation: [papers/P0029/lean](papers/P0029/lean), which imports batch B0029 of [clareLab/math](https://github.com/clareLab/math)
 - [P0023](papers/P0023) Finite-dimensional solutions of prism incidence systems and rank stability on the integers
   - Preprint: [doi:10.5281/zenodo.25616220](https://doi.org/10.5281/zenodo.25616220)
   - Formalisation: [papers/P0023/lean](papers/P0023/lean), which imports batch B0074 of [clareLab/math](https://github.com/clareLab/math)

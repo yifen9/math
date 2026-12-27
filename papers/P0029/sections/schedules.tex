@@ -1,0 +1,205 @@
+The constructions of \cref{sec:colours,sec:combining,sec:estimates,sec:linear,sec:scaled} assign
+upper ends to sets of colours rather than to sets of points. The colours are the elements of a range
+$\rng p$, and the target of a set of colours depends on its size: a set of $a$ colours asks for $e_a$
+further colours. This section introduces the schedules that fix these targets and proves the
+comparability of \cref{lem:comparability} for targets that vary with the size. The upper ends are the
+sets $\upq{A}$ of \cref{def:selection}, formed on the ground set $\rng p$ with a target that depends
+on $\card A$; \cref{prop:colour-comparability} is the only result of this section used later.
+
+\begin{definition}\label{def:schedule}
+A \emph{schedule} $G$ consists of a number $p\in\N$, its \emph{modulus}, and a function
+$e\colon\N\to\N$, $a\mapsto e_a$, its \emph{extra}, such that
+\begin{enumerate}[label=(\roman*)]
+\item $0<p$;
+\item $e_b\le e_a$ for all $a\le b$;
+\item $a+e_a\le b+e_b$ for all $a\le b$;
+\item $a+e_a+ae_a\le p$ for every $a$ with $0<e_a$;
+\item $a(e_a+2)\le p+1$ for all $a<b$ with $0<e_b$ and $e_b=e_a$.
+\end{enumerate}
+We also write the schedule as the pair $(p,e)$. For a schedule $G$ and $a\in\N$ we write $t_a=a+e_a$ for the \emph{target} of size $a$ and
+$c_a=p\tm t_a$.
+\end{definition}
+% Lean: ResidueColoring.ExtraSchedule, ResidueColoring.targetCard (B0029/ResidueColoring/ExtraSchedule.lean)
+
+\begin{lemma}\label{lem:schedule}
+Let $a,b,i,u,v\in\N$, and in (a) and (b) let $G$ be a schedule with modulus $p$ and extra $e$.
+\begin{enumerate}[label=(\alph*)]
+\item If $0<e_a$, then $t_a+ae_a\le p$.
+\item If $a<b$ and $0<e_b$, then
+\begin{equation}\label{eq:schedule-pair}
+c_b+(e_b+1)a\le 2c_a+(b-a)e_b.
+\end{equation}
+\item If $0<a\le b$ and $u\le v$, then $\rc{u,b}(i)\le\rc{v,a}(i)$.
+\item If $0<a$, $i\le a$ and $u\le v$, then $\rc{v,a}(i)\le\rc{u,a}(i)+(v-u)$.
+\end{enumerate}
+\end{lemma}
+% Lean: ResidueColoring.targetCard_bound, ResidueColoring.targetCard_pair, ResidueColoring.scaledCount_le_of_le, ResidueColoring.scaledCount_le_add (B0029/ResidueColoring/ExtraSchedule.lean)
+
+\begin{proof}
+Part (a) is condition (iv) of \cref{def:schedule}, since $t_a+ae_a=a+e_a+ae_a$.
+
+For (b), condition (ii) gives $e_a\ge e_b>0$, condition (iii) gives $t_a\le t_b$, and part (a) gives
+$t_a+ae_a\le p$ and $t_b+be_b\le p$. In particular $c_a=p-t_a$ and $c_b=p-t_b$ are ordinary
+differences, $c_b\le c_a$ and $ae_a\le c_a$. Suppose first that $e_b<e_a$. Then $e_b+1\le e_a$, so
+$(e_b+1)a\le ae_a\le c_a$, and
+\[
+c_b+(e_b+1)a\le c_a+c_a\le 2c_a+(b-a)e_b .
+\]
+Otherwise $e_b=e_a$; write $e$ for this common value and $h=b-a\ge1$. Condition (v) gives
+$ae+2a\le p+1$, and $e\le he$ because $h\ge1$. The difference of the two sides of
+\eqref{eq:schedule-pair} is
+\[
+2(p-a-e)+he-\bigl(p-(a+h+e)+(e+1)a\bigr)=(p+1-ae-2a)+(he-e)+(h-1),
+\]
+and each of the three terms on the right is at least $0$. This proves (b).
+
+For (c), \cref{lem:rounded}(e) gives $\rc{u,b}(i)\le\rc{u,a}(i)$ for $0<a\le b$. Since $ui\le vi$, the
+quotients satisfy $\fl{ui/a}\le\fl{vi/a}$, so $\rc{u,a}(i)\le\rc{v,a}(i)$.
+
+For (d), $(v-u)i\le(v-u)a$ gives $vi=ui+(v-u)i\le ui+(v-u)a$. Dividing by $a>0$,
+\[
+\fl{vi/a}\le\fl{(ui+(v-u)a)/a}=\fl{ui/a}+(v-u),
+\]
+and adding $i$ to both sides gives (d).
+\end{proof}
+
+The next lemma replaces \cref{lem:strict}(a) when the two sets have different
+sizes, whose targets may differ. It is the inequality that the first case of the proof of
+\cref{lem:comparability}(a) needs when $A$ and $B$ have the parameters $c_a$ and $c_b$ in place
+of $c$, and $e_b$ takes the place of $q-b$. For $j<v$ its proof compares the growth of
+$\rc{c_b,b}$ over $t=v-j$ steps with that of $\rc{c_a,a}$ over $t+1$ steps, and this is where
+condition (v) of \cref{def:schedule} enters, through \eqref{eq:schedule-pair}.
+
+\begin{lemma}\label{lem:varying}
+Let $G$ be a schedule with extra $e$, and let $a,b,i,j,u,v\in\N$ with $0<a<b$, $0<e_b$, $j\le v$
+and $i+(v-j)<u$. Then
+\[
+\rc{c_a,a}(i)+\rc{c_b,b}(v)+e_b<\rc{c_a,a}(u)+\rc{c_b,b}(j).
+\]
+\end{lemma}
+% Lean: ResidueColoring.scaledCount_extra_lt (B0029/ResidueColoring/ExtraSchedule.lean)
+
+\begin{proof}
+Write $F=\rc{c_a,a}$ and $F'=\rc{c_b,b}$. Condition (ii) of \cref{def:schedule} gives
+$e_a\ge e_b>0$, and \cref{lem:schedule}(a) gives $ae_a\le c_a$. Since $i+(v-j)+1\le u$, monotonicity
+(\cref{lem:rounded}(a)) gives $F(i+(v-j)+1)\le F(u)$.
+
+Suppose first that $j=v$. By \cref{lem:rounded}(f) with $g=e_a$ (applicable since $0<a$ and
+$ae_a\le c_a$), $F(i)+e_a+1\le F(i+1)$, and $F(i+1)\le F(u)$ by monotonicity. With
+$e_b\le e_a$ this gives $F(i)+F'(v)+e_b\le F(i)+e_a+F'(j)<F(u)+F'(j)$.
+
+Suppose now that $j<v$ and put $t=v-j\ge1$. Condition (iii) gives $t_a\le t_b$, hence $c_b\le c_a$.
+By \cref{lem:schedule}(a), $be_b\le p-t_b=c_b$, so $e_b\le\fl{c_b/b}\le\fl{c_bt/b}$; put
+$m=\fl{c_bt/b}$, so that $e_b\le m$. We show that
+\[
+F'(t)+e_b+2\le F(t+1).
+\]
+Since $F'(t)=t+m$ and $F(t+1)=t+1+\fl{c_a(t+1)/a}$, this is equivalent to
+$m+e_b+1\le\fl{c_a(t+1)/a}$, that is, to $a(m+e_b+1)\le c_a(t+1)$. First, $mb\le c_bt$ and
+$mb=ma+(b-a)m\ge ma+(b-a)e_b$, so
+\[
+ma+(b-a)e_b\le c_bt .
+\]
+Second, \eqref{eq:schedule-pair} gives $c_b+(e_b+1)a\le2c_a+(b-a)e_b$. Adding the two inequalities
+and cancelling $(b-a)e_b$ gives $am+a(e_b+1)\le c_b(t-1)+2c_a$, and $c_b(t-1)\le c_a(t-1)$ gives
+\[
+a(m+e_b+1)\le c_a(t-1)+2c_a=c_a(t+1).
+\]
+This proves $F'(t)+e_b+2\le F(t+1)$. By superadditivity and subadditivity (\cref{lem:rounded}(c) and (d), the
+latter for the denominator $b>0$),
+\[
+F(i)+F(t+1)\le F(i+t+1),\qquad F'(v)=F'(j+t)\le F'(j)+F'(t)+1 .
+\]
+Combining these with $F'(t)+e_b+2\le F(t+1)$ and with $F(i+t+1)\le F(u)$,
+\[
+F(i)+F'(v)+e_b\le F(i)+F'(j)+F'(t)+e_b+1\le F(i)+F(t+1)+F'(j)-1\le F(u)+F'(j)-1,
+\]
+which is the assertion.
+\end{proof}
+
+\begin{definition}\label{def:colour-upper}
+Let $G$ be a schedule with modulus $p$ and extra $e$. For a finite set $A\subseteq\N$ with $a=\card A$
+let $\upat{A}$ be the set $\upq{A}$ of \cref{def:selection} formed with $p$ in place of $n$ and $t_a$
+in place of $q$. Thus $\upat{A}=\up{A}$, formed with $p$ and $t_a$ in place of $n$ and $q$, if
+$a<t_a$, that is, if $0<e_a$, and $\upat{A}=A$ otherwise.
+\end{definition}
+% Lean: ResidueColoring.upperEndAt, ResidueColoring.targetCard (B0029/ResidueColoring/ExtraSchedule.lean), upperOf (B0029/Partition.lean)
+
+The next proposition extends \cref{lem:comparability}(b) to targets that vary with the size.
+
+\begin{proposition}\label{prop:colour-comparability}
+Let $G$ be a schedule with modulus $p$ and extra $e$, and let $A,B\subseteq\N$ be finite.
+\begin{enumerate}[label=(\alph*)]
+\item $A\subseteq\upat{A}$.
+\item If $A\subseteq\rng p$, then $\upat{A}\subseteq\rng p$.
+\item If $A\subseteq\rng p$ and $0<a$, then $a+e_a\le\card{\upat{A}}$.
+\item If $A\subseteq\rng p$, $B\subseteq\rng p$, $a\le b$, $A\subseteq\upat{B}$ and
+$B\subseteq\upat{A}$, then $A\subseteq B$.
+\end{enumerate}
+\end{proposition}
+% Lean: ResidueColoring.subset_upperEndAt, ResidueColoring.upperEndAt_subset_range, ResidueColoring.le_card_upperEndAt, ResidueColoring.admissible_targetCard (private, B0029/ResidueColoring/Order.lean), ResidueColoring.false_of_mutual_lt (private, B0029/ResidueColoring/Order.lean), ResidueColoring.subset_of_mutual_upperEndAt (B0029/ResidueColoring/Order.lean)
+
+\begin{proof}
+Part (a) is $A\subseteq\upq{A}$ (\cref{prop:criterion}(a)). For (b), if $0<e_a$ then
+$\upat{A}=\up{A}\subseteq\rng p$ by \cref{prop:available}(b), and otherwise $\upat{A}=A$.
+
+For (c), suppose first $0<e_a$. Then $t_a\le t_a+ae_a\le p$ by \cref{lem:schedule}(a) and
+$a<t_a$, so $\upat{A}=\up{A}$ and \cref{prop:available}(f), applied with $p$ and $t_a$ in place of $n$
+and $q$ to $A\subseteq\rng p$ with $0<a\le t_a\le p$, gives $t_a\le\card{\up{A}}$. If $e_a=0$,
+then $a+e_a=a\le\card{\upat{A}}$ by (a).
+
+For (d) we follow the proof of \cref{lem:comparability} on the ground set $\rng p$, with the
+target $t_a$ for $A$ and $t_b$ for $B$. If $A\subseteq\rng p$, $0<a$ and $0<e_a$, then $A$ is
+admissible (\cref{def:admissible}) for $p$ and $t_a$ in place of $n$ and $q$: indeed $a<t_a$, and
+$a(t_a-a)=ae_a\le p-t_a$ by \cref{lem:schedule}(a).
+
+Let $A,B$ be as in (d) and suppose that $A\not\subseteq B$. Then $A\ne\varnothing$, so $0<a$,
+and $B\not\subseteq A$, since $B\subseteq A$ and $a\le b$ would give $A=B$. If $e_b=0$, then $\upat{B}=B$ and
+$A\subseteq B$; if $e_a=0$, then $\upat{A}=A$ and $B\subseteq A$. Both are excluded, so $0<e_a$ and
+$0<e_b$, $\upat{A}=\up{A}$ and $\upat{B}=\up{B}$ are formed with the targets $t_a$ and $t_b$, and
+$A$ and $B$ are admissible for $p$ and their targets. If $a=b$, then $t_a=t_b\le p$, and
+\cref{lem:comparability}(b) gives $A\subseteq B$, a contradiction.
+
+Let now $a<b$, and let $x$ and $y$ be the least elements of $A\setminus B$ and $B\setminus A$. By
+\cref{lem:schedule}(a) and condition (iii) of \cref{def:schedule}, $t_a\le t_b\le p$, so
+$c_b\le c_a$. Write $\slk{A}$ and $\slk{B}$ for the slacks of \cref{def:upper-end} formed with $p$
+and $t_a$, respectively $p$ and $t_b$, in place of $n$ and $q$; the parameter $c=n\tm q$ of the
+rounded count becomes $c_a$, respectively $c_b$, and \cref{prop:available}(c) gives
+\[
+\slk{A}(w)=p+w-\rc{c_a,a}(\pre Aw),\qquad \slk{B}(w)=p+w-\rc{c_b,b}(\pre Bw)\qquad(w\in\N).
+\]
+Since $x\in A\setminus B$ and $A\subseteq\up{B}$, the point $x$ lies in the extension of $B$:
+$\slk{B}(w)\le\slk{B}(x)$ for $w\le x$ and $\slk{B}(w)\le\slk{B}(x)+e_b$ for $w\le p$. Likewise
+every $z\in B\setminus A$ lies in the extension of $A$: $\slk{A}(w)\le\slk{A}(z)$ for $w\le z$ and
+$\slk{A}(w)\le\slk{A}(z)+e_a$ for $w\le p$. These are the conditions of the proof of
+\cref{lem:comparability}(a) with $p$, $e_b$ and $e_a$ in place of $n$, $q-b$ and $q-a$, and its
+two cases go through unchanged except at two inequalities.
+
+Suppose first that some point of $B\setminus A$ exceeds $x$, let $z$ be the least one, and put
+$i=\pre Ax$, $j=\pre Bx$, $u=\pre Az$ and $v=\pre Bz$. As there, every $w\in B$ with $x\le w<z$
+lies in $A$, and \cref{lem:prefix}(e) gives $j\le v$ and $i+(v-j)<u$. In place of
+\cref{lem:strict}(a), \cref{lem:varying} gives
+\[
+\rc{c_a,a}(i)+\rc{c_b,b}(v)+e_b<\rc{c_a,a}(u)+\rc{c_b,b}(j).
+\]
+The conditions at $z$ with $w=x$ and at $x$ with $w=z\le p$ give
+$\rc{c_a,a}(u)-\rc{c_a,a}(i)\le z-x\le\rc{c_b,b}(v)-\rc{c_b,b}(j)+e_b$, a contradiction.
+
+Suppose now that no point of $B\setminus A$ exceeds $x$. As there, every $w\in B$ with $x\le w$ lies in $A$, $y\le x$, and $A$ and $B$ agree
+below $y$, so that $\pre Ay=\pre By$ by \cref{lem:prefix}(d), and \cref{lem:prefix}(a) and (f)
+give $\pre Ax\le a$ and $\pre Ax+(b-a)<\pre Bx$. Write $w_0=\pre Ay$. Since $be_b\le c_b$ by \cref{lem:schedule}(a),
+\cref{lem:strict}(b) with $c=c_b$ and $g=e_b$ gives
+\[
+\rc{c_b,a}(\pre Ax)+(b-a)+e_b<\rc{c_b,b}(\pre Bx).
+\]
+The conditions at $y$ with $w=x\le p$ and at $x$ with $w=y\le x$, added as there, give
+$\rc{c_b,b}(\pre Bx)\le\rc{c_a,a}(\pre Ax)+e_a+\rc{c_b,b}(w_0)-\rc{c_a,a}(w_0)$. In place of
+\cref{lem:rounded}(e), which keeps one parameter $c$, \cref{lem:schedule}(c) and (d) with
+$c_b\le c_a$ and $\pre Ax\le a$ give
+\[
+\rc{c_b,b}(w_0)\le\rc{c_a,a}(w_0),\qquad
+\rc{c_a,a}(\pre Ax)\le\rc{c_b,a}(\pre Ax)+(c_a-c_b),
+\]
+and $c_a-c_b=t_b-t_a=(b-a)+e_b-e_a$. Hence
+$\rc{c_b,b}(\pre Bx)\le\rc{c_b,a}(\pre Ax)+(b-a)+e_b$, a contradiction. So $A\subseteq B$.
+\end{proof}

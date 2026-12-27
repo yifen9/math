@@ -1,0 +1,207 @@
+This section and the next two prove part (c) of \cref{thm:main}. Here an interval is produced
+from a set $X\subseteq\rng n$ by reading the word of its memberships from the position $n-1$ down
+to the position $0$ with an automaton; every run of the automaton outputs one interval. The
+section defines the runs and counts them (\cref{lem:runs}), shows that a local condition on the
+steps of the automaton makes every output an interval with a large bottom and a large top that contains $X$ and depends only
+on the positions it fixes (\cref{lem:sound}), and concludes that $\Hp(n,d,T)$ holds as soon as every
+set of size at least $d$ has exactly one run from the state $1$ (\cref{prop:conversion}). \Cref{sec:counting} reduces
+that last condition to a finite test, and \cref{sec:certificates} carries out the test for
+$d\le3$.
+
+\subsection{Automata and their runs}\label{sec:words-runs}
+
+Lists are finite sequences that may repeat entries. We write $[x_1,\dots,x_k]$ for a list,
+$[\,]$ for the empty list, $\lambda\mathbin{\frown}\mu$ for the concatenation of two lists and
+$\card\lambda$ for the length of a list $\lambda$; a list $\mu$ is a \emph{permutation} of $\lambda$
+if it has the same entries with the same multiplicities. A bit is an element of $\{0,1\}$, and for
+a condition $E$ the bit $\ind E$ is as in \cref{sec:conventions}.
+
+\begin{definition}\label{def:automaton}
+The \emph{labels} are $0$, $1$ and $\free$ (forbidden, mandatory and free); a bit $b$ is read as
+the label $b$, its \emph{literal label}. An \emph{automaton} $M$ consists of a transition function
+$\delta\colon\N\times\{0,1,\free\}\to\N$, a predicate on $\N$ whose elements are the
+\emph{accepting} states, and two functions $l,w\colon\N\to\N$, the \emph{potentials}. The states of
+$M$ are the natural numbers; the state $0$ plays the role of a missing destination.
+\begin{enumerate}[label=(\roman*)]
+\item For $i\in\N$, a label $s$ and a pair $(B,U)$ of finite subsets of $\N$ put
+$\mathrm{push}_i(0,(B,U))=(B,U)$, $\mathrm{push}_i(1,(B,U))=(B\cup\{i\},U\cup\{i\})$ and
+$\mathrm{push}_i(\free,(B,U))=(B,U\cup\{i\})$.
+\item For a state $j$ and a bit $b$ let $\mathrm{exits}(j,b)$ be the list obtained from
+$[\delta(j,b),\delta(j,\free)]$ by deleting the entries equal to $0$. For a list $Q$ of states,
+$\adv b Q$ is the concatenation of the lists $\mathrm{exits}(j,b)$ over the entries $j$ of $Q$, in
+the order of $Q$.
+\item For a state $j$, $n\in\N$ and a finite set $X\subseteq\N$ the list $\runs j(n,X)$ of pairs
+of finite subsets of $\N$ is defined by recursion on $n$. The list $\runs j(0,X)$ is
+$[(\varnothing,\varnothing)]$ if $j\ne0$ and $j$ is accepting, and $[\,]$ otherwise. For
+$n\in\N$ and a label $s$ let $\sigma_s$ be $[\,]$ if $\delta(j,s)=0$, and otherwise the list
+obtained from $\runs{\delta(j,s)}(n,X)$ by applying $\mathrm{push}_n(s,\cdot)$ to every entry; then
+\[
+\runs j(n+1,X)=\sigma_{\ind{n\in X}}\mathbin{\frown}\sigma_\free .
+\]
+\item For a list $Q$ of states, $\cnt(n,X,Q)=\sum_{j}\card{\runs j(n,X)}$, the sum over the
+entries $j$ of $Q$ with their multiplicities, and $\wt(Q)$ is the number of entries $j$ of $Q$,
+with their multiplicities, such that $j\ne0$ and $j$ is accepting.
+\end{enumerate}
+\end{definition}
+% Lean: Words.Tag, Words.literal, Words.Automaton, Words.push, Words.exits, Words.advance, Words.paths, Words.count, Words.weight (B0029/Words/Automaton.lean)
+
+The following terms describe the recursion of (iii). A \emph{ternary word} of length $n$ is
+a word $t_{n-1}\cdots t_0$ over the labels $0$, $1$, $\free$, read from the position $n-1$ down to
+$0$; it is \emph{accepted} from a state $j$ if the path $j_n=j$,
+$j_{i}=\delta(j_{i+1},t_i)$ for $i=n-1,\dots,0$, has $j_i\ne0$ for every $i<n$ and ends in a
+nonzero accepting state $j_0$. The \emph{binary word} of $X\subseteq\rng n$ is its membership word
+$\ind{n-1\in X}\cdots\ind{0\in X}$, and a binary word is \emph{compatible} with a ternary word if
+they agree at every position where the ternary word is not $\free$. The family of intervals of
+\cref{prop:conversion} is the set of the entries of the lists $\runs1(n,X)$ for $X\subseteq\rng n$,
+while the counts $\cnt$ keep the repetitions.
+
+The potentials control the outputs through additive path weights. For $d\in\N$ give an edge
+labelled $0$ the weight $-1$ and an edge labelled $1$ or $\free$ the weight $d$; the weight of a path is the sum of
+the weights of its edges, so a path of length $n$ with $\card U$ edges not labelled $0$ has weight
+$(d+1)\card U-n$. The step condition of \cref{def:correct}(i) below says that $l$ falls by at most
+one along an edge labelled $1$ and does not fall along other edges, and that $w$ falls along an
+edge by at most the weight of the edge. Summed along an accepted path that ends in a safe
+accepting state, these give conditions~(4) and~(5) of soundness, and \cref{lem:sound} carries out
+this summation one step at a time.
+
+\begin{lemma}\label{lem:runs}
+Let $M$ be an automaton, $X\subseteq\N$ finite, $n\in\N$ and $Q$ a list of states.
+\begin{enumerate}[label=(\alph*)]
+\item $\cnt(0,X,Q)=\wt(Q)$.
+\item $\cnt(n+1,X,Q)=\cnt(n,X,\adv{\ind{n\in X}}Q)$.
+\item If $Q'$ is a permutation of $Q$, then $\cnt(n,X,Q)=\cnt(n,X,Q')$.
+\end{enumerate}
+\end{lemma}
+% Lean: Words.count_zero, Words.count_succ, Words.count_perm (B0029/Words/Automaton.lean)
+
+\begin{proof}
+All three parts are proved by induction on $Q$, and the counts of concatenated lists add. (a) A
+single state $j$ contributes $\card{\runs j(0,X)}$, which is $1$ if $j\ne0$ and $j$ is accepting
+and $0$ otherwise. (c) A permutation of $Q$ permutes the summands. (b) It suffices to show, for a
+state $j$ and $b=\ind{n\in X}$, that $\card{\runs j(n+1,X)}$ is the sum of $\card{\runs k(n,X)}$
+over the entries $k$ of $\mathrm{exits}(j,b)$. The left side is $\card{\sigma_b}+\card{\sigma_\free}$,
+and $\mathrm{push}_n$ preserves the length of a list, so $\card{\sigma_s}$ is $0$ if
+$\delta(j,s)=0$ and $\card{\runs{\delta(j,s)}(n,X)}$ otherwise; this is the right side, since
+$\mathrm{exits}(j,b)$ consists of those of $\delta(j,b),\delta(j,\free)$ that are nonzero, in this
+order.
+\end{proof}
+
+\subsection{Correct automata and sound outputs}\label{sec:words-sound}
+
+\begin{definition}\label{def:correct}
+Let $M$ be an automaton with transition function $\delta$ and potentials $l,w$, and let
+$d,\Lambda,o\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{step} from a state $j$ with a label $s$ \emph{passes} for $d$ and $\Lambda$ if
+$\delta(j,s)=0$, or $k=\delta(j,s)$ satisfies $k<\Lambda$,
+\[
+l(j)\le l(k)+\ind{s=1}\quad\text{and}\quad w(j)+1\le w(k)+(d+1)\ind{s\ne0}.
+\]
+\item A state $j$ is \emph{safe} for $d$, $\Lambda$ and $o$ if $l(j)=0$ and $w(j)\le o$ whenever $j$ is
+accepting, and the steps from $j$ with the three labels $0$, $1$ and $\free$ pass for $d$ and
+$\Lambda$.
+\item $M$ is \emph{correct} for $d$, $\Lambda$ and $o$ if $1<\Lambda$, $d\le l(1)$,
+$d(d\tm1)+o\le w(1)$ and every state $j<\Lambda$ is safe for $d$, $\Lambda$ and $o$.
+\item For a state $j$, $n\in\N$, a finite set $X\subseteq\N$ and a pair $(B,U)$ of finite subsets
+of $\N$, the pair is \emph{sound} for $M$, $d$, $o$, $j$, $n$ and $X$ if
+\begin{enumerate}[label=(\arabic*)]
+\item $B\subseteq X$, and every $i\in X$ with $i<n$ lies in $U$;
+\item $U\subseteq\rng n$;
+\item $B\subseteq U$;
+\item $l(j)\le\card B$;
+\item $w(j)+n\le(d+1)\card U+o$;
+\item for every finite set $Y\subseteq\N$ such that $B\subseteq Y$ and every $i\in Y$ with $i<n$
+lies in $U$, the pair $(B,U)$ is an entry of $\runs j(n,Y)$.
+\end{enumerate}
+\end{enumerate}
+\end{definition}
+% Lean: Words.Step, Words.Safe, Words.Correct, Words.Sound (B0029/Words/Sound.lean)
+
+\begin{lemma}\label{lem:sound}
+Let $M$ be an automaton with transition function $\delta$, and let $d,\Lambda,o,n\in\N$, a state $j$, a
+finite set $X\subseteq\N$ and a pair $p$ of finite subsets of $\N$ be given.
+\begin{enumerate}[label=(\alph*)]
+\item Let $s$ be a label with $\delta(j,s)\ne0$ such that $s=\ind{n\in X}$ or $s=\free$, let the
+step from $j$ with $s$ pass for $d$ and $\Lambda$, and let $p$ be sound for $M$, $d$, $o$,
+$\delta(j,s)$, $n$ and $X$. Then $\mathrm{push}_n(s,p)$ is sound for $M$, $d$, $o$, $j$, $n+1$ and
+$X$.
+\item If $M$ is correct for $d$, $\Lambda$ and $o$, $j<\Lambda$ and $p$ is an entry of $\runs j(n,X)$, then
+$p$ is sound for $M$, $d$, $o$, $j$, $n$ and $X$.
+\end{enumerate}
+\end{lemma}
+% Lean: Words.sound_push (private, B0029/Words/Sound.lean), Words.sound (B0029/Words/Sound.lean)
+
+\begin{proof}
+(a) Write $p=(B,U)$, $k=\delta(j,s)$ and $\mathrm{push}_n(s,p)=(B',U')$. Since $k\ne0$, the
+passing step gives $l(j)\le l(k)+\ind{s=1}$ and $w(j)+1\le w(k)+(d+1)\ind{s\ne0}$. By~(2) for $p$,
+$n\notin U$, and by~(3) $n\notin B$. If $s=1$ then $n\in X$, and if $s=0$ then $n\notin X$, because
+the label $s$ is the literal label of $\ind{n\in X}$ in these cases. We verify the six conditions
+for $(B',U')$ and the length $n+1$.
+
+(1) $B'$ is $B$, or $B\cup\{n\}$ when $s=1$, and then $n\in X$; so $B'\subseteq X$. Let $i\in X$
+with $i<n+1$. If $i<n$, then $i\in U\subseteq U'$. If $i=n$, then $s\ne0$ since $n\in X$, and
+$n\in U'$ by the definition of $\mathrm{push}_n$.
+
+(2) $U\subseteq\rng n\subseteq\rng{n+1}$, and $n\in\rng{n+1}$.
+
+(3) For $s=0$ and $s=\free$, $B'=B\subseteq U\subseteq U'$; for $s=1$, $B\cup\{n\}\subseteq
+U\cup\{n\}$.
+
+(4) Since $n\notin B$, $\card{B'}=\card B+\ind{s=1}\ge l(k)+\ind{s=1}\ge l(j)$.
+
+(5) Since $n\notin U$, $\card{U'}=\card U+\ind{s\ne0}$, so
+\[
+w(j)+n+1\le w(k)+n+(d+1)\ind{s\ne0}\le(d+1)\card U+o+(d+1)\ind{s\ne0}=(d+1)\card{U'}+o .
+\]
+
+(6) Let $Y$ be finite with $B'\subseteq Y$ such that every $i\in Y$ with $i<n+1$ lies in $U'$.
+Then $B\subseteq B'\subseteq Y$, and every $i\in Y$ with $i<n$ lies in $U'$ and differs from $n$,
+hence lies in $U$. By~(6) for $p$, $p$ is an entry of $\runs k(n,Y)$, so $\mathrm{push}_n(s,p)$ is
+an entry of the list $\sigma_s$ formed from $\runs k(n,Y)$ in the definition of $\runs j(n+1,Y)$.
+If $s=\free$ this list is the second part of $\runs j(n+1,Y)$. If $s=1$, then $n\in B'\subseteq Y$;
+if $s=0$, then $n\notin Y$, since $n\in Y$ would give $n\in U'=U$, contrary to $n\notin U$. In both cases $s$ is the literal
+label $\ind{n\in Y}$, and $\sigma_s$ is the first part of $\runs j(n+1,Y)$.
+
+(b) By induction on $n$, for all states $j<\Lambda$ and all pairs $p$ at once. For $n=0$, an entry of
+$\runs j(0,X)$ exists only if $j\ne0$ and $j$ is accepting, and then $p=(\varnothing,\varnothing)$.
+Safety of $j$ gives $l(j)=0$ and $w(j)\le o$, which are~(4) and~(5); (1) to~(3) hold trivially,
+and~(6) holds because $\runs j(0,Y)=[(\varnothing,\varnothing)]$ for every $Y$. For the length
+$n+1$, an entry of $\runs j(n+1,X)$ lies in $\sigma_s$ for $s=\ind{n\in X}$ or $s=\free$, so
+$\delta(j,s)\ne0$ and $p=\mathrm{push}_n(s,p')$ for an entry $p'$ of $\runs{\delta(j,s)}(n,X)$. The
+step from $j$ with $s$ passes, since $j<\Lambda$ is safe, and since $\delta(j,s)\ne0$ it gives
+$\delta(j,s)<\Lambda$. By the induction hypothesis $p'$ is sound for $\delta(j,s)$, $n$ and $X$, and
+part~(a) gives the assertion.
+\end{proof}
+
+\subsection{From unique runs to a partition}\label{sec:words-conversion}
+
+\begin{proposition}\label{prop:conversion}
+Let $M$ be an automaton and $d,\Lambda,o,n\in\N$. Suppose that $M$ is correct for $d$, $\Lambda$ and $o$,
+that for every $X\subseteq\rng n$ with $d\le\card X$ there is a pair $p$ with
+$\runs1(n,X)=[p]$, that $0<d$ and that $d\le n$. Then $\Hp(n,d,T(n,d))$.
+\end{proposition}
+% Lean: Words.hasPartition_of_unique (B0029/Words/Unique.lean)
+
+\begin{proof}
+Let $P$ be the set of all pairs that are entries of $\runs1(n,X)$ for some $X\subseteq\rng n$.
+Since $1<\Lambda$, \cref{lem:sound}(b) applies to the state $1$: every entry $(B,U)$ of $\runs1(n,X)$ is
+sound for $M$, $d$, $o$, $1$, $n$ and $X$. We show $\Prt(n,d,T(n,d),P)$ (\cref{def:partition}).
+
+Let $(B,U)\in P$. By~(4) of soundness and correctness, $d\le l(1)\le\card B$; by~(3) and~(2),
+$B\subseteq U\subseteq\rng n$. By~(5) and correctness, where $d(d\tm1)=d(d-1)$ since $1\le d$,
+$d(d-1)+o+n\le w(1)+n\le(d+1)\card U+o$, that is,
+\[
+(d+1)\card U\ge n+d(d-1).
+\]
+Since $d\le n$, $T(n,d)=\fl{(n+d(d-1)+d)/(d+1)}$, as $n+d(d-1)+d=(d+1)d+(n-d)$.
+% Lean: optimalQ_eq_div (P0029/Structure.lean)
+The display gives $n+d(d-1)+d\le(d+1)\card U+d$, hence
+$T(n,d)\le\fl{((d+1)\card U+d)/(d+1)}=\card U$.
+
+Let $X\subseteq\rng n$ with $d\le\card X$, and let $\runs1(n,X)=[p]$ with $p=(B,U)$. Then $p\in P$,
+and~(1) gives $B\subseteq X$ and $X\subseteq U$, since every element of $X$ is smaller than $n$.
+Let $(B',U')\in P$ with $B'\subseteq X\subseteq U'$; it is an entry of $\runs1(n,Y)$ for some
+$Y\subseteq\rng n$, and so it is sound for $M$, $d$, $o$, $1$, $n$ and $Y$. Condition~(6) applied
+to $X$, which satisfies $B'\subseteq X$ and $X\subseteq U'$, shows that $(B',U')$ is an entry of
+$\runs1(n,X)=[p]$, so $(B',U')=p$.
+\end{proof}

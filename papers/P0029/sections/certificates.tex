@@ -1,0 +1,105 @@
+This section proves part (c) of \cref{thm:main}. For $d=1,2,3$ the files
+\path{B0029/Words/One.lean}, \path{B0029/Words/Two.lean} and \path{B0029/Words/Three/Data.lean} give
+an automaton $M_d$ and a counting machine $\mathcal D_d$ by integer tables, and in degree three a time
+coordinate $\tau$; the finitely many conditions of \cref{def:correct,def:ordinary} are verified by
+evaluation (\cref{lem:finite}). By \cref{prop:counting}(a) this gives $\Hp(n,d,T(n,d))$ for $d=1,2$
+and all $n\ge d$, and by \cref{prop:counting}(b) for $d=3$ and the lengths $n\ge3$ with
+$n\bmod4=3$. A lifting from one degree to the next (\cref{lem:lifting}) supplies the remaining
+lengths in degree three, and the section closes with the three degrees together.
+
+\subsection{The finite verification}\label{sec:certificates-finite}
+
+The sizes of the certificates are as follows; $\Lambda$ and $K$ are the exclusive bounds on the states
+and rows that are tested, and $o$ is the offset.
+\begin{center}
+\begin{tabular}{ccccc}
+$d$ & $\Lambda$ & $K$ & offset $o$ & test\\\hline
+$1$ & $19$ & $12$ & $1$ & ordinary\\
+$2$ & $522$ & $715$ & $2$ & ordinary\\
+$3$ & $21{,}278$ & $30{,}590$ & $3$ & periodic
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:finite}
+Let $M_d$ and $\mathcal D_d$, for $d=1,2,3$, be the automata and counting machines of the tables of
+\path{B0029/Words/One.lean}, \path{B0029/Words/Two.lean} and \path{B0029/Words/Three/Data.lean},
+and $\tau$ the time coordinate of the last of these.
+\begin{enumerate}[label=(\alph*)]
+\item $M_1$ is correct for $1$, $19$ and $1$, and $\mathcal D_1$ is an ordinary certificate for $M_1$, $1$
+and $12$.
+\item $M_2$ is correct for $2$, $522$ and $2$, and $\mathcal D_2$ is an ordinary certificate for $M_2$, $2$
+and $715$.
+\item $M_3$ is correct for $3$, $21{,}278$ and $3$, and $\mathcal D_3$ is a periodic certificate for $M_3$,
+$\tau$, $3$ and $30{,}590$.
+\end{enumerate}
+\end{lemma}
+% Lean: Words.One.acceptor (private, B0029/Words/One.lean), Words.One.dfa (private, B0029/Words/One.lean), Words.One.correct (private, B0029/Words/One.lean), Words.One.unique_runs (private, B0029/Words/One.lean), Words.Two.acceptor (private, B0029/Words/Two.lean), Words.Two.dfa (private, B0029/Words/Two.lean), Words.Two.correct (private, B0029/Words/Two.lean), Words.Two.unique_runs (private, B0029/Words/Two.lean), Words.Three.acceptor, Words.Three.dfa, Words.Three.residue (B0029/Words/Three/Data.lean), Words.Three.correct, Words.Three.periodic_runs (B0029/Words/Three.lean)
+
+\begin{proof}
+Each condition of \cref{def:correct,def:ordinary} at a fixed state or row is a decidable statement
+about the integers read from the tables, and the corresponding Boolean value is evaluated. The
+conditions that do not depend on a state are the following. At the state $1$ of $M_d$ the
+potentials are $(l(1),w(1))=(1,1)$, $(2,4)$ and $(3,12)$ for $d=1,2,3$, which satisfy
+$d\le l(1)$ and $d(d\tm1)+d\le w(1)$; the bounds satisfy $1<\Lambda$ and $0<K$; the row $0$ of $\mathcal D_d$
+has $Q_0=[1]$ and $u_0=0$, and in degree three $\tau(0)=0$. The remaining conditions are the
+safety of every state $j<\Lambda$ and the consistency (in degree three the periodic consistency) of
+every row $i<K$. For each state $j$ the test of safety checks the acceptance implication and, for
+each of the labels $0$, $1$ and $\free$, that the destination is $0$ or is smaller than $\Lambda$ and
+satisfies the two inequalities of a passing step. For each row $i$ the test computes $\wt(Q_i)$,
+compares it with $\ind{d\le u_i}$ (in degree three: checks $\wt(Q_i)=1$ when $d\le u_i$ and
+$\tau(i)\bmod4=3$), and for each bit $b$ forms the list $\adv bQ_i$ from the destinations of the
+entries of $Q_i$, deleting zeros, and checks that $i_b<K$, that $u_{i_b}=\min(d,u_i+b)$, that
+$\adv bQ_i$ is a permutation of $Q_{i_b}$ and, in degree three, that
+$\tau(i_b)=(\tau(i)+1)\bmod4$.
+\end{proof}
+
+\subsection{Lifting and the small degrees}\label{sec:certificates-lifting}
+
+\begin{lemma}\label{lem:lifting}
+Let $d\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $n,q,s\in\N$. If $\Hp(n,d+1,q)$, $\Hp(n,d,s)$ and $q\le s+1$, then $\Hp(n+1,d+1,q)$.
+\item Suppose that $\Hp(m,d,T(m,d))$ for every $m\ge d$, and that $\Hp(m,d+1,T(m,d+1))$ for
+every $m\ge d+1$ with $m\bmod(d+2)=d+1$. Then $\Hp(n,d+1,T(n,d+1))$ for every $n\ge d+1$.
+\end{enumerate}
+\end{lemma}
+% Lean: insertBoth (private, B0029/Words/Split.lean), hasPartition_succ, hasPartition_succ_degree (B0029/Words/Split.lean)
+
+\begin{proof}
+(a) Let $\Prt(n,d+1,q,P)$ and $\Prt(n,d,s,R)$, and let $R^+$ be the set of the pairs
+$(B\cup\{n\},U\cup\{n\})$ with $(B,U)\in R$. We show $\Prt(n+1,d+1,q,P\cup R^+)$. All bottoms and
+tops of pairs of $P$ and $R$ lie in $\rng n$ and therefore do not contain $n$. Hence the pairs of
+$P$ satisfy condition~(i) of \cref{def:partition} for $n+1$, $d+1$ and $q$, and so do the pairs of
+$R^+$: for $(B,U)\in R$, $\card{B\cup\{n\}}=\card B+1\ge d+1$,
+$B\cup\{n\}\subseteq U\cup\{n\}\subseteq\rng{n+1}$ and $\card{U\cup\{n\}}=\card U+1\ge s+1\ge q$.
+For condition~(ii), let $X\subseteq\rng{n+1}$ with $d+1\le\card X$. The interval of a pair of $P$
+contains only sets without $n$, and the interval of a pair of $R^+$ only sets with $n$. If
+$n\notin X$, then $X\subseteq\rng n$, and exactly one pair of $P$, hence of $P\cup R^+$, has $X$
+in its interval. If $n\in X$, then $X\setminus\{n\}\subseteq\rng n$ has at least $d$ elements,
+and for $(B,U)\in R$, since $n\notin B$ and $n\notin U$, we have
+$B\cup\{n\}\subseteq X\subseteq U\cup\{n\}$ if and only if $B\subseteq X\setminus\{n\}\subseteq U$.
+Exactly one $(B,U)\in R$ satisfies the latter, so the pairs of $P\cup R^+$ whose interval contains
+$X$ are exactly the one pair $(B\cup\{n\},U\cup\{n\})$.
+
+(b) By induction on $n$; the case $n=0$ does not satisfy $n\ge d+1$. Let $n+1\ge d+1$, so that
+$d\le n$. If $d+2$ divides $n-d$, say $n-d=(d+2)k$, then $n+1=(d+1)+(d+2)k$ and
+$(n+1)\bmod(d+2)=d+1$; the second hypothesis gives the assertion for $n+1$. Otherwise
+$n\ge d+1$, since $n=d$ would give $n-d=0$, which $d+2$ divides. As $d+2$ does not divide $n-d=(n-(d+1))+1$,
+\[
+T(n+1,d+1)=d+1+\fl{\frac{n-d}{d+2}}=d+1+\fl{\frac{n-(d+1)}{d+2}}=T(n,d+1),
+\]
+and since a larger divisor gives a smaller quotient,
+$T(n+1,d+1)\le d+1+\fl{(n-d)/(d+1)}=T(n,d)+1$. The induction hypothesis gives
+$\Hp(n,d+1,T(n,d+1))$, the first hypothesis gives $\Hp(n,d,T(n,d))$, and part~(a) with
+$q=T(n+1,d+1)$ and $s=T(n,d)$ gives $\Hp(n+1,d+1,T(n+1,d+1))$.
+\end{proof}
+
+We collect the three degrees. For $n\ge1$, $T(n,1)=1+\fl{(n-1)/2}=\fl{(n+1)/2}$, and
+\cref{lem:finite}(a) with \cref{prop:counting}(a) gives $\Hp(n,1,\fl{(n+1)/2})$. For $n\ge2$,
+\cref{lem:finite}(b) with \cref{prop:counting}(a) gives $\Hp(n,2,T(n,2))$. By \cref{lem:lifting}(b)
+with $d=2$, whose first hypothesis is the case of degree two, $\Hp(n,3,T(n,3))$ holds for every
+$n\ge3$ as soon as $\Hp(m,3,T(m,3))$ holds for every $m\ge3$ with $m\bmod4=3$; for such $m$,
+\cref{lem:finite}(c) with \cref{prop:counting}(b) gives it. Hence $\Hp(n,3,T(n,3))$ for every
+$n\ge3$, and $\Hp(n,d,T(n,d))$ for all $n,d\in\N$ with $1\le d\le3$ and $d\le n$, which is
+part~(c) of \cref{thm:main}.
+% Lean: Words.One.hasPartition_one (B0029/Words/One.lean), Words.Two.hasPartition_two (B0029/Words/Two.lean), hasPartition_three_of_residue (B0029/Words/Split.lean), Words.Three.hasPartition_three (B0029/Words/Three.lean), hasPartition_small_degree (B0029/Main.lean), optimalQ (B0029/Bound.lean), optimalQ_one (P0029/Structure.lean)
