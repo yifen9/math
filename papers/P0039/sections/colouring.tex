@@ -1,0 +1,309 @@
+This section proves a partial colouring theorem for rank-one frames (\cref{thm:partial-colouring}).
+For $n>0$ and a frame $a\colon E\to\R^n$ with $\card E\ge48$ it gives
+$x\in[-1,1]^E$ with more than three quarters of its entries equal to $\pm1$ such that the frame
+operator satisfies $\abs{v\T\frm axv}\le\frac{1026\sqrt n}{\sqrt{\card E}}\,v\T v$ for every
+$v\in\R^n$. The proof is a walk in the cube $[-1,1]^E$ controlled by a barrier function of the
+eigenvalues of $\pm\frm ax$ (\cref{def:barrier}). \Cref{lem:resolvent} bounds the trace of the
+inverse of a perturbed diagonal matrix, \cref{lem:barrier} gives the properties of the barrier,
+\cref{lem:direction} chooses the direction of a step, and \cref{lem:walk-step} makes one step.
+\Cref{thm:partial-colouring} is used in \cref{sec:sparsification} to colour the edges of a weighted
+graph (\cref{prop:spectral-colouring}).
+
+Throughout, vectors of $\R^{\iota}$ for a finite set $\iota$ are functions $\iota\to\R$,
+$v\T w=\sum_kv_kw_k$, and $Mv$ is the product of a matrix with a vector. A real square matrix $M$
+is \emph{positive definite} if it is symmetric and $v\T Mv>0$ for every $v\ne0$. A real matrix
+$U\in\R^{\nset n\times\nset n}$ is \emph{orthogonal} if $U\T U=UU\T=\Id$. We write $\R^n$ for
+$\R^{\nset n}$.
+
+\begin{definition}\label{def:frame}
+Let $n\in\N$, let $E$ be a finite set, $a\colon E\to\R^{n}$ with $a_e=(a_e(0),\dots,a_e(n-1))$, and
+$x\colon E\to\R$. The \emph{frame operator} is the real matrix
+$\frm ax\in\R^{\nset n\times\nset n}$,
+\[
+\frm ax_{kl}=\sum_{e\in E}x_e\,a_e(k)\,a_e(l),\qquad\text{that is,}\qquad\frm ax=\sum_{e\in E}x_ea_ea_e\T,
+\]
+and the \emph{fractional set} of $x$ is $\Frac(x)=\{e\in E : \abs{x_e}<1\}$. We call $a$ a
+\emph{frame} if $\sum_{e\in E}(a_e\T y)^2\le y\T y$ for every $y\in\R^{n}$.
+\end{definition}
+% Lean: frameOperator, fractionalSet, barrierBound_step (B0118/Colouring/Walk.lean)
+
+\subsection{A resolvent bound}\label{sec:colouring-resolvent}
+
+\begin{lemma}\label{lem:resolvent}
+Let $\iota$ be a finite set, let $z\in\R^{\iota}$ with $z_k>0$ for every $k$, and let
+$B\in\R^{\iota\times\iota}$ be symmetric with
+$2\,v\T Bv\le\sum_kz_kv_k^2$ for every $v\in\R^{\iota}$. Then
+\[
+\tr\bigl((\diag(z)-B)^{-1}\bigr)\le\sum_k\frac1{z_k}+\sum_k\frac{B_{kk}}{z_k^2}
++2\sum_k\sum_l\frac{B_{kl}^2}{z_k^2z_l}.
+\]
+\end{lemma}
+% Lean: trace_inv_diagonal_sub_le, posDef_diagonal_sub, dotProduct_inv_mulVec_le, dotProduct_diagonal_mulVec (B0118/Colouring/TraceInverse.lean)
+
+\begin{proof}
+Write $Z=\diag(z)$, so that $v\T Zv=\sum_kz_kv_k^2$. For $v\ne0$ some $z_kv_k^2$ is positive, and
+the hypothesis gives $v\T(Z-B)v\ge\frac12\sum_kz_kv_k^2>0$; so the symmetric matrix $Z-B$ is
+positive definite, hence invertible. Let $Y=(Z-B)^{-1}$.
+
+First, $u\T Yu\le2\sum_ku_k^2/z_k$ for every $u\in\R^{\iota}$. Indeed, with $v=Yu$ we have
+$(Z-B)v=u$, so $u\T v=v\T(Z-B)v\ge\frac12\sum_kz_kv_k^2$. On the other hand
+$(z_kv_k-2u_k)^2\ge0$ gives $u_kv_k\le z_kv_k^2/4+u_k^2/z_k$, so
+$u\T v\le\frac14\sum_kz_kv_k^2+\sum_ku_k^2/z_k$. Comparing the two bounds,
+$\frac14\sum_kz_kv_k^2\le\sum_ku_k^2/z_k$, and $u\T Yu=u\T v\le2\sum_ku_k^2/z_k$.
+
+Let $G=\diag(1/z_k)$. Multiplying $(Z-B)Y=\Id$ on the left and $Y(Z-B)=\Id$ on the right by $G$
+gives $Y=G+GBY$ and $Y=G+YBG$, hence $Y=G+GBG+G(BYB)G$. Since $B$ is symmetric, the diagonal entry
+at $k$ is
+\[
+Y_{kk}=\frac1{z_k}+\frac{B_{kk}}{z_k^2}+\frac{b_k\T Yb_k}{z_k^2},
+\]
+where $b_k=(B_{kl})_l$ is the row $k$ of $B$, and $b_k\T Yb_k\le2\sum_lB_{kl}^2/z_l$ by the bound
+just proved. Summing over $k$ gives the claim.
+\end{proof}
+
+\subsection{The barrier}\label{sec:colouring-barrier}
+
+\begin{definition}\label{def:barrier}
+Let $n\in\N$, $\eta\in\R$, $M\in\R^{\nset n\times\nset n}$ and $V\in\R$. We say that $M$
+satisfies the \emph{barrier bound} $V$ at scale $\eta$, written $\mathrm{BB}_{\eta}(M,V)$, if there
+are an orthogonal matrix $U\in\R^{\nset n\times\nset n}$, a vector $\lambda\in\R^n$ and a number
+$u\in\R$ such that
+\[
+M=U\diag(\lambda)U\T,\qquad\eta\lambda_k<u\ \text{for every }k,\qquad
+\sum_k\frac1{(u-\eta\lambda_k)^2}\le1,\qquad u+\sum_k\frac1{u-\eta\lambda_k}\le V.
+\]
+\end{definition}
+% Lean: BarrierBound (B0118/Colouring/Barrier.lean)
+
+\Needspace{12\baselineskip}
+\begin{lemma}\label{lem:barrier}
+Let $n\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item For every symmetric $M\in\R^{\nset n\times\nset n}$ there are an orthogonal matrix $U$ and
+$\lambda\in\R^n$ with $M=U\diag(\lambda)U\T$.
+\item If $n>0$, then $\mathrm{BB}_{\eta}(0,2\sqrt n)$ for every $\eta\in\R$.
+\item If $\mathrm{BB}_{\eta}(M,V)$, then $\eta\,v\T Mv\le V\,v\T v$ for every $v\in\R^n$.
+\item Let $n>0$, $c\in\R^n$ and $u\in\R$ with $c_k<u$ for every $k$. There is $u'\in\R$ with
+$u\le u'$, $c_k<u'$ for every $k$, $\sum_k1/(u'-c_k)^2\le1$ and
+$u'+\sum_k1/(u'-c_k)\le u+\sum_k1/(u-c_k)$.
+\item Let $n>0$, let $\eta,V,u\in\R$ with $\eta>0$, let $M,D,U\in\R^{\nset n\times\nset n}$ and
+$\lambda,z\in\R^n$, and assume that $U\T U=UU\T=\Id$, $M=U\diag(\lambda)U\T$,
+$z_k=u-\eta\lambda_k$ and $\eta\lambda_k<u$ for every $k$, $\sum_k1/(u-\eta\lambda_k)^2\le1$,
+$u+\sum_k1/(u-\eta\lambda_k)\le V$, $D$ is symmetric and $2\eta\,v\T Dv\le v\T v$ for every
+$v\in\R^n$. Then, with $W=U\T DU$,
+\[
+\mathrm{BB}_{\eta}\Bigl(M+D,\;V+\eta\sum_k\frac{W_{kk}}{z_k^2}+2\eta^2\sum_k\sum_l\frac{W_{kl}^2}{z_k^2z_l}\Bigr).
+\]
+\item If $\mathrm{BB}_{\eta}(M,V)$ and $V\le V'$, then $\mathrm{BB}_{\eta}(M,V')$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_orthogonal_diagonalization, barrierBound_zero, barrierBound_quadratic, one_div_sub_le, exists_barrier_shift, barrierBound_add, trace_inv_conj, trace_inv_diagonal, diagonal_shift, conj_diagonal_shift, conj_isSymm, dotProduct_conj_mulVec, dotProduct_orthogonal_mulVec, dotProduct_self_eq_sum (B0118/Colouring/Barrier.lean), barrierBound_mono (B0118/Colouring/Walk.lean), trace_inv_diagonal_sub_le (B0118/Colouring/TraceInverse.lean)
+
+\begin{proof}
+For an orthogonal $U$, every $X$ and every $v$ we use $v\T(UXU\T)v=(U\T v)\T X(U\T v)$,
+$(U\T v)\T(U\T v)=v\T v$, $U\diag(u-\eta\lambda_k)_kU\T=u\Id-\eta\,U\diag(\lambda)U\T$, and
+$\tr((UXU\T)^{-1})=\tr(X^{-1})$, also for singular $X$ by the convention of
+\cref{sec:conventions}, since then $UXU\T$ is singular too.
+
+(i) is the spectral theorem for the real symmetric matrix $M$.
+
+(ii) Take $U=\Id$, $\lambda=0$ and $u=\sqrt n>0$: then $\sum_k1/u^2=1$ and
+$u+\sum_k1/u=2\sqrt n$.
+
+(iii) Let $U,\lambda,u$ witness the bound and $g=U\T v$. Then $v\T Mv=\sum_k\lambda_kg_k^2$ and
+$v\T v=\sum_kg_k^2$. Every term $1/(u-\eta\lambda_k)$ is positive, so $\eta\lambda_k<u\le V$, and
+summing $\eta\lambda_kg_k^2\le Vg_k^2$ gives the claim.
+
+(iv) If $\sum_k1/(u-c_k)^2\le1$, take $u'=u$. Otherwise $f(t)=\sum_k1/(t-c_k)^2$ is continuous on
+$[u,u+\sqrt n]$, $f(u)>1$, and $f(u+\sqrt n)\le1$ because every term there is at most $1/n$; by
+the intermediate value theorem $f(u')=1$ for some $u'\in[u,u+\sqrt n]$. For $0<p\le q$,
+$\frac1q-\frac1p=-\frac{q-p}{q^2}-\frac{(q-p)^2}{pq^2}\le-\frac{q-p}{q^2}$. With $p=u-c_k$,
+$q=u'-c_k$ and summing over $k$,
+$\sum_k\frac1{u'-c_k}-\sum_k\frac1{u-c_k}\le-(u'-u)f(u')=-(u'-u)$.
+
+(v) From $\sum_l1/z_l^2\le1$ we get $z_k\ge1$ for every $k$. The matrix $B=\eta W$ is symmetric,
+and $2v\T Bv=2\eta\,(Uv)\T D(Uv)\le v\T v\le\sum_kz_kv_k^2$; so \cref{lem:resolvent} applies to $z$
+and $B$. Moreover $u\Id-\eta(M+D)=U(\diag(z)-B)U\T$. By (i), $M+D=U'\diag(\lambda')U'^{\mathsf T}$
+with $U'$ orthogonal. For each $k$ let $f=U'\mathbf e_k$, where $\mathbf e_k$ is the $k$-th unit
+vector, and $g=U\T f$; then $g\T g=1$ and
+\[
+u-\eta\lambda'_k=f\T\bigl(u\Id-\eta(M+D)\bigr)f=g\T(\diag(z)-B)g
+\ge\tfrac12\textstyle\sum_jz_jg_j^2\ge\tfrac12>0 .
+\]
+Hence $\sum_k1/(u-\eta\lambda'_k)=\tr((u\Id-\eta(M+D))^{-1})=\tr((\diag(z)-B)^{-1})$, which
+\cref{lem:resolvent} bounds by
+$\sum_k1/z_k+\eta\sum_kW_{kk}/z_k^2+2\eta^2\sum_{k,l}W_{kl}^2/(z_k^2z_l)$. Part (iv) for
+$c_k=\eta\lambda'_k$ and $u$ gives $u'$ with $\eta\lambda'_k<u'$,
+$\sum_k1/(u'-\eta\lambda'_k)^2\le1$ and $u'+\sum_k1/(u'-\eta\lambda'_k)\le u+\sum_k1/(u-\eta\lambda'_k)$.
+Since $u+\sum_k1/z_k\le V$, the triple $U',\lambda',u'$ witnesses the claimed bound.
+
+(vi) The same $U,\lambda,u$ witness $\mathrm{BB}_{\eta}(M,V')$.
+\end{proof}
+
+\subsection{The direction of a step}\label{sec:colouring-direction}
+
+\begin{lemma}\label{lem:direction}
+Let $E$ be a finite set.
+\begin{enumerate}[label=(\roman*)]
+\item Let $\iota$ be a finite set, $T\subseteq E$ with $\card T\ge4$, $f_0,f_1,f_2\colon E\to\R$,
+$\omega,\omega'\colon\iota\to\R$ with $\omega_i\ge0$ and $\omega'_i\ge0$ for every $i$, and
+$c,c'\colon\iota\times E\to\R$, written $c_i(e)$ and $c'_i(e)$. There is $y\colon E\to\R$ with
+$\sum_ey_e^2=1$, $y_e=0$ for $e\notin T$, $\sum_ey_ef_r(e)=0$ for $r=0,1,2$, and
+\[
+(\card T-3)\Bigl(\sum_i\omega_i\Bigl(\sum_ey_ec_i(e)\Bigr)^2+\sum_i\omega'_i\Bigl(\sum_ey_ec'_i(e)\Bigr)^2\Bigr)
+\le\sum_i\omega_i\sum_{e\in T}c_i(e)^2+\sum_i\omega'_i\sum_{e\in T}c'_i(e)^2.
+\]
+\item Let $n\in\N$ with $n>0$, $H\subseteq E$ with $\card H\ge12$, $x\colon E\to\R$,
+$b,c\colon E\to\R^n$ and $z,w\in\R^n$ with $z_k>0$, $w_k>0$ for every $k$,
+$\sum_k1/z_k^2\le1$, $\sum_k1/w_k^2\le1$, and $\sum_eb_e(k)^2\le1$, $\sum_ec_e(k)^2\le1$ for every
+$k$. There is $y\colon E\to\R$ with $\sum_ey_e^2=1$, $y_e=0$ for $e\notin H$, $\sum_ey_ex_e=0$,
+$\sum_ey_e\sum_kb_e(k)^2/z_k^2=0$, $\sum_ey_e\sum_kc_e(k)^2/w_k^2=0$, and
+\[
+\sum_k\sum_l\frac{\bigl(\sum_ey_eb_e(k)b_e(l)\bigr)^2}{z_k^2z_l}
++\sum_k\sum_l\frac{\bigl(\sum_ey_ec_e(k)c_e(l)\bigr)^2}{w_k^2w_l}\le\frac{32\sqrt n}{\card H^2}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: exists_unit_vector_quadratic_le, exists_direction, constraintMap, inner_toLp_eq_sum, sum_one_div_le_sqrt, sum_sum_sq_div_le, four_mul_card_filter_le, sum_weight_mul_sum_sq, sum_mul_le_of_mem_filter (B0118/Colouring/Direction.lean)
+
+\begin{proof}
+(i) The linear map $\R^T\to\R^3$, $y\mapsto(\sum_{t\in T}y_tf_r(t))_{r=0,1,2}$, has a kernel $K$
+of dimension $D\ge\card T-3\ge1$. Let $v_1,\dots,v_D$ be an orthonormal basis of $K$ for the
+inner product $\sum_{t\in T}y_ty'_t$, and let $F_j$ be the left-hand bracket of the claim for
+$y=v_j$ (extended by $0$ off $T$); $F_j\ge0$. Bessel's inequality for $(v_j)$ and the vector
+$(d(t))_{t\in T}$ gives $\sum_j(\sum_{t\in T}v_j(t)d(t))^2\le\sum_{t\in T}d(t)^2$; applied to
+$d=c_i$ and $d=c'_i$, multiplied by $\omega_i,\omega'_i\ge0$ and summed, it shows that
+$\sum_jF_j$ is at most the right-hand side. For $j$ with $F_j$ minimal,
+$(\card T-3)F_j\le DF_j\le\sum_{j'}F_{j'}$, and $y=v_j$ has the required properties.
+
+(ii) Let $R=\sum_k1/z_k$, $R'=\sum_k1/w_k$, $r_e=\sum_lb_e(l)^2/z_l$ and
+$r'_e=\sum_lc_e(l)^2/w_l$. By the Cauchy--Schwarz inequality,
+$R^2\le n\sum_k1/z_k^2\le n$, so $R\le\sqrt n$, and likewise $R'\le\sqrt n$. Exchanging sums and
+using $\sum_eb_e(k)^2\le1$ gives $\sum_er_e\le R$, $\sum_er'_e\le R'$ and
+$\sum_es_e\le\sum_k1/z_k^2\le1$ for $s_e=\sum_kb_e(k)^2/z_k^2$, and the same for $c,w$. The set
+$B$ of the $e\in H$ with $4R<r_e\card H$ satisfies $4R\card B\le\sum_{e\in B}r_e\card H\le R\card H$,
+so $4\card B\le\card H$ as $R>0$; the same holds for $r'$ and $R'$. Every $e\in H$ outside
+$T=\{e\in H:r_e\card H\le4R\text{ and }r'_e\card H\le4R'\}$ lies in one of these two sets, so
+$\card H\le2\card T$ and $\card T\ge6$.
+
+Apply (i) to $T$ with $f_0=x$, $f_1(e)=\sum_kb_e(k)^2/z_k^2$, $f_2(e)=\sum_kc_e(k)^2/w_k^2$,
+$\iota=\nset n\times\nset n$, $\omega_{(k,l)}=1/(z_k^2z_l)$, $\omega'_{(k,l)}=1/(w_k^2w_l)$,
+$c_{(k,l)}(e)=b_e(k)b_e(l)$ and $c'_{(k,l)}(e)=c_e(k)c_e(l)$. It gives $y$ with the required
+constraints and $(\card T-3)Q\le S+S'$, where $Q\ge0$ is the left side of the claim and
+\[
+S=\sum_{k,l}\frac1{z_k^2z_l}\sum_{e\in T}\bigl(b_e(k)b_e(l)\bigr)^2=\sum_{e\in T}s_er_e
+\le\frac{4R}{\card H}\sum_es_e\le\frac{4\sqrt n}{\card H},
+\]
+and likewise $S'\le4\sqrt n/\card H$. Since $\card H\ge12$ and $\card H\le2\card T$,
+$\card H/4\le\card T-3$; hence $\frac{\card H}4Q\le\frac{8\sqrt n}{\card H}$, that is,
+$Q\le32\sqrt n/\card H^2$.
+\end{proof}
+
+\subsection{One step of the walk}\label{sec:colouring-step}
+
+\begin{lemma}\label{lem:walk-step}
+Let $n\in\N$ with $n>0$, $E$ a finite set, $\eta>0$, and $a\colon E\to\R^n$ a frame.
+\begin{enumerate}[label=(\roman*)]
+\item Let $V\in\R$ and $x\colon E\to\R$ with $\mathrm{BB}_{\eta}(\frm ax,V)$. There are
+$b\colon E\to\R^n$ and $z\in\R^n$ with $z_k>0$ for every $k$, $\sum_k1/z_k^2\le1$ and
+$\sum_eb_e(k)^2\le1$ for every $k$, such that for all $y\colon E\to\R$ and $s\in\R$ with
+$\abs{y_e}\le1$ for every $e$, $2\eta\abs s\le1$ and $\sum_ey_e\sum_kb_e(k)^2/z_k^2=0$,
+\[
+\mathrm{BB}_{\eta}\Bigl(\frm a{x+sy},\;V+2\eta^2s^2\sum_k\sum_l\frac{\bigl(\sum_ey_eb_e(k)b_e(l)\bigr)^2}{z_k^2z_l}\Bigr).
+\]
+\item Let $\kappa,V_0\in\R$ and $x\colon E\to\R$ with $\abs{x_e}\le1$ for every $e$, with
+$\mathrm{BB}_{\eta}\bigl(\frm ax,V_0+\kappa\sum_ex_e^2\bigr)$ and
+$\mathrm{BB}_{\eta}\bigl(\frm a{-x},V_0+\kappa\sum_ex_e^2\bigr)$, with $\card{\Frac(x)}\ge12$ and with
+$64\eta^2\sqrt n\le\kappa\card{\Frac(x)}^2$. There is $x'\colon E\to\R$ with $\abs{x'_e}\le1$ for
+every $e$, $\mathrm{BB}_{\eta}\bigl(\frm a{x'},V_0+\kappa\sum_e(x'_e)^2\bigr)$,
+$\mathrm{BB}_{\eta}\bigl(\frm a{-x'},V_0+\kappa\sum_e(x'_e)^2\bigr)$ and $\Frac(x')\subseteq\Frac(x)$,
+such that $\card{\Frac(x')}<\card{\Frac(x)}$ or $\sum_ex_e^2+(1/(2\eta))^2\le\sum_e(x'_e)^2$.
+\end{enumerate}
+\end{lemma}
+% Lean: barrierBound_step, frameOperator_isSymm, frameOperator_add, frameOperator_zero, dotProduct_frameOperator_mulVec, transpose_mul_frameOperator_mul_apply, sum_sq_transpose_mulVec_le (B0118/Colouring/Walk.lean), exists_walk_step, mem_fractionalSet, sum_sq_add_smul (B0118/Colouring/PartialColouring.lean)
+
+\begin{proof}
+The frame operator is symmetric and linear in $x$, $v\T\frm axv=\sum_ex_e(a_e\T v)^2$, and
+$(U\T\frm axU)_{kl}=\sum_ex_e(U\T a_e)_k(U\T a_e)_l$. If $U\T U=\Id$, the column $U_{\cdot k}$ is
+a unit vector and the frame condition gives $\sum_e(U\T a_e)_k^2=\sum_e(a_e\T U_{\cdot k})^2\le1$.
+
+(i) Let $U,\lambda,u$ witness $\mathrm{BB}_{\eta}(\frm ax,V)$, and put $b_e=U\T a_e$ and
+$z_k=u-\eta\lambda_k>0$; then $\sum_k1/z_k^2\le1$ by \cref{def:barrier}, and $\sum_eb_e(k)^2\le1$
+by the fact above. Let $y,s$ be as in the claim and $D=\frm a{sy}$. Since
+$sy_e\le\abs s$, the frame condition gives
+$2\eta\,v\T Dv=2\eta\sum_esy_e(a_e\T v)^2\le2\eta\abs s\,v\T v\le v\T v$. \Cref{lem:barrier}(v)
+for $M=\frm ax$ and $D$ gives the barrier bound for $\frm ax+D=\frm a{x+sy}$ with
+$W_{kl}=(U\T DU)_{kl}=s\sum_ey_eb_e(k)b_e(l)$. Here
+$\sum_kW_{kk}/z_k^2=s\sum_ey_e\sum_kb_e(k)^2/z_k^2=0$, and the remaining term is the claimed one.
+
+(ii) Let $H=\Frac(x)$. Part (i) for $x$ and for $-x$, with $V=V_0+\kappa\sum_ex_e^2$, gives
+$b,z$ and $c,w$, and \cref{lem:direction}(ii) for $H$, $x$, $b,c,z,w$ gives $y$ with
+$\sum_ey_e^2=1$ (so $\abs{y_e}\le1$), $y_e=0$ off $H$, $\sum_ey_ex_e=0$, the linear constraints of
+(i) for $(b,z)$ and $(c,w)$, and $Q_b+Q_c\le32\sqrt n/\card H^2$ for the two nonnegative double
+sums $Q_b,Q_c$. Since $\sum_ey_ex_e=0$, $\sum_e(x_e+ty_e)^2=\sum_ex_e^2+t^2$ for every $t$.
+
+Let $\tau=1/(2\eta)$. For $e$ with $y_e\ne0$, which lies in $H$, let $s_e>0$ be the number with
+$x_e+s_ey_e=\pm1$, the sign being that of $y_e$. Let $t=\min(\tau,\min_es_e)$ and $x'=x+ty$. Then
+$\abs{x'_e}\le1$ for every $e$, since $x'_e$ lies between $x_e$ and $x_e+s_ey_e$ when $y_e\ne0$,
+and $\sum_e(x'_e)^2=\sum_ex_e^2+t^2$. As $2\eta^2Q_b\le64\eta^2\sqrt n/\card H^2\le\kappa$ and
+$0\le2\eta t\le1$, part (i) for $x$ with $s=t$ gives the barrier bound
+$V_0+\kappa\sum_ex_e^2+2\eta^2t^2Q_b\le V_0+\kappa\sum_e(x'_e)^2$ for $\frm a{x'}$, and
+\cref{lem:barrier}(vi) gives the first barrier bound for $x'$; part (i) for $-x$ with $s=-t$ and
+$Q_c$ gives the second in the same way, since $-x-ty=-x'$.
+
+Off $H$, $x'_e=x_e$ with $\abs{x_e}\ge1$, so $\Frac(x')\subseteq H$. If $t=\tau$, the second
+alternative holds. Otherwise $t=s_{e_0}$ for some $e_0$, $\abs{x'_{e_0}}=1$, and
+$\card{\Frac(x')}<\card H$.
+\end{proof}
+
+\subsection{The partial colouring theorem}\label{sec:colouring-theorem}
+
+For $r\in\R$ let $\lceil r\rceil_+$ be the least natural number $N$ with $r\le N$.
+
+\begin{theorem}\label{thm:partial-colouring}
+Let $n\in\N$ with $n>0$, let $E$ be a finite set with $\card E\ge48$, and let $a\colon E\to\R^n$
+satisfy $\sum_{e\in E}(a_e\T v)^2\le v\T v$ for every $v\in\R^n$. There is $x\colon E\to\R$ with
+$\abs{x_e}\le1$ for every $e\in E$, with
+\[
+3\card E<4\card{\{e\in E:\abs{x_e}=1\}},
+\]
+and with
+\[
+\Bigl|\sum_{e\in E}x_e(a_e\T v)^2\Bigr|\le\frac{1026\sqrt n}{\sqrt{\card E}}\,v\T v\qquad\text{for every }v\in\R^n.
+\]
+\end{theorem}
+% Lean: cor_partial_colouring_strict, cor_partial_colouring (P0039/Sparsifier.lean), exists_partial_colouring, exists_walk_end, lt_add_ceil_mul, sum_sq_le_card (B0118/Colouring/PartialColouring.lean)
+
+\begin{proof}
+Let $m=\card E$. Let $\eta>0$ and $\kappa,V_0\in\R$ with $1024\eta^2\sqrt n\le\kappa m^2$, so that
+$\kappa\ge0$, and let $\tau=1/(2\eta)$. Call $x\colon E\to\R$ admissible if $\abs{x_e}\le1$ for
+every $e$ and both $\mathrm{BB}_{\eta}(\frm ax,V_0+\kappa\sum_ex_e^2)$ and
+$\mathrm{BB}_{\eta}(\frm a{-x},V_0+\kappa\sum_ex_e^2)$ hold; then $\sum_ex_e^2\le m$. If $x$ is
+admissible and $4\card{\Frac(x)}\ge m$, then $\card{\Frac(x)}\ge12$ and
+$64\eta^2\sqrt n\le\kappa m^2/16\le\kappa\card{\Frac(x)}^2$, so \cref{lem:walk-step}(ii) gives an
+admissible $x''$ with $\Frac(x'')\subseteq\Frac(x)$ that either has fewer fractional coordinates or
+satisfies $\sum_e(x''_e)^2\ge\sum_ex_e^2+\tau^2$. Since the squared length of an admissible vector
+lies in $[0,m]$, the second alternative can occur only finitely often between two occurrences of
+the first, and the walk stops at an admissible $x'$ with $4\card{\Frac(x')}<m$.
+
+Formally, we show by induction on $N\in\N$, and for $N+1$ by induction on $j\in\N$: every
+admissible $x$ with $\card{\Frac(x)}\le N$ and $m<\sum_ex_e^2+j\tau^2$ leads to an admissible $x'$
+with $4\card{\Frac(x')}<m$. For $N=0$ take $x'=x$, as $m>0$. For $N+1$ and $j=0$ the hypothesis
+$m<\sum_ex_e^2\le m$ is void. For $N+1$ and $j+1$: if $4\card{\Frac(x)}<m$, take $x'=x$; otherwise
+take $x''$ as above. If $\card{\Frac(x'')}\le N$, apply the hypothesis for $N$ and
+$j'=\lceil m/\tau^2\rceil_++1$, for which $m<\sum_e(x''_e)^2+j'\tau^2$ since
+$m\le\lceil m/\tau^2\rceil_+\tau^2$. Otherwise $x''$ does not have fewer fractional coordinates
+than $x$, so $\sum_e(x''_e)^2\ge\sum_ex_e^2+\tau^2$ and $m<\sum_e(x''_e)^2+j\tau^2$; as
+$\card{\Frac(x'')}\le\card{\Frac(x)}\le N+1$, the hypothesis for $N+1$ and $j$ applies to $x''$.
+
+Now let $\eta=\sqrt m$, $\kappa=1024\sqrt n/m$ and $V_0=2\sqrt n$; then
+$1024\eta^2\sqrt n=\kappa m^2$, and we reset $\tau=1/(2\eta)=1/(2\sqrt m)$. Since $\frm a0=0$,
+\cref{lem:barrier}(ii) shows that $x=0$ is admissible. The statement just proved, with $N=m$ and
+$j=\lceil m/\tau^2\rceil_++1$, gives an admissible $x$ with $4\card{\Frac(x)}<m$. Since
+$\abs{x_e}\le1$, $E$ is the disjoint union of $\{e:\abs{x_e}=1\}$ and $\Frac(x)$, so
+$4\card{\{e:\abs{x_e}=1\}}=4m-4\card{\Frac(x)}>3m$. Finally
+$V_0+\kappa\sum_ex_e^2\le2\sqrt n+\kappa m=1026\sqrt n$, and \cref{lem:barrier}(vi) and (iii) for
+$\frm a{\pm x}$, with $v\T\frm a{\pm x}v=\pm\sum_ex_e(a_e\T v)^2$, give
+$\pm\eta\sum_ex_e(a_e\T v)^2\le1026\sqrt n\,v\T v$; dividing by $\eta=\sqrt m$ gives the second
+inequality.
+\end{proof}

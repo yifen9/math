@@ -1,0 +1,141 @@
+This section fixes the conventions of the paper and defines the objects that several sections use:
+weights and Laplacians, states, swap operators and swap energies, the interchange operator of a
+representation, the quantum cut Hamiltonian, Dirichlet energies and vertex elimination. Objects
+that are used in a single section are defined there.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $n\in\N$ we write $\nset n=\{0,1,\dots,n-1\}$, ordered as
+a subset of $\N$; so $i<j$ for $i,j\in\nset n$ is the order of natural numbers. The cardinality of a
+finite set $A$ is $\card A$. For a statement $\Phi$ the Iverson bracket $\ind\Phi$ is $1$ if
+$\Phi$ holds and $0$ otherwise.
+
+Division is total: $t/0=0$ for every real or complex $t$, $0^{-1}=0$ and $0^{-1/2}=0$. The inverse $M^{-1}$ of a
+square matrix $M$ is the matrix inverse if $\det M\ne0$ and the zero matrix otherwise. For a real
+number $d\ge0$ and $\alpha\in\R$, $d^{\alpha}$ is the real power: $d^{\alpha}=\exp(\alpha\log d)$
+if $d>0$, $0^{\alpha}=0$ if $\alpha\ne0$, and $0^0=1$. In expressions such as $m-1$ with $m\in\N$
+the subtraction is that of real numbers after $m$ is read as a real number.
+
+For a finite set $V$, $\Sym(V)$ is the group of permutations of $V$, with product
+$(gh)(x)=g(h(x))$. For $i,j\in V$, $\tau_{ij}\in\Sym(V)$ is the transposition of $i$ and $j$,
+with $\tau_{ii}=1$; thus $\tau_{ij}=\tau_{ji}$ and $\tau_{ij}^2=1$.
+
+For finite sets $a,b$, a matrix $M\in\C^{a\times b}$ is a function $a\times b\to\C$, with entries
+$M_{xy}$. Its transpose is $M\T$ and its conjugate transpose is $M\hc$, $(M\hc)_{yx}=\cj{M_{xy}}$.
+The identity matrix is $\Id$. For $\xi,\chi\in\C^{a}$ we put
+$\ip\xi\chi=\sum_{x\in a}\cj{\xi_x}\chi_x$ and $\nrm\xi^2=\ip\xi\xi$. A square matrix $M$ is
+\emph{Hermitian} if $M\hc=M$; it is \emph{positive semidefinite}, written $M\succeq0$, if it is
+Hermitian and $\sum_{x,y\in a}\cj{\xi_x}M_{xy}\xi_y$ is a nonnegative real number for every
+$\xi\in\C^{a}$; and $M\preceq N$, the \emph{Loewner order}, means $N-M\succeq0$. A real matrix is
+read as a complex matrix with real entries; for a real square matrix $M$, $M\succeq0$ means that $M$
+is symmetric and $x\T Mx\ge0$ for every real vector $x$. A complex number $t$ acts on matrices by
+entrywise multiplication, and a real number is read as a complex number. The \emph{unitary group}
+$U(a)$ is the group of matrices $U\in\C^{a\times a}$ with $U\hc U=UU\hc=\Id$, under
+matrix multiplication. For a positive semidefinite matrix $M$, $\sqrt M$ is its unique positive
+semidefinite square root, and $\tr M$ is the trace of a square matrix $M$.
+
+\subsection{Weights and Laplacians}\label{sec:weights}
+
+\begin{definition}\label{def:weight}
+Let $n\in\N$. A \emph{weight} on $\nset n$ is a real matrix $w\in\R^{\nset n\times\nset n}$ with
+$w\T=w$, $w_{ii}=0$ for every $i$ and $w_{ij}\ge0$ for all $i,j$. For every real matrix
+$w\in\R^{\nset n\times\nset n}$, the \emph{Laplacian} of $w$ is the real matrix
+\[
+\lap w=\diag\Bigl(\sum_{j\in\nset n}w_{ij}\Bigr)_{i\in\nset n}-w,
+\]
+and the \emph{degree} of $k\in\nset n$ is $\dg wk=\sum_{a\in\nset n}w_{ka}$. The \emph{support
+size} of $w$ is the natural number
+\[
+\supp(w)=\card{\{(i,j)\in\nset n\times\nset n : i<j,\ w_{ij}\ne0\}}.
+\]
+\end{definition}
+% Lean: IsWeight, laplacian, supportSize (B0118/Statements/Main.lean)
+
+\subsection{States, swap operators and swap energies}\label{sec:states}
+
+\begin{definition}\label{def:states}
+Let $V$ be a finite set and $p\in\N$. A \emph{configuration} is a map $c\colon V\to\nset p$, and
+$\nset p^V$ is the finite set of configurations. A \emph{state} is any function
+$\psi\colon\nset p^V\to\C$, that is, a vector of $\C^{\nset p^V}=(\C^p)^{\otimes V}$; states are
+not required to be normalised. Configurations carry the right action $c\mapsto c\circ g$ of
+$g\in\Sym(V)$; for each $g$ this map is a bijection of $\nset p^V$ with inverse $c\mapsto c\circ g^{-1}$. For $i,j\in V$ the
+\emph{swap operator} $\Pij{ij}\in\C^{\nset p^V\times\nset p^V}$ has entries
+$(\Pij{ij})_{c,c'}=\ind{c'=c\circ\tau_{ij}}$; for $V=\nset n$ it acts by
+$(\Pij{ij}\psi)(c)=\psi(c\circ\tau_{ij})$ (\cref{lem:hamiltonian}), exchanging the tensor factors
+$i$ and $j$.
+\end{definition}
+% Lean: precompose (B0118/SwapEnergy/Basic.lean), swapOperator (B0118/Statements/Main.lean)
+
+\begin{definition}\label{def:swap-energy}
+Let $V$ be a finite set, $p\in\N$ and $\psi\colon\nset p^V\to\C$ a state. The \emph{correlation} of
+$\psi$ at $g\in\Sym(V)$ is
+\[
+\corr\psi(g)=\sum_{c\in\nset p^V}\cj{\psi(c)}\,\psi(c\circ g)\in\C.
+\]
+For $i,j\in V$ the \emph{swap energy} of $\psi$ at $i,j$ is the real number
+\[
+\swe_{ij}(\psi)=\Re\sum_{c\in\nset p^V}\cj{\psi(c)}\bigl(\psi(c)-\psi(c\circ\tau_{ij})\bigr).
+\]
+For $V=\nset n$ it equals $\Re\ip{\psi}{(\Id-\Pij{ij})\psi}$ (\cref{lem:hamiltonian}). We write
+$\swe_{ij}$ for $\swe_{ij}(\psi)$ when $\psi$ is fixed.
+\end{definition}
+% Lean: correlation (B0118/SwapEnergy/Basic.lean), swapEnergy (B0118/Statements/Main.lean)
+
+\begin{definition}\label{def:interchange}
+Let $n\in\N$, let $\iota$ be a finite set and let $\rho\colon\Sym(\nset n)\to U(\iota)$ be a group
+homomorphism. For a real matrix $u\in\R^{\nset n\times\nset n}$ the \emph{interchange operator}
+of $u$ in $\rho$ is the matrix
+\[
+\Hint\rho u=\sum_{\substack{i,j\in\nset n\\ i<j}}u_{ij}\bigl(\Id-\rho(\tau_{ij})\bigr)\in\C^{\iota\times\iota}.
+\]
+For $p\in\N$ the \emph{quantum cut Hamiltonian} of $u$ in local dimension $p$ is the matrix
+\[
+\Hq pu=\sum_{\substack{i,j\in\nset n\\ i<j}}u_{ij}\bigl(\Id-\Pij{ij}\bigr)\in\C^{\nset p^{\nset n}\times\nset p^{\nset n}},
+\]
+with $\Pij{ij}$ the swap operator of \cref{def:states} for $V=\nset n$. For a state
+$\psi\colon\nset p^{\nset n}\to\C$ the \emph{interchange energy} and the \emph{ordered energy} of
+$u$ at $\psi$ are the real numbers
+\[
+\Ie pu\psi=\sum_{\substack{i,j\in\nset n\\ i<j}}u_{ij}\swe_{ij}(\psi),\qquad
+\Qe u\psi=\sum_{i,j\in\nset n}u_{ij}\swe_{ij}(\psi).
+\]
+\end{definition}
+% Lean: interchangeOperator, quantumCutHamiltonian (B0118/Statements/Main.lean), interchangeEnergy (B0118/Representation/RegularRepresentation.lean), sum_mul_swapEnergy_le (B0118/Comparison/TensorComparison.lean)
+
+\subsection{Dirichlet energies and vertex elimination}\label{sec:dirichlet}
+
+\begin{definition}\label{def:dirichlet}
+Let $n\in\N$ and let $w\in\R^{\nset n\times\nset n}$ be a real matrix. For $f,g\colon\nset n\to\R$
+the \emph{Dirichlet energy} and the \emph{Dirichlet form} of $w$ are
+\[
+\dir w(f)=\frac12\sum_{i,j\in\nset n}w_{ij}(f_i-f_j)^2,\qquad
+\dform w(f,g)=\frac12\sum_{i,j\in\nset n}w_{ij}(f_i-f_j)(g_i-g_j).
+\]
+\end{definition}
+% Lean: dirichletEnergy (B0118/Laplacian/Reduction.lean), dirichletForm (B0118/Sparsification/BilinearBound.lean)
+
+\begin{definition}\label{def:elimination}
+Let $n\in\N$ and $w\in\R^{\nset n\times\nset n}$.
+\begin{enumerate}[label=(\alph*)]
+\item For $k\in\nset n$ the \emph{elimination} of $k$ from $w$ is the matrix
+$\elim wk\in\R^{\nset n\times\nset n}$ with
+\[
+(\elim wk)_{ij}=
+\begin{cases}
+0&\text{if }i=k\text{ or }j=k\text{ or }i=j,\\
+w_{ij}+w_{ik}w_{kj}/\dg wk&\text{otherwise},
+\end{cases}
+\]
+with $\dg wk=\sum_{a\in\nset n}w_{ka}$ and $t/0=0$.
+\item For a finite list $l=(k_1,\dots,k_r)$ of elements of $\nset n$, repetitions allowed, the
+elimination of $l$ from $w$ is defined by recursion on the list: $\elim w{()}=w$ and
+$\elim w{(k_1,\dots,k_r)}=\elim{(\elim w{k_1})}{(k_2,\dots,k_r)}$.
+\item For such a list $l$, the \emph{restriction} $\rstl wl\in\R^{\nset n\times\nset n}$ of $w$
+off $l$ is $(\rstl wl)_{ij}=w_{ij}$ if neither $i$ nor $j$ occurs in $l$, and
+$(\rstl wl)_{ij}=0$ otherwise.
+\item For a relation $A\subseteq\nset n\times\nset n$, the \emph{restriction} of $w$ to $A$ is the
+matrix $\rstp wA$ with $(\rstp wA)_{ij}=w_{ij}$ if $(i,j)\in A$ and $(\rstp wA)_{ij}=0$ otherwise.
+We write $A(i,j)$ for $(i,j)\in A$, and call $A$ symmetric if $A(i,j)$ implies $A(j,i)$.
+\end{enumerate}
+\end{definition}
+% Lean: vertexElimination, eliminateList, restrictWeight (B0118/Laplacian/Reduction.lean), restrictPairs (B0118/Sparsification/CommutatorBound.lean)

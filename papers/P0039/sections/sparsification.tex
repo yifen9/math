@@ -1,0 +1,211 @@
+% Sparsification
+This section constructs the perturbations to which \cref{prop:signed} applies and proves
+\cref{thm:B}. \Cref{prop:spectral-colouring} obtains, from the partial colouring of
+\cref{thm:partial-colouring} applied to the whitened edge vectors of $\rstp wA$, a signed
+perturbation $h$ that equals $-w_e$ on at least three eighths of the $m'$ pairs $e=(i,j)$ with
+$i<j$, $A(i,j)$ and $w_{ij}\ne0$, and satisfies $\abs{\dir h(f)}\le\delta\,\dir{\rstp wA}(f)$ for
+every $f$, where $\delta=1026\sqrt n/\sqrt{m'}$.
+\Cref{prop:step} chooses $A$ as the pairs that avoid the $K$ heaviest neighbours of both end points
+and $\eta$ with $4(\delta^2+1/K)=\eta^2$, so that one step removes a fixed fraction of the support
+at the cost of a factor $1\pm(2920p+1)\eta$ in every ordered energy. \Cref{prop:iteration} iterates
+the step, and the errors form a geometric series. Throughout, $n\in\N$ and the notation is that of
+\cref{sec:perturbation}.
+
+\subsection{Spectral colouring of a weighted graph}\label{sec:sparsification-colouring}
+
+\begin{proposition}\label{prop:spectral-colouring}
+Let $n>0$, let $w$ be a weight on $\nset n$ and $A$ a symmetric relation on $\nset n$, let
+\[
+\mathrm{Pairs}(A,w)=\{(i,j)\in\nset n\times\nset n : i<j,\ A(i,j),\ w_{ij}\ne0\},
+\]
+and let $m'=\card{\mathrm{Pairs}(A,w)}$ satisfy $m'\ge48$. There is a symmetric
+$h\in\R^{\nset n\times\nset n}$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $h_{ij}\ne0$ implies $A(i,j)$ and $w_{ij}\ne0$;
+\item $\abs{h_{ij}}\le w_{ij}$ for all $i,j$;
+\item $\abs{\dir h(f)}\le\dfrac{1026\sqrt n}{\sqrt{m'}}\,\dir{\rstp wA}(f)$ for every
+$f\colon\nset n\to\R$;
+\item $3m'\le8\,\card{\{e\in\mathrm{Pairs}(A,w) : h_{e_1e_2}=-w_{e_1e_2}\}}$, where $e=(e_1,e_2)$.
+\end{enumerate}
+\end{proposition}
+% Lean: pairSet, sum_sum_eq_two_mul_sum_lt, dirichletEnergy_eq_sum_lt, restrictPairs_isSymm, dirichletEnergy_restrictPairs, exists_sign_count, eq_of_laplacian_eigenvalue_eq_zero, mem_pairSet, exists_spectral_colouring (B0118/Sparsification/SpectralColouring.lean), exists_orthogonal_spectral, posSemidef_laplacian (B0118/Sparsification/PartialColouringBound.lean), dirichletEnergy_nonneg (B0118/Sparsification/CommutatorBound.lean), dotProduct_laplacian_mulVec (B0118/Laplacian/Reduction.lean), dotProduct_conj_mulVec (B0118/Colouring/Barrier.lean), dotProduct_diagonal_mulVec (B0118/Colouring/TraceInverse.lean)
+
+\begin{proof}
+Write $E=\mathrm{Pairs}(A,w)$, $w_e=w_{e_1e_2}$ for $e\in E$, and $L=\lap{\rstp wA}$. For a
+symmetric matrix $u$ the terms of $\dir u(f)$ at $(i,j)$ and $(j,i)$ agree and the diagonal terms
+vanish, so $\dir u(f)=\sum_{i<j}u_{ij}(f_i-f_j)^2$. The matrix $\rstp wA$ is symmetric, and its
+entry at a pair $i<j$ is $w_{ij}$ if $(i,j)\in E$ and $0$ otherwise; hence
+\[
+\dir{\rstp wA}(f)=\sum_{e\in E}w_e(f_{e_1}-f_{e_2})^2 .
+\tag{1}
+\]
+
+Whitening. The entries of $\rstp wA$ are nonnegative, so $\dir{\rstp wA}\ge0$ and $L\succeq0$
+(\cref{sec:reduction-laplacian}). Write $L=U\diag(\lambda)U\T$ with $U$ orthogonal and
+$\lambda\ge0$, and let $L^{-1/2}=U\diag(\lambda_k^{-1/2})_kU\T$ and
+$L^{1/2}=U\diag(\lambda_k^{1/2})_kU\T$, with $0^{-1/2}=0$ (\cref{sec:conventions}). For $e\in E$ let
+$b_e=\sqrt{w_e}\,(\mathbf e_{e_1}-\mathbf e_{e_2})\in\R^n$, where $\mathbf e_i$ is the $i$-th unit
+vector, and let $a_e=U\T L^{-1/2}b_e$, so that $a_e(k)=\lambda_k^{-1/2}\sqrt{w_e}\,(U_{e_1k}-U_{e_2k})$.
+For $y\in\R^n$, by (1) and $g\T Lg=\dir{\rstp wA}(g)$ (\cref{sec:reduction-laplacian}),
+\[
+\sum_{e\in E}(a_e\T y)^2=\sum_{e\in E}\bigl(b_e\T L^{-1/2}Uy\bigr)^2=(Uy)\T L^{-1/2}LL^{-1/2}(Uy)
+=\sum_k\lambda_k\lambda_k^{-1}y_k^2\le y\T y,
+\]
+so $a$ is a frame.
+
+Colouring. Since $\card E=m'\ge48$, \cref{thm:partial-colouring} gives $x\colon E\to\R$ with
+$\abs{x_e}\le1$, $3m'\le4\card{\{e:\abs{x_e}=1\}}$ and
+$\abs{\sum_ex_e(a_e\T y)^2}\le\delta\,y\T y$ for every $y$, where $\delta=1026\sqrt n/\sqrt{m'}$. The
+set $\{e:\abs{x_e}=1\}$ is the union of $\{e:x_e=1\}$ and $\{e:x_e=-1\}$, so for one
+$\sigma\in\{1,-1\}$ the set $\{e:\sigma x_e=-1\}$ has at least $3m'/8$ elements.
+
+The perturbation. Let $h_{ij}=\sigma w_{ij}x_{(i,j)}$ if $(i,j)\in E$, $h_{ij}=\sigma w_{ij}x_{(j,i)}$
+if $(j,i)\in E$, and $h_{ij}=0$ otherwise (at most one of the first two cases occurs). Then $h$ is
+symmetric; (i) holds because $A$ is symmetric, (ii) because $\abs{x_e}\le1$, and (iv) because
+$h_e=-w_e$ whenever $\sigma x_e=-1$. For (iii), (1) for the symmetric $h$ gives
+$\dir h(f)=\sigma\sum_{e\in E}x_e(b_e\T f)^2$. A vector $u$ with $Lu=0$ has
+$\dir{\rstp wA}(u)=u\T Lu=0$, so $u_{e_1}=u_{e_2}$ for $e\in E$ by (1); thus $b_e$ is orthogonal to
+the kernel of $L$, and since $L^{-1/2}L^{1/2}$ is the orthogonal projection onto its complement,
+$b_e\T f=b_e\T L^{-1/2}L^{1/2}f=a_e\T y$ for $y=\diag(\lambda_k^{1/2})_kU\T f$. Moreover
+$y\T y=f\T Lf=\dir{\rstp wA}(f)$. Hence
+$\abs{\dir h(f)}=\abs{\sum_ex_e(a_e\T y)^2}\le\delta\,\dir{\rstp wA}(f)$.
+\end{proof}
+
+\subsection{One sparsification step}\label{sec:sparsification-step}
+
+For $w\in\R^{\nset n\times\nset n}$ and $i\in\nset n$ let
+$\mathrm{Pos}_w(i)=\{j\in\nset n : w_{ij}\ne0\}$. For every $K\in\N$ there is
+$N\subseteq\mathrm{Pos}_w(i)$ with $\card N\le K$ such that every $j\in\mathrm{Pos}_w(i)\setminus N$
+satisfies $\card N=K$ and $w_{ij}\le w_{ik}$ for every $k\in N$: take $N=\mathrm{Pos}_w(i)$ if it
+has at most $K$ elements, and otherwise a $K$-element subset with maximal $\sum_{k\in N}w_{ik}$,
+since exchanging $k\in N$ for $j\notin N$ with $w_{ij}>w_{ik}$ would increase that sum. For a family
+$(N_i)_{i\in\nset n}$ with $\card{N_i}\le K$, the pairs $(i,j)$ with $j\in N_i$, and likewise those
+with $i\in N_j$, number at most $\sum_i\card{N_i}\le nK$.
+
+\begin{proposition}\label{prop:step}
+Let $n\ge2$ and let $w$ be a weight on $\nset n$ with $64n\le\supp(w)$. There are a matrix
+$w'\in\R^{\nset n\times\nset n}$ and $\eta\in\R$ such that $w'$ is a weight on $\nset n$, $w'_{ij}=0$
+whenever $w_{ij}=0$, $32\supp(w')\le23\supp(w)$, $\eta>0$, $\eta^2\supp(w)\le5760000\,n$, and for
+every $p\in\N$ with $p\ge2$ and every state $\psi\colon\nset p^{\nset n}\to\C$,
+\[
+\bigl\lvert\Qe{w'}\psi-\Qe w\psi\bigr\rvert\le(2920p+1)\,\eta\,\Qe w\psi .
+\]
+\end{proposition}
+% Lean: supportSize_eq, exists_sparsification_step (B0118/Sparsification/Step.lean), positiveNeighbours, exists_heaviest_neighbours, card_filter_mem_le, card_filter_mem_le' (B0118/Sparsification/HeaviestNeighbours.lean)
+
+\begin{proof}
+Let $m=\supp(w)$ and $S=\{(i,j):i<j,\ w_{ij}\ne0\}$, so $m=\card S$ (\cref{def:weight}). Let
+$K=\fl{m/(8n)}$ (division of natural numbers, $n>0$). Since $m\ge64n$, $K\ge1$, and
+$8nK\le m<8n(K+1)\le16nK$.
+
+Step 1 (the relation). Choose for every $i$ a set $N_i\subseteq\mathrm{Pos}_w(i)$ as above. Let
+$A(i,j)$ mean $w_{ij}\ne0$, $j\notin N_i$ and $i\notin N_j$. Since $w$ is symmetric, $A$ is
+symmetric, and $A(i,j)$ implies $\card{N_i}=K$ and $w_{ij}\le w_{ik}$ for every $k\in N_i$.
+
+Step 2 (counting). Every $e\in S$ lies in $\mathrm{Pairs}(A,w)$, or has $e_2\in N_{e_1}$, or has
+$e_1\in N_{e_2}$, so $m\le m'+2nK$ with $m'=\card{\mathrm{Pairs}(A,w)}$. Since $2nK\le m/4$,
+$3m\le4m'$, and $m'\ge3m/4\ge48n\ge48$.
+
+Step 3 (the perturbation). \Cref{prop:spectral-colouring} gives a symmetric $h$ with
+$h_{ij}\ne0\Rightarrow A(i,j)\wedge w_{ij}\ne0$, $\abs{h_{ij}}\le w_{ij}$,
+$\abs{\dir h(f)}\le\delta\,\dir{\rstp wA}(f)$ for every $f$, where $\delta=1026\sqrt n/\sqrt{m'}$,
+and $3m'\le8\card F$ with $F=\{e\in\mathrm{Pairs}(A,w):h_e=-w_e\}$. Let
+\[
+\eta=\sqrt{4(\delta^2+1/K)},\qquad w'=w+h .
+\]
+Then $\eta>0$, and $\delta^2=1052676\,n/m'$. If $w_{ij}=0$, then $h_{ij}=0$ and $w'_{ij}=0$; in
+particular $w'_{ii}=0$. The matrix $w'$ is symmetric with $w'_{ij}\ge w_{ij}-\abs{h_{ij}}\ge0$, so
+it is a weight.
+
+Step 4 (the support). A pair of $S$ with $w'_e\ne0$ does not lie in $F\subseteq S$, and pairs
+$i<j$ with $w_{ij}=0$ have $w'_{ij}=0$; so $\supp(w')\le m-\card F$. From $8\card F\ge3m'$ and
+$4m'\ge3m$ we get $32\card F\ge9m$, so $32\supp(w')\le23m$.
+
+Step 5 (the constant). By $m/m'\le4/3$ and $m/K\le16n$,
+\[
+\eta^2m=4\cdot1052676\,n\,\frac m{m'}+4\,\frac mK\le5614272\,n+64\,n\le5760000\,n .
+\]
+
+Step 6 (the energies). For $p\ge2$ and $\psi$,
+$\Qe{w'}\psi-\Qe w\psi=\sum_{i,j}h_{ij}\swe_{ij}(\psi)$. The data $w$, $h$, $K$, $N$, $A$, $\delta$,
+$\eta$ satisfy the hypotheses of \cref{prop:signed}, with $4(\delta^2+1/K)=\eta^2$, and
+\cref{prop:signed}(ii) gives the bound.
+\end{proof}
+
+\subsection{Iteration and the proof of \texorpdfstring{\cref{thm:B}}{the sparsification theorem}}\label{sec:sparsification-iteration}
+
+\begin{proposition}\label{prop:iteration}
+Let $n\ge2$, let $M\in\R$ with $64n\le M$, and let $m\in\N$. For every weight $w$ on $\nset n$ with
+$\supp(w)=m$ there are a matrix $w'\in\R^{\nset n\times\nset n}$ and $s\in\R$ such that $w'$ is a
+weight on $\nset n$, $w'_{ij}=0$ whenever $w_{ij}=0$, $\supp(w')\le M$, $s\ge0$,
+\[
+M\le m\ \Longrightarrow\ s\le2400\sqrt n\Bigl(\frac9{\sqrt M}-\frac8{\sqrt m}\Bigr),
+\qquad m<M\ \Longrightarrow\ s=0,
+\]
+and for every $p\in\N$ with $p\ge2$ and every state $\psi\colon\nset p^{\nset n}\to\C$ with
+$(2920p+1)s\le1/2$,
+\[
+\bigl(1-(2920p+1)s\bigr)\Qe w\psi\le\Qe{w'}\psi\le\bigl(1+2(2920p+1)s\bigr)\Qe w\psi .
+\]
+\end{proposition}
+% Lean: sum_mul_swapEnergy_nonneg, le_div_sqrt_of_sq_mul_le, div_sqrt_le_div_sqrt, exists_iterated_sparsification (B0118/Sparsification/Iteration.lean)
+
+\begin{proof}
+We use two elementary facts. First, if $\eta\ge0$, $\mu>0$, $c\ge0$ and $\eta^2\mu\le c^2$, then
+$\eta\le c/\sqrt\mu$. Second, if $\mu'>0$ and $32\mu'\le23\mu$, then $9/\sqrt\mu\le8/\sqrt{\mu'}$,
+since $81\mu'\le\frac{81\cdot23}{32}\mu\le64\mu$ by $81\cdot23=1863\le2048=64\cdot32$. We also use
+$\Qe u\psi\ge0$ for every weight $u$ (\cref{lem:hamiltonian}(vii)).
+
+The proof is by strong induction on $m$. Let $w$ be a weight with $\supp(w)=m$, and assume the
+assertion for all smaller values. If $m<M$, take $w'=w$ and $s=0$.
+
+Let $M\le m$. Then $64n\le m$, and \cref{prop:step} gives a weight $w_1$ and $\eta>0$ with
+$w_{ij}=0\Rightarrow(w_1)_{ij}=0$, $32\supp(w_1)\le23m$, $\eta^2m\le5760000\,n$ and
+$\abs{\Qe{w_1}\psi-\Qe w\psi}\le(2920p+1)\eta\,\Qe w\psi$ for all $p\ge2$ and $\psi$. Since
+$m>0$, $m_1=\supp(w_1)<m$, and the induction hypothesis for $m_1$ and $w_1$ gives $w'$ and $s'$. We
+take this $w'$ and $s=\eta+s'$; the conditions on $w'$ and $s\ge0$ are inherited. Since
+$5760000\,n=(2400\sqrt n)^2$, the first fact gives $\eta\le2400\sqrt n/\sqrt m$.
+
+The bound on $s$. If $m_1<M$, then $s'=0$, and $s=\eta\le2400\sqrt n(9/\sqrt M-8/\sqrt m)$ because
+$9(1/\sqrt M-1/\sqrt m)\ge0$. If $M\le m_1$, the second fact with $\mu'=m_1$, $\mu=m$ gives
+$9/\sqrt m\le8/\sqrt{m_1}$, hence
+\[
+s\le2400\sqrt n\Bigl(\frac9{\sqrt M}-\frac8{\sqrt{m_1}}\Bigr)+\frac{2400\sqrt n}{\sqrt m}
+\le2400\sqrt n\Bigl(\frac9{\sqrt M}-\frac9{\sqrt m}\Bigr)+\frac{2400\sqrt n}{\sqrt m}
+=2400\sqrt n\Bigl(\frac9{\sqrt M}-\frac8{\sqrt m}\Bigr).
+\]
+
+The energies. Let $p\ge2$ and $\psi$ with $(2920p+1)s\le1/2$. Write $a=(2920p+1)\eta\ge0$,
+$S=(2920p+1)s'\ge0$, $Q=\Qe w\psi\ge0$, $Q_1=\Qe{w_1}\psi$ and $Q'=\Qe{w'}\psi$. Then $a+S\le1/2$,
+the induction hypothesis gives $(1-S)Q_1\le Q'\le(1+2S)Q_1$, and the step gives
+$(1-a)Q\le Q_1\le(1+a)Q$. Since $1-S\ge0$, $Q'\ge(1-S)(1-a)Q=(1-a-S)Q+aSQ\ge(1-(a+S))Q$; since
+$1+2S\ge0$, $Q'\le(1+2S)(1+a)Q=(1+2(a+S))Q-a(1-2S)Q\le(1+2(a+S))Q$. As $a+S=(2920p+1)s$, these are
+the two inequalities claimed.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:B}]
+Let $n\ge2$, $P\ge2$, $w$ a weight on $\nset n$ and $0<\varepsilon<1$, and put
+\[
+M=\frac{126187200^2P^2n}{\varepsilon^2},\qquad\text{so that}\qquad
+\sqrt M=\frac{126187200\,P\sqrt n}{\varepsilon}.
+\]
+Then $64n\le M$, since $\varepsilon^2\le1$ and $P^2\ge4$. \Cref{prop:iteration} with this $M$ and
+$m=\supp(w)$ gives a weight $w'$ and $s\ge0$, with $w'_{ij}=0$ whenever $w_{ij}=0$ and
+$\supp(w')\le M$. Moreover $s\le21600\sqrt n/\sqrt M$: if $\supp(w)<M$, then $s=0$, and otherwise
+$s\le2400\sqrt n(9/\sqrt M-8/\sqrt{\supp(w)})\le21600\sqrt n/\sqrt M$. Since
+$126187200=5842\cdot21600$,
+\[
+\frac{21600\sqrt n}{\sqrt M}=\frac{21600\,\varepsilon}{126187200\,P}=\frac{\varepsilon}{5842\,P}.
+\]
+For $p\in\N$ with $2\le p\le P$, $2920p+1\le2921P$, so $(2920p+1)s\le\varepsilon/2\le1/2$, and
+\cref{prop:iteration} gives, for every state $\psi\colon\nset p^{\nset n}\to\C$,
+$(1-\varepsilon/2)\Qe w\psi\le\Qe{w'}\psi\le(1+\varepsilon)\Qe w\psi$, using $\Qe w\psi\ge0$.
+
+It remains to pass to the Hamiltonians, by \cref{lem:hamiltonian}. Since $w$ and $w'$ are
+symmetric, $\Qe w\psi=2\Ie pw\psi$ and $\Qe{w'}\psi=2\Ie p{w'}\psi$. Further
+$\Hq p{w'}-(1-\varepsilon)\Hq pw=\Hq p{w'-(1-\varepsilon)w}$, whose interchange energy
+$\Ie p{w'}\psi-(1-\varepsilon)\Ie pw\psi$ is nonnegative at every state by the lower bound. A
+quantum cut Hamiltonian whose interchange energy is nonnegative at every state is positive
+semidefinite, so $\Hq p{w'}-(1-\varepsilon)\Hq pw\succeq0$. In the same way the upper bound gives
+$(1+\varepsilon)\Hq pw-\Hq p{w'}\succeq0$.
+\end{proof}

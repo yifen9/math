@@ -1,0 +1,126 @@
+This section attaches to a state $\psi$, a set $S$ of vertices and a vertex $x\notin S$ the
+positive semidefinite matrix $\Fd Sx$ of \cref{def:reduced}, and shows that the squared Frobenius
+distances $\frob{\Fd Sx-\Fd Sy}$ are bounded above by a multiple of the swap energy $\swe_{xy}$
+(\cref{lem:upper}) and below by a multiple of $(\sqrt{\swe_{xz}}-\sqrt{\swe_{yz}})^2$ for every
+$z\in S$ (\cref{lem:lower}). The upper bound lets the Dirichlet-form comparison of \cref{lem:restriction}
+be applied to the map $x\mapsto\Fd Sx$ in \cref{sec:comparison}, and the lower bound controls the
+defect of the quasi-triangle inequality there.
+
+\begin{definition}\label{def:reduced}
+Let $V$ be a finite set, $p\in\N$, $\psi\colon\nset p^V\to\C$ a state, $S\subseteq V$ and $x\in V$.
+Let $\mathcal R=\nset p^V\times\nset p$, with elements $e=(e_1,e_2)$.
+\begin{enumerate}[label=(\alph*)]
+\item For $e\in\mathcal R$ and $c\in\nset p^V$ the \emph{merged configuration}
+$\mrg(S,x,e,c)\in\nset p^V$ is
+\[
+\mrg(S,x,e,c)(z)=
+\begin{cases}
+e_1(z)&\text{if }z\in S,\\
+e_2&\text{if }z\notin S\text{ and }z=x,\\
+c(z)&\text{otherwise}.
+\end{cases}
+\]
+\item The \emph{merge multiplicity} is the natural number $\Kmul=\card{\nset p^V}\cdot p$.
+\item The \emph{reduced matrix} $\Rd Sx\in\C^{\mathcal R\times\nset p^V}$ of $\psi$ has entries
+$(\Rd Sx)_{e,c}=\psi(\mrg(S,x,e,c))$, and the \emph{square root of the reduced density} is the
+matrix
+\[
+\Fd Sx=\sqrt{\Rd Sx\,\Rd Sx\hc}\in\C^{\mathcal R\times\mathcal R}.
+\]
+\end{enumerate}
+The state $\psi$ is fixed whenever $\Rd Sx$ and $\Fd Sx$ are used.
+\end{definition}
+% Lean: merge, mergeMultiplicity, reducedMatrix, sqrtReducedDensity (B0118/SwapEnergy/PartialTrace.lean)
+
+For $x\notin S$ the entry $(\Rd Sx)_{e,c}$ depends only on the values of $e_1$ on $S$, on $e_2$,
+and on the values of $c$ off $S\cup\{x\}$; the remaining coordinates of $e$ and $c$ only repeat
+rows and columns. Accordingly, for $x\notin S$ the squared Frobenius norm of the reduced matrix is
+\[
+\sum_{e\in\mathcal R}\sum_{c\in\nset p^V}\abs{(\Rd Sx)_{e,c}}^2=\Kmul\sum_{d\in\nset p^V}\abs{\psi(d)}^2 .
+\]
+% Lean: cor_reducedMatrix_frobenius (P0039/SwapEnergy.lean)
+Throughout this section, $V$, $p$, $\psi$ and $\mathcal R$ are as in
+\cref{def:reduced}.
+
+\begin{lemma}\label{lem:upper}
+Let $S\subseteq V$ and $x,y\in V$ with $x\notin S$, $y\notin S$ and $x\ne y$. For a finite set
+$E$ and $M\in\C^{E\times\nset p^V}$ let $M^{(xy)}\in\C^{E\times\nset p^V}$, the
+\emph{column swap}, have entries $M^{(xy)}_{e,c}=M_{e,c\circ\tau_{xy}}$. Then
+\begin{enumerate}[label=(\alph*)]
+\item $\frob{\Rd Sx-\Rd Sy^{(xy)}}=2\Kmul\,\swe_{xy}(\psi)$, and
+\item $\frob{\Fd Sx-\Fd Sy}\le4\Kmul\,\swe_{xy}(\psi)$.
+\end{enumerate}
+\end{lemma}
+% Lean: columnSwap, frobeniusSq_reducedMatrix_sub, frobeniusSq_sqrtReducedDensity_sub_le, mergeEquiv, sum_merge, merge_comp_swap (B0118/SwapEnergy/PartialTrace.lean)
+
+\begin{proof}
+We use two facts on merged configurations. First, for $x\notin S$ the map
+$((e_1,e_2),c)\mapsto(\mrg(S,x,e,c),(s,c(x)))$ from $\mathcal R\times\nset p^V$ to
+$\nset p^V\times\mathcal R$, where $s$ equals $c$ on $S$ and $e_1$ off $S$, is a bijection: its
+inverse sends $(d,(s',b))$ to $((e_1,d(x)),c)$ with $e_1=d$ on $S$, $e_1=s'$ off $S$, and $c=s'$
+on $S$, $c(x)=b$, $c=d$ elsewhere, as one checks at each vertex, separating $v\in S$, $v=x$ and the
+rest. Reindexing along it, for every commutative additive monoid $M$ and every
+$G\colon\nset p^V\to M$,
+\[
+\sum_{e\in\mathcal R}\sum_{c\in\nset p^V}G\bigl(\mrg(S,x,e,c)\bigr)=\Kmul\cdot\sum_{d\in\nset p^V}G(d),
+\]
+since $\card{\mathcal R}=\Kmul$. Second, for $x,y\notin S$ with $x\ne y$,
+$\mrg(S,x,e,c)\circ\tau_{xy}=\mrg(S,y,e,c\circ\tau_{xy})$: at $x$ both sides are $c(y)$, at $y$
+both are $e_2$, on $S$ both are $e_1$, and elsewhere both are $c$.
+
+(a) By the second fact the $(e,c)$ entry of $\Rd Sy^{(xy)}$ is $\psi(\mrg(S,x,e,c)\circ\tau_{xy})$.
+So the left-hand side is $\sum_e\sum_cG(\mrg(S,x,e,c))$ with
+$G(d)=\abs{\psi(d)-\psi(d\circ\tau_{xy})}^2$, which by the first fact is
+$\Kmul\sum_d\abs{\psi(d)-\psi(d\circ\tau_{xy})}^2=2\Kmul\swe_{xy}(\psi)$ (\cref{sec:swap}).
+
+(b) Put $Y=\Rd Sy^{(xy)}$. Reindexing the sum over $c$ along the bijection $c\mapsto c\circ\tau_{xy}$
+(\cref{sec:swap}) gives $YY\hc=\Rd Sy\Rd Sy\hc$, hence $\Fd Sy=\sqrt{YY\hc}$, and
+\cref{lem:sqrt-bound} with $X=\Rd Sx$ and (a) give
+$\frob{\Fd Sx-\Fd Sy}\le2\frob{\Rd Sx-Y}=4\Kmul\swe_{xy}(\psi)$.
+\end{proof}
+
+\begin{lemma}\label{lem:lower}
+For $z\in V$ and $e=(e_1,e_2)\in\mathcal R$ let $\sigma_z(e)=(e_1[z\mapsto e_2],e_1(z))$, where
+$e_1[z\mapsto e_2]$ equals $e_2$ at $z$ and $e_1$ elsewhere. For $M\in\C^{\mathcal R\times\mathcal R}$
+the \emph{slot difference} $D_zM\in\C^{\mathcal R\times\mathcal R}$ has entries
+$(D_zM)_{e,f}=\bigl(M_{e,f}-M_{\sigma_z(e),f}\bigr)/2$.
+\begin{enumerate}[label=(\alph*)]
+\item For $S\subseteq V$ and $x\in V$, $\Fd Sx\Fd Sx\hc=\Rd Sx\Rd Sx\hc$.
+\item If $S\subseteq V$, $x\notin S$ and $z\in S$, then
+$\frob{D_z\Fd Sx}=(\Kmul/2)\,\swe_{zx}(\psi)$.
+\item If $S\subseteq V$, $x,y,z\in V$, $x\notin S$, $y\notin S$ and $z\in S$, then
+\[
+\frac\Kmul2\Bigl(\sqrt{\swe_{xz}(\psi)}-\sqrt{\swe_{yz}(\psi)}\Bigr)^2\le\frob{\Fd Sx-\Fd Sy}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: sqrtReducedDensity_mul_conjTranspose, frobeniusSq_slotDifference_sqrtReducedDensity, sq_sqrt_swapEnergy_sub_le, sum_norm_row_sub_sq, sum_norm_row_sub_sq_eq, swapSlotEquiv, slotDifference, slotDifference_sub, norm_half_sub_sq_le, frobeniusSq_slotDifference_le, flatten, norm_flatten, sqrt_frobeniusSq_sub_sq_le, swapSlot, swapSlot_swapSlot, merge_swapSlot, mergeEquiv, sum_merge (B0118/SwapEnergy/PartialTrace.lean)
+
+\begin{proof}
+(a) $\Fd Sx$ is the positive semidefinite square root of $\Rd Sx\Rd Sx\hc$, in particular
+Hermitian, so $\Fd Sx\Fd Sx\hc=\Fd Sx^2=\Rd Sx\Rd Sx\hc$.
+
+(b) For a matrix $M$ with rows indexed by $\mathcal R$ and rows $e,e'$,
+$\sum_f\abs{M_{ef}-M_{e'f}}^2=\Re\bigl((MM\hc)_{ee}-(MM\hc)_{ee'}-(MM\hc)_{e'e}+(MM\hc)_{e'e'}\bigr)$,
+which depends on $M$ only through $MM\hc$. By (a) we may therefore replace $\Fd Sx$ by $\Rd Sx$:
+\[
+\sum_f\abs{(\Fd Sx)_{e,f}-(\Fd Sx)_{\sigma_z(e),f}}^2
+=\sum_c\abs{\psi(\mrg(S,x,e,c))-\psi(\mrg(S,x,\sigma_z(e),c))}^2 .
+\]
+For $x\notin S$ and $z\in S$, $\mrg(S,x,\sigma_z(e),c)=\mrg(S,x,e,c)\circ\tau_{zx}$, as one checks
+at $z$ (both sides $e_2$), at $x$ (both $e_1(z)$), on $S\setminus\{z\}$ (both $e_1$) and elsewhere
+(both $c$). Summing over $e$ and applying the counting identity of the proof of \cref{lem:upper}
+with $G(d)=\abs{\psi(d)-\psi(d\circ\tau_{zx})}^2$, the factor $1/4$ of $D_z$ gives
+$\frob{D_z\Fd Sx}=\frac14\Kmul\cdot2\swe_{zx}(\psi)$ (\cref{sec:swap}).
+
+(c) The map $\sigma_z$ is an involution of $\mathcal R$, and $D_z$ is linear. From
+$\abs{(a-b)/2}^2\le(\abs a^2+\abs b^2)/2$ for $a,b\in\C$ and reindexing along $\sigma_z$,
+$\frob{D_zM}\le\frob M$ for every $M$. By (b) applied to $x$ and to $y$, with
+$\swe_{zx}=\swe_{xz}$ and $\swe_{zy}=\swe_{yz}$ (\cref{sec:swap}), and by the reverse triangle
+inequality for $\frobn\cdot$, the Euclidean norm of a matrix read as a vector,
+\[
+\frac\Kmul2\bigl(\sqrt{\swe_{xz}}-\sqrt{\swe_{yz}}\bigr)^2
+=\bigl(\frobn{D_z\Fd Sx}-\frobn{D_z\Fd Sy}\bigr)^2
+\le\frob{D_z(\Fd Sx-\Fd Sy)}\le\frob{\Fd Sx-\Fd Sy}. \qedhere
+\]
+\end{proof}

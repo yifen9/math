@@ -10,6 +10,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0041](papers/P0041) Rank uncertainty principles for finite group actions and families of linear maps
   - Preprint: [doi:10.5281/zenodo.25678897](https://doi.org/10.5281/zenodo.25678897)
   - Formalisation: [papers/P0041/lean](papers/P0041/lean), which imports batch B0120 of [clareLab/math](https://github.com/clareLab/math)
+- [P0039](papers/P0039) Comparison of interchange processes on weighted graphs and linear-size quantum cut sparsifiers in fixed local dimension
+  - Preprint: [doi:10.5281/zenodo.25679024](https://doi.org/10.5281/zenodo.25679024)
+  - Formalisation: [papers/P0039/lean](papers/P0039/lean), which imports batch B0118 of [clareLab/math](https://github.com/clareLab/math)
 - [P0038](papers/P0038) Approximate symmetry of multilinear forms over arbitrary fields
   - Preprint: [doi:10.5281/zenodo.25678272](https://doi.org/10.5281/zenodo.25678272)
   - Formalisation: [papers/P0038/lean](papers/P0038/lean), which imports batch B0117 of [clareLab/math](https://github.com/clareLab/math)
