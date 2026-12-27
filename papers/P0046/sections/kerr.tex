@@ -1,0 +1,534 @@
+This section proves \cref{thm:partition,cor:kerr-restricted}. \Cref{prop:kerr-bowen} identifies
+the two entropy rates: the rate of \cref{def:kerr} for partitions $\xi$, $\alpha$ and a map $f$, and
+the $f$-composed entropy of the image measure of $\mu$ under the name map of $\alpha$. For lifted
+partitions the symbolic coinduction theorem (\cref{prop:measure-upper,prop:measure-lower})
+identifies the corresponding projected entropy rates. Approximate block coding gives one-sided
+inequalities between these rates, with arbitrarily small additive error
+(\cref{prop:kerr-le,prop:kerr-ge}).
+
+Throughout this section a group $\Gamma$ acts \emph{measurably} on a measurable space $X$ if the map
+$x\mapsto gx$ is measurable for every $g\in\Gamma$, and an action of $\Gamma$ on $X$ preserves a
+measure $\mu$ if the image measure of $\mu$ under $x\mapsto gx$ is $\mu$ for every $g\in\Gamma$.
+
+\begin{definition}\label{def:partition}
+Let $X$ be a measurable space.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{finite partition} $\alpha$ of $X$ consists of a finite set $I_\alpha$ of
+\emph{labels} and a map $\alpha\colon X\to I_\alpha$ such that
+$\alpha^{-1}(i)$ is measurable for every $i\in I_\alpha$. The sets $\alpha^{-1}(i)$ are the
+\emph{cells} of $\alpha$; they may be empty.
+\item Let a group $\Gamma$ act on $X$, let $\alpha\colon X\to I$ be a map to a set $I$ and
+$W\subseteq\Gamma$ finite. The \emph{$W$-code} of $x\in X$ is the map
+$\pcode\alpha W(x)\colon W\to I$, $\pcode\alpha W(x)(s)=\alpha(s^{-1}x)$.
+\end{enumerate}
+\end{definition}
+% Lean: FinitePartition, partCode (B0135/Statements/Main.lean)
+
+\begin{definition}\label{def:partition-hom}
+Let a group $\Gamma$ act on a measurable space $X$, let $\mu$ be a measure on $X$, $\alpha$ a finite
+partition of $X$, $F\subseteq\Gamma$ finite, $\delta\in\R$ and $V$ a $\Gamma$-set. Put
+$W=\{1\}\cup F$ and let $R=\{\pcode\alpha W(x) : x\in X\}$ be the finite set of $W$-codes that
+occur. Then $\PHom_V(\mu,\alpha,F,\delta)$ is the set of maps $\theta\colon V\to R$ such that
+\begin{enumerate}[label=(H\arabic*)]
+\item for every $s\in F$,
+\[
+\sum_{a\in I_\alpha}\#\bigl\{w\in V : \text{exactly one of }\theta(s^{-1}w)(1)=a\text{ and }\theta(w)(s)=a\text{ holds}\bigr\}<\delta\card V,
+\]
+\item and
+\[
+\sum_{\omega\in R}\Bigl\lvert\frac{\#\{v\in V : \theta(v)=\omega\}}{\card V}-\mu\bigl(\{x\in X : \pcode\alpha W(x)=\omega\}\bigr)\Bigr\rvert<\delta.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: partitionHom (B0135/Statements/Main.lean)
+
+\begin{definition}\label{def:kerr}
+Let a group $\Gamma$ act on a measurable space $X$, let $\mu$ be a measure on $X$ and
+$\mathcal U=(U_j)_{j\in\N}$ a sequence of $\Gamma$-sets.
+\begin{enumerate}[label=(\alph*)]
+\item For finite partitions $\xi$ and $\alpha$ of $X$ and a map $f\colon I_\alpha\to I_\xi$,
+\[
+h(\mu;\xi,\alpha,f;\mathcal U)=\inf_{F\subseteq\Gamma\text{ finite}}\ \inf_{\delta>0}\ \limsup_{j\to\infty}
+\frac{\Log\#\bigl\{(v\mapsto f(\theta(v)(1))) : \theta\in\PHom_{U_j}(\mu,\alpha,F,\delta)\bigr\}}{\card{U_j}}\in\Rbar,
+\]
+the set counted being a set of maps $U_j\to I_\xi$ and the infimum over $\delta$ being over real
+numbers $\delta>0$.
+\item The \emph{partition entropy} of $\mu$ along $\mathcal U$ is
+\[
+\hK(\mu;\mathcal U)=\sup_{\xi}\ \inf_{(\alpha,f)\,:\,\xi=f\circ\alpha}\ h(\mu;\xi,\alpha,f;\mathcal U)\in\Rbar,
+\]
+the supremum being over all finite partitions $\xi$ of $X$ and the infimum over all finite partitions
+$\alpha$ of $X$ and all maps $f\colon I_\alpha\to I_\xi$ with $\xi(x)=f(\alpha(x))$ for every $x\in X$.
+\end{enumerate}
+\end{definition}
+% Lean: relPartitionEntropy, partitionEntropy (B0135/Statements/Main.lean)
+
+\Cref{def:kerr} follows Kerr's Definitions~2.1--2.3 \cite[pp.~2--3]{Kerr2013Partitions}, with the
+sofic approximation replaced by a sequence of finite sets with an action.
+
+\subsection{Names of partitions}\label{sec:kerr-names}
+
+Let a group $\Gamma$ act on a measurable space $X$. For a finite partition $\alpha$ of $X$ we give
+the finite label set $I_\alpha$ the $\sigma$-algebra of all its subsets and $I_\alpha^\Gamma$ the
+product $\sigma$-algebra, and for a finite set $W\subseteq\Gamma$ we write $I_\alpha^W$ for the
+finite set of patterns $W\to I_\alpha$. The \emph{name map} of $\alpha$ is
+$\pname\alpha\colon X\to I_\alpha^\Gamma$, $\pname\alpha(x)(s)=\alpha(s^{-1}x)$. Thus
+$\pcode\alpha W(x)=\restr{\pname\alpha(x)}W$, and $\pname\alpha(hx)=s_h\pname\alpha(x)$ for
+$h\in\Gamma$, both sides sending $s$ to $\alpha(s^{-1}hx)$. The map $\alpha\colon X\to I_\alpha$ is
+measurable, a preimage being a finite union of cells; so, if $\Gamma$ acts measurably, every
+coordinate $x\mapsto\alpha(s^{-1}x)$ of $\pname\alpha$ is measurable, and $\pname\alpha$ is
+measurable. For a measure $\mu$ on $X$, $\mu_\alpha$ is the image of $\mu$ under $\pname\alpha$, a
+probability measure on $I_\alpha^\Gamma$ if $\mu$ is one and $\Gamma$ acts measurably. In that case,
+for finite $W\subseteq\Gamma$ and
+$S\subseteq I_\alpha^W$ the set $\{y : \restr yW\in S\}$ is measurable, and its $\mu_\alpha$-measure
+is $\mu(\{x : \pcode\alpha W(x)\in S\})$; in particular
+$\mu_\alpha(\cyl\omega W)=\mu(\{x : \pcode\alpha W(x)=\omega\})$, which is $0$ if $\omega$ is not the $W$-code of a
+point of $X$. If the action preserves $\mu$, then $\mu_\alpha$ is shift-invariant: the image of
+$\mu_\alpha$ under the measurable shift $s_h$ is the image of $\mu$ under
+$s_h\circ\pname\alpha=\pname\alpha\circ(x\mapsto hx)$, which is $\mu_\alpha$. A space that carries a
+probability measure is nonempty.
+
+For a set $A$ with a $\sigma$-algebra in which every singleton is measurable, a finite measure $m$ on
+$A^\Gamma$, a finite $\Gamma$-set $V$, a finite $W\subseteq\Gamma$, a finite set $S$ of patterns on $W$, a real $\varepsilon$ and $\varphi\in\Mic_V(m,W,\varepsilon)$,
+the proportion of $v\in V$ with $\restr{\name\varphi(v)}W\in S$ is the sum of the frequencies
+$\freq_\varphi(W,b)$, $b\in S$, and $m(\{x : \restr xW\in S\})$ is the sum of the measures
+$m(\cyl bW)$; hence the two differ by at most $\#S\cdot\varepsilon$. We use this observation
+throughout the section.
+
+The following lemma is the comparison between the maps of \cref{def:partition-hom} and measure
+microstates of the image measure $\mu_\alpha$, in both directions.
+
+\begin{lemma}\label{lem:hom-microstates}
+Let a group $\Gamma$ act measurably on a measurable space $X$, let $\mu$ be a probability measure on
+$X$, $\alpha$ a finite partition of $X$, $F\subseteq\Gamma$ finite, $W=\{1\}\cup F$, and $V$ a finite
+nonempty $\Gamma$-set.
+\begin{enumerate}[label=(\alph*)]
+\item If $\delta>0$ and $\theta\in\PHom_V(\mu,\alpha,F,\delta)$, then the map
+$\psi\colon V\to I_\alpha$, $\psi(v)=\theta(v)(1)$, lies in $\Mic_V(\mu_\alpha,W,(\card F+1)\delta)$.
+\item Let $\delta,\kappa,\varepsilon\in\R$ with $\delta>0$, $8\kappa\le\delta$, $\varepsilon>0$ and
+$\card{I_\alpha}^{\card W}\varepsilon\le\kappa$. If $\psi\in\Mic_V(\mu_\alpha,W,\varepsilon)$, then
+there is $\theta\in\PHom_V(\mu,\alpha,F,\delta)$ with
+$\#\{v\in V:\theta(v)(1)\ne\psi(v)\}\le\kappa\card V$.
+\end{enumerate}
+\end{lemma}
+% Lean: name_mem_measureMicrostatesOn, exists_partitionHom_close, ncard_le_ncard_add_of_subset_union (B0135/PartitionEntropy/PartitionVersusMicrostates.lean), partCode_eq, measure_partCode_preimage, measure_cylinder_eq_zero_of_not_mem_range, nonempty_of_isProbabilityMeasure (B0135/PartitionEntropy/Names.lean), abs_frequency_sub_measure_le, ncard_restrictPattern_mem, measure_preimage_restrictPattern (B0135/Entropy/Patterns.lean)
+
+\begin{proof}
+Let $R=\{\pcode\alpha W(x):x\in X\}$, so that maps in $\PHom_V(\mu,\alpha,F,\delta)$ take values in $R$.
+
+(a) For $s\in F$ let $D_s=\{v\in V:\psi(s^{-1}v)\ne\theta(v)(s)\}$. If $w\in D_s$ and
+$a=\psi(s^{-1}w)=\theta(s^{-1}w)(1)$, then $\theta(s^{-1}w)(1)=a$ holds and $\theta(w)(s)=a$ fails, so
+$w$ lies in the set of (H1) for the label $a$. Hence $\#D_s$ is at most the sum in (H1), and
+$\#D_s\le\delta\card V$. The set $D=\bigcup_{s\in F}D_s$ satisfies $\#D\le\card F\,\delta\card V$.
+If $v\notin D$, then $\restr{\name\psi(v)}W=\theta(v)$: at $1$, $\name\psi(v)(1)=\psi(v)=\theta(v)(1)$,
+and at $s\in F$, $\name\psi(v)(s)=\psi(s^{-1}v)=\theta(v)(s)$.
+
+Fix $b\colon W\to I_\alpha$ and put $P=\{v:\name\psi(v)\in\cyl bW\}$ and $Q=\{v:\theta(v)=b\}$. By the
+last observation $P\subseteq Q\cup D$ and $Q\subseteq P\cup D$, so $\#P\le\#Q+\#D$ and $\#Q\le\#P+\#D$, and
+$\abs{\#P/\card V-\#Q/\card V}\le\#D/\card V\le\card F\,\delta$. We show
+$\abs{\#Q/\card V-\mu_\alpha(\cyl bW)}<\delta$. If $b\in R$, the left side is one term of the sum of
+nonnegative terms in (H2), because $\mu(\{x:\pcode\alpha W(x)=b\})=\mu_\alpha(\cyl bW)$
+(\cref{sec:kerr-names}); so it is less than $\delta$. If $b\notin R$, then $Q=\emptyset$ and
+$\mu_\alpha(\cyl bW)=0$ (\cref{sec:kerr-names}), and the left side is $0<\delta$. By the
+triangle inequality,
+$\abs{\freq_\psi(W,b)-\mu_\alpha(\cyl bW)}<\card F\,\delta+\delta=(\card F+1)\delta$.
+
+(b) Since $X$ carries a probability measure, there is $x_0\in X$; put $\omega_0=\pcode\alpha W(x_0)\in R$. For
+$v\in V$ let $p(v)=\restr{\name\psi(v)}W$, let $\theta(v)=p(v)$ if $p(v)\in R$ and $\theta(v)=\omega_0$
+otherwise, and let $B=\{v:p(v)\notin R\}$. If $v\notin B$, then $\theta(v)=p(v)$ and
+$\theta(v)(1)=\name\psi(v)(1)=\psi(v)$; hence $\{v:\theta(v)(1)\ne\psi(v)\}\subseteq B$, and it
+suffices to prove $\#B\le\kappa\card V$ and $\theta\in\PHom_V(\mu,\alpha,F,\delta)$. Note that
+$\kappa\ge\card{I_\alpha}^{\card W}\varepsilon\ge0$.
+
+The bound on $B$. Let $S=I_\alpha^W\setminus R$. The $\mu_\alpha$-measure of
+$\{y:\restr yW\in S\}$ is $\sum_{b\in S}\mu_\alpha(\cyl bW)=0$ (\cref{sec:kerr-names}), and by the
+observation at the end of \cref{sec:kerr-names}
+$\#B/\card V=\#\{v:\restr{\name\psi(v)}W\in S\}/\card V\le\#S\cdot\varepsilon
+\le\card{I_\alpha}^{\card W}\varepsilon\le\kappa$.
+
+Condition (H1). Fix $s\in F$ and put $u(w)=\theta(s^{-1}w)(1)$ and $u'(w)=\theta(w)(s)$. Let
+$B_s=\{w:w\in B\text{ or }s^{-1}w\in B\}$. If $w\notin B_s$, then $u(w)=\psi(s^{-1}w)$ because
+$s^{-1}w\notin B$, and $u'(w)=p(w)(s)=\psi(s^{-1}w)$ because $w\notin B$; so $u(w)=u'(w)$. Hence,
+for every label $a$, the set of (H1) for $a$, on which exactly one of $u(w)=a$ and $u'(w)=a$ holds, is
+contained in $B_s\cap(\{u=a\}\cup\{u'=a\})$. Since $w\mapsto sw$ maps $B$ bijectively onto
+$\{w:s^{-1}w\in B\}$, $\#B_s\le2\#B\le2\kappa\card V$. The sets $B_s\cap\{u=a\}$, $a\in I_\alpha$,
+partition $B_s$, and so do the sets $B_s\cap\{u'=a\}$. Therefore the sum in (H1) is at most
+\[
+\sum_{a\in I_\alpha}\bigl(\#(B_s\cap\{u=a\})+\#(B_s\cap\{u'=a\})\bigr)=2\#B_s\le4\kappa\card V
+<\delta\card V,
+\]
+the last inequality because $8\kappa\le\delta$, $\delta>0$ and $\card V>0$.
+
+Condition (H2). Fix $\omega\in R$ and let $P_\omega=\{v:\name\psi(v)\in\cyl\omega W\}$. If $v\in P_\omega$, then
+$p(v)=\omega\in R$, so $v\notin B$ and $\theta(v)=\omega$; thus $P_\omega\subseteq\{v:\theta(v)=\omega\}$. If
+$\theta(v)=\omega$ and $v\notin B$, then $v\in P_\omega$; if $\theta(v)=\omega$ and $v\in B$, then $\omega=\omega_0$. Hence
+$\{v:\theta(v)=\omega\}\subseteq P_\omega\cup B$ if $\omega=\omega_0$ and $\{v:\theta(v)=\omega\}\subseteq P_\omega$ otherwise,
+and so
+$\abs{\#\{v:\theta(v)=\omega\}/\card V-\#P_\omega/\card V}\le\kappa_\omega$, where $\kappa_\omega=\kappa$ if $\omega=\omega_0$ and
+$\kappa_\omega=0$ otherwise. Since $\psi\in\Mic_V(\mu_\alpha,W,\varepsilon)$ and
+$\mu(\{x:\pcode\alpha W(x)=\omega\})=\mu_\alpha(\cyl\omega W)$ (\cref{sec:kerr-names}), the term of
+(H2) at $\omega$ is at most $\varepsilon+\kappa_\omega$. Summing over $R$, whose cardinality is at most
+$\card{I_\alpha}^{\card W}$, the sum in (H2) is at most
+$\card{I_\alpha}^{\card W}\varepsilon+\kappa\le2\kappa<\delta$.
+\end{proof}
+
+\begin{proposition}\label{prop:kerr-bowen}
+Let a group $\Gamma$ act measurably on a measurable space $X$, let $\mathcal U=(U_j)_{j\in\N}$ be a
+sequence of finite nonempty $\Gamma$-sets, $\mu$ a probability measure on $X$, $\xi,\alpha$ finite
+partitions of $X$ and $f\colon I_\alpha\to I_\xi$ any map. Then
+\[
+h(\mu;\xi,\alpha,f;\mathcal U)\le h(\mu_\alpha;f;\mathcal U),\qquad
+h(\mu_\alpha;f;\mathcal U)\le h(\mu;\xi,\alpha,f;\mathcal U),
+\]
+and hence $h(\mu;\xi,\alpha,f;\mathcal U)=h(\mu_\alpha;f;\mathcal U)$. Here
+$h(\mu_\alpha;f;\mathcal U)$ is the $f$-composed entropy of \cref{def:measentropy} of the measure
+$\mu_\alpha$ on $I_\alpha^\Gamma$.
+\end{proposition}
+% Lean: relPartitionEntropy_le_relMeasureEntropyOn, relMeasureEntropyOn_le_relPartitionEntropy, relPartitionEntropy_eq_relMeasureEntropyOn, measureMicrostatesOn_subset (B0135/PartitionEntropy/PartitionVersusMicrostates.lean), partitionName, partCode_eq, measurable_cell, measurable_partitionName, partitionName_smul, measure_partCode_preimage, measure_cylinder_eq_zero_of_not_mem_range, isShiftInvariant_map_partitionName, nonempty_of_isProbabilityMeasure (B0135/PartitionEntropy/Names.lean), map_partitionName_apply, abs_toReal_sub_le_of_subset_union (B0135/PartitionEntropy/Refinement.lean), natCast_nonneg_ereal, logCard_mono, logCard_div_mono, ereal_le_of_forall_pos_le_add, limsup_const_add_le (B0135/Entropy/Basic.lean), abs_frequency_sub_measure_le, mem_cylinder_iff, preimage_restrictPattern_eq, ncard_setOf_eq_card_filter (B0135/Entropy/Patterns.lean), measurable_restrictPattern (B0135/Entropy/CylinderFunctions.lean)
+
+\begin{proof}
+For a finite set $F\subseteq\Gamma$, $\delta\in\R$ and $j\in\N$ let
+$K_j(F,\delta)=\{(v\mapsto f(\theta(v)(1))):\theta\in\PHom_{U_j}(\mu,\alpha,F,\delta)\}$, and for a
+finite $W\subseteq\Gamma$ and $\varepsilon\in\R$ let
+$M_j(W,\varepsilon)=\{f\circ\psi:\psi\in\Mic_{U_j}(\mu_\alpha,W,\varepsilon)\}$; both are sets of maps
+$U_j\to I_\xi$. The alphabet $I_\alpha$ is finite with measurable singletons, and $\mu_\alpha$ is a
+probability measure.
+
+The first inequality. It suffices to show that for every finite $W\subseteq\Gamma$ and every
+$\varepsilon>0$ some term of the infimum defining $h(\mu;\xi,\alpha,f;\mathcal U)$ is at most
+$\limsup_j\Log\#M_j(W,\varepsilon)/\card{U_j}$. Let $W_1=\{1\}\cup W$, $N=\card{I_\alpha}^{\card{W_1}}$
+and $\delta=\varepsilon/(2(N+1)(\card W+1))>0$, and take $F=W$. Let $j\in\N$ and
+$\theta\in\PHom_{U_j}(\mu,\alpha,W,\delta)$. By \cref{lem:hom-microstates}(a), $\psi=\theta(\cdot)(1)$
+lies in $\Mic_{U_j}(\mu_\alpha,W_1,(\card W+1)\delta)$. For $a\colon W\to I_\alpha$ let $S$ be the set
+of patterns on $W_1$ that extend $a$; then $\freq_\psi(W,a)$ is the proportion of $v$ with
+$\restr{\name\psi(v)}{W_1}\in S$ and $\mu_\alpha(\cyl aW)=\mu_\alpha(\{y : \restr y{W_1}\in S\})$, so by
+the observation at the end of \cref{sec:kerr-names} they differ by at most
+$N(\card W+1)\delta=\varepsilon N/(2(N+1))<\varepsilon$. Hence $\psi\in\Mic_{U_j}(\mu_\alpha,W,\varepsilon)$
+and $f\circ\psi\in M_j(W,\varepsilon)$. Thus $K_j(W,\delta)\subseteq M_j(W,\varepsilon)$ for every
+$j$; since $\Log$ is monotone and division by $\card{U_j}$ preserves order, the normalised counts and
+their upper limits compare in the same way.
+
+The second inequality. Fix a finite $F\subseteq\Gamma$ and $\delta>0$; we show
+$h(\mu_\alpha;f;\mathcal U)\le\limsup_j\Log\#K_j(F,\delta)/\card{U_j}$. It suffices to show
+$h(\mu_\alpha;f;\mathcal U)\le\eta+\limsup_j\Log\#K_j(F,\delta)/\card{U_j}$ for every real $\eta>0$,
+since an element of $\Rbar$ that is at most $\eta+b$ for every real $\eta>0$ is at most $b$. By
+\cref{lem:hamming}(h), applied with $L=\log\card{I_\xi}$, the bound $\delta/8$ and $\eta$, there is
+$\kappa$ with $0<\kappa\le\delta/8$, $\kappa\le1/2$ and $\Hb(\kappa)+\kappa\log\card{I_\xi}\le\eta$. Let
+$N=\card{I_\alpha}^{\card{\{1\}\cup F}}$ and $\varepsilon=\kappa/(N+1)>0$, so that $N\varepsilon\le\kappa$.
+Fix $j$. For $\psi\in\Mic_{U_j}(\mu_\alpha,\{1\}\cup F,\varepsilon)$, \cref{lem:hom-microstates}(b) gives
+$\theta\in\PHom_{U_j}(\mu,\alpha,F,\delta)$ with $\#\{v:\theta(v)(1)\ne\psi(v)\}\le\kappa\card{U_j}$;
+the map $f\circ\theta(\cdot)(1)\in K_j(F,\delta)$ differs from $f\circ\psi$ only on this set. By
+\cref{lem:hamming}(g) with the alphabet $I_\xi$,
+\[
+\frac{\Log\#M_j(\{1\}\cup F,\varepsilon)}{\card{U_j}}\le\eta+\frac{\Log\#K_j(F,\delta)}{\card{U_j}}.
+\]
+The term $(\{1\}\cup F,\varepsilon)$ of the infimum defining $h(\mu_\alpha;f;\mathcal U)$ is the upper
+limit of the left side, which is at most $\eta$ plus the upper limit of the right side, the upper
+limit of $\eta+u_j$ being at most $\eta+\limsup_ju_j$ for real $\eta$. This gives the claim.
+
+The equality follows from the two inequalities.
+\end{proof}
+
+\subsection{The coinduced space}\label{sec:kerr-space}
+
+\begin{definition}\label{def:coinduced-space}
+Let $H$ act on a set $Z$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{coinduced space} is
+\[
+\CoSp(Z)=\bigl\{y\colon G\to Z : y(gh)=h^{-1}y(g)\text{ for all }g\in G\text{ and }h\in H\bigr\},
+\]
+with the action of $G$ given by $(g\cdot y)(x)=y(g^{-1}x)$.
+\item If $Z$ is a measurable space, $\CoSp(Z)$ carries the $\sigma$-algebra induced by the product
+$\sigma$-algebra of $Z^G$. For a probability measure $\mu$ on $Z$, let $\rho\colon\CoSp(Z)\to Z^{G/H}$
+be $\rho(y)(C)=y(\out(C))$. The \emph{coinduced measure} $\CoSp(\mu)$ on $\CoSp(Z)$ is the pull-back
+of the product probability measure $\bigotimes_{C\in G/H}\mu$ along $\rho$: if $\rho$ is injective
+and maps every measurable set to a $\bigotimes_{C\in G/H}\mu$-null-measurable set, then
+$\CoSp(\mu)(E)=\bigl(\bigotimes_{C\in G/H}\mu\bigr)(\rho(E))$ for every measurable
+$E\subseteq\CoSp(Z)$, and otherwise $\CoSp(\mu)=0$.
+\end{enumerate}
+\end{definition}
+% Lean: CoinducedSpace, instMulActionCoinducedSpace, instMeasurableSpaceCoinducedSpace, coinducedSpaceMeasure (B0135/Statements/Main.lean)
+
+In the rest of this section $H$ acts on a measurable space $Z$ and $\CoSp(Z)$, $\rho$ and $\CoSp(\mu)$ are as
+in \cref{def:coinduced-space}. Names of points of $Z$ are taken under the action of $H$, so that
+$\pname\zeta\colon Z\to I_\zeta^H$ and $\mu_\zeta$ is a measure on $I_\zeta^H$ for a finite partition
+$\zeta$ of $Z$; names of points of $\CoSp(Z)$ are taken under the action of $G$, so that
+$\pname\beta\colon\CoSp(Z)\to I_\beta^G$ for a finite partition $\beta$ of $\CoSp(Z)$, and we write
+$\CoSp(\mu)_\beta$ for the image measure of $\CoSp(\mu)$ under $\pname\beta$.
+
+\begin{lemma}\label{lem:coinduced-space}
+Let $H$ act on a measurable space $Z$ and let $\mu$ be a probability measure on $Z$.
+\begin{enumerate}[label=(\alph*)]
+\item $y(g)=\off(g)^{-1}\,y(\out(gH))$ for every $y\in\CoSp(Z)$ and $g\in G$.
+\item For every $z\colon G/H\to Z$, the map $\lambda(z)\colon G\to Z$,
+$\lambda(z)(g)=\off(g)^{-1}z(gH)$, lies in $\CoSp(Z)$.
+\item For every $x\in G$, the map $\CoSp(Z)\to Z$, $y\mapsto y(x)$, is measurable.
+\item If $H$ acts measurably on $Z$, then $\rho\colon\CoSp(Z)\to Z^{G/H}$ is a bijection with inverse
+$\lambda$, and $\rho$ and $\lambda$ are measurable.
+\item If $H$ acts measurably on $Z$, then $\CoSp(\mu)$ is the image measure of
+$\bigotimes_{C\in G/H}\mu$ under $\lambda$, and $\CoSp(\mu)$ is a probability measure.
+\item For every $g\in G$, the map $\CoSp(Z)\to\CoSp(Z)$, $y\mapsto gy$, is measurable.
+\item For finite partitions $\alpha,\beta$ of a measurable space $X$, the map
+$x\mapsto(\alpha(x),\beta(x))$ with labels $I_\alpha\times I_\beta$ is a finite partition of $X$,
+the \emph{join} $\alpha\vee\beta$.
+\item For a finite partition $\zeta$ of $Z$, the map $\lift\zeta\colon\CoSp(Z)\to I_\zeta$,
+$\lift\zeta(y)=\zeta(y(1))$, with labels $I_\zeta$ is a finite partition of $\CoSp(Z)$, the
+\emph{lift} of $\zeta$, and $\pname{\lift\zeta}(y)(g)=\zeta(y(g))$ for all $y\in\CoSp(Z)$ and
+$g\in G$.
+\item If $H$ acts measurably on $Z$, $\zeta$ is a finite partition of $Z$ and $\mu_\zeta$ is a
+probability measure, then $\CoSp(\mu)_{\lift\zeta}=\CoInd(\mu_\zeta)$.
+\item If $H$ acts measurably on $Z$ and preserves $\mu$, then the action of $G$ on $\CoSp(Z)$
+preserves $\CoSp(\mu)$.
+\end{enumerate}
+\end{lemma}
+% Lean: coinducedSpace_apply_eq_smul, coinducedSpaceMk, measurable_coinducedSpace_apply, coinducedSpaceEquiv, coinducedSpaceMeasure_eq_map, isProbabilityMeasure_coinducedSpaceMeasure, measurable_coinducedSpace_smul, FinitePartition.join, liftPartition, partitionName_liftPartition, map_partitionName_liftPartition, coinducedSpaceMeasure_map_smul (B0135/PartitionEntropy/CoinducedSpace.lean), measurable_cell, measurable_partitionName (B0135/PartitionEntropy/Names.lean)
+
+\begin{proof}
+Parts (a)--(h) are checks in coordinates; they are proved in \cref{app:coordinates}.
+
+(i) Let $\Pi\colon Z^{G/H}\to(I_\zeta^H)^{G/H}$ be $\Pi(z)(C)=\pname\zeta(z(C))$, and let
+$\Psi\colon(I_\zeta^H)^{G/H}\to I_\zeta^G$, $\Psi(x)(g)=x(gH)(\off(g))$, be the map of
+\cref{def:coinduced-shift}. For $z\in Z^{G/H}$ and $g\in G$, by (h),
+\[
+\pname{\lift\zeta}(\lambda(z))(g)=\zeta\bigl(\off(g)^{-1}z(gH)\bigr)=\pname\zeta(z(gH))(\off(g))
+=\Psi(\Pi(z))(g),
+\]
+so $\pname{\lift\zeta}\circ\lambda=\Psi\circ\Pi$. The maps $\pname{\lift\zeta}$ (by (f) and
+\cref{sec:kerr-names}), $\lambda$ (by (d)), $\Pi$ (coordinatewise, by
+\cref{sec:kerr-names}) and $\Psi$ (\cref{lem:coinduced-cylinders}(a)) are measurable. By (e),
+$\CoSp(\mu)_{\lift\zeta}$ is the image of $\bigotimes_{C\in G/H}\mu$ under
+$\pname{\lift\zeta}\circ\lambda=\Psi\circ\Pi$, that is, the image under $\Psi$ of the image under
+$\Pi$ of $\bigotimes_{C\in G/H}\mu$. The image of a product of probability measures under a map that
+applies a measurable map in each coordinate is the product of the images; so the image under $\Pi$ is
+$\bigotimes_{C\in G/H}\mu_\zeta$, and its image under $\Psi$ is $\CoInd(\mu_\zeta)$ by
+\cref{def:coinduced-shift}.
+
+(j) Fix $g\in G$, write $M=\bigotimes_{C\in G/H}\mu$ and let $T=\rho\circ(y\mapsto gy)\circ\lambda$,
+a measurable self-map of $Z^{G/H}$ by (d) and (f). Since $(g^{-1}\out(C))H=g^{-1}C$,
+\[
+T(z)(C)=(g\lambda(z))(\out(C))=\lambda(z)(g^{-1}\out(C))=h_C^{-1}\,z(g^{-1}C),\qquad
+h_C=\off(g^{-1}\out(C))\in H.
+\]
+So $T$ moves the coordinates by the bijection $C\mapsto g^{-1}C$ of $G/H$ and applies in each of
+them a map $w\mapsto h_C^{-1}w$, which preserves $\mu$. Hence the preimage under $T$ of a box
+$\{z : z(C)\in t_C\text{ for all }C\in s\}$, with $s\subseteq G/H$ finite and $t_C\subseteq Z$
+measurable, is a box with the same $M$-measure $\prod_{C\in s}\mu(t_C)$; as a measure on
+$Z^{G/H}$ that agrees with the product $M$ of probability measures on all boxes equals $M$, the
+image of $M$ under $T$ is $M$. Since $\lambda\circ\rho$ is the identity,
+$(y\mapsto gy)\circ\lambda=\lambda\circ T$, and by (e) the image of $\CoSp(\mu)$ under $y\mapsto gy$
+is the image under $\lambda$ of the image of $M$ under $T$, that is, $\CoSp(\mu)$.
+\end{proof}
+
+\subsection{Lifted partitions and the two inequalities}\label{sec:kerr-lifted}
+
+For a statement $P$, $[P]$ is $1$ if $P$ holds and $0$ otherwise, and $\{0,1\}$ carries the
+$\sigma$-algebra of all its subsets. For a finite set $E\subseteq G$ and a finite set $T$ of
+measurable subsets of $Z$, let $\scode ET\colon\CoSp(Z)\to\{0,1\}^{E\times T}$ be
+$\scode ET(y)(e,t)=[y(e)\in t]$, and let $\cpart(T)$ be the finite partition
+$z\mapsto(t\mapsto[z\in t])$ of $Z$ with labels $\{0,1\}^T$. For lifted partitions the symbolic coinduction theorem identifies the
+projected entropy rates (Step 1 of the next proof), and every finite partition of $\CoSp(Z)$ is
+approximately a block code of a partition $\lift{\cpart(T)}$ (Step 2).
+
+\begin{proposition}\label{prop:kerr-le}
+Let $H$ act measurably on a measurable space $Z$, let $\mu$ be a probability measure on $Z$ preserved
+by the action, let $c$ be a residual chain in $G$ with $\bigcap_{j\in\N}(H\vee c_j)=H$, and let
+$[G:H]=\infty$. Then $\hK(\CoSp(\mu);\alongG)\le\hK(\mu;\alongGH)$.
+\end{proposition}
+% Lean: partitionEntropy_coinducedSpaceMeasure_le, relMeasureEntropyOn_map_liftPartition, exists_coinducedSpaceCode_approx (B0135/PartitionEntropy/CoinducedEquality.lean), measurable_decide_mem, coinducedSpaceCode, measurable_coinducedSpaceCode, coinducedSpaceCylinders, univ_mem_coinducedSpaceCylinders, isSetRing_coinducedSpaceCylinders, generateFrom_coinducedSpaceCylinders, codePartition, partCode_liftPartition_eq (B0135/PartitionEntropy/Generation.lean), relMeasureEntropyOn_le_add_of_coding, mem_measureMicrostatesOn_comp, map_partitionName_apply, ereal_coe_add_iInf, relMeasureEntropyOn_add_eq_iInf (B0135/PartitionEntropy/Refinement.lean), measurable_partitionName, isShiftInvariant_map_partitionName, nonempty_of_isProbabilityMeasure (B0135/PartitionEntropy/Names.lean), natCast_nonneg_ereal, logCard_mono, logCard_div_mono, ereal_le_of_forall_pos_le_add, limsup_const_add_le (B0135/Entropy/Basic.lean), abs_frequency_sub_measure_le (B0135/Entropy/Patterns.lean)
+
+\begin{proof}
+Write $\nu=\CoSp(\mu)$, a probability measure by \cref{lem:coinduced-space}(e), and $\nu_\beta$ for
+the image of $\nu$ under $\pname\beta$, for a finite partition $\beta$ of $\CoSp(Z)$; the action of
+$G$ on $\CoSp(Z)$ is measurable by \cref{lem:coinduced-space}(f), and every $G/c_j$ is a finite
+nonempty $G$-set and, by restriction, $H$-set. Since $(e^{-1}y)(1)=y(e)$, one has
+$\pcode{\lift{\cpart(T)}}E(y)=\scode ET(y)$ for every finite $E\subseteq G$ and every finite set $T$
+of measurable subsets of $Z$, the maps $E\to\{0,1\}^T$ being identified with $\{0,1\}^{E\times T}$.
+
+Step 1 (lifted partitions). For finite partitions $\xi,\alpha$ of $Z$ and every
+$f\colon I_\alpha\to I_\xi$,
+\[
+h\bigl(\nu_{\lift\alpha};f;\alongG\bigr)=h(\mu;\xi,\alpha,f;\alongGH).
+\]
+Indeed $Z$ is nonempty, so $I_\alpha$ is a finite nonempty alphabet, and $\mu_\alpha$ is a
+shift-invariant probability measure on $I_\alpha^H$ (\cref{sec:kerr-names}). By
+\cref{lem:coinduced-space}(i), $\nu_{\lift\alpha}=\CoInd(\mu_\alpha)$; by \cref{prop:kerr-bowen} for the
+action of $H$ on $Z$, $h(\mu;\xi,\alpha,f;\alongGH)=h(\mu_\alpha;f;\alongGH)$; and
+\cref{prop:measure-upper,prop:measure-lower}, with the alphabet $I_\alpha$, the map $q=f$, the
+residual chain $c$, the condition $\bigcap_j(H\vee c_j)=H$ and $[G:H]=\infty$, give
+$h(\CoInd(\mu_\alpha);f;\alongG)=h(\mu_\alpha;f;\alongGH)$.
+
+Step 2 (approximation by codes). For every finite partition $\gamma$ of $\CoSp(Z)$ and every
+$\varrho>0$ there are $E$, $T$ as above and a map $\sigma\colon\{0,1\}^{E\times T}\to I_\gamma$ with
+$\nu(\{y : \gamma(y)\ne\sigma(\scode ET(y))\})\le\varrho$. Indeed, every $\scode ET$ is measurable,
+its coordinates $y\mapsto[y(e)\in t]$ being measurable by \cref{lem:coinduced-space}(c). The sets
+$\scode ET^{-1}(S)$, $S\subseteq\{0,1\}^{E\times T}$, form a family $\mathcal C$ of measurable sets
+that contains $\CoSp(Z)$ and is closed under finite unions and differences, since two members are
+read through $\scode ET$ for the union of their sets $E$ and of their sets $T$; and $\mathcal C$
+generates the $\sigma$-algebra of $\CoSp(Z)$, as it contains every set $\{y : y(g)\in t\}$. The
+class of measurable sets approximable in $\nu$-measure by members of $\mathcal C$ is closed under
+complements and finite unions; as $\nu$ is finite, continuity from below gives closure under
+countable unions; hence it contains every measurable set. So for every $i\in I_\gamma$ there is
+$t_i=\scode{E_i}{T_i}^{-1}(S_i)$ with $\nu(t_i\mathbin\triangle\gamma^{-1}(i))<\varrho/(\card{I_\gamma}+1)$.
+Let $E=\bigcup_iE_i$, $T=\bigcup_iT_i$ and $r_i\colon\{0,1\}^{E\times T}\to\{0,1\}^{E_i\times T_i}$
+the restrictions, so that $y\in t_i$ if and only if $r_i(\scode ET(y))\in S_i$; fix $y_0\in\CoSp(Z)$, which is nonempty as it carries $\nu$,
+and let $\sigma(u)$ be some $i$ with $r_i(u)\in S_i$ if there is one and $\gamma(y_0)$ otherwise. If
+$y$ lies in none of the sets $t_i\mathbin\triangle\gamma^{-1}(i)$, then $y\in t_i$ holds exactly for
+$i=\gamma(y)$, so $\sigma(\scode ET(y))=\gamma(y)$; the exceptional set has measure at most
+$\card{I_\gamma}\varrho/(\card{I_\gamma}+1)\le\varrho$.
+
+Step 3 (the inequality). Fix a finite partition $\gamma$ of $\CoSp(Z)$. We show
+\[
+\inf_{(\beta,f'):\,\gamma=f'\circ\beta}h(\nu;\gamma,\beta,f';\alongG)\le\hK(\mu;\alongGH);
+\]
+the supremum over $\gamma$ then gives the claim. Since an element of $\Rbar$ that is at most
+$\eta+b$ for every real $\eta>0$ is at most $b$, it suffices to bound the left side by
+$\eta+\hK(\mu;\alongGH)$ for a real $\eta>0$. By \cref{lem:hamming}(h) with $L=\log\card{I_\gamma}$,
+the bound $1$ and $\eta$, there is $\kappa$ with $0<\kappa\le1/2$ and
+$\Hb(\kappa)+\kappa\log\card{I_\gamma}\le\eta$. By Step 2 with $\varrho=\kappa/2$ there are $E$, $T$
+and $\sigma$ with $\nu(\{y:\gamma(y)\ne\sigma(\scode ET(y))\})\le\kappa/2$. Let $\xi=\cpart(T)$. As
+$\hK(\mu;\alongGH)$ is at least its term at $\xi$, and adding a real number commutes with infima in
+$\Rbar$,
+\[
+\eta+\hK(\mu;\alongGH)\ge\inf_{(\alpha,f):\,\xi=f\circ\alpha}\bigl(\eta+h(\mu;\xi,\alpha,f;\alongGH)\bigr).
+\]
+Fix a finite partition $\alpha$ of $Z$ and $f\colon I_\alpha\to I_\xi$ with $\xi=f\circ\alpha$; then
+$\lift\xi=f\circ\lift\alpha$, by evaluation at $y(1)$. Let $\beta=\gamma\vee\lift\alpha$, so that
+$\gamma=\mathrm{pr}_1\circ\beta$ and $\lift\alpha=\mathrm{pr}_2\circ\beta$. By \cref{prop:kerr-bowen}
+for the action of $G$ on $\CoSp(Z)$ and by Step 1, the left side of the first display is at most
+$h(\nu;\gamma,\beta,\mathrm{pr}_1;\alongG)=h(\nu_\beta;\mathrm{pr}_1;\alongG)$, and
+$h(\mu;\xi,\alpha,f;\alongGH)=h(\nu_{\lift\alpha};f;\alongG)$. It remains to show
+\[
+h(\nu_\beta;\mathrm{pr}_1;\alongG)\le\eta+h(\nu_{\lift\alpha};f;\alongG),
+\]
+which says that, as $\gamma$ agrees with $\sigma$ applied to the $E$-code of $\lift\xi=f\circ\lift\alpha$
+off a set of measure at most $\kappa/2$, the count for $(\beta,\mathrm{pr}_1)$ exceeds that for
+$(\lift\alpha,f)$ by at most $\eta$.
+
+Step 4 (coding). The right side is the infimum over finite $W'\subseteq G$ and real $\varepsilon'>0$
+of $\eta+\limsup_jL_j$, where $L_j=\Log\#T_j/\card{G/c_j}$ and
+$T_j=\{f\circ\varphi:\varphi\in\Mic_{G/c_j}(\nu_{\lift\alpha},W',\varepsilon')\}$. Fix $W'$ and
+$\varepsilon'$, let $W=\{1\}\cup W'\cup E$, $N=\card{I_\beta}^{\card W}$ and
+$\varepsilon=\min\bigl(\varepsilon'/(2(N+1)),\kappa/(2(N+1))\bigr)$, so that $N\varepsilon<\varepsilon'$ and
+$N\varepsilon\le\kappa/2$. Fix $j$, and let $\Phi$ send $u\colon G/c_j\to I_\xi$ to
+$v\mapsto\sigma(\restr{\name u(v)}E)$; then $\#\Phi(T_j)\le\#T_j$. Let
+$\psi\in\Mic_{G/c_j}(\nu_\beta,W,\varepsilon)$.
+
+First, $\mathrm{pr}_2\circ\psi\in\Mic_{G/c_j}(\nu_{\lift\alpha},W',\varepsilon')$. For
+$a\colon W'\to I_\alpha$ let $S$ be the set of patterns $b$ on $W$ with $\mathrm{pr}_2(b(s))=a(s)$ for
+$s\in W'$. Then $\name{\mathrm{pr}_2\circ\psi}(v)\in\cyl a{W'}$ if and only if
+$\restr{\name\psi(v)}W\in S$, and, as $\pname{\lift\alpha}(x)(s)=\mathrm{pr}_2(\pname\beta(x)(s))$, the
+$\nu_\beta$-measure of $\{y:\restr yW\in S\}$ is $\nu(\pname{\lift\alpha}^{-1}(\cyl a{W'}))=\nu_{\lift\alpha}(\cyl a{W'})$.
+By the observation at the end of \cref{sec:kerr-names} the two differ by at most
+$N\varepsilon<\varepsilon'$.
+
+Hence $\Phi(f\circ\mathrm{pr}_2\circ\psi)\in\Phi(T_j)$, and it differs from $\mathrm{pr}_1\circ\psi$ only
+at points $v$ with $\restr{\name\psi(v)}W$ in
+$\Bad=\{b\in I_\beta^W : \mathrm{pr}_1(b(1))\ne\sigma((f(\mathrm{pr}_2(b(k))))_{k\in E})\}$. Since
+$\mathrm{pr}_1(\pname\beta(x)(1))=\gamma(x)$ and $f(\mathrm{pr}_2(\pname\beta(x)(k)))=\lift\xi(k^{-1}x)$,
+the set $\{x : \restr{\pname\beta(x)}W\in\Bad\}$ is $\{x : \gamma(x)\ne\sigma(\pcode{\lift\xi}E(x))\}$,
+which is the set of Step 2 because $\pcode{\lift\xi}E=\scode ET$; its measure is at most $\kappa/2$.
+By the observation at the end of \cref{sec:kerr-names}, at most $(\kappa/2+N\varepsilon)\card{G/c_j}
+\le\kappa\card{G/c_j}$ points are such. By \cref{lem:hamming}(g) with the alphabet $I_\gamma$,
+\[
+\frac{\Log\#\{\mathrm{pr}_1\circ\psi:\psi\in\Mic_{G/c_j}(\nu_\beta,W,\varepsilon)\}}{\card{G/c_j}}
+\le\eta+\frac{\Log\#\Phi(T_j)}{\card{G/c_j}}\le\eta+L_j,
+\]
+the last step because $\Log$ is monotone. So $h(\nu_\beta;\mathrm{pr}_1;\alongG)$ is at most
+$\limsup_j(\eta+L_j)\le\eta+\limsup_jL_j$. The infimum over $(W',\varepsilon')$ and then over
+$(\alpha,f)$ completes Step 3.
+\end{proof}
+
+\begin{proposition}\label{prop:kerr-ge}
+Let $H$ act measurably on a measurable space $Z$, let $\mu$ be a probability measure on $Z$ preserved
+by the action, let $c$ be a residual chain in $G$ with $\bigcap_{j\in\N}(H\vee c_j)=H$, and let
+$[G:H]=\infty$. Then $\hK(\mu;\alongGH)\le\hK(\CoSp(\mu);\alongG)$.
+\end{proposition}
+% Lean: partitionEntropy_le_coinducedSpaceMeasure, relMeasureEntropyOn_map_liftPartition, exists_coinducedSpaceCode_approx (B0135/PartitionEntropy/CoinducedEquality.lean), coinducedSpaceCode, codePartition, partCode_liftPartition_eq (B0135/PartitionEntropy/Generation.lean), relMeasureEntropyOn_le_add_of_blockCode, map_partitionName_apply, abs_toReal_sub_le_of_subset_union, ereal_coe_add_iInf, relMeasureEntropyOn_add_eq_iInf (B0135/PartitionEntropy/Refinement.lean), ereal_le_of_forall_pos_le_add, limsup_const_add_le (B0135/Entropy/Basic.lean), abs_frequency_sub_measure_le (B0135/Entropy/Patterns.lean)
+
+\begin{proof}
+Write $\nu=\CoSp(\mu)$ and $\nu_\beta$ as in the proof of \cref{prop:kerr-le}; the action of $G$ on
+$\CoSp(Z)$ is measurable and preserves $\nu$ (\cref{lem:coinduced-space}(f),(j)). Fix a finite
+partition $\xi$ of $Z$. Since $\hK(\nu;\alongG)$ is at least its term at $\lift\xi$, it suffices to
+show
+\[
+\inf_{(\alpha,f):\,\xi=f\circ\alpha}h(\mu;\xi,\alpha,f;\alongGH)\le h(\nu;\lift\xi,\beta,f_\beta;\alongG)
+=h(\nu_\beta;f_\beta;\alongG)
+\]
+for every finite partition $\beta$ of $\CoSp(Z)$ and every $f_\beta\colon I_\beta\to I_\xi$ with
+$\lift\xi=f_\beta\circ\beta$, the equality being \cref{prop:kerr-bowen}. Fix $\beta$ and $f_\beta$. It
+suffices to bound the left side by $\eta+h(\nu_\beta;f_\beta;\alongG)$ for every real $\eta>0$, and,
+adding a real number commuting with infima, this sum is the infimum over finite $W'\subseteq G$ and
+real $\varepsilon'>0$ of $\eta+\limsup_jL_j$, where $L_j=\Log\#T_j/\card{G/c_j}$ and
+$T_j=\{f_\beta\circ\varphi:\varphi\in\Mic_{G/c_j}(\nu_\beta,W',\varepsilon')\}$. Fix $\eta$, $W'$ and
+$\varepsilon'$. By \cref{lem:hamming}(h) with $L=\log\card{I_\xi}$, the bound $1$ and $\eta$, there is
+$\kappa$ with $0<\kappa\le1/2$ and $\Hb(\kappa)+\kappa\log\card{I_\xi}\le\eta$. Let
+$\varrho=\min\bigl(\kappa/2,\varepsilon'/(2(\card{W'}+1))\bigr)$, so that $\card{W'}\varrho\le\varepsilon'/2$.
+By Step 2 of the proof of \cref{prop:kerr-le} there are $E$, $T$ and $\sigma$ with
+$\nu(\{y:\beta(y)\ne\sigma(\scode ET(y))\})\le\varrho$. Let $\alpha=\xi\vee\cpart(T)$, so that
+$\xi=\mathrm{pr}_1\circ\alpha$ and $\lift\xi=\mathrm{pr}_1\circ\lift\alpha$. By Step 1 of that proof
+the left side above is at most
+$h(\mu;\xi,\alpha,\mathrm{pr}_1;\alongGH)=h(\nu_{\lift\alpha};\mathrm{pr}_1;\alongG)$, and it remains to
+show $h(\nu_{\lift\alpha};\mathrm{pr}_1;\alongG)\le\eta+\limsup_jL_j$: as $\beta$ is approximately a
+block code of $\lift\alpha$ and $\nu$ is invariant, the count for $(\lift\alpha,\mathrm{pr}_1)$ exceeds
+that for $(\beta,f_\beta)$ on $(W',\varepsilon')$ by at most $\eta$.
+
+Let $\tau\colon I_{\lift\alpha}^E\to I_\beta$, $\tau(u)=\sigma\bigl((e,t)\mapsto u(e)_2(t)\bigr)$, where
+$u(e)_2$ is the second component of $u(e)$. As
+$\pcode{\lift\alpha}E(y)(e)=(\xi(y(e)),\cpart(T)(y(e)))$, one has
+$\tau(\pcode{\lift\alpha}E(y))=\sigma(\scode ET(y))$, so the set
+$B_0=\{x:\beta(x)\ne\tau(\pcode{\lift\alpha}E(x))\}$ has $\nu(B_0)\le\varrho$, and, by invariance,
+$\nu(sB_0)\le\varrho$ for every $s\in G$. Let $W'E=\{se:s\in W',e\in E\}$,
+$W=\{1\}\cup E\cup W'E$, $N=\card{I_{\lift\alpha}}^{\card W}$ and
+$\varepsilon=\min\bigl(\varepsilon'/(2(N+1)),\kappa/(2(N+1))\bigr)$, so that $N\varepsilon<\varepsilon'/2$
+and $N\varepsilon\le\kappa/2$. Fix $j$ and $\psi\in\Mic_{G/c_j}(\nu_{\lift\alpha},W,\varepsilon)$, and
+let $\psi'(v)=\tau\bigl((\psi(e^{-1}v))_{e\in E}\bigr)$. By \cref{lem:hamming}(g) with the alphabet
+$I_\xi$ and the limit argument of Step 4 of the proof of \cref{prop:kerr-le}, it suffices to show
+that $f_\beta\circ\psi'$ lies in $T_j$ and differs from $\mathrm{pr}_1\circ\psi$ on at most
+$\kappa\card{G/c_j}$ points.
+
+First, $\psi'\in\Mic_{G/c_j}(\nu_\beta,W',\varepsilon')$. Fix $a\colon W'\to I_\beta$ and let $S_a$ be
+the set of $b\in I_{\lift\alpha}^W$ with $\tau((b(se))_{e\in E})=a(s)$ for every $s\in W'$. As
+$\name{\psi'}(v)(s)=\tau\bigl((\name\psi(v)(se))_{e\in E}\bigr)$, $\name{\psi'}(v)\in\cyl a{W'}$ if and
+only if $\restr{\name\psi(v)}W\in S_a$. Let $Q=\{x:\restr{\pname{\lift\alpha}(x)}W\in S_a\}$ and
+$P=\pname\beta^{-1}(\cyl a{W'})$, so that $\nu_\beta(\cyl a{W'})=\nu(P)$. By the observation at the
+end of \cref{sec:kerr-names}, $\abs{\freq_{\psi'}(W',a)-\nu(Q)}\le N\varepsilon<\varepsilon'/2$. Off
+$D=\bigcup_{s\in W'}sB_0$ one has
+$\beta(s^{-1}x)=\tau\bigl((\pname{\lift\alpha}(x)(se))_{e\in E}\bigr)$ for $s\in W'$, so $x\in P$ if and
+only if $x\in Q$; hence $P\subseteq Q\cup D$, $Q\subseteq P\cup D$ and
+$\abs{\nu(Q)-\nu(P)}\le\nu(D)\le\card{W'}\varrho\le\varepsilon'/2$. By the triangle inequality,
+$\abs{\freq_{\psi'}(W',a)-\nu_\beta(\cyl a{W'})}<\varepsilon'$.
+
+Second, $f_\beta\circ\psi'$ and $\mathrm{pr}_1\circ\psi$ differ only at points $v$ with
+$\restr{\name\psi(v)}W$ in $\Bad=\{b\in I_{\lift\alpha}^W : \mathrm{pr}_1(b(1))\ne f_\beta(\tau((b(e))_{e\in E}))\}$.
+The set $\{x : \restr{\pname{\lift\alpha}(x)}W\in\Bad\}$ is contained in $B_0$, since off $B_0$,
+$f_\beta(\tau(\pcode{\lift\alpha}E(x)))=f_\beta(\beta(x))=\lift\xi(x)=\mathrm{pr}_1(\lift\alpha(x))$; so its
+measure is at most $\varrho\le\kappa/2$, and by the observation at the end of \cref{sec:kerr-names}
+at most $(\kappa/2+N\varepsilon)\card{G/c_j}\le\kappa\card{G/c_j}$ points are such.
+\end{proof}
+
+\Cref{prop:kerr-le,prop:kerr-ge} give the two inequalities of \cref{thm:partition}, whose hypotheses
+contain theirs; this proves \cref{thm:partition}.
+
+\begin{proof}[Proof of \cref{cor:kerr-restricted}]
+The sets $G/c_j$ and $H/(H\cap c_j)$ are finite and nonempty (\cref{lem:orbit-decomposition}(d)). Let
+$\xi$ and $\alpha$ be finite partitions of $Z$ and $f\colon I_\alpha\to I_\xi$ a map. The image
+$\mu_\alpha$ of $\mu$ under the name map $\pname\alpha$ is a shift-invariant probability measure on
+$I_\alpha^H$, and $I_\alpha$ is nonempty since $Z$ is (\cref{sec:kerr-names}). By
+\cref{prop:kerr-bowen}, applied along $\alongH$ and along $\alongGH$,
+$h(\mu;\xi,\alpha,f;\alongH)=h(\mu_\alpha;f;\alongH)$ and
+$h(\mu;\xi,\alpha,f;\alongGH)=h(\mu_\alpha;f;\alongGH)$, and by \cref{prop:measure-restricted}, with the
+finite alphabet $I_\alpha$ and $q=f$, the first is at most the second. Taking the infimum over the
+pairs $(\alpha,f)$ with $\xi=f\circ\alpha$ and then the supremum over $\xi$ gives
+$\hK(\mu;\alongH)\le\hK(\mu;\alongGH)$, and \cref{prop:kerr-ge} bounds the right side by
+$\hK(\CoSp(\mu);\alongG)$. This is (a).
+
+Under the hypothesis of (b), $\mu_\alpha$ is shift-ergodic: if $E\subseteq I_\alpha^H$ is
+measurable with $s_h^{-1}(E)=E$ for every $h\in H$, then $\pname\alpha^{-1}(E)$ is measurable and,
+since $\pname\alpha(hz)=s_h\pname\alpha(z)$, satisfies
+$\{z : hz\in\pname\alpha^{-1}(E)\}=\pname\alpha^{-1}(E)$; hence
+$\mu_\alpha(E)=\mu(\pname\alpha^{-1}(E))\in\{0,1\}$. Then \cref{prop:ergodic-upper}, with the alphabet
+$I_\alpha$ and $q=f$, gives $h(\mu_\alpha;f;\alongGH)\le h(\mu_\alpha;f;\alongH)$, and in the same way
+$\hK(\mu;\alongGH)\le\hK(\mu;\alongH)$. With \cref{prop:kerr-le} this gives
+$\hK(\CoSp(\mu);\alongG)\le\hK(\mu;\alongH)$, and with (a) this is (b).
+\end{proof}

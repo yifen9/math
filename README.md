@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0046](papers/P0046) Partition entropy of coinduction along separating chains of finite quotients
+  - Preprint: [doi:10.5281/zenodo.25688206](https://doi.org/10.5281/zenodo.25688206)
+  - Formalisation: [papers/P0046/lean](papers/P0046/lean), which imports batch B0135 of [clareLab/math](https://github.com/clareLab/math)
 - [P0042](papers/P0042) Asymptotic minimisation of Gaussian noise stability at fixed negative correlation
   - Preprint: [doi:10.5281/zenodo.25678369](https://doi.org/10.5281/zenodo.25678369)
   - Formalisation: [papers/P0042/lean](papers/P0042/lean), which imports batch B0124 of [clareLab/math](https://github.com/clareLab/math)

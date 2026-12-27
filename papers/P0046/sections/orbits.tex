@@ -1,0 +1,228 @@
+This section begins with the coinduced subshift, the coinduced measure and the coset data on which
+the proofs are built. For a normal subgroup $N$ of $G$ of finite index, the finite set $G/N$, with
+the action of $H$ restricted from that of $G$, falls into $H$-orbits, each of which is a copy of
+$H/(H\cap N)$. \Cref{lem:orbit-decomposition} makes this identification explicit, splits maps on
+$G/N$ into families of maps on $H/(H\cap N)$ indexed by the orbits, and expresses counts and
+frequencies on $G/N$ through the orbits; it is used to compare the entropies along $\alongGH$ and
+along $\alongH$ in \cref{sec:upper,sec:topological,sec:ergodic}. \Cref{prop:transitivity} shows
+that the $H$-equivariant permutations of $G/N$ act transitively on tuples of points in distinct
+orbits, which enters the second moment computation of \cref{sec:lower}.
+
+\subsection{The coinduced subshift and the coinduced measure}\label{sec:orbits-coinduced}
+
+\begin{definition}\label{def:coinduced-shift}
+Let $A$ be a set.
+\begin{enumerate}[label=(\alph*)]
+\item For $g\in G$ the set of $h\in H$ with $\out(gH)=gh$ is nonempty; let $h_g$ be an element of it,
+chosen once for every $g$. The \emph{coset offset} of $g$ is $\off(g)=h_g^{-1}\in H$. By
+\cref{lem:coinduced-cylinders}(h), $\off(g)=\out(gH)^{-1}g$.
+\item For $X\subseteq A^H$, the \emph{coinduced subshift} is
+\[
+\CoInd(X)=\bigl\{y\in A^G : \text{the map }H\to A,\ h\mapsto y(gh),\text{ lies in }X\text{ for every }g\in G\bigr\}.
+\]
+\item Let $A$ carry a $\sigma$-algebra and $m$ be a probability measure on $A^H$. Let
+$\bigotimes_{C\in G/H}m$ be the product probability measure on $(A^H)^{G/H}$, and let
+$\Psi\colon(A^H)^{G/H}\to A^G$ be $\Psi(x)(g)=x(gH)(\off(g))$. The \emph{coinduced measure} is the
+image measure $\CoInd(m)=\Psi_*\bigl(\bigotimes_{C\in G/H}m\bigr)$ on $A^G$; here the image of a
+measure under a map that is not almost everywhere measurable is $0$, and $\Psi$ is measurable
+(\cref{lem:coinduced-cylinders}(a)).
+\end{enumerate}
+\end{definition}
+% Lean: cosetOffset, coinducedShift, coinducedShiftMeasure (B0135/Statements/Main.lean)
+
+\begin{definition}\label{def:coset-data}
+Let $W\subseteq G$ be finite and $A$ a set.
+\begin{enumerate}[label=(\alph*)]
+\item $\cosetidx W=\{wH : w\in W\}\subseteq G/H$, and $\off(W)=\{\off(w) : w\in W\}\subseteq H$ is the
+\emph{offset window} of $W$.
+\item For $b\colon W\to A$ and $C\in G/H$,
+\[
+\cps WbC=\bigl\{z\in A^H : z(\off(w))=b(w)\text{ for every }w\in W\text{ with }wH=C\bigr\}.
+\]
+If $A$ is finite, $\Cons(W,b,C)$ is the set of patterns $a\colon\off(W)\to A$ with
+$a(\off(w))=b(w)$ for every $w\in W$ with $wH=C$.
+\item For a $G$-set $V$, $C\in G/H$ and $v\in V$, the \emph{base point} is $\bp(C,v)=\out(C)^{-1}v$.
+\end{enumerate}
+\end{definition}
+% Lean: cosetIndex, offsetWindow, cosetPatternSet, consistentPatterns, basePoint (B0135/Coinduction/CosetPatterns.lean)
+
+\subsection{The orbit decomposition}\label{sec:orbits-decomposition}
+
+In the rest of the section $N$ is a normal subgroup of $G$, and $G/N$ is an $H$-set by
+restriction; names $\nameon H\varphi$, frequencies, forbidden points and microstates of maps on
+$G/N$ refer to this action of $H$. Since $N$ is normal in $G$, $H\cap N$ is normal in $H$, and
+$H/(H\cap N)$ is a group. For an orbit $O\in\Orb N$, $\out(O)\in O$ is the point fixed in
+\cref{sec:conventions}.
+
+\begin{lemma}\label{lem:orbit-decomposition}
+Let $A$ be a set.
+\begin{enumerate}[label=(\alph*)]
+\item For $h\in H$ and $v\in G/N$ one has $hv=v$ if and only if $h\in H\cap N$.
+\item For $O\in\Orb N$ and $k,k'\in H$ with $k(H\cap N)=k'(H\cap N)$ one has
+$k\out(O)=k'\out(O)$. Hence $\pt(O,k(H\cap N))=k\out(O)$ defines a map
+$\pt\colon\Orb N\times H/(H\cap N)\to G/N$. It satisfies $\pt(O,hx)=h\pt(O,x)$ for $h\in H$, and it
+is a bijection.
+\item For $\varphi\colon G/N\to A$, $O\in\Orb N$ and $x\in H/(H\cap N)$,
+\[
+\nameon H\varphi(\pt(O,x))=\name{\varphi_O}(x),\qquad\text{where }\varphi_O\colon H/(H\cap N)\to A,\ \varphi_O(y)=\varphi(\pt(O,y)).
+\]
+\item For every subgroup $N'$ of $G$ of finite index, the set of $H$-orbits of $G/N'$ is finite.
+If $N$ has finite index, $H/(H\cap N)$ is finite and
+$\card{G/N}=\card{\Orb N}\cdot\card{H/(H\cap N)}$.
+\item For a finite set $\alpha$, a finite set $\beta$ and sets $S(a)\subseteq\beta$, $a\in\alpha$,
+\[
+\#\{(a,b)\in\alpha\times\beta : b\in S(a)\}=\sum_{a\in\alpha}\#S(a).
+\]
+\item For $\varphi\colon G/N\to A$ let $\cur\varphi\colon\Orb N\to A^{H/(H\cap N)}$ be
+$\cur\varphi(O)=\varphi_O$, and for $\Phi\colon\Orb N\to A^{H/(H\cap N)}$ let
+$\uncur\Phi\colon G/N\to A$ be $\uncur\Phi(v)=\Phi(O)(x)$, where $(O,x)=\pt^{-1}(v)$ for the
+inverse $\pt^{-1}$ of the bijection of (b). Then $\cur(\uncur\Phi)=\Phi$ for every $\Phi$, and
+$\cur$ is injective. Hence $\cur$ is a bijection from $A^{G/N}$ onto
+$(A^{H/(H\cap N)})^{\Orb N}$ with inverse $\uncur$, and
+$\nameon H\varphi(\pt(O,x))=\name{\cur\varphi(O)}(x)$ for all $\varphi$, $O$ and $x$.
+\item Let $X\subseteq A^H$, $W\subseteq H$ finite and $\varphi\colon G/N\to A$. Then
+\[
+\pt^{-1}\bigl(\forb WX(\varphi)\bigr)=\bigl\{(O,x) : x\in\forb WX(\varphi_O)\bigr\}.
+\]
+\item Let moreover $N$ have finite index, and let $\delta\in\R$. Then
+$\#\forb WX(\varphi)=\sum_{O\in\Orb N}\#\forb WX(\varphi_O)$,
+\[
+\cur\bigl(\Map_{G/N}(X,W,\delta)\bigr)=\Bigl\{\Phi\colon\Orb N\to A^{H/(H\cap N)} : \sum_{O\in\Orb N}\#\forb WX(\Phi(O))\le\delta\card{G/N}\Bigr\},
+\]
+and $\#\Map_{G/N}(X,W,\delta)$ is the number of elements of the set on the right.
+\item If $N$ has finite index and $A$ is finite, then for every $X\subseteq A^H$, every finite
+$W\subseteq H$ and every $\delta\in\R$,
+\[
+\#\Map_{H/(H\cap N)}(X,W,\delta)^{\card{\Orb N}}\le\#\Map_{G/N}(X,W,\delta).
+\]
+\item Let $N$ have finite index and $\varphi\colon G/N\to A$. For every $P\subseteq A^H$,
+$\#\{v\in G/N : \nameon H\varphi(v)\in P\}=\sum_{O\in\Orb N}\#\{x\in H/(H\cap N) : \name{\varphi_O}(x)\in P\}$.
+\item Let $N$ have finite index and $\varphi\colon G/N\to A$. For every finite $W\subseteq H$ and
+$a\colon W\to A$,
+\[
+\freq_\varphi(W,a)=\frac1{\card{\Orb N}}\sum_{O\in\Orb N}\freq_{\varphi_O}(W,a),
+\]
+where the frequency on the left is taken in the $H$-set $G/N$ and those on the right in the
+$H$-set $H/(H\cap N)$.
+\item Let $N$ have finite index and $\varphi\colon G/N\to A$. For every $F\colon A^H\to\R$,
+$\sum_{v\in G/N}F(\nameon H\varphi(v))=\sum_{O\in\Orb N}\sum_{x\in H/(H\cap N)}F(\name{\varphi_O}(x))$.
+\end{enumerate}
+\end{lemma}
+% Lean: smul_eq_self_iff_mem, orbitPoint, orbitPoint_mk, orbitPoint_smul, orbitPoint_bijective, orbitEquiv, orbitEquiv_apply, nameOn_orbitPoint, finite_orbits, finite_quotient_subgroupOf, card_quotient_eq_mul, ncard_setOf_prod (B0135/Coinduction/Orbits.lean), smul_orbitEquiv (B0135/Coinduction/Automorphisms.lean), orbitCurry, orbitUncurry, orbitCurry_uncurry, orbitCurry_injective, nameOn_orbitEquiv, preimage_forbiddenPoints, ncard_forbiddenPoints_eq, image_orbitCurry_topMicrostatesOn, ncard_topMicrostatesOn_eq, pow_ncard_topMicrostatesOn_le (B0135/Coinduction/Restriction.lean), ncard_nameOn_mem_eq, frequencyOn_eq_average (B0135/Coinduction/MeasureProduct.lean), sum_orbitEquiv (B0135/Coinduction/ErgodicUpper.lean)
+
+\begin{proof}
+(a) Write $v=aN$ with $a\in G$. Then $hv=v$ if and only if $a^{-1}(h^{-1}a)\in N$, and since $N$
+is normal this holds if and only if $(h^{-1}a)a^{-1}=h^{-1}\in N$, that is, $h\in H\cap N$.
+
+(b) If $k^{-1}k'\in H\cap N$, then $k^{-1}k'\out(O)=\out(O)$ by (a), so $k\out(O)=k'\out(O)$. For
+$x=k(H\cap N)$, $\pt(O,hx)=hk\out(O)=h\pt(O,x)$. If $k\out(O)=k'\out(O')$, then $\out(O)$ lies in
+the $H$-orbit $O'$ of $\out(O')$, so $O=O'$, and $k^{-1}k'\in H\cap N$ by (a). If $v\in G/N$ lies
+in the orbit $O$, there is $g\in H$ with $gv=\out(O)$, and $\pt(O,g^{-1}(H\cap N))=v$.
+
+(c) For $h\in H$, by (b),
+$\nameon H\varphi(\pt(O,x))(h)=\varphi(h^{-1}\pt(O,x))=\varphi(\pt(O,h^{-1}x))=\name{\varphi_O}(x)(h)$.
+
+(d) The set of $H$-orbits of the finite set $G/N'$ is a quotient of it. If $N$ has finite index,
+$x\mapsto\pt(O,x)$ embeds $H/(H\cap N)$ into $G/N$ for the orbit $O$ of the trivial coset $N$,
+and the bijection of (b) gives the product formula.
+
+(e) The set on the left is the disjoint union of the sets $\{a\}\times S(a)$, $a\in\alpha$.
+
+(f) $\cur(\uncur\Phi)(O)(x)=\uncur\Phi(\pt(O,x))=\Phi(O)(x)$. If $\cur\varphi=\cur\varphi'$, then
+$\varphi(\pt(O,x))=\varphi'(\pt(O,x))$ for all $(O,x)$, and $\pt$ is surjective. The identity of
+names is (c).
+
+(g) Both conditions say that no point of $X$ agrees on $W$ with the name
+$\nameon H\varphi(\pt(O,x))=\name{\varphi_O}(x)$ (\cref{def:microstates}(c) and (c)).
+
+(h) The sets $G/N$, $H/(H\cap N)$ and $\Orb N$ are finite by (d). Reindexing the forbidden points
+under $\pt$ therefore gives, by (g) and (e), the asserted finite sum. By this identity, applied to
+$\varphi$ and to $\uncur\Phi$, for which $(\uncur\Phi)_O=\Phi(O)$ by (f), the bijection $\cur$
+restricts to a bijection between the two displayed sets of maps. Consequently their
+cardinalities agree, and so do their values of $\#$, even when both sets are infinite.
+
+(i) The set $Y=A^{H/(H\cap N)}$ is finite by (d). Apply \cref{lem:hamming}(b) with $O=\Orb N$,
+this $Y$, $Q$ the identity, $S_0=\Map_{H/(H\cap N)}(X,W,\delta)$ and $T$ the set on the right of
+(h), which has $\#\Map_{G/N}(X,W,\delta)$ elements by (h). If $\Psi(O)\in S_0$ for every $O$, summing $\#\forb WX(\Psi(O))\le\delta\card{H/(H\cap N)}$
+over $O$ and using (d) gives $\Psi\in T$.
+
+(j) The set on the left has as many elements as its preimage under the bijection $\pt$, which
+is $\{(O,x) : \name{\varphi_O}(x)\in P\}$ by (c); count it with (e).
+
+(k) Apply (j) to $P=\cyl aW$ and divide by $\card{G/N}=\card{\Orb N}\cdot\card{H/(H\cap N)}$ (d).
+
+(l) Reindex the sum along $\pt$, write it as an iterated sum over $\Orb N$ and $H/(H\cap N)$, and
+use (c).
+\end{proof}
+
+We write $\pt$ also for the bijection $\Orb N\times H/(H\cap N)\to G/N$ of
+\cref{lem:orbit-decomposition}(b), and $\pt^{-1}$ for its inverse.
+
+\subsection{Equivariant permutations}\label{sec:orbits-perms}
+
+We write $R_N=\Aut H{G/N}$ for the group of $H$-equivariant permutations of $G/N$. The
+permutation constructed in the proof of part (c) of the next proposition permutes the $H$-orbits
+and acts on each orbit, read through $\pt$, by a right translation of the group $H/(H\cap N)$, as
+in a wreath product.
+
+\begin{proposition}\label{prop:transitivity}
+\begin{enumerate}[label=(\alph*)]
+\item Let a group $\Gamma$ act on a set $V$. The permutations $\sigma\in\Sym(V)$ with
+$\sigma(gv)=g\sigma(v)$ for all $g\in\Gamma$ and $v\in V$ form a subgroup $\Aut\Gamma V$ of
+$\Sym(V)$. For $\sigma\in\Aut\Gamma V$, a set $I$ and a tuple $t\colon I\to V$, the tuple
+$\sigma\circ t$ has distinct orbits if and only if $t$ has distinct orbits.
+\item Let $R$ be a finite group acting on a set $T$, and $D\subseteq T$ a finite set with
+$\sigma t\in D$ for all $\sigma\in R$ and $t\in D$, such that for all $t,t'\in D$ there is
+$\sigma\in R$ with $\sigma t=t'$. Then for every $g\colon T\to\R$ and every $t_0\in D$,
+\[
+\Bigl(\sum_{\sigma\in R}g(\sigma t_0)\Bigr)\cdot\card D=\card R\cdot\sum_{s\in D}g(s).
+\]
+\item Let $N$ have finite index and $I$ be a finite set. For any two tuples
+$t,t'\colon I\to G/N$ with distinct $H$-orbits there is $\sigma\in R_N$ with
+$\sigma(t(i))=t'(i)$ for every $i\in I$. Hence $R_N$ acts on the finite set of tuples
+$I\to G/N$ with distinct $H$-orbits, and transitively.
+\end{enumerate}
+\end{proposition}
+% Lean: equivariantPerms, mem_equivariantPerms, DistinctOrbits, distinctOrbits_perm_iff, sum_smul_mul_card, exists_smul_orbitEquiv_iff, quotient_smul_mul, orbit_injective_of_distinctOrbits, exists_equivariantPerm (B0135/Coinduction/Automorphisms.lean), tuplesTransitive_quotient (B0135/Coinduction/CosetPatterns.lean), distinctTuples, TuplesTransitive, mem_distinctTuples, card_compl_distinctTuples (B0135/Coinduction/SecondMoment.lean)
+
+\begin{proof}
+(a) The identity is equivariant, products of equivariant permutations are equivariant, and if
+$\sigma$ is equivariant, then $\sigma(\sigma^{-1}(gv))=gv=\sigma(g\sigma^{-1}(v))$, so
+$\sigma^{-1}$ is equivariant by the injectivity of $\sigma$. For $i\ne i'$ and $g\in\Gamma$,
+$g\sigma(t(i))=\sigma(t(i'))$ holds if and only if $\sigma(gt(i))=\sigma(t(i'))$, that is,
+$gt(i)=t(i')$.
+
+(b) For $t\in D$ choose $\tau\in R$ with $\tau t_0=t$; since $\sigma\mapsto\sigma\tau$ is a
+bijection of $R$, $\sum_\sigma g(\sigma t)=\sum_\sigma g(\sigma t_0)$, and summing over $t\in D$
+gives $\card D\sum_\sigma g(\sigma t_0)$. On the other hand, every $t\mapsto\sigma t$ is a
+bijection of $D$, so exchanging the order of summation gives $\card R\sum_{s\in D}g(s)$ for the same
+double sum.
+
+(c) We use three facts.
+
+(i) For $O,O'\in\Orb N$ and $x,x'\in H/(H\cap N)$ there is $h\in H$ with
+$h\pt(O,x)=\pt(O',x')$ if and only if $O=O'$. Indeed, $h\pt(O,x)=\pt(O,hx)$, so such an equality
+implies $O=O'$ by the injectivity of $\pt$; conversely, for $x=k(H\cap N)$ and $x'=k'(H\cap N)$
+the element $h=k'k^{-1}$ maps $\pt(O,x)$ to $\pt(O,x')$.
+
+(ii) For $h\in H$ and $y,z\in H/(H\cap N)$, $h(yz)=(hy)z$ in the group $H/(H\cap N)$: for
+$y=a(H\cap N)$ and $z=b(H\cap N)$ both sides are $hab(H\cap N)$.
+
+(iii) If $t$ has distinct $H$-orbits and $(O_i,x_i)=\pt^{-1}(t(i))$, then $i\mapsto O_i$ is
+injective: if $O_i=O_{i'}$ with $i\ne i'$, then by (i) some $h\in H$ maps $t(i)$ to $t(i')$, contrary to the hypothesis.
+
+Write $(O_i,x_i)=\pt^{-1}(t(i))$ and $(O'_i,x'_i)=\pt^{-1}(t'(i))$. By (iii), $O_i\mapsto O'_i$ is
+a bijection between two subsets of the finite set $\Orb N$ (\cref{lem:orbit-decomposition}(d)) with
+the same number of elements; their complements have the same number of elements as well, so it
+extends to a permutation $\pi$ of $\Orb N$. Define $\theta\colon\Orb N\to H/(H\cap N)$ by
+$\theta(O_i)=x_i^{-1}x'_i$, which is well defined by (iii), and $\theta(O)=1$ for the other orbits. The map
+$(O,y)\mapsto(\pi(O),y\,\theta(O))$ is a permutation of $\Orb N\times H/(H\cap N)$, and conjugating it
+by $\pt$ gives the permutation $\sigma$ of $G/N$ with $\sigma(\pt(O,y))=\pt(\pi(O),y\,\theta(O))$. It is
+$H$-equivariant: for $h\in H$, by \cref{lem:orbit-decomposition}(b) and (ii),
+\[
+\sigma(h\pt(O,y))=\sigma(\pt(O,hy))=\pt\bigl(\pi(O),(hy)\theta(O)\bigr)=\pt\bigl(\pi(O),h(y\,\theta(O))\bigr)=h\,\sigma(\pt(O,y)).
+\]
+Hence $\sigma\in R_N$, and $\sigma(t(i))=\pt(\pi(O_i),x_ix_i^{-1}x'_i)=t'(i)$ for every $i$. The
+set of tuples with distinct $H$-orbits is finite, since $G/N$ and $I$ are, and $R_N$ maps it to
+itself by (a); the first assertion is its transitivity.
+\end{proof}
