@@ -1,0 +1,45 @@
+module
+
+public import P0026Inverse.Exponent
+public import P0026Inverse.CutBound
+public import P0026Inverse.Constants
+public import P0026Inverse.Squarefree
+public import P0026Inverse.Split
+
+#print axioms P0026Inverse.thm_inverse
+#print axioms P0026Inverse.thm_phase
+#print axioms P0026Inverse.thm_exponent
+#print axioms P0026Inverse.nsmul_zmod_self
+#print axioms P0026Inverse.injective_nsmul_zmod_succ
+#print axioms P0026Inverse.cor_admissible_ge
+#print axioms P0026Inverse.logb_div_four_le
+#print axioms P0026Inverse.cor_admissible_ge_logb
+#print axioms P0026Inverse.cor_admissible_sInf
+#print axioms P0026Inverse.cor_prefactor
+#print axioms P0026Inverse.cor_no_uniform_guarantee
+#print axioms P0026Inverse.sum_weight_sq
+#print axioms P0026Inverse.cor_cut_sharp
+#print axioms P0026Inverse.cut_sharp_le
+#print axioms P0026Inverse.exists_phase_internal
+#print axioms P0026Inverse.cor_inverse_internal
+#print axioms P0026Inverse.gowersNorm_le_one
+#print axioms P0026Inverse.cor_inverse_mul
+#print axioms P0026Inverse.cor_inverse_varying
+#print axioms P0026Inverse.mem_torsionSub
+#print axioms P0026Inverse.zsmul_eq_zero_of_dvd
+#print axioms P0026Inverse.inverse_of_addEquiv
+#print axioms P0026Inverse.exists_addEquiv_fin_zmod
+#print axioms P0026Inverse.exists_addEquiv_pi_torsionSub
+#print axioms P0026Inverse.exists_primeFactors_fin
+#print axioms P0026Inverse.cor_squarefree
+#print axioms P0026Inverse.exponent_ge_logb_sqrt
+#print axioms P0026Inverse.cor_admissible_ge_sqrt
+#print axioms P0026Inverse.logb_three_halves_le
+#print axioms P0026Inverse.cor_admissible_ge_three_halves
+#print axioms P0026Inverse.sum_cube_succ
+#print axioms P0026Inverse.sum_ite_cons
+#print axioms P0026Inverse.sum_sign_cons
+#print axioms P0026Inverse.isPolynomial_sub_shift
+#print axioms P0026Inverse.nsmul_pow_shift_eq_zero
+#print axioms P0026Inverse.cross_eq
+#print axioms P0026Inverse.cor_split

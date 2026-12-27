@@ -34,6 +34,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0029](papers/P0029) Prefix counts and finite automata for interval partitions of the Boolean lattice
   - Preprint: [doi:10.5281/zenodo.25693739](https://doi.org/10.5281/zenodo.25693739)
   - Formalisation: [papers/P0029/lean](papers/P0029/lean), which imports batch B0029 of [clareLab/math](https://github.com/clareLab/math)
+- [P0026](papers/P0026) Product correlations and polynomial inverse transfer for Gowers norms on groups of coprime torsion
+  - Preprint: [doi:10.5281/zenodo.25693982](https://doi.org/10.5281/zenodo.25693982)
+  - Formalisation: [papers/P0026/lean](papers/P0026/lean), which imports batch B0056 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0026/lean-inverse](papers/P0026/lean-inverse), which imports batch B0069
 - [P0025](papers/P0025) Commutativity gadgets for quantum constraint satisfaction: model separations and the complexity of recognition
   - Preprint: [doi:10.5281/zenodo.25693940](https://doi.org/10.5281/zenodo.25693940)
   - Formalisation: [papers/P0025/lean](papers/P0025/lean), which imports batch B0060 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0025/lean-complexity](papers/P0025/lean-complexity), which imports batch B0127

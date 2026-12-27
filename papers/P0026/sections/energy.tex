@@ -1,0 +1,207 @@
+% Additive energy and a large fibre
+This section proves the combinatorial input of the two-factor theorem. Its final result,
+\cref{prop:fibre}, says that a map $\beta\colon A\to\Gamma$ whose graph has large additive energy on
+a finite set $H\subseteq A$ is constant on a large part of $H$, with a loss that depends on $m$ only
+through the exponent $\dm m$ of \cref{def:exponents}, provided that $mA=0$ and multiplication by $m$
+is injective on $\Gamma$. It is applied in \cref{lem:concentration} with $\Gamma$ the group of
+characters of the second factor. The proof passes through a quantitative form of the
+Balog--Szemer\'edi--Gowers theorem (\cref{prop:bsg}), proved here by counting walks of length four
+in a bipartite graph, and through the Pl\"unnecke--Ruzsa inequalities and the Ruzsa covering lemma
+for finite sets as they are proved in Mathlib.
+
+In this section the groups are abelian groups that need not be finite, and every set that is
+counted is a finite subset. For finite subsets $X$ and $Y$ of an abelian group we write
+$X+Y=\{x+y:x\in X,\ y\in Y\}$ and $X-Y=\{x-y:x\in X,\ y\in Y\}$; for $k\in\N$ we write $kX$ for the
+$k$-fold sumset, so that $0X=\{0\}$ and $(k+1)X=X+kX$; and for $m\in\N$ we write
+$m\cdot X=\{mx:x\in X\}$. Inequalities between cardinalities and real numbers are inequalities of
+real numbers.
+
+\subsection{A quantitative Balog--Szemer\'edi--Gowers argument}\label{sec:energy-bsg}
+
+For a finite subset $\Lambda$ of an abelian group $Z$, the \emph{additive energy} $\energy\Lambda$ is
+the number of $((x,y),(z,w))\in(\Lambda\times\Lambda)\times(\Lambda\times\Lambda)$ with $x-y=z-w$.
+The argument below follows the popular differences and common neighbourhoods of
+\cite[Lemma~11 and Proposition~12, pp.~540--541]{GowersFour}.
+
+\begin{proposition}\label{prop:bsg}
+Let $Z$ be an abelian group, $\Lambda\subseteq Z$ a finite subset, $N\in\N$ and $\eta\in\R$ with
+$0<N$ and $0<\eta$, and suppose that $\card\Lambda\le N$ and $\eta N^3\le\energy\Lambda$. Then there is
+a subset $P\subseteq\Lambda$ with
+\[
+\frac{\eta N}8\le\card P\qquad\text{and}\qquad\card{P-P}\le\frac{2^{21}}{\eta^9}N .
+\]
+\end{proposition}
+% Lean: additiveEnergy, diffCount, additiveEnergy_eq, sum_diffCount, diffCount_le, card_filter_sub_mem, exists_popular_differences, neighborhood, codegree, codegree_comm, sum_card_neighborhood, card_neighborhood_pairs, sum_card_bad_pairs_le, exists_dense_neighborhood, card_filter_product_eq_sum, card_le_card_add_card_filter_add_card_filter, alternatingSum, card_paths_le, exists_subset_card_sub_le, balog_szemeredi_gowers (B0056/BalogSzemerediGowers.lean)
+
+\begin{proof}
+For $d\in Z$ let $\rep\Lambda d$ be the number of $(x,y)\in\Lambda\times\Lambda$ with $x-y=d$, and for a
+finite $D\subseteq Z$ let $n(D)$ be the number of $(x,y)\in\Lambda\times\Lambda$ with $x-y\in D$.
+
+Step 1: popular differences. Counting pairs and pairs of pairs according to their difference, which
+lies in $\Lambda-\Lambda$, gives
+\[
+\energy\Lambda=\sum_{d\in\Lambda-\Lambda}\rep\Lambda d^2,\qquad
+\sum_{d\in\Lambda-\Lambda}\rep\Lambda d=\card\Lambda^2\le N^2,\qquad
+n(D)=\sum_{d\in D}\rep\Lambda d ,
+\]
+and $\rep\Lambda d\le\card\Lambda\le N$, since $x$ determines $y$ in a pair with difference $d$. Let
+$D=\{d\in\Lambda-\Lambda:\eta N/2\le\rep\Lambda d\}$. Every element of $D$ contributes at least
+$\eta N/2$ to the second sum, so $\card D\le2N/\eta$. The $d\notin D$ contribute at most
+$(\eta N/2)\sum_d\rep\Lambda d\le\eta N^3/2$ to the first sum, since $\rep\Lambda d^2\le(\eta N/2)\rep\Lambda d$
+for them; hence $\eta N^3/2\le\sum_{d\in D}\rep\Lambda d^2\le N\,n(D)$, that is,
+$\eta N^2/2\le n(D)$.
+
+Step 2: a dense neighbourhood. For $b\in Z$ let $\nb b=\{a\in\Lambda:a-b\in D\}$ be the
+\emph{neighbourhood} of $b$, and for $x,y\in Z$ let $\codeg xy$, the \emph{codegree}, be the number of
+$b\in\Lambda$ with $x-b\in D$ and $y-b\in D$; it is symmetric in $x$ and $y$. Counting the pairs
+$(x,b)\in\Lambda\times\Lambda$ with $x-b\in D$ for each $b$ gives $\sum_{b\in\Lambda}\card{\nb b}=n(D)$.
+Since $n(D)>0$, the set $\Lambda$ is nonempty, and the Cauchy--Schwarz inequality and $\card\Lambda\le N$
+give $(\eta N^2/2)^2\le N\sum_{b\in\Lambda}\card{\nb b}^2$, so that
+$\sum_{b\in\Lambda}\card{\nb b}^2\ge\eta^2N^3/4$. Put $\theta=\eta^2N/128$ and let $X_b$ be the number
+of $(x,y)\in\nb b\times\nb b$ with $\codeg xy<\theta$. Interchanging the sums over $b$ and over
+$(x,y)\in\Lambda\times\Lambda$, a pair with $\codeg xy<\theta$ is counted for exactly $\codeg xy$
+values of $b$, so that
+\[
+\sum_{b\in\Lambda}X_b=\sum_{\substack{(x,y)\in\Lambda\times\Lambda\\\codeg xy<\theta}}\codeg xy
+\le\card\Lambda^2\theta\le\frac{\eta^2N^3}{128} .
+\]
+Hence $\sum_{b\in\Lambda}(\card{\nb b}^2-16X_b)\ge\eta^2N^3/4-\eta^2N^3/8=\eta^2N^3/8
+\ge\card\Lambda\,\eta^2N^2/8$, and there is $b\in\Lambda$ with
+\[
+\frac{\eta^2N^2}8\le\card S^2-16X,\qquad\text{where }S=\nb b\text{ and }X=X_b .
+\]
+
+Step 3: pruning and walks. For $x\in S$ let $\lambda(x)$ be the number of $y\in S$ with
+$\codeg xy<\theta$. Then $\sum_{x\in S}\lambda(x)=X$, and the inequality of Step~2 gives
+$\card S>0$ and $X\le\card S^2/16$. Let $P=\{x\in S:\lambda(x)\le\card S/4\}$. The elements of
+$S\setminus P$ have $\lambda(x)>\card S/4$, so $(\card S-\card P)\card S/4\le X\le(\card S/4)^2$, and
+$\card P\ge3\card S/4$. Let $x,x'\in P$ and let $W$ be the set of $w\in S$ with $\codeg xw\ge\theta$
+and $\codeg w{x'}\ge\theta$. Every $w\in S\setminus W$ has $\codeg xw<\theta$ or $\codeg{x'}w<\theta$,
+so $\card S\le\card W+\lambda(x)+\lambda(x')\le\card W+\card S/2$, and $\card W\ge\card S/2$. Consider
+the triples $(w,b,b')\in W\times\Lambda\times\Lambda$ with
+\[
+x-b\in D,\qquad w-b\in D,\qquad w-b'\in D,\qquad x'-b'\in D,
+\]
+that is, the walks $x,b,w,b',x'$ of length four in the bipartite graph in which $a$ and $b$ are joined
+when $a-b\in D$, with middle vertex in $W$; repetitions are allowed. For fixed $w$ the conditions on
+$b$ and on $b'$ are independent, so there are $\sum_{w\in W}\codeg xw\,\codeg w{x'}\ge\card W\theta^2$
+of them. The map $(w,b,b')\mapsto(x-b,\,w-b,\,w-b',\,x'-b')$ sends them into the set of
+$q\in D^4$ with $q_1-q_2+q_3-q_4=x-x'$, and it is injective, since the first entry determines $b$,
+then the second $w$ and the third $b'$. Writing $n_4(z)$ for the number of $q\in D^4$ with
+$q_1-q_2+q_3-q_4=z$, we obtain $n_4(z)\ge(\card S/2)\theta^2$ for every $z\in P-P$, and summing over
+$z\in P-P$,
+\[
+\card{P-P}\,\frac{\card S}2\theta^2\le\sum_{z\in P-P}n_4(z)\le\card D^4 .
+\]
+
+Step 4: the constants. We have $P\subseteq S\subseteq\Lambda$. By the inequality of Step~2,
+$\card S^2\ge\eta^2N^2/8>(\eta N/4)^2$, so $\card S\ge\eta N/4$, $\card P\ge3\eta N/16\ge\eta N/8$ and
+$\card S/2\ge\eta N/8$. With $\card D\le2N/\eta$ the last display gives
+\[
+\card{P-P}\cdot\frac{\eta N}8\Bigl(\frac{\eta^2N}{128}\Bigr)^2\le\Bigl(\frac{2N}\eta\Bigr)^4,
+\qquad\text{hence}\qquad
+\card{P-P}\le\frac{2^4N^4}{\eta^4}\cdot\frac{2^3\cdot2^{14}}{\eta^5N^3}=\frac{2^{21}}{\eta^9}N .
+\qedhere
+\]
+\end{proof}
+
+\subsection{Bounding the number of frequencies}\label{sec:energy-fibre}
+
+\Cref{prop:bsg} is applied to the graph of a map. To turn the small difference set of a dense part
+of the graph into a bound on the number of values of the map, we compare the sumset of that part
+with a dilate of itself. The following covering lemma bounds the dilates $j\cdot P$ with a cost that
+grows with the number of binary digits of $j$.
+
+\begin{lemma}\label{lem:cover}
+Let $G$ be an abelian group and $P,T\subseteq G$ finite subsets with $P$ nonempty and
+$3P-2P\subseteq T+(P-P)$. Then for every $j\in\N$ there is a finite subset $F\subseteq G$ with
+$\card F\le\card T^{\nlog j}$ and $jp\in F+(P-P)$ for every $p\in P$.
+\end{lemma}
+% Lean: exists_nsmul_cover (B0056/LargeFiber.lean)
+
+\begin{proof}
+Fix $p_0\in P$ and use strong induction on $j$. For $j=0$ take $F=\{0\}$, and for $j=1$ take
+$F=\{p_0\}$; then $\card F=1=\card T^0$, $0p=0+(p_0-p_0)$ and $p=p_0+(p-p_0)$. Let $j\ge2$ and
+write $j=2r+e$ with $r=\fl{j/2}$ and $e\in\{0,1\}$. Then $r<j$ and $\nlog j=\nlog r+1$, and the
+induction hypothesis gives a finite $F_r$ with $\card{F_r}\le\card T^{\nlog r}$ and
+$rp\in F_r+(P-P)$ for every $p\in P$. Put $c=p_0$ if $e=0$ and $c=0$ if $e=1$, and
+$F=\{2f-c:f\in F_r\}+T$, so that $\card F\le\card{F_r}\card T\le\card T^{\nlog j}$. Let $p\in P$ and
+write $rp=f+x-y$ with $f\in F_r$ and $x,y\in P$. The element $ep+c$ is $p_0$ or $p$, so it lies in
+$P$; hence $2x+(ep+c)-2y\in3P-2P$, and we may write it as $t+z$ with $t\in T$ and $z\in P-P$. Then
+$2f-c+t\in F$ and $(2f-c+t)+z=2(f+x-y)+ep=jp$.
+\end{proof}
+
+Sanders \cite[Proposition~1.4, pp.~3--4]{SandersBoolean} bounds the additive energy of a set
+$\Gamma\subseteq G_1\times G_2$ on which both coordinate projections are injective, through Claims 1 to 3
+of its proof (pp.~4--5) and the dilate estimate \cite[Lemma~2.1, p.~5]{SandersBoolean}, which bounds a sumset with the
+dilate of a set by a factor $n\in\N$ at the cost of the power $\fl{\log_2n}$ of a doubling constant. In \cref{prop:fibre} only the first projection is injective, and its proof
+bounds the number of distinct second coordinates on a dense subset of the graph, which gives a large
+fibre.
+
+\begin{proposition}\label{prop:fibre}
+Let $A$ and $\Gamma$ be abelian groups and $m\in\N$, and suppose that $ma=0$ for every $a\in A$ and
+that $\gamma=0$ for every $\gamma\in\Gamma$ with $m\gamma=0$. Let $H\subseteq A$ be a finite subset and
+$\beta\colon A\to\Gamma$ a map, and let the \emph{graph energy} $\gE H\beta$ be the number of
+$((a,b),(c,d))\in(H\times H)\times(H\times H)$ with $a-b=c-d$ and $\beta(a)-\beta(b)=\beta(c)-\beta(d)$.
+Let $N\in\N$ and $\eta\in\R$ with $0<N$ and $0<\eta$, and suppose that $\card H\le N$ and
+$\eta N^3\le\gE H\beta$. Then there is $\gamma\in\Gamma$ with
+\begin{equation}\label{eq:fibre}
+\frac\eta8\Bigl(\frac{\eta^{10}}{2^{24}}\Bigr)^{\dm m}N\le\card{\{h\in H:\beta(h)=\gamma\}} .
+\tag{F}
+\end{equation}
+\end{proposition}
+% Lean: graphEnergy, mem_image_graph, additiveEnergy_image_graph, exists_large_fiber (B0056/LargeFiber.lean)
+
+\begin{proof}
+Let $\Lambda=\{(h,\beta(h)):h\in H\}\subseteq A\times\Gamma$ be the graph of $\beta$ over $H$; an element
+$p$ of $\Lambda$ has $p_1\in H$ and $p_2=\beta(p_1)$. Differences in $A\times\Gamma$ are computed
+coordinatewise, so the coordinatewise graph map $h\mapsto(h,\beta(h))$, applied to each of the four
+entries, is a bijection from the set counted by $\gE H\beta$ onto the set counted by
+$\energy\Lambda$, with inverse taking first coordinates. Hence $\energy\Lambda=\gE H\beta$.
+
+Step 1: a dense part of the graph. We have $\card\Lambda\le\card H\le N$ and
+$\eta N^3\le\energy\Lambda$. By \cref{prop:bsg} there is $P\subseteq\Lambda$ with $\eta N/8\le\card P$
+and $\card{P-P}\le2^{21}N/\eta^9$; in particular $P$ is nonempty. Two elements $p,p'\in P$ with
+$p_1=p'_1$ are equal, since $p_2=\beta(p_1)=\beta(p'_1)=p'_2$. Put $\kappa=\card{P-P}/\card P$. Then
+\[
+0\le\kappa\le\frac{2^{21}N}{\eta^9\card P}\le\frac{2^{21}N}{\eta^9}\cdot\frac8{\eta N}
+=\frac{2^{24}}{\eta^{10}} .
+\]
+
+Step 2: two bounds on the number of second coordinates. Let $\pi_2(P)=\{p_2:p\in P\}$. Since $ma=0$
+for every $a\in A$, we have $m\cdot P=\{(0,m\gamma):\gamma\in\pi_2(P)\}$, and $\gamma\mapsto(0,m\gamma)$
+is injective by the hypothesis on $\Gamma$, so $\card{m\cdot P}=\card{\pi_2(P)}$. The addition map
+$P\times(m\cdot P)\to P+m\cdot P$ is injective: if $p+mr=p'+mr'$ with $p,p',r,r'\in P$, the first
+coordinates give $p_1=p'_1$, hence $p=p'$ by Step 1, and then $mr=mr'$. Therefore
+\[
+\card{P+m\cdot P}=\card P\,\card{\pi_2(P)} .
+\]
+The Pl\"unnecke--Ruzsa inequalities, applied with both sets equal to $P$, give
+$\card{aP}\le\kappa^a\card P$ and $\card{aP-bP}\le\kappa^{a+b}\card P$ for all $a,b\in\N$.
+
+First bound. Since $P+m\cdot P\subseteq P+mP=(m+1)P$, the identity above gives
+$\card P\,\card{\pi_2(P)}\le\kappa^{m+1}\card P$, hence $\card{\pi_2(P)}\le\kappa^{m+1}$.
+
+Second bound. Since $(3P-2P)+P=4P-2P$, we have $\card{(3P-2P)+P}\le\kappa^6\card P$. The Ruzsa
+covering lemma, applied to $3P-2P$ and the nonempty set $P$, gives $T\subseteq3P-2P$ with
+$\card T\le\kappa^6$ and $3P-2P\subseteq T+(P-P)$. By \cref{lem:cover} with $j=m$ there is a finite
+$F$ with $\card F\le\card T^{\nlog m}\le\kappa^{6\nlog m}$ and $mp'\in F+(P-P)$ for every $p'\in P$.
+For $p,p'\in P$ write $mp'=f+x-y$ with $f\in F$ and $x,y\in P$; then $p+mp'=f+((p+x)-y)$ with
+$p+x\in2P$ and $y\in P$. Hence $P+m\cdot P\subseteq F+(2P-1P)$, and
+\[
+\card P\,\card{\pi_2(P)}\le\card F\,\card{2P-1P}\le\kappa^{6\nlog m}\kappa^3\card P,
+\qquad\text{so}\qquad\card{\pi_2(P)}\le\kappa^{3+6\nlog m}.
+\]
+Since $\dm m$ is one of $m+1$ and $3+6\nlog m$ (\cref{def:exponents}), one of the two bounds reads
+$\card{\pi_2(P)}\le\kappa^{\dm m}$, and so $\card{\pi_2(P)}\le R$ with
+$R=(2^{24}/\eta^{10})^{\dm m}>0$.
+
+Step 3: a large fibre. The fibres $\{p\in P:p_2=\gamma\}$, $\gamma\in\pi_2(P)$, partition the nonempty
+set $P$, so one of them has at least $\card P/\card{\pi_2(P)}$ elements. The first projection maps it
+injectively, by Step 1, into $\{h\in H:\beta(h)=\gamma\}$. Hence
+\[
+\frac{\eta N}8\le\card P\le\card{\pi_2(P)}\,\card{\{p\in P:p_2=\gamma\}}
+\le R\,\card{\{h\in H:\beta(h)=\gamma\}},
+\]
+and division by $R=(\eta^{10}/2^{24})^{-\dm m}$ gives \eqref{eq:fibre}.
+\end{proof}
