@@ -102,7 +102,17 @@ theorem cor_D_trivial {κ T : ℝ} (hκ : κ ≤ 0) (hT : 1 ≤ T) :
   refine le_trans ?_ (Nat.cast_nonneg _)
   linarith
 
-theorem cor_C : ∃ (P : ArithmeticFunction ℂ) (m : ℕ) (g : ℂ → ℂ), IsPrimitive P ∧
+theorem cor_orders_trivial (g : ℂ → ℂ) {c T : ℝ} (hc : c ≤ 0) (hT : 1 ≤ T) :
+    c * T * Real.log T ≤
+      ∑ᶠ (ρ : ℂ) (_ : riemannZeta ρ = 0 ∧ 0 < ρ.im ∧ ρ.im ≤ T ∧ 2 ≤ analyticOrderNatAt g ρ),
+        (analyticOrderNatAt g ρ : ℝ) := by
+  have h1 : 0 ≤ T * Real.log T := mul_nonneg (by linarith) (Real.log_nonneg hT)
+  have h2 : 0 ≤ (-c) * (T * Real.log T) := mul_nonneg (by linarith) h1
+  have e : c * T * Real.log T = -((-c) * (T * Real.log T)) := by ring
+  refine le_trans ?_ (finsum_nonneg fun ρ => finsum_nonneg fun _ => Nat.cast_nonneg _)
+  linarith
+
+theorem cor_C :∃ (P : ArithmeticFunction ℂ) (m : ℕ) (g : ℂ → ℂ), IsPrimitive P ∧
     P ≠ (ζ : ArithmeticFunction ℂ) ∧ Differentiable ℂ g ∧
     (∀ s : ℂ, 1 < s.re → LSeriesHasSum (fun n => P n) s (g s / (s - 1) ^ m)) ∧
     (∀ c : ℝ, c < 1 / (270 * Real.pi) → ∃ᶠ T in atTop, c * T * Real.log T ≤

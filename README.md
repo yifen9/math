@@ -7,9 +7,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0023](papers/P0023) Finite-dimensional solutions of prism incidence systems and rank stability on the integers
   - Preprint: [doi:10.5281/zenodo.25616220](https://doi.org/10.5281/zenodo.25616220)
   - Formalisation: [papers/P0023/lean](papers/P0023/lean), which imports batch B0074 of [clareLab/math](https://github.com/clareLab/math)
-- [P0022](papers/P0022) Primitive functions in the Selberg class with a positive proportion of multiple zeros shared with the Riemann zeta function
+- [P0022](papers/P0022) A primitive function in the Selberg class with multiple zeros at a positive upper proportion of the simple zeros of the Riemann zeta function
   - Preprint: [doi:10.5281/zenodo.25616218](https://doi.org/10.5281/zenodo.25616218)
-  - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0022/lean-simple](papers/P0022/lean-simple), which imports batch B0095
+  - Formalisation: [papers/P0022/lean](papers/P0022/lean), which imports batch B0072 of [clareLab/math](https://github.com/clareLab/math), [papers/P0022/lean-simple](papers/P0022/lean-simple), which imports batch B0095, and [papers/P0022/lean-degrees](papers/P0022/lean-degrees), which imports batch B0123
 - [P0021](papers/P0021) Chain-dependent mod p ranks in Kazhdan groups
   - Preprint: [doi:10.5281/zenodo.25616210](https://doi.org/10.5281/zenodo.25616210)
   - Formalisation: [papers/P0021/lean](papers/P0021/lean), which imports batch B0080 of [clareLab/math](https://github.com/clareLab/math)

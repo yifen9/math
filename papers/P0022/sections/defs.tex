@@ -6,8 +6,8 @@ degree of a gamma factor and primitivity.
 We write $\N=\{0,1,2,\dots\}$, and $p$ always denotes a prime. Logarithms are natural. For $x>0$
 and $s\in\C$ we put $x^s=e^{s\log x}$. The complex conjugate of $z\in\C$ is $\cj z$. Series are
 absolutely convergent sums. A sum over a set of points, such as $\sum_{\rho\in A}f(\rho)$, is the
-finite-support sum; it is used only where the set of points with non-zero terms is shown to be
-finite. Where a formula defines a total function, logarithms,
+finite-support sum, used only where the set of points with non-zero terms is shown to be finite,
+unless it is explicitly designated an absolutely summable family. Where a formula defines a total function, logarithms,
 quotients and the special functions below at their poles are taken as in Mathlib; these conventions
 are listed in the preamble of \cref{app:lean}. A property holds for all sufficiently large real $t$ if
 there is $t_0$ such that it holds for all $t\ge t_0$.
@@ -16,9 +16,10 @@ An \emph{arithmetic function} is a map $a\colon\N\to\C$ with $a(0)=0$. The Diric
 $(a*b)(n)=\sum_{de=n}a(d)\,b(e)$ $(n\ge1)$ makes the arithmetic functions a commutative ring with
 identity $\one$, where $\one(1)=1$ and $\one(n)=0$ for $n\ne1$; $a^k$ is the $k$-th power in this
 ring, and $\zetaA(n)=1$ for $n\ge1$. An arithmetic function $a$ is \emph{multiplicative} if $a(1)=1$
-and $a(mn)=a(m)a(n)$ for coprime $m,n$. For an arithmetic function $a$ and $s\in\C$ we write
-$\Lser as=\sum_{n\ge1}a(n)n^{-s}$ where this series converges absolutely, and we say that
-$\Lser as$ \emph{has sum} $v$ if it converges absolutely with sum $v$.
+and $a(mn)=a(m)a(n)$ for coprime $m,n$. For an arithmetic function $a$ and $s\in\C$ write $\Dser as$
+for the value of the Dirichlet series $\sum_{n\ge1}a(n)n^{-s}$, with value zero if it is not
+absolutely convergent; $\Dser as$ \emph{has sum} $v$ if the series converges absolutely with sum $v$.
+Statements that a series has sum $v$ always refer to $\Dser as$.
 % Lean: ArithmeticFunction, ArithmeticFunction.IsMultiplicative (Mathlib/NumberTheory/ArithmeticFunction/Defs.lean), ArithmeticFunction.zeta (Mathlib/NumberTheory/ArithmeticFunction/Zeta.lean), LSeries.term, LSeries, LSeriesSummable, LSeriesHasSum (Mathlib/NumberTheory/LSeries/Basic.lean)
 
 $\Gamma$ is Euler's gamma function, $\psi=\Gamma'/\Gamma$, and $\GR(s)=\pi^{-s/2}\Gamma(s/2)$. The
@@ -46,7 +47,7 @@ its function and its \emph{degree} are
 Let $a$ be an arithmetic function.
 \begin{enumerate}[label=(\alph*)]
 \item For a gamma factor $G$, $m\in\N$ and $g\colon\C\to\C$, $a$ has the \emph{functional equation
-$(G,m,g)$} if $g$ is entire and of finite order, $\Lser as$ has sum $g(s)/(s-1)^m$ for every $s$ with
+$(G,m,g)$} if $g$ is entire and of finite order, $\Dser as$ has sum $g(s)/(s-1)^m$ for every $s$ with
 $\Re s>1$, and for every $s$ with $0<\Re s<1$, with $w=1-\cj s$,
 \[
 \gf G(s)\,\frac{g(s)}{(s-1)^m}=\omega_G\,\cj{\Bigl(\gf G(w)\,\frac{g(w)}{(w-1)^m}\Bigr)}.
@@ -58,7 +59,7 @@ $b\colon\N\times\N\to\C$ with $\abs{b(p,j)}\le C\,p^{j\theta}$ for all primes $p
 such that for every $s$ with $\Re s>1$ the family $\bigl(b(p,k+1)(p^{-s})^{k+1}\bigr)$, indexed by
 the pairs $(p,k)$ of a prime $p$ and $k\in\N$, is summable and
 \[
-\Lser as=\exp\Bigl(\sum_{(p,k)}b(p,k+1)\,(p^{-s})^{k+1}\Bigr).
+\Dser as=\exp\Bigl(\sum_{(p,k)}b(p,k+1)\,(p^{-s})^{k+1}\Bigr).
 \]
 \item The \emph{Selberg class} $\Sel$ is the set of arithmetic functions $a$ with $a(1)=1$ that
 satisfy the Ramanujan bound, have an Euler product and have some functional equation $(G,m,g)$.
@@ -68,15 +69,8 @@ has $b=\one$ or $c=\one$.
 \end{definition}
 % Lean: FiniteOrder, GammaFactor, GammaFactor.eval, HasFunctionalEquation, RamanujanBound, HasEulerProduct, SelbergClass, IsPrimitive (B0072/Statements/Main.lean), GammaFactor.degree (B0072/Basic.lean)
 
-For $a\in\Sel$ with a functional equation $(G,m,g)$ and $s\ne1$, $\Lser as$ denotes
-$g(s)/(s-1)^m$ from now on; for $\Re s>1$ this is the sum of the series by (a). We call $g$ a \emph{numerator} of $a$, and $\dG G$ the degree $\deg a$ of $a$. By
-\cref{lem:unique-continuation}(i) and (v) neither $\Lser as$ for $s\ne1$ nor $\deg a$ depends on the choice of
-$(G,m,g)$.
+For $a\in\Sel$ write $\Lser as$ for the meromorphic continuation of $\Dser as$: if $a$ has a
+functional equation $(G,m,g)$, then $\Lser as=g(s)/(s-1)^m$ for $s\ne1$. The two agree on $\Re s>1$
+by (a). We call $g$ a \emph{numerator} of $a$, and $\dG G$ the degree $\deg a$ of $a$. By the facts
+of \cref{sec:selberg} neither $\Lser as$ for $s\ne1$ nor $\deg a$ depends on the choice of $(G,m,g)$.
 % Lean: eq_mul_pow_of_lSeriesHasSum (B0072/Basic.lean), degree_eq (B0072/FactorDegree.lean)
-
-\subsection{Counting zeros}
-
-\begin{definition}\label{def:zero-counts}
-For $T\in\R$ let $\ZZ T=\{\rho\in\C:\zeta(\rho)=0,\ 0<\Im\rho\le T\}$.
-\end{definition}
-% Lean: zetaZeros (B0072/ZetaZeros.lean)

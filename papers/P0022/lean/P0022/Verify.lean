@@ -3,6 +3,7 @@ module
 public import P0022.FunctionB
 public import P0022.Degenerate
 public import P0022.Corollaries
+public import P0022.ExtraZeros
 
 #print axioms P0022.thm_A
 #print axioms P0022.thm_B
@@ -54,3 +55,26 @@ public import P0022.Corollaries
 #print axioms P0022.aux_euler_factor
 #print axioms P0022.exists_aux_prime_bound
 #print axioms P0022.aux_reflection
+#print axioms P0022.sum_geom_half
+#print axioms P0022.sum_mul_geom_half_le
+#print axioms P0022.eventually_ge_of_windows
+#print axioms P0022.aux_eq_zero_of_continuation
+#print axioms P0022.aux_zeros_finite
+#print axioms P0022.aux_orderNat_split
+#print axioms P0022.aux_window
+#print axioms P0022.aux_windows
+#print axioms P0022.aux_window_ge
+#print axioms P0022.cor_extra_zeros
+#print axioms P0022.aux_window_eq
+#print axioms P0022.zeta_window_card_le
+#print axioms P0022.aux_window_le
+#print axioms P0022.zeta_window_le
+#print axioms P0022.ncard_le_windows
+#print axioms P0022.exists_dyadic
+#print axioms P0022.count_le_of_windows
+#print axioms P0022.count_ge_of_windows
+#print axioms P0022.aux_extra_set
+#print axioms P0022.aux_count
+#print axioms P0022.zeta_count_le
+#print axioms P0022.aux_simple_count
+#print axioms P0022.cor_extra_zeros_count

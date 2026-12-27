@@ -164,7 +164,7 @@ theorem cor_B : ∃ (P : ArithmeticFunction ℂ) (m : ℕ) (g : ℂ → ℂ), Is
     (∀ (G' : GammaFactor) (m' : ℕ) (g' : ℂ → ℂ), HasFunctionalEquation P G' m' g' →
       ∀ s : ℂ, s.re < 0 → g' s = 0 → ∃ n : ℕ, 0 < n ∧ s = ((-(n * √2) : ℝ) : ℂ)) ∧
     (∀ (G' : GammaFactor) (m' : ℕ) (g' : ℂ → ℂ), HasFunctionalEquation P G' m' g' →
-      ∀ j, ∃ k : ℕ, 0 < k ∧ G'.lambda j = 1 / (k * √2)) ∧
+      ∀ j, ∃ k a : ℕ, 0 < k ∧ G'.lambda j = 1 / (k * √2) ∧ G'.mu j = a / k) ∧
     {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.im ∧ 2 ≤ analyticOrderNatAt g ρ}.Infinite ∧
     {n : ℕ | 1 / (720 * Real.pi) * n * Real.log n ≤
       ∑ᶠ (ρ : ℂ) (_ : riemannZeta ρ = 0 ∧ 0 < ρ.im ∧ ρ.im ≤ n ∧ 2 ≤ analyticOrderNatAt g ρ),
@@ -260,9 +260,10 @@ theorem cor_B : ∃ (P : ArithmeticFunction ℂ) (m : ℕ) (g : ℂ → ℂ), Is
       (Selberg.SelbergClass.prod _ fun l => (selbergClass_iff _).mp (hPS l))
   have hFi : F = P i₀ * ∏ l ∈ univ.erase i₀, P l := by
     rw [mul_prod_erase univ P (mem_univ i₀), hprod]
-  obtain ⟨hd, hirr, hzz, hw⟩ := cor_factor_shape hFE htriv (hPS i₀) hc hFi (hPP i₀).2.1
+  obtain ⟨hd, hirr, hzz, -⟩ := cor_factor_shape hFE htriv (hPS i₀) hc hFi (hPP i₀).2.1
   refine ⟨P i₀, mP i₀, gP i₀, hPP i₀, fun hζ => ?_, (hFEP i₀).1, (hFEP i₀).2.2.1, hd, hirr,
-    hzz, hw, hZ, hA⟩
+    hzz, fun _ _ _ hFE' j => cor_factor_gamma hFE htriv (hPS i₀) hc hFi (hPP i₀).2.1 hFE' j,
+    hZ, hA⟩
   rw [hζ, degree_zeta] at hd
   norm_num at hd
 
@@ -364,7 +365,7 @@ theorem cor_B_both : ∃ (P : ArithmeticFunction ℂ) (m : ℕ) (g : ℂ → ℂ
     (∀ (G' : GammaFactor) (m' : ℕ) (g' : ℂ → ℂ), HasFunctionalEquation P G' m' g' →
       ∀ s : ℂ, s.re < 0 → g' s = 0 → ∃ n : ℕ, 0 < n ∧ s = ((-(n * √2) : ℝ) : ℂ)) ∧
     (∀ (G' : GammaFactor) (m' : ℕ) (g' : ℂ → ℂ), HasFunctionalEquation P G' m' g' →
-      ∀ j, ∃ k : ℕ, 0 < k ∧ G'.lambda j = 1 / (k * √2)) ∧
+      ∀ j, ∃ k a : ℕ, 0 < k ∧ G'.lambda j = 1 / (k * √2) ∧ G'.mu j = a / k) ∧
     {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.im ∧ 2 ≤ analyticOrderNatAt g ρ}.Infinite ∧
     {n : ℕ | 1 / (720 * Real.pi) * n * Real.log n ≤
       ∑ᶠ (ρ : ℂ) (_ : riemannZeta ρ = 0 ∧ 0 < ρ.im ∧ ρ.im ≤ n ∧ 2 ≤ analyticOrderNatAt g ρ),

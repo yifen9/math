@@ -1,0 +1,696 @@
+% Section sec:degrees: R0297 (thm:E), the criterion cor:E-criterion and the corollaries of batch B0123
+
+This section proves \cref{thm:E,cor:E-criterion}. It uses the statements of
+\cref{sec:libraries-degrees}, the facts on membership, on the unit series and on $\GR$ and $\psi$ in
+\cref{sec:selberg}, \cref{thm:v-gap-one}(iv), \cref{thm:v-mean-value} and the dictionary of
+\cref{app:lean}, and none of
+\cref{thm:A,thm:B,thm:C,thm:D}. For arithmetic functions $a,b$ we write
+$\Mab ab(x)=\sum_{p\le x}\abs{a(p)-b(p)}/\sqrt p$ for real $x$, as in \cref{thm:E}, and we say that
+$(a,b)$ satisfies (H) if for every real $\varepsilon>0$ there is $C\in\R$ with
+$\Mab ab(x)\le Cx^{\varepsilon}$ for all real $x\ge1$. For a condition $P$ we write $[P]$ for $1$ if
+$P$ holds and $0$ otherwise.
+
+\subsection{Objects}\label{sec:degrees-objects}
+
+\begin{definition}\label{def:deg-objects}
+Let $a$ and $b$ be arithmetic functions.
+\begin{enumerate}[label=(\alph*)]
+\item An \emph{Euler logarithm} $E$ of $a$ consists of $\theta_E,C_E\in\R$ and
+$\beta_E\colon\N\times\N\to\C$ such that (1) $\theta_E<1/2$; (2) $C_E>0$; (3) $\beta_E(p,1)=a(p)$ for
+every prime $p$; (4) $\abs{\beta_E(p,j)}\le C_Ep^{j\theta_E}$ for every prime $p$ and every $j\ge1$;
+(5) for every prime $p$ and every $z\in\C$ with $\abs z<1/p$ the family $(a(p^j)z^j)_{j\in\N}$ is
+summable with sum $\exp\lloc{\beta_E(p,\cdot)}(z)$. When Euler logarithms $E_a$ of $a$ and $E_b$ of
+$b$ are given, we write $\theta_a,C_a,\beta_a$ and $\theta_b,C_b,\beta_b$ for their data.
+\item For Euler logarithms $E_a,E_b$ let $\Delta\beta(p,j)=\beta_a(p,j)-\beta_b(p,j)$, and for
+$s\in\C$ and real $\sigma$ let
+\begin{gather*}
+\ell_{a,b}(s)=\sum_{(p,k)}\Delta\beta(p,k+1)\,(p^{-s})^{k+1},\\
+\mu_\sigma(p,k)=[k=0]\,\abs{a(p)-b(p)}\,p^{-\sigma}+[k\ge1]\bigl(\abs{\beta_a(p,k+1)}
++\abs{\beta_b(p,k+1)}\bigr)(p^{-\sigma})^{k+1},
+\end{gather*}
+where $(p,k)$ runs over the pairs of a prime $p$ and $k\in\N$ and the sum is taken in the
+convention of \cref{app:lean}. We write $\ell=\ell_{a,b}$ when $E_a,E_b$ are fixed.
+\item For $t\in\R$ let $s_t=\frac12+it$; $\arg$ is the principal argument, with $\arg0=0$. For
+$\ell\colon\C\to\C$ and $t\in\R$ let
+\[
+u_\ell(t)=\limsup_{n\to\infty}\Im\ell\Bigl(\frac12+\frac1{n+1}+it\Bigr),
+\]
+the limit superior of a real sequence in the sense of Mathlib (a conventional real number if the
+sequence is unbounded), and write $u=u_{\ell_{a,b}}$. For entire $F_1,F_2$ and $z\in\C$ let
+$\nu_z(F_1,F_2)=\ordN_zF_1-\ordN_zF_2\in\Z$. A triple $(\ell,F_1,F_2)$ of functions $\C\to\C$
+\emph{satisfies (L)} if $\ell$ is holomorphic on $\Re s>\frac12$, $F_1$ and $F_2$ are entire,
+$F_1(s)=e^{\ell(s)}F_2(s)$ for $\Re s>\frac12$, and $F_2(s)\ne0$ for $\Re s>1$. If $a$ has the
+functional equation $(G,m,g)$ and $b$ the functional equation $(G',m',h)$, we put
+$F_1(s)=g(s)(s-1)^{m'}$ and $F_2(s)=h(s)(s-1)^m$.
+\item Let $G$ be a gamma factor with the data $Q$, $n_G$, $\lambda_j$, $\mu_j$. For $t\in\R$ and
+$1\le j\le n_G$ let $z_j(t)=\lambda_js_t+\mu_j$, $x_j=\lambda_j/2+\Re\mu_j$ and
+$y_j(t)=\lambda_jt+\Im\mu_j$, and let
+\[
+\phase G'(t)=\Re\frac{\gf G'(s_t)}{\gf G(s_t)},\qquad\phase G(t)=\int_0^t\phase G'(\tau)\,d\tau,
+\qquad\phase G''(t)=-\Im\sum_{j=1}^{n_G}\lambda_j^2\,\trig\bigl(z_j(t)\bigr),
+\]
+where $\gf G'/\gf G$ is the logarithmic derivative and the integral is oriented. The primes are
+part of the names; \cref{lem:deg-gamma-phase}(i) shows that they are derivatives. For two gamma
+factors $G,G'$ let $v=\phase G-\phase{G'}$, $v'=\phase G'-\phase{G'}'$, $v''=\phase G''-\phase{G'}''$
+and $\Delta=\dG G-\dG{G'}$.
+\item Let $\tri(x)=\max(0,1-\abs x)$ and $\tri_2(x)=\int_\R\tri(y)\tri(x-y)\,dy$ for real $x$, let
+$\operatorname{sinc}x=(\sin x)/x$ for $x\ne0$ and $\operatorname{sinc}0=1$, and let
+$\mathcal Ff(w)=\int_\R e^{-2\pi ixw}f(x)\,dx$ be the Fourier transform. The \emph{Jackson kernel}
+and its transform are
+\[
+K(y)=\frac3{8\pi}\operatorname{sinc}(y/4)^4,\qquad\Kh(\xi)=\frac32\,\tri_2(2\xi)\qquad(y,\xi\in\R),
+\]
+and for $R>0$ we write $K_R(y)=RK(Ry)$. Let $m_1=\int_\R\abs yK(y)\,dy$ and
+$m_2=\int_\R y^2K(y)\,dy$.
+\item For real $R$ and $N\in\N$ let $\PR R$ be the set of pairs $(p,k)$ with
+$p<\fl{e^R}+1$ and $k<\lceil R/\log2\rceil_+$, where $\lceil x\rceil_+$ is the ceiling of $x$ for
+$x\ge0$ and $0$ for $x<0$; let $\PRN RN$ be the set of $(p,k)\in\PR R$ with $k=0$ or
+$p^{k+1}\le N$, and $\PB N$ the set of pairs with $p<N+1$ and $k<N+1$. For Euler logarithms
+$E_a,E_b$, a pair $(p,k)$ and real $R$ and $\vartheta$ let
+\[
+\alpha_R(p,k)=\Delta\beta(p,k+1)\,(p^{-1/2})^{k+1}\,\Kh\Bigl(\frac{(k+1)\log p}R\Bigr),\qquad
+\xi(p,k)=-(k+1)\log p,
+\]
+and $q_\vartheta(p,k)=\bigl(\abs{\beta_a(p,2)}+\abs{\beta_b(p,2)}\bigr)^2p^{-(1+\vartheta)}$ if $k=1$
+and $q_\vartheta(p,k)=0$ otherwise. For real $\phi$ we write $\ex\phi=\exp(i\phi)$.
+\end{enumerate}
+\end{definition}
+% Lean: EulerLogCoefficients (B0123/EulerFactorLogarithm.lean), logQuotient, logQuotientMajorant (B0123/LogQuotient.lean), criticalPoint, boundaryValue (B0123/BoundaryValues.lean), orderDifference (B0123/BoundaryPhase.lean), gammaPhaseDeriv, gammaPhase, gammaPhaseDeriv2 (B0123/GammaPhase.lean), triangle, triangleConvolution, jacksonKernel, jacksonTransform (B0123/JacksonKernel.lean), primePowerFinset (B0123/BoundaryConvolution.lean), criticalLineCoeff, criticalLineFrequency, truncatedPrimePowers, primePowerBox, squareCoeffBound (B0123/Truncation.lean), Real.sinc (Mathlib/Analysis/SpecialFunctions/Trigonometric/Sinc.lean), FourierTransform.fourier (Mathlib/Analysis/Fourier/Notation.lean), Real.instFourierTransform (Mathlib/Analysis/Fourier/FourierTransform.lean)
+
+\begin{lemma}\label{lem:deg-discrepancy}
+Let $a$ and $b$ be arithmetic functions.
+\begin{enumerate}[label=(\roman*)]
+\item For real $x$,
+$\Mab ab(x)=\sum_{n=0}^{\fl x}[n\text{ is prime}]\,\abs{a(n)-b(n)}/\sqrt n$.
+\item For all real $x\le y$: $\Mab ba(x)=\Mab ab(x)$, $0\le\Mab ab(x)$ and $\Mab ab(x)\le\Mab ab(y)$.
+\item If $(a,b)$ satisfies (H), then for every real $\sigma>\frac12$ the family
+$\bigl(\abs{a(p)-b(p)}\,p^{-\sigma}\bigr)_p$ over the primes is summable.
+\end{enumerate}
+\end{lemma}
+% Lean: primeDiscrepancy (B0123/Statements/Main.lean), primeDiscrepancy_eq_sum, summable_norm_sub_mul_rpow (B0123/LogQuotient.lean), primeDiscrepancy_comm, primeDiscrepancy_nonneg, primeDiscrepancy_mono (B0123/Main.lean)
+
+\begin{proof}
+(i) and (ii) hold termwise; the set of primes $p\le x$ grows with $x$. (iii) Put
+$\delta=\sigma-\frac12$, $\varepsilon=\delta/2$ and $r=2^{\varepsilon-\delta}<1$, and take $C$ from (H)
+for $\varepsilon$. The primes in $(2^K,2^{K+1}]$ contribute at most
+$2^{-K\delta}\Mab ab(2^{K+1})\le C2^{\varepsilon}r^K$ to $\sum_p\abs{a(p)-b(p)}p^{-\sigma}$, so the
+partial sums of this series of non-negative terms are at most $C2^{\varepsilon}/(1-r)$.
+\end{proof}
+
+\subsection{The logarithm of the quotient}\label{sec:degrees-quotient}
+
+Under (H) and the Ramanujan bound the logarithm of the quotient of the two Euler products is a
+convergent series on $\Re s>\frac12$: the terms at the primes converge by
+\cref{lem:deg-discrepancy}(iii), and the terms at the prime powers because the Ramanujan bound passes
+to the logarithmic Euler coefficients (\cref{lem:deg-euler-log}(v)), while $\theta<\frac12$ controls
+the high powers (\cref{lem:deg-euler-log}(vi)).
+
+\begin{lemma}\label{lem:deg-euler-log}
+Let $a$ be an arithmetic function, $p\in\N$, $\theta,C\in\R$ and $c\colon\N\to\C$.
+\begin{enumerate}[label=(\roman*)]
+\item If $a\in\Sel$, then $a$ has an Euler logarithm. If $E$ is an Euler logarithm of $a$ and $p$ is
+prime, then $\beta_E(p,\cdot)$ is log-bounded at $p$ with $(\theta_E,C_E)$.
+\item If $c$ is log-bounded at $p$ with $(\theta,C)$, then the $k$-th derivative of $\lloc c$ at $0$ is
+$k!\,c(k)$ for every $k\ge1$.
+\item Let $U\subseteq\C$ be open and connected, let $L,F$ be holomorphic on $U$ with
+$e^{L(z)}=e^{F(z)}$ for $z\in U$, and let $z_0\in U$ with $L(z_0)=F(z_0)$. Then $L=F$ on $U$.
+\item Let $E$ be an Euler logarithm of $a$, where $a$ is multiplicative and satisfies the Ramanujan
+bound, and let $\Re s>1$. Then the family $\bigl(\beta_E(p,k+1)(p^{-s})^{k+1}\bigr)_{(p,k)}$ is
+summable and $\sum_{n\ge1}a(n)n^{-s}=\exp\bigl(\sum_{(p,k)}\beta_E(p,k+1)(p^{-s})^{k+1}\bigr)$.
+\item Let $E$ be an Euler logarithm of $a$, where $a(1)=1$ and $a$ satisfies the Ramanujan bound.
+For every real $\varepsilon>0$ there is $B\ge1$ with $\abs{\beta_E(q,k)}\le B^kq^{k\varepsilon}$ for
+every prime $q$ and every $k\ge1$.
+\item Let $E$ be an Euler logarithm of $a$, where $a(1)=1$ and $a$ satisfies the Ramanujan bound,
+and let $\sigma\in\R$ and $k_0\in\N$ with $\theta_E<\sigma$ and $k_0\sigma>1$. Then the family
+$\bigl([k_0\le j+1]\,\abs{\beta_E(q,j+1)}\,(q^{-\sigma})^{j+1}\bigr)_{(q,j)}$ over the pairs of a
+prime $q$ and $j\in\N$ is summable.
+\end{enumerate}
+\end{lemma}
+% Lean: SelbergClass.nonempty_eulerLogCoefficients, EulerLogCoefficients.logBound, iteratedDeriv_localLog, eqOn_of_exp_eq, EulerLogCoefficients.lSeries_eq, EulerLogCoefficients.norm_coeff_le_pow (B0123/EulerFactorLogarithm.lean), summable_primes_rpow, rpow_neg_pow_le_of_le, EulerLogCoefficients.summable_norm_coeff_mul (B0123/DirichletCoefficients.lean), SelbergClass.member (B0072/Basic.lean)
+
+\begin{proof}
+(i) By the dictionary of \cref{app:lean}, $a\in\Mem$, so $a$ has a local Euler product; choosing its
+sequence $b$ at each prime gives $\beta_E$, and conditions (1) to (5) are those of the local Euler
+product, with $\lloc{\beta_E(p,\cdot)}(z)=l$ by uniqueness of sums. (ii) By
+\cref{thm:v-euler-log}(i), $\lloc c$ is the sum of the power series $\sum_{n\ge1}c(n)z^n$ on $\abs z<1/p$;
+the $k$-th derivative at the centre is $k!$ times the $k$-th coefficient. (iii) Differentiating
+$e^L=e^F$ gives $L'=F'$, so $L-F$ is constant on the connected set $U$. (iv) Summability is
+\cref{thm:v-euler-log}(iii); by \cref{thm:v-euler-log}(v), (vii) the series is the product over $p$
+of $\sum_ea(p^e)p^{-es}$, by \cref{thm:v-euler-log}(iv) the product of the factors
+$\exp\lloc{\beta_E(p,\cdot)}(p^{-s})$ is the exponential of the sum, and the factors agree by
+condition (5), \cref{thm:v-euler-log}(ii) and (vi); products are unique.
+
+(v) This is Cauchy's estimate. Let $\abs{a(n)}\le C_0n^\varepsilon$, $C_1=\max(C_0,1)$, $x=q^{\varepsilon}$,
+$\rho=1/(4C_1x)$ and $A(z)=\sum_ja(q^j)z^j$. For $\abs z<2\rho$ the series converges, and since $a(1)=1$,
+$\abs{A(z)-1}\le2C_1x\abs z<1$, so the principal logarithm $\operatorname{Log}A$ is holomorphic there.
+By condition (5) and (iii), $\lloc{\beta_E(q,\cdot)}=\operatorname{Log}A$ on $\abs z<\min(\rho,1/q)$,
+both vanishing at $0$. On $\abs z=\rho$ we have $\abs{A(z)-1}\le\frac12$, hence
+$\abs{\operatorname{Log}A(z)}\le1$, and Cauchy's estimate with (ii) gives
+$\abs{\beta_E(q,k)}\le\rho^{-k}=(4C_1)^kq^{k\varepsilon}$.
+
+(vi) Put $\varepsilon=(k_0\sigma-1)/(2k_0)$, $\tau=\sigma-\varepsilon$, so $k_0\tau>1$, take $B$ from
+(v) for $\varepsilon$, put $\delta=\sigma-\theta_E$ and choose an integer $K>2/\delta$. For $j<K$ the
+term is at most $B^K(q^{-\tau})^{k_0}$ by (v), since $B\ge1$ and $(q^{-\tau})^{j+1}\le(q^{-\tau})^{k_0}$
+for $j+1\ge k_0$; for $j\ge K$ it is at most $C_Eq^{-2}(2^{-\delta})^{j-K}$ by condition (4). Both
+majorants are summable, the first because $\sum_qq^{-k_0\tau}$ over the primes converges for
+$k_0\tau>1$.
+\end{proof}
+
+\begin{proposition}\label{prop:deg-log-quotient}
+Let $a$ and $b$ be arithmetic functions with Euler logarithms $E_a$ and $E_b$, and let
+$\ell=\ell_{a,b}$ and $\mu_\sigma$ be formed with them.
+\begin{enumerate}[label=(\roman*)]
+\item If $a\in\Sel$, then $a$ is multiplicative.
+\item If $a$ and $b$ are multiplicative and satisfy the Ramanujan bound, then
+$\sum_{n\ge1}a(n)n^{-s}=e^{\ell(s)}\sum_{n\ge1}b(n)n^{-s}$ for every $s$ with $\Re s>1$.
+\item If $a$ and $b$ satisfy the Ramanujan bound, $a(1)=b(1)=1$ and $(a,b)$ satisfies (H), then
+$\mu_\sigma$ is summable for every real $\sigma>\frac12$, $\ell$ is holomorphic on $\Re s>\frac12$, and
+$\abs{\ell(s)}\le\sum_{(p,k)}\mu_\sigma(p,k)$ for every real $\sigma>\frac12$ and every $s$ with
+$\Re s\ge\sigma$.
+\item Let $a,b\in\Sel$, let $a$ have the functional equation $(G,m,g)$ and $b$ the functional
+equation $(G',m',h)$. Then $e^{\ell(s)}=\bigl(g(s)/(s-1)^m\bigr)/\bigl(h(s)/(s-1)^{m'}\bigr)$ for
+$\Re s>1$, and $g(s)(s-1)^n\ne0$ and $h(s)(s-1)^n\ne0$ for every $n\in\N$ and $\Re s>1$. If moreover
+$(a,b)$ satisfies (H), then $g(s)(s-1)^{m'}=e^{\ell(s)}\,h(s)(s-1)^m$ for $\Re s>\frac12$.
+\item Let $a,b,G,G',m,m',g,h$ be as in (iv) and let $(a,b)$ satisfy (H). There is $C\ge0$ with
+$\abs{\Im\ell(\sigma+it)}\le C\log(2+\abs t)+C$ for all real $\sigma>\frac12$ and $t$.
+\end{enumerate}
+\end{proposition}
+% Lean: norm_logTerm_le, summable_logQuotientMajorant, differentiableOn_logQuotient, norm_logQuotient_le, lSeries_eq_exp_logQuotient_mul, eq_exp_logQuotient_mul (B0123/LogQuotient.lean), SelbergClass.isMultiplicative, exp_logQuotient_eq, eventually_norm_value_sub_one_le, exists_abscissa, exists_norm_mul_pow_le, exists_abs_im_logQuotient_le (B0123/CriticalStrip.lean), abs_sub_le_of_card_le, card_le_of_jensen, differentiable_conj_comp, abs_im_sub_le_of_jensen (B0123/HorizontalArgument.lean), mul_pow_eq_exp_mul, mul_pow_ne_zero_of_one_lt (B0123/PhaseIdentity.lean), hasFunctionalEquation_iff, hasEulerProduct_iff (B0072/Basic.lean)
+
+\begin{proof}
+Since $\abs{p^{-s}}=p^{-\Re s}$ (\cref{thm:v-euler-log}(ii)) and $\Delta\beta(p,1)=a(p)-b(p)$, the
+$(p,k)$ term of $\ell(s)$ has modulus at most $\mu_\sigma(p,k)$ for $\Re s\ge\sigma$. (i) $a\in\Mem$ by the
+dictionary of \cref{app:lean}. (ii) Apply \cref{lem:deg-euler-log}(iv) to $E_a$ and $E_b$ and subtract
+the summable families. (iii) The part $k=0$ of $\mu_\sigma$ is summable by
+\cref{lem:deg-discrepancy}(iii), the part $k\ge1$ by \cref{lem:deg-euler-log}(vi) with $k_0=2$; the
+termwise bound and the Weierstrass test give holomorphy on $\Re s>\sigma$ for every $\sigma>\frac12$
+and the bound for $\abs{\ell(s)}$. (iv) By (i), (ii) and $\sum_nb(n)n^{-s}\ne0$, a value of $\exp$,
+the first identity holds. The non-vanishing is \cref{thm:v-continuation}(ii) with the dictionary of
+\cref{app:lean}, and $s\ne1$. Under (H) both sides of the last identity are holomorphic on the
+connected half-plane $\Re s>\frac12$ by (iii) and agree on $\Re s>1$ by the first identity, so they
+agree on $\Re s>\frac12$ by the identity theorem.
+
+(v) This is Backlund's argument. By \cref{thm:v-dirichlet}(i), (ii), applied to $a-\one$ and to
+$b-\one$, whose series are those of $a$ and $b$ minus the series of $\one$, which is the constant $1$
+(\cref{sec:selberg}), and whose coefficients at $1$ vanish as $a(1)=b(1)=1$, there is $\sigma_0\ge2$ with
+$\abs{g(s)/(s-1)^m-1}\le\frac14$ and $\abs{h(s)/(s-1)^{m'}-1}\le\frac14$ for $\Re s\ge\sigma_0$. On
+$\Re s=\sigma_0$ this gives $\abs{e^{\ell(s)}-1}\le(\frac14+\frac14)/\frac34=\frac23$ by (iv), hence
+$\Re e^{\ell(s)}\ge\frac13$, and $\abs{F_2(s)}\ge\frac34$ as $\abs{s-1}\ge1$. Fix $t$ and let
+$H(z)=\frac12\bigl(F_1(z+it)\cj{F_2(\cj z+it)}+\cj{F_1(\cj z+it)}F_2(z+it)\bigr)$, an entire function with
+$H(x)=e^{\Re\ell(x+it)}\abs{F_2(x+it)}^2\cos\Im\ell(x+it)$ for real $x>\frac12$, since
+$F_1=e^\ell F_2$ there by (iv). In particular $H(\sigma_0)\ge\frac13(\frac34)^2\ge\frac1{12}$, and every
+real $x>\frac12$ with $\cos\Im\ell(x+it)=0$ is a zero of $H$, also where $F_1$ and $F_2$ vanish
+together. Apply Jensen's inequality to $H$ with outer radius $\sigma_0$ and inner radius
+$\sigma_0-\frac12$ about $\sigma_0$; with $\abs{H(\sigma_0)}\ge\frac1{12}$ and the polynomial growth of
+\cref{thm:v-continuation}(i) (with the dictionary of \cref{app:lean}) on the outer circle, it bounds
+the number $N$ of zeros of $\cos\Im\ell(\cdot+it)$ on $[\sigma,\sigma_0]$ by $O(\log(2+\abs t))$. Between
+two consecutive such zeros the continuous function $\Im\ell(\cdot+it)$ stays in one interval of length
+$\pi$ on which the cosine has constant sign, so its change on $[\sigma,\sigma_0]$ is at most $(N+1)\pi$,
+and $\abs{\Im\ell(\sigma+it)-\Im\ell(\sigma_0+it)}\le D\log(2+\abs t)+D$ for $\frac12<\sigma\le\sigma_0$.
+For $\Re s\ge\sigma_0$, $\abs{\ell(s)}\le\sum\mu_{\sigma_0}$ by (iii).
+\end{proof}
+
+\subsection{The phase on the critical line}\label{sec:degrees-phase}
+
+On the critical line the functional equation makes $\gf G(s_t)\Lser a{s_t}$ a real multiple of a
+square root of the root number. The phase of $\gf G(s_t)$ is $\phase G(t)$ up to a constant, and the
+difference of the degrees of two gamma factors appears in the second derivative of the difference of
+their phases.
+
+\begin{lemma}\label{lem:deg-gamma-phase}
+Let $G$ be a gamma factor with the data of \cref{def:deg-objects}(d).
+\begin{enumerate}[label=(\roman*)]
+\item For every real $t$, $\phase G$ has derivative $\phase G'(t)$ and $\phase G'$ has derivative
+$\phase G''(t)$ at $t$, and the functions $\phase G'$ and $\phase G''$ are continuous.
+\item There is $\kappa_G\in\C$ with $\abs{\kappa_G}=1$ and
+$\gf G(s_t)=\abs{\gf G(s_t)}\,\kappa_G\,\ex{\phase G(t)}$ for every real $t$.
+\item There are $C\in\R$ and $t_0\ge1$ with
+$\bigl\lvert\phase G'(t)-\frac{\dG G}2\log t\bigr\rvert\le C$ for every real $t\ge t_0$.
+\item There are $C\in\R$ and $t_0\ge1$ with
+$\bigl\lvert\phase G''(t)-\frac{\dG G}{2t}\bigr\rvert\le C/t^2$ for every real $t\ge t_0$.
+\end{enumerate}
+\end{lemma}
+% Lean: re_line_pos, gammaArg_re_pos, gammaPhaseDeriv_eq, hasDerivAt_gammaArg, hasDerivAt_gammaPhaseDeriv, continuous_gammaPhaseDeriv, hasDerivAt_gammaPhase, continuous_gammaPhaseDeriv2, gammaArg_re, gammaArg_im, gammaPhaseDeriv2_eq, eval_line_eq, sum_range_norm_inv_add_sq_le, norm_trigammaSeries_sub_inv_le, abs_phase_term_sub_le, abs_log_norm_gammaArg_sub_le, abs_gammaPhaseDeriv_sub_le, abs_gammaPhaseDeriv2_sub_le (B0123/GammaPhase.lean)
+
+\begin{proof}
+(i) By \cref{thm:v-gamma-right}, $\Re z_j(t)=x_j>0$ and
+$\phase G'(t)=\log Q+\sum_j\lambda_j\Re\psi(z_j(t))$; as $z_j'=i\lambda_j$ and $\psi'=\trig$ on
+$\Re z>0$ (\cref{thm:v-trigamma}(ii), (iii)), the chain rule gives the derivative
+$-\sum_j\lambda_j^2\Im\trig(z_j(t))=\phase G''(t)$. $\phase G'$ is continuous as it is
+differentiable, and $\phase G''$ is continuous since $\trig$ is complex differentiable on $\Re z>0$
+(\cref{thm:v-trigamma}(ii)); the fundamental theorem of calculus gives the derivative of $\phase G$. (ii) With $J(t)=\int_0^t\Im\bigl(\gf G'(s_\tau)/\gf G(s_\tau)\bigr)\,d\tau$, the
+function $t\mapsto\gf G(s_t)e^{-i\phase G(t)}e^{J(t)}$ has derivative $0$, so it equals
+$c=\gf G(\frac12)\ne0$, and $\kappa_G=c/\abs c$. (iii) Since $\frac{\dG G}2=\sum_j\lambda_j$, the
+difference is $\log Q+\sum_j\lambda_j\bigl(\Re\psi(z_j)-\log\abs{z_j}\bigr)
++\sum_j\lambda_j\log\bigl(\abs{z_j}/(\lambda_jt)\bigr)+\sum_j\lambda_j\log\lambda_j$; the first sum is
+bounded by the bound for $\psi$ in \cref{sec:selberg}, the second by $\frac{\dG G}2\log2$ for large $t$,
+as then $\lambda_jt/2\le\abs{z_j(t)}\le2\lambda_jt$, and the third does not depend on $t$. (iv) Comparing the series of $\trig$ termwise with the
+telescoping series $z^{-1}=\sum_{n\ge0}\bigl((z+n)^{-1}-(z+n+1)^{-1}\bigr)$ and bounding
+$\sum_n\abs{z+n}^{-2}$ by \cref{thm:v-trigamma}(iv) gives $\abs{\trig(z)-z^{-1}}\le3\pi/\abs{\Im z}^2$ for
+$\abs{\Im z}\ge1$; for $t$ so large that $y_j(t)\ge\lambda_jt/2+1$ for all $j$, this and
+$-\lambda_j^2\Im z_j^{-1}-\lambda_j/t=-\lambda_j(y_j\Im\mu_j+x_j^2)/(t(x_j^2+y_j^2))$ bound
+$\abs{-\lambda_j^2\Im\trig(z_j(t))-\lambda_j/t}$ by $(2\abs{\Im\mu_j}+4x_j^2/\lambda_j+12\pi)/t^2$, and
+$\frac{\dG G}{2t}=\sum_j\lambda_j/t$.
+\end{proof}
+
+By (i) and (iv) applied to $G$ and $G'$, the difference $v=\phase G-\phase{G'}$ has derivative $v'$,
+$v'$ has the continuous derivative $v''$, and $v''(t)=\frac\Delta{2t}+O(t^{-2})$. This is how the
+difference of the degrees enters the proof of \cref{prop:deg-engine}. In the next proposition, (iii)
+makes $u+v$ locally constant off the zeros of $gh$ on the critical line, with a jump of $\pi$ times
+the signed order difference at a zero, and counting the zeros with the Riemann--von Mangoldt formula
+bounds the mean increment of $u$ in (vii).
+
+\begin{proposition}\label{prop:deg-phase}
+\begin{enumerate}[label=(\roman*)]
+\item Let $(\ell,F_1,F_2)$ satisfy (L), let $t_1\in\R$, $\rho=s_{t_1}$ and $n=\nu_\rho(F_1,F_2)$. There
+are $\delta>0$ and $q$ holomorphic on the disc $\abs{s-\rho}<\delta$ such that (a)
+$\ell(s)=n\log(s-\rho)+q(s)$ for $\abs{s-\rho}<\delta$ with $\Re s>\frac12$, where $\log$ is the principal
+branch; (b) $F_1(s_t)\ne0$ and $F_2(s_t)\ne0$ for $0<\abs{t-t_1}<\delta$; (c)
+$u_\ell(t)=n\arg(s_t-\rho)+\Im q(s_t)$ for every real $t$ with $\abs{t-t_1}<\delta$.
+\item Let $(\ell,F_1,F_2)$ satisfy (L) and let $t\in\R$ with $F_1(s_t)\ne0$ and $F_2(s_t)\ne0$. Then
+$F_1(s_t)/F_2(s_t)=\abs{F_1(s_t)/F_2(s_t)}\,\ex{u_\ell(t)}$.
+\item Let $a,b\in\Sel$, let $a$ have the functional equation $(G,m,g)$ and $b$ the functional equation
+$(G',m',h)$, let $E_a,E_b$ be Euler logarithms of $a,b$, and let $(a,b)$ satisfy (H). There is
+$w\in\C$ with $\ex{2\bigl(u(t)+\phase G(t)-\phase{G'}(t)\bigr)}=w$ for every real $t$ with
+$g(s_t)\ne0$ and $h(s_t)\ne0$.
+\item Let $\ell\colon\C\to\C$ and $t\in\R$. If $\Im\ell(\frac12+x+it)\to L$ as $x\to0^+$ through the
+real numbers, then $u_\ell(t)=L$. If $\abs{\Im\ell(\sigma+it)}\le M$ for every real $\sigma>\frac12$,
+then $\abs{u_\ell(t)}\le M$. If $\ell$ is continuous on $\Re s>\frac12$, then $u_\ell$ is Borel
+measurable.
+\item We say that $(\ell,F_1,F_2,v,w)$ satisfies (Ph) if $(\ell,F_1,F_2)$ satisfies (L), $v\colon\R\to\R$ is
+continuous, $w\in\C$, and $\ex{2(u_\ell(t)+v(t))}=w$ for every real $t$ with $F_1(s_t)\ne0$ and
+$F_2(s_t)\ne0$. Let $(\ell,F_1,F_2,v,w)$ satisfy (Ph), let $\alpha\le\beta$ be real with
+$F_1(s_\alpha)F_2(s_\alpha)\ne0$ and $F_1(s_\beta)F_2(s_\beta)\ne0$, and let $S$ be a finite set equal to
+$\{t\in\R:F_1(s_t)F_2(s_t)=0\}\cap(\alpha,\beta)$. Then
+\[
+\bigl\lvert(u_\ell+v)(\beta)-(u_\ell+v)(\alpha)\bigr\rvert\le\sum_{x\in S}\pi\bigl(\ordN_{s_x}F_1+\ordN_{s_x}F_2\bigr).
+\]
+\item Let $a\in\Sel$ have the functional equation $(G,m,g)$. There are $C,T_0\in\R$ such that for
+every real $T\ge T_0$ and every finite set $S\subseteq\R$ with $T/2\le x\le5T/2$ and $g(s_x)=0$ for
+$x\in S$,
+\[
+\sum_{x\in S}\ordN_{s_x}g\le\frac{\dG G}\pi\,T\log T+C\,T.
+\]
+\item Let $a,b\in\Sel$ with Euler logarithms $E_a,E_b$, let $a$ have the functional equation
+$(G,m,g)$ and $b$ the functional equation $(G',m',h)$, let $(a,b)$ satisfy (H), and let
+$\dG{G'}<\dG G$. There are $C,T_0\in\R$ such that for every real $T\ge T_0$ and every real $y$ with
+$\abs y\le T/2$
+\[
+\int_T^{2T}\abs{u(t)-u(t-y)}\,dt\le\abs y\bigl(2\,\dG G\,T\log T+C\,T\bigr).
+\]
+\item Let $F$ be entire with $F(c)\ne0$ for some $c\in\C$. Then
+$\{t\in[\alpha,\beta]:F(s_t)=0\}$ is finite for all real $\alpha,\beta$, and $\{t\in\R:F(s_t)=0\}$ is
+countable.
+\end{enumerate}
+\end{proposition}
+% Lean: analyticOrderAt_ne_top_of_ne_zero, exists_eq_pow_mul, exists_eq_add_const_of_exp_eq, exists_local_log, tendsto_im_of_local_log (B0123/BoundaryPhase.lean), criticalPoint_injective, criticalPoint_re, criticalPoint_sub, dist_criticalPoint, one_sub_conj_criticalPoint, arg_criticalPoint_sub_of_lt, arg_criticalPoint_sub_of_gt, criticalPoint_sub_mem_slitPlane, measurable_boundaryValue, boundaryValue_eq_of_tendsto, abs_boundaryValue_le, eventually_ne_zero_punctured, exists_boundaryValue_local, div_eq_norm_mul_exp_boundaryValue (B0123/BoundaryValues.lean), exists_boundaryValue_local_all (P0022Degrees/Corollaries.lean), mul_conj_eq_of_eq_mul_conj, mul_conj_self_of_norm_eq_one, sq_eq_of_eq_mul_conj, criticalPoint_sub_one_ne_zero, exists_exp_boundaryValue_add_gammaPhase (B0123/PhaseIdentity.lean), eq_of_locallyConstant_Icc, abs_sub_le_sum_jumps (B0123/Variation.lean), eq_of_exp_eq_of_continuousAt, eq_of_exp_eq_on_Ioo, eventually_eq_right_of_exp_eq, eventually_eq_left_of_exp_eq, orderDifference_eq_zero, continuousAt_im_comp_criticalPoint, finite_zeros_Icc, countable_zeros, exists_jump, eventually_eq_of_ne_zero, abs_sub_le_sum_orders (B0123/PhaseVariation.lean), analyticOrderNatAt_mul_pow, criticalPoint_ne_one, sum_le_zerosIn, exists_sum_orders_le (B0123/CriticalZeros.lean), mem_Ioo_min_max_iff, integral_indicator_Ioo_le, integral_abs_sub_le_of_jumps, sum_orders_eq_sum_filter, abs_deriv_gammaPhase_sub_le, exists_integral_abs_boundaryValue_sub_le (B0123/MeanIncrement.lean)
+
+\begin{proof}
+(iv) A limit along $x\to0^+$ is the limit of the sequence at $x=1/(n+1)$, hence its limit superior; a
+limit superior of values in $[-M,M]$ lies in $[-M,M]$; a countable limit superior of continuous
+functions of $t$ is measurable.
+
+(i) Since $F_1(2),F_2(2)\ne0$, near $\rho$ we have $F_i(z)=(z-\rho)^{n_i}q_i(z)$ with $q_i$ analytic and
+$q_i(\rho)\ne0$, $n_i=\ordN_\rho F_i$, and $F_i$ has no zeros on a punctured neighbourhood of $\rho$,
+which is (b). On a small disc $q_1/q_2$ has a holomorphic logarithm $q_0$. On the convex set where
+moreover $\Re s>\frac12$, the holomorphic difference $\ell-n\log(s-\rho)-q_0$ has exponential
+identically $1$ by (L) and therefore takes its values in $2\pi i\Z$; being continuous on a connected
+set, it is constant (\cref{lem:deg-euler-log}(iii), applied to $\ell$ and $n\log(s-\rho)+q_0$ plus
+the value of the difference at one point). Absorbing that constant in $q_0$ gives $q$ and (a).
+For $t\ne t_1$ the point $s_t-\rho=i(t-t_1)$ lies off $(-\infty,0]$, where $\arg$ is continuous, and
+$q$ is continuous at $s_t$; so $\Im\ell(\frac12+x+it)\to n\arg(s_t-\rho)+\Im q(s_t)$ as $x\to0^+$. For
+$t=t_1$ the point $\frac12+x+it_1-\rho=x$ is positive, so $\arg x=0=\arg0$ and
+$\Im\ell(\frac12+x+it_1)=\Im q(\frac12+x+it_1)\to\Im q(\rho)=n\arg(s_{t_1}-\rho)+\Im q(s_{t_1})$. In
+both cases (iv) gives (c).
+
+(ii) Here $n=0$, so by (i) $u_\ell(t)=\Im q(s_t)$, and letting $s\to s_t$ from the right in
+$F_1=e^qF_2$ gives $F_1(s_t)/F_2(s_t)=e^{q(s_t)}=e^{\Re q(s_t)}\ex{\Im q(s_t)}$.
+
+(iii) Let $\rho=s_t$, $X=g(\rho)/(\rho-1)^m$ and $Y=h(\rho)/(\rho-1)^{m'}$. Since $1-\cj\rho=\rho$ and
+$0<\Re\rho<1$, the functional equations (\cref{def:selberg}(a)) say that $P=\gf G(\rho)X$ and
+$P'=\gf{G'}(\rho)Y$ satisfy $P=\omega_G\cj P$ and $P'=\omega_{G'}\cj{P'}$; hence $Q=P\cj{P'}$ satisfies
+$Q=\mu\cj Q$ with $\mu=\omega_G\cj{\omega_{G'}}$. By \cref{prop:deg-log-quotient}(iii), (iv) the triple
+$(\ell_{a,b},F_1,F_2)$ satisfies (L), and $F_1(\rho),F_2(\rho)\ne0$ as $\rho\ne1$; so (ii) gives
+$Z=F_1(\rho)/F_2(\rho)=\abs Z\ex{u(t)}$, and $X=ZY$. With \cref{lem:deg-gamma-phase}(ii) for $G$ and $G'$,
+$Q=R\,\kappa_G\cj{\kappa_{G'}}\,E$ with $R=\abs{\gf G(\rho)}\abs Z\abs{\gf{G'}(\rho)}\abs Y^2>0$ and
+$E=\ex{u(t)+\phase G(t)-\phase{G'}(t)}$. From $Q=\mu\cj Q$, $\abs E=1$ and
+$\abs{\kappa_G\cj{\kappa_{G'}}}=1$ we get $(\kappa_G\cj{\kappa_{G'}}E)^2=\mu$, so
+$E^2=\mu\,(\cj{\kappa_G}\kappa_{G'})^2=:w$, which does not depend on $t$.
+
+(viii) The image of $[\alpha,\beta]$ under $t\mapsto s_t$ is compact and the map is injective, so
+\cref{thm:v-continuation}(iv) applies; $\R$ is the union of the intervals $[-n,n]$.
+
+(v) Let $x\in\R$ and take $\delta,q,n$ of (i) at $t_1=x$. For $0<\abs{y-x}<\delta$,
+$u_\ell(y)+v(y)=\varphi_\pm(y)=\pm n\frac\pi2+\Im q(s_y)+v(y)$, the sign that of $y-x$, since
+$\arg(s_y-s_x)=\pm\frac\pi2$. The functions $\varphi_\pm$ are continuous on $(x-\delta,x+\delta)$ and satisfy
+$\ex{2\varphi_\pm}=w$ off $x$. A continuous $\varphi$ with $\ex{2\varphi}$ constant on an interval is
+constant there, since $2\varphi$ can only change by multiples of $2\pi$; so $u_\ell+v$ is constant on
+each side of $x$, with one-sided values that differ by $n\pi$, and
+$\abs n\le\ordN_{s_x}F_1+\ordN_{s_x}F_2$. If $F_1(s_x)F_2(s_x)\ne0$, then $n=0$ and $u_\ell+v$ is constant
+near $x$. Induction on the number of points of $S$, splitting $[\alpha,\beta]$ just below and above
+$\max S$, gives (v).
+
+(vi) The numerator $g$ has no zeros on $\Re s>1$ (\cref{prop:deg-log-quotient}(iv)), and its zeros with
+$\Im s>\htop G$ lie in $0\le\Re s\le1$ (\cref{thm:v-continuation}(iii) with the dictionary of
+\cref{app:lean}), finitely many in each bounded window (\cref{thm:v-continuation}(iv)); for
+$t_0>\htop G$ the sum of $\ordN_{s_x}g$ over the points of $S$ in
+$[t_0,t_0+U]$ is therefore at most $\zin g{t_0}U$. Split $S$ along $[T/2,T]$, $(T,2T]$, $(2T,5T/2]$ and
+apply \cref{thm:v-gap-one}(iv), with the dictionary of \cref{app:lean}, to the windows $(t_0,U)=(T/2,T/2),(T,T),(2T,T/2)$, which is allowed for
+large $T$. The main terms add up to $\frac{\dG G}{2\pi}\bigl(\frac T2\log\frac T2+T\log T+\frac T2\log(2T)\bigr)
+=\frac{\dG G}\pi T\log T$, and the error terms to $O(T)$.
+
+(vii) By (iii), \cref{prop:deg-log-quotient}(iii), (iv) and \cref{lem:deg-gamma-phase}(i),
+$(\ell_{a,b},F_1,F_2,v,w)$ satisfies (Ph) with $v=\phase G-\phase{G'}$, and by
+(viii) the set $Z=\{t:F_1(s_t)F_2(s_t)=0\}$ is countable and $S=Z\cap[T/2,5T/2]$ is finite. Let
+$n(x)=\pi(\ordN_{s_x}F_1+\ordN_{s_x}F_2)$ for $x\in S$. For $T/2\le\alpha\le\beta\le5T/2$ with
+$\alpha,\beta\notin Z$, (v) bounds the change of $u+v$ by $\sum_{x\in S\cap(\alpha,\beta)}n(x)$, and the mean value
+inequality with \cref{lem:deg-gamma-phase}(iii) for $G$ and $G'$ bounds the change of $v$ by
+$L(\beta-\alpha)$ with $L=\frac\Delta2\log\frac{5T}2+O(1)$. For $t\in[T,2T]$ with $t,t-y\notin Z$, apply this to
+$\{\alpha,\beta\}=\{t,t-y\}$: a zero $x$ contributes only if $t$ lies in an interval of length $\abs y$
+determined by $x$ and $y$. Integrating over $[T,2T]$, which is allowed as $Z\cup(Z+y)$ is a null set
+and $u$ is measurable by (iv), gives
+$\int_T^{2T}\abs{u(t)-u(t-y)}\,dt\le\abs y\bigl(TL+\sum_{x\in S}n(x)\bigr)$. Since
+$\ordN_{s_x}F_1=\ordN_{s_x}g$ and $\ordN_{s_x}F_2=\ordN_{s_x}h$ ($s_x\ne1$), (vi) for $g$ and $h$ gives
+$\sum_Sn\le(\dG G+\dG{G'})T\log T+O(T)$, and
+$\frac\Delta2+\dG G+\dG{G'}=\frac{3\dG G+\dG{G'}}2\le2\dG G$.
+\end{proof}
+
+\subsection{Smoothing and truncation}\label{sec:degrees-smoothing}
+
+The boundary value $u$ is convolved with $K_R$, whose transform $\xi\mapsto\int_\R K_R(y)e^{iy\xi}\,dy=\Kh(\xi/R)$ vanishes for $\abs\xi\ge R$, so
+that only the prime powers $p^{k+1}<e^R$ survive; the prime powers $p^{k+1}>N$ with $k\ge1$ are then
+dropped at a small cost in mean, while all the pairs $(p,0)$ of $\PR R$ are kept.
+
+\begin{lemma}\label{lem:deg-kernel}
+\begin{enumerate}[label=(\roman*)]
+\item $K\ge0$ is continuous and integrable, $K(y)\le\frac3{2\pi}\bigl(1+(y/4)^2\bigr)^{-2}$ for real $y$,
+and $\int_\R K(y)\,dy=1$. For real $\xi$, $\int_\R K(y)e^{iy\xi}\,dy=\Kh(\xi)$, $\abs{\Kh(\xi)}\le1$, and
+$\Kh(\xi)=0$ if $\abs\xi\ge1$.
+\item $m_1=12\log2/\pi$, and $y\mapsto\abs yK(y)$ and $y\mapsto y^2K(y)$ are integrable.
+\item Let $R>0$. The functions $K_R$, $y\mapsto\abs yK_R(y)$ and $y\mapsto y^2K_R(y)$ are integrable,
+$\int_\R K_R=1$, $\int_\R K_R(y)e^{iy\xi}\,dy=\Kh(\xi/R)$ for real $\xi$, $\int_\R\abs yK_R(y)\,dy=m_1/R$
+and $\int_\R y^2K_R(y)\,dy=m_2/R^2$.
+\end{enumerate}
+\end{lemma}
+% Lean: triangle_nonneg, triangle_eq_zero, triangle_of_abs_le, triangle_neg, continuous_triangle, hasCompactSupport_triangle, integrable_triangle, integral_eq_intervalIntegral_of_triangle, intervalIntegral_symm, integral_cos_mul_one_sub, fourier_triangle, continuous_triangleConvolution, integrable_triangleConvolution, fourier_triangleConvolution, sinc_pow_four_le, integrable_majorant, integrable_fourier_triangleConvolution, triangleConvolution_eq_integral, jacksonKernel_nonneg, continuous_jacksonKernel, jacksonKernel_le, integrable_jacksonKernel, integral_jacksonKernel_mul_exp, norm_jacksonTransform_le, triangleConvolution_zero, integral_jacksonKernel, jacksonTransform_eq_zero, integral_abs_div_one_add_sq_sq, integrable_abs_mul_jacksonKernel, integral_abs_mul_jacksonKernel_le, integrable_sq_mul_jacksonKernel (B0123/JacksonKernel.lean), integral_abs_mul_jacksonKernel_eq, laplace_exp_cos, laplace_exp_sin_pow_four, integral_sq_mul_exp_neg, integrable_sq_mul_exp_neg, jacksonKernel_abs, four_mul_jacksonKernel, integrable_sin_pow_four_div_cube, integral_twelve_mul_div, integral_sin_pow_four_div_cube (P0022Degrees/Corollaries.lean), norm_jacksonTransform_le_one (B0123/Truncation.lean), integral_kernel_mul_exp (B0123/Convolution.lean), integrable_scaledKernel, integral_scaledKernel, abs_mul_scaledKernel, integrable_abs_mul_scaledKernel, integral_abs_mul_scaledKernel, sq_mul_scaledKernel, integrable_sq_mul_scaledKernel, integral_sq_mul_scaledKernel (B0123/BoundaryConvolution.lean)
+
+\begin{proof}
+These are the classical properties of the Fej\'er and Jackson kernels. The transform of $\tri$ is
+$\int_0^12(1-x)\cos(2\pi wx)\,dx=\operatorname{sinc}(\pi w)^2$; the convolution theorem gives
+$\mathcal F\tri_2(w)=\operatorname{sinc}(\pi w)^4$, and Fourier inversion, with
+$\operatorname{sinc}(x)^4\le4(1+x^2)^{-2}$ (which also gives the bound for $K$), gives
+$\tri_2(x)=\int_\R e^{2\pi iwx}\operatorname{sinc}(\pi w)^4\,dw$. The substitution $y=4\pi w$ turns
+$\int K(y)e^{iy\xi}\,dy$ into this formula at $x=2\xi$; $\tri_2(0)=\int\tri^2=\frac23$ gives $\int K=\Kh(0)=1$, whence $\abs{\Kh}\le\int K=1$, and
+$\tri_2$ vanishes outside $(-2,2)$. The bound for $K$ gives the integrability in (ii). Since $K$ is
+even, the substitution $y=4x$ gives $m_1=\frac{12}\pi\int_0^\infty x^{-3}\sin^4x\,dx$. With
+$x^{-3}=\frac12\int_0^\infty s^2e^{-xs}\,ds$ for $x>0$, the exchange of the two integrals of a
+non-negative function, and $\int_0^\infty e^{-xs}\sin^4x\,dx=24/\bigl(s(s^2+4)(s^2+16)\bigr)$ for
+$s>0$, this is
+\[
+m_1=\frac{12}\pi\int_0^\infty\frac{12\,s}{(s^2+4)(s^2+16)}\,ds
+=\frac{12}\pi\Bigl[\frac12\log\frac{s^2+4}{s^2+16}\Bigr]_0^\infty=\frac{12\log2}\pi .
+\]
+Finally, (iii) is the substitution $y\mapsto Ry$.
+\end{proof}
+
+\begin{proposition}\label{prop:deg-smoothing}
+Let $a$ and $b$ be arithmetic functions with Euler logarithms $E_a,E_b$, and let $\ell=\ell_{a,b}$.
+\begin{enumerate}[label=(\roman*)]
+\item If $a$ and $b$ satisfy the Ramanujan bound, $a(1)=b(1)=1$ and $(a,b)$ satisfies (H), then for
+all real $\sigma>\frac12$, $R>0$ and $t$
+\[
+\int_\R K_R(y)\,\ell\bigl(\sigma+i(t-y)\bigr)\,dy=\sum_{(p,k)}\Delta\beta(p,k+1)\bigl(p^{-(\sigma+it)}\bigr)^{k+1}
+\Kh\Bigl(\frac{(k+1)\log p}R\Bigr),
+\]
+the sum taken in the convention of \cref{app:lean}.
+\item For real $R$ and a pair $(p,k)\notin\PR R$, $R\le(k+1)\log p$. If $R>0$, then
+$\Kh((k+1)\log p/R)=0$ for every pair $(p,k)\notin\PR R$, and for every $s\in\C$ the sum
+$\sum_{(p,k)}\Delta\beta(p,k+1)(p^{-s})^{k+1}\Kh((k+1)\log p/R)$, in the convention of \cref{app:lean},
+equals the finite sum of the same terms over $\PR R$.
+\end{enumerate}
+Let now $a,b\in\Sel$, let $a$ have the functional equation $(G,m,g)$ and $b$ the functional equation
+$(G',m',h)$, and let $(a,b)$ satisfy (H).
+\begin{enumerate}[label=(\roman*),resume]
+\item There is $C_u\ge0$ with $\abs{\Im\ell(\sigma+it)}\le C_u(\abs t+2)$ for all real $\sigma>\frac12$
+and $t$, and $\abs{u(t)}\le C_u(\abs t+2)$ for all real $t$. If $t\in\R$, $g(s_t)\ne0$ and
+$h(s_t)\ne0$, then $\Im\ell(\frac12+x+it)\to u(t)$ as $x\to0^+$ through the real numbers.
+\item For real $R>0$ and $t$, the function $y\mapsto K_R(y)u(t-y)$ is integrable and
+\[
+\int_\R K_R(y)\,u(t-y)\,dy=\Im\sum_{(p,k)\in\PR R}\Delta\beta(p,k+1)\bigl(p^{-(1/2+it)}\bigr)^{k+1}
+\Kh\Bigl(\frac{(k+1)\log p}R\Bigr).
+\]
+\end{enumerate}
+Finally:
+\begin{enumerate}[label=(\roman*),resume]
+\item Let $u_0\colon\R\to\R$ be measurable, let $C_u\ge0$ with $\abs{u_0(t)}\le C_u(\abs t+2)$ for all real
+$t$, let $R>0$, $T\ge8$ and $V\ge0$ be real, and suppose that
+$\int_T^{2T}\abs{u_0(t)-u_0(t-y)}\,dt\le\abs yV$ for every real $y$ with $\abs y\le T/2$. Then
+\[
+\int_T^{2T}\Bigl\lvert u_0(t)-\int_\R K_R(y)\,u_0(t-y)\,dy\Bigr\rvert\,dt\le V\,\frac{m_1}R+20\,C_u\,\frac{m_2}{R^2}.
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: prime_cpow_neg_sub_mul_I, logTerm_sub_mul_I, integral_kernel_mul_logQuotient (B0123/Convolution.lean), mem_primePowerFinset, le_mul_log_of_not_mem, jacksonTransform_eq_zero_of_not_mem, tsum_logTerm_mul_eq_sum, exists_abs_boundaryValue_le, tendsto_im_logQuotient, integrable_scaledKernel_mul_boundaryValue, integral_scaledKernel_mul_boundaryValue (B0123/BoundaryConvolution.lean), abs_sub_le_of_bound, integral_abs_sub_le_const, integral_abs_sub_convolution_le (B0123/ConvolutionError.lean)
+
+\begin{proof}
+(i) By \cref{thm:v-euler-log}(ii), $(p^{-(s-iy)})^{k+1}=(p^{-s})^{k+1}\ex{y(k+1)\log p}$. Insert the
+series of $\ell$; since $\int K_R=1$ and the family $\mu_\sigma$ is summable
+(\cref{prop:deg-log-quotient}(iii)), the sum of the integrals of the moduli of the terms is finite, so
+sum and integral may be interchanged, and each term integrates by \cref{lem:deg-kernel}(iii). (ii) Off
+$\PR R$ either $p>e^R$, so that $(k+1)\log p\ge\log p>R$, or $k\ge R/\log2$, so that
+$(k+1)\log p\ge k\log2\ge R$. If $R>0$, division by $R$ gives an argument
+$(k+1)\log p/R\ge1$, so that the transform vanishes by \cref{lem:deg-kernel}(i); and a family with finite
+support has its finite sum as sum.
+
+(iii) The first claim is \cref{prop:deg-log-quotient}(v) with $\log(2+\abs t)\le\abs t+1$, and
+\cref{prop:deg-phase}(iv). If $g(s_t)h(s_t)\ne0$, then $\nu_{s_t}(F_1,F_2)=0$ as $s_t\ne1$, and
+\cref{prop:deg-phase}(i) at $t_1=t$, applied to $(\ell,F_1,F_2)$, which satisfies (L) by
+\cref{prop:deg-log-quotient}(iii), (iv), gives $\ell=q$ on the part of a disc around $s_t$ with
+$\Re s>\frac12$ and $u(t)=\Im q(s_t)$; as $q$ is continuous at $s_t$, the limit follows.
+
+(iv) Let $\sigma_n=\frac12+\frac1{n+1}$. By (i), (ii) and taking imaginary parts,
+$\int_\R K_R(y)\Im\ell(\sigma_n+i(t-y))\,dy$ equals the right side with $\frac12$ replaced by $\sigma_n$,
+a finite sum continuous in $\sigma_n$, which tends to the right side. The set of $t'$ with
+$g(s_{t'})h(s_{t'})=0$ is countable (\cref{prop:deg-phase}(viii)), so for almost every $y$ the
+integrand tends to $K_R(y)u(t-y)$ by (iii); the bound of (iii) gives the integrable majorant
+$C_u(\abs t+2)K_R(y)+C_u\abs yK_R(y)$ (\cref{lem:deg-kernel}(iii)), and $u$ is measurable
+(\cref{prop:deg-phase}(iv)). Dominated convergence gives integrability and the identity.
+
+(v) Since $\int K_R=1$, the integrand is at most $\int_\R K_R(y)\abs{u_0(t)-u_0(t-y)}\,dy$. By
+Fubini and Tonelli the left side is at most $\int_\R K_R(y)I(y)\,dy$ with
+$I(y)=\int_T^{2T}\abs{u_0(t)-u_0(t-y)}\,dt$. For $\abs y\le T/2$, $I(y)\le\abs yV$; for $\abs y>T/2$, the
+growth bound gives $I(y)\le TC_u(4T+\abs y+4)\le20C_uy^2$, as $T<2\abs y$ and $4\le T/2<\abs y$.
+\Cref{lem:deg-kernel}(iii) gives the claim.
+\end{proof}
+
+\begin{proposition}\label{prop:deg-truncation}
+Let $a$ and $b$ be arithmetic functions with Euler logarithms $E_a,E_b$.
+\begin{enumerate}[label=(\roman*)]
+\item For real $R$ and $t$ and every pair $(p,k)$,
+$\Delta\beta(p,k+1)\bigl(p^{-(1/2+it)}\bigr)^{k+1}\Kh((k+1)\log p/R)=\alpha_R(p,k)\,\ex{\xi(p,k)t}$.
+\item For real $R$ and $N\in\N$,
+\[
+\sum_{(p,k)\in\PRN RN}\abs{\alpha_R(p,k)}\le\Mab ab(e^R)+C_N,\qquad
+C_N=\sum_{(p,k)\in\PB N}\bigl(\abs{\beta_a(p,k+1)}+\abs{\beta_b(p,k+1)}\bigr)p^{-(k+1)/2}.
+\]
+\item Let $a$ and $b$ satisfy the Ramanujan bound with $a(1)=b(1)=1$, and let $A>0$ and $\delta>0$ be
+real. There are $N\in\N$ and $T_0\in\R$ such that for every real $T\ge T_0$, with $R=A\log T$,
+\[
+\int_T^{2T}\Bigl\lvert\sum_{(p,k)\in\PR R}\alpha_R(p,k)\,\ex{\xi(p,k)t}
+-\sum_{(p,k)\in\PRN RN}\alpha_R(p,k)\,\ex{\xi(p,k)t}\Bigr\rvert\,dt\le\delta T.
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: mem_primePowerBox, logTerm_mul_eq, rpow_neg_half_sq, norm_criticalLineCoeff_le, rpow_neg_half_eq, sum_eq_sum_Icc, tendsto_tsum_tail, sum_le_tsum_tail, squareCoeffBound_nonneg, summable_squareCoeffBound, sum_norm_head_le, exists_integral_norm_sq_le, integral_norm_le_of_sq, exists_integral_norm_sub_head_le (B0123/Truncation.lean)
+
+\begin{proof}
+(i) is \cref{thm:v-euler-log}(ii) with $s=\frac12$ and $y=-t$ as in the proof of
+\cref{prop:deg-smoothing}(i). By $\abs{\Kh}\le1$, $\abs{\alpha_R(p,k)}\le\bigl(\abs{\beta_a(p,k+1)}
++\abs{\beta_b(p,k+1)}\bigr)p^{-(k+1)/2}$. (ii) For $k=0$, $\alpha_R(p,0)=(a(p)-b(p))p^{-1/2}\Kh(\log p/R)$
+by condition (3) of \cref{def:deg-objects}(a), and $p\le\fl{e^R}$, so these terms contribute at most
+$\Mab ab(e^R)$. For $k\ge1$ and $p^{k+1}\le N$ we have $p\le N$ and $k+1<2^{k+1}\le N$, so
+$(p,k)\in\PB N$.
+
+(iii) The difference is the sum over the pairs of $\PR R$ with $k\ge1$ and $p^{k+1}>N$. The part
+$k\ge2$ is bounded for every $t$ by the tail beyond $N$ of the family
+$\bigl(\abs{\beta_a(p,k+1)}+\abs{\beta_b(p,k+1)}\bigr)p^{-(k+1)/2}[k\ge2]$, which is summable by
+\cref{lem:deg-euler-log}(vi) with $k_0=3$ and $\sigma=\frac12$. For every $\vartheta>0$,
+\cref{lem:deg-euler-log}(v) with $\varepsilon=\vartheta/8$ gives $\abs{\beta_a(p,2)}+\abs{\beta_b(p,2)}\ll_\vartheta
+p^{\vartheta/4}$, hence $q_\vartheta(p,1)\ll_\vartheta p^{-1-\vartheta/2}$, and $q_\vartheta$ is summable, as
+$\sum_pp^{-x}$ over the primes converges for $x>1$. Choose the cutoff $N$ so that the tail of the
+higher powers is at most $\delta/4$ and $\sum_{p^2>N}q_1(p,1)\le\delta^2/64$. The part $k=1$ is the
+Dirichlet polynomial $\Phi(2t)$ with $\Phi(\tau)=\sum_{n\le e^R}c(n)n^{-i\tau}$, $c(p)=\alpha_R(p,1)$
+for the primes $p$ of this part and $c(n)=0$ otherwise. Since
+$\abs{c(p)}^2\le\bigl(\abs{\beta_a(p,2)}+\abs{\beta_b(p,2)}\bigr)^2p^{-2}=q_1(p,1)$, we have
+$\sum_p\abs{c(p)}^2\le\sum_{p^2>N}q_1(p,1)\le\delta^2/64$. Now set $\vartheta=1/(2A)$. Then $p\le e^R$
+gives $p^\vartheta\le e^{R\vartheta}=\sqrt T$, and
+\[
+\sum_p\abs{c(p)}^2p\le e^{R\vartheta}\sum_pq_\vartheta(p,1)=\sqrt T\sum_pq_\vartheta(p,1).
+\]
+Applying \cref{thm:v-mean-value} with start $2T$ and length $2T$, and dividing the integral by two,
+gives $\int_T^{2T}\abs{\Phi(2t)}^2\,dt\le T\delta^2/64+C'\sqrt T$ with $C'$ independent of $T$, and
+$\abs\Phi\le\frac\eta2+\frac{\abs\Phi^2}{2\eta}$ with $\eta=\delta/4$ gives
+$\int_T^{2T}\abs{\Phi(2t)}\,dt\le\frac{5}{32}\delta T+\frac2\delta C'\sqrt T$. For $T\ge T_0$ with $T_0$ so
+large that $\frac2\delta C'\sqrt T\le\frac\delta2T$, the total is at most
+$(\frac14+\frac5{32}+\frac12)\delta T\le\delta T$.
+\end{proof}
+
+\subsection{The oscillatory integral and the proof of \texorpdfstring{\cref{thm:E}}{Theorem 1.5}}\label{sec:degrees-proof}
+
+The last tool is the second-derivative test. It is uniform in an added linear phase, so it applies to
+every monomial in the exponential series of a trigonometric polynomial.
+
+\begin{lemma}\label{lem:deg-vdc}
+Let $f,f',f''\colon\R\to\R$ be such that $f$ has derivative $f'(x)$ and $f'$ has derivative $f''(x)$
+at every real $x$, and $f''$ is continuous; let $v,v',v''\colon\R\to\R$ be likewise.
+\begin{enumerate}[label=(\roman*)]
+\item If $\alpha\le\beta$ and $r>0$ are real and $r\le f''(x)$ for $x\in[\alpha,\beta]$, then
+$\bigl\lvert\int_\alpha^\beta\ex{f(x)}\,dx\bigr\rvert\le6/\sqrt r$.
+\item Let $\alpha\le\beta$ and $r>0$ be real with $r\le2v''(x)$ for $x\in[\alpha,\beta]$, let $H$ be a
+finite set, $c_i\in\C$ and $\xi_i\in\R$ for $i\in H$, $Q(x)=\sum_{i\in H}c_i\ex{\xi_ix}$ and
+$W=\sum_{i\in H}\abs{c_i}$. Then
+\[
+\Bigl\lvert\int_\alpha^\beta\exp\bigl(Q(x)\bigr)\,\ex{2v(x)}\,dx\Bigr\rvert\le e^W\frac6{\sqrt r}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: norm_integral_exp_le_of_deriv_ge, sub_le_deriv_sub_of_deriv2_ge, norm_integral_exp_le_of_deriv2_ge_of_deriv_nonneg, norm_integral_exp_le_of_deriv2_ge (B0123/VanDerCorput.lean), norm_integral_exp_chirp_le, norm_integral_sum_mul_le, norm_integral_pow_mul_le, norm_integral_exp_sum_mul_le (B0123/ExponentialSum.lean)
+
+\begin{proof}
+(i) is van der Corput's second-derivative test, proved through the first-derivative bound $2/m$ for
+$f''\ge0$, $f'\ge m>0$: on each side of the point of $[\alpha,\beta]$ where $\abs{f'}$ is least, the
+length bound is used if that side has length at most $1/\sqrt r$, and otherwise it is split at distance
+$1/\sqrt r$ from that point, giving $3/\sqrt r$ per side. (ii) A linear phase does not change the second
+derivative, so (i) bounds each monomial of $Q^j$, whose coefficients have moduli adding up to $W^j$
+(with $W^0=1$), by $6/\sqrt r$; the exponential series of $Q$, dominated by $\sum_jW^j/j!$, is
+integrated termwise.
+\end{proof}
+
+\begin{proposition}\label{prop:deg-engine}
+Let $a,b\in\Sel$, let $a$ have the functional equation $(G,m,g)$ and $b$ the functional equation
+$(G',m',h)$, let $(a,b)$ satisfy (H), and let $\dG{G'}<\dG G$.
+\begin{enumerate}[label=(\roman*)]
+\item There are $K_0\in\R$ and $T_1\ge1$ with
+$\frac{\log T}4+K_0\le\Mab ab\bigl(\exp(32\,\dG G\log T)\bigr)$ for every real $T\ge T_1$.
+\item There is $C\in\R$ with $\frac{\log x}{128\,\dG G}-C\le\Mab ab(x)$ for every real $x\ge1$.
+\end{enumerate}
+\end{proposition}
+% Lean: norm_exp_mul_I_sub_le, exp_two_mul_im_sum_eq, norm_sum_bool_eq, intervalIntegrable_of_norm_le, intervalIntegrable_real_of_abs_le, le_two_mul_sub_gammaPhaseDeriv2, log_div_four_add_le, convolution_error_le, mul_le_norm_integral_exp, norm_integral_exp_im_le, exists_le_primeDiscrepancy_exp, discrepancyLowerBound_of_degree_lt (B0123/Main.lean)
+
+\begin{proof}
+(i) Step 0 (constants). Since $\dG{G'}\ge0$, we have $\dG G>0$ and $\Delta=\dG G-\dG{G'}>0$. Fix
+Euler logarithms $E_a,E_b$ (\cref{lem:deg-euler-log}(i)), let $\ell=\ell_{a,b}$, $u=u_\ell$,
+$v=\phase G-\phase{G'}$, $A=32\,\dG G$ and $\eta=1-3/\pi>0$. By \cref{lem:deg-kernel}(ii) and $\log2<2$,
+$m_1/8=3\log2/(2\pi)\le3/\pi=1-\eta$, and $m_2\ge0$. Take $C_u\ge0$ of \cref{prop:deg-smoothing}(iii), $C_8$ of
+\cref{prop:deg-phase}(vii), $N$ of \cref{prop:deg-truncation}(iii) for this $A$ and $\delta=\eta/16$,
+$C_N$ of \cref{prop:deg-truncation}(ii) for this $N$, $w$ of \cref{prop:deg-phase}(iii), and $C_1$ and
+$C_2$ of \cref{lem:deg-gamma-phase}(iv) for $G$ and $G'$. The set $Z$ of $t$ with $g(s_t)h(s_t)=0$ is
+countable (\cref{prop:deg-phase}(viii); $g(2)h(2)\ne0$ by \cref{prop:deg-log-quotient}(iv)), hence
+null, so $\ex{2(u(t)+v(t))}=w$ for almost every $t$, and $\abs w=1$. By
+\cref{lem:deg-gamma-phase}(i), $v$ has derivative $v'$ and $v'$ has the continuous derivative $v''$.
+Each step below holds for all sufficiently large $T$; $T_1\ge1$ is the largest of the finitely many
+bounds for $T$ it requires, and $K_0=\frac12\log\frac{\eta\sqrt\Delta}{16}-C_N$.
+
+For large $T$ let $R=A\log T>0$, let $\mathrm{Full}(t)=\sum_{(p,k)\in\PR R}\alpha_R(p,k)\ex{\xi(p,k)t}$,
+let $\mathrm{Head}(t)$ be the same sum over $\PRN RN$, and let $S_R=\Im\mathrm{Head}$, a continuous
+real function. All the pairs $(p,0)$ of $\PR R$, that is, all the primes $p\le e^R$, are kept in
+$\mathrm{Head}$.
+
+Step 1 (smoothing). By \cref{prop:deg-smoothing}(iv) and \cref{prop:deg-truncation}(i),
+$\int_\R K_R(y)u(t-y)\,dy=\Im\mathrm{Full}(t)$ for every real $t$. By \cref{prop:deg-phase}(vii), for
+large $T$ the hypothesis of \cref{prop:deg-smoothing}(v) holds for $u_0=u$ with $C_u$ and
+$V=2\,\dG G\,T\log T+\abs{C_8}T$, so
+\[
+\int_T^{2T}\abs{u(t)-\Im\mathrm{Full}(t)}\,dt\le\bigl(2\,\dG G\,T\log T+\abs{C_8}T\bigr)\frac{m_1}R
++20C_u\frac{m_2}{R^2}=\frac{Tm_1}{16}+o(T),
+\]
+since $2\,\dG G\,T\log T\cdot m_1/R=Tm_1/16$ for $R=32\,\dG G\log T$; this is where the bandwidth is
+fixed, against the coefficient $2\,\dG G$ of the mean increment. The remaining terms are
+$O(T/\log T)$ and $O(1/\log^2T)$, so the integral is at most $Tm_1/16+T\eta/16$ for large $T$.
+
+Step 2 (truncation). By \cref{prop:deg-truncation}(iii) with $\delta=\eta/16$ and $\abs{\Im z}\le\abs z$,
+$\int_T^{2T}\abs{\Im\mathrm{Full}-S_R}\le T\eta/16$ for large $T$. Hence
+$\int_T^{2T}\abs{u-S_R}\le T(m_1/16+\eta/8)$; here $u$ is measurable (\cref{prop:deg-phase}(iv)) and
+integrable on $[T,2T]$ since $\abs{u(t)}\le C_u(\abs t+2)$.
+
+Step 3 (lower bound). Since $\ex{2(u+v)}=w$ almost everywhere,
+$\bigl\lvert\int_T^{2T}\ex{2(u(t)+v(t))}\,dt\bigr\rvert=T$. As $\abs{\ex x-\ex y}\le\abs{x-y}$ for real $x,y$
+(mean value inequality), the integrals of $\ex{2(u+v)}$ and $\ex{2(S_R+v)}$ over $[T,2T]$ differ by at
+most $2\int_T^{2T}\abs{u-S_R}\le2T(m_1/16+\eta/8)$, so
+\[
+\Bigl\lvert\int_T^{2T}\ex{2(S_R(t)+v(t))}\,dt\Bigr\rvert\ge T\Bigl(1-\frac{m_1}8-\frac\eta4\Bigr)\ge\frac{3\eta}4T.
+\]
+
+Step 4 (upper bound). For $x\in[T,2T]$, \cref{lem:deg-gamma-phase}(iv) for $G$ and $G'$ gives
+\[
+2v''(x)\ge\frac{\dG G-\dG{G'}}x-\frac{2(\abs{C_1}+\abs{C_2})}{x^2}\ge\frac\Delta{2T}
+-\frac{2(\abs{C_1}+\abs{C_2})}{T^2}\ge\frac\Delta{4T}=:r
+\]
+for large $T$. Since $2i\Im z=z-\cj z$ and $\cj{\ex\phi}=\ex{-\phi}$,
+\[
+\ex{2S_R(t)}=\exp\Bigl(\sum_{(p,k)\in\PRN RN}\bigl(\alpha_R(p,k)\ex{\xi(p,k)t}-\cj{\alpha_R(p,k)}\,\ex{-\xi(p,k)t}\bigr)\Bigr)
+=\exp\bigl(Q(t)\bigr),
+\]
+where $Q$ is a trigonometric polynomial as in \cref{lem:deg-vdc}(ii) with the frequencies $\pm\xi(p,k)$
+and $W=2\sum_{(p,k)\in\PRN RN}\abs{\alpha_R(p,k)}$. Each frequency contributes only a linear term
+$\pm\xi(p,k)t$ to the phase, so the second derivative of every monomial phase is $2v''\ge r$, however
+many primes $\mathrm{Head}$ contains. \Cref{lem:deg-vdc}(ii) and \cref{prop:deg-truncation}(ii) give
+\[
+\Bigl\lvert\int_T^{2T}\ex{2(S_R(t)+v(t))}\,dt\Bigr\rvert\le
+\exp\Bigl(2\sum_{(p,k)\in\PRN RN}\abs{\alpha_R(p,k)}\Bigr)\frac6{\sqrt r}
+\le\exp\bigl(2(\Mab ab(e^R)+C_N)\bigr)\cdot12\sqrt{T/\Delta}.
+\]
+
+Step 5 (comparison). Steps 3 and 4 give, with $X=\Mab ab(e^R)+C_N$,
+$\frac{3\eta}4T\le12\,e^{2X}\sqrt{T/\Delta}$, that is, $\frac{\eta\sqrt\Delta}{16}\sqrt T\le e^{2X}$, and so
+$\frac{\log T}4+K_0\le\Mab ab(e^R)$ for every $T\ge T_1$. With $e^R=\exp(32\,\dG G\log T)$ this is (i).
+
+(ii) Take $K_0,T_1$ from (i), $L=32\,\dG G\log T_1\ge0$ and $C=\max(-K_0,L/(128\,\dG G))$. Let $x\ge1$.
+If $\log x\ge L$, put $T=\exp(\log x/(32\,\dG G))\ge T_1$; then $\exp(32\,\dG G\log T)=x$ and
+$\frac{\log T}4=\frac{\log x}{128\,\dG G}$, so (i) gives
+$\Mab ab(x)\ge\frac{\log x}{128\,\dG G}+K_0\ge\frac{\log x}{128\,\dG G}-C$. If $\log x<L$, then
+$\frac{\log x}{128\,\dG G}-C<0\le\Mab ab(x)$ by \cref{lem:deg-discrepancy}(ii).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:E}]
+If $\dG{G'}<\dG G$, then $\max(\dG G,\dG{G'})=\dG G$ and \cref{prop:deg-engine}(ii) is the claim. If
+$\dG G<\dG{G'}$, then $(b,a)$ satisfies (H), since $\Mab ba=\Mab ab$ (\cref{lem:deg-discrepancy}(ii)), and
+\cref{prop:deg-engine}(ii) for $(b,a)$ with the functional equations $(G',m',h)$ and $(G,m,g)$ gives
+$C$ with $\frac{\log x}{128\,\dG{G'}}-C\le\Mab ba(x)=\Mab ab(x)$ for every real $x\ge1$, and here
+$\max(\dG G,\dG{G'})=\dG{G'}$.
+\end{proof}
+
+\subsection{Corollaries}\label{sec:degrees-corollaries}
+
+\begin{proof}[Proof of \cref{cor:E-criterion}]
+Where $\dG G\ne\dG{G'}$ let $D=\max(\dG G,\dG{G'})$; then $D>0$, since both degrees are non-negative
+and they differ.
+
+(i) Suppose that $\dG G\ne\dG{G'}$. Since $\log x>0$ for $x>1$, the hypothesis gives, for every
+$\delta>0$, an $X$ with $\Mab ab(x)\le\delta\log x$ for $x\ge X$. With $\delta=1$ this gives (H): for
+$\varepsilon>0$ and $X_0=\max(X,1)$, the constant $\Mab ab(X_0)+1/\varepsilon$ works, by
+\cref{lem:deg-discrepancy}(ii) and $x^\varepsilon\ge1$ for $1\le x\le X_0$, and by
+$\log x\le x^\varepsilon/\varepsilon$ for $x>X_0$. So \cref{thm:E} gives $C$ with
+$\Mab ab(x)\ge\log x/(128D)-C$ for $x\ge1$. Taking $\delta=1/(256D)$ and $x\ge1$ with
+$\Mab ab(x)\le\log x/(256D)$ and $\log x\ge256D(C+1)$, we get $\log x/(256D)\le C$ and
+$C+1\le\log x/(256D)$, a contradiction.
+
+(ii) By \cref{thm:E}, $\Mab ab(x)\ge\log x/(128D)-C$ for $x\ge1$, and the right side tends to $\infty$.
+
+(iii) For $\varepsilon>0$ there is $K\ge0$ with $(1+\log x)^B\le Kx^\varepsilon$ for all real $x\ge1$:
+take $K=1$ if $B\le0$, and if $B>0$ use $\log x\le x^{\varepsilon/B}B/\varepsilon$, so that
+$1+\log x\le(1+B/\varepsilon)x^{\varepsilon/B}$, and $K=(1+B/\varepsilon)^B$. Hence
+$\Mab ab(x)\le\abs CKx^\varepsilon$, which is (H), and \cref{thm:E} gives $C_0$ with
+$\Mab ab(x)\ge\log x/(128D)-C_0$ for $x\ge1$. Since $\frac1{128D}-c>0$, we have
+$C_0\le(\frac1{128D}-c)\log x$ for all large $x$, and then $c\log x\le\Mab ab(x)$.
+
+(iv) Let $\delta'=\min(\delta,\frac14)$ and $\varepsilon=\delta'/2$, and let $\abs{a(n)}\le K_an^\varepsilon$
+and $\abs{b(n)}\le K_bn^\varepsilon$ for all $n$. Each non-zero term of $\Mab ab$ is at most
+$(K_a+K_b)p^{\varepsilon-1/2}$, and the primes in $(2^k,2^{k+1}]$ with $a(p)\ne b(p)$ number at most
+$C2^{(k+1)(1/2-\delta')}$. So the primes in $(2^k,2^{k+1}]$ contribute at most
+$C(K_a+K_b)2^{1/2-\delta'}r^k$ with $r=2^{\varepsilon-\delta'}<1$, and every partial sum is at most
+$C(K_a+K_b)2^{1/2-\delta'}/(1-r)$.
+
+(v) Elements of $\Sel$ satisfy the Ramanujan bound, so (iv) gives
+$0\le\Mab ab(x)/\log x\le B/\log x$ for $x>1$, which tends to $0$, and (i) gives $\dG G=\dG{G'}$.
+\end{proof}

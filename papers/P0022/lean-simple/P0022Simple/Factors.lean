@@ -173,4 +173,49 @@ theorem zeroCount_le_sum_large_orders {F : ArithmeticFunction ℂ} {G : GammaFac
         simp only [sum_filter]
         exact sum_comm
 
+theorem cor_factor_gamma {F b c : ArithmeticFunction ℂ} {G : GammaFactor} {m : ℕ} {g : ℂ → ℂ}
+    (hFE : HasFunctionalEquation F G m g)
+    (htriv : ∀ s : ℂ, s.re < 0 → (g s = 0 ↔ ∃ n : ℕ, 0 < n ∧ s = ((-(n * √2) : ℝ) : ℂ)))
+    (hb : SelbergClass b) (hc : SelbergClass c) (hbc : F = b * c) (hb1 : b ≠ 1)
+    {Gb : GammaFactor} {mb : ℕ} {gb : ℂ → ℂ} (hbFE : HasFunctionalEquation b Gb mb gb)
+    (j : Fin Gb.r) :
+    ∃ k a : ℕ, 0 < k ∧ Gb.lambda j = 1 / (k * √2) ∧ Gb.mu j = a / k := by
+  obtain ⟨-, -, hzb, hw⟩ := cor_factor_shape hFE htriv hb hc hbc hb1
+  obtain ⟨k, hk, hkj⟩ := hw Gb mb gb hbFE j
+  have hB := (hasFunctionalEquation_iff b Gb mb gb).mp hbFE
+  have hl := Gb.lambda_pos j
+  have hμ := Gb.mu_re_nonneg j
+  have hl0 : (Gb.lambda j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hl.ne'
+  have hsq : √2 ≠ 0 := by positivity
+  have hkR : (0 : ℝ) < k := Nat.cast_pos.mpr hk
+  have hk0 : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hk.ne'
+  set s : ℂ := -(Gb.mu j + ((1 : ℕ) : ℂ)) / Gb.lambda j with hs
+  have hre : s.re < 0 := by
+    simp only [hs, Complex.div_ofReal_re, Complex.neg_re, Complex.add_re,
+      Complex.natCast_re]
+    exact div_neg_of_neg_of_pos (by norm_num; linarith) hl
+  have hpole : Gb.toArchimedean.weight j * s + Gb.toArchimedean.shift j = -((1 : ℕ) : ℂ) := by
+    change (Gb.lambda j : ℂ) * s + Gb.mu j = -((1 : ℕ) : ℂ)
+    rw [hs, mul_div_cancel₀ _ hl0]
+    ring
+  obtain ⟨n, -, hsn⟩ := hzb Gb mb gb hbFE s hre (hB.zero_of_pole j hre 1 hpole)
+  have h1 : s * (Gb.lambda j : ℂ) = -(Gb.mu j + ((1 : ℕ) : ℂ)) := by
+    rw [hs, div_mul_cancel₀ _ hl0]
+  have hr : (-((n : ℝ) * √2)) * (1 / ((k : ℝ) * √2)) = -((n : ℝ) / k) := by
+    rw [mul_one_div, neg_div, mul_div_mul_right _ _ hsq]
+  have h2 : -(Gb.mu j + ((1 : ℕ) : ℂ)) = (((-((n : ℝ) / k)) : ℝ) : ℂ) := by
+    rw [← h1, hsn, hkj, ← Complex.ofReal_mul, hr]
+  push_cast at h2
+  have h3' : Gb.mu j = (n : ℂ) / k - 1 := by linear_combination -h2
+  have h3 : Gb.mu j = (((n : ℝ) / k - 1 : ℝ) : ℂ) := by
+    rw [h3', Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_natCast,
+      Complex.ofReal_natCast, Complex.ofReal_one]
+  rw [h3, Complex.ofReal_re] at hμ
+  have hkn' : (k : ℝ) ≤ n := by
+    have := (le_div_iff₀ hkR).mp (by linarith : (1 : ℝ) ≤ n / k)
+    linarith
+  have hkn : k ≤ n := by exact_mod_cast hkn'
+  refine ⟨k, n - k, hk, hkj, ?_⟩
+  rw [h3', Nat.cast_sub hkn, sub_div, div_self hk0]
+
 end P0022Simple

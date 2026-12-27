@@ -7,4 +7,5 @@ public import P0022.FunctionA
 public import P0022.FunctionB
 public import P0022.LeftZeros
 public import P0022.Corollaries
+public import P0022.ExtraZeros
 public import P0022.Verify
