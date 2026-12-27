@@ -1,0 +1,251 @@
+This section fixes the conventions of the paper and defines the objects in terms of which
+\cref{thm:special,thm:chain} are stated: graded complexes and their Betti numbers, word balls in
+free groups, group homology with trivial coefficients, residual chains, precubical sets and the
+combinatorial notions of nonpositive curvature, specialness, compactness, dimension, fundamental
+group and connectedness, simplicial complexes with an action of a free group and the Betti numbers
+of their quotients, and the right-angled Artin group of the subdivision graph and its
+semidirect product with a subgroup of the free group. The nullities of matrices over group algebras
+are defined in \cref{sec:defs-nullity}, the tree sets in \cref{def:tree-set} and the two cube
+complexes of the proof, the Salvetti cover $\Sal$ and the cube complex $\Cub R$, in
+\cref{def:salvetti,def:cube-complex}; all further definitions are made where they are used.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $n\in\N$ we write $\nset n=\{0,1,\dots,n-1\}$; tuples,
+sequences and coordinates are indexed from $0$. For $a,b\in\N$ we write $a\tm b=\max(a-b,0)$ for
+truncated subtraction; where $b\le a$ is evident we write $a-b$. We identify the two truth values
+with $0$ and $1$ and write $\{0,1\}$ for the set of truth values. The cardinality of a finite set
+$A$ is $\card A$.
+
+All sets that occur in the statements of this paper as parameters or in existential statements,
+namely the sets of cells of precubical sets, the vertex sets $V$ of simplicial complexes, the groups
+$G$ of \cref{thm:chain} and the fields $k$, are taken from one fixed universe of sets, and
+existential statements about them range over this universe; residual chains
+(\cref{def:residual-chain}) are defined for groups of every universe.
+
+Let $k$ be a field. For a set $X$, $\lin kX$ is the $k$-vector space of finitely supported
+functions $X\to k$, with basis $\bas x$, $x\in X$, where $\bas x$ is the function with value $1$ at
+$x$ and $0$ elsewhere. The dimension $\dim_kW$ of a $k$-vector space $W$ is its dimension if $W$ is
+finite-dimensional and $0$ otherwise. For a subgroup $H$ of a group $G$, the index $\idx GH$ is the
+number of cosets of $H$ if this number is finite and $0$ otherwise. Division of real numbers is
+extended by $x/0=0$ for every $x\in\R$; thus every quotient of a Betti number by an index below is
+a real number.
+
+Groups act on the left. For an action of a group $\Gamma$ on a set $X$ and a subgroup
+$\Lambda\le\Gamma$, $\lorb\Lambda X$ is the set of orbits of $\Lambda$, acting on $X$ by restriction,
+and for $x\in X$ we write $\Lambda x$ for its orbit. Several objects below are defined by choosing
+an element of a nonempty set; for this we use one fixed choice operator, which assigns to every
+nonempty set $A$ in which a choice is made an element of $A$ depending only on $A$. In particular,
+for every orbit $o\in\lorb\Lambda X$ we fix the representative $o_{\mathrm{out}}\in o$ chosen in
+this way.
+
+\begin{definition}\label{def:graded}
+Let $k$ be a field. A \emph{graded complex} over $k$ consists of $k$-vector spaces $C_n$ and
+linear maps $d_n\colon C_{n+1}\to C_n$, $n\in\N$. Its \emph{cycles} are $\cyc d0=C_0$ and
+$\cyc d{m+1}=\ker d_m$. With $\proj n\colon C_n\to C_n/\im d_n$ the quotient map, its \emph{Betti
+number} in degree $n$ is $\bt dn=\dim_k\proj n\bigl(\cyc dn\bigr)\in\N$. It is a \emph{complex} if
+$d_n\circ d_{n+1}=0$ for every $n\in\N$; then $\bt dn$ is the dimension of the homology
+$\cyc dn/\im d_n$ when this space is finite-dimensional.
+\end{definition}
+% Lean: cycles, betti, IsComplex (B0096/Homology/Basic.lean)
+
+\begin{definition}\label{def:word-ball}
+Let $r\in\N$. The free group $\Fr r$ is free on the letters $x_0,\dots,x_{r-1}$, and $\wl g\in\N$ is
+the length of the reduced word of $g\in\Fr r$. For $c\in\Fr r$ and $R\in\N$ the \emph{word ball} is
+$\wball cR=\{t\in\Fr r : \wl{\inv ct}\le R\}$.
+\end{definition}
+% Lean: wordBall (B0096/FreeGroup/Length.lean)
+
+\begin{definition}\label{def:betti}
+Let $k$ be a field, $G$ a group and $H\le G$. For $q\in\N$, $\Hgr qHk$ is the group homology of $H$
+in degree $q$ with coefficients in the trivial representation $k$ of $H$, as defined in Mathlib by
+the complex of inhomogeneous chains (in degree $n$ the space $\lin k{H^n}$), and
+$\gb qHk=\dim_k\Hgr qHk\in\N$.
+\end{definition}
+% Lean: groupBetti (B0096/Statements/Main.lean), groupHomology (Mathlib/RepresentationTheory/Homological/GroupHomology/Basic.lean)
+
+\begin{definition}\label{def:residual-chain}
+A \emph{residual chain} of a group $G$ is a sequence $(c_j)_{j\in\N}$ of normal subgroups of finite
+index of $G$ with $c_{j'}\le c_j$ whenever $j\le j'$ and $\bigcap_{j\in\N}c_j=\{1\}$.
+\end{definition}
+% Lean: IsResidualChain (B0096/Statements/Main.lean)
+
+\subsection{Precubical sets}\label{sec:defs-precubical}
+
+\begin{definition}\label{def:precubical}
+A \emph{precubical set} $X$ consists of sets $X_n$, $n\in\N$, the sets of \emph{$n$-cubes}, and of
+\emph{face maps} $\fc ib\colon X_{n+1}\to X_n$ for $n\in\N$, $i\in\nset{n+1}$ and $b\in\{0,1\}$, such
+that for all $n\in\N$, $i,j\in\nset{n+1}$ with $i\le j$, $a,b\in\{0,1\}$ and $x\in X_{n+2}$,
+\[
+\fc ia\bigl(\fc{j+1}bx\bigr)=\fc jb\bigl(\fc iax\bigr),
+\]
+where on the right $\fc ia$ is the face map $X_{n+2}\to X_{n+1}$ of index $i\in\nset{n+2}$. The
+elements of $X_0$ are the \emph{vertices}, those of $X_1$ the \emph{edges} and those of $X_2$ the
+\emph{squares} of $X$. An edge $e$ \emph{goes from} $\fc00e$ \emph{to} $\fc01e$.
+\end{definition}
+% Lean: PrecubicalSet (B0096/Statements/Main.lean)
+
+\begin{definition}\label{def:germ}
+Let $X$ be a precubical set. A \emph{corner} of an $(n+1)$-cube is a map
+$\varepsilon\colon\nset{n+1}\to\{0,1\}$. For $x\in X_{n+1}$, a corner $\varepsilon$ and
+$i\in\nset{n+1}$ the edge $\edgeat(x,\varepsilon,i)\in X_1$ is defined by recursion on $n$: it is $x$
+if $n=0$; for $x\in X_{n+2}$ it is $\edgeat(\fc0{\varepsilon_0}x,(\varepsilon_1,\dots,\varepsilon_{n+1}),n)$
+if $i=n+1$ and $\edgeat(\fc{n+1}{\varepsilon_{n+1}}x,(\varepsilon_0,\dots,\varepsilon_n),i)$ if $i\le n$.
+This is the edge of $x$ in direction $i$ whose other coordinates are those of $\varepsilon$. The
+\emph{germ} of $x$ at $\varepsilon$ in direction $i$ is
+$\germ(x,\varepsilon,i)=(\edgeat(x,\varepsilon,i),\varepsilon_i)\in X_1\times\{0,1\}$, and the
+\emph{germ set} of $x$ at $\varepsilon$ is
+$\germ(x,\varepsilon)=\{\germ(x,\varepsilon,i):i\in\nset{n+1}\}$. For a germ $(e,b)\in X_1\times\{0,1\}$
+its vertex is $\gv(e,b)=\fc0be$.
+\end{definition}
+% Lean: PrecubicalSet.edgeAt, PrecubicalSet.germ, PrecubicalSet.germVertex (B0096/Statements/Main.lean)
+
+\begin{definition}\label{def:npc}
+A precubical set $X$ is \emph{nonpositively curved} if the following three conditions hold.
+\begin{enumerate}[label=(N\arabic*)]
+\item For all $n\in\N$, $x\in X_{n+1}$ and corners $\varepsilon$ of $x$, the map
+  $i\mapsto\germ(x,\varepsilon,i)$ on $\nset{n+1}$ is injective.
+\item For all $n,m\in\N$, $x\in X_{n+1}$, $y\in X_{m+1}$ and corners $\varepsilon$ of $x$ and $\delta$
+  of $y$, if $\germ(x,\varepsilon)=\germ(y,\delta)$, then $n=m$, $x=y$ and $\varepsilon=\delta$.
+\item For every nonempty finite set $s\subseteq X_1\times\{0,1\}$ such that $\gv(g)=\gv(h)$ for all
+  $g,h\in s$, and such that for all $g,h\in s$ with $g\ne h$ there are a square $x\in X_2$ and a
+  corner $\varepsilon$ of $x$ with $\germ(x,\varepsilon)=\{g,h\}$, there are $n\in\N$, $x\in X_{n+1}$
+  and a corner $\varepsilon$ of $x$ with $\germ(x,\varepsilon)=s$.
+\end{enumerate}
+\end{definition}
+% Lean: PrecubicalSet.IsNonpositivelyCurved (B0096/Statements/Main.lean)
+
+\begin{definition}\label{def:special}
+Let $X$ be a precubical set. Two edges $e,f$ are \emph{opposite} if there are a square $x$ and
+$i\in\{0,1\}$ with $\fc i0x=e$ and $\fc i1x=f$. \emph{Parallelism} $\Par$ is the equivalence relation
+on $X_1$ generated by the relation of being opposite. The precubical set $X$ is \emph{special} if
+it is nonpositively curved and the following three conditions hold.
+\begin{enumerate}[label=(S\arabic*)]
+\item For every square $x$, the edges $\fc10x$ and $\fc00x$ are not parallel.
+\item For all edges $e,f$ and $b\in\{0,1\}$, if $\fc0be=\fc0bf$ and $e\Par f$, then $e=f$.
+\item For all edges $e,f$ and $b,c\in\{0,1\}$ with $\fc0be=\fc0cf$ and $(e,b)\ne(f,c)$, if there is a
+  square $x$ with $\fc10x\Par e$ and $\fc00x\Par f$, then there are a square $y$ and a corner
+  $\varepsilon$ of $y$ with $\germ(y,\varepsilon)=\{(e,b),(f,c)\}$.
+\end{enumerate}
+\end{definition}
+% Lean: PrecubicalSet.IsOpposite, PrecubicalSet.Parallel, PrecubicalSet.IsSpecial (B0096/Statements/Main.lean)
+
+\begin{definition}\label{def:compact}
+A precubical set $X$ is \emph{compact} if every $X_n$ is finite and there is $d\in\N$ with
+$X_n=\emptyset$ for every $n>d$. For $d\in\N$, $X$ \emph{has dimension} $d$ if $X_d\ne\emptyset$ and
+$X_n=\emptyset$ for every $n>d$.
+\end{definition}
+% Lean: PrecubicalSet.IsCompact, PrecubicalSet.HasDimension (B0096/Statements/Main.lean)
+
+\begin{definition}\label{def:fundamental-group}
+Let $X$ be a precubical set. Consider the quiver with vertex set $X_0$ whose arrows from $u$ to $v$
+are the edges going from $u$ to $v$, and its free groupoid; for an edge $e$ we write
+$\bas e\colon\fc00e\to\fc01e$ for the morphism of $e$ in it. Composition is written in
+diagrammatic order: $\alpha\beta$ is $\alpha$ followed by $\beta$. For a square $x$ the identities
+of \cref{def:precubical} show that $\bas{\fc10x}\,\bas{\fc01x}$ and $\bas{\fc00x}\,\bas{\fc11x}$ are
+morphisms from $\fc00(\fc10x)$ to $\fc01(\fc01x)$; the \emph{square
+relation} relates these two morphisms, for every square $x$. The \emph{fundamental groupoid}
+$\fgd X$ is the quotient of the free groupoid by the congruence generated by the square relation.
+For $v\in X_0$ the \emph{fundamental group} $\pio Xv$ is the group of automorphisms of $v$ in
+$\fgd X$, with the product $\alpha\cdot\beta=\beta\alpha$, that is, $\beta$ followed by $\alpha$.
+The precubical set $X$ is \emph{connected} if for all $u,v\in X_0$ there is a morphism from $u$ to
+$v$ in $\fgd X$.
+\end{definition}
+% Lean: PrecubicalSet.Vertex, PrecubicalSet.vertexObj, PrecubicalSet.edgeHom, PrecubicalSet.face_face_zero, PrecubicalSet.SquareRel, PrecubicalSet.pointObj, PrecubicalSet.FundamentalGroup, PrecubicalSet.IsConnected (B0096/Statements/Main.lean)
+
+\subsection{Simplicial complexes with an action of a free group}\label{sec:defs-complexes}
+
+\begin{definition}\label{def:simplicial-complex}
+Let $V$ be a set. A \emph{simplicial complex} $L$ on $V$ is a set $\faces L$ of finite subsets of $V$,
+the \emph{faces}, such that every face is nonempty, every nonempty subset of a face is a face, and
+$\{v\}$ is a face for every $v\in V$. The set $\faces L$ is ordered by inclusion, and $s\subsetneq t$
+denotes strict inclusion. Let a group $\Gamma$ act on $V$; it acts on finite subsets of $V$ by
+$g s=\{gv:v\in s\}$. The complex $L$ is \emph{$\Gamma$-invariant} if $gs\in\faces L$ for all
+$g\in\Gamma$ and $s\in\faces L$; then $\Gamma$ acts on $\faces L$. For an action of $\Fr r$ on $V$
+and an $\Fr r$-invariant simplicial complex $L$ on $V$, the hypotheses of \cref{thm:special} are
+\begin{enumerate}[label=(H\arabic*)]
+\item the action is \emph{free}: if $g\in\Fr r$, $v\in V$ and $gv=v$, then $g=1$;
+\item the set $\lorb{\Fr r}V$ of orbits is finite;
+\item every vertex lies in finitely many faces: for every $v\in V$ the set
+  $\{s\in\faces L : v\in s\}$ is finite.
+\end{enumerate}
+\end{definition}
+% Lean: AbstractSimplicialComplex, PreAbstractSimplicialComplex (Mathlib/AlgebraicTopology/SimplicialComplex/Basic.lean), IsInvariant (B0096/SimplicialComplex/Basic.lean), SpecialRealisation (B0096/SpecialRealisation.lean)
+
+\begin{definition}\label{def:orbit-coordinate}
+Let a group $\Gamma$ act on a set $X$. For $x\in X$ let $\orep x=(\Gamma x)_{\mathrm{out}}$ be the
+chosen representative of its orbit, and let the \emph{orbit coordinate} $\oc x\in\Gamma$ be the
+element chosen from the nonempty set $\{g\in\Gamma : g\,\orep x=x\}$.
+\end{definition}
+% Lean: orbitCoordinate (B0096/GroupAction/Coordinate.lean)
+
+\begin{definition}\label{def:quotient-betti}
+Let $L$ be a simplicial complex on $V$ and $n\in\N$. An \emph{ordered $n$-simplex} of $L$ is a map
+$f\colon\nset{n+1}\to V$ such that some face of $L$ contains all values of $f$; repeated values are
+allowed. We write $\Ord Ln$ for the set of ordered $n$-simplices. For $f\in\Ord L{n+1}$ and
+$i\in\nset{n+2}$ the face $d_if\in\Ord Ln$ is $f$ with the entry at position $i$ deleted. Let a group
+$\Gamma$ act on $V$ and let $\Lambda\le\Gamma$. Two ordered $n$-simplices $f,f'$ are
+\emph{$\Lambda$-equivalent} if there is $g\in\Lambda$ with $gf(i)=f'(i)$ for every $i\in\nset{n+1}$;
+this is an equivalence relation, and $\Lambda\backslash\Ord Ln$ is the set of its classes. When $L$
+is not $\Lambda$-invariant, this notation thus denotes the classes of the restriction to $\Ord Ln$ of
+the orbit relation of $\Lambda$ on all maps $\nset{n+1}\to V$; when $L$ is $\Gamma$-invariant, it is
+the set of orbits of $\Lambda$ acting on $\Ord Ln$ by $(gf)(i)=g\,f(i)$. The faces
+induce maps $d_i\colon\Lambda\backslash\Ord L{n+1}\to\Lambda\backslash\Ord Ln$. For a field $k$ the
+linear maps
+\[
+\partial_n\colon\lin k{\Lambda\backslash\Ord L{n+1}}\to\lin k{\Lambda\backslash\Ord Ln},\qquad
+\partial_n\bas\sigma=\sum_{i\in\nset{n+2}}(-1)^i\,\bas{d_i\sigma},
+\]
+form a graded complex in the sense of \cref{def:graded}, and the \emph{quotient Betti number} of $L$
+by $\Lambda$ in degree $n$ is its Betti number
+\[
+\qb L\Lambda kn=\bt\partial n\in\N .
+\]
+\end{definition}
+% Lean: OrderedSimplex, OrderedSimplex.face, orbitSetoid, QuotientSimplex, QuotientSimplex.face, quotientBoundary, quotientCycles, quotientBetti (B0096/SimplicialComplex/Basic.lean), orbitSetoid_iff, quotientSimplexEquiv (B0096/Homology/Subdivision.lean)
+
+\begin{definition}\label{def:chain-set}
+Let $L$ be a simplicial complex on $V$ and $n\in\N$. The set $\ChS Ln$ consists of the maps
+$f\colon\nset{n+1}\to\faces L$ that are strictly decreasing, $f(0)\supsetneq f(1)\supsetneq\dots
+\supsetneq f(n)$. Deleting an entry maps $\ChS L{n+1}$ to $\ChS Ln$. If a group $\Gamma$ acts on $V$
+and $L$ is $\Gamma$-invariant, then $\Gamma$ acts on $\ChS Ln$ by $(gf)(i)=g\,f(i)$.
+\end{definition}
+% Lean: chainSet, chainAction (B0096/Homology/Subdivision.lean)
+
+\subsection{Right-angled Artin groups and the semidirect product}\label{sec:defs-raag}
+
+\begin{definition}\label{def:raag}
+Let $\Theta$ be a simple graph on a set $W$; we write $u\sim v$ for adjacency. The
+\emph{right-angled Artin group} $\raag\Theta$ is the group presented by the generators $\ag w$,
+$w\in W$, and the relators $\ag u\ag v\inv{\ag u}\inv{\ag v}$ for all $u,v\in W$ with $u\sim v$, that is,
+the quotient of the free group on $W$ by the normal subgroup generated by these elements. An
+automorphism $\varphi$ of $\Theta$ induces the automorphism of $\raag\Theta$ with
+$\ag w\mapsto\ag{\varphi(w)}$.
+\end{definition}
+% Lean: commutatorRelators, RightAngledArtinGroup, RightAngledArtinGroup.ofIso, RightAngledArtinGroup.autHom (B0096/ArtinGroup/Defs.lean)
+
+\begin{definition}\label{def:subdivision-graph}
+Let $L$ be a simplicial complex on $V$. Its \emph{subdivision graph} $\sdg L$ is the simple graph on
+the set $\faces L$ in which $s\sim t$ if and only if $s\subsetneq t$ or $t\subsetneq s$; it is the
+$1$-skeleton of the barycentric subdivision of $L$. We write $\Asd$ for its right-angled Artin
+group, with a generator $\ag s$ for each face $s$. If a group $\Gamma$ acts on $V$ and $L$ is
+$\Gamma$-invariant, then for $g\in\Gamma$ the map $s\mapsto gs$ is an automorphism of $\sdg L$, and
+$g\mapsto(s\mapsto gs)$ is a homomorphism from $\Gamma$ to the automorphism group of $\sdg L$;
+composing with \cref{def:raag} gives the homomorphism from $\Gamma$ to the automorphism group of $\Asd$
+with $g\cdot\ag s=\ag{gs}$.
+\end{definition}
+% Lean: subdivisionGraph, subdivisionAut, artinAction (B0096/SimplicialComplex/Basic.lean)
+
+\begin{definition}\label{def:semidirect}
+Let $\Fr r$ act on $V$, let $L$ be an $\Fr r$-invariant simplicial complex on $V$ and let
+$\Gamma'\le\Fr r$. The group $G=\Asd\sdp\Gamma'$ is the semidirect product for the action of
+$\Gamma'$ on $\Asd$ of \cref{def:subdivision-graph}: its elements are the pairs $(a,\gamma)$ with
+$a\in\Asd$ and $\gamma\in\Gamma'$, with the product $(a,\gamma)(b,\delta)=(a\,(\gamma\cdot b),\gamma\delta)$.
+The homomorphisms $\inl\colon\Asd\to G$ and $\inr\colon\Gamma'\to G$ are $\inl(a)=(a,1)$ and
+$\inr(\gamma)=(1,\gamma)$. For a subgroup $\Lambda\le G$ we put
+\[
+\LF\Lambda=\{\gamma\in\Gamma' : \inr(\gamma)\in\Lambda\},
+\]
+the preimage $\inv\inr(\Lambda)\le\Gamma'$ regarded as a subgroup of $\Fr r$.
+\end{definition}
+% Lean: SemidirectGroup (B0096/Construction/Complex.lean), chainSubgroup (B0096/Construction/Induction.lean)

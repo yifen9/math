@@ -22,6 +22,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0038](papers/P0038) Approximate symmetry of multilinear forms over arbitrary fields
   - Preprint: [doi:10.5281/zenodo.25678272](https://doi.org/10.5281/zenodo.25678272)
   - Formalisation: [papers/P0038/lean](papers/P0038/lean), which imports batch B0117 of [clareLab/math](https://github.com/clareLab/math)
+- [P0037](papers/P0037) Chain-dependent mod p homology growth of compact special groups
+  - Preprint: [doi:10.5281/zenodo.25688363](https://doi.org/10.5281/zenodo.25688363)
+  - Formalisation: [papers/P0037/lean](papers/P0037/lean), which imports batch B0096 of [clareLab/math](https://github.com/clareLab/math)
 - [P0035](papers/P0035) Spectral sparsification of Cayley graphs with logarithmically many generators
   - Preprint: [doi:10.5281/zenodo.25676266](https://doi.org/10.5281/zenodo.25676266)
   - Formalisation: [papers/P0035/lean](papers/P0035/lean), which imports batch B0088 of [clareLab/math](https://github.com/clareLab/math)

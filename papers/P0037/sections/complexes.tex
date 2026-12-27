@@ -1,0 +1,157 @@
+This section collects the linear algebra of graded complexes (\cref{def:graded}) on which every
+homology computation of the paper rests: rank formulas for Betti numbers, a bound for the change of
+Betti numbers under a perturbation of the differential, equality of Betti numbers along surjective
+chain maps whose kernel is exact, homotopy invariance, and the behaviour of Betti numbers under finite
+powers and shifts. The perturbation bound is the source of the error term in the growth estimate of
+\cref{thm:growth}(i); the results on surjective chain maps are applied to the collapse of the cube
+complex onto the Salvetti cover in \cref{sec:salvetti}.
+
+Throughout, $k$ is a field, and $(C,d)$ and $(C',d')$ are graded complexes over $k$ in the sense of
+\cref{def:graded}, with spaces $C_n$, $C'_n$ and maps $d_n\colon C_{n+1}\to C_n$,
+$d'_n\colon C'_{n+1}\to C'_n$. For a linear map $f$ we write $\rk f=\dim_k\im f$, with the convention
+on $\dim_k$ of \cref{sec:conventions}.
+
+\begin{definition}\label{def:chain-map}
+A family of linear maps $\kappa_n\colon C_n\to C'_n$, $n\in\N$, is a \emph{chain map} from $d$ to
+$d'$ if $\kappa_n\circ d_n=d'_n\circ\kappa_{n+1}$ for every $n\in\N$. For $n\in\N$, a family
+$\kappa_n\colon C_n\to C'_n$ of linear maps is \emph{exact on its kernel at $n$} with respect to $d$
+if for every $z\in\cyc dn$ with $\kappa_nz=0$ there is $y\in C_{n+1}$ with $\kappa_{n+1}y=0$ and
+$d_ny=z$.
+\end{definition}
+% Lean: IsChainMap, IsExactOnKernelAt (B0096/Homology/Basic.lean)
+
+The next lemma collects consequences of the rank--nullity theorem.
+
+\begin{lemma}\label{lem:rank}
+\begin{enumerate}[label=(\roman*)]
+\item Let $M$ be a finite-dimensional $k$-vector space, $B\subseteq Z\subseteq M$ subspaces and
+  $q\colon M\to M/B$ the quotient map. Then $\dim_kq(Z)+\dim_kB=\dim_kZ$.
+\item Let $g\colon M\to N$ and $f\colon N\to P$ be linear maps of $k$-vector spaces with $M$ and $N$
+  finite-dimensional. Then $\rk g\le\rk(f\circ g)+\dim_k\ker f$ and
+  $\dim_k\ker(f\circ g)\le\dim_k\ker f+\dim_k\ker g$.
+\item Let every $C_n$ be finite-dimensional. For every $m\in\N$,
+  $\dim_k\cyc d{m+1}+\rk d_m=\dim_kC_{m+1}$. If $d$ is a complex, then for every $n,m\in\N$
+  \begin{gather*}
+  \bt dn+\rk d_n=\dim_k\cyc dn,\qquad
+  \bt d0=\dim_kC_0-\rk d_0,\\
+  \bt d{m+1}=\dim_kC_{m+1}-\rk d_m-\rk d_{m+1},
+  \end{gather*}
+  the last two identities holding in $\Z$.
+\end{enumerate}
+\end{lemma}
+% Lean: finrank_map_mkQ_add_finrank, finrank_range_le_finrank_range_comp_add, finrank_ker_comp_le, cycles_zero, cycles_succ, IsComplex.apply, IsComplex.range_le_cycles, betti_add_finrank_range, finrank_cycles_succ, betti_zero_eq, betti_succ_eq (B0096/Homology/Basic.lean)
+
+The next proposition compares the Betti numbers of two differentials on the same spaces that are
+intertwined by endomorphisms with small kernels.
+
+\begin{proposition}\label{prop:perturbation}
+Let $C_n$, $n\in\N$, be finite-dimensional $k$-vector spaces, let $B_n,B'_n\colon C_{n+1}\to C_n$ and
+$D_n\colon C_n\to C_n$, $n\in\N$, be linear maps.
+\begin{enumerate}[label=(\roman*)]
+\item If $n\in\N$ and $D_n\circ B_n=B'_n\circ D_{n+1}$, then
+  \[
+  \rk B_n-\rk B'_n\le\dim_k\ker D_n\quad\text{and}\quad\rk B'_n-\rk B_n\le\dim_k\ker D_{n+1}.
+  \]
+\item Let $B$ and $B'$ be complexes with $D_n\circ B_n=B'_n\circ D_{n+1}$ for every $n\in\N$, and
+  write $\xi_n=\dim_k\ker D_n$. Then for every $m\in\N$
+  \[
+  -(\xi_m+\xi_{m+1})\le\bt B{m+1}-\bt{B'}{m+1}\le \xi_{m+1}+\xi_{m+2},\qquad
+  \abs{\bt B{m+1}-\bt{B'}{m+1}}\le \xi_{m+1}+\max\{\xi_m,\xi_{m+2}\}.
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: finrank_range_sub_le, betti_succ_sub_le, abs_betti_succ_sub_le_max (P0037/Constants.lean)
+
+\begin{proof}
+(i) By \cref{lem:rank}(ii) for $g=B_n$ and $f=D_n$, and by $D_n\circ B_n=B'_n\circ D_{n+1}$,
+\[
+\rk B_n\le\rk(B'_n\circ D_{n+1})+\dim_k\ker D_n\le\rk B'_n+\dim_k\ker D_n,
+\]
+where the second inequality holds because $\im(B'_n\circ D_{n+1})\subseteq\im B'_n$. Conversely,
+\cref{lem:rank}(ii) for $g=D_{n+1}$ and $f=B'_n$ gives
+$\rk D_{n+1}\le\rk(B'_n\circ D_{n+1})+\dim_k\ker B'_n$, and the rank--nullity theorem for $D_{n+1}$
+and for $B'_n$ on $C_{n+1}$ gives $\rk D_{n+1}+\dim_k\ker D_{n+1}=\dim_kC_{n+1}=\rk B'_n+\dim_k\ker B'_n$.
+Hence
+\[
+\rk B'_n\le\rk(B'_n\circ D_{n+1})+\dim_k\ker D_{n+1}=\rk(D_n\circ B_n)+\dim_k\ker D_{n+1}
+\le\rk B_n+\dim_k\ker D_{n+1},
+\]
+the last step because $\im(D_n\circ B_n)=D_n(\im B_n)$ has dimension at most $\rk B_n$.
+
+(ii) By \cref{lem:rank}(iii) for $B$ and for $B'$,
+\[
+\bt B{m+1}-\bt{B'}{m+1}=(\rk B'_m-\rk B_m)+(\rk B'_{m+1}-\rk B_{m+1})
+\]
+in $\Z$. By (i) at $n=m$ the first summand lies between $-\xi_m$ and $\xi_{m+1}$, and by (i) at $n=m+1$
+the second lies between $-\xi_{m+1}$ and $\xi_{m+2}$. Adding gives the two inequalities, and both bounds
+are at most $\xi_{m+1}+\max\{\xi_m,\xi_{m+2}\}$.
+\end{proof}
+
+A surjective chain map whose kernel is exact in two consecutive degrees preserves the Betti number in
+the higher one, by a diagram chase; this is how the acyclicity and the homology of the cube complex
+are reduced to those of the Salvetti cover in \cref{sec:salvetti}.
+
+\begin{lemma}\label{lem:exact-kernel}
+Let $\kappa$ be a chain map from $d$ to $d'$.
+\begin{enumerate}[label=(\roman*)]
+\item If $n\in\N$ and $z\in\cyc dn$, then $\kappa_nz\in\cyc{d'}n$.
+\item Let $d$ be a complex, let every $\kappa_n$ be surjective and let $n\in\N$. If $\kappa$ is exact
+  on its kernel at $n$ and $\cyc{d'}n\subseteq\im d'_n$, then $\cyc dn\subseteq\im d_n$.
+\item Let every $C_n$ and every $C'_n$ be finite-dimensional, let $d$ be a complex, let every
+  $\kappa_n$ be surjective and let $n\in\N$. If $\kappa$ is exact on its kernel at $n$ and at $n+1$,
+  then $\bt d{n+1}=\bt{d'}{n+1}$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsChainMap.apply, IsChainMap.mem_cycles, IsChainMap.cycles_le_range, IsChainMap.betti_eq (B0096/Homology/Basic.lean)
+
+\begin{definition}\label{def:homotopy}
+Let $F_n,G_n\colon C_n\to C'_n$, $n\in\N$, be linear maps. A \emph{chain homotopy} from $F$ to $G$
+(with respect to $d$ and $d'$) is a family of linear maps $D_n\colon C_n\to C'_{n+1}$, $n\in\N$, with
+\[
+F_0x-G_0x=d'_0(D_0x)\quad(x\in C_0),\qquad
+F_{n+1}x-G_{n+1}x=d'_{n+1}(D_{n+1}x)+D_n(d_nx)\quad(n\in\N,\ x\in C_{n+1}).
+\]
+\end{definition}
+% Lean: IsChainHomotopy (B0096/Homology/Homotopy.lean)
+
+The next lemma is the homotopy invariance of homology, in the form used below.
+
+\begin{lemma}\label{lem:homotopy}
+\begin{enumerate}[label=(\roman*)]
+\item Let $\kappa$ be a chain map from $d$ to $d'$ and $n\in\N$. Then $\kappa_n(\im d_n)\subseteq\im
+  d'_n$, so $\kappa_n$ induces a linear map
+  $\kappa_*\colon\proj n(\cyc dn)\to\proj n'(\cyc{d'}n)$ with $\kappa_*(\proj nz)=\proj n'(\kappa_nz)$
+  for $z\in\cyc dn$, where $\proj n$ and $\proj n'$ are the quotient maps of \cref{def:graded} for $d$
+  and $d'$.
+\item Let $\kappa$ be a chain map from $d$ to $d'$, $\mu$ a chain map from $d'$ to $d$, and $D$ a chain
+  homotopy from $(\mu_n\circ\kappa_n)_n$ to $(\mathrm{id}_{C_n})_n$ with respect to $d$ and $d$. Then
+  $\mu_*\circ\kappa_*$ is the identity of $\proj n(\cyc dn)$ for every $n\in\N$.
+\item If in (ii) there is moreover a chain homotopy $D'$ from $(\kappa_n\circ\mu_n)_n$ to
+  $(\mathrm{id}_{C'_n})_n$ with respect to $d'$ and $d'$, then $\bt dn=\bt{d'}n$ for every $n\in\N$.
+\item If $e_n\colon C_n\to C'_n$, $n\in\N$, are linear isomorphisms with
+  $e_n(d_nx)=d'_n(e_{n+1}x)$ for all $n\in\N$ and $x\in C_{n+1}$, then $\bt dn=\bt{d'}n$ for every
+  $n\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsChainMap.range_le_comap, IsChainMap.homologyMap, IsChainMap.homologyMap_mk, homologyMap_comp_eq_id, betti_eq_of_homotopyEquiv, betti_eq_of_linearEquiv (B0096/Homology/Homotopy.lean)
+
+The last lemma records elementary facts on finite powers and shifts of complexes.
+
+\begin{lemma}\label{lem:powers-shift}
+Let $I$ be a set. For a linear map $f\colon M\to N$ let $f^I\colon M^I\to N^I$ be the map
+$(v_i)_{i\in I}\mapsto(f(v_i))_{i\in I}$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $I$ be finite. For a subspace $W$ of a $k$-vector space $M$, the subspace $\{v\in M^I: v_i\in W\text{ for all
+  }i\}$ of $M^I$ is linearly isomorphic to $W^I$. If $M$ is finite-dimensional, then
+  $\dim_kM^I=\card I\cdot\dim_kM$. If $f\colon M\to N$ is linear and $N$ is finite-dimensional, then
+  $\rk f^I=\card I\cdot\rk f$.
+\item If $d$ is a complex, then so is the graded complex $d^I$ with spaces $C_n^I$ and maps $d_n^I$.
+  If moreover $I$ is finite and every $C_n$ is finite-dimensional, then $\bt{d^I}q=\card I\cdot\bt dq$ for every
+  $q\in\N$.
+\item For a linear map $f\colon M\to N$, $i\in I$ and $x\in M$, $f^I$ maps the family with entry $x$ at
+  $i$ and $0$ elsewhere to the family with entry $f(x)$ at $i$ and $0$ elsewhere.
+\item Let $\tilde d$ be the graded complex with spaces $\tilde C_n=C_{n+1}$ and maps
+  $\tilde d_n=d_{n+1}$. Then $\bt{\tilde d}{m+1}=\bt d{m+2}$ for every $m\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: piSubmoduleEquiv, finrank_pi_const, finrank_range_compLeft, isComplex_compLeft, betti_compLeft (B0096/Homology/Copies.lean), compLeft_piSingle, betti_shift (B0096/Construction/Formula.lean)

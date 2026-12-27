@@ -1,0 +1,688 @@
+% The Salvetti cover
+This section studies the Salvetti cover $\Sal$ of \cref{def:salvetti}, a precubical set with the
+action of $G=\Asd\sdp\Gamma'$. It proves that $\Sal$ is acyclic
+(\cref{prop:salvetti-acyclic}), constructs the chain map $\twist n$ from the cubical boundary of
+$\Sal$ to its one-sided boundary $\bdz$ (\cref{prop:twisting}), collapses the cube complex $\Cub R$ of
+\cref{sec:cubes} onto $\Sal$ (\cref{def:collapse,lem:collapse,prop:cube-acyclic}), identifies the
+quotient of the one-sided complex by a normal subgroup $\Lambda$ of $G$ with copies of the ordered
+chain complex of $L$ modulo $\LF\Lambda$ (\cref{prop:orbit-decomposition,lem:normalisation}), bounds
+the kernel of the descended twist (\cref{prop:twist-kernel}), and shows that for normal subgroups of
+finite index the descended collapse preserves the Betti numbers in degrees at least three
+(\cref{prop:subgroup-homology}). In \cref{sec:growth} these results combine to the growth formula
+\cref{thm:growth}(i).
+
+In this section, for a set $A$ that may be infinite, $\card A$ denotes the number of elements of $A$
+if $A$ is finite and $0$ otherwise, as in (D7) of \cref{sec:carriers}. For $b\in\{0,1\}$ and an
+element $u$ of a group, $u^{[b]}$ is $u$ if $b=1$ and $1$ if $b=0$, as for the cubical Cayley complex
+((P7) of \cref{sec:precubical}), and $\delta_j\colon\nset n\to\nset{n+1}$ is the increasing map that
+omits $j$. A map $\kappa\colon\nset n\to P$ into a poset is \emph{strictly decreasing} if
+$\kappa_j>\kappa_{j'}$ for $j<j'$.
+
+\begin{definition}\label{def:salvetti}
+Let $P$ be a poset and $\Theta$ a simple graph on $P$ such that $u\sim v$ if and only if $u<v$ or
+$v<u$. For a strictly decreasing $\kappa\colon\nset n\to P$ the generators $\ag{\kappa_j}$,
+$j\in\nset n$, of $\raag\Theta$ pairwise commute. The \emph{Salvetti cover} $\Sal(P)$ is the cubical
+Cayley complex ((P7) of \cref{sec:precubical}) for the group $\raag\Theta$, the set $D=P$, the map
+$\gen(v)=\ag v$ and the sets $\mathrm{Cube}_n$ of pairs $(a,\kappa)$ with $a\in\raag\Theta$ and
+$\kappa\colon\nset n\to P$ strictly decreasing; its face maps are
+\[
+\fc jb(a,\kappa)=\bigl(a\ag{\kappa_j}^{[b]},\ \kappa\circ\delta_j\bigr).
+\]
+The group $\raag\Theta$ acts on every $\Sal(P)_n$ by $b\,(a,\kappa)=(ba,\kappa)$. This action commutes
+with the face maps, and the cubical boundary $\partial^{\Sal(P)}$ ((P5) of \cref{sec:precubical}) is
+$\raag\Theta$-equivariant.
+
+Now let $\Fr r$ act on $V$, let $L$ be an $\Fr r$-invariant simplicial complex on $V$ and let
+$\Gamma'\le\Fr r$. The poset $\faces L$, ordered by inclusion, and the graph $\sdg L$ satisfy the
+hypothesis above, and we write $\Sal=\Sal(\faces L)$; its cubes in degree $n+1$ are the pairs
+$(a,\sigma)$ with $a\in\Asd$ and $\sigma\in\ChS Ln$. The group $G=\Asd\sdp\Gamma'$ acts on every
+$\Sal_n$ by
+\[
+(b,\gamma)\,(a,\kappa)=\bigl(b\,(\gamma\cdot a),\ \gamma\kappa\bigr),\qquad
+(\gamma\kappa)_j=\gamma\kappa_j ;
+\]
+this action commutes with the face maps, and $\partial^{\Sal}$ is $G$-equivariant.
+\end{definition}
+% Lean: commute_of_strictAnti, salvettiComplex, salvettiComplex_face, salvetti_face_smul, isEquivariant_salvetti (B0096/Construction/Salvetti.lean), subdivisionGraph_adj_iff, salvettiSmul, salvettiSmul_one, salvettiSmul_mul, salvettiMulAction, salvetti_face_smul', isEquivariant_salvettiBoundary (B0096/Construction/Collapse.lean)
+
+The claims of the definition hold for the following reasons. If $j<j'$, then $\kappa_{j'}<\kappa_j$, so
+$\kappa_j\sim\kappa_{j'}$ and the generators commute by (A1) of \cref{sec:raag}. A composite
+$\kappa\circ\delta_j$ of a strictly decreasing map with an increasing map is strictly decreasing, so
+(P7) of \cref{sec:precubical} applies. Left multiplication commutes with right multiplication by
+$\ag{\kappa_j}^{[b]}$, and (P6) of \cref{sec:precubical} gives the equivariance. For $\faces L$,
+$s\sim t$ in $\sdg L$ means $s\subsetneq t$ or $t\subsetneq s$, which is the hypothesis. For the action
+of $G$: translation by $\gamma$ preserves strict inclusion, so $\gamma\kappa$ is strictly decreasing;
+the action axioms follow from $gh=(b\,(\gamma\cdot c),\gamma\delta)$ for $g=(b,\gamma)$, $h=(c,\delta)$;
+and by (E2) of \cref{sec:faces},
+$b\,(\gamma\cdot a)\ag{\gamma\kappa_j}^{[b']}=b\,\bigl(\gamma\cdot(a\ag{\kappa_j}^{[b']})\bigr)$, so
+the action commutes with the face maps and (P6) of \cref{sec:precubical} applies again.
+
+For the toric complex of a simplicial complex, Papadima and Suciu
+\cite[equation~(14)]{PapadimaSuciu2009} write the boundary of the equivariant chains of its universal
+cover with the coefficients $v_r-1$.
+
+\subsection{Acyclicity}\label{sec:salvetti-acyclic}
+
+\paragraph{The Fox derivative.}\label{lem:fox}
+Let $W$ be a set and $F(W)$ the free group on $W$, with the generators $x\in W$; let $k$ be a
+commutative ring and $\lin kX$ the $k$-module of finitely supported functions $X\to k$, with basis
+$\bas x$, $x\in X$. The group $F(W)$ acts on $\lin k{F(W)}$ and on $\lin k{F(W)\times W}$ by the
+$k$-linear maps with $g\cdot\bas h=\bas{gh}$ and $g\cdot\bas{(h,x)}=\bas{(gh,x)}$. Let
+$\partial^{\mathrm{Cay}}\colon\lin k{F(W)\times W}\to\lin k{F(W)}$ be the Cayley boundary of
+\cref{sec:free}, $\partial^{\mathrm{Cay}}\bas{(g,x)}=\bas{gx}-\bas g$. The following hold.
+\begin{enumerate}[label=(X\arabic*)]
+\item There is a map $\fox\colon F(W)\to\lin k{F(W)\times W}$, the \emph{Fox derivative}, with
+  \[
+  \fox(gh)=\fox(g)+g\cdot\fox(h),\quad \fox(1)=0,\quad \fox(x)=\bas{(1,x)},\quad
+  \fox(\inv g)=-\inv g\cdot\fox(g)
+  \]
+  for all $g,h\in F(W)$ and $x\in W$: $g\mapsto(\fox(g),g)$ is the homomorphism from $F(W)$ to the
+  semidirect product $\lin k{F(W)\times W}\sdp F(W)$ with $x\mapsto(\bas{(1,x)},x)$.
+\item $\partial^{\mathrm{Cay}}(g\cdot v)=g\cdot\partial^{\mathrm{Cay}}(v)$ for $g\in F(W)$ and
+  $v\in\lin k{F(W)\times W}$, and $\partial^{\mathrm{Cay}}\fox(g)=\bas g-\bas1$ for $g\in F(W)$, by
+  induction on $g$ from (X1).
+\item The $k$-linear map $\lin k{F(W)}\to\lin k{F(W)\times W}$, $\bas g\mapsto\fox(g)$, is a left inverse
+  of $\partial^{\mathrm{Cay}}$, since it maps $\bas{gx}-\bas g$ to $\fox(gx)-\fox(g)=\bas{(g,x)}$; in
+  particular $\partial^{\mathrm{Cay}}$ is injective.
+\item For $g,h\in F(W)$, $\bas g-\bas h=\partial^{\mathrm{Cay}}\bigl(h\cdot\fox(\inv hg)\bigr)$, by (X2).
+\item Let $G$ be a group, $Q$ a set, $\pi\colon G\to Q$ and $s\colon Q\to G$ maps, and
+  $y\in\lin kG$ with $\pi_*y=0$, where $\pi_*\colon\lin kG\to\lin kQ$ is the linear map with
+  $\pi_*\bas g=\bas{\pi(g)}$. Then
+  $y=\sum_{g\in G}y(g)\bigl(\bas g-\bas{s(\pi(g))}\bigr)$, since the right side is
+  $y-s_*(\pi_*y)$.
+\end{enumerate}
+% Lean: leftTranslation, leftTranslation_single, leftTranslation_mul, leftTranslation_one, groupTranslation, groupTranslation_single, translationAut, foxHom, foxHom_right, foxDerivative, foxDerivative_mul, foxDerivative_one, foxDerivative_of, foxDerivative_inv, cayleyBoundary, cayleyBoundary_single, cayleyBoundary_leftTranslation, cayleyBoundary_foxDerivative, foxMap, foxMap_single, foxMap_cayleyBoundary, cayleyBoundary_injective, eq_sum_of_mapDomain_eq_zero, single_sub_single_eq (B0096/FreeGroup/Fox.lean)
+
+\begin{proposition}\label{prop:salvetti-acyclic}
+Let $P$ and $\Theta$ be as in \cref{def:salvetti} and $k$ a field, and write $\partial=\partial^{\Sal(P)}$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $m\in\N$ and every $z\in\lin k{\Sal(P)_{m+1}}$ with $\partial_mz=0$ there is
+  $y\in\lin k{\Sal(P)_{m+2}}$ with $\partial_{m+1}y=z$.
+\item For every $z\in\lin k{\Sal(P)_0}$ with $\aug(z)=0$ there is $y\in\lin k{\Sal(P)_1}$ with
+  $\partial_0y=z$.
+\end{enumerate}
+\end{proposition}
+% Lean: salvetti_exists_boundary, salvetti_exists_boundary_zero, map_mem_supported, eq_of_supported, mem_supported_mono, eq_zero_of_mem_supported, cubicalBoundary_mem_supported, exists_maximal_mem, chainSupport, face_mem_chainSupport, cubicalBoundary_mem_chainSupport, IsAcyclicOn, strictAnti_cons, prependCube, belowSet, prepend, prepend_single, rightMulCube, rightMulCube_one, shiftFace, shiftFace_single, face_zero_prependCube, face_succ_prependCube, cubicalBoundary_prepend, startSet, prependCube_face_zero, face_zero_lt, prepend_mapDomain, mapDomain_prepend, prepend_mem_startSet, prepend_mem_chainSupport, shiftFace_mem_chainSupport, isAcyclicOn_step, actionMap_one', vertexCube, vertexCube_injective, edgeCube, edgeCube_eq, smul_edgeCube, face_edgeCube, cubicalBoundary_edgeCube, strictAnti_pair, squareCube, cubicalBoundary_squareCube, wordMap, wordMap_of, wordMap_mem_range, exists_wordMap_eq, wordMap_eq_one_iff, edgeMap, vertexMap, edgeMap_single, cubicalBoundary_edgeMap, edgeMap_leftTranslation, fullSupport, actionMap_mem_fullSupport, boundarySpace, actionMap_mem_boundarySpace, foxSubgroup, relator_mem_foxSubgroup, exists_boundary_of_fullSupport, actionMap_mem_chainSupport, cond_mem_range, isAcyclicOn_of_fullSupport, isAcyclicOn_finset, vertexCube_eq (B0096/Construction/Salvetti.lean)
+
+\begin{proof}
+Write $A=\raag\Theta$, and for $S\subseteq P$ let $C_n(S)$ be the chains supported on the cubes all of
+whose labels lie in $S$. A cycle lies in $C_{m+1}(S)$ for a finite $S$, and we show by strong induction
+on finite $S$, with respect to inclusion, that every cycle in $C_{m+1}(S)$ is the boundary of a chain in
+$C_{m+2}(S)$. For $v\in S$ maximal, prepending $v$ to the cubes $(a,\tau)$ with all labels below $v$ is a
+linear map $\mathrm{pre}_v$ with $\partial\,\mathrm{pre}_v(w)=\mathrm{sh}_v(w)-\mathrm{pre}_v(\partial w)$,
+where $\mathrm{sh}_v\bas{(a,\tau)}=\bas{(a\ag v,\tau)}-\bas{(a,\tau)}$; this removes from a cycle of
+degree $m+1$ its cubes with first label $v$, so the claim for $S$ in degree $m+1$ follows from the
+claims for $\{u\in S:u<v\}$ in degree $m$ and for $S\setminus\{v\}$ in degree $m+1$. In degree one, a
+cycle supported on the cubes with group coordinate in the image $A_S$ of the free group $F(S)$ is the
+image of a Cayley chain of $F(S)$, which by (X3), (X4) and (X5) is a sum of translates of Fox
+derivatives of elements of the kernel of $F(S)\to A$; this kernel is the normal closure of the relators
+$x_ux_v\inv{x_u}\inv{x_v}$, $u\sim v$, the image of the Fox derivative of such a relator is, up to sign, the
+boundary of the square $(1,(u,v))$ or $(1,(v,u))$, and by (X1) the elements whose Fox derivative has image a
+boundary form a normal subgroup; translation by $A$ then covers every coset of $A_S$. In degree zero,
+$\bas{(a,\emptyset)}-\bas{(1,\emptyset)}$ is a boundary for every $a\in A$, by induction on a word for
+$a$, the edge $(1,(s))$ having boundary $\bas{(\ag s,\emptyset)}-\bas{(1,\emptyset)}$.
+\end{proof}
+
+\subsection{The twisting map}\label{sec:salvetti-twisting}
+
+\begin{proposition}\label{prop:twisting}
+Let $k$ be a field.
+\begin{enumerate}[label=(\roman*)]
+\item Let $X$ be a precubical set and $b\in\{0,1\}$. The linear maps
+  $\partial^{X,b}_n\colon\lin k{X_{n+1}}\to\lin k{X_n}$,
+  $\partial^{X,b}_n\bas x=\sum_{i\in\nset{n+1}}(-1)^i\bas{\fc ibx}$, satisfy
+  $\partial^{X,b}_n\circ\partial^{X,b}_{n+1}=0$ for every $n\in\N$. We write $\bdz=\partial^{X,0}$, the
+  \emph{one-sided boundary}.
+\item Let $P$ and $\Theta$ be as in \cref{def:salvetti}. For $n\in\N$ and $j\in\nset n$ let
+  $\shift j\colon\lin k{\Sal(P)_n}\to\lin k{\Sal(P)_n}$ be the linear map with
+  $\shift j\bas{(a,\kappa)}=\bas{(a\ag{\kappa_j},\kappa)}$, and let
+  \[
+  \twist n=(\shift0-1)\circ(\shift1-1)\circ\dots\circ(\shift{n-1}-1),
+  \]
+  with $\twist0=\mathrm{id}$. Then $\twist n\circ\partial^{\Sal(P)}_n=\bdz_n\circ\twist{n+1}$ for every
+  $n\in\N$.
+\end{enumerate}
+\end{proposition}
+% Lean: faceBoundary, faceBoundary_single, sum_sum_face, faceBoundary_comp, prod_ofFn_eq_mul, comp_prod_ofFn, shiftCube, shiftCube_comm, face_false_shiftCube, face_false_shiftCube_self, shiftMap, faceMap, twistMap, commute_shiftMap, faceMap_comp_shiftMap, cubicalBoundary_eq_sum, faceBoundary_eq_sum, twistMap_comp_cubicalBoundary (B0096/Construction/Twisting.lean)
+
+\begin{proof}
+(i) For $x\in X_{n+2}$, $\partial^{X,b}_n\partial^{X,b}_{n+1}\bas x$ is the sum over the pairs $(i,j)$,
+$i\in\nset{n+1}$, $j\in\nset{n+2}$, of $(-1)^{i+j}\bas{\fc ib\fc jbx}$. The map $(i,j)\mapsto(j,i+1)$ is a
+bijection from the pairs with $j\le i$ onto the pairs with $j>i$; by \cref{def:precubical},
+$\fc jb\fc{i+1}bx=\fc ib\fc jbx$ for $j\le i$, and the sign changes. So the two partial sums cancel.
+
+(ii) Write $\Sal=\Sal(P)$ and, for a cube $x=(a,\kappa)\in\Sal_n$, $s_j(x)=(a\ag{\kappa_j},\kappa)$, so
+that $\shift j=(s_j)_*$; let $\Phi_i=(\fc i0)_*\colon\lin k{\Sal_{n+1}}\to\lin k{\Sal_n}$. On
+$\Sal_{n+1}$ we have $s_is_j=s_js_i$ for $i,j\in\nset{n+1}$, because $\ag{\kappa_i}$ and $\ag{\kappa_j}$
+commute (\cref{def:salvetti}). For $i\in\nset{n+1}$, $j\in\nset n$ and $x\in\Sal_{n+1}$ we have
+\[
+\fc i0\bigl(s_{\delta_i(j)}x\bigr)=s_j\bigl(\fc i0x\bigr),\qquad
+\fc i0(s_ix)=\fc i1x ,
+\]
+because the label of $\fc i0x$ at $j$ is $\kappa_{\delta_i(j)}$ and $\ag{\kappa_i}^{[0]}=1$; these
+follow directly from the face formula of \cref{def:salvetti}. Consequently the maps
+$\shift j-1$ pairwise commute, $\Phi_i\circ(\shift{\delta_i(j)}-1)=(\shift j-1)\circ\Phi_i$, and
+\[
+\partial^{\Sal}_n=\sum_{i\in\nset{n+1}}(-1)^i\,\Phi_i\circ(\shift i-1),\qquad
+\bdz_n=\sum_{i\in\nset{n+1}}(-1)^i\,\Phi_i ,
+\]
+since $\Phi_i(\shift i-1)\bas x=\bas{\fc i1x}-\bas{\fc i0x}$. Composing the intertwining relation over
+$j$ gives
+\[
+\Phi_i\circ\prod_{j\in\nset n}(\shift{\delta_i(j)}-1)=\twist n\circ\Phi_i ,
+\]
+the products taken in increasing order of $j$. For an ordered product of pairwise commuting factors
+$f_0,\dots,f_n$, $f_0\cdots f_n=f_i\cdot\prod_{j\in\nset n}f_{\delta_i(j)}$; hence
+$\twist{n+1}=(\shift i-1)\circ\prod_j(\shift{\delta_i(j)}-1)$, and $(\shift i-1)$ commutes with the
+product. Therefore
+\[
+\twist n\circ\Phi_i\circ(\shift i-1)=\Phi_i\circ\prod_j(\shift{\delta_i(j)}-1)\circ(\shift i-1)
+=\Phi_i\circ\twist{n+1},
+\]
+and summing over $i$ with the signs $(-1)^i$ gives $\twist n\circ\partial^{\Sal}_n=\bdz_n\circ\twist{n+1}$.
+\end{proof}
+
+\subsection{Collapse onto the Salvetti cover}\label{sec:cubes-collapse}
+
+From here on $k$ is a field, and the cellular chain complexes $\lin k{(\Cub R)_\bullet}$ of the cube
+complex of \cref{def:cube-complex} and $\lin k{\Sal_\bullet}$ carry the boundary $\partial$ of (P5) of
+\cref{sec:precubical}. We use the notation of \cref{sec:cubes}: $A=\Asd$, $F=\Fr r$ with the letters
+$x_0,\dots,x_{r-1}$, and $D=\faces L\sqcup\{x_0,\dots,x_{r-1}\}$. The $n$-cubes of $\Sal$ are the pairs
+$(a,\sigma)$ with $a\in A$ and $\sigma\colon\nset n\to\faces L$ strictly decreasing.
+
+\begin{definition}\label{def:collapse}
+A cube $x=((a,t),\kappa)$ of $\Cub R$ is \emph{horizontal} if every label $\kappa_j$ is a face; then
+$\kappa=\sigma$ is a strictly decreasing sequence of faces, and $\tau(x)=(a,\sigma)$ is a cube of $\Sal$
+of the same dimension. The \emph{collapse} is the linear map
+\[
+\collapse_n\colon\lin k{(\Cub R)_n}\to\lin k{\Sal_n},\qquad
+\collapse_n\bas x=\bas{\tau(x)}\ \text{if $x$ is horizontal},\quad\collapse_n\bas x=0\ \text{otherwise}.
+\]
+Let $L$ be $\Fr r$-invariant, so that $F$ acts on $\faces L$, and let $c_F(s)\in F$ and $\rho_F(s)$ be
+the orbit coordinate and the orbit representative of a face $s$ for this action
+(\cref{def:orbit-coordinate}), so $c_F(s)\rho_F(s)=s$. For a face $u$ let $w(u)\in u$ be a chosen
+element. The \emph{base vertex} and the \emph{base point} of a face $s$ are
+\[
+v_0(s)=c_F(s)\,w(\rho_F(s))\in s,\qquad \chainbase(s)=\oc{v_0(s)}\in\tree Rs ,
+\]
+and for a strictly decreasing $\sigma\colon\nset n\to\faces L$ we put $\chainbase(\sigma)=1$ if $n=0$
+and $\chainbase(\sigma)=\chainbase(\sigma_{n-1})$ if $n\ge1$. Then $\chainbase(\sigma)\in\tree R{\sigma_j}$
+for every $j$, since $\sigma_{n-1}\subseteq\sigma_j$ and tree sets are monotone ((W1) of
+\cref{sec:faces-trees}). The \emph{lift} of a cube $y=(a,\sigma)$ of $\Sal$ is the horizontal cube
+$\liftc(y)=((a,\chainbase(\sigma)),\sigma)$ of $\Cub R$, and $\liftc_n\colon\lin k{\Sal_n}\to
+\lin k{(\Cub R)_n}$ is its linear extension. We have $\tau(\liftc(y))=y$.
+\end{definition}
+% Lean: getLeft_eq_of_eq_inl, IsHorizontal, strictAnti_getLeft, toSalvetti, collapse, collapse_single_of_isHorizontal, collapse_single_of_not_isHorizontal, faceCoordinate, faceRepresentative, faceSmul_faceCoordinate, faceVertex, faceVertex_mem, baseVertex, baseVertex_mem, basePoint, basePoint_mem, chainBase, chainBase_mem, liftCube, isHorizontal_liftCube, toSalvetti_liftCube, liftMap (B0096/Construction/Collapse.lean)
+
+\begin{lemma}\label{lem:collapse}
+Let $R\in\N$ and $k$ a field.
+\begin{enumerate}[label=(\roman*)]
+\item Faces of horizontal cubes are horizontal, and $\tau(\fc jbx)=\fc jb\tau(x)$ for horizontal $x$. For
+  every $n$, $\collapse_n\circ\partial_n=\partial_n\circ\collapse_{n+1}$.
+\item Let $L$ be $\Fr r$-invariant. Then $\collapse_n\circ\liftc_n$ is the identity for every $n$; in
+  particular every $\collapse_n$ is surjective.
+\item Let $L$ be $\Fr r$-invariant, assume (H1), let $\Gamma'\le F$ and let $G=\Asd\sdp\Gamma'$ act on
+  the cubes of $\Sal$ as in \cref{def:salvetti}. Then the boundary of $\lin k{(\Cub R)_\bullet}$ and the
+  maps $\collapse_n$ are $G$-equivariant, and for every $n$ the map $\liftc_{n+1}$ is $G$-equivariant:
+  $\liftc(g\cdot y)=g\cdot\liftc(y)$ for $y\in\Sal_{n+1}$.
+\item Let $L$ be $\Fr r$-invariant. For every $n\in\N$ the map $\liftc\colon\Sal_n\to(\Cub R)_n$ is
+  injective.
+\end{enumerate}
+\end{lemma}
+% Lean: isHorizontal_face, toSalvetti_face, exists_eq_inr_of_not_isHorizontal, isHorizontal_of_inr, not_isHorizontal_face, toSalvetti_face_inr, collapse_comp_cubicalBoundary, collapse_liftMap, collapse_surjective, faceRepresentative_faceSmul, faceCoordinate_faceSmul, baseVertex_faceSmul, basePoint_faceSmul, chainBase_faceSmul, isEquivariant_cubeBoundary, isHorizontal_smul, toSalvetti_smul, isEquivariant_collapse, liftCube_smul, isEquivariant_liftMap (B0096/Construction/Collapse.lean), liftCube_injective (B0096/Construction/Homology.lean)
+
+\begin{proof}
+(i) A face of $x$ has the labels $\kappa\circ\delta_j$, and for a face label $s=\kappa_j$ the first
+coordinate of $p\cdot\gen(s)^b$ is $a\ag s^b$, which is the first coordinate of $\fc jb\tau(x)$
+(\cref{def:salvetti}). For the chain map identity it suffices to evaluate on $\bas x$, where
+$\partial\bas x=\sum_j(-1)^j(\bas{\fc j1x}-\bas{\fc j0x})$. If $x$ is horizontal, $\collapse$ maps every
+term to the corresponding term of $\partial\bas{\tau(x)}$. If $x$ is not horizontal, then
+$\collapse\bas x=0$, and some label $\kappa_p=x_i$ is a letter. Both faces $\fc p0x$ and $\fc p1x$ are
+horizontal, since $\kappa$ has at most one letter, and $\tau(\fc p1x)=\tau(\fc p0x)$, since
+$\gen(x_i)=(1,x_i)$ does not change the first coordinate; so the term of index $p$ is mapped to $0$.
+For $q\ne p$ the faces $\fc q0x$, $\fc q1x$ still carry the letter $x_i$, so they are not horizontal and
+are mapped to $0$.
+
+(ii) $\collapse\bas{\liftc(y)}=\bas{\tau(\liftc(y))}=\bas y$, since $\liftc(y)$ is horizontal.
+
+(iii) The action of $G$ on $\Cub R$ commutes with the face maps (\cref{lem:cube-action}), so its
+boundary is equivariant by (P6) of \cref{sec:precubical}.
+An element $g=(u,\gamma)$ maps face labels to face labels and letters to letters, so $g\cdot x$ is
+horizontal if and only if $x$ is, and $\tau(g\cdot x)=(u\,(\gamma\cdot a),\gamma\sigma)=g\cdot\tau(x)$;
+hence $\collapse$ is equivariant. Under (H1), $\gamma\mapsto\gamma s$ is injective for every face $s$
+((E3) of \cref{sec:faces}), so $c_F(\gamma s)=\gamma c_F(s)$ (\cref{lem:word-balls}(v)); moreover
+$\rho_F(\gamma s)=\rho_F(s)$. Hence $v_0(\gamma s)=\gamma v_0(s)$, and
+$\chainbase(\gamma s)=\oc{\gamma v_0(s)}=\gamma\,\chainbase(s)$ by \cref{lem:word-balls}(v). For
+$\sigma$ of length $n+1$ this gives $\chainbase(\gamma\sigma)=\gamma\,\chainbase(\sigma)$, so
+$\liftc(g\cdot y)=((u\,(\gamma\cdot a),\gamma\chainbase(\sigma)),\gamma\sigma)=g\cdot\liftc(y)$ for
+$y=(a,\sigma)\in\Sal_{n+1}$, and $\liftc_{n+1}$ is equivariant.
+
+(iv) $\liftc(a,\kappa)$ has $a$ as the first coordinate of its vertex and the faces $\kappa_j$ as its
+labels, so $(a,\kappa)$ can be read off from $\liftc(a,\kappa)$.
+\end{proof}
+
+\begin{proposition}\label{prop:cube-acyclic}
+Let $L$ be $\Fr r$-invariant, let $\Rz\in\N$ bound the edge lengths of $L$, let $\Rz\le R$ and let $k$
+be a field.
+\begin{enumerate}[label=(\roman*)]
+\item For every $n\in\N$ the collapse $\collapse$ is exact on its kernel at $n$ with respect to the
+  boundary of $\lin k{(\Cub R)_\bullet}$ (\cref{def:chain-map}).
+\item For every $n\in\N$ and $z\in\lin k{(\Cub R)_{n+1}}$ with $\partial_nz=0$ there is
+  $y\in\lin k{(\Cub R)_{n+2}}$ with $\partial_{n+1}y=z$.
+\item For every $z\in\lin k{(\Cub R)_0}$ with $\aug(z)=0$ there is $y\in\lin k{(\Cub R)_1}$ with
+  $\partial_0y=z$.
+\end{enumerate}
+\end{proposition}
+% Lean: IsTreeVertex, IsTreeEdge, horizontalCube, verticalLabels, verticalLabels_last, verticalLabels_castSucc, verticalCube, isHorizontal_horizontalCube, verticalCube_last, not_isHorizontal_verticalCube, isTreeVertex_fst, isTreeVertex_snd, isTreeVertex_end, face_last_verticalCube, not_isHorizontal_face_verticalCube, horizontalProjection, horizontalProjection_single_of_isHorizontal, horizontalProjection_single_of_not_isHorizontal, vertexLift, edgeLift, vertexLift_single, edgeLift_single, edgeLift_single_of_not, horizontalProjection_boundary_verticalCube, horizontalProjection_boundary_edgeLift, collapse_edgeLift, verticalMap, verticalMap_horizontalCube, verticalMap_single_of_not_isHorizontal, eq_horizontalCube, exists_eq_verticalCube, isTreeVertex_chainBase, liftCube_toSalvetti, neg_one_pow_smul_smul, foxDerivative_sub_mem, horizontalProjection_boundary_verticalMap, verticalMap_horizontalProjection_boundary, collapse_verticalMap, horizontalProjection_zero, isExactOnKernelAt_collapse, cube_exists_boundary, augmentation_collapse, cube_exists_boundary_zero (B0096/Construction/Acyclicity.lean)
+
+\begin{proof}
+Fix $m\in\N$, $a\in A$ and a strictly decreasing $\sigma\colon\nset m\to\faces L$. An element $t\in F$ is
+a \emph{tree vertex} for $\sigma$ if $t\in\tree R{\sigma_j}$ for every $j$, and a pair
+$(t,i)\in F\times\nset r$ is a \emph{tree edge} for $\sigma$ if $t,tx_i\in\tree R{\sigma_j}$ for every
+$j$. For a tree vertex $t$ the horizontal cube $\eta(t)=((a,t),\sigma)$ lies in $(\Cub R)_m$, and for a
+tree edge $(t,i)$ the cube $\zeta(t,i)=((a,t),(\sigma_0,\dots,\sigma_{m-1},x_i))$ lies in
+$(\Cub R)_{m+1}$; it is not horizontal. Its last faces are $\fc m b\zeta(t,i)=\eta(tx_i^b)$, and its
+other faces carry the letter $x_i$ and are not horizontal. Conversely every horizontal $m$-cube is an
+$\eta(t)$ for some $a,\sigma$, and every $(m+1)$-cube $y$ that is not horizontal is a $\zeta(t,i)$: its
+letter is its last label, since a letter precedes nothing, and the other labels are faces.
+
+The fibre of the collapse over the cube $(a,\sigma)$ of $\Sal$ is thus a piece of the Cayley graph of
+$F$. For $m\ge1$, since $\sigma_{m-1}\subseteq\sigma_j$ for every $j$, monotonicity ((W1) of
+\cref{sec:faces-trees}) shows that the tree vertices are the elements of the finite union
+$\tree R{\sigma_{m-1}}$ of word balls (\cref{def:tree-set}) and the tree edges are the edges of the
+Cayley graph with both ends in it; for $m=0$ every element and every pair qualify. By
+\cref{lem:tree-diameter}(ii), every tree vertex is joined to the base point $\chainbase(\sigma)$ by tree
+edges, in the sense that $\bas t-\bas{\chainbase(\sigma)}$ is the Cayley boundary of a chain on tree
+edges. The map $U$ below contracts the fibre onto the lift $\eta(\chainbase(\sigma))$ along such
+chains, which the Fox derivative supplies.
+
+Let $P_n$ be the projection of $\lin k{(\Cub R)_n}$ onto the span of the horizontal cubes, so
+$P_n\bas x=\bas x$ for horizontal $x$ and $P_n\bas x=0$ otherwise; $P_0$ is the identity. Let
+$\eta_*\colon\lin kF\to\lin k{(\Cub R)_m}$ map $\bas t$ to $\bas{\eta(t)}$ for a tree vertex and to $0$
+otherwise, and let $\zeta_*\colon\lin k{F\times\nset r}\to\lin k{(\Cub R)_{m+1}}$ map $\bas{(t,i)}$ to
+$\bas{\zeta(t,i)}$ for a tree edge and to $0$ otherwise. With the Cayley boundary
+$\partial^F\bas{(t,i)}=\bas{tx_i}-\bas t$ of \cref{sec:salvetti-acyclic}, for $W=\nset r$, only the faces
+of index $m$ survive $P_m$, and
+\begin{equation*}\tag{Pr}
+P_m\partial_m\bas{\zeta(t,i)}=(-1)^m\bigl(\bas{\eta(tx_i)}-\bas{\eta(t)}\bigr)
+=(-1)^m\eta_*\partial^F\bas{(t,i)},
+\end{equation*}
+hence $P_m\partial_m\zeta_*w=(-1)^m\eta_*\partial^Fw$ for every $w$ supported on tree edges. Also
+$\collapse_{m+1}\circ\zeta_*=0$, since the cubes $\zeta(t,i)$ are not horizontal.
+
+Let $\fox\colon F\to\lin k{F\times\nset r}$ be the Fox derivative of (X1) of
+\cref{sec:salvetti-acyclic}, with $\fox(gh)=\fox(g)+g\cdot\fox(h)$, $\fox(x_i)=\bas{(1,i)}$ and
+$\partial^F\fox(g)=\bas g-\bas1$ ((X2)). Define
+$U_n\colon\lin k{(\Cub R)_n}\to\lin k{(\Cub R)_{n+1}}$ by
+\[
+U_n\bas{\eta(t)}=(-1)^n\zeta_*\bigl(\fox(t)-\fox(\chainbase(\sigma))\bigr)
+\]
+on a horizontal cube $\eta(t)=((a,t),\sigma)$ and $U_n\bas x=0$ on the other cubes; in defining $U_n$,
+we use the preceding construction with $m=n$ and the Artin coordinate and horizontal labels of its input
+cube.
+
+Claim 1: if $t$ is a tree vertex for $\sigma$, then $\fox(t)-\fox(\chainbase(\sigma))$ is supported on
+tree edges for $\sigma$. For $m=0$ every pair is a tree edge. For $m\ge1$ let $s=\sigma_{m-1}$. By
+\cref{lem:tree-diameter}(ii) for the face $s$ and the vertex $v_0(s)\in s$, which uses that $\Rz$ bounds
+the edge lengths and $\Rz\le R$, there is $w$ supported on pairs $(g,i)$ with $g,gx_i\in\tree Rs$ and
+$\partial^Fw=\bas t-\bas{\chainbase(\sigma)}$. Since also
+$\partial^F(\fox(t)-\fox(\chainbase(\sigma)))=\bas t-\bas{\chainbase(\sigma)}$ and $\partial^F$ is
+injective ((X3) of \cref{sec:salvetti-acyclic}), $\fox(t)-\fox(\chainbase(\sigma))=w$. As
+$s\subseteq\sigma_j$ for every $j$, $\tree Rs\subseteq\tree R{\sigma_j}$, and the pairs in the support of
+$w$ are tree edges for $\sigma$.
+
+We now prove three identities. Note that $\chainbase(\sigma)$ is a tree vertex for $\sigma$
+(\cref{def:collapse}) and $\liftc(\tau(\eta(t)))=\eta(\chainbase(\sigma))$.
+
+(a) $P_n\circ\partial_n\circ U_n=P_n-\liftc_n\circ\collapse_n$. On a horizontal cube $\eta(t)$ of
+dimension $n$, by Claim 1 and (Pr),
+\[
+P_n\partial_nU_n\bas{\eta(t)}=(-1)^n(-1)^n\eta_*\partial^F\bigl(\fox(t)-\fox(\chainbase(\sigma))\bigr)
+=\bas{\eta(t)}-\bas{\eta(\chainbase(\sigma))},
+\]
+which is $P_n\bas{\eta(t)}-\liftc_n\collapse_n\bas{\eta(t)}$. On a cube that is not horizontal both sides
+vanish.
+
+(b) $U_m\circ P_m\circ\partial_m\circ(1-P_{m+1})=1-P_{m+1}$ on $\lin k{(\Cub R)_{m+1}}$. On a horizontal
+cube both sides vanish. A cube that is not horizontal is a $\zeta(t,i)$, and by
+(Pr) and the definition of $U_m$,
+\[
+U_mP_m\partial_m\bas{\zeta(t,i)}=(-1)^m(-1)^m\zeta_*\bigl(\fox(tx_i)-\fox(\chainbase(\sigma))
+-\fox(t)+\fox(\chainbase(\sigma))\bigr)=\zeta_*(t\cdot\fox(x_i))=\bas{\zeta(t,i)},
+\]
+using $\fox(tx_i)=\fox(t)+t\cdot\fox(x_i)$ and $t\cdot\bas{(1,i)}=\bas{(t,i)}$.
+
+(c) $\collapse_{m+1}\circ U_m=0$, since $U_m$ takes values in the span of the cubes $\zeta(t,i)$.
+
+Claim 2. Let $d$ be a graded complex on spaces $C_n$ and let $\kappa_n\colon C_n\to C'_n$, $n\in\N$, be
+linear maps.
+\begin{enumerate}[label=(\roman*)]
+\item Let $d$ be a complex, let $P_n\colon C_n\to C_n$, $s_n\colon C'_n\to C_n$ and
+  $\Phi_n\colon C_n\to C_{n+1}$, $n\in\N$, be linear maps, and let $n\in\N$. If
+  \[
+  P_{n+1}\circ d_{n+1}\circ\Phi_{n+1}=P_{n+1}-s_{n+1}\circ\kappa_{n+1},\qquad
+  \Phi_n\circ P_n\circ d_n\circ(1-P_{n+1})=1-P_{n+1},\qquad
+  \kappa_{n+2}\circ\Phi_{n+1}=0,
+  \]
+  then $\kappa$ is exact on its kernel at $n+1$ with respect to $d$.
+\item Let $s\colon C'_0\to C_0$ and $\Phi\colon C_0\to C_1$ be linear maps. If
+  $d_0\circ\Phi=1-s\circ\kappa_0$ and $\kappa_1\circ\Phi=0$, then $\kappa$ is exact on its kernel at
+  $0$ with respect to $d$.
+\end{enumerate}
+% Lean: isExactOnKernelAt_succ, isExactOnKernelAt_zero (B0096/Construction/Acyclicity.lean)
+For (i), let $z\in\cyc d{n+1}$ with $\kappa_{n+1}z=0$ and put $y=\Phi_{n+1}z$, so that
+$\kappa_{n+2}y=0$; the first identity gives $P_{n+1}(z-d_{n+1}y)=0$, and $d_n(z-d_{n+1}y)=0$, so the
+second identity applied to $u=z-d_{n+1}y$ gives $u=\Phi_nP_nd_nu=0$, that is, $d_{n+1}y=z$. For (ii),
+$y=\Phi z$ satisfies $\kappa_1y=0$ and $d_0y=z-s(\kappa_0z)=z$.
+
+(i) For $n=0$, (a) with $P_0=1$ reads $\partial_0U_0=1-\liftc_0\collapse_0$, and with (c) Claim 2(ii)
+applies with $s=\liftc_0$ and $\Phi=U_0$. For $n+1$, Claim 2(i) applies with $P$, $s=\liftc$ and
+$\Phi=U$: its three hypotheses are (a) at $n+1$, (b) at $n$ and (c) at $n+1$, and $\partial$ is a
+complex ((P5) of \cref{sec:precubical}).
+
+(ii) By \cref{lem:collapse}, $\collapse$ is a surjective chain map; by (i) it is exact on its kernel at
+$n+1$, and every $(n+1)$-cycle of $\lin k{\Sal_\bullet}$ is a boundary (\cref{prop:salvetti-acyclic}).
+\Cref{lem:exact-kernel}(ii) gives the claim.
+
+(iii) Every vertex is horizontal, so $\aug(\collapse_0z)=\aug(z)=0$, and by \cref{prop:salvetti-acyclic}
+$\collapse_0z=\partial_0w$ for some $w$; write $w=\collapse_1w'$ (\cref{lem:collapse}(ii)). Then
+$\collapse_0(z-\partial_0w')=\collapse_0z-\partial_0\collapse_1w'=0$, and by (i) at $0$ there is $y$ with
+$\partial_0y=z-\partial_0w'$. Hence $z=\partial_0(y+w')$.
+\end{proof}
+
+\subsection{Orbits of the action of \texorpdfstring{$G$}{G}}\label{sec:salvetti-orbits}
+
+From now on $\Fr r$ acts on $V$, $L$ is an $\Fr r$-invariant simplicial complex on $V$, $\Gamma'\le\Fr r$,
+$G=\Asd\sdp\Gamma'$, and $G$ acts on $\Sal=\Sal(\faces L)$ as in \cref{def:salvetti}. The group $\Fr r$,
+and by restriction every subgroup of it, acts on $\ChS Ln$ as in \cref{def:chain-set}. For a cube
+$y=(a,\kappa)$ we write $\mu(y)=\kappa\in\ChS L0$ when $y\in\Sal_1$.
+
+\begin{lemma}\label{lem:salvetti-free}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item Assume (H1). If $g\in G$, $n\in\N$ and $y\in\Sal_{n+1}$ satisfy $gy=y$, then $g=1$.
+\item Assume (H1). If $\gamma\in\Gamma'$ and $\sigma\in\ChS L0$ satisfy $\gamma\sigma=\sigma$, then
+  $\gamma=1$.
+\item $\card{\lorb G{\Sal_1}}=\card{\lorb{\Gamma'}{\ChS L0}}$.
+\item $\lorb G{\Sal_0}$ is finite.
+\item Assume (H1), (H2), (H3) and that $\Gamma'$ has finite index in $\Fr r$. Then $\lorb G{\Sal_n}$ is
+  finite for every $n\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: salvetti_free, chain_free_zero, chainOfCube, card_salvetti_orbits_one (B0096/Construction/Limit.lean), finite_salvetti_orbits_zero, finite_salvetti_orbits (B0096/Construction/Homology.lean)
+
+\begin{proof}
+(i) Let $g=(b,\gamma)$ and $y=(a,\kappa)$. Comparing first labels, $\gamma\kappa_0=\kappa_0$, so
+$\gamma=1$ by (E3) of \cref{sec:faces}. Comparing group coordinates, $ba=a$, so $b=1$.
+
+(ii) Comparing the entries at $0$, $\gamma\sigma_0=\sigma_0$, and (E3) of \cref{sec:faces} gives
+$\gamma=1$.
+
+(iii) The map $\Sal_1\to\ChS L0$, $y\mapsto\mu(y)$, satisfies $\mu(gy)=\gamma\mu(y)$ for $g=(b,\gamma)$,
+so it induces a map $\lorb G{\Sal_1}\to\lorb{\Gamma'}{\ChS L0}$. It is surjective, since $\mu(1,\sigma)
+=\sigma$. It is injective: if $\mu(y)=\gamma\mu(y')$ with $y=(a,\kappa)$, $y'=(a',\kappa')$, then
+$g=(a\,\inv{(\gamma\cdot a')},\gamma)$ satisfies $gy'=(a\,\inv{(\gamma\cdot a')}(\gamma\cdot a'),\gamma\kappa')=y$.
+A bijection preserves the number of elements, with the convention for infinite sets.
+
+(iv) Any two vertices $(a,\emptyset)$ and $(a',\emptyset)$ lie in one orbit: $\inl(a\inv{a'})$ maps the
+second to the first. So $\lorb G{\Sal_0}$ has at most one element.
+
+(v) For $n=0$ this is (iv). For $n\ge1$, the lift $\liftc$ to the cube complex $\Cub0$ is
+$G$-equivariant in positive degrees under (H1) (\cref{lem:collapse}(iii)), so it induces a map
+$\lorb G{\Sal_n}\to\lorb G{(\Cub0)_n}$; this map is injective, since $\liftc(y)=g\,\liftc(y')=\liftc(gy')$
+implies $y=gy'$ by \cref{lem:collapse}(iv). The target is finite by \cref{prop:finiteness}(iii).
+\end{proof}
+
+For $a\in\Asd$ and $\sigma\in\ChS Ln$ the pair $(a,\sigma)$ is a cube of $\Sal_{n+1}$, and
+$g\,(a,\sigma)=\bigl(b\,(\gamma\cdot a),\gamma\sigma\bigr)$ for $g=(b,\gamma)\in G$.
+
+\begin{proposition}\label{prop:orbit-decomposition}
+Let $\Lambda$ be a normal subgroup of $G$, $\LF\Lambda$ as in \cref{def:semidirect}, and $n\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item If $a\in\Asd$, $\gamma\in\Gamma'$ and $\inr(\gamma)\in\Lambda$, then
+  $(a\,\inv{(\gamma\cdot a)},\gamma)\in\Lambda$.
+\item If $a\in\Asd$, $\gamma\in\LF\Lambda$ and $\sigma\in\ChS Ln$, then $(a,\gamma\sigma)$ and $(a,\sigma)$
+  lie in the same $\Lambda$-orbit.
+\item If $a\in\Asd$ and $g=(b,\gamma)\in\Lambda$ satisfy $b\,(\gamma\cdot a)=a$, then
+  $\inr(\gamma)\in\Lambda$.
+\item The map
+  \[
+  \iota_n\colon\lorb\Lambda{\Sal_0}\times\lorb{\LF\Lambda}{\ChS Ln}\to\lorb\Lambda{\Sal_{n+1}},\qquad
+  (o,c)\mapsto\Lambda\bigl(a_o,c_{\mathrm{out}}\bigr),
+  \]
+  where $a_o$ is the group coordinate of $o_{\mathrm{out}}$, is a bijection.
+\item For $o\in\lorb\Lambda{\Sal_0}$, $c\in\ChS L{n+1}$ and $i\in\nset{n+2}$,
+  $\Lambda\,\fc i0(a_o,c)=\iota_n\bigl(o,\LF\Lambda\,(c\circ\delta_i)\bigr)$.
+\item If $\lorb\Lambda{\Sal_0}$ and $\lorb{\LF\Lambda}{\ChS Ln}$ are finite, then $\lorb\Lambda{\Sal_{n+1}}$
+  is finite, and for every field $k$ there is a linear isomorphism
+  \[
+  e_n\colon\lin k{\lorb\Lambda{\Sal_{n+1}}}\to\bigl(\lin k{\lorb{\LF\Lambda}{\ChS Ln}}\bigr)^{\lorb\Lambda{\Sal_0}}
+  \]
+  with $e_n(v)_o(c)=v(\iota_n(o,c))$; it maps $\bas{\iota_n(o,c)}$ to the family with entry $\bas c$ at
+  $o$ and $0$ elsewhere.
+\item Let $k$ be a field. The one-sided boundary $\bdz$ of $\Sal$ is $G$-equivariant, and the ordered
+  boundary $\partial^{\mathcal C}$ of the sets $\ChS Ln$ (\cref{lem:cones}) is $\Fr r$-equivariant.
+\item Let $k$ be a field, and assume that $\lorb\Lambda{\Sal_0}$ and every
+  $\lorb{\LF\Lambda}{\ChS L{n'}}$, $n'\in\N$, are finite. Then
+  \[
+  e_n\circ\descend\Lambda{\bdz_{n+1}}=\bigl(\descend{\LF\Lambda}{\partial^{\mathcal C}_n}\bigr)^{\lorb\Lambda{\Sal_0}}\circ e_{n+1},
+  \]
+  with $e_n$, $e_{n+1}$ as in (vi), and for every $m\in\N$
+  \[
+  \bt{\descend\Lambda\bdz}{m+2}=\card{\lorb\Lambda{\Sal_0}}\cdot\bt{\descend{\LF\Lambda}{\partial^{\mathcal C}}}{m+1}.
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: chainSubgroup, pairCube, smul_pairCube, conj_inr_mem, mk_pairCube_smul, eq_of_smul_vertexCube, inducedMap, inducedMap_bijective, inducedEquiv, inducedEquiv_face, inducedLinearEquiv, inducedLinearEquiv_single, chainMulAction, finite_succ_orbits (B0096/Construction/Induction.lean), isEquivariant_chainBoundary, inducedLinearEquiv_boundary, betti_faceBoundary_descend (B0096/Construction/Formula.lean), isEquivariant_faceBoundary (B0096/Construction/Comparison.lean)
+
+\begin{proof}
+(i) The element is $\inl(a)\,\inr(\gamma)\,\inv{\inl(a)}$: indeed
+$(a,1)(1,\gamma)(\inv a,1)=(a,\gamma)(\inv a,1)=(a\,(\gamma\cdot\inv a),\gamma)$. It lies in $\Lambda$ by
+normality.
+
+(ii) Write $\gamma\in\LF\Lambda$ as an element $\gamma'\in\Gamma'$ with $\inr(\gamma')\in\Lambda$. The
+element $g=(a\,\inv{(\gamma'\cdot a)},\gamma')\in\Lambda$ of (i) maps $(a,\sigma)$ to
+$(a\,\inv{(\gamma'\cdot a)}(\gamma'\cdot a),\gamma'\sigma)=(a,\gamma\sigma)$.
+
+(iii) One computes $\inv{\inl(a)}\,g\,\inl(a)=(\inv a\,b\,(\gamma\cdot a),\gamma)=(1,\gamma)$, using
+$b\,(\gamma\cdot a)=a$; it lies in $\Lambda$ by normality.
+
+(iv) Injectivity. Let $\iota_n(o,c)=\iota_n(o',c')$, so that $g\,(a_{o'},c'_{\mathrm{out}})=
+(a_o,c_{\mathrm{out}})$ for some $g=(b,\gamma)\in\Lambda$, that is, $b\,(\gamma\cdot a_{o'})=a_o$ and
+$\gamma c'_{\mathrm{out}}=c_{\mathrm{out}}$. The first identity says $g\,(a_{o'},\emptyset)=(a_o,\emptyset)$,
+so $o=o'$. Then (iii), applied to $a=a_o$, gives $\inr(\gamma)\in\Lambda$, so $\gamma\in\LF\Lambda$, and
+the second identity gives $c=c'$. Surjectivity. Let $x=(a,\sigma)\in\Sal_{n+1}$, let $o$ be the orbit of
+$(a,\emptyset)$, and let $h=(b,\gamma)\in\Lambda$ with $h\,(a,\emptyset)=o_{\mathrm{out}}$, that is,
+$a_o=b\,(\gamma\cdot a)$. Let $c$ be the $\LF\Lambda$-orbit of $\gamma\sigma$, and $l\in\LF\Lambda$ with
+$l\gamma\sigma=c_{\mathrm{out}}$. By (ii), $(a_o,c_{\mathrm{out}})=(a_o,l\gamma\sigma)$ lies in the orbit of
+$(a_o,\gamma\sigma)=h\,x$, which is the orbit of $x$. So $\iota_n(o,c)=\Lambda x$.
+
+(v) The face is $\fc i0(a_o,c)=(a_o,c\circ\delta_i)$. Let $c'=\LF\Lambda\,(c\circ\delta_i)$ and
+$l\in\LF\Lambda$ with $l\,(c\circ\delta_i)=c'_{\mathrm{out}}$; by (ii), $(a_o,c'_{\mathrm{out}})$ and
+$(a_o,c\circ\delta_i)$ lie in one $\Lambda$-orbit, which is the claim.
+
+(vi) Finiteness follows from (iv). The map $e_n$ is linear and has the inverse
+$w\mapsto\bigl(y\mapsto w_{o(y)}(c(y))\bigr)$, where $(o(y),c(y))=\inv{\iota_n}(y)$. Evaluating $e_n\bas{\iota_n(o,c)}$
+at $(o',c')$ gives $1$ if $\iota_n(o',c')=\iota_n(o,c)$, that is, if $(o',c')=(o,c)$, and $0$ otherwise.
+
+(vii) For $g\in G$ and $y\in\Sal_{n+1}$, $\bdz\bas{gy}=\sum_i(-1)^i\bas{\fc i0(gy)}=\sum_i(-1)^i\bas{g\,\fc
+i0y}=\act g(\bdz\bas y)$, since the action commutes with the face maps (\cref{def:salvetti}), and
+(D1) of \cref{sec:carriers} applies. The second claim is \cref{lem:cones}(iii), since
+$(\gamma\sigma)(i)=\gamma\,\sigma(i)$.
+
+(viii) Write $I=\lorb\Lambda{\Sal_0}$. It suffices to check the identity on a basis vector
+$\bas{\iota_{n+1}(o,c)}$ of $\lin k{\lorb\Lambda{\Sal_{n+2}}}$. By (D3) of \cref{sec:carriers} and the
+equivariance of $\bdz$, $\descend\Lambda{\bdz_{n+1}}\bas{\iota_{n+1}(o,c)}=\proj\Lambda\bigl(\bdz_{n+1}\bas{(a_o,c_{\mathrm{out}})}\bigr)
+=\sum_i(-1)^i\bas{\Lambda\fc i0(a_o,c_{\mathrm{out}})}$, and by (v) this is
+$\sum_i(-1)^i\bas{\iota_n(o,\LF\Lambda(c_{\mathrm{out}}\circ\delta_i))}$.
+Its image under $e_n$ is the family with entry $\sum_i(-1)^i\bas{\LF\Lambda(c_{\mathrm{out}}\circ\delta_i)}
+=\descend{\LF\Lambda}{\partial^{\mathcal C}_n}\bas c$ at $o$ and $0$ elsewhere. On the other side,
+$e_{n+1}\bas{\iota_{n+1}(o,c)}$ is the family with entry $\bas c$ at $o$ and $0$ elsewhere, and
+$(\descend{\LF\Lambda}{\partial^{\mathcal C}_n})^I$ maps it to the same family, by
+\cref{lem:powers-shift}(iii).
+
+For the Betti numbers let $\tilde d$ be the graded complex with spaces $\lin k{\lorb\Lambda{\Sal_{n+1}}}$
+and maps $\descend\Lambda{\bdz_{n+1}}$. By \cref{lem:powers-shift}(iv),
+$\bt{\descend\Lambda\bdz}{m+2}=\bt{\tilde d}{m+1}$. The isomorphisms $e_n$ intertwine $\tilde d$ with
+$(\descend{\LF\Lambda}{\partial^{\mathcal C}})^I$, so by \cref{lem:homotopy}(iv) these have the same Betti
+numbers. The graded complex $\descend{\LF\Lambda}{\partial^{\mathcal C}}$ is a complex by (vii),
+\cref{lem:cones}(ii) and (D5) of \cref{sec:carriers}, and its spaces are finite-dimensional by hypothesis;
+so \cref{lem:powers-shift}(ii) gives $\bt{(\descend{\LF\Lambda}{\partial^{\mathcal C}})^I}{m+1}=\card
+I\cdot\bt{\descend{\LF\Lambda}{\partial^{\mathcal C}}}{m+1}$.
+\end{proof}
+
+\begin{lemma}\label{lem:normalisation}
+Let $\Lambda\le G$ and write $\Lambda'=\inv\inr(\Lambda)\le\Gamma'$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\Lambda$ is normal in $G$, then
+  $\card{\lorb\Lambda{\Sal_0}}\cdot\idx{\Gamma'}{\Lambda'}=\idx G\Lambda$.
+\item Assume that $\Lambda$ is normal in $G$ and that $\lorb\Lambda{\Sal_0}$ and every
+  $\lorb\Lambda{\Sal_n}$, $n\in\N$, are finite. Then $\lorb{\LF\Lambda}{\ChS Ln}$ is finite for every
+  $n\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_vertex_orbits_mul_index_eq (P0037/Corollaries.lean), finite_chain_orbits (B0096/Construction/Limit.lean)
+
+\begin{proof}
+(i) Let $x_0=(1,\emptyset)\in\Sal_0$ and $H=\inr(\Gamma')$. By the formula for the action,
+$(b,\gamma)x_0=(b,\emptyset)$, so $G$ acts transitively on $\Sal_0$ and the stabiliser of $x_0$ is
+$H$. Hence $gx_0$ and $g'x_0$ lie in the same $\Lambda$-orbit if and only if $\inv g\lambda g'\in H$ for
+some $\lambda\in\Lambda$, that is, as $\Lambda$ is normal, if and only if $\inv gg'\in H\Lambda$, a
+subgroup. So $gH\Lambda\mapsto\Lambda gx_0$ is a bijection from $G/H\Lambda$ onto $\lorb\Lambda{\Sal_0}$,
+and $\card{\lorb\Lambda{\Sal_0}}=\idx G{H\Lambda}$. Moreover $\idx{H\Lambda}\Lambda=\idx H{H\cap\Lambda}$,
+which is $\idx{\Gamma'}{\Lambda'}$ since $\inr$ is injective, and
+$\idx G\Lambda=\idx G{H\Lambda}\cdot\idx{H\Lambda}\Lambda$, with the convention that an infinite index
+is $0$. (ii) holds because $c\mapsto\iota_n(o_0,c)$, $o_0$ the orbit of $(1,\emptyset)$, is injective
+by \cref{prop:orbit-decomposition}(iv).
+\end{proof}
+
+\subsection{The kernel of the descended twist}\label{sec:salvetti-kernel}
+
+The bound of \cref{prop:twist-kernel} holds in every characteristic, also in a characteristic dividing
+the orders of the images of the generators $\ag s$ in $G/\Lambda$. Its proof uses only that each
+descended shift is induced by a permutation of the finite set $\lorb\Lambda{\Sal_n}$ without cycles of
+length less than $N$, and that the kernel of $\tau_*-1$, for a permutation $\tau$, consists of the
+functions constant on the cycles of $\tau$; the twist is a product of $n$ such factors.
+
+\begin{proposition}\label{prop:twist-kernel}
+Let $k$ be a field and write $\shift j$, $\twist n$ for the maps of \cref{prop:twisting} on $\Sal$.
+\begin{enumerate}[label=(\roman*)]
+\item The maps $\shift j$ and $\twist n$ on $\lin k{\Sal_n}$ are $G$-equivariant.
+\item Assume (H1). Let $\Lambda$ be a normal subgroup of $G$ such that $\lorb\Lambda{\Sal_n}$ is
+  finite, and let $N\in\N$ be such that $\inl(\ag s^m)\notin\Lambda$ for every face $s$ of $L$ and every
+  $m\in\N$ with $0<m<N$. Then
+  \[
+  N\cdot\dim_k\ker\bigl(\descend\Lambda{\twist n}\bigr)\le n\cdot\card{\lorb\Lambda{\Sal_n}} .
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: isEquivariant_shiftMap, isEquivariant_twistMap, finrank_ker_descend_twistMap_le, finrank_ker_lmapDomain_sub_one_le, finrank_ker_list_prod_le, isEquivariant_list_prod, descend_list_prod, isEquivariant_sub_one, descend_sub_one, shiftCube_smul, shiftPerm, shiftPerm_pow, orbitShift, orbitShift_mk, orbitShift_pow_mk, descend_shiftMap, inl_pow_mem (B0096/Construction/Comparison.lean)
+
+\begin{proof}
+(i) Let $g=(b,\gamma)\in G$ and $y=(a,\kappa)\in\Sal_n$, and write $s_j(y)=(a\ag{\kappa_j},\kappa)$. Then
+$s_j(gy)=\bigl(b\,(\gamma\cdot a)\ag{\gamma\kappa_j},\gamma\kappa\bigr)=g\,s_j(y)$, by
+(E2) of \cref{sec:faces}, so $\shift j$ is equivariant by (D1) of \cref{sec:carriers}. Differences with
+the identity and composites of equivariant maps are equivariant, so $\shift j-1$ and $\twist n$ are
+equivariant.
+
+(ii) We use four facts.
+
+\emph{(a) Invariants of a permutation.} Let $\tau$ be a permutation of a finite set $X$ such that
+$\tau^mx\ne x$ for all $x\in X$ and $0<m<N$. Then $N\cdot\dim_k\ker(\tau_*-1)\le\card X$. Indeed, if
+$\tau_*v=v$, then $v(\tau x)=v(x)$ for all $x$, hence $v$ is constant on the orbits of the cyclic group
+generated by $\tau$, and $v\mapsto(v(o_{\mathrm{out}}))_o$ is an injective linear map from
+$\ker(\tau_*-1)$ into $k^{O}$, $O$ the set of these orbits; so $\dim_k\ker(\tau_*-1)\le\card O$. Each orbit
+$o$ contains the $N$ points $\tau^mo_{\mathrm{out}}$, $m<N$, which are distinct: $\tau^ax=\tau^bx$ with
+$a<b<N$ would give $\tau^{b-a}(\tau^ax)=\tau^ax$. Hence $N\card O\le\card X$.
+
+\emph{(b) Kernels of products.} For endomorphisms $f_1,\dots,f_l$ of a finite-dimensional space,
+$\dim_k\ker(f_1\cdots f_l)\le\sum_i\dim_k\ker f_i$, by induction from \cref{lem:rank}.
+
+\emph{(c) Descending the twist.} By (i) and (D4) of \cref{sec:carriers}, applied factor by factor,
+$\descend\Lambda{\twist n}=\prod_j(\descend\Lambda{\shift j}-1)$. The map $s_j$ is a permutation of $\Sal_n$
+with inverse $(a,\kappa)\mapsto(a\inv{\ag{\kappa_j}},\kappa)$, and $s_j^m(a,\kappa)=(a\ag{\kappa_j}^m,\kappa)$
+for $m\in\N$, since the label $\kappa_j$ does not change. As $s_j$ commutes with the action of $G$, it
+induces a permutation $\bar s_j$ of $\lorb\Lambda{\Sal_n}$ with $\bar s_j(\Lambda y)=\Lambda s_j(y)$ and
+$\bar s_j^m(\Lambda y)=\Lambda s_j^m(y)$, and $\descend\Lambda{\shift j}=(\bar s_j)_*$.
+
+\emph{(d) No short cycles.} If $\bar s_j^m(o)=o$ for an orbit $o$ with representative
+$x=o_{\mathrm{out}}=(a,\kappa)$, then $\inl(\ag{\kappa_j}^m)\in\Lambda$. Indeed, there is $g=(b,\gamma)\in\Lambda$
+with $g\,x=s_j^m(x)=(a\ag{\kappa_j}^m,\kappa)$. Comparing the labels at $j$, $\gamma\kappa_j=\kappa_j$, so
+$\gamma=1$ by (H1) and (E3) of \cref{sec:faces}. Comparing group coordinates, $ba=a\ag{\kappa_j}^m$, so
+$g=\inl(a\ag{\kappa_j}^m\inv a)$, and $\inv{\inl(a)}\,g\,\inl(a)=\inl(\ag{\kappa_j}^m)$ lies in $\Lambda$ by
+normality.
+
+Now by (c) and (b), $\dim_k\ker(\descend\Lambda{\twist n})\le\sum_{j\in\nset n}\dim_k\ker((\bar s_j)_*-1)$.
+By (d) and the hypothesis on $N$, every $\bar s_j$ satisfies the hypothesis of (a) on the finite set
+$X=\lorb\Lambda{\Sal_n}$, so each summand, multiplied by $N$, is at most $\card{\lorb\Lambda{\Sal_n}}$.
+Summing over the $n$ values of $j$ gives the claim.
+\end{proof}
+
+\subsection{Homology of subgroups}\label{sec:cubes-homology}
+
+For a subgroup $\Lambda\le G$ and a $G$-equivariant linear map $f$ between permutation modules,
+$\descend\Lambda f$ is the descended map on $\Lambda$-orbits (\cref{sec:carriers}).
+
+Over $k$ the collapse is a surjective chain map that is exact on its kernel (\cref{lem:collapse},
+\cref{prop:cube-acyclic}); this gives the acyclicity of $\Cub R$ and with it the group homology of every
+subgroup (\cref{prop:subgroup-homology}(i)). The comparison with the Salvetti cover after passing to
+$\Lambda$-orbits needs the contraction of the proof of \cref{prop:cube-acyclic} to descend, and so to be
+equivariant. The proof below establishes the equivariance of $U_{n+1}$ for $n\in\N$, which rests on the
+equivariance of the base point $\chainbase(\sigma)$ for chains $\sigma$ of positive length
+(\cref{lem:collapse}(iii)). Descending the identities (a) to (c) therefore gives exactness of the
+descended collapse on its kernel in degrees at least two, and so the equality of Betti numbers in
+degrees at least three, for normal subgroups of finite index (\cref{prop:subgroup-homology}(ii)).
+
+\begin{proposition}\label{prop:subgroup-homology}
+Let $L$ be $\Fr r$-invariant, assume (H1), let $\Gamma'\le F$, $G=\Asd\sdp\Gamma'$, let $\Rz\in\N$ bound
+the edge lengths of $L$, let $\Rz\le R$ and let $k$ be a field.
+\begin{enumerate}[label=(\roman*)]
+\item For every subgroup $\Lambda\le G$ and every $q\in\N$,
+  $\gb q\Lambda k=\bt{\descend\Lambda\partial}q$, where $\partial$ is the boundary of
+  $\lin k{(\Cub R)_\bullet}$ and the descended complex lives on $\lin k{\lorb\Lambda{(\Cub R)_\bullet}}$.
+\item Assume moreover (H2) and (H3), let $\Gamma'$ have finite index in $F$ and let $\Lambda\le G$ be a
+  normal subgroup of finite index. Then for every $n\in\N$
+  \[
+  \bt{\descend\Lambda\partial^{\Cub R}}{n+3}=\bt{\descend\Lambda\partial^{\Sal}}{n+3},
+  \]
+  where $\partial^{\Cub R}$ and $\partial^{\Sal}$ are the boundaries of $\lin k{(\Cub R)_\bullet}$ and
+  $\lin k{\Sal_\bullet}$.
+\end{enumerate}
+\end{proposition}
+% Lean: strictAnti_faceSmul, isTreeVertex_smul, isTreeEdge_smul_iff, smul_horizontalCube, smul_verticalCube, edgeLift_leftTranslation, isEquivariant_horizontalProjection, isEquivariant_verticalMap, baseCube, groupBetti_eq_betti, isExactOnKernelAt_descend, betti_descend_collapse (B0096/Construction/Homology.lean)
+
+\begin{proof}
+(i) This is \cref{prop:group-homology} for the sets $\Xi_n=(\Cub R)_n$ and the boundary $\partial$. Its
+hypotheses hold: $G$ acts freely on every $(\Cub R)_n$ (\cref{lem:cube-action}); $\partial$ is an
+equivariant complex with $\aug\circ\partial_0=0$ ((P5) and (P6) of \cref{sec:precubical}); the vertex
+$(1,1)$ shows $(\Cub R)_0\ne\emptyset$; and every augmentation-zero $0$-chain and every positive-degree
+cycle is a boundary (\cref{prop:cube-acyclic}).
+
+(ii) We use the maps $P_n$, $U_n$ and the identities (a) to (c) of the proof of
+\cref{prop:cube-acyclic}. First, $P_n$ is $G$-equivariant, since $g\cdot x$ is horizontal if and only
+if $x$ is. Second, $U_{n+1}$ is $G$-equivariant. Let $g=(u,\gamma)$. On a cube that is not horizontal
+both $U_{n+1}(g_*\bas x)$ and $g_*U_{n+1}\bas x$ vanish. On a horizontal cube $\eta(t)=((a,t),\sigma)$ of
+dimension $n+1$ we have $g\cdot\eta(t)=((u\,(\gamma\cdot a),\gamma t),\gamma\sigma)$; under (H1) the
+sequence $\gamma\sigma$ is strictly decreasing, $\gamma t$ is a tree vertex for $\gamma\sigma$, and
+$(\gamma t,i)$ is a tree edge for $\gamma\sigma$ if and only if $(t,i)$ is one for $\sigma$
+((W2) of \cref{sec:faces-trees}). Hence $g\cdot\zeta(t,i)$, formed with $a,\sigma$, is the cube
+$\zeta(\gamma t,i)$ formed with $u\,(\gamma\cdot a),\gamma\sigma$, and $g_*\circ\zeta_*=\zeta'_*\circ\gamma_*$,
+where $\zeta'_*$ is formed with $u\,(\gamma\cdot a),\gamma\sigma$ and $\gamma_*$ is left translation on
+$\lin k{F\times\nset r}$. Since $\sigma$ has length $n+1\ge1$,
+$\chainbase(\gamma\sigma)=\gamma\,\chainbase(\sigma)$ (proof of \cref{lem:collapse}(iii)), and
+$\fox(\gamma t)-\fox(\gamma\chainbase(\sigma))=\gamma_*(\fox(t)-\fox(\chainbase(\sigma)))$ by the product
+rule of $\fox$. Together these give $U_{n+1}(g_*\bas{\eta(t)})=g_*U_{n+1}\bas{\eta(t)}$.
+
+Let $m\in\N$. Descending the identities (a) at $m+2$, (b) at $m+1$ and (c) at $m+2$ to $\Lambda$-orbits
+by (D4) of \cref{sec:carriers}, which is allowed because $P$, $\partial$, $U_{m+1}$, $U_{m+2}$,
+$\liftc_{m+2}$ and $\collapse$ are equivariant (\cref{def:salvetti}, \cref{lem:collapse}(iii) and the
+above), gives the three hypotheses of part (i) of Claim 2 in the proof of \cref{prop:cube-acyclic} at
+$m+1$ for the descended complex $\descend\Lambda\partial^{\Cub R}$, the maps $\descend\Lambda\collapse$,
+$\descend\Lambda P$, $\descend\Lambda\liftc$ and $\descend\Lambda U$. Hence $\descend\Lambda\collapse$ is
+exact on its kernel at $m+2$, for every $m$. The sets $\lorb\Lambda{(\Cub R)_n}$ and
+$\lorb\Lambda{\Sal_n}$ are finite: the $G$-orbit sets are finite (\cref{prop:finiteness}(iii),
+\cref{lem:salvetti-free}(v)), and $\Lambda$ is normal of finite index ((D6) of \cref{sec:carriers}). The
+descended collapse is a chain map (\cref{lem:collapse}(i), (D5) of \cref{sec:carriers}) and surjective
+in every degree (\cref{lem:collapse}(ii), (D4) of \cref{sec:carriers}).
+\Cref{lem:exact-kernel}(iii) at $n+2$, with exactness at $n+2$ and $n+3$, gives the claim.
+\end{proof}
