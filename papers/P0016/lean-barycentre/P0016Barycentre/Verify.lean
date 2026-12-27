@@ -1,0 +1,31 @@
+module
+
+public import P0016Barycentre.Theorems
+public import P0016Barycentre.Corollaries
+
+#print axioms P0016Barycentre.cor_tail_low_correlation
+#print axioms P0016Barycentre.thm_comparison_factor
+#print axioms P0016Barycentre.thm_barycentre
+#print axioms P0016Barycentre.cor_comparison_sqrt_two
+#print axioms P0016Barycentre.cor_deficit_div_le
+#print axioms P0016Barycentre.cor_deficit_div_monotoneOn
+#print axioms P0016Barycentre.cor_comparison_factor_diagonal
+#print axioms P0016Barycentre.cor_transfer_factor
+#print axioms P0016Barycentre.cor_barycentre_eldan_range
+#print axioms P0016Barycentre.cor_barycentre_bound_at_zero
+#print axioms P0016Barycentre.cor_barycentre_bound_at_eps_zero
+#print axioms P0016Barycentre.log_div_barycentreDeficit_ge
+#print axioms P0016Barycentre.tendsto_log_div_barycentreDeficit
+#print axioms P0016Barycentre.cor_barycentre_power_optimal
+#print axioms P0016Barycentre.symmDiff_Icc_union_Iic_tail
+#print axioms P0016Barycentre.stdGaussian_coord_eq_zero
+#print axioms P0016Barycentre.stdGaussian_symmDiff_Icc_union_Iic_tail
+#print axioms P0016Barycentre.noiseStability_Icc_union_Iic_tail
+#print axioms P0016Barycentre.cor_tail_sets_identify
+#print axioms P0016Barycentre.cor_deficit_cos_le_cot
+#print axioms P0016Barycentre.cor_deficit_cos_le_mul
+#print axioms P0016Barycentre.noiseStability_sub_le_of_measureReal_eq
+#print axioms P0016Barycentre.deficit_Icc_union_Iic_le_two
+#print axioms P0016Barycentre.deficit_Icc_union_Iic_le_two_mul
+#print axioms P0016Barycentre.cor_tail_deficit_le_two
+#print axioms P0016Barycentre.cor_not_monotoneOn_deficit_div

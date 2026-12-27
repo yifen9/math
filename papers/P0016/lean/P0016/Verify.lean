@@ -1,6 +1,7 @@
 module
 
 public import P0016.Comparison
+public import P0016.Refinements
 
 #print axioms P0016.thm_comparison
 #print axioms P0016.thm_robust
@@ -108,3 +109,10 @@ public import P0016.Comparison
 #print axioms P0016.cor_tail_no_comparison_of_tendsto
 #print axioms P0016.cor_tail_not_monotone_of_tendsto
 #print axioms P0016.cor_not_exists_comparison
+#print axioms P0016.integral_indicator_sub_mul_le_diff
+#print axioms P0016.measureReal_diff_eq_half_symmDiff
+#print axioms P0016.cor_equal_measure_upper
+#print axioms P0016.robust_constants_of_le_half
+#print axioms P0016.cor_robust_constants
+#print axioms P0016.cor_symmetric_half_constant
+#print axioms P0016.cor_deficit_integral

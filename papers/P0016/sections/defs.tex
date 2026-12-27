@@ -1,47 +1,31 @@
-This section fixes the conventions of the paper and the notation of the main theorems: the normal
+This section fixes the notation of the paper and of the main theorems: the normal
 distribution, the standard Gaussian measure, the Ornstein--Uhlenbeck operator, noise stability,
 half-spaces and the deficits $\Delta$ and $\eta$, together with the notation of the proof of
-\cref{thm:robust}. The remaining definitions are given where they are first used.
+\cref{thm:robust}. The remaining definitions are given where they are first used. The conventions
+for division by zero, square roots of negative numbers and non-integrable functions, under which
+some statements are read outside their usual ranges, are listed in \cref{app:lean}.
 
 \subsection{Conventions}\label{sec:conventions}
 
 The natural numbers $\N$ contain $0$. For $n\in\N$, $\R^n$ is the space of functions
 $\{0,\dots,n-1\}\to\R$ with the inner product $\ip xy=\sum_{i<n}x_iy_i$, the norm
 $\abs x=\ip xx^{1/2}$ and the standard basis $e_0,\dots,e_{n-1}$. Logarithms are natural.
-
-The following conventions describe the corresponding Lean expressions. For real $x$ we put $x/0=0$ and $0^{-1}=0$, and $\sqrt t=0$ for $t<0$. Integrals are
-Bochner integrals: for a measure $\mu$ and a function $f$ with values in a real normed space $V$,
-$\int f\,\dd\mu$ is the integral of $f$ if $V$ is complete and $f$ is $\mu$-integrable, and $0$ otherwise, and
-$\int_Bf\,\dd\mu$ is the integral with respect to the restriction of $\mu$ to $B$. For real $a$ and
-$c$, $\int_a^cf(r)\,\dd r$ is the oriented integral, equal to $\int_{(a,c]}f$ if $a\le c$ and to
-$-\int_{(c,a]}f$ if $c<a$. For a measure $\mu$ and an arbitrary set $B$, $\mu(B)$ is the outer
-measure of $B$; for the probability measures $\Nor$ and $\gamma$ of \cref{def:gaussian} it is a real
-number in $[0,1]$. Measurability refers to the Borel $\sigma$-algebra. For a set $A$, $\ind A$ is
-its indicator function, $A^{\mathrm c}$ its complement, and $A\symdiff B=(A\setminus B)\cup(B\setminus A)$.
+Measurability refers to the Borel $\sigma$-algebra. For a set $A$, $\ind A$ is its indicator
+function, $A^{\mathrm c}$ its complement, and $A\symdiff B=(A\setminus B)\cup(B\setminus A)$.
 
 \subsection{The Gaussian measure and noise stability}\label{sec:defs-gaussian}
 
-\begin{definition}\label{def:normal}
 For $t,z\in\R$ put $\varphi(t)=e^{-t^2/2}/\sqrt{2\pi}$, $\Phi(z)=\int_{(-\infty,z]}\varphi(t)\,\dd t$
-and $\Phibar(z)=1-\Phi(z)$. For $q\in(0,1)$, $\Phiinv(q)$ is the real number $z$ with $\Phi(z)=q$,
-which exists by \cref{lem:quantile} and is unique since $\Phi$ is strictly increasing
-(\cref{lem:phi}); for $q\notin(0,1)$, $\Phiinv(q)=0$. For $a\in(0,1)$ we write
-$\Iso(a)=\varphi\bigl(\Phiinv(a)\bigr)$.
-\end{definition}
-% Lean: phi, normalCdf, strictMono_normalCdf (B0070/Normal/Basic.lean), normalQuantile, exists_normalCdf_eq (B0070/Normal/Quantile.lean)
-
-\begin{definition}\label{def:gaussian}
-$\Nor$ is the measure on $\R$ with density $\varphi$ with respect to Lebesgue measure. For $n\in\N$,
-the standard Gaussian measure $\gamma=\gamma_n$ on $\R^n$ is the image of $\Nor^{\otimes n}$ under
-$x\mapsto\sum_{i<n}x_if_i$ for an orthonormal basis $(f_i)_{i<n}$ of $\R^n$; it does not depend on
-the basis.
-\end{definition}
-% Lean: ProbabilityTheory.gaussianReal, ProbabilityTheory.gaussianPDF, ProbabilityTheory.gaussianPDFReal (Mathlib/Probability/Distributions/Gaussian/Real.lean), ProbabilityTheory.stdGaussian, ProbabilityTheory.stdGaussian_eq_map_pi_orthonormalBasis (Mathlib/Probability/Distributions/Gaussian/Multivariate.lean), gaussianPDFReal_zero_one (B0070/Normal/Basic.lean)
-
-\begin{definition}\label{def:density}
-For $n\in\N$ and $x\in\R^n$, $\gdens n(x)=\bigl(\sqrt{2\pi}\bigr)^{-n}e^{-\abs x^2/2}$.
-\end{definition}
-% Lean: gaussianDensity (B0070/Gaussian/Density.lean)
+and $\Phibar(z)=1-\Phi(z)$. The function $\Phi$ is continuous and strictly increasing, with limits
+$0$ at $-\infty$ and $1$ at $+\infty$, so for $q\in(0,1)$ there is a real number $z$ with
+$\Phi(z)=q$ by the intermediate value theorem, and it is unique as $\Phi$ is strictly increasing; we write $\Phiinv(q)=z$, and $\Phiinv(q)=0$ for
+$q\notin(0,1)$. For $a\in(0,1)$ we write $\Iso(a)=\varphi\bigl(\Phiinv(a)\bigr)$. We write $\Nor$ for the
+measure on $\R$ with density $\varphi$ with respect to Lebesgue measure; its distribution function is
+$\Phi$. For $n\in\N$, the standard Gaussian measure $\gamma=\gamma_n$ on $\R^n$ is the image of
+$\Nor^{\otimes n}$ under $x\mapsto\sum_{i<n}x_if_i$ for an orthonormal basis $(f_i)_{i<n}$ of $\R^n$;
+it does not depend on the basis, and it is the measure with density
+$\gdens n(x)=\bigl(\sqrt{2\pi}\bigr)^{-n}e^{-\abs x^2/2}$ with respect to Lebesgue measure.
+% Lean: phi, normalCdf, continuous_normalCdf, strictMono_normalCdf, tendsto_normalCdf_atTop, tendsto_normalCdf_atBot, cdf_gaussianReal, gaussianPDFReal_zero_one (B0070/Normal/Basic.lean), normalQuantile, exists_normalCdf_eq, normalQuantile_eq_iff (B0070/Normal/Quantile.lean), ProbabilityTheory.gaussianReal, ProbabilityTheory.gaussianPDF, ProbabilityTheory.gaussianPDFReal (Mathlib/Probability/Distributions/Gaussian/Real.lean), ProbabilityTheory.stdGaussian, ProbabilityTheory.stdGaussian_eq_map_pi_orthonormalBasis (Mathlib/Probability/Distributions/Gaussian/Multivariate.lean), gaussianDensity, stdGaussian_eq_withDensity (B0070/Gaussian/Density.lean)
 
 \begin{definition}\label{def:ou}
 Let $n\in\N$ and $\gamma=\gamma_n$. For $\rho\in\R$, $f\colon\R^n\to\R$, $x\in\R^n$ and
