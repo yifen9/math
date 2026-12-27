@@ -1,0 +1,628 @@
+This section defines the lattice vectors and computes everything about them that the later
+sections need, in exact form. \Cref{sec:lattice-vectors} defines them and describes them as tensor
+products over the fibres of a block map. The fibre of a bond qubit is a two-qubit block and the fibre of a site qubit a six-qubit block
+(\cref{lem:blocks}(d),(e)); since the target of the block map is the whole set of qubits, fibres may
+be empty, and empty fibres contribute the scalar one. \Cref{lem:blocks} verifies the geometry of the
+blocks, factorises the replica overlap of a lattice vector over them, and shows that the label
+sites distinguish the branches in the sense of \cref{prop:branch-additivity}(e).
+\Cref{prop:closed-form} evaluates the overlaps of the reference vector and the branch vectors on
+the regions of the main theorems, writes the overlap of the superposed vector as a sum over
+branches and then in closed form as a branch sum of \cref{def:branch-coeff}; in
+\cref{sec:assembly} the concentration estimates of \cref{sec:concentration} are applied to this
+closed form. Finally \cref{prop:reference-defect} computes the entropies and bounds the A1 defect
+of the reference vector, which is the starting point of \cref{sec:dynamics}.
+
+\subsection{The lattice vectors}\label{sec:lattice-vectors}
+
+Throughout, $L,N\in\N$, the box $\Lambda_L$ and the regions $A_L$, $B_L$, $C_L$ and the site $P_L$
+are those of \cref{thm:main}, and every site of $\Lambda_L$ carries $2N$ qubits; the qubits are
+$\Qbt{2N}{\Lambda_L}$, and a qubit $(y,i)$ has the \emph{site} $y$ and the \emph{index} $i$.
+\Cref{fig:lattice} shows the sites used below for $L=1$.
+
+A site $y$ is \emph{top inner} if $y_2=55L-1$ and $y_1\in[45L,46L)\cup[50L,51L)$;
+\emph{bottom inner} if $y_2=45L$ and $y_1\in[50L,51L)$; \emph{top outer} if $y_2=55L$ and
+$y_1\in[45L,46L)\cup[50L,51L)$; \emph{bottom outer} if $y_2=45L-1$ and $y_1\in[50L,51L)$. The
+\emph{paired site} is $\pair_L(y)=(y_1,y_2+1)$ if $y$ is top inner and $\pair_L(y)=(y_1,y_2-1)$
+otherwise. A qubit $(y,i)$ is a \emph{bond qubit} if $i=0$ and $y$ is top inner or bottom inner,
+and a \emph{site qubit} if $y=(45L,50L)$ and $i$ is even. For a bond qubit $x=(y,0)$ the
+\emph{paired qubit} is $(\pair_L(y),0)$, a qubit by \cref{lem:blocks}(d).
+
+For a site $y$ and $i\in\N$ the \emph{block representative}
+$\brep_{L,N}(y,i)\in\Z^2\times\N$ is given by the first of the following rules that applies:
+\begin{enumerate}[label=(\arabic*)]
+\item if $i=0$ and $y$ is top outer, it is $((y_1,y_2-1),0)$;
+\item if $i=0$ and $y$ is bottom outer, it is $((y_1,y_2+1),0)$;
+\item if $y\in\{(45L,50L),(50L,50L)\}$, it is $((45L,50L),2\fl{i/2})$;
+\item if $y\in\{(50L,50L-1),(45L-1,50L)\}$ and $i<N$, it is $((45L,50L),2i)$;
+\item otherwise it is $(y,i)$.
+\end{enumerate}
+The \emph{block map} $\blk_{L,N}$ sends a qubit $(y,i)$ to the qubit $\brep_{L,N}(y,i)$
+(\cref{lem:blocks}(b)); its fibres are the blocks of \cref{def:block-product}, and the target of
+$\blk_{L,N}$ is the whole set of qubits. For $m\in\nset6$ and $n\in\N$ the \emph{copy sites} and
+\emph{copy indices} are
+\begin{align*}
+(\cs_L(0),\dots,\cs_L(5))&=\bigl((45L,50L),(50L,50L),(45L,50L),(50L,50L-1),(50L,50L),(45L-1,50L)\bigr),\\
+(\ci_n(0),\dots,\ci_n(5))&=(2n,\,2n,\,2n+1,\,n,\,2n+1,\,n),
+\end{align*}
+and for $L\ge1$ and $n<N$ the \emph{copy qubit} is $\cq_n(m)=(\cs_L(m),\ci_n(m))$, the $m$-th copy
+of block $n$ (a qubit by \cref{lem:blocks}(e)).
+
+Let $\mathit{bond}$ be a predicate on sites, $p$ a configuration on
+$\Qbt{2N}{\Lambda_L}$ and $F$ a vector on the qubits $\nset6$. For a qubit $x$ and a configuration
+$c$ the \emph{lattice factor} $\lfac(x,c)=\lfac_{L,N}(\mathit{bond},p,F)(x,c)$ is:
+\begin{enumerate}[label=(\roman*)]
+\item if $x=(y,0)$ is a bond qubit and $\mathit{bond}(y)$ holds: $1/\sqrt2$ if $c(x)$ equals $c$
+at the paired qubit of $x$, and $0$ otherwise;
+\item otherwise, if $x=(y,i)$ is a site qubit: $F\bigl(m\mapsto c(\cq_{i/2}(m))\bigr)$;
+\item otherwise: $1$ if $c(q)=p(q)$ for every qubit $q$ with $\blk_{L,N}(q)=x$, and $0$ otherwise.
+\end{enumerate}
+The \emph{lattice vector} is $\lat_{L,N}(\mathit{bond},p,F)(c)=\prod_x\lfac(x,c)$, the product
+running over all qubits $x$. By \cref{lem:blocks}(f) and \cref{prop:block-product}(j) it is the block product, over the blocks
+of $\blk_{L,N}$, of the Bell vector on each two-qubit block of a bond with $\mathit{bond}$, of $F$
+on each six-qubit block, read through $m\mapsto\cq_n(m)$, and of the basis vector of $p$ on every
+other block; an empty block contributes the factor $1$.
+
+Let $\lowb_L(y)$ be the predicate $y_2=45L$, and for
+$n_A,n_C\in\N$ let $\upb_{L,n_A,n_C}(y)$ be the predicate that $y_2=55L-1$ and
+$y_1\in[45L,45L+n_A)\cup[50L,50L+n_C)$. For $j\in\N$ the \emph{label sites} are
+$a_{L,j}=(50L-2-j,\,50L+1)$ and $c_{L,j}=(50L+1+j,\,50L+1)$, and the \emph{label pattern}
+$\lpat_{L,N,j}$ is the configuration that is $1$ at the qubits $(y,0)$ with
+$y\in\{a_{L,j},c_{L,j}\}$ and $0$ at all other qubits. The \emph{reference vector} and, for
+$s\in\R$ and $\sigma\in\{+,-\}$, the \emph{branch vector} are
+\[
+R_{L,N}=\lat_{L,N}(\lowb_L,0,e_{000000}),\qquad
+\Bv_{L,N}(n_A,n_C,j,s,\sigma)=\lat_{L,N}(\upb_{L,n_A,n_C},\lpat_{L,N,j},m_{s,\sigma}),
+\]
+with $m_{s,\sigma}$ of \cref{def:marked-vector} and $0$ the configuration that is $0$ at every
+qubit. So $R_{L,N}$ carries a Bell pair on the block of every bond qubit $(y,0)$ with
+$\lowb_L(y)$, between the rows $45L$ and $45L-1$, and the configuration $0$ on every other block;
+a branch vector carries a Bell pair on the block of every bond qubit $(y,0)$ with
+$\upb_{L,n_A,n_C}(y)$, between the rows $55L-1$ and $55L$, the marked vector $m_{s,\sigma}$ on every
+six-qubit block, and the label pattern on every other block.
+
+Let $\kappa\in\R$, let $G\subset\R^2$ be finite, enumerated as
+$g_0,\dots,g_{\card G-1}$ by the bijection $\nset{\card G}\to G$ that Mathlib fixes for $G$, and let
+$s\colon\R^2\to\R$ and $\sigma\colon\R^2\to\{+,-\}$. For $g\in\R^2$ put
+\[
+\wt_{\kappa,L}(g)=2^{-L\wex\kappa(g)},\qquad n_A(g)=\fl{L\lbf\kappa(g)},\qquad
+n_C(g)=\fl{L\rbf\kappa(g)}.
+\]
+For $j<\card G$ the \emph{grid branch} is
+$B_j=\Bv_{L,N}\bigl(n_A(g_j),n_C(g_j),j,s(g_j),\sigma(g_j)\bigr)$, the \emph{tail vector} is
+$T_{L,N}=\sum_{j<\card G}\sqrt{\wt_{\kappa,L}(g_j)}\,B_j$, and the \emph{superposed vector} is
+\[
+\Psi_{L,N}=\sqrt{1-\btot{\kappa,L}(G)}\;R_{L,N}+T_{L,N}.
+\]
+When the dependence on the data matters we write $T_{L,N}(\kappa,G,s,\sigma)$ and
+$\Psi_{L,N}(\kappa,G,s,\sigma)$.
+% Lean: IsTopInner, IsBottomInner (B0122/Lattice/Blocks.lean), IsTopOuter, IsBottomOuter, IsSiteAC, IsSiteBP, blockRepresentative (B0122/Lattice/Geometry.lean), pairedSite, IsBondQubit, IsSiteQubit, pairedQubit, blockMap, copySite, copyIndex, copyQubit (B0122/Lattice/QubitBlocks.lean), latticeFactor, latticeVector (B0122/Lattice/ProductState.lean), lowerBond, upperBond, referenceVector, branchVector (B0122/Lattice/BranchOverlap.lean), labelSiteA, labelSiteC, labelPattern (B0122/Lattice/LabelSites.lean), bondCountA, bondCountC, branchWeight, gridBranch, tailVector, superposedVector (B0122/Lattice/Superposition.lean)
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm]
+\pgfmathtruncatemacro{\LL}{1}
+\pgfmathtruncatemacro{\lo}{45*\LL-1}
+\pgfmathtruncatemacro{\hi}{55*\LL}
+\pgfmathtruncatemacro{\Lm}{\LL-1}
+\fill[gray!10] ({45*\LL-0.5},{45*\LL-0.5}) rectangle ({50*\LL-0.5},{55*\LL-0.5});
+\fill[gray!25] ({50*\LL-0.5},{45*\LL-0.5}) rectangle ({55*\LL-0.5},{50*\LL-0.5});
+\fill[gray!17] ({50*\LL-0.5},{50*\LL-0.5}) rectangle ({55*\LL-0.5},{55*\LL-0.5});
+\draw ({45*\LL-0.5},{45*\LL-0.5}) rectangle ({55*\LL-0.5},{55*\LL-0.5});
+\draw ({50*\LL-0.5},{45*\LL-0.5}) -- ({50*\LL-0.5},{55*\LL-0.5});
+\draw ({50*\LL-0.5},{50*\LL-0.5}) -- ({55*\LL-0.5},{50*\LL-0.5});
+\foreach \i in {\lo,...,\hi} \foreach \j in {\lo,...,\hi} \fill (\i,\j) circle (1pt);
+\foreach \t in {0,...,\Lm} {
+  \draw[line width=1.6pt] ({45*\LL+\t},{55*\LL-1}) -- ({45*\LL+\t},{55*\LL});
+  \draw[line width=1.6pt] ({50*\LL+\t},{55*\LL-1}) -- ({50*\LL+\t},{55*\LL});
+  \draw[line width=1.6pt] ({50*\LL+\t},{45*\LL}) -- ({50*\LL+\t},{45*\LL-1});
+  \node[draw,circle,fill=white,inner sep=1.8pt] at ({50*\LL-2-\t},{50*\LL+1}) {};
+  \node[draw,circle,fill=white,inner sep=1.8pt] at ({50*\LL+1+\t},{50*\LL+1}) {};
+}
+\node[draw,rectangle,fill=white,inner sep=2.2pt] at ({45*\LL},{50*\LL}) {};
+\node[draw,rectangle,fill=white,inner sep=2.2pt] at ({50*\LL},{50*\LL}) {};
+\node[draw,rectangle,fill=white,inner sep=2.2pt] at ({50*\LL},{50*\LL-1}) {};
+\node[draw,rectangle,fill=white,inner sep=2.2pt] at ({45*\LL-1},{50*\LL}) {};
+\node[fill=gray!10,inner sep=1pt] at ({47*\LL},{47.5*\LL}) {$A_L$};
+\node[fill=gray!25,inner sep=1pt] at ({53*\LL},{47.5*\LL}) {$B_L$};
+\node[fill=gray!17,inner sep=1pt] at ({53*\LL},{52.5*\LL}) {$C_L$};
+\node[left] at ({45*\LL-1.3},{50*\LL}) {$P_L$};
+\end{tikzpicture}
+\caption{The sites of $\Lambda_L$ in the rows and columns $45L-1,\dots,55L$ for $L=1$, with the
+central square $\csq L$ split into $A_L$, $B_L$ and $C_L$. Thick segments join each top inner site to
+its paired site in row $55L$ (columns $[45L,46L)$ and $[50L,51L)$) and each bottom inner site to its
+paired site in row $45L-1$ (columns $[50L,51L)$). Squares mark the four copy sites $(45L,50L)$,
+$(50L,50L)$, $(50L,50L-1)$ and $(45L-1,50L)=P_L$ of the six-qubit blocks, circles the label sites
+$a_{L,j}$ and $c_{L,j}$, $j<L$, in row $50L+1$.}\label{fig:lattice}
+\end{figure}
+
+\subsection{Geometry and blocks}\label{sec:lattice-blocks}
+
+For finite $X,Y\subset\Z^2$ and $a,b\in\R$ the \emph{bond weight} of a site $y$ is
+$w_{X,Y,a,b}(y)=u^av^b$ with $u=\frac12$ if $y\in X$ and $u=1$ otherwise, and $v=\frac12$ if
+$y\in Y$ and $v=1$ otherwise. For a configuration $c$ on $\Qbt{2N}{\Lambda_L}$, a site $y$ and
+$i\in\N$ put $c[y,i]=c(y,i)$ if $y\in\Lambda_L$ and $i<2N$, and $c[y,i]=0$ otherwise. For $M\in\N$
+and a map $r\colon\nset M\to\Z^2$ the \emph{label word} of $c$ is
+$\ell_r(c)=\bigl(c[r(j),0]\bigr)_{j<M}\in\{0,1\}^M$. We write $\ell_A=\ell_r$ for $r(j)=a_{L,j}$ and
+$\ell_C=\ell_r$ for $r(j)=c_{L,j}$ (with $M$ fixed by the context), and $\epsilon_j\in\{0,1\}^M$ is
+the word of \cref{sec:overlaps-branches}, $1$ at $j$ and $0$ elsewhere. The notions
+\emph{determined on} and \emph{determined off} are those of the paragraph after
+\cref{def:extension}, for labels with values in $\{0,1\}^M$.
+
+\begin{lemma}\label{lem:blocks}
+Let $L,N\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item A site $x$ lies in $\Lambda_L$ if and only if $0\le x_1<100L$ and $0\le x_2<100L$, and then
+$L\ge1$. Moreover $x\in A_L$ if and only if $x\in\Lambda_L$, $45L\le x_1<50L$ and $45L\le x_2<55L$;
+$x\in B_L$ if and only if $x\in\Lambda_L$, $50L\le x_1<55L$ and $45L\le x_2<50L$; $x\in C_L$ if and
+only if $x\in\Lambda_L$, $50L\le x_1<55L$ and $50L\le x_2<55L$; and $P_L=(45L-1,50L)$.
+\item For every site $y$ and $i\in\N$, $\brep_{L,N}(y,i)$ is given by exactly one of the rules (1)
+to (5) of \cref{sec:lattice-vectors}, namely the first that applies. If $y\in\Lambda_L$, the site of
+$\brep_{L,N}(y,i)$ lies in $\Lambda_L$; if $i<2N$, its index is less than $2N$.
+\item Let $L\ge1$, let $z$ be a site and $i\in\N$. If $y$ is top inner, then
+$\brep_{L,N}(z,i)=(y,0)$ if and only if $z_1=y_1$, $z_2\in\{y_2,y_2+1\}$ and $i=0$. If $y$ is
+bottom inner, then $\brep_{L,N}(z,i)=(y,0)$ if and only if $z_1=y_1$, $z_2\in\{y_2,y_2-1\}$ and
+$i=0$. If $n<N$, then $\brep_{L,N}(z,i)=((45L,50L),2n)$ if and only if either
+$z\in\{(45L,50L),(50L,50L)\}$ and $i\in\{2n,2n+1\}$, or $z\in\{(50L,50L-1),(45L-1,50L)\}$ and $i=n$.
+\item For qubits $q,x$, $\blk_{L,N}(q)=x$ if and only if $\brep_{L,N}$ of the site and index of $q$
+is the site and index of $x$. Let $x=(y,0)$ be a bond qubit. Then $\pair_L(y)\in\Lambda_L$, the
+paired qubit of $x$ differs from $x$, and $\blk_{L,N}(q)=x$ if and only if $q$ is $x$ or the paired
+qubit of $x$.
+\item If $L\ge1$, then $\cs_L(m)\in\Lambda_L$ for every $m\in\nset6$; if $n<N$, then $\ci_n(m)<2N$
+for every $m$; and if $L\ge1$ and $n<N$, the map $m\mapsto\cq_n(m)$ is injective on $\nset6$. Let
+$x=((45L,50L),2n)$ be a site qubit; then $L\ge1$ and $n<N$, and $\blk_{L,N}(q)=x$ if and only if
+$q=\cq_n(m)$ for some $m\in\nset6$.
+\end{enumerate}
+In (f) to (k), let $\mathit{bond}$ be a predicate on sites, $p$ a configuration on
+$\Qbt{2N}{\Lambda_L}$ and $F$ a vector on $\nset6$, and write $\lat=\lat_{L,N}(\mathit{bond},p,F)$
+and $\lfac=\lfac_{L,N}(\mathit{bond},p,F)$.
+\begin{enumerate}[label=(\alph*),resume]
+\item For every qubit $x$, $\lfac(x,c)=\lfac(x,c')$ whenever $c$ and $c'$ agree on the block
+$\blk_{L,N}^{-1}(x)$. Let $\tilde G_x$ be the block factor of $\lfac(x,\cdot)$ as in
+\cref{sec:overlaps-products}. If $x=(y,0)$ is a bond qubit and $\mathit{bond}(y)$ holds, then
+$\tilde G_x$ is the Bell vector of the qubits $x$ and its paired qubit, which are distinct and
+are the two elements of the block. If $x$ is a site qubit $((45L,50L),2n)$, then
+$m\mapsto\cq_n(m)$ is a bijection of $\nset6$ onto the block of $x$ and
+$\lfac(x,c)=F\bigl(m\mapsto c(\cq_n(m))\bigr)$ for every $c$. In all other cases $\tilde G_x$ is
+the basis vector, on the block of $x$, of the restriction of $p$ to that block.
+\item For all $S,T\subseteq\Qbt{2N}{\Lambda_L}$ and $a,b\in\R$,
+\[
+\Zrep(\lat;S,T;a,b)=\prod_x\Zrep\bigl(\tilde G_x;S\cap\blk_{L,N}^{-1}(x),
+T\cap\blk_{L,N}^{-1}(x);a,b\bigr),
+\]
+the product over all qubits $x$. The factor of $x$ equals $u^av^b$, with $u=\frac12$ if $x\in S$ and
+$u=1$ otherwise and $v=\frac12$ if $x\in T$ and $v=1$ otherwise, if $x=(y,0)$ is a bond qubit with
+$\mathit{bond}(y)$ whose paired qubit lies neither in $S$ nor in $T$; it equals
+$\Zrep(F;\{m:\cq_n(m)\in S\},\{m:\cq_n(m)\in T\};a,b)$ if $x=((45L,50L),2n)$ is a site qubit; and it
+equals $1$ if $x$ is neither a site qubit nor a bond qubit $(y,0)$ with $\mathit{bond}(y)$.
+\item Let $X,Y\subset\Z^2$ be finite with $\pair_L(y)\notin X$ and $\pair_L(y)\notin Y$ for every
+bond qubit $(y,0)$ with $\mathit{bond}(y)$, and let $a,b\in\R$. Then, with $n_s$ the number of site
+qubits,
+\[
+\Zrep(\lat;\qon X,\qon Y;a,b)=\prod_{\substack{(y,0)\text{ bond qubit}\\\mathit{bond}(y)}}w_{X,Y,a,b}(y)
+\cdot\Zrep\bigl(F;\{m:\cs_L(m)\in X\},\{m:\cs_L(m)\in Y\};a,b\bigr)^{n_s}.
+\]
+\item If $L\ge1$, there are exactly $N$ site qubits.
+\item Let $N\ge1$ and $L\ge1$, let $X,Y\subset\Z^2$ be finite with $\pair_L(y)\notin X$ and
+$\pair_L(y)\notin Y$ for every bond qubit $(y,0)$, and let $a,b\in\R$. Then
+\[
+\Zrep(\lat;\qon X,\qon Y;a,b)=\prod_{\substack{(y,0)\text{ bond qubit}\\\mathit{bond}(y)}}w_{X,Y,a,b}(y)
+\cdot\Zrep\bigl(F;\{m:\cs_L(m)\in X\},\{m:\cs_L(m)\in Y\};a,b\bigr)^N.
+\]
+\item If $\ip FF=1$, then $\ip\lat\lat=1$.
+\item If $L\ge1$ and $j<L$, then $a_{L,j}\in\Lambda_L$, $c_{L,j}\in\Lambda_L$, $a_{L,j}\in A_L$ and
+$c_{L,j}\in C_L$. For all $j,j'\in\N$: $a_{L,j}\notin B_L$, $a_{L,j}\notin C_L$, $c_{L,j}\notin A_L$,
+$c_{L,j}\notin B_L$, $c_{L,j}\ne P_L$ and $a_{L,j}\ne c_{L,j'}$; moreover $a_{L,j}=a_{L,j'}$ if and
+only if $j=j'$, and $c_{L,j}=c_{L,j'}$ if and only if $j=j'$.
+\item Let $y$ be a site with $y_2\notin\{55L,45L-1,50L,50L-1\}$; then $\brep_{L,N}(y,i)=(y,i)$ for
+every $i$. A qubit whose site is not in row $55L-1$ or row $45L$ is not a bond qubit; a qubit whose
+site is not in row $50L$ is not a site qubit; and a qubit $x$ whose site is in none of the rows
+$55L$, $45L-1$, $50L$, $50L-1$ satisfies $\blk_{L,N}(x)=x$.
+\item Let $c,c'$ be configurations. If $y\in\Lambda_L$ and $i<2N$, then $c[y,i]=c(y,i)$. If $c$ and
+$c'$ agree at every qubit with site $y$, then $c[y,i]=c'[y,i]$. Let $r\colon\nset M\to\Z^2$ and let
+$X\subset\Z^2$ be finite. If $r(j)\in X$ for all $j$ and $c,c'$ agree on $\qon X$, then
+$\ell_r(c)=\ell_r(c')$; if $r(j)\notin X$ for all $j$ and $c,c'$ agree outside $\qon X$, then
+$\ell_r(c)=\ell_r(c')$.
+\item Let $\mathit{bond}$ be a predicate on sites, $p$ a configuration, $F$ a vector on $\nset6$,
+and let $c$ be a configuration with $\lat_{L,N}(\mathit{bond},p,F)(c)\ne0$. If a qubit $x$ is
+neither a bond qubit nor a site qubit and $\blk_{L,N}(x)=x$, then $c(x)=p(x)$. If $N\ge1$,
+$y\in\Lambda_L$ and $y_2=50L+1$, then $c[y,0]=p(y,0)$.
+\item Let $M\le L$ and $N\ge1$, and let $\mathit{bond}$ and $F$ be as in (o). If $j<M$ and
+$\lat_{L,N}(\mathit{bond},\lpat_{L,N,j},F)(c)\ne0$, then $\ell_A(c)=\epsilon_j$ and $\ell_C(c)=\epsilon_j$. If
+$r\colon\N\to\Z^2$ satisfies $r(j)\in\Lambda_L$ and $r(j)_2=50L+1$ for all $j<L$, and
+$\lat_{L,N}(\mathit{bond},0,F)(c)\ne0$, then $\ell_{r'}(c)=0$ for the restriction $r'$ of $r$ to
+$\nset M$.
+\item Let $X\subset\Z^2$ be finite. If $M\le L$ and $A_L\subseteq X$, then $\ell_A$ is determined
+on $\qon X$. The label $\ell_A$ is determined off $\qon{B_L\cup C_L}$. If $M\le L$, then $\ell_C$ is
+determined on $\qon{B_L\cup C_L}$. If every $y\in X$ lies in $A_L$ or in $B_L$ or equals $P_L$, then
+$\ell_C$ is determined off $\qon X$.
+\item Let $\kappa\in\R$, let $G$, $s$ and $\sigma$ be as in \cref{sec:lattice-vectors}, let $N\ge1$,
+$\card G\le L$, $M=\card G$ and $z\in\C$. If $(zR_{L,N})(c)\ne0$, then $\ell_A(c)=0$ and
+$\ell_C(c)=0$. If $j<\card G$ and $(zB_j)(c)\ne0$, then $\ell_A(c)=\epsilon_j$ and $\ell_C(c)=\epsilon_j$. In both
+cases the vector without the factor $z$ is nonzero at $c$.
+\end{enumerate}
+\end{lemma}
+% Lean: mem_box_iff, one_le_of_mem_box, mem_leftHalf_iff, mem_lowerRightQuarter_iff, mem_upperRightQuarter_iff, leftEdgeNeighbour_eq, blockRepresentative_spec, blockRepresentative_mem, blockRepresentative_lt (B0122/Lattice/Geometry.lean), blockRepresentative_eq_topInner, blockRepresentative_eq_bottomInner, blockRepresentative_eq_site (B0122/Lattice/Blocks.lean), blockMap_eq_iff, pairedSite_mem, blockMap_eq_bond_iff, pairedQubit_ne, copySite_mem, copyIndex_lt, copyQubit_injective, blockMap_eq_site_iff, evalAt, evalAt_eq (B0122/Lattice/QubitBlocks.lean), copy_lt_of_isSiteQubit, blockMap_self_of_isBondQubit, blockMap_pairedQubit, blockMap_copyQubit, not_isBondQubit_of_isSiteQubit, copyEquiv, copyEquiv_apply, dependsOnBlocks_latticeFactor, blockFactor_latticeFactor_of_basis, blockFactor_latticeFactor_of_bond, latticeFactor_of_site, bond_cover, bond_ne, replicaOverlap_blockFactor_of_bond, replicaOverlap_blockFactor_of_site, replicaOverlap_blockFactor_of_basis, replicaOverlap_latticeVector (B0122/Lattice/ProductState.lean), mem_qubitsOn_iff, replicaOverlap_latticeVector_qubitsOn, siteQubitOfIndex, card_filter_isSiteQubit (B0122/Lattice/ProductOverlap.lean), bondWeight, replicaOverlap_latticeVector_eq, star_dotProduct_latticeVector (B0122/Lattice/BranchOverlap.lean), labelSiteA_mem_box, labelSiteC_mem_box, labelSiteA_mem_leftHalf, labelSiteC_mem_upperRightQuarter, labelSiteA_notMem_lowerRightQuarter, labelSiteA_notMem_upperRightQuarter, labelSiteC_notMem_leftHalf, labelSiteC_notMem_lowerRightQuarter, labelSiteC_ne_leftEdgeNeighbour, labelSiteA_ne_labelSiteC, labelSiteA_inj, labelSiteC_inj, blockRepresentative_of_row, not_isBondQubit_of_row, not_isSiteQubit_of_row, blockMap_of_row, evalAt_congr, evalSites, evalSites_congr_of_mem, evalSites_congr_of_notMem, latticeVector_ne_zero_basis, evalAt_labelSite_of_ne_zero, evalSites_labelSiteA_pattern, evalSites_labelSiteC_pattern, evalSites_labelSite_zero (B0122/Lattice/LabelSites.lean), labelA_congr_mem, labelA_congr_notMem, labelC_congr_mem, labelC_congr_notMem, smul_ne_zero_apply, reference_labels, branch_labels (B0122/Lattice/Superposition.lean), operatorExtension_qubitState_basisVector, star_basisVector_dotProduct, replicaOverlap_basisVector, bellVector, sum_norm_sq_bellVector, operatorExtension_qubitState_bellVector, replicaOverlap_bellVector (B0122/States/BasisState.lean)
+
+\begin{proof}
+Parts (a) to (e) and (l) to (n) are statements about integer coordinates, proved by unfolding the
+definitions of \cref{thm:main,sec:lattice-vectors} and comparing integers. The comparisons use that
+for $L\ge1$ the six rows $55L$, $55L-1$, $50L$, $50L-1$, $45L$ and $45L-1$ are pairwise distinct,
+and that the columns of the top and bottom inner and outer sites lie in $[45L,46L)\cup[50L,51L)$.
+
+(a) If $x\in\Lambda_L$ then $0\le x_1<100L$, so $L\ge1$. The regions are subsets of the central
+square $\csq L$, whose conditions combine with those of the region; for $A_L$ the condition
+$45L\le x_1<55L$ of $\csq L$ and $x_1<50L$ give $45L\le x_1<50L$.
+
+(b) Let $y\in\Lambda_L$, so $L\ge1$. Rule (1) moves a top outer site from row $55L$ to row $55L-1$
+and rule (2) a bottom outer site from row $45L-1$ to row $45L$, in the same column of $[45L,51L)$;
+rules (3) and (4) give the site $(45L,50L)\in\Lambda_L$; rule (5) keeps $y$. Rules (1) and (2) give
+the index $0$, rule (3) gives $2\fl{i/2}\le i$, rule (4) applies only for $i<N$ and gives $2i<2N$,
+and rule (5) gives $i$.
+
+(c) Let $y$ be top inner, so $y_2=55L-1$. The value $(y,0)$ arises from rule (1) only for $i=0$ and
+$z=(y_1,y_2+1)$, which is top outer; not from rule (2), whose values lie in row $45L$, nor from rules
+(3) and (4), whose values lie in row $50L$; and from rule (5) only for $(z,i)=(y,0)$, to which rule
+(5) applies because $y$ is neither outer nor one of the four sites of rules (3) and (4). The bottom
+inner case is the same with rule (2) and row $45L-1$. The value $((45L,50L),2n)$ arises from rule
+(3) exactly for $z\in\{(45L,50L),(50L,50L)\}$ and $2\fl{i/2}=2n$, from rule (4) exactly for
+$z\in\{(50L,50L-1),(45L-1,50L)\}$ and $i=n<N$, and from no other rule.
+
+(d) The first claim is the definition of $\blk_{L,N}$. The site of a bond qubit lies in
+$\Lambda_L$, so $L\ge1$; the paired site lies in row $55L<100L$ or in row $45L-1\ge0$, so it lies in
+$\Lambda_L$ and differs from $y$. The last claim is (c) for the site and index of $q$.
+
+(e) The copy sites have coordinates in $[45L-1,50L]\subseteq[0,100L)$ for $L\ge1$, and the copy
+indices $2n$, $2n+1$, $n$ are less than $2N$ for $n<N$. The copy sites separate $\{0,2\}$,
+$\{1,4\}$, $\{3\}$ and $\{5\}$, and within $\{0,2\}$ and $\{1,4\}$ the indices $2n$ and $2n+1$
+differ, so $m\mapsto\cq_n(m)$ is injective. For the site qubit $x$, $L\ge1$ because its site lies
+in $\Lambda_L$, and $2n<2N$. By (c), $\blk_{L,N}(q)=x$ if and only if the site and index of $q$ are
+one of $((45L,50L),2n)$, $((45L,50L),2n+1)$, $((50L,50L),2n)$, $((50L,50L),2n+1)$,
+$((50L,50L-1),n)$ and $((45L-1,50L),n)$, which are $\cq_n(0)$, $\cq_n(2)$, $\cq_n(1)$, $\cq_n(4)$,
+$\cq_n(3)$ and $\cq_n(5)$.
+
+(f) By (d), a bond qubit $x$ and its paired qubit are distinct and are the elements of the block of
+$x$; by (e), for a site qubit $x=((45L,50L),2n)$ the copy qubits $\cq_n(m)$ are pairwise distinct
+and are the elements of its block. A site qubit is not a bond qubit, since it lies in row $50L$ and
+bond qubits lie in the rows $55L-1$ and $45L$ (with $L\ge1$ by (a)). In case (i) of
+\cref{sec:lattice-vectors}, $\lfac(x,c)$ depends only on $c$ at $x$ and at the paired qubit; in
+case (ii) only on the values $c(\cq_{i/2}(m))$; in case (iii) only on the values $c(q)$ with
+$\blk_{L,N}(q)=x$; in each case on $c$ on the block of $x$. The block factor is
+$\tilde G_x(d)=\lfac(x,\bar d)$, with $\bar d$ equal to $d$ on the block and $0$ elsewhere. In
+case (i) it is $1/\sqrt2$ if $d$ takes the same value at $x$ and at the paired qubit and $0$
+otherwise, the Bell vector of \cref{def:extension}; a site qubit falls under case (ii); in the
+remaining case $\tilde G_x(d)=1$ if $d(q)=p(q)$ on the block and $0$ otherwise.
+
+(g) By (f) and $\lat(c)=\prod_x\lfac(x,c)$, the product formula is \cref{prop:block-product}(j).
+For a bond qubit $x$ with $\mathit{bond}(y)$, assume also that its paired qubit $x'$ lies outside
+$S\cup T$. Then the factor of $x$ is the replica overlap of the Bell vector $\beta=\bell x{x'}$ on the block
+$\{x,x'\}$, and the Bell vector satisfies $\sum_c\abs{\beta(c)}^2=1$,
+$\ext S{\rd\beta S}\beta=\frac12\beta$ for $x\in S\not\ni x'$, and
+$\Zrep(\beta;S,T;a,b)=\lambda_S^a\lambda_T^b$ for $x'\notin S\cup T$, with
+$\lambda_X=\frac12$ if $x\in X$ and $\lambda_X=1$ otherwise; this is $u^av^b$. For a site qubit, the
+bijection $m\mapsto\cq_n(m)$ of (f) and \cref{prop:block-product}(k) give
+$\Zrep(F;\{m:\cq_n(m)\in S\},\{m:\cq_n(m)\in T\};a,b)$. In the remaining case the factor is the
+replica overlap of a basis vector $e_p$, which is $1$, since $\ext S{\rd{e_p}S}e_p=e_p$ and
+$\ip{e_p}{e_p}=1$.
+
+(h) Apply (g) with $S=\qon X$ and $T=\qon Y$; a qubit lies in $\qon X$ if and only if its site lies
+in $X$ (\cref{def:sites}). For a bond qubit $x=(y,0)$ with $\mathit{bond}(y)$ the paired qubit has
+the site $\pair_L(y)\notin X\cup Y$, so the factor of $x$ is $w_{X,Y,a,b}(y)$. The other qubits that
+are not site qubits contribute $1$, and since no site qubit is a bond qubit, the remaining qubits are
+the site qubits; for each of them $\cq_n(m)\in\qon X$ if and only if $\cs_L(m)\in X$, so each
+contributes $\Zrep(F;\{m:\cs_L(m)\in X\},\{m:\cs_L(m)\in Y\};a,b)$.
+
+(i) The map $n\mapsto((45L,50L),2n)$ is defined on $\nset N$, because $(45L,50L)=\cs_L(0)\in\Lambda_L$
+by (e) and $2n<2N$; it is injective, and every site qubit is its value at $n=i/2$.
+
+(j) The hypothesis contains that of (h), and $n_s=N$ by (i).
+
+(k) By \cref{prop:block-product}(j), $\ip\lat\lat=\prod_x\ip{\tilde G_x}{\tilde G_x}$. By
+(f), each factor is the norm of a Bell vector on two distinct qubits or of a basis vector, which is
+$1$, or, for a site qubit, $\ip FF=1$ by \cref{prop:block-product}(k).
+
+(l) Here $a_{L,j}=(50L-2-j,50L+1)$ and $c_{L,j}=(50L+1+j,50L+1)$. For $L\ge1$ and $j<L$ the first
+coordinate of $a_{L,j}$ lies in $[49L-1,50L-2]\subseteq[45L,50L)$, that of $c_{L,j}$ in
+$[50L+1,51L]\subseteq[50L,55L)$, and the row $50L+1$ lies in $[50L,55L)$; (a) gives the four
+memberships. For all $j$, $a_{L,j}$ has first coordinate at most $50L-2$, so it lies neither in $B_L$
+nor in $C_L$; $c_{L,j}$ has first coordinate at least $50L+1$, so it is not in $A_L$, and its row
+$50L+1$ excludes $B_L$ and $P_L$. The first coordinates of $a_{L,j}$ and $c_{L,j'}$ differ, and
+$j\mapsto50L-2-j$ and $j\mapsto50L+1+j$ are injective.
+
+(m) Rules (1) to (4) apply only to sites in the rows $55L$, $45L-1$, $50L$ and $50L-1$, so rule (5)
+applies. Bond qubits lie in the rows $55L-1$ and $45L$, site qubits in row $50L$, and the last claim
+follows from the first.
+
+(n) The first two claims are the definition of $c[y,i]$. Each entry of $\ell_r(c)$ is $c[r(j),0]$,
+which depends only on $c$ at the qubits with site $r(j)$; these lie in $\qon X$ if $r(j)\in X$ and
+outside $\qon X$ otherwise.
+
+(o) Since $\lat_{L,N}(\mathit{bond},p,F)(c)=\prod_q\lfac(q,c)\ne0$, $\lfac(x,c)\ne0$; by case (iii)
+it equals $1$, so $c(q)=p(q)$ for every $q$ with $\blk_{L,N}(q)=x$, in particular for $q=x$. For the
+second claim, $y\in\Lambda_L$ gives $L\ge1$ and $N\ge1$ gives $0<2N$, so $c[y,0]=c(y,0)$; the row $50L+1$ differs from the six rows of
+the beginning of the proof, so by (m) the qubit $(y,0)$ is neither a bond nor a site qubit and is
+fixed by $\blk_{L,N}$, and the first claim applies.
+
+(p) Since $j<M\le L$, $L\ge1$. For $j'<M$, $a_{L,j'}\in\Lambda_L$ lies in row $50L+1$ by (l), so by (o)
+$c[a_{L,j'},0]=\lpat_{L,N,j}(a_{L,j'},0)$, which is $1$ exactly for $j'=j$ by (l). Hence
+$\ell_A(c)=\epsilon_j$, and likewise $\ell_C(c)=\epsilon_j$. For the second claim, (o) gives
+$c[r(j'),0]=0$ for $j'<M\le L$.
+
+(q) Let $j<M$. If $M\le L$, then $a_{L,j}\in A_L\subseteq X$ and $c_{L,j}\in C_L$ by (l), and (n)
+gives the first and the third claim. For all $j$, $a_{L,j}\notin B_L\cup C_L$, and $c_{L,j}\notin X$
+because $c_{L,j}$ lies neither in $A_L$ nor in $B_L$ and differs from $P_L$; (n) gives the second and
+the fourth claim.
+
+(r) If $(zv)(c)\ne0$, then $v(c)\ne0$. Since $R_{L,N}=\lat_{L,N}(\lowb_L,0,e_{000000})$, the second
+claim of (p), for $r(j)=a_{L,j}$ and for $r(j)=c_{L,j}$ (admissible by (l)), gives
+$\ell_A(c)=\ell_C(c)=0$. Since
+$B_j=\lat_{L,N}(\upb_{L,n_A(g_j),n_C(g_j)},\lpat_{L,N,j},m_{s(g_j),\sigma(g_j)})$, the first claim of
+(p) gives $\ell_A(c)=\ell_C(c)=\epsilon_j$.
+\end{proof}
+
+The counts of qubits used below are the following; each holds for $L,N\ge1$, the counts of the
+upper bonds for $n_A,n_C\le L$.
+\begin{center}
+\begin{tabular}{lll}
+set of qubits & number & proved in\\\hline
+site qubits & $N$ & \cref{lem:blocks}(i)\\
+bond qubits $(y,0)$ with $\lowb_L(y)$ & $L$ & \cref{prop:closed-form}(e)\\
+bond qubits $(y,0)$ with $\upb_{L,n_A,n_C}(y)$ and $y_1<50L$ & $n_A$ & \cref{prop:closed-form}(e)\\
+bond qubits $(y,0)$ with $\upb_{L,n_A,n_C}(y)$ and $y_1\ge50L$ & $n_C$ & \cref{prop:closed-form}(e)
+\end{tabular}
+\end{center}
+Each bond qubit forms a two-qubit block with its paired qubit (\cref{lem:blocks}(d)) and each site
+qubit a six-qubit block (\cref{lem:blocks}(e)).
+% Lean: card_filter_isSiteQubit (B0122/Lattice/ProductOverlap.lean), card_bondRow, card_lowerBonds, card_upperBonds_left, card_upperBonds_right (B0122/Lattice/BranchOverlap.lean), blockMap_eq_bond_iff, blockMap_eq_site_iff (B0122/Lattice/QubitBlocks.lean)
+
+\subsection{The replica overlaps in closed form}\label{sec:lattice-closed}
+
+\begin{proposition}\label{prop:closed-form}
+Let $L,N\in\N$ and $\kappa\in\R$, let $G$, $s$, $\sigma$, $g_j$, $B_j$, $T=T_{L,N}$ and
+$\Psi=\Psi_{L,N}$ be as in \cref{sec:lattice-vectors}, and write $R=R_{L,N}$,
+$Q=\btot{\kappa,L}(G)$ and $\wt=\wt_{\kappa,L}$. For $n_A,n_C,j\in\N$, $t\in\R$ and
+$\tau\in\{+,-\}$ write $\Bv=\Bv_{L,N}(n_A,n_C,j,t,\tau)$, and put $S_1=\qon{A_L\cup B_L}$,
+$S_2=\qon{A_L\cup\{P_L\}\cup B_L}$ and $T'=\qon{B_L\cup C_L}$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $g\in\R^2$ and all $a,b\in\R$,
+$\wt(g)^{1+a+b}\bigl((\frac12)^a\bigr)^{n_A(g)}\bigl((\frac12)^b\bigr)^{n_C(g)}=\bco{\kappa,L}(g,(a,b))$.
+\item Let $N\ge1$, $L\ge1$, $\card G\le L$, $Q\le1$, $0\le\kappa\le1$, and $g_1,g_2\ge0$ and
+$s(g)\in[0,1]$ for every $g=(g_1,g_2)\in G$, and let $a,b>0$. Then
+\[
+\rz ab(\Psi;A_L,B_L,C_L)=\bsum_{\kappa,L}(G,W)(a,b),\qquad
+W(g,x)=\Mk\bigl(x_1,x_2,s(g),\sigma(g)\bigr)^N.
+\]
+\item Under the hypotheses of (b), the number
+$\rz ab(\Psi;A_L\cup\{P_L\},B_L,C_L)$ has imaginary part $0$ and positive real part.
+\item Let $N\ge1$ and $L\ge1$. For all $a,b\in\R$, the numbers $\rz ab(R;A_L,B_L,C_L)$ and
+$\rz ab(R;A_L\cup\{P_L\},B_L,C_L)$ have imaginary part $0$ and positive real part.
+\item Let $N\ge1$ and $L\ge1$. The number of bond qubits $(y,0)$ with $\lowb_L(y)$ is $L$. If
+$n_A,n_C\le L$, the number of bond qubits $(y,0)$ with $\upb_{L,n_A,n_C}(y)$ and $y_1<50L$ is
+$n_A$, and the number of those with $y_1\ge50L$ is $n_C$.
+\item Let $N\ge1$ and $L\ge1$. For all $a,b\in\R$,
+\[
+\Zrep(R;S_1,T';a,b)=\Zrep(R;S_2,T';a,b)=\Bigl(\bigl(\tfrac12\bigr)^a\bigl(\tfrac12\bigr)^b\Bigr)^L.
+\]
+\item Let $N\ge1$, $L\ge1$, $n_A,n_C\le L$, $0\le t\le1$ and $a,b>0$. Then
+\begin{align*}
+\Zrep(\Bv;S_1,T';a,b)&=\Bigl(\bigl(\tfrac12\bigr)^a\Bigr)^{n_A}\Bigl(\bigl(\tfrac12\bigr)^b\Bigr)^{n_C}
+\Mk(a,b,t,\tau)^N,\\
+\Zrep(\Bv;S_2,T';a,b)&=\Bigl(\bigl(\tfrac12\bigr)^a\Bigr)^{n_A}\Bigl(\bigl(\tfrac12\bigr)^b\Bigr)^{n_C}
+\Bigl((1-t)^{1+a+b}+t^{1+a+b}\bigl(\tfrac12\bigr)^a\,\frac{(\frac12)^b+(\frac16)^b}2\Bigr)^N,
+\end{align*}
+and the second number is real.
+\item $\ip RR=1$, and $\ip\Bv\Bv=1$ whenever $0\le t\le1$.
+\item $\wt(g)>0$ for every $g\in\R^2$, $Q=\sum_{j<\card G}\wt(g_j)$ and $Q\ge0$. If $0\le\kappa\le1$
+and $g\in\R^2$ has $g_1,g_2\ge0$, then $n_A(g)\le L$ and $n_C(g)\le L$.
+\item Let $N\ge1$, $\card G\le L$ and $Q\le1$, let $X\subset\Z^2$ be finite with $A_L\subseteq X$
+and such that every $y\in X$ lies in $A_L$ or in $B_L$ or equals $P_L$, and let $a,b>0$. Then, with
+$S=\qon X$,
+\[
+\Zrep(\Psi;S,T';a,b)=(1-Q)^{1+a+b}\,\Zrep(R;S,T';a,b)
++\sum_{j<\card G}\wt(g_j)^{1+a+b}\,\Zrep(B_j;S,T';a,b).
+\]
+\item If $s(g)\in[0,1]$ for every $g\in G$, then $\ip{B_j}{B_j}=1$ for every $j<\card G$. If $N\ge1$
+and $\card G\le L$, then $\ip RT=0$; if moreover $s(g)\in[0,1]$ for every $g\in G$, then
+$\ip TT=Q$.
+\end{enumerate}
+\end{proposition}
+% Lean: half_rpow_pow, half_rpow_mul_pow, sum_fin_card_eq_sum, leftHalf_regions, edge_regions, leftHalf_subset_edge, branchWeight_mul_eq, renyiOverlap_superposedVector, markedEdgeBase_nonneg, renyiOverlap_superposedVector_edge, renyiOverlap_referenceVector, renyiOverlap_referenceVector_edge (B0122/Lattice/OverlapFormula.lean), renyiOverlap_superposedVector_edge_le (P0040/Overlap.lean), renyiOverlap_eq_replicaOverlap (B0122/States/Extension.lean), pairedSite_row, notMem_regions_of_row, paired_notMem, card_bondRow, mem_lowerBonds_iff, card_lowerBonds, mem_upperBonds_iff, card_upperBonds_left, card_upperBonds_right, prod_bondWeight_lower, prod_bondWeight_upper, copySite_filter_AB, copySite_filter_BC, copySite_filter_PAB, bottomInner_mem, topInner_left_mem, topInner_right_mem, notMem_lowerRightQuarter_of_topInner, notMem_leftHalf_of_ge, notMem_upperRightQuarter_of_lt, ne_leftEdgeNeighbour_of_topInner, bottomInner_regions, replicaOverlap_referenceVector, replicaOverlap_referenceVector_edge, topInner_regions_left, topInner_regions_right, replicaOverlap_branchVector, replicaOverlap_branchVector_edge, star_dotProduct_referenceVector, star_dotProduct_branchVector (B0122/Lattice/BranchOverlap.lean), branchWeight_pos, branchTotal_eq_sum, branchTotal_nonneg, bondCountA_le, bondCountC_le, sqrt_smul_dotProduct, replicaOverlap_superposedVector_eq, star_dotProduct_gridBranch, star_reference_dotProduct_tail, star_tail_dotProduct (B0122/Lattice/Superposition.lean), projective_nonneg (B0122/Analysis/BranchEstimates.lean), norm_sq_sqrt_ofReal (B0122/States/MarkedState.lean), star_ofReal_sqrt_mul_self (B0122/States/MarkedNorm.lean), operatorExtension_qubitState_basisVector, star_basisVector_dotProduct, replicaOverlap_basisVector (B0122/States/BasisState.lean)
+
+\begin{proof}
+(e) If $(x_0+t',y_0)\in\Lambda_L$ for all $t'<n$ and a set of qubits consists exactly of the qubits
+with index $0$, row $y_0$ and first coordinate in $[x_0,x_0+n)$, then it has $n$ elements, since
+$t'\mapsto((x_0+t',y_0),0)$ is a bijection from $\nset n$ onto it (index $0$ exists because $N\ge1$).
+A bond qubit $(y,0)$ satisfies $\lowb_L(y)$ if and only if $y_2=45L$ and $50L\le y_1<51L$, because
+top inner sites lie in row $55L-1\ne45L$; this gives $L$. If $n_A,n_C\le L$, a bond qubit $(y,0)$
+satisfies $\upb_{L,n_A,n_C}(y)$ if and only if $y_2=55L-1$ and
+$y_1\in[45L,45L+n_A)\cup[50L,50L+n_C)$, since these columns lie in $[45L,46L)\cup[50L,51L)$ and
+bottom inner sites lie in row $45L$; splitting at $y_1<50L$ gives $n_A$ and $n_C$.
+
+For (f) and (g) we apply \cref{lem:blocks}(j) with $X\in\{A_L\cup B_L,A_L\cup\{P_L\}\cup B_L\}$ and
+$Y=B_L\cup C_L$. Its hypothesis holds: a paired site lies in row $55L$ or $45L-1$, outside $A_L$,
+$B_L$ and $C_L$, whose sites have $45L\le x_2<55L$ by \cref{lem:blocks}(a), and different from $P_L$,
+whose row is $50L$. The copy sites are $\cs_L(0)=\cs_L(2)=(45L,50L)\in A_L$,
+$\cs_L(1)=\cs_L(4)=(50L,50L)\in C_L$, $\cs_L(3)=(50L,50L-1)\in B_L$ and $\cs_L(5)=P_L$, which lies in
+none of the three regions. Hence
+\begin{gather*}
+\{m:\cs_L(m)\in A_L\cup B_L\}=\{0,2,3\},\qquad\{m:\cs_L(m)\in B_L\cup C_L\}=\{1,3,4\},\\
+\{m:\cs_L(m)\in A_L\cup\{P_L\}\cup B_L\}=\{0,2,3,5\}.
+\end{gather*}
+
+(f) A bond qubit $(y,0)$ with $\lowb_L(y)$ is bottom inner, so $y\in B_L$ lies in $X$ and in $Y$,
+and its weight is $(\frac12)^a(\frac12)^b$; there are $L$ of them by (e). The site factor is the
+replica overlap of a basis vector $e_p$, which is $1$, since $\ext S{\rd{e_p}S}e_p=e_p$ and
+$\ip{e_p}{e_p}=1$.
+
+(g) A bond qubit $(y,0)$ with $\upb_{L,n_A,n_C}(y)$ is top inner. If $y_1<50L$, then $y\in A_L$
+and $y\notin B_L\cup C_L$ (as $y_2=55L-1\ge50L$ and $y_1<50L$), so its weight is $(\frac12)^a$. If
+$y_1\ge50L$, then $y\in C_L$, $y\notin A_L\cup B_L$ and $y\ne P_L$, so its weight is $(\frac12)^b$.
+By (e) the product of the weights is $((\frac12)^a)^{n_A}((\frac12)^b)^{n_C}$. The site factors are
+$\Zrep(m_{t,\tau};\{0,2,3\},\{1,3,4\};a,b)=\Mk(a,b,t,\tau)$ and
+$\Zrep(m_{t,\tau};\{0,2,3,5\},\{1,3,4\};a,b)=(1-t)^{1+a+b}+t^{1+a+b}(\frac12)^a\bigl((\frac12)^b
++(\frac16)^b\bigr)/2$ by \cref{prop:marked}, for $0\le t\le1$ and $a,b>0$; the second is real.
+
+(h) By \cref{lem:blocks}(k), with $\ip{e_{000000}}{e_{000000}}=1$ and, for $0\le t\le1$,
+$\ip{m_{t,\tau}}{m_{t,\tau}}=1$ (\cref{prop:marked}).
+
+(i) $\wt(g)=2^{-L\wex\kappa(g)}>0$, and the enumeration $j\mapsto g_j$ is a bijection
+$\nset{\card G}\to G$, so $Q=\sum_j\wt(g_j)\ge0$. If $g_1,g_2\ge0$, then
+$y_1=g_1/(1+g_1+g_2)\ge0$, so $\lbf\kappa(g)=\kappa(\frac15-\frac{y_1}{10})\le\frac\kappa5\le1$ for
+$0\le\kappa\le1$, and $n_A(g)=\fl{L\lbf\kappa(g)}\le L$; likewise for $n_C(g)$.
+
+(j) Write $\Psi=R'+\sum_jB'_j$ with $R'=\sqrt{1-Q}\,R$ and $B'_j=\sqrt{\wt(g_j)}\,B_j$, and apply
+\cref{prop:branch-additivity}(e) with $M=\card G$ and the labels $\ell_A$, $\ell_C$. Its hypotheses
+hold by \cref{lem:blocks}(q),(r): $\ell_A$ is determined on $S$ (as $M\le L$ and $A_L\subseteq X$)
+and off $T'$, $\ell_C$ is determined on $T'$ and off $S$ (by the hypothesis on $X$), $R'$ is
+supported where $\ell_A=\ell_C=0$ and $B'_j$ where $\ell_A=\ell_C=\epsilon_j$. By
+\cref{prop:branch-additivity}(d), $\Zrep(zv;S,T';a,b)=(\abs z^2)^{1+a+b}\Zrep(v;S,T';a,b)$ for
+$a,b>0$, and $\abs{\sqrt x}^2=x$ for $x=1-Q\ge0$ and $x=\wt(g_j)>0$.
+
+(k) The first assertion follows from (h). Independently of the marker values,
+\cref{lem:blocks}(r) and \cref{prop:branch-additivity}(f) give $\ip RT=0$ when $N\ge1$ and
+$\card G\le L$. Under the additional marker hypothesis, the same label argument, with the vector
+$0$ in place of $R$, and the first assertion give
+$\ip TT=\sum_j\wt(g_j)\ip{B_j}{B_j}=\sum_j\wt(g_j)=Q$ by (i).
+
+(a) Since $((\frac12)^a)^n=2^{-an}$ for $n\in\N$, the left side is
+$(2^{-L\wex\kappa(g)})^{1+a+b}2^{-(an_A(g)+bn_C(g))}$, the branch coefficient of
+\cref{def:branch-coeff} at $x=(a,b)$.
+
+(b) By \cref{def:extension}, $\rz ab(\Psi;A_L,B_L,C_L)=\Zrep(\Psi;S_1,T';a,b)$, and $X=A_L\cup B_L$
+satisfies the hypotheses of (j). By (f), the reference term is
+$(1-Q)^{1+a+b}2^{-(a+b)L}=\rco{\kappa,L}(G,(a,b))$. For $j<\card G$, (i) gives
+$n_A(g_j),n_C(g_j)\le L$, and $s(g_j)\in[0,1]$, so (g) and (a) give
+$\wt(g_j)^{1+a+b}\Zrep(B_j;S_1,T';a,b)=\bco{\kappa,L}(g_j,(a,b))\Mk(a,b,s(g_j),\sigma(g_j))^N$.
+Reindexing the sum over $j$ by $j\mapsto g_j$ gives the branch sum.
+
+(c) Here $\rz ab(\Psi;A_L\cup\{P_L\},B_L,C_L)=\Zrep(\Psi;S_2,T';a,b)$, and
+$X=A_L\cup\{P_L\}\cup B_L$ satisfies the hypotheses of (j). By (f), the reference term is the real
+number $(1-Q)^{1+a+b}((\frac12)^a(\frac12)^b)^L\ge0$, positive if $Q<1$. By (g), as in (b), the
+term of $j$ is $\wt(g_j)^{1+a+b}$ times the second product of (g) for $t=s(g_j)$, which is real; it
+is positive, since $\wt(g_j)>0$ by (i) and the base of its $N$-th power is positive: its first
+summand $(1-t)^{1+a+b}$ is positive for $t<1$, and for $t=1$ it equals
+$(\frac12)^a((\frac12)^b+(\frac16)^b)/2>0$. If $Q=1$, then $G\ne\emptyset$, since the empty sum is
+$0$. Hence the sum is real with positive real part.
+
+(d) By \cref{def:extension} and (f), both numbers equal $((\frac12)^a(\frac12)^b)^L>0$.
+\end{proof}
+
+\subsection{Entropies and the A1 defect of the reference vector}\label{sec:lattice-reference}
+
+For a finite set $X\subset\Z^2$ of sites, the set of \emph{cut bonds} $\mathrm{cut}_{L,N}(X)$ is the
+set of bond qubits $(y,0)$ with $\lowb_L(y)$ such that exactly one of $y$ and $\pair_L(y)$ lies in
+$X$, that is, $y\in X$ if and only if $\pair_L(y)\notin X$. For a finite set $Z\subset\Z^2$ and
+sites $y,y'$ put $\chi_Z(y,y')=1$ if exactly one of $y,y'$ lies in $Z$ and $\chi_Z(y,y')=0$
+otherwise. The \emph{lower bond qubits} are the bond qubits $(y,0)$ with $\lowb_L(y)$.
+
+\begin{proposition}\label{prop:reference-defect}
+Let $L,N\in\N$, write $R=R_{L,N}$ and $\Sigma$ for the sum over the lower bond qubits $(y,0)$, and
+let $B,C,D\subset\Z^2$ be finite. Put
+$f(y,y')=\chi_{B\cup C}(y,y')+\chi_{C\cup D}(y,y')-\chi_B(y,y')-\chi_D(y,y')$, and let $K$ be the set
+of lower bond qubits $(y,0)$ such that $y\in C$ and $\pair_L(y)\notin B\cup C\cup D$, or
+$\pair_L(y)\in C$ and $y\notin B\cup C\cup D$.
+\begin{enumerate}[label=(\alph*)]
+\item $\mathrm{cut}_{L,N}(X)$ is the set of lower bond qubits $(y,0)$ with $\chi_X(y,\pair_L(y))=1$,
+and $\card{\mathrm{cut}_{L,N}(X)}=\Sigma\,\chi_X(y,\pair_L(y))$, for every finite $X\subset\Z^2$.
+Moreover $\dfct R{B,C,D}=\Sigma\,f(y,\pair_L(y))$.
+\end{enumerate}
+In (b), (e) and the last claim of (d), let $B$, $C$ and $D$ be pairwise disjoint.
+\begin{enumerate}[label=(\alph*),resume]
+\item Every site lies in exactly one of $B$, $C$, $D$ and $\Z^2\setminus(B\cup C\cup D)$. For all
+sites $y,y'$, $f(y,y')\le2$ if $y\in C$ and $y'\notin B\cup C\cup D$, or $y'\in C$ and $y\notin
+B\cup C\cup D$, and $f(y,y')\le0$ otherwise. Consequently $\dfct R{B,C,D}\le2\card K$.
+\item For all sites $x,y$, $\dist(y,\pair_L(y))=1$ and $\dist(x,y)=\dist(y,x)$. If $\ell\in\R$
+satisfies $\ell\ge2$ and $\ell\le\dist(x,y)$ for all $x\in C$ and $y\in\Lambda_L\setminus(B\cup
+C\cup D)$, then $K=\emptyset$.
+\item If $L\ge1$ and $\lowb_L(y)$, then $\pair_L(y)=(y_1,y_2-1)$. The number of lower bond qubits
+$(y,0)$ with $y\in C$ and the number of those with $\pair_L(y)\in C$ are at most $\card C$, and
+$\dfct R{B,C,D}\le4\card C$.
+\item Let $c,\ell\in\R$ with $c\ge0$, $\ell\ge0$ and $\ell\le\dist(x,y)$ for all $x\in C$ and
+$y\in\Lambda_L\setminus(B\cup C\cup D)$. Then
+$\dfct R{B,C,D}\le4e^{2c}\card C\,e^{-c\ell}$.
+\item For every finite $X\subset\Z^2$,
+\[
+\rd RX\,\rd RX=\bigl(\tfrac12\bigr)^{\card{\mathrm{cut}_{L,N}(X)}}\rd RX
+\qquad\text{and}\qquad\SX RX=\card{\mathrm{cut}_{L,N}(X)}.
+\]
+\item If $L\ge1$ and $N\ge1$, then for every finite $X\subset\Z^2$, $\SX RX$ is the number of
+integers $x_1$ with $50L\le x_1<51L$ such that exactly one of the sites $(x_1,45L)$ and
+$(x_1,45L-1)$ lies in $X$.
+\item Let $B$, $C$ and $D$ be pairwise disjoint, and let $\ell\in\R$ satisfy $\ell\ge2$ and
+$\ell\le\dist(x,y)$ for all $x\in C$ and $y\in\Lambda_L\setminus(B\cup C\cup D)$. Then
+$\dfct R{B,C,D}=0$.
+\end{enumerate}
+\end{proposition}
+% Lean: lowerBondQubits, cutBonds_eq_filter, card_cutBonds, region_cases, cut_combination_le, a1Defect_referenceVector, a1Defect_referenceVector_le, latticeDist_pairedSite, latticeDist_comm, filter_crossing_eq_empty, card_filter_site_le, pairedSite_of_lowerBond, card_filter_paired_le, a1Defect_referenceVector_le_card, a1Defect_referenceVector_le_exp (B0122/Lattice/ReferenceDefect.lean), cutBonds, bellVector_comm, eigen_bellVector_of_mem, eigen_bellVector_of_notMem, eigen_bellVector_of_notMem_mem, eigen_of_basisVector, blockFactor_reference_of_site, qubitState_blockFactor_reference_mul_self, referenceVector_eq_blockProduct, prod_ite_cutBonds, siteReducedState_referenceVector_mul_self, siteEntropy_referenceVector (B0122/Lattice/ReferenceEntropy.lean), isHermitian_qubitState (B0122/States/Extension.lean), trace_reducedState (B0077/States/Reduced.lean), pairedSite_lower, P0040.card_cutBonds, cor_reference_entropy, cor_reference_defect (P0040/Reference.lean), a1Defect_nonneg (B0122/Entropy/A1Defect.lean), operatorExtension_qubitState_basisVector, bellVector, sum_norm_sq_bellVector, operatorExtension_qubitState_bellVector, operatorExtension_qubitState_of_forall_notMem, operatorExtension_qubitState_of_forall_mem, star_dotProduct_self_eq (B0122/States/BasisState.lean), qubitState_mul_self_of_eigen, qubitState_blockProduct_mul_self (B0122/States/MarginalSquare.lean)
+
+\begin{proof}
+(f) By \cref{lem:blocks}(f) and \cref{prop:block-product}(j), $R$ is the block product of the block
+factors $\tilde G_x$ of its lattice factors. Put $S=\qon X$, $S_x=S\cap\blk_{L,N}^{-1}(x)$, and
+let $\lambda_x=\frac12$ if $x\in\mathrm{cut}_{L,N}(X)$ and $\lambda_x=1$ otherwise. First,
+$\ext{S_x}{\rd{\tilde G_x}{S_x}}\tilde G_x=\lambda_x\tilde G_x$ for every $x$. Let
+$x=(y,0)$ be a lower bond qubit with paired qubit $x'$; then $\tilde G_x$ is the Bell vector
+$\beta=\bell x{x'}$ on $\{x,x'\}$, and $x\in S_x$ if and only if $y\in X$, $x'\in S_x$ if and only if
+$\pair_L(y)\in X$. If both or neither lie in $S_x$, then $x\notin\mathrm{cut}_{L,N}(X)$, and the
+eigenvalue is $\sum_c\abs{\beta(c)}^2=1$, since $\ext S{\rd\psi S}\psi=(\sum_c\abs{\psi(c)}^2)\psi$
+whenever $S$ is empty or the whole set of qubits. If exactly one lies in $S_x$, then
+$x\in\mathrm{cut}_{L,N}(X)$, and the eigenvalue is $\frac12$, since $\ext S{\rd\beta S}\beta=\frac12\beta$
+when $S$ contains exactly one of the two qubits (the Bell vector is symmetric in them). Every other
+$x$ is not in $\mathrm{cut}_{L,N}(X)$, and $\tilde G_x$ is a basis vector by \cref{lem:blocks}(f):
+for a site qubit $x=((45L,50L),2n)$, $\tilde G_x(d)=e_{000000}(m\mapsto d(\cq_n(m)))$ is $1$ if
+$d$ vanishes on the block and $0$ otherwise. A basis vector $e_p$ has the eigenvalue $1$, since
+$\ext S{\rd{e_p}S}e_p=e_p$.
+
+Next, $\ext S{\rd\psi S}\psi=\mu\psi$ gives $\rd\psi S\rd\psi S=\mu\rd\psi S$: with
+$M(x,z)=\psi(x\sqcup z)$, $\rd\psi S=MM^*$, the hypothesis says $\rd\psi SM=\mu M$, and
+$\rd\psi S\rd\psi S=(\rd\psi SM)M^*$. So each block satisfies
+$\rd{\tilde G_x}{S_x}^2=\lambda_x\rd{\tilde G_x}{S_x}$. For a block product whose block
+marginals satisfy $\rho_x^2=c_x\rho_x$, the marginal $\rho$ satisfies $\rho^2=(\prod_xc_x)\rho$: the
+map $O\mapsto\ext SO$ is injective and multiplicative, and by \cref{prop:block-product}(c),(d),
+applied twice, $\ext S\rho\,\ext S\rho$ and $(\prod_xc_x)\ext S\rho$ agree on every basis vector. With
+$\prod_x\lambda_x=(\frac12)^{\card{\mathrm{cut}_{L,N}(X)}}$ this is the first claim, since
+$\rd RX=\rd RS$. The matrix $\rd RX$ is Hermitian with trace $\ip RR=1$ (\cref{prop:closed-form}(h)),
+and the flat-spectrum formula of \cref{sec:entropy-sign} with
+$c=(\frac12)^{\card{\mathrm{cut}_{L,N}(X)}}>0$ gives $\SX RX=-\log c/\log2=\card{\mathrm{cut}_{L,N}(X)}$.
+
+(a) The first claim is the definition of $\mathrm{cut}_{L,N}(X)$, and counting gives the second. By
+(f), each entropy in $\dfct R{B,C,D}$ is the number of cut bonds of its set, so
+$\dfct R{B,C,D}=\Sigma\bigl(\chi_{B\cup C}+\chi_{C\cup D}-\chi_B-\chi_D\bigr)(y,\pair_L(y))
+=\Sigma\,f(y,\pair_L(y))$.
+
+(b) The first claim holds because $B$, $C$, $D$ are pairwise disjoint. Write $r(y)\in\{B,C,D,O\}$
+for the part containing $y$, with $O=\Z^2\setminus(B\cup C\cup D)$; then $f(y,y')$ depends only on
+the unordered pair $\{r(y),r(y')\}$. If $r(y)=r(y')$, all four values of $\chi$ vanish. Otherwise
+the values $(\chi_{B\cup C},\chi_{C\cup D},\chi_B,\chi_D)$ and $f$ are:
+\[
+\begin{array}{c|cccccc}
+\{r(y),r(y')\}&\{B,C\}&\{B,D\}&\{B,O\}&\{C,D\}&\{C,O\}&\{D,O\}\\\hline
+(\chi_{B\cup C},\chi_{C\cup D},\chi_B,\chi_D)&(0,1,1,0)&(1,1,1,1)&(1,0,1,0)&(1,0,0,1)&(1,1,0,0)&(0,1,0,1)\\
+f&0&0&0&0&2&0
+\end{array}
+\]
+So $f(y,y')=2$ if $\{r(y),r(y')\}=\{C,O\}$, which is the stated condition, and $f(y,y')=0$
+otherwise. By (a), $\dfct R{B,C,D}\le\Sigma\,2[(y,0)\in K]=2\card K$.
+
+(c) The paired site has the same first coordinate and a second coordinate differing by $1$, and
+$\abs u=\abs{-u}$ gives the symmetry. Let $(y,0)\in K$. If $y\in C$ and
+$\pair_L(y)\notin B\cup C\cup D$, then $\pair_L(y)\in\Lambda_L$ (\cref{lem:blocks}(d)) and
+$\ell\le\dist(y,\pair_L(y))=1$; if $\pair_L(y)\in C$ and $y\in\Lambda_L\setminus(B\cup C\cup D)$,
+then $\ell\le\dist(\pair_L(y),y)=1$. Both contradict $\ell\ge2$.
+
+(d) For $L\ge1$ a site in row $45L$ is not top inner, so $\pair_L(y)=(y_1,y_2-1)$. The map
+$(y,0)\mapsto y$ is injective, and so is $(y,0)\mapsto\pair_L(y)=(y_1,y_2-1)$ on lower bond qubits
+(which exist only for $L\ge1$); they map the two sets of the claim into $C$. As $K$ lies in their
+union, $\card K\le2\card C$, and (b) gives $\dfct R{B,C,D}\le4\card C$.
+
+(e) If $\ell\ge2$, then $K=\emptyset$ by (c), so $\dfct R{B,C,D}\le0$ by (b), and the right side is
+nonnegative. If $\ell<2$, then $e^{2c}e^{-c\ell}=e^{c(2-\ell)}\ge1$, and (d) gives the claim.
+
+(g) By (f), $\SX RX=\card{\mathrm{cut}_{L,N}(X)}$. A site $y$ with $y_2=45L$ is not top inner, since
+$45L\ne55L-1$, so $\pair_L(y)=(y_1,45L-1)$. For a site $y\in\Lambda_L$ with $y_2=45L$, the qubit
+$(y,0)$ exists since $N\ge1$, and is a bond qubit exactly when $50L\le y_1<51L$. Conversely, every
+site in this interval on that row belongs to $\Lambda_L$. Therefore $(y,0)\mapsto y_1$ is a
+bijection from $\mathrm{cut}_{L,N}(X)$ onto the set of integers $x_1\in[50L,51L)$ with
+$(x_1,45L)\in X$ if and only if $(x_1,45L-1)\notin X$.
+
+(h) By (c), $K=\emptyset$, and by (b), $\dfct R{B,C,D}\le2\card K=0$. By the nonnegativity of the A1
+defect for pairwise disjoint regions (\cref{sec:entropy-sign}), $\dfct R{B,C,D}\ge0$.
+\end{proof}

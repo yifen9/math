@@ -1,0 +1,335 @@
+This section develops the algebra of the replica overlap on a finite set of qubits and computes it
+for the six-qubit gadget. \Cref{sec:overlaps-calculus} records the facts on extensions and real
+powers of reduced states that all later computations use. \Cref{sec:overlaps-products} shows that
+the overlap is multiplicative over the blocks of a block product and invariant under relabelling of
+the qubits (\cref{prop:block-product}). \Cref{sec:overlaps-branches} shows that, for $a,b>0$, it is
+additive over branches that are told apart by labels determined on and off the two regions, and that
+$\Zrep(z\beta;S,T;a,b)=(\abs z^2)^{1+a+b}\,\Zrep(\beta;S,T;a,b)$ (\cref{prop:branch-additivity}).
+\Cref{sec:gadget-cube-root,sec:gadget-marked} compute with these tools the overlaps of the
+cube-root vector and of the marked vectors. The lattice vectors of \cref{sec:lattice} are block
+products of basis vectors, Bell vectors and marked vectors (\cref{lem:blocks}(f) to~(k)) whose
+branches are separated by labels (\cref{lem:blocks}(l) to~(r) and \cref{prop:closed-form}(j),~(k)).
+
+Let $\iota$ be a finite set, whose elements we call qubits. A configuration on a set $S$ is a
+function $S\to\{0,1\}$, and $\Hil{}\iota$ is the space of functions from the configurations on
+$\iota$ to $\C$. For $S\subseteq\iota$ and a configuration $c$ on $\iota$, $c|_S$ is its restriction
+to $S$; for configurations $x$ on $S$ and $z$ on $\iota\setminus S$, $x\sqcup z$ is as in
+\cref{def:reduced}, and for configurations $d,e$ on $\iota$ we write $d\sqcup_Se$ for
+$d|_S\sqcup e|_{\iota\setminus S}$.
+
+\begin{definition}\label{def:extension}
+Let $S,T\subseteq\iota$, let $\psi,v\in\Hil{}\iota$ and let $a,b\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item The reduced state $\rd\psi S$ is that of \cref{def:reduced} with dimension $2$ at every qubit.
+\item For a matrix $O$ indexed by the configurations on $S$, the \emph{extension} $\ext SO$ is the
+matrix indexed by the configurations on $\iota$ with $\ext SO(c,c')=O(c|_S,c'|_S)$ if $c$ and $c'$
+agree on $\iota\setminus S$, and $\ext SO(c,c')=0$ otherwise.
+\item The \emph{replica overlap} on $\iota$ is
+$\Zrep(\psi;S,T;a,b)=\ip{\psi}{\ext S{\rd\psi S^a}\,\ext T{\rd\psi T^b}\,\psi}$.
+\item For a configuration $p$ on $\iota$, the \emph{basis vector} $e_p\in\Hil{}\iota$ is $1$ at $p$
+and $0$ elsewhere. For $q_1,q_2\in\iota$ the \emph{Bell vector} $\bell{q_1}{q_2}\in\Hil{}\iota$ is
+$\bell{q_1}{q_2}(c)=1/\sqrt2$ if $c(q_1)=c(q_2)$ and $\bell{q_1}{q_2}(c)=0$ otherwise.
+\end{enumerate}
+For $k\in\N$, a volume $\Lambda$ and $\iota=\Qbt k\Lambda$, the definitions give
+$\rz ab(\psi;A,B,C)=\Zrep(\psi;\qon{A\cup B},\qon{B\cup C};a,b)$ for all $\psi\in\Hil k\Lambda$,
+finite $A,B,C\subset\Z^2$ and $a,b\in\R$.
+\end{definition}
+% Lean: qubitState, operatorExtension, replicaOverlap, renyiOverlap_eq_replicaOverlap (B0122/States/Extension.lean), basisVector, bellVector (B0122/States/BasisState.lean)
+
+A \emph{label} is a function $r$ on the configurations on $\iota$ with values in a set $J$. It is
+\emph{determined on} $S\subseteq\iota$ if $r(c)=r(c')$ whenever $c$ and $c'$ agree on $S$, and
+\emph{determined off} $S$ if $r(c)=r(c')$ whenever $c$ and $c'$ agree on $\iota\setminus S$. A
+vector $\beta$ is \emph{supported in} $\{r=j\}$ if $\beta(c)\ne0$ implies $r(c)=j$.
+
+\begin{definition}\label{def:block-product}
+Let $u\colon\iota\to U$ be a map to a finite set $U$; its fibres $u^{-1}(x)$, $x\in U$, are the
+\emph{blocks}. For a family $\varphi=(\varphi_x)_{x\in U}$ of functions $\varphi_x$ from the
+configurations on $u^{-1}(x)$ to $\C$, the \emph{block product} is the vector
+$\bigotimes_u\varphi\in\Hil{}\iota$ with
+$(\bigotimes_u\varphi)(c)=\prod_{x\in U}\varphi_x\bigl(c|_{u^{-1}(x)}\bigr)$. For
+$S\subseteq\iota$ and $x\in U$, $S\cap u^{-1}(x)$ is read as a subset of the block $u^{-1}(x)$.
+\end{definition}
+% Lean: blockRestriction, blockEquiv, blockProduct, blockSet (B0122/States/BlockProduct.lean)
+
+\subsection{Extensions and real powers}\label{sec:overlaps-calculus}
+
+The following facts, which rest on the spectral theorem for Hermitian matrices and on tensor
+products with an identity matrix, are used in every later computation. Let $S\subseteq\iota$, let
+$O$ be a matrix indexed by the configurations on $S$, and let $\psi,v\in\Hil{}\iota$.
+\begin{enumerate}[label=(E\arabic*)]
+\item $\ext SO$ is the Kronecker product $O\otimes\one$ reindexed by the bijection
+$c\mapsto(c|_S,c|_{\iota\setminus S})$. Hence $O\mapsto\ext SO$ is an injective homomorphism of real
+algebras with $\ext S{zO}=z\,\ext SO$ for $z\in\C$, $\ext SO$ is Hermitian if $O$ is, and
+$\ext S{f(O)}=f(\ext SO)$ for Hermitian $O$ and every $f\colon\R\to\R$: a real polynomial $p$ that
+agrees with $f$ on the eigenvalues of $O$ and of $\ext SO$ (Lagrange interpolation) gives
+$f(O)=p(O)$ and $f(\ext SO)=p(\ext SO)$, and a homomorphism of real algebras commutes with $p$.
+\item For configurations $x$ on $S$ and $w$ on $\iota\setminus S$,
+$(\ext SOv)(x\sqcup w)=\sum_yO(x,y)\,v(y\sqcup w)$. With $O=\rd\psi S$ this gives, for every
+configuration $c$ on $\iota$,
+\[
+\bigl(\ext S{\rd\psi S}v\bigr)(c)=\sum_d\sum_e[\,d=c\text{ off }S\,]\,[\,e=c\text{ on }S\,]\,
+\psi(e)\,\cj{\psi(d\sqcup_Se)}\,v(d),
+\]
+the sums over all configurations $d,e$ on $\iota$, where $[d=c\text{ off }S]$ is $1$ if
+$d(i)=c(i)$ for all $i\notin S$ and $0$ otherwise, and similarly for $[e=c\text{ on }S]$.
+\item $\rd\psi S=MM^*$ for the matrix $M(x,z)=\psi(x\sqcup z)$; so $\rd\psi S$ is positive
+semidefinite, in particular Hermitian.
+\item If $A$ is a Hermitian matrix, $\mu\in\R$ and $Av=\mu v$, then $f(A)v=f(\mu)v$ for every
+$f\colon\R\to\R$ (take $p$ as in (E1) with $p(\mu)=f(\mu)$, and use $A^kv=\mu^kv$). With (E1): if
+$O$ is Hermitian and $\ext SOv=\mu v$, then $\ext S{O^a}v=\mu^av$ for every $a\in\R$. If $O$ is
+positive semidefinite, then $v=\sum_kw_k$ with $\ext SO\,w_k=\mu_kw_k$ and $\mu_k\ge0$, the sum over
+the configurations $k$ on $S$: take $\mu_k=\lambda_k(O)$ and $w_k=\ext S{V_O\delta_kV_O^*}v$, with
+$\delta_k$ the diagonal matrix with the single entry $1$ at $(k,k)$.
+\item $\ext S{\rd\psi S^a}$ is Hermitian for every $a\in\R$, by (E3) and (E1), so that
+$\Zrep(\psi;S,T;a,b)=\bigl\langle\ext S{\rd\psi S^a}\psi,\ \ext T{\rd\psi T^b}\psi\bigr\rangle$ for
+all $T\subseteq\iota$ and $a,b\in\R$.
+\end{enumerate}
+% Lean: pow_mulVec_of_mulVec_eq, aeval_mulVec_of_mulVec_eq, cfc_mulVec_of_mulVec_eq (B0122/Spectral/Eigenvector.lean), operatorExtension_eq_ampliation, isHermitian_operatorExtension, IsHermitian.cfc_congr, operatorExtension_cfc, operatorExtension_matrixRpow_mulVec, isHermitian_qubitState, operatorExtension_qubitState_apply (B0122/States/Extension.lean), operatorExtension_injective, operatorExtension_mul, operatorExtension_smul, operatorExtension_mulVec_apply (B0122/States/MarginalSquare.lean), operatorExtension_apply_ne_zero (B0122/States/Branches.lean), regionSplit, qubitState_regionSplit_apply, operatorExtension_regionSplit_apply, operatorExtension_mulVec_regionSplit_symm (B0122/States/SchmidtForm.lean), sum_mulVec_eq, diagonal_mul_diagonal_single, sum_diagonal_single, exists_eigen_decomposition, dotProduct_mulVec_of_isHermitian, isHermitian_operatorExtension_matrixRpow, replicaOverlap_eq_dotProduct (B0122/States/BlockProduct.lean), ampliation, ampliation_apply (B0077/Entropy/StrongSubadditivity.lean), exists_polynomial_eval_eq, cfc_eq_aeval, IsHermitian.cfc_map_algHom, cfc_eq_conj, cfc_id_eq, eigenvectorUnitary_conjTranspose_mul, eigenvectorUnitary_mul_conjTranspose, IsHermitian.isHermitian_cfc (B0077/Spectral/Interpolation.lean), matricization, posSemidef_reducedState, reducedState_eq_mul_conjTranspose (B0077/States/Reduced.lean)
+
+\subsection{Products over blocks and relabelling}\label{sec:overlaps-products}
+
+In this subsection $u\colon\iota\to U$ is a map to a finite set $U$ with blocks
+$B_x=u^{-1}(x)$, as in \cref{def:block-product}. For a configuration $c$ on $\iota$ we write
+$c|_x$ for its restriction to $B_x$; the map $c\mapsto(c|_x)_{x\in U}$ is a bijection from the
+configurations on $\iota$ to the families of configurations on the blocks. For $x\in U$ and a
+configuration $d$ on $B_x$, the \emph{block filling} $\operatorname{fill}_x(d)$ is the configuration
+on $\iota$ that equals $d$ on $B_x$ and $0$ elsewhere. For a family $G=(G_x)_{x\in U}$ of vectors
+$G_x\in\Hil{}\iota$, the \emph{block factor} $\tilde G_x$ is the function
+$d\mapsto G_x(\operatorname{fill}_x(d))$ on the configurations on $B_x$, $G$ \emph{depends on blocks}
+if $G_x(c)=G_x(c')$ for every $x\in U$ and all configurations $c,c'$ on $\iota$ that agree on $B_x$,
+and $\Pi_G\in\Hil{}\iota$ is the pointwise product $\Pi_G(c)=\prod_xG_x(c)$.
+
+\begin{proposition}\label{prop:block-product}
+Let $\varphi=(\varphi_x)_{x\in U}$ and $\psi=(\psi_x)_{x\in U}$ be families of functions from the
+configurations on $B_x$ to $\C$, and let $S,T\subseteq\iota$.
+\begin{enumerate}[label=(\alph*)]
+\item For every family $(G_x)_{x\in U}$ of functions from the configurations on $B_x$ to $\C$,
+$\sum_c\prod_xG_x(c|_x)=\prod_x\sum_dG_x(d)$, the inner sums running over the configurations $d$
+on $B_x$.
+\item $\ip{\bigotimes_u\varphi}{\bigotimes_u\psi}=\prod_x\ip{\varphi_x}{\psi_x}$.
+\item For finite sets $n_x$ and functions $w_x(k)$ from the configurations on $B_x$ to $\C$
+($x\in U$, $k\in n_x$), $\bigotimes_u\bigl(\sum_{k\in n_x}w_x(k)\bigr)_x
+=\sum_{\tau}\bigotimes_u\bigl(w_x(\tau_x)\bigr)_x$, the sum running over all
+$\tau\in\prod_xn_x$; and $\bigotimes_u(\mu_x\varphi_x)_x=\bigl(\prod_x\mu_x\bigr)\bigotimes_u\varphi$
+for $\mu\colon U\to\C$.
+\item For every family $y=(y_x)_{x\in U}$ of functions from the configurations on $B_x$ to $\C$,
+\[
+\ext S{\rd{\textstyle\bigotimes_u\varphi}S}\Bigl(\bigotimes_uy\Bigr)
+=\bigotimes_u\Bigl(\ext{S\cap B_x}{\rd{\varphi_x}{S\cap B_x}}\,y_x\Bigr)_x.
+\]
+\item For every $a\in\R$,
+\[
+\ext S{\rd{\textstyle\bigotimes_u\varphi}S^a}\Bigl(\bigotimes_u\varphi\Bigr)
+=\bigotimes_u\Bigl(\ext{S\cap B_x}{\rd{\varphi_x}{S\cap B_x}^a}\,\varphi_x\Bigr)_x.
+\]
+\item For all $a,b\in\R$,
+$\Zrep\bigl(\bigotimes_u\varphi;S,T;a,b\bigr)=\prod_x\Zrep(\varphi_x;S\cap B_x,T\cap B_x;a,b)$.
+\end{enumerate}
+Let $\iota'$ be a finite set and $e\colon\iota'\to\iota$ a bijection. Let $E$ be the bijection
+$c\mapsto c\circ e^{-1}$ from the configurations on $\iota'$ to those on $\iota$, whose inverse is
+$c\mapsto c\circ e$, and put $e^{-1}X=\{k\in\iota':e(k)\in X\}$ for $X\subseteq\iota$. For all
+$\xi,v\in\Hil{}\iota$:
+\begin{enumerate}[label=(\alph*),resume]
+\item $\ext{e^{-1}S}{\rd{\xi\circ E}{e^{-1}S}}(v\circ E)=\bigl(\ext S{\rd\xi S}v\bigr)\circ E$;
+\item $\ext{e^{-1}S}{\rd{\xi\circ E}{e^{-1}S}^a}(v\circ E)=\bigl(\ext S{\rd\xi S^a}v\bigr)\circ E$
+for every $a\in\R$;
+\item $\Zrep(\xi\circ E;e^{-1}S,e^{-1}T;a,b)=\Zrep(\xi;S,T;a,b)$ for all $a,b\in\R$.
+\end{enumerate}
+Let $G=(G_x)_{x\in U}$ be a family of vectors in $\Hil{}\iota$.
+\begin{enumerate}[label=(\alph*),resume]
+\item If $G$ depends on blocks, then $\bigotimes_u(\tilde G_x)_x=\Pi_G$; for all $a,b\in\R$,
+$\Zrep(\Pi_G;S,T;a,b)=\prod_x\Zrep(\tilde G_x;S\cap B_x,T\cap B_x;a,b)$; and
+$\ip{\Pi_G}{\Pi_G}=\prod_x\ip{\tilde G_x}{\tilde G_x}$.
+\item Let $x\in U$, let $\iota'$ be a finite set, $e\colon\iota'\to B_x$ a bijection and
+$F\in\Hil{}{\iota'}$ with $G_x(c)=F\bigl(m\mapsto c(e(m))\bigr)$ for every configuration $c$ on
+$\iota$. Then $\tilde G_x\circ E=F$, with $E$ defined as before~(g) for the bijection $e$ onto $B_x$;
+for all $a,b\in\R$,
+\[
+\Zrep(\tilde G_x;S\cap B_x,T\cap B_x;a,b)=\Zrep\bigl(F;\{m:e(m)\in S\},\{m:e(m)\in T\};a,b\bigr);
+\]
+and $\ip{\tilde G_x}{\tilde G_x}=\ip FF$.
+\end{enumerate}
+\end{proposition}
+% Lean: blockRestriction_symm, sum_prod_blockRestriction, dotProduct_blockProduct, blockRestriction_piecewise, blockProduct_sum, blockProduct_smul, operatorExtension_qubitState_blockProduct, operatorExtension_matrixRpow_blockProduct, replicaOverlap_blockProduct (B0122/States/BlockProduct.lean), configurationEquiv, configurationEquiv_apply, configurationEquiv_symm_apply, regionPreimage, mem_regionPreimage, operatorExtension_qubitState_comp, operatorExtension_matrixRpow_comp, replicaOverlap_comp (B0122/States/Relabel.lean), blockFill, blockFactor, DependsOnBlocks, blockProduct_blockFactor, replicaOverlap_prod_of_dependsOnBlocks, star_dotProduct_prod_of_dependsOnBlocks, blockFactor_eq_comp, replicaOverlap_blockFactor_eq, star_dotProduct_blockFactor_eq (B0122/States/RegionFactor.lean)
+
+\begin{proof}
+(a) Reindex the sum over $c$ by the bijection $c\mapsto(c|_x)_x$; a sum over families of a product
+of functions of the single members is the product of the sums. (b) The summand
+$\cj{(\bigotimes_u\varphi)(c)}(\bigotimes_u\psi)(c)$ is $\prod_x\cj{\varphi_x(c|_x)}\psi_x(c|_x)$;
+apply (a). (c) Expand $\prod_x\sum_kw_x(k)(c|_x)$ into a sum over $\tau$; the second identity is
+$\prod_x\mu_x\varphi_x(c|_x)=\prod_x\mu_x\cdot\prod_x\varphi_x(c|_x)$.
+
+(d) Fix $c$ and write $\Phi=\bigotimes_u\varphi$. By (E2) the left-hand side at $c$ is the sum over
+$d,e$ of $[d=c\text{ off }S][e=c\text{ on }S]\,\Phi(e)\cj{\Phi(d\sqcup_Se)}(\bigotimes_uy)(d)$. The
+two conditions hold if and only if $d|_x=c|_x$ off $S\cap B_x$ and $e|_x=c|_x$ on $S\cap B_x$ for
+every block, and $(d\sqcup_Se)|_x=d|_x\sqcup_{S\cap B_x}e|_x$. Hence the summand is
+$\prod_xH_x(d|_x,e|_x)$, where $H_x(d',e')$ is $\varphi_x(e')\cj{\varphi_x(d'\sqcup_{S\cap B_x}e')}y_x(d')$
+if $d'=c|_x$ off $S\cap B_x$ and $e'=c|_x$ on $S\cap B_x$, and $0$ otherwise. Applying (a) to the sum
+over $e$ and then to the sum over $d$ gives $\prod_x\sum_{d'}\sum_{e'}H_x(d',e')$, and by (E2) on
+the block $B_x$ the factor for $x$ is the value at $c|_x$ of $\ext{S\cap B_x}{\rd{\varphi_x}{S\cap B_x}}y_x$.
+
+(e) For each $x$, (E4) on the block $B_x$, for the positive semidefinite matrix
+$\rd{\varphi_x}{S\cap B_x}$ (E3) and the vector $\varphi_x$, gives $\varphi_x=\sum_kw_x(k)$ with
+$\ext{S\cap B_x}{\rd{\varphi_x}{S\cap B_x}}w_x(k)=\mu_x(k)w_x(k)$ and $\mu_x(k)\ge0$. For a family
+$\tau=(\tau_x)_x$ of indices put $W_\tau=\bigotimes_u(w_x(\tau_x))_x$. By (d) and (c),
+$\ext S{\rd{\bigotimes_u\varphi}S}W_\tau=\bigl(\prod_x\mu_x(\tau_x)\bigr)W_\tau$. Applying
+$\ext S{\rd{\bigotimes_u\varphi}S^a}$ to $W_\tau$ therefore gives
+$\bigl(\prod_x\mu_x(\tau_x)\bigr)^aW_\tau$, by (E3) and (E4); since all factors are nonnegative
+this is $\prod_x\mu_x(\tau_x)^a\,W_\tau$, which by (c) and (E4) on each block equals
+$\bigotimes_u\bigl(\ext{S\cap B_x}{\rd{\varphi_x}{S\cap B_x}^a}w_x(\tau_x)\bigr)_x$. Since
+$\bigotimes_u\varphi=\sum_\tau W_\tau$ by (c), summing over $\tau$ and using (c) once more gives (e).
+
+(f) By (E5), (e) for $(S,a)$ and for $(T,b)$, and (b), the overlap is the product over $x$ of
+$\ip{\ext{S\cap B_x}{\rd{\varphi_x}{S\cap B_x}^a}\varphi_x}{\ext{T\cap B_x}{\rd{\varphi_x}{T\cap B_x}^b}\varphi_x}$,
+which is $\Zrep(\varphi_x;S\cap B_x,T\cap B_x;a,b)$ by (E5).
+
+(g) Evaluate both sides at a configuration $c$ on $\iota'$ by (E2) and reindex the two sums on the
+left by $E^{-1}$. Since $(E^{-1}d)(k)=d(e(k))$, $(Ec)(e(k))=c(k)$ and $k\in e^{-1}S$ if and only if
+$e(k)\in S$, we have $E^{-1}d=c$ off $e^{-1}S$ if and only if $d=Ec$ off $S$, $E^{-1}f=c$ on
+$e^{-1}S$ if and only if $f=Ec$ on $S$, and $E(E^{-1}d\sqcup_{e^{-1}S}E^{-1}f)=d\sqcup_Sf$; so the
+summands agree term by term with those of the right-hand side at $Ec$.
+
+(h) By (E4) write $v=\sum_kw_k$ with $\ext S{\rd\xi S}w_k=\mu_kw_k$, $\mu_k\ge0$. By (g),
+$w_k\circ E$ is an eigenvector of $\ext{e^{-1}S}{\rd{\xi\circ E}{e^{-1}S}}$ for $\mu_k$, so by (E3)
+and (E4) both sides of (h), evaluated at $w_k$ in place of $v$, equal $\mu_k^a\,(w_k\circ E)$. Sum
+over $k$.
+
+(i) By (E5) and (h), the left-hand side is $\sum_c\cj{x(Ec)}\,y(Ec)$ with $x=\ext S{\rd\xi S^a}\xi$
+and $y=\ext T{\rd\xi T^b}\xi$; since $E$ is a bijection this is $\ip xy$, the right-hand side by (E5).
+
+(j) For every $c$ and $x$, the configurations $c$ and $\operatorname{fill}_x(c|_x)$ agree on $B_x$,
+so $\tilde G_x(c|_x)=G_x(c)$; this is the first identity, and the other two follow from it by (f)
+and (b).
+
+(k) For a configuration $d$ on $\iota'$, $(\tilde G_x\circ E)(d)=G_x(\operatorname{fill}_x(Ed))
+=F\bigl(m\mapsto(Ed)(e(m))\bigr)=F(d)$, because $e(m)\in B_x$. Then (i) for $e\colon\iota'\to B_x$
+and the regions $S\cap B_x$, $T\cap B_x$, whose preimages are $\{m:e(m)\in S\}$ and
+$\{m:e(m)\in T\}$, gives the overlap identity, and reindexing the sum by $E$ gives the norm identity.
+\end{proof}
+
+\subsection{Branches separated by labels}\label{sec:overlaps-branches}
+
+The labels and the words \emph{determined on}, \emph{determined off} and \emph{supported in} are
+those of the paragraph after \cref{def:extension}. For $M\in\N$ and $j\in\nset M$ let
+$\epsilon_j\colon\nset M\to\{0,1\}$ be the word that is $1$ at $j$ and $0$ elsewhere, and let $0$
+denote the word that is $0$ everywhere.
+
+\begin{proposition}\label{prop:branch-additivity}
+Let $S,T\subseteq\iota$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $J$ be a finite set and let $r_A,r_C$ be labels on the configurations on $\iota$ with
+values in $J$ such that $r_A$ is determined on $S$ and determined off $T$, and $r_C$ is determined
+on $T$ and determined off $S$. Let $\beta_j\in\Hil{}\iota$ ($j\in J$) be such that $\beta_j(c)\ne0$
+implies $r_A(c)=j$ and $r_C(c)=j$. Then for all real $a>0$ and $b>0$,
+\[
+\Zrep\Bigl(\sum_j\beta_j;S,T;a,b\Bigr)=\sum_j\Zrep(\beta_j;S,T;a,b).
+\]
+\item $\rd{z\beta}S=\abs z^2\,\rd\beta S$ for every $\beta\in\Hil{}\iota$ and $z\in\C$.
+\item If $\rho$ is a positive semidefinite matrix indexed by the configurations on $S$ and $t\ge0$,
+then $\ext S{(t\rho)^a}v=t^a\,\ext S{\rho^a}v$ for every $v\in\Hil{}\iota$ and $a\in\R$.
+\item For every $\beta\in\Hil{}\iota$, every $z\in\C$ and all real $a>0$ and $b>0$,
+$\Zrep(z\beta;S,T;a,b)=(\abs z^2)^{1+a+b}\,\Zrep(\beta;S,T;a,b)$.
+\end{enumerate}
+Let $M\in\N$, $R\in\Hil{}\iota$ and $B_0,\dots,B_{M-1}\in\Hil{}\iota$, and let $r_A,r_C$ be labels on
+the configurations on $\iota$ with values in the words $\nset M\to\{0,1\}$.
+\begin{enumerate}[label=(\alph*),resume]
+\item Assume that $r_A$ is determined on $S$ and determined off $T$, that $r_C$ is determined on
+$T$ and determined off $S$, that $R(c)\ne0$ implies $r_A(c)=0$ and $r_C(c)=0$, and that $B_j(c)\ne0$
+implies $r_A(c)=\epsilon_j$ and $r_C(c)=\epsilon_j$ for every $j$. Then for all real $a>0$ and $b>0$,
+\[
+\Zrep\Bigl(R+\sum_jB_j;S,T;a,b\Bigr)=\Zrep(R;S,T;a,b)+\sum_j\Zrep(B_j;S,T;a,b).
+\]
+\item Assume that $R(c)\ne0$ implies $r_A(c)=0$ and that $B_j(c)\ne0$ implies $r_A(c)=\epsilon_j$
+for every $j$. Then
+$\ip{R+\sum_jB_j}{R+\sum_jB_j}=\ip RR+\sum_j\ip{B_j}{B_j}$ and $\ip R{\sum_jB_j}=0$.
+\end{enumerate}
+\end{proposition}
+% Lean: pow_sum_of_mul_eq_zero, cfc_sum_of_mul_eq_zero, matrixRpow_sum_of_mul_eq_zero, matrixRpow_eq_mul, operatorExtension_mulVec_support, qubitState_mulVec_support, qubitState_mulVec_eq_zero, piEquivPiSubtypeProd_symm_eq_of_notMem, piEquivPiSubtypeProd_symm_eq_of_mem, qubitState_sum, qubitState_mul_eq_zero, operatorExtension_matrixRpow_sum, sum_mulVec_sum_eq, star_sum_dotProduct_sum_of_support, replicaOverlap_sum, qubitState_smul, operatorExtension_matrixRpow_smul_mulVec, replicaOverlap_smul (B0122/States/Branches.lean), pi_single_one_ne_zero, pi_single_one_eq_iff, labelTerm, labelTerm_zero, labelTerm_single, labelTerm_other, sum_labelTerm, sum_apply_labelTerm, labelTerm_support, replicaOverlap_zero, replicaOverlap_add_sum, star_add_sum_dotProduct, star_dotProduct_sum_eq_zero (B0122/States/LabelSum.lean), cfc_mul_cfc, cfc_congr_eigenvalues, cfc_id_eq (B0077/Spectral/Interpolation.lean)
+
+\begin{proof}
+(a) For two branches the mechanism is visible in block form. Let $J=\{0,1\}$ and order the
+configurations $x$ on $S$ by the value of $r_A$, which depends only on $x$ because $r_A$ is
+determined on $S$. Then $\rd{\beta_0+\beta_1}S=\rd{\beta_0}S+\rd{\beta_1}S+X+X^*$ with
+$X(x,y)=\sum_z\beta_0(x\sqcup z)\cj{\beta_1(y\sqcup z)}$. The matrix $\rd{\beta_j}S$ lives in the
+diagonal block $\{r_A=j\}\times\{r_A=j\}$, and $X$ in the off-diagonal block. The coherence $X$
+vanishes because $r_C$ is determined off $S$: a nonzero term would give
+$0=r_C(x\sqcup z)=r_C(y\sqcup z)=1$, since $x\sqcup z$ and $y\sqcup z$ agree off $S$. So
+$\rd{\beta_0+\beta_1}S=\operatorname{diag}\bigl(\rd{\beta_0}S,\rd{\beta_1}S\bigr)$, its power $a>0$ is
+$\operatorname{diag}\bigl(\rd{\beta_0}S^a,\rd{\beta_1}S^a\bigr)$, and $\ext S{\rd{\beta_0}S^a}$
+annihilates $\beta_1$ and preserves the support of $\beta_0$; for $T$ the roles of $r_A$ and $r_C$
+are exchanged.
+The general case follows the same route through seven facts. In (1) to (3), $n$ is a finite set
+and $(M_j)_{j\in J}$ are matrices indexed by $n$ with $M_jM_k=0$ for $j\ne k$.
+
+(1) $(\sum_jM_j)^m=\sum_jM_j^m$ for every integer $m\ge1$, by induction on $m$: for $k\ne j$,
+$M_j^mM_k=M_j^{m-1}(M_jM_k)=0$.
+
+(2) If all $M_j$ and $\sum_jM_j$ are Hermitian and $f\colon\R\to\R$ has $f(0)=0$, then
+$f(\sum_jM_j)=\sum_jf(M_j)$: a real polynomial $p=\sum_ip_iX^i$ with $p=f$ on $0$ and on the
+eigenvalues of $\sum_jM_j$ and of all $M_j$ has $p_0=0$, represents $f$ at all these matrices as
+in (E1), and $p(\sum_jM_j)=\sum_jp(M_j)$ by (1).
+
+(3) Under the hypotheses of (2), $(\sum_jM_j)^a=\sum_jM_j^a$ for every $a>0$, by (2) with
+$f(x)=x^a$, since $0^a=0$ for $a\ne0$.
+
+(4) If $\rho$ is positive semidefinite and $a>0$, then $\rho^a=\rho\,\rho^{a-1}=\rho^{a-1}\rho$,
+because $\lambda^a=\lambda\cdot\lambda^{a-1}$ for every eigenvalue $\lambda\ge0$ (both sides vanish
+at $\lambda=0$ since $a\ne0$) and the Hermitian functional calculus is multiplicative.
+
+(5) Let $r$ be a label with values in $J$ and $j\in J$. (5a) If $r$ is determined off $S$ and $v$ is
+supported in $\{r=j\}$, then so is $\ext SMv$ for every matrix $M$: a nonzero term of
+$\sum_{c'}\ext SM(c,c')v(c')$ has $c'=c$ off $S$ and $r(c')=j$. (5b) If $r$ is determined on $S$ and
+$\beta$ is supported in $\{r=j\}$, then $\ext S{\rd\beta S}v$ is supported in $\{r=j\}$ for every
+$v$: a nonzero term of (E2) has $e=c$ on $S$ and $\beta(e)\ne0$. (5c) If moreover $v(c)=0$ whenever
+$r(c)=j$, then $\ext S{\rd\beta S}v=0$: in (E2), $\beta(d\sqcup_Se)\ne0$ gives $r(d)=j$, as
+$d\sqcup_Se$ agrees with $d$ on $S$, and then $v(d)=0$.
+
+(6) Let $r$ be a label with values in $J$. (6a) If $r$ is determined off $S$ and each $\beta_j$ is
+supported in $\{r=j\}$, then $\rd{\sum_j\beta_j}S=\sum_j\rd{\beta_j}S$, the coherences vanishing as
+in the case of two branches. (6b) If $r$ is determined on $S$, $\beta$ is supported in $\{r=j\}$,
+$\gamma$ in $\{r=k\}$ and $j\ne k$, then $\rd\beta S\rd\gamma S=0$: in a term
+$\rd\beta S(x,w)\rd\gamma S(w,y)$, a nonzero first factor gives $r(w\sqcup z)=j$ for some $z$, and
+then $\gamma(w\sqcup z')=0$ for every $z'$, since $w\sqcup z'$ agrees with $w\sqcup z$ on $S$.
+(6c) If $r_{\mathrm{in}}$ is determined on $S$, $r_{\mathrm{out}}$ determined off $S$,
+$\beta_j(c)\ne0$ implies $r_{\mathrm{in}}(c)=j=r_{\mathrm{out}}(c)$, and $a>0$, then
+$\ext S{\rd{\sum_j\beta_j}S^a}=\sum_j\ext S{\rd{\beta_j}S^a}$, by (6a) for $r_{\mathrm{out}}$, (6b)
+for $r_{\mathrm{in}}$, (E3), (3) and the additivity of $\ext S\cdot$ (E1).
+
+(7) If $P_j\beta_k=0$ for $j\ne k$, then $(\sum_jP_j)(\sum_k\beta_k)=\sum_jP_j\beta_j$; and if
+$x_j,y_j$ are supported in $\{r=j\}$ for a label $r$, then $\ip{\sum_jx_j}{\sum_jy_j}=\sum_j\ip{x_j}{y_j}$,
+since at every configuration $c$ only the terms with $j=r(c)$ can be nonzero.
+
+Put $P_j=\ext S{\rd{\beta_j}S^a}$ and $Q_j=\ext T{\rd{\beta_j}T^b}$. By (6c), with
+$(r_{\mathrm{in}},r_{\mathrm{out}})=(r_A,r_C)$ and the set $S$, and with $(r_C,r_A)$ and the set $T$,
+the two powers of the marginals of $\sum_j\beta_j$ are $\sum_jP_j$ and $\sum_jQ_j$. Let $j\ne k$. By
+(4) and (E1), $P_j\beta_k=\ext S{\rd{\beta_j}S^{a-1}}\bigl(\ext S{\rd{\beta_j}S}\beta_k\bigr)=0$ by (5c)
+for $r_A$, and likewise $Q_j\beta_k=0$ by (5c) for $r_C$. Moreover $P_j\beta_j$ is supported in
+$\{r_C=j\}$ by (5a), and so is $Q_j\beta_j=\ext T{\rd{\beta_j}T}\bigl(\ext T{\rd{\beta_j}T^{b-1}}\beta_j\bigr)$
+by (4) and (5b). By (E5) and (7),
+\[
+\Zrep\Bigl(\sum_j\beta_j;S,T;a,b\Bigr)
+=\Bigl\langle\sum_jP_j\beta_j,\ \sum_jQ_j\beta_j\Bigr\rangle
+=\sum_j\ip{P_j\beta_j}{Q_j\beta_j}=\sum_j\Zrep(\beta_j;S,T;a,b).
+\]
+
+(b) Each term of the defining sum is multiplied by $z\cj z=\abs z^2$.
+
+(c) By (E4) write $v=\sum_kw_k$ with $\ext S\rho\,w_k=\mu_kw_k$, $\mu_k\ge0$. Then
+$\ext S{t\rho}w_k=t\mu_kw_k$ by (E1), and (E4) for $t\rho$ and for $\rho$ gives
+$\ext S{(t\rho)^a}w_k=(t\mu_k)^aw_k=t^a\mu_k^aw_k=t^a\,\ext S{\rho^a}w_k$, as $t,\mu_k\ge0$. Sum over $k$.
+
+(d) If $z=0$, both sides vanish, by (E5) and $0^{1+a+b}=0$. Let $z\ne0$ and $t=\abs z^2>0$. By (b),
+(c) for $\rho=\rd\beta S$ (E3) and linearity, $\ext S{\rd{z\beta}S^a}(z\beta)=t^az\,\ext S{\rd\beta S^a}\beta$,
+and likewise for $(T,b)$. By (E5), $\Zrep(z\beta;S,T;a,b)=\cj{t^az}\,t^bz\,\Zrep(\beta;S,T;a,b)=t^{1+a+b}\,\Zrep(\beta;S,T;a,b)$,
+since $t^a$ is real, $\cj zz=t$ and $t>0$.
+
+(e), (f) The words satisfy $\epsilon_j\ne0$, and $\epsilon_j=\epsilon_k$ only for $j=k$. For a word
+$r$ put $\beta_r=[r=0]\,R+\sum_j[r=\epsilon_j]\,B_j$, with $[\cdot]$ the indicator. Then $\beta_0=R$,
+$\beta_{\epsilon_j}=B_j$ and $\beta_r=0$ for every other word, so $\sum_r\beta_r=R+\sum_jB_j$ and
+$\sum_r\Phi(\beta_r)=\Phi(R)+\sum_j\Phi(B_j)$ for every map $\Phi$ into a commutative additive monoid
+with $\Phi(0)=0$. Under the hypotheses of (e), $\beta_r(c)\ne0$ implies $r_A(c)=r=r_C(c)$; so (a),
+with $J$ the set of all words, and $\Phi(v)=\Zrep(v;S,T;a,b)$ give (e). Under those of (f),
+$\beta_r(c)\ne0$ implies $r_A(c)=r$; so (7) for the label $r_A$ and $\Phi(v)=\ip vv$ give the first
+identity of (f). For the second, $R(c)\ne0$ gives $r_A(c)=0$, and then $B_j(c)=0$ for every $j$,
+since otherwise $\epsilon_j=0$.
+\end{proof}

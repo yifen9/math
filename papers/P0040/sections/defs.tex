@@ -1,0 +1,165 @@
+This section fixes the conventions and gives the definitions in which the main theorems are
+stated: sites, qubits and reduced states, the A1 defect and uniform A1-admissibility, real powers
+and the replica overlap, interactions, propagators, quasi-locality, A1-preservation and the relation
+of being in the same phase. \Cref{sec:entropy-sign,sec:entropy-lattice} then collect the facts on
+the A1 defect that the construction uses. The boxes, the regions and the number of qubits per site
+are defined in the statement of \cref{thm:main}. The objects of the construction are defined where
+they are first used: \cref{def:extension,def:block-product} in \cref{sec:overlaps},
+\cref{def:scalars,def:cube-root-vector,def:marked-vector} in \cref{sec:gadget-cube-root},
+\cref{def:branch-coeff,def:grid} in \cref{sec:concentration}, the lattice vectors in
+\cref{sec:lattice-vectors}, \cref{def:rotation,def:box-families,def:phase-families} in
+\cref{sec:dynamics}.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$; subtraction in $\N$ is truncated at zero, while site
+coordinates and their differences are evaluated in $\Z$; and $\nset n=\{0,1,\dots,n-1\}$ is the set
+of natural numbers below $n$, empty for $n=0$. For real $t$, $\fl t\in\N$ is the largest natural
+number $n\le t$ if $t\ge0$ and $\fl t=0$ if $t<0$, and $\ceil t$ is the least integer at least $t$.
+Division by $0$ gives $0$ in $\R$ and in $\C$, $\sqrt t=0$ for $t<0$, and $\arcsin x=\pi/2$ for
+$x\ge1$ and $\arcsin x=-\pi/2$ for $x\le-1$ (the arcsine of Mathlib). The logarithm is natural, with
+$\log0=0$ and $\log t=\log\abs t$ for $t<0$. For real $x,y$ the power $x^y$ is $e^{y\log x}$ if
+$x>0$; $0^y=0$ if $y\ne0$ and $0^0=1$; and $x^y=e^{y\log\abs x}\cos(\pi y)$ if $x<0$; for $n\in\N$
+the iterated product $x^n$ agrees with it. For $z\in\C$, $\cj z$ is the conjugate, $\abs z$ the
+absolute value, $\Re z$ and $\Im z$ the real and imaginary parts and $\arg z\in(-\pi,\pi]$ the
+argument, with $\arg0=0$. We put $\nml(x)=-x\log x$ for $x\in\R$, so that $\nml(0)=0$.
+
+For a finite set $n$, a vector is a function $v\colon n\to\C$ and a matrix a function
+$M\colon n\times n\to\C$; $M^*$ is the conjugate transpose and $\one$ the identity matrix. We put
+$\ip uv=\sum_{x\in n}\cj{u(x)}v(x)$, conjugate linear in $u$, and $\nrm v=\ip vv^{1/2}$; no vector is
+normalised by definition. The matrix $\ket u\langle v\rvert$ has the entries $u(x)\cj{v(y)}$,
+$\nrm M=\sup\{\nrm{Mv}:\nrm v\le1\}$ is the operator norm and $\Tr M=\sum_xM(x,x)$. For a Hermitian
+matrix $M$ we write $\lambda_j(M)$ ($j\in n$) for its eigenvalues, listed with multiplicity as
+Mathlib lists them, and $V_M$ for the unitary matrix of corresponding orthonormal eigenvectors, so
+that $M=V_M\operatorname{diag}(\lambda(M))V_M^*$; for $f\colon\R\to\R$ the Hermitian functional
+calculus is $f(M)=V_M\operatorname{diag}\bigl(f(\lambda_j(M))\bigr)_jV_M^*$. The continuous
+functional calculus of Mathlib, used for real powers below, agrees with it on Hermitian matrices and
+assigns the matrix $0$ to every matrix that is not Hermitian.
+
+\subsection{Sites, qubits and reduced states}\label{sec:sites}
+
+\begin{definition}\label{def:sites}
+A \emph{site} is an element $x=(x_1,x_2)$ of $\Z^2$, and a \emph{volume} is a finite set
+$\Lambda\subset\Z^2$. The \emph{distance} of sites $x,y$ is the natural number
+$\dist(x,y)=\abs{x_1-y_1}+\abs{x_2-y_2}$, read as a real number where it enters an inequality
+between real numbers. For $k\in\N$ and a volume $\Lambda$, the \emph{qubits} of $\Lambda$ form the set
+$\Qbt k\Lambda=\Lambda\times\nset k$, the \emph{configurations} the set $\Cfg k\Lambda$ of functions
+$\Qbt k\Lambda\to\{0,1\}$, and the \emph{vectors} the space $\Hil k\Lambda$ of functions
+$\Cfg k\Lambda\to\C$. For a finite $X\subset\Z^2$, $\qon X=\{(x,i)\in\Qbt k\Lambda:x\in X\}$ is the set
+of qubits on the sites of $X\cap\Lambda$.
+\end{definition}
+% Lean: Site, latticeDist, Qubit, Configuration, qubitsOn (B0122/Statements/Main.lean)
+
+\begin{definition}\label{def:reduced}
+Let $\iota$ be a finite set, $d\colon\iota\to\N$, $\psi$ a function from $\prod_{i\in\iota}\nset{d(i)}$
+to $\C$ and $T\subseteq\iota$. For configurations $x$ on $T$ and $z$ on $\iota\setminus T$ let
+$x\sqcup z$ be the configuration on $\iota$ that equals $x$ on $T$ and $z$ on $\iota\setminus T$. The
+\emph{reduced state} of $\psi$ on $T$ is the matrix, indexed by the configurations on $T$, with
+$\rd\psi T(x,y)=\sum_z\psi(x\sqcup z)\,\cj{\psi(y\sqcup z)}$, the sum over all configurations $z$ on
+$\iota\setminus T$; it is not divided by $\nrm\psi^2$. For a matrix $\rho$ indexed by a finite set,
+the \emph{von Neumann entropy} is $S(\rho)=\sum_j\nml(\lambda_j(\rho))/\log2$ if $\rho$ is Hermitian
+and $S(\rho)=0$ otherwise. For $k\in\N$, a volume $\Lambda$, $\psi\in\Hil k\Lambda$ and a finite
+$X\subset\Z^2$ we write $\rd\psi X$ for the reduced state of $\psi$ on $\qon X$ (with
+$\iota=\Qbt k\Lambda$ and $d\equiv2$) and $\SX\psi X=S(\rd\psi X)$, and for finite $B,C,D\subset\Z^2$
+the \emph{A1 defect} is
+\[
+\dfct\psi{B,C,D}=\SX\psi{B\cup C}+\SX\psi{C\cup D}-\SX\psi B-\SX\psi D.
+\]
+\end{definition}
+% Lean: reducedState, vonNeumannEntropy (B0077/Statements/Main.lean), siteReducedState, siteEntropy, a1Defect (B0122/Statements/Main.lean)
+
+\begin{definition}\label{def:admissible}
+Let $k\in\N$ and let $I$ be a set of volumes. A \emph{family} is a map $\psi$ that assigns to
+every volume $\Lambda$ a vector $\psi_\Lambda\in\Hil k\Lambda$. It is \emph{uniformly A1-admissible on
+$I$} if $\ip{\psi_\Lambda}{\psi_\Lambda}=1$ for every $\Lambda\in I$ and there are a real $c_0>0$ and
+a real polynomial $p$ such that for every $\Lambda\in I$, all pairwise disjoint
+$B,C,D\subseteq\Lambda$ and every real $\ell\ge0$ with $\ell\le\dist(x,y)$ for all $x\in C$ and
+$y\in\Lambda\setminus(B\cup C\cup D)$,
+\[
+0\le\dfct{\psi_\Lambda}{B,C,D}\le p(\card C)\,e^{-c_0\ell}.
+\]
+\end{definition}
+% Lean: UniformlyA1Admissible (B0122/Statements/Main.lean)
+
+\subsection{Real powers and the replica overlap}\label{sec:overlap-def}
+
+\begin{definition}\label{def:rpow}
+Let $n$ be a finite set, $\rho$ a matrix indexed by $n$ and $a\in\R$. The \emph{real power}
+$\rho^a$ is the image of $\rho$ under the continuous functional calculus of Mathlib for
+$x\mapsto x^a$. If $\rho$ is Hermitian, then $\rho^a=V_\rho\operatorname{diag}\bigl(\lambda_j(\rho)^a\bigr)_jV_\rho^*$;
+in particular $\rho^0=\one$, and an eigenvalue $0$ of $\rho$ gives the eigenvalue $0$ of $\rho^a$ for
+$a\ne0$.
+\end{definition}
+% Lean: matrixRpow (B0122/Statements/Main.lean), Matrix.IsHermitian.cfc_eq (Mathlib/Analysis/Matrix/HermitianFunctionalCalculus.lean), cfc_eq_conj (B0077/Spectral/Interpolation.lean)
+
+\begin{definition}\label{def:overlap}
+Let $k\in\N$, $\Lambda$ a volume and $X\subset\Z^2$ finite. For a matrix $O$ indexed by the
+configurations on $\qon X$, the \emph{ampliation} $\amp XO=O\otimes\one$ is the matrix indexed by
+$\Cfg k\Lambda$ with $\amp XO(c,c')=O\bigl(c|_{\qon X},c'|_{\qon X}\bigr)$ if $c$ and $c'$ agree on
+$\Qbt k\Lambda\setminus\qon X$ and $\amp XO(c,c')=0$ otherwise. For $\psi\in\Hil k\Lambda$, finite
+$A,B,C\subset\Z^2$ and $a,b\in\R$ the \emph{replica overlap} is
+\[
+\rz ab(\psi;A,B,C)=\Bigl\langle\psi,\ \amp{A\cup B}{\rd\psi{A\cup B}^a}\,
+\amp{B\cup C}{\rd\psi{B\cup C}^b}\,\psi\Bigr\rangle.
+\]
+The \emph{phase} of $z\in\C$ is $\phase(z)=z/\abs z$; thus $\phase(0)=0$ and $\abs{\phase(z)}=1$ for
+$z\ne0$.
+\end{definition}
+% Lean: ampliation, renyiOverlap, phase (B0122/Statements/Main.lean), norm_phase_of_ne_zero (B0122/Analysis/BranchEstimates.lean)
+
+\subsection{Interactions, propagators and phases}\label{sec:phase-def}
+
+\begin{definition}\label{def:interaction}
+Let $k\in\N$. An \emph{interaction} $\Phi$ assigns to every volume $\Lambda$, every $s\in\R$ and
+every finite $Z\subset\Z^2$ a matrix $\Phi_\Lambda(s,Z)$ indexed by $\Cfg k\Lambda$. For a volume
+$\Lambda$, a finite $D\subset\Z^2$ and $s\in\R$, the \emph{restricted generator} is
+\[
+\rg\Lambda Ds=\sum_{Z\subseteq D}\Phi_\Lambda(s,Z).
+\]
+A matrix $O$ indexed by $\Cfg k\Lambda$ is \emph{supported on} $Z$ if $O=\amp Z{O'}$ for some
+matrix $O'$ indexed by the configurations on $\qon Z$. For a map $G$ from $\R$ to the matrices
+indexed by $\Cfg k\Lambda$, a \emph{propagator} of $G$ is a map $U$ from $\R$ to the same matrices
+such that $U(0)=\one$ and, for every $s\in[0,1]$, $U$ has at $s$ the derivative $-iG(s)U(s)$ within
+$[0,1]$.
+\end{definition}
+% Lean: Interaction, restrictedGenerator, SupportedOn, IsPropagator (B0122/Statements/Main.lean)
+
+\begin{definition}\label{def:quasilocal}
+An interaction $\Phi$ is \emph{quasi-local} if
+\begin{enumerate}[label=(\roman*)]
+\item for every volume $\Lambda$, every $s\in\R$ and every finite $Z\subset\Z^2$, the matrix
+$\Phi_\Lambda(s,Z)$ is Hermitian and supported on $Z$;
+\item for every volume $\Lambda$ and every finite $Z\subset\Z^2$, the map $s\mapsto\Phi_\Lambda(s,Z)$ is
+continuous on $\R$;
+\item for every real $p>2$ there is a real number $M$ such that for every volume $\Lambda$, every
+map $\sigma$ from the finite subsets of $\Z^2$ to $[0,1]$ and all $x,y\in\Lambda$,
+\[
+\bigl(1+\dist(x,y)\bigr)^p\sum_{Z\subseteq\Lambda,\ x\in Z,\ y\in Z}\nrm{\Phi_\Lambda(\sigma(Z),Z)}\le M.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: IsQuasiLocal (B0122/Statements/Main.lean)
+
+\begin{definition}\label{def:preserving}
+Let $k\in\N$. An interaction $\Phi$ is \emph{A1-preserving} if for every set $I$ of volumes, every
+family $\psi$ that is uniformly A1-admissible on $I$, every map $D$ that assigns to every volume
+$\Lambda$ a set $D(\Lambda)\subseteq\Lambda$, every map $V$ that assigns to every volume $\Lambda$
+a propagator $V_\Lambda$ of $s\mapsto\rg\Lambda{D(\Lambda)}s$, and every $s\in[0,1]$, the
+families $\Lambda\mapsto V_\Lambda(s)\psi_\Lambda$ and $\Lambda\mapsto V_\Lambda(s)^*\psi_\Lambda$
+are uniformly A1-admissible on $I$.
+\end{definition}
+% Lean: IsA1Preserving (B0122/Statements/Main.lean)
+
+\begin{definition}\label{def:samephase}
+Let $k\in\N$, let $I$ be a set of volumes and let $\psi,\varphi$ be families. The families $\psi$
+and $\varphi$ are \emph{in the same phase on $I$} if both are uniformly A1-admissible on $I$ and
+there is a quasi-local A1-preserving interaction $\Phi$ such that $s\mapsto\rg\Lambda\Lambda s$
+has a propagator for every volume $\Lambda$, and such that for every map $U$ that assigns to every
+volume $\Lambda$ a propagator $U_\Lambda$ of $s\mapsto\rg\Lambda\Lambda s$ and every
+$\Lambda\in I$,
+\[
+\ket{U_\Lambda(1)\psi_\Lambda}\langle U_\Lambda(1)\psi_\Lambda\rvert
+=\ket{\varphi_\Lambda}\langle\varphi_\Lambda\rvert.
+\]
+\end{definition}
+% Lean: SamePhase (B0122/Statements/Main.lean)
