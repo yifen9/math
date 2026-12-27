@@ -1,0 +1,225 @@
+Throughout this subsection $n\in\N$, $\gamma=\gamma_n$, and functions on $\R^n$ are real valued. The
+preliminary lemma on the semigroup, \cref{lem:ou-semigroup}, collects the semigroup and symmetry
+identities, the Mehler formula with the kernel bounds, the pointwise bounds, the elementary properties
+of noise stability and the gradient estimate that the later proofs use.
+
+\begin{definition}\label{def:linear-growth}
+A function $g\colon\R^n\to\R$ has \emph{linear growth} if it is measurable and there is a real $C$
+with $\abs{g(x)}\le C(1+\nrm x)$ for every $x\in\R^n$.
+\end{definition}
+% Lean: LinearGrowth (B0070/OrnsteinUhlenbeck/Basic.lean)
+
+\begin{definition}\label{def:mehler}
+Let $n\in\N$. For $s\in\R$ and $x,z\in\R^n$, the Mehler kernel is
+\[
+\Mk s(x,z)=\Bigl(\bigl(\sqrt{1-s^2}\bigr)^n\Bigr)^{-1}
+\exp\Bigl(\frac{2s\ip xz-s^2\bigl(\nrm x^2+\nrm z^2\bigr)}{2(1-s^2)}\Bigr).
+\]
+For $\rho\in\R$ and $a,b\in\R^n$, the correlated quadratic form is
+$\Qf\rho(a,b)=\rho^2\nrm a^2-2\rho\ip ab+\rho^2\nrm b^2$.
+\end{definition}
+% Lean: mehlerKernel (B0070/Gaussian/Mehler.lean), correlatedQuadraticForm (B0124/Transport/Comparison.lean)
+
+\begin{lemma}\label{lem:ou-semigroup}
+\begin{enumerate}[label=(\Alph*)]
+\item Let $f,g\colon\R^n\to\R$ and $x\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+\item $\T1g=g$, and $\T0g(x)=\int g\,\dd\gamma$.
+\item For all real $\rho$ and $c$: $\T\rho(y\mapsto c)(x)=c$ and $\T\rho(y\mapsto c\,g(y))(x)=c\,\T\rho g(x)$.
+\item If $g(y)\ge0$ for every $y$, then $\T\rho g(x)\ge0$ for every real $\rho$.
+\item If $f$ and $g$ have linear growth, then for every real $\rho$:
+$\T\rho(f+g)(x)=\T\rho f(x)+\T\rho g(x)$, $\T\rho(f-g)(x)=\T\rho f(x)-\T\rho g(x)$, and, if
+$f(y)\le g(y)$ for every $y$, $\T\rho f(x)\le\T\rho g(x)$.
+\item For measurable $B\subseteq\R^n$, $\ind B$ has linear growth and $\T\rho\ind B(x)\in[0,1]$ for every
+real $\rho$. If $g$ has linear growth and $\abs\rho\le1$, then $\T\rho g$ has linear growth.
+\item If $\rho\in(-1,1)$ and $f=g$ $\gamma$-almost everywhere, then $\T\rho f(x)=\T\rho g(x)$.
+\item Let $\rho\in[-1,1]$. The image of $\gamma\otimes\gamma$ under
+$(p_1,p_2)\mapsto\bigl(\rho p_1+\sqrt{1-\rho^2}\,p_2,\ \sqrt{1-\rho^2}\,p_1-\rho p_2\bigr)$ is
+$\gamma\otimes\gamma$, and its image under $(p_1,p_2)\mapsto\rho p_1+\sqrt{1-\rho^2}\,p_2$ is $\gamma$.
+\item Let $\rho\in[-1,1]$ and let $f$ and $g$ have linear growth. Then
+$\int\T\rho g\,\dd\gamma=\int g\,\dd\gamma$,
+\[
+\int f\,\T\rho g\,\dd\gamma=\int f(p_1)\,g\bigl(\rho p_1+\sqrt{1-\rho^2}\,p_2\bigr)\,\dd(\gamma\otimes\gamma)(p_1,p_2)
+=\E f(X)g(Y_\rho),
+\]
+and $\int f\,\T\rho g\,\dd\gamma=\int g\,\T\rho f\,\dd\gamma$.
+\item If $g$ has linear growth and $a,b\in[0,1]$, then $\T a(\T bg)=\T{ab}g$.
+\item If $g$ has linear growth and $s\in[0,1]$, then
+$\int g\,\T{s\cdot s}g\,\dd\gamma=\int(\T sg)^2\,\dd\gamma$; if $\rho\in[0,1]$, then
+$\int g\,\T\rho g\,\dd\gamma\ge0$.
+\item For measurable $A\subseteq\R^n$, $\Stab0A=\gamma(A)^2$.
+\end{enumerate}
+\item Let $s\in\R$ and $x,y,z,e\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+\item If $s\in(-1,1)$, then $\Mk s(x,z)>0$,
+\[
+\Mk s(x,z)=\bigl((\sqrt{1-s^2})^n\bigr)^{-1}\exp\Bigl(\frac{\nrm z^2}2-\frac{\nrm{z-sx}^2}{2(1-s^2)}\Bigr)
+=\exp\Bigl(-\frac n2\log(1-s^2)+\frac{\nrm z^2}2-\frac{\nrm{z-sx}^2}{2(1-s^2)}\Bigr),
+\]
+and for every $g\colon\R^n\to\R$,
+$\int g\bigl(sx+\sqrt{1-s^2}\,w\bigr)\,\dd\gamma(w)=\int g(z)\Mk s(x,z)\,\dd\gamma(z)$.
+\item If $s\in(-1,1)$, $R\in\R$ and $\nrm x\le R$, then
+$\Mk s(x,z)\le\bigl((\sqrt{1-s^2})^n\bigr)^{-1}\exp\bigl(R\nrm z/(1-s^2)\bigr)$.
+\item For $k\in\N$ and $\beta\in\R$, the function $z\mapsto(1+\nrm z)^k e^{\beta\nrm z}$ is
+$\gamma$-integrable.
+\item If $s\in(-1,1)$, then
+$\nrm{\tfrac s{1-s^2}(z-sy)}\le(1-s^2)^{-1}(\nrm z+\nrm y)$ and
+$\abs{\ip{\tfrac s{1-s^2}(z-sy)}e}\le(1-s^2)^{-1}(1+\nrm y)\nrm e\,(1+\nrm z)$.
+\end{enumerate}
+\item For $s\in\R$, $f\colon\R^n\to\R$ and $y,e\in\R^n$ put
+\begin{align*}
+\OUg sf(y,e)&=\int f(z)\,\Mk s(y,z)\,\ip{\tfrac s{1-s^2}(z-sy)}e\,\dd\gamma(z),\\
+\OUh sf(y,e)&=\int f(z)\,\Mk s(y,z)\Bigl(\ip{\tfrac s{1-s^2}(z-sy)}e^2-\frac{s^2}{1-s^2}\Bigr)\dd\gamma(z).
+\end{align*}
+If $s\in(-1,1)$, $A\subseteq\R^n$, $y,e\in\R^n$ and $\nrm e=1$, then
+$\abs{\OUh s{\ind A}(y,e)}\le2s^2/(1-s^2)$.
+\item Let $f\colon\R^n\to\R$.
+\begin{enumerate}[label=(\roman*)]
+\item If $f$ is measurable and $M\in\R$ satisfies $\abs{f(z)}\le M$ for all $z$, then $f$ has linear
+growth. In particular a measurable $F$ with $\abs{F(z)}\le1$ for all $z$ has linear growth.
+\item If $M\in\R$ and $\abs{f(z)}\le M$ for all $z$, then $\abs{\T\rho f(x)}\le M$ for all
+$\rho\in\R$ and $x\in\R^n$.
+\item If $c_1,c_2\in\R$, $f$ is measurable and $f(z)\in[c_1,c_2]$ for all $z$, then
+$\T sf(x)\in[c_1,c_2]$ for all $s\in\R$ and $x\in\R^n$. If $0\le c$ and $F(z)\in[c,1]$ for all $z$,
+then $\abs{F(z)}\le1$ for all $z$, and if moreover $F$ is measurable, then $\T sF(y)\in[c,1]$ for all
+$s\in\R$ and $y\in\R^n$.
+\item For $r\in\R$ with $\abs r\le1$ and $y,z\in\R^n$,
+$\nrm{ry+\sqrt{1-r^2}\,z}\le\nrm y+\nrm z$.
+\item Let $a,b\in\R$ with $b\ge0$, let $\abs{f(x)}\le a+b\nrm x$ for all $x$, and let $\abs r\le1$.
+Then $\abs{\T rf(y)}\le a+b\nrm y+b\int\nrm z\,\dd\gamma(z)$ for every $y\in\R^n$.
+\item Let $a,b\colon\R^n\to\R$ be measurable and $A,B\in\R$ with $\abs{a(z)}\le A$ and
+$\abs{b(z)}\le B$ for all $z$. Then for every $r\in\R$ the function
+$(p_1,p_2)\mapsto a(p_1)\,b\bigl(rp_1+\sqrt{1-r^2}\,p_2\bigr)$ is $\gamma\otimes\gamma$-integrable,
+and for $\abs r\le1$ the function $y\mapsto a(y)\,\T rb(y)$ is $\gamma$-integrable.
+\item Let $g$ be measurable and $r,s\in\R$, $x\in\R^n$. Then
+$\T{-r}g(x)=\T r\bigl(z\mapsto g(-z)\bigr)(x)$ and, for measurable $f$,
+$\T s\bigl(z\mapsto f(-z)\bigr)(x)=\T sf(-x)$. For measurable $A\subseteq\R^n$ and $r\in\R$,
+$\Stab{-r}A=\int\ind A(x)\,\T r\ind{-A}(x)\,\dd\gamma(x)$, where $-A=\{x:-x\in A\}$.
+\end{enumerate}
+\item Let $\rho\in\R$.
+\begin{enumerate}[label=(\roman*)]
+\item $\Stab\rho A\ge0$ for every measurable $A\subseteq\R^n$.
+\item $\Stab\rho A\le\Stab\rho B$ for measurable $A,B\subseteq\R^n$ with $A\subseteq B$.
+\item $\Stab\rho{\R^n}=1$.
+\item If $\rho\in[-1,1]$ and $C\subseteq\R^n$ is measurable, then
+$\Stab\rho C=\E\bigl[\ind C(X)\,\ind C(Y_\rho)\bigr]$.
+\item For $u\in\R^n$ and $b,L\in\R$ the normal band $\Band ubL$ is measurable.
+\end{enumerate}
+\item Let $f\colon\R^n\to\R$ be measurable with $\abs{f(z)}\le1$ for all $z$, and let $s\in(-1,1)$.
+For $y\in\R^n$ let $\OUd sf(y)$ be the continuous linear functional on $\R^n$ given by the Bochner
+integral, in the normed space of continuous linear functionals on $\R^n$,
+$\OUd sf(y)=\int f(z)\,\Mk s(y,z)\,\ip{\tfrac s{1-s^2}(z-sy)}{\cdot}\,\dd\gamma(z)$. Then for all
+$x,y,v\in\R^n$ the function $\T sf$ has Fr\'echet derivative $\OUd sf(y)$ at $y$,
+$\OUd sf(y)v=\OUg sf(y,v)$, the operator norm satisfies $\nrm{\OUd sf(y)}\le\abs s/\sqrt{1-s^2}$, and
+\[
+\abs{\T sf(y)-\T sf(x)}\le\frac{\abs s}{\sqrt{1-s^2}}\,\nrm{y-x}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: LinearGrowth, ornsteinUhlenbeck_one, ornsteinUhlenbeck_zero, ornsteinUhlenbeck_const, ornsteinUhlenbeck_const_mul, ornsteinUhlenbeck_nonneg, ornsteinUhlenbeck_add, ornsteinUhlenbeck_sub, ornsteinUhlenbeck_mono, linearGrowth_indicator, ornsteinUhlenbeck_indicator_mem_Icc, linearGrowth_ornsteinUhlenbeck, ornsteinUhlenbeck_congr_ae, measurable_ornsteinUhlenbeck, integrable_one_add_norm_pow, LinearGrowth.integrable, LinearGrowth.comp_affine, integrable_comp_affine (B0070/OrnsteinUhlenbeck/Basic.lean), map_prod_reflection_stdGaussian, map_prod_add_stdGaussian, integrable_comp_prod_add, integral_ornsteinUhlenbeck, integrable_mul_comp_prod_add, integral_mul_ornsteinUhlenbeck_eq, integral_mul_ornsteinUhlenbeck_comm, map_prod_add_stdGaussian', ornsteinUhlenbeck_comp, integral_mul_ornsteinUhlenbeck_eq_integral_sq, integral_mul_ornsteinUhlenbeck_nonneg (B0070/OrnsteinUhlenbeck/Semigroup.lean), noiseStability_zero (B0070/OrnsteinUhlenbeck/HalfSpace.lean), mehlerKernel_pos, mehlerKernel_eq, gaussianDensity_mul_mehlerKernel, integral_comp_eq_integral_mehlerKernel_smul, integral_comp_eq_integral_mul_mehlerKernel, integrable_mul_exp_norm, mehlerKernel_le (B0070/Gaussian/Mehler.lean), gaussianDensity, stdGaussian_eq_withDensity, integral_stdGaussian_eq, gaussianDensity_mul_exp, integrable_exp_mul_sq_norm (B0070/Gaussian/Density.lean), mehlerKernel_eq_exp (B0070/Interpolation/Kernel.lean), gradientOrnsteinUhlenbeck, hessianOrnsteinUhlenbeck, norm_smul_sub_smul_le, continuous_mehlerKernel (B0070/Interpolation/Derivatives.lean), abs_inner_smul_sub_smul_le, abs_hessianOrnsteinUhlenbeck_le, hessianOrnsteinUhlenbeck_eq (B0070/Interpolation/Bounds.lean), memLp_inner_stdGaussian, integral_inner_mul_inner_stdGaussian (B0070/Gaussian/Projection.lean), ornsteinUhlenbeckGradient, ornsteinUhlenbeckHessian, ornsteinUhlenbeck_eq_integral_mehlerKernel, integrable_mul_of_abs_le_one, hasDerivAt_integral_mul_of_abs_le_one, hasDerivAt_ornsteinUhlenbeck_line_of_abs_le_one, ornsteinUhlenbeckGradient_eq, abs_ornsteinUhlenbeckGradient_le, integrable_inner_sq_stdGaussian, integral_inner_sq_add_one (B0124/OrnsteinUhlenbeck/Derivatives.lean), ornsteinUhlenbeckFDeriv, hasFDerivAt_mehlerKernel, hasFDerivAt_ornsteinUhlenbeck_of_abs_le_one, ornsteinUhlenbeckFDeriv_apply, norm_ornsteinUhlenbeckFDeriv_le (B0124/OrnsteinUhlenbeck/FrechetDerivative.lean), linearGrowth_of_abs_le, abs_ornsteinUhlenbeck_le, abs_ornsteinUhlenbeck_sub_le (B0124/Gaussian/SpectralGap.lean), linearGrowth_of_abs_le, integrable_mul_ornsteinUhlenbeck_of_abs_le, integrable_comp_pair (B0124/ReverseHypercontractivity/Inequality.lean), linearGrowth_of_abs_le_one, abs_le_one_of_mem_Icc, ornsteinUhlenbeck_mem_Icc_of_mem_Icc, norm_smul_add_smul_le, abs_ornsteinUhlenbeck_le_of_abs_le (B0124/ReverseHypercontractivity/Interpolation.lean), ornsteinUhlenbeck_mem_Icc_of_forall_mem_Icc, ornsteinUhlenbeck_comp_neg (B0124/ReverseHypercontractivity/HolderDualDensity.lean), ornsteinUhlenbeck_neg, noiseStability_neg_eq, integral_comp_neg_stdGaussian (B0124/Partition/Borell.lean), integrable_of_abs_le_of_measurable, measurable_integral_of_measurable (B0124/Gaussian/Decomposition.lean), noiseStability_nonneg_of_measurableSet, noiseStability_mono, measurableSet_normalBand (B0124/Partition/Banded.lean), noiseStability_univ (B0124/Concentration/TransportBound.lean), noiseStability_eq_integral_correlated (B0124/Transport/Comparison.lean)
+
+\begin{proof}
+Write $\sigma_\rho=\sqrt{1-\rho^2}$, and $c=\sigma_s$ in (B), (C) and (F).
+
+(A) (a) and (b) are read off from \cref{def:ou}: for $\rho=1$ the integrand is $g(x)$, for $\rho=0$
+it is $g(y)$, and constants leave the integral of a probability measure. (c) is the positivity of
+the integral. (d) If $g$ has linear growth with constant $C$, then for fixed $a,c'\in\R$ and $x$ the
+function $y\mapsto g(ax+c'y)$ is measurable and bounded by $\abs C(1+\abs a\nrm x+\abs{c'})(1+\nrm y)$,
+which is $\gamma$-integrable by (B)(c) with $k=1$ and $\beta=0$; additivity and monotonicity of the
+integral give (d). (e) $\ind B$ is measurable and bounded by $1\le1+\nrm x$; by (c), (d) and (b),
+$0\le\T\rho\ind B(x)\le\T\rho1(x)=1$. If $\abs\rho\le1$, then
+$\nrm{\rho x+\sigma_\rho y}\le\nrm x+\nrm y$, so $\abs{\T\rho g(x)}\le\abs C(1+M)(1+\nrm x)$ with
+$M=\int\nrm y\,\dd\gamma(y)$, and $\T\rho g$ is measurable as a parametric integral of a jointly
+measurable function. (f) By (B)(a), $\T\rho f(x)=\int f(z)\Mk\rho(x,z)\,\dd\gamma(z)$, and the same for
+$g$; the two integrands agree almost everywhere.
+
+(g) Let $\theta=\arccos\rho$, so $\cos\theta=\rho$ and $\sin\theta=\sigma_\rho$. The rotation
+$(p_1,p_2)\mapsto(\cos\theta\,p_1+\sin\theta\,p_2,\ -\sin\theta\,p_1+\cos\theta\,p_2)$ preserves the product of a centred Gaussian measure with itself (a
+theorem of Mathlib), the map $(p_1,p_2)\mapsto(p_1,-p_2)$ preserves $\gamma\otimes\gamma$ since
+$\gamma$ is invariant under $x\mapsto-x$, and the map of (g) is the composite of the two; the image of
+$\gamma\otimes\gamma$ under the first projection is $\gamma$.
+
+(h) By (B)(c) with $k=1$ and $\beta=0$, $g$ is $\gamma$-integrable, so by (g) $g(\rho p_1+\sigma_\rho p_2)$
+is $(\gamma\otimes\gamma)$-integrable, and Fubini and (g) give
+$\int\T\rho g\,\dd\gamma=\int g(\rho p_1+\sigma_\rho p_2)\,\dd(\gamma\otimes\gamma)
+=\int g\,\dd\gamma$. The function $f(p_1)g(\rho p_1+\sigma_\rho p_2)$ is measurable and bounded by
+$\abs C\abs D(1+\nrm{p_1})^2(1+\nrm{p_2})^2$, with $C,D$ the constants of $f,g$, which is integrable; Fubini
+gives the second identity, whose right side is $\E f(X)g(Y_\rho)$ in the notation of
+\cref{sec:defs-notation}. For the symmetry, compose $g(p_1)f(\rho p_1+\sigma_\rho p_2)$ with the
+measure-preserving map of (g): since $\rho(\rho p_1+\sigma_\rho p_2)+\sigma_\rho(\sigma_\rho p_1-\rho p_2)=p_1$,
+it becomes $g(\rho p_1+\sigma_\rho p_2)f(p_1)$.
+
+(i) Fix $x$ and put $\kappa=\sigma_{ab}$; then $(b\sigma_a)^2+\sigma_b^2=\kappa^2$ and
+$b\sigma_a,\sigma_b\ge0$. For $\beta,\beta'\ge0$ with $\beta^2+\beta'^2=\kappa^2$, the image of
+$\gamma\otimes\gamma$ under $(p_1,p_2)\mapsto\beta p_1+\beta'p_2$ is the image of $\gamma$ under
+$y\mapsto\kappa y$: if $\kappa=0$ both maps are $0$, and otherwise (g) applies with
+$\rho'=\beta/\kappa$. Since $b(ax+\sigma_ay)+\sigma_bw=ab\,x+b\sigma_ay+\sigma_bw$, Fubini and this image
+give $\T a(\T bg)(x)=\int g(ab\,x+\kappa y)\,\dd\gamma(y)=\T{ab}g(x)$; the integrability needed is that of
+$y\mapsto g(ab\,x+\kappa y)$, by (d).
+
+(j) By (e), $\T sg$ has linear growth; by (i) and the symmetry of (h),
+$\int g\,\T{s\cdot s}g\,\dd\gamma=\int g\,\T s(\T sg)\,\dd\gamma=\int(\T sg)^2\,\dd\gamma$. For
+$\rho\in[0,1]$ write $\rho=\sqrt\rho\cdot\sqrt\rho$. (k) By (a), $\T0\ind A=\gamma(A)$, so
+$\Stab0A=\gamma(A)^2$.
+
+(B) (a) Positivity is that of the exponential. Expanding $\nrm{z-sx}^2=\nrm z^2-2s\ip xz+s^2\nrm x^2$
+gives the first identity, and $(c^n)^{-1}=\exp(-\tfrac n2\log(1-s^2))$ the second. The measure
+$\gamma$ has the density $g_n(w)=((\sqrt{2\pi})^n)^{-1}e^{-\nrm w^2/2}$ with respect to Lebesgue
+measure: $g_n$ is a probability density by the Gaussian integral of Mathlib, and the characteristic
+function of $g_n\,\dd w$ is $e^{-\nrm t^2/2}$, that of $\gamma$. Hence
+$\int g(sx+cw)\,\dd\gamma(w)=\int g_n(w)g(sx+cw)\,\dd w$, and the substitution $w=c^{-1}(z-sx)$, valid for
+the Bochner integral without integrability assumptions, turns this into
+$\int c^{-n}g_n(c^{-1}(z-sx))g(z)\,\dd z$. By the first identity,
+$g_n(z)\Mk s(x,z)=c^{-n}g_n(c^{-1}(z-sx))$, and reading the density backwards gives the Mehler formula.
+(b) Since $\abs s\le1$, $2s\ip xz\le2R\nrm z$ and $-s^2(\nrm x^2+\nrm z^2)\le0$. (c) $(1+\nrm z)^k\le
+e^{k\nrm z}$ and $(k+\beta)\nrm z\le(k+\abs\beta)^2+\tfrac14\nrm z^2$, so the function is at most
+$e^{(k+\abs\beta)^2}e^{\nrm z^2/4}$, and $g_n(z)e^{\nrm z^2/4}$ is a multiple of $e^{-\nrm z^2/4}$.
+(d) $\abs s\nrm{z-sy}\le\nrm z+\nrm y$, then the Cauchy--Schwarz inequality and
+$\nrm z+\nrm y\le(1+\nrm y)(1+\nrm z)$.
+
+(C) By (B)(a) applied to $z\mapsto\ind A(z)(\ip{\frac s{1-s^2}(z-sy)}e^2-\frac{s^2}{1-s^2})$ and the
+substitution $z=sy+cw$, for which $\frac s{1-s^2}(z-sy)=\frac scw$,
+\[
+\OUh s{\ind A}(y,e)=\frac{s^2}{1-s^2}\int\ind A(sy+cw)\bigl(\ip we^2-1\bigr)\dd\gamma(w).
+\]
+If the integrand is not integrable its integral is zero. Otherwise the bound follows by integration of
+its absolute value: $\abs{\ind A(sy+cw)(\ip we^2-1)}\le\ip we^2+1$, and
+$\int(\ip we^2+1)\,\dd\gamma(w)=\nrm e^2+1=2$, since $\int\ip vw\ip{v'}w\,\dd\gamma(w)=\ip v{v'}$.
+
+(D) (i) $\abs{f(x)}\le\abs M(1+\nrm x)$. (ii) The integrand of $\T\rho f(x)$ is bounded by $M$ and
+$\gamma$ is a probability measure; if the integrand is not integrable, the integral is $0\le M$.
+(iii) By (i), $f$ and the constants have linear growth, and (A)(b),(d) give
+$c_1\le\T sf(x)\le c_2$; for the second sentence, $c\ge0$ gives $-1\le F\le1$. (iv)
+$\abs r\le1$ and $\sqrt{1-r^2}\le1$. (v) By (iv), the integrand is bounded by $a+b\nrm y+b\nrm z$,
+which is integrable by (B)(c). (vi) The first function is measurable and bounded by $AB$; the
+function $\T rb$ is measurable, as a parametric integral of a jointly measurable function, and
+$\abs{a\,\T rb}\le AB$ by (ii). (vii) $\gamma$ is invariant under $y\mapsto-y$, so
+$\int h(-y)\,\dd\gamma(y)=\int h\,\dd\gamma$ for measurable $h$; with $h(y)=g(-rx+\sqrt{1-r^2}\,y)$ this is
+the first identity. The second is the first with $r=s$ applied to $f$, since
+$-sx+\sqrt{1-s^2}\,y=s(-x)+\sqrt{1-s^2}\,y$, and the third is the first with $g=\ind A$.
+
+(E) For measurable $C$, $\T\rho\ind C$ takes values in $[0,1]$ by (A)(e). (i) The integrand is
+nonnegative. (ii) The functions $\ind A\T\rho\ind A$ and $\ind B\T\rho\ind B$ are measurable by
+parametric measurability and bounded by one by (D)(iii), hence integrable. Pointwise $\ind A\le\ind B$
+and $\T\rho\ind A\le\T\rho\ind B$ by (A)(d),(e); all four factors are nonnegative, and we integrate.
+(iii) $\T\rho1=1$ by (A)(b). (iv) is (A)(h) with $f=g=\ind C$. (v) $\Band ubL$ is the set where the
+continuous function $x\mapsto\abs{b(\ip ux-b)}$ is at most $L$.
+
+(F) By (B)(a), $\T sf(x)=\int f(z)\Mk s(x,z)\,\dd\gamma(z)$ for every $x$. For fixed $z$, by the
+second form of $\Mk s$ in (B)(a), $x\mapsto\Mk s(x,z)$ has Fr\'echet derivative
+$\Mk s(x,z)\ip{\frac s{1-s^2}(z-sx)}{\cdot}$, the derivative of $-\nrm{z-sx}^2/(2(1-s^2))$ being
+$v\mapsto s\ip{z-sx}v/(1-s^2)$. Let $R=\nrm y+1$ and $c_0=(c^n)^{-1}$. For $\nrm{x-y}<1$, (B)(b),(d)
+bound the operator norm of $f(z)\Mk s(x,z)\ip{\frac s{1-s^2}(z-sx)}{\cdot}$ by
+$c_0(1-s^2)^{-1}(1+R)(1+\nrm z)e^{R\nrm z/(1-s^2)}$, which is integrable by (B)(c), and
+$f\,\Mk s(y,\cdot)$ is integrable by (B)(b),(c). Differentiation under the integral sign gives the
+Fr\'echet derivative $\OUd sf(y)$. Along the line $\theta\mapsto y+\theta v$ the same argument, with
+the kernel derivative $\Mk s(y+\theta v,z)\ip{\frac s{1-s^2}(z-s(y+\theta v))}v$ and the same bounds
+for $\abs\theta<1$, shows that $\theta\mapsto\T sf(y+\theta v)$ has at $0$ the derivative
+$\OUg sf(y,v)$; by the chain rule this derivative is also $\OUd sf(y)v$, and derivatives are unique.
+For the norm, the substitution $z=sy+cw$ in (B)(a) gives
+$\OUg sf(y,e)=\frac sc\int f(sy+cw)\ip we\,\dd\gamma(w)$; for $\nrm e=1$,
+$\abs{f(sy+cw)\ip we}\le(\ip we^2+1)/2$, whose integral is $1$ (\cref{lem:marginals}(A)(d)), so
+$\abs{\OUg sf(y,e)}\le\abs s/c$. Since $\OUg sf(y,tv)=t\,\OUg sf(y,v)$ for real $t$, this gives
+$\abs{\OUd sf(y)v}\le(\abs s/c)\nrm v$ for every $v$. The last claim is the mean value inequality on the
+convex set $\R^n$.
+\end{proof}

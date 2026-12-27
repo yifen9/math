@@ -1,0 +1,262 @@
+This section bounds from below the Gaussian measure of an intersection of many half-spaces
+$\{x:\ip{u_i}x\le z_i\}$ with high thresholds $z_i$, uniformly in the dimension, the number of half-spaces and
+the angles between the $u_i$, by $\exp(-\sum_i\Phibar(z_i))$ up to an arbitrarily small error
+(\cref{thm:poisson}). \Cref{thm:weighted-thresholds} extends the bound to curved thresholds $b-\ell_i(x)/b$ at the
+scale $\Phibar(b)=1/k$, with $k^{-1}\sum_i\int e^{\ell_i}\,\dd\gamma$ in place of $\sum_i\Phibar(z_i)$; it is the
+estimate used for the level sets in the proof of \cref{thm:banded-partitions}.
+
+\subsection{The Poisson bound}\label{sec:thresholds-poisson}
+
+Lu \cite[Lemma~10.1, p.~27]{Lu2026} states the unweighted comparison
+$\Prob(\exists i\colon Z_i>z_i)\le1-e^{-\Lambda}+o(1)$ as $\min_iz_i\to\infty$, where $\Lambda=\sum_i\Prob(Z_i>z_i)$,
+for finite families of jointly Gaussian standard normal variables $Z_i$, possibly with singular covariance,
+uniformly in the number of variables and their covariance.
+
+\begin{theorem}\label{thm:poisson}
+\begin{enumerate}[label=(\alph*)]
+\item For every $\varepsilon$ with $0<\varepsilon\le1$ there is $T\in\R$ such that for all
+$d,n\in\N$, every family $(u_i)_{i<n}$ of unit vectors of $\R^d$ and every $z\in\R^n$ with
+$z_i\ge T$ for all $i$ and $\sum_i\Phibar(z_i)\le1/\varepsilon$,
+\[
+\exp\Bigl(-\sum_i\Phibar(z_i)\Bigr)-\varepsilon\le
+\gamma_d\bigl\{x:\ip{u_i}x<z_i\text{ for all }i\bigr\}.
+\]
+\item For every $\varepsilon>0$ there is $T\in\R$ such that for all $d,n\in\N$, every family
+$(u_i)_{i<n}$ of unit vectors of $\R^d$ and every $z\in\R^n$ with $z_i\ge T$ for all $i$,
+\[
+\gamma_d\bigl\{x:z_i<\ip{u_i}x\text{ for some }i\bigr\}\le
+1-\exp\Bigl(-\sum_i\Phibar(z_i)\Bigr)+\varepsilon .
+\]
+Equivalently, $\exp(-\sum_i\Phibar(z_i))-\varepsilon\le\gamma_d\{x:\ip{u_i}x\le z_i\ \forall i\}$.
+\end{enumerate}
+\end{theorem}
+% Lean: le_measureReal_forall_inner_lt, measureReal_exists_lt_inner_le, exp_neg_sum_gaussianTail_sub_le_measureReal_forall_inner_le, measureReal_forall_inner_lt_sum_elim, inner_toLp_sum_elim_ofLp_zero, inner_toLp_sum_elim_zero_single, inner_toLp_sum_elim, integral_stdGaussian_sum_elim, inner_toLp_zero_left, inner_toLp_zero_right, inner_toLp_single, integral_pi_toLp, integral_pi_eval, prod_one_sub_ge, exp_neg_integral_le (B0124/Gaussian/ThresholdUnion.lean), exists_le_measureReal_forall_inner_le (B0124/Gaussian/WeightedThresholds.lean), measureReal_forall_inner_le_sub_le_measureReal_forall_inner_lt, integrable_of_continuous_of_abs_le, hasDerivAt_inner_rotation, inner_orthonormal_pair, norm_eq_one_of_inner_self, hasDerivAt_integral_prod_rotation, integral_prod_smoothTransition_le, le_integral_prod_smoothTransition, integral_deriv_smoothTransition_mul_le (B0124/Interpolation/Gaussian.lean), contDiff_one_smoothTransition, differentiable_smoothTransition, continuous_deriv_smoothTransition, deriv_smoothTransition_nonneg, deriv_smoothTransition_eq_zero, exists_bound_deriv_smoothTransition, integral_deriv_smoothTransition_comp (B0124/Interpolation/SmoothTransition.lean), Real.smoothTransition, Real.smoothTransition.contDiff, Real.smoothTransition.monotone, Real.smoothTransition.zero_of_nonpos, Real.smoothTransition.one_of_one_le (Mathlib/Analysis/SpecialFunctions/SmoothTransition.lean)
+
+\begin{proof}
+(a) Let $0<\varepsilon\le1$, $\eta=\varepsilon^2/(16e)$, $s_1=\varepsilon^2/32$ and $T=2+4/\varepsilon^2+13/s_1^2$, and
+let $d,n,u,z$ be as in (a); then $z_i\ge2$, $s_1^2z_i\ge13$ and $\Lambda=\sum_i\Phibar(z_i)\le1/\varepsilon$. Let
+$E=\R^d\times\R^n$ with $\ip{(x,y)}{(x',y')}=\ip x{x'}+\ip y{y'}$ and $\gamma_E=\gamma_d\otimes\gamma_n$, put
+$a_i=(u_i,0)$, $b_i=(0,e_i)$, $w_i(s)=\cos s\,a_i+\sin s\,b_i$ and $w_i'(s)=-\sin s\,a_i+\cos s\,b_i$. Then
+$\nrm{w_i(s)}=1$, $\ip{w_i(s)}{w_i'(s)}=0$, $\frac{\dd}{\dd s}\ip{w_i(s)}g=\ip{w_i'(s)}g$, and for $j\ne i$
+$\ip{w_j(s)}{w_i'(s)}=-\sin s\cos s\,\ip{u_j}{u_i}$ and $\ip{w_i(s)}{w_j(s)}=\cos^2s\,\ip{u_i}{u_j}$. Put
+$z_i'=z_i-\eta/z_i$.
+
+\emph{Step 1: rotation.} We show
+\begin{equation}\label{eq:poisson-rotation}
+\gamma_E\{g:\ip{w_i(s_1)}g\le z_i'\ \forall i\}-32e\,s_1^2\Lambda^2\le\gamma_d\{x:\ip{u_i}x<z_i\ \forall i\}.
+\end{equation}
+Let $\Sm$ be the smooth transition function of Mathlib: $\Sm(x)=0$ for $x\le0$, $\Sm(x)=1$ for $x\ge1$ and
+$\Sm(x)=e^{-1/x}/(e^{-1/x}+e^{-1/(1-x)})$ for $0<x<1$. It is infinitely differentiable and nondecreasing with
+values in $[0,1]$, so $\Sm'\ge0$, $\Sm'$ vanishes off $[0,1]$, is continuous and bounded by some $C\ge0$, and
+$\int\Sm'((z-t)/\delta)/\delta\,\dd t=\Sm(1)-\Sm(0)=1$ for $\delta>0$. Put $\delta_i=\eta/z_i\in(0,1/2]$,
+$\psi_i(t)=\Sm(t/\delta_i)$, $\psi_i'(t)=\Sm'(t/\delta_i)/\delta_i\ge0$ and
+$f(s)=\int\prod_i\psi_i(z_i-\ip{w_i(s)}g)\,\dd\gamma_E(g)$. The integrand lies in $[0,1]$, is $0$ if
+$\ip{w_i(s)}g\ge z_i$ for some $i$ and $1$ if $\ip{w_i(s)}g\le z_i-\delta_i$ for all $i$; as $w_i(0)=a_i$, this
+gives $f(0)\le\gamma_d\{x:\ip{u_i}x<z_i\ \forall i\}$ and that $f(s_1)$ is at least the first term of
+\eqref{eq:poisson-rotation}. The $s$-derivative of the integrand is $\sum_iD_i$ with
+$D_i(s,g)=-\ip{w_i'(s)}g\,A_i(s,g)$, $A_i(s,g)=\psi_i'(z_i-\ip{w_i(s)}g)\prod_{j\ne i}\psi_j(z_j-\ip{w_j(s)}g)$,
+and $\abs{D_i}$ is bounded by a constant times $\nrm g$, which is integrable (\cref{lem:marginals}(A)(c)); so
+$f'(s)=\sum_i\int D_i(s,\cdot)\,\dd\gamma_E$. Stein's identity (\cref{lem:marginals}(E)) along $v=w_i'(s)$ turns
+$\int\ip vgA_i(s,g)\,\dd\gamma_E$ into the integral of the derivative of $A_i(s,\cdot)$ along $v$. Since
+$\ip{w_i(s)}v=0$, the factor $\psi_i'$ is constant along $v$ and only the factors $\psi_j$ with $j\ne i$ are
+differentiated, so no second derivative of $\psi_i$ occurs, and
+\begin{gather*}
+f'(s)=\sum_i\sum_{j\ne i}\ip{w_j(s)}{w_i'(s)}\,I_{ij}(s),\\
+I_{ij}(s)=\int\prod_{l\notin\{i,j\}}\psi_l(\cdots)\,\psi_j'\bigl(z_j-\ip{w_j(s)}g\bigr)\,\psi_i'\bigl(z_i-\ip{w_i(s)}g\bigr)
+\dd\gamma_E(g)\ge0 .
+\end{gather*}
+Let $0<s<s_1$, so that $\tan s\le2s\le2s_1$ and $\cos^2s<1$. The coefficient of $I_{ij}(s)$ is
+$-\sin s\cos s\,\ip{u_i}{u_j}$, and the term is at most $0$ if $\ip{u_i}{u_j}\ge0$. Otherwise
+$r=-\cos^2s\,\ip{u_i}{u_j}\in(0,1)$, $\ip{w_i(s)}{w_j(s)}=-r$, and the coefficient is $r\tan s$. Bounding
+$\psi_l\le1$ and writing the remaining integral with the joint density
+$\varphi(t)\varphi((y+rt)/\sqrt{1-r^2})/\sqrt{1-r^2}$ of $(\ip{w_i(s)}g,\ip{w_j(s)}g)$ (\cref{lem:marginals}(C)(a)),
+the factors $\psi_i'(z_i-\cdot)$ and $\psi_j'(z_j-\cdot)$ have integral $1$ and vanish off
+$[z_i-\delta_i,z_i]\times[z_j-\delta_j,z_j]$, where $t,y\ge3/2$ and \cref{lem:density-neg} bounds the density by
+$16e\,\Phibar(z_i)\Phibar(z_j)/r$. So the term is at most $32e\,s_1\Phibar(z_i)\Phibar(z_j)$, $f'(s)\le32e\,s_1\Lambda^2$
+on $(0,s_1)$, and the mean value inequality gives $f(s_1)-f(0)\le32e\,s_1^2\Lambda^2$, hence
+\eqref{eq:poisson-rotation}.
+
+\emph{Step 2: conditional independence.} With $c=\cos s_1>0$ and $\sigma'=\sin s_1>0$,
+$\ip{w_i(s_1)}{(x,y)}=c\ip{u_i}x+\sigma'y_i$. Put $q_i(x)=\Phibar((z_i'-c\ip{u_i}x)/\sigma')\in[0,1]$. Integrating first
+in $y$, with $\gamma_n=\gamma_1^{\otimes n}$ and $\int\ind{(-\infty,z]}(A+\sigma't)\,\dd\gamma_1(t)=1-\Phibar((z-A)/\sigma')$
+(\cref{lem:marginals}(D)) for each factor, the first term of \eqref{eq:poisson-rotation} equals
+$\int\prod_i(1-q_i)\,\dd\gamma_d$, and in the same way $\int q_i\,\dd\gamma_d=\gamma_E\{g:z_i'<\ip{w_i(s_1)}g\}=\Phibar(z_i')$
+(\cref{lem:marginals}(A)(b)). Since $q_i\le\Phibar(1/\sigma')$ where $\ip{u_i}x\le(z_i'-1)/c$ and $q_i\le1$ elsewhere,
+$\int q_i^2\,\dd\gamma_d\le\Phibar(1/\sigma')\Phibar(z_i')+\Phibar((z_i'-1)/c)$. Pointwise
+$\prod_i(1-q_i)\ge\exp(-\sum_iq_i)-\sum_iq_i^2$, by induction over the factors, and Jensen's inequality gives
+$\int\exp(-\sum_iq_i)\,\dd\gamma_d\ge\exp(-\sum_i\Phibar(z_i'))$. With $\Lambda'=\sum_i\Phibar(z_i')$ and
+\eqref{eq:poisson-rotation},
+\[
+\gamma_d\{x:\ip{u_i}x<z_i\ \forall i\}\ge e^{-\Lambda'}
+-\sum_i\Bigl(\Phibar\Bigl(\frac1{\sin s_1}\Bigr)\Phibar(z_i')+\Phibar\Bigl(\frac{z_i'-1}{\cos s_1}\Bigr)\Bigr)-32e\,s_1^2\Lambda^2 .
+\]
+
+\emph{Step 3: the errors.} First, \cref{lem:phi}(C)(c) and \cref{lem:density-neg}(b) give
+$\Phibar(z_i')-\Phibar(z_i)\le(\eta/z_i)\varphi(z_i')\le4e\eta\,\Phibar(z_i)$, so $\Lambda'\le(1+4e\eta)\Lambda\le2\Lambda$
+and, with $D=4e\eta\Lambda\le\varepsilon/4$, $e^{-\Lambda'}\ge e^{-\Lambda}e^{-D}\ge e^{-\Lambda}-D$. Second,
+$\Phibar(1/\sin s_1)\le s_1/2$ (\cref{lem:phi}(B)), so the first sum is at most $s_1\Lambda\le\varepsilon/32$. Third,
+$\cos s_1\le1-s_1^2/5$ (from $\cos x\le1-2x^2/\pi^2$ for $\abs x\le\pi$), $\eta/z_i\le1/2$ and $s_1^2z_i\ge13$ give
+$(z_i'-1)/\cos s_1\ge z_i+1$, so $\Phibar((z_i'-1)/\cos s_1)\le e^{-z_i}\Phibar(z_i)\le e^{-T}\Phibar(z_i)$
+(\cref{lem:phi}(C)(a)), and $e^T\ge4/\varepsilon^2$ bounds the second sum by $\varepsilon/4$. Fourth,
+$32e\,s_1^2\Lambda^2\le e\varepsilon^2/32\le3\varepsilon/32$. The four errors add up to at most $\varepsilon$.
+
+(b) Let $\varepsilon>0$, $\varepsilon'=\min(\varepsilon,1)$, and let $T$ be given by (a) for $\varepsilon'$. Let
+$S=\{x:\ip{u_i}x\le z_i\ \forall i\}$, whose complement is the set on the left of (b), and $\Lambda=\sum_i\Phibar(z_i)$.
+If $\Lambda\le1/\varepsilon'$, (a) gives $\gamma_d(S)\ge e^{-\Lambda}-\varepsilon$. Otherwise
+$e^{-\Lambda}\le e^{-1/\varepsilon'}\le\varepsilon'\le\varepsilon$, so $\gamma_d(S)\ge0\ge e^{-\Lambda}-\varepsilon$.
+\end{proof}
+
+\subsection{Weighted thresholds}\label{sec:thresholds-weighted}
+
+The following theorem concerns thresholds $b-\ell_i(x)/b$ that depend on the point $x$ through functions $\ell_i$
+invariant along $u_i$, at the scale $\Phibar(b)=1/k$. \Cref{thm:poisson} needs thresholds that do not depend on
+the point. The proof therefore rotates $X$ by the small angle $\theta=2/\sqrt b$ towards an independent copy $X'$:
+$Z_\theta=\cos\theta\,X+\sin\theta\,X'$ has the law $\gamma_n$, and on the event in question $\ell_i(Z_\theta)$ is
+replaced by $\ell_i(X)$, at a cost of order $\theta\ell_0$ summed over the $k$ indices (Steps 1 and 6(iii)).
+Conditionally on $X=g$, the events $\ip{u_i}{Z_\theta}\le b-\ell_i(g)/b$ are half-spaces in $X'$; outside the event that
+$\ip{u_i}g>b+1/2$ for some $i$, whose measure is at most $e^{-b/2}$, their thresholds are at least $\sqrt b/4$
+(Steps 4 and 6(iv),(v)), so \cref{thm:poisson}(b) applies with an error independent of $n$ and $k$ (Step 2);
+Jensen's inequality averages the exponent over $g$, and the conditional intensity averages to
+$\sum_i\int\Phibar(b-\ell_i/b)\,\dd\gamma_n$, which is at most $(1+o(1))\,k^{-1}\sum_i\int e^{\ell_i}\,\dd\gamma_n$
+(Steps 3 and 6(vi)). The invariance of $\ell_i$ along $u_i$ is used twice, in Step 1 and in Step 3. The angle
+balances the two losses: the decorrelation loss is of order $\theta$, while the conditional thresholds are at
+least $(1/2)/\sin\theta$, the gap $1/2$ coming from $\cos\theta\le1-2/b+5/(6b^2)$. For a differentiable
+$\ell\colon\R^n\to\R$, $\nrm{D\ell(x)}$ is the operator norm of its derivative at $x$.
+
+\begin{theorem}\label{thm:weighted-thresholds}
+Let $Y_0,\ell_0,\varepsilon\in\R$ with $Y_0\ge0$, $\ell_0\ge0$ and $\varepsilon>0$. There is
+$b_0\in\R$ such that for every $b\in\R$, all $k,n\in\N$, every family $(u_i)_{i<k}$ of vectors of
+$\R^n$ and every family $(\ell_i)_{i<k}$ of functions $\R^n\to\R$ the following holds: if
+$b_0\le b$, $\Phibar(b)=1/k$, $\nrm{u_i}=1$, $\ell_i$ is differentiable, $\abs{\ell_i(x)}\le Y_0$,
+$\nrm{D\ell_i(x)}\le\ell_0$ and $\ell_i(x+\tau u_i)=\ell_i(x)$ for all $i<k$, $x\in\R^n$ and
+$\tau\in\R$, then
+\[
+\exp\Bigl(-\frac{\sum_i\int e^{\ell_i}\,\dd\gamma_n}k\Bigr)-\varepsilon\le
+\gamma_n\Bigl\{x:\ip{u_i}x\le b-\frac{\ell_i(x)}b\text{ for all }i\Bigr\}.
+\]
+\end{theorem}
+% Lean: le_measureReal_forall_inner_le_sub_div, abs_indicator_sub_indicator_le_one, abs_indicator_Iic_sub, integral_abs_indicator_Iic_sub, gaussianTail_sub_le_of_le, abs_gaussianTail_sub_le, phi_sub_div_le, abs_gaussianTail_sub_div_le, integral_abs_indicator_threshold_sub_le, indicator_forall_sub_sum_le, abs_gaussianTail_le_one, integral_indicator_forall_inner_le_ge, integral_gaussianTail_sub_inner_div, half_le_sub_div_sub_mul, exp_neg_sub_mul_le (B0124/Gaussian/WeightedThresholds.lean), exp_neg_integral_le (B0124/Gaussian/ThresholdUnion.lean)
+
+\begin{proof}
+On $\R^n\times\R^n$ we use $X,X',\E,\Prob$ of \cref{sec:defs-notation}, and for $\theta\in\R$ we put
+$Z_\theta=\cos\theta\,X+\sin\theta\,X'$.
+
+\emph{Step 1: replacing $\ell(Z_\theta)$ by $\ell(X)$.} Let $u$ be a unit vector and $\ell$ a
+differentiable function with $\abs\ell\le Y_0$, $\nrm{D\ell}\le\ell_0$ and $\ell(x+\tau u)=\ell(x)$,
+and let $b>0$ with $Y_0/b\le b$ and $\theta\in[0,\pi]$. We show
+\begin{equation}\label{eq:weighted-step1}
+\E\Bigl|\ind{\{\ip u{Z_\theta}\le b-\ell(Z_\theta)/b\}}-\ind{\{\ip u{Z_\theta}\le b-\ell(X)/b\}}\Bigr|
+\le\frac{e^{Y_0}\varphi(b)}b\,\theta\ell_0 .
+\end{equation}
+First, for real $\beta_1,\beta_2$, $\abs{\ind{(-\infty,\beta_1]}-\ind{(-\infty,\beta_2]}}=
+\ind{(-\infty,\max(\beta_1,\beta_2)]}-\ind{(-\infty,\min(\beta_1,\beta_2)]}$, so
+$\int\abs{\ind{(-\infty,\beta_1]}-\ind{(-\infty,\beta_2]}}\,\dd\gamma_1=
+\abs{\Phibar(\beta_1)-\Phibar(\beta_2)}$. Second, if $\abs{y_1},\abs{y_2}\le Y_0$, then
+\begin{equation}\label{eq:weighted-lipschitz}
+\abs{\Phibar(b-y_1/b)-\Phibar(b-y_2/b)}\le\frac{e^{Y_0}\varphi(b)}b\,\abs{y_1-y_2}.
+\end{equation}
+Indeed both arguments are at least $b-Y_0/b\ge0$; for $b-Y_0/b\le\beta_1\le\beta_2$,
+\cref{lem:phi}(C)(c) and the monotonicity of $\varphi$ on $[0,\infty)$ (\cref{lem:phi}(A)) give
+$\Phibar(\beta_1)-\Phibar(\beta_2)\le(\beta_2-\beta_1)\varphi(b-Y_0/b)$; and
+$\varphi(b-Y_0/b)=\varphi(b)\exp(Y_0-(Y_0/b)^2/2)\le e^{Y_0}\varphi(b)$ by \cref{lem:phi}(A), since
+$(b^2-(b-Y_0/b)^2)/2=Y_0-(Y_0/b)^2/2$. Now resample the $u$-coordinates of $X$ and $X'$
+(\cref{lem:marginals}(F)): the left side of \eqref{eq:weighted-step1} is
+$\int\int\int\int F(\rs xt,\rs y{t'})\,\dd\gamma_1(t')\,\dd\gamma_1(t)\,\dd\gamma_n(y)\,
+\dd\gamma_n(x)$, where $F(x,y)$ is the integrand at $(X,X')=(x,y)$. By \cref{lem:marginals}(F),
+$\cos\theta\,\rs xt+\sin\theta\,\rs y{t'}$ is the resampling of $\cos\theta\,x+\sin\theta\,y$ at
+$\cos\theta\,t+\sin\theta\,t'$, its inner product with $u$ is $\cos\theta\,t+\sin\theta\,t'$, and,
+$\ell$ being invariant along $u$, $\ell$ takes the values $\ell(\cos\theta\,x+\sin\theta\,y)$ and
+$\ell(x)$ at the resampled points. So the inner double integral is
+$\int\int\abs{\ind{(-\infty,\beta_1]}-\ind{(-\infty,\beta_2]}}(\cos\theta\,t+\sin\theta\,t')\,
+\dd\gamma_1(t')\,\dd\gamma_1(t)$ with $\beta_1=b-\ell(\cos\theta\,x+\sin\theta\,y)/b$ and
+$\beta_2=b-\ell(x)/b$, which by \cref{lem:marginals}(D) (with $\cos^2\theta+\sin^2\theta=1$) and the first
+remark equals $\abs{\Phibar(\beta_1)-\Phibar(\beta_2)}$. By \eqref{eq:weighted-lipschitz} the left
+side of \eqref{eq:weighted-step1} is at most
+$e^{Y_0}\varphi(b)b^{-1}\,\E\abs{\ell(Z_\theta)-\ell(X)}$, and
+$\E\abs{\ell(Z_\theta)-\ell(X)}\le\theta\ell_0$ by \cref{lem:decorrelation}.
+
+\emph{Step 2: sections in $X'$.} Let $(u_i)_{i<k}$ be vectors of $\R^n$, $\beta_i\colon\R^n\to\R$
+measurable, $c,s,v,\varepsilon',T\in\R$ with $s>0$ and $\varepsilon'\ge0$. Assume that
+$e^{-\sum_i\Phibar(z_i)}-\varepsilon'\le\gamma_n\{x:\ip{u_i}x\le z_i\ \forall i\}$ for every
+$z\in\R^k$ with all $z_i\ge T$, and that $\ip{u_i}g\le v$ for all $i$ implies
+$(\beta_i(g)-c\ip{u_i}g)/s\ge T$ for all $i$. Then
+\begin{equation}\label{eq:weighted-step2}
+\int\exp\Bigl(-\sum_i\Phibar\Bigl(\frac{\beta_i(g)-c\ip{u_i}g}s\Bigr)\Bigr)\dd\gamma_n(g)
+-\varepsilon'-\gamma_n\{g:v<\ip{u_i}g\text{ for some }i\}\le
+\Prob\bigl(\ip{u_i}{cX+sX'}\le\beta_i(X)\ \forall i\bigr).
+\end{equation}
+For fixed $X=g$, the section of the event on the right is
+$\{h:\ip{u_i}h\le(\beta_i(g)-c\ip{u_i}g)/s\ \forall i\}$, since $s>0$. If $\ip{u_i}g\le v$ for all
+$i$, its $\gamma_n$-measure is at least the integrand on the left minus $\varepsilon'$ by the
+assumptions; otherwise $g$ lies in $\Omega=\{g:v<\ip{u_i}g\text{ for some }i\}$, and the integrand
+minus $\varepsilon'$ minus $\ind\Omega(g)=1$ is at most $0$. Integrating this pointwise bound in $g$
+and using Fubini's theorem gives \eqref{eq:weighted-step2}.
+
+\emph{Step 3: averaging the tail.} Let $u$ be a unit vector, $\beta$ measurable with
+$\beta(x+\tau u)=\beta(x)$ for all $x,\tau$, and $c^2<1$, $s=\sqrt{1-c^2}$. Then
+\begin{equation}\label{eq:weighted-step3}
+\int\Phibar\Bigl(\frac{\beta(g)-c\ip ug}s\Bigr)\dd\gamma_n(g)=\int\Phibar(\beta)\,\dd\gamma_n .
+\end{equation}
+Indeed, resampling the $u$-coordinate (\cref{lem:marginals}(F)) turns the left side into
+$\int\int\Phibar((\beta(x)-ct)/s)\,\dd\gamma_1(t)\,\dd\gamma_n(x)$, and
+$\int\Phibar((y-ct)/s)\,\dd\gamma_1(t)=\Phibar(y)$ by \cref{lem:marginals}(D).
+
+\emph{Step 4: an elementary inequality.} If $b\ge4$, $b\ge2(Y_0+1)$, $0\le c\le1-2/b+5/(6b^2)$,
+$y\le Y_0$ and $v\le b+1/2$, then $b-y/b-cv\ge1/2$. Indeed $y/b\le1/2$, and
+$cv\le c(b+1/2)\le(1-2/b+5/(6b^2))(b+1/2)=b-3/2-1/(6b)+5/(12b^2)$ with $5/(12b^2)\le1/2$.
+
+\emph{Step 5: choice of $b_0$.} Let $T$ be given by \cref{thm:poisson}(b) for $\varepsilon/4$. As
+$b\to\infty$, the three functions $e^{-b/2}$, $(1+b^{-1})e^{Y_0}(2/\sqrt b)\ell_0$ and
+$\omega(b)e^{Y_0}$ with $\omega(b)=(b^{-1}+1)/(1-Y_0b^{-2})-1$ tend to $0$. We take $b_0$ such that
+for every $b\ge b_0$ their sum is at most $3\varepsilon/4$, $b\ge4$, $b\ge2(Y_0+1)$ and
+$\sqrt b\ge4T$.
+
+\emph{Step 6: proof of the bound.} Let $b,k,n,u,\ell$ be as in the statement. Then $k\ne0$, since
+otherwise $\Phibar(b)=1/0=0$, contradicting $\Phibar(b)>0$ (\cref{lem:thresholds}). Put
+$\theta=2/\sqrt b$; then $0<\theta\le1$, $\theta^2=4/b$, $0<\sin\theta\le\theta$, $\cos\theta\ge0$,
+$\sqrt{1-\cos^2\theta}=\sin\theta$ and $\cos^2\theta<1$. The bound
+$\abs{\cos\theta-(1-\theta^2/2)}\le\frac5{96}\theta^4$ for $\abs\theta\le1$ gives
+$\cos\theta\le1-2/b+5/(6b^2)$. Also $Y_0/b<b$ and $Y_0b^{-2}<1$, as $b\ge2(Y_0+1)$ and $b\ge4$.
+Write $S_{1,i}=\{\ip{u_i}{Z_\theta}\le b-\ell_i(Z_\theta)/b\}$ and
+$S_{2,i}=\{\ip{u_i}{Z_\theta}\le b-\ell_i(X)/b\}$.
+
+(i) $Z_\theta$ has law $\gamma_n$ (\cref{lem:ou-semigroup}(A)(g), with $\rho=\cos\theta$), so the
+measure on the right of the theorem equals $\Prob(\bigcap_iS_{1,i})$.
+
+(ii) For sets $S_i,T_i$ and every point,
+$\ind{\{\forall i:\,\cdot\in T_i\}}-\sum_i\abs{\ind{S_i}-\ind{T_i}}\le\ind{\{\forall i:\,\cdot\in S_i\}}$
+(if some point lies in all $T_i$ but not in $S_{i_0}$, the $i_0$-th summand is $1$). Hence
+$\Prob(\bigcap_iS_{1,i})\ge\Prob(\bigcap_iS_{2,i})-\sum_i\E\abs{\ind{S_{1,i}}-\ind{S_{2,i}}}$.
+
+(iii) By \eqref{eq:weighted-step1}, $kb^{-1}\varphi(b)=\varphi(b)/(b\Phibar(b))$ and
+\cref{lem:phi}(B)(d),
+$\sum_i\E\abs{\ind{S_{1,i}}-\ind{S_{2,i}}}\le\frac{\varphi(b)}{b\Phibar(b)}e^{Y_0}\theta\ell_0\le
+(1+b^{-1})e^{Y_0}\theta\ell_0$.
+
+(iv) Apply Step 2 with $\beta_i(g)=b-\ell_i(g)/b$, $c=\cos\theta$, $s=\sin\theta$,
+$\varepsilon'=\varepsilon/4$, $v=b+1/2$ and the $T$ of Step 5. If $\ip{u_i}g\le b+1/2$, Step 4 with
+$y=\ell_i(g)$ gives $b-\ell_i(g)/b-\cos\theta\ip{u_i}g\ge1/2$, hence
+$(\beta_i(g)-\cos\theta\ip{u_i}g)/\sin\theta\ge(1/2)/\sin\theta\ge(1/2)/\theta=\sqrt b/4\ge T$.
+With $\Lambda(g)=\sum_i\Phibar((b-\ell_i(g)/b-\cos\theta\ip{u_i}g)/\sin\theta)$ and
+$\Omega=\{g:b+1/2<\ip{u_i}g\text{ for some }i\}$, Step 2 gives
+$\Prob(\bigcap_iS_{2,i})\ge\int e^{-\Lambda}\,\dd\gamma_n-\varepsilon/4-\gamma_n(\Omega)$.
+
+(v) By \cref{lem:marginals}(A)(b) and \cref{lem:phi}(C)(a),
+$\gamma_n(\Omega)\le k\Phibar(b+1/2)\le ke^{-b/2}\Phibar(b)=e^{-b/2}$.
+
+(vi) By Jensen's inequality for the exponential function, $\int e^{-\Lambda}\,\dd\gamma_n\ge
+\exp(-\int\Lambda\,\dd\gamma_n)$. By \eqref{eq:weighted-step3}, applied to $\beta_i$, which is
+invariant along $u_i$, and by \cref{lem:phi}(D)(c),
+$\int\Lambda\,\dd\gamma_n=\sum_i\int\Phibar(b-\ell_i/b)\,\dd\gamma_n\le\sum_i
+\frac{b^{-1}+1}{1-Y_0b^{-2}}\Phibar(b)\int e^{\ell_i}\,\dd\gamma_n=(1+\omega)m$, where
+$\omega=\omega(b)\ge0$ and $m=k^{-1}\sum_i\int e^{\ell_i}\,\dd\gamma_n$. Since $0\le m\le e^{Y_0}$, and
+$e^{-(1+\omega)m}\ge e^{-m}(1-\omega m)\ge e^{-m}-\omega m$ for $m,\omega\ge0$, we get
+$\exp(-(1+\omega)m)\ge e^{-m}-\omega e^{Y_0}$.
+
+Collecting (i) to (vi),
+\[
+\gamma_n\Bigl\{x:\ip{u_i}x\le b-\frac{\ell_i(x)}b\ \forall i\Bigr\}\ge e^{-m}-\omega e^{Y_0}
+-\frac\varepsilon4-e^{-b/2}-(1+b^{-1})e^{Y_0}\frac2{\sqrt b}\ell_0\ge e^{-m}-\varepsilon
+\]
+by Step 5.
+\end{proof}

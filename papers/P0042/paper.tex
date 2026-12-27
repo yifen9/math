@@ -1,0 +1,256 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+\usepackage{paper}
+\usepackage{xstring}
+\usepackage{needspace}
+\addbibresource{refs.bib}
+
+\newcommand{\rev}{49d34b400eccfaf74a705e9838c63c63d9e5cb796c896a6054f7aa07e9e73bf3}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}[1]{\mathbf 1_{#1}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\orth}[1]{#1^{\perp}}
+\newcommand{\T}[1]{T_{#1}}
+\newcommand{\Stab}[2]{S_{#1}(#2)}
+\newcommand{\hs}[2]{H(#1,#2)}
+\newcommand{\Phibar}{\bar\Phi}
+\newcommand{\Phiinv}{\Phi^{-1}}
+\newcommand{\HS}[2]{\mathrm{HS}_{#1}(#2)}
+\newcommand{\Mk}[1]{M_{#1}}
+\newcommand{\Qf}[1]{Q_{#1}}
+\newcommand{\pdf}[1]{p_{#1}}
+\newcommand{\Pup}{\mathcal P}
+\newcommand{\Jlo}[1]{J_{#1}}
+\newcommand{\Band}[3]{\mathrm{Band}(#1,#2,#3)}
+\newcommand{\Cell}[2]{C_{#2}(#1)}
+\newcommand{\ck}[1]{c_{#1}}
+\newcommand{\lamb}{\bar\lambda}
+\newcommand{\rs}[2]{#1^{(#2)}}
+\newcommand{\bary}[1]{m_{#1}}
+\newcommand{\Wd}[4]{W_{#1,#2,#3}[#4]}
+\newcommand{\htil}[1]{h_{#1}}
+\newcommand{\quant}[1]{q_{#1}}
+\newcommand{\Sm}{\mathsf S}
+\newcommand{\In}[1]{I_{#1}}
+\newcommand{\TEI}[2]{\mathrm{TEI}(#1,#2)}
+\DeclareMathOperator{\cdf}{cdf}
+\newcommand{\OUg}[2]{\mathcal G_{#1}#2}
+\newcommand{\OUh}[2]{\mathcal H_{#1}#2}
+\newcommand{\OUd}[2]{D_{#1}#2}
+\DeclareMathOperator{\Lev}{Lev}
+
+\title{Asymptotic minimisation of Gaussian noise stability at fixed negative correlation}
+
+\author{Yifeng Li\,\orcidlink{0009-0001-3340-8104}\\
+  Department of Information Engineering and Computer Science\\
+  University of Trento, Trento, Italy\\
+  \texttt{yifeng.li@studenti.unitn.it}}
+
+\date{}
+
+\renewcommand{\shorttitle}{Gaussian noise stability at fixed negative correlation}
+
+\hypersetup{
+  pdftitle={Asymptotic minimisation of Gaussian noise stability at fixed negative correlation},
+  pdfauthor={Yifeng Li},
+  pdfsubject={Let gamma\_d be the standard Gaussian measure on R\textasciicircum d and, for rho in (-1,1), let S\_rho(A) = P(X in A, Y in A) be the noise stability of a measurable set A, where X and Y are jointly Gaussian standard vectors in R\textasciicircum d with E XY\textasciicircum T = rho I; put c\_k = Gamma(1/(1+rho))\textasciicircum 2 k\textasciicircum(-(1-rho)/(1+rho)) (4 pi log k)\textasciicircum(-rho/(1+rho)) / sqrt(1-rho\textasciicircum 2). For every fixed rho in (-1,0) we prove that the total noise stability of every partition of R\textasciicircum d into k measurable sets is at least (1-epsilon) c\_k for every epsilon > 0 and all k >= k\_0(rho,epsilon), uniformly in the dimension d and with no condition on the measures of the sets. The standard simplex partitions into k cells, which exist when k <= d+1, have total noise stability (1+o(1)) c\_k uniformly in d; for rho in (-1,0) this asymptotic value is due to de Klerk, Pasechnik and Warners. Consequently the total noise stability of a standard simplex partition divided by the infimum over all partitions into k measurable sets tends to 1 as k tends to infinity, uniformly in d >= k-1. This is the asymptotic form, at fixed negative correlation and for many cells, of the lower bound in the Standard Simplex Conjecture of Isaksson and Mossel. The lower bound rests on a structure theorem: for every rho in (-1,0), every C and every epsilon > 0 there are L and p\_0 > 0, independent of d, such that every measurable A with gamma\_d(A) = Phibar(b) = p in (0,p\_0], Phibar the standard normal tail, and S\_rho(A) <= C S\_rho(\{x : <w,x> >= b\}) for every unit vector w satisfies gamma\_d(A minus \{x : |b(<u,x> - b)| <= L\}) <= epsilon p for some unit vector u. The results are formalised in Lean 4.},
+  pdfkeywords={Gaussian noise stability, Gaussian partitions, standard simplex conjecture, negative correlation, Borell's inequality, transport inequalities, formal verification}
+}
+
+\def\UrlBreaks{\do\/}
+\setlist[enumerate]{align=left}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\gamma_d$ be the standard Gaussian measure on $\R^d$ and, for $\rho\in(-1,1)$, let
+$\Stab\rho A=\Prob(X\in A,\,Y\in A)$ be the noise stability of a measurable set $A\subseteq\R^d$,
+where $X$ and $Y$ are jointly Gaussian standard vectors in $\R^d$ with $\E XY^{\mathsf T}=\rho I$. Put
+$\ck k=\Gamma(1/(1+\rho))^2k^{-(1-\rho)/(1+\rho)}(4\pi\log k)^{-\rho/(1+\rho)}/\sqrt{1-\rho^2}$.
+For every fixed $\rho\in(-1,0)$ we prove that the total noise stability $\sum_i\Stab\rho{A_i}$ of
+every partition of $\R^d$ into $k$ measurable sets $A_i$ is at least $(1-\varepsilon)\ck k$ for every
+$\varepsilon>0$ and all $k\ge k_0(\rho,\varepsilon)$, uniformly in the dimension $d$ and with no
+condition on the measures of the sets. The standard simplex partitions into $k$ cells, which exist
+when $k\le d+1$, have total noise stability $(1+o(1))\ck k$ uniformly in $d$; for $\rho\in(-1,0)$ this
+asymptotic value is due to de Klerk, Pasechnik and Warners. Consequently the total noise stability
+of a standard simplex partition divided by the infimum over all partitions into $k$ measurable sets
+tends to $1$ as $k\to\infty$, uniformly in $d\ge k-1$. This is the asymptotic form, at fixed negative
+correlation and for many cells, of the lower bound in the Standard Simplex Conjecture of Isaksson and
+Mossel. The lower bound rests on a structure theorem: for every $\rho\in(-1,0)$, every $C$ and every
+$\varepsilon>0$ there are $L$ and $p_0>0$, independent of $d$, such that every measurable $A$ with
+$\gamma_d(A)=\Phibar(b)=p\in(0,p_0]$, $\Phibar$ the standard normal tail, and
+$\Stab\rho A\le C\,\Stab\rho H$ for every half-space $H=\{x:\ip wx\ge b\}$ with $\nrm w=1$
+satisfies $\gamma_d(A\setminus\{x:\abs{b(\ip ux-b)}\le L\})\le\varepsilon p$ for some unit vector
+$u$. The results are formalised in Lean~4.
+\end{abstract}
+
+\keywords{Gaussian noise stability, Gaussian partitions, standard simplex conjecture, negative
+correlation, Borell's inequality, transport inequalities, formal verification}
+
+\section{Introduction}\label{sec:intro}
+
+\input{sections/intro}
+
+\section{Gaussian preliminaries and the benchmark}\label{sec:defs}
+
+\input{sections/defs}
+
+\subsection{The Ornstein--Uhlenbeck semigroup}\label{sec:semigroup}
+
+\input{sections/semigroup}
+
+\subsection{One-dimensional Gaussian tails}\label{sec:tails}
+
+\input{sections/tails}
+
+\subsection{Gaussian vectors}\label{sec:gaussian}
+
+\input{sections/gaussian}
+
+\subsection{Orthants and half-spaces}\label{sec:ou}
+
+\input{sections/ou}
+
+\subsection{The Gaussian spectral gap}\label{sec:gap}
+
+\input{sections/gap}
+
+\subsection{Borell's inequality at nonpositive correlation}\label{sec:borell}
+
+\input{sections/borell}
+
+\section{Transport and localisation}\label{sec:transport}\label{sec:band}
+
+\input{sections/transport}
+
+\input{sections/bandproof}
+
+\section{Smooth duality on a band}\label{sec:revhc}\label{sec:onebound}
+
+\input{sections/revhc}
+
+\input{sections/onebound}
+
+\section{The high-threshold comparison}\label{sec:thresholds}
+
+\input{sections/thresholds}
+
+\section{Assembly and the reduction to arbitrary partitions}\label{sec:banded}\label{sec:partitions}
+
+\input{sections/banded}
+
+\input{sections/partitions}
+
+\section{Further consequences}\label{sec:consequences}
+
+For a centred Gaussian vector $X=(X_i)_{i<m}$ of $\R^m$ whose covariance matrix $R$ has unit diagonal
+and is such that $R-J/m$ is positive semidefinite, $J$ the matrix all of whose entries are $1$, Mulgund
+\cite[Theorem~2.1 and eqs.~(2)--(3)]{Mulgund2026} shows that
+$\Prob\{\max_iX_i\le c\}\ge\Phi(c)^m$ for every real $c$. The comparison of \cref{thm:poisson}(b)
+gives, at the threshold $\Phibar(b)=1/k$, a lower bound for the probability that $k$ arbitrarily
+correlated standard normal projections stay below $b$.
+
+\begin{corollary}\label{cor:max-projections}
+Let $\varepsilon\in\R$ with $\varepsilon>0$. There is $k_0\in\N$ such that for every $k\in\N$ with
+$k_0\le k$, every $b\in\R$ with $\Phibar(b)=1/k$, every $d\in\N$ and every family $(u_i)_{i<k}$ of
+vectors of $\R^d$ with $\nrm{u_i}=1$ for all $i$,
+\[
+e^{-1}-\varepsilon\le\gamma_d\bigl\{x:\ip{u_i}x\le b\text{ for all }i<k\bigr\}.
+\]
+\end{corollary}
+% Lean: cor_max_projections (P0042/HalfSpace.lean)
+
+\begin{proof}
+Let $T$ be given by \cref{thm:poisson}(b), in its second form, for $\varepsilon$. Since $\Phibar(T)>0$
+(\cref{lem:thresholds}(a)), choose $k_0\in\N$ with $k_0>1/\Phibar(T)$. Let $k\ge k_0$ and
+$\Phibar(b)=1/k$. Then $k>0$ and $1/\Phibar(T)<k$, so $\Phibar(b)=1/k<\Phibar(T)$, and
+\cref{lem:thresholds}(a) gives $T\le b$. Applying \cref{thm:poisson}(b) with $n=k$ and $z_i=b$ for
+all $i$, and $\sum_{i<k}\Phibar(b)=k\cdot(1/k)=1$, gives the claim.
+\end{proof}
+
+\section{Open questions}\label{sec:open}
+
+Throughout, $\rho\in(-1,0)$ is fixed, partitions are partitions of $\R^d$ into $k$ measurable
+sets, and $v\colon\{0,\dots,k-1\}\to\R^d$ is a regular simplex (\cref{def:partition}).
+
+\begin{enumerate}[label=(\arabic*)]
+\item Is there $k_0$ such that for all $k\ge k_0$ and $d$ with $k\le d+1$, every partition
+$(A_i)_{i<k}$ of $\R^d$ and every regular simplex $v$ satisfy
+$\sum_{i<k}\Stab\rho{A_i}\ge\sum_{i<k}\Stab\rho{\Cell vi}$?
+\item What is the order, as $k\to\infty$, of the least $\varepsilon_k\ge0$ such that
+$\sum_{i<k}\Stab\rho{A_i}\ge(1-\varepsilon_k)\ck k$ for every $d$ and every partition $(A_i)_{i<k}$
+of $\R^d$?
+\end{enumerate}
+
+\section*{Disclosure on AI Use}
+
+AI systems were used in this work under the author's direction. The proofs were found and
+formalised in Lean~4 with large language models, and the Lean kernel checked every formalised
+statement. The text was drafted with Claude (Anthropic) from the formal proofs, and the literature
+search and the reference list were prepared with its assistance. The author assumes responsibility
+for all content.
+
+\printbibliography
+
+\appendix
+\crefalias{section}{appendix}
+
+\section{The value of the standard simplex partition}\label{sec:simplex}
+
+\input{sections/simplex}
+
+\section{Correspondence with the Lean development}\label{app:lean}
+
+Each row lists the declarations corresponding to the numbered result, including definitions and
+auxiliary declarations where the printed statement combines several facts, and the files that
+contain them. For \cref{thm:band,thm:simplex} they are declarations of batch \texttt{B0124} of
+\cite{clarelab2026math} at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}} and of the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0042/lean}{\texttt{papers/P0042/lean}} of
+\cite{li2026math}; a row that names a file \path{P0042/Theorems.lean} or another file of that Lake
+project lists declarations of that project; in a row that names a file whose path begins with
+\path{Mathlib/}, the names that begin with \texttt{ProbabilityTheory.} or \texttt{Real.} are full names
+of declarations of Mathlib, contained in those files; all other declarations are declarations of batch
+\texttt{B0124}. A path such
+as \path{B0124/Statements/Main.lean} denotes the file
+\path{batches/B0124/B0124/Statements/Main.lean} of \cite{clarelab2026math} at commit
+\texttt{\rev}, the commit of the tag \texttt{B0124}, and the names in it are relative to the
+namespace \texttt{B0124}. The batch \texttt{B0124} contains, in its directory
+\path{batches/B0124/B0070}, unchanged copies of those files of batch \texttt{B0070} of
+\cite{clarelab2026math} that the files of \path{batches/B0124/B0124} import directly or indirectly;
+a path such as \path{B0070/Statements/Main.lean} denotes the file
+\path{batches/B0124/B0070/Statements/Main.lean} of \cite{clarelab2026math} at commit
+\texttt{\StrLeft{\rev}{8}}, and the names in it are relative to the namespace \texttt{B0070}. A path
+such as \path{P0042/Theorems.lean} denotes the file \path{papers/P0042/lean/P0042/Theorems.lean}
+of \cite{li2026math}, and the names in it are relative to the namespace \texttt{P0042}. A path such
+as \path{Mathlib/Probability/Distributions/Gaussian/Multivariate.lean} denotes that file of Mathlib
+at the commit \texttt{fc4f59e5} on which batch \texttt{B0124} is built, recorded in
+\path{batches/B0124/lake-manifest.json}, and the names in it are full names.
+
+The statements of the paper are to be read with the conventions of the corresponding Lean
+expressions. For real $x$ we put $x/0=0$ and $0^{-1}=0$, and $\sqrt t=0$ for $t<0$. The logarithm is
+natural, $\log0=0$ and $\log x=\log\abs x$ for $x<0$. For $x>0$ put $x^y=\exp(y\log x)$, with $0^0=1$
+and $0^y=0$ for $y\ne0$; in definitions with unrestricted real inputs we use Mathlib's extension
+$x^y=\abs x^y\cos(\pi y)$ for $x<0$. Subtraction of natural numbers is truncated at zero; thus
+$k-1=0$ when $k=0$ in natural-number exponents. $\Gamma$ is the Gamma function of Mathlib, which on
+$(0,\infty)$ is Euler's Gamma function. Integrals are Bochner integrals: for a measure $\mu$ and a
+function $f$ with values in a real normed space, $\int f\,\dd\mu$ is the integral of $f$ if the space
+is complete and $f$ is $\mu$-integrable, and $0$ otherwise; $\int_Bf\,\dd\mu$ is the integral with
+respect to the restriction of $\mu$ to $B$, and integrals over subsets of $\R$ without a measure are
+taken with respect to Lebesgue measure. For real $a$ and $c$, $\int_a^cf(r)\,\dd r$ is the oriented
+integral, equal to $\int_{(a,c]}f$ if $a\le c$ and to $-\int_{(c,a]}f$ if $c<a$. For a probability
+measure $\mu$ and an arbitrary set $B$, $\mu(B)$ is the real number given by the outer measure of $B$;
+it lies in $[0,1]$.
+
+\input{leanmap}
+
+\end{document}

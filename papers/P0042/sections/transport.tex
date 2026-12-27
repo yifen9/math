@@ -1,0 +1,249 @@
+% Transport inequalities
+This part of the section gives a lower bound for $\Stab\rho A$ at negative correlation in terms of
+$\gamma(A)$ and the barycentre of $A$ (\cref{thm:crude-transport}); it is the first step of the proof
+of \cref{thm:band}. It combines the transport inequality of Talagrand for bounded densities with
+respect to the standard Gaussian measure (\cref{thm:talagrand}) with a comparison, through the Mehler
+kernel, of the noise stability of a set with that of its image under a transport map
+(\cref{prop:quadratic-loss}).
+
+\subsection{Talagrand's inequality}\label{sec:transport-quantile}\label{sec:transport-line}\label{sec:transport-space}
+
+For a measure $\mu$ and a measurable $f\ge0$ we write $f\mu$ for the measure with density $f$ with
+respect to $\mu$.
+
+\begin{definition}\label{def:bounded-density}
+Let $X$ be a measurable space and $\mu$ a measure on $X$. A function $f\colon X\to\R$ is a
+\emph{bounded probability density} for $\mu$ if $f$ is measurable, $f(z)\ge0$ for all $z$, there is
+$C\in\R$ with $f(z)\le C$ for all $z$, and $\int f\,\dd\mu=1$.
+\end{definition}
+% Lean: IsBoundedProbabilityDensity (B0124/Transport/Knothe.lean)
+
+Part (ii) of the next theorem is the transport inequality of Talagrand~\cite{Talagrand1996} for bounded
+densities, a standard fact. Its
+Lean proof is the Knothe--Rosenblatt construction: on the line the transport map is the monotone
+rearrangement $g\mapsto\quant\nu(\Phi(g))$, where $\quant\nu$ is the quantile function of the target
+measure $\nu$, and on $\R^m$ the map is built one coordinate at a time, the conditional densities of
+the later coordinates being transported measurably in the earlier ones; an orthonormal basis carries
+the inequality from $\R^m$ to $E$.
+
+\begin{theorem}\label{thm:talagrand}
+\begin{enumerate}[label=(\roman*)]
+\item Let $\mu$ be a finite measure on a measurable space $X$ and $f$ a bounded probability density for
+$\mu$. Then $f$ and $z\mapsto f(z)\log f(z)$ are $\mu$-integrable, and $f\mu$ is a probability measure.
+If $\mu$ is a probability measure, then $\int f\log f\,\dd\mu\ge0$.
+\item Let $E$ be a finite-dimensional real inner product space with its Borel $\sigma$-algebra and $f$ a
+bounded probability density for $\gamma_E$. Then there is a measurable $R\colon E\to E$ such that the image
+of $\gamma_E$ under $R$ is $f\gamma_E$, the function $z\mapsto\nrm{R(z)-z}^2$ is $\gamma_E$-integrable, and
+\[
+\int\nrm{R(z)-z}^2\,\dd\gamma_E(z)\le2\int f\log f\,\dd\gamma_E .
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: IsBoundedProbabilityDensity.integrable, IsBoundedProbabilityDensity.integrable_mul_log, IsBoundedProbabilityDensity.integral_mul_log_nonneg, IsBoundedProbabilityDensity.isProbabilityMeasure_withDensity, exists_map_sq_le_two_mul_entropy, TransportEntropyInequality, TransportEntropyInequality.map, transportEntropyInequality_pi_zero, transportEntropyInequality_prod, transportEntropyInequality_pi (B0124/Transport/Knothe.lean), phi_eq_integral_Ioi_abs, integrable_mul_phi, lintegral_deriv_mul_phi_le, lintegral_deriv_mul_phi_le_ofReal, integrable_gaussianReal_iff, integral_deriv_le_integral_mul, integral_quantile_normalCdf_sub_sq_le (B0124/Transport/TalagrandReal.lean)
+
+\subsection{The Mehler comparison}\label{sec:transport-mehler}
+
+For $\rho\in(-1,1)$ the pair $(X,Y_\rho)$ has the density $\Mk\rho$ with respect to $\gamma\otimes\gamma$,
+and $\Mk\rho(a,b)$ depends on $(a,b)$ through $\Qf\rho(a,b)$ only, up to a constant factor. This turns a
+transport map $T$ from a set $B$ to a set $A$ into a comparison between $\Stab\rho B$ and $\Stab\rho A$
+(part (B)(vii) below), whose loss is controlled by part (A)(iii). Throughout, $n\in\N$, $\gamma=\gamma_n$,
+and for a measurable $C\subseteq\R^n$, $\gamma|_C$ is the restriction of $\gamma$ to $C$.
+
+\begin{proposition}\label{prop:quadratic-loss}
+\leavevmode
+\begin{enumerate}[label=(\Alph*)]
+\item
+\begin{enumerate}[label=(\roman*)]
+\item For $\rho\in\R$ and $x,y,s,t\in\R^n$,
+\[
+\Qf\rho(x+s,y+t)-\Qf\rho(x,y)=\rho^2\bigl(2\ip xs+\nrm s^2\bigr)+\rho^2\bigl(2\ip yt+\nrm t^2\bigr)
+-2\rho\bigl(\ip xt+\ip sy+\ip st\bigr).
+\]
+\item Let $\rho\in(-1,0)$ and let $S\colon\R^n\to\R^n$ be measurable with $\nrm S^2$
+$\gamma$-integrable. Put $N=\int\nrm{S(z)}^2\,\dd\gamma(z)$ and $V=\sum_{i<n}\bigl(\int S(z)_i\,\dd\gamma(z)\bigr)^2$.
+Then $\Qf\rho(X,Y_\rho)-\Qf\rho\bigl(X+S(X),Y_\rho+S(Y_\rho)\bigr)$ is $\gamma\otimes\gamma$-integrable and
+\[
+-4\rho^2N-2\abs\rho(1-\abs\rho)V\le\E\Bigl[\Qf\rho(X,Y_\rho)-\Qf\rho\bigl(X+S(X),Y_\rho+S(Y_\rho)\bigr)\Bigr].
+\]
+\item Let $\rho\in(-1,0)$ and let $R\colon\R^n\to\R^n$ be measurable with $z\mapsto\nrm{R(z)-z}^2$
+$\gamma$-integrable. Then $\Qf\rho(X,Y_\rho)-\Qf\rho(R(X),R(Y_\rho))$ is $\gamma\otimes\gamma$-integrable and
+\[
+-4\rho^2\int\nrm{R(z)-z}^2\,\dd\gamma(z)-2\abs\rho(1-\abs\rho)\sum_{i<n}\Bigl(\int\bigl(R(z)-z\bigr)_i\,\dd\gamma(z)\Bigr)^2
+\le\E\Bigl[\Qf\rho(X,Y_\rho)-\Qf\rho\bigl(R(X),R(Y_\rho)\bigr)\Bigr].
+\]
+\end{enumerate}
+\item
+\begin{enumerate}[label=(\roman*)]
+\item For all $s\in\R$ and $x,z\in\R^n$, $\Mk s(x,z)=\Mk s(z,x)$; for every $\rho\in\R$ the map
+$(x,z)\mapsto\Mk\rho(x,z)$ is measurable.
+\item Let $\rho\in(-1,1)$. For all $x,z,a,b\in\R^n$,
+\[
+\Mk\rho(a,b)=\Mk\rho(x,z)\exp\Bigl(\frac{\Qf\rho(x,z)-\Qf\rho(a,b)}{2(1-\rho^2)}\Bigr).
+\]
+\item Let $\rho\in(-1,1)$. For every $x$, $z\mapsto\Mk\rho(x,z)$ is $\gamma$-integrable, and
+$(x,z)\mapsto\Mk\rho(x,z)$ is $\gamma\otimes\gamma$-integrable.
+\item Let $\rho\in(-1,1)$. The image of $\gamma\otimes\gamma$ under $(x,w)\mapsto(x,\rho x+\sqrt{1-\rho^2}\,w)$,
+that is, the law of $(X,Y_\rho)$, is the measure with density $\Mk\rho$ with respect to $\gamma\otimes\gamma$.
+\item Let $\rho\in(-1,1)$ and $G\colon\R^n\times\R^n\to\R$ measurable. Then $G(X,Y_\rho)$ is
+$\gamma\otimes\gamma$-integrable if and only if $G\Mk\rho$ is, and
+\[
+\E\,G(X,Y_\rho)=\int G(q)\Mk\rho(q)\,\dd(\gamma\otimes\gamma)(q),\qquad \E\,G(Y_\rho,X)=\E\,G(X,Y_\rho).
+\]
+\item Let $\rho\in(-1,1)$ and $C\subseteq\R^n$ measurable. Then $\Stab\rho C$ equals the integral in
+$[0,\infty]$ of $\Mk\rho$ with respect to $\gamma|_C\otimes\gamma|_C$; moreover $\Mk\rho$ is
+$\gamma|_C\otimes\gamma|_C$-integrable and $\int\Mk\rho\,\dd(\gamma|_C\otimes\gamma|_C)=\Stab\rho C$.
+\item Let $\rho\in(-1,1)$, let $A,B\subseteq\R^n$ be measurable, $T\colon\R^n\to\R^n$ measurable and
+$\kappa\in[0,\infty)$ such that the image of $\gamma|_B$ under $T$ is $\kappa\,\gamma|_A$. Put
+\[
+g(q)=\Qf\rho(q_1,q_2)-\Qf\rho(T q_1,T q_2)\quad(q=(q_1,q_2)\in\R^n\times\R^n),\qquad
+I=\E\bigl[\ind{B\times B}(X,Y_\rho)\,g(X,Y_\rho)\bigr],
+\]
+and assume that $\ind{B\times B}(X,Y_\rho)g(X,Y_\rho)$ is $\gamma\otimes\gamma$-integrable and
+$\Stab\rho B>0$. Then
+\[
+\Stab\rho B\cdot\exp\Bigl(\frac{I}{2(1-\rho^2)\,\Stab\rho B}\Bigr)\le\kappa^2\,\Stab\rho A .
+\]
+\end{enumerate}
+\end{enumerate}
+\end{proposition}
+% Lean: correlatedQuadraticForm_add_sub, integral_correlatedQuadraticForm_sub_add_ge, integral_correlatedQuadraticForm_sub_ge, mehlerKernel_comm, mehlerKernel_eq_mul_exp, measurable_mehlerKernel, integrable_mehlerKernel, map_correlated_eq_withDensity, ofReal_noiseStability, integrable_mehlerKernel_prod, integrable_correlated_iff, integral_correlated_eq, integral_mehlerKernel_restrict, integral_correlated_swap, noiseStability_mul_exp_le, integrable_inner_of_integrable_norm_sq, integrable_comp_snd_stdGaussian, integral_inner_snd_eq_zero (B0124/Transport/Comparison.lean), integrable_comp_fst_stdGaussian, integrable_comp_correlated (B0124/Gaussian/SpectralGap.lean)
+
+\begin{proof}
+We prove (B) first. Write $\sigma=\sqrt{1-\rho^2}$ and $k=2(1-\rho^2)$.
+
+(B)(i) The formula of \cref{def:mehler} is symmetric in $(x,z)$, and it is built from continuous
+functions of $(x,z)$.
+
+(B)(ii) The exponent of $\Mk\rho(a,b)$ is
+$(2\rho\ip ab-\rho^2(\nrm a^2+\nrm b^2))/k=-\Qf\rho(a,b)/k$, so
+$\Mk\rho(a,b)=(\sigma^n)^{-1}e^{-\Qf\rho(a,b)/k}$, and the identity follows since $k\ne0$.
+
+(B)(iii) By the Mehler formula (\cref{lem:ou-semigroup}(B)) with the constant function $1$,
+$\int\Mk\rho(x,z)\,\dd\gamma(z)=\int1\,\dd\gamma=1\ne0$; a function whose Bochner integral is nonzero is
+integrable. The second claim follows from (B)(iv): since $\Mk\rho>0$, the integral in $[0,\infty]$ of
+$\Mk\rho$ against $\gamma\otimes\gamma$ is the total mass of the image of $\gamma\otimes\gamma$, which is $1$.
+
+(B)(iv) Let $S\subseteq\R^n\times\R^n$ be measurable and $S_x=\{z:(x,z)\in S\}$. By Tonelli's theorem the
+image measure of $S$ is $\int\gamma(\{w:\rho x+\sigma w\in S_x\})\,\dd\gamma(x)$. For fixed $x$, by the
+Mehler formula applied to $\ind{S_x}$,
+$\gamma(\{w:\rho x+\sigma w\in S_x\})=\int\ind{S_x}(z)\Mk\rho(x,z)\,\dd\gamma(z)$, a nonnegative
+integrable function by (B)(iii). Integrating over $x$ and using Tonelli's theorem again gives
+$\int_S\Mk\rho\,\dd(\gamma\otimes\gamma)$.
+
+(B)(v) By (B)(iv), $G(X,Y_\rho)$ is integrable against $\gamma\otimes\gamma$ if and only if $G$ is
+integrable against the measure with density $\Mk\rho$, that is, if and only if $G\Mk\rho$ is integrable
+against $\gamma\otimes\gamma$ (the density is finite), and the integrals agree. For the second identity,
+apply the first to $G\circ\mathrm{swap}$, $\mathrm{swap}(q_1,q_2)=(q_2,q_1)$; since $\gamma\otimes\gamma$ is
+invariant under swap, $\E G(Y_\rho,X)=\int G(q)\Mk\rho(q_2,q_1)\,\dd(\gamma\otimes\gamma)(q)$, which by
+(B)(i) is $\E G(X,Y_\rho)$.
+
+(B)(vi) By \cref{lem:ou-semigroup}(E)(iv), $\Stab\rho C=\E\,\ind{C\times C}(X,Y_\rho)$. The integrand is
+nonnegative and integrable, so this is the integral in $[0,\infty]$, which by (B)(iv) is
+$\int\ind{C\times C}\Mk\rho\,\dd(\gamma\otimes\gamma)=\int\Mk\rho\,\dd(\gamma|_C\otimes\gamma|_C)$, using
+$\gamma|_C\otimes\gamma|_C=(\gamma\otimes\gamma)|_{C\times C}$. Integrability follows from (B)(iii) by
+restriction, and since $\Mk\rho>0$ and $\Stab\rho C\ge0$ (\cref{lem:ou-semigroup}(E)), the Bochner integral
+equals $\Stab\rho C$.
+
+(B)(vii) The function $g$ is measurable. By (B)(v) applied to $\ind{B\times B}g$, the function $g\Mk\rho$
+is integrable against $\nu_B=\gamma|_B\otimes\gamma|_B=(\gamma\otimes\gamma)|_{B\times B}$ and
+$\int g\Mk\rho\,\dd\nu_B=I$. By (B)(vi), $\int\Mk\rho\,\dd\nu_B=\Stab\rho B$ and
+$\int\Mk\rho\,\dd\nu_A=\Stab\rho A$ with $\nu_A=\gamma|_A\otimes\gamma|_A$. The image of $\nu_B$ under
+$T\times T$ is $\kappa^2\nu_A$, so $q\mapsto\Mk\rho(Tq_1,Tq_2)$ is $\nu_B$-integrable with integral
+$\kappa^2\Stab\rho A$. Let $c=I/(k\,\Stab\rho B)$. By (B)(ii), $\Mk\rho(Tq_1,Tq_2)=\Mk\rho(q)e^{g(q)/k}$,
+and the tangent line inequality $e^u\ge e^c(1+u-c)$ with $u=g(q)/k$ gives
+\[
+\Mk\rho(q)e^c\Bigl(1+\frac{g(q)}k-c\Bigr)\le\Mk\rho(Tq_1,Tq_2)\qquad\text{for every }q.
+\]
+The left-hand side is $\nu_B$-integrable with integral $\Stab\rho B\,e^c(1-c)+Ie^c/k=\Stab\rho B\,e^c$.
+Integrating against $\nu_B$ gives $\Stab\rho B\,e^c\le\kappa^2\Stab\rho A$.
+
+(A)(i) Expand $\nrm{x+s}^2=\nrm x^2+2\ip xs+\nrm s^2$, the same for $y+t$, and
+$\ip{x+s}{y+t}=\ip xy+\ip xt+\ip sy+\ip st$ in \cref{def:mehler}.
+
+(A)(ii) Write $Y=Y_\rho=\rho X+\sigma X'$ and $a=\int\ip x{S(x)}\,\dd\gamma(x)$, and consider
+\[
+\begin{gathered}
+Z_1=\ip X{S(X)},\quad Z_2=\ip Y{S(Y)},\quad Z_3=\nrm{S(X)}^2,\quad Z_4=\nrm{S(Y)}^2,\\
+Z_5=\ip{S(X)}Y,\quad Z_6=\ip X{S(Y)},\quad Z_7=\ip{S(X)}{S(Y)} .
+\end{gathered}
+\]
+Since $X$, $X'$ and $Y$ have law $\gamma$ and $\nrm z^2$ is $\gamma$-integrable (\cref{lem:marginals}), the
+functions $\nrm X^2$, $\nrm Y^2$, $\nrm{X'}^2$, $\nrm{S(X)}^2$ and $\nrm{S(Y)}^2$ are integrable, and an inner
+product of two measurable vector functions with integrable squared norms is integrable; so
+$Z_1,\dots,Z_7$ are integrable. Because $X$ and $Y$ have law $\gamma$, $\E Z_1=\E Z_2=a$ and
+$\E Z_3=\E Z_4=N$. Since $X'$ is independent of $X$ with mean zero, $\E\ip{S(X)}{X'}=0$, and
+$Z_5=\rho Z_1+\sigma\ip{S(X)}{X'}$ gives $\E Z_5=\rho a$. By (B)(v) applied to $G(q)=\ip{q_2}{S(q_1)}$,
+$\E Z_6=\E\ip Y{S(X)}=\E Z_5=\rho a$. Finally $Z_7=\sum_{i<n}S(X)_iS(Y)_i$; each coordinate $S_i$ is
+measurable with $S_i^2\le\nrm S^2$ integrable, so by \cref{thm:spectral-gap}(ii), with
+$m_i=\int S_i\,\dd\gamma$,
+\[
+\E Z_7=\sum_{i<n}\E\,S_i(X)S_i(Y)\le\sum_{i<n}\Bigl(m_i^2+\abs\rho\Bigl(\int S_i^2\,\dd\gamma-m_i^2\Bigr)\Bigr)=V+\abs\rho(N-V).
+\]
+By (A)(i) with $x=X$, $y=Y$, $s=S(X)$, $t=S(Y)$,
+\[
+\Qf\rho(X,Y)-\Qf\rho\bigl(X+S(X),Y+S(Y)\bigr)=-2\rho^2Z_1-\rho^2Z_3-2\rho^2Z_2-\rho^2Z_4+2\rho Z_6+2\rho Z_5+2\rho Z_7 ,
+\]
+which is integrable with expectation $-2\rho^2N+2\rho\,\E Z_7$. Since $2\rho<0$ and $\abs\rho=-\rho$,
+$2\rho\,\E Z_7\ge2\rho(V+\abs\rho(N-V))=-2\abs\rho V-2\rho^2N+2\rho^2V$, and the expectation is at least
+$-4\rho^2N-2\abs\rho(1-\abs\rho)V$.
+
+(A)(iii) Apply (A)(ii) to $S(z)=R(z)-z$, which is measurable; then $X+S(X)=R(X)$ and $Y+S(Y)=R(Y)$.
+\end{proof}
+
+\subsection{A lower bound for noise stability by transport}\label{sec:transport-bound}
+
+\begin{theorem}\label{thm:crude-transport}
+\begin{enumerate}[label=(\roman*)]
+\item Let $A\subseteq\R^n$, let $T\colon\R^n\to\R^n$ be measurable and $c\in\R$, and suppose that the
+image of $\gamma$ under $T$ is $c^+\gamma|_A$, where $c^+=\max\{c,0\}$. If $c\ge0$, $F$ is a real normed space and
+$g\colon\R^n\to F$ is almost everywhere strongly measurable with respect to $T_\#\gamma$, then
+$\int g(T(z))\,\dd\gamma(z)=c\int_Ag\,\dd\gamma$. If $g\colon\R^n\to\R$ is measurable and
+$\gamma$-integrable, then $g\circ T$ is $\gamma$-integrable. The function $z\mapsto\nrm{T(z)-z}^2$ is
+$\gamma$-integrable.
+\item Let $\rho\in(-1,0)$, let $A\subseteq\R^n$ be measurable with $p=\gamma(A)>0$, and let
+$T\colon\R^n\to\R^n$ be measurable with image of $\gamma$ under $T$ equal to $p^{-1}\gamma|_A$. Then
+\[
+p^2\exp\Bigl(\frac{\E\bigl[\Qf\rho(X,Y_\rho)-\Qf\rho(T(X),T(Y_\rho))\bigr]}{2(1-\rho^2)}\Bigr)\le\Stab\rho A .
+\]
+\item Let $\rho\in(-1,0)$ and let $A\subseteq\R^n$ be measurable with $p=\gamma(A)>0$. Then
+\[
+p^2\exp\Bigl(-\frac{8\rho^2(-\log p)+2\abs\rho(1-\abs\rho)\nrm{p^{-1}\bary A}^2}{2(1-\rho^2)}\Bigr)\le\Stab\rho A ,
+\]
+where $\bary A=\int_Ay\,\dd\gamma(y)$.
+\end{enumerate}
+\end{theorem}
+% Lean: integral_comp_of_map_eq, integrable_comp_of_map_eq, integrable_norm_sub_sq_of_map_eq, sq_mul_exp_le_noiseStability_of_map_eq, sq_mul_exp_le_noiseStability, sum_sq_integral_apply (B0124/Concentration/TransportBound.lean)
+
+\begin{proof}
+(i) By the change of variables for image measures, $\int g\circ T\,\dd\gamma=\int g\,\dd(T_\#\gamma)
+=\int g\,\dd(c\,\gamma|_A)=c\int_Ag\,\dd\gamma$. If $g$ is $\gamma$-integrable, it is integrable against
+$\gamma|_A$ and against $c^+\gamma|_A=T_\#\gamma$, so $g\circ T$ is $\gamma$-integrable. With
+$g(y)=\nrm y^2$, which is $\gamma$-integrable (\cref{lem:marginals}), $\nrm{T(z)}^2$ is integrable, and
+$\nrm{T(z)-z}^2\le2(\nrm{T(z)}^2+\nrm z^2)$.
+
+(ii) By (i), $\nrm{T(z)-z}^2$ is integrable, so by \cref{prop:quadratic-loss}(A)(iii) the function
+$\Qf\rho(X,Y_\rho)-\Qf\rho(T(X),T(Y_\rho))$ is integrable. Apply \cref{prop:quadratic-loss}(B)(vii) with
+the measurable sets $A$ and $B=\R^n$, the map $T$ and $\kappa=p^{-1}$: then $\gamma|_B=\gamma$,
+$\ind{B\times B}=1$, and $\Stab\rho{\R^n}=1>0$ (\cref{lem:ou-semigroup}(E)). It gives
+$\exp\bigl(\E[\Qf\rho(X,Y_\rho)-\Qf\rho(T(X),T(Y_\rho))]/(2(1-\rho^2))\bigr)\le p^{-2}\Stab\rho A$;
+multiply by $p^2$.
+
+(iii) Let $f=p^{-1}\ind A$. It is a bounded probability density for $\gamma$: measurable,
+$0\le f\le p^{-1}$, and $\int f\,\dd\gamma=p^{-1}p=1$. By \cref{thm:talagrand}(ii) there is a measurable
+$R$ with $R_\#\gamma=f\gamma$, $\nrm{R(z)-z}^2$ integrable and
+$\int\nrm{R(z)-z}^2\,\dd\gamma\le2\int f\log f\,\dd\gamma$. Here $f\gamma=p^{-1}\gamma|_A$, and
+$f\log f=\ind A\,p^{-1}\log(p^{-1})$, so $\int f\log f\,\dd\gamma=-\log p$. Hence
+$4\rho^2\int\nrm{R(z)-z}^2\,\dd\gamma\le8\rho^2(-\log p)$. The identity map is $\gamma$-integrable with
+$\int z\,\dd\gamma(z)=0$, and $R$ is $\gamma$-integrable, since the identity is integrable against
+$R_\#\gamma=p^{-1}\gamma|_A$; so $R-\mathrm{id}$ is integrable and, by (i) with $g=\mathrm{id}$,
+\[
+\int\bigl(R(z)-z\bigr)\dd\gamma(z)=\int R\,\dd\gamma=p^{-1}\int_Ay\,\dd\gamma(y)=p^{-1}\bary A .
+\]
+The sum of the squares of the coordinates of a vector integral is its squared norm, so
+$\sum_{i<n}(\int(R(z)-z)_i\,\dd\gamma)^2=\nrm{p^{-1}\bary A}^2$. By
+\cref{prop:quadratic-loss}(A)(iii),
+\[
+\E\bigl[\Qf\rho(X,Y_\rho)-\Qf\rho(R(X),R(Y_\rho))\bigr]\ge-8\rho^2(-\log p)-2\abs\rho(1-\abs\rho)\nrm{p^{-1}\bary A}^2 .
+\]
+Divide by $2(1-\rho^2)>0$, apply the monotonicity of $\exp$, multiply by $p^2$, and use (ii) for $T=R$.
+\end{proof}

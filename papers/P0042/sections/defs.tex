@@ -1,0 +1,98 @@
+The first part of this section fixes the conventions of the paper and defines the Gaussian model of
+the main theorems: the normal distribution, the standard Gaussian measure, the Ornstein--Uhlenbeck
+operator, noise stability and half-spaces, partitions, normal bands, regular simplices and their cells,
+and the constant $\ck k$; the remaining definitions are given where they are first used.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $d\in\N$, $\R^d$ is the space of functions
+$\{0,\dots,d-1\}\to\R$ with the inner product $\ip xy=\sum_{i<d}x_iy_i$ and the norm
+$\nrm x=\ip xx^{1/2}$; for $d=0$ it consists of a single point. A unit vector is a vector $u$ with
+$\nrm u=1$. Measurability refers to the Borel $\sigma$-algebra. A family indexed by
+$\{0,\dots,k-1\}$ is written $(A_i)_{i<k}$, and $\sum_i$ means $\sum_{i<k}$. For a set $A$, $\ind A$
+is its indicator function and $A\setminus B$ the set difference.
+
+Division by zero, logarithms of nonpositive numbers, real powers, square roots of negative numbers,
+subtraction of natural numbers, oriented integrals, integrals of nonintegrable functions or of
+functions with values in an incomplete space, and the measure of nonmeasurable sets are taken in the
+sense of the Lean expressions; these conventions are stated at the beginning of \cref{app:lean}.
+
+\subsection{The Gaussian measure and noise stability}\label{sec:defs-gaussian}
+
+\begin{definition}\label{def:normal}
+For $t,z\in\R$ put $\varphi(t)=(2\pi)^{-1/2}e^{-t^2/2}$ and $\Phi(z)=\int_{(-\infty,z]}\varphi(t)\,\dd t$.
+For $q\in(0,1)$, $\Phiinv(q)$ is the real number $z$ with $\Phi(z)=q$, which exists and is unique
+since $\Phi$ is continuous and strictly increasing with limits $0$ and $1$; for $q\notin(0,1)$,
+$\Phiinv(q)=0$.
+\end{definition}
+% Lean: phi (B0124/Gaussian/Tail.lean), phi, normalCdf, continuous_normalCdf, strictMono_normalCdf, tendsto_normalCdf_atBot, tendsto_normalCdf_atTop (B0070/Normal/Basic.lean), normalQuantile, exists_normalCdf_eq, normalCdf_normalQuantile (B0070/Normal/Quantile.lean)
+
+\begin{definition}\label{def:gaussian}
+$\gamma_1$ is the measure on $\R$ with density $\varphi$ with respect to Lebesgue measure, the
+standard normal distribution. For $z\in\R$, $\Phibar(z)=\gamma_1\bigl((z,\infty)\bigr)$ is the
+standard normal tail; $\Phibar(z)=1-\Phi(z)$. For a finite-dimensional real inner product space $E$
+of dimension $m$ with its Borel $\sigma$-algebra, the standard Gaussian measure $\gamma_E$ on $E$ is
+the image of $\gamma_1^{\otimes m}$ under $x\mapsto\sum_{i<m}x_if_i$ for an orthonormal basis
+$(f_i)_{i<m}$ of $E$; it does not depend on the basis. We write $\gamma_d=\gamma_{\R^d}$, and
+$\gamma=\gamma_d$ when $d$ is clear from the context.
+\end{definition}
+% Lean: ProbabilityTheory.gaussianReal, ProbabilityTheory.gaussianPDF, ProbabilityTheory.gaussianPDFReal (Mathlib/Probability/Distributions/Gaussian/Real.lean), ProbabilityTheory.stdGaussian, ProbabilityTheory.stdGaussian_eq_map_pi_orthonormalBasis (Mathlib/Probability/Distributions/Gaussian/Multivariate.lean), gaussianPDFReal_zero_one (B0124/Gaussian/Tail.lean), gaussianTail (B0124/Statements/Main.lean), gaussianTail_eq_one_sub_normalCdf (B0124/Simplex/Optimality.lean)
+
+\begin{definition}\label{def:ou}
+Let $n\in\N$. For $\rho\in\R$, $f\colon\R^n\to\R$, $x\in\R^n$ and $A\subseteq\R^n$, the
+Ornstein--Uhlenbeck operator and the noise stability of $A$ at correlation $\rho$ are
+\[
+\T\rho f(x)=\int f\bigl(\rho x+\sqrt{1-\rho^2}\,y\bigr)\,\dd\gamma_n(y),\qquad
+\Stab\rho A=\int\ind A\,\T\rho\ind A\,\dd\gamma_n .
+\]
+For $u\in\R^n$ and $b\in\R$, the closed half-space is $\hs ub=\{x\in\R^n:b\le\ip ux\}$.
+\end{definition}
+% Lean: ornsteinUhlenbeck, noiseStability, halfSpace (B0070/Statements/Main.lean)
+
+\subsection{Partitions, bands and simplices}\label{sec:defs-partitions}
+
+\begin{definition}\label{def:partition}
+Let $d,k\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item A family $(A_i)_{i<k}$ of subsets of $\R^d$ is a \emph{partition} of $\R^d$ if every $A_i$ is
+measurable, $A_i\cap A_j=\emptyset$ for $i\ne j$, and $\bigcup_{i<k}A_i=\R^d$.
+\item For $u\in\R^d$ and $b,L\in\R$, the \emph{normal band} is
+$\Band ubL=\{x\in\R^d:\abs{b(\ip ux-b)}\le L\}$.
+\item A family $v=(v_i)_{i<k}$ of vectors of $\R^d$ is a \emph{regular simplex} if
+$\ip{v_i}{v_j}=\delta_{ij}-1/k$ for all $i,j<k$, where $\delta_{ij}=1$ if $i=j$ and $\delta_{ij}=0$
+otherwise.
+\item For a family $v=(v_i)_{i<k}$ of vectors of $\R^d$ and $i<k$, the \emph{simplex cell}
+\[
+\Cell vi=\{x\in\R^d:\ip{v_j}x\le\ip{v_i}x\text{ for all }j<k,\text{ and }\ip{v_j}x<\ip{v_i}x
+\text{ for all }j<i\}
+\]
+is the set of points at which $\ip{v_i}{\cdot}$ is largest among $\ip{v_0}{\cdot},\dots,
+\ip{v_{k-1}}{\cdot}$ and $i$ is the least index with this property.
+\end{enumerate}
+\end{definition}
+% Lean: IsPartition, normalBand, IsRegularSimplex, simplexCell (B0124/Statements/Main.lean)
+
+\begin{definition}\label{def:simplex-constant}
+For $\rho\in\R$ and $k\in\N$,
+\[
+\ck k=\ck k(\rho)=\Gamma\Bigl(\frac1{1+\rho}\Bigr)^2\,k^{-(1-\rho)/(1+\rho)}\,
+(4\pi\log k)^{-\rho/(1+\rho)}\,\frac1{\sqrt{1-\rho^2}}.
+\]
+\end{definition}
+% Lean: simplexConstant (B0124/Statements/Main.lean)
+
+\subsection{Notation used in the proofs}\label{sec:defs-notation}
+
+Let $n\in\N$. On $\R^n\times\R^n$ with the measure $\gamma_n\otimes\gamma_n$ we write $X$ and $X'$ for
+the two coordinates, $\E$ for the integral with respect to $\gamma_n\otimes\gamma_n$ and $\Prob$ for
+the measure $\gamma_n\otimes\gamma_n$; for $\rho\in\R$ we put $Y_\rho=\rho X+\sqrt{1-\rho^2}\,X'$.
+For a unit vector $u$ of $\R^n$, $\orth u$ is the orthogonal complement of $\R u$, a
+finite-dimensional real inner product space with the standard Gaussian measure $\gamma_{\orth u}$.
+
+For $\rho\in(-1,0)$ we use the constants
+\[
+\sigma=\sqrt{1-\rho^2},\qquad \lambda=\frac\rho{1+\rho},\qquad \lamb=-\lambda=\frac{-\rho}{1+\rho},
+\qquad \nu=\frac{-\rho}{1-\rho},\qquad \tau=\frac{4\rho^2}{1-\rho^2},\qquad \alpha=\frac{-4\rho}{1-\rho}.
+\]
+A \emph{threshold sequence} is a sequence $(b_k)_{k\in\N}$ of real numbers with $\Phibar(b_k)=1/k$
+for every $k\ge2$; no condition is imposed for $k<2$.
