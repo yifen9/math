@@ -1,0 +1,335 @@
+This section proves the upper bounds of \cref{thm:complexity} that go beyond the $\PiTwo$ bounds of
+\cref{prop:pitwo}. \Cref{prop:single-cert} shows that oracular $\mcs$-gadget existence, and ordinary
+$\mcs$-gadget existence together with $\Ttwo$, are recursively enumerable: a single finite object,
+a list of word identities for the commutators together with the certificates of
+\cref{def:certificate} at one level, certifies a gadget, and the norm gap of \cref{thm:gap}
+guarantees that such an object exists. \Cref{prop:pithree} places $\Pc{\mqa}o$ in $\PiThree$ by a
+finite test on Gaussian integer matrices, and a finite test on polynomial matrices modulo a
+polynomial with a sign change places $\Pc{\mq}o$ in $\coRE$. The proof of \cref{thm:complexity} in
+\cref{sec:rehard} combines these bounds with the hardness results of \cref{sec:corehard,sec:rehard}.
+
+Throughout, $c$ is a code with size $n$, and we use the notation of the finite presentation in
+\cref{sec:positivity}: letters $g=(l,a)$, valid letters, the list $\Gamma_c$ of valid letters,
+relation descriptors $d$ and their validity in the framework $o$. We write $X=P_c$ for the test
+power, $\epsilon(x)=\check x$ for the code of $x\in\Dom X$, $\mathcal W=\C\lst W$ for the free
+algebra on the self-adjoint letters, $w(s)\in\mathcal W$ for the word of a list $s$ of letters, and
+$\rho_d$ for the phase list of the relation polynomial of $d$; a phase list
+$\lst{(u_0,s_0),\dots,(u_{k-1},s_{k-1})}$ has the value $\sum_{t<k}i^{u_t}w(s_t)$. For letters $g,g'$
+the commutator $\comm g{g'}$ is the element $w(g)w(g')-w(g')w(g)$ of $\mathcal W$; it is the value of
+the phase list $\lst{(0,\lst{g,g'}),(2,\lst{g',g})}$. For a quantum homomorphism
+$p\colon\Pow{\Ac c}{\nset n\times\nset n}\qto o\Ac c$ in a C*-algebra $\Alg$ we write
+$\psi_p\colon\mathcal W\to\Alg$ for the unital $*$-homomorphism given by the universal property of the
+presentation (\cref{sec:positivity}), which sends each valid letter to the corresponding entry of
+$p$, each other letter to $0$, and the polynomial of every valid descriptor to $0$.
+
+\subsection{A single finite certificate}
+
+\begin{definition}\label{def:enumtest}
+Let $c$ be a code of size $n$ and $o\in\{0,1\}$.
+\begin{enumerate}[label=(\roman*)]
+\item An \emph{extended descriptor} is a relation descriptor $d$, an \emph{orthogonality
+descriptor} $(l,a,b)$ of a list $l$ of natural numbers and $a,b\in\N$, or a \emph{reversed
+forbidden descriptor} $(R,t,s)$ with the data of a forbidden descriptor. A relation descriptor is
+valid if it is valid in the framework $o$; an orthogonality descriptor is valid if $l$ is an
+element code and $a,b<n$ with $a\ne b$; a reversed forbidden descriptor is valid under the
+conditions under which the forbidden descriptor $\cn{forbid}(R,t,s)$ is valid. Its polynomial is
+the relation polynomial $\bar\rho_d$ for a relation descriptor, the word $(l,a)(l,b)$ for an
+orthogonality descriptor, and for a reversed forbidden descriptor the word
+$(t_{k-1},s_{k-1})\cdots(t_1,s_1)(t_0,s_0)$ with $k=\min(\card t,\card s)$, the reverse of the word of $\cn{forbid}(R,t,s)$.
+\item A \emph{term in the square of the commutator ideal} is a tuple
+$(u,s,(g_1,g_2),s',(g_3,g_4),s'')$ of $u\in\N$, lists $s,s',s''$ of letters and letters
+$g_1,\dots,g_4$; its value is $i^u\,w(s)\comm{g_1}{g_2}w(s')\comm{g_3}{g_4}w(s'')$, and it is valid
+if $g_1,\dots,g_4$ are valid. An \emph{ideal term} is a tuple $(u,s,d,s')$ of $u\in\N$, lists $s,s'$
+of letters and an extended descriptor $d$; its value is $i^u\,w(s)\,\rho\,w(s')$ with $\rho$ the
+polynomial of $d$, and it is valid if $d$ is valid. A \emph{witness} is a finite list $\Xi$ of terms
+of these two kinds; its value is the sum of the values of its terms. An element $x\in\mathcal W$ is
+a \emph{witness value} if some witness whose terms are all valid has the value $x$.
+\item An \emph{enumeration datum} is a triple $D=(h,\mathcal L,\mathcal C)$ of $h\in\N$, a list
+$\mathcal L$ of triples $(g,g',\Xi)$ of two letters and a witness, and a list $\mathcal C$ of triples
+$(g,g',\mathit{cert})$ of two letters and a certificate. The \emph{enumeration test}
+$T_c^o(D)\in\{0,1\}$ is $1$ if and only if $n=0$, or for all valid letters $g$ and $g'$ there are an
+element $(g,g',\Xi)$ of $\mathcal L$ such that all terms of $\Xi$ are valid, $\comm g{g'}$ equals the
+value of $\Xi$ and $\card\Xi^2<h$, and an element $(g,g',\mathit{cert})$ of $\mathcal C$ such that
+$\mathit{cert}$ is a certificate for $(o,0,h,g,g')$ (\cref{def:certificate}).
+\end{enumerate}
+\end{definition}
+% Lean: RelDescExt, SquareTerm, IdealTerm, Witness, Statements.StructCode.ValidDescExt, Statements.StructCode.relPolyExt, commutator, Statements.StructCode.squareTermVal, Statements.StructCode.idealTermVal, Statements.StructCode.witnessVal, Statements.StructCode.ValidWitnessTerm, Statements.StructCode.IsWitnessValue (B0127/Complexity/Ideal.lean), Statements.StructCode.witnessOK, Statements.StructCode.certOK, Statements.StructCode.EnumData, Statements.StructCode.enumTest, Statements.StructCode.enumTest_iff (B0127/Complexity/Enumerable.lean)
+
+The equality of $\comm g{g'}$ and the value of $\Xi$ is an identity in the free algebra $\mathcal W$; the
+test decides it by comparing, for every word, the numbers of occurrences of the four phases in the
+two phase lists with the map $\cn{Eqv}$ of \cref{sec:positivity}, so that $T_c^o$ is a primitive
+recursive function of $c$ and $D$.
+
+\begin{proposition}\label{prop:single-cert}
+Let $o\in\{0,1\}$ and let $c$ be a code.
+\begin{enumerate}[label=(\roman*)]
+\item If $T_c^o(D)=1$ for some enumeration datum $D$, then $\Gad{\mcs}o{\Ac c}$.
+\item If $\Gad{\mcs}o{\Ac c}$, and every relation of $\Ac c$ has arity at most $2$ in case $o=0$,
+then $T_c^o(D)=1$ for some enumeration datum $D$.
+\item The predicate $\Pc{\mcs}1$ on $\Code$ is in $\RE$.
+\item The predicate $c\mapsto\Ttwo(c)\wedge\Pc{\mcs}0(c)$ on $\Code$ is in $\RE$.
+\end{enumerate}
+\end{proposition}
+% Lean: Statements.StructCode.hasGadget_of_enumTest, Statements.StructCode.exists_enumTest, Statements.StructCode.primrec_enumTest, Statements.StructCode.hasGadget_iff_enumTest, Statements.StructCode.arity_hasGadget_iff_enumTest, rePred_of_primrec, norm_le_mul_sq_of_le, rePred_hasGadget_oracular, rePred_hasGadget_arity (B0127/Complexity/Enumerable.lean), Statements.StructCode.isWitnessValue_of_mk_eq, Statements.StructCode.exists_isWitnessValue_of_mem_sq, Statements.StructCode.isWitnessValue_commutator (B0127/Complexity/Ideal.lean)
+
+\begin{proof}
+Write $X=\Pow{\Ac c}{\nset n\times\nset n}$ for the test power and $\Gamma$ for the finite set of
+valid letters.
+
+(i) If $n=0$, every quantum homomorphism $X\qto o\Ac c$ is classical, as $\Ac c$ has no elements,
+and \cref{prop:testpower} gives $\Gad{\mcs}o{\Ac c}$. Let $n>0$. By \cref{prop:testpower} it suffices
+to show that every quantum homomorphism $p\colon X\qto o\Ac c$ in a nonzero C*-algebra $\Alg$ is
+classical. Put $\psi=\psi_p$. Every letter is sent to a projection or to $0$, so
+$\nrm{\psi(w(s))}\le1$ for every list $s$ of letters, by induction on $s$ and $\nrm{1}\le1$. The
+polynomial of every valid extended descriptor is sent to $0$: for a relation descriptor this is
+the presentation of \cref{sec:positivity}; for an orthogonality descriptor $(l,a,b)$ it is the
+orthogonality $p_{x,a}p_{x,b}=0$ of distinct entries of a row, \eqref{eq:meas-orth}; for a reversed forbidden
+descriptor the value of its polynomial is the adjoint of the value of the polynomial of the
+corresponding forbidden descriptor, since the generators are self-adjoint, and the latter is sent to
+$0$. Let $b\ge0$ be such that $\nrm{\psi(\comm g{g'})}\le b$ for all $g,g'\in\Gamma$. The value of a
+valid term in the square of the commutator ideal is sent to an element of norm at most $1\cdot b\cdot1\cdot b\cdot1=b^2$, as
+$\abs{i^u}=1$, and the value of a valid ideal term to $0$; hence the value of a witness $\Xi$ whose
+terms are valid is sent to an element of norm at most $\card\Xi\,b^2$.
+
+The set $\Gamma\times\Gamma$ is finite and nonempty, since $n>0$ and the constant element $0$ of $X$
+with the output $0$ gives a valid letter. Choose $(g,g')\in\Gamma\times\Gamma$ for which
+$\nrm{\psi(\comm g{g'})}$ is largest and let $b$ be this norm, so that the preceding paragraph
+applies to $b$. Let $D=(h,\mathcal L,\mathcal C)$ with $T_c^o(D)=1$, and take $(g,g',\Xi)$ in
+$\mathcal L$ and $(g,g',\mathit{cert})$ in $\mathcal C$ as in \cref{def:enumtest}. Since $\comm g{g'}$
+is the value of $\Xi$, we get $b\le Mb^2$ with $M=\card\Xi$. Since $M^2<h$, we have $h\ge1$, and the
+certificate gives $b^2\le1/h$: by \cref{def:certificate} $k(1-h\comm g{g'}^*\comm g{g'})$
+with $k\ge1$ is a sum of natural multiples of generators of the cone of
+\cref{def:cone}, each of which $\psi$ sends to a positive element, by the form $y^*y$ of the
+generators and since the relation terms are sent to $0$; hence $kh\,\psi(\comm g{g'})^*\psi(\comm
+g{g'})\le k$ in $\Alg$ and $b^2=\nrm{\psi(\comm g{g'})^*\psi(\comm g{g'})}\le1/h$, as in the proof of
+\cref{prop:pitwo}. Now $b=0$: otherwise $b\le Mb^2$ gives $1\le Mb$, hence $1\le M^2b^2\le M^2/h<1$.
+Thus $\psi(\comm g{g'})=0$ for all valid $g,g'$. For $x,y\in\Dom X$ and $a,b'\in\nset n$ the letters
+$(\epsilon(x),a)$ and $(\epsilon(y),b')$, with $\epsilon$ the list code of elements of $X$, are
+valid and are sent to $p_{x,a}$ and $p_{y,b'}$, so $p_{x,a}p_{y,b'}=p_{y,b'}p_{x,a}$ and $p$ is
+classical.
+
+(ii) If $n=0$ the datum $(0,\lst{},\lst{})$ passes the test. Let $n>0$. By \cref{prop:testpower},
+every quantum homomorphism $p\colon X\qto o\Ac c$ in a C*-algebra is classical, so $\maxc p=0$ and
+$\maxc p\le1\cdot\maxc p^2$ for all of them. By the hypothesis on the arities, \cref{thm:gap} applies
+to $X$ and $\Ac c$: its second equivalence, with the constant $1$, shows that no two homomorphisms
+$X\to\Ac c$ split, and its first equivalence gives $L=\Lsq L$ for $L=\Lid oX{\Ac c}$.
+
+We show that $\comm g{g'}$ is a witness value for all $g,g'\in\Gamma$. Let $\Z\lst g$ be the
+free $\Z$-algebra on the symbols $\gen xa$, $x\in\Dom X$, $a\in\nset n$, let
+$\pi\colon\Z\lst g\to\DAlg oX{\Ac c}$ be the quotient map and $\tau\colon\Z\lst g\to\mathcal W$
+the ring homomorphism with $\tau(\gen xa)=w((\epsilon(x),a))$. Call $z\in\mathcal W$ an integral
+combination if it is a sum of integer multiples of words. The set of witness values contains $0$
+and is closed under sums (concatenate witnesses), under multiplication by $i^v$ (add $v$ to the
+phase of every term), hence under negation ($i^2=-1$) and integer multiples, and under left and
+right multiplication by words (prefix or suffix every term), hence by integral combinations. By
+induction over $\Z\lst g$, $\tau(z)$ is an integral combination for every $z$.
+
+First, every element $z$ of the two-sided ideal $I$ of $\Z\lst g$ generated by the
+differences of the two sides of the defining relations (i) to (v) of \cref{def:dalg} has a witness
+value $\tau(z)$. For a generator this holds because $\tau$ sends each such difference to the
+polynomial value of a valid extended descriptor, which is the value of the ideal term
+$(0,\lst{},d,\lst{})$: idempotence to the descriptor of the letter, the row sum to the row
+descriptor of $\epsilon(x)$, the orthogonality of $\gen xa$ and $\gen xb$ to the orthogonality
+descriptor $(\epsilon(x),a,b)$, a forbidden product to the forbidden descriptor of the tuple
+$(\epsilon(t_0),\epsilon(t_1),\dots)$ and $s$, a reversed forbidden product to the corresponding
+reversed forbidden descriptor, and, for $o=1$, a co-occurrence commutation to the commutation
+descriptor. Induction over the ideal, with the closure properties above, gives the claim. Second,
+if $\pi(u)=\pi(v)$ then $u-v\in I$: the quotient map $\Z\lst g\to\Z\lst g/I$ identifies
+the two sides of every defining relation, so it factors through $\pi$, and the factorisation sends
+$\pi(u)=\pi(v)$ to the equality of the classes of $u$ and $v$. Hence, if $\pi(u)=\pi(v)$ and $\tau(v)$
+is a witness value, so is $\tau(u)=\tau(u-v)+\tau(v)$.
+
+Call $z\in\mathcal W$ a commutator combination if it is a finite sum of elements
+$e\comm{g_1}{g_2}e'$ with $e,e'$ integral combinations and $g_1,g_2\in\Gamma$. By induction over the
+ideal $L$, every $l\in L$ has the form $\pi(u)$ with $\tau(u)$ a commutator combination: for a
+generator $\gen xa\gen yb-\gen yb\gen xa$ take its canonical lift, whose image under $\tau$ is
+$\comm{(\epsilon(x),a)}{(\epsilon(y),b)}$; sums, negatives and products with arbitrary elements are
+handled by lifting the other factor through the surjection $\pi$ and multiplying the outer
+integral combinations. The product of two commutator combinations is a witness value: expanding,
+each product $e_1\comm{g_1}{g_2}e_2e'_1\comm{g_3}{g_4}e'_2$ is $e_1\comm{g_1}{g_2}(e_2e'_1)
+\comm{g_3}{g_4}e'_2$, and $x\comm{g_1}{g_2}y\comm{g_3}{g_4}z$ with $x,y,z$ integral combinations is
+a witness value, by expanding $y$ into terms $(0,\lst{},(g_1,g_2),s,(g_3,g_4),\lst{})$ in the square of the
+commutator ideal and
+multiplying by $x$ and $z$. By induction over the ideal $\Lsq L$ it follows that every $m\in\Lsq L$
+has the form $\pi(u)$ with $\tau(u)$ a witness value.
+
+Let $g=(l,a)$ and $g'=(l',b)$ be valid and let $x,y\in\Dom X$ be the elements with codes $l$ and
+$l'$. The element $\gen xa\gen yb-\gen yb\gen xa$ lies in $L=\Lsq L$, so it equals $\pi(v)$ with
+$\tau(v)$ a witness value; its canonical lift $u$ has $\pi(u)=\pi(v)$, hence $\tau(u)=\comm g{g'}$
+is a witness value.
+
+Choose for every pair $q=(g,g')\in\Gamma\times\Gamma$ a witness $\Xi_q$ with valid terms and value
+$\comm g{g'}$, and let $h=1+\sum_q\card{\Xi_q}^2$, the sum taken over the finite list of pairs of
+valid letters. Then $\card{\Xi_q}^2<h$ for all $q$. By \cref{prop:pitwo}(a), as $n>0$,
+$h\ge1$ and $\Gad{\mcs}o{\Ac c}$, there is for every $q=(g,g')$ a certificate $\mathit{cert}_q$ for
+$(o,0,h,g,g')$.
+The datum $(h,\lst{(q,\Xi_q)}_q,\lst{(q,\mathit{cert}_q)}_q)$ passes the test.
+
+(iii), (iv) If $f\colon\Omega\times\N\to\{0,1\}$ is primitive recursive and $P(w)$ holds exactly when
+$f(w,k)=1$ for some $k$, then $P$ is in $\RE$: the unbounded search for the least such $k$ is a
+partial recursive function defined exactly on $P$. Enumeration data are coded by natural numbers,
+every datum being the decoding of its own code. By (i) and (ii) with $o=1$, where the arity
+hypothesis is void, $\Pc{\mcs}1(c)$ holds if and only if $T_c^1(D_k)=1$ for some $k$, $D_k$ the
+datum decoded from $k$. By (i) and (ii) with $o=0$, $\Ttwo(c)\wedge\Pc{\mcs}0(c)$ holds if and only if,
+for some $k$, the Boolean check that all declared arities of $c$ are at most $2$ and $T_c^0(D_k)$
+both give $1$. Both functions are primitive recursive.
+\end{proof}
+
+\subsection{The quantifiers for \texorpdfstring{$\mqa$}{qa}}
+
+For a family $Z=(Z_g)_g$ of elements of a complex algebra indexed by the letters and a phase list
+$p=\lst{(u_t,s_t)}_{t<k}$ we write $p(Z)=\sum_{t<k}i^{u_t}\prod_{r}Z_{(s_t)_r}$, the products taken in
+the order of the lists, and $\deg p=\sum_t\card{s_t}$. If $\psi$ is a unital $*$-homomorphism on
+$\mathcal W$, then $\psi$ applied to the value of $p$ is $p((\psi(w(g)))_g)$.
+
+The test for $\mqa$ works with matrices whose entries are Gaussian integers divided by a common
+denominator. For $N\in\N$ a finite list $M$ of triples $(u,r,s)\in\N^3$, a \emph{matrix code}, has
+the value $[M]_N=\sum_{(u,r,s)\in M}i^uE_{rs}\in\Mat N$, where $E_{rs}$ is the matrix unit if
+$r,s<N$ and $0$ otherwise; every matrix with Gaussian integer entries is such a value, and products,
+adjoints, multiplication by powers of $i$, integer multiples, powers and the real part of the trace
+of values are computed from the codes by primitive recursive list operations and counts. A
+\emph{level datum} is a quadruple $L=(N,D,j,\mathcal M)$ of $N,D,j\in\N$ and a list $\mathcal M$ of
+matrix codes. For a letter $g$ let $M_g$ be the entry of $\mathcal M$ at the position of the first
+occurrence of $g$ in $\Gamma_c$, the empty list if $g$ is not valid or that entry does not exist,
+and put
+\[
+Z^L_g=\bigl([M_g]_N+[M_g]_N^*\bigr)/(2D)\in\Mat N,
+\]
+so that $Z^L_g=0$ if $D=0$. For $o\in\{0,1\}$, $h,m\in\N$ and letters $g_0,g_0'$, with $d_k$ the
+relation descriptor with code $k$, the \emph{level test} $\Lambda_c^o(h,g_0,g_0',m,L)\in\{0,1\}$
+computes from the codes, after multiplying by the powers of $2D$ that clear the denominators, the
+integers $N(2D)^{2\deg p}\hs N{p(Z^L)}$ for $p=\rho_{d_k}$ with $k<m$ and $p=\comm{g_0}{g_0'}$, and
+$\Re\Tr\bigl(((2DZ^L_g)^*(2DZ^L_g))^{2^{j+1}}\bigr)$ for the valid letters $g$, and is $1$
+exactly when $N\ge1$, $D\ge1$, $g_0$ and $g_0'$ are valid, and these integers satisfy the
+inequalities of \cref{prop:pithree}(i) multiplied by $N(2D)^{2\deg p}$ and by $(2D)^{2^{j+2}}$
+respectively, the first only for the descriptors $d_k$ valid in the framework $o$.
+% Lean: MatCode, MatCode.unitM, MatCode.valM, MatCode.mul, MatCode.star, MatCode.unit, MatCode.rep, MatCode.one, MatCode.count (B0127/Complexity/MatrixCode.lean), polyEval, MatCode.herm, MatCode.wordCode, MatCode.deg, MatCode.polyCode, MatCode.powCode, MatCode.normSqLeB, MatCode.normSqGeB, MatCode.normB (B0127/Complexity/Level.lean), LevelData, Statements.StructCode.env, Statements.StructCode.hermEnv, Statements.StructCode.levelMat, Statements.StructCode.relCheck, Statements.StructCode.commCheck, Statements.StructCode.normCheck, Statements.StructCode.levelTest (B0127/Complexity/LevelTest.lean)
+
+\begin{proposition}\label{prop:pithree}
+Let $o\in\{0,1\}$ and let $c$ be a code.
+\begin{enumerate}[label=(\roman*)]
+\item For $h,m\ge1$, letters $g_0,g_0'$ and a level datum $L=(N,D,j,\mathcal M)$,
+$\Lambda_c^o(h,g_0,g_0',m,L)=1$ if and only if $N\ge1$, $D\ge1$, for every $k<m$ the descriptor
+$d_k$ is not valid in the framework $o$ or $\hs N{\rho_{d_k}(Z^L)}\le1/m$, $g_0$ and $g_0'$ are
+valid, $1/h\le\hs N{\comm{g_0}{g_0'}(Z^L)}$, and
+\[
+N^4\,\Re\Tr\bigl(((Z^L_g)^*Z^L_g)^{2^{j+1}}\bigr)\le h^{2^{j+2}}
+\]
+for every valid letter $g$.
+\item The function $(c,(h,g_0,g_0'),m,L)\mapsto\Lambda_c^o(h,g_0,g_0',m,L)$ is primitive recursive.
+\item $\Gad{\mqa}o{\Ac c}$ fails if and only if there are $h\in\N$ and letters $g_0,g_0'$ such that
+for every $m\in\N$ there is a level datum $L$ with $\Lambda_c^o(h+1,g_0,g_0',m+1,L)=1$.
+\item The predicate $\Pc{\mqa}o$ on $\Code$ is in $\PiThree$.
+\end{enumerate}
+\end{proposition}
+% Lean: Statements.StructCode.levelTest_iff, Statements.StructCode.primrec_levelTest (B0127/Complexity/LevelTest.lean), MatCode.valM_mul, MatCode.valM_star, MatCode.valM_unit, MatCode.valM_rep, MatCode.valM_one, MatCode.re_trace_valM (B0127/Complexity/MatrixCode.lean), MatCode.valM_polyCode, MatCode.valM_powCode, MatCode.count_sub_count, MatCode.normSqLeB_iff, MatCode.normSqGeB_iff, MatCode.normB_iff (B0127/Complexity/Level.lean), norm_sq_le_frobenius, norm_le_of_trace_pow_le, re_trace_pow_le (B0127/Complexity/MatrixNorm.lean), tendsto_hermRound, MatCode.roundCode, MatCode.valM_roundCode (B0127/Complexity/Approximation.lean), nat_pow_five_lt, norm_trace_pow_lt, Statements.StructCode.not_hasGadget_qa_of_levelTest, Statements.StructCode.exists_levelTest_of_not_hasGadget_qa, Statements.StructCode.piThreeTest, isPiThree_qaModel (B0127/Complexity/PiThree.lean)
+
+\begin{proof}
+(i) The value of a product code is the product of the values; adjoint codes, integer multiples and
+phase shifts by $v$ have the values $[M]_N^*$, $k[M]_N$ and $i^v[M]_N$, and $\Re\Tr[M]_N$ is the
+number of entries $(u,r,r)$ of $M$ with $r<N$ and $u\equiv0\pmod4$ minus the number of those with
+$u\equiv2\pmod4$. Hence for $D\ge1$ the code of a phase list $p$ that the test builds from the
+codes of the $[M_g]_N+[M_g]_N^*$ has the value $(2D)^{\deg p}p(Z^L)$, and the three comparisons of
+the test are, after division by the positive numbers $N(2D)^{2\deg p}$ and $(2D)^{2^{j+2}}$, the
+three inequalities of (i). If $N=0$ or $D=0$, both sides of (i) are false.
+
+(ii) The test is a composition of list maps, concatenations, bounded iterations and comparisons
+of natural numbers, and the position of a letter in $\Gamma_c$ and the decoding of $d_k$ are
+primitive recursive; hence the level test is primitive recursive.
+
+We use two estimates for $A\in\Mat N$. Both are immediate for $N=0$; assume $N\ge1$. First, if
+$h\ge0$ and $N^4\Re\Tr((A^*A)^{2^{j+1}})\le h^{2^{j+2}}$, then $\nrm A\le h$. Indeed, let
+$T=(A^*A)^{2^j}$. As $A^*A$ is self-adjoint, $\nrm T=\nrm{A^*A}^{2^j}=\nrm A^{2^{j+1}}$, and
+$T^*T=(A^*A)^{2^{j+1}}$. Writing $T=\sum_{r,s}T_{rs}E_{rs}$ with $\nrm{E_{rs}}\le1$ gives
+$\nrm T\le\sum_{r,s}\abs{T_{rs}}\le N^2\max_{r,s}\abs{T_{rs}}$, hence
+$\nrm T^2\le N^4\sum_{r,s}\abs{T_{rs}}^2=N^4\Re\Tr(T^*T)$. Thus
+$\nrm A^{2^{j+2}}\le N^4\Re\Tr((A^*A)^{2^{j+1}})\le h^{2^{j+2}}$. Second, if $H>0$ and $\nrm A\le H/2$,
+then $N^4\Re\Tr((A^*A)^{2^{N^5+1}})<H^{2^{N^5+2}}$. Indeed, every diagonal entry of $(A^*A)^k$ has
+real part at most $\nrm{(A^*A)^k}\le\nrm A^{2k}$, so $\Re\Tr((A^*A)^k)\le N\nrm A^{2k}$; with
+$k=2^{N^5+1}$ the left side is at most $N^5(H/2)^{2^{N^5+2}}=(N^5/2^{2^{N^5+2}})H^{2^{N^5+2}}$, and
+$N^5<2^{N^5}\le2^{2^{N^5+2}}$.
+
+(iii) Suppose first that $h$, $g_0$, $g_0'$ are given and that for every $m$ a level datum
+$L_m=(N_m,D_m,j_m,\mathcal M_m)$ passes $\Lambda_c^o(h+1,g_0,g_0',m+1,\cdot)$. By (i) at $m=0$ the
+letters $g_0,g_0'$ are valid. Let $\iota$ be the set $\N$, lifted to the universe $\mathcal U$, let
+$U$ be the image of a free ultrafilter on $\N$, and let $d_m=N_m\ge1$. For a letter $g$ the family
+$F_g=(Z^{L_m}_g)_m$ consists of self-adjoint matrices; it is bounded by $h+1$ by the first estimate
+and (i) when $g$ is valid, and it is $0$ otherwise. So $F_g$ is an element $a_g$ of $\ell^\infty(d)$,
+self-adjoint, and the universal property of $\mathcal W$ gives a unital $*$-homomorphism
+$\Theta\colon\mathcal W\to\ell^\infty(d)$ with $\Theta(w(g))=a_g$; the $m$-th coordinate of the
+image of the value of a phase list $p$ is $p(Z^{L_m})$. Let $\pi=\mathrm{pr}_U\circ\Theta$, a unital
+$*$-homomorphism into $\mathcal M_U(d)$ (\cref{def:ultraproduct}). For a valid descriptor $d'$ with
+code $k$ and every $m\ge k$, (i) at level $m+1>k$ gives $\hs{N_m}{\rho_{d'}(Z^{L_m})}\le1/(m+1)$; since
+the sets $\{m\ge k\}$ belong to $U$, the family is null along $(U,d)$, and $\pi$ sends $\rho_{d'}$ to
+$0$ by \cref{prop:ultraproduct-b}(i), as $\mathrm{pr}_U$ sends $a$ to $0$ exactly when its family is
+null. On the other hand $\hs{N_m}{\comm{g_0}{g_0'}(Z^{L_m})}\ge1/(h+1)$ for all $m$, so that family is
+not null and $\pi(\comm{g_0}{g_0'})\ne0$. By the presentation (\cref{sec:positivity}) the restriction of $\pi$ to the
+letters $(\epsilon(x),a)$ is a quantum homomorphism $X\qto o\Ac c$ in $\mathcal M_U(d)$, which
+satisfies $\mqa$ by \cref{prop:ultraproduct-b}(iii). If $\Gad{\mqa}o{\Ac c}$ held, this quantum
+homomorphism would be classical by \cref{prop:testpower}; as $g_0=(\epsilon(x),a)$ and
+$g_0'=(\epsilon(y),b)$ for the elements $x,y$ decoded from the valid lists, $\pi(w(g_0))$ and
+$\pi(w(g_0'))$ would commute, contradicting $\pi(\comm{g_0}{g_0'})\ne0$.
+
+Conversely suppose that $\Gad{\mqa}o{\Ac c}$ fails. By \cref{prop:testpower}, since $\mqa(C(\{\ast\}))$
+holds (\cref{prop:ultraproduct}(iii)), there are a C*-algebra $\Alg\in\mathcal U$ with
+$\mqa(\Alg)$ and a quantum homomorphism $p\colon X\qto o\Ac c$ in $\Alg$ with entries $p_{x,a}$ and
+$p_{y,b}$ that do not commute. Put $\psi=\psi_p$, $g_0=(\epsilon(x),a)$ and
+$g_0'=(\epsilon(y),b)$, so that $g_0,g_0'$ are valid and $\psi(\comm{g_0}{g_0'})\ne0$. Let $\varphi$
+be an approximate map for $\Alg$ with $f_\varphi(a')$ null only for $a'=0$, and write $f=f_\varphi$,
+$U=U_\varphi$, $d=d_\varphi$. For a valid letter $g$ let $Y_g=\frac12(f(\psi(w(g)))+f(\psi(w(g)))^*)$,
+and $Y_g=0$ for the other letters. Each $Y_g$ is a bounded family of self-adjoint matrices, and
+$f(\psi(w(g)))-Y_g$ is null in both cases. For a valid letter it equals
+$\frac12(f(\psi(w(g)))-f(\psi(w(g)))^*)$, and $f(a^*)-f(a)^*$ is null with $\psi(w(g))$
+self-adjoint. For an invalid letter $\psi(w(g))=0$, and the difference is $f(0)$, which can be a
+nonzero family but is null, as $f(0\cdot0)-0\cdot f(0)$ is. Let $\Theta\colon\mathcal W\to\ell^\infty(d)$ be the unital
+$*$-homomorphism with $\Theta(w(g))=Y_g$. The two unital $*$-homomorphisms $\hat\varphi\circ\psi$
+and $\mathrm{pr}_U\circ\Theta$ from $\mathcal W$ to $\mathcal M_U(d)$ agree on the generators
+by \cref{prop:ultraproduct-b}(iv), since $f(\psi(w(g)))-Y_g$ is null, hence everywhere. Consequently, for every valid descriptor $d'$
+the family $(\rho_{d'}(Y_i))_i$ is null, because $\psi$ sends $\rho_{d'}$ to $0$; and the family
+$(\comm{g_0}{g_0'}(Y_i))_i$ is not null, because otherwise $\hat\varphi(\psi(\comm{g_0}{g_0'}))=0$,
+so $f(\psi(\comm{g_0}{g_0'}))$ would be null and $\psi(\comm{g_0}{g_0'})=0$.
+
+As the latter family is not null, there is $h_1\in\N$ such that
+$1/(h_1+1)<\hs{d_i}{\comm{g_0}{g_0'}(Y_i)}$ for all $i$ in a set of $U$. Let $C$ bound the norms
+$\nrm{Y_{g,i}}$ for the finitely many valid $g$ and all $i$, and let $h=\max(h_1,\lceil2C\rceil)$,
+so that $\nrm{Y_{g,i}}\le(h+1)/2$. Let $m\in\N$. The finitely many valid descriptors among
+$d_0,\dots,d_m$ give null families, so there is a set of $U$ on which
+$\hs{d_i}{\rho_{d_k}(Y_i)}<1/(m+1)$ for all of them; it meets the previous set, and we fix $i$ in the
+intersection, $N=d_i$ and $Z_g=Y_{g,i}\in\Mat N$. For $D\in\N$ let $R_D(Z_g)$ be the matrix with the
+entries $\lfloor D\Re(Z_g)_{rs}\rfloor+i\lfloor D\Im(Z_g)_{rs}\rfloor$; it is the value of the matrix
+code that lists $\lfloor D\Re(Z_g)_{rs}\rfloor$ copies of $(0,r,s)$ (or $-\lfloor
+D\Re(Z_g)_{rs}\rfloor$ copies of $(2,r,s)$ if this integer is negative) and likewise copies of
+$(1,r,s)$ or $(3,r,s)$ for the imaginary part. Let $\mathcal M_D$ list these codes along $\Gamma_c$
+and $L_D=(N,D,N^5,\mathcal M_D)$. Since $\lfloor Dt\rfloor/D\to t$ and $Z_g$ is self-adjoint,
+$Z^{L_D}_g=(R_D(Z_g)+R_D(Z_g)^*)/(2D)\to(Z_g+Z_g^*)/2=Z_g$ as $D\to\infty$ for valid $g$, and
+$Z^{L_D}_g=0=Z_g$ for invalid $g$. The functions $Z\mapsto\hs N{p(Z)}$ and
+$Z\mapsto\Re\Tr((Z_g^*Z_g)^k)$ are continuous, and at $Z$ the strict inequalities
+$\hs N{\rho_{d_k}(Z)}<1/(m+1)$ for the valid $d_k$ with $k\le m$, $\hs N{\comm{g_0}{g_0'}(Z)}>1/(h+1)$
+and, by the second estimate with $H=h+1$, $N^4\Re\Tr((Z_g^*Z_g)^{2^{N^5+1}})<(h+1)^{2^{N^5+2}}$ for
+the valid $g$ hold. Hence they hold at $Z^{L_D}$ for some $D\ge1$, and by (i)
+$\Lambda_c^o(h+1,g_0,g_0',m+1,L_D)=1$.
+
+(iv) Let $f(c,n,m,k)=1$ if and only if $\Lambda_c^o(h+1,g_0,g_0',m+1,L)=0$, where $(h,g_0,g_0')$ is
+decoded from $n$ and $L$ from $k$; $f$ is computable by (ii). If $\Gad{\mqa}o{\Ac c}$ holds and $n$
+is given, some $m$ has $f(c,n,m,k)=1$ for all $k$, for otherwise every $m$ admits a passing datum and
+(iii) contradicts the gadget. If $\Gad{\mqa}o{\Ac c}$ fails, (iii) gives $(h,g_0,g_0')$, with code
+$n$, such that for every $m$ some $L$, with code $k$, passes, that is, $f(c,n,m,k)=0$. So
+$\Pc{\mqa}o(c)$ holds if and only if for every $n$ there is $m$ with $f(c,n,m,k)=1$ for all $k$.
+\end{proof}
+
+\subsection{Finite-dimensional recognition}
+
+For each $o\in\{0,1\}$ the predicate $\Pc{\mq}o$ on $\Code$ is in $\coRE$: failure of gadget
+existence is certified by a finite object. If $\Gad{\mq}o{\Ac c}$ fails, a
+noncommuting quantum homomorphism from the test power in a nonzero finite-dimensional C*-algebra
+gives, after an injective representation in a matrix algebra and realification, real symmetric
+matrices indexed by the letters that are $0$ at the invalid letters, satisfy the relation
+polynomials of the valid descriptors exactly and have a nonzero commutator entry, and the
+specialisation of their finitely many real entries to an algebraic point turns them into rational
+polynomial matrices that satisfy the same relations and the symmetry modulo a rational polynomial
+$m$ with a sign change between two rational points, together with an inverse of the commutator
+entry modulo $m$. Conversely, such data, coded with integer coefficients as a finite certificate
+whose validity is decided primitive recursively by comparing coefficients, give at a real root of
+$m$ a quantum homomorphism from the test power in a matrix algebra with a nonzero commutator, so
+that the failure of $\Gad{\mq}o{\Ac c}$ is recursively enumerable.
+% Lean: exists_sign_change_specialization (B0127/RealAlgebra/AlgebraicPoint.lean), exists_algebraicIndependent_isAlgebraic, exists_primitive_polynomials, adjoinEval, adjoinEval_injective, exists_fraction, lift_injective_of_injective, continuous_aeval, cast_eval, exists_rat_of_eventually, eventually_mul_pos, localization_value (B0127/RealAlgebra/Specialization.lean), exists_rat_eval_mul_neg (B0127/RealAlgebra/SignChange.lean), Statements.StructCode.exists_complex_of_not_hasGadget_finDim, Statements.StructCode.exists_real_of_not_hasGadget_finDim, signedEval_commPoly (B0127/Complexity/FinDimReal.lean), complexBlock, complexBlock_star, eq_zero_of_complexBlock, realify, realify_apply, realify_conjTranspose, eq_zero_of_realify (B0127/Complexity/Realification.lean), signedEval, map_signedEval, polyEval_eq_signedEval, relPoly_coeff, commPoly_coeff (B0127/Complexity/FinDimTest.lean), exists_injective_mat (B0127/Gadget/FiniteDimensional.lean), Statements.StructCode.exists_modular, Statements.StructCode.genIndex, Statements.StructCode.genIndex_lt, Statements.StructCode.getElem_genIndex, Statements.StructCode.genIndex_eq, mapMatrix_smul, mapMatrix_transpose (B0127/Complexity/FinDimModular.lean), PolyCode, PolyCode.unitMatrix, PolyCode.val, PolyCode.sval, PolyCode.mul, PolyCode.transpose, PolyCode.sign, PolyCode.rep, PolyCode.one, PolyCode.scal, PolyCode.place, PolyCode.entry, PolyCode.cnt, PolyCode.eqv (B0127/Complexity/PolyMatrixCode.lean), PolyCode.herm, PolyCode.wordCode, PolyCode.polyCode, PolyCode.expBound, PolyCode.sgnPart, PolyCode.signCheck (B0127/Complexity/FinDimTest.lean), FinDimCert, Statements.StructCode.envP, Statements.StructCode.hermEnvP, Statements.StructCode.relCode, Statements.StructCode.commCheckP, Statements.StructCode.finDimTest (B0127/Complexity/FinDimCheck.lean), Statements.StructCode.descList (B0127/Complexity/Descriptors.lean), Statements.StructCode.primrec_finDimTest (B0127/Complexity/FinDimCheck.lean), PolyCode.sval_eq_sgnPart, PolyCode.val_polyCode, PolyCode.val_herm (B0127/Complexity/FinDimTest.lean), PolyCode.val_mul, PolyCode.val_transpose, PolyCode.val_scal, PolyCode.val_entry, PolyCode.eqv_iff, PolyCode.val_eq_of_eqv, PolyCode.exists_sval, PolyCode.exists_val (B0127/Complexity/PolyMatrixCode.lean), PolyCode.exists_root_of_signCheck, PolyCode.val_herm_conjTranspose, Statements.StructCode.val_relCode, Statements.StructCode.not_hasGadget_finDim_of_test (B0127/Complexity/FinDimSound.lean), exists_root_of_eval_mul_neg (B0127/RealAlgebra/SignChange.lean), exists_signCheck (B0127/Complexity/FinDimSign.lean), exists_nat_mul_lifts (B0127/Complexity/Realification.lean), Statements.StructCode.exists_finDimTest_of_modular (B0127/Complexity/FinDimComplete.lean), Statements.StructCode.exists_finDimTest_of_not_hasGadget, primrec_finDimSearch, isCoRE_finDimModel (B0127/Complexity/FinDimUpper.lean), liftMatrix, finDimModel_liftMatrix (B0127/Halting/Perfect.lean)

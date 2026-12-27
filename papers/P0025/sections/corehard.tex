@@ -1,0 +1,433 @@
+This section proves the hardness clauses of \cref{thm:complexity}: $\Pc{\mq}o$ and $\Pc{\mqa}o$
+are $\coRE$-hard on $\Ffive$ (\cref{prop:corehard}), and $\Pc Qo$ is $\RE$-hard on $\Ffive$ for
+$Q\in\{\mqa,\mft,\mqc,\mcs\}$ (\cref{prop:rehard}). Both reductions end with the same primitive
+recursive map from game tables to codes of the structures $\BI{I(D)}e$ of \cref{def:bi}, where
+$I(D)$ is the Boolean system of a game (\cref{def:gamesystem,def:gamecode,prop:corehard-b}). For
+$\coRE$-hardness the games are those of the halting reduction of \cite{JNVWY}
+(\cref{prop:corehard-c}); for $\RE$-hardness they are the games of lists of signed triples
+(\cref{def:xorgame}) that encode an $\RE$ set (\cref{prop:signed}).
+
+\subsection{Synchronous games and their systems}
+
+\begin{definition}\label{def:gamesystem}
+Let $n,k\in\N$. A \emph{synchronous game} $D$ with questions $\nset n$ and answers $\nset k$
+consists of real numbers $\mu(x,y)\ge0$ for $x,y\in\nset n$ with $\sum_{x,y}\mu(x,y)=1$ and a
+predicate $V(x,y,a,b)\in\{0,1\}$ for $x,y\in\nset n$ and $a,b\in\nset k$, the \emph{acceptance}
+predicate, with $V(x,x,a,b)=0$ for all $x$ and all $a\ne b$.
+\begin{enumerate}[label=(\roman*)]
+\item A \emph{projective measurement family} in a C*-algebra $\Alg$ is a family
+$(P_{x,a})_{x\in\nset n,\,a\in\nset k}$ of projections of $\Alg$ with $\sum_aP_{x,a}=1$ for every
+$x$. For a tracial state $\tau$ on $\Alg$ (\cref{def:models}) its \emph{value} is
+\[
+\operatorname{val}_\tau(P)=\sum_{x,y\in\nset n}\ \sum_{a,b\in\nset k}\mu(x,y)\,V(x,y,a,b)\,
+\Re\tau(P_{x,a}P_{y,b}).
+\]
+\item A \emph{synchronous strategy} is a number $d>0$ with a projective measurement family in
+$\Mat d$; its value is $\operatorname{val}_{\tr}(P)$ for the normalised trace $\tr=\Tr/d$. The
+\emph{synchronous value} $\omega_s(D)$ is the supremum of the values of synchronous strategies.
+\item A \emph{synchronous tracial strategy} is a C*-algebra $\Alg$ in the smallest universe with a
+tracial state $\tau$ and a projective measurement family $P$ in $\Alg$ (the library MIPRE calls it
+\texttt{MIPRE.CommutingStrategy}); its value is $\operatorname{val}_\tau(P)$.
+\item A \emph{tensor-product strategy} consists of $d_A,d_B\in\N$, a unit vector
+$\psi\in\C^{d_A}\otimes\C^{d_B}$ and projective measurement families $(A_{x,a})$ in $\Mat{d_A}$ and
+$(B_{y,b})$ in $\Mat{d_B}$; its value is $\sum_{x,y,a,b}\mu(x,y)V(x,y,a,b)\,
+\Re\lst{\psi,(A_{x,a}\otimes B_{y,b})\psi}$. The \emph{quantum value} $\omega^*(D)$ is the supremum of
+the values of tensor-product strategies. The supremum of an empty family of strategy values is
+defined to be zero.
+\item A quadruple $(x,y,a,b)$ is \emph{forbidden} if $x=y$ and $a\ne b$, or $\mu(x,y)>0$ and
+$V(x,y,a,b)=0$. The constraint system $I(D)$ has the variables $(x,a)\in\nset n\times\nset k$, each
+with the set of values $\{0,1\}$, and two kinds of constraints: for every $x\in\nset n$ a constraint
+of arity $k$ with scope $((x,0),\dots,(x,k-1))$ allowing the tuples with at least one entry $1$; and
+for every forbidden quadruple $(x,y,a,b)$ a constraint of arity $2$ with scope $((x,a),(y,b))$
+allowing the tuples other than $(1,1)$.
+\end{enumerate}
+\end{definition}
+% Lean: MIPRE.SynchronousGame, MIPRE.ProjectiveMeasurement, MIPRE.TracialState, MIPRE.tracialValue, MIPRE.SyncStrategy, MIPRE.SyncStrategy.value, MIPRE.syncValue, MIPRE.CommutingStrategy, MIPRE.CommutingStrategy.value, MIPRE.TensorProductStrategy, MIPRE.TensorProductStrategy.value, MIPRE.quantumValue (MIPRE/Foundations/Games.lean), IsForbidden, GameCon, gameArity, gameScope, gameAllowed, gameSystem (B0127/Halting/GameSystem.lean)
+
+The system $I(D)$ is the construction of Paddock \cite[Section~4.3 and Proposition~4.22,
+pp.~28--29]{Pad} and of Paddock and Slofstra \cite[Section~3.2, p.~14]{PS}, with the row condition
+written as at least one true variable together with pairwise exclusion and the losing pairs of
+probability zero omitted.
+
+\subsection{Game tables and their codes}
+
+For $k\in\N$ write $\nset{k+1}=\{0,\dots,k\}$, and for a list $\ell$ of natural numbers write
+$\ulcorner\ell\urcorner\in\N$ for its standard code.
+
+\begin{definition}\label{def:gamecode}
+\begin{enumerate}[label=(\roman*)]
+\item A \emph{game table} is a quadruple $D=(n_X,n_A,w,\mathit{acc})$ of $n_X,n_A\in\N$, a list $w$
+of triples $(x,y,\omega)\in\N^3$ and a list $\mathit{acc}$ of quadruples in $\N^4$. For
+$x,y\in\N$ let $W(x,y)$ be the sum of the $\omega$ over the elements $(x,y,\omega)$ of $w$, and
+$W=\sum_{x,y\le n_X}W(x,y)$. The \emph{game} of $D$ is the synchronous game with questions
+$\nset{n_X+1}$, answers $\nset{n_A+1}$, the distribution $\mu(x,y)=W(x,y)/W$ if $W\ne0$ and the
+point mass at $(0,0)$ if $W=0$, and the predicate $V(x,y,a,b)$ that is false if $x=y$ and $a\ne b$
+and otherwise true exactly when $(x,y,a,b)\in\mathit{acc}$. We write $I(D)$ for the Boolean system of
+this game (\cref{def:gamesystem}): its variables are the pairs $(x,a)$, its constraints are the
+questions $x$ and the forbidden quadruples $(x,y,a,b)$, namely those with $x=y$ and $a\ne b$ or with
+$\mu(x,y)>0$ and $V(x,y,a,b)$ false.
+\item The \emph{elementary codes} of $I(D)$ are $[x,a]$ for a variable $(x,a)$, $[0,x]$ for the
+constraint of a question $x$, $[1,x,y,a,b]$ for the constraint of a forbidden quadruple, and the
+number $0$ or $1$ for a bit. From them the codes of the elements of $\BVar{I(D)}$, of tables,
+constants, base elements and elements of $\BElt{I(D)}$ are the lists
+\[
+\begin{gathered}
+\begin{aligned}
+&\BVar{I(D)}\colon\ z\mapsto[0,\ulcorner\nu_z\urcorner],\ z_\gamma\mapsto[1,\ulcorner\gamma\urcorner],\
+u\mapsto[2],\ v\mapsto[3];\\
+&\BTab{I(D)}\colon\ \tE z\mapsto[0,\ulcorner z\urcorner],\ \tG\gamma i\mapsto[1,\ulcorner\gamma\urcorner,i],\
+\tNOT\mapsto[2],\ \tAND\mapsto[3],\ \tM\mapsto[4];\\
+&\BConst{I(D)}\colon\ \kzero\mapsto[0],\ \kone\mapsto[1],\ \kcol\mapsto[2],\
+\kv za\mapsto[3,\ulcorner z\urcorner,\ulcorner a\urcorner],\ \kt T\mapsto[4,\ulcorner T\urcorner];\\
+&\BBase{I(D)}\colon\ z\mapsto[0,\ulcorner z\urcorner],\ \sw\mapsto[1],\ \kappa\mapsto[2,\ulcorner\kappa\urcorner];
+\end{aligned}\\
+\BElt{I(D)}\colon\ \mathrm{base}(b)\mapsto[0,\ulcorner b\urcorner]\ \text{for base elements $b$},\qquad
+\rw Tt\mapsto\bigl[1,\ulcorner T\urcorner,\ulcorner\lst{\ulcorner t_0\urcorner,\dots,\ulcorner
+t_{r-1}\urcorner}\urcorner\bigr]\ \text{for rows},
+\end{gathered}
+\]
+where $\nu_z$ is the elementary code of the variable $z$ of $I(D)$, $\gamma$ stands for the elementary
+code of the constraint, a value $a$ of a variable of $I(D)$ is coded by the list $[a]$ of its bit,
+a value $t$ of $z_\gamma$ by the list of the bits $t_i$, a value of $u$ or $v$ by $[a]$, and inside
+the brackets $\ulcorner\cdot\urcorner$ the codes of the previous stages are used. Here
+$\mathrm{base}(b)$ is the base element $b$ regarded as an element of $\BElt{I(D)}$, and we write
+$\mathrm{enc}(w)$ for the code of $w\in\BElt{I(D)}$.
+\item For a list $L$ let $\bar L$ be the list obtained by deleting every entry that occurs again
+later. For a list $L$ and five lists $R_0,\dots,R_4$ of pairs of entries, the code
+$\mathrm{bin}(L;R_0,\dots,R_4)$ has the size $\card{\bar L}$ and the five relations of arity $2$
+whose tuple lists consist of the pairs of positions in $\bar L$ of the two entries of the elements of
+$R_k$.
+\item The \emph{code} $\mathrm{cd}(D)$ of a game table is $\mathrm{bin}(L;R_0,\dots,R_4)$, where $L$
+is the list of the codes $\mathrm{enc}(w)$ of all $w\in\BElt{I(D)}$, in the order described after
+this definition; $C$ is the list of the codes of all constants and $\kappa_0,\kappa_1,\dots$ are the
+constants whose codes are the entries of $\bar C$, in this order;
+\[
+R_0=\bigl[(\mathrm{enc}(\mathrm{base}(\kappa_k)),\mathrm{enc}(\mathrm{base}(\kappa_{k+1})))\bigr]_{k+1<\card{\bar C}},
+\qquad
+R_j=\bigl[(\mathrm{enc}(w),\mathrm{enc}(\mathrm{base}(\crd j(w))))\bigr]_{w\in\BElt{I(D)}}
+\]
+for $j=1,\dots,4$, with $w$ in the order of $L$. The bijection
+$e_D\colon\BConst{I(D)}\to\nset{N_{I(D)}}$ sends $\kappa_k$ to $k$.
+\end{enumerate}
+\end{definition}
+% Lean: HaltingGameValue.GameData, HaltingGameValue.GameData.questionWeight, HaltingGameValue.GameData.totalWeight, HaltingGameValue.GameData.toGame (MIPRE/HaltingGameValue.lean), HaltingGameValue.GameData.syncGame (MIPRE/Foundations/GameDescription.lean), GameData.weightSum, GameData.totalSum, GameData.posB, GameData.forbB (B0127/Coding/GameData.lean), varCode, valCode, tableCode, constCode, baseCode, tupleCode, eltCode (B0127/Coding/Encoding.lean), dedupList, idxPairs, binaryCode (B0127/Coding/Binary.lean), decodeList, baseVar, baseConst, baseVal, baseBit, GameData.varCodes, GameData.forbCodes, GameData.conCodes, GameData.conArity, GameData.scopeCode, GameData.oneHotCodes, GameData.allowedCodes, GameData.zCodes, GameData.valCodes, GameData.tableCodes, GameData.constCodes, GameData.baseCodes, GameData.rowsE, GameData.rowsG, GameData.rowsNOT, GameData.rowsAND, GameData.rowsM, GameData.rowCodes, GameData.eltCodes, GameData.readCode, GameData.chainOf, GameData.chainCodes, GameData.graphCodes, GameData.structCode (B0127/Coding/GameLists.lean), GameData.system, GameData.varEnc, GameData.conEnc, GameData.valEnc, GameData.zEnc, GameData.aEnc, GameData.tEnc, GameData.cEnc, GameData.oEnc, GameData.enc, GameData.constEnum (B0127/Coding/GameStructure.lean)
+
+\paragraph{Computation of the code.} The lists of \cref{def:gamecode}(iv) are computed from $D$ by
+enumerating $\nset{n_X+1}$ and $\nset{n_A+1}$: the forbidden quadruples are decided by the Boolean
+test of \cref{prop:corehard-b}(i), the allowed tuples of a question constraint are the bit lists of
+length $n_A+1$ that contain a $1$, and those of a forbidden quadruple are $[0,0],[0,1],[1,0]$. The
+list $L$ consists of the codes of the base elements followed, table by table, by the codes of the
+rows of the tables of \cref{def:bi-tables}; the orders of these enumerations are those of the Lean
+definitions listed for \cref{def:gamecode} in \cref{app:lean}, and the proofs below use no property of them. The entries of $R_j$ for
+$j\ge1$ are read off the code: $\mathrm{enc}(\mathrm{base}(\crd j(w)))$ is $\mathrm{enc}(w)$ for a
+base element $w$ and $j\le3$, the code of $\mathrm{base}(\kzero)$ for a base element and $j=4$, and
+for a row $\rw Tt$ the code $[0,\ulcorner t_{j-1}\urcorner]$ if $j\le r$, the code of
+$\mathrm{base}(\kt T)$ if $j=4>r$ and that of $\mathrm{base}(\kzero)$ otherwise. All these steps
+are enumerations of bounded ranges, maps, concatenations, filters with primitive recursive tests,
+codings and decodings of lists, deletion of repeated entries and positions in lists, so
+$D\mapsto\mathrm{cd}(D)$ is primitive recursive (\cref{prop:corehard-b}(iv)). The hardness reductions
+below are the composition of this map with a map into game tables: for $\RE$-hardness that map is
+primitive recursive, while of the map of \cref{prop:corehard-c} used for $\coRE$-hardness only its
+computability is used; hardness asks for computable reductions, so both suffice.
+
+\begin{proposition}\label{prop:corehard}
+For $o\in\{0,1\}$ the predicates $\Pc{\mq}o$ and $\Pc{\mqa}o$ on $\Code$ are $\coRE$-hard on
+$\Ffive$.
+\end{proposition}
+% Lean: coRE_hardness, exists_code_of_isCoRE, solvable_qa_of_finDim (B0127/Halting/Hardness.lean), solvableIn_iff_not_hasGadget (B0127/Halting/Separation.lean), MIPRE.syncValue_le_quantumValue (MIPRE/Foundations/Games.lean)
+
+The proof uses the following two statements.
+
+\begin{proposition}\label{prop:corehard-b}
+Let $D$ be a game table.
+\begin{enumerate}[label=(\roman*)]
+\item For $x,y\le n_X$ and $a,b\le n_A$, the quadruple $(x,y,a,b)$ is forbidden in the game of $D$ if
+and only if
+\[
+(x=y\land a\ne b)\ \lor\ \bigl((x,y,a,b)\notin\mathit{acc}\land
+((W\ne0\land W(x,y)\ne0)\lor(W=0\land x=y=0))\bigr).
+\]
+\item For every class $Q$ and $o\in\{0,1\}$, $\Pc Qo(\mathrm{cd}(D))$ holds if and only if
+$\Gad Qo{\BI{I(D)}{e_D}}$.
+\item $\Ffive(\mathrm{cd}(D))$ holds.
+\item The map $D\mapsto\mathrm{cd}(D)$, from game tables coded as quadruples to $\Code$, is primitive
+recursive.
+\end{enumerate}
+\end{proposition}
+% Lean: GameData.pos_mu_iff, GameData.isForbidden_iff, GameData.questionWeight_eq, GameData.totalWeight_eq (B0127/Coding/GameData.lean), GameData.hasGadgetCode_structCode_iff, GameData.structCode_isBinaryFive, GameData.mem_eltCodes, GameData.readCode_enc, GameData.graph_iff, GameData.chain_iff, GameData.card_const, GameData.cEnc_constEnum_symm, GameData.enc_injective, GameData.mem_constCodes, GameData.mem_rowCodes, GameData.mem_allowedCodes, GameData.mem_valCodes, GameData.mem_conCodes (B0127/Coding/GameStructure.lean), mem_dedupList, nodup_dedupList, mem_idxPairs, listEquiv, enc_listEquiv_symm, hasGadgetCode_binaryCode_iff, binaryCode_isBinaryFive (B0127/Coding/Binary.lean), eltCode_injective (B0127/Coding/Encoding.lean), hasGadget_congr_arity (B0127/Coding/Isomorphism.lean), GameData.primrec_structCode (B0127/Coding/GamePrimrec.lean)
+
+\begin{proof}
+(i) By definition the quadruple is forbidden if $x=y$ and $a\ne b$, or $\mu(x,y)>0$ and
+$V(x,y,a,b)$ is false. If $W=0$, then $\mu(x,y)>0$ exactly when $x=y=0$; if $W\ne0$, then
+$\mu(x,y)=W(x,y)/W>0$ exactly when $W(x,y)\ne0$. If $x=y$ and $a\ne b$ the quadruple is forbidden;
+otherwise $V(x,y,a,b)$ is false exactly when $(x,y,a,b)\notin\mathit{acc}$. The two descriptions agree.
+
+(ii) Write $I=I(D)$ and $B=\BI I{e_D}$. The elementary codes are injective, the code of a list of
+natural numbers is injective, and the leading tags of the codes of each stage are distinct for
+distinct kinds of objects, so $\mathrm{enc}$ is injective, by decoding the tags successively at each
+stage. By construction, a list of natural numbers is an entry of $L$ if and only if it is
+$\mathrm{enc}(w)$ for some $w\in\BElt I$: each list built in the computation of the code contains
+exactly the codes of the objects of the corresponding finite set, the question and forbidden
+constraints, the variables, the values of each variable (the allowed tuples of a constraint,
+including the case that there is none), the tables, the constants, the base elements and the rows
+of each table. By injectivity, $(\mathrm{enc}(w),\mathrm{enc}(w'))\in R_j$ if and only if
+$w'=\mathrm{base}(\crd j(w))$, $j=1,\dots,4$. The list $\bar C$ has no repeated entries and the same
+entries as $C$, so its length is $N_I$ and $e_D$ is a bijection; hence
+$(\mathrm{enc}(w),\mathrm{enc}(w'))\in R_0$ if and only if $w=e_D^{-1}(k)$ and $w'=e_D^{-1}(k+1)$,
+regarded as base elements, for some $k$ with $k+1<N_I$, that is, $(w,w')\in\Rel{R_0}B$.
+
+Since $\bar L$ has no repeated entries and the same entries as $L$, the map sending $w$ to the
+position of $\mathrm{enc}(w)$ in $\bar L$ is a bijection $\beta\colon\BElt I\to\nset{\card{\bar L}}$,
+and as positions in $\bar L$ determine entries, $(\beta(w),\beta(w'))$ is a tuple of the $k$-th
+relation of $\Ac{\mathrm{cd}(D)}$ if and only if $(\mathrm{enc}(w),\mathrm{enc}(w'))\in R_k$, that is,
+if and only if $(w,w')\in\Rel{R_k}B$. The signature of $\mathrm{cd}(D)$ has five symbols of arity $2$,
+as $\sigfive$ does. A bijection of carriers that preserves and reflects all relations transports
+gadgets and quantum homomorphisms in both directions, with the gadget structure and the algebras
+unchanged; hence $\Gad Qo{\Ac{\mathrm{cd}(D)}}$ holds if and only if $\Gad Qo B$.
+
+(iii) The code $\mathrm{cd}(D)$ has exactly five relations, all of arity $2$.
+
+(iv) This is the computation of the code described after \cref{def:gamecode}.
+\end{proof}
+
+The halting reduction is the following statement, proved in batch \texttt{B0127}
+\cite{clarelab2026math} from the lower-string halting reduction of the Lean library \cite{MIPRE} of
+the halting reduction of \cite{JNVWY}, whose proof uses the quantum parallel repetition theorem of
+\cite{TenProofs} shipped with that library. For a code that halts on input $0$, the halting theorem of the library states that the quantum value
+of the game is one; the synchronous strategy of value one in \cref{prop:corehard-c} is obtained in its
+proof by transporting a perfect strategy.
+
+\begin{proposition}\label{prop:corehard-c}
+There is a computable map $G$ from the codes of partial recursive functions to game tables such that
+for every code $\phi$: if $\phi$ halts on input $0$, then the game of $G(\phi)$ has a synchronous
+strategy of value $1$; if $\phi$ does not halt on input $0$, then the quantum value of the game of
+$G(\phi)$ is at most $1/2$.
+\end{proposition}
+% Lean: exists_halting_reduction (B0127/Halting/Reduction.lean), MIPRE.Halting.halting_reduction_lower_strings (MIPRE/Foundations/Halting/Reduction.lean), MIPRE.Halting.exists_obligations (MIPRE/Foundations/Halting/CompressorProgram.lean), MIPRE.Halting.tab, MIPRE.Halting.tab_computable, MIPRE.Halting.tab_match, MIPRE.Halting.tab_value, MIPRE.Halting.classA, MIPRE.Halting.classB (MIPRE/Foundations/Halting/Instantiation.lean), MIPRE.Verifier.exists_perfectPCC_syncGame_doubled (MIPRE/Foundations/SyncTransport.lean), HaltingGameValue.HaltsOnEmptyInput (MIPRE/HaltingGameValue.lean)
+
+\begin{proof}
+Apply the lower-string halting reduction of \cite{MIPRE} with the tensor value model and the
+obligations supplied by the gap-compression theorem. It gives computable maps $s,\lambda$ from codes
+to bit strings and levels, with $s(\phi)$ in the output class $A$ at level $\lambda(\phi)$ if $\phi$
+halts on input $0$ and in the class $B$ otherwise; let $G(\phi)$ be the tabulation of $s(\phi)$ at
+level $\lambda(\phi)$, which is computable. Membership in either output class includes the
+boundedness hypothesis needed for tabulation. In class $A$ it also supplies a perfect projective,
+consistent and commuting strategy for the doubled game. The tabulation bijections of questions and
+answers preserve the distribution and the predicate, hence transport this strategy to a synchronous
+strategy of value $1$ for the game of $G(\phi)$. In class $B$ the tabulation value identity gives the
+quantum value of the game of $G(\phi)$ as the tensor product value of the doubled game, which is at
+most $1/2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:corehard}]
+Let $G$ be the map of \cref{prop:corehard-c}, $o\in\{0,1\}$ and $Q\in\{\mq,\mqa\}$. For every code
+$\phi$ write $I_\phi=I(G(\phi))$ and $e_\phi=e_{G(\phi)}$. Then $\Char Q{I_\phi}{e_\phi}$ holds by
+\cref{thm:bi}.
+
+We show that $\Sol Q{I_\phi}$ holds if and only if $\phi$ halts on input $0$. If $\phi$ halts, the
+game of $G(\phi)$ has a synchronous strategy of value $1$, so $\Sol{\mq}{I_\phi}$ by
+\cref{prop:games}, and $\Sol{\mqa}{I_\phi}$ follows, since the same operator solution in the same
+algebra is a $\mqa$-solution by \cref{prop:ultraproduct}(iii). Conversely let $\Sol Q{I_\phi}$ hold;
+as before this gives $\Sol{\mqa}{I_\phi}$. By \cref{prop:games} the synchronous value of the game is
+$1$. The synchronous value is at most the quantum value: a synchronous strategy $(P_{x,a})$ in
+$\Mat d$ gives the tensor-product strategy with $\psi=d^{-1/2}\sum_{k<d}e_k\otimes e_k$,
+$A_{x,a}=P_{x,a}$ and $B_{y,b}=P_{y,b}^{\mathsf T}$, of the same value, since
+$\lst{\psi,(A\otimes B^{\mathsf T})\psi}=\tr(AB)$ for $A,B\in\Mat d$. So if $\phi$ did not halt, the quantum value would be at most $1/2$ by
+\cref{prop:corehard-c}, a contradiction.
+
+By clauses (ii) and (iii) of $\Char Q{I_\phi}{e_\phi}$, $\Gad Qo{\BI{I_\phi}{e_\phi}}$ holds if and only
+if $\Sol Q{I_\phi}$ fails, hence by \cref{prop:corehard-b}(ii) $\Pc Qo(\mathrm{cd}(G(\phi)))$ holds if
+and only if $\phi$ does not halt on input $0$.
+
+Now let $S$ be a predicate on $\N$ in $\coRE$. The partial function that sends $m$ to $0$ if the
+first component $m_1$ of the pair $m=\lst{m_1,m_2}$ satisfies $\neg S(m_1)$, and is undefined
+otherwise, is partial recursive, since $\neg S$ is in $\RE$. Let $\phi$ be a code for it and
+$\phi_n$ the code obtained by fixing the first argument to $n$; then $\phi_n$ halts on input $0$ if
+and only if $\neg S(n)$, and $n\mapsto\phi_n$ is primitive recursive. Put
+$f(n)=\mathrm{cd}(G(\phi_n))$. The map $f$ is computable by \cref{prop:corehard-b}(iv) and
+\cref{prop:corehard-c}, $\Ffive(f(n))$ holds by \cref{prop:corehard-b}(iii), and $\Pc Qo(f(n))$ holds
+if and only if $\phi_n$ does not halt on input $0$, that is, if and only if $S(n)$. The map $f$ does
+not depend on $o$ or on $Q$.
+\end{proof}
+
+\subsection{Signed ternary systems for \texorpdfstring{$\RE$}{RE} sets}
+
+\begin{definition}\label{def:signsystem}
+A \emph{signed triple} is a quadruple $(a,b,c,\epsilon)$ of natural numbers $a,b,c$, its
+\emph{letters}, and a sign $\epsilon\in\{0,1\}$; write $\pm_\epsilon=1$ for $\epsilon=0$ and
+$\pm_\epsilon=-1$ for $\epsilon=1$. A \emph{triple family} for a finite list $T$ of signed triples in
+a ring with involution is a family $(X_l)_{l\in\N}$ of self-adjoint elements with $X_l^2=1$ for
+every $l$ such that $(X_a,X_b,X_c)$ is a commuting triple with product $\pm_\epsilon1$
+(\cref{sec:measurements}) for every $(a,b,c,\epsilon)\in T$.
+\end{definition}
+% Lean: Groups.HasTripleFamily, Groups.LettersBelow (B0127/Groups/TripleHardness.lean), Groups.sgnOf (B0127/Groups/ParitySystem.lean), CommutingTriple (B0060/Separation/Conjugation.lean)
+
+\begin{proposition}\label{prop:signed}
+Let $S$ be an $\RE$ predicate on $\N$. There is a primitive recursive map $n\mapsto(m_n,T_n)$, with
+$m_n\in\N$ and $T_n$ a finite list of signed triples all of whose letters are below $m_n$, such that
+for every $n$: if $S(n)$ holds, then no nonzero C*-algebra $\Alg\in\mathcal U$ has a triple family
+for $T_n$; and if $S(n)$ fails, then some C*-algebra $\Alg\in\mathcal U$ with $\mqa(\Alg)$ has a
+triple family for $T_n$.
+\end{proposition}
+% Lean: Groups.TripleReduction (B0127/Groups/TripleHardness.lean), Groups.tripleReduction_of_machineFamily, Groups.hasTripleFamily_of_injective, Groups.maxLetter, Groups.primrec_natTriples (B0127/Groups/MachineInterface.lean), Groups.machineFamily_of_rePred (B0127/Groups/MachineCode.lean), Groups.map_triples_signSystem, Groups.letterCode_injective, Groups.optionCode_injective (B0127/Groups/SignCoding.lean), Groups.RelSystem.not_holds_signSystem, Groups.RelSystem.solvable_qa_signSystem, Groups.RelSystem.holds_of_commutingTriple (B0127/Groups/SignSystem.lean), Groups.RelSystem.holds_of_isSolution, Groups.RelSystem.Holds.isSolution, Groups.RelSystem.solvable_qa_of_holds (B0127/Groups/RelationSystem.lean), Groups.RelSystem.holds_of_wordVal, Groups.RelSystem.Holds.wordVal_eq_one, Groups.RelSystem.Holds.eq_one_of_of_eq_one (B0127/Groups/Relators.lean), Groups.commutingTriple_of_isSolution, Groups.isSolution_of_commutingTriple (B0127/Groups/ParitySystem.lean), conj_of_encoding (B0127/Separation/SystemK.lean)
+
+The Lean proof of \cref{prop:signed} in batch \texttt{B0127} runs as follows. An $\RE$ predicate is
+the set of inputs on which a counter program halts. Halting from an input $n$ is expressed by a
+finite list of identities between group terms in involutive letters, with a designated term that
+has the value $1$ in every group in which the identities hold whenever the run halts; the proof of
+this evaluation extends commutation from a finite box of conjugates to an abelian subgroup
+normalised by all acting letters. For an input on which the program does not halt, an explicit solvable group, a semidirect
+product of an abelian group spanned by the configurations with a solvable group of operators, gives
+in its wreath product with $C_2$ an assignment under which the identities hold and the designated
+term is different from $1$. The identities are coded
+injectively by natural numbers into a primitive recursive family of unsigned relation systems of
+commuting triples and conjugacies, which the doubling replaces by a system whose conjugacies have
+commuting second and third letters; one further conjugacy with sign $-1$ conjugates the designated
+letter to its negative, and each conjugacy becomes six signed triples by the encoding of
+\cref{def:signed-block}. If $S(n)$ holds, a triple family realises the signed system and hence
+the relation system, the designated letter is $1$ because it is $1$ in the presented group, and the
+signed conjugacy gives $1=-1$, which is impossible in a nonzero algebra. If $S(n)$ fails, the
+solvable group satisfies the F{\o}lner condition, and so does its wreath product with $C_2$;
+permutation matrices on F{\o}lner sets, with a diagonal sign matrix that anticommutes with the image
+of the designated letter, give in a matrix ultraproduct with $\mqa$ an exact realisation of the
+signed system and, through the blocks of \cref{def:signed-block}, a triple family. The counter
+programs adapt the machine groups of Kharlampovich, Myasnikov and Sapir \cite[relations G1--G8,
+pp.~19--20]{KMS}, the extension of commutation is their propagation lemma, which they credit to
+Baumslag and Remeslennikov \cite[Lemma~4.1, p.~19]{KMS}, and the doubling follows
+\cite[Lemma~4.4, pp.~16--17]{Slo}.
+% Lean: Machines.exists_program_of_rePred (B0127/Machines/RE.lean), Groups.MachineLetter.of_designated_eq_one, Groups.MachineLetter.exists_model_designated (B0127/Groups/MachineCode.lean), Groups.BaumslagRemeslennikov.commute_of_closure (B0127/Groups/BaumslagRemeslennikov.lean), Groups.isSolvable_modelGroup, Groups.folnerCondition_modelGroup (B0127/Groups/MachineModelGroup.lean), Groups.FolnerCondition.of_isSolvable (B0127/Groups/Folner.lean), Groups.FolnerCondition.wreath (B0127/Groups/Wreath.lean), Groups.FolnerCondition.exists_unitary_sign (B0127/Groups/Balanced.lean), Groups.RelSystem.holds_of_holds_double (B0127/Groups/Doubling.lean)
+
+\subsection{The game of a list of signed triples}
+
+For $a\in\N$ and $i\in\N$ let $\beta_i(a)=\lfloor a/2^i\rfloor\bmod2$ be the $i$-th binary digit of
+$a$.
+
+\begin{definition}\label{def:xorgame}
+Let $m\in\N$ and let $T$ be a finite list of signed triples. Questions are
+$x\in\nset{m+\card T+1}$: the \emph{letter questions} $x<m$, the \emph{triple questions} $m+\gamma$
+for $\gamma<\card T$, and the \emph{dummy} $m+\card T$. An answer $a\in\nset8$ is \emph{valid} for
+$x$ if $a<2$ for a letter question, $\beta_0(a)+\beta_1(a)+\beta_2(a)\equiv\epsilon_\gamma\pmod2$
+for the triple question $m+\gamma$, where $T_\gamma=(t_0,t_1,t_2,\epsilon_\gamma)$, and $a=0$ for the
+dummy. For a triple question $m+\gamma$ and a letter question $y$, answers $a$ to $m+\gamma$ and $b$
+to $y$ \emph{match} if $\beta_i(a)=\beta_0(b)$ for every $i\in\{0,1,2\}$ with $y=t_i$. A pair of
+answers $(a,b)$ to $(x,y)$ is \emph{consistent} if it matches whenever $x$ is a triple question and
+$y$ a letter question, if $(b,a)$ matches whenever $y$ is a triple question and $x$ a letter
+question, and always otherwise. The \emph{game of $(m,T)$} is the game table
+$(m+\card T,7,w,\mathit{acc})$ of \cref{def:gamecode}, where $w$ lists the triples $(x,y,1)$ for
+$x,y\le m+\card T$ and $\mathit{acc}$ lists the quadruples $(x,y,a,b)$ with $x,y\le m+\card T$,
+$a,b<8$, $a$ valid for $x$, $b$ valid for $y$ and $(a,b)$ consistent for $(x,y)$.
+\end{definition}
+% Lean: Groups.ansBit, Groups.validAns, Groups.matchAns, Groups.consistentAns, Groups.accAns, Groups.xorGame (B0127/Groups/XorGame.lean), HaltingGameValue.GameData (MIPRE/HaltingGameValue.lean), HaltingGameValue.GameData.syncGame (MIPRE/Foundations/GameDescription.lean)
+
+In the synchronous game $D$ of the game of $(m,T)$ every pair of questions has positive
+probability, and a quadruple $(x,y,a,b)$ is forbidden in the sense of \cref{def:gamesystem} exactly
+when $x=y$ and $a\ne b$, or it is not accepted.
+% Lean: Groups.one_le_questionWeight, Groups.xorGame_mu_pos, Groups.xorGame_D_eq_false, Groups.xorGame_D_of_accAns (B0127/Groups/XorGame.lean)
+
+\begin{proposition}\label{prop:rehard}
+For both frameworks $o\in\{0,1\}$ the predicates $\Pc{\mqa}o$, $\Pc{\mft}o$, $\Pc{\mqc}o$ and
+$\Pc{\mcs}o$ are $\RE$-hard on $\Ffive$. Moreover $\Pc{\mcs}1$ is in $\RE$ and is $\RE$-hard on
+$\Ffive$, and the predicate $c\mapsto\Ttwo(c)\land\Pc{\mcs}0(c)$ is in $\RE$ and is $\RE$-hard on $\Ffive$.
+\end{proposition}
+% Lean: re_hardness (B0127/Groups/REHardness.lean), Groups.re_hardness_of_tripleReduction, Groups.GameData.structCode_arityAtMostTwo (B0127/Groups/TripleHardness.lean), Groups.primrec_xorGame (B0127/Groups/XorGamePrimrec.lean), upper_bounds (B0127/Complexity/UpperBounds.lean)
+
+The proof rests on two statements about the game of $(m,T)$.
+
+\begin{lemma}\label{prop:rehard-b}
+Let $m\in\N$, let $T$ be a finite list of signed triples, let $D$ be the synchronous
+game of the game of $(m,T)$, and let $\Alg$ be a C*-algebra.
+\begin{enumerate}[label=(\alph*)]
+\item If $\Alg$ has a triple family $X$ for $T$, then $I(D)$ has an operator solution in $\Alg$.
+\item If all letters of $T$ are below $m$ and $I(D)$ has an operator solution in $\Alg$, then
+$\Alg$ has a triple family for $T$.
+\end{enumerate}
+\end{lemma}
+% Lean: Groups.isSolution_xorGame, Groups.exists_tripleOK_of_isSolution, Groups.gameProj_eq_zero, Groups.gameProj_mul_eq_zero (B0127/Groups/XorGameEquiv.lean), Groups.letterProj, Groups.tripleProj, Groups.gameProj, Groups.sum_tripleProj, Groups.tripleProj_isStarProjection, Groups.tripleProj_eq_zero, Groups.sum_sgnOf_mul_sum (B0127/Groups/XorGameSolution.lean), isSolution_gameSystem, gameAssignment, prod_ofFn_one_sub, B0060.Statements.IsSolution.game_false, B0060.Statements.IsSolution.game_forbidden, B0060.Statements.IsSolution.game_sum, B0060.Statements.IsSolution.game_proj (B0127/Halting/GameSystem.lean)
+
+\begin{proof}
+Write $\pi_l(b)=\eta_b(X_l)=\frac12(1+(-1)^bX_l)$ for a self-adjoint involution $X_l$ and $b\in\{0,1\}$; these
+are projections with $\pi_l(0)+\pi_l(1)=1$, $\pi_l(0)\pi_l(1)=0$ and $\pi_l(b)X_l=(-1)^b\pi_l(b)$.
+
+(a) Define $M_{x,a}$ for questions $x$ and answers $a\in\nset8$: for a letter question,
+$M_{x,0}=\pi_x(0)$, $M_{x,1}=\pi_x(1)$ and $M_{x,a}=0$ for $a\ge2$; for a triple question $m+\gamma$
+with $T_\gamma=(t_0,t_1,t_2,\epsilon)$,
+$M_{x,a}=\pi_{t_0}(\beta_0(a))\,\pi_{t_1}(\beta_1(a))\,\pi_{t_2}(\beta_2(a))$; for the dummy
+$M_{x,0}=1$ and $M_{x,a}=0$ otherwise. Since $X_{t_0},X_{t_1},X_{t_2}$ commute, every $M_{x,a}$ is a
+projection, and $\sum_aM_{x,a}=1$ for every $x$: for a triple question the eight answers run over
+all bit triples and the sum factors as $\prod_l(\pi_{t_l}(0)+\pi_{t_l}(1))$. If $a$ is not valid
+for $x$, then $M_{x,a}=0$: for letter questions and the dummy by definition, and for a triple
+question with $b_l=\beta_l(a)$ because $X_{t_2}=\pm_\epsilon X_{t_0}X_{t_1}$ and $\pi_{t_1}(b_1)$
+commutes with $X_{t_0}$, so that
+\[
+\pi_{t_0}(b_0)\pi_{t_1}(b_1)\pi_{t_2}(b_2)
+=\frac{1+(-1)^{\epsilon+b_0+b_1+b_2}}2\,\pi_{t_0}(b_0)\pi_{t_1}(b_1),
+\]
+which vanishes unless $b_0+b_1+b_2\equiv\epsilon$, as \cref{prop:ithree-b}(iii) also states. Let $(a,b)$ be
+not consistent for a triple question $x=m+\gamma$ and a letter question $y$. If $b\ge2$, the letter
+projection $M_{y,b}$ is zero. Otherwise $y=t_i$ and $\beta_i(a)\ne\beta_0(b)=b$ for some $i$, and
+$M_{x,a}M_{y,b}=0$, because $\pi_y(b)$ commutes with the factors of $M_{x,a}$ other than
+$\pi_{t_i}(\beta_i(a))$, being a function of $X_{t_i}$, and $\pi_{t_i}(\beta_i(a))\pi_{t_i}(b)=0$.
+The symmetric case is the same. Every quadruple with $\mu(x,y)>0$ and $V(x,y,a,b)=0$ is either of the
+form $x=y$, $a\ne b$, where $M_{x,a}M_{x,b}=0$ by \eqref{eq:meas-orth}, or not accepted, where one of
+the preceding cases applies. \Cref{prop:games}(a) now gives an operator solution of $I(D)$.
+
+(b) Let $q$ be an operator solution and $P_{x,a}=q_{(x,a),1}$. Each $P_{x,a}$ is a projection and
+$q_{(x,a),0}=1-P_{x,a}$. For a forbidden quadruple $(x,y,a,b)$ the constraint with scope
+$((x,a),(y,b))$ gives $P_{x,a}P_{y,b}=0$. The at-least-one constraint of $x$ gives
+$\prod_a(1-P_{x,a})=0$, and since distinct $P_{x,a}$ are orthogonal (the quadruples $(x,x,a,b)$,
+$a\ne b$, are forbidden), induction on the number of factors gives
+$\prod_a(1-P_{x,a})=1-\sum_aP_{x,a}$; so $\sum_aP_{x,a}=1$. Every pair of questions has positive
+probability, so every non-accepted quadruple is forbidden. If $a$ is not valid for $x$, then
+$(x,x,a,a)$ is not accepted and $P_{x,a}=P_{x,a}^2=0$. In particular, for a letter question $y<m$,
+$P_{y,0}+P_{y,1}=1$, so $X_y=P_{y,0}-P_{y,1}$ is a self-adjoint involution; put $X_n=1$ for $n\ge m$.
+Fix $\gamma$ with $T_\gamma=(t_0,t_1,t_2,\epsilon)$ and let $Q_a=P_{m+\gamma,a}$, pairwise orthogonal
+projections with sum one. For $i\in\{0,1,2\}$ and $u=t_i<m$, if $\beta_i(a)\ne\beta_0(c)$ the pair
+$(a,c)$ is not consistent for $(m+\gamma,u)$, so $Q_aP_{u,c}=0$. Hence
+$Q_aP_{u,1-\beta_i(a)}=0$ and $Q_aP_{u,\beta_i(a)}=Q_a$, and
+\[
+X_{t_i}=\Bigl(\sum_aQ_a\Bigr)(P_{u,0}-P_{u,1})=\sum_a(-1)^{\beta_i(a)}Q_a .
+\]
+For pairwise orthogonal projections $Q_a$,
+$\bigl(\sum_a(-1)^{f(a)}Q_a\bigr)\bigl(\sum_a(-1)^{g(a)}Q_a\bigr)=\sum_a(-1)^{f(a)+g(a)}Q_a$. So the
+three $X_{t_i}$ commute, and
+$X_{t_0}X_{t_1}X_{t_2}=\sum_a(-1)^{\beta_0(a)+\beta_1(a)+\beta_2(a)}Q_a=(-1)^\epsilon\sum_aQ_a=\pm_\epsilon1$,
+because $Q_a=0$ for answers $a$ that are not valid. Thus $X$ is a triple family for $T$.
+\end{proof}
+
+\begin{lemma}\label{prop:rehard-c}
+Let $m\in\N$, let $T$ be a finite list of signed triples all of whose letters are below $m$, let $c$
+be the code (\cref{def:gamecode}) computed from the game of $(m,T)$, and let $p$ be a proposition
+such that: if $p$ holds, then no nonzero C*-algebra $\Alg\in\mathcal U$ has a triple family for
+$T$; and if $p$ fails, then some $\Alg\in\mathcal U$ with $\mqa(\Alg)$ has a triple family for $T$.
+Then for both $o\in\{0,1\}$ and every $Q\in\{\mqa,\mft,\mqc,\mcs\}$, $\Pc Qo(c)$ holds if and
+only if $p$ holds.
+\end{lemma}
+% Lean: Groups.hasGadgetCode_xorGame_iff (B0127/Groups/TripleHardness.lean), GameData.hasGadgetCode_structCode_iff (B0127/Coding/GameStructure.lean), solvableIn_iff_not_hasGadget (B0127/Halting/Separation.lean), gadgetCharFor_qa (B0127/Gadget/QaModel.lean), BI.gadgetCharStatement (B0060/BI/Main.lean), trace_gadget_iff (B0060/Separation/Direct.lean), qaModel.faithfulTraceModel (B0127/Ultraproduct/FaithfulTrace.lean)
+
+\begin{proof}
+Let $D$ be the synchronous game, $I=I(D)$ and $e$ the enumeration of the constants of $\BI Ie$ used
+by the code; by \cref{prop:corehard-b}(ii), $\Pc Qo(c)$ holds if and only if
+$\Gad Qo{\BI Ie}$ holds. Let $Q$ be one of $\mqa,\mft,\mcs$. By \cref{thm:bi} the conjunction
+$\Char QIe$ holds, and its clauses give, for both $o$, that $\Sol QI$ holds if and only if
+$\Gad Qo{\BI Ie}$ fails. Every algebra of $Q$ is nonzero, and every algebra with $\mqa$ belongs to
+$Q$ (\cref{prop:ultraproduct}(ii) for $\mft$). If $p$ holds and $\Sol QI$, then by
+\cref{prop:rehard-b}(b) a nonzero algebra has a triple family for $T$, which is impossible; so
+$\Gad Qo{\BI Ie}$ holds. If $p$ fails, the $\mqa$ algebra with a triple family carries a solution of
+$I$ by \cref{prop:rehard-b}(a), so $\Sol QI$ and $\Gad Qo{\BI Ie}$ fails. For $\mqc$,
+$\Gad{\mqc}o{\BI Ie}$ is equivalent to $\Gad{\mcs}o{\BI Ie}$ by \cref{prop:testpower-b}(iii).
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:rehard}]
+Let $S$ be an $\RE$ predicate and $n\mapsto(m_n,T_n)$ the primitive recursive map of
+\cref{prop:signed}. The game of $(m,T)$ is a primitive recursive function of $(m,T)$: its entries
+are obtained by binary digit arithmetic, bounded ranges, list lookup and filtering of a bounded list
+by the primitive recursive validity and consistency tests of \cref{def:xorgame}. Composing with the
+code map of \cref{def:gamecode}, which is primitive recursive by \cref{prop:corehard-b}(iv), gives
+a primitive recursive, hence computable, map $f$ from $\N$ to codes, which does not depend on $o$
+or on $Q$; $\Ffive(f(n))$ holds by \cref{prop:corehard-b}(iii), so $\Ttwo(f(n))$ holds. By
+\cref{prop:signed} the hypotheses of \cref{prop:rehard-c} hold for $(m_n,T_n)$ and the proposition
+$S(n)$, so for both $o$ and $Q\in\{\mqa,\mft,\mqc,\mcs\}$, $S(n)$ holds if and only if
+$\Pc Qo(f(n))$ does; and, since $\Ttwo(f(n))$ holds, $S(n)$ holds if and only if
+$\Ttwo(f(n))\land\Pc{\mcs}0(f(n))$. This is $\RE$-hardness on $\Ffive$ in each case. That
+$\Pc{\mcs}1$ and $c\mapsto\Ttwo(c)\land\Pc{\mcs}0(c)$ are in $\RE$ is \cref{prop:single-cert}.
+\end{proof}

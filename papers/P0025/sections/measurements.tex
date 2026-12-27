@@ -1,0 +1,593 @@
+This section collects the tools that the later sections apply to quantum homomorphisms. The
+first subsection treats finite families of projections summing to one, which we call
+measurements, the composition of two quantum homomorphisms whose entries commute, and the parity
+calculus of Boolean measurements. The second shows that the classes $\mq$, $\mft$ and $\mcs$ are
+closed under corners and that two algebras of one of these classes have commuting images in a
+third. The third constructs tracial ultraproducts of matrix algebras and proves the same closure
+properties for $\mqa$. These results are used in \cref{sec:reduction} to reduce gadget existence to
+a single power of the structure and in all later constructions of quantum homomorphisms.
+
+\subsection{Measurements and composition}
+
+Let $S$ and $T$ be finite sets. If $\Alg$ is a C*-algebra and $(p_a)_{a\in S}$ are projections of
+$\Alg$ with $\sum_{a\in S}p_a=Q$ and $p_aQ=p_a$ for every $a$, then
+\begin{equation}\label{eq:meas-orth}
+p_ap_b=0\qquad(a,b\in S,\ a\ne b),
+\end{equation}
+in particular whenever $\sum_ap_a=1$: indeed
+$\sum_{c\ne a}(p_cp_a)^*(p_cp_a)=p_a(Q-p_a)p_a=p_aQp_a-p_a=0$ is a sum of nonnegative elements, so
+each summand vanishes, and $p_bp_a=0$ by the C*-identity. If $\Alg$ is a ring,
+$(p_a)_{a\in S}$ and $(q_b)_{b\in T}$ are families with $\sum_ap_a=1=\sum_bq_b$, and $f\colon S\to T$
+is a map with $p_aq_b=0$ whenever $b\ne f(a)$, then
+\begin{equation}\label{eq:meas-push}
+q_b=\sum_{a\in S,\ f(a)=b}p_a\qquad(b\in T),
+\end{equation}
+because $p_aq_{f(a)}=\sum_bp_aq_b=p_a$ and $q_b=(\sum_ap_a)q_b$. If $\Alg$ is a ring and
+$(p_a)_{a\in S}$ satisfies $p_ap_a=p_a$, $p_ap_b=0$ for $a\ne b$ and $\sum_ap_a=1$, then for every
+$l\in\N$ and all subsets $U_0,\dots,U_{l-1}$ of $S$
+\begin{equation}\label{eq:meas-prod}
+\prod_{i=0}^{l-1}\Bigl(\sum_{a\in U_i}p_a\Bigr)=\sum_{a\in U_0\cap\dots\cap U_{l-1}}p_a,
+\end{equation}
+where for $l=0$ the intersection is $S$; this follows by induction on $l$ from
+$(\sum_{a\in U}p_a)(\sum_{a\in U'}p_a)=\sum_{a\in U\cap U'}p_a$. By \eqref{eq:meas-orth} every row
+$(p_{x,a})_{a\in\Dom A}$ of a quantum homomorphism $p\colon X\qto oA$ in a C*-algebra consists of
+mutually orthogonal projections; we use this without further mention.
+% Lean: mul_eq_zero_of_sum_eq_proj, mul_eq_zero_of_sum_eq_one, coarse_eq, prod_ofFn_sum_filter (B0060/Basic/Projections.lean)
+
+For structures $G$, $B$, $A$ over $\sigma$, a ring $\Alg$ and families
+$P=(P_{g,b})_{g\in\Dom G,\,b\in\Dom B}$ and $\Psi=(\Psi_{b,a})_{b\in\Dom B,\,a\in\Dom A}$ of
+elements of $\Alg$, the \emph{composite} $P\Psi$ is the family
+\[
+(P\Psi)_{g,a}=\sum_{b\in\Dom B}P_{g,b}\Psi_{b,a}\qquad(g\in\Dom G,\ a\in\Dom A).
+\]
+If $\Alg$ is a C*-algebra, the row $(P_{g,b})_b$ consists of projections summing to one and
+$P_{g,b_0}=1$, then $P_{g,b}=P_{g,b}P_{g,b_0}=0$ for $b\ne b_0$ by \eqref{eq:meas-orth}, and hence
+$(P\Psi)_{g,a}=\Psi_{b_0,a}$ for every $a$.
+% Lean: QComp (B0060/Gadget/Compose.lean), eq_zero_of_eq_one, sum_mul_of_eq_one (B0060/Gadget/Criterion.lean)
+
+\begin{lemma}\label{lem:measurements-b}
+Let $G$, $B$ and $A$ be structures over $\sigma$ and $\Alg$ a C*-algebra.
+\begin{enumerate}[label=(\roman*)]
+\item Let $p\colon G\qto1A$ in $\Alg$, $R\in\Sym_\sigma$, $t\in\Rel RG$, $i,j\in\nset{\ar R}$
+and $a,b\in\Dom A$, and assume that no $s\in\Rel RA$ has $s_i=a$ and $s_j=b$. Then
+$p_{t_i,a}p_{t_j,b}=0$.
+\item Let $o\in\{0,1\}$, $P\colon G\qto oB$ and $\Psi\colon B\qto oA$ in $\Alg$, and assume that
+$P_{g,b}$ and $\Psi_{b',a}$ commute for all $g\in\Dom G$, $b,b'\in\Dom B$ and $a\in\Dom A$. Then
+$P\Psi\colon G\qto oA$.
+\end{enumerate}
+\end{lemma}
+% Lean: Statements.IsQHom.cooccur, Statements.IsQHom.comp, mul_list_prod_eq_zero (B0060/Gadget/Compose.lean), prod_ofFn_sum, prod_ofFn_mul_of_commute, isStarProjection_sum_of_orth (B0060/Basic/Projections.lean)
+
+\begin{proof}
+(i) Since every row sums to one, $\prod_{k=0}^{\ar R-1}\bigl(\sum_{c\in\Dom A}p_{t_k,c}\bigr)=1$,
+and expanding the ordered product of sums gives
+\[
+p_{t_i,a}p_{t_j,b}=\sum_{s\colon\nset{\ar R}\to\Dom A}p_{t_i,a}p_{t_j,b}\prod_{k=0}^{\ar R-1}p_{t_k,s_k}.
+\]
+We show that each term vanishes. If $s\notin\Rel RA$, the product over $k$ is zero because $p$ is a
+quantum homomorphism. Let $s\in\Rel RA$. We use the following fact: if an element $e$ of a ring
+commutes with $g_0,\dots,g_{n-1}$ and $eg_k=0$ for some $k$, then $eg_0\cdots g_{n-1}=0$; indeed
+$e$ can be moved past $g_0,\dots,g_{k-1}$. If $s_i=a$, then $s_j\ne b$ by hypothesis; the element
+$e=p_{t_j,b}$ commutes with every $p_{t_k,s_k}$ because $p$ is oracular, and
+$p_{t_j,b}p_{t_j,s_j}=0$ by orthogonality of the row of $t_j$, so the term vanishes. If
+$s_i\ne a$, we rewrite $p_{t_i,a}p_{t_j,b}=p_{t_j,b}p_{t_i,a}$, again by oracular commutation,
+and apply the same fact to $e=p_{t_i,a}$, which satisfies $p_{t_i,a}p_{t_i,s_i}=0$.
+
+(ii) Write $H=P\Psi$. For all $g,g'\in\Dom G$, $b,b'\in\Dom B$ and $a,a'\in\Dom A$ the commutation
+hypothesis gives
+\begin{equation*}
+P_{g,b}\Psi_{b,a}P_{g',b'}\Psi_{b',a'}=P_{g,b}P_{g',b'}\Psi_{b,a}\Psi_{b',a'}.
+\end{equation*}
+Each $P_{g,b}\Psi_{b,a}$ is a product of two commuting projections, hence a projection, and for
+$b\ne b'$ the displayed identity with $g=g'$, $a=a'$ and $P_{g,b}P_{g,b'}=0$ shows that the summands
+of $H_{g,a}$ are mutually orthogonal; a sum of mutually orthogonal projections is a projection.
+The row sums are
+$\sum_aH_{g,a}=\sum_bP_{g,b}\sum_a\Psi_{b,a}=\sum_bP_{g,b}=1$. Let $R\in\Sym_\sigma$,
+$t\in\Rel RG$ and $s\notin\Rel RA$, with $r=\ar R$. Expanding the ordered product and using that
+every $P$-entry commutes with every $\Psi$-entry,
+\[
+\prod_{k=0}^{r-1}H_{t_k,s_k}=\sum_{c\colon\nset r\to\Dom B}\prod_{k=0}^{r-1}P_{t_k,c_k}\Psi_{c_k,s_k}
+=\sum_{c}\Bigl(\prod_{k=0}^{r-1}P_{t_k,c_k}\Bigr)\Bigl(\prod_{k=0}^{r-1}\Psi_{c_k,s_k}\Bigr).
+\]
+If $c\in\Rel RB$, the second factor vanishes since $s\notin\Rel RA$; if $c\notin\Rel RB$, the first
+factor vanishes since $t\in\Rel RG$. Hence the product is zero. Finally let $o=1$,
+$t\in\Rel RG$, $i,j\in\nset r$ and $a,a'\in\Dom A$. By the displayed identity,
+\[
+H_{t_i,a}H_{t_j,a'}=\sum_{b,b'}P_{t_i,b}P_{t_j,b'}\Psi_{b,a}\Psi_{b',a'},\qquad
+H_{t_j,a'}H_{t_i,a}=\sum_{b,b'}P_{t_j,b'}P_{t_i,b}\Psi_{b',a'}\Psi_{b,a},
+\]
+and we compare the terms for fixed $b,b'$. If some $s\in\Rel RB$ has $s_i=b$ and $s_j=b'$, then
+$P_{t_i,b}$ and $P_{t_j,b'}$ commute because $P$ is oracular, and $\Psi_{b,a}=\Psi_{s_i,a}$ and
+$\Psi_{b',a'}=\Psi_{s_j,a'}$ commute because $\Psi$ is oracular; so the two terms agree.
+Otherwise $P_{t_i,b}P_{t_j,b'}=0$ by (i), and $P_{t_j,b'}P_{t_i,b}=0$ because the two factors
+commute; so both terms vanish.
+\end{proof}
+
+\begin{lemma}\label{lem:measurements-c}
+Let $o\in\{0,1\}$, let $X$ and $A$ be structures over $\sigma$ and let $\Alg$ be a ring with
+involution.
+\begin{enumerate}[label=(\roman*)]
+\item If $p\colon X\qto1A$ in $\Alg$, then $p\colon X\qto oA$.
+\item If $p\colon X\qto oA$ in $\Alg$ and $\phi\colon\Alg\to\mathcal B$ is a unital ring
+homomorphism into a ring with involution with $\phi(a^*)=\phi(a)^*$ for every $a$, then
+$(\phi(p_{x,a}))_{x,a}\colon X\qto oA$ in $\mathcal B$.
+\item Let $X'$ be a structure over $\sigma$ and $\epsilon\colon\Dom X\to\Dom{X'}$ a bijection such
+that $t\in\Rel RX$ if and only if $\epsilon\circ t\in\Rel R{X'}$, for every $R\in\Sym_\sigma$ and
+every $t\colon\nset{\ar R}\to\Dom X$. If $p\colon X'\qto oA$ in $\Alg$, then
+$(p_{\epsilon(x),a})_{x,a}\colon X\qto oA$.
+\item Let $A'$ be a structure over $\sigma$ and $\epsilon\colon\Dom A\to\Dom{A'}$ a bijection such
+that $s\in\Rel RA$ if and only if $\epsilon\circ s\in\Rel R{A'}$, for every $R\in\Sym_\sigma$ and
+every $s\colon\nset{\ar R}\to\Dom A$. If $p\colon X\qto oA$ in $\Alg$, then
+$(p_{x,\epsilon^{-1}(a')})_{x,a'}\colon X\qto o{A'}$.
+\item If $\Alg$ is a C*-algebra and $p\colon X\qto oA$ in $\Alg$, then $p_{x,a}p_{x,b}=0$ for
+every $x\in\Dom X$ and all $a,b\in\Dom A$ with $a\ne b$.
+\end{enumerate}
+\end{lemma}
+% Lean: Statements.IsQHom.of_orac, Statements.IsQHom.map, Statements.IsQHom.transport, Statements.IsQHom.transport_target, Statements.IsQHom.orth (B0060/Basic/Defs.lean)
+
+\begin{proof}
+Each assertion is checked condition by condition from \cref{def:structure}; (v) is
+\eqref{eq:meas-orth} for the row of $x$.
+\end{proof}
+
+The parity calculus of Boolean measurements uses the following notation. For an element $Y$
+of a ring that is also a complex algebra and for $b\in\{0,1\}$ we put
+$\eta_b(Y)=\frac12(1+(-1)^bY)$. If $Y$ is a self-adjoint element with $Y^2=1$, a \emph{self-adjoint
+involution}, then $\eta_0(Y)$ and $\eta_1(Y)$ are projections with sum $1$, and for every element
+$P$ one has $\eta_1(1-2P)=P$ and $\eta_0(1-2P)=1-P$. For a ring $R$ and $\varepsilon\in R$, a triple
+$(a,b,c)$ of elements of $R$ is a \emph{commuting triple with product $\varepsilon$} if $a$, $b$ and
+$c$ commute pairwise and $abc=\varepsilon$.
+% Lean: sgn, halfProj, halfProj_add, halfProj_proj (B0060/Basic/Parity.lean), halfProj_refl_true, halfProj_refl_false, CommutingTriple (B0060/Separation/Conjugation.lean)
+
+\begin{proposition}\label{prop:ithree-b}
+Let $R$ be a ring.
+\begin{enumerate}[label=(\roman*)]
+\item If $e,f\in R$ with $e^2=e$ and $e+f=1$, then $(e-f)^2=1$.
+\item Let $(e_{k,b})_{k\in\nset3,\,b\in\{0,1\}}$ be elements of $R$ with $e_{k,0}+e_{k,1}=1$ for every
+$k$, and let $c\in\{0,1\}$ be such that $e_{0,a}e_{1,b}e_{2,d}=0$ whenever $a+b+d\not\equiv c\pmod 2$.
+Then $(e_{0,0}-e_{0,1})(e_{1,0}-e_{1,1})(e_{2,0}-e_{2,1})=(-1)^c$.
+\item Let $R$ be a complex algebra, $c\in\{0,1\}$ and $(Y_0,Y_1,Y_2)$ a commuting triple with product
+$(-1)^c$ such that $Y_k^2=1$ for every $k$. Then
+$\eta_a(Y_0)\eta_b(Y_1)\eta_d(Y_2)=0$ whenever $a+b+d\not\equiv c\pmod2$.
+\item If $(a,b)$ is a pair of commuting elements with $a^2=b^2=1$, then $(a,b,ab)$ is a commuting
+triple with product $1$ and $(a,b,-ab)$ is a commuting triple with product $-1$.
+\end{enumerate}
+\end{proposition}
+% Lean: sub_mul_sub_of_add_eq_one, prod_sub_of_parity, halfProj_mul, halfProj_commute, sgn_parity, halfProj_prod_eq_zero (B0060/Basic/Parity.lean), commutingTriple_of, commutingTriple_of_neg (B0060/Separation/Conjugation.lean)
+
+\begin{proof}
+(i) With $f=1-e$, $(e-f)^2=(2e-1)^2=4e^2-4e+1=1$. (ii) Expanding the product gives
+$\sum_{a,b,d}(-1)^{a+b+d}e_{0,a}e_{1,b}e_{2,d}$, and the product
+$(e_{0,0}+e_{0,1})(e_{1,0}+e_{1,1})(e_{2,0}+e_{2,1})=1$ gives $\sum_{a,b,d}e_{0,a}e_{1,b}e_{2,d}=1$. By
+hypothesis only the terms with $a+b+d\equiv c$ survive in both sums, and their signs in the first
+are all $(-1)^c$. (iii) From $Y_0Y_1Y_2=(-1)^c$ and $Y_0^2=Y_1^2=1$ we get
+$Y_2=(-1)^cY_1Y_0$. Since $\eta_b(Y)Y=(-1)^b\eta_b(Y)$ and $\eta_b(Y_1)$ commutes with $Y_0$,
+\[
+\eta_a(Y_0)\eta_b(Y_1)Y_2=(-1)^c\eta_a(Y_0)\eta_b(Y_1)Y_1Y_0=(-1)^{c+a+b}\eta_a(Y_0)\eta_b(Y_1).
+\]
+Hence $\eta_a(Y_0)\eta_b(Y_1)\eta_d(Y_2)=\frac12\eta_a(Y_0)\eta_b(Y_1)(1+(-1)^{d+c+a+b})$, which is zero
+when $a+b+d+c$ is odd. (iv) $ab$ commutes with $a$ and $b$, and $ab\cdot ab=a^2b^2=1$; the second
+triple differs by a sign.
+\end{proof}
+
+\subsection{Corners, test algebras and commuting images}
+
+For a projection $P$ of a C*-algebra $\Alg$, the \emph{corner} $P\Alg P$ is the set of
+$a\in\Alg$ with $PaP=a$, with the operations and the norm of $\Alg$. For $a\in P\Alg P$ one has
+$Pa=PPaP=a$ and likewise $aP=a$. Let $C(\{\ast\})$ denote the C*-algebra of continuous complex
+functions on a one-point space, taken in the universe at hand, and $\mathrm{ev}$ its evaluation at
+the point. In $\Mat2$ let
+\[
+E=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad
+F_\theta=\begin{pmatrix}\cos^2\theta&\cos\theta\sin\theta\\\cos\theta\sin\theta&\sin^2\theta\end{pmatrix}
+\quad(\theta\in\R),\qquad \tau_2(A)=\tfrac12(A_{00}+A_{11}).
+\]
+A \emph{state} of a C*-algebra $\Alg$ is a complex linear map $f\colon\Alg\to\C$ with $f(1)=1$ that
+is positive, that is, takes nonnegative real values on the nonnegative elements of $\Alg$, the
+finite sums of elements $b^*b$.
+% Lean: Corner, cornerSub (B0060/Basic/Corner.lean), PointAlg, pointEval, M₂, E₂, Fθ, trace₂ (B0060/Basic/Models.lean)
+
+\begin{lemma}\label{lem:corners}
+In (viii), (ix) and (x) the algebra $\mathcal C$ is taken in the larger of the universes of
+$\mathcal B$ and $\mathcal D$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $Q$ be one of $\mq$, $\mft$, $\mcs$, let $\Alg\in\mathcal U$ be a C*-algebra with
+$Q(\Alg)$ and let $P$ be a nonzero projection of $\Alg$. Then $P\Alg P$ is a C*-algebra in
+$\mathcal U$ with unit $P$, an element of $P\Alg P$ is a projection of $P\Alg P$ if and only if it is
+a projection of $\Alg$, and $Q(P\Alg P)$ holds.
+\item $\mathrm{ev}$ is a tracial state of $C(\{\ast\})$ with $\mathrm{ev}(a^*a)=0$ only for $a=0$,
+and $C(\{\ast\})$ satisfies $\mq$, $\mft$, $\mqc$ and $\mcs$.
+\item $\tau_2$ is a tracial state of $\Mat2$ with $\tau_2(A^*A)=0$ only for $A=0$, and $\Mat2$,
+an element of the smallest universe, satisfies $\mq$, $\mft$ and $\mcs$ of that universe.
+\item $E$ and $F_\theta$ are projections for every $\theta\in\R$. For every nonzero C*-algebra
+$\mathcal C$, every unital $*$-homomorphism $\mu\colon\Mat2\to\mathcal C$ and every $\theta\in\R$,
+\[
+\nrm{\mu(E)\mu(F_\theta)-\mu(F_\theta)\mu(E)}=\abs{\cos\theta\sin\theta};
+\]
+in particular $\mu(E)$ and $\mu(F_{\pi/4})$ do not commute.
+\item Every nonzero C*-algebra has a state.
+\item If $\Alg$ is a nonzero C*-algebra and $X\in\Alg$ is nonzero, there is a state $g$ of $\Alg$
+with $g(X^*X)\ne0$.
+\item Every tracial state of a C*-algebra is positive.
+\item Let $Q$ be one of $\mq$, $\mft$, $\mcs$, and let $\mathcal B$ and $\mathcal D$ be C*-algebras
+with $Q(\mathcal B)$ and $Q(\mathcal D)$. Then there are a C*-algebra $\mathcal C$ with
+$Q(\mathcal C)$ and unital $*$-homomorphisms $\iota\colon\mathcal B\to\mathcal C$ and
+$\iota'\colon\mathcal D\to\mathcal C$ such that $\iota(b)$ and $\iota'(d)$ commute for all
+$b\in\mathcal B$ and $d\in\mathcal D$.
+\item Let $\mathcal B$ and $\mathcal D$ be nonzero C*-algebras and let $X\in\mathcal D$ be nonzero.
+Then there are a nonzero C*-algebra $\mathcal C$ and unital $*$-homomorphisms
+$\iota\colon\mathcal B\to\mathcal C$ and $\iota'\colon\mathcal D\to\mathcal C$ with commuting
+images such that $\iota'(X)\ne0$.
+\item Let $\mathcal B$ and $\mathcal D$ be C*-algebras with $\mft(\mathcal B)$ and $\mft(\mathcal D)$,
+and let $X\in\mathcal D$ be nonzero. Then there are a C*-algebra $\mathcal C$ with $\mft(\mathcal C)$
+and unital $*$-homomorphisms $\iota\colon\mathcal B\to\mathcal C$ and
+$\iota'\colon\mathcal D\to\mathcal C$ with commuting images such that $\iota'(X)\ne0$.
+\item Let $\mathcal B$ and $\mathcal D$ be C*-algebras in one universe with $\mq(\mathcal B)$ and
+$\mq(\mathcal D)$, and let $X\in\mathcal D$ be nonzero. Then there are a C*-algebra $\mathcal C$ in
+that universe with $\mq(\mathcal C)$ and unital $*$-homomorphisms $\iota\colon\mathcal B\to\mathcal
+C$ and $\iota'\colon\mathcal D\to\mathcal C$ with commuting images such that $\iota'(X)\ne0$.
+\item Let $Q$ be one of $\mq$, $\mft$, $\mcs$ and let $\mathcal B,\Alg\in\mathcal U$ be C*-algebras
+with $Q(\mathcal B)$ and $Q(\Alg)$. Then there are a C*-algebra $\mathcal C\in\mathcal U$ with
+$Q(\mathcal C)$ and unital $*$-homomorphisms $\nu\colon\mathcal B\to\mathcal C$,
+$\iota\colon\Alg\to\mathcal C$ and $\mu\colon\Mat2\to\mathcal C$ such that any two of them have
+commuting images.
+\end{enumerate}
+\end{lemma}
+% Lean: ModelClass.corner, Corner.isStarProjection_iff, Corner.val_one, Corner.nontrivial, Corner.finiteDimensional, Corner.faithfulTrace (B0060/Basic/Corner.lean), pointEval_tracial, pointEval_faithful, pointAlg_mem, ModelClass.m₂, trace₂_tracial, trace₂_faithful, E₂_proj, Fθ_proj, norm_map_comm, map_comm_ne_zero (B0060/Basic/Models.lean), exists_state, exists_norming_state, exists_posMap_of_tracialState, exists_posMap_of_norm_eq (B0060/Basic/States.lean), exists_commCopies, exists_commCopies_ne, exists_commCopies_three (B0060/Basic/Copies.lean), leftCopy, rightCopy, cyclicVec, leftCopy_commute, copies_cyclicVec, norm_cyclicVec, rightCopy_ne_zero (B0060/Basic/TensorGNS.lean), copiesAlg, leftHom, rightHom, leftHom_commute, rightHom_ne_zero, copiesAlg_nontrivial (B0060/Basic/CopiesAlg.lean), copiesAlg_finiteDimensional (B0060/Basic/TensorFD.lean), productState, vecState_prod, vecState_tracial, productState_faithful_tracial (B0060/Basic/TensorTrace.lean), exists_commCopies_ne_faithful (B0127/Gadget/Faithful.lean), finDimModel.exists_commCopies_ne (B0127/Gadget/FiniteDimensional.lean)
+
+\begin{proof}
+(i) The set $P\Alg P$ is closed under sums, scalar multiples and adjoints, since
+$P a^*P=(PaP)^*$, and under products, since $P(ab)P=(Pa)(bP)=ab$ for $a,b\in P\Alg P$. It is
+closed in $\Alg$ as the set where the continuous maps $a\mapsto PaP$ and $a\mapsto a$ agree. It is a
+closed $*$-subalgebra of $\Alg$, and $P$ is its multiplicative identity by $Pa=a=aP$. The condition
+on projections holds because product and involution are those of $\Alg$. The corner is nonzero
+since its unit $P$ is nonzero. If $\Alg$ is finite-dimensional, so is its subspace $P\Alg P$. Let
+$\tau$ be a tracial state of $\Alg$ with $\tau(a^*a)=0$ only for $a=0$. Then $\tau(P)=\tau(P^*P)$ is
+a nonnegative real number, nonzero because $P\ne0$, and $\tau'(a)=\tau(P)^{-1}\tau(a)$ is a tracial
+state of $P\Alg P$ with $\tau'(a^*a)=0$ only for $a=0$. This proves $Q(P\Alg P)$ in the three cases.
+
+(ii) Evaluation at the point is linear, maps $1$ to $1$, maps $a^*a$ to
+$\abs{a(\ast)}^2\ge0$ and is multiplicative, hence tracial; $\abs{a(\ast)}^2=0$ forces $a=0$.
+The algebra is nonzero and finite-dimensional, since $\mathrm{ev}$ is injective.
+
+(iii) $\tau_2(1)=1$, $\tau_2(AB)=\tau_2(BA)$ by expanding the four products, and
+$\tau_2(A^*A)=\frac12\sum_{k,l}\abs{A_{kl}}^2$, which is nonnegative and vanishes only for $A=0$.
+The algebra $\Mat2$ is nonzero and finite-dimensional.
+
+(iv) $E^2=E=E^*$ is immediate, and $F_\theta^2=F_\theta=F_\theta^*$ follows entrywise from
+$\cos^2\theta+\sin^2\theta=1$. A direct computation gives
+$EF_\theta-F_\theta E=\cos\theta\sin\theta\,K$ with $K=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$
+and $K^*K=1$. Let $Y=\mu(E)\mu(F_\theta)-\mu(F_\theta)\mu(E)=\mu(EF_\theta-F_\theta E)$. Then
+$Y^*Y=(\cos\theta\sin\theta)^2\,1$ in $\mathcal C$, and the C*-identity together with
+$\nrm1=1$ in the nonzero algebra $\mathcal C$ gives $\nrm Y^2=(\cos\theta\sin\theta)^2$. At
+$\theta=\pi/4$ we obtain $\nrm Y^2=1/4$, hence $\nrm Y=1/2$.
+
+In (v) and (vi), a continuous linear functional $g$ on $\Alg$ with $\nrm g=g(1)$ is positive, by the
+characterisation of positive functionals on a C*-algebra through their norm in Mathlib. (v) By the
+Hahn--Banach theorem there is a continuous functional $g$ with $\nrm g\le1$ and $g(1)=\nrm1=1$; hence
+$\nrm g=1=g(1)$, and $g$ is a state. (vi) Put $Y=X^*X$, a nonnegative normal element with $\nrm Y=\nrm X^2\ne0$. In the
+unital closed $*$-subalgebra $S$ generated by $Y$, which is commutative, the number $\nrm Y$ lies in
+the spectrum of $Y$, so there is a character $\varphi$ of $S$ with $\varphi(Y)=\nrm Y$; characters
+satisfy $\abs{\varphi(z)}\le\nrm z$ and $\varphi(1)=1$. A Hahn--Banach extension $g$ of $\varphi$
+with $\nrm g\le1$ has $g(1)=\varphi(1)=1$, hence $\nrm g=1=g(1)$, so it is a state, and $g(Y)=\nrm Y\ne0$. (vii) The nonnegative
+elements are finite sums of elements $b^*b$, on which a tracial state is nonnegative by definition.
+
+In (viii) to (xi) we use, for states $f$ of $\mathcal B$ and $g$ of $\mathcal D$ with Gelfand--Naimark--Segal
+representations $\pi_f$ on $H_f$ and $\pi_g$ on $H_g$, where $[b]\in H_f$ denotes the vector of $b$,
+so that $\lst{[b],[c]}=f(b^*c)$, $\pi_f(b)[c]=[bc]$ and the vectors $[b]$ are dense, and likewise for
+$g$, the closure $\mathcal C_{f,g}$ in $\Bop{H_f\otimes H_g}$ of the span of the products $L(b)R(d)$ of
+the commuting unital $*$-homomorphisms $L(b)=\pi_f(b)\otimes1$ and $R(d)=1\otimes\pi_g(d)$; it is
+nonzero since $\xi=[1]\otimes[1]$ is a unit vector, and $\nrm{R(X)\xi}=g(X^*X)^{1/2}$, so $R(X)\ne0$
+if $g(X^*X)\ne0$. If $\mathcal B$ and $\mathcal D$ are
+finite-dimensional, so are $H_f$, $H_g$, $H_f\otimes H_g$ and $\mathcal C_{f,g}$. If $f$ and $g$ are tracial, let
+$\omega(T)=\lst{\xi,T\xi}$. Then $\omega(L(b)R(d))=f(b)g(d)$, so $\omega(XY)=\omega(YX)$ for $X,Y$ of
+the form $L(b)R(d)$, and by bilinearity and continuity on $\mathcal C_{f,g}$; with $\omega(1)=1$ and
+$\omega(T^*T)=\nrm{T\xi}^2\ge0$, $\omega$ is a tracial state. It is faithful: if $\nrm{T\xi}=0$, then
+for every $S\in\mathcal C_{f,g}$, $\nrm{TS\xi}^2=\omega(TS(TS)^*)=\nrm{S^*T^*\xi}^2$ and
+$\nrm{T^*\xi}^2=\omega(TT^*)=\omega(T^*T)=0$, so $TS\xi=0$; thus $T$ vanishes on the vectors $L(b)R(d)\xi$, which span
+a dense subspace of $H_f\otimes H_g$, and $T=0$. Now (viii) for $\mq$ and $\mcs$ takes any states, which exist by
+(v); for $\mft$ it takes the faithful tracial states, which are states by (vii). (ix) takes any
+state $f$ and the state $g$ of (vi); (x) takes the tracial state of $\mathcal B$ and the faithful
+tracial state $\rho$ of $\mathcal D$, for which $\rho(X^*X)\ne0$; (xi) takes $f$ and $g$ as in (ix).
+
+(xii) Apply (viii) to $\mathcal B$ and $\Alg$, obtaining $\mathcal C_1\in\mathcal U$ with
+$\nu_1,\iota_1$, and then to $\mathcal C_1$ and $\Mat2$, which satisfies $Q$ by (iii), obtaining
+$\mathcal C\in\mathcal U$ with $\kappa\colon\mathcal C_1\to\mathcal C$ and $\mu$. Put
+$\nu=\kappa\nu_1$ and $\iota=\kappa\iota_1$; the images of $\nu$ and $\iota$ commute because those
+of $\nu_1$ and $\iota_1$ do, and both commute with the image of $\mu$.
+\end{proof}
+
+For $\mq$ the algebra quantifiers may be replaced by full matrix algebras, as in the definition of
+\cite[p.~15]{CDZ}: for every constraint system $I$, $\Sol{\mq}I$ holds if and only if there are
+$n>0$ and an operator solution of $I$ in $\Mat n$; and for $o\in\{0,1\}$, structures $A$ and $G$
+over $\sigma$ and $x,y\in\Dom G$, the triple $(G,x,y)$ is a commutativity gadget for $A$, for $\mq$
+in the framework $o$, if and only if for all $a,b\in\Dom A$ there are $n>0$ and a quantum
+homomorphism $p\colon G\qto oA$ in $\Mat n$ with $p_{x,a}=1$ and $p_{y,b}=1$, and for every $n>0$,
+every quantum homomorphism $p\colon G\qto oA$ in $\Mat n$ and all $a,b\in\Dom A$ the projections
+$p_{x,a}$ and $p_{y,b}$ commute. Indeed, a C*-algebra with $\mq$ has an injective unital
+$*$-homomorphism into some $\Mat n$ with $n\ge1$ (proof of \cref{prop:ultraproduct}(iii)); a unital
+$*$-homomorphism carries quantum homomorphisms to quantum homomorphisms (\cref{lem:measurements-c}(ii))
+and, by the same condition-by-condition check, operator solutions to operator solutions, and an
+injective one reflects commutation; and $\Mat n$ for $n\ge1$, transported into
+$\mathcal U$, satisfies $\mq$.
+% Lean: MatGadget, cor_matrices (P0025Complexity/Gadgets.lean), exists_injective_mat (B0127/Gadget/FiniteDimensional.lean), liftMatrix, finDimModel_liftMatrix (B0127/Halting/Perfect.lean), isSolution_map (B0060/Separation/I3.lean)
+
+\subsection{Tracial ultraproducts of matrix algebras}
+
+Throughout this subsection $\iota$ is a set, $U$ an ultrafilter on $\iota$ and
+$d\colon\iota\to\N$. For $y\in\Mat n$ we write $\tr y=\Tr(y)/n$, with the value $0$ for
+$n=0$; $\hs ny$ and nullity along $(U,d)$ are those of \cref{def:models}. A family $x=(x_i)_{i\in\iota}$
+with $x_i\in\Mat{d_i}$ is \emph{bounded} if there is a real number $C$ with $\nrm{x_i}\le C$ for
+every $i$.
+
+\begin{definition}\label{def:ultraproduct}
+\begin{enumerate}[label=(\roman*)]
+\item Let $\Alg$ be a C*-algebra. An \emph{approximate map} $\varphi$ for $\Alg$ consists of a set
+$\iota_\varphi$, an ultrafilter $U_\varphi$ on it, a map $d_\varphi\colon\iota_\varphi\to\N$ and a map
+$f_\varphi$ from $\Alg$ to the families $(y_i)_{i\in\iota_\varphi}$ with $y_i\in\Mat{d_{\varphi,i}}$,
+satisfying conditions (a), (b) and (c) of \cref{def:models}(v) with $(U_\varphi,d_\varphi,f_\varphi)$ in
+place of $(U,d,f)$.
+\item Let $\mathcal E$ be a C*-algebra in the universe of $\iota$. A \emph{coordinate map} for $d$ on $\mathcal E$ is a
+unital $*$-homomorphism $\kappa$ from $\mathcal E$ to the algebra of all families $(y_i)_{i\in\iota}$ with
+$y_i\in\Mat{d_i}$, with the coordinatewise operations, such that $\nrm{\kappa(a)_i}\le\nrm a$ for
+all $a\in\mathcal E$ and $i\in\iota$, and such that every bounded family is $\kappa(a)$ for some $a\in\mathcal E$.
+\item Let $\kappa$ be a coordinate map for $d$ on $\mathcal E$. Its \emph{trace} along $U$ is the linear map
+$\tau_U(a)=\lim_U\tr{\kappa(a)_i}$, the limit along $U$, which exists by \cref{prop:ultraproduct}(i).
+Let $\pi_U\colon \mathcal E\to\Bop{H_U}$ be the Gelfand--Naimark--Segal representation of $\tau_U$, which is a
+positive linear functional by \cref{prop:ultraproduct-b}(i). The \emph{ultraproduct}
+$\mathcal M_U(\kappa)$ is the $*$-subalgebra $\pi_U(\mathcal E)$ of $\Bop{H_U}$, a C*-algebra by
+\cref{prop:ultraproduct}(iv), and $\mathrm{pr}_U\colon \mathcal E\to\mathcal M_U(\kappa)$ is the map
+$a\mapsto\pi_U(a)$.
+\item If $d_i\ge1$ for every $i$, then $\ell^\infty(d)$ is the C*-algebra of bounded families with the
+norm $\sup_i\nrm{x_i}$, $\kappa_d\colon\ell^\infty(d)\to\prod_i\Mat{d_i}$ is the inclusion, and
+$\mathcal M_U(d)=\mathcal M_U(\kappa_d)$.
+\item Let $\varphi$ be an approximate map for $\Alg$ and $\kappa$ a coordinate map for $d_\varphi$ on
+$\mathcal E$. For $a\in\Alg$ choose $a'\in\mathcal E$ with $\kappa(a')=f_\varphi(a)$, which exists since
+$f_\varphi(a)$ is bounded, and put $\hat\varphi_\kappa(a)=\mathrm{pr}_{U_\varphi}(a')$. We write
+$\hat\varphi=\hat\varphi_{\kappa_{d_\varphi}}\colon\Alg\to\mathcal M_{U_\varphi}(d_\varphi)$.
+\end{enumerate}
+\end{definition}
+% Lean: IsBoundedFamily (B0127/Ultraproduct/Null.lean), Mat, ntrace, hsNormSq (B0127/Ultraproduct/NormalizedTrace.lean), UltraproductHom, UltraproductHom.trace (B0127/Ultraproduct/FaithfulTrace.lean), CoordinateMap, CoordinateMap.trace, CoordinateMap.tracePos, CoordinateMap.rep, CoordinateMap.Ultraproduct, CoordinateMap.proj, Linfty, linftyCoordinateMap, Ultraproduct, UltraproductHom.preimage, UltraproductHom.toUltraproduct, UltraproductHom.toStarAlgHom (B0127/Ultraproduct/Algebra.lean)
+
+By definition, $\mqa(\Alg)$ holds for a C*-algebra $\Alg\in\mathcal U$ if and only if $\Alg$ is
+nonzero and has an approximate map $\varphi$ with $\iota_\varphi\in\mathcal U$ such that
+$f_\varphi(a)$ is null along $(U_\varphi,d_\varphi)$ only for $a=0$.
+% Lean: qaModel_iff (B0127/Ultraproduct/FaithfulTrace.lean)
+
+\begin{proposition}\label{prop:ultraproduct}
+\begin{enumerate}[label=(\roman*)]
+\item The families null along $(U,d)$ are closed under sums, differences, complex multiples and
+adjoints; if $x$ is null and $y$ is bounded, then $yx$ and $xy$ are null; if $x$ is null, then
+$\tr{x_i}$ tends to $0$ along $U$; and for every bounded family $x$ the numbers $\tr{x_i}$ converge
+along $U$.
+\item Let $\varphi$ be an approximate map for a C*-algebra $\Alg$. The limits
+$\tau_\varphi(a)=\lim_{U_\varphi}\tr{f_\varphi(a)_i}$ exist and define a tracial state $\tau_\varphi$
+of $\Alg$, and if $\tau_\varphi(a^*a)=0$, then $f_\varphi(a)$ is null along
+$(U_\varphi,d_\varphi)$. Consequently $\mqa(\Alg)$ implies $\mft(\Alg)$ for every C*-algebra
+$\Alg\in\mathcal U$.
+\item $\mq(\Alg)$ implies $\mqa(\Alg)$ for every C*-algebra $\Alg\in\mathcal U$, and
+$\mqa(C(\{\ast\}))$ holds.
+\item The range of every unital $*$-homomorphism between C*-algebras is closed.
+\end{enumerate}
+\end{proposition}
+% Lean: Statements.IsNullAlong.add, Statements.IsNullAlong.sub, Statements.IsNullAlong.smul, Statements.IsNullAlong.star, Statements.IsNullAlong.mul_left, Statements.IsNullAlong.mul_right, Statements.IsNullAlong.tendsto_ntrace, IsBoundedFamily.exists_tendsto_ntrace (B0127/Ultraproduct/Null.lean), hsNormSq_eq, hsNormSq_star, hsNormSq_smul, hsNormSq_add_le, hsNormSq_mul_le, hsNormSq_mul_le', ntrace_star_mul_self, norm_ntrace_le, norm_ntrace_sq_le (B0127/Ultraproduct/NormalizedTrace.lean), UltraproductHom.isTracialState, UltraproductHom.null_of_trace_eq_zero, qaModel.faithfulTraceModel (B0127/Ultraproduct/FaithfulTrace.lean), exists_faithful_state, qaModel_of_injective, finDimModel.qaModel (B0127/Ultraproduct/FiniteDimensional.lean), qaModel_pointAlg (B0127/Gadget/QaModel.lean), exists_preimage_norm_le, isClosed_range_starAlgHom (B0127/Ultraproduct/ClosedRange.lean)
+
+\begin{proof}
+We use the following facts on $y,z\in\Mat n$, all elementary. When $n=0$ the matrix space is
+zero, and all the displayed trace estimates hold with both sides zero; the calculations with
+positive denominators below assume $n>0$. First
+$\Tr(y^*y)=\sum_{k,l}\abs{y_{lk}}^2$, so $\hs ny=\sum_{k,l}\abs{y_{lk}}^2/n$ is nonnegative and
+$\tr{(y^*y)}=\hs ny$; hence $\hs n{y^*}=\hs ny$, $\hs n{cy}=\abs c^2\hs ny$ for $c\in\C$, and
+$\hs n{y+z}\le2\hs ny+2\hs nz$ by $\abs{a+b}^2\le2\abs a^2+2\abs b^2$. Second,
+$\hs n{yz}\le\nrm y^2\hs nz$: the element $\nrm{y^*y}z^*z-z^*y^*yz$ is nonnegative in $\Mat n$, so
+it is a finite sum of elements $s^*s$, whose traces are nonnegative real numbers; thus
+$\Re\Tr(z^*y^*yz)\le\nrm{y^*y}\Re\Tr(z^*z)=\nrm y^2\Re\Tr(z^*z)$. Applying this to the adjoints gives
+$\hs n{yz}\le\hs ny\nrm z^2$. Third, $\abs{\tr y}\le\nrm y$, since each diagonal entry has modulus at
+most $\nrm y$, and $\abs{\tr y}^2\le\hs ny$, since by the Cauchy--Schwarz inequality
+$\abs{\sum_ky_{kk}}^2\le n\sum_k\abs{y_{kk}}^2\le n\sum_{k,l}\abs{y_{lk}}^2$.
+
+(i) A family $x$ is null if and only if $\hs{d_i}{x_i}\to0$ along $U$, and if $\hs{d_i}{x_i}\le
+c\,\hs{d_i}{y_i}$ for all $i$ and $y$ is null, then $x$ is null. The first three facts give the
+closure properties, with the constant $\abs z^2$ for multiples by $z\in\C$ and $C^2$ for products with a
+family bounded by $C$. If $x$ is null, then $\abs{\tr{x_i}}\le\hs{d_i}{x_i}^{1/2}\to0$. If $x$ is
+bounded by $C$, the numbers $\tr{x_i}$ lie in the compact disc of radius $C$, so their image
+ultrafilter converges.
+
+(ii) Write $f=f_\varphi$, $U=U_\varphi$ and $d=d_\varphi$. The limit $\tau_\varphi(a)$ exists by (i),
+since $f(a)$ is bounded. If $x-y$ is null and $\tr{y_i}\to z$, then $\tr{x_i}\to z$ by (i). Applied
+to the null defects of $f$, this gives that $\tau_\varphi$ is additive and complex homogeneous and
+that $\tau_\varphi(1)=\lim\tr{1}=1$, using $d_i\ge1$. For traciality,
+$\tr{(f(a)_if(b)_i)}=\tr{(f(b)_if(a)_i)}$, and $f(ab)-f(a)f(b)$ and $f(ba)-f(b)f(a)$ are null, so
+$\tau_\varphi(ab)=\tau_\varphi(ba)$. The family $f(a^*a)-f(a)^*f(a)$ is null, being the sum of
+$f(a^*a)-f(a^*)f(a)$ and $(f(a^*)-f(a)^*)f(a)$; hence
+$\tau_\varphi(a^*a)=\lim\tr{(f(a)_i^*f(a)_i)}=\lim\hs{d_i}{f(a)_i}$, a limit of nonnegative real
+numbers. So $\tau_\varphi$ is a tracial state, and $\tau_\varphi(a^*a)=0$ says that $f(a)$ is null.
+If $\mqa(\Alg)$ holds with the approximate map $\varphi$, then $\tau_\varphi$ is a tracial state with
+$\tau_\varphi(a^*a)=0$ only if $f(a)$ is null, that is, only if $a=0$; so $\mft(\Alg)$ holds.
+
+(iii) Let $\Alg$ be nonzero and finite-dimensional. We first find a state $g$ with $g(a^*a)=0$ only
+for $a=0$. For a state $h$ let $K_h$ be the subspace of $a$ with $h(a^*a)=0$, the kernel of the
+linear map $a\mapsto[a]$ into the Gelfand--Naimark--Segal space. Since $\Alg$ is finite-dimensional,
+among the finite intersections $K_{h_1}\cap\dots\cap K_{h_m}$ of such kernels, $m\ge0$, there is a
+minimal one. If it contained some $a\ne0$, the state $h$ of \cref{lem:corners}(vi) with
+$h(a^*a)\ne0$ would give a strictly smaller intersection. So the intersection is zero, and $m\ge1$
+because $1$ lies in the empty intersection. The average $g=\frac1m\sum_lh_l$ is a state, and
+$g(a^*a)=0$ forces $h_l(a^*a)=0$ for every $l$, hence $a=0$. The representation $\pi_g$ is then
+injective, since $\pi_g(a)=0$ gives $[a]=\pi_g(a)[1]=0$ and so $g(a^*a)=\nrm{[a]}^2=0$. The space
+$H_g$ is finite-dimensional by the proof of \cref{lem:corners}(xi) and nonzero because $\pi_g$ is
+injective on the nonzero algebra $\Alg$; an orthonormal basis of it turns $\pi_g$ into an injective
+unital $*$-homomorphism $\rho\colon\Alg\to\Mat n$ with $n\ge1$. Take for $\iota$ a one-point set,
+for $U$ its unique ultrafilter, $d=n$ and $f(a)=\rho(a)$. All defects in \cref{def:models}(v)(c) are
+zero, $f(a)$ is bounded by $\nrm{\rho(a)}$, and if $f(a)$ is null, then $\hs n{\rho(a)}=0$, so
+$\rho(a)=0$ and $a=0$. Thus $\mqa(\Alg)$. The algebra $C(\{\ast\})$ satisfies $\mq$ by
+\cref{lem:corners}(ii).
+
+(iv) This is the standard fact that the range of a $*$-homomorphism between C*-algebras is
+closed.
+\end{proof}
+
+\begin{proposition}\label{prop:ultraproduct-b}
+Let $\kappa$ be a coordinate map for $d$ on a C*-algebra $\mathcal E$ in the universe of $\iota$.
+\begin{enumerate}[label=(\roman*)]
+\item The trace $\tau_U$ is a positive linear functional on $\mathcal E$, and $\tau_U(a^*a)=0$ if and only
+if $\kappa(a)$ is null along $(U,d)$. For $a\in\mathcal E$, $\pi_U(a)=0$ if and only if $\kappa(a)$ is null;
+$\mathrm{pr}_U\colon \mathcal E\to\mathcal M_U(\kappa)$ is a surjective unital $*$-homomorphism; and
+$\mathrm{pr}_U(a)=\mathrm{pr}_U(b)$ if and only if $\kappa(a)-\kappa(b)$ is null.
+\item If $d_i\ge1$ for every $i$, then $\mqa(\mathcal M_U(\kappa))$ holds.
+\item If $d_i\ge1$ for every $i$, then $\kappa_d$ is a coordinate map for $d$ on $\ell^\infty(d)$, and
+$\mqa(\mathcal M_U(d))$ holds.
+\item Let $\varphi$ be an approximate map for a C*-algebra $\Alg$ and $\kappa$ a coordinate map for
+$d_\varphi$ on $\mathcal E$. Then $\hat\varphi_\kappa\colon\Alg\to\mathcal M_{U_\varphi}(\kappa)$ is a
+unital $*$-homomorphism, and for $a\in\Alg$ and $x\in\mathcal E$, $\hat\varphi_\kappa(a)=\mathrm{pr}_{U_\varphi}(x)$
+if and only if $f_\varphi(a)-\kappa(x)$ is null along $(U_\varphi,d_\varphi)$.
+\end{enumerate}
+\end{proposition}
+% Lean: CoordinateMap.tendsto_trace, CoordinateMap.trace_star_mul_self_nonneg, CoordinateMap.trace_star_mul_self_eq_zero_iff, CoordinateMap.gnsVec_eq_zero_iff, CoordinateMap.rep_eq_zero_iff, CoordinateMap.proj_surjective, CoordinateMap.proj_eq_zero_iff, CoordinateMap.proj_eq_iff, CoordinateMap.ultraproduct_qaModel, linftyCoordinateMap, ultraproduct_qaModel, UltraproductHom.hom_preimage, UltraproductHom.proj_preimage_eq_iff, UltraproductHom.toUltraproduct, UltraproductHom.toUltraproduct_apply, not_isNullAlong_one (B0127/Ultraproduct/Algebra.lean)
+
+\begin{proof}
+(i) The limit defining $\tau_U$ exists by \cref{prop:ultraproduct}(i), and $\tau_U$ is linear
+because $\kappa$ and the normalised trace are. Since $\tr{(\kappa(a)_i^*\kappa(a)_i)}=\hs{d_i}{\kappa(a)_i}$,
+$\tau_U(a^*a)$ is the limit of the nonnegative numbers $\hs{d_i}{\kappa(a)_i}$; so it is nonnegative,
+$\tau_U$ is positive on the finite sums of elements $b^*b$, and $\tau_U(a^*a)=0$ if and only if
+$\kappa(a)$ is null. In the Gelfand--Naimark--Segal space, $\nrm{[a]}^2=\tau_U(a^*a)$. If
+$\pi_U(a)=0$, then $[a]=\pi_U(a)[1]=0$, so $\kappa(a)$ is null. Conversely, if $\kappa(a)$ is null,
+then for every $b$ the family $\kappa(ab)=\kappa(a)\kappa(b)$ is null by \cref{prop:ultraproduct}(i),
+so $\pi_U(a)[b]=[ab]=0$; the vectors $[b]$ are dense, hence $\pi_U(a)=0$. The range of $\pi_U$ is
+closed by \cref{prop:ultraproduct}(iv), so $\mathcal M_U(\kappa)$ is a C*-algebra and
+$\mathrm{pr}_U$ is a surjective unital $*$-homomorphism onto it; the last assertion is the
+second one applied to $a-b$.
+
+(ii) The algebra $\mathcal M_U(\kappa)$ is nonzero: $\mathrm{pr}_U(1)=0$ would make the family
+$\kappa(1)=1$ null, but $\tr1=1$ for $d_i\ge1$, contradicting \cref{prop:ultraproduct}(i). For every
+$T\in\mathcal M_U(\kappa)$ choose $\ell(T)\in\mathcal E$ with $\mathrm{pr}_U(\ell(T))=T$ and put
+$f(T)=\kappa(\ell(T))$, bounded by $\nrm{\ell(T)}$. Each defect of $f$ is $\kappa$ of an element of
+$\mathcal E$ that $\mathrm{pr}_U$ maps to zero; for instance $f(ST)-f(S)f(T)=\kappa(\ell(ST)-\ell(S)\ell(T))$
+and $\mathrm{pr}_U(\ell(ST)-\ell(S)\ell(T))=ST-ST=0$. By (i) all defects are null. If $f(T)$ is
+null, then $T=\mathrm{pr}_U(\ell(T))=0$ by (i). The index set and the dimensions are those of
+$\kappa$, so $\mqa(\mathcal M_U(\kappa))$ holds.
+
+(iii) The inclusion $\kappa_d$ is a unital $*$-homomorphism, $\nrm{x_i}\le\sup_j\nrm{x_j}$, and every
+bounded family is an element of $\ell^\infty(d)$. The second assertion is (ii).
+
+(iv) Write $f=f_\varphi$ and $\hat\varphi=\hat\varphi_\kappa$, and for $a\in\Alg$ let $a'$ be the
+chosen element with $\kappa(a')=f(a)$. By (i), $\hat\varphi(a)=\mathrm{pr}(x)$ if and only if
+$\kappa(a')-\kappa(x)=f(a)-\kappa(x)$ is null. Each identity required of a unital $*$-homomorphism
+follows from the nullity of the corresponding defect of $f$; for instance
+$\hat\varphi(ab)=\mathrm{pr}(a'b')=\hat\varphi(a)\hat\varphi(b)$ because
+$f(ab)-\kappa(a'b')=f(ab)-f(a)f(b)$ is null, and $\hat\varphi(z1)=z1$ because
+$f(z1)-z1=(f(z1)-zf(1))+z(f(1)-1)$ is null.
+\end{proof}
+
+If $d_i\ge1$ for every $i$, then by (i) and (iii) $\mathrm{pr}_U$ maps $\ell^\infty(d)$ onto $\mathcal M_U(d)$ and its kernel
+consists of the families null along $(U,d)$, so $\mathcal M_U(d)$ is the quotient of the bounded
+families by the null ones; by (iv), $\hat\varphi(a)$ is the class of $f_\varphi(a)$.
+% Lean: CoordinateMap.proj_surjective, CoordinateMap.proj_eq_zero_iff, UltraproductHom.proj_preimage_eq_iff (B0127/Ultraproduct/Algebra.lean)
+
+For an $n\times r$ complex matrix $W$ with $W^*W=1_r$ and $Z\in\Mat n$ let $c_W(Z)=W^*ZW\in\Mat r$,
+and let $E_W=WW^*\in\Mat n$. Then $E_W$ is a projection, $c_W$ is linear and compatible with
+adjoints, $c_W(E_W)=1$, $c_W(Z_1E_WZ_2)=c_W(Z_1)c_W(Z_2)$, $\nrm{c_W(Z)}\le\nrm Z$,
+$\tr{E_W}=r/n$, and
+\[
+r\,\hs r{c_W(Z)}=n\,\hs n{E_WZE_W}\le n\,\hs nZ ,
+\]
+the equality by $\Tr((W^*ZW)^*W^*ZW)=\Tr((E_WZE_W)^*E_WZE_W)$ and the inequality by the two
+product estimates in the proof of \cref{prop:ultraproduct} and $\nrm{E_W}\le1$; if $r=0$, then
+$E_W=0$ and both sides of the equality are zero.
+% Lean: compress, rangeProj, isStarProjection_rangeProj, compress_add, compress_sub, compress_smul, compress_star, compress_rangeProj, compress_mul, norm_compress_le, ntrace_rangeProj, mul_hsNormSq_compress_eq, hsNormSq_rangeProj_mul_le, mul_hsNormSq_compress_le (B0127/Ultraproduct/Lifting.lean)
+
+\begin{proposition}\label{prop:ultraproduct-c}
+\begin{enumerate}[label=(\roman*)]
+\item For every $n\in\N$ and every self-adjoint $h\in\Mat n$ there are $r\in\N$ and an $n\times r$
+complex matrix $W$ with $W^*W=1_r$ and $\hs n{WW^*-h}\le4\,\hs n{h^2-h}$.
+\item Let $\Alg\in\mathcal U$ be a C*-algebra with $\mqa(\Alg)$ and $P$ a nonzero projection of
+$\Alg$. Then $\mqa(P\Alg P)$ holds.
+\item Let $\Alg$ and $\mathcal B$ be C*-algebras, $\varphi$ an approximate map for $\Alg$ and
+$\psi$ an approximate map for $\mathcal B$, with $\iota_\varphi$ and $\iota_\psi$ in one universe
+$\mathcal W$. Then there are a C*-algebra $\mathcal C\in\mathcal W$ with $\mqa(\mathcal C)$ and
+unital $*$-homomorphisms $\iota\colon\Alg\to\mathcal C$ and $\iota'\colon\mathcal B\to\mathcal C$
+with commuting images.
+\item Let $\mathcal B,\mathcal D\in\mathcal U$ be C*-algebras with $\mqa(\mathcal B)$ and
+$\mqa(\mathcal D)$. Then there are a C*-algebra $\mathcal C\in\mathcal U$ with $\mqa(\mathcal C)$
+and unital $*$-homomorphisms $\iota\colon\mathcal B\to\mathcal C$, $\iota'\colon\mathcal D\to\mathcal
+C$ with commuting images; for every nonzero $X\in\mathcal D$ they can be chosen with
+$\iota'(X)\ne0$; there are such $\mathcal C$ and $\iota$ together with a unital $*$-homomorphism
+$\mu\colon\Mat2\to\mathcal C$ whose image commutes with that of $\iota$; and for every C*-algebra
+$\Alg\in\mathcal U$ with $\mqa(\Alg)$ there are $\mathcal C\in\mathcal U$ with $\mqa(\mathcal C)$
+and unital $*$-homomorphisms $\nu\colon\mathcal B\to\mathcal C$, $\iota\colon\Alg\to\mathcal C$ and
+$\mu\colon\Mat2\to\mathcal C$ any two of which have commuting images.
+\end{enumerate}
+\end{proposition}
+% Lean: sq_indicator_sub_le, hsNormSq_unitary_conj, hsNormSq_diagonal, exists_isometry_near (B0127/Ultraproduct/Lifting.lean), qaModel.corner (B0127/Ultraproduct/Corner.lean), kronLeft, kronRight, kronLeft_commute, hsNormSq_kronLeft, hsNormSq_kronRight, prodUltrafilter, isNullAlong_kronLeft, isNullAlong_kronRight, UltraproductHom.kronLeftHom, UltraproductHom.kronRightHom, exists_commCopies_of_ultraproductHom (B0127/Ultraproduct/Tensor.lean), UltraproductHom.ofStarAlgHom, qaModel.exists_commCopies, qaModel.exists_commCopies_m₂, qaModel.exists_commCopies_three (B0127/Gadget/QaModel.lean), tendsto_of_comp_snd, qaModel.exists_commCopies_ne (B0127/Gadget/Criterion.lean)
+
+\begin{proof}
+(i) If $n=0$, take $r=0$; both sides are zero. Otherwise write $h=VDV^*$ with $V$ unitary and $D$ diagonal with real entries $\lambda_1,\dots,\lambda_n$.
+Let $S$ be the set of $k$ with $\lambda_k\ge1/2$, $r=\card S$, $J$ the $n\times r$ matrix of the
+inclusion of the coordinates in $S$, so that $J^*J=1_r$ and $JJ^*=E_S$ is the diagonal matrix of the
+indicator of $S$, and $W=VJ$. Then $W^*W=1_r$, $WW^*-h=V(E_S-D)V^*$ and $h^2-h=V(D^2-D)V^*$. The
+quantity $\hs n{\cdot}$ is invariant under unitary conjugation and equals $\sum_k\abs{g_k}^2/n$ on a
+diagonal matrix with entries $g_k$, so the claim reduces to the scalar inequality
+$(\ind{t\ge1/2}-t)^2\le4(t^2-t)^2$ for real $t$. For $t\ge1/2$ it reads $(1-t)^2\le4t^2(1-t)^2$, true
+since $4t^2\ge1$; for $t<1/2$ it reads $t^2\le4t^2(1-t)^2$, true since $4(1-t)^2>1$.
+
+(ii) Let $\varphi$ be an approximate map for $\Alg$ with $\iota_\varphi\in\mathcal U$ and
+$f_\varphi(a)$ null only for $a=0$; write $f$, $U$, $d$ and $\iota$ for its data, all nullity along
+$(U,d)$, and $\tau=\tau_\varphi$. Let $x=f(P)$ and $g=\frac12(x+x^*)$, a bounded family of
+self-adjoint matrices. By (i) choose $r_i$ and $W_i$ with $W_i^*W_i=1$ and
+$\hs{d_i}{Q_i-g_i}\le4\hs{d_i}{g_i^2-g_i}$, where $Q_i=E_{W_i}$; the family $Q$ is bounded by $1$.
+Since $P=P^*$, the family $x-x^*$ is null, hence so is $g-x$. The family $g^2-g$ is null, as the sum
+of $g^2-x^2$, which is null by $g^2-x^2=(g-x)g+x(g-x)$, of $x^2-x=-(f(PP)-f(P)f(P))$ and of $x-g$.
+Hence $Q-g$ and $Q-x$ are null. By $\tr{Q_i}=r_i/d_i$ and \cref{prop:ultraproduct}(i),
+$r_i/d_i\to t=\tau(P)$ along $U$. Here $t=\tau(P^*P)$ is a nonnegative real number, and $t\ne0$,
+for otherwise $f(P)$ would be null by \cref{prop:ultraproduct}(ii) and $P=0$. So the set of $i$
+with $t/2<r_i/d_i<t+1$ belongs to $U$; on it $r_i>0$. Let $\iota'=\{i:r_i>0\}$, which belongs to
+$U$, and $U'$ the restriction of $U$ to $\iota'$, an ultrafilter on $\iota'$. Two transfers hold.
+If $z$ is null along $(U,d)$, then $(c_{W_i}(z_i))_{i\in\iota'}$ is null along $(U',r)$, since
+eventually $\hs{r_i}{c_{W_i}(z_i)}\le(d_i/r_i)\hs{d_i}{z_i}\le(2/t)\hs{d_i}{z_i}$ by the compression
+inequality. If $\hs{d_i}{y_i}\to0$ along $U'$, then $y$ is null along $(U,d)$, because
+$\iota'\in U$. Further, if $Pb=b$, then $f(b)-Qf(b)$ is null, as the sum of $f(Pb)-f(P)f(b)$ and
+$(x-Q)f(b)$.
+
+For $c\in P\Alg P$ put $f'(c)_i=c_{W_i}(f(c)_i)\in\Mat{r_i}$ for $i\in\iota'$. We verify
+\cref{def:models}(v) for $(\iota',U',r,f')$, all $r_i\ge1$. Boundedness holds since compressions are
+contractions. The unit of $P\Alg P$ is $P$, and $f'(P)_i-1=c_{W_i}(x_i-Q_i)$ because
+$c_{W_i}(Q_i)=1$; this is null by the first transfer. Additivity, homogeneity and the adjoint follow
+from the linearity and the adjoint compatibility of $c_W$ and the first transfer applied to the
+defects of $f$. For products, $f(c_1c_2)-f(c_1)Qf(c_2)$ is null, as the sum of
+$f(c_1c_2)-f(c_1)f(c_2)$ and $f(c_1)(f(c_2)-Qf(c_2))$, using $Pc_2=c_2$; compressing and using
+$c_W(Z_1E_WZ_2)=c_W(Z_1)c_W(Z_2)$ gives the nullity of $f'(c_1c_2)-f'(c_1)f'(c_2)$. Finally let
+$f'(c)$ be null along $(U',r)$. Eventually $r_i<(t+1)d_i$, and the compression identity gives
+$\hs{d_i}{Q_if(c)_iQ_i}=(r_i/d_i)\hs{r_i}{c_{W_i}(f(c)_i)}\le(t+1)\hs{r_i}{f'(c)_i}$; by the second
+transfer $Qf(c)Q$ is null along $(U,d)$. Since $PcP=c$, the families $f(c)-f(Pc)x$,
+$f(Pc)x-xf(c)x$ and $xf(c)x-Qf(c)Q$ are null, the last one by $x-Q$ null and boundedness. Adding,
+$f(c)$ is null, so $c=0$. The corner is nonzero because its unit $P$ is nonzero, and $\iota'\in\mathcal U$.
+So $\mqa(P\Alg P)$.
+
+(iii) For $X\in\Mat m$ and $Y\in\Mat k$ let $X\otimes1$ and $1\otimes Y$ be the Kronecker products,
+read as elements of $\Mat{mk}$ through the bijection $\nset m\times\nset k\to\nset{mk}$; these are
+unital $*$-homomorphisms in $X$ and in $Y$, $X\otimes1$ commutes with $1\otimes Y$, and
+$\hs{mk}{X\otimes1}=\hs mX$ for $k\ge1$ and $\hs{mk}{1\otimes Y}=\hs kY$ for $m\ge1$, because the
+trace of $Z\otimes1$ is $k\Tr Z$ and that of $1\otimes Z$ is $m\Tr Z$. Let $W$ be an ultrafilter on
+$\iota_\varphi\times\iota_\psi$ finer than the product of $U_\varphi$ and $U_\psi$. A function of the
+first coordinate that tends to a limit along $U_\varphi$ tends to it along $W$, and likewise for the
+second coordinate. Define $\varphi'$ for $\Alg$ with index set $\iota_\varphi\times\iota_\psi$,
+ultrafilter $W$, dimensions $d_{\varphi,p_1}d_{\psi,p_2}$ and
+$f'(a)_p=f_\varphi(a)_{p_1}\otimes1$, and $\psi'$ for $\mathcal B$ with the same index data and
+$f''(b)_p=1\otimes f_\psi(b)_{p_2}$. The Kronecker maps are unital $*$-homomorphisms of norm at most
+one, so $\varphi'$ and $\psi'$ satisfy \cref{def:models}(v)(a) and (b), and each of their defects is the
+Kronecker image of a defect of $\varphi$ or $\psi$, null along $W$ by the identities for the normalised Hilbert--Schmidt quantity.
+Let $\iota=\hat\varphi'$ and $\iota'=\hat\psi'$, with values in $\mathcal C=\mathcal M_W(d')$ for the
+dimensions $d'$ of $\varphi'$, which satisfies $\mqa$ by \cref{prop:ultraproduct-b}(iii) and lies in
+$\mathcal W$. With $a'$ and $b'$ the chosen elements of $\ell^\infty(d')$, $\iota(a)\iota'(b)=\mathrm
+{pr}(a'b')$ and $\iota'(b)\iota(a)=\mathrm{pr}(b'a')$, and $a'b'-b'a'=f'(a)f''(b)-f''(b)f'(a)=0$
+coordinatewise; so the images commute.
+
+(iv) For the first assertion apply (iii) to approximate maps of $\mathcal B$ and $\mathcal D$ with
+index sets in $\mathcal U$. For the second take $\psi$ with $f_\psi(a)$ null only for $a=0$, and
+let $X\ne0$. If $\iota'(X)=0$, then $f''(X)$ is null along $W$ by \cref{prop:ultraproduct-b}(iv);
+since $\hs{d'_p}{1\otimes f_\psi(X)_{p_2}}=\hs{d_{\psi,p_2}}{f_\psi(X)_{p_2}}$ and the image of $W$ under the second
+projection is an ultrafilter finer than $U_\psi$, hence equal to $U_\psi$, $f_\psi(X)$ is null along
+$(U_\psi,d_\psi)$, so $X=0$. For the third apply (iii) to an approximate map of $\mathcal B$ and
+the approximate map of $\Mat2$ with one point, dimension $2$ and the identity. For the fourth apply
+the first to $\mathcal B$ and $\Alg$, then the third to the resulting algebra, and compose as in the
+proof of \cref{lem:corners}(xii).
+\end{proof}
