@@ -1,0 +1,251 @@
+% Finite tests, compatible metrics and infinite fields
+This section proves \cref{thm:close,thm:transfer}. The first clause of \cref{thm:close}(a) is
+\cref{lem:matact}(f). Over a finite field, equal ranks on the matrices $\HC C$ of
+\cref{lem:hom-equations} detect isomorphism in bounded dimension (\cref{lem:exact-detection}). In
+large dimension the joint images of two modules are compared through \cref{lem:joint-tests}, and
+the common map of \cref{lem:deleting} carries most of a sum of blocks of one module into the other
+(\cref{prop:finite-tests}). Compactness turns the finite list of tests into a tolerance for every
+compatible metric (\cref{sec:finite-metrics}), and over an infinite field the two-dimensional
+modules $D_x$ of $\Kr2K$ give part (b) (\cref{prop:infinite-fields}). In \cref{sec:transfer} the
+multiplicities of the blocks are rescaled, which proves \cref{thm:transfer}.
+
+\subsection{Exact detection and finite tests}\label{sec:finite-tests}
+
+\begin{lemma}\label{lem:exact-detection}
+Let $K$ be a finite field, $R$ a $K$-algebra and $b=(b_s)_{s\in I_R}$ a basis of $R$ over $K$,
+indexed by a set $I_R$. Let $X$ and $Y$ be $(K,R)$-spaces (\cref{sec:tests}) of finite dimension
+over $K$ with $\dim_KX=\dim_KY$. Suppose that for every $d\in\N$ with $d\le\dim_KX$ and every
+family $C=(C_s)_{s\in I_R}$ of $d\times d$ matrices over $K$, with rows and columns indexed by
+$\nset d$, we have $\hr X(\HC C)=\hr Y(\HC C)$, where $\HC C$ is the matrix of
+\cref{lem:hom-equations} formed with the basis $b$. Then there is an $R$-linear bijection $X\to Y$.
+\end{lemma}
+% Lean: iso_of_rank_eq, finite_hom_of_fd, finiteDimensional_quot, finrank_quot_le, finrank_lt_of_lt, finrank_submodule_le, homQuotEquiv, card_le_ker_eq, card_le_ker_split (B0037/IsoDetect.lean)
+
+\begin{proof}
+Let $q=\card K$. Since $K$ is finite, all spaces below are finite sets, and so are the sets of
+$R$-linear maps between them and the set of $R$-submodules of $X$. For an $R$-submodule $W\le X$
+and $Z\in\{X,Y\}$ let $a_Z(W)$ and $k_Z(W)$ be the numbers of $f\in\Hom_R(X,Z)$ with
+$W\subseteq\ker f$ and with $\ker f=W$, respectively. The maps with $W\subseteq\ker f$ correspond
+bijectively, by $f\mapsto\bar f$, to $\Hom_R(X/W,Z)$, where the $(K,R)$-space $X/W$ has dimension
+$d\le\dim_KX$. Let $e$ be a basis of $X/W$ indexed by $\nset d$ and $C=C(b,e)$ its structure array.
+By \cref{lem:hom-equations}(c), $\dim_K\Hom_R(X/W,Z)=d\dim_KZ-\hr Z(\HC C)$, which by hypothesis is
+the same for $Z=X$ and $Z=Y$; as a $K$-vector space of dimension $r$ has $q^r$ elements,
+$a_X(W)=a_Y(W)$. Sorting maps by their kernels gives $a_Z(W)=\sum_{W'}k_Z(W')$, the sum over the
+submodules $W'\supseteq W$ of $X$. Every $W'\supsetneq W$ has $\dim_KW'>\dim_KW$, so downward
+induction on $\dim_KW$ gives $k_X(W)=k_Y(W)$ for every $W$. For $W=0$ the identity of $X$ shows
+$k_X(0)\ge1$, so there is an injective $R$-linear map $X\to Y$, which is bijective since
+$\dim_KX=\dim_KY$.
+\end{proof}
+
+\begin{remark}\label{rem:equality}
+Let $K$ be a field, $R$ a $K$-algebra, $M\in\FM{w_1}KR$ and $N\in\FM{w_2}KR$ with $\dm M>0$,
+$\dm N>0$ and $\rk M=\rk N$. By \cref{lem:matact}(f), $\hr M(B)\dm N=\hr N(B)\dm M$ for every
+matrix $B$ over $R$ indexed by finite sets. If moreover $K$ is finite and $\dim_KR<\infty$, then by
+\cref{lem:sums}(b) and \cref{lem:exact-detection} there is an $R$-linear bijection
+$M^{\dm N}\to N^{\dm M}$, and an $R$-linear bijection $M\to N$ if $\dm M=\dm N$. Conversely, let
+$K$ be any field, $R$ a $K$-algebra, $M,N\in\FM wKR$ and $a,b\ge1$ with $M^a\cong N^b$. Then
+$a\dm M=b\dm N$ and, by \cref{lem:sums}(a),(b), $a\hr M(A)=b\hr N(A)$ for every $A\in\Mat R$; if
+$\dm M=0$, then $\dm N=0$ and both ranks vanish, and otherwise
+\[
+\rk M(A)=\frac{a\hr M(A)}{a\dm M}=\frac{b\hr N(A)}{b\dm N}=\rk N(A).
+\]
+Hence, over a finite field with $\dim_KR<\infty$, modules $M,N\in\FM wKR$ of positive dimension
+satisfy $\rk M=\rk N$ if and only if $M^{\dm N}\cong N^{\dm M}$. Elek
+\cite[Proposition~4.1, p.~10]{Elek2016v2} states that two modules have equal rank functions if and
+only if every indecomposable module has the same normalised weight in both.
+\end{remark}
+% Lean: rankOn_mul_eq_of_normRank_eq, cor_pow_iso_of_normRank_eq, cor_normRank_eq_of_pow_iso, cor_normRank_eq_iff, cor_iso_of_normRank_eq (P0032/Powers.lean)
+
+The following proposition is the second clause of \cref{thm:close}(a).
+
+\begin{proposition}\label{prop:finite-tests}
+Let $K$ be a finite field, $R$ a $K$-algebra with $\dim_KR<\infty$ and $H\subseteq\FM wKR$ a
+hyperfinite set. For every real number $\varepsilon>0$ there are $t\in\N$, a list
+$T_0,\dots,T_{t-1}$ in $\Mat R$ and a real number $\delta>0$ such that for every $M\in H$ and every
+$N\in\FM wKR$ with $\dm N>0$,
+\[
+1-\delta\le\frac{\dm M}{\dm N}\le1+\delta\quad\text{and}\quad
+\abs{\rk M(T_i)-\rk N(T_i)}<\delta\ \text{for every }i\in\nset t
+\]
+imply $M\close\varepsilon N$.
+\end{proposition}
+% Lean: finite_test, epsClose_of_one_le, packing_dim_bounds, epsClose_of_iso, finrank_top_restrictScalars, jointImage_close, epsClose_of_dim_lt (B0037/FiniteTest.lean)
+
+\begin{proof}
+If $\varepsilon\ge1$, take $t=0$ and $\delta=1$: the zero submodules witness $M\close\varepsilon N$
+for all $M,N$. Let $0<\varepsilon<1$ and $q=\card K$. By \cref{lem:finite-list}(b) for the error
+$\varepsilon/4$ there are $t_0,L\in\N$ and $A_0,\dots,A_{t_0-1}\in\FM wKR$ with $\dm{A_c}\le L$ such
+that every $M\in H$ admits $s\in\N$, $\tau\colon\nset s\to\nset{t_0}$ and an injective $R$-linear
+map $j\colon\Bt\tau\to M$ with $(1-\varepsilon/4)\dm M\le\dim_K\im j$. Put $a=\max(1,L)$, let
+$\tup$ be the set of tuples of subspaces of $A_0,\dots,A_{t_0-1}$ and $c_0=\card\tup$, so that
+$\card\tup\le q^{c_0}$, and put
+\[
+n_0=\cl{8a(c_0+1)/\varepsilon}+1,\qquad
+\delta=\min\Bigl\{\frac12,\ \frac{\varepsilon}{24a},\ \frac1{2n_0}\Bigr\}.
+\]
+Fix a basis of $R$ indexed by $\nset{\dim_KR}$. The tests are the matrices $\pad{J_U}$ and
+$\pad{H_U}$ of \cref{lem:joint-tests} for $U\in\tup$, and $\pad{\HC C}$ for the families $C$ of
+$d\times d$ matrices over $K$ indexed by $\nset{\dim_KR}$ with $d<n_0$; there are finitely many,
+since $\tup$ and $K$ are finite. Let $M\in H$ and $N$ satisfy the hypotheses, and write $m=\dm M$
+and $n=\dm N$. Then $(1-\delta)n\le m\le(1+\delta)n$, and $m\ge n/2>0$.
+
+Let $n<n_0$. Then $\abs{m-n}\le\delta n<\delta n_0\le\frac12$, so $m=n$. For $d\le m$ and $C$ as
+above, $d<n_0$, and \cref{lem:matact}(f) gives
+$\abs{\hr M(\HC C)-\hr N(\HC C)}=n\abs{\rk M(\pad{\HC C})-\rk N(\pad{\HC C})}<\delta n<1$, so these
+natural numbers are equal. By \cref{lem:exact-detection}, $M\cong N$, and $P=M$, $Q=N$ witness
+$M\close\varepsilon N$.
+
+Let $n\ge n_0$, and take $s$, $\tau$ and $j$ for $M$. Let $U\in\tup$ and put
+$e_X=\rk X(\pad{J_U})-\rk X(\pad{H_U})$ for $X\in\{M,N\}$, so that $\dim_K\jim UX=\dm Xe_X$ by
+\cref{lem:joint-tests}(c) and $0\le e_M\le1$ as $\jim UM\le M$. The tests give $e_M-e_N<2\delta$, and
+$(m-n)e_M\le\delta n$, since the left side is at most $0$ if $m\le n$ and at most $m-n$ otherwise.
+Hence $\dim_K\jim UM=(m-n)e_M+ne_M\le\dim_K\jim UN+3\delta n$. As $\ker j=0$,
+\cref{prop:counting}(d) for $F=j$ gives $\sigma(U)\le\dim_K\jim UM$, so with $\beta=\cl{3\delta n}$
+we have $\sigma(U)\le\dim_K\jim UN+\beta$ for every $U\in\tup$. By \cref{lem:deleting}(c) there are
+$S\subseteq\nset s$ and an $R$-linear map $F\colon\Bt\tau\to N$ with $s-\card S\le\beta+c_0$ that
+is injective on $B_S$. Then $P=j(B_S)\le M$ and $Q=F(B_S)\le N$ are both isomorphic to $B_S$. Since
+$8a(c_0+1)\le\varepsilon n$, $a\delta\le\varepsilon/24$ and $n\le2m$,
+\[
+(s-\card S)a\le(3\delta n+1+c_0)a\le\frac{\varepsilon n}8+\frac{\varepsilon n}8\le\frac{\varepsilon m}2,
+\]
+and, since $\dim_K\Bt\tau=\dim_K\im j\ge(1-\varepsilon/4)m$, \cref{lem:deleting}(d) gives
+$\dim_KB_S\ge\dim_K\Bt\tau-(s-\card S)a\ge(1-\tfrac34\varepsilon)m\ge(1-\varepsilon)m$. With
+$m\ge(1-\delta)n$ and $\delta\le\varepsilon/24$ also $\dim_KB_S\ge(1-\tfrac34\varepsilon-\delta)n
+\ge(1-\varepsilon)n$. Thus $P$ and $Q$ witness $M\close\varepsilon N$.
+\end{proof}
+
+\subsection{Compatible metrics}\label{sec:finite-metrics}
+
+For a ring $S$ the box $\mathcal B(S)=\prod_{A\in\Mat S}[0,\cols A]\subseteq\Rl^{\Mat S}$ is
+compact by Tychonoff's theorem. For fixed sizes and matrices each clause of
+\cref{def:sylvester} is an equality or a weak inequality between finitely many of the continuous
+evaluations $r\mapsto r(A)$, so the Sylvester functions form a closed subset of $\Rl^{\Mat S}$ and
+$\mathcal B_{\Syl}(S)=\{x\in\Syl S:x\in\mathcal B(S)\}$ is compact. By \cref{lem:matact}(f),
+$\rk M\in\mathcal B(R)$ for every $M\in\FM wKR$. Let $d$ be a compatible metric on a space $X$ and
+$C\subseteq X$ compact. Finitely many continuous functions $f_i$ on $X$ are uniformly continuous on
+$C$ by the theorem of Heine and Cantor, so for every $\varepsilon>0$ there is $\delta>0$ with
+$\abs{f_i(x)-f_i(y)}<\varepsilon$ for all $i$ and all $x,y\in C$ with $d(x,y)<\delta$. For every
+infinite set $\Omega$, every map $p\colon\Omega\to C$ and every $\delta>0$ there are $a\ne b$ in
+$\Omega$ with $d(p(a),p(b))<\delta$, since $C$ is covered by finitely many balls of radius
+$\delta/2$.
+
+This proves the third clause of \cref{thm:close}(a). Let $K$, $R$, $H$, $d$ and $\varepsilon$ be as
+there, and let $T_0,\dots,T_{t-1}$ and $\delta_1$ be given by \cref{prop:finite-tests}. Uniform
+continuity of the evaluations $x\mapsto x(T_i)$ on $\mathcal B_{\Syl}(R)$ gives $\delta_2>0$ with
+$\abs{x(T_i)-y(T_i)}<\delta_1$ for all $i$ and all $x,y\in\mathcal B_{\Syl}(R)$ with
+$d(x,y)<\delta_2$. For $\delta=\min(\delta_1,\delta_2)$, every $M\in H$ and $N$ as in
+\cref{thm:close}(a)(iii) satisfy the hypotheses of \cref{prop:finite-tests}, since
+$\rk M,\rk N\in\mathcal B_{\Syl}(R)$, so $M\close\varepsilon N$.
+
+If a ring $R$ is countable, then $\Mat R$ is countable, $\Rl^{\Mat R}$ is a countable product of
+metrisable spaces and hence metrisable, and so is its subspace $\Syl R$: there is a compatible
+metric on $\Syl R$. In particular, for a countably infinite field $K$ the algebra $\Kr2K$, a set of
+$3\times3$ matrices over $K$, is countable, and there is a compatible metric $d$ on $\Syl{\Kr2K}$
+such that for every real number $\delta>0$ there are $M,N\in\FM uK{\Kr2K}$ with $\dm M=\dm N=2$ such that
+$\rk M$ and $\rk N$ lie in $\Syl{\Kr2K}$, $d(\rk M,\rk N)<\delta$, and $M\close{1/4}N$ does not hold
+(\cref{thm:close}(b)(iii)).
+% Lean: box, sylBox, isCompact_box, isClosed_sylSet, isCompact_sylBox, normRank_mem_box, uniform_close_on_compact, exists_close_pair, metric_form (B0037/SylTopology.lean), cor_exists_metric, cor_countable_metric (P0032/Folner.lean)
+
+\subsection{Infinite fields}\label{sec:finite-infinite}
+
+Let $K$ be a field and $x\in K$. The map $\phi_x\colon\Kr2K\to K^{2\times2}$,
+\[
+\phi_x(A)=\begin{pmatrix}A_{0,0}&0\\A_{1,0}+xA_{2,0}&A_{1,1}\end{pmatrix},
+\]
+is a homomorphism of $K$-algebras: it is $K$-linear and sends $1$ to $1$, and by the product entries
+of \cref{lem:kronecker} the lower left entry of $\phi_x(AB)$ is
+$(A_{1,0}+xA_{2,0})B_{0,0}+A_{1,1}(B_{1,0}+xB_{2,0})$, that of $\phi_x(A)\phi_x(B)$, while the other
+entries agree directly. Let $D_x\in\FM uK{\Kr2K}$ be the space $K^2$ of vectors $v=(v_0,v_1)$ with
+$A\cdot v=\phi_x(A)v$, so $\dm{D_x}=2$, and let $D_x^k$ be its $k$-th power (\cref{def:finmod}),
+of dimension $2k$. For $a,b,c,e\in K$ the matrix
+\[
+\langle a,b,c,e\rangle=\begin{pmatrix}a&0&0\\b&c&0\\e&0&c\end{pmatrix}\in\Kr2K
+\]
+acts by $\langle a,b,c,e\rangle\cdot v=(av_0,\ (b+xe)v_0+cv_1)$ on $D_x$, and coordinatewise on
+$D_x^k$.
+
+\begin{proposition}\label{prop:infinite-fields}
+\begin{enumerate}[label=(\alph*)]
+\item Let $K$ be a field, $R$ a $K$-algebra, $H\subseteq\FM wKR$ and $L\in\N$ with $\dm M\le L$ for
+every $M\in H$. Then $H$ is hyperfinite.
+\item Let $K$ be a field and $x,y\in K$. If $D_x\cong D_y$, then $x=y$. For every $k\in\N$,
+$D_x^k\close{1/2}D_y^k$. If $x\ne y$, then for every $k\ge1$ and every real number
+$\varepsilon<1/2$, $D_x^k\close\varepsilon D_y^k$ does not hold.
+\item For every field $K$ the set $\{M\in\FM uK{\Kr2K}:\dm M=2\}$ is hyperfinite.
+\end{enumerate}
+Let $K$ be an infinite field in the universe $u$. There is a hyperfinite set
+$H\subseteq\FM uK{\Kr2K}$ such that for every real number $\varepsilon<1/2$ and every $k\in\N$
+with $k\ge1$:
+\begin{enumerate}[label=(\alph*),resume]
+\item for every $t\in\N$ and every list $T_0,\dots,T_{t-1}$ in $\Mat{\Kr2K}$ there are $M,N\in H$
+with $\dm M=\dm N=2k$ and $\rk M(T_i)=\rk N(T_i)$ for every $i\in\nset t$ such that
+$M\close\varepsilon N$ does not hold;
+\item for every compatible metric $d$ on $\Syl{\Kr2K}$ and every real number $\delta>0$ there are
+$M,N\in H$ with $\dm M=\dm N=2k$ such that $\rk M$ and $\rk N$ lie in $\Syl{\Kr2K}$,
+$d(\rk M,\rk N)<\delta$, and $M\close\varepsilon N$ does not hold.
+\end{enumerate}
+\end{proposition}
+% Lean: kron2Mat, kron_entries, kron2Hom, kron2End, kmod2, kmod2_smul, kmod2_dim, kel, kel_smul, iSupIndep_single, hyperfinite_of_bounded, eq_of_kmod2_iso, hyperfinite_dim2, finite_test_fails, metric_fails (B0037/InfiniteField.lean), pow_dim, kel_pow_smul, finrank_le_of_iso, sinkSub, sink_smul_eq, sinkEquiv, le_finrank_sinkSub, pow_close_half, pow_not_close_lt, hyperfinite_pows, exists_ne_normRank_eq, cor_infinite_pow_lt (P0032/Witnesses.lean)
+
+\begin{proof}
+(a) For $\eta>0$ take $b=L$, and for $M\in H$ the family with the single member $P_0=M$, which is
+independent, has $\dim_KP_0\le L$ and has sum $M$.
+
+(b) Let $\phi\colon D_x\to D_y$ be an $R$-linear bijection, $R=\Kr2K$; it is $K$-linear. Put
+$w=\phi((1,0))$. In $D_x$ we have $\langle1,0,0,0\rangle\cdot(1,0)=(1,0)$,
+$\langle0,1,0,0\rangle\cdot(1,0)=(0,1)$ and $\langle0,0,0,1\rangle\cdot(1,0)=x(0,1)$. Applying
+$\phi$ gives $w=(w_0,0)$, $\phi((0,1))=(0,w_0)$ and
+$(0,yw_0)=\langle0,0,0,1\rangle\cdot w=\phi(x(0,1))=x(0,w_0)$. Since $\phi$ is injective, $w\ne0$,
+so $w_0\ne0$ and $x=y$.
+
+Let $k\in\N$ and let $P_x\le D_x^k$ be the set of $v$ with $v_{j,0}=0$ for every $j\in\nset k$. The
+first coordinate of $\phi_x(A)v_j$ is $A_{0,0}v_{j,0}$, so $P_x$ is a submodule, and for $v_{j,0}=0$
+we get $\phi_x(A)v_j=(0,A_{1,1}v_{j,1})$, which does not depend on $x$. Hence the identity of the
+underlying vectors is an $R$-linear bijection $P_x\to P_y$. As $p\mapsto(p_{j,1})_{j\in\nset k}$
+maps $P_x$ onto $K^k$, $\dim_KP_x\ge k=\frac12\cdot2k$, and $D_x^k\close{1/2}D_y^k$.
+
+Now let $x\ne y$, $k\ge1$, and let $\phi\colon P\to Q$ be an $R$-linear bijection
+between submodules $P\le D_x^k$ and $Q\le D_y^k$. For $a=\langle0,1,0,0\rangle$ and
+$a'=\langle0,0,0,1\rangle$ the action formula gives $a'v=x(av)$ on $D_x^k$ and $a'v=y(av)$ on
+$D_y^k$. For $p\in P$,
+\[
+x\,\phi(ap)=\phi(a'p)=a'\phi(p)=y\,a\phi(p)=y\,\phi(ap),
+\]
+so $\phi(ap)=0$ and $ap=0$, that is $p_{j,0}=0$ for every $j\in\nset k$. Hence
+$p\mapsto(p_{j,1})_{j\in\nset k}$ is an injective $K$-linear map $P\to K^k$, and
+$\dim_KP\le k<(1-\varepsilon)\,2k$ for $\varepsilon<1/2$: $D_x^k\close\varepsilon D_y^k$ does not hold.
+
+(c) This is (a) with $L=2$.
+
+For (d) and (e) let $H=\{D_x^k:x\in K,\ k\in\N\}$. It is hyperfinite with $b=2$ for every $\eta$,
+since the $k$ coordinate copies of $D_x$ in $D_x^k$ are independent submodules of dimension $2$ whose
+sum is $D_x^k$; by (b), $D_x^k\close\varepsilon D_y^k$ does not hold for $x\ne y$.
+
+(d) By \cref{lem:matact}(e), $\hr{D_x}(T_i)$ is at most twice the number of rows of $T_i$, so the
+map $x\mapsto(\hr{D_x}(T_i))_{i\in\nset t}$ on the infinite set $K$ has finite range, and there are
+$x\ne y$ with $\rk{D_x}(T_i)=\rk{D_y}(T_i)$ for every $i$. By \cref{lem:sums}(b),
+$\rk{D_x^k}=\rk{D_x}$ and $\rk{D_y^k}=\rk{D_y}$, and $M=D_x^k$, $N=D_y^k$ satisfy (d).
+
+(e) For $\xi\in K$ the function $p(\xi)=\rk{D_\xi}$ is Sylvester by \cref{lem:matact}(f) and lies in
+the compact set $\mathcal B_{\Syl}(\Kr2K)$ (\cref{sec:finite-metrics}). For the infinite set $K$
+there are $\xi\ne\zeta$ with $d(p(\xi),p(\zeta))<\delta$, and by \cref{lem:sums}(b) the modules
+$M=D_\xi^k$ and $N=D_\zeta^k$ satisfy (e).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:close}]
+Let $K$ be finite, $\dim_KR<\infty$ and $H\subseteq\FM wKR$ hyperfinite. Clause (i) of (a) is
+\cref{lem:matact}(f), clause (ii) is \cref{prop:finite-tests}, and clause (iii) is proved in
+\cref{sec:finite-metrics}. Let $K$ be infinite. Clause (i) of (b) is
+\cref{prop:infinite-fields}(c), and clauses (ii) and (iii) are \cref{prop:infinite-fields}(d) and
+(e) with $\varepsilon=1/4$ and $k=1$.
+\end{proof}
+
+If $K$ is uncountable, there is no compatible metric on $\Syl{\Kr2K}$. For $x\in K$ let $T_x$ be the
+$1\times1$ matrix $[\langle0,-x,0,1\rangle]$. It acts on $D_y$ by $v\mapsto(0,(y-x)v_0)$, so
+$\rk{D_x}(T_x)=0$ and $\rk{D_y}(T_x)\ge1/2$ for $y\ne x$. Suppose that $d$ is a compatible metric.
+The set $V_x=\{r\in\Syl{\Kr2K}:r(T_x)<1/4\}$ is open and contains $p(x)=\rk{D_x}$, but no $p(y)$
+with $y\ne x$; choose $r_x>0$ such that the $d$-ball of radius $r_x$ about $p(x)$ lies in $V_x$.
+Since $K$ is uncountable, for some $n\in\N$ the set of $x$ with $r_x>1/(n+1)$ is infinite. As all
+$p(x)$ lie in the compact set $\mathcal B_{\Syl}(\Kr2K)$, this set contains $a\ne b$ with
+$d(p(a),p(b))<1/(n+1)<r_a$ (\cref{sec:finite-metrics}); then $p(b)\in V_a$, a contradiction.
+% Lean: countable_of_separated, testMat, normRank_testMat_self, normRank_testMat_ne, no_compatible_metric (P0032/Folner.lean)

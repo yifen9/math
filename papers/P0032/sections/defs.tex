@@ -1,0 +1,212 @@
+This subsection fixes the conventions and defines the objects in the statements of \cref{sec:intro}.
+Further definitions are made where they are used.
+
+The natural numbers $\N$ contain $0$. For $t\in\N$ we write $\nset t=\{0,1,\dots,t-1\}$; a list of
+length $t$ in a set $X$ is a function $\nset t\to X$, written $c\mapsto X_c$, and lists of length
+$0$ are allowed. Floors $\fl x$ and ceilings $\cl x$ are taken only of real numbers $x\ge0$ and are
+natural numbers. In $\Rl$ we put $x/0=0$ for every $x$. The cardinality of a finite set $X$ is
+$\card X$, and a limit of a sequence is a limit as the index tends to infinity along $\N$. The
+letters $u$, $v$, $w$, $w_1$, $w_2$ name universes of sets, as explained in the preamble of
+\cref{app:lean}; a field $K$ lies in $u$, an algebra $R$ in $v$ and the underlying set of a module in
+$w$ unless another letter is named. A $K$-algebra, for a field $K$, is a ring $R$ (associative, with
+$1$) with a ring homomorphism $\iota\colon K\to R$ into the centre of $R$; we write $\lambda a$ for
+$\iota(\lambda)a$. For a $K$-vector space $X$, $\Sub_K(X)$ is the set of its $K$-linear subspaces.
+All dimensions are over $K$, with one exception in \cref{sec:rankalg}, where it is named.
+Finite-dimensional has its ordinary meaning throughout; in numerical expressions involving possibly
+infinite-dimensional spaces, $\finrank_KV$ denotes the dimension of $V$ if it is finite and $0$
+otherwise.
+
+\begin{definition}\label{def:finmod}
+Let $K$ be a field and $R$ a $K$-algebra.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{module} over $(K,R)$ in the universe $w$ is a set $M$ in $w$ with the structures of a
+left $R$-module and of a $K$-vector space with the same addition, such that $(\lambda a)x=\lambda(ax)$
+for $\lambda\in K$, $a\in R$, $x\in M$, and such that $\dim_KM$ is finite. $\FM wKR$ is the class of
+these modules and $\dm M=\dim_KM\in\N$.
+\item For $M\in\FM wKR$ and $k\in\N$, the \emph{power} $M^k\in\FM wKR$ is the set of functions
+$\nset k\to M$ with the coordinatewise operations.
+\item An $R$-submodule $P$ of $M\in\FM wKR$, with the operations of $M$, is a module in $\FM wKR$,
+denoted again by $P$: it is a $K$-subspace since $\lambda x=(\lambda1)x$.
+\item $M,N\in\FM wKR$ are \emph{isomorphic}, $M\cong N$, if there is an $R$-linear bijection $M\to N$.
+\end{enumerate}
+Unless $K$ is named, submodules and maps between modules are $R$-submodules and $R$-linear maps, and
+$\Hom_R(X,Y)$ is the set of $R$-linear maps $X\to Y$.
+\end{definition}
+% Lean: FinMod, FinMod.dim, FinMod.pow, FinMod.ofSubmodule (B0037/Statements/Main.lean), finiteDimensional_submodule_restrictScalars (B0037/Act.lean)
+
+\begin{definition}\label{def:mat}\label{def:block}
+Let $S$ be a ring. $\Mat S$ is the set of all $k\times l$ matrices over $S$ with $k,l\ge1$, rows
+indexed by $\nset k$ and columns by $\nset l$; for $A\in\Mat S$ we write $\cols A=l$. Thus every matrix
+in $\Mat S$ has at least one row and one column. We write $\one$ for the $1\times1$ identity matrix.
+For a map $f\colon S\to S'$ into a ring $S'$, $\matmap fA\in\Mat{S'}$ is the matrix of the same size
+with entries $f(A_{ij})$. For a $k\times l$ matrix $A$, a $k'\times l$ matrix $C$ and a $k'\times l'$
+matrix $B$ in $\Mat S$, $\blk ACB\in\Mat S$ is the $(k+k')\times(l+l')$ matrix
+\[
+\blk ACB=\begin{pmatrix}A&0\\C&B\end{pmatrix},
+\]
+whose first $k$ rows are those of $A$ followed by zeros.
+\end{definition}
+% Lean: Mat, Mat.map, blockMat (B0037/Statements/Main.lean)
+
+\begin{definition}\label{def:normrank}
+Let $K$ be a field, $R$ a $K$-algebra and $M$ an abelian group with the structures of a left
+$R$-module and of a $K$-vector space such that $(\lambda a)x=\lambda(ax)$ for $\lambda\in K$, $a\in R$,
+$x\in M$.
+\begin{enumerate}[label=(\alph*)]
+\item For a set $I$, a finite set $J$ and a matrix $A=(A_{ij})_{i\in I,j\in J}$ over $R$, the
+\emph{action} of $A$ on $M$ is the $K$-linear map $\act AM\colon M^J\to M^I$,
+$(\act AMx)_i=\sum_{j\in J}A_{ij}x_j$, and $\hr M(A)=\finrank_K\im\act AM$.
+\item For $M\in\FM wKR$ and $A\in\Mat R$, the \emph{normalised rank} of $A$ on $M$ is
+$\rk M(A)=\hr M(A)/\dm M$.
+\item For finite sets $I$, $J$ with fixed bijections $\epsilon_I\colon I\to\nset{\card I}$,
+$\epsilon_J\colon J\to\nset{\card J}$ and a matrix $A$ over $R$ indexed by $I\times J$, the
+\emph{padded matrix} $\pad A\in\Mat R$ is the $(\card I+1)\times(\card J+1)$ matrix with
+$\pad A_{\epsilon_I(i),\epsilon_J(j)}=A_{ij}$ and with zero last row and zero last column; the zero
+row and column are added also when $I$ and $J$ are nonempty.
+\end{enumerate}
+\end{definition}
+% Lean: matAct, normRank (B0037/Statements/Main.lean), matAct_apply, rankOn, normRank_eq, toMat (B0037/Act.lean)
+
+\begin{definition}\label{def:sylvester}
+Let $S$ be a ring. A function $r\colon\Mat S\to\Rl$ is \emph{Sylvester} if (i) $r(\one)=1$;
+(ii) $r(\blk A0B)=r(A)+r(B)$ for all $A,B\in\Mat S$; (iii) $r(A)+r(B)\le r(\blk ACB)$ for all
+$A,C,B$ as in \cref{def:block}; and (iv) $r(AB)\le r(A)$ and $r(AB)\le r(B)$ for all $A,B\in\Mat S$
+with $\cols A$ equal to the number of rows of $B$. $\Syl S$ is the set of Sylvester functions, with
+the subspace topology of the product topology (pointwise convergence) on $\Rl^{\Mat S}$. A
+\emph{compatible metric} on $\Syl S$ is a metric on the set $\Syl S$ whose metric topology is this
+topology.
+\end{definition}
+% Lean: IsSylvester, Syl (B0037/Statements/Main.lean)
+
+\begin{definition}\label{def:close}\label{def:hyperfinite}
+Let $K$ be a field and $R$ a $K$-algebra.
+\begin{enumerate}[label=(\alph*)]
+\item For $M,N\in\FM wKR$ and $\varepsilon\in\Rl$, $M$ and $N$ are \emph{$\varepsilon$-close},
+$M\close\varepsilon N$, if there are submodules $P\le M$ and $Q\le N$ with $P\cong Q$,
+$(1-\varepsilon)\dm M\le\dim_KP$ and $(1-\varepsilon)\dm N\le\dim_KQ$.
+\item A set $H\subseteq\FM wKR$ is \emph{hyperfinite} if for every real $\eta>0$ there is $b\in\N$
+such that every $M\in H$ has, for some $s\in\N$, submodules $P_0,\dots,P_{s-1}$ that are independent
+($P_i\cap\sum_{j\ne i}P_j=0$ for every $i$), satisfy $\dim_KP_i\le b$ for every $i$, and
+$(1-\eta)\dm M\le\dim_K\sum_iP_i$. A sequence $(M_n)_{n\in\N}$ in $\FM wKR$ has \emph{hyperfinite
+range} if $\{M_n:n\in\N\}$ is hyperfinite.
+\end{enumerate}
+\end{definition}
+% Lean: EpsClose, Hyperfinite (B0037/Statements/Main.lean)
+
+Over a finite field hyperfiniteness has the following form with a finite list of blocks. For a list
+$A_0,\dots,A_{t-1}$ and $\tau\colon\nset s\to\nset t$, $\prod_{i\in\nset s}A_{\tau(i)}$ carries the
+coordinatewise operations.
+
+\begin{remark}\label{rem:finite-list}
+Let $K$ be a finite field and $R$ a $K$-algebra with $\dim_KR<\infty$. A set $H\subseteq\FM wKR$ is
+hyperfinite if and only if for every real $\eta>0$ there are $t,L\in\N$ and
+$A_0,\dots,A_{t-1}\in\FM wKR$ with $\dm{A_c}\le L$ for every $c\in\nset t$ such that for every
+$M\in H$ there are $s\in\N$, a map $\tau\colon\nset s\to\nset t$ and an injective $R$-linear map
+$j\colon\prod_{i\in\nset s}A_{\tau(i)}\to M$ with $(1-\eta)\dm M\le\dim_K\im j$.
+If there are $t\in\N$ and $A_0,\dots,A_{t-1}\in\FM wKR$ such that every $M\in\FM wKR$ is isomorphic to
+$\prod_{i\in\nset s}A_{\tau(i)}$ for some $s\in\N$ and $\tau\colon\nset s\to\nset t$, then $\FM wKR$ is
+hyperfinite (take $L=\max(\{0\}\cup\{\dm{A_c}:c\in\nset t\})$ and $j$ an isomorphism in the
+condition above).
+% Lean: cor_single_list (P0032/Lists.lean)
+If $\FM wKR$ is hyperfinite, then the assertions (a)(ii) and (a)(iii) of \cref{thm:close} hold with
+$H=\FM wKR$, that is for all $M,N\in\FM wKR$ satisfying their hypotheses.
+% Lean: cor_all_close, cor_all_close_dist (P0032/Lists.lean)
+If $K$ is an infinite field in the universe $u$ and $\eta<1/2$ a real number, the condition above
+at $\eta$ fails for the set $\{D_x:x\in K\}\subseteq\FM uK{\Kr2K}$ of \cref{sec:finite-infinite},
+which is hyperfinite by \cref{prop:infinite-fields}(a) with $L=2$.
+% Lean: kmod2_span, not_finite_list_kmod2 (P0032/Lists.lean)
+\end{remark}
+% Lean: blocks_of_injective, cor_hyperfinite_iff_list, cor_single_list, cor_all_close, cor_all_close_dist, kmod2_span, not_finite_list_kmod2 (P0032/Lists.lean), supported, mem_supported (B0037/CommonMap.lean), pieces_indep, map_supported_le_iSup, finrank_supported_single_le (B0037/ByRanks.lean)
+
+\begin{proof}
+We prove the equivalence. If $H$ is hyperfinite, the condition holds by \cref{lem:finite-list}(b) with $L=b$. Conversely, let
+$\eta>0$, take $t$, $L$, the $A_c$ and, for $M\in H$, the data $s$, $\tau$, $j$ of the condition, and
+let $B=\prod_{i\in\nset s}A_{\tau(i)}$. For $i\in\nset s$ the vectors of $B$ supported on $\{i\}$
+form a submodule $B_{\{i\}}$ (as in the preamble of \cref{lem:deleting}), of dimension at most
+$\dm{A_{\tau(i)}}\le L$, and $B=\sum_iB_{\{i\}}$. Put $P_i=j(B_{\{i\}})$. If $\sum_iy_i=0$ with
+$y_i=j(x_i)$, $x_i\in B_{\{i\}}$, then $j(\sum_ix_i)=0$, so $\sum_ix_i=0$ and, the supports being
+disjoint, every $x_i=0$; hence the $P_i$ are independent. Since $j$ is injective,
+$\dim_KP_i\le L$, and $\sum_iP_i=\im j$. Thus $b=L$ satisfies the condition of
+\cref{def:hyperfinite} for $\eta$.
+
+For the infinite field, suppose that $t$, $L$ and the $A_c$ satisfy the condition at $\eta<1/2$
+for all $D_x$, and let $x\in K$ with data $s$, $\tau$, $j$. As $(1-\eta)\cdot2>1$, $j$ is
+surjective, so $j(b)=(1,0)$ for some $b$. Writing $b=\sum_ib^{(i)}$ with $b^{(i)}\in B_{\{i\}}$, some
+$w=j(b^{(i)})$ has $w_0\ne0$. The restriction $g$ of $j$ to $B_{\{i\}}\cong A_{\tau(i)}$ is
+injective, and its image contains $v=\frac{v_0}{w_0}\langle1,0,0,0\rangle w+\frac{v_1}{w_0}\langle0,1,0,0\rangle w$
+for every $v\in D_x$, so $A_{\tau(i)}\cong D_x$. Since $K$ is infinite and $t$ finite, there are
+$x\ne y$ with $D_x\cong A_c\cong D_y$ for one $c$, which contradicts \cref{prop:infinite-fields}(b).
+\end{proof}
+
+\begin{definition}\label{def:jointimage}
+Let $K$ be a field, $R$ a $K$-algebra, $t\in\N$, $A_0,\dots,A_{t-1}\in\FM{w_1}KR$ and
+$Y\in\FM{w_2}KR$. Let $\tup=\prod_{c\in\nset t}\Sub_K(A_c)$ be the set of tuples
+$U=(U_c)_{c\in\nset t}$ of $K$-subspaces $U_c\subseteq A_c$. The \emph{joint image} of $U\in\tup$ in
+$Y$ is the $K$-subspace
+\[
+\jim UY=\sum_{c\in\nset t}\ \sum_{f\in\Hom_R(A_c,Y)}f(U_c)\ \subseteq Y.
+\]
+\end{definition}
+% Lean: jointImage (B0037/Statements/Main.lean)
+
+\begin{definition}\label{def:stable}\label{def:testable}
+Let $K$ be a field, $R$ a $K$-algebra and $p\colon\FM wKR\to\Rl$ a function.
+\begin{enumerate}[label=(\alph*)]
+\item $p$ is a \emph{stable parameter} if (i) there is $C\in\Rl$ with $\abs{p(M)}\le C$ for every
+$M$; (ii) $p(M)=p(N)$ whenever $M\cong N$; (iii) for every real $\varepsilon>0$ there is a real
+$\delta>0$ with $\abs{p(M)-p(P)}<\varepsilon$ for every $M\in\FM wKR$ and every submodule $P\le M$
+with $(1-\delta)\dm M\le\dim_KP$; and (iv) for every $M$ there is $x\in\Rl$ with $p(M^k)\to x$ as
+$k\to\infty$.
+\item $p$ is \emph{testable} if for every real $\varepsilon>0$ there are a real $\delta>0$, $t\in\N$,
+$T_0,\dots,T_{t-1}\in\Mat R$, $n\in\N$ with $n\ge1$ and $F\colon\Rl^{\nset t}\to\Rl$ such that
+$\abs{F(x)-p(M)}\le\varepsilon$ for every $M\in\FM wKR$ with $\dm M\ge n$ and every
+$x\in\Rl^{\nset t}$ with $\abs{x_i-\rk M(T_i)}\le\delta$ for every $i\in\nset t$.
+\end{enumerate}
+\end{definition}
+% Lean: IsStableParameter, IsTestable (B0037/Statements/Main.lean)
+
+\begin{definition}\label{def:kronecker}
+Let $K$ be a field and $m\in\N$. $\Kr mK$ is the set of $(m+1)\times(m+1)$ matrices $A$ over $K$,
+indexed by $\nset{m+1}$, with $A_{0,j}=0$ for $1\le j\le m$, $A_{i,j}=0$ for $1\le i,j\le m$ with
+$i\ne j$, and $A_{i,i}=A_{j,j}$ for $1\le i,j\le m$. For $m\ge1$, writing $a=A_{0,0}$,
+$v=(A_{1,0},\dots,A_{m,0})\in K^m$ and $c$ for the common value of the $A_{i,i}$, $1\le i\le m$, we
+write
+\[
+A=(a,v,c)=\begin{pmatrix}a&0\\v&cI_m\end{pmatrix}.
+\]
+We put $\RT=K\times\Kr{12}K$, the product of the $K$-algebras $K$ and $\Kr{12}K$ (\cref{lem:kronecker})
+with the componentwise operations.
+\end{definition}
+% Lean: kroneckerSet, kronecker (B0037/Statements/Main.lean)
+
+\begin{lemma}\label{lem:kronecker}
+Let $K$ be a field and $m\in\N$. $\Kr mK$ is closed under addition and multiplication and contains
+$\lambda I_{m+1}$ for every $\lambda\in K$, so it is a $K$-subalgebra of the $(m+1)\times(m+1)$
+matrices over $K$, and we regard it as a $K$-algebra. For $A,B\in\Kr mK$ and $1\le j\le m$,
+\[
+(AB)_{0,0}=A_{0,0}B_{0,0},\qquad (AB)_{j,0}=A_{j,0}B_{0,0}+A_{j,j}B_{j,0},\qquad
+(AB)_{j,j}=A_{j,j}B_{j,j},
+\]
+and for $m\ge1$, $(a,v,c)(a',v',c')=(aa',a'v+cv',cc')$.
+\end{lemma}
+% Lean: kroneckerSet_add_mem, kroneckerSet_mul_mem, kroneckerSet_algebraMap_mem, kronecker (B0037/Statements/Main.lean), kron_mul_00, kron_mul_j0, kron_mul_jj (B0037/KronModule.lean)
+
+All assertions follow by expanding the matrix products with the vanishing entries $A_{0,k}=0$ and
+$A_{j,k}=0$ for $1\le k\le m$, $k\ne j$.
+
+\begin{definition}\label{def:rankalg}\label{def:folner}
+Let $K$ be a field in the universe $u$.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{rank algebra} over $K$ is a pair $(S,r)$ of a $K$-algebra $S$ whose underlying set lies
+in $u$ and a Sylvester function $r\colon\Mat S\to\Rl$ that is \emph{faithful} ($r(A)=0$ implies that
+all entries of $A$ are $0$), such that $S$ is \emph{von Neumann regular}: for every $a\in S$ there is
+$b\in S$ with $aba=a$.
+\item For a $K$-algebra $S$, $a\in S$ and a $K$-subspace $W\subseteq S$, $aW=\{aw:w\in W\}$. An
+\emph{exhaustive F{\o}lner sequence} of $S$ is a sequence $(W_n)_{n\in\N}$ of $K$-subspaces of $S$
+such that (i) $\dim_KW_n$ is finite for every $n$; (ii) $W_m\subseteq W_n$ for $m\le n$;
+(iii) $1\in W_0$; (iv) every $a\in S$ lies in some $W_n$; and (v)
+$\dim_K(W_n+aW_n)/\dim_KW_n\to1$ as $n\to\infty$ for every $a\in S$. $S$ \emph{has an exhaustive F{\o}lner
+sequence} if there is one.
+\end{enumerate}
+\end{definition}
+% Lean: RankAlgebra, ExhaustiveFolner (B0037/Statements/Counterexample.lean)
