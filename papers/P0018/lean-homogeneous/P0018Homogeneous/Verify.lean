@@ -26,3 +26,4 @@ public import P0018Homogeneous.Corollaries
 #print axioms P0018Homogeneous.subsingleton_of_forall_one_nsmul
 #print axioms P0018Homogeneous.rel_zero
 #print axioms P0018Homogeneous.cor_degree_zero_ergodic_iff
+#print axioms P0018Homogeneous.cor_lift_not_periodic

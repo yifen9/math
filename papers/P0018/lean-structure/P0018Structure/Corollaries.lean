@@ -295,4 +295,10 @@ theorem isParallel_zero {X : Type*} {N : Nilspace X} (x y x' y' : X) :
   show _ ∈ N.cubeOn (Fin 0 ⊕ Unit)
   exact Nilspace.mem_cubeOn_of_card_le_one (by simp) _
 
+theorem cor_exists_isLayerFamily {p : ℕ} [Fact p.Prime] {B : Type*} [AddCommGroup B] [Finite B]
+    {H : ℕ → AddSubgroup B} (hH : IsFiltration H) (hHp : IsHomogeneousFiltration p H) {m : ℕ}
+    (hm : H (m + 1) = ⊥) {j₀ : ℕ} (hj₁ : 1 ≤ j₀) (hj₂ : j₀ ≤ m + 1) :
+    ∃ (n : ℕ) (b : Fin n → B) (ℓ : Fin n → ℕ), IsLayerFamily p H j₀ m b ℓ :=
+  exists_isLayerFamily hH hHp hm (m + 1 - j₀) j₀ hj₁ (by omega)
+
 end P0018Structure

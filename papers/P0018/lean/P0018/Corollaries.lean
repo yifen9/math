@@ -362,4 +362,81 @@ theorem cor_admissible_threshold : ∀ p k : ℕ, 2 ≤ p → p + 1 ≤ k →
     obtain ⟨b, rfl⟩ : ∃ b, j = b + 2 := ⟨j - 2, by omega⟩
     nlinarith [Nat.zero_le (a * b)]
 
+open scoped Classical in
+theorem cor_prob_linearIndependent {p q n r : ℕ} [hp : Fact p.Prime] [NeZero q] (hpq : p ∣ q)
+    (hrn : r ≤ n) :
+    𝔼 y : Fin r → Fin n → ZMod q,
+        (if LinearIndependent (ZMod p) (fun i j => ZMod.castHom hpq (ZMod p) (y i j)) then (1 : ℝ)
+          else 0) =
+      ∏ i : Fin r, (1 - (p : ℝ) ^ i.val / p ^ n) := by
+  let red : (Fin r → Fin n → ZMod q) →+ (Fin r → Fin n → ZMod p) :=
+    { toFun := fun y i j => ZMod.castHom hpq (ZMod p) (y i j)
+      map_zero' := by funext i j; exact map_zero _
+      map_add' := fun y y' => by funext i j; exact map_add _ _ _ }
+  have hsurj : Function.Surjective red := fun v =>
+    ⟨fun i j => ((v i j).val : ZMod q), funext fun i => funext fun j => by
+      change ZMod.castHom hpq (ZMod p) _ = _
+      rw [map_natCast, ZMod.natCast_zmod_val]⟩
+  have hred : 𝔼 y : Fin r → Fin n → ZMod q,
+      (if LinearIndependent (ZMod p) (fun i j => ZMod.castHom hpq (ZMod p) (y i j)) then (1 : ℝ)
+        else 0) =
+      𝔼 y : Fin r → Fin n → ZMod q,
+        (fun v => if LinearIndependent (ZMod p) v then (1 : ℝ) else 0) (red y) := rfl
+  refine hred.trans ((expect_comp_surjective red hsurj
+    (fun v => if LinearIndependent (ZMod p) v then (1 : ℝ) else 0)).trans ?_)
+  show 𝔼 v : Fin r → Fin n → ZMod p, (if LinearIndependent (ZMod p) v then (1 : ℝ) else 0) = _
+  rw [Fintype.expect_eq_sum_div_card]
+  have hsum : ∑ v : Fin r → Fin n → ZMod p, (if LinearIndependent (ZMod p) v then (1 : ℝ) else 0) =
+      Fintype.card {v : Fin r → Fin n → ZMod p // LinearIndependent (ZMod p) v} := by
+    rw [sum_boole, Fintype.card_subtype]
+  have hcard : Fintype.card {v : Fin r → Fin n → ZMod p // LinearIndependent (ZMod p) v} =
+      ∏ i : Fin r, (p ^ n - p ^ i.val) := by
+    rw [← Nat.card_eq_fintype_card]
+    have := card_linearIndependent (K := ZMod p) (V := Fin n → ZMod p) (k := r)
+      (by rw [Module.finrank_fin_fun]; exact hrn)
+    rw [this, ZMod.card, Module.finrank_fin_fun]
+  have hall : Fintype.card (Fin r → Fin n → ZMod p) = (p ^ n) ^ r := by
+    rw [Fintype.card_fun, Fintype.card_fun, ZMod.card, Fintype.card_fin, Fintype.card_fin]
+  rw [hsum, hcard, hall]
+  have hpn : (0 : ℝ) < (p : ℝ) ^ n := pow_pos (by exact_mod_cast hp.out.pos) n
+  have hsub : ∀ i : Fin r,
+      ((p ^ n - p ^ i.val : ℕ) : ℝ) = (p : ℝ) ^ n * (1 - p ^ i.val / p ^ n) := by
+    intro i
+    rw [Nat.cast_sub (Nat.pow_le_pow_right hp.out.pos (by omega))]
+    push_cast
+    field_simp
+  push_cast
+  rw [prod_congr rfl fun i _ => hsub i, prod_mul_distrib, prod_const, card_univ,
+    Fintype.card_fin, mul_div_cancel_left₀ _ (pow_ne_zero r hpn.ne')]
+
+theorem cor_beta_le {p n r : ℕ} (hp : 1 < p) (hrn : r ≤ n) :
+    1 - ∏ i : Fin r, (1 - (p : ℝ) ^ i.val / p ^ n) ≤ ((p : ℝ) ^ r - 1) / ((p - 1) * p ^ n) := by
+  have hp1 : (1 : ℝ) < p := by exact_mod_cast hp
+  have hpn : (0 : ℝ) < (p : ℝ) ^ n := by positivity
+  refine (one_sub_prod_le_sum _ _ (fun i _ => by positivity) (fun i _ => ?_)).trans (le_of_eq ?_)
+  · rw [div_le_one hpn]
+    exact pow_le_pow_right₀ hp1.le (by have := i.isLt; omega)
+  · have hg : ∑ i : Fin r, (p : ℝ) ^ i.val = ((p : ℝ) ^ r - 1) / (p - 1) :=
+      (Fin.sum_univ_eq_sum_range (fun i => (p : ℝ) ^ i) r).trans (geom_sum_eq hp1.ne' r)
+    rw [← Finset.sum_div, hg, div_div]
+
+open scoped Classical in
+theorem cor_expect_not_hasLeftInverse_le_beta {p q e n r : ℕ} [hp : Fact p.Prime] [NeZero q]
+    (hq : q = p ^ e) (hpq : p ∣ q) (hrn : r ≤ n) :
+    𝔼 y : Fin r → Fin n → ZMod q, (if HasLeftInverse y then (0 : ℝ) else 1) ≤
+      ((p : ℝ) ^ r - 1) / ((p - 1) * p ^ n) := by
+  calc 𝔼 y : Fin r → Fin n → ZMod q, (if HasLeftInverse y then (0 : ℝ) else 1)
+      ≤ 𝔼 y : Fin r → Fin n → ZMod q, (1 -
+          if LinearIndependent (ZMod p) (fun i j => ZMod.castHom hpq (ZMod p) (y i j)) then
+            (1 : ℝ) else 0) :=
+        Finset.expect_le_expect fun y _ => by
+          by_cases hli : LinearIndependent (ZMod p) (fun i j => ZMod.castHom hpq (ZMod p) (y i j))
+          · simp only [hasLeftInverse_of_linearIndependent hq hpq hli, hli, ↓reduceIte]
+            norm_num
+          · simp only [hli, ↓reduceIte]
+            split_ifs <;> norm_num
+    _ = 1 - ∏ i : Fin r, (1 - (p : ℝ) ^ i.val / p ^ n) := by
+        rw [Finset.expect_sub_distrib, Fintype.expect_const, cor_prob_linearIndependent hpq hrn]
+    _ ≤ ((p : ℝ) ^ r - 1) / ((p - 1) * p ^ n) := cor_beta_le hp.out.one_lt hrn
+
 end P0018

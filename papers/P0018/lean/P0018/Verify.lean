@@ -29,6 +29,9 @@ public import P0018.Norm
 #print axioms P0018.cor_sum_abs_patternLaw_sub_le_two
 #print axioms P0018.cor_literal_display_constant
 #print axioms P0018.cor_admissible_threshold
+#print axioms P0018.cor_prob_linearIndependent
+#print axioms P0018.cor_beta_le
+#print axioms P0018.cor_expect_not_hasLeftInverse_le_beta
 #print axioms P0018.conjPow_add
 #print axioms P0018.sum_cube_succ
 #print axioms P0018.sum_gowersAvg_cube_succ

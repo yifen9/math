@@ -1,0 +1,36 @@
+module
+
+import P0018Dimension.Theorems
+import P0018Dimension.Corollaries
+import P0018Dimension.Barrier
+
+#print axioms P0018Dimension.thm_dimension_field
+#print axioms P0018Dimension.thm_dimension_square
+#print axioms P0018Dimension.thm_random_field
+#print axioms P0018Dimension.thm_random_square
+#print axioms P0018Dimension.thm_recovery_field
+#print axioms P0018Dimension.thm_recovery_square
+#print axioms P0018Dimension.cor_barrier_square
+#print axioms P0018Dimension.pow_le_of_logb_le
+#print axioms P0018Dimension.cor_dimension_field_log
+#print axioms P0018Dimension.cor_dimension_square_log
+#print axioms P0018Dimension.cor_field_of_dimension
+#print axioms P0018Dimension.cor_square_of_dimension
+#print axioms P0018Dimension.cor_recovery_field
+#print axioms P0018Dimension.cor_recovery_square
+#print axioms P0018Dimension.affineForm_eq
+#print axioms P0018Dimension.eval_affine
+#print axioms P0018Dimension.totalDegree_affine_le
+#print axioms P0018Dimension.mem_polyFunctionSubgroup
+#print axioms P0018Dimension.polynomialSubgroup_le_polyFunctionSubgroup
+#print axioms P0018Dimension.polynomialSubgroup_mono
+#print axioms P0018Dimension.one_mem_polynomialSubgroup
+#print axioms P0018Dimension.coord_mem_polynomialSubgroup
+#print axioms P0018Dimension.mul_mem_polynomialSubgroup
+#print axioms P0018Dimension.pow_mem_polynomialSubgroup
+#print axioms P0018Dimension.prod_pow_mem_polynomialSubgroup
+#print axioms P0018Dimension.cor_polynomialSubgroup_iff
+#print axioms P0018Dimension.le_of_translateRecovery
+#print axioms P0018Dimension.rpow_neg_div_four_lt
+#print axioms P0018Dimension.cor_recovery_fails_field
+#print axioms P0018Dimension.cor_recovery_fails_square

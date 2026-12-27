@@ -227,4 +227,29 @@ theorem cor_degree_zero_ergodic_iff {A : Type u} [AddCommGroup A] :
   · exact ⟨⟨CubeStructure.degree 0 A, fun _ _ _ _ => hmem hA _ _, fun c => hmem hA 1 c,
       fun _ c _ => ⟨c, hmem hA _ c, fun _ _ => rfl⟩⟩, rfl⟩
 
+def indiscreteNilspace (X : Type u) : Nilspace X where
+  cube _ := Set.univ
+  comp_mem _ _ _ _ := Set.mem_univ _
+  ergodic _ := Set.mem_univ _
+  corner_completion _ c _ := ⟨c, Set.mem_univ _, fun _ _ => rfl⟩
+
+theorem cor_lift_not_periodic {p : ℕ} (hp : p.Prime) (m : ℕ) :
+    ∃ (X : Type) (N : Nilspace X), N.IsHomogeneous p ∧ N.HasPeriodicLifts p m ∧
+      ∃ (b : (Fin 1 → ℤ) → N.Factor m) (f : (Fin 1 → ℤ) → X),
+        (N.factor m).IsPolynomialMap b ∧ IsPeriodic p b ∧ N.IsPolynomialMap f ∧
+          (∀ x, N.factorMap m (f x) = b x) ∧ ¬ IsPeriodic p f := by
+  refine ⟨Fin 1 → ℤ, indiscreteNilspace _, fun _ _ _ _ _ _ => Set.mem_univ _,
+    fun _ b _ hb => ⟨fun x => Quotient.out (b x), fun _ _ _ => Set.mem_univ _,
+      fun x i => congrArg Quotient.out (hb x i), fun x => factorMap_out (b x)⟩,
+    fun x => (indiscreteNilspace _).factorMap m x, fun x => x,
+    fun _ x h => ⟨fun v => parallelepiped x h v, Set.mem_univ _, rfl⟩,
+    fun _ _ => factorMap_eq_iff.2 ⟨m + 1, Equiv.refl _, Set.mem_univ _⟩,
+    fun _ _ _ => Set.mem_univ _, fun _ => rfl, ?_⟩
+  intro h
+  have h1 := congrFun (h 0 0) 0
+  have h2 : ((0 : Fin 1 → ℤ) + (p : ℤ) • unitVector (0 : Fin 1)) 0 = (p : ℤ) := by
+    simp [unitVector]
+  have h3 : (p : ℤ) = 0 := h2.symm.trans h1
+  exact hp.ne_zero (by exact_mod_cast h3)
+
 end P0018Homogeneous

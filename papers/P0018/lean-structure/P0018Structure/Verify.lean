@@ -32,3 +32,12 @@ public import P0018Structure.Supplement
 #print axioms P0018Structure.cor_subabelian_finite
 #print axioms P0018Structure.cor_subabelian_finite_topology
 #print axioms P0018Structure.cor_adapted_coefficient_equiv
+#print axioms P0018Structure.cor_cyclic_single_equiv
+#print axioms P0018Structure.cor_exists_isLayerFamily
+#print axioms P0018Structure.zmod_nsmul_self_eq_zero
+#print axioms P0018Structure.cyclicProduct_single_nsmul_eq_zero
+#print axioms P0018Structure.dvd_of_cyclicProduct_single_nsmul_eq_zero
+#print axioms P0018Structure.cor_cyclic_exponent_sharp
+#print axioms P0018Structure.addRight_pow_apply
+#print axioms P0018Structure.cor_translation_order_sharp
+#print axioms P0018Structure.cor_lift_not_periodic_step
