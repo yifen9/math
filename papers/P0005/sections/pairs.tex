@@ -1,0 +1,563 @@
+This section proves \cref{thm:pairs,thm:fourcopies,cor:threecopies}. Throughout the section
+$p\in\NN$, all index sets are finite, and tensors are $p$-party tensors in the sense of
+\cref{def:ptensor}. For a set $I$ and a commutative semiring $R$, a \emph{family of vectors} is a
+tuple $w=(w_k)_{k\in[p]}$ with $w_k\in R^I$. For $u\in R^I$ the family $w[k\mapsto u]$ is $w$ with
+$w_k$ replaced by $u$, and $w[i\mapsto u,\,j\mapsto u']$ is $(w[i\mapsto u])[j\mapsto u']$. In the
+same way $x[i\mapsto a,\,j\mapsto b]$ is the tuple $x\in I^{[p]}$ with $x_i$ replaced by $a$ and then
+$x_j$ replaced by $b$. For $a\in I$ the unit vector $e_a\in R^I$ is given by $e_a(c)=\iv{c=a}$. If
+$F$ is a field that is an algebra over the field $\KK$ and $X$ is a tensor over $\KK$, then $X_F$ is
+the tensor over $F$ obtained by applying the map $\KK\to F$ to the entries of $X$, and the same
+notation is used for matrices.
+
+The proof of \cref{thm:pairs} runs as follows. Let $Q$ be the largest rank of a slice matrix of
+$S_F$ for an algebraic closure $F$ of $\KK$, a matrix between two parties obtained by contracting
+the other parties with vectors (\cref{def:pm-ctr,lem:pm-max}). Every flattening rank of $S$ is at
+most $Q^{p-1}$ (\cref{lem:pm-partial}), so the flattening ranks of $T$ are at most $Q^{p-1}$ as well
+(\cref{lem:pm-flat}), and the values of $S$ are linear combinations of the values on at most
+$Q^{p-2}$ rows at one party (\cref{lem:pm-rows}). A further power $S^{\otimes M}$ has a slice matrix
+over $\KK$ of rank at least $Q^{(2p-3)n}$ (\cref{lem:pm-power,lem:pm-descent}), and this matrix
+carries out the joint map on the merged pair of parties in a restriction of $S^{\otimes n}$ to
+$T^{\otimes n}$ after merging (\cref{lem:pm-simulate,prop:pm-main}).
+
+\subsection{Contractions and slice matrices}
+
+\begin{definition}[contractions, slice matrices, spanning rows]\label{def:pm-ctr}
+Let $R$ be a commutative semiring, $X$ a tensor on $I$ over $R$ and $i,j\in[p]$.
+\begin{enumerate}[label=(\roman*)]
+\item For a family of vectors $w$ in $R^I$, the \emph{contraction} of $X$ with $w$ is
+$\langle X,w\rangle=\sum_{x\in I^{[p]}}X(x)\prod_{k\in[p]}w_k(x_k)$.
+\item The \emph{slice matrix} $\operatorname{sl}_{ij}(X;w)$ is the $I\times I$ matrix whose entry at
+$(a,b)$ is $\langle X,w[i\mapsto e_a,\,j\mapsto e_b]\rangle$.
+\item For a set $A\subseteq[p]$ of parties, the \emph{partial flattening}
+$\operatorname{pf}_{i,A}(X;w)$ is the $I\times I^{[p]}$ matrix whose entry at $(a,z)$ is the
+contraction of $X$ with the family $v$ given by $v_k=e_a$ if $k=i$, $v_k=e_{z_k}$ if $k\ne i$ and
+$k\in A$, and $v_k=w_k$ otherwise. The matrix $\flt_k(X)$ is defined by the formula of
+\cref{def:ptensor}(iv).
+\item If $R$ is a field and $m\in\NN$, then $X$ has \emph{slice ranks at most $m$} if
+$\rk\operatorname{sl}_{ij}(X;w)\le m$ for all parties $i\ne j$ and all families of vectors $w$.
+\item Let $\Theta$ be a finite set, $\varepsilon\colon\Theta\to I$ and $\Gamma\colon I\times I\to R^{\Theta\times I}$.
+The tensor $X$ has \emph{spanning rows} $(\varepsilon,\Gamma)$ for $(i,j)$ if
+\[
+X(x)=\sum_{(t,c)\in\Theta\times I}\Gamma(x_i,x_j)(t,c)\,X\bigl(x[i\mapsto \varepsilon(t),\,j\mapsto c]\bigr)
+\qquad(x\in I^{[p]}).
+\]
+\end{enumerate}
+\end{definition}
+% Lean: contract, sliceMatrix, flattening, partialFlattening, SliceMatrixRankLE, HasSpanningRows (B0043/Basic.lean)
+
+\begin{lemma}[contractions]\label{lem:pm-contract}
+Let $R$ be a commutative semiring and $X$ a tensor on $I$ over $R$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $x\in I^{[p]}$, $\langle X,(e_{x_k})_{k\in[p]}\rangle=X(x)$.
+\item For every family of vectors $w$ and every party $k$, the map $u\mapsto\langle X,w[k\mapsto
+u]\rangle$ from $R^I$ to $R$ is $R$-linear, and $\langle X,w\rangle=\sum_{c\in I}w_k(c)\,\langle
+X,w[k\mapsto e_c]\rangle$.
+\item For $M\in\NN$ and vectors $v_{k,t}\in R^I$, $k\in[p]$, $t\in[M]$, the contraction of
+$X^{\otimes M}$ with the family $\bigl(y\mapsto\prod_{t\in[M]}v_{k,t}(y(t))\bigr)_{k\in[p]}$ equals
+$\prod_{t\in[M]}\langle X,(v_{k,t})_{k\in[p]}\rangle$.
+\item If $R=\KK$ is a field, then for all parties $i,j$, every family of vectors $u$ in $\KK^I$ and
+every $M\in\NN$, $\operatorname{sl}_{ij}\bigl(X^{\otimes M};(u_k^{\otimes M})_k\bigr)=
+\operatorname{sl}_{ij}(X;u)^{\otimes M}$.
+\end{enumerate}
+\end{lemma}
+% Lean: contract_single, contract_update, contractLin, contract_update_sum, contract_eq_sum_single, contract_tensorPower (B0043/Basic.lean), sliceMatrix_tensorPower, single_one_eq_prod (B0043/Rank.lean)
+
+\begin{proof}
+In (i) only the term of $x$ survives. In (ii) the contraction is
+$\sum_xu(x_k)\,X(x)\prod_{l\ne k}w_l(x_l)$, which is linear in $u$, and $w_k=\sum_cw_k(c)e_c$. For
+(iii), expanding the product over $t$ of the sums $\sum_{x\in I^{[p]}}X(x)\prod_kv_{k,t}(x_k)$ gives a
+sum over maps $[M]\to I^{[p]}$, which correspond bijectively to tuples $y\in(I^{[M]})^{[p]}$, and the
+term of $y$ is $X^{\otimes M}(y)\prod_k\prod_tv_{k,t}(y_k(t))$. For (iv), $e_A=e_A^{\otimes M}$ in the
+sense that $e_A(y)=\prod_t e_{A(t)}(y(t))$ for $A,y\in I^{[M]}$, so the entry at $(A,B)$ of the left
+side is the contraction of (iii) with $v_{k,t}$ the vectors of $u[i\mapsto e_{A(t)},\,j\mapsto
+e_{B(t)}]$, which is $\prod_t\operatorname{sl}_{ij}(X;u)(A(t),B(t))$.
+\end{proof}
+
+\begin{lemma}[restriction after merging]\label{lem:pm-merge}
+Let $R$ be a commutative semiring.
+\begin{enumerate}[label=(\roman*)]
+\item If $S\ge_{ij}T$ for $p$-party tensors $S$ on $I$ and $T$ on $J$ over $R$, then
+$S^{\otimes n}\ge_{ij}T^{\otimes n}$ for every $n\in\NN$, and $S\ge_{ji}T$.
+\item Let $S$ and $T$ be four-party tensors on $I$ over $R$ and
+$\chi\colon\{0,1,2,3\}\to\{0,1,2,3\}$ a map, which need not be a grouping. If $S$ and $T$ agree
+under $\chi$ up to a permutation of each group's local basis, in the sense of the condition of
+\cref{def:grouping}, then so do $T$ and $S$.
+\item Let $S$ and $T$ be four-party tensors on $I$ over $R$ that agree under every grouping of the
+four parties into fewer groups, up to a permutation of each group's local basis. Then $S\ge_{ij}T$
+for all parties $i\ne j$.
+\end{enumerate}
+\end{lemma}
+% Lean: restrictsAfterMerging_pow, restrictsAfterMerging_swap (B0043/Basic.lean), groupedEquivalent_symm, restrictsAfterMerging_of_grouped, mergeIndex, groupedImage (B0043/Main.lean)
+
+\begin{proof}
+For the first claim of (i), let $H$ and $(A_k)_k$ be as in \cref{def:ptensor}(iii). Writing
+$T^{\otimes n}(y)$ as the product over $t\in[n]$ of the sums that express $T((y_k(t))_k)$ and
+expanding gives the restriction with the maps $H^{(n)}((a,b),(c,d))=\prod_tH((a(t),b(t)),(c(t),d(t)))$
+and $A_k^{(n)}(y,x)=\prod_tA_k(y(t),x(t))$. For the second, the maps
+$H'((a,b),(c,d))=H((b,a),(d,c))$ and $(A_k)_k$ show $S\ge_{ji}T$.
+
+For (ii), if $T(x)=S(y)$ with $y|_{\chi^{-1}(\gamma)}=\sigma_\gamma(x|_{\chi^{-1}(\gamma)})$, then
+$S(x')=T(x)$ for every $x'$, where $x|_{\chi^{-1}(\gamma)}=\sigma_\gamma^{-1}(x'|_{\chi^{-1}(\gamma)})$,
+so the permutations $\sigma_\gamma^{-1}$ show the agreement of $T$ and $S$ under $\chi$.
+
+For (iii), fix $i\ne j$ and let $\chi(j)=i$ and $\chi(k)=k$ for $k\ne j$. Then $\chi(i)=\chi(j)$, so
+$\chi$ is a grouping, with the group $\{i,j\}$ and the groups $\{k\}$ for $k\notin\{i,j\}$. Let
+$(\sigma_\gamma)_\gamma$ be the permutations given by the hypothesis, and for $x\in I^4$ let $g(x)\in
+I^4$ be the tuple $y$ of \cref{def:grouping}, so that $T(x)=S(g(x))$. The entries $g(x)_i$ and
+$g(x)_j$ depend only on $(x_i,x_j)$, and $g(x)_k$ for $k\notin\{i,j\}$ depends only on $x_k$. Write
+$g_{ij}(a,b)=(g(x)_i,g(x)_j)$ for any $x$ with $(x_i,x_j)=(a,b)$, and $g_k(c)=g(x)_k$ for any $x$ with
+$x_k=c$. Put $H((a,b),(c,d))=\iv{(c,d)=g_{ij}(a,b)}$ and $A_k(c,c')=\iv{c'=g_k(c)}$. In the sum of
+\cref{def:ptensor}(iii) for $y=x$ only the term $g(x)$ is nonzero, and it equals $S(g(x))=T(x)$.
+\end{proof}
+
+\subsection{Matrices and flattenings}
+
+\begin{lemma}[matrices]\label{lem:pm-matrix}
+Let $\KK$ be a field.
+\begin{enumerate}[label=(\roman*)]
+\item For every homomorphism of fields $f\colon\KK\to F$ and every matrix $A$ over $\KK$, the matrix
+$f(A)$ obtained by applying $f$ to the entries has $\rk f(A)=\rk A$.
+\item For matrices $A_t$ of the same size, $t\in s$, with $s$ a finite set,
+$\rk\sum_{t\in s}A_t\le\sum_{t\in s}\rk A_t$.
+\item Every matrix $A$ of rank $r$ over a field has an $r\times r$ submatrix with nonzero
+determinant, and if a matrix $A$ has an $r\times r$ submatrix with nonzero determinant, then
+$r\le\rk A$.
+\item For every matrix $C$ over $\KK$ and every finite set $\Lambda$ with $|\Lambda|\le\rk C$ there
+are matrices $N_1$ with rows indexed by $\Lambda$ and $N_2$ with columns indexed by $\Lambda$ such
+that $N_1CN_2=\mathbf 1_\Lambda$.
+\end{enumerate}
+\end{lemma}
+% Lean: rank_map, rank_add_le, rank_sum_le, exists_minor, le_rank_of_minor, exists_mul_mul_eq_one (B0043/Rank.lean), support (B0028/Kronecker.lean)
+
+\begin{proof}
+For (i) take $P$, $E$ and $V$ from \cref{lem:ranksupport} for $A$, with $r=\rk A$. Then
+$f(P)f(E)f(A)=f(A)$ shows $\rk f(A)\le r$, and $f(E)f(A)f(V)=\mathbf 1_{[r]}$ shows $r\le\rk f(A)$.
+For (ii), the column space of a sum is contained in the sum of the column spaces. For (iii), choose
+$r$ rows that form a basis of the row space and then $r$ linearly independent columns of the
+submatrix formed by these rows. Conversely the rank of a submatrix is at most the rank of the
+matrix. For (iv) take $E$ and $V$ from \cref{lem:ranksupport} for $C$, with $EC V=\mathbf 1_{[r]}$, and
+an injective map $\epsilon\colon\Lambda\to[r]$. The rows of $E$ and the columns of $V$ indexed by
+$\epsilon(\Lambda)$ give $N_1$ and $N_2$.
+\end{proof}
+
+\begin{lemma}[flattening ranks]\label{lem:pm-flat}
+Let $\KK$ be a field.
+\begin{enumerate}[label=(\roman*)]
+\item For every tensor $X$ on $I$, every party $k$ and every $n\in\NN$,
+$\rk\flt_k(X^{\otimes n})=(\rk\flt_k(X))^n$.
+\item Let $S$ be a tensor on $I$ and $T$ a tensor on $J$. If $S\ge_{jk}T$ and $i\ne j$, $i\ne k$,
+then $\rk\flt_i(T)\le\rk\flt_i(S)$.
+\end{enumerate}
+\end{lemma}
+% Lean: rank_flattening_tensorPower, rank_flattening_le (B0043/Rank.lean), parallel_rank (B0028/Kronecker.lean)
+
+\begin{proof}
+For (i), $\flt_k(X^{\otimes n})$ is $\flt_k(X)^{\otimes n}$ with its columns reordered by the
+bijection $(I^{[n]})^{[p]\setminus\{k\}}\to(I^{[p]\setminus\{k\}})^{[n]}$, and \cref{lem:kron}(ii)
+gives the claim.
+
+For (ii), if $J$ is empty, then $\flt_i(T)$ has no rows. If $I$ is empty, then every sum over
+$I^{[p]}$ is empty and $\flt_i(T)=0$. Otherwise fix $b_0\in J$ and $c_0\in I$, and let $H$ and
+$(A_l)_l$ be as in \cref{def:ptensor}(iii) for $S\ge_{jk}T$. For a column index $r$ of $\flt_i(S)$
+let $x^r\in I^{[p]}$ be given by $x^r_i=c_0$ and $x^r_l=r_l$ for $l\ne i$, and define $y^{r'}\in
+J^{[p]}$ in the same way from $b_0$ and a column index $r'$ of $\flt_i(T)$. Since $i\notin\{j,k\}$,
+the factor $A_i(y_i,x_i)$ occurs in the product, and
+\[
+\flt_i(T)=A_i\,\flt_i(S)\,N,\qquad N(r,r')=H\bigl((y^{r'}_j,y^{r'}_k),(x^r_j,x^r_k)\bigr)
+\prod_{l\notin\{i,j,k\}}A_l(y^{r'}_l,x^r_l),
+\]
+where $A_i$ is read as a $J\times I$ matrix. The rank of a product is at most the rank of each
+factor.
+\end{proof}
+
+\begin{lemma}[maximal slice matrices]\label{lem:pm-max}
+Let $F$ be a field and $X$ a tensor on $I$ over $F$.
+\begin{enumerate}[label=(\roman*)]
+\item If $p\ge2$, there are parties $i\ne j$ and a family of vectors $w$ such that $X$ has slice ranks
+at most $\rk\operatorname{sl}_{ij}(X;w)$.
+\item If $i\ne j$, $X$ has slice ranks at most $\rk\operatorname{sl}_{ij}(X;w)$, and $X(x)\ne0$ for
+some $x\in I^{[p]}$, then $\rk\operatorname{sl}_{ij}(X;w)\ge1$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_max_sliceMatrix, one_le_rank_sliceMatrix (B0043/Rank.lean)
+
+\begin{proof}
+For (i), all ranks of slice matrices are at most $|I|$, and the parties $0\ne1$ exist, so the set of
+these ranks for $i\ne j$ is a nonempty bounded set of natural numbers and has a largest element. For
+(ii), by \cref{lem:pm-contract}(i) the slice matrix $\operatorname{sl}_{ij}(X;(e_{x_k})_k)$ has the
+entry $X(x)\ne0$ at $(x_i,x_j)$, so it has a nonzero $1\times1$ submatrix and rank at least $1$ by
+\cref{lem:pm-matrix}(iii), and its rank is at most $\rk\operatorname{sl}_{ij}(X;w)$ by hypothesis.
+\end{proof}
+
+\subsection{Flattening ranks and spanning rows from slice ranks}
+
+\begin{lemma}[subspaces]\label{lem:pm-cover}
+Let $F$ be a field, $\mathcal V$ a vector space over $F$, $\iota$ a set and
+$(P_a)_{a\in\iota}$ subspaces of $\mathcal V$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\iota$ is finite, there is $s\subseteq\iota$ with
+$P_a\subseteq\sum_{b\in s}P_b$ for every $a\in\iota$ and $P_a\not\subseteq\sum_{b\in s\setminus\{a\}}P_b$
+for every $a\in s$.
+\item If $\mathcal V$ is finite-dimensional, $\dim P_a\le m$ for every $a\in\iota$ and
+$s\subseteq\iota$ is finite, then $\dim\sum_{a\in s}P_a\le|s|\,m$.
+\item Let $\mathcal V$ be finite-dimensional, $s\subseteq\iota$ finite, and let $f_a\in P_a$ for
+$a\in\iota$ with $f_a\notin\sum_{b\in s\setminus\{a\}}P_b$ for every $a\in s$. Then
+$|s|\le\dim\operatorname{span}\{f_a:a\in\iota\}$.
+\item Let $F$ be infinite, $I$ a set, $s$ a finite set, $A\subseteq[p]$, $w^0$ a family of vectors
+in $F^I$, and for $b\in s$ let $\Phi_b$ be a map from families of vectors in $F^I$ to $\mathcal V$
+and $O_b$ a subspace of $\mathcal V$. Suppose that $u\mapsto\Phi_b(w[k\mapsto u])$ is $F$-linear for
+all $b\in s$, $k\in A$ and families $w$, and that for every $b\in s$ there is a family $w$ with
+$w_k=w^0_k$ for $k\notin A$ and $\Phi_b(w)\notin O_b$. Then there is one family $w$ with
+$w_k=w^0_k$ for $k\notin A$ and $\Phi_b(w)\notin O_b$ for every $b\in s$.
+\item Let $I$ be finite, $A\subseteq[p]$, $w^0$ a family of vectors in $F^I$, $\Phi$ a map from
+families of vectors in $F^I$ to $\mathcal V$ such that $u\mapsto\Phi(w[k\mapsto u])$ is $F$-linear
+for all $k\in A$ and families $w$, and $P$ a subspace of $\mathcal V$. If $\Phi(w)\in P$ for every
+family $w$ with $w_k=w^0_k$ for $k\notin A$ and $w_k$ a unit vector for $k\in A$, then
+$\Phi(w)\in P$ for every family $w$ with $w_k=w^0_k$ for $k\notin A$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_minimal_cover, finrank_biSup_le, card_le_finrank_span, exists_forall_notMem, mem_of_forall_single (B0043/Flattening.lean)
+
+\begin{proof}
+For (i) take $s$ of least cardinality among the subsets with $P_a\subseteq\sum_{b\in s}P_b$ for every
+$a$; if $P_a\subseteq\sum_{b\in s\setminus\{a\}}P_b$ for some $a\in s$, then $s\setminus\{a\}$ would be
+a smaller such subset. Part (ii) follows by induction on $|s|$ from $\dim(P+P')\le\dim P+\dim P'$.
+For (iii), the vectors $f_a$ with $a\in s$ are linearly independent, since a vector $f_a$ in the span
+of the others would lie in $\sum_{b\in s\setminus\{a\}}P_b$.
+
+For (iv) we argue by induction on $A$, for all $w^0$ at once. For $A=\emptyset$ every admissible
+family is $w^0$. Let $A=A'\cup\{k\}$ with $k\notin A'$, and for $b\in s$ choose a family $w^b$ as in
+the hypothesis. The set of $u\in F^I$ with $\Phi_b(w^b[k\mapsto u])\in O_b$ is a subspace, the
+preimage of $O_b$ under a linear map, and it does not contain $w^b_k$. A vector space over an infinite
+field is not the union of finitely many proper subspaces, so some $u$ lies outside all these
+subspaces. The families $w^b[k\mapsto u]$ agree with $w^0[k\mapsto u]$ outside $A'$, and the induction
+hypothesis for $A'$ and $w^0[k\mapsto u]$ gives the family.
+
+For (v) we argue by induction on $A$, for all $w^0$ and $w$ at once. For $A=\emptyset$ the claim is
+the hypothesis. Let $A=A'\cup\{k\}$ with $k\notin A'$. By linearity
+$\Phi(w)=\sum_{c\in I}w_k(c)\,\Phi(w[k\mapsto e_c])$, and the induction hypothesis for $A'$ and
+$w^0[k\mapsto e_c]$ shows $\Phi(w[k\mapsto e_c])\in P$ for every $c$.
+\end{proof}
+
+\begin{lemma}[partial flattenings]\label{lem:pm-partial}
+Let $F$ be an infinite field and $X$ a tensor on $I$ over $F$ with slice ranks at most $m$.
+\begin{enumerate}[label=(\roman*)]
+\item For every party $i$, every set $A\subseteq[p]$ with $i\notin A$ and every family of vectors
+$w$, $\rk\operatorname{pf}_{i,A}(X;w)\le m^{|A|}$.
+\item For every party $i$, $\rk\flt_i(X)\le m^{p-1}$.
+\end{enumerate}
+\end{lemma}
+% Lean: rank_partialFlattening_le, rank_flattening_le_pow (B0043/Flattening.lean)
+
+\begin{proof}
+For (i), if $I$ is empty the matrix has no rows. Otherwise we argue by induction on $A$, for all $w$
+at once. For $A=\emptyset$ all columns of $\operatorname{pf}_{i,\emptyset}(X;w)$ equal the vector
+$a\mapsto\langle X,w[i\mapsto e_a]\rangle$, so the rank is at most $1$. Let $A=A'\cup\{k\}$ with
+$k\notin A'$, so that $k\ne i$ and $i\notin A'$. For $b\in I$ let $P_b$ be the column space of
+$\operatorname{pf}_{i,A'}(X;w[k\mapsto e_b])$, which has dimension at most $m^{|A'|}$ by induction, and
+take $s$ from \cref{lem:pm-cover}(i). The column $z$ of $\operatorname{pf}_{i,A}(X;w)$ is the column
+$z$ of $\operatorname{pf}_{i,A'}(X;w[k\mapsto e_{z_k}])$, which lies in $P_{z_k}$, so by
+\cref{lem:pm-cover}(ii) the rank of $\operatorname{pf}_{i,A}(X;w)$ is at most $|s|\,m^{|A'|}$. It
+remains to show $|s|\le m$.
+
+If $v$ is a family with $v_l=w_l$ for $l\notin A'$ and $v_l=e_{c_l}$ for $l\in A'$, then the column
+$b$ of $\operatorname{sl}_{ik}(X;v)$ equals the column $c$ of $\operatorname{pf}_{i,A'}(X;w[k\mapsto
+e_b])$, and it lies in $P_b$. The column $b$ of $\operatorname{sl}_{ik}(X;v)$ is linear in $v_l$ for
+every $l\in A'$ by \cref{lem:pm-contract}(ii). For $b\in s$ the space $P_b$ is not contained in
+$O_b=\sum_{c\in s\setminus\{b\}}P_c$, so some column of
+$\operatorname{pf}_{i,A'}(X;w[k\mapsto e_b])$ lies outside $O_b$, and it is the column $b$ of
+$\operatorname{sl}_{ik}(X;v)$ for a family $v$ of the form above. By \cref{lem:pm-cover}(iv) there is
+a family $w'$ with $w'_l=w_l$ for $l\notin A'$ such that the column $b$ of
+$\operatorname{sl}_{ik}(X;w')$ lies outside $O_b$ for every $b\in s$, and by \cref{lem:pm-cover}(v)
+it lies in $P_b$ for every $b$. By \cref{lem:pm-cover}(iii), $|s|$ is at most the dimension of the
+column space of $\operatorname{sl}_{ik}(X;w')$, which is at most $m$ as $i\ne k$.
+
+For (ii), if $I$ is empty the matrix has no rows. Otherwise fix $c_0\in I$. By
+\cref{lem:pm-contract}(i), $\flt_i(X)$ is the submatrix of
+$\operatorname{pf}_{i,[p]\setminus\{i\}}(X;0)$ formed by the columns $z$ with $z_i=c_0$, and (i)
+gives the bound $m^{p-1}$.
+\end{proof}
+
+\begin{lemma}[spanning rows]\label{lem:pm-rows}
+\begin{enumerate}[label=(\roman*)]
+\item Let $F$ be an infinite field, $X$ a tensor on $I$ over $F$ with slice ranks at most $m$, and
+$i\ne j$. There are a set $s\subseteq I$ with $|s|\le m^{p-2}$ and a map
+$\Gamma\colon I\times I\to F^{s\times I}$ such that $X$ has spanning rows $(\iota_s,\Gamma)$ for
+$(i,j)$, where $\iota_s\colon s\to I$ is the inclusion.
+\item Let $\KK$ be a field, $F$ an infinite field that is a $\KK$-algebra, $S$ a tensor on $I$ over
+$\KK$ such that $S_F$ has slice ranks at most $m$, and $i\ne j$. There are a set $s\subseteq I$ with
+$|s|\le m^{p-2}$ and a map $\Gamma\colon I\times I\to\KK^{s\times I}$ such that $S$ has spanning rows
+$(\iota_s,\Gamma)$ for $(i,j)$.
+\item Let $R$ be a commutative semiring. If a tensor $X$ over $R$ has spanning rows $(\varepsilon,\Gamma)$ for
+$(i,j)$ with $\varepsilon\colon\Theta\to I$, then for every $n\in\NN$ the tensor $X^{\otimes n}$ has spanning
+rows $(\varepsilon^{(n)},\Gamma^{(n)})$ for $(i,j)$, where $\varepsilon^{(n)}(q)=(t\mapsto \varepsilon(q(t)))$ for $q\in\Theta^{[n]}$
+and $\Gamma^{(n)}(a,b)(q,c)=\prod_{t\in[n]}\Gamma(a(t),b(t))(q(t),c(t))$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_spanningRows_of_field, exists_spanningRows (B0043/Flattening.lean), HasSpanningRows.pow (B0043/Basic.lean)
+
+\begin{proof}
+For (i), for $a,b\in I$ let $f_{a,b}\in F^{I^{[p]}}$ be the row $z\mapsto X(z[i\mapsto a,\,j\mapsto
+b])$, let $P_a$ be the span of the $f_{a,b}$ with $b\in I$, and take $s$ from \cref{lem:pm-cover}(i).
+For a family $v$ with $v_j=e_c$, the row $a$ of $\operatorname{pf}_{i,[p]\setminus\{i,j\}}(X;v)$ is
+$f_{a,c}$ by \cref{lem:pm-contract}(i), and this row is linear in $v_j$. For $a\in s$ some $f_{a,b_a}$
+lies outside $O_a=\sum_{c\in s\setminus\{a\}}P_c$. By \cref{lem:pm-cover}(iv) with $A=\{j\}$ and
+$w^0=0$ there is a family $u$ such that the row $a$ of $\operatorname{pf}_{i,[p]\setminus\{i,j\}}(X;u)$
+lies outside $O_a$ for every $a\in s$, and by \cref{lem:pm-cover}(v) it lies in $P_a$. By
+\cref{lem:pm-cover}(iii) and \cref{lem:pm-partial}(i),
+$|s|\le\rk\operatorname{pf}_{i,[p]\setminus\{i,j\}}(X;u)\le m^{p-2}$. Every $f_{a,b}$ lies in
+$\sum_{c\in s}P_c$, so there are coefficients with $f_{a,b}=\sum_{(c,b')\in s\times I}
+\Gamma(a,b)(c,b')f_{c,b'}$. Evaluating at $z=x$ with $(a,b)=(x_i,x_j)$ gives the identity of
+\cref{def:pm-ctr}(v).
+
+For (ii) apply (i) to $S_F$, which gives $s$ and $\Gamma'$ with values in $F$. There is a
+$\KK$-linear map $\phi\colon F\to\KK$ with $\phi(1)=1$, and applying $\phi$ to the identity of
+\cref{def:pm-ctr}(v) for $S_F$, whose values $S(x)$ lie in $\KK$, gives the identity for $S$ with
+$\Gamma=\phi\circ\Gamma'$.
+
+For (iii), write $X^{\otimes n}(x)$ as the product over $t$ of the identities for $X$ at
+$(x_k(t))_k$ and expand the product of sums, using the bijection between maps
+$[n]\to\Theta\times I$ and pairs in $\Theta^{[n]}\times I^{[n]}$.
+\end{proof}
+
+\subsection{Slice matrices of powers}
+
+\begin{lemma}[slice matrices of powers]\label{lem:pm-power}
+Let $\KK$ be a field, $F$ and $L$ fields that are $\KK$-algebras, $S$ a tensor on $I$ over $\KK$,
+$i,j$ parties and $w$ a family of vectors in $F^I$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\Lambda\subseteq L$ is a finite set with $\rk\operatorname{sl}_{ij}(S_F;w)<|\Lambda|$, then
+there is a family of vectors $u$ in $L^I$ with
+$\rk\operatorname{sl}_{ij}(S_F;w)\le\rk\operatorname{sl}_{ij}(S_L;u)$.
+\item If $\Lambda\subseteq\KK$ is a finite set with $\rk\operatorname{sl}_{ij}(S_F;w)<|\Lambda|$, then
+for every $M\in\NN$ there is a family of vectors $v$ in $\KK^{I^{[M]}}$ with
+$\bigl(\rk\operatorname{sl}_{ij}(S_F;w)\bigr)^M\le\rk\operatorname{sl}_{ij}(S^{\otimes M};v)$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_rank_le_sliceMatrix, exists_le_rank_pow_of_card, genericSlice, aeval_genericSlice, degreeOf_genericSlice_le, degreeOf_det_le, aeval_det_genericSlice (B0043/Extension.lean), exists_minor, le_rank_of_minor, sliceMatrix_tensorPower (B0043/Rank.lean), parallel_rank (B0028/Kronecker.lean)
+
+\begin{proof}
+For (i) let $r=\rk\operatorname{sl}_{ij}(S_F;w)$ and let $\KK[Z]$ be the polynomial ring in the
+variables $Z_{k,c}$ with $(k,c)\in[p]\times I$. Let $G=\operatorname{sl}_{ij}(S_{\KK[Z]};Z)$, where
+$Z$ is the family $(c\mapsto Z_{k,c})_k$. Substituting $Z_{k,c}\mapsto u_k(c)$ for a family $u$ in a
+field $L'$ that is a $\KK$-algebra turns $G$ into $\operatorname{sl}_{ij}(S_{L'};u)$. In the entry
+$\sum_xS(x)\prod_kv_k(x_k)$ of $G$ at $(a,b)$, where $v=Z[i\mapsto e_a,\,j\mapsto e_b]$, only the factor of $k$ can contain a variable $Z_{k,c}$, and it is
+either $Z_{k,x_k}$ or a constant, so every entry has degree at most $1$ in each variable, and every
+$r\times r$ minor of $G$ has degree at most $r$ in each variable. By \cref{lem:pm-matrix}(iii) there
+are $r$ rows and $r$ columns of $\operatorname{sl}_{ij}(S_F;w)$ with nonzero determinant. The
+corresponding minor $D$ of $G$ evaluates at $w$ to this determinant, so $D\ne0$, and its image $D_L$ in
+$L[Z]$ is nonzero, since $\KK\to L$ is injective. A polynomial over a field whose degree in each
+variable is less than $|\Lambda|$ and which vanishes at all points with coordinates in $\Lambda$ is
+zero, by induction on the number of variables, because a nonzero polynomial in one variable of
+degree less than $|\Lambda|$ has a non-root in $\Lambda$. Hence $D_L(y)\ne0$ for some $y$ with
+coordinates in $\Lambda$, so the corresponding minor of $\operatorname{sl}_{ij}(S_L;u)$ with
+$u_k(c)=y_{k,c}$ is nonzero, and $r\le\rk\operatorname{sl}_{ij}(S_L;u)$ by
+\cref{lem:pm-matrix}(iii).
+
+For (ii), (i) with $L=\KK$ gives a family $u$ in $\KK^I$ with
+$\rk\operatorname{sl}_{ij}(S_F;w)\le\rk\operatorname{sl}_{ij}(S;u)$. By \cref{lem:pm-contract}(iv) and
+\cref{lem:kron}(ii) the family $v=(u_k^{\otimes M})_k$ satisfies
+$\rk\operatorname{sl}_{ij}(S^{\otimes M};v)=(\rk\operatorname{sl}_{ij}(S;u))^M$.
+\end{proof}
+
+\begin{lemma}[descent to a finite field]\label{lem:pm-descent}
+Let $\KK$ and $F$ be fields, $F$ a $\KK$-algebra, $S$ a tensor on $I$ over $\KK$, $i\ne j$ parties
+and $w$ a family of vectors in $F^I$, and put $Q=\rk\operatorname{sl}_{ij}(S_F;w)$. Let $M\in\NN$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $L$ be a finite field that is a $\KK$-algebra of dimension $Q$ over $\KK$, with $Q<|L|$
+and $Q\ge1$. Then there is a family of vectors $v$ in $\KK^{I^{[M]}}$ with
+$Q^M\le Q^{p-2}\rk\operatorname{sl}_{ij}(S^{\otimes M};v)$.
+\item If $\KK$ is finite and $Q\ge1$, then there is a family of vectors $v$ in $\KK^{I^{[M]}}$ with
+$Q^M\le Q^{p-2}\rk\operatorname{sl}_{ij}(S^{\otimes M};v)$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_le_rank_pow_of_extension, exists_le_rank_pow_of_finite, rank_sliceMatrix_le_sum, contract_expand, basisIndices (B0043/Extension.lean), rank_sum_le, rank_map, sliceMatrix_tensorPower (B0043/Rank.lean)
+
+\begin{proof}
+For (i), \cref{lem:pm-power}(i) with $\Lambda=L$ gives a family $u$ in $L^I$ with
+$Q\le\rk\operatorname{sl}_{ij}(S_L;u)$. Let $U_k=u_k^{\otimes M}$. Since
+$(S^{\otimes M})_L=(S_L)^{\otimes M}$, \cref{lem:pm-contract}(iv) and \cref{lem:kron}(ii) give
+$\rk\operatorname{sl}_{ij}((S^{\otimes M})_L;U)=(\rk\operatorname{sl}_{ij}(S_L;u))^M\ge Q^M$. Let
+$\beta_0,\dots,\beta_{Q-1}$ be a basis of $L$ over $\KK$ and write
+$U_k(y)=\sum_{t\in[Q]}U_k^{(t)}(y)\beta_t$ with $U_k^{(t)}(y)\in\KK$. Let $\mathcal T$ be the set of
+tuples $\tau\in[Q]^{[p]}$ with $\tau_i=\tau_j=0$, which has $Q^{p-2}$ elements. Expanding each vector
+of the family $U[i\mapsto e_a,\,j\mapsto e_b]$ at the parties $k\notin\{i,j\}$ in the basis and using
+the multilinearity of the contraction gives
+\[
+\operatorname{sl}_{ij}\bigl((S^{\otimes M})_L;U\bigr)=\sum_{\tau\in\mathcal T}
+\Bigl(\prod_{k\notin\{i,j\}}\beta_{\tau_k}\Bigr)\operatorname{sl}_{ij}\bigl(S^{\otimes M};U^{(\tau)}\bigr)_L,
+\]
+where $U^{(\tau)}=(U_k^{(\tau_k)})_k$. By \cref{lem:pm-matrix}(i) and (ii), and since multiplying by a
+scalar does not increase the rank, the rank of the left side is at most
+$\sum_{\tau\in\mathcal T}\rk\operatorname{sl}_{ij}(S^{\otimes M};U^{(\tau)})\le Q^{p-2}
+\rk\operatorname{sl}_{ij}(S^{\otimes M};U^{(\tau_0)})$ for a $\tau_0\in\mathcal T$ with the largest
+rank, and $v=U^{(\tau_0)}$ satisfies the claim.
+
+For (ii), since $Q\ge1$ there is a finite field $L$ that is a $\KK$-algebra of dimension $Q$ over
+$\KK$, and $|L|=|\KK|^Q\ge2^Q>Q$, so (i) applies.
+\end{proof}
+
+\subsection{Simulating the merged pair}
+
+\begin{lemma}[simulation]\label{lem:pm-simulate}
+\begin{enumerate}[label=(\roman*)]
+\item Let $\KK$ be a field, $X$ a tensor on $I$, $Y$ a tensor on $J$ and $W$ a tensor on $L$ over
+$\KK$, let $i\ne j$, and suppose that $X\ge_{ij}Y$, that $X$ has spanning rows $(\varepsilon,\Gamma)$ for
+$(i,j)$ with $\varepsilon\colon\Theta\to I$, and that $v$ is a family of vectors in $\KK^L$ with
+$|\Theta|\cdot\rk\flt_i(Y)\le\rk\operatorname{sl}_{ij}(W;v)$. Then $X\boxtimes W\ge Y$.
+\item Let $R$ be a commutative semiring, $S$ a tensor on $I$ and $Y$ a tensor on $J$ over $R$, and
+$n,M\in\NN$. If $S^{\otimes n}\boxtimes S^{\otimes M}\ge Y$, then $S^{\otimes(n+M)}\ge Y$.
+\end{enumerate}
+\end{lemma}
+% Lean: restricts_kron_of_spanningRows, sum_kronMap_mul, kronMap, contract_kron, contract_update_update, contract_update_update_single, contractRest, sum_update_update (B0043/Restriction.lean), exists_mul_mul_eq_one (B0043/Rank.lean), restricts_tensorPower_add (B0043/Basic.lean), support (B0028/Kronecker.lean)
+
+\begin{proof}
+For (ii), concatenation is a bijection $I^{[n]}\times I^{[M]}\to I^{[n+M]}$ under which
+$S^{\otimes n}\boxtimes S^{\otimes M}$ becomes $S^{\otimes(n+M)}$, and composing the maps of the
+restriction with its inverse gives $S^{\otimes(n+M)}\ge Y$.
+
+For (i) let $r=\rk\flt_i(Y)$ and $\Lambda=[r]\times\Theta$. By \cref{lem:ranksupport} there are matrices
+$P\in\KK^{J\times[r]}$ and $E\in\KK^{[r]\times J}$ with $PE\flt_i(Y)=\flt_i(Y)$. Since
+$|\Lambda|\le\rk\operatorname{sl}_{ij}(W;v)$, \cref{lem:pm-matrix}(iv) gives $N_1$ and $N_2$ with
+$N_1\operatorname{sl}_{ij}(W;v)N_2=\mathbf 1_\Lambda$. Let $H$ and $(A_k)_k$ be as in
+\cref{def:ptensor}(iii) for $X\ge_{ij}Y$. For $y\in J^{[p]}$ let $w^y$ be the family
+$w^y_k=A_k(y_k,\cdot)$, and for $l=(\rho,t)\in\Lambda$ and $a,b\in I$ put
+\[
+\alpha(y_i,l)(a)=\iv{a=\varepsilon(t)}\,P(y_i,\rho),\qquad
+\beta(y_j,l)(b)=\sum_{c\in J}E(\rho,c)\sum_{x_0,x_1\in I}H\bigl((c,y_j),(x_0,x_1)\bigr)\,
+\Gamma(x_0,x_1)(t,b).
+\]
+We first show that
+\begin{equation}\label{eq:pm-key}
+Y(y)=\sum_{l\in\Lambda}\bigl\langle X,w^y[i\mapsto\alpha(y_i,l),\,j\mapsto\beta(y_j,l)]\bigr\rangle
+\qquad(y\in J^{[p]}).
+\end{equation}
+For $a,b\in I$ let $C(a,b)$ be the sum of $X(x)\prod_{k\notin\{i,j\}}A_k(y_k,x_k)$ over the
+$x\in I^{[p]}$ with $x_i=a$ and $x_j=b$. Then $\langle X,w^y[i\mapsto e_a,\,j\mapsto e_b]\rangle=C(a,b)$,
+and by \cref{lem:pm-contract}(ii) the contraction on the right of \eqref{eq:pm-key} equals
+$\sum_{a,b}\alpha(y_i,l)(a)\beta(y_j,l)(b)C(a,b)=\sum_bP(y_i,\rho)\beta(y_j,l)(b)C(\varepsilon(t),b)$. On the
+other side, the entry of $PE\flt_i(Y)=\flt_i(Y)$ at the row $y_i$ and the column $(y_k)_{k\ne i}$ is
+$Y(y)=\sum_\rho P(y_i,\rho)\sum_cE(\rho,c)\,Y(y[i\mapsto c])$. By $X\ge_{ij}Y$ and the spanning rows,
+\[
+Y(y[i\mapsto c])=\sum_xH\bigl((c,y_j),(x_i,x_j)\bigr)\Bigl(\prod_{k\notin\{i,j\}}A_k(y_k,x_k)\Bigr)
+\sum_{(t,b)\in\Theta\times I}\Gamma(x_i,x_j)(t,b)\,X\bigl(x[i\mapsto \varepsilon(t),\,j\mapsto b]\bigr),
+\]
+and splitting the sum over $x$ into the sum over $(x_i,x_j)=(x_0,x_1)$ and the sum over the other
+entries turns this into $\sum_{(t,b)}\bigl(\sum_{x_0,x_1}H((c,y_j),(x_0,x_1))\Gamma(x_0,x_1)(t,b)\bigr)
+C(\varepsilon(t),b)$. Substituting and exchanging the order of summation gives \eqref{eq:pm-key}.
+
+Now define maps $B_k\colon J\times(I\times L)\to\KK$ by
+\begin{gather*}
+B_i(y_i,(a,\lambda))=\sum_{l\in\Lambda}\alpha(y_i,l)(a)N_1(l,\lambda),\qquad
+B_j(y_j,(b,\lambda))=\sum_{l\in\Lambda}\beta(y_j,l)(b)N_2(\lambda,l),\\
+B_k(y_k,(c,\lambda))=A_k(y_k,c)\,v_k(\lambda)
+\end{gather*}
+for $k\notin\{i,j\}$. The sum $\sum_z\prod_kB_k(y_k,z_k)\,(X\boxtimes W)(z)$ is the contraction of
+$X\boxtimes W$ with the family $(B_k(y_k,\cdot))_k$. For vectors of the form
+$z\mapsto\alpha_k(z^{(1)})\beta_k(z^{(2)})$ the contraction of $X\boxtimes W$ is the product of the
+contractions of $X$ and of $W$. By the linearity of \cref{lem:pm-contract}(ii) at the parties $i$ and
+$j$, the sum is therefore
+\[
+\sum_{l,l'\in\Lambda}\bigl\langle X,w^y[i\mapsto\alpha(y_i,l),\,j\mapsto\beta(y_j,l')]\bigr\rangle\,
+\bigl\langle W,v[i\mapsto N_1(l,\cdot),\,j\mapsto N_2(\cdot,l')]\bigr\rangle,
+\]
+and by \cref{lem:pm-contract}(ii) the second factor is the entry at $(l,l')$ of
+$N_1\operatorname{sl}_{ij}(W;v)N_2=\mathbf 1_\Lambda$. The sum is the right side of
+\eqref{eq:pm-key}, which is $Y(y)$, so the maps $B_k$ show $X\boxtimes W\ge Y$.
+\end{proof}
+
+\subsection{Proof of the main theorems}
+
+\begin{lemma}[rates from copy counts]\label{lem:rate-copies}
+Let $R$ be a commutative semiring, $S$ a tensor on $I$ and $T$ a tensor on $J$ over $R$, and
+$a,b\in\NN$ with $a>0$. If $S^{\otimes(an+b)}\ge T^{\otimes n}$ for every $n\ge1$, then
+$\rate_R(S,T)\ge1/a$, where $\rate_R$ is defined by the formula of \cref{def:rate}.
+\end{lemma}
+% Lean: one_div_le_conversionRate (B0043/Main.lean)
+
+\begin{proof}
+Since $an+b\ge1$, the rate is at least $n/(an+b)$ for every $n\ge1$, and these numbers tend to $1/a$.
+\end{proof}
+
+\begin{proposition}\label{prop:pm-main}
+Let $p\ge3$, $\KK$ a field, $S$ a tensor on $I$ and $T$ a tensor on $J$ over $\KK$ with $S\ge_{ij}T$
+for all parties $i<j$, and let $n\ge1$ and $M\in\NN$. If $M\ge(2p-3)n+(p-2)$, or if $|I|<|\KK|$ and
+$M\ge(2p-3)n$, where $|\KK|=\infty$ for infinite $\KK$, then $S^{\otimes(n+M)}\ge T^{\otimes n}$.
+\end{proposition}
+% Lean: restricts_tensorPower_of_merging, exists_le_rank_pow (private) (B0043/Main.lean)
+
+\begin{proof}
+By \cref{lem:pm-merge}(i), $S\ge_{ij}T$ for all parties $i\ne j$. If $S(x)=0$ for all $x$, then
+$S\ge_{01}T$ shows $T=0$, so $T^{\otimes n}=0$ as $n\ge1$, and the zero maps give the restriction.
+Otherwise fix $x^0$ with $S(x^0)\ne0$, and let $F$ be an algebraic closure of $\KK$, which is an
+infinite field. By \cref{lem:pm-max}, applied to $S_F$ with $p\ge2$, there are parties $i\ne j$ and a
+family of vectors $w$ in $F^I$ such that $S_F$ has slice ranks at most
+$Q=\rk\operatorname{sl}_{ij}(S_F;w)$, and $Q\ge1$, since $S_F(x^0)\ne0$.
+
+As $p\ge3$ there is a party $k\notin\{i,j\}$. By \cref{lem:pm-flat}(ii) for $S\ge_{jk}T$,
+\cref{lem:pm-matrix}(i) and \cref{lem:pm-partial}(ii),
+\[
+\rk\flt_i(T)\le\rk\flt_i(S)=\rk\flt_i(S_F)\le Q^{p-1}.
+\]
+By \cref{lem:pm-rows}(ii) there are $s\subseteq I$ with $|s|\le Q^{p-2}$ and $\Gamma$ such that $S$
+has spanning rows $(\iota_s,\Gamma)$ for $(i,j)$. By \cref{lem:pm-flat}(i),
+$\rk\flt_i(T^{\otimes n})\le Q^{(p-1)n}$, and $|s^{[n]}|\le Q^{(p-2)n}$.
+
+Next there is a family of vectors $v$ in $\KK^{I^{[M]}}$ with
+$Q^{(2p-3)n}\le\rk\operatorname{sl}_{ij}(S^{\otimes M};v)$. If some finite set $\Lambda\subseteq\KK$
+has more than $Q$ elements, \cref{lem:pm-power}(ii) gives $v$ with
+$Q^{(2p-3)n}\le Q^M\le\rk\operatorname{sl}_{ij}(S^{\otimes M};v)$, since $M\ge(2p-3)n$ in both cases
+and $Q\ge1$. Otherwise $\KK$ is finite, as an infinite field has finite subsets with $Q+1$ elements,
+and $|\KK|\le Q\le|I|$, since a rank is at most the number of rows. So $|I|<|\KK|$ fails and
+$M\ge(2p-3)n+(p-2)$. \Cref{lem:pm-descent}(ii) gives $v$ with
+\[
+Q^{p-2}Q^{(2p-3)n}=Q^{(2p-3)n+(p-2)}\le Q^M\le Q^{p-2}\rk\operatorname{sl}_{ij}(S^{\otimes M};v),
+\]
+and dividing by $Q^{p-2}>0$ gives the claim.
+
+By \cref{lem:pm-merge}(i), $S^{\otimes n}\ge_{ij}T^{\otimes n}$, and by \cref{lem:pm-rows}(iii) the
+tensor $S^{\otimes n}$ has spanning rows $(\iota_s^{(n)},\Gamma^{(n)})$ for $(i,j)$, indexed by
+$s^{[n]}$. Since
+\[
+|s^{[n]}|\cdot\rk\flt_i(T^{\otimes n})\le Q^{(p-2)n}Q^{(p-1)n}=Q^{(2p-3)n}
+\le\rk\operatorname{sl}_{ij}(S^{\otimes M};v),
+\]
+\cref{lem:pm-simulate}(i) with $X=S^{\otimes n}$, $Y=T^{\otimes n}$ and $W=S^{\otimes M}$ gives
+$S^{\otimes n}\boxtimes S^{\otimes M}\ge T^{\otimes n}$, and \cref{lem:pm-simulate}(ii) gives
+$S^{\otimes(n+M)}\ge T^{\otimes n}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pairs}]
+Let $n\ge1$. For (i) apply \cref{prop:pm-main} with $M=(2p-3)n+(p-2)$, so that
+$n+M=(2p-2)n+(p-2)$. For (ii) apply it with $M=(2p-3)n$, so that $n+M=(2p-2)n$. Part (iii) follows
+from (i) and \cref{lem:rate-copies} with $a=2p-2$ and $b=p-2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:fourcopies}]
+By \cref{lem:pm-merge}(iii), $S\ge_{ij}T$ for all parties $i<j$, and by \cref{lem:pm-merge}(ii) and
+(iii), $T\ge_{ij}S$ for all $i<j$. By \cref{def:ptensor}, the restrictions and the tensor powers of
+four-party tensors are those of the case $p=4$, and \cref{thm:pairs} with $p=4$, applied to $(S,T)$
+and to $(T,S)$, gives the restrictions with $(2\cdot4-2)n+(4-2)=6n+2$ copies, and with $6n$ copies
+if $|I|<|\KK|$.
+\end{proof}
+
+\begin{lemma}[three parties]\label{lem:pm-three}
+Let $p=3$, $\KK$ a field, $S$ a tensor on $I$ and $T$ a tensor on $J$ over $\KK$, and let $i,j,k$ be
+the three parties in some order. If $\rk\flt_k(T)\le\rk\flt_k(S)$, then $S\ge_{ij}T$.
+\end{lemma}
+% Lean: restrictsAfterMerging_of_flatteningRank_le, ofPair (B0043/Main.lean)
+
+\begin{proof}
+Let $r=\rk\flt_k(T)$. By \cref{lem:ranksupport} there are $P$ and $E$ with $PE\flt_k(T)=\flt_k(T)$, and by
+\cref{lem:pm-matrix}(iv), since $r\le\rk\flt_k(S)$, there are $N_1$ and $N_2$ with
+$N_1\flt_k(S)N_2=\mathbf 1_{[r]}$. Then $\flt_k(T)=PN_1\flt_k(S)N_2E\flt_k(T)=\alpha\flt_k(S)\beta$
+with $\alpha=PN_1$ and $\beta=N_2E\flt_k(T)$. The columns of $\flt_k(S)$ and $\flt_k(T)$ are indexed
+by the pairs $(x_i,x_j)$ and $(y_i,y_j)$, and $H((y_i,y_j),(x_i,x_j))=\beta((x_i,x_j),(y_i,y_j))$
+and $A_k=\alpha$ show $S\ge_{ij}T$, since $[3]\setminus\{i,j\}=\{k\}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:threecopies}]
+For parties $i<j$ let $k$ be the third party. By \cref{lem:pm-three}, $S\ge_{ij}T$, and
+\cref{thm:pairs} with $p=3$ gives the claims with $(2\cdot3-2)n+(3-2)=4n+1$ and $4n$ copies and the
+rate $1/(2\cdot3-2)=1/4$.
+\end{proof}

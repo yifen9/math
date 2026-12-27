@@ -38,7 +38,7 @@ sum} is the tensor on $F\times J$ given by
 We call $F$ the set of \emph{flags} and the $B_\phi$ the \emph{blocks} of the direct sum.
 \end{enumerate}
 \end{definition}
-% Lean: Tensor, Restricts, tensorPower, relabel, castTensor (B0021/Statements/Basic.lean), kronFamily (B0021/Tensor/Restrict.lean), flagSum (B0021/Tensor/Flag.lean)
+% Lean: Tensor, Restricts, tensorPower, relabel, castTensor (B0021/Statements/Basic.lean), kronFamily (B0021/Tensor/Restrict.lean), flagSum (B0021/Tensor/Flag.lean), kron (P0005/Strict.lean), Isomorphic (P0005/Tensors.lean)
 
 \begin{definition}[groupings]\label{def:grouping}
 A \emph{grouping} of the four parties into fewer groups is a map
@@ -51,11 +51,11 @@ $\gamma$.
 \end{definition}
 % Lean: GroupedEquivalent (B0021/Statements/Basic.lean)
 
-Equivalently, the tensors with one party for each nonempty group, obtained from $S$ and $T$ by
-merging each group $\chi^{-1}(\gamma)$ into one party with local index set $I^{\chi^{-1}(\gamma)}$, coincide
-after a permutation of the local basis of each merged party. For an empty group the set
-$I^{\chi^{-1}(\gamma)}$ has one element, and for a group with one element the permutation
-$\sigma_\gamma$ is a permutation of $I$.
+Equivalently, the tensors obtained from $S$ and $T$ by merging each group $\chi^{-1}(\gamma)$,
+$\gamma\in\{0,1,2,3\}$, into one party with local index set $I^{\chi^{-1}(\gamma)}$ coincide after a
+permutation of the local basis of each merged party. For an empty group the set
+$I^{\chi^{-1}(\gamma)}$ has exactly one element.
+% Lean: grouped_iff_merged, merged (P0005/Tensors.lean)
 
 \begin{definition}[conversion rate]\label{def:rate}
 For tensors $S$ and $T$ over $\KK$ the \emph{conversion rate} is
@@ -66,6 +66,41 @@ For tensors $S$ and $T$ over $\KK$ the \emph{conversion rate} is
 with the supremum of the empty set equal to $0$.
 \end{definition}
 % Lean: conversionRate (B0021/Statements/Basic.lean)
+
+\begin{definition}[$p$-party tensors]\label{def:ptensor}
+Let $p\in\NN$ and let $I$ be a finite set. A \emph{$p$-party tensor} with local index set $I$ over
+$R$ is a map $X\colon I^{[p]}\to R$, where $I^{[p]}$ is the set of tuples $x=(x_k)_{k\in[p]}$ with
+$x_k\in I$. Let $X$ be a $p$-party tensor on $I$ and $Y$ a $p$-party tensor on $J$ over $R$.
+\begin{enumerate}[label=(\roman*)]
+\item $X$ \emph{restricts to} $Y$, written $X\ge Y$, if there are maps $A_k\colon J\times I\to R$
+for $k\in[p]$ with $Y(y)=\sum_{x\in I^{[p]}}\bigl(\prod_{k\in[p]}A_k(y_k,x_k)\bigr)X(x)$ for all
+$y\in J^{[p]}$.
+\item The $m$-th \emph{tensor power} of $X$ is the $p$-party tensor $X^{\otimes m}$ on $I^{[m]}$
+given by $X^{\otimes m}(x)=\prod_{t\in[m]}X\bigl((x_k(t))_{k\in[p]}\bigr)$. The \emph{tensor
+product} of $X$ and a $p$-party tensor $W$ on $L$ is the $p$-party tensor $X\boxtimes W$ on
+$I\times L$ given by $(X\boxtimes W)(z)=X\bigl((z_k^{(1)})_k\bigr)\,W\bigl((z_k^{(2)})_k\bigr)$, where
+$z_k=(z_k^{(1)},z_k^{(2)})$.
+\item For parties $i,j\in[p]$, $X$ \emph{restricts to $Y$ after merging $i$ and $j$}, written
+$X\ge_{ij}Y$, if there are maps $H\colon(J\times J)\times(I\times I)\to R$ and $A_k\colon J\times
+I\to R$ for $k\in[p]$ with
+\[
+Y(y)=\sum_{x\in I^{[p]}}H\bigl((y_i,y_j),(x_i,x_j)\bigr)\Bigl(\prod_{k\in[p]\setminus\{i,j\}}
+A_k(y_k,x_k)\Bigr)X(x)\qquad(y\in J^{[p]}).
+\]
+Here the parties $i$ and $j$ are acted on jointly by $H$, as one merged party with local index
+sets $I\times I$ and $J\times J$.
+\item If $R=\KK$ is a field, the \emph{$k$-th flattening} $\flt_k(X)$ is the
+$I\times I^{[p]\setminus\{k\}}$ matrix with entry $X(x)$ at the row $x_k$ and the column
+$(x_l)_{l\ne k}$, and $\rk\flt_k(X)$ is the \emph{$k$-th flattening rank} of $X$.
+\item If $R=\KK$ is a field, the \emph{conversion rate} $\rate_\KK(X,Y)$ is defined by the formula
+of \cref{def:rate}, with the restrictions $X^{\otimes m}\ge Y^{\otimes h}$ of (i).
+\end{enumerate}
+For $p=4$ and four-party tensors $S$ on $I$ and $T$ on $J$ over $R$, the restriction $S\ge T$ of (i)
+holds if and only if $S\ge T$ in the sense of \cref{def:tensor}(i), the tensor powers of (ii) are
+those of \cref{def:tensor}(ii), and for $R=\KK$ the conversion rate of (v) is that of
+\cref{def:rate}.
+\end{definition}
+% Lean: Tensor, Restricts, tensorPower, RestrictsAfterMerging, flatteningRank, conversionRate (B0043/Statements/Main.lean), kron (B0043/Basic.lean), P0005Rates.four_defs (P0005Rates/Theorems.lean)
 
 \begin{definition}[flattenings, slice rank, matrix multiplication]\label{def:ranks}
 The following notions are used for the upper bounds.
@@ -125,7 +160,7 @@ $w$ with $u$ and deleting the edges $uw$, with
 \]
 \end{enumerate}
 \end{definition}
-% Lean: Graph, degrees, leafSum, triangle, anchor, mapGraph, profile (B0021/Lists/Identity.lean)
+% Lean: Graph, degrees, leafSum, triangle, anchor, mapGraph, profile, le_leafSum (B0021/Lists/Identity.lean), relabel_graph (P0005/Lists.lean), leafSum_zero_apply, leafSum_one_apply (P0005/Explicit.lean)
 
 \begin{definition}[multisets of multigraphs]\label{def:multiset}
 All multisets are finite. For multisets $L$ and $L'$ of multigraphs, $L+L'$ is their sum, in which
@@ -137,4 +172,4 @@ $+$, and $L_1\le L'_1$ and $L_2\le L'_2$ imply $L_1\mink L_2\le L'_1\mink L'_2$.
 and $L'$ are \emph{merge-equivalent} if for every pair $uw$ of distinct parties the multisets
 $\{g/uw:g\in L\}$ and $\{g/uw:g\in L'\}$ coincide.
 \end{definition}
-% Lean: combine, MergeEquivalent (B0021/Lists/Identity.lean)
+% Lean: combine, MergeEquivalent (B0021/Lists/Identity.lean), combine_laws, combine_assoc, card_combine (P0005/Lists.lean), combine_comm (B0021/Lists/Pair.lean), combine_add_left, combine_add_right, combine_le_combine (P0005/Explicit.lean)

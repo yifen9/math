@@ -7,37 +7,46 @@ acting on the individual tensor factors. Strassen introduced the asymptotic stud
 \rate_\KK(S,T)=\sup\Bigl\{\frac hm : m\ge1,\ h\ge0,\ S^{\otimes m}\ge T^{\otimes h}\Bigr\},
 \]
 where $S^{\otimes m}$ is the $m$-th tensor power of $S$, taken party by party. We use the convention of the rate as output per input of \cite{yu2014obtaining},
-and \cite{vrana2015asymptotic} uses the reciprocal convention and relates the two. Normalised
-monotones that are additive under direct sums and multiplicative under tensor products form
-Strassen's asymptotic spectrum, through which his duality theorem describes asymptotic restriction
-\cite{strassen1988asymptotic}, with support functionals as an important family
-\cite{strassen1991degeneration}. Textbook and survey accounts are \cite[Chapter~15]{buergisser1997algebraic}
-and \cite{wigderson2026asymptotic}, and for complex tensors with more than three parties the
-quantum functionals provide further monotones \cite{christandl2023universal,zuiddam2018thesis},
-see also \cite{sakabe2026support,alman2026edge,botero2026quantum}. Over the complex numbers, for
-nonzero tensors read as pure states, restriction describes exact conversion by stochastic local
-operations and classical communication with positive success probability and no prescribed lower
-bound on that probability \cite{duer2000three,chitambar2008tripartite}, and the conversion rate is
-the corresponding asymptotic rate \cite{bennett2000exact,vrana2015asymptotic}.
+and \cite{vrana2015asymptotic} uses the reciprocal convention and relates the two. Strassen
+showed that the normalised monotones that are additive under direct sums and multiplicative under
+tensor products form an asymptotic spectrum through which his duality theorem describes asymptotic
+restriction \cite{strassen1988asymptotic}, and introduced the support functionals as an important
+family of them \cite{strassen1991degeneration}. Textbook and survey accounts are
+\cite[Chapter~15]{buergisser1997algebraic} and \cite{wigderson2026asymptotic}, and for complex
+tensors with more than three parties, \cite{christandl2023universal,zuiddam2018thesis} construct the
+quantum functionals, which are further monotones, see also
+\cite{sakabe2026support,alman2026edge,botero2026quantum}. Over the complex numbers,
+\cite{duer2000three,chitambar2008tripartite} read nonzero tensors as pure states and restriction as
+exact conversion by stochastic local operations and classical communication with positive success
+probability and no prescribed lower bound on that probability, and
+\cite{bennett2000exact,vrana2015asymptotic} read the conversion rate as the corresponding asymptotic
+rate.
 
-Quantities that do not increase under restriction and behave multiplicatively under tensor powers
-give upper bounds on the conversion rate. The simplest are the flattening ranks
-\cite{strassen1988asymptotic,landsberg2012tensors}. Grouping the parties into two groups turns a
-tensor into a matrix, and the rank of this matrix cannot increase under restriction. A finer tool
+If a real-valued function $f$ on tensors over $\KK$ does not increase under restriction and
+satisfies $f(S^{\otimes m})=f(S)^m$ for all $m$, then
+$\rate_\KK(S,T)\le\max\{0,\log f(S)/\log f(T)\}$ for all $S$ and $T$ with $f(S)>0$ and $f(T)>1$.
+The simplest such functions are the flattening ranks \cite{strassen1988asymptotic,landsberg2012tensors}:
+grouping the parties into two groups turns a tensor into a matrix, the rank of this matrix cannot
+increase under restriction, and it is multiplicative under tensor powers (\cref{lem:flatset}).
+% Lean: rate_le_of_monotone (P0005/Monotone.lean), P0005Rates.rank_flattenSet_le_of_restricts, P0005Rates.rank_flattenSet_tensorPower (P0005Rates/Theorems.lean)
+Another tool
 for three parties is the slice rank \cite{tao2016capset,sawin2016notes,blasiak2017cap}, which is
-monotone under restriction and subadditive under addition, and whose value on matrix
-multiplication tensors is known \cite[Remark~4.9]{blasiak2017cap}. Slice rank need not be
-multiplicative under tensor powers \cite[Example~5.2]{christandl2023universal}, and we apply it
-directly to the powered tensors.
+monotone under restriction and subadditive under addition (\cref{lem:slicebasic}), and whose value $q^2$ on the matrix
+multiplication tensor $\MaMu q$ is stated in \cite[Remark~4.9]{blasiak2017cap} (\cref{lem:mamuslice}). Example~5.2 of
+\cite{christandl2023universal} gives a tensor whose slice rank is not multiplicative under tensor
+powers, and we apply slice rank directly to the powered tensors.
+% Lean: SliceBound.add, SliceBound.map (B0021/Slice/Basic.lean), slice_matMul (P0005/Tensors.lean)
 
 This paper concerns pairs of four-party tensors that agree under every grouping of the parties
 into fewer groups. If $S$ and $T$ are such a pair, the tensors obtained from $S$ and $T$ by merging
 the parties of each group into one party coincide up to a permutation of each merged party's local
-basis. Every flattening rank and every monotone that depends only on such a merged tensor takes the
-same value on $S$ and on $T$, and so cannot show that $S$ fails to restrict asymptotically to $T$.
+basis. Every flattening rank, and every function of such a merged tensor that does not change when
+the local bases of the merged parties are permuted, takes the same value on $S$ and on $T$.
+% Lean: grouped_invariants, rank_flattenSet, grouped_iff_merged (P0005/Tensors.lean)
 Houlberg constructed pairs of this kind whose conversion rates stay below one, and asked for pairs
 whose limiting rate stays strictly below one even after the most favourable permutation of the
 parties \cite[Appendix~A.5, question~3]{houlberg2026merger}. The theorems below give such pairs.
+% Lean: exists_tendsto_rate_lt_one, two_thirds_lt_one (P0005/Rates.lean)
 
 \subsection{Main results}
 
@@ -85,9 +94,7 @@ The limits are taken in $[0,\infty]$.
 \end{theorem}
 % Lean: RateLimit (B0021/Statements/Main.lean), R0060 (B0021/Verify.lean), rateLimit, rateLimit_of_rateBounds (B0021/Main.lean), thm_limit (P0005/Theorems.lean)
 
-\Cref{thm:bounds,thm:limit} are the statements formalised in batch \texttt{B0021} of
-\cite{clarelab2026math} (\cref{sec:formal}). They imply the following explicit bounds, which we add
-as corollaries.
+\Cref{thm:bounds,thm:limit} imply the following explicit bounds.
 
 \begin{corollary}[explicit rate bounds]\label{cor:rates}
 For every integer $n\ge1$ there are a finite set $I$ and four-party tensors $S,T\colon I^4\to\NN$
@@ -99,7 +106,7 @@ up to a permutation of each group's local basis, such that for every field $\KK$
 \frac23\le\rate_\KK(T,S)\le\max_{\pi\in\Sym}\rate_\KK(T,\pi\cdot S)\le\frac23+\frac1{3n}.
 \]
 \end{corollary}
-% Lean: cor_rates (P0005/Additions.lean)
+% Lean: cor_rates (P0005/Rates.lean)
 
 \begin{corollary}[a sequence with entries $0$ and $1$]\label{cor:sequence}
 There are finite sets $I_k$, for $k\in\NN$, and four-party tensors $S_k$ and $T_k$ on $I_k$ with
@@ -107,77 +114,162 @@ values in $\NN$ and all entries in $\{0,1\}$ that satisfy all conclusions of \cr
 $\max_{\pi\in\Sym}\rate_\KK(S_k,\pi\cdot T_k)\le2/3+1/(3k+3)$ and
 $\max_{\pi\in\Sym}\rate_\KK(T_k,\pi\cdot S_k)\le2/3+1/(3k+3)$.
 \end{corollary}
-% Lean: cor_sequence (P0005/Additions.lean)
+% Lean: cor_sequence (P0005/Rates.lean)
 
 For $n\ge2$ the rates of the pair of \cref{cor:rates} under every permutation of the parties are
 at most $2/3+1/(3n)<1$, and this bound improves as $n$ grows. The lower bound $2/3$ comes from the restrictions
 $S^{\otimes3}\ge T^{\otimes2}$ and $T^{\otimes3}\ge S^{\otimes2}$ of our construction, and it is
 proved for the original labelling and hence for the best permutation. The labelled rates of every
-pair constructed here strictly exceed $2/3$ (\cref{prop:strict}). Their exact values and the order
-of their excess over $2/3$ are unknown, and we do not know whether pairs that agree under every
-grouping can have smaller rates (\cref{sec:open}).
+pair constructed here strictly exceed $2/3$ (\cref{prop:strict}). \Cref{sec:open} asks for their exact values.
+% Lean: cor_rates, bound_lt_one, bound_strictAnti, exists_iSup_rate_le_bound_lt_one (P0005/Rates.lean)
+
+The remaining main results are not restricted to the pairs constructed here. We prove
+\cref{thm:pairs,thm:fourcopies,cor:threecopies} in \cref{sec:pairs}, and \cref{cor:floor} below. They concern
+$p$-party tensors, maps $T\colon J^{[p]}\to\KK$ on the tuples $y=(y_k)_{k\in[p]}$ with entries in a finite set $J$,
+where $[p]=\{0,\dots,p-1\}$, for which restriction, tensor powers and the conversion rate are defined as for four
+parties. For parties $i$ and $j$, a $p$-party tensor $S$ on $I$ restricts to $T$ after merging $i$
+and $j$, written $S\ge_{ij}T$, if there are maps $H\colon(J\times J)\times(I\times I)\to\KK$ and
+$A_k\colon J\times I\to\KK$ with
+\[
+T(y)=\sum_{x\in I^{[p]}}H\bigl((y_i,y_j),(x_i,x_j)\bigr)\Bigl(\prod_{k\in[p]\setminus\{i,j\}}
+A_k(y_k,x_k)\Bigr)S(x)\qquad(y\in J^{[p]}),
+\]
+so that the parties $i$ and $j$ are acted on jointly by $H$, as one merged party with local index
+sets $I\times I$ and $J\times J$ (\cref{def:ptensor}). For a field $\KK$ we write
+$|\KK|=\infty$ if $\KK$ is infinite.
+
+\begin{theorem}[conversion after merging two parties]\label{thm:pairs}
+Let $p\ge3$, let $\KK$ be a field, let $I$ and $J$ be finite sets, and let $S$ be a $p$-party tensor
+on $I$ and $T$ a $p$-party tensor on $J$ over $\KK$ with $S\ge_{ij}T$ for all parties $i<j$. Then
+the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item For every integer $n\ge1$, $S^{\otimes((2p-2)n+p-2)}\ge T^{\otimes n}$.
+\item If $|I|<|\KK|$, then $S^{\otimes(2p-2)n}\ge T^{\otimes n}$ for every integer $n\ge1$.
+\item $\rate_\KK(S,T)\ge1/(2p-2)$.
+\end{enumerate}
+\end{theorem}
+% Lean: RatePairMerging (B0043/Statements/Main.lean), R0097 (B0043/Verify.lean), ratePairMerging, restricts_tensorPower_of_merging, one_div_le_conversionRate (B0043/Main.lean), P0005Rates.thm_pairs (P0005Rates/Theorems.lean)
+
+\begin{theorem}[$6n+2$ copies for every pair]\label{thm:fourcopies}
+Let $\KK$ be a field, $I$ a finite set and $S,T\colon I^4\to\KK$ four-party tensors over $\KK$ that
+agree under every grouping of the four parties into fewer groups, up to a permutation of each
+group's local basis. Then $S^{\otimes(6n+2)}\ge T^{\otimes n}$ and $T^{\otimes(6n+2)}\ge S^{\otimes n}$
+for every integer $n\ge1$. If $|I|<|\KK|$, then $S^{\otimes6n}\ge T^{\otimes n}$ and
+$T^{\otimes6n}\ge S^{\otimes n}$ for every integer $n\ge1$.
+\end{theorem}
+% Lean: FourPartyCopies (B0043/Statements/Main.lean), R0098 (B0043/Verify.lean), fourPartyCopies, restrictsAfterMerging_of_grouped, groupedEquivalent_symm (B0043/Main.lean), P0005Rates.thm_fourcopies (P0005Rates/Theorems.lean)
+
+\begin{corollary}[three parties with dominated flattening ranks]\label{cor:threecopies}
+Let $\KK$ be a field, let $I$ and $J$ be finite sets, and let $S$ be a three-party tensor on $I$ and
+$T$ a three-party tensor on $J$ over $\KK$ with $\rk\flt_k(T)\le\rk\flt_k(S)$ for $k=0,1,2$. Then
+the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item For every integer $n\ge1$, $S^{\otimes(4n+1)}\ge T^{\otimes n}$.
+\item If $|I|<|\KK|$, then $S^{\otimes4n}\ge T^{\otimes n}$ for every integer $n\ge1$.
+\item $\rate_\KK(S,T)\ge1/4$.
+\end{enumerate}
+\end{corollary}
+% Lean: RateFlattening, flatteningRank (B0043/Statements/Main.lean), R0099 (B0043/Verify.lean), rateFlattening, restrictsAfterMerging_of_flatteningRank_le (B0043/Main.lean), P0005Rates.cor_threecopies (P0005Rates/Theorems.lean)
+
+\begin{corollary}[a lower bound for every pair]\label{cor:floor}
+Let $\KK$ be a field, $I$ a finite set and $S,T\colon I^4\to\KK$ four-party tensors over $\KK$
+that agree under every grouping of the four parties into fewer groups, up to a permutation of each
+group's local basis. Then $\rate_\KK(S,T)\ge1/6$ and $\rate_\KK(T,S)\ge1/6$.
+\end{corollary}
+% Lean: P0005Rates.cor_floor (P0005Rates/Theorems.lean), R0098 (B0043/Verify.lean), one_div_le_conversionRate (B0043/Main.lean)
+
+\begin{proof}
+The restrictions $S^{\otimes(6n+2)}\ge T^{\otimes n}$ and $T^{\otimes(6n+2)}\ge S^{\otimes n}$ of
+\cref{thm:fourcopies} and \cref{lem:rate-copies} with $p=4$, $a=6$ and $b=2$ give both rates at
+least $1/6$, since for $p=4$ the restrictions, the tensor powers and the rates of \cref{def:ptensor}
+are those of \cref{def:tensor,def:rate}.
+\end{proof}
+
+Together with the pairs of \cref{thm:limit}, \cref{thm:fourcopies,cor:floor} show that, for a fixed
+field $\KK$, every pair of four-party tensors that agree under every grouping converts with $6n+2$
+copies for $n$ copies, for every $n\ge1$, and has $\rate_\KK(S,T)\ge1/6$ in both directions, while
+some such pairs have rates tending to $2/3$. Here $\rate_\KK$ is the rate of exact restriction with
+the labels of the parties fixed.
+% Lean: thm_limit (P0005/Theorems.lean), P0005Rates.thm_fourcopies, P0005Rates.cor_floor (P0005Rates/Theorems.lean)
 
 \paragraph{The tensors.}
 The tensors are explicit (\cref{sec:construction}). For a given $n$ put $j=\lceil n/3\rceil$ and
 $n'=3j$. The
 tensors $S$ and $T$ are direct sums of blocks with entries $0$ and $1$, one block for each member of
 two lists $P_j$ and $Q_j$ of multigraphs on the four parties that have the same length. The block
-of a multigraph $g$ is its graph tensor, with one copy of the identity matrix on a local space
-of dimension $r$ placed between the two endpoints of an edge for each unit of multiplicity, padded by fixed vectors to a
-common local index set. The lists consist of triangles on three of the four parties, of the empty multigraph,
+of a multigraph $g$ places one copy of the identity matrix on a local space of dimension $r$ between
+the two endpoints of an edge for each unit of multiplicity, with fixed vectors at the other parties
+and as padding to a common local index set. The lists consist of triangles on three of the four parties, of the empty multigraph,
 of one further multigraph $\Anc{n'}$ all of whose edges contain party $0$, and of the multigraphs
 that correspond to the monomials of an explicit polynomial $\Phi_{n'}$ in six variables, one for each pair of parties. The
 dimension $r$ is $(N+1)^4$, where $N$ is the common length of the two lists. The tensors depend
 only on $j$, and the proof gives for them the bound $6n'h\le(4n'+2)m$. For $n$ not divisible by $3$
 this is stronger than the bound of \cref{thm:bounds}, which follows from it because $n\le n'$
-(\cref{lem:budget}(iii), see also \cref{rem:multiple}). That these explicit tensors satisfy
-\cref{thm:bounds} is \cref{prop:explicit}, which has a formal proof.
+(\cref{lem:budget}(iii), see also \cref{prop:multiple}). That these explicit tensors satisfy
+\cref{thm:bounds} is \cref{prop:explicit}.
+% Lean: Pj, Qj, Nj, sj, listT, Sj, Tj, thm_explicit, thm_bounds_of_explicit (P0005/Explicit.lean), iSup_rate_listT_jOf_le, budget_jOf_strict (P0005/Rates.lean), budget_mono (B0021/Lists/Pair.lean)
 
 \subsection{Relation to earlier work}\label{sec:related}
 
 Houlberg's records \cite{houlberg2026merger,houlberg2026projective} are Zenodo software records,
-each archiving a manuscript together with a Lean formalisation, and only the first poses the
-question. The first constructs pairs of four-party tensors, direct sums of graph tensors with bond
-dimension $q$, that agree up to local basis permutations after each of the six mergers of two
-parties, over every field \cite[Theorem~2.1(2)]{houlberg2026merger}. Agreement after every merger
-of two parties implies agreement under every grouping, since every grouping into fewer groups
-merges at least two parties (\cref{lem:pairgroup}). For these pairs all four directional rates lie
-strictly between $13/14$ and $1$ over every field \cite[Theorem~2.1(3)]{houlberg2026merger}, and
-with the labels of the parties fixed the rates tend to $13/14$ as $q\to\infty$
-\cite[equations~(8.9) and~(8.17)]{houlberg2026merger}. The same record already uses multiplicity polynomials that vanish under the identifications of
-parties, in the setting of matchings \cite[Proposition~3.7]{houlberg2026merger}.
-In this first family, exchanging two parties
-maps one tensor of each pair to the other \cite[Section~9]{houlberg2026merger}. For a second family,
-in which this symmetry is broken, all rates under all permutations of the parties are below one
-for each fixed $q$ \cite[Theorem~9.1]{houlberg2026merger}, but the best rate
-over the $24$ permutations tends to $1$ as $q\to\infty$ \cite[equation~(9.2)]{houlberg2026merger}.
-Question~3 of Appendix~A.5 of the same record asks for an explicit pair of this kind whose limiting
-rate stays strictly below one even under the most favourable permutation of the parties.
-\Cref{thm:limit} gives such pairs, with limit $2/3$ for the best permutation, and \cref{cor:rates}
-bounds the rates of each pair under every permutation by $2/3+1/(3n)$.
+each archiving a manuscript together with a Lean formalisation, and only
+\cite{houlberg2026merger} poses the question. It constructs two pairs $(U_q,V_q)$ and
+$(U'_q,V'_q)$ of four-party tensors, direct sums of graph tensors with bond dimension $q\ge2$,
+whose tensors agree up to local basis permutations after each of the six mergers of two parties,
+over every field \cite[Theorem~2.1(2)]{houlberg2026merger}. By
+\cite[Theorem~2.1(3)]{houlberg2026merger}, for every $q\ge2$ and every field all four directional
+rates of the two pairs lie strictly between $13/14$ and $1$, and by
+\cite[equations~(8.9) and~(8.17)]{houlberg2026merger}, with the labels of the parties fixed, they
+tend to $13/14$ as $q\to\infty$. For two direct sums of products of the three
+perfect matchings of the four parties, of one total degree, with the same number of blocks and
+identical Schmidt spectra across the three cuts into two pairs of parties, the same record shows
+that the difference of the two multiplicity polynomials is divisible by $(x-y)(y-z)(z-x)$
+\cite[Proposition~3.7]{houlberg2026merger}. For the pair $(U'_q,V'_q)$,
+\cite[Theorem~9.1]{houlberg2026merger} shows that all rates under all permutations of the parties
+are below one for each fixed $q$, and \cite[equation~(9.2)]{houlberg2026merger} shows that the best
+rate over the $24$ permutations tends to $1$ as $q\to\infty$.
 
-The second record proves a lower bound for pairs built from the three perfect matchings of the
-complete graph on the four parties that it calls balanced, with at least two matchings occupied in
-the target. For such pairs the limit of the rate as the bond dimension $q$ tends to infinity is at
-least $r_*\approx0.887177773$, the unique real root of $53x^3-95x^2+73x-27$
-\cite[Theorem~8(1)]{houlberg2026projective}, and this value is the infimum of these limits over
-that class \cite[Theorem~8]{houlberg2026projective}. A limiting gap below one under the most
-favourable permutation of the parties, with a constant close to one, can also be derived by
-combining Theorems~1, 3 and~8(2) of \cite{houlberg2026projective}. We do not pursue this here. Our
-blocks include triangles and the multigraph $\Anc{n'}$, which are not of the form covered by
-Theorem~8(1), and our construction reaches the smaller limit $2/3$ with elementary bounds for all
-powers.
+The second record calls a pair of finite multisets of exponent triples for the three products of
+perfect matchings of the four parties balanced if the two multisets have the same cardinality, all
+their triples have one common coordinate sum $h\ge1$, and for each of the three coordinates the two
+multisets of its values coincide \cite[Section~7]{houlberg2026projective}. For every such pair
+whose target occupies at least two of the three matchings, \cite[Theorem~8(1)]{houlberg2026projective}
+shows that the limit of the rate as the bond dimension $q$ tends to infinity is at least
+$r_*\approx0.887177773$, the unique real root of $53x^3-95x^2+73x-27$, and that this value is the
+infimum of these limits over that class \cite[Theorem~8(1) and~(2)]{houlberg2026projective}. Our
+blocks include the triangles $\Tri{n'}v$ and the multigraph $\Anc{n'}$ of \cref{def:graph}(ii), which are not of the form
+$x\cdot\{01,23\}+y\cdot\{02,13\}+z\cdot\{03,12\}$ of a product of the three perfect matchings, and
+our construction reaches the limit $2/3$, which is smaller than $r_*$, with elementary bounds for
+all powers (\cref{lem:matchings}).
 
-The ingredients of our upper bounds are standard. The first is the monotonicity of a flattening
-rank under restriction together with its value on a graph tensor. The second is the slice-rank lower
+\begin{lemma}\label{lem:matchings}
+\begin{enumerate}[label=(\roman*)]
+\item For every $n\ge1$, neither $\Anc n$ nor any triangle $\Tri nv$ is a multigraph $g$ of the form
+$x\cdot\{01,23\}+y\cdot\{02,13\}+z\cdot\{03,12\}$ with $x,y,z\in\NN$, that is, with
+$g(01)=g(23)$, $g(02)=g(13)$ and $g(03)=g(12)$.
+\item Every real root $y$ of $53y^3-95y^2+73y-27$ satisfies $y>2/3$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsMatchingProduct, not_isMatchingProduct (P0005/Lists.lean), two_thirds_lt_of_cubic (P0005/CubicRoot.lean)
+
+\begin{proof}
+For (i), exactly one of the edges $01$ and $23$ contains $v$, so $\Tri nv$ has multiplicity $n$ on
+one of them and $0$ on the other. Also $\Anc n(01)=2n\ne0=\Anc n(23)$. For (ii), the polynomial
+$\mathfrak p(y)=53y^3-95y^2+73y-27$ has derivative $159y^2-190y+73$, whose discriminant
+$190^2-4\cdot159\cdot73$ is negative, so $\mathfrak p$ is strictly increasing, and $\mathfrak p(2/3)=-131/27<0$.
+\end{proof}
+
+The ingredients of our upper bounds are standard. One is the monotonicity of a flattening
+rank under restriction together with its value on a graph tensor. The other is the slice-rank lower
 bound for the matrix multiplication tensor $\MaMu q$, whose slice rank is $q^2$
 \cite[Remark~4.9]{blasiak2017cap}. We prove it by the antichain argument of Sawin and Tao
-\cite[Proposition~4]{sawin2016notes}. We use it together with the observation that, after one
-party is contracted, a direct sum of blocks has slice rank at most the sum over the blocks of the
-smallest flattening rank of the block at the three remaining parties, which rests on the standard
-facts \cite[(4.2)]{blasiak2017cap} and \cite[Lemma~3]{sawin2016notes}. Up to rank-one factors
-the blocks are graph tensors in the sense of \cite{christandl2019graph}, see also
-\cite{christandl2024resource}, and a triangle block restricts to a matrix multiplication tensor on
+\cite[Proposition~4]{sawin2016notes}. We use it together with the observation, made in the proof of \cref{lem:slicebound}, that after one
+party is contracted a direct sum of blocks has slice rank at most the sum over the blocks of the
+smallest flattening rank of the block at the three remaining parties. It uses the elementary
+properties of slice rank in \cref{lem:slicebasic}, which are standard, see \cite[(4.2)]{blasiak2017cap} and \cite[Lemma~3]{sawin2016notes}. Graph tensors
+\cite{christandl2019graph}, see also \cite{christandl2024resource}, place identity matrices on the
+edges of a graph, and our blocks do the same for multigraphs on the four parties, with fixed vectors
+at the other parties. Moreover a triangle block restricts to a matrix multiplication tensor on
 three parties (\cref{lem:triangle}). The lower bound $2/3$ comes from mapping each block of $S^{\otimes2}$ to a block of
 $T^{\otimes3}$ with the same multigraph and discarding trivial rows (\cref{lem:drop,lem:threetwo}).
 What is new is the construction of the pair, namely a polynomial identity that makes two lists of
@@ -185,8 +277,22 @@ multigraphs agree after every identification of two parties while controlling th
 together with a choice of lists for which both upper bounds apply under every permutation of the
 parties. The gains are that the limit is $2/3$, that every pair comes with explicit inequalities
 for all powers, and that the proofs use only flattening rank and slice rank and hold over every
-field. The labelled rates and the best-permutation rates lie between $2/3$ and $2/3+1/(3n)$, and
-the upper bound holds for every permutation.
+field.
+% Lean: rank_flatten_le_of_restricts, le_rank_flatten_rowTensor (B0021/Tensor/Flatten.lean), slice_matMul, lem_drop (P0005/Tensors.lean), sq_le_of_sliceBound_matMul (B0021/Slice/Basic.lean), sq_le_of_restricts_paddedMatMul, sliceBound_block (private), restricts_paddedMatMul_of_triangle (B0021/Bounds/Slice.lean), restricts_listTensor_three_two (B0021/Tensor/ThreeTwo.lean)
+
+The proof of \cref{thm:pairs} has two predecessors. Theorem~2.1 of \cite{briet2025discreteness},
+for concise three-party tensors, and Theorem~3.2 and Corollary~3.3 of
+\cite{christandl2024polynomials}, for $k$-party tensors, bound a flattening rank of a tensor by a
+product of the largest ranks of two-party matrices obtained from it, over fields with enough
+elements. They are the predecessors of \cref{lem:pm-partial}. The proof of Lemma~3.7 of
+\cite{christandl2024polynomials} uses that a $k$-party tensor is a restriction of the tensor
+product of a two-party unit tensor on the parties $k-1$ and $k$ with the tensor obtained from it by
+merging these parties, read as a $k$-party tensor, and this is the predecessor of the use of a
+two-party matrix of a further power of $S$ in \cref{lem:pm-simulate}.
+What is new in \cref{sec:pairs} is the bound for every $p\ge3$ with explicit copy counts over every
+field, the selection of at most $Q^{p-2}$ spanning rows, where $Q$ is the largest rank of a slice
+matrix over an algebraic closure, and the descent from the algebraic closure to a finite field at the
+cost of $p-2$ further copies.
 
 \subsection{The proof}
 
@@ -201,6 +307,7 @@ identifying $u$ with $w$ and deleting the edge $uw$. Two lists of blocks agree u
 if their multisets of multigraphs agree after each of the six identifications. For multisets
 encoded as polynomials in one variable per edge, this amounts to six substitutions, and an explicit
 polynomial that vanishes after each of them (\cref{lem:six}) gives the multisets.
+% Lean: pairEquivalent_rowTensor, slotShear (B0021/Tensor/RowPerm.lean), lem_blockmerge (P0005/Tensors.lean), listTensor_grouped (B0021/Tensor/ListGrouped.lean), gap_six (P0005/Explicit.lean)
 
 \paragraph{The lower bound.}
 The $m$-th power of a direct sum of blocks is the direct sum of the tensor products of $m$ blocks,
@@ -208,6 +315,7 @@ and the tensor product of blocks is the block of the sum of the multigraphs, aft
 are dropped. The restriction $T^{\otimes3}\ge S^{\otimes2}$ then follows from an inclusion of
 multisets, namely that the pairwise sums of members of $P_j$ occur among the triple sums of members of
 $Q_j$ (\cref{lem:cube}).
+% Lean: tensorPower_listTensor (private), powerForm (B0021/Tensor/PowerForm.lean), combine_le_cube (P0005/Explicit.lean), restricts_listTensor_three_two (B0021/Tensor/ThreeTwo.lean)
 
 \paragraph{The upper bounds.}
 We write $n'=3j$ as above. Consider a restriction of $S^{\otimes m}$ to $(\pi\cdot T)^{\otimes h}$. If $\pi$ moves party $0$,
@@ -218,15 +326,36 @@ a triangle block that avoids party $0$ or party $1$ and restricts to a matrix mu
 of slice rank $r^{2n'h}$ on the other three parties. After the avoided party is contracted, each
 source block has slice rank at most $r^{\lfloor(4n'+1)m/3\rfloor}$. Summing over the $N^m$ blocks
 of the source and using $N^3\le r$ gives $6n'h\le(4n'+2)m$ in both cases (\cref{prop:upper}).
+% Lean: prop_upper (P0005/Explicit.lean), listTensor_upper, upper_rank (private), upper_slice (private) (B0021/Bounds/Upper.lean), TwoThirdsPair.obstruction (B0021/Lists/Pair.lean)
+
+\paragraph{Conversion after merging two parties.}
+Let $Q$ be the largest rank of a slice matrix of $S$ over an algebraic closure of $\KK$, a matrix
+between two parties $i$ and $j$ obtained by contracting the other parties with vectors. Every
+flattening rank of $S$ is at most $Q^{p-1}$, and merging two parties other than $i$, which is
+possible as $p\ge3$, shows that the $i$-th flattening rank of $T$ is at most that of $S$. The values
+of $S$ are linear combinations of its values on at most $Q^{p-2}$ rows at party $i$. A further power
+$S^{\otimes(2p-3)n}$ has a slice matrix over $\KK$ of rank at least $Q^{(2p-3)n}$ if $\KK$ has more
+than $Q$ elements, and over every field the power $S^{\otimes((2p-3)n+p-2)}$ has one. This matrix is shared
+between the parties $i$ and $j$ and carries out the joint map on the merged pair in the restriction
+of $S^{\otimes n}$ to $T^{\otimes n}$ after merging $i$ and $j$, since its rank is at least
+$Q^{(p-2)n}\cdot Q^{(p-1)n}$ (\cref{lem:pm-simulate,prop:pm-main}).
+% Lean: exists_max_sliceMatrix, rank_flattening_le, rank_map (B0043/Rank.lean), rank_flattening_le_pow, exists_spanningRows (B0043/Flattening.lean), exists_le_rank_pow_of_card, exists_le_rank_pow_of_finite (B0043/Extension.lean), restricts_kron_of_spanningRows (B0043/Restriction.lean), restricts_tensorPower_of_merging (B0043/Main.lean)
 
 \paragraph{Formal verification.}
-The two main theorems, both corollaries and the correctness of the explicit construction are
-formalised in Lean~4. \Cref{app:lean} identifies the supporting
-declarations, including statements represented by specialised lemmas or combinations of
-declarations, and \cref{rem:multiple} is not formalised. \Cref{thm:bounds,thm:limit} and the lemmas behind them form
-batch \texttt{B0021} of the repository \cite{clarelab2026math}, where the theorems are proved in
-their existential form. The repository of this paper \cite{li2026math}, which imports the batch,
-proves \cref{cor:rates,cor:sequence} and gives a formal proof of \cref{prop:explicit} for exactly the
-polynomial, lists and tensors of \cref{def:phi,def:lists,def:pair,def:tensors}, so the explicit pair
-itself is formally verified. \Cref{sec:formal} describes both parts and the differences
-between the text and the Lean statements.
+The results of this paper are formalised in Lean~4 with Mathlib. \Cref{thm:bounds,thm:limit} and
+the lemmas behind them form batch
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0021}{\texttt{B0021}} of the repository
+\cite{clarelab2026math}, published by the author, at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{cada2849}}, where they are the results
+\texttt{R0059} and \texttt{R0060}. \Cref{thm:pairs,thm:fourcopies,cor:threecopies} and the
+lemmas behind them form batch
+\href{https://github.com/clareLab/math/tree/\revcopies/batches/B0043}{\texttt{B0043}} of the same
+repository, at commit \href{https://github.com/clareLab/math/tree/\revcopies}{\texttt{eb1bc0d4}},
+where they are the results \texttt{R0097}, \texttt{R0098} and \texttt{R0099}, and this batch also
+contains \cref{lem:ranksupport,lem:kron}.
+The Lake projects
+\href{https://github.com/yifen9/math/tree/main/papers/P0005/lean}{\texttt{papers/P0005/lean}} and
+\href{https://github.com/yifen9/math/tree/main/papers/P0005/lean-rates}{\texttt{papers/P0005/lean-rates}}
+of the repository of this paper \cite{li2026math} restate these results from the batches
+\texttt{B0021} and \texttt{B0043} and extend them by the remaining statements of the paper;
+\cref{app:lean} lists the declarations of each numbered statement.

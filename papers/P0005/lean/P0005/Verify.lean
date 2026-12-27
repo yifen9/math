@@ -1,7 +1,11 @@
-import P0005.Theorems
-import P0005.Additions
-import P0005.Explicit
+module
+
+import P0005.Rates
 import P0005.Strict
+import P0005.Lists
+import P0005.Tensors
+import P0005.Monotone
+import P0005.CubicRoot
 
 #print axioms P0005.thm_bounds
 #print axioms P0005.thm_limit
@@ -11,3 +15,92 @@ import P0005.Strict
 #print axioms P0005.thm_bounds_of_explicit
 #print axioms P0005.strict_of_twoThirds
 #print axioms P0005.prop_strict
+#print axioms P0005.bound_strictAnti
+#print axioms P0005.bound_lt_one
+#print axioms P0005.exists_iSup_rate_le_bound_lt_one
+#print axioms P0005.two_thirds_lt_one
+#print axioms P0005.exists_tendsto_rate_lt_one
+#print axioms P0005.rate_le_of_monotone
+#print axioms P0005.reciprocalRate_eq
+#print axioms P0005.lem_obstruction
+#print axioms P0005.prop_upper
+#print axioms P0005.prop_tensors
+#print axioms P0005.iSup_rate_listT_jOf_le
+#print axioms P0005.bound_jOf_one
+#print axioms P0005.bound_jOf_lt_bound
+#print axioms P0005.card_PQ
+#print axioms P0005.index_card
+#print axioms P0005.listTensor_reorder
+#print axioms P0005.listTensor_isomorphic
+#print axioms P0005.combine_cons
+#print axioms P0005.combine_map_add
+#print axioms P0005.combine_assoc
+#print axioms P0005.card_combine
+#print axioms P0005.combine_laws
+#print axioms P0005.relabel_graph
+#print axioms P0005.mono_add
+#print axioms P0005.monoOf_add
+#print axioms P0005.monoOf_combine
+#print axioms P0005.monoOf_laws
+#print axioms P0005.monoOf_replicate
+#print axioms P0005.monoOf_sum
+#print axioms P0005.mono_coe
+#print axioms P0005.lists_identity
+#print axioms P0005.psi_mono
+#print axioms P0005.psi_monoOf
+#print axioms P0005.coeff_sum_mono3
+#print axioms P0005.merge_criterion
+#print axioms P0005.lem_drop
+#print axioms P0005.lem_blockmerge
+#print axioms P0005.sliceBound_matMul_sq
+#print axioms P0005.slice_matMul
+#print axioms P0005.rank_flatOf
+#print axioms P0005.flat_restricts
+#print axioms P0005.flat_flagSum
+#print axioms P0005.flat_rowTensor
+#print axioms P0005.relabel_flat
+#print axioms P0005.grouped_iff_merged
+#print axioms P0005.rank_flattenSet
+#print axioms P0005.grouped_invariants
+#print axioms P0005.ratio_unique_root_cubic
+#print axioms P0005.budget_jOf_strict
+#print axioms P0005.not_isMatchingProduct
+#print axioms P0005.two_thirds_lt_of_cubic
+#print axioms P0005.bounds_balanced
+#print axioms P0005.card_lists
+#print axioms P0005.combine_add_left
+#print axioms P0005.combine_add_right
+#print axioms P0005.combine_le_combine
+#print axioms P0005.combine_le_cube
+#print axioms P0005.combine_le_of_spare
+#print axioms P0005.gap_edge
+#print axioms P0005.gap_eq
+#print axioms P0005.gap_left
+#print axioms P0005.gap_middle
+#print axioms P0005.gap_right
+#print axioms P0005.gap_six
+#print axioms P0005.geo_mul
+#print axioms P0005.good_fixed
+#print axioms P0005.good_iff
+#print axioms P0005.good_spare
+#print axioms P0005.inventory_lists
+#print axioms P0005.leafSum_one_apply
+#print axioms P0005.leafSum_zero_apply
+#print axioms P0005.mergeEquivalent_of_inventory
+#print axioms P0005.merge_balanced
+#print axioms P0005.square_le
+#print axioms P0005.twoThirds
+#print axioms P0005.vSum_mul
+#print axioms P0005.wSum_mul
+#print axioms P0005.Bd.X_zero
+#print axioms P0005.Bd.X_one
+#print axioms P0005.Bd.X_two
+#print axioms P0005.Bd.X_three
+#print axioms P0005.Bd.X_four
+#print axioms P0005.Bd.X_five
+#print axioms P0005.Bd.of_geo
+#print axioms P0005.Bd.of_wSum
+#print axioms P0005.Bd.of_vSum
+#print axioms P0005.Bd.cross
+#print axioms P0005.Bd.mid
+#print axioms P0005.Bd.rest

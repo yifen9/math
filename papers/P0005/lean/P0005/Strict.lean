@@ -17,7 +17,7 @@ section General
 
 variable {K : Type*} [CommSemiring K]
 
-theorem restricts_of_comp' {α β : Type*} [Fintype α] (S : Tensor α K) {T : Tensor β K}
+theorem restricts_of_comp {α β : Type*} [Fintype α] (S : Tensor α K) {T : Tensor β K}
     (f : Fin 4 → β → α) (hT : ∀ y, T y = S fun i => f i (y i)) : Restricts S T := by
   classical
   refine ⟨fun i y x => if x = f i y then 1 else 0, fun y => ?_⟩
@@ -27,7 +27,7 @@ theorem restricts_of_comp' {α β : Type*} [Fintype α] (S : Tensor α K) {T : T
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
     rw [Finset.prod_eq_zero (mem_univ i) (by simp [hi]), zero_mul]
 
-theorem sum_flag_split' {F κ : Type*} [Fintype F] [Fintype κ] (φ : (Fin 4 → F × κ) → K) :
+theorem sum_flag_split {F κ : Type*} [Fintype F] [Fintype κ] (φ : (Fin 4 → F × κ) → K) :
     ∑ x, φ x = ∑ u : Fin 4 → F, ∑ v : Fin 4 → κ, φ fun i => (u i, v i) := by
   rw [← (flagPowerEquiv F κ 4).sum_comp, Fintype.sum_prod_type]
   rfl
@@ -41,7 +41,7 @@ theorem restricts_kron {α β : Type*} [Fintype α] [Fintype β] [DecidableEq (F
   classical
   refine ⟨fun i w v => (if v.2 = w.1 then 1 else 0) * (if v.1 i = w.2 then 1 else 0) *
     (if i = 0 then Y v.1 else 1), fun w => ?_⟩
-  rw [sum_flag_split', Fintype.sum_eq_single (fun _ i => (w i).2)]
+  rw [sum_flag_split, Fintype.sum_eq_single (fun _ i => (w i).2)]
   · rw [Fintype.sum_eq_single (fun i => (w i).1)]
     · simp [flagSum, kron, mul_comm]
     · intro v hv
@@ -58,13 +58,13 @@ theorem restricts_kron {α β : Type*} [Fintype α] [Fintype β] [DecidableEq (F
 theorem restricts_regroup {Z G κ : Type*} [Fintype Z] [Fintype G] [Fintype κ] [DecidableEq Z]
     [DecidableEq G] (B : G → Tensor κ K) :
     Restricts (flagSum fun x : Z × G => B x.2) (flagSum fun _ : Z => flagSum B) := by
-  refine restricts_of_comp' _ (fun _ y => ((y.1, y.2.1), y.2.2)) fun y => ?_
+  refine restricts_of_comp _ (fun _ y => ((y.1, y.2.1), y.2.2)) fun y => ?_
   unfold flagSum
   split_ifs <;> simp_all [Prod.ext_iff]
 
 theorem restricts_kron_tensorPower {ι : Type*} [Fintype ι] (S : Tensor ι K) (a b : ℕ) :
     Restricts (kron (tensorPower S a) (tensorPower S b)) (tensorPower S (a + b)) :=
-  restricts_of_comp' _ (fun _ y => (fun k => y (Fin.castAdd b k), fun k => y (Fin.natAdd a k)))
+  restricts_of_comp _ (fun _ y => (fun k => y (Fin.castAdd b k), fun k => y (Fin.natAdd a k)))
     fun y => by simp only [kron, tensorPower, Fin.prod_univ_add]
 
 end General
@@ -74,11 +74,11 @@ section Rows
 theorem column_zero (s : ℕ) (t : Option (Fin 6)) : column s t (fun _ => 0) = 1 := by
   cases t <;> simp [column, blank]
 
-theorem restricts_rowTensor_drop' (s : ℕ) [NeZero s] {R R' : Type*} [Fintype R] [Fintype R']
-    [DecidableEq R] [DecidableEq R'] {lay : R → Option (Fin 6)} {lay' : R' → Option (Fin 6)}
-    (ρ : R' ↪ R)
+theorem restricts_rowTensor_of_embedding (s : ℕ) [NeZero s] {R R' : Type*} [Fintype R]
+    [Fintype R'] [DecidableEq R] [DecidableEq R'] {lay : R → Option (Fin 6)}
+    {lay' : R' → Option (Fin 6)} (ρ : R' ↪ R)
     (h₁ : ∀ r, lay (ρ r) = lay' r) : Restricts (rowTensor s lay) (rowTensor s lay') := by
-  refine restricts_of_comp' _ (fun _ z => Function.extend ρ z fun _ => 0) fun y => ?_
+  refine restricts_of_comp _ (fun _ z => Function.extend ρ z fun _ => 0) fun y => ?_
   simp only [rowTensor]
   rw [← Finset.prod_mul_prod_compl (univ.map ρ), Finset.prod_map]
   have hc : ∏ r ∈ (univ.map ρ)ᶜ,
@@ -168,8 +168,8 @@ theorem ins_injective {φ : (Fin 2 → Fin N) → (Fin 3 → Fin N)} (hφ : Func
   rw [← finProdFinEquiv.apply_symm_apply j]
   exact congrFun (hl _) _
 
-theorem block {s D : ℕ} [NeZero s] {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D)
-    (hq : ∀ k e, q k e ≤ D)
+theorem restricts_rowTensor_powerLayout {s D : ℕ} [NeZero s] {p q : Fin N → Graph}
+    (hp : ∀ k e, p k e ≤ D) (hq : ∀ k e, q k e ≤ D)
     (φ : (Fin 2 → Fin N) → (Fin 3 → Fin N)) (hφ : ∀ f, ∑ j, q (φ f j) = ∑ j, p (f j))
     (w : Fin 3 → Fin N) (i : Fin (k + 1)) (g : Fin (k * 2) → Fin N) :
     Restricts (rowTensor s (powerLayout D 1 q (flat (ins φ w i g))))
@@ -204,34 +204,28 @@ theorem block {s D : ℕ} [NeZero s] {p q : Fin N → Graph} (hp : ∀ k e, p k 
       rw [c] at b
       omega
   obtain ⟨ρ, hρ⟩ := exists_embed hcount
-  exact restricts_rowTensor_drop' s ρ hρ
+  exact restricts_rowTensor_of_embedding s ρ hρ
 
 end Flags
 
-theorem map_sum_two' {N : ℕ} (p : Fin N → Graph) :
+theorem map_sum_two {N : ℕ} (p : Fin N → Graph) :
     univ.val.map (fun f : Fin 2 → Fin N => ∑ j, p (f j)) =
       combine (univ.val.map p) (univ.val.map p) :=
   (map_sum_succ (k := 1) p).trans (by rw [map_sum_one])
 
-theorem map_sum_three' {N : ℕ} (p : Fin N → Graph) :
+theorem map_sum_three {N : ℕ} (p : Fin N → Graph) :
     univ.val.map (fun f : Fin 3 → Fin N => ∑ j, p (f j)) =
       combine (univ.val.map p) (combine (univ.val.map p) (univ.val.map p)) :=
-  (map_sum_succ (k := 2) p).trans (by rw [map_sum_two'])
+  (map_sum_succ (k := 2) p).trans (by rw [map_sum_two])
 
-instance cellDecEq (N D s : ℕ) : DecidableEq (Fin 3 → Fin N × (Fin 6 × Fin D → Slot s)) :=
-  inferInstance
-
-instance flagDecEq (N D s : ℕ) :
-    DecidableEq (Fin 4 → Fin 3 → Fin N × (Fin 6 × Fin D → Slot s)) :=
-  fun a b => decidable_of_iff (∀ i, a i = b i) funext_iff.symm
-
-theorem chain (K : Type*) [CommSemiring K] (s D : ℕ) [NeZero s] {N k : ℕ}
-    {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D) (hq : ∀ k e, q k e ≤ D)
+theorem restricts_tensorPower_listTensor (K : Type*) [CommSemiring K] (s D : ℕ) [NeZero s]
+    {N k : ℕ} {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D) (hq : ∀ k e, q k e ≤ D)
     (φ : (Fin 2 → Fin N) ↪ (Fin 3 → Fin N)) (hφ : ∀ f, ∑ j, q (φ f j) = ∑ j, p (f j))
     (w : Fin 3 → Fin N) (hw : ∀ f, φ f ≠ w)
     (e : (Fin 4 → Fin 3 → Fin N × (Fin 6 × Fin D → Slot s)) ≃ Fin (k + 1)) :
     Restricts (tensorPower (castTensor K (listTensor s D q)) ((k + 1) * 3))
       (tensorPower (castTensor K (listTensor s D p)) (k * 2 + 3)) := by
+  classical
   let E : (Fin 4 → Fin 3 → Fin N × (Fin 6 × Fin D → Slot s)) × (Fin (k * 2) → Fin N) ↪
       (Fin ((k + 1) * 3) → Fin N) :=
     ⟨fun x => flat (ins φ w (e x.1) x.2), fun x y hxy => by
@@ -243,7 +237,7 @@ theorem chain (K : Type*) [CommSemiring K] (s D : ℕ) [NeZero s] {N k : ℕ}
     (B := fun F : Fin ((k + 1) * 3) → Fin N => castTensor K (rowTensor s (powerLayout D 1 q F)))
     (B' := fun x : (Fin 4 → Fin 3 → Fin N × (Fin 6 × Fin D → Slot s)) × (Fin (k * 2) → Fin N) =>
       castTensor K (rowTensor s (powerLayout D 1 p x.2))) E
-    fun x => restricts_cast K (block hp hq φ hφ w (e x.1) x.2)
+    fun x => restricts_cast K (restricts_rowTensor_powerLayout hp hq φ hφ w (e x.1) x.2)
   have hP := restricts_of_powerForm K s D (k * 2) 1 p
   rw [relabel_one, powerForm, castTensor_flagSum] at hP
   have h₄ := restricts_flagSum_embed
@@ -270,7 +264,7 @@ theorem exists_restricts (K : Type*) [CommSemiring K] (s D : ℕ) [NeZero s] {N 
         (tensorPower (castTensor K (listTensor s D p)) h') := by
   obtain ⟨φ, hφ⟩ := exists_embedding_of_map_le
     (f := fun f : Fin 2 → Fin N => ∑ j, p (f j)) (g := fun f : Fin 3 → Fin N => ∑ j, q (f j))
-    (by rw [map_sum_two', map_sum_three']; exact h)
+    (by rw [map_sum_two, map_sum_three]; exact h)
   obtain ⟨w, hw⟩ : ∃ w, ∀ f, φ f ≠ w := by
     by_contra hc
     push Not at hc
@@ -284,7 +278,12 @@ theorem exists_restricts (K : Type*) [CommSemiring K] (s D : ℕ) [NeZero s] {N 
       Fintype.card (Fin 4 → Fin 3 → Fin N × (Fin 6 × Fin D → Slot s)) = k + 1 :=
     ⟨_, (Nat.succ_pred_eq_of_pos Fintype.card_pos).symm⟩
   exact ⟨(k + 1) * 3, k * 2 + 3, by omega, by omega,
-    chain K s D hp hq φ hφ w hw (Fintype.equivFinOfCardEq hk)⟩
+    restricts_tensorPower_listTensor K s D hp hq φ hφ w hw (Fintype.equivFinOfCardEq hk)⟩
+
+theorem two_thirds_le {K : Type*} [CommSemiring K] {ι κ : Type*} [Fintype ι]
+    [Fintype κ] {S : Tensor ι K} {T : Tensor κ K}
+    (hr : Restricts (tensorPower S 3) (tensorPower T 2)) : 2 / 3 ≤ conversionRate S T := by
+  exact_mod_cast le_conversionRate (by norm_num : 0 < 3) hr
 
 theorem two_thirds_lt {K : Type*} [CommSemiring K] {ι κ : Type*} [Fintype ι] [Fintype κ]
     {S : Tensor ι K} {T : Tensor κ K} {m h : ℕ} (hm : 0 < m) (hmh : 2 * m < 3 * h)
@@ -324,15 +323,8 @@ theorem prop_strict (n : ℕ) (hn : 0 < n) (p q : Fin (Nj (jOf n)) → Graph)
     2 / 3 < conversionRate (castTensor K (listT (jOf n) p)) (castTensor K (listT (jOf n) q)) ∧
       2 / 3 < conversionRate (castTensor K (listT (jOf n) q))
         (castTensor K (listT (jOf n) p)) := by
-  have hj : 0 < jOf n := by
-    unfold jOf
-    omega
-  have hpq := twoThirds (jOf n) hj
-  rw [← hp, ← hq] at hpq
-  have hbp : ∀ k e, p k e ≤ Dj (jOf n) := fun k e =>
-    hpq.le_bound _ (Multiset.mem_add.mpr (Or.inl (Multiset.mem_map_of_mem p (mem_univ k)))) e
-  have hbq : ∀ k e, q k e ≤ Dj (jOf n) := fun k e =>
-    hpq.le_bound _ (Multiset.mem_add.mpr (Or.inr (Multiset.mem_map_of_mem q (mem_univ k)))) e
-  exact strict_of_twoThirds K _ _ (by omega) hpq hbp hbq
+  have hpq := twoThirds_jOf hn hp hq
+  exact strict_of_twoThirds K (sj (jOf n)) _ (by unfold jOf; omega) hpq
+    (le_bound_of_twoThirdsPair hpq).1 (le_bound_of_twoThirdsPair hpq).2
 
 end P0005

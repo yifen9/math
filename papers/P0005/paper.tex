@@ -29,6 +29,7 @@
 \newcommand{\Supp}{\operatorname{supp}}
 \newcommand{\Wt}{\operatorname{wt}}
 \newcommand{\rev}{cada2849423a33ee92582b424f7c9881e5c7292c8cc785e5f742f5f8d61fbb18}
+\newcommand{\revcopies}{eb1bc0d402df5b5d5f9b7afc3d25e431b93227b334c5485779dfb55425bf6b71}
 
 \title{Conversion rates between four-party tensors that agree under every grouping}
 
@@ -44,7 +45,7 @@
 \hypersetup{
   pdftitle={Conversion rates between four-party tensors that agree under every grouping},
   pdfauthor={Yifeng Li},
-  pdfsubject={For every n there are explicit four-party tensors S and T with entries 0 and 1 that agree, up to a permutation of each group's local basis, under every grouping of the four parties into fewer groups, such that over every field the third tensor power of each restricts to the second tensor power of the other, while every restriction of the m-th power of one to the h-th power of the other with the parties permuted satisfies 6nh <= (4n+2)m. The conversion rates in both directions, also under the best permutation of the parties, lie between 2/3 and 2/3 + 1/(3n).},
+  pdfsubject={For every n >= 1 there are explicit four-party tensors S and T with entries 0 and 1 that agree, up to a permutation of each group's local basis, under every grouping of the four parties into fewer groups, such that over every field the third tensor power of each restricts to the second tensor power of the other, and every restriction of the m-th power of one to the h-th power of the other with the parties permuted satisfies 6nh <= (4n+2)m. The conversion rates in both directions, also under the best permutation of the parties, lie between 2/3 and 2/3 + 1/(3n). Over every field and for every number p >= 3 of parties, if a p-party tensor A restricts to a p-party tensor B after each merging of two of the parties into one, then the ((2p-2)k+p-2)-th tensor power of A restricts to the k-th tensor power of B for every k >= 1, already the (2p-2)k-th power does if the field has more elements than the local index set of A, and the conversion rate from A to B is at least 1/(2p-2). Hence two four-party tensors on a common finite local index set that agree under every grouping convert into each other with 6k+2 copies for k copies, and with 6k copies if the field has more elements than the local index set, so that both rates with the labels of the parties fixed are at least 1/6, and three-party tensors A and B such that each flattening rank of B is at most that of A satisfy that the (4k+1)-th power of A restricts to the k-th power of B for every k >= 1.},
   pdfkeywords={tensors, asymptotic restriction, conversion rate, flattening rank, slice rank, matrix multiplication tensor, multipartite entanglement, formal verification}
 }
 
@@ -66,13 +67,21 @@ agree, up to a permutation of each group's local basis, under every grouping of 
 Over every field the third tensor power of each restricts to the second tensor power of the other,
 and every restriction of $S^{\otimes m}$ to $T^{\otimes h}$ with the parties of $T$ permuted
 satisfies $6nh\le(4n+2)m$, and the same holds with $S$ and $T$ exchanged. The conversion rates in both directions therefore lie
-between $2/3$ and $2/3+1/(3n)$, also under the best permutation of the parties, and they tend to
-$2/3$ as $n$ grows. The tensors are direct sums of graph tensors, padded by rank-one factors, of multigraphs on the
-four parties, and a
-signed polynomial identity makes the two multisets of multigraphs coincide after each
+between $2/3$ and $2/3+1/(3n)$, also under the best permutation of the parties. The tensors are direct sums of tensor products of identity matrices placed on the edges of
+multigraphs on the four parties, padded by fixed vectors, and a signed polynomial identity makes the two multisets of multigraphs coincide after each
 identification of two parties and deletion of the edges between them. The upper bounds combine a flattening-rank argument with the
-slice-rank lower bound for matrix multiplication tensors. The two main theorems, both corollaries and the correctness of the explicit construction are
-formalised in Lean~4.
+slice-rank lower bound for matrix multiplication tensors. Over every field and for every number
+$p\ge3$ of parties, if a $p$-party tensor $A$ restricts to a $p$-party tensor $B$ after each merging
+of two of the parties into one, then the $((2p-2)k+p-2)$-th tensor power of $A$ restricts to the
+$k$-th tensor power of $B$ for every $k\ge1$, already the $(2p-2)k$-th power does if the field has
+more elements than the local index set of $A$, and the conversion rate from $A$ to $B$ is at least
+$1/(2p-2)$. Hence two four-party tensors on a common finite local index set that agree under every
+grouping convert into each other with $6k+2$ copies for $k$ copies, and with $6k$ copies if the field
+has more elements than the local index set, so that both rates with the labels of the parties fixed are at least $1/6$, and three-party
+tensors $A$ and $B$ such that each flattening rank of $B$ is at most that of $A$ satisfy that the
+$(4k+1)$-th tensor power of $A$ restricts to the $k$-th tensor power of $B$ for every $k\ge1$. The
+results of this
+paper are formalised in Lean~4.
 \end{abstract}
 
 \keywords{tensors, asymptotic restriction, conversion rate, flattening rank, slice rank, matrix
@@ -110,19 +119,28 @@ multiplication tensor, multipartite entanglement, formal verification}
 
 \input{sections/rates}
 
-\section{Formalisation}\label{sec:formal}
+\section{Conversion after merging two parties}\label{sec:pairs}
 
-\input{sections/formal}
+\input{sections/pairs}
 
 \section{Open questions}\label{sec:open}
 
 \begin{enumerate}[label=\arabic*.]
-\item What is the infimum of $\rate_\KK(S,T)$ over all pairs of four-party tensors $S$ and $T$ that
-agree under every grouping? Is it smaller than $2/3$, and is it positive? The same question can be
-asked for $\max_{\pi\in\Sym}\rate_\KK(S,\pi\cdot T)$, and for the dependence on the field.
+\item For a fixed field $\KK$, what is the infimum of $\rate_\KK(S,T)$ over all ordered pairs of
+four-party tensors $S$ and $T$ over $\KK$ on a common finite local index set, of any size, that
+agree under every grouping? Every such pair has rate at least $1/6$ (\cref{cor:floor}) and converts
+with $6n+2$ copies for $n$ copies (\cref{thm:fourcopies}), and the pairs of \cref{thm:limit} have
+rates tending to $2/3$. The same question can be asked for $\max_{\pi\in\Sym}\rate_\KK(S,\pi\cdot T)$, and for the
+dependence on the field.
 \item What are the exact conversion rates of the pairs constructed here? They lie strictly above
 $2/3$ (\cref{prop:strict}) and at most $2/3+1/(3n')$ with $n'=3\lceil n/3\rceil$
-(\cref{rem:multiple}). What is the order of their excess over $2/3$ as $n$ grows?
+(\cref{prop:multiple}). What is the order of their excess over $2/3$ as $n$ grows?
+\item For $p\ge3$, what is the largest number $c_p$ such that $\rate_\KK(S,T)\ge c_p$ for all
+$p$-party tensors $S$ and $T$ over $\KK$ with $S\ge_{ij}T$ for all parties $i<j$? By
+\cref{thm:pairs}, $c_p\ge1/(2p-2)$.
+\item For three-party tensors $S$ and $T$ over $\KK$ with $\rk\flt_k(T)\le\rk\flt_k(S)$ for
+$k=0,1,2$, what is the largest lower bound for $\rate_\KK(S,T)$ over all such pairs?
+\Cref{cor:threecopies} gives $1/4$.
 \end{enumerate}
 
 \section*{Disclosure on AI Use}
@@ -140,9 +158,18 @@ for all content.
 
 \section{Correspondence with the Lean development}\label{app:lean}
 
-Files under \texttt{B0021/} belong to batch \texttt{B0021} of \cite{clarelab2026math}: a path such
-as \texttt{B0021/Verify.lean} denotes the file \texttt{batches/B0021/B0021/Verify.lean}. Files
-under \texttt{P0005/} belong to the directory \texttt{papers/P0005/lean} of \cite{li2026math}. 
+Each row lists the declarations that state the numbered result, together with declarations used in
+its proof, and the files that contain them. A path such as \texttt{B0021/Main.lean} denotes the file
+\texttt{batches/B0021/B0021/Main.lean} of \cite{clarelab2026math} at commit \texttt{cada2849}, a
+path such as \texttt{B0043/Main.lean} denotes the file \texttt{batches/B0043/B0043/Main.lean} of
+\cite{clarelab2026math} at commit \texttt{eb1bc0d4}, and \texttt{B0028/Kronecker.lean} denotes the
+file \texttt{batches/B0043/B0028/Kronecker.lean} at the same commit. A path such as
+\texttt{P0005/Theorems.lean} denotes the file \texttt{papers/P0005/lean/P0005/Theorems.lean} of
+\cite{li2026math}, and \texttt{P0005Rates/Theorems.lean} denotes the file
+\texttt{papers/P0005/lean-rates/P0005Rates/Theorems.lean} of \cite{li2026math}. Batch
+\texttt{B0043} contains a copy of the file \texttt{B0021/Statements/Basic.lean}. The names of the
+declarations of \texttt{P0005Rates/} carry the prefix \texttt{P0005Rates}, and the other names omit
+their namespace prefixes.
 
 \input{leanmap}
 

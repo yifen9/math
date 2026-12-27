@@ -15,7 +15,7 @@ namespace P0005
 
 open B0021 B0021.Statements Finset
 
-open MvPolynomial (X C monomial eval₂Hom mem_support_iff coeff_one support_X support_add
+open MvPolynomial (X C monomial eval₂Hom support_X support_add
   support_neg support_mul X_pow_eq_monomial C_mul_monomial monomial_mul_monomial)
 
 open scoped Pointwise
@@ -117,12 +117,8 @@ theorem vSum_succ (a f : R) (n : ℕ) : vSum a f (n + 1) = geo f n + a * vSum a 
 theorem geo_one (n : ℕ) : geo (1 : R) n = n := by
   simp [geo]
 
-theorem geo_mul (a : R) (n : ℕ) : (a - 1) * geo a n = a ^ n - 1 := by
-  induction n with
-  | zero => simp [geo]
-  | succ n ih =>
-    rw [geo_succ, pow_succ]
-    linear_combination a * ih
+theorem geo_mul (a : R) (n : ℕ) : (a - 1) * geo a n = a ^ n - 1 :=
+  mul_geom_sum a n
 
 theorem vSum_mul (a f : R) (n : ℕ) : (f - a) * vSum a f n = geo f n - geo a n := by
   induction n with
@@ -303,12 +299,12 @@ theorem of_geo (h : Bd x i j r) (n : ℕ) :
       intro k
       simp [Pi.sup_apply, add_mul, add_comm]
 
-theorem a : Bd (X 0) 1 1 ![1, 1, 0, 0] := (var 0).weaken (by decide) (by decide) (by decide)
-theorem b : Bd (X 1) 1 2 ![1, 0, 1, 0] := (var 1).weaken (by decide) (by decide) (by decide)
-theorem c : Bd (X 2) 1 2 ![1, 0, 0, 1] := (var 2).weaken (by decide) (by decide) (by decide)
-theorem d : Bd (X 3) 2 1 ![0, 1, 1, 0] := (var 3).weaken (by decide) (by decide) (by decide)
-theorem e : Bd (X 4) 2 1 ![0, 1, 0, 1] := (var 4).weaken (by decide) (by decide) (by decide)
-theorem f : Bd (X 5) 2 2 ![0, 0, 1, 1] := (var 5).weaken (by decide) (by decide) (by decide)
+theorem X_zero : Bd (X 0) 1 1 ![1, 1, 0, 0] := (var 0).weaken (by decide) (by decide) (by decide)
+theorem X_one : Bd (X 1) 1 2 ![1, 0, 1, 0] := (var 1).weaken (by decide) (by decide) (by decide)
+theorem X_two : Bd (X 2) 1 2 ![1, 0, 0, 1] := (var 2).weaken (by decide) (by decide) (by decide)
+theorem X_three : Bd (X 3) 2 1 ![0, 1, 1, 0] := (var 3).weaken (by decide) (by decide) (by decide)
+theorem X_four : Bd (X 4) 2 1 ![0, 1, 0, 1] := (var 4).weaken (by decide) (by decide) (by decide)
+theorem X_five : Bd (X 5) 2 2 ![0, 0, 1, 1] := (var 5).weaken (by decide) (by decide) (by decide)
 
 theorem of_wSum (n : ℕ) : Bd (wSum (X 0) n) (n - 1) (n - 1) ![n - 1, n - 1, 0, 0] := by
   induction n with
@@ -317,7 +313,7 @@ theorem of_wSum (n : ℕ) : Bd (wSum (X 0) n) (n - 1) (n - 1) ![n - 1, n - 1, 0,
     apply Bd.zero.weaken <;> decide
   | succ n ih =>
     rw [wSum_succ]
-    apply (ih.add ((a.pow n).natCast_mul (n + 1))).weaken
+    apply (ih.add ((X_zero.pow n).natCast_mul (n + 1))).weaken
     · omega
     · omega
     intro k
@@ -338,31 +334,26 @@ theorem of_vSum (n : ℕ) :
         add_zero]
       apply Bd.zero.weaken <;> decide
     | succ n =>
-      apply ((f.of_geo _).add (a.mul ih)).weaken
-      · omega
-      · omega
-      intro k
-      simp only [Pi.sup_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      fin_cases k <;> simp <;> omega
+      apply ((X_five.of_geo _).add (X_zero.mul ih)).weaken <;> first | omega | vec_le
 
 theorem cross (n : ℕ) (hn : 2 ≤ n) :
     Bd (cTerm (X 0) (X 1) (X 2) (X 3) (X 4) n) (3 * n) (3 * n)
       ![n + 1, n + 1, 2 * n - 1, 2 * n - 1] := by
-  apply ((((a.sub d).mul (c.pow n) |>.mul (e.of_geo n)).add
-    (((a.sub e).mul (b.pow n)).mul (d.of_geo n))).add
-      (((b.sub a).mul (e.pow n)).mul (c.of_geo n)) |>.add
-      (((c.sub a).mul (d.pow n)).mul (b.of_geo n))).weaken <;>
+  apply ((((X_zero.sub X_three).mul (X_two.pow n) |>.mul (X_four.of_geo n)).add
+    (((X_zero.sub X_four).mul (X_one.pow n)).mul (X_three.of_geo n))).add
+      (((X_one.sub X_zero).mul (X_four.pow n)).mul (X_two.of_geo n)) |>.add
+      (((X_two.sub X_zero).mul (X_three.pow n)).mul (X_one.of_geo n))).weaken <;>
     first | omega | vec_le
 
 theorem mid (n : ℕ) (hn : 2 ≤ n) :
     Bd (mTerm (X 0) (X 1) (X 2) (X 3) (X 4) (X 5) n) (3 * n) (3 * n)
       ![n + 1, n + 1, 2 * n - 1, 2 * n - 1] := by
   have x : Bd (alpha (X 1) (X 2) (X 3) (X 4)) 2 2 ![1, 1, 1, 1] := by
-    apply (((b.add c).sub d).sub e).weaken <;> decide
+    apply (((X_one.add X_two).sub X_three).sub X_four).weaken <;> decide
   have y : Bd (hTerm (X 0) (X 1) (X 2) (X 3) (X 4)) 4 4 ![2, 2, 1, 1] := by
-    apply ((a.mul x).sub ((b.mul c).sub (d.mul e))).weaken <;> decide
+    apply ((X_zero.mul x).sub ((X_one.mul X_two).sub (X_three.mul X_four))).weaken <;> decide
   have p := cross n hn
-  have q := (a.of_geo n).mul x
+  have q := (X_zero.of_geo n).mul x
   have r := ((of_wSum n).sub (of_vSum n)).mul y
   apply ((p.sub q).sub r).weaken <;>
     first | omega | vec_le
@@ -371,17 +362,12 @@ theorem rest (n : ℕ) (hn : 2 ≤ n) :
     Bd (Phi n) (4 * n + 1) (4 * n + 1) (fun _ => 2 * n) := by
   have x : Bd (alpha (X 1 ^ n) (X 2 ^ n) (X 3 ^ n) (X 4 ^ n)) (2 * n) (2 * n)
       ![n, n, n, n] := by
-    apply ((((b.pow n).add (c.pow n)).sub (d.pow n)).sub (e.pow n)).weaken <;>
+    apply ((((X_one.pow n).add (X_two.pow n)).sub (X_three.pow n)).sub (X_four.pow n)).weaken <;>
       first | omega | vec_le
-  have p := ((b.mul c).pow n).sub ((d.mul e).pow n)
-  have q := ((f.pow n).sub Bd.one).mul x
-  have r := ((f.sub Bd.one).mul (a.of_geo n)).mul (mid n hn)
-  apply ((p.add q).add r).weaken
-  · omega
-  · omega
-  intro k
-  simp only [Pi.sup_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  fin_cases k <;> simp <;> omega
+  have p := ((X_one.mul X_two).pow n).sub ((X_three.mul X_four).pow n)
+  have q := ((X_five.pow n).sub Bd.one).mul x
+  have r := ((X_five.sub Bd.one).mul (X_zero.of_geo n)).mul (mid n hn)
+  apply ((p.add q).add r).weaken <;> first | omega | vec_le
 
 end Bd
 
@@ -500,12 +486,7 @@ theorem gap_edge (n : ℕ) :
   have z : (AddMonoidAlgebra.single ![0, 0, 0] 1 : AddMonoidAlgebra ℤ (Fin 3 → ℕ)) = 1 := by
     rw [z0, AddMonoidAlgebra.one_def]
   fin_cases i <;> simp [basisTerm, profile] <;> rw [z]
-  · exact h₀
-  · exact h₁
-  · exact h₂
-  · exact h₃
-  · exact h₄
-  · exact h₅
+  exacts [h₀, h₁, h₂, h₃, h₄, h₅]
 
 theorem basisTerm_triangle (n : ℕ) :
     basisTerm (triangle n 0) = (basisTerm ![0, 0, 0, 1, 0, 0] * basisTerm ![0, 0, 0, 0, 1, 0] *
@@ -548,8 +529,7 @@ theorem bounds_balanced (n : ℕ) (hn : 2 ≤ n) : ∀ g ∈ Lplus n + Lminus n,
     · obtain ⟨m, hm, h'⟩ := Multiset.mem_sum.mp h
       exact ⟨m, hm, (Multiset.mem_replicate.mp h').2⟩
   obtain ⟨m, hm, rfl⟩ := hm
-  obtain ⟨x, y, t⟩ := Bd.rest n hn m hm
-  exact ⟨x, y, fun v => t v⟩
+  exact Bd.rest n hn m hm
 
 theorem card_lists (n : ℕ) : Multiset.card (Lplus n) = Multiset.card (Lminus n) := by
   simpa using congrArg Multiset.card (merge_balanced n 0)
@@ -731,15 +711,11 @@ theorem twoThirds (j : ℕ) (hj : 0 < j) : TwoThirdsPair (3 * j) (Pj j) (Qj j) :
       · exact (c g (Multiset.mem_add.mpr (.inr hg))).1
     · exact (hall g hg).1
   · intro g hg v hv
-    rcases Multiset.mem_add.mp hg with hg | hg <;> rcases Multiset.mem_add.mp hg with hg | hg
-    · rcases Multiset.mem_cons.mp hg with rfl | hg
-      · exact (narrow_iff _ _).mpr (by simp [triangle]; omega) v hv
-      · exact (c g (Multiset.mem_add.mpr (.inl hg))).2.2 v
-    · exact (hall g hg).2.2 v hv
-    · rcases Multiset.mem_cons.mp hg with rfl | hg
-      · exact (narrow_iff _ _).mpr (by simp [triangle]; omega) v hv
-      · exact (c g (Multiset.mem_add.mpr (.inr hg))).2.2 v
-    · exact (hall g hg).2.2 v hv
+    rcases Multiset.mem_add.mp hg with hg | hg <;> rcases Multiset.mem_add.mp hg with hg | hg <;>
+      first
+      | exact (hall g hg).2.2 v hv
+      | (rcases Multiset.mem_cons.mp hg with rfl | hg
+         exacts [(narrow_iff _ _).mpr (by simp [triangle]; omega) v hv, (c g (by simp [hg])).2.2 v])
   · rw [a]
     exact combine_le_of_spare (t := t) ((add_le_add (Multiset.le_add_right _ _) le_rfl).trans
       (Multiset.le_add_right _ _)) (Multiset.le_add_right _ _) _
@@ -765,6 +741,67 @@ def Sj (j : ℕ) := listT j (enumP j)
 
 def Tj (j : ℕ) := listT j (enumQ j)
 
+theorem le_bound_of_twoThirdsPair {n N : ℕ} {p q : Fin N → Graph}
+    (hpq : TwoThirdsPair n (univ.val.map p) (univ.val.map q)) :
+    (∀ k e, p k e ≤ 4 * n + 1) ∧ ∀ k e, q k e ≤ 4 * n + 1 :=
+  ⟨fun k e => hpq.le_bound _ (Multiset.mem_add.mpr (.inl (Multiset.mem_map_of_mem p (mem_univ k))))
+    e, fun k e =>
+    hpq.le_bound _ (Multiset.mem_add.mpr (.inr (Multiset.mem_map_of_mem q (mem_univ k)))) e⟩
+
+theorem twoThirds_jOf {n : ℕ} (hn : 0 < n) {p q : Fin (Nj (jOf n)) → Graph}
+    (hp : univ.val.map p = Pj (jOf n)) (hq : univ.val.map q = Qj (jOf n)) :
+    TwoThirdsPair (3 * jOf n) (univ.val.map p) (univ.val.map q) := by
+  rw [hp, hq]
+  exact twoThirds _ (by unfold jOf; omega)
+
+def Obstructed (n : ℕ) (p q : Multiset Graph) (π : Equiv.Perm (Fin 4)) : Prop :=
+  ObstructionCase n p q π.symm
+
+theorem lem_obstruction {n : ℕ} {p q : Multiset Graph} (h : TwoThirdsPair n p q)
+    (π : Equiv.Perm (Fin 4)) : Obstructed n p q π ∧ Obstructed n q p π :=
+  h.obstruction π.symm
+
+theorem prop_upper (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N) (hs : (N + 1) ^ 2 ≤ s)
+    {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D) (hq : ∀ k e, q k e ≤ D)
+    (π : Equiv.Perm (Fin 4)) (ht : Obstructed n (univ.val.map p) (univ.val.map q) π)
+    {K : Type*} [Field K] (m h : ℕ)
+    (hr : Restricts (tensorPower (castTensor K (listTensor s D p)) m)
+      (tensorPower (relabel π (castTensor K (listTensor s D q))) h)) :
+    6 * n * h ≤ (4 * n + 2) * m :=
+  listTensor_upper s D hN hs hp hq π ht m h hr
+
+theorem prop_tensors {n N : ℕ} {p q : Fin N → Graph}
+    (hpq : TwoThirdsPair n (univ.val.map p) (univ.val.map q)) :
+    (∀ x, listTensor ((N + 1) ^ 2) (4 * n + 1) p x ≤ 1) ∧
+      (∀ x, listTensor ((N + 1) ^ 2) (4 * n + 1) q x ≤ 1) ∧
+      (∀ c : Fin 4 → Fin 4, ¬ Function.Injective c →
+        GroupedEquivalent c (listTensor ((N + 1) ^ 2) (4 * n + 1) p)
+          (listTensor ((N + 1) ^ 2) (4 * n + 1) q)) ∧
+      ∀ (K : Type u) [Field K],
+        Restricts (tensorPower (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) p)) 3)
+          (tensorPower (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) q)) 2) ∧
+        Restricts (tensorPower (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) q)) 3)
+          (tensorPower (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) p)) 2) ∧
+        ∀ (π : Equiv.Perm (Fin 4)) (m h : ℕ),
+          (Restricts (tensorPower (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) p)) m)
+              (tensorPower (relabel π (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) q)))
+                h) →
+            6 * n * h ≤ (4 * n + 2) * m) ∧
+          (Restricts (tensorPower (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) q)) m)
+              (tensorPower (relabel π (castTensor K (listTensor ((N + 1) ^ 2) (4 * n + 1) p)))
+                h) →
+            6 * n * h ≤ (4 * n + 2) * m) := by
+  have : NeZero ((N + 1) ^ 2) := ⟨pow_ne_zero 2 (Nat.succ_ne_zero N)⟩
+  have hN0 : 0 < N := by simpa using hpq.card_pos
+  obtain ⟨hbp, hbq⟩ := le_bound_of_twoThirdsPair hpq
+  exact ⟨listTensor_le_one _ _ p, listTensor_le_one _ _ q,
+    fun c hc => listTensor_grouped _ _ hbp hbq hpq.merge hc,
+    fun K _ => ⟨restricts_listTensor_three_two K _ _ hbq hbp hpq.blocks',
+      restricts_listTensor_three_two K _ _ hbp hbq hpq.blocks,
+      fun π m h => ⟨fun hr =>
+          listTensor_upper _ _ hN0 le_rfl hbp hbq π (hpq.obstruction π.symm).1 m h hr,
+        fun hr => listTensor_upper _ _ hN0 le_rfl hbq hbp π (hpq.obstruction π.symm).2 m h hr⟩⟩⟩
+
 theorem thm_explicit (n : ℕ) (hn : 0 < n) (p q : Fin (Nj (jOf n)) → Graph)
     (hp : univ.val.map p = Pj (jOf n)) (hq : univ.val.map q = Qj (jOf n)) :
     (∀ x, listT (jOf n) p x ≤ 1) ∧ (∀ x, listT (jOf n) q x ≤ 1) ∧
@@ -782,25 +819,11 @@ theorem thm_explicit (n : ℕ) (hn : 0 < n) (p q : Fin (Nj (jOf n)) → Graph)
           (Restricts (tensorPower (castTensor K (listT (jOf n) q)) m)
               (tensorPower (relabel π (castTensor K (listT (jOf n) p))) h) →
             6 * n * h ≤ (4 * n + 2) * m) := by
-  obtain ⟨hj, hjn⟩ : 0 < jOf n ∧ n ≤ 3 * jOf n := by
-    unfold jOf
-    omega
-  have hpq := twoThirds (jOf n) hj
-  rw [← hp, ← hq] at hpq
-  have hN0 : 0 < Nj (jOf n) := by simpa using hpq.card_pos
-  have hbp : ∀ k e, p k e ≤ Dj (jOf n) := fun k e =>
-    hpq.le_bound _ (Multiset.mem_add.mpr (Or.inl (Multiset.mem_map_of_mem p (mem_univ k)))) e
-  have hbq : ∀ k e, q k e ≤ Dj (jOf n) := fun k e =>
-    hpq.le_bound _ (Multiset.mem_add.mpr (Or.inr (Multiset.mem_map_of_mem q (mem_univ k)))) e
-  refine ⟨listTensor_le_one _ _ p, listTensor_le_one _ _ q,
-    fun c hc => listTensor_grouped _ _ hbp hbq hpq.merge hc,
-    fun K _ => ⟨restricts_listTensor_three_two K _ _ hbq hbp hpq.blocks',
-      restricts_listTensor_three_two K _ _ hbp hbq hpq.blocks,
-      fun π m h => ⟨fun hr => ?_, fun hr => ?_⟩⟩⟩
-  · exact budget_mono hjn (by omega)
-      (listTensor_upper _ _ hN0 le_rfl hbp hbq π (hpq.obstruction π.symm).1 m h hr)
-  · exact budget_mono hjn (by omega)
-      (listTensor_upper _ _ hN0 le_rfl hbq hbp π (hpq.obstruction π.symm).2 m h hr)
+  have hjn : n ≤ 3 * jOf n := by unfold jOf; omega
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := prop_tensors.{u} (twoThirds_jOf hn hp hq)
+  exact ⟨h₁, h₂, h₃, fun K _ => ⟨(h₄ K).1, (h₄ K).2.1, fun π m h =>
+    ⟨fun hr => budget_mono hjn (by omega) (((h₄ K).2.2 π m h).1 hr),
+      fun hr => budget_mono hjn (by omega) (((h₄ K).2.2 π m h).2 hr)⟩⟩⟩
 
 theorem thm_bounds_of_explicit : RateBounds.{u} := fun n hn =>
   ⟨_, inferInstance, Sj (jOf n), Tj (jOf n),

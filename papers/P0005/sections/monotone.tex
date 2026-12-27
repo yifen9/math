@@ -9,7 +9,7 @@ $\rk\flt_i\bigl(\bigoplus_\phi B_\phi\bigr)\le\sum_\phi\rk\flt_i(B_\phi)$.
 \item For every labelling $\ell$, $\rk\flt_i(\RT\ell)=r^{\deg_\ell(i)}$.
 \end{enumerate}
 \end{lemma}
-% Lean: rank_flatten_le_of_restricts, rank_flatten_flagSum_le, rank_flatten_rowTensor_le, le_rank_flatten_rowTensor (B0021/Tensor/Flatten.lean)
+% Lean: flatOf, rank_flatOf, flat_restricts, flat_flagSum, flat_rowTensor (P0005/Tensors.lean), rank_flatten_le_of_restricts, rank_flatten_flagSum_le, rank_flatten_rowTensor_le, le_rank_flatten_rowTensor (B0021/Tensor/Flatten.lean)
 
 \begin{proof}
 For (i), if $T=(\bigotimes_{i'}A_{i'})S$, then
@@ -43,7 +43,7 @@ the third argument.
 \end{lemma}
 % Lean: SliceBound, SliceBound.add, SliceBound.sum, SliceBound.map, SliceBound.of_first, SliceBound.of_second, SliceBound.of_third (B0021/Slice/Basic.lean)
 
-These facts are standard \cite[(4.2)]{blasiak2017cap} \cite[Lemma~3]{sawin2016notes}.
+These facts are standard, see \cite[(4.2)]{blasiak2017cap} and \cite[Lemma~3]{sawin2016notes}.
 
 \begin{proof}
 For (i), concatenate decompositions. For (ii), apply $A_1$, $A_2$ and $A_3$ to each term. A term
@@ -54,9 +54,9 @@ $U(x,y,z)=\sum_{k=1}^\delta\theta_k(x)\zeta_k(y,z)$ with suitable coefficients $
 \end{proof}
 
 \begin{lemma}[slice rank of matrix multiplication]\label{lem:mamuslice}
-For every $q\ge1$ and over every field, $\slrk(\MaMu q)\ge q^2$.
+For every $q\in\NN$ and over every field, $\slrk(\MaMu q)=q^2$.
 \end{lemma}
-% Lean: sq_le_of_sliceBound_matMul, exists_peak (private), exists_uncovered (private), eq_of_weight_le (private) (B0021/Slice/Basic.lean)
+% Lean: slice_matMul, sliceBound_matMul_sq (P0005/Tensors.lean), sq_le_of_sliceBound_matMul, exists_peak (private), exists_uncovered (private), eq_of_weight_le (private) (B0021/Slice/Basic.lean)
 
 The proof is the antichain argument of \cite[Proposition~4]{sawin2016notes}, since for the weights
 used below the support of $\MaMu q$ is an antichain. The value $q^2$ is stated in
@@ -64,7 +64,9 @@ used below the support of $\MaMu q$ is an antichain. The value $q^2$ is stated i
 tensors are not unstable, and we include the argument because we need it over every field.
 
 \begin{proof}
-Suppose that $\MaMu q$ has a decomposition as in \cref{def:ranks}(ii) with
+The bound $\slrk(\MaMu q)\le q^2$ follows from \cref{lem:slicebasic}(iii), since every function
+$\mathbf a\mapsto\MaMu q(\mathbf a,\mathbf b,\mathbf c)$ lies in the span of the $q^2$ indicator functions of the points
+of $[q]^2$. For the converse, suppose that $\MaMu q$ has a decomposition as in \cref{def:ranks}(ii) with
 $|K_1|+|K_2|+|K_3|=\delta<q^2$. Let $\mathcal V_1$ be the space of vectors $x\in\KK^{[q]^2}$ with
 $\sum_{\mathbf a}x_{\mathbf a}\theta_k(\mathbf a)=0$ for all $k\in K_1$, and define $\mathcal V_2$ and
 $\mathcal V_3$ in the same way from the functions $\theta'_k$ and $\theta''_k$. For $x\in\mathcal V_1$,
@@ -102,13 +104,13 @@ of the witnesses.
 \end{proof}
 
 \begin{lemma}[triangle blocks]\label{lem:triangle}
-Let $\ell\colon\Rows\to\Lbl$ have exactly $p$ rows labelled each of $12$, $13$ and $23$ and no row
-labelled by another edge. Then $\RT\ell\ge\Pad_{r^p}$ over every commutative semiring.
+Let $\ell\colon\Rows\to\Lbl$ have exactly $t$ rows labelled each of $12$, $13$ and $23$ and no row
+labelled by another edge. Then $\RT\ell\ge\Pad_{r^t}$ over every commutative semiring.
 \end{lemma}
 % Lean: restricts_paddedMatMul_of_triangle, exists_code (private) (B0021/Bounds/Slice.lean)
 
 \begin{proof}
-Let $q=r^p$. For $\eta\in\{12,13,23\}$ fix a bijection between $[q]$ and $\Sigma^{\ell^{-1}(\eta)}$,
+Let $q=r^t$. For $\eta\in\{12,13,23\}$ fix a bijection between $[q]$ and $\Sigma^{\ell^{-1}(\eta)}$,
 and extend it by $0$ to an injection $\mathrm{enc}_\eta\colon[q]\to\Sigma^\Rows$ supported on
 $\ell^{-1}(\eta)$. Put
 \begin{gather*}
@@ -164,4 +166,90 @@ Therefore, with the other two arguments fixed, $U^{(\phi)}$ as a function of $(\
 the span of the $r^{\deg_{\ell_\phi}(v)}$ functions $(\phi',z)\mapsto\iv{\phi'=\phi}E_\xi(z)$.
 \Cref{lem:slicebasic}(iii) gives $\slrk(U^{(\phi)})\le r^{\deg_{\ell_\phi}(v)}$ for $v=1,2,3$, and
 \cref{lem:slicebasic}(i) gives $\slrk(U_\vartheta)\le\sum_\phi r^{\min_v\deg_{\ell_\phi}(v)}$.
+\end{proof}
+
+\subsection{Kronecker powers and flattenings along a set of parties}\label{sec:kronflat}
+
+\begin{definition}[Kronecker powers]\label{def:kronpow}
+For finite sets $I$ and $J$, a matrix $M$ over $\KK$ with rows indexed by $I$ and columns indexed
+by $J$, and $n\in\NN$, the
+\emph{Kronecker power} $M^{\otimes n}$ is the matrix with rows indexed by $I^{[n]}$ and columns
+indexed by $J^{[n]}$ given by $M^{\otimes n}(x,y)=\prod_{k\in[n]}M(x(k),y(k))$. For $u\in\KK^I$
+the vector $u^{\otimes n}\in\KK^{I^{[n]}}$ is given by $u^{\otimes n}(x)=\prod_{k\in[n]}u(x(k))$.
+Maps $C\colon I\times I\to\KK$ are regarded as matrices, and $C^{\otimes n}$ is defined in the same
+way.
+\end{definition}
+% Lean: parallel (B0028/Kronecker.lean)
+
+\begin{lemma}\label{lem:ranksupport}
+Let $I$ and $J$ be finite sets and $M$ a matrix over $\KK$ with rows indexed by $I$, columns
+indexed by $J$ and rank $\varrho$. There are
+matrices $P\in\KK^{I\times[\varrho]}$, $E\in\KK^{[\varrho]\times I}$ and $V\in\KK^{J\times[\varrho]}$ with
+$PEM=M$ and $EMV=\mathbf 1_{[\varrho]}$, the identity matrix on $[\varrho]$.
+\end{lemma}
+% Lean: support (B0028/Kronecker.lean)
+
+\begin{proof}
+Choose rows $a_0,\dots,a_{\varrho-1}$ of $M$ that form a basis of its row space, and let $M'$ be the
+$[\varrho]\times J$ matrix with rows $M(a_l,\cdot)$. It has rank $\varrho$, so it has $\varrho$ linearly independent
+columns $b_0,\dots,b_{\varrho-1}$, and the $[\varrho]\times[\varrho]$ matrix $N=(M(a_l,b_{l'}))_{l,l'}$ is invertible.
+Put $E(l,x)=\iv{x=a_l}$, so that $EM=M'$. Every row of $M$ is a linear combination
+$M(a,\cdot)=\sum_lP(a,l)M(a_l,\cdot)$ of the rows of $M'$, and this defines $P$ with $PEM=PM'=M$.
+Put $F(y,l)=\iv{y=b_l}$ for $y\in J$ and $V=FN^{-1}$. Then $M'F=N$ and
+$EMV=M'FN^{-1}=\mathbf 1_{[\varrho]}$.
+\end{proof}
+
+\begin{lemma}[Kronecker powers]\label{lem:kron}
+Let $n\in\NN$.
+\begin{enumerate}[label=(\roman*)]
+\item For matrices $A$ and $B$ for which $AB$ is defined, $(AB)^{\otimes n}=A^{\otimes n}B^{\otimes
+n}$, and the Kronecker power of an identity matrix is an identity matrix.
+\item For every matrix $M$, $\rk M^{\otimes n}=(\rk M)^n$.
+\end{enumerate}
+\end{lemma}
+% Lean: parallel_mul, parallel_one, parallel_rank (B0028/Kronecker.lean)
+
+\begin{proof}
+For (i), with $A$ indexed by $I\times J$ and $B$ by $J\times L$,
+\[
+\prod_{k\in[n]}\sum_{j\in J}A(x(k),j)B(j,y(k))=\sum_{z\in J^{[n]}}\prod_{k\in[n]}A(x(k),z(k))
+B(z(k),y(k)),
+\]
+which is the entry of $A^{\otimes n}B^{\otimes n}$ at $(x,y)$. The entry of the Kronecker power of
+an identity matrix at $(x,y)$ is $\prod_k\iv{x(k)=y(k)}=\iv{x=y}$.
+
+For (ii) let $\varrho=\rk M$ and take $P$, $E$ and $V$ from \cref{lem:ranksupport}. By (i),
+$M^{\otimes n}=P^{\otimes n}(EM)^{\otimes n}$, and $P^{\otimes n}$ has $\varrho^n$ columns, so
+$\rk M^{\otimes n}\le \varrho^n$. Also by (i), $E^{\otimes n}M^{\otimes n}V^{\otimes n}=
+(EMV)^{\otimes n}$ is the identity matrix on $[\varrho]^{[n]}$, which has rank $\varrho^n$, and the rank of a
+product is at most the rank of each factor, so $\varrho^n\le\rk M^{\otimes n}$.
+\end{proof}
+
+For a tensor $U$ on $I$ and a set $P\subseteq\{0,1,2,3\}$ of parties let $\flt_P(U)$ be the
+$I^P\times I^{\{0,1,2,3\}\setminus P}$ matrix whose entry at
+$(x|_P,x|_{\{0,1,2,3\}\setminus P})$ is $U(x)$, for $x\in I^4$.
+
+\begin{lemma}[flattenings along a set of parties]\label{lem:flatset}
+Let $P\subseteq\{0,1,2,3\}$.
+\begin{enumerate}[label=(\roman*)]
+\item If $S$ is a tensor on a finite set $I$ and $T$ a tensor on a finite set $J$ with $S\ge T$, then
+$\rk\flt_P(T)\le\rk\flt_P(S)$.
+\item For every tensor $U$ on $I$ and $m\in\NN$, $\rk\flt_P(U^{\otimes m})=(\rk\flt_P(U))^m$.
+\end{enumerate}
+\end{lemma}
+% Lean: P0005Rates.flattenSet, P0005Rates.rank_flattenSet_le_of_restricts, P0005Rates.rank_flattenSet_tensorPower (P0005Rates/Theorems.lean), parallel_rank (B0028/Kronecker.lean)
+
+\begin{proof}
+For (i) let $T=(A_0\otimes A_1\otimes A_2\otimes A_3)S$ and put $P'=\{0,1,2,3\}\setminus P$. Let $L$
+be the $J^P\times I^P$ matrix with entries $L(a,a')=\prod_{i\in P}A_i(a_i,a'_i)$, and let $R$ be the
+$J^{P'}\times I^{P'}$ matrix with entries $R(b,b')=\prod_{i\in P'}A_i(b_i,b'_i)$. Splitting the sum
+over $I^4$ in \cref{def:tensor}(i) into sums over $I^P$ and $I^{P'}$ gives
+$\flt_P(T)=L\,\flt_P(S)\,R^{\mathsf T}$, and the rank of a product is at most the rank of each
+factor.
+
+For (ii), the maps $a\mapsto\bigl(k\mapsto(a_i(k))_{i\in P}\bigr)$ from $(I^{[m]})^P$ to $(I^P)^{[m]}$
+and the corresponding map for $P'$ are bijections, and
+$\flt_P(U^{\otimes m})(a,b)=\prod_{k\in[m]}\flt_P(U)\bigl((a_i(k))_{i\in P},(b_i(k))_{i\in P'}\bigr)$.
+So $\flt_P(U^{\otimes m})$ is $\flt_P(U)^{\otimes m}$ with its rows and columns reordered by these
+bijections, and \cref{lem:kron}(ii) gives the claim.
 \end{proof}

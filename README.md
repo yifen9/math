@@ -59,7 +59,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
   - Formalisation: [papers/P0006/lean](papers/P0006/lean), which imports batches B0017, B0045 and B0052 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0006/lean-fields](papers/P0006/lean-fields), which imports batch B0051
 - [P0005](papers/P0005) Conversion rates between four-party tensors that agree under every grouping
   - Preprint: [doi:10.5281/zenodo.25404884](https://doi.org/10.5281/zenodo.25404884)
-  - Formalisation: [papers/P0005/lean](papers/P0005/lean), which imports batch B0021 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0005/lean](papers/P0005/lean), which imports batch B0021 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0005/lean-rates](papers/P0005/lean-rates), which imports batch B0043
 - [P0004](papers/P0004) A degree threshold for refuting random CNFs with products of low-degree polynomials
   - Preprint: [doi:10.5281/zenodo.25404084](https://doi.org/10.5281/zenodo.25404084)
   - Formalisation: [papers/P0004/lean](papers/P0004/lean), which imports batch B0014 of [clareLab/math](https://github.com/clareLab/math)

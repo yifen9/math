@@ -1,4 +1,8 @@
-import B0021.Verify
+module
+
+public import B0021.Verify
+
+@[expose] public section
 
 namespace P0005
 
