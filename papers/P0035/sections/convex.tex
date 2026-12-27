@@ -1,0 +1,284 @@
+% Volume and partial colouring
+
+This section turns the width estimate of \cref{thm:width} into a partial colouring. By the
+Brunn--Minkowski inequality (\cref{prop:brunn-minkowski}) the set of right-hand sides $b$ whose
+discrepancy body $\disc{\ec sw}b$ has large volume is convex. Averaging a support function over a box
+(\cref{lem:box}), conic duality (\cref{prop:conic-duality}) and \cref{thm:width} show that for every
+choice of positive costs $l$ this set contains a point of small cost (\cref{prop:large-body}); a
+separation argument then gives a constant right-hand side (\cref{prop:minimax}). Finally a body of large
+volume contains a point $x/64$ with $x\in\{-1,0,1\}^m$ and many entries $-1$
+(\cref{prop:partial-colouring}). \Cref{prop:minimax,prop:partial-colouring} are the two inputs of the
+support reduction of \cref{sec:sparsification}.
+
+For sets $A,B$ in a real vector space and $a,c\in\R$ we write $aA+cB=\{ax+cy:x\in A,\ y\in B\}$, and
+$e_i\in\R^m$ is the $i$-th unit vector.
+
+\subsection{The Brunn--Minkowski inequality and averages over a box}\label{sec:convex-bm}
+
+The following is the Brunn--Minkowski inequality for compact convex sets.
+
+\begin{proposition}[Brunn--Minkowski inequality]\label{prop:brunn-minkowski}
+Let $m\in\N$, let $A,B\subseteq\R^m$ be compact and convex, and let $0<\lambda<1$. Then
+\[
+\vol(A)^\lambda\vol(B)^{1-\lambda}\le\vol\bigl(\lambda A+(1-\lambda)B\bigr).
+\]
+\end{proposition}
+% Lean: brunnMinkowski, sliceSet, volume_eq_lintegral_slice, measurable_volume_slice, cons_affine, isCompact_sliceSet, convex_sliceSet, smul_add_slice_subset, convex_slice_subset (B0088/Convex/BrunnMinkowski.lean), prekopaLeindler_one, LogConcaveOn.measurable, brunnMinkowski_edist, ediam_eq_iSup, brunnMinkowski_volume, lintegral_eq_Ioo_of_le_one, prekopaLeindler_normalized, exists_normalization, lintegral_ofReal_const_mul (B0049/LogConcave/OneDim.lean), LogConcaveOn, LogConcaveOn.mul, LogConcaveOn.const_mul, lt_rpow_mul_rpow, LogConcaveOn.lt_of_lt, LogConcaveOn.convex_superlevel, LogConcaveOn.ordConnected_superlevel (B0049/LogConcave/Basic.lean)
+
+\begin{lemma}[Convex functions on a box]\label{lem:box}
+Let $m\in\N$, let $t\in\R^m$ with $t_i>0$ for all $i$, and let $F\colon\R^m\to\R$ be convex and
+continuous. Then
+\[
+\int_{[-t,t]}F(x)\,dx\le\Bigl(\prod_{i<m}2t_i\Bigr)\,\Ex_\sigma F\bigl((t_i\rad(\sigma_i))_{i<m}\bigr).
+\]
+\end{lemma}
+% Lean: setIntegral_box_le, vertexWeight, sum_rademacher_weight, sum_rademacher_weight_mul, sum_vertexWeight, sum_vertexWeight_smul, vertexWeight_nonneg, integral_linear_weight, integral_vertexWeight (B0088/Convex/Box.lean)
+
+\begin{proof}
+For $\sigma\in\Bool^m$ let $v_\sigma=(t_i\rad(\sigma_i))_i$ and
+$\omega_\sigma(x)=\prod_{i<m}\frac12\bigl(1+\rad(\sigma_i)x_i/t_i\bigr)$. Since
+$\sum_{b\in\Bool}\frac12(1+\rad(b)y)=1$ and $\sum_{b\in\Bool}\frac12(1+\rad(b)y)\rad(b)=y$, expanding
+products gives $\sum_\sigma\omega_\sigma(x)=1$ and $\sum_\sigma\omega_\sigma(x)v_\sigma=x$ for every
+$x\in\R^m$, and $\omega_\sigma(x)\ge0$ for $x\in[-t,t]$. By Jensen's inequality,
+$F(x)\le\sum_\sigma\omega_\sigma(x)F(v_\sigma)$ on $[-t,t]$. Both sides are continuous, hence integrable on
+the compact box, and the restriction of $\vol$ to $[-t,t]$ is the product of the one-dimensional
+measures, so $\int_{[-t,t]}\omega_\sigma=\prod_i\int_{-t_i}^{t_i}\frac12(1+\rad(\sigma_i)x/t_i)\,dx=
+\prod_it_i$. Integrating,
+$\int_{[-t,t]}F\le\prod_it_i\sum_\sigma F(v_\sigma)=(\prod_i2t_i)\,\Ex_\sigma F(v_\sigma)$.
+\end{proof}
+
+\subsection{Conic duality}\label{sec:convex-duality}
+
+We use two separation theorems of Mathlib: a point outside a closed convex subset of $\R^m$, and a compact
+convex set disjoint from a closed convex set, are strictly separated by a linear functional
+$r\mapsto\ip r\zeta$.
+
+\begin{proposition}[Conic duality]\label{prop:conic-duality}
+Let $C\subseteq\R^m$ be a nonnegative cone, let $l\in\R^m$ with $l_i>0$ for all $i$, let $x\in\R^m$ and
+$T\in\R$ with $\hK{\trunc Cl}(x)<T$. Then there is $r\in\R^m$ with
+\[
+\sum_{i<m}l_i\abs{r_i}\le T\qquad\text{and}\qquad\ip{x-r}z\le0\quad\text{for all }z\in C .
+\]
+\end{proposition}
+% Lean: exists_dual_of_supportFunction_lt, mem_closure_of_forall_dual, strongDual_apply_eq_sum, IsNonnegCone.convex (B0088/Convex/Duality.lean)
+
+\begin{proof}
+The set $\{\ip xz:z\in\trunc Cl\}$ is bounded above (\cref{lem:cone-support}(1)) and contains $0$, so
+its supremum $\hK{\trunc Cl}(x)$ is nonnegative and $T>0$. Suppose that no $r$ exists. Then the compact
+convex set $U=\{r:\sum_il_i\abs{r_i}\le T\}$ and the closed convex set
+$Q=\{r:\ip{x-r}z\le0\text{ for all }z\in C\}$ are disjoint, and there are $\zeta\in\R^m$ and $u<v$ with
+$\ip r\zeta<u$ on $U$ and $\ip q\zeta>v$ on $Q$. As $0\in U$ and $x\in Q$, $u>0$ and $\ip x\zeta>v$;
+testing $U$ at $\pm(T/l_i)e_i$ gives $T\abs{\zeta_i}<ul_i$.
+
+If $\ip yz\le0$ for all $z\in C$, then $\ip y\zeta\le0$: otherwise $x-\theta y\in Q$ for
+$\theta=(\ip x\zeta-v)/\ip y\zeta+1>0$, while $\ip{x-\theta y}\zeta=v-\ip y\zeta<v$. Put
+$\zeta'=(T/u)\zeta$. It lies in the closure $\bar C$ of $C$: otherwise, $\bar C$ being closed and convex,
+some $y$ and $c$ satisfy $\ip z y<c<\ip{\zeta'}y$ for all $z\in\bar C$; then $c>0$ as $0\in C$, and
+$\ip zy\le0$ for all $z\in C$ as $C$ is closed under nonnegative multiples, so
+$\ip{\zeta'}y=(T/u)\ip y\zeta\le0<c$. But
+$\zeta'$ also lies in the open set $\{w:w_i<l_i\text{ for all }i,\ \ip xw>T\}$, since
+$\zeta'_i\le T\abs{\zeta_i}/u<l_i$ and $\ip x{\zeta'}>(T/u)v>T$. Hence this open set contains a point
+$z\in C$; then $z\in\trunc Cl$ and $\hK{\trunc Cl}(x)\ge\ip xz>T$, a contradiction.
+\end{proof}
+
+\subsection{Discrepancy bodies}\label{sec:convex-bodies}
+
+\begin{definition}[Discrepancy bodies]\label{def:disc}
+For $C\subseteq\R^m$ and $b\in\R^m$ the \emph{discrepancy body} is
+\[
+\disc Cb=\bigl\{x\in\R^m:\abs{x_i}\le1\text{ for all }i\in\nset m,\ \abs{\ip xz}\le\ip bz\text{ for all }
+z\in C\bigr\}.
+\]
+\end{definition}
+% Lean: discrepancyBody (B0088/Convex/Discrepancy.lean)
+
+We use the following observations. Let $C\subseteq\R^m$ and $b,b'\in\R^m$. The body $\disc Cb$ is an
+intersection of closed sets inside the cube $[-1,1]^m$, hence closed and compact. If $a,c\ge0$ and
+$a+c=1$, then $ax+cy\in\disc C{ab+cb'}$ for $x\in\disc Cb$ and $y\in\disc C{b'}$, by the triangle
+inequality; hence $\disc Cb$ is convex and
+$\lambda\disc Cb+(1-\lambda)\disc C{b'}\subseteq\disc C{\lambda b+(1-\lambda)b'}$ for $0\le\lambda\le1$.
+With $x$ also $-x$ lies in $\disc Cb$. If $C$ is a nonnegative cone, then $\disc Cb\subseteq\disc C{b'}$
+whenever $b\le b'$, since $z\ge0$ for $z\in C$, and $[-1,1]^m\subseteq\disc C{(1,\dots,1)}$, since
+$\abs{\ip xz}\le\sum_iz_i$ for $x\in[-1,1]^m$ and $z\in C$. Finally let $C$ be a nonnegative cone,
+$l\in\R^m$ with $l\ge0$, and $F=\hK{\trunc Cl}$. For every $x$ the set $\{\ip xz:z\in\trunc Cl\}$ is
+bounded above (\cref{lem:cone-support}(1)) and contains $0$, so $F(x)$ is its supremum, $F(x)\ge0$, and
+$F(x)\le F(y)+\sum_il_i\abs{x_i-y_i}$ for all $x,y$, because $\ip xz\le\ip yz+\sum_il_i\abs{x_i-y_i}$ for
+$0\le z\le l$. For $m=0$, $F$ is constant. Otherwise the preceding bound is at most
+$(\sum_il_i)\max_i\abs{x_i-y_i}$, so $F$ is continuous; and $F$ is convex as a supremum of linear functions.
+% Lean: isClosed_discrepancyBody, isCompact_discrepancyBody, discrepancyBody_combination, convex_discrepancyBody, smul_add_discrepancyBody_subset, neg_mem_discrepancyBody, discrepancyBody_mono, cube_subset_discrepancyBody, supportFunction_nonneg, supportFunction_le_add, continuous_supportFunction, convexOn_supportFunction (B0088/Convex/Discrepancy.lean)
+
+\subsection{Large discrepancy bodies of energy cones}\label{sec:convex-large}
+
+The costs $l$ in the next proposition are auxiliary: \cref{prop:minimax} applies it to the costs given by
+a functional that separates the set of good right-hand sides from a constant vector.
+
+\begin{proposition}[A large body for given costs]\label{prop:large-body}
+Let $G$ be a finite group of order $N>1$, let $m\in\N$ with $m>0$, $s\in G^m$, and let $w,l\in\R^m$ with
+$w_i>0$ and $l_i>0$ for all $i$. Then there is $b\in\R^m$ with $b_i\ge0$ for all $i$,
+\[
+\frac{(2\thc)^m}2\le\vol\bigl(\disc{\ec sw}b\bigr)\qquad\text{and}\qquad
+\sum_{i<m}l_ib_i\le\ctw\sqrt{\frac{\ln N}m}\cdot\sum_{i<m}l_i .
+\]
+\end{proposition}
+% Lean: exists_large_discrepancyBody_of_weights, exp_neg_inv_le, prod_min_ge, uniformMean_supportFunction_neg, volume_inter_superlevel_le (B0088/Convex/LargeVolume.lean), card_filter_sum_le, sum_pow_fin_le, pow_le_of_pow_ge (B0088/Convex/Counting.lean)
+
+\begin{proof}
+We use four auxiliary facts.
+
+(a) For $c>0$, $e^{-1/c}\le c$, because $1/c\le e^{1/c}$.
+
+(b) If $l_i>0$ for all $i$ and $L=\sum_il_i$, then $(63/64)^m\le\prod_{i<m}\min(1,64L/(ml_i))$. Indeed
+$63/64\le e^{-1/64}$, $(e^{-1/64})^m=\prod_ie^{-ml_i/(64L)}$ since $\sum_iml_i/(64L)=m/64$, and
+$e^{-ml_i/(64L)}\le\min(1,64L/(ml_i))$ by (a).
+
+(c) For every $K\subseteq\R^m$ and $t\in\R^m$,
+$\Ex_\sigma\hK K(-(t_i\rad(\sigma_i))_i)=\Ex_\sigma\hK K((t_i\rad(\sigma_i))_i)$, because
+$\sigma\mapsto(\lnot\sigma_i)_i$ is a bijection of $\Bool^m$ that changes the sign of every $\rad(\sigma_i)$.
+
+(d) Let $f\colon\R^m\to\R$ be continuous with $f\ge0$, let $t\in\R^m$ and $W,P\in\R$ with $W>0$ and
+$\int_{[-t,t]}f\le PW$. Then $\vol([-t,t]\cap\{x:4W\le f(x)\})\le\pos{P/4}$, by Markov's inequality.
+
+Now let $C=\ec sw$, a nonnegative cone by \cref{lem:cone-support}(2). Put $L=\sum_il_i>0$,
+$u=\sqrt{\ln N/m}>0$ (as $N>1$), $W=32e^2uL$, $t_i=\min(1,64L/(ml_i))$, so that $0<t_i\le1$ and
+$t_il_i\le64L/m$, and $F=\hK{\trunc Cl}$, which is nonnegative, continuous and convex
+(\cref{sec:convex-bodies}). Write $x^\sigma=(t_i\rad(\sigma_i))_i$. The box $[-t,t]$ is chosen so that
+its volume is at least $(2\cdot63/64)^m$ by (b), while $t_il_i\le64L/m$ keeps the width of Step 1 of the
+order $uL$.
+
+Step 1. $\Ex_\sigma F(x^\sigma)\le W$. By \cref{thm:width} the mean is at most
+$4e^2\sqrt{\ln N\sum_i(t_il_i)^2}$, and $\sum_i(t_il_i)^2\le\sum_i(64L/m)l_i=64L^2/m$, so the bound is at
+most $4e^2\cdot8Lu=W$.
+
+Step 2. Let $P=\prod_i2t_i$. By \cref{lem:box} and Step 1, $\int_{[-t,t]}F\le PW$. The function
+$x\mapsto F(-x)$ is continuous and convex as well, with the same mean over the vertices $x^\sigma$ by
+(c); so $\int_{[-t,t]}F(-x)\,dx\le PW$.
+
+Step 3. Let $S_0=[-t,t]\cap\{x:F(x)<4W,\ F(-x)<4W\}$. Then $\vol(S_0)\ge P/2$: the box has volume $P$ and
+is covered by $S_0$ and the two sets $[-t,t]\cap\{4W\le F(\pm x)\}$, whose volumes are at most $P/4$ by
+(d) and Step 2.
+
+Step 4 (a cover of $S_0$). Let $x\in S_0$. \Cref{prop:conic-duality} at $x$ and at $-x$, with $T=4W$,
+gives $r,r'$ with $\sum_il_i\abs{r_i}\le4W$, $\sum_il_i\abs{r'_i}\le4W$, $\ip{x-r}z\le0$ and
+$\ip{-x-r'}z\le0$ for all $z\in C$. Put $b_i=\max(0,r_i,r'_i)\ge0$. Then $\sum_il_ib_i\le8W$, and
+$x\in\disc Cb$: $\abs{x_i}\le t_i\le1$, and for $z\in C$, using $z\ge0$,
+$\ip xz\le\ip rz\le\ip bz$ and $-\ip xz\le\ip{r'}z\le\ip bz$.
+
+Put $\kappa=2^{15}e^2$, $\tau_i=\kappa uL/(ml_i)>0$ and $K=\fl{m/128}$, and let $k_i=\fl{b_i/\tau_i}\in\N$.
+Then
+\[
+\sum_ik_i\le\sum_i\frac{b_i}{\tau_i}=\frac m{\kappa uL}\sum_il_ib_i\le\frac{8Wm}{\kappa uL}=\frac m{128},
+\]
+so $k$ lies in $S=\{k\in\nset{K+1}^m:\sum_ik_i\le K\}$. With $\hat b(k)_i=\tau_i(k_i+1)>b_i$ we have
+$x\in\disc C{\hat b(k)}$ by monotonicity in $b$. Hence $S_0\subseteq\bigcup_{k\in S}\disc C{\hat b(k)}$.
+
+Step 5. $\card S\le(103/100)^m(32/31)^m$. Let $\theta=1/32$. Every $k\in S$ has
+$1\le\theta^{\sum_ik_i-K}$, so
+\[
+\card S\le\theta^{-K}\sum_{k\in\nset{K+1}^m}\prod_i\theta^{k_i}
+=\theta^{-K}\Bigl(\sum_{j=0}^K\theta^j\Bigr)^m\le32^K(32/31)^m .
+\]
+Since $32\le(103/100)^{128}$ and $128K\le m$, $32^K\le(103/100)^{128K}\le(103/100)^m$.
+
+Step 6. Put $V=(2\thc)^m/2$. By (b), $P\ge2^m(63/64)^m$. Since
+$\frac{103}{100}\cdot\frac{32}{31}\cdot2\thc=2\cdot\frac{63}{64}$, Step 5 gives
+$\card S\cdot V\le2^m(63/64)^m/2\le P/2$.
+
+Step 7. For $k\in S$ we have $\hat b(k)\ge0$ and
+\[
+\sum_il_i\hat b(k)_i=\frac{\kappa uL}m\Bigl(\sum_ik_i+m\Bigr)\le\frac{\kappa uL}m\Bigl(\frac m{128}+m\Bigr)
+=(2^8+2^{15})e^2uL\le2^{16}e^2uL .
+\]
+If $V\le\vol(\disc C{\hat b(k)})$ for some $k\in S$, then $b=\hat b(k)$ has the required properties.
+Otherwise, $S$ being nonempty, Steps 4 and 6 give
+$\vol(S_0)\le\sum_{k\in S}\vol(\disc C{\hat b(k)})<\card S\cdot V\le P/2$, contradicting Step 3.
+\end{proof}
+
+\begin{proposition}[A large body with a constant right-hand side]\label{prop:minimax}
+Let $G$ be a finite group of order $N>1$, let $m\in\N$ with $m>0$, $s\in G^m$, and let $w\in\R^m$ with
+$w_i>0$ for all $i$. Put $\beta'=4\ctw\sqrt{\ln N/m}$. Then
+\[
+\frac{(2\thc)^m}2\le\vol\bigl(\disc{\ec sw}{(\beta',\dots,\beta')}\bigr).
+\]
+\end{proposition}
+% Lean: volume_discrepancyBody_ge (B0088/Convex/Minimax.lean), strongDual_apply_eq_sum (B0088/Convex/Duality.lean)
+
+\begin{proof}
+Let $C=\ec sw$, a nonnegative cone (\cref{lem:cone-support}(2)), $u=\sqrt{\ln N/m}>0$,
+$V=(2\thc)^m/2>0$, and
+\[
+\mathcal B=\bigl\{b\in\R^m:b_i\ge0\text{ for all }i,\ V\le\vol(\disc Cb)\bigr\}.
+\]
+Write $\bar c=(c,\dots,c)\in\R^m$ for $c\in\R$. By the observations of \cref{sec:convex-bodies}:
+$\bar1\in\mathcal B$, since $\vol(\disc C{\bar1})\ge\vol([-1,1]^m)=2^m\ge V$ (as $0<2\thc\le2$);
+$\mathcal B$ is upward closed, by monotonicity in $b$; and $\mathcal B$ is convex, since for
+$b,b'\in\mathcal B$ and $0<a<1$, by \cref{prop:brunn-minkowski} applied to the compact convex bodies,
+\[
+V\le\vol(\disc Cb)^a\vol(\disc C{b'})^{1-a}\le\vol\bigl(a\disc Cb+(1-a)\disc C{b'}\bigr)
+\le\vol\bigl(\disc C{ab+(1-a)b'}\bigr).
+\]
+
+Let $\beta=2\ctw u>0$. We claim that $\bar\beta$ lies in the closure of $\mathcal B$. Suppose not. The
+closure is closed and convex, so there are $\zeta\in\R^m$ and $\rho\in\R$ with
+$\ip{\bar\beta}\zeta<\rho<\ip b\zeta$ for all $b$ in the closure; since $\bar1\in\mathcal B$,
+$\rho<\sum_i\zeta_i$. Every $\zeta_j\ge0$: otherwise $b=\bar1+Re_j\in\mathcal B$ with
+$R=(\sum_i\zeta_i-\rho)/(-\zeta_j)+1>0$ has $\ip b\zeta=\rho+\zeta_j<\rho$. Next $\sum_i\zeta_i>0$:
+otherwise $\sum_i\zeta_i=0$ and $\beta\sum_i\zeta_i<\rho<\sum_i\zeta_i$ reads $0<\rho<0$. Put
+$l_i=\zeta_i+\sum_j\zeta_j/(2m)>0$, so that $\sum_il_i=\frac32\sum_i\zeta_i$ and $\zeta_i\le l_i$.
+\Cref{prop:large-body} with these costs gives $b\in\mathcal B$ with $\sum_il_ib_i\le\ctw u\sum_il_i$, and
+since $b\ge0$,
+\[
+\ip b\zeta\le\sum_il_ib_i\le\tfrac32\ctw u\sum_i\zeta_i<2\ctw u\sum_i\zeta_i=\ip{\bar\beta}\zeta<\rho,
+\]
+contradicting $\rho<\ip b\zeta$. This proves the claim.
+
+Hence there is $b\in\mathcal B$ with $\max_i\abs{\beta-b_i}<\beta$. Then $b_i<2\beta=\beta'$ for every $i$,
+and monotonicity in $b$ gives $V\le\vol(\disc Cb)\le\vol(\disc C{\bar{\beta'}})$.
+\end{proof}
+
+\subsection{Partial colourings}\label{sec:convex-colouring}
+
+\begin{proposition}[Partial colouring]\label{prop:partial-colouring}
+Let $m\in\N$ with $m\ge2$, let $K\subseteq\R^m$ be closed and convex with $-x\in K$ and $\abs{x_i}\le1$ for
+all $x\in K$ and $i\in\nset m$, and let $\theta\in\R$ with $\theta\ge9/10$ and
+$\pos{(2\theta)^m/2}\le\vol(K)$. Then there is $x\in\R^m$ with $x_i\in\{-1,0,1\}$ for all $i$,
+$(x_i/64)_{i<m}\in K$ and
+\[
+\frac m{128}\le\card{\{i\in\nset m:x_i=-1\}}.
+\]
+\end{proposition}
+% Lean: exists_partialColoring, signVector, exists_point_of_many_translates, rademacher_sub_cases (B0088/Convex/PartialColoring.lean), card_hamming_le, pow_le_of_pow_ge (B0088/Convex/Counting.lean)
+
+\begin{proof}
+For $\sigma\in\Bool^m$ let $\rad_\sigma=(\rad(\sigma_i))_{i<m}$ be its sign vector, and for
+$\sigma,\sigma_0\in\Bool^m$ write $\delta(\sigma,\sigma_0)=\card{\{i:\sigma_i\ne(\sigma_0)_i\}}$. Let
+$K'=\fl{m/64}$ and $H_b=64^{K'}(65/64)^m$.
+
+Step 1. For every $\sigma_0$, at most $H_b$ vectors $\sigma$ have $\delta(\sigma,\sigma_0)\le K'$: with
+$\theta'=1/64$, each of them has $1\le\theta'^{\delta(\sigma,\sigma_0)-K'}$, and
+$\sum_\sigma\theta'^{\delta(\sigma,\sigma_0)}=(1+\theta')^m$. Moreover
+$64^{K'}\le(107/100)^{64K'}\le(107/100)^m$, since $64\le(107/100)^{64}$ and $64K'\le m$, so
+$H_b\le(107/100)^m(65/64)^m$.
+
+Step 2. $H_b(65/32)^m<2^m\vol(K)$. Let $a=\frac{107}{100}\cdot\frac{65}{64}\cdot\frac{65}{32}$, so
+$H_b(65/32)^m\le a^m$ by Step 1. Now $\frac85a\le\frac{18}5\le4\theta$, so
+$(\frac85)^ma^m\le(4\theta)^m$, and $(\frac85)^m\ge\frac{64}{25}>2$ as $m\ge2$. Hence
+$a^m<(4\theta)^m/2=2^m(2\theta)^m/2\le2^m\vol(K)$.
+
+Step 3 (many translates). There is $p\in\R^m$ whose fibre $\Phi=\{\sigma:p-\rad_\sigma/64\in K\}$ has more
+than $H_b$ elements. Otherwise, the translates $K+\rad_\sigma/64$, $\sigma\in\Bool^m$, are Borel
+measurable ($K$ is closed), have volume $\vol(K)$ and lie in the cube $[-65/64,65/64]^m$ of volume
+$(65/32)^m$, and every point of the cube lies in at most $H_b$ of them; so
+$2^m\vol(K)=\int_{[-65/64,65/64]^m}\sum_\sigma\ind{p\in K+\rad_\sigma/64}\,dp\le H_b(65/32)^m$, contrary
+to Step 2. Choose $\sigma_0\in\Phi$. By Step 1 some $\sigma\in\Phi$ has $\delta(\sigma,\sigma_0)\ge K'+1$,
+and $K'+1>m/64$.
+
+Step 4. Let $y_i=(\rad(\sigma_i)-\rad((\sigma_0)_i))/2\in\{-1,0,1\}$; thus $y_i=0$ if
+$\sigma_i=(\sigma_0)_i$, and $y_i=\pm1$ otherwise. By symmetry and convexity of $K$,
+\[
+\Bigl(\frac{y_i}{64}\Bigr)_i=\frac12\Bigl(p-\frac{\rad_{\sigma_0}}{64}\Bigr)
++\frac12\Bigl(-\Bigl(p-\frac{\rad_\sigma}{64}\Bigr)\Bigr)\in K ,
+\]
+and $\card{\{i:y_i=-1\}}+\card{\{i:y_i=1\}}=\delta(\sigma,\sigma_0)>m/64$. If
+$\card{\{i:y_i=1\}}\le\card{\{i:y_i=-1\}}$, then $x=y$ has at least $m/128$ entries $-1$. Otherwise
+$x=-y$ does, and $(x_i/64)_i\in K$ by symmetry.
+\end{proof}

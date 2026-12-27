@@ -1,0 +1,171 @@
+% The sparsification iteration
+This section turns the volume bound of \cref{prop:minimax} into sparsifiers. A partial colouring of the
+energy cone deletes at least a $1/128$ fraction of the support of the weights at a small relative cost for
+every function of negative type at once (\cref{prop:halving}). A square-root potential
+(\cref{lem:potential}) sums the costs of the iterated reductions, which gives \cref{thm:sparsifier}. The
+main theorems and their consequences are derived from it in \cref{sec:applications}.
+
+\subsection{Support reduction}\label{sec:sparsification-halving}
+
+\begin{proposition}[Support reduction]\label{prop:halving}
+Let $G$ be a finite group with $\card G>1$, let $m\in\N$, $s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ for all
+$i\in\nset m$, and suppose that $c=\card{\supp w}\ge2$. Then there is $w''\in\R^m$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $w''_i\ge0$ for all $i\in\nset m$;
+\item $w''_i=0$ for every $i$ with $w_i=0$;
+\item $\card{\supp w''}\le\frac{127}{128}\,c$;
+\item for every function $d\colon G\to\R$ of negative type,
+\[
+\Bigl\lvert\sum_{i<m}w''_i\,d(s_i)-\sum_{i<m}w_i\,d(s_i)\Bigr\rvert\le
+2^{27}\sqrt{\ln\card G/c}\,\sum_{i<m}w_i\,d(s_i).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: exists_halving, sum_finset_eq_sum_equivFin (B0088/Sparsification/Iteration.lean), exists_step (B0088/Sparsification/Step.lean), cor_partial_coloring (P0035/Sparsifiers.lean)
+
+\begin{proof}
+Let $T=\supp w$, let $e\colon\nset c\to T$ be a bijection, and put $\tilde s_j=s_{e(j)}$ and
+$\tilde w_j=w_{e(j)}$ for $j\in\nset c$. Each $\tilde w_j$ is nonnegative and nonzero, hence positive; the
+reduction to positive weights is the only purpose of $e$.
+
+We first colour the support. Let $b\in\R^c$ be the constant vector with $b_j=4\ctw\sqrt{\ln\card G/c}$ and
+let $K=\disc{\ec{\tilde s}{\tilde w}}b$ (\cref{def:disc,def:cone}). By the observations of
+\cref{sec:convex-bodies}, $K$ is closed and convex, $-x\in K$ for every $x\in K$, and $\abs{x_j}\le1$ for
+all $x\in K$ and $j\in\nset c$. Since $c>0$, $\tilde w_j>0$ for all $j$ and $\card G>1$, \cref{prop:minimax}
+gives $\vol(K)\ge(2\thc)^c/2$. The number $\thc=(63\cdot31\cdot100)/(64\cdot32\cdot103)=195300/210944$ satisfies $\thc\ge9/10$, because
+$9\cdot210944=1898496\le1953000=10\cdot195300$. Since $c\ge2$, \cref{prop:partial-colouring} gives
+$x\in\R^c$ with $x_j\in\{-1,0,1\}$ for all $j$, with $c/128\le\card{\{j:x_j=-1\}}$ and with $x/64\in K$.
+Let $d$ be of negative type and put $z_j=\tilde w_j\,d(\tilde s_j)$. Then $z\in\ec{\tilde s}{\tilde w}$, and
+the second condition in the definition of $x/64\in K$, tested on $z$, gives
+$\abs{\sum_jx_jz_j}\le64\sum_jb_jz_j=256\ctw\sqrt{\ln\card G/c}\,\sum_jz_j$. Here $\sum_jz_j\ge0$, because
+$d\ge0$ by \cref{prop:negtype}(i), and $256\ctw=2^{24}e^2\le2^{27}$ because $e^2<8$. Hence
+\[
+\Bigl\lvert\sum_{j<c}x_jz_j\Bigr\rvert\le2^{27}\sqrt{\ln\card G/c}\,\sum_{j<c}z_j .\tag{$\ast$}
+\]
+
+We then delete the coordinates coloured $-1$ and double those coloured $1$. Put $y_i=x_{e^{-1}(i)}$ for
+$i\in T$, $y_i=0$ for $i\notin T$, and $w''_i=(1+y_i)w_i$. Since $y_i\in\{-1,0,1\}$, $w''_i\ge0$, and
+$w''_i=0$ if $w_i=0$; this is (i) and (ii). The set $Y=\{i:y_i=-1\}$ lies in $T$ and is the image of
+$\{j:x_j=-1\}$ under $e$, and for $i\in T$ we have $w''_i=0$ exactly when $i\in Y$. Hence
+$\supp w''=T\setminus Y$ and $\card{\supp w''}=c-\card Y\le c-c/128$, which is (iii). A function on
+$\nset m$ that vanishes off $T$ has the same sum as its composite with $e$ on $\nset c$. Applied to
+$i\mapsto y_iw_i\,d(s_i)$ and to $i\mapsto w_i\,d(s_i)$, this gives
+$\sum_iw''_i\,d(s_i)-\sum_iw_i\,d(s_i)=\sum_iy_iw_i\,d(s_i)=\sum_jx_jz_j$ and
+$\sum_iw_i\,d(s_i)=\sum_jz_j$, and (iv) is ($\ast$).
+\end{proof}
+
+\subsection{The potential and the iteration}\label{sec:sparsification-iteration}
+
+The relative errors of the support reductions are $2^{27}\sqrt{\ln\card G/c}$ for supports $c$ that
+decrease at least by the factor $127/128$ from step to step. The following potential is a closed form that
+dominates their sum.
+
+\begin{lemma}[Exponential inequalities and the potential]\label{lem:potential}
+\begin{enumerate}[label=(\roman*)]
+\item For all real $a$ with $0\le a\le\frac12$, $\exp(-2a)\le1-a$. For all real $a\ge0$,
+$1+a\le\exp(2a)$. For all real $\varepsilon$ with $0<\varepsilon<1$, $\exp(\varepsilon/2)\le1+\varepsilon$.
+For all real $\varepsilon>0$, $1-\varepsilon\le\exp(-\varepsilon/2)$.
+\item For real numbers $B$, $M_1$ and $y$ put
+\[
+\pot_{B,M_1}(y)=B\Bigl(\frac1{\sqrt{M_1}}-\frac1{\sqrt{\max(y,M_1)}}\Bigr).
+\]
+If $B\ge0$ and $M_1>0$, then $\pot_{B,M_1}(y)\ge0$ for every real $y$; $\pot_{B,M_1}(y)\le\pot_{B,M_1}(y')$
+for all real $y\le y'$; and $\pot_{B,M_1}(y)\le B\cdot(1/\sqrt{M_1})$ for every real $y$.
+\item Let $B$, $M_1$, $c$ and $a$ be real numbers with $M_1>0$, $\frac{128}{127}M_1<c$ and
+$a\sqrt c\le B\bigl(\sqrt{128/127}-1\bigr)$. Then
+\[
+\pot_{B,M_1}\bigl(\tfrac{127}{128}c\bigr)+a\le\pot_{B,M_1}(c).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: exp_neg_two_mul_le, one_add_le_exp_two_mul, exp_half_le, le_exp_neg_half, sparsificationPotential, sparsificationPotential_nonneg, sparsificationPotential_mono, sparsificationPotential_le, sparsificationPotential_step (B0088/Sparsification/Potential.lean)
+
+\begin{proof}
+(i) Each inequality follows from $1+t\le\exp(t)$. With $t=2a$: $\exp(-2a)\le1/(1+2a)\le1-a$, because
+$(1-a)(1+2a)=1+a(1-2a)\ge1$, and $1+a\le1+2a\le\exp(2a)$. With $t=-\varepsilon/2$:
+$\exp(\varepsilon/2)\le1/(1-\varepsilon/2)\le1+\varepsilon$, because
+$(1+\varepsilon)(1-\varepsilon/2)=1+\varepsilon(1-\varepsilon)/2\ge1$, and
+$1-\varepsilon\le1-\varepsilon/2\le\exp(-\varepsilon/2)$.
+
+(ii) Since $\max(y,M_1)\ge M_1>0$, the function $y\mapsto1/\sqrt{\max(y,M_1)}$ is nonincreasing and takes
+values in $(0,1/\sqrt{M_1}]$; multiplication by $B\ge0$ gives the three assertions.
+
+(iii) Write $\pot=\pot_{B,M_1}$ and $\beta=\sqrt{128/127}$. Since $c>\frac{128}{127}M_1>0$, both maxima in
+$\pot(\frac{127}{128}c)$ and $\pot(c)$ equal their first argument, and
+$1/\sqrt{\frac{127}{128}c}=\beta/\sqrt c$. The hypothesis, divided by $\sqrt c>0$, says
+$a\le B(\beta-1)/\sqrt c$. Therefore
+\[
+\pot\bigl(\tfrac{127}{128}c\bigr)+a\le B\Bigl(\frac1{\sqrt{M_1}}-\frac\beta{\sqrt c}\Bigr)+\frac{B(\beta-1)}{\sqrt c}
+=B\Bigl(\frac1{\sqrt{M_1}}-\frac1{\sqrt c}\Bigr)=\pot(c).\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Sparsifiers for all functions of negative type]\label{thm:sparsifier}
+Let $G$ be a finite group with $\card G>1$, let $\varepsilon\in\R$ with $0<\varepsilon<1$, let $m\in\N$,
+$s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ for all $i\in\nset m$. Then there is $w'\in\R^m$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $w'_i\ge0$ for all $i\in\nset m$;
+\item $w'_i=0$ for every $i$ with $w_i=0$;
+\item $\card{\supp w'}\le2^{76}\ln\card G/\varepsilon^2$;
+\item for every function $d\colon G\to\R$ of negative type,
+\[
+(1-\varepsilon)\sum_{i<m}w_i\,d(s_i)\le\sum_{i<m}w'_i\,d(s_i)\quad\text{and}\quad
+\sum_{i<m}w'_i\,d(s_i)\le(1+\varepsilon)\sum_{i<m}w_i\,d(s_i).
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: exists_sparsifier (B0088/Sparsification/Main.lean)
+
+\begin{proof}
+Energies $\en ud$ are taken with respect to the fixed $s$. If $u_i\ge0$ for all $i$ and $d$ is of negative
+type, then $\en ud\ge0$, because $d\ge0$ by \cref{prop:negtype}(i).
+
+Put $L=\ln\card G\ge\ln2>0$, $M=2^{76}L/\varepsilon^2$, $M_1=\frac{127}{128}M$, $B=2^{36}\sqrt L$ and
+$\pot=\pot_{B,M_1}$ (\cref{lem:potential}). Then $M>2^{76}L>2$ and $\sqrt{L/M}=\varepsilon/2^{38}$. By
+\cref{lem:potential}(ii) and $\sqrt{127/128}\ge\frac12$, which gives $\sqrt M\le2\sqrt{M_1}$,
+\[
+0\le\pot(y)\le\frac B{\sqrt{M_1}}\le\frac{2B}{\sqrt M}=2^{37}\sqrt{L/M}=\frac\varepsilon2
+\qquad\text{for every real }y.\tag{1}
+\]
+Moreover $(257/256)^2=66049/65536\le128/127$, as $66049\cdot127=8388223\le8388608=65536\cdot128$, so
+\[
+\sqrt{128/127}-1\ge1/256 .\tag{2}
+\]
+
+We prove by strong induction on $c$ the following claim: for every $u\in\R^m$ with $u_i\ge0$ for all $i$
+and $\card{\supp u}=c$ there is $u'\in\R^m$ with $u'_i\ge0$ for all $i$, with $u'_i=0$ whenever $u_i=0$,
+with $\card{\supp u'}\le M$, and with
+\[
+\exp(-\pot(c))\,\en ud\le\en{u'}d\le\exp(\pot(c))\,\en ud\qquad\text{for every $d$ of negative type.}
+\tag{3}
+\]
+If $c\le M$, then $u'=u$ will do, since $\pot(c)\ge0$ and $\en ud\ge0$. Let $c>M$. Then $c\ge2$, and
+\cref{prop:halving} gives $u''\ge0$ with $u''_i=0$ whenever $u_i=0$, with
+$c''=\card{\supp u''}\le\frac{127}{128}c<c$ and with
+$\abs{\en{u''}d-\en ud}\le a\,\en ud$ for every $d$ of negative type, where $a=2^{27}\sqrt{L/c}$. Since
+$c>M$, $a\le2^{27}\sqrt{L/M}=\varepsilon/2^{11}\le\frac12$, so \cref{lem:potential}(i) gives, with
+$E=\en ud\ge0$,
+\[
+\exp(-2a)E\le(1-a)E\le\en{u''}d\le(1+a)E\le\exp(2a)E .
+\]
+The induction hypothesis for $u''$ gives $u'$ with the support properties of the claim and (3) for $u''$
+and $c''$. The hypotheses of \cref{lem:potential}(iii) with $2a$ in place of $a$ hold: $M_1>0$,
+$\frac{128}{127}M_1=M<c$, and $2a\sqrt c=2^{28}\sqrt L=B/256\le B(\sqrt{128/127}-1)$ by (2). With the
+monotonicity of \cref{lem:potential}(ii) this gives
+\[
+\pot(c'')+2a\le\pot\bigl(\tfrac{127}{128}c\bigr)+2a\le\pot(c),
+\]
+and therefore, since $E\ge0$ and the exponentials are positive,
+\[
+\exp(-\pot(c))E\le\exp(-\pot(c''))\exp(-2a)E\le\exp(-\pot(c''))\en{u''}d\le\en{u'}d,
+\]
+\[
+\en{u'}d\le\exp(\pot(c''))\en{u''}d\le\exp(\pot(c''))\exp(2a)E\le\exp(\pot(c))E .
+\]
+This proves the claim.
+
+Apply the claim to $u=w$, with $c=\card{\supp w}$, and let $w'=u'$; then (i), (ii) and (iii) hold. By (1) and
+\cref{lem:potential}(i), $1-\varepsilon\le\exp(-\varepsilon/2)\le\exp(-\pot(c))$ and
+$\exp(\pot(c))\le\exp(\varepsilon/2)\le1+\varepsilon$, the last because $0<\varepsilon<1$. Multiplying by
+$\en wd\ge0$ and combining with (3) gives (iv).
+\end{proof}

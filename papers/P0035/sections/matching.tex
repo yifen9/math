@@ -1,0 +1,257 @@
+% Commuting perfect matchings
+This section proves \cref{thm:matching}. A family of diagonal matrices with nested supports has
+connectivity parameter $2$, and every reweighting that approximates its sum within $1\pm\varepsilon$ needs a
+support that grows logarithmically (\cref{prop:diagonal}). The matching family of \cref{def:matching}
+realises this prefix structure by commuting Laplacians of perfect matchings: on each block of four vertices
+the matrices of the family take one of two forms, and the block $b$ separates the first $b$ matrices from
+the others (\cref{cor:matching-diagonal}). Its connectivity parameter is $3$ for every $\alpha\in(0,1]$,
+and test vectors constant on the halves of one block force the logarithmic support
+(\cref{prop:connectivity}). Throughout the section, for a finite set $X$, a real $X\times X$ matrix $M$ and
+$y\in\R^X$ we write $y^{\mathsf T}My=\sum_{x}y(x)\sum_{x'}M_{xx'}y(x')$.
+
+\begin{definition}[Matching Laplacians and the connectivity parameter]\label{def:connectivity}
+Let $X$ be a finite set and $\tau$ a permutation of $X$. The \emph{permutation matrix} $\pmat\tau$ and the
+\emph{Laplacian} $\ml\tau$ of $\tau$ are the real $X\times X$ matrices
+\[
+(\pmat\tau)_{x,y}=\ind{\tau(x)=y},\qquad \ml\tau=I-\pmat\tau .
+\]
+If $\tau(\tau(x))=x$ and $\tau(x)\ne x$ for all $x\in X$, then $\tau$ is a perfect matching of $X$ and
+$\ml\tau$ is the Laplacian of a perfect matching. If $\tau(\tau(x))=x$ for all $x$, then
+$2I-\pmat\tau-\pmat\tau^{\mathsf T}=2\ml\tau$, since $\tau(y)=x$ holds exactly when $\tau(x)=y$. Let $r\in\N$, let $\iota$ be a finite set, let
+$A_0,\dots,A_{r-1}$ be real $\iota\times\iota$ matrices and let $\alpha\in\R$. Let $\mathcal K$ be the set
+of $k\in\N$ such that for every $T\subseteq\nset r$ with $\card T\ge k$ there is $i\in T$ with
+\[
+\sum_{j\in T\setminus\{i\}}A_j-\alpha A_i\lge0 .
+\]
+The integer $r+1$ belongs to $\mathcal K$, since no subset of $\nset r$ has more than $r$ elements. The
+\emph{connectivity parameter} $\Nc(\alpha;A)$ is the least element of $\mathcal K$. Since $T=\emptyset$
+contains no $i$, $0\notin\mathcal K$, and so $1\le\Nc(\alpha;A)\le r+1$. The \emph{threshold constant} is
+$\alst=(\sqrt{7/3}-1)/2$.
+\end{definition}
+% Lean: matchingLaplacian, connectivityParameter, connectivityThresholdConstant (B0088/Statements/Main.lean), connectivityParameter_le, one_le_connectivityParameter (P0035/Corollaries.lean), two_smul_matchingLaplacian (P0035/Matching.lean)
+
+\subsection{The prefix obstruction}\label{sec:matching-diagonal}
+
+For $m\in\N$ and $i\in\nset m$ let $D_i$ be the real diagonal $\nset m\times\nset m$ matrix with diagonal
+entries $(D_i)_{ll}=\ind{i\le l}$, $l\in\nset m$. Read at the position $l$, the diagonal entries of
+$D_0,\dots,D_{m-1}$ form the word $1^{l+1}0^{m-l-1}$. These words form the complete prefix code of
+Example~5.8 of Brakensiek and Guruswami \cite[Section~5.1]{BrakensiekGuruswami2024}, who show that its
+non-redundancy is one and that, with the weights $2^i$, every $\varepsilon$-sparsifier with
+$\varepsilon<1/2$ keeps every coordinate.
+
+\begin{proposition}[Diagonal family]\label{prop:diagonal}
+\begin{enumerate}[label=(\roman*)]
+\item Let $m\ge2$. Then $\Nc(\alpha;D_0,\dots,D_{m-1})=2$ for every real $\alpha$ with $0<\alpha\le1$.
+\item Let $m\in\N$, let $0<\varepsilon<1$, let $\rho=(1+\varepsilon)/(1-\varepsilon)$ and let $\mu\in\R^m$
+be such that $\sum_i\mu_iD_i-(1-\varepsilon)\sum_iD_i\lge0$ and $(1+\varepsilon)\sum_iD_i-\sum_i\mu_iD_i\lge0$.
+Then, with $k=\card{\supp\mu}$,
+\[
+m\le\frac{\rho\,(\rho^k-1)}{\rho-1} .
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: diagonalFamily, sub_diagonalFamily_eq, connectivityParameter_diagonalFamily, sum_boole_le_fin, card_support_ge_diagonalFamily (P0035/Diagonal.lean), connectivityParameter (B0088/Statements/Main.lean)
+
+\begin{proof}
+For $T\subseteq\nset m$, $i\in\nset m$ and $\alpha\in\R$ the matrix $\sum_{j\in T}D_j-\alpha D_i$ is diagonal
+with entries $\card{\{j\in T:j\le l\}}-\alpha\ind{i\le l}$, and a real diagonal matrix is positive
+semidefinite if and only if its diagonal entries are nonnegative.
+
+(i) Let $T$ have at least two elements, let $i=\max T$ and let $j\in T$ with $j<i$. For every $l$ with
+$i\le l$ also $j\le l$, so the entry at $l$ of $\sum_{j'\in T\setminus\{i\}}D_{j'}-\alpha D_i$ is at least
+$1-\alpha\ge0$, and for $l<i$ it is at least $0$. Hence $2$ belongs to the set $\mathcal K$ of
+\cref{def:connectivity}. For $T=\{0\}$ the matrix $-\alpha D_0$ has the entry $-\alpha<0$ at $l=0$, so
+neither $0$ nor $1$ belongs to $\mathcal K$, and its least element is $2$.
+
+(ii) Write $F(L)=\sum_{i\le L}\mu_i$ and $S_L=\{i\le L:\mu_i\ne0\}$ for $L\in\nset m$, and
+$g(c)=\sum_{t=1}^c\rho^t=\rho(\rho^c-1)/(\rho-1)$; note $\rho>1$. The entries at $L$ of the two matrices of
+the hypothesis give $(1-\varepsilon)(L+1)\le F(L)\le(1+\varepsilon)(L+1)$, since $\sum_{i<m}\ind{i\le L}=L+1$.
+We show $L+1\le g(\card{S_L})$ by strong induction on $L$. The set $S_L$ is nonempty, as otherwise
+$F(L)=0<(1-\varepsilon)(L+1)$. Let $K=\max S_L$; then $F(L)=F(K)$, so
+$(1-\varepsilon)(L+1)\le(1+\varepsilon)(K+1)$, that is $L+1\le\rho(K+1)$. If $K=0$, then
+$L+1\le\rho\le g(\card{S_L})$. If $K\ge1$, then $K-1<L$, the set $S_{K-1}\cup\{K\}$ lies in $S_L$ and
+$K\notin S_{K-1}$, so $\card{S_{K-1}}+1\le\card{S_L}$, and by the induction hypothesis
+$L+1\le\rho\,g(\card{S_{K-1}})+\rho=g(\card{S_{K-1}}+1)\le g(\card{S_L})$, since $g$ is increasing. For
+$m=0$ the claim reads $0\le0$; for $m\ge1$ take $L=m-1$ and use $\card{S_{m-1}}\le k$.
+\end{proof}
+
+\subsection{The matching family}
+
+\begin{definition}[Block pairings and the matching family]\label{def:matching}
+For $I,x\in\N$ let
+\[
+\bp I(x)=\begin{cases} x+1 & \text{if } \fl{x/4}<I \text{ and $x$ is even},\\
+x-1 & \text{if } \fl{x/4}<I \text{ and $x$ is odd},\\
+x+2 & \text{if } \fl{x/4}\ge I \text{ and } x\bmod4<2,\\
+x-2 & \text{if } \fl{x/4}\ge I \text{ and } x\bmod4\ge2.\end{cases}
+\]
+For $m,I\in\N$ the map $\bp I$ restricts to an involution of $\nset{4(m+1)}$ (\cref{cor:matching-diagonal}(i));
+this permutation of $\nset{4(m+1)}$ is the \emph{block involution} $\bp{m,I}$. For $m\in\N$ and $i\in\nset m$
+the \emph{matching family} is
+\[
+A_i=\ml{\bp{m,i+1}},
+\]
+a real $\nset{4(m+1)}\times\nset{4(m+1)}$ matrix.
+\end{definition}
+% Lean: blockPairing, blockInvolution, matchingFamily (B0088/Matching/Main.lean)
+
+The vertex set $\nset{4(m+1)}$ is split into the $m+1$ blocks $\{4b,4b+1,4b+2,4b+3\}$, $b\le m$. The pairing
+$\bp I$ matches the two elements of each half of the blocks $b<I$, and the two halves of the blocks $b\ge I$.
+Write $x=4\nu+\theta$ with $\nu=\fl{x/4}$ and $\theta=x\bmod4$. The four cases of \cref{def:matching} say that
+$\bp I(x)=4\nu+(\theta\oplus1)$ if $\nu<I$ and $\bp I(x)=4\nu+(\theta\oplus2)$ if $\nu\ge I$, where $\oplus$ is the
+bitwise exclusive or on $\{0,1,2,3\}$; so $\bp I$ keeps the block, $\theta\oplus1$ changes the parity of $\theta$
+and keeps $\fl{\theta/2}$, and $\theta\oplus2$ does the opposite.
+
+\begin{corollary}[The matching family]\label{cor:matching-diagonal}
+Let $m\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item For all $I,J,K,x\in\N$: $\bp I(\bp I(x))=x$ and $\bp I(x)\ne x$; $\bp I(\bp J(x))=\bp J(\bp I(x))$;
+if $I<J<K$, then $\bp J(x)=\bp I(x)$ or $\bp J(x)=\bp K(x)$; if $x<4(m+1)$, then $\bp I(x)<4(m+1)$. The
+block involution satisfies $\bp{m,I}(\bp{m,I}(y))=y$ for every $y\in\nset{4(m+1)}$.
+\item Let $X$ be a finite set, $\tau$ and $\sigma$ permutations of $X$, and $y\in\R^X$. Then
+$(\ml\tau y)(x)=y(x)-y(\tau(x))$ for every $x\in X$. If $\tau(\tau(x))=x$ for all $x$, then
+$y^{\mathsf T}\ml\tau y=\frac12\sum_{x\in X}\bigl(y(x)-y(\tau(x))\bigr)^2$ and $\ml\tau$ is symmetric and
+positive semidefinite. If $\tau(\sigma(x))=\sigma(\tau(x))$ for all $x$, then $\ml\tau\ml\sigma=\ml\sigma\ml\tau$.
+For $i\in\nset m$ and $y\in\R^{\nset{4(m+1)}}$,
+$y^{\mathsf T}A_iy=\frac12\sum_{x}\bigl(y(x)-y(\bp{m,i+1}(x))\bigr)^2$, and $A_i$ is symmetric and positive
+semidefinite.
+\item There is a real $\nset{4(m+1)}\times\nset{4(m+1)}$ matrix $U$ with $U^{\mathsf T}U=I$ and
+$UU^{\mathsf T}=I$ such that for every $i\in\nset m$ there is $d\colon\nset{4(m+1)}\to\R$ with
+$d(x)\in\{0,2\}$ for all $x$ and $U^{\mathsf T}A_iU=\diag(d)$.
+\end{enumerate}
+\end{corollary}
+% Lean: matchingFamily_orthogonal_diagonal, blockSplit, walsh, walshBlock, walshMatrix, walshEigenvalue, walsh_orthogonal, walsh_orthogonal', walsh_flip_low, walsh_flip_high, walshBlock_transpose_mul, walshBlock_mul_transpose, walshMatrix_apply, walshMatrix_transpose_mul, walshMatrix_mul_transpose, blockPairing_mod, walshMatrix_sub, walshEigenvalue_cases, matchingFamily_mul_walshMatrix (P0035/Walsh.lean), blockPairing, blockPairing_spec, blockPairing_involutive, blockPairing_ne, blockPairing_lt, blockPairing_comm, blockPairing_middle, blockInvolution, blockInvolution_involutive, matchingFamily, matchingLaplacian_mulVec, quadratic_matchingLaplacian, isHermitian_matchingLaplacian, posSemidef_matchingLaplacian, matchingLaplacian_mul_comm, quadratic_matchingFamily, isHermitian_matchingFamily, posSemidef_matchingFamily (B0088/Matching/Main.lean)
+
+\begin{proof}
+(i) Since $\bp I$ keeps $\nu$, it applies the same map $\theta\mapsto\theta\oplus c$, $c\in\{1,2\}$, twice, and
+$\theta\oplus c\oplus c=\theta\ne\theta\oplus c$. Both $\bp I(\bp J(x))$ and $\bp J(\bp I(x))$ are
+$4\nu+(\theta\oplus c\oplus c')$ with $c,c'\in\{1,2\}$ determined by $\nu<I$ and $\nu<J$. If $I<J<K$ and
+$\nu<J$, then $\nu<K$ and $\bp J(x)=4\nu+(\theta\oplus1)=\bp K(x)$; if $\nu\ge J$, then $\nu\ge I$ and
+$\bp J(x)=\bp I(x)$. If $x<4(m+1)$, then $\nu\le m$ and $\bp I(x)\le4\nu+3<4(m+1)$; so $\bp I$ restricts to
+$\nset{4(m+1)}$, and the restriction $\bp{m,I}$ is an involution.
+
+(ii) $(\pmat\tau y)(x)=\sum_{x'}\ind{\tau(x)=x'}y(x')=y(\tau(x))$. If $\tau$ is an involution, substituting
+$\tau(x)$ for $x$ in $y^{\mathsf T}\ml\tau y=\sum_xy(x)\bigl(y(x)-y(\tau(x))\bigr)$ gives
+$\sum_xy(\tau(x))\bigl(y(\tau(x))-y(x)\bigr)$, and adding the two expressions gives the formula; $\pmat\tau$
+is symmetric since $\tau(x')=x$ exactly when $\tau(x)=x'$, and the form is nonnegative, so $\ml\tau$ is
+positive semidefinite (\cref{sec:conventions}). Since $\pmat\alpha\pmat\beta=\pmat{\beta\circ\alpha}$ for
+permutations $\alpha,\beta$, commuting $\tau$ and $\sigma$ give $\pmat\tau\pmat\sigma=\pmat\sigma\pmat\tau$, and
+$\ml\tau\ml\sigma=I-\pmat\tau-\pmat\sigma+\pmat\tau\pmat\sigma$ is symmetric in $\tau$ and $\sigma$. The
+statement on $A_i$ is the case $\tau=\bp{m,i+1}$, an involution by (i).
+
+(iii) For $r,c\in\{0,1,2,3\}$ put $W_{rc}=\frac12(-1)^{(r\bmod2)(c\bmod2)+\fl{r/2}\fl{c/2}}$, the
+$4\times4$ Walsh matrix; a direct computation gives $W^{\mathsf T}W=WW^{\mathsf T}=I$. Changing $r\bmod2$
+and keeping $\fl{r/2}$ multiplies $W_{rc}$ by $(-1)^{c\bmod2}$, and changing $\fl{r/2}$ and keeping $r\bmod2$
+multiplies it by $(-1)^{\fl{c/2}}$. Let $U_{xy}=\ind{\fl{x/4}=\fl{y/4}}\,W_{x\bmod4,\,y\bmod4}$, the block
+diagonal matrix with the block $W$ on each block of vertices; then $U^{\mathsf T}U=UU^{\mathsf T}=I$. Let
+$i\in\nset m$, $I=i+1$ and $\tau=\bp{m,I}$, and put $d(y)=1-(-1)^{y\bmod2}$ if $\fl{y/4}<I$ and
+$d(y)=1-(-1)^{\fl{(y\bmod4)/2}}$ otherwise, so $d(y)\in\{0,2\}$. By (ii), $(A_iU)_{xy}=U_{xy}-U_{\tau(x)y}$. If
+$\fl{x/4}\ne\fl{y/4}$, both entries of $U$ vanish. Otherwise $\fl{x/4}<I$ exactly when $\fl{y/4}<I$, and the
+description of $\bp I$ above with the two rules for $W$ gives $U_{\tau(x)y}=(1-d(y))U_{xy}$. Hence
+$A_iU=U\diag(d)$, and $U^{\mathsf T}A_iU=\diag(d)$.
+\end{proof}
+
+In the basis given by $U$, the matrix $A_i$ is diagonal with the entries $(0,2,0,2)$ on each block $b\le i$
+and $(0,0,2,2)$ on each block $b>i$. Every block thus carries only these two four-dimensional diagonals, and
+the block $b$ separates the matrices $A_0,\dots,A_{b-1}$ from $A_b,\dots,A_{m-1}$; this is the prefix
+structure of \cref{prop:diagonal}, realised by commuting Laplacians of perfect matchings.
+
+\begin{proposition}[Connectivity parameter and support]\label{prop:connectivity}
+\begin{enumerate}[label=(\roman*)]
+\item $0<\alst\le1$.
+\item Let $m\ge2$. The matching family $A_0,\dots,A_{m-1}$ has the following properties, and so there are
+real $\nset{4(m+1)}\times\nset{4(m+1)}$ matrices $A_0,\dots,A_{m-1}$ with them:
+\begin{enumerate}[label=(\alph*)]
+\item for each $i\in\nset m$ there is a permutation $\tau$ of $\nset{4(m+1)}$ with $\tau(\tau(x))=x$ and
+$\tau(x)\ne x$ for all $x$ and $A_i=\ml\tau$;
+\item $A_iA_j=A_jA_i$ for all $i,j\in\nset m$;
+\item $\Nc(\alpha;A_0,\dots,A_{m-1})=3$ for every real $\alpha$ with $0<\alpha\le1$;
+\item for every $\varepsilon$ with $0<\varepsilon<1$ and every $\mu\in\R^m$ with
+$\sum_i\mu_iA_i-(1-\varepsilon)\sum_iA_i\lge0$ and $(1+\varepsilon)\sum_iA_i-\sum_i\mu_iA_i\lge0$,
+\[
+\frac{\ln m}{\ln\bigl(2/(1-\varepsilon)\bigr)}\le\card{\supp\mu} .
+\]
+\end{enumerate}
+\item Let $X$ be a finite set, $r\ge2$, and let $A_0,\dots,A_{r-1}$ be pairwise distinct Laplacians of perfect
+matchings of $X$. Then $\Nc(\alpha;A_0,\dots,A_{r-1})\ge3$ for every real $\alpha>0$.
+\end{enumerate}
+\end{proposition}
+% Lean: cor_connectivity_threshold, connectivityParameter_matchingFamily_eq, three_le_connectivityParameter (P0035/Matching.lean), connectivityThresholdConstant_mem_Ioc, connectivityParameter_matchingFamily, card_support_ge, posSemidef_of_lt_of_lt, quadratic_sum_smul, quadratic_sum, not_posSemidef_sub_smul, blockSignHalf, blockSignParity, blockVectorHalf, blockVectorParity, blockWeight, sq_sub_blockSignHalf, sq_sub_blockSignParity, sq_sub_blockVectorHalf, sq_sub_blockVectorParity, blockWeight_pos, quadratic_blockVectorHalf, quadratic_blockVectorParity, sum_range_ite_lt, sum_ite_lt (B0088/Matching/Main.lean)
+
+\begin{proof}
+(i) We have $(\sqrt{7/3})^2=7/3$ and $1<7/3\le9$, so $1<\sqrt{7/3}\le3$ and $0<(\sqrt{7/3}-1)/2\le1$.
+
+(ii) The permutation $\tau=\bp{m,i+1}$ is a fixed-point-free involution with $A_i=\ml\tau$ by
+\cref{cor:matching-diagonal}(i), which is (a), and (b) follows from \cref{cor:matching-diagonal}(i) and (ii),
+since $\bp{m,i+1}$ and $\bp{m,j+1}$ commute. The quadratic form is linear in the matrix:
+$y^{\mathsf T}(\sum_{l\in S}c_lM_l)y=\sum_{l\in S}c_l\,y^{\mathsf T}M_ly$. We use two families of test vectors
+supported on one block. For $b,x\in\N$ put
+\[
+u_b(x)=\ind{\fl{x/4}=b}\cdot\begin{cases}1&\text{if }x\bmod4<2,\\-1&\text{otherwise,}\end{cases}\qquad
+q_b(x)=\ind{\fl{x/4}=b}\cdot\begin{cases}1&\text{if $x$ is even},\\-1&\text{otherwise,}\end{cases}
+\]
+regarded as vectors in $\R^{\nset{4(m+1)}}$, and $\kappa_m(b)=\sum_{x\in\nset{4(m+1)}}4\ind{\fl{x/4}=b}$, which
+is positive for $b\le m$ (the term $x=4b$ is $4$). The pairing $\bp I$ keeps the half of $\theta$ for $\nu<I$
+and changes it for $\nu\ge I$, and the other way round for the parity. Hence
+$(u_b(x)-u_b(\bp I(x)))^2$ is $0$ if $b<I$ and $4\ind{\fl{x/4}=b}$ if $b\ge I$, and
+$(q_b(x)-q_b(\bp I(x)))^2$ is $4\ind{\fl{x/4}=b}$ if $b<I$ and $0$ if $b\ge I$. By
+\cref{cor:matching-diagonal}(ii) with $I=i+1$,
+\[
+u_b^{\mathsf T}A_iu_b=\begin{cases}0&\text{if }b\le i,\\\tfrac12\kappa_m(b)&\text{if }b>i,\end{cases}
+\qquad
+q_b^{\mathsf T}A_iq_b=\begin{cases}\tfrac12\kappa_m(b)&\text{if }b\le i,\\0&\text{if }b>i.\end{cases}
+\tag{1}
+\]
+The test vector $u_b$ thus sees exactly the matrices $A_0,\dots,A_{b-1}$.
+
+(c) Let $\mathcal K$ be the set of \cref{def:connectivity} for $\alpha$ and $A_0,\dots,A_{m-1}$. First,
+$3\in\mathcal K$. Let $T\subseteq\nset m$ with $\card T\ge3$, $i=\min T$, $k=\max T$, and $j\in T$ with
+$i<j<k$. The matrix $M=\sum_{l\in T\setminus\{j\}}A_l-\alpha A_j$ is symmetric. For $y\in\R^{\nset{4(m+1)}}$
+write $Q_l=y^{\mathsf T}A_ly\ge0$. By \cref{cor:matching-diagonal}(i), at every $x$ the point
+$\bp{m,j+1}(x)$ equals $\bp{m,i+1}(x)$ or $\bp{m,k+1}(x)$, so
+$(y(x)-y(\bp{m,j+1}(x)))^2$ is at most the sum of the two corresponding squares, and summing over $x$ gives
+$Q_j\le Q_i+Q_k$. Hence $y^{\mathsf T}My\ge Q_i+Q_k-\alpha Q_j\ge(1-\alpha)Q_j\ge0$, and $M\lge0$. Second,
+every $k\in\mathcal K$ satisfies $k\ge3$. Otherwise $T=\{0,1\}$, of size $2\ge k$, has an $i\in T$ with
+$\sum_{l\in T\setminus\{i\}}A_l-\alpha A_i\lge0$. If $i=0$, this matrix is $A_1-\alpha A_0$, and by (1) for
+$b=1$, $u_1^{\mathsf T}A_1u_1=0$ and $u_1^{\mathsf T}A_0u_1=\frac12\kappa_m(1)>0$; if $i=1$, it is
+$A_0-\alpha A_1$, and $q_1^{\mathsf T}A_0q_1=0$, $q_1^{\mathsf T}A_1q_1=\frac12\kappa_m(1)>0$. In both cases
+the quadratic form at the test vector is $-\alpha\cdot\frac12\kappa_m(1)<0$, a contradiction. So the least
+element of $\mathcal K$ is $3$.
+
+(d) For $b\in\N$ put $S_b=\{i\in\supp\mu:i+1\le b\}$ and $F(b)=\sum_{i\in S_b}\mu_i$. For $1\le b\le m$, (1)
+and linearity give $u_b^{\mathsf T}(\sum_i\mu_iA_i)u_b=\frac12\kappa_m(b)F(b)$ and
+$u_b^{\mathsf T}(\sum_iA_i)u_b=\frac12\kappa_m(b)\,b$, so the two hypotheses at $u_b$ and $\kappa_m(b)>0$ give
+\[
+(1-\varepsilon)b\le F(b)\le(1+\varepsilon)b .\tag{2}
+\]
+In particular $S_b\ne\emptyset$, since otherwise $F(b)=0$. Put $\lambda=2/(1-\varepsilon)>1$, so that
+$(1-\varepsilon)\lambda=2>1+\varepsilon$. We show $b\le\lambda^{\card{S_b}}$ for $1\le b\le m$ by strong
+induction on $b$. Let $i_0=\max S_b$; then $S_b=S_{i_0+1}$, so $F(b)=F(i_0+1)\le(1+\varepsilon)(i_0+1)$ by
+(2). If $i_0=0$, then $(1-\varepsilon)b\le1+\varepsilon<(1-\varepsilon)\lambda$, so
+$b<\lambda\le\lambda^{\card{S_b}}$. If $i_0\ge1$, the induction hypothesis gives $i_0\le\lambda^c$ with
+$c=\card{S_{i_0}}\ge1$, and $\card{S_b}=c+1$, since $S_{i_0+1}$ is the disjoint union of $S_{i_0}$ and
+$\{i_0\}$. As $(1+\varepsilon)\le(1-\varepsilon)\lambda\le(1-\varepsilon)\lambda^c$,
+\[
+(1-\varepsilon)b\le(1+\varepsilon)(\lambda^c+1)\le(1+\varepsilon)\lambda^c+(1-\varepsilon)\lambda^c
+=(1-\varepsilon)\lambda^{c+1},
+\]
+and $b\le\lambda^{\card{S_b}}$. For $b=m$ this gives $m\le\lambda^{\card{\supp\mu}}$, and taking logarithms,
+with $\ln\lambda>0$, gives (d).
+
+(iii) Let $i\ne j$, $A_i=\ml\sigma$ and $A_j=\ml\tau$ with perfect matchings $\sigma\ne\tau$, let
+$\sigma(x_0)\ne\tau(x_0)$ and let $y$ be the indicator of $\{x_0,\tau(x_0)\}$. Then $y\circ\tau=y$, so
+$y^{\mathsf T}A_jy=0$ by \cref{cor:matching-diagonal}(ii), while $y(x_0)=1$ and $y(\sigma(x_0))=0$ give
+$y^{\mathsf T}A_iy\ge\frac12$. Hence $A_j-\alpha A_i$ is not positive semidefinite. If some $k\le2$ belonged to
+the set $\mathcal K$ of \cref{def:connectivity}, then $T=\{0,1\}$ would contain an $i$ with
+$A_{1-i}-\alpha A_i\lge0$, which the first part excludes; so $\Nc(\alpha;A_0,\dots,A_{r-1})\ge3$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:matching}}{Theorem 1.4}}\label{sec:proof-matching}
+
+\begin{proof}[Proof of \cref{thm:matching}]
+Let $m\ge2$ and let $A_0,\dots,A_{m-1}$ be the matching family. Properties (a) and (b) of
+\cref{prop:connectivity}(ii) are the first two assertions of \cref{thm:matching}. By
+\cref{prop:connectivity}(i), $\alpha=\alst$ satisfies $0<\alpha\le1$, so $\Nc(\alst;A_0,\dots,A_{m-1})=3$ by
+(c). For $0<\varepsilon<1$ and $\mu\in\R^m$ with $\mu_i\ge0$ for all $i$ and the two Loewner inequalities, (d)
+gives the bound on $\card{\supp\mu}$; it holds without the sign condition on $\mu$.
+\end{proof}

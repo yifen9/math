@@ -1,0 +1,313 @@
+% Introduction
+
+Let $G$ be a finite group, let $s_0,\dots,s_{m-1}\in G$ and let $w_0,\dots,w_{m-1}\ge0$. For a unitary
+representation $\pi$ of $G$ on a complex Hilbert space $\Hil$ and a vector $v\in\Hil$, the energy
+$\sum_iw_i\nrm{\pi(s_i)v-v}^2$ measures how far the weighted generators move $v$. This paper is about
+reweightings $w'$ with few nonzero entries that preserve all these energies within the factors
+$1-\varepsilon$ and $1+\varepsilon$, for all representations at once. There are reweightings with the support bound
+of \cref{thm:cayley} that approximate the Laplacians of the weighted Cayley graphs and Schreier graphs of $G$ in the
+Loewner order (\cref{cor:loewner-representations}).
+
+\subsection{Spectral sparsifiers of Cayley graphs}\label{sec:intro-context}
+
+Batson, Spielman and Srivastava prove that for every $d>1$ every undirected weighted graph on $n$ vertices
+with Laplacian $L$ has a reweighted subgraph with at most $\lceil d(n-1)\rceil$ edges whose Laplacian lies
+between $L$ and $((\sqrt d+1)/(\sqrt d-1))^2L$ in the Loewner order \cite[Theorem~1.1,
+p.~2]{BatsonSpielmanSrivastava2012}. For a Cayley graph one asks in addition that the sparsifier be a
+Cayley graph of the same group, and one counts generators instead of edges. Hsieh, Lee, Mohanty,
+Putterman and Zhang call $\mathrm{Cay}(G,\tilde S,\tilde w)$ a $(1\pm\varepsilon)$ spectral sparsifier of
+$\mathrm{Cay}(G,S,w)$ if for every $x\in\R^G$ the weighted sum of $(x_u-x_v)^2$ over the edges of the
+first graph lies between $1-\varepsilon$ and $1+\varepsilon$ times the same sum for the second
+\cite[Definition~1.2]{HsiehLeeMohantyPuttermanZhang2026}. They observe that some abelian groups, such as
+$\mathbb F_2^n$, need $\Omega(\log\card G)$ generators for a connected Cayley graph, so that sparsifying
+the complete Cayley graph needs $\Omega(\log\card G)$ generators, and they ask, as the central open
+question, whether $O(\log\card G/\varepsilon^2)$ reweighted generators always suffice
+\cite[Remark~2.7, pp.~11--12]{HsiehLeeMohantyPuttermanZhang2026}. For random generators, Alon and Roichman
+prove that for every $\delta\in(0,1)$ there is $c(\delta)>0$ such that for every group $G$ of order $n$
+and a set $S$ of $c(\delta)\log_2n$ elements of $G$ chosen independently and uniformly at random, the
+expected value of the second largest eigenvalue in absolute value of the normalised adjacency matrix of
+the Cayley graph of $G$ with respect to $S\cup S^{-1}$ is less than $1-\delta$
+\cite[Theorem~1]{AlonRoichman1994}.
+
+Basu, Kothari, Liu and Meka study sparsification of sums of positive semidefinite matrices
+$A_0,\dots,A_{r-1}$ through the connectivity parameter $\Nc(\alpha;A)$, the least integer such that every
+set $T$ of at least that many indices contains an $i$ with $\alpha A_i\lle\sum_{j\in T\setminus\{i\}}A_j$,
+and the connectivity threshold $N^*(A)=\Nc(\alst;A)$ with $\alst=(\sqrt{7/3}-1)/2$
+\cite[Definitions~1.3 and~1.4, p.~5]{BasuKothariLiuMeka2026}. They ask whether, for every such family and
+a constant $\varepsilon$ (they suggest $0.9$), every sum of matrices of the family can be sparsified to
+$O(N^*(A))$ elements \cite[Question~1.12, p.~9]{BasuKothariLiuMeka2026}.
+
+Basu, Brakensiek, Kothari and Putterman consider the quantum cut Hamiltonian of a weighted graph on $n$
+vertices, the sum over the edges $\{i,j\}$ of the weighted two-qubit terms
+$(\lvert01\rangle-\lvert10\rangle)(\langle01\rvert-\langle10\rvert)$ on the factors $i$ and $j$ of
+$(\C^2)^{\otimes n}$, tensored with the identity, and call a reweighted subgraph an $\varepsilon$ quantum
+cut sparsifier if its Hamiltonian lies between $1-\varepsilon$ and $1+\varepsilon$ times the original one
+in the Loewner order \cite[Section~1 and Definition~1.1, pp.~3--4]{BasuBrakensiekKothariPutterman2026}.
+They report that Basu, Brakensiek and Putterman ask whether quantum cut sparsifiers with
+$\tilde O_\varepsilon(n)$ edges exist \cite[Section~1]{BasuBrakensiekKothariPutterman2026}, and state that
+their Theorem~1.2 resolves Question~10.2 of \cite{BasuBrakensiekPutterman2026}
+\cite[Section~9, p.~35]{BasuBrakensiekKothariPutterman2026}. For $i\ne j$
+the term on the factors $i$ and $j$, tensored with the identity, equals $I-\swp ij$, where $\swp ij$
+exchanges the tensor factors $i$ and $j$. So their Hamiltonian is $\Ham2w$, where for general $d$ we
+consider the Hamiltonian $\Ham dw=\sum_{i<j}w_{ij}(I-\swp ij)$ on $(\C^d)^{\otimes n}$ of \cref{def:swap}.
+% Lean: singletTerm_eq, singletTerm, singletAmplitude, singletAmplitude_mul (P0035/QuantumCut.lean), swapOperator (B0088/Statements/Main.lean)
+
+For Cayley graphs and quantum cut Hamiltonians we work with functions of negative type on $G$
+(\cref{def:negtype}): every energy $g\mapsto\nrm{\pi(g)v-v}^2$ is of negative type
+(\cref{prop:negtype}(iii)), and we sparsify the energies of all functions of negative type
+simultaneously.
+
+\subsection{Main results}\label{sec:intro-results}
+
+The conventions of \cref{sec:conventions} apply throughout: tuples are indexed from $0$,
+$\supp w=\{i:w_i\ne0\}$, $\ln$ is the natural logarithm and $x/0=0$. A unitary representation of $G$ on a
+complex Hilbert space $\Hil$ is a group homomorphism $\pi\colon G\to\Isom\Hil$.
+
+\begin{theorem}[Logarithmic Cayley sparsifiers]\label{thm:cayley}
+Let $G$ be a finite group with $\card G\ge2$, let $m\in\N$, $s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ for
+all $i\in\nset m$, and let $\varepsilon\in\R$ with $0<\varepsilon<1$. Then there is $w'\in\R^m$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $w'_i\ge0$ for all $i\in\nset m$;
+\item $w'_i=0$ for every $i$ with $w_i=0$;
+\item $\card{\supp w'}\le2^{76}\ln\card G/\varepsilon^2$;
+\item for every complex Hilbert space $\Hil$, every unitary representation $\pi\colon G\to\Isom\Hil$ and
+every $v\in\Hil$,
+\[
+(1-\varepsilon)\sum_{i<m}w_i\nrm{\pi(s_i)v-v}^2\le\sum_{i<m}w'_i\nrm{\pi(s_i)v-v}^2
+\quad\text{and}\quad
+\sum_{i<m}w'_i\nrm{\pi(s_i)v-v}^2\le(1+\varepsilon)\sum_{i<m}w_i\nrm{\pi(s_i)v-v}^2 .
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: thm_cayley_sparsifiers (P0035/Theorems.lean), Statements.LogarithmicCayleySparsifiers (B0088/Statements/Main.lean), R0200 (B0088/Verify.lean), logarithmic_cayley_sparsifiers (B0088/Sparsification/Main.lean)
+
+The weights $w'$ depend only on $G$, $s$, $w$ and $\varepsilon$. By \cref{prop:negtype}(iii),
+\cref{thm:cayley} is the special case of \cref{thm:sparsifier}, which gives the inequalities of (iv) for
+every function of negative type on $G$ in place of $g\mapsto\nrm{\pi(g)v-v}^2$.
+
+\begin{theorem}[Quantum cut sparsifiers with $n\ln n$ terms]\label{thm:quantum}
+Let $n\in\N$ with $n\ge2$, let $w\colon\nset n\times\nset n\to\R$ with $w_{ij}\ge0$ for all $i,j$, and let
+$\varepsilon\in\R$ with $0<\varepsilon<1$. Then there is $w'\colon\nset n\times\nset n\to\R$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $w'_{ij}\ge0$ for all $i,j\in\nset n$;
+\item $w'_{ij}=0$ for all $i,j$ with $w_{ij}=0$;
+\item $\card{\{(i,j)\in\nset n\times\nset n:i<j,\ w'_{ij}\ne0\}}\le2^{76}n\ln n/\varepsilon^2$;
+\item for every $d\in\N$, $\Ham d{w'}-(1-\varepsilon)\Ham dw\lge0$ and
+$(1+\varepsilon)\Ham dw-\Ham d{w'}\lge0$.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_quantum_cut_sparsifiers (P0035/Theorems.lean), Statements.QuantumCutSparsifiers, quantumCutHamiltonian, swapOperator (B0088/Statements/Main.lean), R0201 (B0088/Verify.lean), quantum_cut_sparsifiers (B0088/QuantumCut/Main.lean)
+
+The weights $w'$ are chosen before $d$, so one reweighting serves every local dimension.
+
+\begin{theorem}[Total importance]\label{thm:importance}
+Let $G$ be a finite group with $\card G\ge2$, let $m\in\N$, $s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ for
+all $i\in\nset m$. For each $i\in\nset m$ let $\Hil_i$ be a complex Hilbert space,
+$\pi_i\colon G\to\Isom{\Hil_i}$ a unitary representation and $v_i\in\Hil_i$. Then
+\[
+\sum_{i<m}\frac{w_i\nrm{\pi_i(s_i)v_i-v_i}^2}{\sum_{j<m}w_j\nrm{\pi_i(s_j)v_i-v_i}^2}\le256\ln\card G .
+\]
+\end{theorem}
+% Lean: thm_total_importance (P0035/Theorems.lean), Statements.LogarithmicTotalImportance (B0088/Statements/Main.lean), R0202 (B0088/Verify.lean), logarithmic_total_importance (B0088/Importance/Main.lean)
+
+By the convention $x/0=0$, the summands whose denominator vanishes are $0$. The summand of index $i$ is
+the share of the generator $s_i$ in the energy of $v_i$, and every index may be tested in its own
+representation and with its own vector.
+
+\begin{theorem}[Bounded connectivity threshold, logarithmic support]\label{thm:matching}
+Let $m\in\N$ with $m\ge2$. There are real $\nset{4(m+1)}\times\nset{4(m+1)}$ matrices
+$A_0,\dots,A_{m-1}$ such that
+\begin{enumerate}[label=(\roman*)]
+\item for each $i\in\nset m$ there is a permutation $\tau$ of $\nset{4(m+1)}$ with $\tau(\tau(x))=x$ and
+$\tau(x)\ne x$ for all $x$ and $A_i=\ml\tau$;
+\item $A_iA_j=A_jA_i$ for all $i,j\in\nset m$;
+\item $\Nc(\alst;A_0,\dots,A_{m-1})=3$;
+\item for every $\varepsilon\in\R$ with $0<\varepsilon<1$ and every $\mu\in\R^m$ with $\mu_i\ge0$ for all
+$i$ such that $\sum_i\mu_iA_i-(1-\varepsilon)\sum_iA_i\lge0$ and $(1+\varepsilon)\sum_iA_i-\sum_i\mu_iA_i\lge0$,
+\[
+\frac{\ln m}{\ln\bigl(2/(1-\varepsilon)\bigr)}\le\card{\supp\mu} .
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: thm_connectivity_threshold (P0035/Theorems.lean), Statements.ConnectivityThresholdFails, matchingLaplacian, connectivityParameter, connectivityThresholdConstant (B0088/Statements/Main.lean), R0203 (B0088/Verify.lean), connectivity_threshold_fails (B0088/Matching/Main.lean)
+
+Here $\ml\tau$, $\Nc$ and $\alst$ are as in \cref{def:connectivity}; the matrices are the Laplacians of
+$m$ pairwise commuting perfect matchings of a set of $4(m+1)$ points.
+
+The regular representation connects \cref{thm:cayley} with the Laplacians of Cayley graphs. By
+\cref{cor:loewner-representations}, every reweighting $w'$ of $s$ whose weighted Cayley graph has a
+Laplacian between $1-\varepsilon$ and $1+\varepsilon$ times that of the weighted Cayley graph of $(s,w)$
+in the Loewner order satisfies the inequalities of \cref{thm:cayley}(iv) for every unitary representation
+on a complex inner product space, and conversely a reweighting that satisfies them for all unitary
+representations on complex Hilbert spaces has this property; the same corollary gives reweightings with the properties (i) to (iii)
+of \cref{thm:cayley} that approximate in this sense the Laplacians of the weighted Schreier graphs of all
+actions of $G$ on finite sets at once, and reweightings with the properties (i) to (iii) that satisfy
+(iv) without the completeness of $\Hil$. For the quantum
+application, \cref{cor:quantum-factorial} reweights sums of the Laplacians $2I-P-P^{\mathsf T}$ of
+arbitrary permutations $P$ of the tensor factors of $(\C^d)^{\otimes n}$, for all $d$ at once, with at
+most $2^{76}\ln(n!)/\varepsilon^2$ nonzero weights, and gives \cref{thm:quantum} with $\ln(n!)$ in place
+of $n\ln n$. In the bounds of \cref{thm:cayley} and of \cref{cor:quantum-factorial}, \cref{cor:subgroup}
+replaces the order of the group by the order of the subgroup generated by the elements of positive
+weight, when this subgroup has at least two elements, and for the quantum cut Hamiltonian, when some pair
+has positive weight, $\ln(n!)$ by $\sum_C\ln(\card C!)$, where $C$ runs over the connected components of
+the graph of the pairs of positive weight.
+
+\subsection{Comparison with earlier work}\label{sec:intro-comparison}
+
+\paragraph{Cayley graphs.} Hsieh, Lee, Mohanty, Putterman and Zhang prove that every undirected Cayley
+graph of a finite group with polynomially bounded weights has a $(1\pm\varepsilon)$ spectral sparsifier
+on a reweighted symmetric subset of $O(\log^5\card G/\varepsilon^2)$ generators, found by a randomised
+algorithm in time polynomial in $\card G$ \cite[Theorem~1.3, p.~3]{HsiehLeeMohantyPuttermanZhang2026}.
+Basu, Kothari, Liu and Meka obtain, for every finite group of order $N$ and every symmetric generating set
+$S$ with unit weights, a symmetric weighted set of $O(\varepsilon^{-2}\log^3N\log\card S)$, hence
+$O(\varepsilon^{-2}\log^4N)$, generators \cite[Theorem~1.6, p.~6, and Theorem~4.1,
+p.~21]{BasuKothariLiuMeka2026}, and, for a nonzero symmetric weight function with ratio $W$ between the
+largest and the smallest nonzero weight, $O(\varepsilon^{-2}\log^4N\log W)$ generators
+\cite[Theorem~4.3, p.~22]{BasuKothariLiuMeka2026}. For abelian groups, Khanna, Putterman and Sudan prove
+that every weighted Cayley graph on $\mathbb F_2^k$ has a weighted sparsifier on $\tilde O(k/\varepsilon^2)$
+of its generators, with $\tilde O$ hiding polylogarithmic factors in its argument
+\cite[Theorem~1.4, p.~6]{KhannaPuttermanSudan2024}, and Basu, Kothari, Meka and Tudose prove that every
+weighted Cayley graph of a finite abelian group $G$ with symmetric generators and weights has an
+$\varepsilon$ Cayley sparsifier with $O(\varepsilon^{-2}\log\card G)$ generators, computable in randomised
+time polynomial in $\card G$ and $\varepsilon^{-1}$ \cite[Theorem~1.5, p.~3]{BasuKothariMekaTudose2026}.
+\Cref{thm:cayley} gives $2^{76}\varepsilon^{-2}\ln\card G$ generators for every finite group of order at least $2$, for
+arbitrary nonnegative real weights and with no symmetry of $s$ or $w$, simultaneously for all unitary
+representations. For a family with an involution $\sigma$ of the indices such that
+$s_{\sigma(i)}=s_i^{-1}$ and $w_{\sigma(i)}=w_i$, \cref{cor:cayley-symmetric} gives a reweighting with
+$w'_{\sigma(i)}=w'_i$, at most $2^{77}\varepsilon^{-2}\ln\card G$ nonzero weights carried by at most
+$2^{76}\varepsilon^{-2}\ln\card G$ pairs $\{i,\sigma(i)\}$, and the inequalities of \cref{thm:cayley}(iv),
+and one with the same symmetry and the same bound $2^{77}\varepsilon^{-2}\ln\card G$ that approximates the
+Laplacian of the weighted Cayley graph within the factors $1\pm\varepsilon$ in the Loewner order;
+\cref{cor:loewner-representations} gives reweightings with at most
+$2^{76}\varepsilon^{-2}\ln\card G$ nonzero weights that approximate the Laplacian of the weighted Cayley
+graph within the factors $1\pm\varepsilon$ in the Loewner order.
+
+On lower bounds, Basu, Kothari, Meka and Tudose prove that for every abelian group of order $N$ and every
+$\varepsilon\in(0,1)$ there are $c(\varepsilon)>0$ and a set $S$ with $\card S\ge c(\varepsilon)\log N$
+whose Cayley graph has no $\varepsilon$ Cayley sparsifier, in the sense of their Definition~1.2, with
+fewer than $\card S$ generators \cite[Theorem~1.7, p.~3]{BasuKothariMekaTudose2026}, and Basu, Kothari,
+Liu and Meka prove that for every finite group of order $N$ and every $\alpha$ with $0<\alpha\le1$ the
+connectivity parameter at $\alpha$ of the family of Laplacians of all its elements is
+$\Omega(\sqrt{\log N}/\log(4/\alpha))$ \cite[Lemma~4.7, p.~25]{BasuKothariLiuMeka2026}. Question~(2) of
+\cref{sec:open} asks for a lower bound of order $\ln N$ for every finite group at a fixed $\varepsilon$.
+
+\paragraph{Quantum cut Hamiltonians.} Basu, Brakensiek, Kothari and Putterman prove that every weighted
+graph on $n$ vertices and every $\varepsilon\in(0,1)$ admit a reweighted subgraph with
+$O(n\log^{11}n/\varepsilon^2)$ edges whose quantum cut Hamiltonian on $n$ qubits lies between
+$1-\varepsilon$ and $1+\varepsilon$ times the original one in the Loewner order
+\cite[Theorem~8.10, p.~32]{BasuBrakensiekKothariPutterman2026}. For $d=2$, \cref{thm:quantum} gives
+$2^{76}n\ln n/\varepsilon^2$ terms, and the same reweighting works for every local dimension $d$. Since
+spectral sparsifiers of graphs with $O(n/\varepsilon^2)$ edges exist, they ask whether quantum cut
+sparsifiers with $O_\varepsilon(n)$ terms exist \cite[Section~9, p.~34]{BasuBrakensiekKothariPutterman2026};
+question~(1) of \cref{sec:open} asks for $O(\varepsilon^{-2}n)$ terms with one reweighting for all $d$. In the proof of
+\cref{thm:quantum} the passage from the symmetric group to the Hamiltonians is \cref{prop:negtype}(iv);
+for $d=2$ the corresponding transfer from the group algebra of the symmetric group to the quantum cut
+Hamiltonian is \cite[Proposition~5.1, p.~19]{BasuBrakensiekKothariPutterman2026}.
+
+\paragraph{Importance.} Hsieh, Lee, Mohanty, Putterman and Zhang prove that for a generating set $S$ of
+a group $G$ and the unweighted Cayley graph, the number of $s\in S$ of importance greater than $\alpha$
+is $O(\log^3\card G/\alpha)$ for every $\alpha<1$, where the importance of $s$ is the largest ratio
+of the Laplacian quadratic forms of $s$ and of the graph over real vectors on $G$
+\cite[Definition~2.1, p.~7, and Lemma~2.3, p.~8]{HsiehLeeMohantyPuttermanZhang2026}. Basu, Kothari, Liu
+and Meka prove that the sum of the leverages of positive semidefinite matrices $A_0,\dots,A_{r-1}$ with
+invertible sum is at most $4(1+\log r)\min_{\alpha\in(0,1]}\Nc(\alpha;A)/\alpha$
+\cite[Lemma~3.8, p.~17]{BasuKothariLiuMeka2026}, and that for a symmetric subset of a group of order $N$
+the family of Laplacians of its elements has connectivity parameter at most $\lceil\log_2N\rceil+1$ at
+$\alpha=1/(8(\lceil\log_2N\rceil+1))$, and at $\alpha/W$ for symmetric nonnegative weights, $W$ the ratio
+of the largest weight to the smallest positive one \cite[Lemma~4.2, p.~21]{BasuKothariLiuMeka2026}.
+\Cref{thm:importance} bounds the total by $256\ln\card G$, with arbitrary nonnegative weights, arbitrary
+elements $s_i$, no dependence on $m$, and a separate representation and vector for every index;
+\cref{cor:leverages}(ii) is the counting form, with $256\ln\card G/\alpha$. By \cref{cor:hypercube}, the
+constant $256$ cannot be replaced by a constant below $1/\ln2$.
+
+\paragraph{The connectivity threshold.} Basu, Kothari, Liu and Meka prove that for positive semidefinite
+real $n\times n$ matrices $A_0,\dots,A_{r-1}$, every subfamily and every $\varepsilon\le1/2$ admit a
+reweighting within the factors $1\pm\varepsilon$ with $O(\varepsilon^{-2}N^*(A)\log n\log r)$ nonzero
+weights \cite[Theorem~1.5, p.~5]{BasuKothariLiuMeka2026}; their question whether $O(N^*(A))$ suffice at a
+constant $\varepsilon$ is recalled in \cref{sec:intro-context}. Two earlier statements concern
+codes. Basu, Kothari, Liu and Meka prove that for a code $C\subseteq\{0,1\}^r$ and the diagonal
+$\card C\times\card C$ matrices $C_i$ with $(C_i)_{cc}=c_i$, $\Nc(\alpha;C)$ is the non-redundancy of $C$
+plus one for every $\alpha\in(0,1]$ \cite[Lemma~1.10, p.~7]{BasuKothariLiuMeka2026}, and Lovett, Meka and
+Wang prove that for every $k\ge1$, every $\varepsilon\in(0,1)$ and all large enough $n$ there is an
+explicit code $C\subseteq\{0,1\}^n$ of non-redundancy $k$ every $\varepsilon$ sparsifier of which has
+$\Omega(k\log(n/k)/\varepsilon)$ coordinates \cite[Lemma~1.12, p.~4, proved as Lemma~5.2,
+pp.~22--23]{LovettMekaWang2026}. This paper contributes three statements on the question.
+\Cref{thm:matching} gives pairwise commuting Laplacians of perfect matchings with connectivity threshold
+$3$ for which every nonnegative reweighting of their sum within the factors $1\pm\varepsilon$ has at
+least $\ln m/\ln(2/(1-\varepsilon))$ nonzero weights. \Cref{prop:connectivity} shows that the matching family of
+\cref{def:matching} has connectivity parameter $3$ at every $\alpha\in(0,1]$ and that the same lower bound
+holds for it for every real reweighting, without a sign condition, and that every family of at least two
+pairwise distinct Laplacians of perfect matchings has connectivity parameter at least $3$ at every
+$\alpha>0$. \Cref{prop:diagonal} gives diagonal matrices
+$D_0,\dots,D_{m-1}$ with connectivity parameter $2$ at every $\alpha\in(0,1]$ and an explicit lower bound
+for the support of every real reweighting of their sum within the factors $1\pm\varepsilon$.
+
+\paragraph{Method.} The scheme of the proof of \cref{thm:sparsifier}, a partial colouring obtained from
+the volume of a symmetric convex body and iterated deletion of a constant fraction of the terms, is that
+of Reis and Rothvoss \cite[Theorem~7, p.~6, and Theorem~26, pp.~16--17]{ReisRothvoss2026}, who describe
+their Theorem~7 as a minor modification of \cite[Theorem~9]{ReisRothvoss2023} (Theorem~6 in the arXiv
+version 2007.05634v2). Their Theorem~7 states that for every $c>0$ there is $s(c)>0$ such that every
+symmetric convex body $K\subseteq[-1,1]^m$ of volume at least $c^m$ contains in $s(c)K$ a point of
+$[-1,1]^m$ with at least $m/2$ coordinates in $\{-1,1\}$, and that such a point can be found in
+randomised polynomial time given a separation oracle for $K$. Basu, Kothari, Meka and Tudose apply this
+scheme to Cayley graphs of abelian groups \cite[Section~3, pp.~5--6]{BasuKothariMekaTudose2026}, and
+Khanna, Putterman and Sudan compute sparsifiers of Cayley graphs over $\mathbb F_2^n$ with
+$\tilde O(n/\varepsilon^2)$ reweighted generators in randomised time polynomial in $n$, the number of
+generators and $1/\varepsilon$ \cite[Corollary~1.2]{KhannaPuttermanSudan2024b}. The estimate that this paper adds bounds the mean over random signs of the support
+function of the truncated energy cone of a group of order $N$ by
+$4e^2\sqrt{\ln N\cdot\sum_i(t_il_i)^2}$ (\cref{thm:width}), so that the logarithm of the order of the
+group takes the place of the logarithm of the number of generators. Its proof charges the biases at all
+dyadic scales to the entropy of a single chain of invariant density matrices on $G$. A volume estimate
+for discrepancy bodies with a cost vector, and conic duality, then give the discrepancy body that the
+sparsification requires (\cref{prop:large-body,prop:minimax}).
+
+\subsection{Outline of the proofs}\label{sec:intro-outline}
+
+\Cref{sec:defs} fixes the conventions and the definitions and proves \cref{prop:negtype}: functions of
+negative type are nonnegative and closed under sums and nonnegative multiples, and the energies of
+unitary representations and of permutations of tensor factors are of negative type
+(\cref{prop:negtype}(i), (iii) and (iv)). So each representation and vector determine the point
+$z=(w_i\nrm{\pi(s_i)v-v}^2)_{i<m}$ of the energy cone $\ec sw$ (\cref{def:cone}); the original energy is
+$\ip{(1,\dots,1)}z$, and a reweighting $w'_i=(1+x_i)w_i$ changes it by $\ip xz$. \Cref{sec:entropy} proves
+a quantitative concavity of the von Neumann entropy of real density matrices (\cref{prop:concavity}), the
+monotonicity of the entropy under Schur multipliers with unit diagonal (\cref{prop:schur-entropy}), and
+an entropy budget for the biases of predictable contractions (\cref{thm:entropy-budget}) with its
+classical form (\cref{cor:classical-budget}). It then bounds the mean over random signs of the support
+function of the truncated energy cone by $4e^2\sqrt{\ln N\sum_i(t_il_i)^2}$ (\cref{thm:width}): the
+Gaussian kernels of near-optimal functions of negative type act as Schur multipliers on invariant kernel
+matrices on $G$, the biases at each dyadic scale become entropy increments of one chain of states
+(\cref{prop:scale-budget}), and these increments sum to at most $\ln N$. \Cref{sec:convex} turns the
+width bound into a lower bound for the volume of a discrepancy body with a constant right-hand side
+(\cref{prop:large-body,prop:minimax}), through the Brunn--Minkowski inequality
+(\cref{prop:brunn-minkowski}) and conic duality (\cref{prop:conic-duality}), and a body of large volume
+contains a partial colouring (\cref{prop:partial-colouring}). \Cref{sec:sparsification} combines them into
+a support reduction that deletes at least $1/128$ of the support (\cref{prop:halving}), sums the errors
+of the iterated reductions with a square-root potential (\cref{lem:potential}) and proves
+\cref{thm:sparsifier}. \Cref{sec:applications} deduces \cref{thm:cayley,thm:quantum} in
+\cref{sec:proof-cayley,sec:proof-quantum}, the latter with the exchange operators of \cref{lem:exchange},
+and proves the corollaries.
+
+\Cref{sec:importance} proves \cref{thm:importance} by an information argument. After sorting the indices
+by their normalised energies, a lazy random walk on $G$ activates coordinate $k$ with probability
+$p_k=a_k/16$, where $a_k$ is the share of $s_k$. Conditional on activation, an independent fair bit
+determines whether the walk moves, and an independent fair sign determines the direction of the move, so
+that the two moves by $s_k$ and by $s_k^{-1}$ have unconditional probability $p_k/4$ each. The endpoint
+of the walk carries at most $\ln\card G$ of entropy, so by \cref{cor:classical-budget} the squared biases
+of predictable tests of its coins sum to at most $4\ln\card G$, and a nearest-point test in the $k$-th
+representation has correlation at least $p_k/2$ with the coin of step $k$
+(\cref{prop:advantage,prop:sorted}). \Cref{sec:matching} first gives the diagonal family of
+\cref{prop:diagonal}, whose nested supports force the support of a reweighting to grow logarithmically,
+and then realises this obstruction by perfect matchings: the family of \cref{thm:matching}
+(\cref{def:matching}) is diagonalised by one orthogonal matrix (\cref{cor:matching-diagonal}); for
+$i<j<k$ the matching of $A_j$ agrees at every point with that of $A_i$ or that of $A_k$, which gives the
+connectivity parameter $3$, and test vectors that see only an initial segment $A_0,\dots,A_{b-1}$ of the
+family force the support of a reweighting to grow logarithmically (\cref{prop:connectivity}). Remaining questions are collected in
+\cref{sec:open}.
+
+\paragraph{Formal verification.} Every numbered statement is formalised in Lean~4 with Mathlib: in batch
+\href{https://github.com/clareLab/math/tree/\rev/batches/B0088}{\texttt{B0088}} (commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}}) of the repository
+\cite{clarelab2026math}, published by the author, where \cref{thm:cayley,thm:quantum,thm:importance,thm:matching}
+are the results \texttt{R0200}, \texttt{R0201}, \texttt{R0202} and \texttt{R0203}, and in the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0035/lean}{\texttt{papers/P0035/lean}} of
+\cite{li2026math}. \Cref{app:lean} lists the declarations of every numbered statement.

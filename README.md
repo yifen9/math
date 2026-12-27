@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0035](papers/P0035) Spectral sparsification of Cayley graphs with logarithmically many generators
+  - Preprint: [doi:10.5281/zenodo.25676266](https://doi.org/10.5281/zenodo.25676266)
+  - Formalisation: [papers/P0035/lean](papers/P0035/lean), which imports batch B0088 of [clareLab/math](https://github.com/clareLab/math)
 - [P0023](papers/P0023) Finite-dimensional solutions of prism incidence systems and rank stability on the integers
   - Preprint: [doi:10.5281/zenodo.25616220](https://doi.org/10.5281/zenodo.25616220)
   - Formalisation: [papers/P0023/lean](papers/P0023/lean), which imports batch B0074 of [clareLab/math](https://github.com/clareLab/math)

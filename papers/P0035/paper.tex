@@ -1,0 +1,223 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+\usepackage{paper}
+\usepackage{xstring}
+\usepackage{needspace}
+\addbibresource{refs.bib}
+
+\newcommand{\rev}{d0a0baeea52e81928449c007ed4e09b0bdb64034e392fe3366543f36067af6e8}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\nset}[1]{[#1]}
+\newcommand{\tm}{\mathbin{\dot{-}}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\pos}[1]{(#1)_{+}}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\Isom}[1]{\mathcal U(#1)}
+\newcommand{\Bool}{\mathbb B}
+\newcommand{\tru}{\mathsf T}
+\newcommand{\fls}{\mathsf F}
+\newcommand{\rad}{\mathrm r}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\had}{\odot}
+\newcommand{\lle}{\preceq}
+\newcommand{\lge}{\succeq}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\diag}{diag}
+
+\newcommand{\gk}[2]{\Gamma_{#1}(#2)}
+\newcommand{\en}[2]{E_{#1}(#2)}
+\newcommand{\ec}[2]{\mathcal C(#1,#2)}
+\newcommand{\hK}[1]{h_{#1}}
+\newcommand{\trunc}[2]{#1^{\le #2}}
+\DeclareMathOperator{\Ent}{S}
+\newcommand{\nml}{\eta}
+\DeclareMathOperator{\breg}{br}
+\newcommand{\ist}[1]{\rho_{#1}}
+\newcommand{\str}[1]{T_{#1}}
+\newcommand{\kp}[1]{K_{#1}}
+\newcommand{\disc}[2]{D(#1,#2)}
+\newcommand{\thc}{\vartheta}
+\newcommand{\ctw}{c_{2}}
+\newcommand{\lav}[2]{A_{#1,#2}}
+\DeclareMathOperator{\lpr}{LP}
+\DeclareMathOperator{\sw}{sw}
+\newcommand{\WM}{\mathbb W}
+\DeclareMathOperator{\se}{st}
+\DeclareMathOperator{\wlk}{walk}
+\DeclareMathOperator{\pwk}{pre}
+\DeclareMathOperator{\swk}{suf}
+\DeclareMathOperator{\nsg}{ns}
+\newcommand{\bp}[1]{\beta_{#1}}
+\newcommand{\pmat}[1]{P_{#1}}
+\newcommand{\ml}[1]{L_{#1}}
+\DeclareMathOperator{\Nc}{N}
+\newcommand{\alst}{\alpha^{\ast}}
+\newcommand{\swp}[2]{P_{#1#2}}
+\newcommand{\Ham}[2]{H_{#1}(#2)}
+\DeclareMathOperator{\pot}{\Phi}
+
+\title{Spectral sparsification of Cayley graphs with logarithmically many generators}
+
+\author{Yifeng Li\,\orcidlink{0009-0001-3340-8104}\\
+  Department of Information Engineering and Computer Science\\
+  University of Trento, Trento, Italy\\
+  \texttt{yifeng.li@studenti.unitn.it}}
+
+\date{}
+
+\renewcommand{\shorttitle}{Spectral sparsification of Cayley graphs}
+
+\hypersetup{
+  pdftitle={Spectral sparsification of Cayley graphs with logarithmically many generators},
+  pdfauthor={Yifeng Li},
+  pdfsubject={For every finite group G of order N >= 2, all s(1), ..., s(m) in G, all weights w(i) >= 0 and every epsilon in (0,1) there are weights w'(i) >= 0, zero where w(i) is zero and at most C ln N / epsilon\textasciicircum 2 of them nonzero, where C = 2\textasciicircum 76, that approximate the energies sum w(i) ||pi(s(i))v - v||\textasciicircum 2 within the factors 1 - epsilon and 1 + epsilon for every unitary representation pi of G on a complex Hilbert space and every vector v, and they can be chosen to do so for every function of negative type on G, these being exactly the functions g -> ||pi(g)v - v||\textasciicircum 2; a reweighting approximates the Laplacian of the weighted Cayley graph in the Loewner order if and only if it satisfies these inequalities for all pi and v; applied to the symmetric group this gives reweightings with at most C n ln n / epsilon\textasciicircum 2 terms of the Hamiltonians sum over i < j of w(i,j)(I - P(i,j)) on the n-fold tensor power of C\textasciicircum d, simultaneously for all d; the shares of the generators in the energies sum to at most 256 ln N even when every index has its own representation and vector; and for every m >= 2 there are m pairwise commuting Laplacians of perfect matchings with connectivity threshold 3 for which every (1 +- epsilon) reweighting has at least ln m / ln(2/(1 - epsilon)) nonzero weights},
+  pdfkeywords={spectral sparsification, Cayley graphs, finite groups, unitary representations, functions of negative type, discrepancy, von Neumann entropy, quantum cut sparsifiers, formal verification}
+}
+
+\def\UrlBreaks{\do\/}
+\setlist[enumerate]{align=left}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G$ be a finite group of order $N\ge2$, let $s_0,\dots,s_{m-1}\in G$, let $w_0,\dots,w_{m-1}\ge0$ and let
+$0<\varepsilon<1$. We prove that there are weights $w'_i\ge0$, with $w'_i=0$ whenever $w_i=0$ and at most
+$C\varepsilon^{-2}\ln N$ of them nonzero, where $C=2^{76}$, such that
+\[
+(1-\varepsilon)\sum_iw_i\nrm{\pi(s_i)v-v}^2\le\sum_iw'_i\nrm{\pi(s_i)v-v}^2\le(1+\varepsilon)\sum_iw_i\nrm{\pi(s_i)v-v}^2
+\]
+for every unitary representation $\pi$ of $G$ on a complex Hilbert space and every vector $v$. The weights
+can be chosen so that the same inequalities hold for every function of negative type on $G$ in place of
+$g\mapsto\nrm{\pi(g)v-v}^2$, and the functions of negative type on $G$ are exactly these functions $g\mapsto\nrm{\pi(g)v-v}^2$. A
+reweighting approximates the Laplacian of the weighted Cayley graph within the factors $1\pm\varepsilon$ in
+the Loewner order if and only if it satisfies these inequalities for all $\pi$ and $v$, and such
+reweightings exist with the same bound on the support. For the symmetric group we obtain, for
+every $n\ge2$ and all weights $w_{ij}\ge0$, a reweighting with at most $C\varepsilon^{-2}n\ln n$ nonzero
+terms of the Hamiltonian $\sum_{i<j}w_{ij}(I-P_{ij})$ on $(\C^d)^{\otimes n}$, where $P_{ij}$ exchanges the
+tensor factors $i$ and $j$, that approximates it within the factors $1\pm\varepsilon$ in the Loewner order
+for all $d$ at once. For unitary representations $\pi_i$ of $G$ on complex Hilbert spaces and vectors $v_i$,
+one for each $i$, we write $E_i=\sum_jw_j\nrm{\pi_i(s_j)v_i-v_i}^2$ and prove
+\[
+\sum_{i:\,E_i>0}\frac{w_i\nrm{\pi_i(s_i)v_i-v_i}^2}{E_i}\le256\ln N .
+\]
+For every $m\ge2$ we give $m$ pairwise commuting Laplacians of perfect matchings with connectivity
+threshold $3$ for which every reweighting within the factors $1\pm\varepsilon$ has at least
+$\ln m/\ln(2/(1-\varepsilon))$ nonzero weights. All results are formalised in Lean~4.
+\end{abstract}
+
+\keywords{spectral sparsification, Cayley graphs, finite groups, unitary representations, functions of
+negative type, discrepancy, von Neumann entropy, quantum cut sparsifiers, formal verification}
+
+\section{Introduction}\label{sec:intro}
+
+\input{sections/intro}
+
+\section{Energy cones, regular representations and negative type}\label{sec:defs}
+
+\input{sections/defs}
+
+\input{sections/kernels}
+
+\section{Entropy budget and width}\label{sec:entropy}
+
+\input{sections/entropy}
+
+\input{sections/width}
+
+\section{Volume and partial colouring}\label{sec:convex}
+
+\input{sections/convex}
+
+\section{Sparsification}\label{sec:sparsification}
+
+\input{sections/sparsification}
+
+\section{Applications}\label{sec:applications}
+
+\input{sections/applications}
+
+\section{Total importance}\label{sec:importance}
+
+\input{sections/importance}
+
+\section{Perfect matchings and connectivity}\label{sec:matching}
+
+\input{sections/matching}
+
+\section{Remaining questions}\label{sec:open}
+
+\begin{enumerate}[label=(\arabic*)]
+\item Is there an absolute constant $C$ such that for every $n\ge2$, all weights $w_{ij}\ge0$ and every
+$\varepsilon\in(0,1)$ there are weights $w'_{ij}$ with the properties (i), (ii) and (iv) of
+\cref{thm:quantum}, one choice of weights for every $d$, and with $w'_{ij}\ne0$ for at most
+$C\varepsilon^{-2}n$ pairs $i<j$?
+The question of Basu, Brakensiek, Kothari and Putterman recalled in
+\cref{sec:intro-comparison} concerns qubits, that is $d=2$, and allows an arbitrary dependence on
+$\varepsilon$. \Cref{thm:quantum} gives
+$2^{76}\varepsilon^{-2}n\ln n$.
+\item For every finite group $G$ of order $N$, all $s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ there is
+$w'\in\R^m$ with $w'_i\ge0$ for all $i$, $w'_i=0$ for every $i$ with $w_i=0$, at most $N-1$ nonzero entries
+and $\sum_iw'_i\,d(s_i)=\sum_iw_i\,d(s_i)$ for every function $d$ of negative type on $G$: since $d(1)=0$,
+the indices with $s_i=1$ can be dropped, and the weights of the indices with the same element $s_i$ can
+be moved to one of them with positive weight.
+% Lean: exists_exact_reweighting (P0035/Corollaries.lean), IsNegativeType (B0088/Kernel/NegativeType.lean)
+For each fixed $\varepsilon\in(0,1)$, is there $c(\varepsilon)>0$ such that every finite group $G$
+of order $N\ge2$ has $m$, $s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ for which every $w'$ with the
+properties (i), (ii) and (iv) of \cref{thm:cayley} has at least $c(\varepsilon)\ln N$ nonzero entries?
+\end{enumerate}
+
+\section*{Disclosure on AI Use}
+
+AI systems were used in this work under the author's direction. The proofs were found and
+formalised in Lean~4 with large language models, and the Lean kernel checked every formalised
+statement. The text was drafted with Claude (Anthropic) from the formal proofs, and the literature
+search and the reference list were prepared with its assistance. The author assumes responsibility
+for all content.
+
+\printbibliography
+
+\appendix
+\crefalias{section}{appendix}
+
+\section{Correspondence with the Lean development}\label{app:lean}
+
+Each row lists the declarations corresponding to the numbered result, including definitions and
+auxiliary declarations where the printed statement combines several facts, and the files that
+contain them. They are declarations of batch \texttt{B0088} of \cite{clarelab2026math} at commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}}, of the copies of files of
+batch \texttt{B0049} that it ships, and of the Lake project \texttt{papers/P0035/lean} of
+\cite{li2026math}, which requires Mathlib and batch \texttt{B0088}. The first four rows give the
+restatements of the theorems of \cref{sec:intro} in the file \texttt{P0035/Theorems.lean} of that Lake
+project and the corresponding batch propositions. Subsequent rows identify the declarations supplying
+each printed result, including results assembled from more than one project. The \texttt{B0049}
+declarations are taken from the copies shipped with \texttt{B0088}.
+
+A path such as \texttt{B0088/Statements/Main.lean} denotes the file
+\path{batches/B0088/B0088/Statements/Main.lean} of \cite{clarelab2026math} at commit \texttt{\rev}, the
+commit of the tag \texttt{B0088}, and the names in it are relative to the namespace \texttt{B0088}. The
+batch contains, in its directory \texttt{batches/B0088/B0049}, unchanged copies of the two files
+\path{LogConcave/Basic.lean} and \path{LogConcave/OneDim.lean} of batch \texttt{B0049} of
+\cite{clarelab2026math}, which the file \path{B0088/Convex/BrunnMinkowski.lean} imports; a path such as
+\texttt{B0049/LogConcave/OneDim.lean} denotes the file \path{batches/B0088/B0049/LogConcave/OneDim.lean}
+of \cite{clarelab2026math} at commit \texttt{\rev}, and the names in it are relative to the namespace
+\texttt{B0049}. A path such as \texttt{P0035/Theorems.lean} denotes the file
+\path{papers/P0035/lean/P0035/Theorems.lean} of \cite{li2026math}, and the names in it are relative to
+the namespace \texttt{P0035}. A name followed by \texttt{(private, File.lean)} is a private declaration of
+that file.
+
+\input{leanmap}
+
+\end{document}

@@ -1,0 +1,275 @@
+This part works with real density matrices and their von Neumann entropy. Its results are a quantitative
+concavity of the entropy (\cref{prop:concavity}), the monotonicity of the entropy under Schur multipliers
+with unit diagonal (\cref{prop:schur-entropy}), and an entropy budget for the biases of predictable
+contractions against a random density matrix (\cref{thm:entropy-budget}). The proof of \cref{thm:width}
+applies the budget to density matrices on a finite group, whose entropy is at most the logarithm of the
+order of the group, and \cref{sec:importance} applies its classical form (\cref{cor:classical-budget}).
+
+\begin{definition}[Density matrices, contractions and entropy]\label{def:density}
+Let $\iota$ be a finite set. A real $\iota\times\iota$ matrix $\rho$ is a \emph{density matrix} if it is
+positive semidefinite and $\tr\rho=1$. A real $\iota\times\iota$ matrix $O$ is a \emph{self-adjoint
+contraction} if $O_{ab}=O_{ba}$ for all $a,b$ and
+$\sum_a\bigl(\sum_bO_{ab}v_b\bigr)^2\le\sum_av_a^2$ for all $v\in\R^\iota$. The \emph{von Neumann
+entropy} of a real $\iota\times\iota$ matrix $A$ is
+\[
+\Ent(A)=\sum_{j\in\iota}\nml\bigl(\lambda_j(A)\bigr)
+\]
+if $A$ is symmetric, and $\Ent(A)=0$ otherwise.
+\end{definition}
+% Lean: IsDensityMatrix, IsSelfAdjointContraction, vonNeumannEntropy (B0088/Entropy/Basic.lean)
+
+Throughout the rest of this part, $\iota$ is a finite set and matrices are real $\iota\times\iota$
+matrices. A real matrix $U$ is \emph{orthogonal} if $U^{\mathsf T}U=UU^{\mathsf T}=I$. For a matrix $U$ we
+write $u_j=(U_{aj})_{a\in\iota}$ for its column $j$, and similarly $v_k$ and $w_j$ for the columns of
+matrices $V$ and $W$, so that $\ip{u_j}{v_k}=\sum_aU_{aj}V_{ak}$. For a symmetric matrix $A$ the spectral
+theorem of Mathlib provides, together with the eigenvalues $\lambda_j(A)$ of \cref{sec:conventions}, an
+orthogonal matrix $U^A$ whose columns are eigenvectors; we call $U^A$ the \emph{eigenvector matrix} of $A$.
+
+\begin{lemma}[Spectral facts]\label{lem:spectral}
+\begin{enumerate}[label=(\roman*)]
+\item Let $U$ be orthogonal. Then $\sum_aU_{aj}U_{ak}=\ind{j=k}$ and $\sum_kU_{ak}U_{bk}=\ind{a=b}$ for all
+$a,b,j,k\in\iota$, and $\sum_k\bigl(\sum_aU_{ak}v_a\bigr)^2=\sum_av_a^2$ for every $v\in\R^\iota$.
+\item Let $A$ be symmetric, $U=U^A$ and $\lambda_k=\lambda_k(A)$. Then $U$ is orthogonal,
+$\Ent(A)=\sum_j\nml(\lambda_j)$, $\sum_j\lambda_j=\tr A$, and for all $a,b,k\in\iota$
+\[
+\sum_cA_{ac}U_{ck}=\lambda_kU_{ak},\qquad A_{ab}=\sum_k\lambda_k\,U_{ak}U_{bk},\qquad
+\sum_a\sum_bU_{ak}A_{ab}U_{bk}=\lambda_k .
+\]
+\item Let $\rho$ be a density matrix. Then $0\le\lambda_j(\rho)\le1$ for every $j\in\iota$,
+$\sum_j\lambda_j(\rho)=1$, and $0\le\Ent(\rho)\le\ln\card\iota$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_mul_col_of_mem_unitaryGroup, sum_mul_row_of_mem_unitaryGroup, sum_sq_sum_mul_of_mem_unitaryGroup, vonNeumannEntropy_eq, mem_unitaryGroup_eigenvectorUnitary, sum_eigenvalues, sum_mul_eigenvector, entry_eq_sum_eigenvalues, quadratic_eigenvector, IsDensityMatrix.eigenvalues_nonneg, IsDensityMatrix.eigenvalues_le_one, IsDensityMatrix.sum_eigenvalues, vonNeumannEntropy_nonneg, vonNeumannEntropy_le_log_card (B0088/Entropy/Basic.lean)
+
+\begin{proof}
+(i) The first two identities are the entries of $U^{\mathsf T}U=I$ and $UU^{\mathsf T}=I$; the third follows
+by expanding the square, exchanging the finite sums and using the second.
+
+(ii) Orthogonality of $U$, the eigenvector equation $\sum_cA_{ac}U_{ck}=\lambda_kU_{ak}$ and
+$\sum_j\lambda_j=\tr A$ are parts of the spectral theorem of Mathlib, and the formula for $\Ent(A)$ is
+\cref{def:density}. By (i), $A_{ab}=\sum_cA_{ac}\sum_kU_{ck}U_{bk}$, and the eigenvector equation turns
+this into $\sum_k\lambda_kU_{ak}U_{bk}$. By the eigenvector equation and (i),
+$\sum_{a,b}U_{ak}A_{ab}U_{bk}=\lambda_k\sum_aU_{ak}^2=\lambda_k$.
+
+(iii) The eigenvalues of a positive semidefinite matrix are nonnegative (Mathlib), and by (ii) their
+sum is $\tr\rho=1$, so each is at most $1$. Since $\nml\ge0$ on $[0,1]$, (ii) gives $\Ent(\rho)\ge0$. Put
+$N=\card\iota$; $N\ge1$ because $\tr\rho=1$ is not an empty sum. Jensen's inequality for the concave
+function $\nml$ on $[0,\infty)$ (Mathlib), with weights $N^{-1}$ at the points $\lambda_j(\rho)$, gives
+$N^{-1}\Ent(\rho)\le\nml(N^{-1})=N^{-1}\ln N$.
+\end{proof}
+
+\begin{proposition}[Quantitative concavity of the entropy]\label{prop:concavity}
+Let $P,Q$ be density matrices.
+\begin{enumerate}[label=(\roman*)]
+\item For every real $t$ with $0\le t\le1$, the matrix $tP+(1-t)Q$ is a density matrix.
+\item Let $t$ be real with $0<t<1$, let $M=tP+(1-t)Q$ and let $O$ be a self-adjoint contraction. Then
+\[
+\frac t4\tr\bigl(O(P-M)\bigr)^2+\frac{1-t}4\tr\bigl(O(Q-M)\bigr)^2\le\Ent(M)-t\,\Ent(P)-(1-t)\Ent(Q).
+\]
+\item Let $O$ be a self-adjoint contraction. Then
+\[
+\frac1{16}\tr\bigl(O(P-Q)\bigr)^2\le\Ent\bigl(\tfrac12P+\tfrac12Q\bigr)-\tfrac12\Ent(P)-\tfrac12\Ent(Q).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: IsDensityMatrix.mixture, entropy_mixture_ge_of_spectral, entropy_mixture_ge, entropy_midpoint_ge, bregman, sq_sub_sqrt_le_bregman, sum_overlap_sqrt_le_bregman, quadratic_eq_sum_sq, sum_overlap_sq_left, sum_overlap_sq_right, sum_overlap_bregman, expand_right, expand_left, trace_mul_sub_eq, sq_sum_le_of_rows_cols, sq_trace_le_overlap (B0088/Entropy/Mixing.lean)
+
+\begin{proof}
+(i) Nonnegative multiples and sums of positive semidefinite matrices are positive semidefinite, and
+$\tr(tP+(1-t)Q)=t+(1-t)=1$.
+
+(ii) We first prove the following spectral form. Let $U,W,V$ be orthogonal, let
+$p,q,m\in\R^\iota$ be nonnegative with $\sum_jp_j=\sum_jq_j=\sum_km_k=1$, let $P,Q,M$ be matrices with
+\[
+P_{ab}=\sum_jp_jU_{aj}U_{bj},\qquad Q_{ab}=\sum_jq_jW_{aj}W_{bj},\qquad M_{ab}=\sum_km_kV_{ak}V_{bk}
+\]
+and $M_{ab}=tP_{ab}+(1-t)Q_{ab}$ for all $a,b$, where $0<t<1$, and let $O$ be a self-adjoint contraction.
+Then
+\[
+\frac t4\tr\bigl(O(P-M)\bigr)^2+\frac{1-t}4\tr\bigl(O(Q-M)\bigr)^2\le\sum_k\nml(m_k)-t\sum_j\nml(p_j)
+-(1-t)\sum_j\nml(q_j).
+\]
+Write $c_{jk}=\ip{u_j}{v_k}^2$, $c'_{jk}=\ip{w_j}{v_k}^2$ and $\breg(x,y)=x\ln x-x\ln y-x+y$ for
+$x,y\in\R$. All sums below are finite, and we exchange them freely.
+
+Step 1 (the mixture in the eigenbasis of $M$). The decomposition of $P$ gives
+$\sum_{a,b}x_aP_{ab}x_b=\sum_jp_j(\sum_aU_{aj}x_a)^2$ for every $x\in\R^\iota$, and likewise for $Q$ and $M$.
+At $x=v_k$, by \cref{lem:spectral}(i) for $V$ and by $M=tP+(1-t)Q$, this gives
+\[
+m_k=t\sum_jc_{jk}\,p_j+(1-t)\sum_jc'_{jk}\,q_j\qquad(k\in\iota).\tag{$\ast$}
+\]
+If $m_k=0$, then, since $t>0$, $1-t>0$ and all terms are nonnegative, $c_{jk}p_j=c'_{jk}q_j=0$ for all $j$.
+
+Step 2 (the entropy gap as a Bregman sum). Expanding $v_k$ in the basis $(u_j)_j$ and $u_j$ in the basis
+$(v_k)_k$, \cref{lem:spectral}(i) gives $\sum_jc_{jk}=1$ for every $k$ and $\sum_kc_{jk}=1$ for every $j$.
+Inserting the definition of $\breg$ and using $\sum_jp_j=\sum_km_k=1$, the linear terms cancel and
+\[
+\sum_j\sum_kc_{jk}\breg(p_j,m_k)=\sum_jp_j\ln p_j-\sum_k\Bigl(\sum_jc_{jk}p_j\Bigr)\ln m_k ,
+\]
+and likewise for $c'$ and $q$. Multiplying ($\ast$) by $\ln m_k$ and summing over $k$, we obtain
+\[
+t\sum_{j,k}c_{jk}\breg(p_j,m_k)+(1-t)\sum_{j,k}c'_{jk}\breg(q_j,m_k)
+=\sum_k\nml(m_k)-t\sum_j\nml(p_j)-(1-t)\sum_j\nml(q_j).
+\]
+
+Step 3 (a trace bound). Put $e_{jk}=\ip{u_j}{v_k}$ and $o_{jk}=\sum_{a,b}U_{aj}O_{ab}V_{bk}$. Inserting the
+decompositions of $P$ and $M$, and expanding $u_j$ in the basis $(v_k)_k$ in $\tr(OP)$ and $v_k$ in the
+basis $(u_j)_j$ in $\tr(OM)$, gives
+\[
+\tr\bigl(O(P-M)\bigr)=\sum_j\sum_k(p_j-m_k)\,e_{jk}\,o_{jk}.
+\]
+By \cref{lem:spectral}(i), the symmetry of $O$ and its contraction property, $\sum_ko_{jk}^2\le\sum_aU_{aj}^2=1$
+for every $j$ and $\sum_jo_{jk}^2\le\sum_bV_{bk}^2=1$ for every $k$. Write
+$p_j-m_k=(\sqrt{p_j}-\sqrt{m_k})(\sqrt{p_j}+\sqrt{m_k})$. The Cauchy--Schwarz inequality on
+$\iota\times\iota$ and $(\sqrt{p_j}+\sqrt{m_k})^2\le2p_j+2m_k$ give
+\[
+\tr\bigl(O(P-M)\bigr)^2\le\sum_{j,k}c_{jk}\bigl(\sqrt{p_j}-\sqrt{m_k}\bigr)^2\cdot
+\sum_{j,k}o_{jk}^2(2p_j+2m_k)\le4\sum_{j,k}c_{jk}\bigl(\sqrt{p_j}-\sqrt{m_k}\bigr)^2 .
+\]
+
+Step 4 (Hellinger and Bregman). For real $x\ge0$ and $y>0$, $(\sqrt x-\sqrt y)^2\le\breg(x,y)$: for $x=0$
+both sides equal $y$, and for $x>0$, with $a=\sqrt x$ and $b=\sqrt y$,
+$\breg(a^2,b^2)-(a-b)^2=2\bigl(a(b-a)-a^2(\ln b-\ln a)\bigr)\ge0$ because $\ln(b/a)\le b/a-1$. If
+$m_k=0$, Step 1 gives $c_{jk}=0$ or $p_j=0$, and since $\breg(0,0)=0$ the terms $(j,k)$ of
+$\sum_{j,k}c_{jk}(\sqrt{p_j}-\sqrt{m_k})^2$ and of $\sum_{j,k}c_{jk}\breg(p_j,m_k)$ both vanish. Hence $\tr(O(P-M))^2\le4\sum_{j,k}c_{jk}\breg(p_j,m_k)$, and in the same way
+$\tr(O(Q-M))^2\le4\sum_{j,k}c'_{jk}\breg(q_j,m_k)$. Multiplying by $t/4$ and $(1-t)/4$, adding and using
+Step 2 proves the spectral form.
+
+Now let $P,Q$ be density matrices and $M=tP+(1-t)Q$, a density matrix by (i). Apply the spectral form with
+$U=U^P$, $W=U^Q$, $V=U^M$ and the eigenvalues $p=\lambda(P)$, $q=\lambda(Q)$, $m=\lambda(M)$; its hypotheses
+and the identification of its right side with $\Ent(M)-t\Ent(P)-(1-t)\Ent(Q)$ are \cref{lem:spectral}(ii)
+and (iii).
+
+(iii) Apply (ii) with $t=\tfrac12$. Then $P-M=\tfrac12(P-Q)$ and $Q-M=-\tfrac12(P-Q)$, so both traces in (ii)
+have square $\tfrac14\tr(O(P-Q))^2$, and the left side of (ii) is $\tfrac1{16}\tr(O(P-Q))^2$.
+\end{proof}
+
+For a symmetric matrix $A$ we write $\nrm A_1=\sum_j\abs{\lambda_j(A)}$ for its trace norm.
+
+\begin{corollary}[Trace-norm form of the concavity]\label{cor:trace-norm}
+For all density matrices $P,Q$,
+\[
+\frac1{16}\nrm{P-Q}_1^2\le\Ent\bigl(\tfrac12P+\tfrac12Q\bigr)-\tfrac12\Ent(P)-\tfrac12\Ent(Q).
+\]
+\end{corollary}
+% Lean: cor_trace_norm, traceNorm, traceNorm_eq, isSelfAdjointContraction_of_unitary, trace_mul_eq_sum_abs (P0035/TraceNorm.lean), entropy_midpoint_ge (B0088/Entropy/Mixing.lean)
+
+\begin{proof}
+The matrix $A=P-Q$ is symmetric. Let $U=U^A$, $\lambda_k=\lambda_k(A)$, $t_k=1$ if $\lambda_k\ge0$ and
+$t_k=-1$ otherwise, and $O_{ab}=\sum_kt_kU_{ak}U_{bk}$. Then $O$ is symmetric, and since $t_k^2=1$,
+\cref{lem:spectral}(i) gives $\sum_a(\sum_bO_{ab}v_b)^2=\sum_k(\sum_bU_{bk}v_b)^2=\sum_av_a^2$; so $O$ is a
+self-adjoint contraction. By the eigenvector equation of \cref{lem:spectral}(ii) and by
+\cref{lem:spectral}(i), $\tr(OA)=\sum_kt_k\lambda_k=\sum_k\abs{\lambda_k}=\nrm A_1$, and
+\cref{prop:concavity}(iii) for this $O$ is the claim.
+\end{proof}
+
+\begin{proposition}[Schur multipliers increase the entropy]\label{prop:schur-entropy}
+Let $\rho$ be a density matrix and $K$ a positive semidefinite matrix with $K_{aa}=1$ for every $a\in\iota$.
+Then $\rho\had K$ is a density matrix and $\Ent(\rho)\le\Ent(\rho\had K)$.
+\end{proposition}
+% Lean: IsDensityMatrix.hadamard, vonNeumannEntropy_le_hadamard_of_spectral, vonNeumannEntropy_le_hadamard (B0088/Entropy/SchurMultiplier.lean), posSemidef_of_quadratic, quadratic_nonneg_of_posSemidef, symm_of_posSemidef (B0088/Kernel/Exponential.lean)
+
+\begin{proof}
+By the Schur product theorem $\rho\had K$ is positive semidefinite, and
+$\tr(\rho\had K)=\sum_a\rho_{aa}K_{aa}=\tr\rho=1$.
+
+For the inequality let $\sigma=\rho\had K$, $R=U^\rho$, $r=\lambda(\rho)$, $V=U^\sigma$ and
+$s=\lambda(\sigma)$. By \cref{lem:spectral}(ii) and (iii), $r\ge0$, $\rho_{ab}=\sum_jr_jR_{aj}R_{bj}$ and
+$s_k=\sum_{a,b}V_{ak}\sigma_{ab}V_{bk}$. Put
+\[
+D_{kj}=\sum_a\sum_b(V_{ak}R_{aj})K_{ab}(V_{bk}R_{bj}).
+\]
+By the definition of positive semidefiniteness (\cref{sec:conventions}), applied to $K$ and the vector
+$(V_{ak}R_{aj})_a$, $D_{kj}\ge0$. Substituting $\sigma_{ab}=\rho_{ab}K_{ab}$ and the decomposition of $\rho$
+gives $s_k=\sum_jD_{kj}r_j$. By \cref{lem:spectral}(i) for $V$ and for $R$, and $K_{aa}=1$,
+$\sum_kD_{kj}=\sum_aR_{aj}^2K_{aa}=1$, and in the same way, with the roles of $R$ and $V$ exchanged,
+$\sum_jD_{kj}=1$. Jensen's inequality for the concave function $\nml$ on $[0,\infty)$, with the weights
+$(D_{kj})_j$ at the points $r_j$, gives $\sum_jD_{kj}\nml(r_j)\le\nml(s_k)$ for every $k$. Summing over $k$
+and using $\sum_kD_{kj}=1$ gives $\sum_j\nml(r_j)\le\sum_k\nml(s_k)$, which is $\Ent(\rho)\le\Ent(\sigma)$ by
+\cref{lem:spectral}(ii).
+\end{proof}
+
+The remaining results concern random density matrices indexed by $\Bool^n$ and their uniform means
+(\cref{def:mean}). The argument, which charges the bias of one coordinate at a time to the entropy, follows
+Lemma~4.1 of Nayak and its use in Section~4.4 of his paper \cite{Nayak1999}.
+
+\begin{theorem}[Entropy budget for predictable biases]\label{thm:entropy-budget}
+Let $n\in\N$ and let $\rho\colon\Bool^n\to\R^{\iota\times\iota}$ be such that $\rho(\sigma)$ is a density
+matrix for every $\sigma\in\Bool^n$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $O_k(\sigma)$, for $k\in\nset n$ and $\sigma\in\Bool^n$, be self-adjoint contractions such that
+$O_k(\sigma)=O_k(\sigma')$ whenever $k\in\nset n$ and $\sigma,\sigma'\in\Bool^n$ satisfy $\sigma_j=\sigma'_j$ for
+all $j<k$ (we call such a family \emph{predictable}). Then
+\[
+\sum_{k<n}\Bigl(\Ex_\sigma\rad(\sigma_k)\tr\bigl(O_k(\sigma)\rho(\sigma)\bigr)\Bigr)^2
+\le4\Bigl(\Ent\bigl(\Ex_\sigma\rho(\sigma)\bigr)-\Ex_\sigma\Ent\bigl(\rho(\sigma)\bigr)\Bigr).
+\]
+\item Let $O_0,\dots,O_{n-1}$ be self-adjoint contractions. Then
+\[
+\sum_{k<n}\Bigl(\Ex_\sigma\rad(\sigma_k)\tr\bigl(O_k\rho(\sigma)\bigr)\Bigr)^2
+\le4\Bigl(\Ent\bigl(\Ex_\sigma\rho(\sigma)\bigr)-\Ex_\sigma\Ent\bigl(\rho(\sigma)\bigr)\Bigr).
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: sum_sq_bias_le_entropy_gap_of_adapted, sum_sq_bias_le_entropy_gap (B0088/Entropy/Bias.lean)
+
+\begin{proof}
+(i) Induction on $n$, for all $\rho$ and all families $O$ at once. For $n=0$ the left side is an empty
+sum and $\Bool^0$ has one element, so the right side is $0$.
+
+Let $\rho$ and $O$ be as in (i) on $\Bool^{n+1}$. For $b\in\Bool$, $\sigma\in\Bool^n$ and $k\in\nset n$ put
+$\rho_b(\sigma)=\rho(b,\sigma)$ and $O^b_k(\sigma)=O_{k+1}(b,\sigma)$; the family $O^b$ is again predictable,
+because $(b,\sigma)$ and $(b,\sigma')$ agree in all coordinates below $k+1$ when $\sigma$ and $\sigma'$
+agree in all coordinates below $k$. Put $P=\Ex_\sigma\rho_\tru(\sigma)$ and $Q=\Ex_\sigma\rho_\fls(\sigma)$,
+density matrices by the facts after \cref{def:mean}, and
+$\beta^b_k=\Ex_\sigma\rad(\sigma_k)\tr(O^b_k(\sigma)\rho_b(\sigma))$. By the induction hypothesis,
+\[
+\sum_{k<n}(\beta^b_k)^2\le4\bigl(\Ent(\Ex_\sigma\rho_b(\sigma))-\Ex_\sigma\Ent(\rho_b(\sigma))\bigr)
+\qquad(b\in\{\tru,\fls\}).
+\]
+We split the sum over $k<n+1$ into the term $k=0$ and the terms $k+1$ with $k\in\nset n$, and we split
+every mean over $\Bool^{n+1}$ off its first coordinate (the facts after \cref{def:mean}).
+
+The term $k=0$. Agreement on all coordinates below $0$ is vacuous, so the predictability hypothesis makes
+$O_0$ constant, equal to $O_\ast$ say. With $\rad(\tru)=1$, $\rad(\fls)=-1$ and the linearity of the mean
+and the trace, the bias of coordinate $0$ is $\tfrac12\tr(O_\ast(P-Q))$, and by \cref{prop:concavity}(iii)
+its square is at most $4\bigl(\Ent(\tfrac12P+\tfrac12Q)-\tfrac12\Ent(P)-\tfrac12\Ent(Q)\bigr)$.
+
+The terms $k+1$. Since coordinate $k+1$ of $(b,\sigma)$ is $\sigma_k$, the bias of coordinate $k+1$ is
+$\tfrac12\beta^\tru_k+\tfrac12\beta^\fls_k$, and $(\tfrac12x+\tfrac12y)^2\le\tfrac12x^2+\tfrac12y^2$. By the
+induction hypotheses, the sum of these squares is at most
+$2\bigl(\Ent(P)-\Ex_\sigma\Ent(\rho_\tru(\sigma))\bigr)+2\bigl(\Ent(Q)-\Ex_\sigma\Ent(\rho_\fls(\sigma))\bigr)$.
+
+Adding the two bounds, the terms $\pm2\Ent(P)$ and $\pm2\Ent(Q)$ cancel, and since
+$\Ex_\sigma\rho(\sigma)=\tfrac12P+\tfrac12Q$ and
+$\Ex_\sigma\Ent(\rho(\sigma))=\tfrac12\Ex_\sigma\Ent(\rho_\tru(\sigma))+\tfrac12\Ex_\sigma\Ent(\rho_\fls(\sigma))$,
+the total is at most $4\bigl(\Ent(\Ex_\sigma\rho(\sigma))-\Ex_\sigma\Ent(\rho(\sigma))\bigr)$.
+
+(ii) is (i) for the family $O_k(\sigma)=O_k$, which satisfies the hypothesis of (i).
+\end{proof}
+
+The proof of \cref{thm:width} applies \cref{thm:entropy-budget}(ii) to density matrices on a finite
+group (\cref{prop:scale-budget}). The classical case, with diagonal matrices, reads as follows; it is used
+in \cref{sec:importance}.
+
+\begin{corollary}[Classical entropy budget]\label{cor:classical-budget}
+Let $n\in\N$, $Z\colon\Bool^n\to\iota$, and let $o_k\colon\Bool^n\times\iota\to\R$, $k\in\nset n$, satisfy
+$\abs{o_k(\sigma,g)}\le1$ for all $k,\sigma,g$ and $o_k(\sigma,g)=o_k(\sigma',g)$ for all $g\in\iota$
+whenever $\sigma_j=\sigma'_j$ for all $j<k$. Then
+\[
+\sum_{k<n}\Bigl(\Ex_\sigma\rad(\sigma_k)\,o_k\bigl(\sigma,Z(\sigma)\bigr)\Bigr)^2\le4\ln\card\iota .
+\]
+\end{corollary}
+% Lean: isDensityMatrix_diagonal_indicator, isSelfAdjointContraction_diagonal, trace_diagonal_mul_indicator, sum_sq_bias_le_log_card (B0088/Importance/Bias.lean)
+
+\begin{proof}
+For $z\in\iota$ let $\delta^z=\diag(\ind{g=z})_{g\in\iota}$, and for $o\in\R^\iota$ let $\diag(o)$ be the
+diagonal matrix with diagonal $o$. The matrix $\delta^z$ is a density matrix (its quadratic form at $c$ is
+$c_z^2$ and its trace is $1$); if $\abs{o_g}\le1$ for every $g$, then $\diag(o)$ is a self-adjoint
+contraction, since $\sum_a(o_av_a)^2\le\sum_av_a^2$; and $\tr(\diag(o)\,\delta^z)=o_z$. Apply
+\cref{thm:entropy-budget}(i) with $\rho(\sigma)=\delta^{Z(\sigma)}$ and $O_k(\sigma)=\diag(o_k(\sigma,\cdot))$,
+which are predictable by the hypothesis on $o$. Its left side is the left side of the corollary. On its
+right side, $\Ent(\Ex_\sigma\rho(\sigma))\le\ln\card\iota$, since a mean of density matrices is a density
+matrix (the facts after \cref{def:mean}) and by \cref{lem:spectral}(iii), and
+$\Ex_\sigma\Ent(\rho(\sigma))\ge0$ by \cref{lem:spectral}(iii) and the monotonicity of the mean.
+\end{proof}

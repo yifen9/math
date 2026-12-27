@@ -1,0 +1,414 @@
+% Total importance
+This section proves \cref{thm:importance}. For each index $k$ we run a lazy random walk on $G$ that
+multiplies, in the order of the indices, by $s_j$ or $s_j^{-1}$ with probability $p_j/4$ each and by $1$
+otherwise, and we compare the endpoint of the walk with the point to which the step at $k$ moves $v_k$.
+The mean of the walk acting on a vector is a product of lazy averages (\cref{def:lazy}), whose energy is
+controlled in \cref{sec:importance-lazy}. In \cref{sec:importance-walk} the walk means of \cref{def:walk}
+are computed, and in \cref{sec:importance-advantage} a sign test built from the step at $k$ is shown to
+have bias at least $p_k/2$ when the indices are sorted by their normalised energies. The classical entropy
+budget \cref{cor:classical-budget} bounds the sum of the squared biases by $4\ln\card G$, and
+\cref{sec:proof-importance} combines the two bounds. This argument does not use the width of the energy
+cone.
+
+Throughout the section, $\Hil$ is a complex inner product space, $\operatorname{Re}z$ is the real part of
+$z\in\C$, and $U^{-1}$ is the inverse of $U\in\Isom\Hil$. We use that $\ip x{ry}=r\ip xy$ for real $r$, so
+that $\operatorname{Re}\ip x{ry}=r\operatorname{Re}\ip xy$, and that $\ip{Ux}y=\ip x{U^{-1}y}$, since $U$
+preserves inner products.
+
+\subsection{Lazy averages}\label{sec:importance-lazy}
+
+\begin{definition}[Lazy averages and lazy products]\label{def:lazy}
+Let $\Hil$ be a complex inner product space. For $U\in\Isom\Hil$, $q\in\R$ and $x\in\Hil$ the \emph{lazy
+average} is
+\[
+\lav Uqx=x-q\Bigl(x-\tfrac12\bigl(Ux+U^{-1}x\bigr)\Bigr).
+\]
+For $n\in\N$, $U\in\Isom\Hil^n$ and $q\in\R^n$ the \emph{lazy product} $\lpr(U,q)\colon\Hil\to\Hil$ is
+defined by recursion on $n$: $\lpr(U,q)v=v$ if $n=0$, and
+\[
+\lpr(U,q)v=\lav{U_0}{q_0}\bigl(\lpr\bigl((U_1,\dots,U_{n-1}),(q_1,\dots,q_{n-1})\bigr)v\bigr)
+\]
+if $n\ge1$. Thus $\lpr(U,q)=\lav{U_0}{q_0}\circ\lav{U_1}{q_1}\circ\dots\circ\lav{U_{n-1}}{q_{n-1}}$.
+\end{definition}
+% Lean: lazyAverage, lazyProduct (B0088/Importance/Operator.lean)
+
+\begin{proposition}[Energy of a lazy product]\label{prop:lazy-product}
+Let $n\in\N$, $U\in\Isom\Hil^n$ and $q\in\R^n$ with $0\le q_j\le\frac12$ for all $j\in\nset n$, and let
+$v\in\Hil$ and $P=\lpr(U,q)$.
+\begin{enumerate}[label=(\roman*)]
+\item $\operatorname{Re}\ip v{v-Pv}\le\sum_{j<n}\frac{q_j}2\nrm{U_jv-v}^2+\frac14\bigl(\nrm v^2-\nrm{Pv}^2\bigr)$.
+\item $\operatorname{Re}\ip v{v-Pv}\le\sum_{j<n}q_j\nrm{U_jv-v}^2$.
+\end{enumerate}
+\end{proposition}
+% Lean: lazyProduct, lazyProduct_zero, lazyProduct_succ, re_inner_sub_lazyProduct_le_aux, re_inner_sub_lazyProduct_le, re_inner_real_smul_right, inner_map_left_eq, lazyAverage, re_inner_sub_lazyAverage, norm_sq_lazyAverage_le (B0088/Importance/Operator.lean)
+
+\begin{proof}
+We first prove two facts on one lazy step. Let $U\in\Isom\Hil$, $q\in\R$ and $x,y\in\Hil$.
+
+(a) $\operatorname{Re}\ip x{y-\lav Uqy}=\frac q2\operatorname{Re}\ip{Ux-x}{Uy-y}$. Indeed,
+$y-\lav Uqy=q\bigl(y-\frac12(Uy+U^{-1}y)\bigr)$, so the left side is
+$q\bigl(\operatorname{Re}\ip xy-\frac12\operatorname{Re}\ip x{Uy}-\frac12\operatorname{Re}\ip x{U^{-1}y}\bigr)$;
+and since $\ip{Ux}{Uy}=\ip xy$ and $\ip{Ux}y=\ip x{U^{-1}y}$, the right side is
+$\frac q2\bigl(2\operatorname{Re}\ip xy-\operatorname{Re}\ip x{U^{-1}y}-\operatorname{Re}\ip x{Uy}\bigr)$.
+
+(b) If $0\le q\le\frac12$, then $\frac q2\nrm{Ux-x}^2\le\nrm x^2-\nrm{\lav Uqx}^2$. Put
+$\delta=\nrm{Ux-x}$ and $z=x-\frac12(Ux+U^{-1}x)=-\frac12\bigl((Ux-x)+(U^{-1}x-x)\bigr)$, so that
+$\lav Uqx=x-qz$. Since $\nrm{U^{-1}x-x}=\nrm{U(U^{-1}x-x)}=\delta$, the triangle inequality gives
+$\nrm z\le\delta$. Since $\operatorname{Re}\ip x{U^{-1}x}=\operatorname{Re}\ip{Ux}x=\operatorname{Re}\ip x{Ux}$
+and $\delta^2=2\nrm x^2-2\operatorname{Re}\ip x{Ux}$, we get $\operatorname{Re}\ip xz=\frac12\delta^2$. Hence
+\[
+\nrm{\lav Uqx}^2=\nrm x^2-2q\operatorname{Re}\ip xz+q^2\nrm z^2\le\nrm x^2-q\delta^2+q^2\delta^2
+\le\nrm x^2-\tfrac q2\delta^2,
+\]
+the last step because $q^2\le\frac q2$ for $0\le q\le\frac12$.
+
+(i) By induction on $n$, for all $U$, $q$ and $v$. For $n=0$ we have $Pv=v$ and both sides are $0$. For
+$n+1$, put $u=\lpr\bigl((U_1,\dots,U_n),(q_1,\dots,q_n)\bigr)v$, so that $Pv=\lav{U_0}{q_0}u$. The induction
+hypothesis gives
+\[
+\operatorname{Re}\ip v{v-u}\le\sum_{1\le j\le n}\frac{q_j}2\nrm{U_jv-v}^2+\frac14\bigl(\nrm v^2-\nrm u^2\bigr).
+\]
+By (a) with $x=v$ and $y=u$, the inequality $\operatorname{Re}\ip ac\le\nrm a\nrm c\le\nrm a^2+\frac14\nrm c^2$
+for vectors $a,c$, $q_0\ge0$, and (b) for $x=u$,
+\[
+\operatorname{Re}\ip v{u-Pv}=\frac{q_0}2\operatorname{Re}\ip{U_0v-v}{U_0u-u}
+\le\frac{q_0}2\nrm{U_0v-v}^2+\frac{q_0}8\nrm{U_0u-u}^2
+\le\frac{q_0}2\nrm{U_0v-v}^2+\frac14\bigl(\nrm u^2-\nrm{Pv}^2\bigr).
+\]
+Since $v-Pv=(v-u)+(u-Pv)$, adding the two inequalities gives (i) for $n+1$.
+
+(ii) Put $X=\operatorname{Re}\ip v{v-Pv}$ and $S=\sum_{j<n}q_j\nrm{U_jv-v}^2$. Since
+$0\le\nrm{v-Pv}^2=\nrm v^2-2\operatorname{Re}\ip v{Pv}+\nrm{Pv}^2$, we have $\nrm v^2-\nrm{Pv}^2\le2X$. Hence (i)
+gives $X\le\frac12S+\frac12X$, that is, $X\le S$.
+\end{proof}
+
+\subsection{Walk means and walks}\label{sec:importance-walk}
+
+\begin{definition}[Lazy walks]\label{def:walk}
+For $p\in\R$ and $(x,e)\in\Bool^2$ the \emph{step weight} is
+$\sw(p,(x,e))=\tfrac12p$ if $x=\tru$ and $\sw(p,(x,e))=\tfrac12(1-p)$ if $x=\fls$. Let $n\in\N$, let $M$
+be a real vector space, $p\in\R^n$ and $F\colon(\Bool^2)^n\times\Bool^n\to M$. The \emph{walk mean} of $F$ is
+\[
+\WM_pF=\sum_{a\in(\Bool^2)^n}\Bigl(\prod_{j<n}\sw(p_j,a_j)\Bigr)\,\Ex_bF(a,b),
+\]
+the uniform mean taken over $b\in\Bool^n$. Let $G$ be a group. For $s\in G$, $(x,e)\in\Bool^2$ and
+$c\in\Bool$ the \emph{step element} is
+\[
+\se(s,(x,e),c)=\begin{cases} s & \text{if } x=c=e=\tru,\\ s^{-1} & \text{if } x=c=\tru,\ e=\fls,\\
+1 & \text{otherwise.}\end{cases}
+\]
+For $s\in G^n$, $a\in(\Bool^2)^n$ and $b\in\Bool^n$ put $g_j=\se(s_j,a_j,b_j)$ for $j\in\nset n$. The
+\emph{walk}, the \emph{prefix walks} and the \emph{suffix walks} are the ordered products
+\[
+\wlk(s,a,b)=g_0g_1\cdots g_{n-1},\qquad \pwk_i(s,a,b)=g_0\cdots g_{i-1},\qquad
+\swk_i(s,a,b)=g_{i+1}\cdots g_{n-1}
+\]
+for $i\in\nset n$, where an empty product is $1$ and $g_kg_{k+1}\cdots g_l=g_k\,(g_{k+1}\cdots g_l)$.
+\end{definition}
+% Lean: stepWeight, walkMean, stepElement, walk, prefixWalk, suffixWalk (B0088/Importance/Walk.lean)
+
+If $0\le p_j\le1$ for all $j$, the weights $\prod_j\sw(p_j,a_j)\cdot2^{-n}$ in $\WM_pF$ are those of
+independent choices in which $a_j=(x_j,e_j)$ takes each value $(\tru,e)$ with weight $p_j/2$ and each value
+$(\fls,e)$ with weight $(1-p_j)/2$, and $b_j$ is uniform on $\Bool$. Thus step $j$ is active ($x_j=\tru$)
+with weight $p_j$, its direction $e_j$ and its coin $b_j$ are fair,
+and an active step whose coin shows $\tru$ multiplies by $s_j$ or $s_j^{-1}$; the walk is the ordered product
+of the steps. For $a\in(\Bool^2)^n$ we write $a_j=(x_j,e_j)$. For $t\in\Bool^2$, $c\in\Bool$ and tuples
+$a,b$ of length $n$ we write $t\cdot a$ and $c\cdot b$ for the tuples of length $n+1$ with first entry $t$
+and $c$ followed by $a$ and $b$, and for a tuple $p=(p_0,\dots,p_n)$ we write $p'=(p_1,\dots,p_n)$; for
+$s\in G^{n+1}$, $a$ and $b$ of length $n+1$ we write $s'$, $a'$, $b'$ for the tuples with the first entry
+removed.
+
+\begin{proposition}[Walk means and the mean of the walk]\label{prop:walk-mean}
+Let $n\in\N$, let $M$ be a real vector space, let $G$ be a group, $\pi\colon G\to\Isom\Hil$ a group
+homomorphism and $v\in\Hil$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $r\in\R$, $\sum_{t\in\Bool^2}\sw(r,t)=1$, and $\sw(r,t)\ge0$ for all $t$ if $0\le r\le1$.
+Let $p\in\R^n$. The walk mean of a constant function $X\in M$ is $X$; $\WM_p(F-F')=\WM_pF-\WM_pF'$ and
+$\WM_p(rF)=r\,\WM_pF$ for $r\in\R$ and $F,F'\colon(\Bool^2)^n\times\Bool^n\to M$; for $U\in\Isom\Hil$ and
+$F\colon(\Bool^2)^n\times\Bool^n\to\Hil$, $\WM_p(U\circ F)=U(\WM_pF)$ and
+$\WM_p\bigl((a,b)\mapsto\operatorname{Re}\ip v{F(a,b)}\bigr)=\operatorname{Re}\ip v{\WM_pF}$; and
+$\WM_p\bigl((a,b)\mapsto\ind{x_i=\tru}\bigr)=p_i$ for every $i\in\nset n$. If $0\le p_j\le1$ for all $j$ and
+$F\le F'$ pointwise for real-valued $F,F'$, then $\WM_pF\le\WM_pF'$.
+\item For every $q\in\R^{n+1}$ and $F\colon(\Bool^2)^{n+1}\times\Bool^{n+1}\to M$,
+\[
+\WM_qF=\sum_{t\in\Bool^2}\sum_{c\in\Bool}\frac{\sw(q_0,t)}2\,\WM_{q'}\bigl((a,b)\mapsto F(t\cdot a,c\cdot b)\bigr);
+\]
+in particular $\WM_qF=\WM_{q'}F'$ if $F(t\cdot a,c\cdot b)=F'(a,b)$ for all $t$, $c$, $a$ and $b$.
+\item For $s\in G^{n+1}$, $a\in(\Bool^2)^{n+1}$ and $b\in\Bool^{n+1}$: $\wlk(s,a,b)=g_0\wlk(s',a',b')$,
+$\pwk_0(s,a,b)=1$ and $\swk_0(s,a,b)=\wlk(s',a',b')$, and for every $k\in\nset n$,
+$\pwk_{k+1}(s,a,b)=g_0\pwk_k(s',a',b')$ and $\swk_{k+1}(s,a,b)=\swk_k(s',a',b')$. For $s\in G^n$,
+$a\in(\Bool^2)^n$, $b\in\Bool^n$ and $i\in\nset n$, $\wlk(s,a,b)=\pwk_i(s,a,b)\,g_i\,\swk_i(s,a,b)$, and
+$\pwk_i(s,a,b)=\pwk_i(s,a,\tilde b)$ for every $\tilde b\in\Bool^n$ with $\tilde b_j=b_j$ for all $j<i$.
+\item For $s\in G^n$ and every $p\in\R^n$,
+\[
+\WM_p\bigl((a,b)\mapsto\pi(\wlk(s,a,b))v\bigr)=\lpr\bigl((\pi(s_j))_{j<n},(p_j/2)_{j<n}\bigr)v .
+\]
+\item For $s\in G^n$ and $p\in\R^n$ with $0\le p_j\le1$ for all $j\in\nset n$,
+\[
+\WM_p\bigl((a,b)\mapsto\nrm{\pi(\wlk(s,a,b))v-v}^2\bigr)\le\sum_{j<n}p_j\nrm{\pi(s_j)v-v}^2 .
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: walkMean_walk, walkMean_norm_sq_le, stepWeight, sum_stepWeight, stepWeight_nonneg, walkMean, sum_cons_eq, walkMean_succ, sum_stepWeight_smul, walkMean_succ_eq, walkMean_const, walkMean_sub, walkMean_smul, walkMean_mul_left, walkMean_mono, map_real_smul, walkMean_apply, walkMean_re_inner, walkMean_indicator, stepElement, walk, prefixWalk, suffixWalk, walk_succ, prefixWalk_zero, prefixWalk_succ, suffixWalk_zero, suffixWalk_succ, walk_eq_prefixWalk_mul, prefixWalk_congr (B0088/Importance/Walk.lean)
+
+\begin{proof}
+(ii) The map $(t,a)\mapsto t\cdot a$ is a bijection $\Bool^2\times(\Bool^2)^n\to(\Bool^2)^{n+1}$, and the
+weight of $t\cdot a$ is $\sw(q_0,t)\prod_{j<n}\sw(q'_j,a_j)$. The uniform mean over $b\in\Bool^{n+1}$ splits
+along the first coordinate into $\frac12\sum_{c\in\Bool}$ of the uniform means of $b\mapsto F(t\cdot a,c\cdot b)$
+over $\Bool^n$ (\cref{def:mean}). Rearranging the finite sums gives the formula. If $F(t\cdot a,c\cdot b)=F'(a,b)$,
+every walk mean on the right equals $\WM_{q'}F'$, and $\sum_t\sum_c\frac12\sw(q_0,t)=\sum_t\sw(q_0,t)=1$,
+because $\sw(r,(\tru,e))=\frac r2$ and $\sw(r,(\fls,e))=\frac{1-r}2$ for both $e$ (\cref{def:walk}).
+
+(i) The four values of $\sw(r,\cdot)$ add up to $1$, as just seen, and are nonnegative when $0\le r\le1$. The walk mean of a constant is that constant
+by induction on $n$ with (ii): for $n=0$ there is one $a$, the empty product is $1$, and the uniform mean
+over the one-point set $\Bool^0$ of $X$ is $X$. The identities for $F-F'$ and $rF$ hold because $\WM_p$ is
+a finite sum of real multiples of uniform means, and uniform means are linear. A surjective linear isometry
+$U$ is complex linear and satisfies $U(rx)=r\,Ux$ for real $r$, and $y\mapsto\operatorname{Re}\ip vy$ is
+additive and real homogeneous; so both commute with these finite sums and real multiples. The indicator
+identity follows by induction on $n$ with (ii): for $i=0$ the integrand depends only on $t$, and
+$\sum_t\sum_c\frac12\sw(q_0,t)\ind{t_1=\tru}=q_0$ for the first label $t=(t_1,t_2)$; for $i=k+1$ the
+integrand at $(t\cdot a,c\cdot b)$ is $\ind{x_k=\tru}$ for $a$. Finally, if $0\le p_j\le1$, the weights
+$\prod_j\sw(p_j,a_j)$ are nonnegative and uniform means are monotone (\cref{def:mean}), so $\WM_p$ is
+monotone.
+
+(iii) The $j$-th factor for $(s',a',b')$ is $g_{j+1}$, and the identities for $n+1$ are the definitions of
+the ordered products. The factorisation $\wlk=\pwk_i\,g_i\,\swk_i$ follows by induction on $n$: for $i=0$ it
+is $\wlk(s,a,b)=g_0\wlk(s',a',b')$, and for $i=k+1$ the induction hypothesis for $(s',a',b')$ and $k$ gives
+$\wlk(s,a,b)=g_0\,\pwk_k(s',a',b')\,g_{k+1}\,\swk_k(s',a',b')=\pwk_{k+1}(s,a,b)\,g_{k+1}\,\swk_{k+1}(s,a,b)$.
+The prefix walk $\pwk_i$ is the product of $g_0,\dots,g_{i-1}$, which depend only on $b_0,\dots,b_{i-1}$;
+formally, by induction on $i$ with the recursion above.
+
+(iv) By induction on $n$, for all $p$ and $s$. For $n=0$ the walk is $1$ and both sides are $v$, by (i).
+For $n+1$, put $u=\lpr\bigl((\pi(s_{j+1}))_{j<n},(p_{j+1}/2)_{j<n}\bigr)v$. By (iii),
+$\pi(\wlk(s,t\cdot a,c\cdot b))v=\pi(\se(s_0,t,c))\bigl(\pi(\wlk(s',a,b))v\bigr)$, so by (i) and the induction
+hypothesis the inner walk means in (ii) equal $\pi(\se(s_0,t,c))\,u$. The four pairs with $t=(\fls,e)$
+have weight $\frac14(1-p_0)$ and element $1$; the two pairs with $t=(\tru,e)$ and $c=\fls$ have weight
+$\frac{p_0}4$ and element $1$; the pairs $t=(\tru,\tru)$, $c=\tru$ and $t=(\tru,\fls)$, $c=\tru$ have weight
+$\frac{p_0}4$ and elements $s_0$ and $s_0^{-1}$. Since $\pi(s_0^{-1})=\pi(s_0)^{-1}$, (ii) gives
+\[
+\Bigl(1-\frac{p_0}2\Bigr)u+\frac{p_0}4\bigl(\pi(s_0)u+\pi(s_0)^{-1}u\bigr)=\lav{\pi(s_0)}{p_0/2}u ,
+\]
+which is the lazy product of length $n+1$ applied to $v$.
+
+(v) For $g\in G$, $\nrm{\pi(g)v-v}^2=2\nrm v^2-2\operatorname{Re}\ip v{\pi(g)v}$, since $\pi(g)$ is an
+isometry. By (i) and (iv), the left side of (v) equals $2\operatorname{Re}\ip v{v-Pv}$ with
+$P=\lpr\bigl((\pi(s_j))_j,(p_j/2)_j\bigr)$. Since $0\le p_j/2\le\frac12$, \cref{prop:lazy-product}(ii) bounds
+this by $2\sum_j\frac{p_j}2\nrm{\pi(s_j)v-v}^2$.
+\end{proof}
+
+\subsection{The advantage of a step}\label{sec:importance-advantage}
+
+Let $G$ be a group and $\pi\colon G\to\Isom\Hil$ a group homomorphism. For $v,y\in\Hil$, $g\in G$ and
+$e\in\Bool$ put $h=g$ if $e=\tru$ and $h=g^{-1}$ if $e=\fls$, and define the \emph{nearest-point sign}
+\[
+\nsg(\pi,v,g,e,y)=\begin{cases}1&\text{if }\nrm{y-\pi(h)v}<\nrm{y-v},\\-1&\text{otherwise.}\end{cases}
+\]
+It records whether $y$ is closer to the image of $v$ under the step $h$ than to $v$ itself.
+
+\begin{lemma}[Nearest-point test]\label{lem:nearest}
+Let $G$, $\pi$ be as above, $v\in\Hil$, $g\in G$, $e,c\in\Bool$, and let $h$ be as in the definition of
+$\nsg$.
+\begin{enumerate}[label=(\roman*)]
+\item $\nrm{\pi(h)v-v}=\nrm{\pi(g)v-v}$.
+\item If $u\in\Hil$ satisfies $\nrm{u-v}<\frac12\nrm{\pi(g)v-v}$, then
+$\rad(c)\cdot\nsg\bigl(\pi,v,g,e,\pi(\se(g,(\tru,e),c))u\bigr)=1$.
+\item $-1\le\rad(c)\cdot\nsg(\pi,v,g,e,y)$ for every $y\in\Hil$.
+\item For real numbers $d>0$ and $x\ge0$, $\ind{x\ge d/2}\le4x^2/d^2$.
+\end{enumerate}
+\end{lemma}
+% Lean: nearestSign, norm_map_sub_eq, rademacher_mul_nearestSign, neg_one_le_rademacher_mul_nearestSign, indicator_le_four_mul (B0088/Importance/Walk.lean)
+
+\begin{proof}
+(i) For $e=\fls$, $\pi(g^{-1})v-v=\pi(g^{-1})(v-\pi(g)v)$, and $\pi(g^{-1})$ is an isometry.
+
+(ii) Put $\delta=\nrm{\pi(h)v-v}$, so that $2\nrm{u-v}<\delta$ by (i). If $c=\fls$, the point tested is $u$,
+and $\nrm{u-\pi(h)v}\ge\delta-\nrm{u-v}>\nrm{u-v}$; so the sign is $-1$ and $\rad(\fls)\cdot(-1)=1$. If
+$c=\tru$, the point tested is $\pi(h)u$, and since $\nrm{\pi(h)u-\pi(h)v}=\nrm{u-v}$,
+$\nrm{\pi(h)u-v}\ge\delta-\nrm{u-v}>\nrm{\pi(h)u-\pi(h)v}$; so the sign is $1$ and $\rad(\tru)\cdot1=1$.
+
+(iii) Both factors are $\pm1$. (iv) If $x<d/2$ the left side is $0$; otherwise $4x^2\ge d^2>0$.
+\end{proof}
+
+\begin{proposition}[Advantage of a step]\label{prop:advantage}
+Let $G$ be a group, $\pi\colon G\to\Isom\Hil$ a group homomorphism, $v\in\Hil$, $n\in\N$, $s\in G^n$, and
+let $p\in\R^n$ with $0\le p_j\le1$ for all $j\in\nset n$. For $i\in\nset n$ define
+$Y_i\colon(\Bool^2)^n\times\Bool^n\to\R$ by
+\[
+Y_i(a,b)=\ind{x_i=\tru}\cdot\rad(b_i)\cdot\nsg\bigl(\pi,v,s_i,e_i,\pi\bigl(\se(s_i,a_i,b_i)\,\swk_i(s,a,b)\bigr)v\bigr),
+\]
+where $a_i=(x_i,e_i)$. If $\nrm{\pi(s_i)v-v}>0$ and
+\[
+\sum_{j\in\nset n,\ j>i}p_j\nrm{\pi(s_j)v-v}^2\le\frac1{16}\nrm{\pi(s_i)v-v}^2,
+\]
+then $\WM_pY_i\ge p_i/2$.
+\end{proposition}
+% Lean: stepSignCorrelation, walkMean_stepSignCorrelation_ge (B0088/Importance/Walk.lean)
+
+\begin{proof}
+By induction on $n$; for $n=0$ there is no $i$. Let $s\in G^{n+1}$ and $p\in\R^{n+1}$ be as in the
+statement, and write $Y'_k$ for the function $Y_k$ built from $s'$ and $p'$.
+
+Case $i=k+1$. By \cref{prop:walk-mean}(iii), $\swk_{k+1}(s,t\cdot a,c\cdot b)=\swk_k(s',a,b)$, and the label,
+the coin and the element at position $k+1$ of $(s,t\cdot a,c\cdot b)$ are those at position $k$ of
+$(s',a,b)$; hence $Y_{k+1}(t\cdot a,c\cdot b)=Y'_k(a,b)$ and $\WM_pY_{k+1}=\WM_{p'}Y'_k$ by
+\cref{prop:walk-mean}(ii). The hypothesis for $i=k+1$ is that for $s'$, $p'$ and $k$, and the induction
+hypothesis gives $\WM_{p'}Y'_k\ge p'_k/2=p_{k+1}/2$.
+
+Case $i=0$. Put $\delta=\nrm{\pi(s_0)v-v}>0$; the hypothesis reads
+$\sum_{j<n}p'_j\nrm{\pi(s'_j)v-v}^2\le\delta^2/16$. Fix $e,c\in\Bool$, put
+$u(a,b)=\pi(\wlk(s',a,b))v$ and
+\[
+Z(a,b)=\rad(c)\cdot\nsg\bigl(\pi,v,s_0,e,\pi(\se(s_0,(\tru,e),c))\,u(a,b)\bigr).
+\]
+Then $Z(a,b)\ge1-8\nrm{u(a,b)-v}^2/\delta^2$: if $\nrm{u(a,b)-v}<\delta/2$, then $Z(a,b)=1$ by
+\cref{lem:nearest}(ii); otherwise the right side is at most $-1$ by \cref{lem:nearest}(iv), and
+$Z(a,b)\ge-1$ by \cref{lem:nearest}(iii). By \cref{prop:walk-mean}(i) and (v) for $s'$ and $p'$, and the
+hypothesis,
+\[
+\WM_{p'}Z\ge1-\frac8{\delta^2}\,\WM_{p'}\bigl((a,b)\mapsto\nrm{u(a,b)-v}^2\bigr)
+\ge1-\frac8{\delta^2}\cdot\frac{\delta^2}{16}=\frac12 .
+\]
+Now expand $\WM_pY_0$ by \cref{prop:walk-mean}(ii). For $t=(\fls,e)$ the function
+$(a,b)\mapsto Y_0(t\cdot a,c\cdot b)$ is $0$. For $t=(\tru,e)$, $\swk_0(s,t\cdot a,c\cdot b)=\wlk(s',a,b)$ by
+\cref{prop:walk-mean}(iii), so $Y_0(t\cdot a,c\cdot b)=Z(a,b)$ for this $e$ and $c$. The weights
+$\frac12\sw(p_0,t)$ are nonnegative and equal $\frac{p_0}4$ for $t=(\tru,e)$, so
+\[
+\WM_pY_0\ge\sum_{e\in\Bool}\sum_{c\in\Bool}\frac{p_0}4\cdot\frac12=\frac{p_0}2 .\qedhere
+\]
+\end{proof}
+
+\subsection{The sorted case}\label{sec:importance-sorted}
+
+\begin{proposition}[Total importance, sorted case]\label{prop:sorted}
+Let $G$ be a finite group, $m\in\N$, $s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ for all $i$. For each
+$i\in\nset m$ let $\Hil_i$ be a complex inner product space, $\pi_i\colon G\to\Isom{\Hil_i}$ a group
+homomorphism and $v_i\in\Hil_i$, and put
+$E_i=\sum_{j<m}w_j\nrm{\pi_i(s_j)v_i-v_i}^2$. If
+\[
+\frac{\nrm{\pi_j(s_j)v_j-v_j}^2}{E_j}\le\frac{\nrm{\pi_i(s_i)v_i-v_i}^2}{E_i}
+\qquad\text{for all }i\le j\text{ in }\nset m,
+\]
+then
+\[
+\sum_{i<m}\frac{w_i\nrm{\pi_i(s_i)v_i-v_i}^2}{E_i}\le256\ln\card G .
+\]
+\end{proposition}
+% Lean: total_importance_le_of_antitone (B0088/Importance/Main.lean)
+
+\begin{proof}
+Write $d_{ij}=\nrm{\pi_i(s_j)v_i-v_i}$, $r_i=d_{ii}^2/E_i$, $a_i=w_id_{ii}^2/E_i$ and $p_i=a_i/16$; recall
+$x/0=0$, so that $a_i=w_ir_i$ in all cases. Each $E_i$ is a sum of nonnegative terms one of which is
+$w_id_{ii}^2$, so $0\le a_i\le1$ and $0\le p_i\le\frac1{16}$. Put $W(a)=\prod_{j<m}\sw(p_j,a_j)$ for
+$a\in(\Bool^2)^m$; then $W(a)\ge0$ and $\sum_aW(a)=1$ by \cref{prop:walk-mean}(i). For $k\in\nset m$ let $Y_k$
+be the function of \cref{prop:advantage} built from $\pi_k$, $v_k$, $s$ and the index $k$, and put
+\[
+Q_k=\sum_{a\in(\Bool^2)^m}W(a)\Bigl(\Ex_bY_k(a,b)\Bigr)^2\ge0 ,
+\]
+so that $\WM_pY_k=\sum_aW(a)\Ex_bY_k(a,b)$. The entropy budget bounds $\sum_kQ_k$ (Step 2), and the
+advantage of \cref{prop:advantage} bounds each $Q_k$ from below (Step 1). The second moment $Q_k$ is taken
+for fixed labels $a$: for fixed $a$, Step 2 writes $Y_k(a,\cdot)$ as a sign of the form that
+\cref{cor:classical-budget} controls. The lower bound for $Q_k$ is linear in $p_k$, as it must be
+since $\sum_kp_k$ is the quantity to be bounded; this holds because $Y_k$ vanishes unless step $k$ is active,
+an event of weight $p_k$.
+
+Step 1: $p_k/4\le Q_k$ for every $k$. If $p_k=0$ this holds since $Q_k\ge0$. Let $p_k>0$. Then $a_k>0$,
+which forces $E_k>0$ and $d_{kk}>0$. For $j>k$ the hypothesis with $i=k$ gives $r_j\le r_k$, so
+$p_jd_{kj}^2=\frac1{16}w_jr_jd_{kj}^2\le\frac{r_k}{16}\,w_jd_{kj}^2$, and summing over $j>k$,
+$\sum_{j>k}p_jd_{kj}^2\le\frac{r_k}{16}E_k=\frac{d_{kk}^2}{16}$. \Cref{prop:advantage} for $\pi_k$, $v_k$ and
+$i=k$ gives $\WM_pY_k\ge p_k/2$. On the other hand, fix $a$ and put $\mu=\Ex_bY_k(a,b)$. If $x_k=\tru$, then
+$\mu\le\frac14+\mu^2$, because $(\mu-\frac12)^2\ge0$; if $x_k=\fls$, then $Y_k(a,\cdot)=0$ and $\mu=0$. In both
+cases $\mu\le\frac14\ind{x_k=\tru}+\mu^2$. Multiplying by $W(a)$, summing over $a$ and using
+$\sum_aW(a)\ind{x_k=\tru}=p_k$ (\cref{prop:walk-mean}(i)), we obtain $\WM_pY_k\le\frac{p_k}4+Q_k$. Together,
+$\frac{p_k}2\le\frac{p_k}4+Q_k$.
+
+Step 2: $\sum_kQ_k\le4\ln\card G$. Fix $a\in(\Bool^2)^m$ and apply \cref{cor:classical-budget} with the
+finite set $G$, $n=m$, the map $Z(b)=\wlk(s,a,b)$ and the functions
+\[
+o_k(b,g)=\ind{x_k=\tru}\cdot\nsg\bigl(\pi_k,v_k,s_k,e_k,\pi_k\bigl(\pwk_k(s,a,b)^{-1}g\bigr)v_k\bigr)
+\qquad(k\in\nset m,\ b\in\Bool^m,\ g\in G).
+\]
+They satisfy $\abs{o_k(b,g)}\le1$, and $o_k(b,\cdot)$ depends only on $b_0,\dots,b_{k-1}$ by
+\cref{prop:walk-mean}(iii). By \cref{prop:walk-mean}(iii) again,
+$\pwk_k(s,a,b)^{-1}\wlk(s,a,b)=\se(s_k,a_k,b_k)\swk_k(s,a,b)$, so $\rad(b_k)\,o_k(b,Z(b))=Y_k(a,b)$.
+\Cref{cor:classical-budget} gives $\sum_k\bigl(\Ex_bY_k(a,b)\bigr)^2\le4\ln\card G$. Multiplying by $W(a)$
+and summing over $a$ gives $\sum_kQ_k\le4\ln\card G$.
+
+By Steps 1 and 2, $\frac1{64}\sum_ka_k=\sum_k\frac{p_k}4\le\sum_kQ_k\le4\ln\card G$, that is,
+$\sum_ka_k\le256\ln\card G$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:importance}}{Theorem 1.3}}\label{sec:proof-importance}
+
+\begin{proof}[Proof of \cref{thm:importance}]
+Let $G$, $m$, $s$, $w$, $\Hil_i$, $\pi_i$ and $v_i$ be as in the theorem, and write
+$E_i=\sum_jw_j\nrm{\pi_i(s_j)v_i-v_i}^2$ and $r_i=\nrm{\pi_i(s_i)v_i-v_i}^2/E_i$. Choose a permutation
+$\sigma$ of $\nset m$ that sorts $r$ decreasingly, that is, with $r_{\sigma(j)}\le r_{\sigma(i)}$ for all
+$i\le j$. Apply \cref{prop:sorted} to $s\circ\sigma$, $w\circ\sigma$ and the families
+$(\Hil_{\sigma(k)})_k$, $(\pi_{\sigma(k)})_k$, $(v_{\sigma(k)})_k$. By reindexing along $\sigma$, the quantity
+$E$ of \cref{prop:sorted} at the index $k$ is $E_{\sigma(k)}$, so its hypothesis is
+$r_{\sigma(j)}\le r_{\sigma(i)}$ for $i\le j$, which holds by the choice of $\sigma$. Its conclusion, reindexed
+along $\sigma$, is the inequality of the theorem.
+\end{proof}
+
+The proof gives the bound without the hypothesis $\card G\ge2$ and without completeness, a bound on the
+number of indices with a large share, and the form of \cref{thm:importance} for the Laplacians of the
+weighted Cayley graph.
+
+\begin{corollary}[Shares and Cayley graph Laplacians]\label{cor:leverages}
+Let $G$ be a finite group, $m\in\N$, $s\in G^m$ and $w\in\R^m$ with $w_i\ge0$ for all $i$.
+\begin{enumerate}[label=(\roman*)]
+\item For each $i\in\nset m$ let $\Hil_i$ be a complex inner product space, $\pi_i\colon G\to\Isom{\Hil_i}$ a
+group homomorphism and $v_i\in\Hil_i$, and put $a_i=w_i\nrm{\pi_i(s_i)v_i-v_i}^2/E_i$ with
+$E_i=\sum_{j<m}w_j\nrm{\pi_i(s_j)v_i-v_i}^2$. Then $\sum_{i<m}a_i\le256\ln\card G$.
+\item In the setting of (i), $\card{\{i\in\nset m:a_i\ge\alpha\}}\le256\ln\card G/\alpha$ for every real
+$\alpha>0$.
+\item Suppose that $\card G\ge2$, let $\Delta(g)$ and $\Delta(s,w)$ be the matrices of
+\cref{sec:sparsification-consequences}, and for $i\in\nset m$ and $f\colon G\to\C$ put
+$\ell_i(f)=w_i\operatorname{Re}\bigl(f^*\Delta(s_i)f\bigr)/\operatorname{Re}\bigl(f^*\Delta(s,w)f\bigr)$. Then
+$\sum_{i<m}\ell_i(f_i)\le256\ln\card G$ for all $f_0,\dots,f_{m-1}\colon G\to\C$, and
+$\sum_{i<m}\sup_{f\colon G\to\C}\ell_i(f)\le256\ln\card G$.
+\end{enumerate}
+\end{corollary}
+% Lean: total_importance_le, cor_important_generators (P0035/Importance.lean), cayley_total_importance, cayley_total_leverage, sum_iSup_le, regularIsometry, regularIsometry_apply, regularRepresentation, norm_sq_regularRepresentation, quadratic_cayleyLaplacian, quadratic_cayleySum (P0035/Representations.lean), thm_total_importance (P0035/Theorems.lean)
+
+\begin{proof}
+(i) The proof of \cref{thm:importance} above uses neither $\card G\ge2$ nor completeness, and
+\cref{prop:sorted} is stated for complex inner product spaces. (ii) Each $a_i$ is nonnegative, so, with
+$A=\{i:a_i\ge\alpha\}$, $\alpha\card A\le\sum_{i\in A}a_i\le\sum_ia_i\le256\ln\card G$ by (i).
+
+(iii) Let $\Hil=\C^G$ with the inner product $\ip fh=\sum_x\overline{f(x)}h(x)$, a complex Hilbert space,
+and $(\rho(g)f)(x)=f(xg)$. Each $\rho(g)$ is a surjective linear isometry, by reindexing along $x\mapsto xg$,
+and $(\rho(gh)f)(x)=(\rho(h)f)(xg)$, so $\rho\colon G\to\Isom\Hil$ is a unitary representation. By ($\ast$) in
+the proof of \cref{cor:loewner-representations}, $\operatorname{Re}(f^*\Delta(g)f)=\nrm{\rho(g)f-f}^2$ and
+$\operatorname{Re}(f^*\Delta(s,w)f)=\sum_jw_j\nrm{\rho(s_j)f-f}^2$, and \cref{thm:importance} with
+$\Hil_i=\Hil$, $\pi_i=\rho$ and $v_i=f_i$ is the first assertion. For the second, $\ell_j(0)=0$ by the
+convention $x/0=0$, so the first assertion with $f_j=0$ for $j\ne i$ gives $\ell_i(f)\le256\ln\card G$ for
+all $f$, and every supremum is a real number. For $m=0$ the left side is $0\le256\ln\card G$. For $m\ge1$
+and $\delta>0$ choose $f_i$ with $\ell_i(f_i)>\sup_f\ell_i(f)-\delta/m$; then
+$\sum_i\sup_f\ell_i(f)-\delta<\sum_i\ell_i(f_i)\le256\ln\card G$, and $\delta>0$ is arbitrary.
+\end{proof}
+
+The constant $256$ of \cref{thm:importance} cannot be replaced by a constant below $1/\ln2$.
+
+\begin{corollary}[Coordinate characters of $\mathbb F_2^k$]\label{cor:hypercube}
+Let $k\in\N$ and $G=\mathbb F_2^k$, written additively, let $e_0,\dots,e_{k-1}$ be its coordinate vectors,
+let $\rho$ be the unitary representation $(\rho(g)f)(x)=f(x+g)$ on $\C^G$ with
+$\ip fh=\sum_x\overline{f(x)}h(x)$, and for $i\in\nset k$ let $\chi_i(x)=(-1)^{x_i}$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $i\in\nset k$,
+\[
+\frac{\nrm{\rho(e_i)\chi_i-\chi_i}^2}{\sum_{j<k}\nrm{\rho(e_j)\chi_i-\chi_i}^2}=1 ;
+\]
+the sum of these $k$ quotients is $k$, and $\ln\card G=k\ln2$.
+\item If $c\in\R$ is such that the inequality of \cref{thm:importance} with $c$ in place of $256$ holds for
+all $G$, $m$, $s$, $w$, $\Hil_i$, $\pi_i$ and $v_i$ as there, then $c\ge1/\ln2$.
+\end{enumerate}
+\end{corollary}
+% Lean: total_importance_hypercube, total_importance_constant, norm_sq_hypercube, hypercubeGenerator, hypercubeCharacter (P0035/Importance.lean), regularRepresentation, norm_sq_regularRepresentation (P0035/Representations.lean)
+
+\begin{proof}
+(i) $\nrm{\rho(e_j)\chi_i-\chi_i}^2=\sum_x\abs{\chi_i(x+e_j)-\chi_i(x)}^2$, and $\chi_i(x+e_j)$ is $-\chi_i(x)$ if
+$j=i$ and $\chi_i(x)$ otherwise; so this norm is $4\card G$ if $j=i$ and $0$ otherwise, and $\card G=2^k$.
+(ii) For $k=1$, $m=1$, $s_0=e_0$, $w_0=1$, $\Hil_0=\C^G$, $\pi_0=\rho$ and $v_0=\chi_0$, the left side of
+\cref{thm:importance} is $1$ by (i), and $\card G=2$, so $1\le c\ln2$.
+\end{proof}

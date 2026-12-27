@@ -1,0 +1,232 @@
+% The width of the energy cone (part of the section on the entropy budget and width)
+
+\subsection{Cones and support functions}\label{sec:width-cones}
+
+This subsection and the next two prove \cref{thm:width}: for a finite group $G$ of order $N$, the mean
+over random signs of the support function of a truncated energy cone is at most a constant times
+$\sqrt{\ln N\cdot\sum_i(t_il_i)^2}$. The proof selects, for every sign vector, a function of negative
+type that nearly attains the support function, and charges the resulting biases to the entropy of one
+chain of states on $G$ (\cref{prop:scale-budget}); the entropy of a density matrix of size $N$ is at most
+$\ln N$ (\cref{lem:spectral}(iii)). \Cref{thm:width} is used in \cref{sec:convex} to show that discrepancy
+bodies of energy cones are large (\cref{prop:large-body}).
+
+\begin{lemma}[Cones and support functions]\label{lem:cone-support}
+Let $C\subseteq\R^m$ be a nonnegative cone, let $G$ be a finite group, $s\in G^m$ and $w\in\R^m$.
+\begin{enumerate}[label=(\arabic*)]
+\item For all $l,x\in\R^m$ the set $\{\ip xz:z\in\trunc Cl\}$ is bounded above.
+\item $0\in\ec sw$. If $w_i\ge0$ for all $i\in\nset m$, then $z_i\ge0$ for all $z\in\ec sw$ and
+$i\in\nset m$, and $\ec sw$ is a nonnegative cone.
+\item If $w_i\ge0$ for all $i$, $l\in\R^m$, $z\in\trunc{\ec sw}l$ and $x\in\R^m$, then
+$\ip xz\le\hK{\trunc{\ec sw}l}(x)$.
+\item If $l_i\ge0$ for all $i$, $x\in\R^m$ and $\varepsilon>0$, then there is $z\in\trunc{\ec sw}l$ with
+$\hK{\trunc{\ec sw}l}(x)-\varepsilon<\ip xz$.
+\end{enumerate}
+\end{lemma}
+% Lean: bddAbove_image_inter_Iic, zero_mem_energyCone, nonneg_of_mem_energyCone, isNonnegCone_energyCone, le_supportFunction, exists_near_supportFunction, nonempty_truncated (B0088/Width/Basic.lean)
+
+\begin{proof}
+(1) For $z\in\trunc Cl$ we have $0\le z_i\le l_i$, so $\ip xz\le\sum_i\abs{x_i}\abs{l_i}$.
+
+(2) The zero function is of negative type, functions of negative type are nonnegative, and their sums
+and nonnegative multiples are of negative type (\cref{prop:negtype}(i)); since
+$(w_id(s_i))_i+(w_id'(s_i))_i=(w_i(d+d')(s_i))_i$ and $c(w_id(s_i))_i=(w_i(cd)(s_i))_i$, all claims
+follow.
+
+(3), (4) Let $A=\{\ip xz:z\in\trunc{\ec sw}l\}$. In (3), $A$ is bounded above by (1) and (2) and contains
+$\ip xz$, so $\ip xz\le\sup A$. In (4), $A$ contains $\ip x0=0$ because $0\le l$. If $A$ is bounded
+above, the support function is $\sup A$ and some element of $A$ exceeds $\sup A-\varepsilon$; otherwise
+the support function is $0$ and some element of $A$ exceeds $0$.
+\end{proof}
+
+\subsection{Invariant kernel matrices and the chain of states}\label{sec:width-states}
+
+\begin{definition}[Invariant kernel matrices, symmetrised translations and kernel products]\label{def:states}
+Let $G$ be a finite group of order $N$. For $f\colon G\to\R$ the \emph{invariant kernel matrix} $\ist f$
+is the real $G\times G$ matrix with entries $(\ist f)_{a,b}=N^{-1}f(a^{-1}b)$. For $s\in G$ the
+\emph{symmetrised translation} $\str s$ is the real $G\times G$ matrix with entries
+\[
+(\str s)_{a,b}=\tfrac12\bigl(\ind{b=as}+\ind{a=bs}\bigr).
+\]
+Let $m\in\N$, let $(d_\sigma)_{\sigma\in\Bool^m}$ be a family of functions $G\to\R$ and let
+$\tau\colon\N\to\R$. The \emph{kernel products} $\kp J\colon G\to\R$, $J\in\N$, are defined by
+\[
+\kp0(g)=1,\qquad \kp{J+1}(g)=\kp J(g)\cdot\Ex_\sigma\exp\bigl(-\tau_J\,d_\sigma(g)\bigr).
+\]
+\end{definition}
+% Lean: invariantState, symmetrizedTranslation, kernelProduct (B0088/Width/States.lean)
+
+For inversion-symmetric $f$ the trace of $\str s\ist f$ is $f(s)$, and multiplying $\ist f$ entrywise by
+a Gaussian kernel gives the invariant kernel matrix of the product function. This turns the biases of
+the selected functions at the scale $\tau_J$ into traces against the Schur products
+$\ist{\kp J}\had\gk{\tau_J}{d_\sigma}$, whose mean is the next state $\ist{\kp{J+1}}$ of one chain along
+the scales $\tau_0,\tau_1,\dots$.
+
+\begin{proposition}[Chain of states and budget of one scale]\label{prop:scale-budget}
+Let $G$ be a finite group, let $m\in\N$, let $(d_\sigma)_{\sigma\in\Bool^m}$ be a family of functions
+$G\to\R$, let $\tau\colon\N\to\R$, and let $\kp J$, $J\in\N$, be the kernel products of
+\cref{def:states}.
+\begin{enumerate}[label=(\arabic*)]
+\item If every $d_\sigma$ is of negative type, then $\kp J(g^{-1})=\kp J(g)$ for all $J\in\N$ and $g\in G$.
+\item For every $J\in\N$,
+$\ist{\kp{J+1}}=\Ex_\sigma\bigl(\ist{\kp J}\had\gk{\tau_J}{d_\sigma}\bigr)$.
+\item If every $d_\sigma$ is of negative type and $\tau_J\ge0$ for all $J\in\N$, then $\ist{\kp J}$ is a
+density matrix for every $J\in\N$.
+\item If $\tau_J\ge0$ for all $J\in\N$, $g\in G$, $B\in\R$ and $d_\sigma(g)\le B$ for all $\sigma$, then
+$\exp\bigl(-B\sum_{j<J}\tau_j\bigr)\le\kp J(g)$ for every $J\in\N$.
+\item If every $d_\sigma$ is of negative type and $\tau_J\ge0$ for all $J\in\N$, then for every
+$s\in G^m$, every $I\subseteq\nset m$ and every $J\in\N$,
+\[
+\sum_{i\in I}\Bigl(\Ex_\sigma\rad(\sigma_i)\,\kp J(s_i)\exp\bigl(-\tau_Jd_\sigma(s_i)\bigr)\Bigr)^2
+\le4\Bigl(\Ent\bigl(\ist{\kp{J+1}}\bigr)-\Ent\bigl(\ist{\kp J}\bigr)\Bigr).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: kernelProduct_symm, invariantState_kernelProduct_succ, isDensityMatrix_kernelProduct, kernelProduct_ge, sum_sq_bias_scale_le, symmetrizedTranslation_apply, isSelfAdjointContraction_symmetrizedTranslation, trace_symmetrizedTranslation_mul, invariantState_mul_exp, isDensityMatrix_invariantState_one, uniformMean_matrix_apply, card_pos_real (B0088/Width/States.lean)
+
+\begin{proof}
+Let $N=\card G\ge1$. We first record three facts on the matrices of \cref{def:states}.
+
+(a) Since $a=bs$ if and only if $b=as^{-1}$, $(\str s)_{a,b}=\frac12(\ind{b=as}+\ind{b=as^{-1}})$, so
+$(\str sv)_a=\frac12(v(as)+v(as^{-1}))$ for $v\in\R^G$. The matrix $\str s$ is symmetric, and it is a
+self-adjoint contraction: since $(\frac{x+y}2)^2\le\frac{x^2+y^2}2$ and $a\mapsto as^{\pm1}$ are
+bijections of $G$, $\sum_a(\str sv)_a^2\le\sum_av(a)^2$.
+
+(b) If $f(g^{-1})=f(g)$ for all $g$, then $\tr(\str s\ist f)=f(s)$. Indeed the term of
+$\sum_a\sum_b(\str s)_{a,b}(\ist f)_{b,a}$ at $(a,b)$ is
+$\frac1{2N}(\ind{b=as}+\ind{b=as^{-1}})f(b^{-1}a)$, and $b^{-1}a$ is $s^{-1}$ if $b=as$ and $s$ if
+$b=as^{-1}$; since $f(s^{-1})=f(s)$, each $a$ contributes $f(s)/N$ (also when $s=s^{-1}$, where both
+indicators are $1$ at the same $b$).
+
+(c) For $f,d\colon G\to\R$ and $t\in\R$, the invariant kernel matrix of $g\mapsto f(g)\exp(-t\,d(g))$ is
+$\ist f\had\gk td$, as both have the entry $N^{-1}f(a^{-1}b)\exp(-t\,d(a^{-1}b))$ at $(a,b)$. The state
+$\ist1=N^{-1}vv^\top$, with $v$ the vector of ones, is a density matrix: it is positive semidefinite and
+its trace is $1$.
+
+(1) By induction on $J$, since $d_\sigma(g^{-1})=d_\sigma(g)$ by \cref{def:negtype}.
+
+(2) A uniform mean of matrices is taken entrywise. By (c) and linearity of the mean, the entry of the
+right side at $(a,b)$ is $N^{-1}\kp J(a^{-1}b)\,\Ex_\sigma\exp(-\tau_Jd_\sigma(a^{-1}b))=
+N^{-1}\kp{J+1}(a^{-1}b)$.
+
+(3) By induction on $J$; the case $J=0$ is (c). If $\ist{\kp J}$ is a density matrix, then for every
+$\sigma$ the kernel $\gk{\tau_J}{d_\sigma}$ is positive semidefinite (as $\tau_J\ge0$, \cref{def:negtype})
+with diagonal entries $\exp(-\tau_Jd_\sigma(1))=1$ (\cref{prop:negtype}(i)), so $\ist{\kp J}\had\gk{\tau_J}{d_\sigma}$ is a density matrix by
+\cref{prop:schur-entropy}. A uniform mean of density matrices is a density matrix (\cref{def:mean}), and
+(2) concludes.
+
+(4) By induction on $J$. Since $\tau_J\ge0$, $\exp(-B\tau_J)\le\exp(-\tau_Jd_\sigma(g))$ for every
+$\sigma$, hence $\exp(-B\tau_J)\le\Ex_\sigma\exp(-\tau_Jd_\sigma(g))$ by monotonicity of the mean;
+multiplying this with the induction hypothesis, both sides being nonnegative, gives the case $J+1$.
+
+(5) For $\sigma\in\Bool^m$ put $\rho(\sigma)=\ist{\kp J}\had\gk{\tau_J}{d_\sigma}$, a density matrix as in
+the proof of (3). For $i\in\nset m$ let $O_i=\str{s_i}$ if $i\in I$ and $O_i=0$ otherwise; each $O_i$ is a
+self-adjoint contraction by (a). \Cref{thm:entropy-budget}(ii) gives
+\[
+\sum_{i<m}\Bigl(\Ex_\sigma\rad(\sigma_i)\tr\bigl(O_i\rho(\sigma)\bigr)\Bigr)^2\le
+4\Bigl(\Ent\bigl(\Ex_\sigma\rho(\sigma)\bigr)-\Ex_\sigma\Ent\bigl(\rho(\sigma)\bigr)\Bigr).
+\]
+For $i\in I$, $\rho(\sigma)=\ist f$ with $f(g)=\kp J(g)\exp(-\tau_Jd_\sigma(g))$ by (c), and $f$ is
+inversion-symmetric by (1) and the symmetry of $d_\sigma$; by (b),
+$\tr(O_i\rho(\sigma))=\kp J(s_i)\exp(-\tau_Jd_\sigma(s_i))$. For $i\notin I$ the summand is $0$. So the
+left side is that of (5). On the right, $\Ex_\sigma\rho(\sigma)=\ist{\kp{J+1}}$ by (2), and
+$\Ent(\ist{\kp J})\le\Ent(\rho(\sigma))$ for every $\sigma$ by \cref{prop:schur-entropy}, so
+$\Ent(\ist{\kp J})\le\Ex_\sigma\Ent(\rho(\sigma))$.
+\end{proof}
+
+\subsection{The width estimate}\label{sec:width-main}
+
+\begin{theorem}[Width of the truncated energy cone]\label{thm:width}
+Let $G$ be a finite group of order $N$, let $m\in\N$ and $s\in G^m$, and let $w,l,t\in\R^m$ with $w_i>0$,
+$l_i>0$ and $t_i\ge0$ for all $i\in\nset m$. Put $K=\trunc{\ec sw}l$. Then
+\[
+\Ex_\sigma\hK K\bigl((t_i\rad(\sigma_i))_{i<m}\bigr)\le4e^2\sqrt{\ln N\cdot\sum_{i<m}(t_il_i)^2}.
+\]
+\end{theorem}
+% Lean: width_le, neg_bias_ge, sum_update_sub, dyadic_scale (B0088/Width/Main.lean), exp_sub_exp_ge, uniformMean_rademacher_mul (B0088/Width/Basic.lean)
+
+The coordinates live on different scales: coordinate $i$ is probed by the Gaussian kernel at a scale
+$\tau_{J_i}$ comparable to $w_i/l_i$.
+Applying the entropy budget at each scale separately would charge $\ln N$ to every scale. The proof
+instead multiplies the kernels of all scales into one chain: the state at scale $j+1$ is the mean of the
+Schur products of the state at scale $j$ (\cref{prop:scale-budget}(2)), so the entropy increments of the
+scales telescope and sum to at most $\ln N$. The price is the factor $\kp{J_i}(s_i)$ by which the earlier
+scales damp the bias of coordinate $i$; since the scales grow geometrically, the earlier scales add up to
+less than $\tau_{J_i}$, and this factor is at least $e^{-1}$.
+
+\begin{proof}
+Write $x^\sigma=(t_i\rad(\sigma_i))_{i<m}$ for $\sigma\in\Bool^m$, $h(\sigma)=\hK K(x^\sigma)$, and $R$ for
+the right side; $\ln N\ge0$. Fix $\varepsilon>0$ and put $\gamma=\varepsilon/(3m+1)$, so that
+$(em+1)\gamma\le\varepsilon$. It suffices to show $\Ex_\sigma h(\sigma)\le R+(em+1)\gamma$.
+
+Step 1 (near-optimal functions). For each $\sigma$, \cref{lem:cone-support}(4) gives $d_\sigma\colon
+G\to\R$ of negative type with $w_id_\sigma(s_i)\le l_i$ for all $i$ and
+$h(\sigma)-\gamma<A(\sigma,\sigma)$, where for $\xi,\xi'\in\Bool^m$
+\[
+A(\xi,\xi')=\sum_{i<m}t_i\rad(\xi_i)\,w_id_{\xi'}(s_i).
+\]
+Since $(w_id_{\xi'}(s_i))_i\in K$ and $w\ge0$, \cref{lem:cone-support}(3) gives
+$A(\xi,\xi')\le h(\xi)$ for all $\xi,\xi'$.
+
+Step 2 (normalised energies). Put $X_i(\sigma)=w_id_\sigma(s_i)/l_i\in[0,1]$ (as $d_\sigma\ge0$ by
+\cref{prop:negtype}(i)) and $a_i=\Ex_\sigma\rad(\sigma_i)X_i(\sigma)$. Taking the mean of
+$h(\sigma)-\gamma<A(\sigma,\sigma)$ (\cref{def:mean}) gives
+\[
+\Ex_\sigma h(\sigma)\le\sum_{i<m}t_il_ia_i+\gamma .
+\]
+
+Step 3 (approximate monotonicity). Let $t_i>0$ and $\sigma\in\Bool^m$, and put $\sigma^+=\sigma^{i\to\tru}$,
+$\sigma^-=\sigma^{i\to\fls}$. Only coordinate $i$ of $\sigma^+$ and $\sigma^-$ differs, so
+$A(\sigma^+,\xi')-A(\sigma^-,\xi')=2t_iw_id_{\xi'}(s_i)$ for every $\xi'$. Adding the inequalities
+$h(\sigma^\pm)-\gamma<A(\sigma^\pm,\sigma^\pm)$, $A(\sigma^+,\sigma^-)\le h(\sigma^+)$ and
+$A(\sigma^-,\sigma^+)\le h(\sigma^-)$ gives $2t_iw_i(d_{\sigma^+}(s_i)-d_{\sigma^-}(s_i))>-2\gamma$, that is
+\[
+X_i(\sigma^+)-X_i(\sigma^-)\ge-\delta_i,\qquad \delta_i=\frac{\gamma}{t_il_i}.
+\]
+
+Step 4 (scales). Put $\tau_0=(\sum_il_i/w_i+1)^{-1}$, so $0<\tau_0\le w_i/l_i$ for all $i$, and let $J_i$
+be the largest $k\in\N$ with $2^k\le n_i$, $n_i\ge1$ the integer part of $w_i/(l_i\tau_0)$. Then
+$2^{J_i}\le n_i\le w_i/(l_i\tau_0)<n_i+1\le2^{J_i+1}$. Put $\tau_j=\tau_02^j$ and
+$u_i=\tau_{J_i}l_i/w_i$; thus $\frac12<u_i\le1$ and $\tau_{J_i}d_\sigma(s_i)=u_iX_i(\sigma)$.
+
+Step 5 (biases). Put $\beta_i=-\Ex_\sigma\rad(\sigma_i)e^{-u_iX_i(\sigma)}$ and let $t_i>0$. For real
+$u,p,q,\delta$ with $0\le u\le1$, $0\le p\le1$, $\delta\ge0$ and $p-q\ge-\delta$,
+\[
+ue^{-u}(p-q)-\delta\le e^{-uq}-e^{-up}:
+\]
+by $1+y\le e^y$, $e^{-uq}-e^{-up}\ge ue^{-up}(p-q)$; if $p\ge q$ use $e^{-up}\ge e^{-u}$, and if $p<q$
+use $ue^{-up}(p-q)\ge-\delta$ (as $0\le ue^{-up}\le1$) and $ue^{-u}(p-q)\le0$. Flipping coordinate $i$ is
+an involution of $\Bool^m$, so $\Ex_\sigma\rad(\sigma_i)F(\sigma)=\frac12\Ex_\sigma(F(\sigma^+)-F(\sigma^-))$
+for every $F\colon\Bool^m\to\R$. Applying this to $F=X_i$ and $F=e^{-u_iX_i}$, and the inequality to
+$p=X_i(\sigma^+)$, $q=X_i(\sigma^-)$, $\delta=\delta_i$ (Step 3), gives
+\[
+u_ie^{-u_i}a_i-\tfrac12\delta_i\le\beta_i .
+\]
+
+Step 6 (the entropy budget). Let $P=\{i\in\nset m:t_i>0\}$, let $J^\ast$ be the largest $J_i$ ($J^\ast=0$
+if $m=0$), and let $\kp J$ be the kernel products of $(d_\sigma)_\sigma$ with the scales $\tau$. Since
+$d_\sigma(s_i)\le l_i/w_i$ for all $\sigma$ and $(l_i/w_i)\sum_{j<J_i}\tau_j\le(l_i/w_i)\tau_02^{J_i}\le1$,
+\cref{prop:scale-budget}(4) gives $\kp{J_i}(s_i)\ge e^{-1}$. For $j\le J^\ast$ let
+$I_j=\{i\in P:J_i=j\}$. For $i\in I_j$ the mean in \cref{prop:scale-budget}(5) is $-\kp j(s_i)\beta_i$, and
+$\kp j(s_i)^2\beta_i^2\ge e^{-2}\pos{\beta_i}^2$, so
+\[
+e^{-2}\sum_{i\in I_j}\pos{\beta_i}^2\le4\Bigl(\Ent\bigl(\ist{\kp{j+1}}\bigr)-\Ent\bigl(\ist{\kp j}\bigr)\Bigr).
+\]
+The sets $I_j$, $j\le J^\ast$, partition $P$. Summing over $j$, the right sides telescope to
+$4(\Ent(\ist{\kp{J^\ast+1}})-\Ent(\ist{\kp0}))$, which is at most $4\ln N$ because all $\ist{\kp J}$ are
+density matrices (\cref{prop:scale-budget}(3)) and \cref{lem:spectral}(iii) applies. Hence
+\[
+\sum_{i\in P}\pos{\beta_i}^2\le4e^2\ln N .
+\]
+
+Step 7 (from biases back to $a_i$). Let $i\in P$. Then $a_i\le2e\pos{\beta_i}+e\delta_i$: this is clear
+if $a_i\le0$, and if $a_i>0$ it follows from Step 5 because $u_ie^{-u_i}\ge\frac1{2e}$ for
+$\frac12\le u_i\le1$.
+
+Step 8 (summation). Since $t_i=0$ for $i\notin P$, Step 7, the Cauchy--Schwarz inequality, Step 6 and
+$\card P\le m$ give
+\[
+\sum_{i<m}t_il_ia_i\le2e\Bigl(\sum_{i\in P}(t_il_i)^2\Bigr)^{1/2}\Bigl(\sum_{i\in P}\pos{\beta_i}^2\Bigr)^{1/2}
++em\gamma\le R+em\gamma .
+\]
+With Step 2, $\Ex_\sigma h(\sigma)\le R+(em+1)\gamma$.
+\end{proof}
