@@ -1,0 +1,66 @@
+This section proves \cref{thm:approx}. The form is symmetrised over the initial segments of $A$, one
+element at a time, by the transposition step of \cref{thm:transposition}; each step costs a polynomial in
+the bound reached so far, and the bounds compose through a recursive function $\sB Ck$.
+
+\begin{proposition}\label{prop:induction}
+Assume that for every $d\in\N$ there is $C\in\N$ with $\TS(d,C)$. Then for every $d\in\N$ there is $C\in\N$
+such that for every field $K$, every vector space $V$ over $K$, every $A\subseteq\nset d$, every $d$-linear
+form $\alpha$ on $V$ and every $r\in\N$: if $\card A\ge2$, $\card A<d$ or $\card A$ is odd or $\card A=2$ or
+$\chr K\ne2$, and $\prk(\alpha-\alpha\circ\pi)\le r$ for every $\pi\in\Fix(A)$, then there is a $d$-linear
+form $\alpha'$ with $\alpha'\circ\pi=\alpha'$ for every $\pi\in\Fix(A)$ and $\prk(\alpha-\alpha')\le\pB Cr$.
+\end{proposition}
+% Lean: approximateSymmetrisation_of_step, TranspositionStep, symmetrisationBound, isSymmetricOn_singleton, partitionRankLE_zero_sub (B0117/SymmetrisationInduction.lean), decompOn_of_partitionRankLE (B0055/Terms.lean), partitionRankLE_of_decompOn (B0117/PartitionRank.lean), polyBound_add, polyBound_comp, polyBound_mono (B0055/Bounds.lean), le_polyBound_one (B0117/Basic.lean), fix_swap (B0117/PartialCocycle.lean)
+
+\begin{proof}
+For $A\subseteq\nset d$ and $k\in\N$ let $\iseg Ak=\{\enum A(j):j<\min(k,\card A)\}$, the set of the first
+$\min(k,\card A)$ elements of $A$ in increasing order. Then $\iseg Ak\subseteq A$, $\iseg A{\card A}=A$,
+$\iseg A1=\{\enum A(0)\}$ if $A\ne\emptyset$, and for $k<\card A$ the set $\iseg A{k+1}$ is $\iseg Ak$ together with
+the element $\enum A(k)\notin\iseg Ak$, since $\enum A$ is injective. For $C\in\N$ let $\sB C0=0$ and
+\[
+\sB C{k+1}=\sB Ck+\pB C{1+2\sB Ck}+\bigl(1+2\sB Ck\bigr)C;
+\]
+the function $k\mapsto\sB Ck$ is monotone.
+% Lean: initialSegment, symmetrisationBound, symmetrisationBound_monotone, mem_initialSegment, initialSegment_subset, initialSegment_card, initialSegment_succ, notMem_initialSegment, initialSegment_one (B0117/SymmetrisationInduction.lean)
+
+Let $C_{\mathrm{st}}$ be a constant with $\TS(d,C_{\mathrm{st}})$, write $E(k)=\sB{C_{\mathrm{st}}}k$, and put
+$C=E(d)$. Let $K,V,A,\alpha,r$ satisfy the hypotheses. Then $2\le\card A\le d$; write $e=\enum A$. We show by
+induction on $k$ that for $1\le k\le\card A$ there is a $d$-linear form $\alpha_k$, symmetric on $\iseg Ak$, with
+$\prk(\alpha-\alpha_k)\le\pB{E(k)}r$. For $k=1$ take $\alpha_1=\alpha$: every function is symmetric on the
+singleton $\iseg A1$ (\ref{F:perm-facts-d}), and $\prk(\alpha-\alpha)\le\pB{E(1)}r$
+(\cref{lem:rank-transport}\ref{lem:rank-transport:rank-conv-e}).
+
+Let $1\le k<\card A$ and $\alpha_k$ as claimed, and write $a=e(k)$ and $b=e(0)$. Then $a\ne b$, both lie
+in $\iseg A{k+1}$, and $\iseg A{k+1}\setminus\{a\}=\iseg Ak$, so $\alpha_k$ is symmetric on
+$\iseg A{k+1}\setminus\{a\}$. The set $\iseg A{k+1}$ satisfies the condition of $\TS$: for $k+1=\card A$ it is $A$,
+and otherwise it is a proper subset of $A$, so it has fewer than $d$ elements. Since $\swap ab\in\Fix(A)$
+(\ref{F:perm-facts-a}), $\prk(\alpha-\alpha\circ\swap ab)\le r$, and from
+\[
+\alpha_k(h)-\alpha_k(h\circ\swap ab)=-\bigl(\alpha(h)-\alpha_k(h)\bigr)+\bigl(\alpha(h)-\alpha(h\circ\swap ab)\bigr)
++\bigl(\alpha(h\circ\swap ab)-\alpha_k(h\circ\swap ab)\bigr)
+\]
+we get $\prk(\alpha_k-\alpha_k\circ\swap ab)\le r+2\pB{E(k)}r$ (\cref{lem:rank-transport}\ref{lem:rank-transport:prk-decomp},
+\ref{F:decomp-closure-d}, \ref{F:decomp-closure-g}, \cref{lem:rank-transport}\ref{lem:rank-transport:rank-conv-d}).
+So $\TS(d,C_{\mathrm{st}})$ gives $\alpha_{k+1}$, symmetric on $\iseg A{k+1}$, with
+$\prk(\alpha_k-\alpha_{k+1})\le\pB{C_{\mathrm{st}}}{r+2\pB{E(k)}r}$, and in the same way
+$\prk(\alpha-\alpha_{k+1})\le\pB{E(k)}r+\pB{C_{\mathrm{st}}}{r+2\pB{E(k)}r}$. Here $r+2\pB{E(k)}r\le\pB{1+2E(k)}r$, and the
+composition bound $\pB{C_2}x\le\pB{C_2(1+C_1)^{C_2}+C_1C_2}r$ for $x\le\pB{C_1}r$, with $C_1=1+2E(k)$ and
+$C_2=C_{\mathrm{st}}$, together with $\pB{C_1}r+\pB{C_2}r\le\pB{C_1+C_2}r$, bounds the sum by $\pB{E(k+1)}r$, by the
+recursion for $E$.
+% Lean: le_polyBound_one (B0117/Basic.lean), polyBound_add, polyBound_comp (B0055/Bounds.lean)
+
+For $k=\card A$ the form $\alpha'=\alpha_{\card A}$ is symmetric on $A$, that is, $\alpha'\circ\pi=\alpha'$ for every
+$\pi\in\Fix(A)$, and $\prk(\alpha-\alpha')\le\pB{E(\card A)}r\le\pB{E(d)}r$ by the monotonicity of $E$ and of
+$\pB Cr$ in $C$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:approx}]
+By \cref{thm:transposition}\ref{thm:transposition:step-a}, \ref{thm:transposition:step-b}
+and~\ref{thm:transposition:step-c}, applied in this order, for every $d$ there is $C_d$ with $\TS(d,C_d)$; so
+the hypothesis of \cref{prop:induction} holds. Let $d\in\N$, let $C$ be the constant of \cref{prop:induction} for
+$d$, and take as the constant of \cref{thm:approx} the number $C$ if $d\ge2$ and $0$ if $d\le1$. Let
+$K,V,A,\alpha,r$ satisfy the hypotheses of \cref{thm:approx}. If $\card A\ge2$, then $d\ge2$, and
+\cref{prop:induction} gives $\alpha'$. If $\card A\le1$, take $\alpha'=\alpha$: every $\pi\in\Fix(A)$ is the
+identity (\ref{F:perm-facts-d}), and $\prk(\alpha-\alpha)\le\pB Cr$, by
+\cref{lem:rank-transport}\ref{lem:rank-transport:rank-conv-e} if $d\ge2$, and for $d\le1$ because the bound is
+$\pB0r=0$ and the zero function has partition rank at most $0$ by the empty sum in \cref{def:prk}.
+\end{proof}

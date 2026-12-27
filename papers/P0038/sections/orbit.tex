@@ -1,0 +1,370 @@
+% Slice coordinates and orbit correction
+This section produces the slice properties that \cref{sec:slices} consumes. Let $T$ be a multilinear
+cocycle form for $(a,b,c)$ with an expansion that is already symmetric at all blocks of size larger than
+$s$, and let $I$ be a set of size $s$ with $a\in I$ and $b\notin I$. The slices $x\mapsto T(\pw Ixy)$ are
+described, up to bounded rank, by finitely many slices $T(\pw Ix{y_l})$ with coefficients $\beta_l(y)$ that
+are invariant under the moves of the variables outside $I$ (\cref{prop:slice-coordinates}). Subtracting a
+coboundary $B-B\circ\swap ab$ built from these coordinates gives a cocycle form with the slice property on
+every set of size $s$, or, in the partial version, on every set of the orbit of $I$ under $\Fix(S)$
+(\cref{prop:orbit-correction}). Both results are used in \cref{sec:inner}. Each statement has a full part (a)
+and a partial part (b) for a set $S$ of active variables; we prove (b) and obtain (a) from the case $S=\nset d$, since
+$\Fix(\nset d)=\Sym(\nset d)$, $\Fix(\nset d,a,b)$ is the set of permutations fixing $a$ and $b$, and
+$\nset d$-symmetry up to rank, at a block or in the slice property is symmetry up to rank, at a block or the
+slice property (\cref{def:uptorank,def:slice-property}).
+
+\begin{definition}\label{def:orbit}
+For $S,I\subseteq\nset d$, the \emph{orbit} of $I$ under $\Fix(S)$ is the set
+$\orb_S(I)=\{g(I):g\in\Fix(S)\}$ of subsets of $\nset d$.
+\end{definition}
+% Lean: orbitFixing, mem_orbitFixing (B0117/PartialOrbitCorrection.lean)
+
+For an expansion $(t_\mu)_{\mu\in\iota}$ and $I\subseteq\nset d$ we write $G_I=\{\mu\in\iota:I\in P(t_\mu)\}$, and
+$f^\mu_B$ and $c_\mu$ for the factors and the coefficient of $t_\mu$.
+
+\begin{lemma}\label{lem:slice-expansion}
+Let $S\subseteq\nset d$, $T\colon V^d\to K$, $w,s\in\N$, let $(t_\mu)_{\mu\in\iota}$ be an expansion of $T$ of
+weight at most $w$, let $I\subseteq\nset d$ be nonempty with $\card I=s$, and let $y\in V^d$. Put
+$u(x)=T(\pw Ixy)-\sum_{\mu\in G_I}\cof_I t_\mu(y)\,f^\mu_I(x)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $t$ is symmetric at every $J$ with $\card J>s$, then $u$ is symmetric up to rank $\card\iota$ on $I$.
+\item If $t$ is $S$-symmetric at every $J$ with $\card J>s$, then $u$ is $S$-symmetric up to rank
+$\card\iota$ on $I$.
+\end{enumerate}
+\end{lemma}
+% Lean: upToRank_slice (B0117/SliceBasis.lean), partiallySymmetricUpToRank_slice (B0117/PartialSliceBasis.lean)
+
+\begin{proof}
+(b) Split $\iota$ into $G_I$, $\Sigma_1=\{\mu\notin G_I: I\subseteq J\text{ for some }J\in P(t_\mu)\}$ and
+$\Sigma_2=\{\mu: I\not\subseteq J\text{ for every }J\in P(t_\mu)\}$. For $\mu\in G_I$ we have
+$t_\mu(\pw Ixy)=\cof_I t_\mu(y)f^\mu_I(x)$ by \ref{F:surgery-d}, so
+\[
+u(x)=\sum_{\mu\in\Sigma_1}t_\mu(\pw Ixy)+\sum_{\mu\in\Sigma_2}t_\mu(\pw Ixy).
+\]
+Let $\mu\in\Sigma_1$ and $J\in P(t_\mu)$ with $I\subseteq J$. Then $I\subsetneq J$, so $\card J>s$ and
+$f^\mu_J$ is symmetric on $J\cap S$. By \ref{F:surgery-e}, $x\mapsto t_\mu(\pw Ixy)$ is a constant times the
+slice $x\mapsto f^\mu_J(\pw Ixy)$, which is symmetric on $(J\cap S)\cap I=I\cap S$
+(\cref{lem:rank-transport}\ref{lem:rank-transport:mult-products-d}); it is the value of the term
+$\slc_{I,y}(t_\mu)$, valid on $I$ by \ref{F:surgery-a}, hence multilinear on $I$
+(\cref{lem:rank-transport}\ref{lem:rank-transport:mult-products-a}). So the first sum is $S$-symmetric up to
+rank $0$ on $I$ (\ref{F:uptorank-calculus-a}, \ref{F:uptorank-calculus-d}). For $\mu\in\Sigma_2$,
+$\slc_{I,y}(t_\mu)$ is valid on $I$ with at least two blocks, since $I\ne\emptyset$ and no block of $t_\mu$
+contains $I$ (\ref{F:surgery-a}); so $\rk_I\bigl(x\mapsto t_\mu(\pw Ixy)\bigr)\le1$
+(\cref{lem:rank-transport}\ref{lem:rank-transport:products-b}) and the second sum is $S$-symmetric up to rank
+$\card{\Sigma_2}\le\card\iota$ on $I$ (\ref{F:uptorank-calculus-b}, \ref{F:uptorank-calculus-c},
+\ref{F:uptorank-calculus-d}). Adding the two gives (b), and (a) is the case $S=\nset d$.
+\end{proof}
+
+\begin{lemma}\label{lem:outer-moves}
+Let $a,b,c\in\nset d$ be distinct, $T\colon V^d\to K$ multilinear on $\nset d$, $I\subseteq\nset d$ with $a\in I$
+and $b\notin I$, and $g\in\Sym(\nset d)$ with $g(i)=i$ for every $i\in I$.
+\begin{enumerate}[label=(\alph*)]
+\item If $T$ is a cocycle form for $(a,b,c)$, then for every $y\in V^d$ the function
+$x\mapsto T(\pw Ix{y\circ g})-T(\pw Ixy)$ is symmetric up to rank $0$ on $I$.
+\item If $S\subseteq\nset d$ with $a,b,c\in S$, $T$ is a partial cocycle form for $(S,a,b,c)$ and
+$g\in\Fix(S)$, then for every $y\in V^d$ the function $x\mapsto T(\pw Ix{y\circ g})-T(\pw Ixy)$ is
+$S$-symmetric up to rank $0$ on $I$.
+\end{enumerate}
+\end{lemma}
+% Lean: upToRank_comp_fix_sub (B0117/SliceBasis.lean), partiallySymmetricUpToRank_comp_fix_sub (B0117/PartialSliceBasis.lean)
+
+\begin{proof}
+(b) Since $g$ fixes $I$ pointwise, $\pw Ix{y\circ g}=(\pw Ixy)\circ g$ (\ref{F:surgery-f}). Also
+$g(b)\notin I$: otherwise $g(g(b))=g(b)$, so $g(b)=b\in I$. If $g(b)=b$, then $g\in\Fix(S,a,b)$ and (C1)
+gives $T(z\circ g)=T(z)$ for every $z$, so the function is $0$. Otherwise $g(b)\in S$ (\ref{F:perm-facts-b}),
+and there is $g'\in\Fix(S)$ with $g'(a)=b$ and $g'(b)=g(b)$ (\ref{F:perm-extend}). The partial version of
+\cref{lem:cocycle-calculus}(c), applied to $(g_1,g_2,g_3)=(1,g',g)$, whose hypotheses read $a=g(a)$,
+$b=g'(a)$, $g'(b)=g(b)$ and $g(b)\ne a$ (as $g(b)\notin I\ni a$), gives $T(z)+T(z\circ g')=T(z\circ g)$ for
+every $z$. Hence the function is $x\mapsto T((\pw Ixy)\circ g')$. It is multilinear on $I$, as a slice of the
+function $T\circ g'$, which is multilinear on $g'(\nset d)=\nset d$ (\ref{F:perm-facts-f},
+\cref{lem:rank-transport}\ref{lem:rank-transport:mult-products-b},
+\ref{lem:rank-transport:mult-products-c}). It is symmetric on $I\cap S$: for $v\in\Fix(I\cap S)$ we have
+$\pw I{x\circ v}y=(\pw Ixy)\circ v$ and $(z\circ v)\circ g'=(z\circ g')\circ(g'^{-1}vg')$ (\ref{F:surgery-f},
+\ref{F:perm-facts-g}); $v$ fixes every point outside $S$, so $g'^{-1}vg'\in\Fix(S)$ (\ref{F:perm-facts-a}), and
+it fixes $a$ (as $g'(a)=b\notin I$) and $b$ (as $g'(b)=g(b)\notin I$), so (C1) applies. By
+\ref{F:uptorank-calculus-a} the function is $S$-symmetric up to rank $0$ on $I$. Part (a) is the case
+$S=\nset d$.
+\end{proof}
+
+\begin{proposition}\label{prop:slice-coordinates}
+Let $a,b,c\in\nset d$ be distinct, $T\colon V^d\to K$ multilinear on $\nset d$, $w,s\in\N$,
+$(t_\mu)_{\mu\in\iota}$ an expansion of $T$ of weight at most $w$, $R=\card\iota$, and $I\subseteq\nset d$ with
+$\card I=s$, $a\in I$ and $b\notin I$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $T$ be a cocycle form for $(a,b,c)$ and let $t$ be symmetric at every $J$ with $\card J>s$. There
+are $q\le R$, points $y_0,\dots,y_{q-1}\in V^d$ and functions $\beta_0,\dots,\beta_{q-1}\colon V^d\to K$ such
+that
+\begin{enumerate}[label=(\roman*)]
+\item every $\beta_l$ is multilinear on $\cmpl I$, and $\beta_l(y\circ g)=\beta_l(y)$ for every $y\in V^d$ and
+every $g\in\Sym(\nset d)$ with $g(i)=i$ for all $i\in I$;
+\item for every $y\in V^d$ the function $x\mapsto T(\pw Ixy)-\sum_{l<q}\beta_l(y)\,T(\pw Ix{y_l})$ is
+symmetric up to rank $3R^2+R$ on $I$;
+\item there is a family $(r_k)_{k\in\kappa}$ of terms with $\card\kappa\le qR^2$, each valid on $\nset d$
+with at least two blocks and of weight at most $w$, symmetric at every $J$ with $\card J>s$, such that
+$\sum_{l<q}T(\pw Ix{y_l})\,\beta_l(x)=\sum_{k\in\kappa}r_k(x)$ for every $x\in V^d$.
+\end{enumerate}
+\item Let $S\subseteq\nset d$ with $a,b,c\in S$, let $T$ be a partial cocycle form for $(S,a,b,c)$ and let
+$t$ be $S$-symmetric at every $J$ with $\card J>s$. There are $q\le R$, points $y_0,\dots,y_{q-1}\in V^d$ and
+functions $\beta_0,\dots,\beta_{q-1}\colon V^d\to K$ such that
+\begin{enumerate}[label=(\roman*)]
+\item every $\beta_l$ is multilinear on $\cmpl I$, and $\beta_l(y\circ g)=\beta_l(y)$ for every $y\in V^d$ and
+every $g\in\Fix(S)$ with $g(i)=i$ for all $i\in I$;
+\item for every $y\in V^d$ the function $x\mapsto T(\pw Ixy)-\sum_{l<q}\beta_l(y)\,T(\pw Ix{y_l})$ is
+$S$-symmetric up to rank $3R^2+R$ on $I$;
+\item there is a family $(r_k)_{k\in\kappa}$ of terms with $\card\kappa\le qR^2$, each valid on $\nset d$
+with at least two blocks and of weight at most $w$, such that $r$ is $S$-symmetric at every $J$ with
+$\card J\ge s$ and $J\ne I$ at which $t$ is $S$-symmetric, every block of every $r_k$ is contained in $I$ or
+is a block of some $t_\mu$, and $\sum_{l<q}T(\pw Ix{y_l})\,\beta_l(x)=\sum_{k\in\kappa}r_k(x)$ for every
+$x\in V^d$.
+\end{enumerate}
+\end{enumerate}
+\end{proposition}
+% Lean: exists_slice_coordinates (B0117/SliceBasis.lean), exists_partial_slice_coordinates (B0117/PartialSliceBasis.lean)
+
+The coefficients $\beta_l$ are coordinates on a quotient: the slice of $T$ at $y$ is represented, up to bounded
+rank, by a vector $\Phi(y)$ in a subspace of dimension at most $R$ of the space $E$ of functions $V^d\to K$, and we divide by the span $\mathcal N$ of all
+differences $\Phi(y\circ g)-\Phi(y)$ for the moves $g$ of the variables outside $I$. Every such move acts
+trivially on $E/\mathcal N$, so linear coordinates on $E/\mathcal N$ are invariant without any average over the
+group, and hence without dividing by its order; the cost is the rank of the elements of $\mathcal N$, which is
+bounded because $\mathcal N$ is spanned by at most $R$ of the differences.
+
+\begin{proof}
+(b) Let $E$ be the $K$-space of functions $V^d\to K$, $G=G_I$ (so $\card G\le R$) and, for $y\in V^d$,
+$\Phi(y)=\sum_{\mu\in G}\cof_I t_\mu(y)\,f^\mu_I\in E$, a vector in the span of the $f^\mu_I$, $\mu\in G$. By
+\cref{lem:slice-expansion}(b),
+\begin{equation}\label{eq:orbit-slice}
+x\mapsto T(\pw Ixy)-\Phi(y)(x)\ \text{is $S$-symmetric up to rank $R$ on $I$, for every }y\in V^d.
+\end{equation}
+
+\emph{The generators.} Let $\Pi$ be the set of pairs $p=(y,g)$ of $y\in V^d$ and $g\in\Fix(S)$ fixing $I$
+pointwise, and put $\gamma_p=\Phi(y\circ g)-\Phi(y)$. Then
+\[
+\gamma_p(x)=\bigl(T(\pw Ix{y\circ g})-T(\pw Ixy)\bigr)-\bigl(T(\pw Ix{y\circ g})-\Phi(y\circ g)(x)\bigr)
++\bigl(T(\pw Ixy)-\Phi(y)(x)\bigr),
+\]
+so by \cref{lem:outer-moves}(b), \eqref{eq:orbit-slice} and \ref{F:uptorank-calculus-d}, $\gamma_p$ is
+$S$-symmetric up to rank $2R$ on $I$. Every $\gamma_p$ lies in the span of the $f^\mu_I$, $\mu\in G$. By
+\cref{lem:span-reps} there are $q'\le\card G$ and $p_0,\dots,p_{q'-1}\in\Pi$ such that every $\gamma_p$ is a
+linear combination of $\gamma_{p_0},\dots,\gamma_{p_{q'-1}}$. Let $\mathcal N\subseteq E$ be the span of all
+$\gamma_p$. Then $\mathcal N$ is contained in the span of the $\gamma_{p_j}$, and every element of $\mathcal N$,
+being a combination $\sum_j\alpha_j\gamma_{p_j}$, is $S$-symmetric up to rank $q'\cdot2R$ on $I$
+(\ref{F:uptorank-calculus-d}).
+
+\emph{Coordinates in the quotient.} Let $[\,\cdot\,]\colon E\to E/\mathcal N$ be the quotient map and
+$\Psi(y)=[\Phi(y)]=\sum_{\mu\in G}\cof_I t_\mu(y)[f^\mu_I]$. By \cref{lem:span-reps} there are $q\le\card G\le R$,
+points $y_0,\dots,y_{q-1}\in V^d$ and linear functionals $\varphi_l$ on $E/\mathcal N$ with
+$\Psi(y)=\sum_l\varphi_l(\Psi(y))\Psi(y_l)$ for every $y$. Put
+\[
+\beta_l(y)=\varphi_l(\Psi(y))=\sum_{\mu\in G}\cof_I t_\mu(y)\,\varphi_l([f^\mu_I]).
+\]
+Each $\cof_I t_\mu$ with $\mu\in G$ is multilinear on $\cmpl I$ (\ref{F:surgery-d}), hence so is $\beta_l$.
+If $g\in\Fix(S)$ fixes $I$ pointwise, then $\Phi(y\circ g)-\Phi(y)=\gamma_{(y,g)}\in\mathcal N$, so
+$\Psi(y\circ g)=\Psi(y)$ and $\beta_l(y\circ g)=\beta_l(y)$. This is (i). Since the class of
+$\Phi(y)-\sum_l\beta_l(y)\Phi(y_l)$ is $\Psi(y)-\sum_l\varphi_l(\Psi(y))\Psi(y_l)=0$, this vector lies in
+$\mathcal N$. Now
+\begin{multline*}
+T(\pw Ixy)-\sum_l\beta_l(y)T(\pw Ix{y_l})
+=\bigl(T(\pw Ixy)-\Phi(y)(x)\bigr)-\sum_l\beta_l(y)\bigl(T(\pw Ix{y_l})-\Phi(y_l)(x)\bigr)\\
++\Bigl(\Phi(y)-\sum_l\beta_l(y)\Phi(y_l)\Bigr)(x),
+\end{multline*}
+and the three parts are $S$-symmetric up to rank $R$, $qR$ and $2q'R$ on $I$. Since $q,q'\le R$, the sum is
+$S$-symmetric up to rank $R+R^2+2R^2=3R^2+R$ (\ref{F:uptorank-calculus-c}, \ref{F:uptorank-calculus-d}). This
+is (ii).
+
+\emph{The expansion of the coordinates.} Index $\kappa=\nset q\times\iota\times G$ and put
+\[
+r_{l,\nu,\mu}=\repl{t_\mu}I{\slc_{I,y_l}(t_\nu)\bigl\langle\varphi_l([f^\mu_I])\,c_{\slc_{I,y_l}(t_\nu)}\bigr\rangle},
+\]
+with the notation of \cref{sec:slices}. By \ref{F:surgery-a}, \ref{F:surgery-b},
+$r_{l,\nu,\mu}(x)=\cof_I t_\mu(x)\,\varphi_l([f^\mu_I])\,t_\nu(\pw Ix{y_l})$. Summing over $\nu$ gives
+$\cof_I t_\mu(x)\varphi_l([f^\mu_I])T(\pw Ix{y_l})$, since $t$ is an expansion of $T$ on $V$, and summing over
+$\mu$ then gives $\beta_l(x)T(\pw Ix{y_l})$; so $\sum_kr_k(x)=\sum_lT(\pw Ix{y_l})\beta_l(x)$. Each
+$r_{l,\nu,\mu}$ is valid on $\nset d$; it has at least two blocks, since $t_\mu$ has at least two blocks and
+the inserted term, valid on the nonempty set $I$, has at least one; and its weight is at most
+$\wt P(t_\mu)\le w$ (\ref{F:surgery-b}, \ref{F:weight}). Its blocks are the blocks of $t_\mu$ other than $I$,
+with their factors, and blocks contained in $I$, of size at most $s$; so every block of $r_{l,\nu,\mu}$ is
+contained in $I$ or is a block of $t_\mu$. Let $\card J\ge s$, $J\ne I$, and let $t$
+be $S$-symmetric at $J$. A block of $r_{l,\nu,\mu}$ contained in $I$ has size at most $s$, so if it equals $J$
+then $J=I$; hence $J$ can only be a block of $t_\mu$ other than $I$, with the factor $f^\mu_J$, symmetric on
+$J\cap S$. Finally $\card\kappa=qR\card G\le qR^2$. This is (iii).
+
+(a) Part (b) with $S=\nset d$ gives (i), (ii) and the family $(r_k)$; if $\card J>s$, then $J\ne I$ and $t$ is
+symmetric at $J$, so $r$ is symmetric at $J$.
+\end{proof}
+
+\begin{lemma}\label{lem:moved-slices}
+Let $T\colon V^d\to K$ be multilinear on $\nset d$, $I\subseteq\nset d$, $F\colon V^d\to K$ multilinear on
+$\cmpl I$, $y,y'\in V^d$, and $g\in\Sym(\nset d)$ such that $g(i)\notin I$ for some $i\in I$. Put
+$u(x)=T\bigl(\pw I{(\pw Ixy)\circ g}{y'}\bigr)\,F\bigl((\pw Ixy)\circ g\bigr)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $F(z\circ g')=F(z)$ for every $z\in V^d$ and every $g'\in\Sym(\nset d)$ fixing $I$ pointwise, then
+$u$ is symmetric up to rank $1$ on $I$.
+\item If $S\subseteq\nset d$, $g\in\Fix(S)$, and $F(z\circ g')=F(z)$ for every $z\in V^d$ and every
+$g'\in\Fix(S)$ fixing $I$ pointwise, then $u$ is $S$-symmetric up to rank $1$ on $I$.
+\end{enumerate}
+\end{lemma}
+% Lean: upToRank_mul_comp (B0117/OrbitCorrection.lean), partiallySymmetricUpToRank_mul_comp (B0117/PartialOrbitCorrection.lean)
+
+\begin{proof}
+(b) Put $A_1=I\cap g(I)$ and $A_2=I\setminus g(I)$, so that $A_1$ and $A_2$ are disjoint with union $I$. The
+function $z\mapsto T(\pw Iz{y'})$ is multilinear on $I$, so $z\mapsto T(\pw I{z\circ g}{y'})$ is multilinear
+on $g(I)$ and its slice $x\mapsto T(\pw I{(\pw Ixy)\circ g}{y'})$ is multilinear on $A_1$
+(\cref{lem:rank-transport}\ref{lem:rank-transport:mult-products-b}, \ref{lem:rank-transport:mult-products-c}).
+In the same way $x\mapsto F((\pw Ixy)\circ g)$ is multilinear on $g(\cmpl I)\cap I=I\setminus g(I)=A_2$. The set
+$A_2$ is nonempty: otherwise $I\subseteq g(I)$, and as both have $\card I$ elements, $g(I)=I$, against
+$g(i)\notin I$.
+
+If $A_1\ne\emptyset$, then $\rk_I(u)\le1$ by \cref{lem:rank-transport}\ref{lem:rank-transport:products-a}, and
+$u$ is $S$-symmetric up to rank $1$ on $I$ (\ref{F:uptorank-calculus-b}). If $A_1=\emptyset$, then $A_2=I$, the
+first factor is multilinear on $\emptyset$, hence the constant $c_0=T(\pw I{(\pw I0y)\circ g}{y'})$, and
+$g(j)\notin I$ for every $j\in I$. The function $u=c_0\,F((\pw I\cdot y)\circ g)$ is multilinear on $I$, and it is
+symmetric on $I\cap S$: for $v\in\Fix(I\cap S)$, $(\pw I{x\circ v}y)\circ g=((\pw Ixy)\circ g)\circ(g^{-1}vg)$
+(\ref{F:surgery-f}, \ref{F:perm-facts-g}); the permutation $g^{-1}vg$ lies in $\Fix(S)$ (\ref{F:perm-facts-a}),
+since $v$ fixes every point outside $S$, and it fixes every $j\in I$ because $v$ fixes $g(j)\notin I$; so the
+hypothesis on $F$ applies. Hence $u$ is $S$-symmetric up to rank $0\le1$ on $I$ (\ref{F:uptorank-calculus-a},
+\ref{F:uptorank-calculus-c}). Part (a) is the case $S=\nset d$.
+\end{proof}
+
+\begin{proposition}\label{prop:orbit-correction}
+Let $a,b,c\in\nset d$ be distinct, $T\colon V^d\to K$ multilinear on $\nset d$, $w,s\in\N$,
+$(t_\mu)_{\mu\in\iota}$ an expansion of $T$ of weight at most $w$, and $R=\card\iota$. For a function $B\colon
+V^d\to K$ write $T_B=T-(B-B\circ\swap ab)$, and put $M_0=3R^2+R+2\cdot2^dR$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $T$ be a cocycle form for $(a,b,c)$, $1\le s<d$, and let $t$ be symmetric at every $J$ with
+$\card J>s$. There are $B\colon V^d\to K$, multilinear on $\nset d$, with $B\circ u=B$ for every
+$u\in\Sym(\nset d)$ with $u(a)=a$ and $\rk(B)\le2^dR$, and an expansion $(t'_k)_{k\in\kappa}$ of $T_B$ of weight
+at most $w$ with $\card\kappa\le R+2\cdot2^dR^3$, symmetric at every $J$ with $\card J>s$, such that $T_B$
+has the slice property with constant $2M_0$ on every $I'\subseteq\nset d$ with $\card{I'}=s$.
+\item Let $S\subseteq\nset d$ with $a,b,c\in S$, let $T$ be a partial cocycle form for $(S,a,b,c)$, let $t$
+be $S$-symmetric at every $J$ with $\card J>s$, suppose that no block of any $t_\mu$ contains $S$, and let
+$I\subseteq\nset d$ with $\card I=s$, $a\in I$ and $b\notin I$. There are $B\colon V^d\to K$, multilinear on
+$\nset d$, with $B\circ u=B$ for every $u\in\Fix(S,a)$ and $\rk(B)\le2^dR$, and an expansion
+$(t'_k)_{k\in\kappa}$ of $T_B$ of weight at most $w$ with $\card\kappa\le R+2\cdot2^dR^3$, such that
+\begin{enumerate}[label=(\roman*)]
+\item $t'$ is $S$-symmetric at every $J$ with $\card J>s$, and no block of any $t'_k$ contains $S$;
+\item $t'$ is $S$-symmetric at every $J$ with $\card J=s$ and $J\notin\orb_S(I)$ such that $t$ is
+$S$-symmetric at $g(J)$ for every $g\in\Fix(S)$;
+\item $T_B$ has the $S$-slice property with constant $2M_0$ on every $I'\in\orb_S(I)$.
+\end{enumerate}
+\end{enumerate}
+\end{proposition}
+% Lean: exists_orbit_correction, map_eq_of_forall_mem, mem_iff_apply_mem_of_map_eq, swap_apply_mem, hasSymmetricBlock_perm, mem_iff_apply_mem_map (B0117/OrbitCorrection.lean), exists_partial_orbit_correction, map_one_perm, self_mem_orbitFixing, map_map_perm, map_mem_orbitFixing, hasPartiallySymmetricFactor_perm, not_subset_of_mem_perm (B0117/PartialOrbitCorrection.lean)
+
+\begin{proof}
+(b) All permutations below lie in $\Fix(S)$; products and inverses of elements of $\Fix(S)$ and the
+transpositions of points of $S$ do (\ref{F:perm-facts-a}). We use the following facts on sets and
+permutations: if $\card I=\card{I'}$ and $g(i)\in I'$ for every $i\in I$, then $g(I)=I'$; if $g(I)=I'$, then
+$z\in I$ exactly if $g(z)\in I'$; and if $z\in I$ and either both or neither of $x,y$ lie in $I$, then
+$\swap xy(z)\in I$.
+
+\emph{Step 1: coordinates.} \Cref{prop:slice-coordinates}(b) gives $q\le R$, points $y_l$, functions
+$\beta_l$ and terms $(r_k)_{k\in\kappa_0}$ with $\card{\kappa_0}\le qR^2$. Put
+\[
+C(x)=\sum_{l<q}T(\pw Ix{y_l})\,\beta_l(x)=\sum_{k\in\kappa_0}r_k(x).
+\]
+Each $x\mapsto T(\pw Ix{y_l})$ is multilinear on $I$ and $\beta_l$ on $\cmpl I$, and $I$, $\cmpl I$ are
+nonempty ($a\in I$, $b\notin I$); so $C$ is multilinear on $\nset d$ and $\rk(C)\le q$
+(\cref{lem:rank-transport}\ref{lem:rank-transport:products-a}, \ref{F:decomp-closure-f}). Since $\beta_l$ is
+multilinear on $\cmpl I$, $\beta_l(\pw Ixy)=\beta_l(y)$.
+
+\emph{Step 2: invariance of $C$.} Let $u\in\Fix(S,a)$ with $u(I)=I$. Let $u_1$ agree with $u$ on $I$ and be the
+identity off $I$ (\ref{F:perm-extend}); then $u_1\in\Fix(S,a,b)$, as $u_1$ moves only points that $u$ moves
+and $b\notin I$, and $u_2=u_1^{-1}u\in\Fix(S)$ fixes $I$
+pointwise, with $z\circ u=(z\circ u_1)\circ u_2$ (\ref{F:perm-facts-g}). For every $z$, $C(z\circ u_2)=C(z)$:
+indeed $\pw I{z\circ u_2}{y_l}=\pw Iz{y_l}$ and $\beta_l(z\circ u_2)=\beta_l(z)$ by
+\cref{prop:slice-coordinates}(b)(i). Moreover $T(\pw I{z\circ u_1}{y_l})=T((\pw Iz{y_l})\circ u_1)=T(\pw Iz{y_l})$
+by \ref{F:surgery-f} and (C1), and $\beta_l(z\circ u_1)=\beta_l(z)$ because $z\circ u_1$ and $z$ agree off $I$.
+Hence $C(z\circ u)=C(z)$.
+
+\emph{Step 3: the correction $B$.} Let $\mathcal S=\{I'\in\orb_S(I):a\in I'\}$; then $I=1(I)\in\mathcal S$ and
+$\card{\mathcal S}\le2^d$. For $I'\in\mathcal S$ choose $\pi_{I'}\in\Fix(S)$ with $\pi_{I'}(a)=a$ and
+$\pi_{I'}(I)=I'$ (\ref{F:perm-extend}, as $a\in S$), and put $B(x)=\sum_{I'\in\mathcal S}C(x\circ\pi_{I'})$. Then
+$B$ is multilinear on $\nset d$ and $\rk(B)\le\card{\mathcal S}q\le2^dR$
+(\cref{lem:rank-transport}\ref{lem:rank-transport:mult-products-c}, \ref{F:perm-facts-f},
+\ref{F:decomp-closure-g}, \ref{F:decomp-closure-f}, \ref{F:decomp-closure-a}). Let $u\in\Fix(S,a)$. For
+$I'=g(I)\in\mathcal S$ with $g\in\Fix(S)$ we have $u(I')=(ug)(I)$ and $a=u(a)\in u(I')$, so $u(I')\in\mathcal S$,
+and $I'\mapsto u(I')$ is a bijection of $\mathcal S$. The permutation $v=\pi_{u(I')}^{-1}u\pi_{I'}$ satisfies
+$v(a)=a$ and $v(I)=I$, with $(x\circ u)\circ\pi_{I'}=(x\circ\pi_{u(I')})\circ v$. By Step 2,
+$B(x\circ u)=\sum_{I'}C(x\circ\pi_{u(I')})=B(x)$.
+
+Put $T'=T_B$. It is multilinear on $\nset d$, and it is a partial cocycle form for $(S,a,b,c)$ by
+\cref{lem:coboundary-cocycle}(b) and \cref{lem:cocycle-calculus}(e).
+
+\emph{Step 4: moved summands.} If $g\in\Fix(S)$ moves some $i\in I$ out of $I$, then for every $y$ the function
+$x\mapsto C((\pw Ixy)\circ g)=\sum_lT(\pw I{(\pw Ixy)\circ g}{y_l})\beta_l((\pw Ixy)\circ g)$ is $S$-symmetric up
+to rank $q$ on $I$, by \cref{lem:moved-slices}(b) with $F=\beta_l$ and \ref{F:uptorank-calculus-d}.
+
+\emph{Step 5: the slices of $T'$ at $I$.} Let $y\in V^d$. Since $\pi_I\in\Fix(S,a)$ and $\pi_I(I)=I$, Step 2 and
+$\pw I{\pw Ixy}{y_l}=\pw Ix{y_l}$ (\ref{F:surgery-f}) give
+$C((\pw Ixy)\circ\pi_I)=C(\pw Ixy)=\sum_l\beta_l(y)T(\pw Ix{y_l})$. Therefore
+\begin{multline*}
+T'(\pw Ixy)=\Bigl(T(\pw Ixy)-\sum_l\beta_l(y)T(\pw Ix{y_l})\Bigr)
+-\sum_{I'\in\mathcal S\setminus\{I\}}C((\pw Ixy)\circ\pi_{I'})\\
++\sum_{I'\in\mathcal S}C((\pw Ixy)\circ\swap ab\pi_{I'}).
+\end{multline*}
+For $I'\ne I$ in $\mathcal S$, $\pi_{I'}$ moves some point of $I$ out of $I$, for otherwise $\pi_{I'}(I)=I$;
+and $\swap ab\pi_{I'}$ maps $a\in I$ to $b\notin I$. By \cref{prop:slice-coordinates}(b)(ii), Step 4 and
+\ref{F:uptorank-calculus-c}, \ref{F:uptorank-calculus-d}, $x\mapsto T'(\pw Ixy)$ is $S$-symmetric up to rank
+$3R^2+R+2^dR+2^dR=M_0$ on $I$.
+
+\emph{Step 6: all relabellings.} We show that for every $e\in\Fix(S)$ and every $y$ the function
+$x\mapsto T'((\pw Ixy)\circ e)$ is $S$-symmetric up to rank $2M_0$ on $I$. Note $e(a),e(b)\in S$
+(\ref{F:perm-facts-b}).
+\begin{enumerate}[label=(\roman*)]
+\item $e(a)\in I$, $e(b)\notin I$. Put $u=\swap{e(b)}b\swap{e(a)}a\in\Fix(S)$. Then $u(a)=e(a)$, $u(b)=e(b)$,
+and $u(I)=I$, since $\swap{e(a)}a$ exchanges two points of $I$ and $\swap{e(b)}b$ two points outside $I$. By
+Step 5 at the point $y\circ u$ and \ref{F:uptorank-calculus-e}, $x\mapsto T'(\pw I{x\circ u}{y\circ u})$ is
+$S$-symmetric up to rank $M_0$ on $I$; and $\pw I{x\circ u}{y\circ u}=(\pw Ixy)\circ u$ (\ref{F:surgery-f}),
+while $T'(z\circ u)=T'(z\circ e)$ by \cref{lem:cocycle-calculus}(b).
+\item $e(a)\notin I$, $e(b)\in I$. Then $e\swap ab$ is as in (i), and $T'(z\circ e)+T'(z\circ e\swap ab)=0$ by
+\cref{lem:cocycle-calculus}(d); so the rank is $M_0$.
+\item $e(a),e(b)\in I$. Then $e(a)\ne b$ and $e(b)\ne b$, as $b\notin I$; choose $g_1,g_2\in\Fix(S)$ with
+$g_1(a)=e(a)$, $g_1(b)=b$, $g_2(a)=b$ and $g_2(b)=e(b)$ (\ref{F:perm-extend}). Then $g_1$ is as in (i), $g_2$ as
+in (ii), and \cref{lem:cocycle-calculus}(c) gives $T'(z\circ g_1)+T'(z\circ g_2)=T'(z\circ e)$, as
+$g_2(b)=e(b)\ne e(a)=g_1(a)$; so the rank is $2M_0$.
+\item $e(a),e(b)\notin I$. The function is multilinear on $I$, and for $v\in\Fix(I\cap S)$,
+$(\pw I{x\circ v}y)\circ e=((\pw Ixy)\circ e)\circ(e^{-1}ve)$ with $e^{-1}ve\in\Fix(S,a,b)$, since $v$ fixes
+$e(a)$ and $e(b)$; by (C1) it is symmetric on $I\cap S$, so the rank is $0$.
+\end{enumerate}
+In (ii) to (iv) the ranks follow from \ref{F:uptorank-calculus-a}, \ref{F:uptorank-calculus-c} and
+\ref{F:uptorank-calculus-d}.
+
+\emph{Step 7: the slice property.} Let $I'\in\orb_S(I)$ and $g\in\Fix(S)$ with $g(I)=I'$. By Step 6 with
+$e=g^{-1}$ at the point $y\circ g$, and relabelling by $g$ (\ref{F:uptorank-calculus-e}),
+$x\mapsto T'((\pw I{x\circ g}{y\circ g})\circ g^{-1})$ is $S$-symmetric up to rank $2M_0$ on $g(I)=I'$. Since
+$\pw I{x\circ g}{y\circ g}=(\pw{I'}xy)\circ g$ (\ref{F:surgery-f}), this function is $x\mapsto T'(\pw{I'}xy)$. As
+$y$ is arbitrary, $T'$ has the $S$-slice property on $I'$ with constant $2M_0$
+(\cref{def:uptorank,def:slice-property}). This is (iii).
+
+\emph{Step 8: the expansion.} Let $\kappa=\iota\sqcup(\mathcal S\times\kappa_0)\sqcup(\mathcal S\times\kappa_0)$,
+with the terms $t_\mu$ ($\mu\in\iota$), and, for $(I',k)\in\mathcal S\times\kappa_0$,
+\[
+t^-_{I',k}=\tperm{r_k}{\pi_{I'}}\langle-c_{r_k}\rangle,\qquad
+t^+_{I',k}=\tperm{r_k}{\swap ab\pi_{I'}}\langle c_{r_k}\rangle .
+\]
+By \ref{F:surgery-c} and \ref{F:perm-facts-g}, $t^-_{I',k}(h)=-r_k(h\circ\pi_{I'})$ and
+$t^+_{I',k}(h)=r_k((h\circ\swap ab)\circ\pi_{I'})$, and by Step 1, $B(z)=\sum_{(I',k)}r_k(z\circ\pi_{I'})$. Hence
+\[
+\sum_\mu t_\mu(h)+\sum_{(I',k)}t^-_{I',k}(h)+\sum_{(I',k)}t^+_{I',k}(h)=T(h)-B(h)+B(h\circ\swap ab)=T'(h).
+\]
+Relabelling preserves validity on $\nset d$, the number of blocks and the weight (\ref{F:surgery-c}), so $t'$
+is an expansion of $T'$ of weight at most $w$, and $\card\kappa\le R+2\cdot2^d\cdot qR^2\le R+2\cdot2^dR^3$.
+
+For $\sigma\in\Fix(S)$ a block of $\tperm{r_k}\sigma$ is $\sigma(J_0)$ for a block $J_0$ of $r_k$ of the same
+size, with factor $h\mapsto f^{r_k}_{J_0}(h\circ\sigma)$, and this factor is symmetric on
+$\sigma(J_0)\cap S=\sigma(J_0\cap S)$ as soon as $f^{r_k}_{J_0}$ is symmetric on $J_0\cap S$
+(\ref{F:perm-facts-c}, \ref{F:forms-facts-d}). If $\card{\sigma(J_0)}>s$, then $\card{J_0}>s$, so $J_0\ne I$ and
+$t$ is $S$-symmetric at $J_0$, and \cref{prop:slice-coordinates}(b)(iii) shows that $r$ is $S$-symmetric at
+$J_0$. This proves the first half of (i). No block of $r_k$ contains $S$: such a block is contained in $I$, which
+misses $b\in S$, or is a block of some $t_\mu$. Since $\sigma\in\Fix(S)$, $S\subseteq\sigma(J_0)$ would give
+$S\subseteq J_0$; so no block of $t'$ contains $S$. For (ii) let $\card J=s$, $J\notin\orb_S(I)$, and let $t$ be
+$S$-symmetric at $g(J)$ for every $g\in\Fix(S)$; with $g=1$, $t$ is $S$-symmetric at $J$. If $J=\sigma(J_0)$
+is a block of $\tperm{r_k}\sigma$ with $\sigma\in\{\pi_{I'},\swap ab\pi_{I'}\}$, then $J_0=\sigma^{-1}(J)$ has
+size $s$ and $J_0\ne I$, for otherwise $J=\sigma(I)\in\orb_S(I)$; as $t$ is $S$-symmetric at $\sigma^{-1}(J)$,
+\cref{prop:slice-coordinates}(b)(iii) shows that $r$ is $S$-symmetric at $J_0$, and the relabelled factor is
+symmetric on $J\cap S$.
+
+(a) Since $1\le s<d$, there is $I$ with $\card I=s$, $a\in I$ and $b\notin I$ (\ref{F:perm-extend}). Apply (b)
+with $S=\nset d$: no block of a term of $t$ contains $\nset d$, since such a block would be $\nset d$ itself and
+the term, valid on $\nset d$, would have one block; and $\orb_{\nset d}(I)$ is the family of all sets of size
+$s$ (\ref{F:perm-extend}). Part (b)(i) and (iii) then give (a).
+\end{proof}
