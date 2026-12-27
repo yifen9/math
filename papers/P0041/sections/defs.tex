@@ -1,0 +1,70 @@
+% Notation
+This section fixes the conventions of the paper and defines the noncommutative rank. All other
+objects are defined in the sections that use them.
+
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$. For $n\in\N$ we write $\nset n=\{0,1,\dots,n-1\}$. For
+$a,b\in\N$ we write $a\tm b=\max(a-b,0)$ for truncated subtraction; where $b\le a$ we write $a-b$.
+In $\R$ we put $x/0=0$ for every $x$, and in every field $0^{-1}=0$. The cardinality of a finite set
+$A$ is $\card A$. For a proposition $p$, $\ind p$ is $1$ if $p$ holds and $0$ otherwise.
+
+A field is denoted $K$ (or $F$ for a finite field), and $K^\times$ is its group of units. For a finite
+field $F$ we write $q=\card F$. The characteristic of a field $K$ is $\chr K$, in Lean
+\texttt{ringChar K}; thus $\chr F=2$ and $\chr K\ne2$ are \texttt{ringChar F = 2} and
+\texttt{ringChar K \(\ne\) 2}. For a natural number $n$, $(n:K)$ is its image in $K$.
+
+For a vector space $V$ over $K$, $\Sub(V)$ is the lattice of its subspaces, with $A\cap B$ the
+intersection, $A+B$ the sum and $0$ the zero subspace. We write $\dim V$ for the dimension of a
+finite-dimensional space (\texttt{Module.finrank}). For a linear map $f$ and $W\le V$, $f(W)$ is the
+image of $W$; $\range f$ and $\ker f$ are the range and the kernel, and $\rk f=\dim\range f$. For a
+matrix $A$, $\rk A$ is its rank (\texttt{Matrix.rank}), the dimension of the span of its columns. A
+matrix $A\in K^{\Lambda\times\Gamma}$ with finite $\Gamma$ acts by $v\mapsto Av$ from
+$K^\Gamma=(\Gamma\to K)$ to $K^\Lambda$, $(Av)_x=\sum_{\gamma}A_{x\gamma}v_\gamma$; this is the linear map
+\texttt{A.mulVecLin}, and $\rk A$ is the rank of this map. Matrices of size $b\times b$ are indexed by
+$\nset b$, and $K^{b\times b}$ is the algebra of these matrices. $\Hom(X,Y)$ is the space of linear
+maps $X\to Y$ and $\End(X)=\Hom(X,X)$; $\id$ is the identity map. For finite $\Lambda$ and subspaces
+$A_x\le V$ ($x\in\Lambda$), $\prod_xA_x=\{v\colon\Lambda\to V : v(x)\in A_x\text{ for every }x\}$
+(\texttt{Submodule.pi Set.univ A}), and $U^\Lambda=\prod_{x\in\Lambda}U$ for $U\le V$. For $x\in\Lambda$
+and $w\in V$, $e_x\otimes w\colon\Lambda\to V$ is the function with value $w$ at $x$ and $0$
+elsewhere.
+
+A representation of a group $G$ on $V$ is a homomorphism $\rho\colon G\to\End(V)$ of monoids
+(\texttt{Representation K G V}). For $g\in G$ and $W\le V$ we write $gW=\rho(g)(W)$. A subspace
+$P\le V$ is invariant if $\rho(g)(P)\le P$ for every $g\in G$.
+
+A multiplicative character of a finite field $F$ with values in $K$ is a homomorphism
+$\gamma\colon F\to K$ of multiplicative monoids with $\gamma(0)=0$ (\texttt{MulChar F K}; since $0$ is
+the only nonunit of $F$, every multiplicative character, the trivial one included, vanishes at
+$0$). The multiplicative characters form a group $\MulChar(F,K)$ under pointwise multiplication, and
+$t\gamma$ denotes the product of $t,\gamma\in\MulChar(F,K)$. The hypothesis that $F$ has $q-1$
+multiplicative characters with values in $K$ is $\card{\MulChar(F,K)}=q\tm1$ (\texttt{Fintype.card
+(MulChar F K) = Fintype.card F - 1}); since $q\ge2$ it says $\card{\MulChar(F,K)}=q-1$. An additive
+character is a homomorphism $\psi\colon F\to K$ from the additive group of $F$ to the multiplicative
+monoid of $K$ (\texttt{AddChar F K}), and $\psi\ne1$ means that $\psi$ is not the constant function
+$1$. For $\gamma\in\MulChar(F,K)$ the Gauss sum is
+\[
+\gs\gamma\psi=\sum_{x\in F}\gamma(x)\psi(x)=\sum_{x\in F^\times}\gamma(x)\psi(x)
+\]
+(\texttt{gaussSum}; the two sums agree because $\gamma(0)=0$).
+
+For complex numbers, $\abs z$ is the absolute value and $\overline z$ the complex conjugate. For a
+complex matrix $A$, $A^*$ is the conjugate transpose, and for $v,w\in\C^n$,
+$\langle v,w\rangle=\sum_a\overline{v_a}w_a$. On a probability space $(\Omega,P)$, a random variable is
+a measurable function $\Omega\to\C$, and $\E X=\int X\,dP$ is the Bochner integral.
+
+\subsection{Noncommutative rank}\label{sec:defs-ncrank}
+
+\begin{definition}\label{def:ncrank}
+Let $X$ and $Y$ be finite-dimensional vector spaces over $K$, $\iota$ a type and
+$M=(M_i)_{i\in\iota}$ a family of linear maps $M_i\colon X\to Y$. For $U\le X$, $\sum_{i\in\iota}M_i(U)$
+is the smallest subspace of $Y$ that contains every $M_i(U)$. The \emph{noncommutative rank} of $M$ is
+the natural number
+\[
+\nu(M)=\ncrk(M)=\min_{U\in\Sub(X)}\Bigl((\dim X-\dim U)+\dim\sum_{i\in\iota}M_i(U)\Bigr),
+\]
+the least of these values, which exists since they are natural numbers. For a family $M=(M_i)$ of
+matrices $M_i\in\C^{l\times k}$ we write $\nu(M)$ for the noncommutative rank of the maps $v\mapsto M_iv$
+from $\C^k$ to $\C^l$. For a family $M$ we put $S(M)=\sum_i\rk M_i$ when $\iota$ is finite.
+\end{definition}
+% Lean: ncRank (B0120/Statements/Main.lean)

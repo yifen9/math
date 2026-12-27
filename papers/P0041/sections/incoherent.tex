@@ -1,0 +1,564 @@
+% Incoherent random coefficients
+This section proves \cref{thm:incoherent}. The family $M$ is first padded to a square family
+$\widetilde M$ on a larger space with $\dim U\le\dim\sum_j\widetilde M_j(U)$ for every subspace $U$
+(\cref{lem:square-extension}). Written as $\widetilde M_jQ_j^*$ with source projections $Q_j$, this
+family has a balanced point in the closure of the orbit of a scaling action
+(\cref{prop:balanced-point}). Rescaled, the balanced point gives two families $X$, $Y$ with
+$\sum_jX_jX_j^*=I$, $\sum_jY_jY_j^*=I$ and $X_j^*X_j=Y_j^*Y_j$ (\cref{prop:balanced-extension}). On
+the original indices the factors satisfy $\sum_i\fro{X_i}=\nu$. Their products $A_i=X_iY_i^*$ satisfy
+$\sum_i\fro{A_i}\ge\nu^2/S$, and the rank of every combination of the products is at most the rank of
+the corresponding original combination (\cref{prop:balanced-extension} and the proof of
+\cref{thm:incoherent}). The theorem then follows by integrating a pointwise inequality
+(\cref{sec:incoherent-proof}).
+% Lean: exists_balanced_extension (B0120/Incoherent/RankBound.lean), sq_sum_frobeniusSq_le (B0120/Incoherent/TraceBounds.lean)
+
+Throughout, all matrices are complex and all index types are finite unless said otherwise;
+$\langle v,w\rangle$ and $A^*$ are as in \cref{sec:conventions}, and $I=I_n$ is the identity matrix of
+$\C^{n\times n}$. For $v\in\C^n$ and $A\in\C^{m\times n}$ we write
+\[
+\fro v=\sum_{a\in n}\abs{v_a}^2,\qquad \fro A=\sum_{a\in m}\sum_{b\in n}\abs{A_{ab}}^2,
+\]
+so that $\fro A$ is the square of the Frobenius norm of $A$.
+% Lean: vectorNormSq, frobeniusSq (B0120/Incoherent/Frobenius.lean)
+A matrix $A\in\C^{n\times n}$ is Hermitian if $A^*=A$; a Hermitian matrix has real eigenvalues
+$\lambda_a$ ($a\in n$) and an orthonormal basis of eigenvectors, $\tr A=\sum_a\lambda_a$,
+$\det A=\prod_a\lambda_a$, and $\rk A$ is the number of $a$ with $\lambda_a\ne0$ (the spectral theorem
+for Hermitian matrices, as in Mathlib). Spaces of matrices carry the topology of entrywise
+convergence.
+
+The following standard facts are used throughout. For matrices $A$, $B$, $N$, $X$, $Y$ of
+compatible sizes and vectors $v$, $w$: $\fro v\ge0$ and $\fro A\ge0$; $\tr(AA^*)=\tr(A^*A)=\fro A$,
+so $\fro A=\re\tr(A^*A)$ and $\fro{A^*}=\fro A$; $\re\langle v,v\rangle=\fro v$ and
+$\re\langle v,NN^*v\rangle=\fro{N^*v}$; $\re\langle v,w\rangle\le(\fro v+\fro w)/2$,
+$\abs{\tr(AB)}\le(\fro A+\fro B)/2$, $\fro{XY^*}\le\fro X\fro Y$ and $\abs{A_{ab}}^2\le\fro A$. A
+Hermitian matrix $H$ with $\re\langle v,Hv\rangle\le\fro v$ for every $v$ has $\re\tr H\le\rk H$; in
+particular $\fro N\le\rk N$ when $\fro{N^*v}\le\fro v$ for every $v$, and $\re\tr G\le\rk G$ when $G$
+is Hermitian, $G+G'=I$ and $\re\langle v,G'v\rangle\ge0$ for every $v$. A Hermitian matrix $\alpha$
+satisfies $(\re\tr\alpha)^2\le\rk\alpha\cdot\fro\alpha$.
+% Lean: vectorNormSq_nonneg, frobeniusSq_nonneg, re_star_dotProduct_self, trace_mul_conjTranspose, trace_conjTranspose_mul, frobeniusSq_conjTranspose, re_dotProduct_le, norm_trace_mul_le, re_dotProduct_mulVec_mul_conjTranspose, re_trace_le_rank, frobeniusSq_le_rank, sum_eigenvalues_sq, sq_re_trace_le (B0120/Incoherent/Frobenius.lean), frobeniusSq_eq_re_trace (B0120/Incoherent/Balanced.lean), frobeniusSq_mul_conjTranspose_le (B0120/Incoherent/Scaling.lean), norm_sq_le_frobeniusSq (B0120/Incoherent/Capacity.lean), re_trace_le_rank_of_add_eq_one (B0120/Incoherent/RankBound.lean)
+
+The rank can only drop in a limit: for every $r\in\N$ the set of matrices of rank at most $r$ is
+closed, since a matrix $A$ of rank greater than $r$ has vectors $v_0,\dots,v_r$ with
+$Av_0,\dots,Av_r$ linearly independent, and this stays true for all matrices near $A$. Hence a bound
+$\rk f(z)\le r$ for a continuous matrix-valued function $f$ on a set $O$ holds on the closure of $O$,
+and for measurable $d_i\colon\Omega\to\C$ the function $\omega\mapsto\rk(\sum_id_i(\omega)M_i)$ is
+measurable, since $x\mapsto\rk(\sum_ix_iM_i)$ is lower semicontinuous.
+% Lean: exists_linearIndependent_mulVec, le_rank_of_linearIndependent_mulVec, isOpen_setOf_lt_rank, isClosed_setOf_rank_le (B0120/Incoherent/Semicontinuity.lean), rank_le_of_mem_closure (B0120/Incoherent/OrbitClosure.lean), measurable_rank_sum_smul (B0120/Incoherent/Expectation.lean)
+
+\subsection{Balanced families}
+
+The next lemma collects what is used about two families $X$, $Y$ with $\sum_jX_jX_j^*=I$ and
+$\sum_jY_jY_j^*=I$; these are the families that \cref{prop:balanced-extension} produces.
+
+\begin{lemma}\label{lem:balanced}
+Let $n$, $n'$ and $p$ be finite types.
+\begin{enumerate}[label=(\alph*)]
+\item Let $J$ be a finite type, $X_j\in\C^{n\times p}$ and $Y_j\in\C^{n'\times p}$ ($j\in J$) with
+$\sum_jX_jX_j^*=I$ and $\sum_jY_jY_j^*=I$, and $c\colon J\to\C$ with $\abs{c_j}\le1$ for every $j$. Then
+$N=\sum_jc_jX_jY_j^*$ satisfies $\fro N\le\rk N$.
+\item Let $\Lambda$ and $\Theta$ be finite types, $X_j\in\C^{n\times p}$ and $Y_j\in\C^{n'\times p}$
+($j\in\Lambda\sqcup\Theta$) with $\sum_jX_jX_j^*=I$, $\sum_jY_jY_j^*=I$ and $X_j^*X_j=Y_j^*Y_j$ for
+every $j$, and $A_i=X_iY_i^*$ for $i\in\Lambda$. Then
+\[
+\sum_{i\in\Lambda}\sum_{i'\in\Lambda}\abs{\tr(A_iA_{i'}^*)}\le\sum_{i\in\Lambda}\fro{X_i}.
+\]
+\item Let $\Lambda$ be a finite type and $X_i\in\C^{n\times p}$, $Y_i\in\C^{n'\times p}$ ($i\in\Lambda$)
+with $X_i^*X_i=Y_i^*Y_i$ for every $i$. Then
+\[
+\Bigl(\sum_i\fro{X_i}\Bigr)^2\le\Bigl(\sum_i\rk(X_iY_i^*)\Bigr)\Bigl(\sum_i\fro{X_iY_i^*}\Bigr).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: frobeniusSq_le_rank_of_sum_eq_one, sum_vectorNormSq_conjTranspose_mulVec, vectorNormSq_sum_mulVec_le, sum_frobeniusSq_conjTranspose_mul, rank_conjTranspose_mul_le_of_eq (B0120/Incoherent/Frobenius.lean), sum_norm_trace_le, sum_sum_frobeniusSq_conjTranspose_mul_le, sq_sum_frobeniusSq_le, frobeniusSq_conjTranspose_mul_self_eq (B0120/Incoherent/TraceBounds.lean)
+
+\begin{proof}
+(a) For $v\in\C^n$, $\sum_j\fro{Y_j^*v}=\re\langle v,(\sum_jY_jY_j^*)v\rangle=\fro v$, and likewise for
+$X$. For $z_j\in\C^p$ ($j\in J$) put $y=\sum_jY_jz_j$; then
+$\fro y=\re\langle y,y\rangle=\sum_j\re\langle Y_j^*y,z_j\rangle\le\sum_j(\fro{Y_j^*y}+\fro{z_j})/2
+=(\fro y+\sum_j\fro{z_j})/2$, so $\fro y\le\sum_j\fro{z_j}$. Since
+$N^*v=\sum_jY_j(\overline{c_j}X_j^*v)$, this gives
+\[
+\fro{N^*v}\le\sum_j\abs{c_j}^2\fro{X_j^*v}\le\sum_j\fro{X_j^*v}=\fro v,
+\]
+and hence $\fro N\le\rk N$.
+
+(b) For $i\in\Lambda\sqcup\Theta$,
+$\sum_j\fro{X_i^*X_j}=\sum_j\tr(X_i^*X_jX_j^*X_i)=\tr(X_i^*X_i)=\fro{X_i}$, so for $i\in\Lambda$, as the
+terms with $j\in\Theta$ are nonnegative, $\sum_{i'\in\Lambda}\fro{X_i^*X_{i'}}\le\fro{X_i}$; the same
+holds for $Y$. For $i,i'\in\Lambda$,
+$\tr(A_iA_{i'}^*)=\tr(X_iY_i^*Y_{i'}X_{i'}^*)=\tr\bigl((X_{i'}^*X_i)(Y_i^*Y_{i'})\bigr)$, so
+$\abs{\tr(A_iA_{i'}^*)}\le(\fro{X_{i'}^*X_i}+\fro{Y_i^*Y_{i'}})/2$. Summing over $i,i'\in\Lambda$ gives
+the bound $(\sum_{i\in\Lambda}\fro{X_i}+\sum_{i\in\Lambda}\fro{Y_i})/2$, and
+$\fro{Y_i}=\re\tr(Y_i^*Y_i)=\re\tr(X_i^*X_i)=\fro{X_i}$.
+
+(c) Let $X^*X=Y^*Y$. The matrix $X^*X$ is Hermitian, so $\rk(X^*X)=\rk((X^*X)(X^*X)^*)$, and
+$(X^*X)(X^*X)^*=X^*X\,Y^*Y=X^*(XY^*)Y$ has rank at most $\rk(XY^*)$. Commuting the trace,
+$\fro{XY^*}=\tr(YX^*XY^*)=\tr(X^*X\,Y^*Y)=\tr(X^*X\,X^*X)=\fro{X^*X}$. Applied to the Hermitian matrix
+$X_i^*X_i$, with $\re\tr(X_i^*X_i)=\fro{X_i}$, the standard inequality for Hermitian matrices gives
+$(\fro{X_i})^2\le\rk(X_i^*X_i)\fro{X_i^*X_i}\le\rk(X_iY_i^*)\fro{X_iY_i^*}$. The inequality
+$(\sum_iu_i)^2\le(\sum_ir_i)(\sum_is_i)$ for $r_i,s_i\ge0$ with $u_i^2\le r_is_i$, a form of the
+Cauchy--Schwarz inequality, gives the claim.
+\end{proof}
+
+\subsection{The square extension}
+
+For square matrices, Garg, Gurvits, Oliveira and Wigderson pad a completely positive operator $\Phi$
+of $\C^{n\times n}$ to the operator of $\C^{(n+c-1)\times(n+c-1)}$ that sends a block matrix
+$(X_{jk})$ to the block diagonal matrix with blocks $\Phi(X_{11})+\tr(X_{22})I_n$ and
+$\tr(X_{11})I_{c-1}$, and prove that it is completely positive and that it is rank-decreasing if and
+only if $\Phi$ is $c$-rank-decreasing, for $c\le n$ \cite[Definition~2.5, p.~20, and Lemma~A.5,
+pp.~61--62]{GargGurvitsOliveiraWigderson2020}. The scaling argument below needs a square family that
+shrinks no subspace. The following construction produces one from a rectangular family $M$ whose
+noncommutative rank is $\nu$, by adding $\card\alpha\card\tau+\card\beta\card\sigma$ matrix units that
+fill the missing rows and columns.
+
+\begin{lemma}\label{lem:square-extension}
+Let $\Lambda$, $\sigma$, $\alpha$, $\tau$, $\beta$ be finite types,
+$J=\Lambda\sqcup(\alpha\times\tau)\sqcup(\beta\times\sigma)$ and $M_i\in\C^{\tau\times\sigma}$ ($i\in\Lambda$).
+Let $\mathrm{inl}_{\sigma,\alpha}\in\C^{(\sigma\sqcup\alpha)\times\sigma}$ and
+$\mathrm{inr}_{\sigma,\alpha}\in\C^{(\sigma\sqcup\alpha)\times\alpha}$ be the block columns
+\[
+\mathrm{inl}_{\sigma,\alpha}=\begin{pmatrix}I_\sigma\\0\end{pmatrix},\qquad
+\mathrm{inr}_{\sigma,\alpha}=\begin{pmatrix}0\\I_\alpha\end{pmatrix},
+\]
+and, for finite types $t$, $a$ and $x\in t$, $y\in a$, let $E_{xy}\in\C^{t\times a}$ be the matrix with
+entry $1$ at $(x,y)$ and $0$ elsewhere. The \emph{square extension} of $M$ is the family
+$\widetilde M_j\in\C^{(\tau\sqcup\beta)\times(\sigma\sqcup\alpha)}$ ($j\in J$),
+\[
+\widetilde M_i=\mathrm{inl}_{\tau,\beta}M_i(\mathrm{inl}_{\sigma,\alpha})^*,\qquad
+\widetilde M_{(a,t)}=\mathrm{inl}_{\tau,\beta}E_{ta}(\mathrm{inr}_{\sigma,\alpha})^*,\qquad
+\widetilde M_{(b,s)}=\mathrm{inr}_{\tau,\beta}E_{bs}(\mathrm{inl}_{\sigma,\alpha})^*
+\]
+for $i\in\Lambda$, $(a,t)\in\alpha\times\tau$, $(b,s)\in\beta\times\sigma$, and its \emph{source
+projections} are $Q_j=\mathrm{inl}_{\sigma,\alpha}(\mathrm{inl}_{\sigma,\alpha})^*$ for $j\in\Lambda$ and for
+$j\in\beta\times\sigma$, and $Q_j=\mathrm{inr}_{\sigma,\alpha}(\mathrm{inr}_{\sigma,\alpha})^*$ for
+$j\in\alpha\times\tau$.
+\begin{enumerate}[label=(\alph*)]
+\item $\widetilde M_jQ_j^*=\widetilde M_j$ for every $j\in J$.
+\item Let $\nu\in\N$ with $\nu+\dim U\le\card\sigma+\dim\sum_iM_i(U)$ for every $U\le\C^\sigma$,
+$\card\alpha+\nu=\card\tau$ and $\card\beta+\nu=\card\sigma$. Then
+$\dim U\le\dim\sum_{j\in J}\widetilde M_j(U)$ for every $U\le\C^{\sigma\sqcup\alpha}$.
+\end{enumerate}
+\end{lemma}
+% Lean: inlMatrix, inrMatrix, squareExtension, sourceProjection, conjTranspose_inlMatrix_mul_inlMatrix, conjTranspose_inrMatrix_mul_inrMatrix, conjTranspose_inlMatrix_mul_inrMatrix, inlMatrix_mul_conjTranspose_add, inlMatrix_mulVec_add, injective_mulVec_inlMatrix, injective_mulVec_inrMatrix, finrank_range_inlMatrix, finrank_range_inrMatrix, single_one_mulVec, range_mulVecLin_le_of_forall, squareExtension_mul_conjTranspose, finrank_le_finrank_iSup_squareExtension (B0120/Incoherent/Extension.lean)
+
+Thus $\widetilde M_i$ is $M_i$ in the block $\tau\times\sigma$, $\widetilde M_{(a,t)}$ sends the
+$\alpha$-coordinate $a$ to the $\tau$-coordinate $t$, and $\widetilde M_{(b,s)}$ sends the
+$\sigma$-coordinate $s$ to the $\beta$-coordinate $b$.
+
+\begin{proof}
+Write $\mathrm{inl}=\mathrm{inl}_{\sigma,\alpha}$ and $\mathrm{inr}=\mathrm{inr}_{\sigma,\alpha}$. Products of
+block matrices give $\mathrm{inl}^*\mathrm{inl}=I_\sigma$, $\mathrm{inr}^*\mathrm{inr}=I_\alpha$,
+$\mathrm{inl}^*\mathrm{inr}=0$ and $\mathrm{inl}\,\mathrm{inl}^*+\mathrm{inr}\,\mathrm{inr}^*=I$, so
+$v=\mathrm{inl}(\mathrm{inl}^*v)+\mathrm{inr}(\mathrm{inr}^*v)$ for every $v$, the maps $v\mapsto\mathrm{inl}\,v$
+and $v\mapsto\mathrm{inr}\,v$ are injective, and their ranges have dimensions $\card\sigma$ and
+$\card\alpha$; the same holds for $\mathrm{inl}_{\tau,\beta}$ and $\mathrm{inr}_{\tau,\beta}$. Moreover
+$E_{xy}w=w_y\,e_x$, where $e_x$ is the standard basis vector at $x$, and the range of a matrix lies in a
+subspace $W$ as soon as all its columns do.
+
+(a) For $j\in\Lambda$ and $j\in\beta\times\sigma$, $\widetilde M_j$ ends with the factor $\mathrm{inl}^*$ and
+$Q_j^*=\mathrm{inl}\,\mathrm{inl}^*$, and $\mathrm{inl}^*\mathrm{inl}\,\mathrm{inl}^*=\mathrm{inl}^*$. For
+$j\in\alpha\times\tau$ the same holds with $\mathrm{inr}$ in place of $\mathrm{inl}$.
+
+(b) Let $U\le\C^{\sigma\sqcup\alpha}$ and $W=\sum_j\widetilde M_j(U)$. For $u\in\C^{\sigma\sqcup\alpha}$,
+$\mathrm{inl}^*u$ and $\mathrm{inr}^*u$ are its $\sigma$-part and its $\alpha$-part, and
+\[
+\widetilde M_{(a,t)}u=(\mathrm{inr}^*u)_a\,\mathrm{inl}_{\tau,\beta}e_t,\qquad
+\widetilde M_{(b,s)}u=(\mathrm{inl}^*u)_s\,\mathrm{inr}_{\tau,\beta}e_b.
+\]
+So if some $u\in U$ has $\mathrm{inr}^*u\ne0$, then $\mathrm{inl}_{\tau,\beta}e_t\in W$ for every $t$ and
+$\range\mathrm{inl}_{\tau,\beta}\le W$; if some $u\in U$ has $\mathrm{inl}^*u\ne0$, then
+$\range\mathrm{inr}_{\tau,\beta}\le W$. There are four cases.
+
+If both happen, $W$ contains both ranges and hence every
+$y=\mathrm{inl}_{\tau,\beta}(\mathrm{inl}_{\tau,\beta}^*y)+\mathrm{inr}_{\tau,\beta}(\mathrm{inr}_{\tau,\beta}^*y)$, so
+$\dim W=\card\tau+\card\beta=\card\alpha+\nu+\card\beta=\dim\C^{\sigma\sqcup\alpha}\ge\dim U$.
+
+If some $u\in U$ has $\mathrm{inr}^*u\ne0$ and $\mathrm{inl}^*u'=0$ for every $u'\in U$, then every
+$u'\in U$ equals $\mathrm{inr}(\mathrm{inr}^*u')$, so $u'\mapsto\mathrm{inr}^*u'$ is injective on $U$ and
+$\dim U\le\card\alpha\le\card\alpha+\nu=\card\tau=\dim\range\mathrm{inl}_{\tau,\beta}\le\dim W$.
+
+If $\mathrm{inr}^*u=0$ for every $u\in U$ and some $u'\in U$ has $\mathrm{inl}^*u'\ne0$, then
+$u\mapsto\mathrm{inl}^*u$ is injective on $U$, so $U_0=\mathrm{inl}^*(U)\le\C^\sigma$ has
+$\dim U_0=\dim U$. Put $V=\sum_iM_i(U_0)$. Since
+$\widetilde M_iu=\mathrm{inl}_{\tau,\beta}M_i(\mathrm{inl}^*u)$, $W$ contains $\mathrm{inl}_{\tau,\beta}(V)$ and
+$\range\mathrm{inr}_{\tau,\beta}$. These meet in $0$, since applying $\mathrm{inl}_{\tau,\beta}^*$ to
+$\mathrm{inl}_{\tau,\beta}v=\mathrm{inr}_{\tau,\beta}w$ gives $v=0$; as $\mathrm{inl}_{\tau,\beta}$ is
+injective, $\dim W\ge\dim V+\card\beta$. The hypothesis at $U_0$ reads
+$\nu+\dim U\le\card\sigma+\dim V=\card\beta+\nu+\dim V$, so $\dim U\le\card\beta+\dim V\le\dim W$.
+
+If $\mathrm{inr}^*u=0$ and $\mathrm{inl}^*u=0$ for every $u\in U$, then $U=0$.
+\end{proof}
+
+\subsection{A balanced point of a scaling orbit}
+
+A square matrix $A$ is \emph{unitary} if $A^*A=I$. For a square matrix $T$ we write $T^{-1}$ for its
+inverse when $\det T\ne0$ and put $T^{-1}=0$ otherwise (the inverse of Mathlib); $T^{-*}=(T^{-1})^*$.
+The next proposition produces the balanced factors. Its proof first bounds the sum of squared norms
+from below on a scaling orbit, by Hall's marriage theorem (as proved in Mathlib), compactness of the
+unitary group and a diagonalisation of $L^*L$ and $RR^*$; it then reads off the balance conditions from
+the minimality of this sum at a point of the closure of the orbit.
+
+\begin{proposition}\label{prop:balanced-point}
+Let $n$, $p$, $J$ be finite types, $p$ nonempty with $\card p=\card n$, and
+$\mathcal Z=(J\to\C^{n\times p})\times(J\to\C^{p\times p})$, with elements $z=(z_1,z_2)$. For
+$L\in\C^{n\times n}$, $R\in\C^{p\times p}$ and $T\colon J\to\C^{p\times p}$ the \emph{scaling action} is
+\[
+(L,R,T)\cdot(z_1,z_2)=\bigl(j\mapsto Lz_{1,j}T_j,\ j\mapsto Rz_{2,j}T_j^{-*}\bigr).
+\]
+For $P\colon J\to\C^{n\times p}$ and $Q\colon J\to\C^{p\times p}$ the \emph{scaling orbit} $O(P,Q)$ is
+the set of all $(L,R,T)\cdot(P,Q)$ with $\abs{\det L}=1$, $\abs{\det R}=1$ and $\det T_j\ne0$ for every
+$j$. Let $P$ and $Q$ satisfy $\dim U\le\dim\sum_j(P_jQ_j^*)(U)$ for every $U\le\C^p$. Then there are
+$z$ in the closure of $O(P,Q)$ and $c\in\R$ with $c>0$,
+\[
+\sum_jz_{1,j}z_{1,j}^*=cI_n,\qquad\sum_jz_{2,j}z_{2,j}^*=cI_p,\qquad
+z_{1,j}^*z_{1,j}=z_{2,j}^*z_{2,j}\ \text{for every }j\in J.
+\]
+\end{proposition}
+% Lean: exists_balanced_mem_closure, frobeniusSq_eq_re_trace, isHermitian_sum_mul_conjTranspose, re_trace_mul_sum_mul_conjTranspose, re_trace_sum_mul_conjTranspose, re_trace_smul_one (B0120/Incoherent/Balanced.lean), scalingAction, scalingOrbit, pairFrobeniusSq, scalingAction_scalingAction, mapsTo_scalingAction, continuous_scalingAction, continuous_frobeniusSq, continuous_pairFrobeniusSq, frobeniusSq_fst_le_pairFrobeniusSq, frobeniusSq_snd_le_pairFrobeniusSq, exists_isMinOn_closure_pairFrobeniusSq, frobeniusSq_mul_conjTranspose_le, exists_pos_le_pairFrobeniusSq, le_of_forall_add_le_mul_add_div, eq_of_forall_add_le_mul_add_div, conjTranspose_diagonal_ofReal, re_trace_diagonal_mul_mul_diagonal, norm_det_eq_one_of_conjTranspose_mul_self, exists_eq_smul_one_of_forall_norm_det, eq_of_forall_isUnit_det (B0120/Incoherent/Scaling.lean), norm_sq_le_frobeniusSq, isCompact_setOf_conjTranspose_mul_self_eq_one, linearIndependent_col_of_conjTranspose_mul_self_eq_one, frobeniusSq_mul_mul_eq, exists_equiv_sum_norm_sq_pos, exists_pos_le_sum_prod, exists_pos_le_sum_frobeniusSq (B0120/Incoherent/Capacity.lean), trace_conjTranspose_mul, re_dotProduct_mulVec_mul_conjTranspose (B0120/Incoherent/Frobenius.lean)
+
+\begin{proof}
+Put $\Psi(z)=\sum_j(\fro{z_{1,j}}+\fro{z_{2,j}})$ for $z\in\mathcal Z$ and $M_j=P_jQ_j^*$, so that
+$\dim U\le\dim\sum_jM_j(U)$ for every $U\le\C^p$.
+
+Step 1 (Hall's theorem). Let $A\in\C^{n\times n}$ and $B\in\C^{p\times p}$ be unitary; as $A$ is
+square, $AA^*=I$. For $b\in p$ let $t(b)$ be the set of $a\in n$ with $(A^*M_jB)_{ab}\ne0$ for some $j$.
+For $s\subseteq p$ the span $U$ of the columns $Be_b$, $b\in s$, has dimension $\card s$, since the
+columns of a unitary matrix are linearly independent. As
+$M_j(Be_b)=\sum_{a\in n}(A^*M_jB)_{ab}\,Ae_a$ and only $a\in t(b)$ contribute, $\sum_jM_j(U)$ lies in
+the span of the $Ae_a$ with $a\in\bigcup_{b\in s}t(b)$, and the hypothesis gives
+$\card s\le\card{\bigcup_{b\in s}t(b)}$. By Hall's marriage theorem there is an injective
+$\pi\colon p\to n$ with $\pi(b)\in t(b)$ for every $b$; it is bijective as $\card p=\card n$, and
+$\sum_j\abs{(A^*M_jB)_{\pi(b),b}}^2>0$ for every $b$.
+
+Step 2 (compactness). The set of unitary matrices of $\C^{n\times n}$ is closed, as the preimage of
+$\{I\}$ under $A\mapsto A^*A$, and bounded, as $\abs{A_{ab}}^2\le\fro A=\tr(A^*A)=\card n$; so it is
+compact, and so is the set of pairs $(A,B)$ of unitary matrices. The function
+$F(A,B)=\sum_\pi\prod_{b\in p}\sum_j\abs{(A^*M_jB)_{\pi(b),b}}^2$, the sum over all bijections
+$\pi\colon p\to n$, is continuous and attains its minimum $c_0$ on this set. At a minimising pair the
+term of the bijection of Step 1 is a product of positive numbers and the other terms are nonnegative,
+so $c_0>0$.
+
+Step 3 (capacity). Let $N>0$ be the number of bijections $p\to n$ and $c'=\min(1,c_0/N)$. Let $L$, $R$
+satisfy $\abs{\det L}=\abs{\det R}=1$, and $W=\sum_j\fro{LM_jR}$. Write $L^*L=A\diag(g)A^*$ and
+$RR^*=B\diag(h)B^*$ with $A$, $B$ unitary and $g$, $h$ the eigenvalues. For a unit eigenvector $e$ of
+$L^*L$ with eigenvalue $g_a$, $g_a=\re\langle e,L^*Le\rangle=\fro{Le}\ge0$; likewise $h_b\ge0$, and
+$\prod_ag_a=\det(L^*L)=\abs{\det L}^2=1$, $\prod_bh_b=1$. Commuting the trace,
+$\fro{LMR}=\tr(M^*(L^*L)M(RR^*))=\sum_{a,b}g_ah_b\abs{(A^*MB)_{ab}}^2$ for every $M$, so with
+$w_{ab}=\sum_j\abs{(A^*M_jB)_{ab}}^2$ we get $W=\sum_{a,b}g_ah_bw_{ab}$, a sum of nonnegative terms,
+each at most $W$. For a bijection $\pi$, as $\prod_bg_{\pi(b)}=\prod_bh_b=1$,
+\[
+\prod_bw_{\pi(b),b}=\prod_b\bigl(g_{\pi(b)}h_bw_{\pi(b),b}\bigr)\le W^{\card p},
+\]
+so $c_0\le NW^{\card p}$ by Step 2. If $W\ge1$, then $c'\le1\le W$; if $W<1$, then $W^{\card p}\le W$
+because $\card p\ge1$, and $c'\le c_0/N\le W$.
+
+Step 4 (a lower bound on the orbit). Let $\kappa=\min(1,4c')$ and $z=(L,R,T)\cdot(P,Q)\in O(P,Q)$. Since
+$T_jT_j^{-1}=I$, $z_{1,j}z_{2,j}^*=L(P_jQ_j^*)R^*$, and $\abs{\det R^*}=1$. With
+$x=\sum_j\fro{z_{1,j}}$ and $y=\sum_j\fro{z_{2,j}}$, Step 3 and $\fro{XY^*}\le\fro X\fro Y$ give
+$c'\le\sum_j\fro{z_{1,j}z_{2,j}^*}\le\sum_j\fro{z_{1,j}}\fro{z_{2,j}}\le xy$. As
+$4xy\le(x+y)^2=\Psi(z)^2$: if $\Psi(z)\ge1$, then $\kappa\le\Psi(z)$; otherwise
+$\kappa\le4c'\le\Psi(z)^2\le\Psi(z)$.
+
+Step 5 (a minimiser in the closure). The action is given by products with fixed matrices and is
+continuous, and $\Psi$ is continuous. The orbit contains $(P,Q)=(I,I,(I)_j)\cdot(P,Q)$. The set $C$ of
+$w\in\overline{O(P,Q)}$ with $\Psi(w)\le\Psi(P,Q)$ is closed, and every entry $x$ of every $w_{1,j}$ or
+$w_{2,j}$ with $w\in C$ satisfies $\abs x^2\le\Psi(w)\le\Psi(P,Q)$; so $C$ is compact and nonempty,
+and $\Psi$ attains its minimum on $C$ at some $z$, which minimises $\Psi$ on $\overline{O(P,Q)}$. The
+set $\{w:\kappa\le\Psi(w)\}$ is closed and contains $O(P,Q)$ by Step 4, so $\kappa\le\Psi(z)$.
+
+Step 6 (invariance). For all $L_0$, $R_0$, $T_0$ and $w$,
+$(L_0,R_0,T_0)\cdot((L,R,T)\cdot w)=(L_0L,R_0R,(T_jT_{0,j})_j)\cdot w$, since
+$(T_jT_{0,j})^{-1}=T_{0,j}^{-1}T_j^{-1}$ for all square matrices with the convention above. If
+$\abs{\det L_0}=\abs{\det R_0}=1$ and $\det T_{0,j}\ne0$ for every $j$, then
+$\abs{\det(L_0L)}=\abs{\det(R_0R)}=1$ and $\det(T_jT_{0,j})\ne0$ whenever the same holds for $L$, $R$,
+$T$; so the action of $(L_0,R_0,T_0)$ maps $O(P,Q)$ into itself, by continuity its closure into the
+closure, and $\Psi(z)\le\Psi((L_0,R_0,T_0)\cdot z)$.
+
+Step 7 (a scalar inequality). If $x,y\in\R$ and $x+y\le ux+y/u$ for every $u>0$, then $x=y$: the
+hypothesis says $(u-1)(x-y/u)\ge0$, so $x\ge y/u$ for $u>1$ and $x\le y/u$ for $0<u<1$, and $u\to1$
+gives $x=y$.
+
+Step 8 (the two Gram sums). With $R=I$ and $T_j=I$ for every $j$,
+$\Psi((L,I,T)\cdot z)-\Psi(z)=\sum_j\fro{Lz_{1,j}}-\sum_j\fro{z_{1,j}}$. As
+$\re\tr(LZL^*)=\sum_j\fro{Lz_{1,j}}$ for the Hermitian matrix $Z=\sum_jz_{1,j}z_{1,j}^*$, Step 6 says
+$\re\tr Z\le\re\tr(LZL^*)$ for every $L$ with $\abs{\det L}=1$. Write $Z=UD_eU^*$ with $U$ unitary and
+$D_e=\diag(e)$ for the real eigenvalues $e$. For $a\ne b$ in $n$ and $u>0$ let $s_a=\sqrt u$,
+$s_b=1/\sqrt u$ and $s_c=1$ for the other $c$, and $L=D_sU^*$; then $\abs{\det L}=1$, since
+$\abs{\det U}=1$ for unitary $U$, and $LZL^*=D_sD_eD_s$. Since
+$\re\tr(D_sWD_s)=\sum_cs_c^2\re W_{cc}$, the inequality reads $e_a+e_b\le ue_a+e_b/u$, so $e_a=e_b$ by
+Step 7. As $n$ is nonempty ($\card n=\card p$), all $e_c$ equal one number $c_1\in\R$, and
+$Z=UD_eU^*=c_1I_n$. In the same way, with $L=I$, $T_j=I$ and $R$ varying,
+$\sum_jz_{2,j}z_{2,j}^*=c_2I_p$ for some $c_2\in\R$.
+
+Step 9 (the balance of each index). Fix $i\in J$ and $S$ with $\det S\ne0$, and let $T_i=S$ and $T_j=I$
+for $j\ne i$. Only the term of $i$ changes, and with $\fro X=\re\tr(X^*X)$, Step 6 gives
+\[
+\re\tr\alpha+\re\tr\beta\le\re\tr(S^*\alpha S)+\re\tr(S^{-1}\beta S^{-*}),\qquad
+\alpha=z_{1,i}^*z_{1,i},\ \beta=z_{2,i}^*z_{2,i}.
+\]
+Write $\alpha-\beta=UD_eU^*$ with $U$ unitary and $e$ real, and put $\alpha'=U^*\alpha U$,
+$\beta'=U^*\beta U$. For $a\in p$ and $u>0$ let $s_a=\sqrt u$, $s'_a=1/\sqrt u$ and $s_c=s'_c=1$ for
+$c\ne a$. Then $S=UD_sU^*$ has inverse $UD_{s'}U^*$, $S^*\alpha S=UD_s\alpha'D_sU^*$ and
+$S^{-1}\beta S^{-*}=UD_{s'}\beta'D_{s'}U^*$, and the inequality becomes
+$\re\alpha'_{aa}+\re\beta'_{aa}\le u\re\alpha'_{aa}+\re\beta'_{aa}/u$. By Step 7,
+$\re\alpha'_{aa}=\re\beta'_{aa}$, so $e_a=\re\alpha'_{aa}-\re\beta'_{aa}=0$. Thus $\alpha=\beta$.
+
+Step 10 (the constant). By Step 8, $\sum_j\fro{z_{1,j}}=\re\tr(c_1I_n)=c_1\card n$ and
+$\sum_j\fro{z_{2,j}}=c_2\card p$. By Step 9,
+$\fro{z_{1,j}}=\re\tr(z_{1,j}^*z_{1,j})=\re\tr(z_{2,j}^*z_{2,j})=\fro{z_{2,j}}$ for every $j$, so
+$c_1\card n=c_2\card p$ and, as $\card n=\card p>0$, $c_1=c_2$. Finally
+$0<\kappa\le\Psi(z)=2c_1\card p$ by Step 5, so $c=c_1>0$.
+\end{proof}
+
+\subsection{A normalised balanced extension}
+
+Applied to the square extension of \cref{lem:square-extension} with its source projections, the
+balanced point of \cref{prop:balanced-point}, rescaled, gives the factors of the proof of
+\cref{thm:incoherent}.
+
+\begin{proposition}\label{prop:balanced-extension}
+Let $\Lambda$, $\sigma$, $\alpha$, $\tau$, $\beta$ be finite types with $\sigma$ nonempty,
+$J=\Lambda\sqcup(\alpha\times\tau)\sqcup(\beta\times\sigma)$, $M_i\in\C^{\tau\times\sigma}$ ($i\in\Lambda$) and
+$\nu\in\N$ with $\nu+\dim U\le\card\sigma+\dim\sum_iM_i(U)$ for every $U\le\C^\sigma$,
+$\card\alpha+\nu=\card\tau$ and $\card\beta+\nu=\card\sigma$. Then there are
+$X\colon J\to\C^{(\tau\sqcup\beta)\times(\sigma\sqcup\alpha)}$ and
+$Y\colon J\to\C^{(\sigma\sqcup\alpha)\times(\sigma\sqcup\alpha)}$ such that
+\begin{enumerate}[label=(\alph*)]
+\item $\sum_jX_jX_j^*=I$;
+\item $\sum_jY_jY_j^*=I$;
+\item $X_j^*X_j=Y_j^*Y_j$ for every $j\in J$;
+\item $\rk\bigl(\sum_{i\in\Lambda}x_iX_iY_i^*\bigr)\le\rk\bigl(\sum_{i\in\Lambda}x_iM_i\bigr)$ for every
+$x\colon\Lambda\to\C$;
+\item $\sum_{i\in\Lambda}\fro{X_i}=\nu$.
+\end{enumerate}
+\end{proposition}
+% Lean: exists_balanced_extension, smul_mul_conjTranspose_smul, conjTranspose_smul_mul_smul, re_trace_le_rank_of_add_eq_one, re_dotProduct_sum_mulVec_nonneg, re_dotProduct_add_sum_mulVec_nonneg (B0120/Incoherent/RankBound.lean), continuous_sum_fst_mul_conjTranspose, continuous_sum_snd_mul_conjTranspose, continuous_add_sum_fst_mul_conjTranspose, continuous_add_sum_snd_mul_conjTranspose, continuous_sum_smul_mul_conjTranspose, mul_conjTranspose_scalingAction, rank_le_of_mem_closure, rank_sum_smul_le_of_mem_closure, rank_le_card_of_mem_closure (B0120/Incoherent/OrbitClosure.lean), rank_smul_le, rank_sum_mul_conjTranspose_le, rank_add_sum_mul_conjTranspose_le, re_dotProduct_sum_mulVec (B0120/Incoherent/TraceBounds.lean), frobeniusSq_eq_re_trace, isHermitian_sum_mul_conjTranspose, re_trace_sum_mul_conjTranspose, re_trace_smul_one (B0120/Incoherent/Balanced.lean)
+
+Taking traces, the balance conditions (a) to (c) give the total mass
+$\sum_{j\in J}\fro{X_j}=\card\tau+\card\beta=\card\sigma+\card\alpha$; the mass on $\Lambda$ comes from the
+shape of the padding. On the orbit, the second factors of the indices in $\alpha\times\tau$ factor through
+the block $\alpha$ of the source, those of the indices in $\Lambda$ and $\beta\times\sigma$ through the block
+$\sigma$, and the first factors of the indices in $\beta\times\sigma$, and of those in $\Lambda$ and
+$\alpha\times\tau$, through the blocks $\beta$ and $\tau$ of the target. So each of the four corresponding
+partial Gram sums has rank at most the size of one block, and since rank bounds are closed conditions, the
+same holds at the balanced point. Each of these four Gram sums is a part of the identity, so the mass it
+carries is at most the size of its block. These four marginal constraints and the two expressions of the
+total mass have a single solution, and it puts the mass $\card\sigma-\card\beta=\nu$ on $\Lambda$.
+
+\begin{proof}
+Let $\widetilde M$ and $Q$ be the square extension and its source projections, and
+$O=O(\widetilde M,Q)$. Then
+$\card(\sigma\sqcup\alpha)=\card\sigma+\card\alpha=\card\beta+\nu+\card\alpha=\card(\tau\sqcup\beta)$, the
+type $\sigma\sqcup\alpha$ is nonempty, and by \cref{lem:square-extension}(a),(b)
+$\dim U\le\dim\sum_j(\widetilde M_jQ_j^*)(U)=\dim\sum_j\widetilde M_j(U)$ for every
+$U\le\C^{\sigma\sqcup\alpha}$. \Cref{prop:balanced-point} with $P=\widetilde M$ gives $z\in\overline O$ and
+$c>0$ with $\sum_jz_{1,j}z_{1,j}^*=cI$, $\sum_jz_{2,j}z_{2,j}^*=cI$ and
+$z_{1,j}^*z_{1,j}=z_{2,j}^*z_{2,j}$. Put $r=1/\sqrt c$, $X_j=rz_{1,j}$ and $Y_j=rz_{2,j}$. As $r$ is
+real, $(rA)(rB)^*=r^2AB^*$ and $(rA)^*(rA)=r^2A^*A$, which gives (a), (b) and (c).
+
+Rank bounds on the orbit. Write $\mathrm{inl}$, $\mathrm{inr}$ for $\mathrm{inl}_{\sigma,\alpha}$,
+$\mathrm{inr}_{\sigma,\alpha}$, and let $\zeta=(L,R,T)\cdot(\widetilde M,Q)\in O$. Since $T_jT_j^{-1}=I$ and
+by \cref{lem:square-extension}(a),
+$\zeta_{1,j}\zeta_{2,j}^*=L\widetilde M_jT_jT_j^{-1}Q_j^*R^*=L\widetilde M_jR^*$, so for $c\colon\Lambda\to\C$
+\[
+\sum_ic_i\zeta_{1,i}\zeta_{2,i}^*=L\,\mathrm{inl}_{\tau,\beta}\Bigl(\sum_ic_iM_i\Bigr)\mathrm{inl}^*R^*,
+\]
+whose rank is at most $\rk(\sum_ic_iM_i)$. Next, $\zeta_{2,j}=RQ_jT_j^{-*}$, so
+$\zeta_{2,j}=(R\,\mathrm{inr})(\mathrm{inr}^*T_j^{-*})$ for $j\in\alpha\times\tau$ and
+$\zeta_{2,j}=(R\,\mathrm{inl})(\mathrm{inl}^*T_j^{-*})$ for $j\in\Lambda$ and $j\in\beta\times\sigma$; the factors
+$R\,\mathrm{inr}$ and $R\,\mathrm{inl}$ have $\card\alpha$ and $\card\sigma$ columns. Further
+$\zeta_{1,j}=L\widetilde M_jT_j$, so
+$\zeta_{1,(b,s)}=(L\,\mathrm{inr}_{\tau,\beta})(E_{bs}\mathrm{inl}^*T_{(b,s)})$, with a factor of
+$\card\beta$ columns, while $\zeta_{1,i}=(L\,\mathrm{inl}_{\tau,\beta})(M_i\,\mathrm{inl}^*T_i)$ and
+$\zeta_{1,(a,t)}=(L\,\mathrm{inl}_{\tau,\beta})(E_{ta}\mathrm{inr}^*T_{(a,t)})$, with a common factor of
+$\card\tau$ columns. If $F_j=GH_j$ for every $j$ in a finite family and $G$ has $w$ columns, then
+$\sum_jF_jF_j^*=G\sum_jH_jF_j^*$ has rank at most $w$. Hence
+\begin{align*}
+\rk\Bigl(\sum_{\alpha\times\tau}\zeta_{2,j}\zeta_{2,j}^*\Bigr)&\le\card\alpha, &
+\rk\Bigl(\sum_{\Lambda}\zeta_{2,j}\zeta_{2,j}^*+\sum_{\beta\times\sigma}\zeta_{2,j}\zeta_{2,j}^*\Bigr)&\le\card\sigma,\\
+\rk\Bigl(\sum_{\beta\times\sigma}\zeta_{1,j}\zeta_{1,j}^*\Bigr)&\le\card\beta, &
+\rk\Bigl(\sum_\Lambda \zeta_{1,j}\zeta_{1,j}^*+\sum_{\alpha\times\tau}\zeta_{1,j}\zeta_{1,j}^*\Bigr)&\le\card\tau.
+\end{align*}
+
+Passage to the closure. The combination $\sum_ic_i\zeta_{1,i}\zeta_{2,i}^*$ and the four Gram sums are
+continuous functions of $\zeta$, being built from coordinate projections by products, conjugate
+transposes, scalar multiples and finite sums. A rank bound for a continuous matrix-valued function on
+$O$ holds on $\overline O$ (see the beginning of this section), so all five bounds hold at $z$. Since
+$\rk(r^2B)\le\rk B$ and $\sum_ix_iX_iY_i^*=r^2\sum_ix_iz_{1,i}z_{2,i}^*$, this gives (d), and the four
+Gram sums of $X$ and $Y$, which are $r^2$ times those of $z_1$ and $z_2$, satisfy the four bounds above.
+
+Mass recovery. By (c), $\fro{Y_j}=\re\tr(Y_j^*Y_j)=\re\tr(X_j^*X_j)=\fro{X_j}$. Let $a_\Lambda$, $a_A$,
+$a_B$ be the sums of $\fro{X_j}$ over $j\in\Lambda$, $j\in\alpha\times\tau$ and $j\in\beta\times\sigma$.
+Split the sums (a) and (b) over the three parts of $J$. For each of the four Gram sums $G$ of $X$ or $Y$
+above, $G$ is Hermitian, the sum $G'$ of the remaining terms of (a) or (b) satisfies
+$\re\langle v,G'v\rangle=\sum\fro{Z^*v}\ge0$ (the sum over its terms $ZZ^*$), and $G+G'=I$. So
+$\re\tr G\le\rk G$, and as $\re\tr\sum_jZ_jZ_j^*=\sum_j\fro{Z_j}$ and $\fro{Y_j}=\fro{X_j}$,
+\[
+a_A\le\card\alpha,\qquad a_\Lambda+a_B\le\card\sigma,\qquad a_B\le\card\beta,\qquad a_\Lambda+a_A\le\card\tau.
+\]
+Taking the real part of the trace of (a) and of (b),
+\[
+a_\Lambda+a_A+a_B=\card\tau+\card\beta,\qquad a_\Lambda+a_A+a_B=\card\sigma+\card\alpha.
+\]
+The second identity and the first two inequalities force $a_A=\card\alpha$ and
+$a_\Lambda+a_B=\card\sigma$; the first identity and the last two inequalities force $a_B=\card\beta$. Hence
+$a_\Lambda=\card\sigma-\card\beta=\nu$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:incoherent}}{the theorem}}\label{sec:incoherent-proof}
+% Lean: rankUncertaintyIncoherent, exists_balanced_extension (B0120/Incoherent/RankBound.lean), frobeniusSq_sum_smul, measurable_rank_sum_smul, integrable_mul_star_mul, integrable_re_mul_star_mul, integral_re_mul_star_mul, le_integral_rank (B0120/Incoherent/Expectation.lean), trace_mul_conjTranspose, frobeniusSq_le_rank_of_sum_eq_one (B0120/Incoherent/Frobenius.lean), sum_norm_trace_le, sq_sum_frobeniusSq_le (B0120/Incoherent/TraceBounds.lean), ncRank_le, ncRank_le_finrank_iSup (B0120/NoncommutativeRank.lean)
+
+\begin{proof}[Proof of \cref{thm:incoherent}]
+Let $k$, $l$, $m$, $M$, $(\Omega,P)$, $d$, $\eta$ and $\mu$ be as in the theorem, $\nu=\nu(M)$ the
+noncommutative rank of the maps $v\mapsto M_iv$ from $\C^k$ to $\C^l$, and $S=\sum_i\rk M_i$. The
+function $\omega\mapsto\rk(\sum_id_i(\omega)M_i)$ is measurable (see the beginning of this section)
+and takes values between $0$ and $k$, so $E=\int\rk(\sum_id_i(\omega)M_i)\,dP(\omega)$ is defined and
+nonnegative; also $\mu\nu\ge0$.
+
+If $1-\eta<0$, or $S=0$, or $\nu=0$, then $(1-\eta)\nu^2/S\le0$ (in the second case by the convention
+$x/0=0$), so the left side is at most $0\le E$.
+
+Assume now $1-\eta\ge0$, $S>0$ and $\nu\ge1$. By the definition of $\nu$ (\cref{def:ncrank}),
+$\nu\le(k-\dim U)+\dim\sum_iM_i(U)$ for every $U\le\C^k$; at $U=0$ this gives $\nu\le k$, and since
+$\dim U\le k$ it gives $\nu+\dim U\le k+\dim\sum_iM_i(U)$ for every $U$. Moreover
+$\nu(M)\le\dim\sum_i\range M_i\le l$ (\cref{sec:ncrank}). Since $k\ge\nu\ge1$, the type $\nset k$ is
+nonempty. Apply \cref{prop:balanced-extension} with $\Lambda=\nset m$, $\sigma=\nset k$,
+$\tau=\nset l$, $\alpha=\nset{l-\nu}$ and $\beta=\nset{k-\nu}$, so that $\card\alpha+\nu=l$ and
+$\card\beta+\nu=k$. It gives $X$, $Y$ with properties (a) to (e) there. Put $A_i=X_iY_i^*$ for
+$i\in\nset m$.
+
+Pointwise bound. Let $x\colon\nset m\to\C$ with $\abs{x_i}\le1$ for every $i$, and extend it by $0$ to a
+function $c$ on $J$. By \cref{lem:balanced}(a),
+$\fro{\sum_ix_iA_i}=\fro{\sum_jc_jX_jY_j^*}\le\rk(\sum_ix_iA_i)$, and by
+\cref{prop:balanced-extension}(d) this is at most $\rk(\sum_ix_iM_i)$.
+
+Expectation. Put $t_{ij}=\tr(A_iA_j^*)$. Since $\fro B=\tr(BB^*)$ for every matrix $B$,
+$\fro{\sum_ix_iA_i}=\sum_{i,j}\re(x_i\overline{x_j}t_{ij})$ for every $x\in\C^m$, and the pointwise
+bound at $x_i=d_i(\omega)$ gives, for every $\omega$,
+\[
+\sum_{i,j}\re\bigl(d_i(\omega)\overline{d_j(\omega)}\,t_{ij}\bigr)\le\rk\Bigl(\sum_id_i(\omega)M_i\Bigr).
+\]
+Each function $\omega\mapsto d_i(\omega)\overline{d_j(\omega)}\,t_{ij}$ is measurable and bounded by
+$\abs{t_{ij}}$, hence integrable on the probability space, and the integral commutes with the real
+part. Integrating, with $w_{ij}=\int d_i\overline{d_j}\,dP$,
+$\sum_{i,j}\re(w_{ij}t_{ij})\le E$. For $i=j$, $w_{ii}=\int\abs{d_i}^2\,dP\ge1-\eta$ and
+$t_{ii}=\fro{A_i}\ge0$, so the term is at least
+$(1-\eta)\fro{A_i}\ge(1-\eta)\fro{A_i}-\mu\abs{t_{ii}}$. For $i\ne j$,
+$\re(w_{ij}t_{ij})\ge-\abs{w_{ij}}\abs{t_{ij}}\ge-\mu\abs{t_{ij}}$. Summing,
+\[
+(1-\eta)\sum_i\fro{A_i}-\mu\sum_i\sum_{i'}\abs{\tr(A_iA_{i'}^*)}\le E,
+\]
+where the double sum includes the terms with $i=i'$.
+
+Cross terms. By \cref{lem:balanced}(b) and \cref{prop:balanced-extension}(e),
+$\sum_i\sum_{i'}\abs{\tr(A_iA_{i'}^*)}\le\sum_i\fro{X_i}=\nu$.
+
+Diagonal terms. By \cref{prop:balanced-extension}(d) with $x$ the indicator of $i$,
+$\rk A_i\le\rk M_i$ for every $i$. By \cref{lem:balanced}(c) and \cref{prop:balanced-extension}(e),
+\[
+\nu^2=\Bigl(\sum_i\fro{X_i}\Bigr)^2\le\Bigl(\sum_i\rk A_i\Bigr)\Bigl(\sum_i\fro{A_i}\Bigr)
+\le S\sum_i\fro{A_i},
+\]
+using $\sum_i\fro{A_i}\ge0$. As $S>0$ and $1-\eta\ge0$, this gives
+$(1-\eta)\nu^2/S\le(1-\eta)\sum_i\fro{A_i}$.
+
+Combining, with $\mu\ge0$,
+\[
+(1-\eta)\frac{\nu^2}{S}-\mu\nu\le(1-\eta)\sum_i\fro{A_i}-\mu\sum_i\sum_{i'}\abs{\tr(A_iA_{i'}^*)}\le E.
+\qedhere
+\]
+\end{proof}
+
+Leaving out the terms $i=i'$ of the double sum in the step ``Expectation'' improves the bound.
+
+\begin{proposition}\label{prop:incoherent-refined}
+Under the hypotheses of \cref{thm:incoherent}, with $x/0=0$,
+\begin{enumerate}[label=(\alph*)]
+\item $\displaystyle\frac{(1-\eta+\mu)\nu^2}S-\mu\nu\le\E\rk\Bigl(\sum_{i\in\nset m}d_iM_i\Bigr)$;
+\item $\displaystyle\frac{(1-\eta)\nu^2}S-\Bigl(1-\frac1m\Bigr)\mu\nu\le\E\rk\Bigl(\sum_{i\in\nset m}d_iM_i\Bigr)$.
+\end{enumerate}
+\end{proposition}
+% Lean: sum_ite_eq_sub, le_integral_rank_offdiag, rankUncertaintyIncoherent_sharp, incoherent_fixed_m (P0041/Incoherent.lean), finrank_range_le_ncRank (P0041/Characters.lean), ncRank_eq_zero_of_rank_eq_zero (P0041/GaussComplex.lean)
+
+\begin{proof}
+(a) Let $E$ be the right side. If $S=0$ the left side is $-\mu\nu\le0\le E$, if $1-\eta+\mu<0$ it is at most
+$0$, and if $\nu=0$ it is $0$. Otherwise take $A_i$ as in the proof of \cref{thm:incoherent}. The step
+``Expectation'' there, with the terms $i=j$ bounded below by $(1-\eta)\fro{A_i}$ only, gives
+$(1-\eta)\sum_i\fro{A_i}-\mu\sum_{i\ne i'}\abs{\tr(A_iA_{i'}^*)}\le E$. Since $\tr(A_iA_i^*)=\fro{A_i}\ge0$, the step
+``Cross terms'' gives $\sum_{i\ne i'}\abs{\tr(A_iA_{i'}^*)}\le\nu-\sum_i\fro{A_i}$, so
+$(1-\eta+\mu)\sum_i\fro{A_i}-\mu\nu\le E$, and the step ``Diagonal terms'' with $1-\eta+\mu\ge0$ gives (a).
+
+(b) Each $\rk M_i$ is at most $\nu$: for every $U$, $(k-\dim U)+\dim\sum_jM_j(U)\ge(k-\dim U)+\dim M_i(U)
+\ge k-\dim\ker M_i$. So $S\le m\nu$. If $S=0$, every $M_i$ is $0$, $\nu=0$ and the left side is $0$. If $S>0$, then
+$\nu^2/S\ge\nu/m$, and (a) gives
+$E\ge(1-\eta)\nu^2/S+\mu(\nu^2/S-\nu)\ge(1-\eta)\nu^2/S-(1-1/m)\mu\nu$.
+\end{proof}
+
+The coefficient $1-1/m$ of part~(b) is optimal, and part~(a) is an equality on the rows of the Fourier matrix.
+For $m\ge2$ let $\zeta=\exp(2\pi\mathrm i/m)$, $\Omega_m=\nset m\sqcup\{*\}$ and $d_i(k)=\zeta^{ki}$, $d_i(*)=0$ for
+$i,k\in\nset m$; for $a,\mu\in\R$ let $P_{a,\mu}=\sum_{\omega\in\Omega_m}w(\omega)\delta_\omega$ with
+$w(0)=(a-(m-1)\mu)/m$, $w(k)=(a+\mu)/m$ for $k\ne0$ and $w(*)=1-a$.
+
+\begin{proposition}\label{prop:fourier-rows}
+Let $m\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $r\in\N$, $a,\mu\in\R$ with $0\le a\le1$, $\mu\ge0$ and $(m-1)\mu\le a$, and $M_i=I_r$ for
+  $i\in\nset m$. Then $P_{a,\mu}$ is a probability measure, every $d_i$ is measurable with $\abs{d_i}\le1$,
+  $\E\abs{d_i}^2\ge1-(1-a)$ for every $i$, $\abs{\E d_i\overline{d_j}}\le\mu$ for $i\ne j$, and
+  \[
+  \E\rk\Bigl(\sum_id_iM_i\Bigr)=\frac{(a-(m-1)\mu)r}m=\frac{(1-(1-a)+\mu)\nu(M)^2}{S}-\mu\nu(M),
+  \]
+  where $S=\sum_i\rk M_i$ and $x/0=0$.
+\item For every real $c<1-1/m$ there are a probability measure $P$ on $\Omega_m$, $d\colon\nset m\to(\Omega_m\to\C)$
+  and $\eta,\mu\in\R$ that satisfy the hypotheses of \cref{thm:incoherent} for $M_i=I_1$ ($i\in\nset m$) and
+  $\E\rk\bigl(\sum_id_iM_i\bigr)<(1-\eta)\nu(M)^2/S-c\mu\nu(M)$.
+\end{enumerate}
+\end{proposition}
+% Lean: integral_weighted, isProbabilityMeasure_weighted, sum_fin_succ_ite, sum_pow_succ_eq_neg_one, measurableSingletonClass_fin_sum_unit, fourierWeight, fourierRow, fourierMeasure, rank_smul_one_matrix, fourierRows_eq, incoherent_fixed_m_sharp (P0041/Fourier.lean)
+
+\begin{proof}
+(a) The weights are nonnegative by the hypotheses and sum to $1$, and $\abs{\zeta}=1$. Since $\abs{d_i(k)}=1$,
+$\E\abs{d_i}^2=\sum_kw(k)=a$. For $i\ne j$, $\zeta^{i-j}\ne1$ is an $m$-th root of unity, so
+$\sum_k\zeta^{k(i-j)}=0$, and $w(k)=(a+\mu)/m-\mu\ind{k=0}$ gives $\E d_i\overline{d_j}=-\mu$. The matrix
+$\sum_id_i(\omega)I_r$ is $mI_r$ at $\omega=0$ and $0$ at the other points, so the expectation of its rank is
+$w(0)r$. Finally $\nu(M)=r$ and $S=mr$, so the right side is $(a+\mu)r/m-\mu r=w(0)r$ (both sides are $0$ if
+$r=0$).
+
+(b) Take (a) with $r=1$, $a=1$, $\mu=1/m$ and $\eta=0$. Then $\E\rk=1/m^2$, while $\nu=1$ and $S=m$ give the right
+side $(1-c)/m$, which is larger than $1/m^2$ since $c<1-1/m$.
+\end{proof}
+
+\subsection{Random signs and phases}
+
+Independent signs and independent uniform phases have $\eta=\mu=0$, which gives the following.
+
+\begin{corollary}\label{cor:random-signs}
+Let $k,l,m\in\N$, $M=(M_i)_{i\in\nset m}$ with $M_i\in\C^{l\times k}$, $\nu=\nu(M)$ and $S=\sum_i\rk M_i$.
+\begin{enumerate}[label=(\alph*)]
+\item There is $\varepsilon\colon\nset m\to\C$ with $\varepsilon_i\in\{1,-1\}$ for every $i$ and
+  $\nu^2/S\le\rk\sum_i\varepsilon_iM_i$.
+\item Let $T>0$, let $\theta=(\theta_i)_{i\in\nset m}$ be distributed on $(\R/T\Z)^m$ according to the
+  product of the Haar probability measures, and let $e(x)=\exp(2\pi\mathrm ix/T)$. Then
+  $\nu^2/S\le\E_\theta\rk\sum_ie(\theta_i)M_i$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_signs, sum_sign_mul_star_eq_zero, cor_phases, integral_fourier_one (P0041/Random.lean), isProbabilityMeasure_uniform, integral_uniform, exists_le_of_le_integral (P0041/Uniform.lean), R0286 (B0120/Verify.lean)
+
+\begin{proof}
+(a) Let $\Omega=\{\mathrm{true},\mathrm{false}\}^m$ with the uniform probability measure and
+$d_i(\omega)=1$ if $\omega_i=\mathrm{true}$, $d_i(\omega)=-1$ otherwise. Then $\abs{d_i}=1$, so
+$\E\abs{d_i}^2=1$. For $i\ne j$ the involution of $\Omega$ that changes the coordinate $i$ changes the sign
+of $d_i\overline{d_j}$, so $\sum_\omega d_i(\omega)\overline{d_j(\omega)}=0$. \Cref{thm:incoherent} with
+$\eta=\mu=0$ gives $\nu^2/S\le\E\rk\sum_id_iM_i$, and on a finite probability space a function is at
+least its mean at a point where it attains its maximum; at such a point $\omega$ put
+$\varepsilon_i=d_i(\omega)$.
+
+(b) Put $d_i(\theta)=e(\theta_i)$, which is continuous and has $\abs{d_i}=1$. For $i\ne j$ the function
+$d_i\overline{d_j}$ is the product over $n\in\nset m$ of functions of $\theta_n$, namely $e$ for $n=i$,
+$\overline e$ for $n=j$ and $1$ otherwise; the integral of such a product against the product measure is
+the product of the integrals, and the factor for $n=i$ is the integral of $e$ against the Haar
+probability measure, the Fourier coefficient of index $-1$ of the constant $1$, which is $0$. So
+$\E d_i\overline{d_j}=0$, and \cref{thm:incoherent} with $\eta=\mu=0$ is the claim.
+\end{proof}
+

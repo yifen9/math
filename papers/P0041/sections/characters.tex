@@ -1,0 +1,247 @@
+% Distinct characters
+This section proves \cref{thm:characters}. The block model of \cref{def:block-model} expresses the rank
+of the combination $\sum_i\chi_i(t)M_i$ as $\rk\pmap M-\dim\bigl(\drep\chi M(t)(\range\pmap M)\cap\ker\smap M\bigr)$
+(\cref{prop:coefficient-spaces}(h), with the factorisation of \cref{prop:coefficient-spaces}(d)). The
+injectivity of $\chi$ puts every coordinate $e_i\otimes w_i$ of a vector $w$ of an invariant subspace
+of the block space into that subspace (\cref{prop:coefficient-spaces}(e)), and this gives the hypothesis of \cref{thm:orbit}(a) with a defect $\rk\pmap M-\nu(M)$
+(\cref{prop:coefficient-spaces}(g)). \Cref{thm:orbit}(a) then proves the inequality for families with
+$\nu(M)=\dim X$ and for families with $\nu(M)=\dim Y$ (\cref{lem:source-full}), and the splitting of
+\cref{prop:split} reduces the general case to these two. \Cref{sec:characters-sharp} proves the equality
+case, and \cref{sec:characters-special} gives the specialisations to the group of $m$-th roots of unity, to scalar
+coefficients and to convolutions on a finite field. The dual coefficients of
+\cref{prop:coefficient-spaces}(a) are used again in \cref{sec:gauss}.
+
+\subsection{The block model}
+
+In this section $K$ is a field, $X$ and $Y$ are finite-dimensional vector spaces over $K$, $G$ is a
+group, $\iota$ is a finite type, $\chi=(\chi_i)_{i\in\iota}$ is a family of group homomorphisms
+$\chi_i\colon G\to K^\times$ and $M=(M_i)_{i\in\iota}$ is a family of linear maps $M_i\colon X\to Y$.
+Further hypotheses are stated in each item. We write $S=S(M)=\sum_i\rk M_i$.
+
+\begin{definition}\label{def:block-model}
+Put $\blocks M=\prod_{i\in\iota}\range M_i$, the space of families $w=(w_i)_{i\in\iota}$ with
+$w_i\in\range M_i$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{product map} $\pmap M\colon X\to\blocks M$ is $\pmap M(x)=(M_ix)_{i\in\iota}$.
+\item The \emph{sum map} $\smap M\colon\blocks M\to Y$ is $\smap M(w)=\sum_{i\in\iota}w_i$.
+\item The \emph{diagonal representation} $\drep\chi M$ of $G$ on $\blocks M$ is
+  $\drep\chi M(t)(w)=(\chi_i(t)w_i)_{i\in\iota}$ for $t\in G$.
+\end{enumerate}
+\end{definition}
+% Lean: productMap, sumMap, diagonalRepresentation (B0120/Characters.lean)
+
+We write $e_i\otimes w\in\blocks M$ for the family with entry $w\in\range M_i$ at $i$ and $0$ elsewhere,
+and, for finite $G$,
+\[
+T_\chi(M)=\sum_{t\in G}\dim\bigl(\drep\chi M(t)(\range\pmap M)\cap\ker\smap M\bigr).
+\]
+
+\begin{proposition}\label{prop:coefficient-spaces}
+\begin{enumerate}[label=(\alph*)]
+\item If $G$ is finite and $\chi$ is injective, then for every $i\in\iota$ there is a function
+  $a\colon G\to K$ with $\sum_{t\in G}a(t)\chi_j(t)=\ind{j=i}$ for every $j\in\iota$.
+\item For $t\in G$, $w\in\blocks M$ and $i\in\iota$, $\bigl(\drep\chi M(t)w\bigr)_i=\chi_i(t)w_i$.
+\item For $i\in\iota$ and $w\in\range M_i$, $\smap M(e_i\otimes w)=w$.
+\item For every $t\in G$, $\smap M\circ\drep\chi M(t)\circ\pmap M=\sum_{i\in\iota}\chi_i(t)M_i$.
+\item Let $G$ be finite and $\chi$ injective, and let $P\le\blocks M$ satisfy $\drep\chi M(t)(P)\le P$ for
+  every $t\in G$. Then $e_i\otimes w_i\in P$ for every $w\in P$ and every $i\in\iota$.
+\item $\dim\blocks M=S$.
+\item Let $G$ be finite and $\chi$ injective, and let $P\le\blocks M$ satisfy $\drep\chi M(t)(P)\le P$ for
+  every $t\in G$. Then, in $\R$,
+  \[
+  \dim(\range\pmap M\cap P)+\dim(\ker\smap M\cap P)-\dim P\le\rk\pmap M-\nu(M).
+  \]
+\item For every $t\in G$,
+  \[
+  \rk\Bigl(\sum_i\chi_i(t)M_i\Bigr)=\rk\pmap M-\dim\bigl(\drep\chi M(t)(\range\pmap M)\cap\ker\smap M\bigr).
+  \]
+\item If $G$ is finite, then in $\R$
+  \[
+  \sum_{t\in G}\rk\Bigl(\sum_i\chi_i(t)M_i\Bigr)=\card G\,\rk\pmap M-T_\chi(M)
+  \qquad\text{and}\qquad T_\chi(M)\le\card G\,\rk\pmap M.
+  \]
+\item If $G$ is finite and $\chi$ is injective, then $\nu(M)\le\rk\pmap M$.
+\end{enumerate}
+\end{proposition}
+% Lean: exists_dual_coefficients, diagonalRepresentation_apply, sumMap_single, sumMap_comp, single_mem_of_invariant, finrank_blocks, invariant_bound, finrank_range_combination (B0120/Characters.lean), sum_finrank_range_eq, sum_finrank_inf_le_mul, ncRank_le_finrank_range (B0120/CharacterBound.lean), finrank_map_representation (B0120/OrbitIntersection.lean)
+
+\begin{proof}
+(a) The functions $f_j\colon G\to K$, $t\mapsto\chi_j(t)$, are homomorphisms from $G$ to the
+multiplicative monoid of $K$, pairwise distinct because the $\chi_j$ are, so by Dedekind's theorem on
+the independence of characters (Mathlib, \texttt{linearIndependent\_monoidHom}) they are linearly
+independent in $K^G$. Hence $\Psi\colon K^\iota\to K^G$, $\Psi(b)=\sum_jb_jf_j$, is injective and has a
+linear left inverse $\Lambda$. With the unit vectors $e_t\in K^G$, $a(t)=\Lambda(e_t)_i$ works, since
+applying $\Lambda$ to $f_j=\sum_tf_j(t)e_t$ gives $\sum_tf_j(t)\Lambda(e_t)=e_j$.
+
+(b) is the definition of $\drep\chi M$. (c) All entries of $e_i\otimes w$ except possibly the entry $w$
+are zero. (d) For $x\in X$, $\drep\chi M(t)\pmap M(x)=(\chi_i(t)M_ix)_i$, and $\smap M$ adds the
+entries. (e) Let $a$ be given by (a) for $i$. Since $P$ is invariant, $\sum_ta(t)\,\drep\chi M(t)w\in P$,
+and by (b) its entry at $j$ is $\bigl(\sum_ta(t)\chi_j(t)\bigr)w_j=\ind{j=i}w_j$, so this element is
+$e_i\otimes w_i$. (f) $\blocks M$ is the product of the finite-dimensional spaces $\range M_i$.
+
+(g) Write $c=\pmap M$, $\sigma=\smap M$ and $U=c^{-1}(P)$. Then $\sum_iM_i(U)\le\sigma(P)$: for $x\in U$,
+$c(x)\in P$, so $e_i\otimes M_ix\in P$ by (e) and $M_ix=\sigma(e_i\otimes M_ix)$ by (c). By the
+definition of $\nu$ (\cref{def:ncrank}), $\nu(M)\le\dim X-\dim U+\dim\sigma(P)$. Rank and nullity
+(\cref{sec:ncrank}) give $\dim\sigma(P)+\dim(P\cap\ker\sigma)=\dim P$ and, since
+$c(U)=\range c\cap P$ and $\ker c\le U$, $\dim U=\dim(\range c\cap P)+\dim\ker c$; with
+$\dim X=\rk c+\dim\ker c$ the bound becomes
+$\nu(M)+\dim(\range c\cap P)+\dim(\ker\sigma\cap P)\le\rk c+\dim P$.
+
+(h) By (d), the range of $\sum_i\chi_i(t)M_i$ is $\smap M(A_t)$ with
+$A_t=\drep\chi M(t)(\range\pmap M)$. Rank and nullity for $\smap M$ on $A_t$ give
+$\dim\smap M(A_t)+\dim(A_t\cap\ker\smap M)=\dim A_t$, and $\dim A_t=\rk\pmap M$ since $\drep\chi M(t)$ is
+invertible. (i) Sum (h) over $t\in G$; the inequality is the sum over $t$ of
+$\dim(A_t\cap\ker\smap M)\le\dim A_t=\rk\pmap M$. (j) Part~(g) at the invariant subspace $P=0$ reads
+$0\le\rk\pmap M-\nu(M)$.
+\end{proof}
+
+\subsection{Ranks as orbit intersections}
+
+For finite $G$ we write $R(M)=\sum_{t\in G}\rk\bigl(\sum_i\chi_i(t)M_i\bigr)$.
+
+\begin{lemma}\label{lem:source-full}
+Let $G$ be finite and $\chi$ injective, and suppose that (a) $\nu(M)=\dim X$, or (b) $\nu(M)=\dim Y$.
+Then, in $\R$,
+\[
+\card G\,\nu(M)^2\le S\cdot R(M).
+\]
+\end{lemma}
+% Lean: character_bound_of_ncRank_eq, character_bound_of_target, sum_finrank_map_inf_comm (B0120/CharacterBound.lean)
+
+\begin{proof}
+Write $\nu=\nu(M)$, $k=\rk\pmap M$, $T=T_\chi(M)$, $A_0=\range\pmap M$ and $H_0=\ker\smap M$, subspaces of
+$\blocks M$, which has dimension $S$ (\cref{prop:coefficient-spaces}(f)). By
+\cref{prop:coefficient-spaces}(i) the claim is $\card G\,\nu^2\le S(\card G\,k-T)$, and
+$\nu\le k$ by \cref{prop:coefficient-spaces}(j). We apply \cref{thm:orbit}(a) to $\drep\chi M$ on
+$\blocks M$ with the following data.
+
+In case (a), $k\le\dim X=\nu$, so $k=\nu$; take $A=A_0$, $H=H_0$ and $\delta=0$. In case (b),
+$\nu\le\dim\sum_i\range M_i\le\dim Y=\nu$ (\cref{sec:ncrank}), so $\sum_i\range M_i=Y$; each $\range M_i$
+lies in the range of $\smap M$ by \cref{prop:coefficient-spaces}(c), so $\smap M$ is onto and
+$\dim H_0=S-\nu$; take $A=H_0$, $H=A_0$ and $\delta=k-\nu$, the roles of source and target exchanged.
+In both cases the hypothesis of \cref{thm:orbit}(a) is \cref{prop:coefficient-spaces}(g), whose left
+side is symmetric in $A_0$ and $H_0$, and $\sum_t\dim(\drep\chi M(t)A\cap H)=T$: in case (b) reindex by
+$t\mapsto t^{-1}$, since $\drep\chi M(t^{-1})H_0\cap A_0=\drep\chi M(t^{-1})\bigl(H_0\cap\drep\chi M(t)A_0\bigr)$
+and $\drep\chi M(t^{-1})$ preserves dimensions. Since $\dim A=\nu$ in case (a) and $\dim A=S-\nu$ in case
+(b), and $(S-\nu)-(S-\nu)^2/S=\nu-\nu^2/S$ for $S>0$, \cref{thm:orbit}(a) gives in both cases, when
+$S>0$,
+\[
+T\le\card G\,\bigl(\nu-\nu^2/S+\delta\bigr)=\card G\,(k-\nu^2/S).
+\]
+If $\nu>0$, then $S>0$ ($S\ge k\ge\nu$ in case (a), $S=\nu+\dim H_0$ in case (b)); multiplying by $S$
+gives $S\,T\le\card G(Sk-\nu^2)$, which is the claim. If $\nu=0$, the claim is
+$0\le S(\card G\,k-T)$, which holds by \cref{prop:coefficient-spaces}(i).
+\end{proof}
+
+\begin{lemma}\label{lem:gluing}
+Let $a,b,x,y,u,v,c$ be nonnegative real numbers with $cu^2\le ax$ and $cv^2\le by$. Then
+$c(u+v)^2\le(a+b)(x+y)$.
+\end{lemma}
+% Lean: sq_add_le_mul (B0120/CharacterBound.lean)
+
+\begin{proof}
+Multiplying the hypotheses gives $(cu^2)(cv^2)\le(ax)(by)$, so
+$(2cuv)^2=4(cu^2)(cv^2)\le4(ax)(by)\le(ay+bx)^2$, the last step because
+$(ay+bx)^2-4(ay)(bx)=(ay-bx)^2\ge0$. Both $2cuv$ and $ay+bx$ are nonnegative, so
+$2cuv\le ay+bx$. Adding $cu^2\le ax$, $cv^2\le by$ and this inequality gives
+$c(u+v)^2\le ax+by+ay+bx=(a+b)(x+y)$.
+\end{proof}
+
+\subsection{Proof of the inequality}\label{sec:characters-proof}
+
+\begin{proof}[Proof of \cref{thm:characters}(a)]
+Let $K$, $X$, $Y$, $G$, $\iota$, $\chi$ and $M$ be as in \cref{thm:characters}(a). By the definition of
+$\nu$ (\cref{def:ncrank}), whose minimum is attained, there is $U\le X$ with
+$\nu(M)=\dim X-\dim U+\dim W$, where $W=W_U=\sum_jM_j(U)$. Let $M|_U$ and $\overline M$ be the families of
+restrictions $U\to W$ and quotient maps $X/U\to Y/W$ of \cref{sec:ncrank}. By \cref{prop:split},
+$\nu(M|_U)=\dim W$ and $\nu(\overline M)=\dim(X/U)$, so \cref{lem:source-full}(b) for $M|_U$ and
+\cref{lem:source-full}(a) for $\overline M$, with the same $\chi$, give
+\[
+\card G(\dim W)^2\le S(M|_U)\,R(M|_U),\qquad \card G\bigl(\dim(X/U)\bigr)^2\le S(\overline M)\,R(\overline M).
+\]
+Since $\dim(X/U)+\dim U=\dim X$, $\nu(M)=\dim W+\dim(X/U)$. \Cref{lem:restrict-quotient} with $c$ the
+indicator of $i$ gives $\rk M_i|_U+\rk\overline M_i\le\rk M_i$ for every $i$, and with $c_i=\chi_i(t)$ it
+gives the same for the combinations at every $t$; summing, $S(M|_U)+S(\overline M)\le S(M)$ and
+$R(M|_U)+R(\overline M)\le R(M)$. \Cref{lem:gluing} with $c=\card G$, $u=\dim W$, $v=\dim(X/U)$,
+$a=S(M|_U)$, $x=R(M|_U)$, $b=S(\overline M)$ and $y=R(\overline M)$, all nonnegative, gives
+\[
+\card G\,\nu(M)^2\le\bigl(S(M|_U)+S(\overline M)\bigr)\bigl(R(M|_U)+R(\overline M)\bigr)\le S(M)\,R(M)
+\]
+in $\R$. All terms are natural numbers, so the inequality holds in $\N$, which is \cref{thm:characters}(a).
+\end{proof}
+
+\subsection{The equality case}\label{sec:characters-sharp}
+
+The group of the equality case is the group $\mu_m(K)=\{u\in K^\times : u^m=1\}$ of $m$-th roots of unity
+(\texttt{rootsOfUnity m K}), and the characters are the powers $t\mapsto t^j$.
+
+\begin{proof}[Proof of \cref{thm:characters}(b)]
+Let $K$ be a field, $m,r\in\N$ with $m>0$ and $\zeta\in K$ a primitive $m$-th root of unity. Let
+$G=\mu_m(K)$; it is a finite group, and $\card G=m$ because $K$ contains the primitive $m$-th root $\zeta$.
+For $j\in\nset m$ let $\chi_j\colon G\to K^\times$ be $t\mapsto t^j$, a homomorphism since $G$ is
+commutative. The family $\chi$ is injective: if $\chi_j=\chi_{j'}$, then evaluation at $\zeta\in G$ gives
+$\zeta^j=\zeta^{j'}$ with $j,j'<m$, so $j=j'$ since $\zeta$ is primitive.
+
+Let $M\colon\nset m\to\End(K^r)$ with $M_j=\id$ for every $j$. We first show $\nu(M)=r$. By
+\cref{sec:ncrank}, $\nu(M)\le\dim\sum_j\range M_j\le\dim K^r=r$. Conversely, for every $U\le K^r$ the sum
+$\sum_{j\in\nset m}M_j(U)$ is $U$, since $\nset m$ is not empty, so the value of \cref{def:ncrank} at $U$
+is $(r-\dim U)+\dim U=r$, and $r\le\nu(M)$.
+
+Next, $\sum_j\rk M_j=mr$. For $t\in G$ we have $\sum_j\chi_j(t)M_j=s_t\cdot\id$ with
+$s_t=\sum_{j\in\nset m}t^j\in K$. For $t=1$, $s_t=(m:K)$, which is not $0$: in positive
+characteristic $p$, if $p\mid m$, then $X^m-1=(X^{m/p}-1)^p$, contradicting the existence of an element
+of order $m$ (Mathlib, \texttt{IsPrimitiveRoot.neZero'}). So $s_1\cdot\id$ is onto and has rank $r$.
+For $t\ne1$ the element $x=t\in K$ satisfies $x^m=1$ and $x\ne1$, so $s_t=(x^m-1)/(x-1)=0$ by the sum of
+the geometric series, and $s_t\cdot\id$ has rank $0$. Hence
+$\sum_{t\in G}\rk\bigl(\sum_j\chi_j(t)M_j\bigr)=r$, and
+\[
+\card G\,\nu(M)^2=mr^2=(mr)\cdot r=\Bigl(\sum_j\rk M_j\Bigr)\sum_{t\in G}\rk\Bigl(\sum_j\chi_j(t)M_j\Bigr).
+\]
+This proves \cref{thm:characters}(b), and with \cref{sec:characters-proof} the whole of
+\cref{thm:characters}.
+\end{proof}
+
+\subsection{Roots of unity and scalar coefficients}\label{sec:characters-special}
+
+Let $K$ contain a primitive $m$-th root of unity $\zeta$, $m>0$. As in the proof of
+\cref{thm:characters}(b), $\card{\mu_m(K)}=m$ and the characters $t\mapsto t^j$ ($j\in\nset m$) are
+pairwise distinct, so \cref{thm:characters}(a) for $G=\mu_m(K)$ and $\iota=\nset m$ gives, for all
+finite-dimensional $X$, $Y$ and $M\colon\nset m\to\Hom(X,Y)$, in $\N$,
+\[
+m\,\nu(M)^2\le\Bigl(\sum_{j\in\nset m}\rk M_j\Bigr)\sum_{t\in\mu_m(K)}\rk\Bigl(\sum_{j\in\nset m}t^jM_j\Bigr).
+\]
+% Lean: cor_cyclic (P0041/Cyclic.lean), rankUncertaintyCharactersBound (B0120/CharacterBound.lean)
+For a finite group $G$, an injective family $\chi=(\chi_i)_{i\in\iota}$ of homomorphisms
+$\chi_i\colon G\to K^\times$ and $a\colon\iota\to K$ with $a\ne0$, \cref{thm:characters}(a) with $X=Y=K^1$
+and $M_i=a_i\cdot\id$ gives
+\[
+\card G\le\card{\{i\in\iota : a_i\ne0\}}\cdot\Bigl|\Bigl\{t\in G : \sum_i\chi_i(t)a_i\ne0\Bigr\}\Bigr|:
+\]
+the map $s\cdot\id$ of $K^1$ has rank $0$ if $s=0$ and rank $1$ otherwise,
+$\sum_i\chi_i(t)M_i=\bigl(\sum_i\chi_i(t)a_i\bigr)\cdot\id$, and $\nu(M)\ge1$, since for $j$ with $a_j\ne0$
+and every $U\le K^1$, $M_j(U)=U$ and the value of \cref{def:ncrank} at $U$ is at least
+$(1-\dim U)+\dim U=1$.
+% Lean: cor_scalar, finrank_range_smul_id_fin_one, one_le_ncRank_smul_id, sum_ite_eq_card_filter (P0041/Characters.lean), rankUncertaintyCharactersBound (B0120/CharacterBound.lean), finrank_range_smul_id_of_ne, finrank_range_smul_id_of_eq (B0120/CharacterSharpness.lean)
+
+For the additive group of a finite field, \cref{thm:characters}(a) gives a rank inequality for
+convolutions with matrix coefficients.
+
+\begin{corollary}\label{cor:additive-convolution}
+Let $F$ be a finite field with $q$ elements, $K$ a field, $W$ a finite-dimensional vector space over $K$,
+$\psi\colon F\to K$ an additive character with $\psi\ne1$ and $(q:K)\ne0$, $N\colon F\to\End(W)$, and $T$
+a linear map on $F\to W$ with $(T\eta)(u)=\sum_{y\in F}N_y\,\eta(u+y)$ for all $\eta$ and $u$. Then
+\[
+q\,\nu(N)^2\le\Bigl(\sum_{y\in F}\rk N_y\Bigr)\rk T .
+\]
+\end{corollary}
+% Lean: cor_additive (P0041/Cyclic.lean), translationOperator_apply, finrank_range_translationOperator (B0120/Heisenberg/Fourier.lean), mulShiftChar, mulShiftChar_injective (B0120/GaussCirculant/TwistIntersection.lean), rankUncertaintyCharactersBound (B0120/CharacterBound.lean)
+
+\begin{proof}
+The additive Fourier transform of functions $F\to W$, which is invertible since $\psi\ne1$ and
+$(q:K)\ne0$, gives $\rk T=\sum_{\sigma\in F}\rk\bigl(\sum_y\psi(\sigma y)N_y\bigr)$. Apply
+\cref{thm:characters}(a) to the additive group $G$ of $F$, the index type $\iota=F$, the homomorphisms
+$\chi_y\colon a\mapsto\psi(ay)$ and the maps $N_y$. The $\chi_y$ are pairwise distinct: if
+$\psi(ay)=\psi(ay')$ for all $a$ and $y\ne y'$, then $\psi(a(y-y'))=1$ for all $a$, and as $a(y-y')$ runs
+through $F$, $\psi=1$. So
+$q\,\nu(N)^2\le\bigl(\sum_y\rk N_y\bigr)\sum_{a\in F}\rk\bigl(\sum_y\psi(ay)N_y\bigr)=\bigl(\sum_y\rk N_y\bigr)\rk T$.
+\end{proof}

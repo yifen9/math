@@ -1,0 +1,393 @@
+% Gauss circulants
+This section proves \cref{thm:gauss} and its complex case \cref{cor:gauss-complex}. The Gauss-sum
+combinations $\sum_\gamma\gs{t\gamma}\psi M_\gamma$ factor through the character matrix $\cmat$, its
+transpose and the twist $\tw1$, and this bounds $\nu(M)$ by the dimension of one twisted intersection plus a
+correction (\cref{prop:weighted-gauss}). The scalings $\scl c$ carry this intersection to every twist
+$\tw a$ with $a\ne0$, so $q-1$ copies of it are bounded by an orbit sum over the additive group of $F$; the
+orbit sum is bounded against a Harder--Narasimhan filtration (\cref{prop:orbit-pairing}), and two such
+filtrations are paired by \cref{prop:pairing-ineq}. \Cref{prop:orbit-pairing}(a) is used again in
+\cref{sec:diagonal}.
+
+\subsection{Preliminary formulas}
+
+\begin{definition}\label{def:character-rep}
+Let $V$ be a vector space over $K$, $G$ a group, $\Lambda$ a finite type and
+$\chi=(\chi_x)_{x\in\Lambda}$ a family of group homomorphisms $\chi_x\colon G\to K^\times$. The
+\emph{character representation} $\crep\chi$ of $G$ on $V^\Lambda=(\Lambda\to V)$ is
+\[
+\bigl(\crep\chi(t)v\bigr)(x)=\chi_x(t)\,v(x)\qquad(t\in G,\ v\colon\Lambda\to V,\ x\in\Lambda).
+\]
+\end{definition}
+% Lean: characterRepresentation (B0120/GaussCirculant/OrbitAverage.lean)
+
+\begin{definition}\label{def:twist}
+Let $F$ be a finite field, $\psi\colon F\to K$ an additive character and $V$ a vector space over $K$.
+\begin{enumerate}[label=(\alph*)]
+\item For $\sigma\in F$, $\msc\psi\sigma\colon F\to K^\times$ is the homomorphism of the additive group of
+  $F$ (as the group \texttt{Multiplicative F}) into $K^\times$ given by $\msc\psi\sigma(a)=\psi(a\sigma)$;
+  for $x\in F^\times$, $\msc\psi x$ is the same homomorphism for $\sigma=x$.
+\item For $a\in F$, the \emph{twist} $\tw a\colon(F^\times\to V)\to(F^\times\to V)$ is
+  $\crep\chi(a)$ for the family $\chi=(\msc\psi x)_{x\in F^\times}$, that is,
+  $(\tw av)(x)=\psi(ax)\,v(x)$.
+\item For $c\in F^\times$, the \emph{scaling} $\scl c\colon(F^\times\to V)\to(F^\times\to V)$ is the linear
+  automorphism $(\scl cv)(x)=v(cx)$.
+\end{enumerate}
+\end{definition}
+% Lean: mulShiftChar, mulShiftUnitChar, twistMap, scaling (B0120/GaussCirculant/TwistIntersection.lean)
+
+\begin{definition}\label{def:block-map}
+Let $V$ be a vector space over $K$ and $\Lambda$, $\Gamma$ types with $\Gamma$ finite.
+\begin{enumerate}[label=(\alph*)]
+\item For a matrix $A\in K^{\Lambda\times\Gamma}$, the \emph{block map}
+  $\blk AV\colon(\Gamma\to V)\to(\Lambda\to V)$ is
+  $\bigl((\blk AV)\varphi\bigr)(x)=\sum_{\gamma\in\Gamma}A_{x\gamma}\varphi(\gamma)$.
+\item For a finite field $F$, the \emph{character matrix} $\cmat\in K^{F^\times\times\MulChar(F,K)}$ is
+  $\cmat_{x,\gamma}=\gamma(x)$.
+\end{enumerate}
+\end{definition}
+% Lean: blockMap (B0120/GaussCirculant/BlockMap.lean), characterMatrix (B0120/GaussCirculant/Gauss.lean)
+
+The following facts are used in this section and in \cref{sec:diagonal}. For a type $\Lambda$, a vector space
+$V$ and a permutation $e$ of $\Lambda$ we write $e^*\colon(\Lambda\to V)\to(\Lambda\to V)$ for the linear
+automorphism $e^*v=v\circ e$ (\texttt{LinearEquiv.funCongrLeft}); the scaling $\scl c$ is $e^*$ for the
+permutation $x\mapsto cx$ of $F^\times$.
+
+Products. For $A,B\colon\Lambda\to\Sub(V)$ both sides of $\prod_xA_x\cap\prod_xB_x=\prod_x(A_x\cap B_x)$
+consist of the $v$ with $v(x)\in A_x\cap B_x$ for every $x$. For a permutation $e$,
+$e^*\bigl(\prod_xA_x\bigr)=\prod_xA_{e(x)}$, and $e^*(e_x\otimes w)=e_y\otimes w$ when $e(y)=x$. For finite
+$\Lambda$ and finite-dimensional $V$, $v\mapsto(v(x))_x$ identifies $\prod_xA_x$ with the product of the
+spaces $A_x$, so $\dim\prod_xA_x=\sum_x\dim A_x$ and $\dim U^\Lambda=\card\Lambda\dim U$. For homomorphisms
+$\chi_x\colon G\to K^\times$ every $\prod_xA_x$ is invariant under $\crep\chi$, since
+$(\crep\chi(t)v)(x)=\chi_x(t)v(x)$; the formula of \cref{def:character-rep} needs no finiteness of $\Lambda$.
+Conversely, let $\Lambda$ and $G$ be finite, $\chi$ injective and $P\le(\Lambda\to V)$ invariant. For
+$v\in P$ and $x\in\Lambda$ take $a\colon G\to K$ from \cref{prop:coefficient-spaces}(a) for $x$; then
+$\sum_ta(t)\crep\chi(t)v\in P$ has the value $\bigl(\sum_ta(t)\chi_y(t)\bigr)v(y)=\ind{y=x}v(y)$ at $y$, so it
+is $e_x\otimes v(x)$. Hence, with $P_x=\{w : e_x\otimes w\in P\}$,
+\[
+P=\prod_{x\in\Lambda}P_x,
+\]
+the inclusion $\ge$ because $v=\sum_xe_x\otimes v(x)$.
+% Lean: pi_inf_pi, map_funCongrLeft_pi, funCongrLeft_single, finrank_pi_univ, finrank_pi_const, characterRepresentation_apply, pi_invariant, single_mem_of_characterRepresentation, eq_pi_of_invariant (B0120/GaussCirculant/OrbitAverage.lean), piSubmoduleEquiv (B0120/Heisenberg/Operators.lean), exists_dual_coefficients (B0120/Characters.lean)
+
+Twists. Let $F$ be a field, $\psi\colon F\to K$ an additive character and $\msc\psi\sigma$, $\tw a$, $\scl c$
+as in \cref{def:twist}, whose formulas need no finiteness of $F$. Every value of $\psi$ is nonzero, since
+$\psi(z)\psi(-z)=\psi(0)=1$. If $\psi\ne1$, then $\sigma\mapsto\msc\psi\sigma$ is injective on $F$, and so
+on $F^\times$: take $a_0$ with $\psi(a_0)\ne1$; if $\msc\psi x=\msc\psi y$ with $x\ne y$, then
+$a=a_0(x-y)^{-1}$ gives $\psi(ay)\psi(a_0)=\psi(ax)=\psi(ay)$, so $\psi(a_0)=1$. For $a\in F$ and
+$c\in F^\times$,
+\[
+\scl c\circ\tw a=\tw{ac}\circ\scl c,\qquad \tw a\circ\tw{-a}=\id,
+\]
+since $\psi(acx)v(cx)$ is the value of both sides of the first identity at $x$ and $\psi(ax)\psi(-ax)=1$. A linear
+automorphism $e$ of a finite-dimensional space with $e(Y)\le Y$ has $e(Y)=Y$, as $\dim e(Y)=\dim Y$. Hence, if
+$F$ is finite, $V$ finite-dimensional and $Y,H\le(F^\times\to V)$ are $\scl c$-stable for every $c\in F^\times$,
+then for $a,b\in F$ and $c\in F^\times$ with $ac=b$
+\[
+\dim(\tw aY\cap H)=\dim(\tw bY\cap H),
+\]
+because the injective map $\scl c$ carries $\tw aY\cap H$ onto $\tw{ac}\scl c(Y)\cap\scl c(H)=\tw bY\cap H$.
+Applying the injective map $\tw1$ gives $\dim(\tw{-1}B\cap A)=\dim(B\cap\tw1A)$ for all
+$A,B\le(F^\times\to V)$.
+% Lean: addChar_ne_zero, mulShiftChar_apply, mulShiftChar_injective, mulShiftUnitChar_apply, mulShiftUnitChar_injective, twistMap_apply, scaling_apply, scaling_comp_twistMap, map_equiv_eq_of_le, finrank_twist_inf_eq (B0120/GaussCirculant/TwistIntersection.lean), twistMap_comp_eq_id, twistMap_injective, finrank_twist_swap (B0120/GaussCirculant/Gauss.lean)
+
+Block maps. Let $\Gamma$ be finite and $A\in K^{\Lambda\times\Gamma}$ with $v\mapsto Av$ injective on $K^\Gamma$.
+Then $\blk AV$ is injective: if $(\blk AV)\varphi=0$, applying a linear form $f$ of $V$ to the entries gives
+$A(f\circ\varphi)=0$, so $f(\varphi(\gamma))=0$ for all $f$ and $\gamma$. Every entry of $(\blk AV)\varphi$ is a
+linear combination of the values of $\varphi$, so $(\blk AV)(U^\Gamma)\le U^\Lambda$ for $U\le V$. If moreover
+$\Lambda$ is finite, $V$ finite-dimensional and $\card\Lambda=\card\Gamma$, the dimensions
+$\card\Gamma\dim U=\card\Lambda\dim U$ agree, so $(\blk AV)(U^\Gamma)=U^\Lambda$ and $\blk AV$ is onto; with the
+formulas for products, for $W\colon\Gamma\to\Sub(V)$ and $U\le V$
+\[
+\dim\Bigl((\blk AV)\Bigl(\prod_\gamma W_\gamma\Bigr)\cap U^\Lambda\Bigr)
+=\dim(\blk AV)\Bigl(\prod_\gamma(W_\gamma\cap U)\Bigr)=\sum_{\gamma\in\Gamma}\dim(W_\gamma\cap U).
+\]
+In the same way, for $B\in K^{\Gamma\times\Lambda}$ with $v\mapsto Bv$ injective and $\card\Gamma=\card\Lambda$, the
+bijection $\blk BV$, which maps $U^\Lambda$ onto $U^\Gamma$, carries $(\blk BV)^{-1}\bigl(\prod_tR_t\bigr)\cap U^\Lambda$ onto $\prod_t(R_t\cap U)$, so
+\[
+\dim\Bigl((\blk BV)^{-1}\Bigl(\prod_tR_t\Bigr)\cap U^\Lambda\Bigr)=\sum_{t\in\Gamma}\dim(R_t\cap U)
+\]
+for $R\colon\Gamma\to\Sub(V)$. Finally, if $\card m=\card n$ and $v\mapsto A'v$ is injective for
+$A'\in K^{m\times n}$, then it is onto, and $v\mapsto A'^{\mathsf T}v$ is injective: if $A'^{\mathsf T}u=0$, then
+$u\cdot(A'c)=(A'^{\mathsf T}u)\cdot c=0$ for every $c$, and $A'c=e_x$ gives $u_x=0$.
+% Lean: blockMap_apply, blockMap_injective, blockMap_pi_le, blockMap_pi_eq, blockMap_surjective, finrank_map_blockMap_inf, finrank_comap_blockMap_inf, transpose_mulVec_injective (B0120/GaussCirculant/BlockMap.lean)
+
+Quotients. Let $Z\le U\le V$ and $\pi\colon V\to V/Z$ the quotient map. For $W\le V$,
+$\pi(W)\cap\pi(U)=\pi(W\cap U)$. The inclusion $\pi(W\cap U)\subseteq\pi(W)\cap\pi(U)$ is immediate. For the
+reverse inclusion, suppose that $\pi w=\pi u$ with $w\in W,u\in U$. Then $u-w\in Z\le U$, so $w\in W\cap U$.
+If $V$ is finite-dimensional, rank and nullity for $\pi$, $\dim\pi(P)+\dim(P\cap Z)=\dim P$, applied to
+$P=W\cap U$ (where $W\cap U\cap Z=W\cap Z$) and to $P=U$, give
+\[
+\dim(\pi W\cap\pi U)=\dim(W\cap U)-\dim(W\cap Z),\qquad \dim\pi U=\dim U-\dim Z,
+\]
+and hence, for a finite family $W\colon\iota\to\Sub(V)$ and $\pi W=(\pi W_i)_i$,
+\[
+\deg_{\pi W}(\pi U)=\deg_W(U)-\deg_W(Z),\qquad \deg_W(V)=\frac1{\card\iota}\sum_i\dim W_i .
+\]
+% Lean: map_mkQ_inf_map_mkQ, finrank_map_mkQ_inf, finrank_map_mkQ_add, familyDegree_map_mkQ, familyDegree_top (B0120/GaussCirculant/Gauss.lean), finrank_map_add_finrank_inf_ker (B0120/NoncommutativeRank.lean)
+
+The character matrix. Let $F$ be finite. For an additive commutative monoid $A$ and $f\colon F\to A$ with $f(0)=0$, $\sum_{x\in F^\times}f(x)=\sum_{a\in F}f(a)$.
+The restrictions of the multiplicative characters to $F^\times$ form an injective family of homomorphisms
+$F^\times\to K^\times$, so for each $\gamma_0$ \cref{prop:coefficient-spaces}(a) gives $a\colon F^\times\to K$
+with $\sum_xa(x)\gamma(x)=\ind{\gamma=\gamma_0}$; then $v_{\gamma_0}=\sum_xa(x)(\cmat v)_x$ for
+$v\in K^{\MulChar(F,K)}$, and $v\mapsto\cmat v$ is injective. For $c\in F^\times$, $W,R\colon\MulChar(F,K)\to\Sub(Y)$,
+\[
+\scl c\Bigl((\blk\cmat Y)\Bigl(\prod_\gamma W_\gamma\Bigr)\Bigr)\le(\blk\cmat Y)\Bigl(\prod_\gamma W_\gamma\Bigr)
+\]
+and
+\[
+\scl c\Bigl((\blk{\cmat^{\mathsf T}}Y)^{-1}\Bigl(\prod_tR_t\Bigr)\Bigr)\le(\blk{\cmat^{\mathsf T}}Y)^{-1}\Bigl(\prod_tR_t\Bigr):
+\]
+$\scl c(\blk\cmat Y)\varphi=(\blk\cmat Y)\varphi'$ with $\varphi'(\gamma)=\gamma(c)\varphi(\gamma)$, since
+$\gamma(cx)=\gamma(x)\gamma(c)$, and, reindexing by $y\mapsto cy$,
+$\bigl((\blk{\cmat^{\mathsf T}}Y)\scl cv\bigr)(t)=\sum_yt(y)v(cy)=\sum_yt(c^{-1}y)v(y)
+=t(c^{-1})\bigl((\blk{\cmat^{\mathsf T}}Y)v\bigr)(t)$, which lies in $R_t$ when $\bigl((\blk{\cmat^{\mathsf T}}Y)v\bigr)(t)$ does.
+% Lean: sum_units_eq, characterMatrix, characterMatrix_mulVec_injective, scaling_blockMap_mem, scaling_comap_mem (B0120/GaussCirculant/Gauss.lean), exists_dual_coefficients (B0120/Characters.lean)
+
+\subsection{Orbit sums against a Harder--Narasimhan filtration}
+
+\begin{proposition}\label{prop:orbit-pairing}
+Let $K$ be a field and $V$ a finite-dimensional vector space over $K$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $G$ be a finite group, $\Lambda$ a finite nonempty type and $\chi=(\chi_x)_{x\in\Lambda}$ an injective
+  family of group homomorphisms $\chi_x\colon G\to K^\times$; write $tZ=\crep\chi(t)(Z)$ for $t\in G$ and
+  $Z\le(\Lambda\to V)$. Let $\mathcal S$ be a set of permutations of $\Lambda$ such that for all
+  $x,y\in\Lambda$ some $e\in\mathcal S$ has $e(x)=y$. Let $\iota$ be a finite type with
+  $\card\iota=\card\Lambda$, $W\colon\iota\to\Sub(V)$, and $Y,H\le(\Lambda\to V)$ with $e^*(Y)\le Y$ for every
+  $e\in\mathcal S$ and
+  \[
+  \dim(Y\cap U^\Lambda)=\sum_{i\in\iota}\dim(W_i\cap U)\qquad\text{for every }U\le V.
+  \]
+  Let $(P,s)$ be a Harder--Narasimhan filtration of $\deg_W$. Then
+  \[
+  \sum_{t\in G}\dim(tY\cap H)\le\card G\sum_{j=0}^{\dim V-1}s_{j+1}\bigl(\dim(H\cap P_{j+1}^\Lambda)
+  -\dim(H\cap P_j^\Lambda)\bigr).
+  \]
+\item Let $F$ be a finite field with $q$ elements and $\psi\colon F\to K$ an additive character with
+  $\psi\ne1$. Let $\iota$ and $\tau$ be finite types with $\card\iota=\card{F^\times}$, $W\colon\iota\to\Sub(V)$
+  and $R\colon\tau\to\Sub(V)$. Let $Y,H\le(F^\times\to V)$ satisfy $\scl c(Y)\le Y$ and $\scl c(H)\le H$ for
+  every $c\in F^\times$, and, for every $U\le V$,
+  \[
+  \dim(Y\cap U^{F^\times})=\sum_{i\in\iota}\dim(W_i\cap U),\qquad
+  \dim(H\cap U^{F^\times})=\sum_{t\in\tau}\dim(R_t\cap U).
+  \]
+  Let $(P,s)$ be a Harder--Narasimhan filtration of $\deg_W$ and $b\in F$ with $b\ne0$. Then
+  \[
+  (q-1)\dim(\tw bY\cap H)\le q\sum_{t\in\tau}\pair{P,s}{R_t}.
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: sum_finrank_orbit_le_pairing (B0120/GaussCirculant/OrbitAverage.lean), finrank_twist_inf_le_chainPairing (B0120/GaussCirculant/TwistIntersection.lean), finite_image_of_eq, exists_largest_maximiser, finrank_inf_add_finrank_inf_le (B0120/Lattice/Maximiser.lean)
+
+\begin{proof}
+(a) Write $\rho=\crep\chi$, $n=\dim V$ and $\widetilde P_j=P_j^\Lambda$. We apply \cref{prop:layered} to $\rho$, the
+sequence $(\widetilde P_j)_{j\in\N}$, the slopes $s$ and $r=n$. Its hypotheses on the sequence hold: $\widetilde
+P_0=0$ and $\widetilde P_n=V^\Lambda$ since $P_0=0$ and $P_n=V$, $j\mapsto\widetilde P_j$ is monotone, every
+$\widetilde P_j$ is a product and so invariant, and $s_{j+1}\ge0$. Its conclusion is the claim, and it remains to
+prove the layer inequality
+\[
+\dim(Y\cap R)-\dim(Y\cap\widetilde P_j)\le s_{j+1}\bigl(\dim R-\dim\widetilde P_j\bigr)
+\]
+for every $j$ and every invariant $R\ge\widetilde P_j$ (the bound $R\le\widetilde P_{j+1}$ is not needed).
+
+Fix $j$, let $\mathcal L$ be the class of invariant $R\ge\widetilde P_j$, which contains $\widetilde P_j$ and is
+closed under sums and intersections, and put $f(R)=\dim(Y\cap R)-s_{j+1}\dim R$. The set of values of $f$ is
+finite, as it is the image of a function of two natural numbers bounded by $\dim(\Lambda\to V)$, and $f$ is
+supermodular, since $\dim(Y\cap R)+\dim(Y\cap R')\le\dim(Y\cap(R+R'))+\dim(Y\cap R\cap R')$ (\cref{sec:orbit})
+and $\dim(R+R')+\dim(R\cap R')=\dim R+\dim R'$. By the largest-maximiser argument of \cref{sec:orbit} there is
+$R_*\in\mathcal L$ with $f(R)\le f(R_*)$ for every $R\in\mathcal L$ and $R\le R_*$ for every $R\in\mathcal L$
+with $f(R)=f(R_*)$. By the formula for invariant subspaces among the preliminary formulas, $R_*=\prod_xB_x$ with $B_x=\{w : e_x\otimes w\in R_*\}$.
+
+Let $e\in\mathcal S$. Then $e^*(Y)=Y$, as $e^*$ is an automorphism with $e^*(Y)\le Y$, and $e^*(R_*)=\prod_x
+B_{e(x)}$ is a product containing $e^*(\widetilde P_j)=\widetilde P_j$, so $e^*(R_*)\in\mathcal L$. Since
+$Y\cap e^*(R_*)=e^*(Y\cap R_*)$, $f(e^*(R_*))=f(R_*)$, and so $e^*(R_*)\le R_*$. For $x,y\in\Lambda$, $w\in B_x$
+and $e\in\mathcal S$ with $e(y)=x$ this gives $e_y\otimes w=e^*(e_x\otimes w)\in R_*$, so $w\in B_y$. Hence all
+$B_x$ equal one subspace $B$ ($\Lambda$ is nonempty) and $R_*=B^\Lambda$, with $P_j\le B$ because $\widetilde P_j\le R_*$.
+
+The slope condition of $(P,s)$ at $B\ge P_j$, multiplied by $\card\iota=\card\Lambda>0$, reads
+\[
+\sum_i\dim(W_i\cap B)-\sum_i\dim(W_i\cap P_j)\le s_{j+1}\bigl(\card\Lambda\dim B-\card\Lambda\dim P_j\bigr).
+\]
+By the hypothesis on $Y$ the left side is $\dim(Y\cap B^\Lambda)-\dim(Y\cap\widetilde P_j)$, and the right side is
+$s_{j+1}(\dim B^\Lambda-\dim\widetilde P_j)$. So $f(R_*)\le f(\widetilde P_j)$, and $f(R)\le f(R_*)\le
+f(\widetilde P_j)$ for every $R\in\mathcal L$, which is the layer inequality.
+
+(b) Apply (a) with $G$ the additive group of $F$ (\texttt{Multiplicative F}, of order $q$), $\Lambda=F^\times$,
+$\chi=(\msc\psi x)_{x\in F^\times}$, which is injective since $\psi\ne1$, and $\mathcal S=\{x\mapsto cx :
+c\in F^\times\}$, for which $e^*=\scl c$; given $x,y\in F^\times$, the permutation $z\mapsto(yx^{-1})z$ sends $x$
+to $y$. Here $\crep\chi(a)=\tw a$. By the hypothesis on $H$ the right side of (a) is
+$q\sum_js_{j+1}\sum_t\bigl(\dim(R_t\cap P_{j+1})-\dim(R_t\cap P_j)\bigr)=q\sum_t\pair{P,s}{R_t}$
+(\cref{def:pairing}). On the left, for $a\ne0$ and $c=a^{-1}b$, the identity for twists and scalings among the preliminary formulas gives
+$\dim(\tw aY\cap H)=\dim(\tw bY\cap H)$; there are $q-1$ such $a$, and the term $a=0$ is nonnegative.
+\end{proof}
+
+\subsection{A weighted bound}
+
+\begin{proposition}\label{prop:weighted-gauss}
+Let $F$ be a finite field with $q$ elements, $K$ a field with $\card{\MulChar(F,K)}=q\tm1$,
+$\psi\colon F\to K$ an additive character with $\psi\ne1$, $X$ and $Y$ finite-dimensional vector spaces over
+$K$ and $M\colon\MulChar(F,K)\to\Hom(X,Y)$. Put $N_t=\sum_\gamma\gs{t\gamma}\psi M_\gamma$ for
+$t\in\MulChar(F,K)$, $S=\sum_\gamma\rk M_\gamma$ and $T=\sum_t\rk N_t$. If $a,b,L$ are positive real numbers with
+$qL^2=4ab$, then
+\[
+L\,\nu(M)\le\frac{aS+bT}{q-1}.
+\]
+\end{proposition}
+% Lean: gaussCirculant_le_weighted (B0120/GaussCirculant/Gauss.lean), exists_largest_maximiser (B0120/Lattice/Maximiser.lean), ncRank_le (B0120/NoncommutativeRank.lean)
+
+With $W_\gamma=\range M_\gamma$ and $R_t=\range N_t$, the pairing inequality \cref{prop:pairing-ineq} needs the
+bound $a\deg_W(U)+b\deg_R(U)\le L\dim U$ for every subspace $U$, and the hypotheses give no such bound on $Y$. The proof therefore passes to the quotient $Y/Z$ by a maximiser $Z$
+of $a\deg_W+b\deg_R-L\dim$: maximality turns the bound into a property of every subspace of $Y/Z$, and the
+part of $\nu(M)$ that is lost, at most $\dim Z$, is paid for by the excess $a\deg_W(Z)+b\deg_R(Z)-L\dim Z\ge0$,
+which the degrees of the quotient families no longer contain.
+
+\begin{proof}
+All sums over $\gamma$ and $t$ run over $\MulChar(F,K)$. Put $W_\gamma=\range M_\gamma$ and $R_t=\range N_t$. Since
+$F$ is a field, $q\ge2$, so $\card{\MulChar(F,K)}=q-1=\card{F^\times}>0$.
+
+The quotient. Let $f(A)=a\deg_W(A)+b\deg_R(A)-L\dim A$ for $A\le Y$. It takes finitely many values, because
+$\deg_W$ and $\deg_R$ do (\cref{lem:hn-exist}(b)) and $\dim A\le\dim Y$, and it is supermodular,
+$f(A)+f(A')\le f(A+A')+f(A\cap A')$, because $\deg_W$ and $\deg_R$ are (\cref{lem:hn-exist}(d)), $a,b\ge0$ and
+$\dim(A+A')+\dim(A\cap A')=\dim A+\dim A'$. By the largest-maximiser argument of \cref{sec:orbit}, applied to
+the class of all subspaces, there is $Z\le Y$ with $f(A)\le f(Z)$ for every $A$; in particular $f(Z)\ge f(0)=0$
+(\cref{lem:hn-exist}(a)). Let $\pi\colon Y\to Y/Z$ be the quotient map, $W'_\gamma=\pi W_\gamma$ and
+$R'_t=\pi R_t$. For $U'\le Y/Z$ and $U=\pi^{-1}(U')\ge Z$, the formulas for quotients and
+$\dim U'=\dim U-\dim Z$ turn $f(U)\le f(Z)$ into
+\[
+a\deg_{W'}(U')+b\deg_{R'}(U')\le L\dim U'\qquad\text{for every }U'\le Y/Z,
+\]
+and for $U=Y$ they give
+\[
+\deg_{W'}(Y/Z)=\frac S{q-1}-\deg_W(Z),\qquad \deg_{R'}(Y/Z)=\frac T{q-1}-\deg_R(Z).
+\]
+
+The orbit comparison. By \cref{lem:hn-exist}(b),(c),(f), $\deg_{W'}$ and $\deg_{R'}$ have Harder--Narasimhan
+filtrations $(P,s)$ and $(Q,u)$. In $F^\times\to Y/Z$ put
+\[
+Y_0=(\blk\cmat{Y/Z})\Bigl(\prod_\gamma W'_\gamma\Bigr),\qquad
+H_0=(\blk{\cmat^{\mathsf T}}{Y/Z})^{-1}\Bigl(\prod_tR'_t\Bigr).
+\]
+The matrix $\cmat$ has injective action and $\card{F^\times}=\card{\MulChar(F,K)}$, so $\cmat^{\mathsf T}$ has
+injective action. By the formulas for the character matrix both $Y_0$ and $H_0$ are $\scl c$-stable for every $c\in F^\times$,
+and by the formulas for block maps, for every $U\le Y/Z$,
+\[
+\dim(Y_0\cap U^{F^\times})=\sum_\gamma\dim(W'_\gamma\cap U),\qquad
+\dim(H_0\cap U^{F^\times})=\sum_t\dim(R'_t\cap U).
+\]
+Let $I=\dim(\tw1Y_0\cap H_0)$. \Cref{prop:orbit-pairing}(b) for $(W',R',Y_0,H_0,(P,s))$ and the element $1$ gives
+$(q-1)I\le q\sum_t\pair{P,s}{R'_t}$; for $(R',W',H_0,Y_0,(Q,u))$ and the element $-1$ it gives
+$(q-1)\dim(\tw{-1}H_0\cap Y_0)\le q\sum_\gamma\pair{Q,u}{W'_\gamma}$, and $\dim(\tw{-1}H_0\cap Y_0)=I$. Dividing
+by $q(q-1)>0$, $J=I/q$ is at most both averages $\frac1{q-1}\sum_t\pair{P,s}{R'_t}$ and
+$\frac1{q-1}\sum_\gamma\pair{Q,u}{W'_\gamma}$. \Cref{prop:pairing-ineq} on $Y/Z$ with $W'$, $R'$, $(P,s)$, $(Q,u)$,
+$a$, $b$, $L$ and $J$ gives $4ab(I/q)\le L\bigl(a\deg_{W'}(Y/Z)+b\deg_{R'}(Y/Z)\bigr)$. Since $4ab=qL^2$, the left
+side is $L^2I$; dividing by $L>0$,
+\[
+LI\le a\Bigl(\frac S{q-1}-\deg_W(Z)\Bigr)+b\Bigl(\frac T{q-1}-\deg_R(Z)\Bigr).
+\]
+
+The rank recovery. Let $c'\colon X\to(\MulChar(F,K)\to Y/Z)$, $c'(x)=(\pi M_\gamma x)_\gamma$. The map
+$\tw1\circ(\blk\cmat{Y/Z})$ is injective, and it maps $\range c'$ into $\tw1Y_0\cap H_0$: $c'(x)\in\prod_\gamma
+W'_\gamma$, and, since $\gs{t\gamma}\psi=\sum_{y\in F^\times}t(y)\psi(y)\gamma(y)$,
+\[
+\Bigl((\blk{\cmat^{\mathsf T}}{Y/Z})\,\tw1(\blk\cmat{Y/Z})\,c'(x)\Bigr)(t)
+=\sum_{y\in F^\times}t(y)\psi(y)\sum_\gamma\gamma(y)\pi M_\gamma x=\pi N_tx\in R'_t.
+\]
+Hence $\rk c'\le I$. As $\sum_\gamma M_\gamma(\ker c')\le Z$, the definition of $\nu$ (\cref{def:ncrank}) at
+$U=\ker c'$ and $\dim X=\rk c'+\dim\ker c'$ give $\nu(M)\le\rk c'+\dim Z\le I+\dim Z$. With the last display and
+$f(Z)\ge0$,
+\[
+L\,\nu(M)\le L\dim Z+LI\le\frac{aS+bT}{q-1}-\bigl(a\deg_W(Z)+b\deg_R(Z)-L\dim Z\bigr)\le\frac{aS+bT}{q-1}.
+\qedhere
+\]
+\end{proof}
+
+\subsection{Proof of the Gauss-circulant bound}\label{sec:gauss-proof}
+
+\begin{proof}[Proof of \cref{thm:gauss}]
+Let $\nu=\nu(M)$, $N_t$, $S$ and $T$ be as in \cref{prop:weighted-gauss}; $S,T,\nu\ge0$ and $q\ge2$. If $S=0$,
+then $\sum_\gamma\range M_\gamma=0$, so $\nu\le\dim\sum_\gamma\range M_\gamma=0$ (\cref{sec:ncrank}) and both sides
+of the claim are $0$. If $S>0$ and $T=0$, \cref{prop:weighted-gauss} with $a=1$, $b=qS^2$ and $L=2S$ gives
+$2S\nu\le S/(q-1)\le S$, so $\nu=0$, $\nu$ being a natural number, and both sides of the claim are $0$. If $S>0$ and $T>0$, let $L=2\sqrt{ST/q}$, so that
+$qL^2=4ST$; \cref{prop:weighted-gauss} with $a=T$ and $b=S$ gives $(q-1)L\nu\le2ST$. Squaring both nonnegative sides, multiplying by
+$q$ and using $qL^2=4ST$, $(q-1)^2\nu^2\cdot4TS\le qST\cdot4TS$, and dividing by $4TS>0$ gives
+$(q-1)^2\nu^2\le qST$.
+\end{proof}
+
+If $F$ is a finite field, $K$ a field with $\card{\MulChar(F,K)}=1$ and $\psi\colon F\to K$
+an additive character with $\psi\ne1$, then $\nu(M)^2=\bigl(\sum_\gamma\rk M_\gamma\bigr)\sum_t
+\rk\bigl(\sum_\gamma\gs{t\gamma}\psi M_\gamma\bigr)$ for all finite-dimensional $X$, $Y$ and every family $M$ of
+linear maps $X\to Y$ indexed by $\MulChar(F,K)$. Indeed the only character is $1$, $\gs1\psi=-1$, so both sums
+have the single term $\rk M_1=\rk(-M_1)$, and $\nu(M)=\rk M_1$ for a family with one member.
+% Lean: gauss_two, ncRank_eq_of_forall_eq, finrank_range_le_ncRank (P0041/Characters.lean)
+
+The case $X=Y=K$ of \cref{thm:gauss} is a statement about scalar coefficients.
+
+\begin{corollary}\label{cor:scalar-gauss}
+Let $F$ be a finite field with $q$ elements, $K$ a field with $\card{\MulChar(F,K)}=q\tm1$ and
+$\psi\colon F\to K$ an additive character with $\psi\ne1$. For $a\colon\MulChar(F,K)\to K$ write
+$n_1(a)=\card{\{\gamma : a_\gamma\ne0\}}$ and
+$n_2(a)=\card{\{t\in\MulChar(F,K) : \sum_\gamma\gs{t\gamma}\psi a_\gamma\ne0\}}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $a\ne0$, then $(q-1)^2\le q\,n_1(a)\,n_2(a)$ in $\R$, and $q-1\le n_1(a)\,n_2(a)$ in $\N$.
+\item For every $\gamma_0\in\MulChar(F,K)$ and $a_\gamma=\ind{\gamma=\gamma_0}$, $n_1(a)=1$, $n_2(a)=q-1$ and
+  $q-1=n_1(a)\,n_2(a)$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_gauss_scalar, finrank_range_smul_id_fin_one, one_le_ncRank_smul_id, sum_ite_eq_card_filter, cor_gauss_scalar_nat, cor_gauss_scalar_eq, natCast_card_ne_zero_of_addChar, gaussSum_ne_zero (P0041/Characters.lean), gaussCirculantRankBound (B0120/GaussCirculant/RankBound.lean)
+
+\begin{proof}
+(a) For $X=Y=K^1$ and $M_\gamma=a_\gamma\cdot\id$, $\rk M_\gamma=\ind{a_\gamma\ne0}$, the combination
+$\sum_\gamma\gs{t\gamma}\psi M_\gamma$ is $\bigl(\sum_\gamma\gs{t\gamma}\psi a_\gamma\bigr)\cdot\id$, and
+$\nu(M)\ge1$ since $a\ne0$; so $(q-1)^2\le(q-1)^2\nu(M)^2$, and \cref{thm:gauss} bounds the right side by $q$ times
+the two counts. If $n=n_1(a)n_2(a)\le q-2$, then $qn\le q(q-2)=(q-1)^2-1$, against the first inequality; so
+$n\ge q-1$.
+
+(b) The first count is $1$. Every Gauss sum is nonzero: $\gs1\psi=-1$, and for $\chi\ne1$,
+$\gs\chi\psi\gs{\chi^{-1}}\psi=\chi(-1)q$, where $(q:K)\ne0$ because otherwise $\chr K=\chr F=p$ and
+$(\psi(x)-1)^p=\psi(px)-1=0$ for every $x$, so $\psi=1$. Hence $\sum_\gamma\gs{t\gamma}\psi a_\gamma=\gs{t\gamma_0}\psi\ne0$
+for every $t$, and the second count is $\card{\MulChar(F,K)}=q-1$.
+\end{proof}
+
+Over $\C$ the inequality of \cref{thm:gauss} also follows from \cref{thm:incoherent}, with the normalised Gauss
+sums as random coefficients on the group of multiplicative characters.
+
+\begin{corollary}\label{cor:gauss-complex}
+Let $F$ be a finite field with $q$ elements, $\psi\colon F\to\C$ an additive character with $\psi\ne1$,
+$k,l\in\N$ and $M=(M_\gamma)_{\gamma\in\MulChar(F,\C)}$ with $M_\gamma\in\C^{l\times k}$. Then
+\[
+(q-1)^2\,\nu(M)^2\le q\Bigl(\sum_\gamma\rk M_\gamma\Bigr)\sum_t\rk\Bigl(\sum_\gamma\gs{t\gamma}\psi M_\gamma\Bigr),
+\]
+where $t$ and $\gamma$ run over $\MulChar(F,\C)$.
+\end{corollary}
+% Lean: cor_gauss_complex, ncRank_comp_equiv, norm_sq_gaussSum, norm_gaussSum_le, sum_mulChar_mul_star, sum_norm_sq_gaussSum, sum_gaussSum_mul_star_eq_zero, ncRank_eq_zero_of_rank_eq_zero (P0041/GaussComplex.lean), isProbabilityMeasure_uniform, integral_uniform (P0041/Uniform.lean), R0286 (B0120/Verify.lean)
+
+\begin{proof}
+Write $N=\card{\MulChar(F,\C)}$. Since $\C$ contains a primitive root of unity of every order, $N=q-1$.
+Index the family by $\nset N$ through a bijection $\nset N\to\MulChar(F,\C)$; this changes neither
+$\nu(M)$ nor the sums. Let $\Omega=\MulChar(F,\C)$ with the uniform probability measure and
+$d_\gamma(t)=\gs{t\gamma}\psi/\sqrt q$.
+
+Step 1: $\abs{d_\gamma}\le1$. For a nontrivial character $\chi$, $\gs\chi\psi\overline{\gs\chi\psi}=q$
+because $\psi\ne1$, so $\abs{\gs\chi\psi}^2=q$; for the trivial character $\gs1\psi=-1$. Hence
+$\abs{\gs\chi\psi}\le\sqrt q$ for every $\chi$.
+
+Step 2: $\E\abs{d_\gamma}^2=1-1/q$. By Step 1, $\sum_u\abs{\gs u\psi}^2=(N-1)q+1=Nq+1-q$, and $t\mapsto t\gamma$
+is a bijection of $\MulChar(F,\C)$, so $\E\abs{d_\gamma}^2=(Nq+1-q)/(Nq)=1-1/q$ as $N=q-1$.
+
+Step 3: $\E d_\gamma\overline{d_{\gamma'}}=0$ for $\gamma\ne\gamma'$. Expanding both Gauss sums,
+$\sum_t\gs{t\gamma}\psi\overline{\gs{t\gamma'}\psi}=\sum_{x,y}\gamma(x)\psi(x)\overline{\gamma'(y)\psi(y)}
+\sum_tt(x)\overline{t(y)}$. The inner sum is $N$ if $x=y\ne0$ and $0$ otherwise. Since
+$\psi(x)\overline{\psi(x)}=1$ and $\gamma(x)\overline{\gamma'(x)}=(\gamma\gamma'^{-1})(x)$, the whole sum is
+$N\sum_x(\gamma\gamma'^{-1})(x)$, where the term $x=0$ vanishes, and this is $0$ because
+$\gamma\gamma'^{-1}\ne1$.
+
+Step 4. \Cref{thm:incoherent} with $\eta=1/q$ and $\mu=0$ gives
+$(1-1/q)\nu(M)^2/S\le N^{-1}\sum_t\rk\sum_\gamma d_\gamma(t)M_\gamma$, where $S=\sum_\gamma\rk M_\gamma$, and
+$\sum_\gamma d_\gamma(t)M_\gamma=q^{-1/2}\sum_\gamma\gs{t\gamma}\psi M_\gamma$ has the same rank as
+$\sum_\gamma\gs{t\gamma}\psi M_\gamma$. If $S=0$, every $M_\gamma$ is $0$, so $\nu(M)=0$ (take $U=\C^k$ in
+\cref{def:ncrank}) and the claim is $0\le0$. If $S>0$, multiplying by $NqS$ and using $(1-1/q)Nq=(q-1)^2$
+gives the claim.
+\end{proof}
+
+Since $\card{\MulChar(F,\C)}=q-1$, \cref{cor:gauss-complex} is also \cref{thm:gauss} for $K=\C$, $X=\C^k$, $Y=\C^l$
+and the maps $v\mapsto M_\gamma v$.
+% Lean: card_mulChar_complex, cor_gauss_complex_of_gauss (P0041/GaussComplex.lean), thm_gauss (P0041/Theorems.lean)

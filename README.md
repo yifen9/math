@@ -7,6 +7,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0042](papers/P0042) Asymptotic minimisation of Gaussian noise stability at fixed negative correlation
   - Preprint: [doi:10.5281/zenodo.25678369](https://doi.org/10.5281/zenodo.25678369)
   - Formalisation: [papers/P0042/lean](papers/P0042/lean), which imports batch B0124 of [clareLab/math](https://github.com/clareLab/math)
+- [P0041](papers/P0041) Rank uncertainty principles for finite group actions and families of linear maps
+  - Preprint: [doi:10.5281/zenodo.25678897](https://doi.org/10.5281/zenodo.25678897)
+  - Formalisation: [papers/P0041/lean](papers/P0041/lean), which imports batch B0120 of [clareLab/math](https://github.com/clareLab/math)
 - [P0038](papers/P0038) Approximate symmetry of multilinear forms over arbitrary fields
   - Preprint: [doi:10.5281/zenodo.25678272](https://doi.org/10.5281/zenodo.25678272)
   - Formalisation: [papers/P0038/lean](papers/P0038/lean), which imports batch B0117 of [clareLab/math](https://github.com/clareLab/math)

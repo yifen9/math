@@ -1,0 +1,141 @@
+% The Heisenberg application
+This section proves \cref{thm:diagonal}. A Fourier transform in the first and the third coordinate of $F^3$
+turns the convolution by $\hs cAB$ into a direct sum of $q^2$ operators on $F\to K^b$; those with frequency
+$\lambda=0$ in the central coordinate and $\rho$ in the first are translation-invariant and are split by a second
+Fourier transform into the $q$ matrices $1+\cs A(\rho)+\cs B(\sigma)$, $\sigma\in F$, and those with $\lambda\ne0$ are all conjugate to the fibre operator $\fib\lambda$. This gives an
+exact formula for the rank (\cref{thm:rank-formula}), and \cref{sec:diagonal} bounds the kernels that it
+contains.
+
+\begin{definition}\label{def:heisenberg}
+Let $F$ be a commutative ring and $K$ a commutative ring.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{Heisenberg product} and \emph{inverse} on $F^3=F\times F\times F$ are
+  \[
+  (r,s,t)(x,y,z)=(r+x,\ s+y,\ t+z+sx),\qquad (r,s,t)^{-1}=(-r,\ -s,\ -t+sr).
+  \]
+\item For $b\in\N$ and $f\colon F^3\to K^{b\times b}$, the \emph{convolution matrix} $\Tc f$ is the
+  matrix indexed by $(F^3\times\nset b)\times(F^3\times\nset b)$ with entries
+  \[
+  (\Tc f)_{(h,i),(h',i')}=f(h^{-1}h')_{i,i'}\qquad(h,h'\in F^3,\ i,i'\in\nset b).
+  \]
+\item Let $b\in\N$, $c\colon\nset b\to F$ and
+  $A,B\colon F\to K^{b\times b}$. The kernel $\hs cAB\colon F^3\to K^{b\times b}$ is
+  \[
+  \hs cAB(x,y,z)=\ind{x=0\wedge y=0}\diag_i\bigl(\ind{z=c_i}\bigr)+\ind{y=0\wedge z=0}A_x
+  +\ind{x=0\wedge z=0}B_y,
+  \]
+  where $\ind p M$ is $M$ if $p$ holds and the zero matrix otherwise. At the identity $(0,0,0)$ all
+  three terms are present, so $\hs cAB(0,0,0)=\diag_i(\ind{c_i=0})+A_0+B_0$.
+\end{enumerate}
+\end{definition}
+% Lean: heisenbergMul, heisenbergInv, convolutionMatrix, heisenbergSum (B0120/Statements/Main.lean)
+
+From here on in this section $F$ is a finite field with $q$ elements, $K$ a field, $b\in\N$,
+$c\colon\nset b\to F$, $A,B\colon F\to K^{b\times b}$ and $\psi\colon F\to K$ an additive character, and
+$V=K^b$. A matrix in $K^{b\times b}$ standing where a linear map is meant acts by $v\mapsto Mv$.
+
+\begin{definition}\label{def:heisenberg-parts}
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{central part} at $t\in F$ is $\cpart ct=\diag_i\bigl(\ind{t=c_i}\bigr)\in K^{b\times b}$.
+\item The \emph{character sum} of $A$ at $u\in F$ is $\cs A(u)=\sum_{x\in F}\psi(ux)A_x$, and
+  likewise $\cs B(u)=\sum_{y\in F}\psi(uy)B_y$.
+\item The \emph{central character} at $\lambda\in F$ is $\cchar\lambda=\diag_i\bigl(\psi(\lambda c_i)\bigr)$.
+\item The \emph{fibre operator} at $\lambda\in F$ is the linear map $\fib\lambda$ on $F\to V$,
+  \[
+  (\fib\lambda\eta)(u)=\bigl(\cchar\lambda+\cs A(u)\bigr)\eta(u)+\sum_{y\in F}B_y\,\eta(u+\lambda y),
+  \]
+  and $z_\lambda=\rk\fib\lambda$.
+\end{enumerate}
+\end{definition}
+% Lean: centralPart, characterSum, centralCharacter (B0120/Heisenberg/Decomposition.lean), fiberOperator (B0120/Heisenberg/RankFormula.lean)
+
+\begin{definition}\label{def:graphs}
+For a vector space $W$ over $K$ and a linear map $f\colon W\to W$, the \emph{graph} of $f$ is
+$\gr f=\{(v,fv) : v\in W\}\le W\times W$, the range of $v\mapsto(v,fv)$. In the setting above,
+\[
+\gfam u=\gr{\cs A(u)}\quad(u\in F),\qquad
+\sgr\lambda\sigma=\gr{-\bigl(\cchar\lambda+\cs B(\sigma)\bigr)}\quad(\lambda,\sigma\in F),
+\]
+subspaces of $V\times V$.
+\end{definition}
+% Lean: graphFamily, shiftedGraph (B0120/Heisenberg/DiagonalShift.lean)
+
+\subsection{The rank of a Heisenberg convolution}
+
+\begin{theorem}\label{thm:rank-formula}
+Let $F$ be a finite field with $q$ elements, $K$ a field and $\psi\colon F\to K$ an additive character with
+$\psi\ne1$ and $(q:K)\ne0$. For every $b\in\N$, $c\colon\nset b\to F$ and $A,B\colon F\to K^{b\times b}$,
+with $\cs A$, $\cs B$ and $z_\lambda=\rk\fib\lambda$ formed with $\psi$ as in \cref{def:heisenberg-parts},
+\[
+\rk\Tc{\hs cAB}=\sum_{\rho\in F}\sum_{\sigma\in F}\rk\bigl(1+\cs A(\rho)+\cs B(\sigma)\bigr)
++q\sum_{\lambda\in F\setminus\{0\}}z_\lambda .
+\]
+\end{theorem}
+% Lean: rank_convolutionMatrix_eq, fiberOperator_apply, centralCharacter_zero, blockOperator_zero, finrank_range_blockOperator_zero, affineEquiv, finrank_range_blockOperator_ne_zero (B0120/Heisenberg/RankFormula.lean), cor_rank_formula (P0041/Heisenberg.lean), matrixAction, matrixAction_apply, matrixAction_mul, matrixAction_one, matrixActionEquiv, finrank_range_equiv_comp, finrank_range_piMap (B0120/Heisenberg/Operators.lean), sum_addChar_mul, fourierMatrix, inverseFourierMatrix, fourierMatrix_mul_inverse, inverseFourierMatrix_mul, translationOperator, translationOperator_apply, fourier_translationOperator, finrank_range_translationOperator (B0120/Heisenberg/Fourier.lean), convolutionOperator, convolutionOperator_apply, heisenbergMul_inv_mul, heisenbergMul_mul_inv, heisenbergLeftMul, sum_heisenbergSum_mulVec, convolutionOperator_apply_eq_sum, rank_convolutionMatrix (B0120/Heisenberg/Decomposition.lean), fourierMatrix₃, inverseFourierMatrix₃, fourierMatrix₃_mul_inverse, inverseFourierMatrix₃_mul, matrixAction_fourierMatrix₃, fourierMatrix_sub, centralCharacter_eq_sum, fourierConvolutionOperator, fourierConvolutionOperator_apply, central_term, axis_term, second_axis_term, fourier_convolutionOperator, blockOperator, blockOperator_apply, blockLinearEquiv, fourierConvolutionOperator_eq, finrank_range_fourierConvolutionOperator (B0120/Heisenberg/BlockDecomposition.lean)
+
+\begin{proof}
+Two facts on ranks are used throughout: composing a linear map with linear isomorphisms on either side does not
+change its rank, and for finitely many linear maps $T_a$ the map $\bigoplus_aT_a\colon(v_a)_a\mapsto(T_av_a)_a$
+has rank $\sum_a\rk T_a$, since its range is the product of the ranges. For finite $I$ and $P\in K^{J\times I}$,
+$\blk PW$ is the block map of \cref{def:block-map}(a); $(\blk PW)(\blk QW)=\blk{(PQ)}W$ and $\blk1W=\id$, so
+$\blk PW$ is a linear isomorphism with inverse $\blk QW$ when $PQ=1$ and $QP=1$.
+
+From the matrix to an operator. Identify $K^{F^3\times\nset b}$ with $F^3\to V$, and let $f=\hs cAB$. Then $\Tc f$
+becomes the operator $\mathcal C$ with $(\mathcal C\varphi)(h)=\sum_{h'}f(h^{-1}h')\varphi(h')=\sum_gf(g)\varphi(hg)$,
+by the bijection $g\mapsto hg$, for which $h^{-1}(hg)=g$. The kernel $f$ is supported on the centre and the two
+axes, and for $h=(r,s,t)$, $h(0,0,\tau)=(r,s,t+\tau)$, $h(x,0,0)=(r+x,s,t+sx)$ and $h(0,y,0)=(r,s+y,t)$; so
+\[
+(\mathcal C\varphi)(r,s,t)=\sum_{\tau\in F}\cpart c\tau\,\varphi(r,s,t+\tau)+\sum_{x\in F}A_x\,\varphi(r+x,s,t+sx)
++\sum_{y\in F}B_y\,\varphi(r,s+y,t),
+\]
+and $\rk\Tc f=\rk\mathcal C$.
+
+Fourier matrices. Let $\mathcal F\in K^{F\times F}$, $\mathcal F_{\sigma s}=\psi(-\sigma s)$, and, since $(q:K)\ne0$,
+$\mathcal F^-_{s\sigma}=(q:K)^{-1}\psi(\sigma s)$. For $a\ne0$ the sum $S=\sum_x\psi(xa)=\sum_x\psi(x)$, $x\mapsto xa$ being a bijection, satisfies
+$\psi(x_0)S=\sum_x\psi(x_0+x)=S$ for an $x_0$ with $\psi(x_0)\ne1$, so
+\begin{equation}\label{eq:fourier-sum}
+\sum_{x\in F}\psi(xa)=(q:K)\,\ind{a=0}\qquad(a\in F),
+\end{equation}
+and therefore, the entries of the two products being $(q:K)^{-1}\sum_s\psi(s(\sigma'-\sigma))$ and
+$(q:K)^{-1}\sum_\sigma\psi(\sigma(s-s'))$,
+\begin{equation}\label{eq:fourier-inverse}
+\mathcal F\mathcal F^-=1,\qquad\mathcal F^-\mathcal F=1 .
+\end{equation}
+For a vector space $W$, $M_0\in\End(W)$, $N\colon F\to\End(W)$ and $\mu\in F$, let $\Theta_{M_0,N,\mu}$ be the
+operator $(\Theta_{M_0,N,\mu}\eta)(u)=M_0\eta(u)+\sum_yN_y\eta(u+\mu y)$ on $F\to W$. Substituting $u\mapsto u-\mu y$
+and using $\mathcal F_{\sigma,u-\mu y}=\psi(\sigma\mu y)\mathcal F_{\sigma u}$,
+\begin{equation}\label{eq:fourier-conj}
+(\blk{\mathcal F}W)\circ\Theta_{M_0,N,\mu}=\Bigl(\bigoplus_{\sigma\in F}\Bigl(M_0+\sum_{y\in F}\psi(\sigma\mu y)N_y\Bigr)\Bigr)
+\circ(\blk{\mathcal F}W),
+\end{equation}
+so, for finite-dimensional $W$, $\rk\Theta_{M_0,N,\mu}=\sum_\sigma\rk\bigl(M_0+\sum_y\psi(\sigma\mu y)N_y\bigr)$ by
+\eqref{eq:fourier-inverse} and the facts on ranks.
+
+The frequency calculation. Let $\mathcal F_3=\mathcal F\otimes(1\otimes\mathcal F)\in K^{F^3\times F^3}$, a Kronecker
+product with entry $\mathcal F_{\rho r}\ind{s=s'}\mathcal F_{\lambda t}$ at $((\rho,s,\lambda),(r,s',t))$; by
+\eqref{eq:fourier-inverse} it is invertible with inverse $\mathcal F^-\otimes(1\otimes\mathcal F^-)$, and
+$\bigl((\blk{\mathcal F_3}V)\Phi\bigr)(\rho,s,\lambda)=\sum_r\sum_t\mathcal F_{\rho r}\mathcal F_{\lambda t}\Phi(r,s,t)$.
+Apply this to the three terms of $\mathcal C\varphi$. In the central term the substitution $t\mapsto t-\tau$ gives the
+factor $\psi(\lambda\tau)$, and $\sum_\tau\psi(\lambda\tau)\cpart c\tau=\cchar\lambda$. In the first axis term,
+$r\mapsto r-x$ and $t\mapsto t-sx$ give the factor $\psi(\rho x)\psi(\lambda sx)=\psi((\rho+\lambda s)x)$, whose sum
+against $A_x$ is $\cs A(\rho+\lambda s)$: the twist $t+sx$ of the Heisenberg product becomes the shift
+$\rho\mapsto\rho+\lambda s$ of the frequency. The second axis term keeps its form. Hence
+$(\blk{\mathcal F_3}V)\circ\mathcal C=\widetilde{\mathcal C}\circ(\blk{\mathcal F_3}V)$ and
+$\rk\mathcal C=\rk\widetilde{\mathcal C}$, where
+\[
+(\widetilde{\mathcal C}\xi)(\rho,s,\lambda)=\bigl(\cchar\lambda+\cs A(\rho+\lambda s)\bigr)\xi(\rho,s,\lambda)
++\sum_{y\in F}B_y\,\xi(\rho,s+y,\lambda).
+\]
+
+The blocks. For fixed $(\rho,\lambda)$, $\widetilde{\mathcal C}$ acts on $s\mapsto\xi(\rho,s,\lambda)$ by the operator
+$(\beta_{\rho,\lambda}\eta)(s)=\bigl(\cchar\lambda+\cs A(\rho+\lambda s)\bigr)\eta(s)+\sum_yB_y\eta(s+y)$ on
+$F\to V$. Regrouping $F^3\to V$ as $F^2\to(F\to V)$, $\widetilde{\mathcal C}$ is conjugate to
+$\bigoplus_{(\rho,\lambda)}\beta_{\rho,\lambda}$, so $\rk\widetilde{\mathcal C}=\sum_\rho\sum_\lambda\rk\beta_{\rho,\lambda}$.
+For $\lambda=0$, $\cchar0=1$ since $\psi(0)=1$, so $\beta_{\rho,0}=\Theta_{1+\cs A(\rho),B,1}$, and
+\eqref{eq:fourier-conj} gives $\rk\beta_{\rho,0}=\sum_\sigma\rk\bigl(1+\cs A(\rho)+\cs B(\sigma)\bigr)$. For
+$\lambda\ne0$, $s\mapsto\rho+\lambda s$ is a bijection of $F$, and $R\zeta=\zeta(\rho+\lambda\,\cdot)$ is a linear
+automorphism of $F\to V$ with $\beta_{\rho,\lambda}R=R\fib\lambda$, since $\rho+\lambda(s+y)=(\rho+\lambda s)+\lambda y$;
+hence $\rk\beta_{\rho,\lambda}=z_\lambda$. So
+$\sum_\lambda\rk\beta_{\rho,\lambda}=\sum_\sigma\rk\bigl(1+\cs A(\rho)+\cs B(\sigma)\bigr)+\sum_{\lambda\ne0}z_\lambda$
+for every $\rho$, and summing over the $q$ values of $\rho$ gives the formula.
+\end{proof}

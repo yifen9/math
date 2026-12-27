@@ -1,0 +1,241 @@
+% Harder--Narasimhan filtrations and a pairing inequality
+This section treats the family degrees, filtrations and pairings defined below. Family degrees are
+supermodular and have Harder--Narasimhan filtrations (\cref{lem:hn-exist}); the average pairing of such
+a filtration with the members of the family is its squared norm, and two filtrations satisfy a
+Cauchy--Schwarz inequality (\cref{lem:pairing}); together these give an inequality for two families of
+subspaces whose weighted degrees are bounded by a multiple of the dimension
+(\cref{prop:pairing-ineq}). The proposition is used in \cref{sec:gauss}, and \cref{lem:pairing} in
+\cref{sec:diagonal}.
+
+Throughout, $K$ is a field, $V$ a finite-dimensional vector space over $K$ and $n=\dim V$.
+
+\begin{definition}\label{def:family-degree}
+Let $\iota$ be a finite type and $W=(W_i)_{i\in\iota}$ a family of subspaces of $V$. The \emph{family
+degree} of $W$ is the function $\deg_W\colon\Sub(V)\to\R$,
+\[
+\deg_W(X)=\frac1{\card\iota}\sum_{i\in\iota}\dim(W_i\cap X).
+\]
+\end{definition}
+% Lean: familyDegree (B0120/Lattice/HarderNarasimhan.lean)
+
+\begin{definition}\label{def:filtration}
+Let $P\colon\N\to\Sub(V)$ and $s\colon\N\to\R$, written $P_j$ and $s_j$.
+\begin{enumerate}[label=(\alph*)]
+\item $(P,s)$ is a \emph{filtration} if $P_0=0$, $P$ is monotone ($P_j\le P_{j'}$ for $j\le j'$),
+  $P_n=V$, $s_{j+2}\le s_{j+1}$ for every $j\in\N$, $s_j\ge0$ for every $j\in\N$, and $s_{n+1}=0$.
+\item Let $\deg\colon\Sub(V)\to\R$. A filtration $(P,s)$ is a \emph{Harder--Narasimhan filtration} of
+  $\deg$ if for every $j\in\N$
+  \[
+  \deg(P_{j+1})-\deg(P_j)=s_{j+1}\bigl(\dim P_{j+1}-\dim P_j\bigr)
+  \]
+  (the layer condition), and for every $j\in\N$ and every subspace $X$ with $P_j\le X$
+  \[
+  \deg(X)-\deg(P_j)\le s_{j+1}\bigl(\dim X-\dim P_j\bigr)
+  \]
+  (the slope condition).
+\end{enumerate}
+\end{definition}
+% Lean: IsFiltration, IsHarderNarasimhanFiltration (B0120/Lattice/HarderNarasimhan.lean)
+
+\begin{definition}\label{def:pairing}
+For $P\colon\N\to\Sub(V)$, $s\colon\N\to\R$ and $X\in\Sub(V)$, the \emph{pairing}
+$\pair{P,s}X$ and the \emph{quadratic functional} $\qf{P,s}$ are the real numbers
+\[
+\pair{P,s}X=\sum_{j=0}^{n-1}s_{j+1}\bigl(\dim(X\cap P_{j+1})-\dim(X\cap P_j)\bigr),\qquad
+\qf{P,s}=\sum_{j=0}^{n-1}s_{j+1}^2\bigl(\dim P_{j+1}-\dim P_j\bigr).
+\]
+For a filtration $(P,s)$ we write $\chn{P,s}=\qf{P,s}$ and call it the \emph{squared norm} of $(P,s)$.
+\end{definition}
+% Lean: chainPairing, chainNormSq (B0120/Lattice/HarderNarasimhan.lean)
+
+For $s\colon\N\to\R$ we write $w_j=s_{j+1}-s_{j+2}$ ($j\in\N$); for a filtration $(P,s)$, $w_j\ge0$.
+
+\begin{lemma}\label{lem:hn-exist}
+Let $\iota$ be a finite type and $W=(W_i)_{i\in\iota}$ a family of subspaces of $V$.
+\begin{enumerate}[label=(\alph*)]
+\item $\deg_W(0)=0$.
+\item The function $\deg_W$ takes finitely many values.
+\item If $X\le Y$, then $\deg_W(X)\le\deg_W(Y)$.
+\item $\deg_W(A)+\deg_W(B)\le\deg_W(A+B)+\deg_W(A\cap B)$ for all $A,B\le V$.
+\item Let $\deg\colon\Sub(V)\to\R$ take finitely many values and satisfy $\deg(X)\le\deg(Y)$ whenever
+  $X\le Y$. Let $m\in\N$ and $B\le V$ with $\dim V-\dim B\le m$. Then there are $P\colon\N\to\Sub(V)$
+  and $s\colon\N\to\R$ such that $P_0=B$; $P$ is monotone; $P_j=V$ for every $j\ge m$;
+  $s_{j+2}\le s_{j+1}$, $s_j\ge0$ for every $j$; $s_j=0$ for every $j>m$; $s_{j+1}=0$ for every $j$
+  with $P_{j+1}=P_j$; and for every $j\in\N$,
+  \[
+  \deg(P_{j+1})-\deg(P_j)=s_{j+1}(\dim P_{j+1}-\dim P_j)
+  \]
+  and $\deg(X)-\deg(P_j)\le s_{j+1}(\dim X-\dim P_j)$ for every $X\le V$ with $P_j\le X$.
+\item Every $\deg$ as in (e) has a Harder--Narasimhan filtration.
+\end{enumerate}
+\end{lemma}
+% Lean: familyDegree_bot, familyDegree_range_finite, familyDegree_mono, exists_harderNarasimhan_from, exists_harderNarasimhanFiltration (B0120/Lattice/HarderNarasimhan.lean), familyDegree_add_le (B0120/GaussCirculant/Gauss.lean), finrank_inf_add_finrank_inf_le (B0120/Lattice/Maximiser.lean)
+
+\begin{proof}
+(a) Every $W_i\cap0$ is $0$. (b) Each value $\deg_W(X)$ is $k/\card\iota$ with
+$k=\sum_i\dim(W_i\cap X)\le\card\iota\dim V$, an integer in a finite range. (c) Termwise,
+$W_i\cap X\le W_i\cap Y$. (d) Average the inequalities (G1) of \cref{sec:orbit} for $W_i$, $A$, $B$ over
+$i\in\iota$, the empty family giving $0\le0$.
+
+(e) Induction on $m$, for all $B$ at once. If $B=V$ (in particular if $m=0$), take $P_j=V$ and $s_j=0$
+for all $j$. Let $m\ge1$ and $B\ne V$. For $X>B$ put $r(X)=(\deg X-\deg B)/(\dim X-\dim B)$; it is a
+function of $\deg X$ and $\dim X$, so it takes finitely many values, and $X=V$ is admissible. Choose
+$C>B$ maximising $r$, and set $\bar r=r(C)$, which is $\ge0$ since $\deg$ is monotone. Then
+$\deg X-\deg B\le\bar r(\dim X-\dim B)$ for every $X\ge B$ (the maximal-slope inequality), with
+equality at $C$. Since $\dim C>\dim B$, $\dim V-\dim C\le m-1$; apply the induction hypothesis with
+initial space $C$, obtaining $(P',s')$ with $P'_0=C$. If $P'_1=C$, then $s'_1=0$. Otherwise
+$C<P'_1$, and subtracting the equality at $C$ from the maximal-slope inequality at $P'_1$ gives, by the
+layer identity of $(P',s')$ at $j=0$,
+\[
+s'_1(\dim P'_1-\dim C)\le\bar r(\dim P'_1-\dim C).
+\]
+Hence $s'_1\le\bar r$. Now put $P_0=B$, $P_{j+1}=P'_j$, $s_0=s_1=\bar r$ and $s_{j+2}=s'_{j+1}$
+($j\in\N$). At $j=0$ the layer identity and the slope condition are the equality at $C$ and the
+maximal-slope inequality, $P_1=C\ne B$, and $s_2=s'_1\le s_1$; at $j\ge1$ every condition is that of
+$(P',s')$ at $j-1$.
+
+(f) Apply (e) with $m=\dim V$ and $B=0$. The resulting $(P,s)$ has $P_0=0$, is monotone, has
+$P_n=V$, $s_{j+2}\le s_{j+1}$, $s\ge0$ and $s_{n+1}=0$, and satisfies the layer and slope conditions; so
+it is a Harder--Narasimhan filtration of $\deg$.
+\end{proof}
+
+\begin{lemma}\label{lem:pairing}
+\begin{enumerate}[label=(\alph*)]
+\item For all $s,f\colon\N\to\R$ and $m\in\N$,
+  \[
+  \sum_{j=0}^{m-1}s_{j+1}(f_{j+1}-f_j)=\sum_{j=0}^{m-1}(s_{j+1}-s_{j+2})f_{j+1}+s_{m+1}f_m-s_1f_0 .
+  \]
+\item Let $\iota$ be a finite type, $W=(W_i)_{i\in\iota}$ a family of subspaces of $V$ and $(P,s)$ a
+  Harder--Narasimhan filtration of $\deg_W$. Then
+  \[
+  \frac1{\card\iota}\sum_{i\in\iota}\pair{P,s}{W_i}=\chn{P,s},\qquad \pair{P,s}V=\deg_W(V).
+  \]
+\item If $(P,s)$ is a filtration, then for every $X\le V$
+  \[
+  \pair{P,s}X=\sum_{j=0}^{n-1}w_j\dim(X\cap P_{j+1}),
+  \]
+  and for every finite type $\tau$ and family $R=(R_t)_{t\in\tau}$ of subspaces of $V$
+  \[
+  \frac1{\card\tau}\sum_{t\in\tau}\pair{P,s}{R_t}=\sum_{j=0}^{n-1}w_j\deg_R(P_{j+1}).
+  \]
+\item Let $\tau$ be a finite type, $R=(R_t)_{t\in\tau}$ a family of subspaces of $V$ and $(Q,u)$ a
+  Harder--Narasimhan filtration of $\deg_R$. Then $\deg_R(X)\le\pair{Q,u}X$ for every $X\le V$.
+\item Let $(P,s)$ be a filtration, $u\colon\N\to\R$ and $Q\colon\N\to\Sub(V)$ monotone with $Q_0=0$ and
+  $Q_n=V$. Then
+  \[
+  \Bigl(\sum_{j=0}^{n-1}w_j\,\pair{Q,u}{P_{j+1}}\Bigr)^2\le\chn{P,s}\,\qf{Q,u}.
+  \]
+\item If $P\colon\N\to\Sub(V)$ is monotone, then $\qf{P,s}\ge0$ for every $s\colon\N\to\R$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_range_mul_sub_eq, IsHarderNarasimhanFiltration.average_pairing, IsHarderNarasimhanFiltration.pairing_top, IsFiltration.pairing_eq, IsFiltration.average_pairing_eq, IsHarderNarasimhanFiltration.familyDegree_le, sq_sum_pairing_le, chainNormSq_nonneg, finrank_inf_le_sub, finrank_sup_inf_add, finrank_inf_add_finrank_inf_le_of_le (B0120/Lattice/HarderNarasimhan.lean)
+
+\begin{proof}
+(a) Induction on $m$. For $m=0$ both sides are $0$. Passing from $m$ to $m+1$ adds
+$s_{m+1}(f_{m+1}-f_m)$ on the left and
+$(s_{m+1}-s_{m+2})f_{m+1}+s_{m+2}f_{m+1}-s_{m+1}f_m=s_{m+1}(f_{m+1}-f_m)$ on the right.
+
+(b) Exchange the sums over $i$ and $j$. By the layer condition, the $j$-th term of the average is
+$s_{j+1}\bigl(\deg_W(P_{j+1})-\deg_W(P_j)\bigr)=s_{j+1}^2(\dim P_{j+1}-\dim P_j)$, the $j$-th term of
+$\chn{P,s}$. For $X=V$, $V\cap P_j=P_j$, so by the layer condition the $j$-th term of $\pair{P,s}V$ is
+$\deg_W(P_{j+1})-\deg_W(P_j)$; the sum telescopes to $\deg_W(P_n)-\deg_W(P_0)=\deg_W(V)$ by
+\cref{lem:hn-exist}(a).
+
+(c) Apply (a) to $s$ and $f_j=\dim(X\cap P_j)$ with $m=n$: here $s_{n+1}=0$ and $f_0=\dim(X\cap0)=0$.
+For the second identity insert the first for each $R_t$, exchange the sums over $t$ and $j$ and use
+the definition of $\deg_R$.
+
+(d) Since $Q_n=V$, $Q_0=0$ and $\deg_R(0)=0$,
+$\deg_R(X)=\sum_{j=0}^{n-1}\bigl(\deg_R(X\cap Q_{j+1})-\deg_R(X\cap Q_j)\bigr)$, and we compare this
+sum with $\pair{Q,u}X$ term by term. Fix $j$, so $Q_j\le Q_{j+1}$, and put $Z=Q_j+(X\cap Q_{j+1})$. For
+each $t$, the Grassmann identity for $R_t\cap X\cap Q_{j+1}$ and $R_t\cap Q_j$, whose sum lies in
+$R_t\cap Z$ and whose intersection lies in $R_t\cap X\cap Q_j$, gives
+$\dim(R_t\cap X\cap Q_{j+1})+\dim(R_t\cap Q_j)\le\dim(R_t\cap Z)+\dim(R_t\cap X\cap Q_j)$. Averaging over
+$t\in\tau$, the empty family giving $0\le0$,
+\[
+\deg_R(X\cap Q_{j+1})-\deg_R(X\cap Q_j)\le\deg_R(Z)-\deg_R(Q_j).
+\]
+By the slope condition at $Q_j\le Z$, the right side is at most $u_{j+1}(\dim Z-\dim Q_j)$, and the
+Grassmann identity for $Q_j$ and $X\cap Q_{j+1}$, whose intersection is $X\cap Q_j$, gives
+$\dim Z-\dim Q_j=\dim(X\cap Q_{j+1})-\dim(X\cap Q_j)$. So the $j$-th term of the sum is at most the
+$j$-th term of $\pair{Q,u}X$.
+
+(e) For $j,k\in\N$ put
+\[
+e(j,k)=\dim(P_j\cap Q_{k+1})-\dim(P_j\cap Q_k),\qquad c(j,k)=e(j+1,k)-e(j,k).
+\]
+The Grassmann identity for $P_j\cap Q_{k+1}$ and $P_{j+1}\cap Q_k$, whose sum lies in
+$P_{j+1}\cap Q_{k+1}$ and whose intersection lies in $P_j\cap Q_k$, gives $c(j,k)\ge0$. Since $Q_n=V$
+and $Q_0=0$, $\sum_{k=0}^{n-1}e(i,k)=\dim P_i$ for every $i$, so the row sums are
+$\sum_{k=0}^{n-1}c(j,k)=\dim P_{j+1}-\dim P_j$. Since $P_n=V$ and $P_0=0$, the column sums are
+$\sum_{j=0}^{n-1}c(j,k)=e(n,k)-e(0,k)=\dim Q_{k+1}-\dim Q_k$. Part~(a) for $s$ and $f_j=e(j,k)$, with
+$s_{n+1}=0$ and $e(0,k)=0$, gives $\sum_{j=0}^{n-1}s_{j+1}c(j,k)=\sum_{j=0}^{n-1}w_j\,e(j+1,k)$ for every
+$k$, and by definition $\pair{Q,u}{P_j}=\sum_{k=0}^{n-1}u_{k+1}e(j,k)$. Hence
+\[
+\sum_{j=0}^{n-1}w_j\,\pair{Q,u}{P_{j+1}}
+=\sum_{k=0}^{n-1}u_{k+1}\sum_{j=0}^{n-1}w_j\,e(j+1,k)
+=\sum_{j,k=0}^{n-1}\bigl(\sqrt{c(j,k)}\,s_{j+1}\bigr)\bigl(\sqrt{c(j,k)}\,u_{k+1}\bigr).
+\]
+By the Cauchy--Schwarz inequality for sums over the pairs $(j,k)$, the square of the right side is at
+most the product of $\sum_{j,k}c(j,k)s_{j+1}^2$ and $\sum_{j,k}c(j,k)u_{k+1}^2$. By the row sums the
+first is $\chn{P,s}$, and by the column sums the second is $\qf{Q,u}$.
+
+(f) Each term $s_{j+1}^2(\dim P_{j+1}-\dim P_j)$ is a square times a nonnegative number.
+\end{proof}
+
+\begin{proposition}\label{prop:pairing-ineq}
+Let $\iota$ and $\tau$ be finite types, $W=(W_i)_{i\in\iota}$ and $R=(R_t)_{t\in\tau}$ families of
+subspaces of $V$, $(P,s)$ a Harder--Narasimhan filtration of $\deg_W$ and $(Q,u)$ a
+Harder--Narasimhan filtration of $\deg_R$. Let $a,b,L,J\in\R$ with $a\ge0$, $b\ge0$,
+\[
+a\deg_W(U)+b\deg_R(U)\le L\dim U\quad\text{for every }U\le V,
+\]
+$J\le\frac1{\card\tau}\sum_{t\in\tau}\pair{P,s}{R_t}$ and
+$J\le\frac1{\card\iota}\sum_{i\in\iota}\pair{Q,u}{W_i}$. Then
+\[
+4abJ\le L\,\bigl(a\deg_W(V)+b\deg_R(V)\bigr).
+\]
+\end{proposition}
+% Lean: four_mul_le_of_semistable, two_mul_le_add_of_sq_le (B0120/Lattice/HarderNarasimhan.lean)
+
+\begin{proof}
+Write $w'_j=u_{j+1}-u_{j+2}$; both $w_j$ and $w'_j$ are nonnegative. Put
+\[
+x_1=\frac1{\card\tau}\sum_t\pair{P,s}{R_t},\qquad x_2=\frac1{\card\iota}\sum_i\pair{Q,u}{W_i},\qquad
+z=\sum_{j=0}^{n-1}w_j\,\pair{Q,u}{P_{j+1}} .
+\]
+By \cref{lem:pairing}(b) and (c) at $X=V$,
+$\sum_jw_j\dim P_{j+1}=\pair{P,s}V=\deg_W(V)$, and likewise $\sum_jw'_j\dim Q_{j+1}=\deg_R(V)$.
+
+First, $a\chn{P,s}+b\,x_1\le L\deg_W(V)$. Indeed, by \cref{lem:pairing}(b) and (c),
+$\chn{P,s}=\frac1{\card\iota}\sum_i\pair{P,s}{W_i}=\sum_jw_j\deg_W(P_{j+1})$ and
+$x_1=\sum_jw_j\deg_R(P_{j+1})$, so
+\[
+a\chn{P,s}+b\,x_1=\sum_{j=0}^{n-1}w_j\bigl(a\deg_W(P_{j+1})+b\deg_R(P_{j+1})\bigr)
+\le\sum_{j=0}^{n-1}w_j\,L\dim P_{j+1}=L\deg_W(V),
+\]
+by the hypothesis at $U=P_{j+1}$ multiplied by $w_j\ge0$. In the same way, with the roles of $(W,P,s,a)$
+and $(R,Q,u,b)$ exchanged, $b\chn{Q,u}+a\,x_2\le L\deg_R(V)$.
+
+Second, $x_1\le z$: by \cref{lem:pairing}(c), $x_1=\sum_jw_j\deg_R(P_{j+1})$, and
+$\deg_R(P_{j+1})\le\pair{Q,u}{P_{j+1}}$ by \cref{lem:pairing}(d).
+
+Third, $2abz\le a^2\chn{P,s}+b^2\chn{Q,u}$. We use that $2y\le A+B$ for real $y$, $A\ge0$, $B\ge0$
+with $y^2\le AB$: indeed $(A+B)^2-4y^2\ge(A+B)^2-4AB=(A-B)^2\ge0$ and $A+B\ge0$. Take $y=abz$,
+$A=a^2\chn{P,s}$ and $B=b^2\chn{Q,u}$, which are nonnegative by \cref{lem:pairing}(f); then
+$y^2=a^2b^2z^2\le AB$ by \cref{lem:pairing}(e), applied to $(P,s)$ and $Q$, $u$ (for the filtration
+$(Q,u)$, $\qf{Q,u}=\chn{Q,u}$).
+
+Finally $ab\ge0$, and $J\le x_1\le z$ and $J\le x_2$ give $abJ\le abx_1$, $abJ\le abx_2$ and
+$abJ\le abz$. Adding $a$ times the first inequality and $b$ times its counterpart,
+\[
+4abJ\le ab\,x_1+ab\,x_2+2abz\le a^2\chn{P,s}+ab\,x_1+b^2\chn{Q,u}+ab\,x_2
+\le L\,\bigl(a\deg_W(V)+b\deg_R(V)\bigr).
+\]
+\end{proof}
+
+If moreover $J\ge0$, the same steps give $abJ^2\le\bigl(L\deg_W(V)-bJ\bigr)\bigl(L\deg_R(V)-aJ\bigr)$. Indeed
+$a\chn{P,s}\le L\deg_W(V)-bx_1\le L\deg_W(V)-bJ$ and $b\chn{Q,u}\le L\deg_R(V)-aJ$; from $0\le J\le x_1\le z$ and
+\cref{lem:pairing}(e), $J^2\le z^2\le\chn{P,s}\chn{Q,u}$; and $a\chn{P,s}$, $b\chn{Q,u}$ are nonnegative by
+\cref{lem:pairing}(f), so $abJ^2\le(a\chn{P,s})(b\chn{Q,u})$ is at most the product of the two bounds.
+% Lean: pairing_ineq_product (P0041/Pairing.lean), sq_sum_pairing_le, chainNormSq_nonneg, IsHarderNarasimhanFiltration.familyDegree_le (B0120/Lattice/HarderNarasimhan.lean)
