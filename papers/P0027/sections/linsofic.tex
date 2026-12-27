@@ -1,0 +1,266 @@
+% Linear soficity of the elementary group (Parts 10 and 11 of the blueprint)
+This section proves that $\EL_4(\gr KG)$ is linear sofic over $k$ when $G$ is sofic and $\iota$ is
+injective (\cref{prop:linsofic-EL}), and then completes the proofs of the main theorems on linear
+soficity. Every element of $\EL_4(\gr KG)$ is written as a product of elementary matrices, and its
+model is the product of the block models of the factors; this product is invertible, with an
+explicit inverse. The bounds of \cref{sec:rank} control the multiplicative error and the separation
+of these models, and the parameters of the sofic approximation of $G$ are chosen so that both
+bounds hold at once. The notation of \cref{sec:rank} remains in force.
+
+\subsection{Invertible word models}\label{sec:linsofic-words}
+
+\begin{definition}\label{def:words}
+Let $R$ be a ring. A \emph{letter} over $R$ is a triple $e=(p,q,r)$ with $p,q\in\nset4$ and
+$r\in R$, and $X_e=1+\eij pqr\in M_4(R)$. A \emph{word} is a finite list
+$\omega=(e_0,\dots,e_{l-1})$ of letters, and its matrix is the ordered product
+$\wmat\omega=X_{e_0}X_{e_1}\cdots X_{e_{l-1}}$, which is $1$ for the empty word $\emptyset$. The
+word $\omega$ is \emph{valid} if $p\ne q$ for every letter $(p,q,r)$ of $\omega$. If
+$e_j=(p_j,q_j,r_j)$, let
+$\negw\omega=\bigl((p_{l-1},q_{l-1},-r_{l-1}),\dots,(p_0,q_0,-r_0)\bigr)$. Juxtaposition
+$\omega\omega'$ denotes concatenation, and $e\omega$ is the word with first letter $e$ followed by
+$\omega$. For a word $\omega$ over $\gr KG$ the \emph{word model} is
+$\wmodel\omega=\bmodel{X_{e_0}}\cdots\bmodel{X_{e_{l-1}}}\in M_{\nset4\times I}(k)$, which is $1$ for
+the empty word, and the \emph{cost} $\cost(\omega)\in\N$ and the \emph{support}
+$\wsupp\omega\subseteq G$ are defined recursively by $\cost(\emptyset)=0$, $\wsupp\emptyset=\emptyset$
+and
+\[
+\cost(e\omega)=\mulc{X_e}{\wmat\omega}+\cost(\omega),\qquad
+\wsupp{e\omega}=\supp X_e\cup\supp\wmat\omega\cup\wsupp\omega.
+\]
+\end{definition}
+% Lean: elemMat, wordMat, negWord, IsValidWord, wordModel, wordCost, wordSupport, wordMat_nil, wordMat_cons, wordMat_append, wordMat_singleton, negWord_nil, negWord_cons, isValidWord_negWord, elemMat_mul_neg, wordMat_mul_negWord, exists_word, wordModel_nil, wordModel_cons, wordModel_append, wordModel_singleton, wordModel_mul_negWord (B0062/Linear/Words.lean), matrixOf, matrixOf_mul, matrixOf_one, matrixOf_sub_one_ne_zero, exists_word_eq (B0062/Linear/Main.lean), EL_eq_elementaryGroup (B0062/Elementary/Basic.lean), GroupApproximation.elementaryGroup (batches/B0062/GroupApproximation/Leavitt/ElementaryGroup.lean)
+
+Matrices and models of words are multiplicative under concatenation:
+$\wmat{\omega\omega'}=\wmat\omega\wmat{\omega'}$ and $\wmodel{\omega\omega'}=\wmodel\omega\wmodel{\omega'}$.
+For $p\ne q$ one has $X_{(p,q,r)}X_{(p,q,-r)}=1+\eij pqr\,\eij pq{-r}=1$, and
+$\negw{(e\omega)}=\negw\omega\,(p,q,-r)$ for $e=(p,q,r)$, and $\negw\omega$ is valid if $\omega$ is; by induction on $\omega$, every valid
+$\omega$ satisfies $\wmat\omega\wmat{\negw\omega}=1$, and also $\wmodel\omega\wmodel{\negw\omega}=1$
+if $\sigma(1)=1$, by \cref{lem:block-model}(c). The units of $\GL_4(R)$ whose matrices are
+matrices of valid words therefore form a subgroup, which contains the generators with matrices
+$1+\eij ijr$, $i\ne j$, of $\EL_4(R)$ (\cref{def:EL}); hence for every $g\in\EL_4(R)$ there is a valid
+word whose matrix is the underlying matrix $X_g$ of $g$, and the empty word may be taken for
+$g=1$. Finally $X_{gh}=X_gX_h$, $X_1=1$, and $X_g-1\ne0$ for $g\ne1$, since a unit is determined by
+its matrix.
+
+\begin{lemma}\label{lem:word-cost}
+Suppose that $\sigma(1)=1$. Let $E\subseteq G$ be finite and $d\in\R$ with $\dfc vw\le d$ for all
+$v,w\in E$.
+\begin{enumerate}[label=(\alph*)]
+\item For every word $\omega$ over $\gr KG$ with $\wsupp\omega\subseteq E$,
+\[
+\rk\bigl(\wmodel\omega-\bmodel{\wmat\omega}\bigr)\le\cost(\omega)\,d.
+\]
+\item Suppose that $d\ge0$, and let $N\in\N$ and words $\omega_1,\omega_2$ over $\gr KG$ with
+$\wmat{\omega_1}=\wmat{\omega_2}$, $\wsupp{\omega_1}\subseteq E$, $\wsupp{\omega_2}\subseteq E$,
+$\cost(\omega_1)\le N$ and $\cost(\omega_2)\le N$. Then
+\[
+\rk\bigl(\wmodel{\omega_1}-\wmodel{\omega_2}\bigr)\le2Nd.
+\]
+\item Suppose that $\iota$ is injective, $d\ge0$ and $\fix{\sigma(v)}\le d$ for all
+$v\in E\setminus\{1\}$. Let $N\in\N$, let $\omega$ be a word over $\gr KG$ and let
+$X\in M_4(\gr KG)$ with $\wmat\omega=X$, $X-1\ne0$, $\wsupp\omega\subseteq E$,
+$\supp(X-1)\subseteq E$, $w^{-1}v\in E$ for all $v,w\in\supp(X-1)$, and $\cost(\omega)\le N$.
+Then
+\[
+\frac{m}{\ent{X-1}^2}-(N+2)\,d\le\rk\bigl(\wmodel\omega-1\bigr).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: rank_wordModel_sub_le (B0062/Linear/Words.lean), rank_wordModel_sub_wordModel_le, rank_wordModel_sub_one_ge (B0062/Linear/Main.lean), rank_add_le, rank_sub_le_sub_add, rank_sub_comm (B0062/Linear/Rank.lean), Matrix.rank_mul_le_right (Mathlib/LinearAlgebra/Matrix/Rank.lean)
+
+\begin{proof}
+(a) By induction on $\omega$. For $\omega=\emptyset$ both matrices are $1$ (\cref{lem:block-model}(b)).
+For a word $e\omega$,
+\[
+\wmodel{e\omega}-\bmodel{\wmat{e\omega}}
+=\bmodel{X_e}\bigl(\wmodel\omega-\bmodel{\wmat\omega}\bigr)
++\bigl(\bmodel{X_e}\bmodel{\wmat\omega}-\bmodel{X_e\wmat\omega}\bigr),
+\]
+and $\supp X_e$, $\supp\wmat\omega$ and $\wsupp\omega$ lie in $\wsupp{e\omega}\subseteq E$. By
+subadditivity of rank, since the rank of a product is at most that of each factor, by the
+induction hypothesis and by \cref{lem:block-model}(d), the rank is at most
+$\cost(\omega)d+\mulc{X_e}{\wmat\omega}d=\cost(e\omega)d$.
+
+(b) With $X=\wmat{\omega_1}=\wmat{\omega_2}$, subadditivity of rank and
+$\rk(A-B)=\rk(B-A)$ give
+$\rk(\wmodel{\omega_1}-\wmodel{\omega_2})\le\rk(\wmodel{\omega_1}-\bmodel X)+\rk(\wmodel{\omega_2}-\bmodel X)$,
+and by (a) each term is at most $Nd$.
+
+(c) By \cref{lem:block-lower}, $m/\ent{X-1}^2-2d\le\rk(\bmodel X-1)$, and
+$\rk(\bmodel X-1)\le\rk(\wmodel\omega-\bmodel X)+\rk(\wmodel\omega-1)$, where the first term is at
+most $\cost(\omega)d\le Nd$ by (a).
+\end{proof}
+
+\subsection{Choosing the errors}\label{sec:linsofic-errors}
+
+Let $c_\star$ be the function of \cref{sec:intro-results}, so that
+$c_\star(g)=1/(8\,\ent{X_g-1}^2)$ if $\ent{X_g-1}\ne0$ and $c_\star(g)=0$ otherwise, where $X_g$ is
+the underlying matrix of $g\in\EL_4(\gr KG)$, and for $m\in\N$ let $\Phi\colon M_{\nset4\times\nset m}(k)\to M_{4m}(k)$ be the isomorphism of
+$k$-algebras that renumbers the index $(a,x)$ as $am+x$; it preserves products, the identity and
+rank.
+
+\begin{proposition}\label{prop:linsofic-EL}
+Let $G$ be a group, $K$ a commutative ring and $k$ a field, taken from arbitrary universes, let
+$\iota\colon K\to k$ be an injective ring homomorphism, and suppose that $\Sof G$. Then
+$c_\star(1)=0$ and $c_\star(g)>0$ for every $g\ne1$. Let $\omega_g$, for $g\in\EL_4(\gr KG)$, be
+valid words over $\gr KG$ with $\wmat{\omega_g}=X_g$ and $\omega_1=\emptyset$. For every finite set
+$F\subseteq\EL_4(\gr KG)$ and every real number $\varepsilon>0$ there are $m\in\N$ with $m>0$, a map
+$\sigma\colon G\to\Sym(m)$ with $\sigma(1)=1$ and a map $\theta\colon\EL_4(\gr KG)\to\GL_{4m}(k)$
+with $\theta(1)=1$, such that $\theta(g)$ has the matrix $\Phi(\wmodel{\omega_g})$ for every $g$,
+the word models being taken with respect to $\iota$ and $\sigma$, and
+\[
+\rk\bigl(\theta(gh)-\theta(g)\theta(h)\bigr)\le\varepsilon\cdot4m\quad\text{for all }g,h\in F,
+\qquad
+c_\star(g)\cdot4m\le\rk\bigl(\theta(g)-1\bigr)\quad\text{for all }g\in F\setminus\{1\}.
+\]
+In particular $\LSof k{\EL_4(\gr KG)}$.
+\end{proposition}
+% Lean: sepFun, sepFun_one, cor_separation (P0027/Separation.lean), sepWeight, exists_wordModel (P0027Minors/Models.lean), isLinearSofic_elementaryGroup, entryCount (B0062/Linear/Main.lean), EL_eq_elementaryGroup (B0062/Elementary/Basic.lean), GroupApproximation.elementaryGroup (batches/B0062/GroupApproximation/Leavitt/ElementaryGroup.lean)
+
+\begin{proof}
+If $g\ne1$, then $X_g-1\ne0$, so $\ent{X_g-1}\ge1$ by \cref{lem:block-model}(f) and $c_\star(g)>0$;
+and $c_\star(1)=0$ because $\ent0=0$. Let $F$ and $\varepsilon$ be given, and put
+\[
+\begin{aligned}
+N&=\sum_{g\in F}\cost(\omega_g)+\sum_{g\in F}\sum_{h\in F}\bigl(\cost(\omega_{gh})+\cost(\omega_g\omega_h)\bigr),\qquad
+T=\sum_{g\in F}\ent{X_g-1}+1,\\
+E&=\bigcup_{g\in F}\Bigl(\wsupp{\omega_g}\cup\supp(X_g-1)\cup\{w^{-1}v:v,w\in\supp(X_g-1)\}\Bigr)
+\cup\bigcup_{g\in F}\bigcup_{h\in F}\bigl(\wsupp{\omega_{gh}}\cup\wsupp{\omega_g\omega_h}\bigr),\\
+\varepsilon'&=\min\Bigl\{\frac{\varepsilon}{N+1},\ \frac1{4T^2(N+2)}\Bigr\}.
+\end{aligned}
+\]
+Then $N\in\N$ bounds the costs of all the words named in its definition, $T\ge1$ bounds
+$\ent{X_g-1}$ for $g\in F$, $E\subseteq G$ is finite, and $\varepsilon'>0$ with
+$N\varepsilon'\le\varepsilon$.
+
+Apply \cref{def:sofic} to $E$ and $\varepsilon'$: there are $m>0$ and $\sigma\colon G\to\Sym(m)$
+with $\sigma(1)=1$, $\dfc vw\le\varepsilon'm$ for all $v,w\in E$ and $\fix{\sigma(v)}\le\varepsilon'm$
+for all $v\in E\setminus\{1\}$. Use the notation of \cref{sec:rank} with $I=\nset m$ and this
+$\sigma$, and put $d=\varepsilon'm\ge0$. For every $g$, $\wmodel{\omega_g}\wmodel{\negw{\omega_g}}=1$
+by the paragraph after \cref{def:words}, and for square matrices over a field a right inverse is
+two-sided; let $\theta(g)$ be the unit with matrix $\Phi(\wmodel{\omega_g})$ and inverse
+$\Phi(\wmodel{\negw{\omega_g}})$. Then $\theta(1)=1$ because $\omega_1=\emptyset$.
+
+Let $g,h\in F$. Then
+$\theta(gh)-\theta(g)\theta(h)=\Phi\bigl(\wmodel{\omega_{gh}}-\wmodel{\omega_g\omega_h}\bigr)$ and
+$\wmat{\omega_{gh}}=X_gX_h=\wmat{\omega_g\omega_h}$, so \cref{lem:word-cost}(b) gives
+\[
+\rk\bigl(\theta(gh)-\theta(g)\theta(h)\bigr)\le2N\varepsilon'm\le2\varepsilon m\le\varepsilon\cdot4m.
+\]
+Let $g\in F$ with $g\ne1$, and put $a=\ent{X_g-1}$, so that $1\le a\le T$ and $c_\star(g)=1/(8a^2)$.
+\Cref{lem:word-cost}(c) applies to $\omega_g$, $X=X_g$ and the bound $N$, and since
+$(N+2)\varepsilon'\le1/(4T^2)\le1/(4a^2)$,
+\[
+\rk\bigl(\theta(g)-1\bigr)=\rk\bigl(\wmodel{\omega_g}-1\bigr)\ge\frac m{a^2}-(N+2)\varepsilon'm
+\ge\frac m{2a^2}=c_\star(g)\cdot4m.
+\]
+The function $c_\star$ does not depend on $F$ and $\varepsilon$, so $\theta$ is as required in
+\cref{def:linsofic} with $n=4m$.
+\end{proof}
+
+Words $\omega_g$ as in \cref{prop:linsofic-EL} exist by the paragraph after \cref{def:words}. They
+are fixed before the test $F$ and the tolerance $\varepsilon$, and the model of $g$ is always the
+product of the block models of the letters of $\omega_g$; so the models of the elements of a
+generating set can be prescribed in advance, and \cref{thm:minors}(d) uses this with words of one
+letter on the elementary generators. Arzhantseva and P\u{a}unescu pass from rank approximations of
+a group $G$ over a field $L$ to rank approximations of the algebra $L[G]$ \cite[Theorem~7.4]{AP} and
+show that $G$ is linear sofic if and only if its complex group algebra is
+\cite[Corollary~7.7]{AP}. SauersML \cite[Sections~2 and~6]{SauersRing} states, for $A=\Z$ or a
+finite field and $d\ge3$, that scalar matrices $x\cdot1$ with $x$ in a perfect group $N$ lie in
+$\EL_d(A[N])$, and that for sofic $N$ permutation models of $L[N]$ over a field $L$ of the
+characteristic of $A$ give an injective homomorphism of $\EL_d(A[N])$ into the rank-metric
+ultraproduct of general linear groups over $L$.
+
+\subsection{Proofs of the main theorems on linear soficity}\label{sec:nonsofic-proofs}
+
+The main theorems on linear soficity follow from the cases $K=\Z$ and $K=\F\ell$ of the following
+theorem together with \cref{prop:gen-V,prop:sofic-V}; the theorem also gives other coefficient rings,
+other sizes and composite moduli.
+
+\begin{theorem}\label{cor:coefficients}
+\begin{enumerate}
+\item Let $K\in\Univ0$ be a commutative ring and $n\in\N$ with $n\ge4$. If $\gr KV$ is a finitely
+generated ring, then $\FG{\PK K}$ and $\PT{\PK K}$. For every universe $\Univ u$, every field
+$k\in\Univ u$ and every injective ring homomorphism $f\colon K\to k$, $\LSof k{\PK K}$. If $K$ is
+nontrivial and countable and $\gr KU$ is a finitely generated ring, then $\neg\Sof{\PK K}$; if
+moreover $\gr KV$ is a finitely generated ring, then $\FG{\EL_n(\gr KV)}$, $\PT{\EL_n(\gr KV)}$
+and $\neg\Sof{\EL_n(\gr KV)}$. For every finite commutative ring $\Lambda$ and every finitely
+generated group $G$, taken from arbitrary universes, $\gr\Lambda G$ is a finitely generated ring. For every $\ell\in\N$ with $\ell\ge2$, the groups $\EL_n(\gr\Z V)$ and
+$\EL_n(\gr{(\Zm\ell)}V)$ are finitely generated, have property (T) and are not sofic.
+\item Let $G$ be a group with $\Sof G$, $K$ a commutative ring and $k$ a field, taken from
+arbitrary universes, $f\colon K\to k$ an injective ring homomorphism and $n\in\N$ with $n\le4$.
+Then $\LSof k{\EL_n(\gr KG)}$.
+\item Let $\Univ v$ be a universe and $\ell\in\N$ with $\ell\ge2$. Then $\SR{\Zm\ell}$ is finite,
+$\gen{\SR{\Zm\ell}}=\PK{\Zm\ell}$ and $\Nob v{\PK{\Zm\ell}}{\SR{\Zm\ell}}$.
+\end{enumerate}
+\end{theorem}
+% Lean: fg_EL, hasPropertyT_EL, not_isSofic (B0062/Criterion/Main.lean), isLinearSofic_EL (B0062/Main.lean), PGroup, isSofic_of_injective, isLinearSofic_of_injective, elementaryPad_injective, isFinitelyGeneratedRing_finite, cor_coefficients, cor_finite_coefficients, cor_size, cor_size_int, cor_size_zmod, cor_small (P0027/Basic.lean), elementaryGroup_fg, isFinitelyGeneratedRing_int, isFinitelyGeneratedRing_zmod (B0062/Elementary/FG.lean), hasPropertyT_elementaryGroup (B0062/Elementary/PropT.lean), fg_U, fg_V (B0062/Group/FG.lean), isLinearSofic_elementaryGroup (B0062/Linear/Main.lean), EL_eq_elementaryGroup (B0062/Elementary/Basic.lean), GroupApproximation.ElementaryPadding.elementaryPad (batches/B0062/GroupApproximation/Steinberg/ElementaryIndexPadding.lean), cor_composite (P0027Minors/Moduli.lean), elementaryGenerators_finite, closure_elementaryGenerators (B0139/Minors/Elementary.lean)
+
+\begin{proof}
+(1) Recall that $\PK K=\EL_4(\gr KV)$. If $\gr KV$ is finitely generated, \cref{lem:EL-fg}(4) gives
+finite generation of $\EL_n(\gr KV)$ for every $n\ge3$, and \cref{thm:ejz} with the identity
+homomorphism gives property (T). Linear soficity is \cref{prop:linsofic-EL} with $G=V$, which is
+sofic by \cref{prop:sofic-V}, and nonsoficity of $\PK K$ is \cref{prop:not-sofic}. For $n\ge4$ let
+$\pi\colon\PK K\to\EL_n(\gr KV)$ send $M$ to the block diagonal matrix
+$\left(\begin{smallmatrix}M&0\\0&I\end{smallmatrix}\right)$; it is an injective group homomorphism
+that takes $\Eij ijr$ to $\Eij ijr$. Soficity passes along injective homomorphisms $\pi\colon H\to G'$:
+a map $\sigma$ for the finite set $\pi(F)$ gives $\sigma\circ\pi$ for $F$, since
+$\pi(gh)=\pi(g)\pi(h)$, $\pi(1)=1$ and $\pi(g)\ne1$ for $g\ne1$. Hence $\Sof{\EL_n(\gr KV)}$ would
+give $\Sof{\PK K}$.
+
+For a finite commutative ring $\Lambda$ and a finitely generated group $G$, adjoin the finite set
+$\{c\bu1:c\in\Lambda\}$ to the basis elements of a finite monoid generating set of $G$. Products give
+every $\bu g$, and multiplication by these coefficient generators and finite addition give every
+element of $\gr\Lambda G$. For $K=\Z$ and $K=\Zm\ell$ the rings $\gr KU$ and $\gr KV$ are finitely
+generated by \cref{prop:gen-V}(n) and \cref{lem:EL-fg}(5), $\Z$ and $\Zm\ell$ are countable, and
+$\Zm\ell$ is nontrivial for $\ell\ge2$, so the preceding assertions apply.
+
+(2) The block diagonal map $\pi\colon\EL_n(\gr KG)\to\EL_4(\gr KG)$ with an identity block of size
+$4-n$ is an injective group homomorphism, as in (1). Linear soficity passes along it in the same
+way: for a separation function $c$ of $\EL_4(\gr KG)$, $c\circ\pi$ is positive off the identity, and
+a model $\theta$ for $\pi(F)$ gives the model $\theta\circ\pi$ for $F$. Apply this to
+\cref{prop:linsofic-EL}.
+
+(3) Every element of $\Zm\ell$ is $z\cdot1$ for an integer $z$, so the paragraph of
+\cref{sec:count-generators} gives finiteness and generation. By (1), $\neg\Sof{\PK{\Zm\ell}}$, and
+\cref{thm:minors}(a) with $u=0$ gives the obstruction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:linsofic-char0,thm:linsofic-prime}]
+By \cref{prop:gen-V}(n), $\FG V$ and $\FG U$, and by \cref{prop:sofic-V}, $\Sof V$. Let $K=\Z$ in the
+first case and $K=\F\ell=\Zm\ell$ in the second. Then $K\in\Univ0$ is countable and nontrivial, and
+$\gr KU$ and $\gr KV$ are finitely generated rings by \cref{lem:EL-fg}(5). By
+\cref{cor:coefficients}(1), $\FG{\PK K}$, $\PT{\PK K}$ and $\neg\Sof{\PK K}$. Let $k\in\Univ u$ be a
+field of the matching characteristic. The ring homomorphism $\Z\to k$ is injective if the
+characteristic is zero; if it is $\ell$, it vanishes on $\ell\Z$ and induces a ring homomorphism
+$\F\ell\to k$, which is injective because $\F\ell$ is a field. \Cref{cor:coefficients}(1) gives
+$\LSof k{\PK K}$.
+\end{proof}
+
+\subsection{Consequences}\label{sec:nonsofic-corollaries}
+
+The case $k=\C$ of \cref{thm:linsofic-char0}, with $u=0$, gives finite data for $\PK\Z$: the group
+$\PK\Z$ is countable (\cref{sec:group}), $\FG{\PK\Z}$, $\PT{\PK\Z}$ and $\neg\Sof{\PK\Z}$, and there is
+a function $\delta\colon\PK\Z\to\R$ with $0\le\delta(g)\le1$ for every $g$ and $\delta(g)=0$ if and
+only if $g=1$, such that for every finite set $E\subseteq\PK\Z$ and every real number $\varepsilon>0$
+there are $n\in\N$ with $n>0$ and a map $\phi\colon E\to\GL_n(\C)$ with
+$\rk(\phi(x)-\phi(g)\phi(h))/n<\varepsilon$ for all $g,h,x\in E$ with $x=gh$ and
+$\delta(g)-\varepsilon<\rk(\phi(g)-1)/n$ for all $g\in E$. Indeed, for a separation function $c$ of
+$\LSof\C{\PK\Z}$ put $\delta(1)=0$ and $\delta(g)=\min\{1,c(g)\}$ for $g\ne1$, and let $\phi$ be the
+restriction to $E$ of a model for $E$ with tolerance $\varepsilon/2$; at $g=1$ the last inequality
+reads $-\varepsilon<\rk(\phi(1)-1)/n$.
+% Lean: PGroup, countable_PGroup, cor_local_complex (P0027/Basic.lean), countable_GL (B0062/Group/Countable.lean)
+Since rank is unchanged by negation, these data have the form of the characterisation of linear
+soficity of a countable group in \cite[Proposition~4.4]{AP}, which asks for such a function
+$\delta$ with zero set $\{1\}$ and, for each finite $E$ and $\varepsilon>0$, a map
+$\phi\colon E\to\GL_n(\C)$ with normalised rank of $\phi(g)\phi(h)-\phi(gh)$ below $\varepsilon$
+whenever $g,h,gh\in E$ and normalised rank of $1-\phi(g)$ above $\delta(g)-\varepsilon$ for every
+$g\in E$.
+
+For each field separately one of the two main theorems applies: for every universe $\Univ u$ and
+every field $k\in\Univ u$ there is a group $G\in\Univ0$ that is countable and infinite, with
+$\FG G$, $\PT G$, $\LSof kG$ and $\neg\Sof G$. Take $G=\PK{\F\ell}$ if $k$ has prime characteristic
+$\ell$ and $G=\PK\Z$ if $k$ has characteristic zero; $G$ is countable because its coefficient ring is
+(\cref{sec:group}), and infinite because it contains the infinite subgroup $\Gam$ of
+\cref{prop:center}(8).
+% Lean: PGroup, countable_PGroup, infinite_PGroup, cor_field (P0027/Basic.lean), countable_GL (B0062/Group/Countable.lean)

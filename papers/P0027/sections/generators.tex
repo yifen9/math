@@ -1,0 +1,132 @@
+This section proves \cref{thm:generator-obstruction}, which is \cref{thm:minors}(a). Throughout
+this section $k$ is a field, $n\in\N$, and for $A,B\in M_n(k)$ we write
+\[
+\rd AB=\rk(A-B).
+\]
+
+\subsection{Rank errors along words}\label{sec:generators-words}
+
+For a finite list $l=(a_0,\dots,a_{t-1})$ of elements of a monoid, $\card l=t$ is its length and
+$a_0a_1\cdots a_{t-1}$ its product, the empty product being $1$; the \emph{suffixes} of $l$ are the
+lists $(a_i,\dots,a_{t-1})$ for $0\le i\le t$, the last of them empty. For a map $f$ defined on the
+entries of $l$ we write $f(l)=f(a_0)f(a_1)\cdots f(a_{t-1})$. For $A,A',B,B'\in M_n(k)$,
+\[
+\rd{AB}{A'B'}\le\rd A{A'}+\rd B{B'},
+\]
+since $AB-A'B'=(A-A')B+A'(B-B')$, rank is subadditive and the rank of a product is at most the rank
+of each factor.
+% Lean: rank_mul_sub_mul_le (B0139/Minors/RankModel.lean), rank_add_le (batches/B0139/B0034/Basic/Rank.lean), Matrix.rank_mul_le_left, Matrix.rank_mul_le_right (Mathlib/LinearAlgebra/Matrix/Rank.lean)
+
+\begin{lemma}\label{lem:rank-words}
+\begin{enumerate}[label=(\alph*)]
+\item Let $X$ be a set, $f,g\colon X\to M_n(k)$ maps, $\beta\in\R$ and $l$ a finite list of
+elements of $X$ with $\rd{f(x)}{g(x)}\le\beta$ for every entry $x$ of $l$. Then
+$\rd{f(l)}{g(l)}\le\card l\,\beta$.
+\item Let $G$ be a monoid, $\theta\colon G\to M_n(k)$ a map with $\theta(1)=1$, $F\subseteq G$ and
+$\beta\in\R$ with $\rd{\theta(gh)}{\theta(g)\theta(h)}\le\beta$ for all $g,h\in F$, and let
+$l=(a_0,\dots,a_{t-1})$ be a finite list of elements of $F$ such that the product of every suffix of
+$l$ lies in $F$. Then $\rd{\theta(a_0a_1\cdots a_{t-1})}{\theta(l)}\le\card l\,\beta$.
+\end{enumerate}
+\end{lemma}
+% Lean: rank_list_prod_sub_le, rank_apply_list_prod_sub_le, rank_mul_sub_mul_le, rank_sub_le_add (B0139/Minors/RankModel.lean)
+
+\begin{proof}
+Both parts are proved by induction on $\card l$; for the empty list both sides vanish. In (a), the
+inequality above applied to $f(a)f(l')$ and $g(a)g(l')$, where $l'$ is the tail of $l=(a,\dots)$,
+gives the step. In (b), let $l'$ be the tail of $l=(a,\dots)$ and $b$ its product; then $b\in F$,
+the suffixes of $l'$ are suffixes of $l$, the second term below is at most $\rd{\theta(b)}{\theta(l')}$ by the inequality above with $A=A'=\theta(a)$, and the induction hypothesis for $l'$ gives
+\[
+\rd{\theta(ab)}{\theta(l)}\le\rd{\theta(ab)}{\theta(a)\theta(b)}
++\rd{\theta(a)\theta(b)}{\theta(a)\theta(l')}\le\beta+(t-1)\beta.\qedhere
+\]
+\end{proof}
+
+\subsection{A fixed generating set suffices}\label{sec:generators-main}
+
+The proof uses the theorem R0077 of batch \texttt{B0034} of \cite{clarelab2026math}: for every
+field $K$, every $n\in\N$ and every $X\in M_n(K)$ of rank $a$ there is a monomial matrix
+$P\in M_n(K)$ with
+\[
+\rk(X-P)\le1560\bigl(\log_2\mc X-a\bigr)+2(n-a).
+\]
+% Lean: exists_monomial_rank_sub_le (batches/B0139/B0034/Matrix/Main.lean), few_minors_near_monomial (batches/B0139/B0034/Main.lean), FewMinorsNearMonomial (batches/B0139/B0034/Statements/Main.lean)
+
+SauersML \cite[Lemma~1]{SauersMono} states that two monomial matrices $A$ and $B$ over a field that
+differ in exactly $q$ columns satisfy $q/2\le\rk(A-B)\le q$, and \cite[Theorem~R]{SauersMono} that
+a countable group is sofic if it has approximations by invertible matrices over a field with a
+uniform separation $\delta>0$ that are within rank $\varepsilon N$ of monomial matrices on every
+finite set.
+
+\begin{theorem}\label{thm:generator-obstruction}
+Let $\Univ u$ and $\Univ v$ be universes, $G\in\Univ u$ a group and $S\subseteq G$ a finite set with
+$\gen S=G$. If $G$ is not sofic, then $\Nob vGS$ holds.
+\end{theorem}
+% Lean: NonSoficRankModelsManyMinors, nonSoficRankModelsManyMinors, rank_sub_comm (B0139/Minors/RankModel.lean), RankModelsNeedManyMinors (B0139/Statements/Main.lean), few_minors_near_monomial (batches/B0139/B0034/Main.lean), rank_add_le (batches/B0139/B0034/Basic/Rank.lean), Matrix.rank_mul_le_left, Matrix.rank_mul_le_right (Mathlib/LinearAlgebra/Matrix/Rank.lean)
+
+\begin{proof}
+Let $c\colon G\to\R$ with $c(g)>0$ for $g\ne1$, and suppose that the conclusion of
+\cref{def:obstruction} fails for $c$. Then for every finite $F\subseteq G$ and every $\eta>0$
+there are a field $k\in\Univ v$, $n>0$ and $\theta\colon G\to\GL_n(k)$ with $\theta(1)=1$,
+$\rd{\theta(gh)}{\theta(g)\theta(h)}\le\eta n$ for $g,h\in F$, $c(g)n\le\rk(\theta(g)-1)$ for
+$g\in F\setminus\{1\}$, and $\log_2\mc{\theta(s)}<(1+\eta)n$ for every $s\in S$. We show that $G$
+is sofic, contrary to the hypothesis. Let $E\subseteq G$ be finite and $\varepsilon>0$.
+
+Step 1 (the test and the tolerance). Since $\gen S=G$, every $g\in G$ is the product of a finite
+list $w_g$ of elements of $A=S\cup S^{-1}$; let $w_1$ be the empty list. Put
+\[
+T=\{1\}\cup E\cup\{gh:g,h\in E\},\qquad
+F=T\cup A\cup\{\text{products of suffixes of }w_g:g\in T\},
+\]
+$L=\max_{g\in T}\card{w_g}$ and $\kappa=1562\,L$. Let $c_0$ be the least element of
+$\{1\}\cup\{c(g):g\in E\setminus\{1\}\}$, so that $0<c_0\le1$, choose $r\in\N$ with
+$(1-c_0/2)^r<\varepsilon$, and choose $\eta>0$ with $\kappa\eta\le c_0/2$ and
+$2r(1+3\kappa)\eta\le\varepsilon$. Apply the assumption to $F$ and $\eta$, and write $M(g)$ for the
+matrix of $\theta(g)$.
+
+Step 2 (monomial matrices along the words). Let $s\in S$. Then $\rk M(s)=n$, and R0077 with $a=n$
+and \cref{lem:monomial-group}(c) give $d_s\in\mathcal D_n(k)$ with
+$\rd{M(s)}{\mon{d_s}}\le1560\,\eta n$. For $a\in A\setminus S$ put $d_a=d_{a^{-1}}^{-1}$; then
+$\mon{d_a}\mon{d_{a^{-1}}}=1$ by \cref{lem:monomial-group}(b), and since $M(1)=1$,
+\[
+M(a)-\mon{d_a}=\mon{d_a}\Bigl(\bigl(\mon{d_{a^{-1}}}-M(a^{-1})\bigr)M(a)
++\bigl(M(a^{-1})M(a)-M(a^{-1}a)\bigr)\Bigr).
+\]
+By the estimate at $a^{-1}\in S$, the test at $(a^{-1},a)\in F\times F$, subadditivity of rank
+and the bound of the rank of a product by that of each factor, $\rd{M(a)}{\mon{d_a}}\le1561\,\eta n$
+for every $a\in A$. For $g\in G$ with $w_g=(a_0,\dots,a_{t-1})$ let $d(g)=d_{a_0}\cdots d_{a_{t-1}}$ and
+$D_g=\mon{d(g)}$, which is $\mon{d_{a_0}}\cdots\mon{d_{a_{t-1}}}$ by \cref{lem:monomial-group}(b); thus $d(1)=1$. For $g\in T$ the entries of
+$w_g$ lie in $A\subseteq F$ and the products of its suffixes lie in $F$, so \cref{lem:rank-words}(b)
+with $\beta=\eta n$ and \cref{lem:rank-words}(a) with $\beta=1561\,\eta n$
+give $\rd{M(g)}{D_g}\le\kappa\eta n$, as $t\le L$.
+
+Step 3 (the tests for the monomial data). Let $g,h\in E$; then $\mon{d(g)d(h)}=D_gD_h$ by \cref{lem:monomial-group}(b). Comparing through $M(gh)$ and
+$M(g)M(h)$, and using the inequality before \cref{lem:rank-words} for the last term,
+\[
+\rd{D_{gh}}{\mon{d(g)d(h)}}\le\rd{D_{gh}}{M(gh)}+\rd{M(gh)}{M(g)M(h)}+\rd{M(g)M(h)}{D_gD_h}
+\le(1+3\kappa)\,\eta n.
+\]
+Let $g\in E\setminus\{1\}$. By the separation test and Step 2,
+$c_0n\le c(g)n\le\rk(M(g)-1)\le\rd{M(g)}{D_g}+\rk(D_g-1)$ with $\rd{M(g)}{D_g}\le\kappa\eta n\le
+c_0n/2$, so $\rk(D_g-1)\ge c_0n/2$.
+
+Step 4 (permutations). Let $\Lambda\le k^\times$ be generated by the finite set $W$ of the weights
+of the $d_s$, $s\in S$; by \cref{lem:monomial-group}(d) every $d(g)$ has its weights in $\Lambda$.
+Let $E'$ be the finite set of the weights $w_j\ne1$ of the data $d(g)=(p,w)$, $g\in E$, at indices
+$j$ with $p(j)=j$. \Cref{sec:monomial-weights}, applied to $k^\times$, $W$ and $E'$, gives a finite
+additive group $Q$ and $\varphi\colon k^\times\to Q$, additive on $\Lambda$ and nonzero on $E'$; then
+$\varphi(1)=\varphi(1\cdot1)=2\varphi(1)$, so $\varphi(1)=0$. Let $\Omega=Q\times\nset n$, so that $\card\Omega=\card Q\,n$, and
+$\Psi_g=\Psi_{d(g)}$. For $g,h\in E$, $\Psi_{d(g)d(h)}=\Psi_g\Psi_h$ because $\varphi$ is additive on $\Lambda$, and the bound on disagreements
+of \cref{sec:monomial-weights}, \cref{lem:monomial-rank}(c) and Step 3 give
+$\hd{\Psi_{gh}}{\Psi_g\Psi_h}\le2(1+3\kappa)\eta\card\Omega$. For $g\in E\setminus\{1\}$ the bound on
+fixed points of \cref{sec:monomial-weights}, \cref{lem:monomial-rank}(d) and Step 3 give
+$\fix{\Psi_g}\le\card Q\,(n-\rk(D_g-1))\le(1-c_0/2)\card\Omega$.
+
+Step 5 (the power). Let $N=\card\Omega^r$, which is positive as $n>0$, choose a bijection $e\colon\Omega^r\to\nset N$ and put
+$\sigma(g)=e\,\Psi_g^{\times r}e^{-1}$. Then $\sigma(1)=1$, since $\Psi_1=1$. For $g,h\in E$,
+\cref{lem:powers}(d) and (b) with $\delta=2(1+3\kappa)\eta$, together with
+$(\Psi_g\Psi_h)^{\times r}=\Psi_g^{\times r}\Psi_h^{\times r}$, give
+$\hd{\sigma(gh)}{\sigma(g)\sigma(h)}\le2r(1+3\kappa)\eta N\le\varepsilon N$; for
+$g\in E\setminus\{1\}$, \cref{lem:powers}(d) and (c) with $\gamma=1-c_0/2$ give
+$\fix{\sigma(g)}\le(1-c_0/2)^rN\le\varepsilon N$. So $\sigma$ satisfies the conditions of
+\cref{def:sofic} for $E$ and $\varepsilon$, and $G$ is sofic.
+\end{proof}

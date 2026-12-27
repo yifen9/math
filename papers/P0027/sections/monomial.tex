@@ -1,0 +1,156 @@
+This section and the next prove \cref{thm:minors}(a), in the form of
+\cref{thm:generator-obstruction}. A model matrix with few nonzero minors is close in rank to a
+monomial matrix; products of such monomial matrices along words approximate the model, and the
+monomial matrices obtained in this way are turned into permutations of a finite set. This section
+provides the tools for the last step: the group of monomial data, the comparison of changed
+columns with rank, a finite permutation action for the weights, and coordinatewise powers of
+permutations.
+
+Throughout this section $k$ is a field and $n\in\N$; $k^\times$ is the multiplicative group of
+$k$.
+
+\subsection{Rank detects changes of weighted columns}\label{sec:monomial-rank}
+
+\begin{definition}\label{def:monomial-data}
+Let $\mathcal D_n(k)$ be the set of pairs $d=(p,w)$ of a permutation $p\in\Sym(n)$ and a map
+$w\colon\nset n\to k^\times$, $j\mapsto w_j$. For $d=(p,w)$ and $d'=(p',w')$ in $\mathcal D_n(k)$
+put
+\[
+dd'=\bigl(pp',\,(w_{p'(j)}\,w'_j)_{j\in\nset n}\bigr),\qquad
+1=\bigl(1,(1)_{j\in\nset n}\bigr),\qquad
+d^{-1}=\bigl(p^{-1},\,(w_{p^{-1}(j)}^{-1})_{j\in\nset n}\bigr).
+\]
+The \emph{monomial matrix} of $d=(p,w)$ is the matrix $\mon d\in M_n(k)$ with entries
+\[
+\mon d_{ij}=\begin{cases}w_j&\text{if }i=p(j),\\0&\text{otherwise,}\end{cases}
+\]
+so that $\mon d$ maps the $j$-th coordinate vector to $w_j$ times the $p(j)$-th one. For $d=(p,w)$
+and $d'=(p',w')$ in $\mathcal D_n(k)$ let
+\[
+\nchg d{d'}=\card{\{j\in\nset n:p(j)\ne p'(j)\text{ or }w_j\ne w'_j\}}
+\]
+be the number of columns in which $\mon d$ and $\mon{d'}$ differ.
+\end{definition}
+% Lean: MonomialMatrix, MonomialMatrix.mul_perm, MonomialMatrix.mul_weight, MonomialMatrix.one_perm, MonomialMatrix.one_weight, MonomialMatrix.inv_perm, MonomialMatrix.inv_weight, MonomialMatrix.toMatrix, MonomialMatrix.toMatrix_apply, MonomialMatrix.card_ne_le (B0139/Minors/Monomial.lean)
+
+\begin{lemma}\label{lem:monomial-group}
+\begin{enumerate}[label=(\alph*)]
+\item With the operations of \cref{def:monomial-data}, $\mathcal D_n(k)$ is a group.
+\item For all $d,d'\in\mathcal D_n(k)$, $\mon{dd'}=\mon d\,\mon{d'}$, and $\mon1=1$; thus
+$d\mapsto\mon d$ is a homomorphism of monoids from $\mathcal D_n(k)$ to $M_n(k)$.
+\item For every monomial matrix $P\in M_n(k)$ (\cref{def:monomial}) there is $d\in\mathcal D_n(k)$
+with $P=\mon d$.
+\item For every subgroup $\Lambda$ of $k^\times$, the set of $d=(p,w)\in\mathcal D_n(k)$ with
+$w_j\in\Lambda$ for all $j\in\nset n$ is a subgroup of $\mathcal D_n(k)$.
+\end{enumerate}
+\end{lemma}
+% Lean: MonomialMatrix.instGroup, MonomialMatrix.perm_inv_apply_self, MonomialMatrix.perm_apply_inv_self, MonomialMatrix.toMatrix_mul, MonomialMatrix.toMatrix_one, MonomialMatrix.toMatrixHom, MonomialMatrix.toMatrixHom_apply, MonomialMatrix.exists_eq_toMatrix, MonomialMatrix.weightSubgroup, MonomialMatrix.mem_weightSubgroup (B0139/Minors/Monomial.lean), exists_perm_of_isMonomial (batches/B0139/B0034/Basic/Monomial.lean)
+
+Parts (a), (b) and (d) are checked entry by entry from the formulas of \cref{def:monomial-data}.
+For (c), let $p(j)$ be the row of the nonzero entry of column $j$ of $P$ and $w_j$ that entry.
+
+\begin{lemma}\label{lem:monomial-rank}
+\begin{enumerate}[label=(\alph*)]
+\item Let $N\in M_n(k)$ and $T\subseteq\nset n$ be such that $N_{aa}\ne0$ for every $a\in T$ and
+$N_{ab}=0$ for all $a,b\in T$ with $a<b$. Then $\card T\le\rk N$.
+\item For every $d=(p,w)\in\mathcal D_n(k)$,
+\[
+\card{\{j\in\nset n:p(j)\ne j\text{ or }w_j\ne1\}}\le2\rk\bigl(\mon d-1\bigr).
+\]
+\item For all $d,d'\in\mathcal D_n(k)$, $\nchg d{d'}\le2\rk\bigl(\mon d-\mon{d'}\bigr)$.
+\item For every $d=(p,w)\in\mathcal D_n(k)$,
+\[
+\card{\{j\in\nset n:p(j)=j\text{ and }w_j=1\}}+\rk\bigl(\mon d-1\bigr)\le n.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: MonomialMatrix.card_le_rank_of_isLowerTriangular, MonomialMatrix.card_moved_le, MonomialMatrix.card_ne_le, MonomialMatrix.card_fixed_add_rank_le (B0139/Minors/Monomial.lean), Matrix.rank_submatrix_le, Matrix.rank_transpose, Matrix.rank_mul_le_right (Mathlib/LinearAlgebra/Matrix/Rank.lean), rank_le_of_zero_cols (batches/B0139/B0034/Basic/Rank.lean)
+
+\begin{proof}
+(a) The submatrix $(N_{ab})_{a,b\in T}$, with $T$ ordered increasingly, is lower triangular with
+nonzero diagonal, so it has rank $\card T$, and a submatrix has at most the rank of the matrix.
+
+(b) Put $N=\mon d-1$, so that $N_{ab}=w_b\ind{a=p(b)}-\ind{a=b}$. Call $a$ \emph{moved} if
+$p(a)\ne a$ or $w_a\ne1$; then $N_{aa}\ne0$, since $N_{aa}=w_a-1$ if $p(a)=a$ and $N_{aa}=-1$
+otherwise. Let
+\[
+T_1=\{j:j<p(j)\}\cup\{j:p(j)=j,\ w_j\ne1\},\qquad
+T_2=\{j:p(j)<j\}\cup\{j:p(j)=j,\ w_j\ne1\},
+\]
+so that the moved indices are those of $T_1\cup T_2$. For $a<b$ in $T_1$, $N_{ab}=w_b\ind{a=p(b)}=0$,
+because $a=p(b)$ would give $p(b)<b$; so (a) gives $\card{T_1}\le\rk N$. For $a<b$ in $T_2$ the
+entry of $N^{\mathsf T}$ at $(a,b)$ is $N_{ba}=w_a\ind{b=p(a)}=0$, because $p(a)\le a<b$; so (a)
+gives $\card{T_2}\le\rk N^{\mathsf T}=\rk N$. Adding the two bounds gives (b).
+
+(c) Let $e=d'^{-1}d$. If $p(j)\ne p'(j)$, then the permutation part $p'^{-1}p$ of $e$ moves $j$; if
+$p(j)=p'(j)$ and $w_j\ne w'_j$, then the weight $w_j'^{-1}w_j$ of $e$ at $j$ is not $1$. So every
+$j$ counted by $\nchg d{d'}$ is moved for $e$, and (b) gives $\nchg d{d'}\le2\rk(\mon e-1)$. By
+\cref{lem:monomial-group}(b), $\mon e-1=\mon{d'^{-1}}(\mon d-\mon{d'})$, and the rank of a product
+is at most the rank of each factor.
+
+(d) The columns $j$ with $p(j)=j$ and $w_j=1$ of $\mon d-1$ vanish, and the rank of a matrix is at
+most the number of its nonzero columns.
+\end{proof}
+
+The factor $2$ in (c) is attained: for distinct $a,b\in\nset n$ and $d=(p,(1)_{j\in\nset n})$
+with $p$ the transposition of $a$ and $b$, one has $\nchg d1=2$ and $\rk(\mon d-\mon1)=1$.
+% Lean: swapMonomial, card_ne_swapMonomial (P0027Minors/Criterion.lean)
+
+\subsection{Keeping the weights in a finite permutation action}\label{sec:monomial-weights}
+
+The weights of the monomial matrices in \cref{sec:generators} lie in a finitely generated subgroup
+of $k^\times$, which is mapped to a finite group as follows. Let $M$ be a commutative group and
+$W,E\subseteq M$ finite sets such that every $x\in E$ lies in $\gen W$ and satisfies $x\ne1$. Then
+there are a finite additive commutative group $Q\in\Univ0$ and a map $\varphi\colon M\to Q$ with
+$\varphi(xy)=\varphi(x)+\varphi(y)$ for all $x,y\in\gen W$ and $\varphi(x)\ne0$ for every $x\in E$.
+Indeed, by the structure theorem for finitely generated abelian groups, $\gen W$, written
+additively, is isomorphic to $\Z^r\times B$ with $B$ finite. Let $L$ be one more than the sum of the
+absolute values of the $\Z^r$-coordinates of the elements of $E$, and let $\varphi$ be the reduction
+of these coordinates modulo $L$ on $\gen W$, with values in $(\Zm L)^r\times B$, and $0$ outside
+$\gen W$. An element of $E$ with a nonzero $\Z^r$-coordinate keeps it nonzero, since its absolute
+value is less than $L$, and an element of $E$ whose $\Z^r$-coordinates vanish has a nonzero
+component in $B$, which the reduction does not change.
+% Lean: exists_addMonoidHom_finite_ne_zero, exists_map_finite_ne_zero (B0139/Minors/Quotient.lean)
+
+Let $Q$ be an additive commutative group and $\varphi\colon k^\times\to Q$ a map. A datum
+$d=(p,w)\in\mathcal D_n(k)$ acts on $Q\times\nset n$ by the permutation
+\[
+\Psi_d(x,j)=\bigl(\varphi(w_j)+x,\,p(j)\bigr),\qquad\text{with inverse}\qquad
+(y,i)\mapsto\bigl(y-\varphi(w_{p^{-1}(i)}),\,p^{-1}(i)\bigr).
+\]
+For $d=(p,w)$ and $d'=(p',w')$ the formulas of \cref{def:monomial-data} give
+$\Psi_{dd'}=\Psi_d\Psi_{d'}$ whenever $\varphi(w_{p'(j)}w'_j)=\varphi(w_{p'(j)})+\varphi(w'_j)$ for
+every $j$, and $\Psi_1=1$ if $\varphi(1)=0$. Let $Q$ be finite. Since $\Psi_d(x,j)=\Psi_{d'}(x,j)$
+whenever $p(j)=p'(j)$ and $w_j=w'_j$, we have $\hd{\Psi_d}{\Psi_{d'}}\le\card Q\,\nchg d{d'}$. If
+$\varphi(w_j)\ne0$ for every $j$ with $p(j)=j$ and $w_j\ne1$, then a fixed point $(x,j)$ of
+$\Psi_d$ has $p(j)=j$ and $\varphi(w_j)=0$, hence $w_j=1$, and so
+$\fix{\Psi_d}\le\card Q\cdot\card{\{j\in\nset n:p(j)=j\text{ and }w_j=1\}}$.
+% Lean: MonomialMatrix.toPerm, MonomialMatrix.toPerm_apply, MonomialMatrix.toPerm_mul, MonomialMatrix.toPerm_one, MonomialMatrix.card_toPerm_ne_le, MonomialMatrix.card_toPerm_fixed_le (B0139/Minors/Permutation.lean)
+
+The passage from weighted permutations to permutation actions through a finite abelian quotient of
+the weights is proved in Lean in batch \texttt{B0092} of \cite{clarelab2026math} (file
+\path{batches/B0092/B0092/Sofic/Weights.lean}, commit \texttt{\StrLeft{\revB}{8}}).
+
+The bound on fixed points leaves a constant proportion of them; a coordinatewise power makes this
+proportion small. For a finite set $\Omega$ and $r\in\N$ let $\Omega^r$ be the set of maps
+$x\colon\nset r\to\Omega$, and for a permutation $p$ of $\Omega$ let $p^{\times r}$ be the
+permutation of $\Omega^r$ with $p^{\times r}(x)_i=p(x_i)$ for $i\in\nset r$.
+
+\begin{lemma}\label{lem:powers}
+Let $\Omega$ be a finite set and $r\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $i\in\nset r$ and $B\subseteq\Omega$,
+$\card{\{x\in\Omega^r:x_i\in B\}}=\card B\,\card\Omega^{r-1}$.
+\item Let $p,q$ be permutations of $\Omega$ and $\delta\in\R$ with $\hd pq\le\delta\card\Omega$.
+Then $\hd{p^{\times r}}{q^{\times r}}\le r\,\delta\,\card\Omega^r$.
+\item Let $p$ be a permutation of $\Omega$ and $\gamma\in\R$ with $\fix p\le\gamma\card\Omega$.
+Then $\fix{p^{\times r}}\le\gamma^r\card\Omega^r$.
+\item Let $e\colon X\to Y$ be a bijection of finite sets and $P$ a property of elements of $Y$.
+Then $\card{\{x\in X:P(e(x))\}}=\card{\{y\in Y:P(y)\}}$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_pi_coord_mem, card_pi_ne_le, card_pi_fixed_le, card_filter_equiv (B0139/Minors/Permutation.lean)
+
+Part (b) follows from (a), since $p^{\times r}(x)\ne q^{\times r}(x)$ forces $p(x_i)\ne q(x_i)$ for
+some $i$, and (c) holds because the fixed points of $p^{\times r}$ are the maps with values in the
+fixed points of $p$.

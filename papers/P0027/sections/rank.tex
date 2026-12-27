@@ -1,0 +1,208 @@
+% Permutation models of group rings (Parts 7 to 9 of the blueprint)
+This section and \cref{sec:linsofic} turn sofic approximations of a group $G$ into approximations
+of $\EL_4(\gr KG)$ by invertible matrices over a field, with errors measured by rank. An element of
+$\gr KG$ is replaced by the corresponding combination of permutation matrices, and a $4\times4$
+matrix over $\gr KG$ by the block matrix of these combinations. The present section bounds the
+multiplicative error of this replacement from above (\cref{lem:perm-model,lem:block-model}) and the
+rank of the replaced matrix from below (\cref{prop:rank-lower,lem:block-lower}).
+
+Throughout this section and \cref{sec:linsofic}, $K$ is a commutative ring, $k$ is a field,
+$\iota\colon K\to k$ is a ring homomorphism, $G$ is a group, $I$ is a finite set with $m$ elements
+and $\sigma\colon G\to\Sym(I)$ is a function; no further property of $\sigma$ is assumed unless it
+is stated. For $p\in\Sym(I)$ and $x\in I$ we write $px=p(x)$. For $r\in\gr KG$ we write $r_v$ for
+its coefficient at $v\in G$, so that $r=\sum_{v\in\supp r}r_v\bu v$. Matrices over $k$ are indexed
+by finite sets, and $M_X(k)$ is the ring of $X\times X$ matrices. We use the following standard
+facts on rank: it is subadditive, the rank of a product is at most the rank of each factor, rank
+is unchanged by negation and not increased by multiplication by a scalar, a matrix has rank at
+most the number of its nonzero columns, and a matrix with a $T\times T$ submatrix that is diagonal
+with nonzero diagonal entries has rank at least $\card T$.
+
+\subsection{Rank and permutation matrices}\label{sec:rank-perm}
+
+\begin{definition}\label{def:block-model}
+For $p\in\Sym(I)$ let $\pmat p\in M_I(k)$ be the \emph{permutation matrix} with
+$\pmat p_{xy}=1$ if $py=x$ and $\pmat p_{xy}=0$ otherwise. For $r\in\gr KG$ let
+$\pmodel r=\sum_{v\in\supp r}\iota(r_v)\,\pmat{\sigma(v)}\in M_I(k)$ be its \emph{permutation
+model}, and for $v,w\in G$ let
+\[
+\dfc vw=\card{\{x\in I:\sigma(vw)x\ne\sigma(v)(\sigma(w)x)\}}=\hd{\sigma(vw)}{\sigma(v)\sigma(w)}
+\]
+be the \emph{defect} of $\sigma$ at $(v,w)$. For a family $B=(B_{st})_{s,t\in\nset4}$ in $M_I(k)$
+let $\asm B\in M_{\nset4\times I}(k)$ be the block matrix with entries
+$\asm B_{(s,x),(t,y)}=(B_{st})_{xy}$, and for $p,q\in\nset4$ and $A\in M_I(k)$ let $\blk Apq$ be
+$\asm B$ for the family with $B_{pq}=A$ and $B_{st}=0$ otherwise, so that
+$\asm B=\sum_{s,t\in\nset4}\blk{B_{st}}st$. For $X\in M_4(\gr KG)$ let
+\[
+\bmodel X=\asm{\bigl(\pmodel{X_{st}}\bigr)_{s,t\in\nset4}}\in M_{\nset4\times I}(k)
+\]
+be the \emph{block model} of $X$, and let
+\[
+\supp X=\bigcup_{s,t\in\nset4}\supp X_{st},\qquad
+\ent X=\sum_{s,t\in\nset4}\card{\supp X_{st}},\qquad
+\mulc XY=\sum_{s,u,t\in\nset4}\card{\supp X_{st}}\,\card{\supp Y_{tu}}
+\]
+for $X,Y\in M_4(\gr KG)$.
+\end{definition}
+% Lean: pmat, permModel, permModelHom, defect (B0062/Linear/Perm.lean), blockInj, blockProj, blk, blockSum, blockModel, entrySupport, mulCount (B0062/Linear/Blocks.lean), entryCount (B0062/Linear/Main.lean)
+
+\begin{lemma}\label{lem:perm-model}
+\begin{enumerate}[label=(\alph*)]
+\item For $p,q\in\Sym(I)$, $\pmat{pq}=\pmat p\pmat q$, $\pmat1=1$ and
+$\rk(\pmat p-\pmat q)\le\card{\{y\in I:py\ne qy\}}$.
+\item For $r,r'\in\gr KG$, a finite set $L$, elements $r_l\in\gr KG$ for $l\in L$, $v\in G$ and
+$c\in K$,
+\[
+\pmodel{r+r'}=\pmodel r+\pmodel{r'},\quad \pmodel0=0,\quad \pmodel{r-r'}=\pmodel r-\pmodel{r'},\quad
+\pmodel{-r}=-\pmodel r,
+\]
+\[
+\pmodel{\textstyle\sum_{l\in L}r_l}=\sum_{l\in L}\pmodel{r_l},\qquad
+\pmodel{c\bu v}=\iota(c)\,\pmat{\sigma(v)},\qquad
+\pmodel r_{xy}=\sum_{v\in\supp r}\iota(r_v)\,\ind{\sigma(v)y=x}\quad(x,y\in I).
+\]
+If $\sigma(1)=1$, then $\pmodel1=1$.
+\item For $v,w\in G$, $\rk\bigl(\pmat{\sigma(v)}\pmat{\sigma(w)}-\pmat{\sigma(vw)}\bigr)\le\dfc vw$.
+\item For $r,r'\in\gr KG$,
+\[
+\pmodel r\pmodel{r'}=\sum_{v\in\supp r}\sum_{w\in\supp r'}\iota(r_v)\iota(r'_w)\,
+\pmat{\sigma(v)}\pmat{\sigma(w)},\qquad
+\pmodel{rr'}=\sum_{v\in\supp r}\sum_{w\in\supp r'}\iota(r_v)\iota(r'_w)\,\pmat{\sigma(vw)},
+\]
+and
+\[
+\rk\bigl(\pmodel r\pmodel{r'}-\pmodel{rr'}\bigr)\le\sum_{v\in\supp r}\sum_{w\in\supp r'}\dfc vw.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: pmat_apply, pmat_mul, pmat_one, rank_pmat_sub_le, permModel_eq, permModel_add, permModel_zero, permModel_sub, permModel_neg, permModel_sum, permModel_single, permModel_one, permModel_apply, rank_pmat_mul_sub_le, permModel_mul_eq, permModel_mul_eq', rank_permModel_mul_sub_le (B0062/Linear/Perm.lean), rank_le_card_of_cols, rank_sum_le, rank_smul_le (B0062/Linear/Rank.lean)
+
+\begin{proof}
+(a) The entry of $\pmat p\pmat q$ at $(x,y)$ is $\pmat p_{x,qy}$, which is $1$ exactly if
+$p(qy)=x$. If $py=qy$, the column of $\pmat p-\pmat q$ indexed by $y$ vanishes, which gives the
+rank bound.
+
+(b) The summand $\iota(r_v)\pmat{\sigma(v)}$ vanishes for $r_v=0$ and is additive in $r_v$, so the
+sum defining $\pmodel r$ may be taken over any finite set containing $\supp r$; over
+$\supp r\cup\supp r'$ this gives additivity, from which the identities for $0$, differences,
+negatives and finite sums follow. The remaining identities are the definitions, and
+$\pmodel1=\iota(1)\pmat{\sigma(1)}=\pmat1=1$ if $\sigma(1)=1$.
+
+(c) By (a), $\pmat{\sigma(v)}\pmat{\sigma(w)}=\pmat{\sigma(v)\sigma(w)}$, and (a) bounds the rank by
+the number of $y$ with $\sigma(v)(\sigma(w)y)\ne\sigma(vw)y$.
+
+(d) The first identity is the expansion of the product, and the second follows from
+$rr'=\sum_v\sum_w(r_vr'_w)\bu{vw}$ by (b). Hence $\pmodel r\pmodel{r'}-\pmodel{rr'}$ is the double
+sum of $\iota(r_v)\iota(r'_w)\bigl(\pmat{\sigma(v)}\pmat{\sigma(w)}-\pmat{\sigma(vw)}\bigr)$; by
+subadditivity of rank, since a scalar factor does not increase rank, and by (c), its rank is at
+most $\sum_v\sum_w\dfc vw$.
+\end{proof}
+
+\subsection{A lower bound from disjoint columns}\label{sec:rank-lower}
+
+For a finite set $S\subseteq G$ and $x\in I$ let $R_x=\{\sigma(v)x:v\in S\}$. A point $x\in I$ is
+\emph{good} for $S$ if $\sigma(v)x=\sigma(w)x$ with $v,w\in S$ implies $v=w$; let $I_S\subseteq I$
+be the set of good points. A set $X\subseteq I$ is \emph{separated} for $S$ if
+$R_x\cap R_{x'}=\emptyset$ for all distinct $x,x'\in X$. Let
+\[
+\bad S=\sum_{v\in S}\ \sum_{w\in S\setminus\{v\}}\Bigl(\fix{\sigma(w^{-1}v)}+\dfc w{w^{-1}v}\Bigr).
+\]
+
+\begin{proposition}\label{prop:rank-lower}
+Suppose that $\iota$ is injective, and let $r\in\gr KG$ and $S=\supp r$.
+\begin{enumerate}[label=(\alph*)]
+\item If $X\subseteq I_S$ is separated for $S$ and $S\ne\emptyset$, then $\card X\le\rk\pmodel r$.
+\item If $r\ne0$, then
+\[
+m\le\card S^2\,\rk\pmodel r+\bad S.
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: card_le_rank_permModel, rank_permModel_lower, goodSet, mem_goodSet, rowSet, IsSeparated, nbhd, card_le_card_goodSet_add, card_nbhd_le, mem_nbhd_of_not_disjoint, card_goodSet_le (B0062/Linear/Lower.lean), fixCount (B0062/Sofic/Hamming.lean), card_le_rank_of_diag (B0062/Linear/Rank.lean)
+
+\begin{proof}
+(a) Fix $v_1\in S$. By \cref{lem:perm-model}(b) the entry of $\pmodel r$ at
+$(\sigma(v_1)x',x)$ is $\sum_{v\in S}\iota(r_v)\ind{\sigma(v)x=\sigma(v_1)x'}$. For distinct
+$x,x'\in X$ it vanishes, since $\sigma(v)x\in R_x$ and $\sigma(v_1)x'\in R_{x'}$. For $x'=x$ only
+$v=v_1$ contributes, because $x$ is good, and the entry is $\iota(r_{v_1})$, which is nonzero because $r_{v_1}\ne0$ and $\iota$ is injective. So the submatrix
+with rows $\sigma(v_1)x$ and columns $x$, $x\in X$, is diagonal with nonzero diagonal entries.
+
+(b) First, $m\le\card{I_S}+\bad S$. Indeed, if $x\notin I_S$, take $v\ne w$ in $S$ with
+$\sigma(v)x=\sigma(w)x$. Either $x$ is one of the $\dfc w{w^{-1}v}$ defect points, or
+$\sigma(w)(\sigma(w^{-1}v)x)=\sigma(v)x=\sigma(w)x$, and then $x$ is one of the
+$\fix{\sigma(w^{-1}v)}$ fixed points of $\sigma(w^{-1}v)$. So every point outside $I_S$ is counted
+in $\bad S$.
+
+Second, $S\ne\emptyset$ because $r\ne0$. Choose a separated set $X\subseteq I_S$ of largest cardinality, and
+let $O_x=\{\sigma(w)^{-1}(\sigma(v)x):v,w\in S\}$, a set with at most $\card S^2$ elements. Every
+$y\in I_S$ lies in $O_x$ for some $x\in X$: if $y\in X$, take $x=y$ and $v=w$; otherwise $X\cup\{y\}$
+is not separated, so $R_y\cap R_x\ne\emptyset$ for some $x\in X$, that is $\sigma(w)y=\sigma(v)x$
+with $v,w\in S$. Hence $\card{I_S}\le\card X\,\card S^2$, and (a) gives
+$m\le\card S^2\rk\pmodel r+\bad S$.
+\end{proof}
+
+\subsection{Four by four blocks}\label{sec:rank-blocks}
+
+\begin{lemma}\label{lem:block-model}
+Let $X,Y\in M_4(\gr KG)$, $p,q\in\nset4$ and $r\in\gr KG$.
+\begin{enumerate}[label=(\alph*)]
+\item $\bmodel{X+Y}=\bmodel X+\bmodel Y$ and $\bmodel{X-Y}=\bmodel X-\bmodel Y$.
+\item If $\sigma(1)=1$, then $\bmodel1=1$ and $\bmodel X-1=\bmodel{X-1}$.
+\item $\bmodel{\eij pqr}=\blk{\pmodel r}pq$. If $\sigma(1)=1$, then
+$\bmodel{1+\eij pqr}=1+\blk{\pmodel r}pq$, and if moreover $p\ne q$, then
+$\bmodel{1+\eij pqr}\,\bmodel{1+\eij pq{-r}}=1$.
+\item Let $E\subseteq G$ be finite and $d\in\R$, and suppose that $\supp X\subseteq E$,
+$\supp Y\subseteq E$ and $\dfc vw\le d$ for all $v,w\in E$. Then
+\[
+\rk\bigl(\bmodel X\bmodel Y-\bmodel{XY}\bigr)\le\mulc XY\,d.
+\]
+\item $\rk\pmodel{X_{pq}}\le\rk\bmodel X$, $\supp X_{pq}\subseteq\supp X$ and
+$\card{\supp X_{pq}}\le\ent X$.
+\item If $r\ne0$, then $\card{\supp r}\ge1$. If $X\ne0$, then $X_{pq}\ne0$ for some
+$p,q\in\nset4$, and $\ent X\ge1$.
+\end{enumerate}
+\end{lemma}
+% Lean: blockModel_add, blockModel_sub, blockModel_one, blockModel_sub_one, blockModel_single, blockModel_elementary, blockModel_elementary_mul_neg, mem_entrySupport, rank_blockModel_mul_sub_le, rank_permModel_le_blockModel, blockProj_mul_blockInj, sum_blockInj_mul_blockProj, mul_assoc_five (private, B0062/Linear/Blocks.lean), mul_assoc_four (private, B0062/Linear/Blocks.lean), blk_mul_blk, blk_add, blk_sub, blk_zero, blk_sum, rank_blk_le, blockProj_mul_blk_mul_blockInj, blockSum_mul, blockSum_add, blockSum_sub, blockProj_mul_blockSum_mul_blockInj, rank_le_rank_blockSum, rank_blockSum_le, blockSum_diag_one (B0062/Linear/Blocks.lean), card_support_le_entryCount, one_le_card_support, exists_entry_ne_zero, one_le_entryCount (B0062/Linear/Main.lean), rank_sum_le (B0062/Linear/Rank.lean)
+
+\begin{proof}
+We use three properties of block matrices: $\asm B$ is additive in $B$ and
+$\asm A\,\asm B=\asm{(\sum_tA_{st}B_{tu})_{s,u}}$, so that $\blk Asp\,\blk B{p'}q$ is
+$\blk{AB}sq$ if $p=p'$ and $0$ otherwise; the family of the identity matrix is the family with
+blocks $1$ on the diagonal and $0$ elsewhere; and $\rk B_{pq}\le\rk\asm B\le\sum_{s,t}\rk B_{st}$,
+since $B_{pq}$ is the product of $\asm B$ with the matrices selecting the rows $(p,x)$ and the
+columns $(q,y)$, and $\asm B=\sum_{s,t}\blk{B_{st}}st$ with $\rk\blk{B_{st}}st\le\rk B_{st}$.
+
+(a) and (b) follow from these and \cref{lem:perm-model}(b), applied to each block; for (b) the
+blocks of $1\in M_4(\gr KG)$ have the models $\pmodel1=1$ and $\pmodel0=0$.
+
+(c) Only the $(p,q)$ entry of $\eij pqr$ is nonzero, which gives the first formula, and (a), (b)
+give the second. If $p\ne q$, put $P=\blk{\pmodel r}pq$; then $\bmodel{1+\eij pq{-r}}=1-P$ by
+\cref{lem:perm-model}(b), and $(1+P)(1-P)=1-P^2=1$ because $P^2=0$ for $q\ne p$.
+
+(d) By the product rule and \cref{lem:perm-model}(b), $\bmodel X\bmodel Y-\bmodel{XY}$ is the block
+matrix with blocks $\sum_t\bigl(\pmodel{X_{st}}\pmodel{Y_{tu}}-\pmodel{X_{st}Y_{tu}}\bigr)$. Its
+rank is at most the sum over $s,u,t$ of the ranks of the summands, and by \cref{lem:perm-model}(d)
+each of these is at most $\card{\supp X_{st}}\card{\supp Y_{tu}}\,d$, since all the supports lie
+in $E$.
+
+(e) and (f) follow from the rank bound for blocks and from the definitions of $\supp X$ and $\ent X$.
+\end{proof}
+
+\begin{lemma}\label{lem:block-lower}
+Suppose that $\iota$ is injective and $\sigma(1)=1$. Let $E\subseteq G$ be finite and $d\in\R$ with
+$d\ge0$, $\dfc vw\le d$ for all $v,w\in E$ and $\fix{\sigma(v)}\le d$ for all $v\in E\setminus\{1\}$.
+Let $X\in M_4(\gr KG)$ with $X-1\ne0$, $\supp(X-1)\subseteq E$ and $w^{-1}v\in E$ for all
+$v,w\in\supp(X-1)$. Then
+\[
+\frac{m}{\ent{X-1}^2}-2d\le\rk\bigl(\bmodel X-1\bigr).
+\]
+\end{lemma}
+% Lean: rank_blockModel_sub_one_ge (B0062/Linear/Main.lean)
+
+\begin{proof}
+By \cref{lem:block-model}(f) and (e) there are $p,q$ with $(X-1)_{pq}\ne0$, and its support $S$
+satisfies $1\le\card S\le\ent{X-1}$. For $v\in S$ and $w\in S\setminus\{v\}$ one has
+$w^{-1}v\in E\setminus\{1\}$ and $w\in E$, so each term of $\bad S$ is at most $2d$ and
+$\bad S\le\card S^2\cdot2d$. By \cref{prop:rank-lower}(b),
+$m/\ent{X-1}^2\le m/\card S^2\le\rk\pmodel{(X-1)_{pq}}+2d$, and
+$\rk\pmodel{(X-1)_{pq}}\le\rk\bmodel{X-1}=\rk(\bmodel X-1)$ by \cref{lem:block-model}(e) and (b).
+\end{proof}
