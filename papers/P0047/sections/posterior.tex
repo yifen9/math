@@ -1,0 +1,292 @@
+% Posterior means and affine maps
+This section proves \cref{thm:affine}. The posterior mean of a bounded real function of the input is
+a ratio $\lik w/\marg$ (\cref{lem:density}(f)). For the posterior probability of an event, numerator
+and complement are convex functions of the observation, and \cref{prop:correlation} and
+\cref{lem:rotation} bound its distance in $L^2(\gam d)$ from its affine projection
+(\cref{lem:posterior-event}). The random signs of \cref{lem:recovery-signs} pass from events to
+finitely many coordinates of a vector target (\cref{lem:posterior-coordinates}), and a change of
+measure on the region $\marg\le2$ together with the radial retraction gives the bound for a
+Hilbert-valued target (\cref{prop:near-affine}).
+
+Throughout, $P$ is a probability measure on $\Omega$ and $X\colon\Omega\to\Eu d$ is measurable, and
+$\lik w=\lik w^{P,X}$, $\marg=\marg^{P,X}$. Domination of the square by a function $\psi\colon\R\to\R$
+is as in \cref{sec:recovery-event}; by \cref{lem:divergence}(b) the functions $\psim$ and $\psip$
+dominate the square, and every such $\psi$ is nonnegative on $(0,\infty)$.
+
+\begin{definition}\label{def:posterior-mean}
+For $\omega\in\Omega$, $y\in\Eu d$ and $w\colon\Omega\to\R$ put
+\[
+p_\omega(y)=\frac{\lr{X(\omega)}(y)}{\marg(y)},\qquad q_w(y)=\frac{\lik w(y)}{\marg(y)},\qquad
+K_y(\omega)=p_\omega(y)-\int p_\omega\,\dd\gam d-\int\inner yxp_\omega(x)\,\dd\gam d(x).
+\]
+\end{definition}
+% Lean: posteriorDensity, posteriorMean (B0142/Posterior/Mean.lean), affineResidualDensity (B0142/Posterior/Vector.lean)
+
+By \cref{lem:density}(a), (b) and \cref{def:likelihood}, $p_\omega(y)>0$, $\int p_\omega(y)\,\dd P(\omega)=1$ and
+$q_w(y)=\int w(\omega)p_\omega(y)\,\dd P(\omega)$.
+
+\subsection{Posterior probabilities of events}\label{sec:posterior-event}
+
+\begin{lemma}\label{lem:posterior-event}
+Let $d\in\N$ and let $\psi\colon\R\to\R$ dominate the square.
+\begin{enumerate}[label=(\alph*)]
+\item Let $M,N\colon\Eu d\to\R$ be continuous, convex and nonnegative with $M(y)+N(y)>0$ for every
+$y$, and let $y\mapsto\psi(M(y)+N(y))$ be $\gam d$-integrable. Put $q=M/(M+N)$. Then
+\[
+\int(q-\Aff q)^2\dd\gam d\le896\int\psi(M+N)\,\dd\gam d .
+\]
+\item Let $E\subseteq\Omega$ be measurable and let $\psi\circ\marg$ be $\gam d$-integrable. Then
+\[
+\int\bigl(q_{\ind E}-\Aff q_{\ind E}\bigr)^2\dd\gam d\le896\int\psi(\marg)\,\dd\gam d .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: measureReal_compl_mul_le, rotated_sublevel_closed_convex_symm, setOf_lt_min_eq, setOf_lt_min_eq_empty, rotation_correlation, integral_sq_sub_integral_le_of_correlation, sq_min_add_min_sub_two_le, sq_div_sub_le, sq_div_add_div_sub_min_le, ite_le_mul_of_divergence, integral_comp_add_div_sqrt_two, integral_comp_sub_div_sqrt_two, integral_ite_divergence_le, integral_sq_sub_affineProjection_div_le (B0142/Posterior/Event.lean), lintegral_mul_le_lintegral_of_superlevel, integral_mul_integral_le_of_superlevel (B0142/Posterior/Correlation.lean), convexOn_likelihood, abs_indicator_one_le, integral_sq_posteriorMean_indicator_le (B0142/Posterior/Vector.lean), likelihood_add_compl (B0142/Event/Bounds.lean), likelihood_nonneg, likelihood_convex_comb_le (B0142/Model/LogConvex.lean)
+
+\begin{proof}
+(a) Write $\gamma'=\gam d$, $J=\int\psi(M+N)\,\dd\gamma'$, $S'=M+N$ and $y_\pm=y_\pm(u,z)$ as in
+\cref{lem:rotation}(b). The function $q$ is continuous with $0\le q\le1$. Put
+\[
+A(u,z)=\min\bigl(M(y_+)+M(y_-),4\bigr),\qquad B(u,z)=\min\bigl(N(y_+)+N(y_-),4\bigr),\qquad
+c(u)=\int A(u,z)\,\dd\gamma'(z),
+\]
+and $D(u,z)=q(y_+)+q(y_-)$. Then $A,B,D$ are continuous, $0\le A,B\le4$, $0\le D\le2$, and $c$ is
+measurable with $\abs c\le4$. By \cref{lem:rotation}(b) applied to $q$ and $c$, and by
+$(D-c)^2\le2(D-A)^2+2(A-c)^2$,
+\[
+\int(q-\Aff q)^2\dd\gamma'\le\int(D-c)^2\le2\int(D-A)^2+2\int(A-c)^2,
+\]
+where unlabelled integrals are over $\gamma'\otimes\gamma'$ in $(u,z)$.
+
+Step 1 (correlation in $z$). Fix $u$. For $s\in\R$ the set $K_s=\{z:M(y_+)+M(y_-)\le s\}$ is closed
+by continuity, convex because $M$ is convex and $z\mapsto y_\pm(u,z)$ are affine, and symmetric because
+$z\mapsto-z$ exchanges $y_+$ and $y_-$; the same holds for the sets $L_t$ formed with $N$. For closed
+symmetric convex $K,L$, \cref{prop:correlation} gives
+\[
+\gamma'(K^c\cap L^c)=1-\gamma'(K)-\gamma'(L)+\gamma'(K\cap L)\ge(1-\gamma'(K))(1-\gamma'(L)).
+\]
+For $s<4$ we have $\{z:s<A(u,z)\}=K_s^c$, and for $s\ge4$ this set is empty; similarly for $B$. Hence
+$\gamma'\{s<A\}\gamma'\{t<B\}\le\gamma'(\{s<A\}\cap\{t<B\})$ for all $s,t\in\R$, in $z$ for fixed $u$.
+For bounded nonnegative measurable $f,g$ satisfying
+\[
+\gamma'\{s<f\}\,\gamma'\{t<g\}\le\gamma'(\{s<f\}\cap\{t<g\})\qquad(s,t\in\R),
+\]
+the layer cake formula and Tonelli's theorem give
+\[
+\int f\,\dd\gamma'\int g\,\dd\gamma'=\int_{(0,\infty)^2}\gamma'\{s<f\}\gamma'\{t<g\}\,\dd s\,\dd t
+\le\int_{(0,\infty)^2}\gamma'(\{s<f\}\cap\{t<g\})\,\dd s\,\dd t=\int fg\,\dd\gamma'.
+\]
+The preceding argument establishes this hypothesis for $f=A(u,\cdot)$ and $g=B(u,\cdot)$, so
+$\int A(u,\cdot)\,\dd\gamma'\int B(u,\cdot)\,\dd\gamma'\le\int A(u,\cdot)B(u,\cdot)\,\dd\gamma'$. For bounded
+measurable $a,b$ on a probability space with $\int a\int b\le\int ab$ and every real $c_0$, expanding the squares
+gives
+\[
+\int(a+b-c_0)^2-\int\Bigl(a-\int a\Bigr)^2\ge\int\Bigl(b-\int b\Bigr)^2+\Bigl(\int a+\int b-c_0\Bigr)^2
+\ge0 .
+\]
+With $a=A(u,\cdot)$, $b=B(u,\cdot)$ and $c_0=2$, and integrating in $u$ (Fubini),
+$\int(A-c)^2\le\int(A+B-2)^2$.
+
+Step 2 (pointwise bounds). For $\kappa\ge0$ let $b_\kappa(s)=2(s-1)^2$ if $s\le2$ and $b_\kappa(s)=\kappa$ otherwise. Let
+$m,n,m',n'\ge0$ with $m+n>0$ and $m'+n'>0$, standing for $M(y_+),N(y_+),M(y_-),N(y_-)$. If
+$m+n\le2$ and $m'+n'\le2$, no minimum is active, and
+\[
+(m+m'+n+n'-2)^2\le2(m+n-1)^2+2(m'+n'-1)^2;
+\]
+moreover $(m/(m+n)-m)^2=(m/(m+n))^2(1-(m+n))^2\le(m+n-1)^2$ because $0\le m/(m+n)\le1$, so
+$\bigl(\tfrac m{m+n}+\tfrac{m'}{m'+n'}-(m+m')\bigr)^2\le2(m+n-1)^2+2(m'+n'-1)^2$. Otherwise one of the
+two terms on the right below equals the constant, and it suffices that
+$(\min(m+m',4)+\min(n+n',4)-2)^2\le36$ and
+$(\tfrac m{m+n}+\tfrac{m'}{m'+n'}-\min(m+m',4))^2\le16$, which hold since the minima lie in $[0,4]$ and
+the quotients in $[0,1]$. Hence
+\[
+(A+B-2)^2\le b_{36}(S'(y_+))+b_{36}(S'(y_-)),\qquad(D-A)^2\le b_{16}(S'(y_+))+b_{16}(S'(y_-)).
+\]
+Finally $b_\kappa(s)\le(8+4\kappa)\psi(s)$ for $s>0$: for $s\le2$, $2(s-1)^2\le8\psi(s)$, and for $s>2$,
+$\psi(s)\ge s/8\ge1/4$, so $\kappa\le4\kappa\psi(s)$; in both cases $\psi(s)\ge0$.
+
+Step 3 (integration). Since $y_\pm$ carry $\gamma'\otimes\gamma'$ to $\gamma'$, for the bounded measurable
+function $b_\kappa\circ S'$ we get
+$\int\bigl(b_\kappa(S'(y_+))+b_\kappa(S'(y_-))\bigr)=2\int b_\kappa(S')\,\dd\gamma'\le2(8+4\kappa)J$. Therefore
+$\int(A+B-2)^2\le2\cdot152J$ and $\int(D-A)^2\le2\cdot72J$, and
+\[
+\int(q-\Aff q)^2\dd\gamma'\le2\cdot144J+2\cdot304J=896J .
+\]
+
+(b) Let $M=\lik{\ind E}$ and $N=\lik{\ind{E^c}}$. Then $M+N=\marg>0$ by linearity of the integral and
+\cref{lem:density}(b), and $q=M/(M+N)=q_{\ind E}$. By \cref{lem:density}(b), $M$ and $N$ are continuous,
+and they are nonnegative. They are convex: for $W\in\{\ind E,\ind{E^c}\}$, $a,b>0$ with $a+b=1$ and
+$y,y'\in\Eu d$, Hölder's inequality with the exponents $1/a$, $1/b$ and
+$\lr x(ay+by')=\lr x(y)^a\lr x(y')^b$ give $\lik W(ay+by')\le\lik W(y)^a\lik W(y')^b$, and the weighted
+inequality of the arithmetic and geometric means bounds the right-hand side by
+$a\lik W(y)+b\lik W(y')$; the cases $a=0$ or $b=0$ are trivial. Now (a) applies.
+\end{proof}
+
+\subsection{Finitely many coordinates}\label{sec:posterior-coordinates}
+
+We use $c_\gamma$ and $\sigma_\xi$ of \cref{sec:recovery-hilbert}.
+
+\begin{lemma}\label{lem:posterior-coordinates}
+Let $d\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $w\colon\Omega\to\R$ be measurable with $\abs{w(\omega)}\le1$ for every $\omega$. Then $q_w$ is
+measurable, $\abs{q_w(y)}\le1$ for every $y$, and for every $y\in\Eu d$ the function $K_y$ is
+measurable and $P$-integrable, $\int K_y\,\dd P=0$, and
+\[
+q_w(y)-\Aff q_w(y)=\int w(\omega)K_y(\omega)\,\dd P(\omega).
+\]
+\item Let $f\colon\Eu d\to\R$ be measurable with $\abs{f(y)}\le1$ for every $y$. Then
+$\abs{f(y)-\Aff f(y)}\le2+\nrm y$ for every $y$, and $(f-\Aff f)^2$ is $\gam d$-integrable.
+\item Let $k\in\N$, let $V\colon\Omega\to\Eu{k+1}$ be measurable with $\nrm{V(\omega)}=1$ for every
+$\omega$, let $\psi\colon\R\to\R$ dominate the square, and let $\psi\circ\marg$ be
+$\gam d$-integrable. Writing $V_j$ for the coordinate $j$ of $V$,
+\[
+\sum_{j<k}\int\bigl(q_{V_j}-\Aff q_{V_j}\bigr)^2\dd\gam d\le5630\int\psi(\marg)\,\dd\gam d .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: posteriorDensity_pos, measurable_posteriorDensity, integral_posteriorDensity, integrable_posteriorDensity, posteriorMean_eq_integral, measurable_posteriorMean, abs_posteriorMean_le, posteriorMean_one, affineProjection_const, measurable_affineProjection, abs_sub_affineProjection_le, integrable_two_add_norm_sq, integrable_sq_sub_affineProjection, integrable_mul_posteriorDensity, posteriorMean_sub_affineProjection (B0142/Posterior/Mean.lean), sum_sq_integral_coordinate_le, measurable_affineResidualDensity, integrable_affineResidualDensity, measurable_affineResidualDensity_left, posteriorMean_sub_affineProjection_eq, integral_affineResidualDensity, integral_indicator_mul_affineResidualDensity, indicator_two_sub_one_eq, integral_sign_mul_affineResidualDensity, sq_integral_sign_mul_affineResidualDensity_le, measurable_integral_sign_mul_affineResidualDensity, integral_sq_integral_sign_mul_le, sum_sq_posteriorMean_sub_affineProjection_le, sum_integral_sq_posteriorMean_le (B0142/Posterior/Vector.lean), abs_apply_le_one (B0142/Recovery/Bound.lean)
+
+\begin{proof}
+(a) Measurability of $q_w$ and $\abs{q_w}\le1$ follow from \cref{lem:density}(b). The function
+$(y,\omega)\mapsto p_\omega(y)$ is positive and measurable, and by \cref{lem:density}(b) and Tonelli's
+theorem, for every $\gam d$-integrable measurable $g$ the function $(x,\omega)\mapsto g(x)p_\omega(x)$ is
+$\gam d\otimes P$-integrable, with $\int\abs{g(x)}p_\omega(x)\,\dd(\gam d\otimes P)=\int\abs g\,\dd\gam d$
+because $\int p_\omega(x)\,\dd P(\omega)=1$. We apply this to $g=1$ and to $g=\inner y\cdot$, which is
+$\gam d$-integrable. Hence $\omega\mapsto\int p_\omega\,\dd\gam d$ and
+$\omega\mapsto\int\inner yxp_\omega(x)\,\dd\gam d(x)$ are $P$-integrable, and measurable as partial
+integrals of measurable functions, and so is $K_y$. Since $\abs w\le1$, Fubini's theorem gives
+\[
+\int q_w\,\dd\gam d=\int w(\omega)\int p_\omega\,\dd\gam d\,\dd P(\omega),\qquad
+\int\inner yxq_w(x)\,\dd\gam d(x)=\int w(\omega)\int\inner yxp_\omega(x)\,\dd\gam d(x)\,\dd P(\omega).
+\]
+By \cref{def:correlation-projection}, $\Aff q_w(y)=\int q_w\,\dd\gam d+\int\inner yxq_w(x)\,\dd\gam d(x)$,
+since integration commutes with the inner product; together with $q_w(y)=\int wp_\cdot(y)\,\dd P$ this
+gives the identity. For $w=1$, $q_1=1$ and $\Aff1=1$ (the Gaussian measure is centred), so
+$\int K_y\,\dd P=0$.
+
+(b) By $\abs f\le1$, $\abs{\int f\,\dd\gam d}\le1$, and $\nrm{\int f(x)x\,\dd\gam d}^2\le\int f^2\le1$ by
+\cref{lem:rotation}(a). The Cauchy--Schwarz inequality bounds the linear term by $\nrm y$, which gives
+$\abs{f-\Aff f}\le1+1+\nrm y$. The function $(2+\nrm y)^2$ is $\gam d$-integrable because $\gam d$ has a
+second moment, and $f-\Aff f$ is measurable.
+
+(c) Fix $y$ and apply \cref{lem:recovery-signs}(b) with $m=k+1$ to $V$ and the integrable measurable
+function $b=K_y$. By (a) with $w=V_j$, which is measurable with $\abs{V_j}\le\nrm V=1$,
+$q_{V_j}(y)-\Aff q_{V_j}(y)=\int V_jK_y\,\dd P$, the coordinate $j$ of $\int K_yV\,\dd P$; discarding the
+last coordinate,
+\[
+c_\gamma^2\sum_{j<k}\bigl(q_{V_j}(y)-\Aff q_{V_j}(y)\bigr)^2\le\int F(y,\xi)^2\,\dd\gam{k+1}(\xi),\qquad
+F(y,\xi)=\int\sigma_\xi(V(\omega))K_y(\omega)\,\dd P(\omega).
+\]
+Let $E_\xi=\{\omega:\inner{V(\omega)}\xi>0\}$, a measurable set, so that
+$\sigma_\xi(V)=2\ind{E_\xi}-1$. By (a) with $w=\ind{E_\xi}$ and $\int K_y\,\dd P=0$,
+\[
+F(y,\xi)=2\bigl(q_{\ind{E_\xi}}(y)-\Aff q_{\ind{E_\xi}}(y)\bigr),
+\]
+so $F(y,\xi)^2\le4(2+\nrm y)^2$ by (b). The function $F$ is measurable in $(y,\xi)$ as a partial integral
+of a measurable function, so $F^2$ is $\gam d\otimes\gam{k+1}$-integrable, and so is each
+$(q_{V_j}-\Aff q_{V_j})^2$ by (b). Integrating in $y$, exchanging the order of integration and applying
+\cref{lem:posterior-event}(b) to $E_\xi$ for each $\xi$,
+\[
+c_\gamma^2\sum_{j<k}\int\bigl(q_{V_j}-\Aff q_{V_j}\bigr)^2\dd\gam d
+\le\int\Bigl(\int F(y,\xi)^2\,\dd\gam d(y)\Bigr)\dd\gam{k+1}(\xi)\le4\cdot896\int\psi(\marg)\,\dd\gam d .
+\]
+By \cref{lem:recovery-signs}(a), $c_\gamma^{-2}=\pi/2$, and since $\pi<3.1416$ and
+$\int\psi(\marg)\,\dd\gam d\ge0$, $4\cdot896\cdot\pi/2=1792\pi<5630$ gives the claim.
+\end{proof}
+
+\subsection{Hilbert-valued targets}\label{sec:posterior-hilbert}
+
+\begin{proposition}\label{prop:near-affine}
+Let target data in dimension $d$ be given (\cref{def:data}(a)), with Hilbert space $H$ and observation
+$Y=X+G$. There is an affine map $L\colon\Eu d\to H$ such that for every $\psi\colon\R\to\R$ that
+dominates the square and for which $\psi\circ\marg$ is $\gam d$-integrable,
+\[
+\int\bigl\lVert\ret(L(Y(\omega)))-\cE VY(\omega)\bigr\rVert^2\dd P(\omega)\le11292\int\psi(\marg)\,\dd\gam d .
+\]
+\end{proposition}
+% Lean: norm_radialRetraction_le, norm_radialRetraction_sub_le, near_affine_of_divergence (B0142/Posterior/NearAffine.lean), MeasureTheory.StronglyMeasurable.integral_prod_right' (Mathlib/MeasureTheory/Integral/Prod.lean), extendedCoordinates, extendedCoordinates_castSucc, continuous_extendedCoordinates, norm_extendedCoordinates (B0142/Recovery/Coordinates.lean)
+
+\begin{proof}
+Write $\gamma'=\gam d$.
+
+Step 1 (construction of $L$). Let $m(y)=\int p_\omega(y)V(\omega)\,\dd P(\omega)\in H$. The integrand
+$(y,\omega)\mapsto p_\omega(y)V(\omega)$ is strongly measurable on the product, as the product of a
+measurable real function and the strongly measurable $V$, and its parameter integral $m$ is strongly
+measurable by the measurability of partial integrals on a product. The integrand has norm at most
+$p_\omega(y)$, so
+$\nrm{m(y)}\le\int p_\omega(y)\,\dd P=1$. Hence $m$ and $x\mapsto\inner xym(x)$ are
+$\gamma'$-integrable for every $y$, and
+\[
+L(y)=\int m\,\dd\gamma'+\int\inner xy\,m(x)\,\dd\gamma'(x)
+\]
+is an affine map $\Eu d\to H$, its second term being linear in $y$. The map $L$ does not depend on
+$\psi$. Let $e\in H$ with $\nrm e\le1$ and $w_e=\inner e{V(\cdot)}$, which is measurable with
+$\abs{w_e}\le1$. Integration commutes with $\inner e\cdot$, so $\inner e{m(x)}=q_{w_e}(x)$, and by
+\cref{def:correlation-projection}
+\[
+\inner e{L(y)}=\int q_{w_e}\,\dd\gamma'+\int\inner xyq_{w_e}(x)\,\dd\gamma'(x)=\Aff q_{w_e}(y).
+\]
+
+Step 2 (conditional coordinates). Let $Z=\cE VY$. Since $\nrm V\le1$, $\nrm Z\le1$ almost everywhere, and
+$Z$ is strongly measurable. Target data are a shift model with $T=(X,V)$ and $\chi$ the first
+projection, and $w_e=\tilde w\circ T$ for the measurable function
+$\tilde w(x,v)=\max(-1,\min(1,\inner ev))$, which is bounded by $1$. The continuous linear functional
+$\inner e\cdot$ commutes with the conditional expectation, so \cref{lem:density}(f) gives
+$\inner eZ=q_{w_e}(Y)$ almost everywhere. By \cref{lem:density}(e), $\push PY$ has the density $\marg$
+with respect to $\gamma'$, so $\int g(Y)\,\dd P=\int\marg g\,\dd\gamma'$ for every measurable
+$g\colon\Eu d\to\R$, and $g(Y)$ is $P$-integrable if and only if $\marg g$ is $\gamma'$-integrable.
+
+Step 3 (the region $\marg(Y)\le2$). Let $\theta=\ind{\{\marg(Y)\le2\}}$ and $U=\theta\,(L(Y)-Z)$, which is
+strongly measurable because $L$ is continuous. For $\nrm e\le1$,
+$\inner eU^2=\theta\,(\Aff q_{w_e}(Y)-q_{w_e}(Y))^2$ almost everywhere, and
+\[
+\int\inner eU^2\,\dd P=\int\marg\,\ind{\{\marg\le2\}}(q_{w_e}-\Aff q_{w_e})^2\,\dd\gamma'
+\le2\int(q_{w_e}-\Aff q_{w_e})^2\,\dd\gamma',
+\]
+the right-hand side being finite by \cref{lem:posterior-coordinates}(b). Let $(e_j)_{j<k}$ be
+orthonormal in $H$ and let $\tilde V(\omega)\in\Eu{k+1}$ have the coordinates $\inner{e_j}{V(\omega)}$
+for $j<k$ and $(1-\sum_{j<k}\inner{e_j}{V(\omega)}^2)^{1/2}$ in the last place; as in the proof of
+\cref{lem:recovery-signs}(e), $\tilde V$ is measurable with $\nrm{\tilde V}=1$, and $\tilde V_j=w_{e_j}$
+for $j<k$. By \cref{lem:posterior-coordinates}(c) applied to $\tilde V$, with
+$J_\psi=\int\psi(\marg)\,\dd\gamma'$,
+\[
+\sum_{j<k}\int\inner{e_j}U^2\,\dd P\le2\sum_{j<k}\int(q_{w_{e_j}}-\Aff q_{w_{e_j}})^2\dd\gamma'
+\le2\cdot5630\,J_\psi,
+\]
+and \cref{lem:recovery-signs}(d) gives $\int\nrm U^2\,\dd P\le2\cdot5630\,J_\psi$. Here $\nrm U^2$ is
+integrable: with $C$ the norm of the linear part of $L$, almost everywhere
+$\nrm{U}^2\le\theta\,(\nrm{L(0)}+C\nrm Y+1)^2\le g(Y)$ with
+$g(y)=\ind{\{\marg(y)\le2\}}\bigl(2(\nrm{L(0)}+C\nrm y)^2+2\bigr)$, and $\marg g\le2\bigl(2(\nrm{L(0)}+C\nrm
+y)^2+2\bigr)$ is $\gamma'$-integrable because $\gamma'$ has a second moment.
+
+Step 4 (retraction). For $x,z\in H$ with $\nrm z\le1$, $\nrm{\ret(x)-z}\le\nrm{x-z}$: this is trivial if
+$\nrm x\le1$, and otherwise, with $x'=x/\nrm x$, $\nrm{x-z}^2-\nrm{x'-z}^2
+=\nrm x^2-1-2(1-\nrm x^{-1})\inner xz\ge\nrm x^2-1-2(\nrm x-1)=(\nrm x-1)^2\ge0$, using
+$\inner xz\le\nrm x$. Moreover $\nrm{\ret(x)}\le1$. Hence almost everywhere
+\[
+\nrm{\ret(L(Y))-Z}^2\le\nrm U^2+4\cdot\ind{\{\marg(Y)>2\}},
+\]
+the second term bounding $\nrm{\ret(L(Y))-Z}^2\le(1+1)^2$ off the region $\marg(Y)\le2$. Finally
+\[
+\int4\cdot\ind{\{\marg(Y)>2\}}\,\dd P=\int4\marg\,\ind{\{\marg>2\}}\,\dd\gamma'\le32J_\psi,
+\]
+because $\psi(s)\ge s/8$ for $s\ge2$ and $\psi\circ\marg\ge0$. Adding, the left-hand side of the claim
+is at most $(2\cdot5630+32)J_\psi=11292J_\psi$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:affine}(a)]
+Let $L$ be the affine map of \cref{prop:near-affine}; it is chosen before $J$. Let $J\ge0$ with
+$\Jm=\ofr J$. By \cref{lem:divergence}(a), $\Jm=\int\ofr{\psim(\marg)}\,\dd\gam d$, and
+$\psim(\marg)\ge0$ because $\psim$ dominates the square and $\marg>0$. By
+\cref{lem:divergence}(d), $\psim\circ\marg$ is $\gam d$-integrable with $\int\psim(\marg)\,\dd\gam d=J$.
+Here $\psim$ is extended to $\R$ by the same formula $s-1-\log s$ (with $\log s=\log\abs s$ for $s<0$ and
+$\log0=0$), which dominates the square by \cref{lem:divergence}(b). \Cref{prop:near-affine}
+with $\psi=\psim$ gives the bound $11292J$. If instead $\Jp=\ofr J$, the same argument with
+$\psi=\psip$, extended to $\R$ by $s\log s-s+1$ with the same convention, gives the same bound.
+
+The proof of \cref{lem:posterior-coordinates}(c) gives the bound with $1792\pi$ in place of $5630$.
+With this constant, Steps 3 and 4 of the proof of \cref{prop:near-affine} bound the left-hand side
+there by $(2\cdot1792\pi+32)J_\psi$, and the argument above gives (a) with the constant $3584\pi+32$,
+which is less than $11292$ since $\pi<3.1416$.
+\end{proof}

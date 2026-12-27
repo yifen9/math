@@ -1,0 +1,581 @@
+% Introduction
+Let $Y=X+G$ be the observation of an input $X$ in $\R^d$ through additive standard Gaussian noise
+$G$, and let $V$ be a quantity with values in a real Hilbert space and norm at most $1$ that is
+jointly distributed with $X$ in an arbitrary way, the pair $(X,V)$ being independent of $G$. This
+paper compares how much of $V$ can be recovered from $Y$, measured by the \emph{recovery}
+$\Rec VY=\E\nrm{\cE VY-\E V}^2$, with how far the law $\push PY$ of the observation is from the law
+$\gam d$ of pure noise, measured by the total variation distance $\TV(\push PY,\gam d)$ or by one of
+the relative entropies $\Jm=\KL{\gam d}{\push PY}$ and $\Jp=\KL{\push PY}{\gam d}$. All five main
+theorems concern the observation law against pure noise: they bound the recoverability of bounded
+targets and the information conveyed about fixed finite labels when $\push PY$ is close to $\gam d$,
+and the binary theorem determines how close $\push PY$ can be to $\gam d$ when two classes are
+separated by a given amount.
+
+The main results are the following. \Cref{thm:sharp} bounds the recovery by
+$(2\HS V+\eta)\sqrt J$ when either relative entropy $J$ is small, where $\HS V$ is the
+Hilbert--Schmidt norm of the covariance of $V$, with a threshold that depends only on $\eta$, and
+shows that the coefficient $2$ is asymptotically sharp in both directions of relative entropy for
+every fixed bounded Euclidean target with $\HS V>0$. Part (a) is a bound uniform over all
+dimensions, Hilbert spaces and joint laws of $(X,V)$, whereas part (b) is an asymptotic statement
+for one fixed input scaled to zero.
+\Cref{thm:classification} determines, for two equiprobable classes whose conditional laws of $Y$
+are at total variation distance $2\Phi(a)-1$, a lower bound in every dimension for the distance of
+$\push PY$ from $\gam d$: the least distance $\Dmin(a)$ from $\gaussR01$ of the equal mixtures of
+$\gaussR{h+a}1$ and $\gaussR{h-a}1$ with $0\le h\le a$. Two-point inputs in dimension one realise
+each of these distances, and the minimising shift is zero through $a=\astar$ and lies in $(0,a)$
+for $a>\astar$, where $1.27177370<\astar<1.27177371$ (\cref{lem:numerics}). In terms of classification accuracy,
+\cref{cor:bayes} shows that $\Dmin(a)$ is the least distance of $\push PY$ from $\gam d$ over all
+dimensions and all equiprobable binary label data admitting a classifier with success probability
+at least $\Ncdf(a)$.
+\Cref{thm:label} shows that a label with fixed positive masses on $n$ values has mutual information
+with $Y$ at most $(1+\eta)\sqrt{(n-1)\varepsilon}$ when either relative entropy is at most
+$\varepsilon$ and $\varepsilon$ is below a threshold depending on $n$, the masses and $\eta$, and that
+suitable inputs with both relative entropies at most $\varepsilon$ reach
+$(1-\eta)\sqrt{(n-1)\varepsilon}$. \Cref{thm:total-variation} bounds the recovery
+linearly by the total variation distance, $\Rec VY\le2^{42}\pi\,\TV(\push PY,\gam d)$, in every
+dimension. \Cref{thm:affine} shows that one
+affine map, followed by the radial retraction onto the unit ball, approximates the posterior mean
+$\cE VY$ in mean square within $11292J$ for either relative entropy $J$.
+
+Three features of the statements are noted here. First, the target $V$ is an arbitrary bounded
+strongly measurable map into a real Hilbert space, jointly distributed with $X$ in an arbitrary way,
+and no moment condition is imposed on $X$. Second, the error term of \cref{thm:sharp}(a) is
+$\eta\sqrt J$ and is not multiplied by $\HS V$; \cref{cor:rare} concerns this form.
+
+Third, closeness to pure noise is a statement about testing. For probability measures $\mu,\nu$ on
+a measurable space $E$, the numbers $\mu(A)-\nu(A)$, $A\subseteq E$ measurable, have the greatest
+element $\TV(\mu,\nu)$, and
+hence the numbers $\nu(A)+\mu(E\setminus A)$ have the least element $1-\TV(\mu,\nu)$: the latter is
+the least sum of the two error probabilities of a test between $\mu$ and $\nu$.
+% Lean: sub_le_tvDist, sub_le_totalVariation, exists_sub_eq_totalVariation, isGreatest_sub_totalVariation, isLeast_error_sum (P0047/Testing.lean)
+Accordingly, a sequence of observations is called \emph{weakly detectable} if
+$\TV(\push PY,\gam d)$ stays bounded away from $0$ along it, equivalently if there are tests of
+$\push PY$ against $\gam d$, one for each term, whose advantages, one minus the sum of the two error
+probabilities, stay bounded away from $0$. In the same way, if $P$ is a probability measure on $\Omega$,
+$B\colon\Omega\to\nset2$ is measurable with $P(B^{-1}\{0\})=1/2$, $Y$ is a measurable map from
+$\Omega$ to a measurable space $E$ and $P_i$ is the law of $Y$ under $\cond P{B^{-1}\{i\}}$, then
+the numbers $P(\{\omega:Y(\omega)\in A\Leftrightarrow B(\omega)=0\})$, for measurable $A\subseteq E$,
+the \emph{successes} of the classifiers $A$, have the greatest element $(1+\TV(P_0,P_1))/2$, because
+this probability equals $\frac12+\frac12\bigl(P_0(A)-P_1(A)\bigr)$.
+% Lean: measureReal_inter_eq_half, success_eq, cor_bayes (P0047/Classification.lean), isGreatest_sub_totalVariation (P0047/Testing.lean)
+By \cref{thm:total-variation}, a recovery bounded away from zero forces weak detection.
+% Lean: cor_recovery_tendsto (P0047/Recovery.lean)
+A recovery
+close to its largest value does not force a total variation close to its largest value: in the
+following example $V$ is a real target, and for a binary independent pair $(P,B,G)$ in dimension
+$1$ (\cref{def:data}) and $a\in\R$ we put $Y_a(\omega)=\sgl(a)+G(\omega)$ if $B(\omega)=0$ and
+$Y_a(\omega)=\sgl(0)+G(\omega)$ otherwise, and $V(\omega)=1$ if $B(\omega)=0$ and $V(\omega)=-1$
+otherwise.
+
+\begin{corollary}\label{cor:large-shift}
+There is a binary independent pair in dimension $1$. For every binary independent pair $(P,B,G)$
+in dimension $1$:
+\begin{enumerate}[label=(\alph*)]
+\item $\TV(\push P{Y_a},\gam1)<1/2$ for every $a>0$;
+\item $\Rec V{Y_a}\to1$ as $a\to\infty$;
+\item $\TV(\push P{Y_a},\gam1)\to1/2$ as $a\to\infty$.
+\end{enumerate}
+\end{corollary}
+% Lean: sq_integral_mul_le, varianceCondExp_bounds, measurableSet_success, integral_sign_mul, cor_large_shift (P0047/Shift.lean), cor_bayes (P0047/Classification.lean), mixtureDistance_self (B0142/Detection/Monotone.lean), normalCDF_lt_one, tendsto_normalCDF_atTop (B0142/OneDim/Normal.lean)
+
+\begin{proof}
+The existence is \cref{thm:classification}(b). Let $a>0$. \Cref{thm:classification}(c) with $a/2$
+in place of $a$ and $h=a/2$ gives $\TV(P_0,P_1)=2\Ncdf(a/2)-1$ for the conditional laws of $Y_a$ and
+$\TV(\push P{Y_a},\gam1)=\Fm(a/2,a/2)=\Ncdf(a/2)-1/2$ (\cref{lem:mixture}(h)); as $\Ncdf<1$ and
+$\Ncdf(a/2)\to1$, this gives (a) and (c). For (b), take a measurable $A$ of greatest success
+$\Ncdf(a/2)$ and put $W=1$ on $\{Y_a\in A\}$ and $W=-1$ elsewhere, so that $\int WV\,\dd P=
+2\Ncdf(a/2)-1$. Since $\int V\,\dd P=0$, $f=\cE V{Y_a}$ satisfies $\abs f\le1$ almost everywhere and
+$\Rec V{Y_a}=\int f^2\,\dd P\le1$, and since $W$ is $\sig{Y_a}$-measurable with $\abs W\le1$, the
+Cauchy--Schwarz inequality gives $(\int WV\,\dd P)^2=(\int Wf\,\dd P)^2\le\int f^2\,\dd P$. Hence
+$(2\Ncdf(a/2)-1)^2\le\Rec V{Y_a}\le1$, and the left side tends to $1$.
+\end{proof}
+
+\subsection{Main results}\label{sec:intro-main}
+
+The objects in the statements are defined in \cref{sec:defs}: target data, label data and
+independent pairs in \cref{def:data}, the total variation distance $\TV$ in \cref{def:tv}, the embedding
+$\ofr r$ of a real number $r$ into $[0,\infty]$ in \cref{sec:defs-conventions}, relative entropy, mutual
+information and the phrase ``represents a divergence'' in \cref{def:kl}, the recovery $\Rec VY$ and the covariance norm
+$\HS V$ in \cref{def:recovery}, the normal distribution function $\Ncdf$ in \cref{def:normal}, the
+functions $\Fm$ and $\Dmin$ in \cref{def:mixture} and the radial retraction $\ret$ in
+\cref{def:retraction}. For target or label data, $Y=X+G$ is the observation and $\Jm$, $\Jp$ are as
+in \cref{def:kl}(c); for $t\in\R$, $\sgl(t)\in\Eu d$ is as in \cref{def:euclidean}(a).
+
+\begin{theorem}\label{thm:sharp}
+\begin{enumerate}[label=(\alph*)]
+\item For every real $\eta>0$ there is a real $\delta>0$ with the following property. For every
+$d\in\N$, all target data in dimension $d$ and every real $J$ with $0\le J\le\delta$ that represents
+a divergence of these data,
+\[
+\Rec VY\le2\sqrt J\,\HS V+\eta\sqrt J .
+\]
+\item Let $d\in\N$, let $P$ be a probability measure on $\Omega$ and let $V,G\colon\Omega\to\Eu d$
+be measurable with $\nrm{V(\omega)}\le1$ for every $\omega$, $\push PG=\gam d$, $G$ independent of
+$V$ and $\HS V>0$. Put $\bar V=\int V\,\dd P$ and $Y_t=t(V-\bar V)+G$ for $t\in\R$. Then, as $t\to0$
+with $t>0$,
+\[
+\frac{\Rec V{Y_t}}{2\HS V\sqrt{\toR{\KL{\gam d}{\push P{Y_t}}}}}\to1
+\qquad\text{and}\qquad
+\frac{\Rec V{Y_t}}{2\HS V\sqrt{\toR{\KL{\push P{Y_t}}{\gam d}}}}\to1 .
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: thm_sharp (P0047/Theorems.lean), Statements.SharpRecoveryBound (B0142/Statements/Main.lean), R0347 (B0142/Verify.lean), sharp_recovery_bound (B0142/Sharp/Bound.lean)
+
+\begin{theorem}\label{thm:classification}
+\begin{enumerate}[label=(\alph*)]
+\item Let $d\in\N$, let $(P,B,X,G)$ be binary label data in dimension $d$ and let $a$ be a real
+number with $a>0$ and $\TV(P_0,P_1)=2\Ncdf(a)-1$. Then $\Dmin(a)\le\TV(\push PY,\gam d)$.
+\item There is a binary independent pair in dimension $1$.
+\item Let $a,h\in\R$ with $a>0$ and let $(P,B,G)$ be a binary independent pair in dimension $1$. Let
+$Y(\omega)=\sgl(h+a)+G(\omega)$ if $B(\omega)=0$ and $Y(\omega)=\sgl(h-a)+G(\omega)$ otherwise, and
+let $P_i$ be the law of $Y$ under $\cond P{B^{-1}\{i\}}$ for $i\in\nset2$. Then
+$\TV(P_0,P_1)=2\Ncdf(a)-1$ and $\TV(\push PY,\gam1)=\Fm(a,h)$.
+\item There is exactly one real number $z$ with $z>0$ and $2\log\cosh z=z/\tanh z$.
+\item Let $z>0$ satisfy $2\log\cosh z=z/\tanh z$ and put $\astar=\sqrt{2\log\cosh z}$. Then
+$1.271773<\astar<1.271774$ and $0.898273<\Ncdf(\astar)<0.898274$. For every $a$ with
+$0<a\le\astar$ and every $h\in[0,a]$, $\Fm(a,h)=\Dmin(a)$ holds if and only if $h=0$. For every
+$a>\astar$ there is $h\in(0,a)$ with $\Fm(a,h)=\Dmin(a)$ such that every $h'\in[0,a]$ with
+$\Fm(a,h')=\Dmin(a)$ equals $h$.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_classification (P0047/Theorems.lean), Statements.DetectionClassification (B0142/Statements/Main.lean), R0349 (B0142/Verify.lean), detection_classification (B0142/Detection/Classification.lean)
+
+The uniqueness in \cref{thm:classification}(e) refers to shifts $h\in[0,a]$. Over signed shifts,
+since $\Fm(a,-h)=\Fm(a,h)$ (\cref{lem:mixture}(f)), part (e) applied to $\abs h$ gives a real $s$
+with $1.271773<s<1.271774$ and $0.898273<\Ncdf(s)<0.898274$ such that $\Dmin(a)\le\Fm(a,h)$ for
+every $a>0$ and every $h\in[-a,a]$, such that on $[-a,a]$ the unique minimiser of $\Fm(a,\cdot)$ is
+$h=0$ for $0<a\le s$, and such that for every $a>s$ there is $h\in(0,a)$ for which the minimisers of
+$\Fm(a,\cdot)$ on $[-a,a]$ are exactly $h$ and $-h$.
+% Lean: cor_reflected (P0047/Classification.lean), mixtureDistance_neg, minimalMixtureDistance_le_abs (B0142/Detection/TwoPoint.lean)
+
+\begin{theorem}\label{thm:label}
+Let $n\ge2$ be a natural number, let $m\colon\nset n\to\R$ satisfy $m_i>0$ for every $i$ and
+$\sum_{i<n}m_i=1$, and let $\eta>0$ be real. There is a real $\delta>0$ such that for every real
+$\varepsilon$ with $0<\varepsilon\le\delta$ the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item For every $d\in\N$ and all label data with $n$ labels and masses $m$ in dimension $d$ such
+that $\Jm\le\ofr\varepsilon$ or $\Jp\le\ofr\varepsilon$,
+\[
+\MI BY\le\ofr{(1+\eta)\sqrt{(n-1)\varepsilon}} .
+\]
+\item There is $x\colon\nset n\to\Eu{n-1}$ such that an independent pair with $n$ labels and masses
+$m$ in dimension $n-1$ exists and, for every such pair $(P,B,G)$, the observation
+$Y(\omega)=x_{B(\omega)}+G(\omega)$ satisfies $\KL{\gam{n-1}}{\push PY}\le\ofr\varepsilon$,
+$\KL{\push PY}{\gam{n-1}}\le\ofr\varepsilon$ and
+\[
+\ofr{(1-\eta)\sqrt{(n-1)\varepsilon}}\le\MI BY .
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: thm_label (P0047/Theorems.lean), Statements.LabelInformation (B0142/Statements/Main.lean), R0348 (B0142/Verify.lean), label_information (B0142/Information/LabelInformation.lean)
+
+The upper bound (a) holds for every conditional law of $X$ given $B$, since label data allow any
+input jointly distributed with the label, and the lower bound (b) uses inputs $X=x_B$ with
+$x_i\in\Eu{n-1}$.
+
+\begin{theorem}\label{thm:total-variation}
+For every $d\in\N$ and all target data in dimension $d$,
+\[
+\Rec VY\le2^{42}\pi\,\TV(\push PY,\gam d) .
+\]
+\end{theorem}
+% Lean: thm_total_variation (P0047/Theorems.lean), Statements.RecoveryTotalVariation (B0142/Statements/Main.lean), R0346 (B0142/Verify.lean), recovery_total_variation (B0142/Recovery/TotalVariation.lean)
+
+For target data put $J_{\min}=\min(\Jm,\Jp)\in[0,\infty]$.
+
+\begin{theorem}\label{thm:affine}
+Let $d\in\N$ and let target data in dimension $d$ be given, with Hilbert space $H$.
+\begin{enumerate}[label=(\alph*)]
+\item There is an affine map $L\colon\Eu d\to H$ such that for every real $J\ge0$ that represents a
+divergence of these data
+\[
+\int\nrm{\ret\bigl(L(Y(\omega))\bigr)-\cE VY(\omega)}^2\,\dd P(\omega)\le11292\,J .
+\]
+\item There is an affine map $L\colon\Eu d\to H$ such that, if $J_{\min}<\infty$,
+\[
+\int\nrm{\ret\bigl(L(Y(\omega))\bigr)-\cE VY(\omega)}^2\,\dd P(\omega)\le11292\,\toR{J_{\min}} .
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: thm_affine (P0047/Theorems.lean), Statements.NearAffinePosteriorMean (B0142/Statements/Main.lean), R0350 (B0142/Verify.lean), near_affine_posterior_mean (B0142/Posterior/NearAffine.lean), cor_affine (P0047/Posterior.lean)
+
+Part (b) follows from (a) with the same map: if $J_{\min}<\infty$, then $J_{\min}$ is one of
+$\Jm,\Jp$ and equals $\ofr J$ for $J=\toR{J_{\min}}\ge0$, which therefore represents a divergence.
+The proof of (a) in \cref{sec:posterior-hilbert} gives (a) with the constant $3584\pi+32$ in place
+of $11292$, and $3584\pi+32<11292$.
+% Lean: sum_integral_sq_posteriorMean_le_pi, near_affine_of_divergence_pi, near_affine_posterior_mean_pi, affine_bound_le (P0047/Affine.lean)
+
+In \cref{thm:sharp}(a) the threshold $\delta$ is chosen before the dimension, the Hilbert space,
+the probability space and the law of $(X,V)$; in \cref{thm:label} it is chosen after $n$, $m$ and
+$\eta$, and the points $x$ of (b) after $\varepsilon$; in \cref{thm:affine}(a) the map $L$ is
+chosen before $J$, so that one map serves both relative entropies.
+
+Three ranges of the parameters are degenerate. For $\eta\ge1$, $\ofr{(1-\eta)\sqrt{(n-1)\varepsilon}}
+\le\MI BY$ for all maps $B$ and $Y$, so the last inequality of \cref{thm:label}(b) holds trivially.
+% Lean: information_lower_of_one_le (P0047/Degenerate.lean)
+If $\Jm=\Jp=\infty$, no real $J\ge0$ represents a divergence, and the inequality of
+\cref{thm:affine}(a) holds for every affine map $L$ and every such $J$.
+% Lean: not_exists_ofReal_eq_of_klDiv_eq_top, affine_of_klDiv_eq_top (P0047/Degenerate.lean)
+The space $\Eu0$ has a single point, so in dimension $0$ every observation is constant: binary label
+data have $\TV(P_0,P_1)=0\ne2\Ncdf(a)-1$ for every $a>0$, so the hypothesis of
+\cref{thm:classification}(a) never holds; every $V\colon\Omega\to\Eu0$ has $\HS V=0$, so the
+hypothesis $\HS V>0$ of \cref{thm:sharp}(b) fails; and for every probability measure $P$, every map
+$V$ into a real Hilbert space, every measurable $B$ and every $Y\colon\Omega\to\Eu0$, $\Rec VY=0$ and
+$\MI BY=0$, and if $\nrm V\le1$, some affine map $L$ makes the left-hand side of \cref{thm:affine}(a) zero.
+% Lean: subsingleton_dim_zero, eq_of_dim_zero, totalVariation_dim_zero, totalVariation_cond_dim_zero, not_classification_dim_zero, covarianceHSNorm_dim_zero, condExp_dim_zero, varianceCondExp_dim_zero, mutualInformation_dim_zero, affine_dim_zero (P0047/Degenerate.lean)
+
+\subsection{Consequences}\label{sec:intro-consequences}
+
+The following statements are derived from the main theorems. For a set $A\subseteq\R$ we write
+$\sup A$ for its least upper bound if $A$ is nonempty and bounded above, and $\sup A=0$ otherwise.
+A \emph{budget convention} is a relation $b(u,v,\varepsilon)$ between $u,v\in[0,\infty]$ and
+$\varepsilon\in\R$ such that, for all $u,v,\varepsilon$, $b(u,v,\varepsilon)$ implies
+$u\le\ofr\varepsilon$ or $v\le\ofr\varepsilon$, and $u\le\ofr\varepsilon$ together with
+$v\le\ofr\varepsilon$ implies $b(u,v,\varepsilon)$. The four relations $u\le\ofr\varepsilon$;
+$v\le\ofr\varepsilon$; $u\le\ofr\varepsilon$ or $v\le\ofr\varepsilon$; $u\le\ofr\varepsilon$ and
+$v\le\ofr\varepsilon$ are budget conventions. For a budget convention $b$ and $\varepsilon\in\R$ let
+$S_b(\varepsilon)$ be the supremum of the set of the numbers $\Rec VY$ over all $d\in\N$ and all
+target data in dimension $d$ with $b(\Jm,\Jp,\varepsilon)$, and, for $n$, $m$ as in
+\cref{thm:label}, let $I_b(\varepsilon)$ be the supremum of the set of the numbers $\toR{\MI BY}$
+over all $d\in\N$ and all label data with $n$ labels and masses $m$ in dimension $d$ with
+$b(\Jm,\Jp,\varepsilon)$.
+
+\begin{corollary}\label{cor:envelope}
+Let $b$ be a budget convention.
+\begin{enumerate}[label=(\alph*)]
+\item $S_b(\varepsilon)/\sqrt\varepsilon\to2$ as $\varepsilon\to0$ with $\varepsilon>0$.
+\item Let $n\ge2$ and let $m\colon\nset n\to\R$ satisfy $m_i>0$ for every $i$ and
+$\sum_{i<n}m_i=1$. Then $I_b(\varepsilon)/\sqrt{(n-1)\varepsilon}\to1$ as $\varepsilon\to0$ with
+$\varepsilon>0$.
+\end{enumerate}
+In particular (a) and (b) hold for each of the four budget conventions listed above.
+\end{corollary}
+% Lean: recoveryValues, le_two_add_mul_sqrt, recoveryValues_upper, recoveryValues_lower, recoveryValues_bounds, cor_recovery_envelope, cor_recovery_envelope_conventions, covarianceHSNorm_le_one, shift_limits, exists_signed_model (P0047/Envelope.lean), labelInformationValues, labelInformationValues_bounds, cor_label_sup, cor_label_sup_conventions (P0047/Label.lean), tendsto_one_of_bounds (P0047/Limit.lean), exists_uniform_label_gaussian (B0142/Model/Product.lean), varianceCondExp_shift_eq, toReal_klDiv_shift_eq (B0142/Expansion/Attainment.lean), tendsto_integral_sq_div, tendsto_integral_div_pow_four (B0142/Expansion/Convergence.lean), sum_integral_sq_eq, integral_quadratic_sq_eq (B0142/Expansion/Covariance.lean), integral_norm_sub_integral_sq_le (B0142/Sharp/Covariance.lean)
+
+\begin{proof}
+A real function $f$ such that, for every $\eta\in(0,1)$, $1-\eta\le f(\varepsilon)\le1+\eta$ for
+all sufficiently small $\varepsilon>0$ tends to $1$ as $\varepsilon\to0$ with $\varepsilon>0$. So it
+suffices to show, for every $\eta\in(0,1)$ and all sufficiently small $\varepsilon>0$, that
+$(2-\eta)\sqrt\varepsilon\le S_b(\varepsilon)\le(2+\eta)\sqrt\varepsilon$ and
+$(1-\eta)\sqrt{(n-1)\varepsilon}\le I_b(\varepsilon)\le(1+\eta)\sqrt{(n-1)\varepsilon}$. In both
+cases the upper bound comes from the first part of the corresponding theorem, since
+$b(\Jm,\Jp,\varepsilon)$ puts one of $\Jm,\Jp$ below $\ofr\varepsilon$, and the lower bound from a
+model with both divergences at most $\ofr\varepsilon$, which satisfies $b(\Jm,\Jp,\varepsilon)$ and
+shows that the set in question is nonempty; it is bounded above by the upper bound.
+
+(a) For target data, $\HS V\le\int\nrm{V-\bar V}^2\,\dd P\le\int\nrm V^2\,\dd P\le1$, by the
+Cauchy--Schwarz inequality in the double integral of \cref{def:recovery}. Let $\delta$ be given by
+\cref{thm:sharp}(a) for $\eta$ and let $0<\varepsilon\le\delta$. If $b(\Jm,\Jp,\varepsilon)$, the
+real value $J$ of a divergence at most $\ofr\varepsilon$ satisfies $0\le J\le\varepsilon$ and
+represents a divergence, so $\Rec VY\le(2+\eta)\sqrt\varepsilon$. For the lower bound take a binary
+independent pair $(P,B,G)$ in dimension $1$ (\cref{thm:classification}(b)) and $V=\sgl(1)$ on
+$B^{-1}\{0\}$, $V=\sgl(-1)$ elsewhere, so that $\bar V=0$ and $\HS V=1$. For $Y_t=tV+G$,
+the proof of \cref{lem:sharp-expansion}(e) gives, as $t\to0$ with $t>0$, $\Rec V{Y_t}/t^2\to1$ and
+$\toR{\KL{\push P{Y_t}}{\gam1}}/t^4\to1/4$, $\toR{\KL{\gam1}{\push P{Y_t}}}/t^4\to1/4$. With
+$s=2-\eta/2$ and $t^2=s\sqrt\varepsilon$, so that $2-\eta<s$, $s^2<4$ and $t^4=s^2\varepsilon$, for
+all small $\varepsilon>0$ both divergences are finite and at most $\ofr\varepsilon$ and
+$\Rec V{Y_t}>(2-\eta)t^2/s=(2-\eta)\sqrt\varepsilon$.
+
+(b) Let $\delta$ be given by \cref{thm:label} for $n$, $m$, $\eta$ and let
+$0<\varepsilon\le\delta$. If $b(\Jm,\Jp,\varepsilon)$, \cref{thm:label}(a) gives
+$\MI BY\le\ofr{(1+\eta)\sqrt{(n-1)\varepsilon}}$, so $\MI BY$ is finite and
+$\toR{\MI BY}\le(1+\eta)\sqrt{(n-1)\varepsilon}$. For the points $x$ and an independent pair of
+\cref{thm:label}(b), the maps $B$, $X=x_B$, $G$ are label data with $n$ labels and masses $m$ in
+dimension $n-1$ with both divergences at most $\ofr\varepsilon$, and
+$\ofr{(1-\eta)\sqrt{(n-1)\varepsilon}}\le\MI BY<\infty$ gives
+$\toR{\MI BY}\ge(1-\eta)\sqrt{(n-1)\varepsilon}$.
+\end{proof}
+
+\begin{corollary}\label{cor:rare}
+For every real $K$ and every real $\delta>0$ there are target data in dimension $1$ with $H=\R$
+such that $\Jm\le\ofr\delta$, $\Jp\le\ofr\delta$,
+\[
+K\,\HS V\sqrt{\toR\Jm}<\Rec VY\qquad\text{and}\qquad K\,\HS V\sqrt{\toR\Jp}<\Rec VY .
+\]
+\end{corollary}
+% Lean: covarianceHSNorm_le_integral_sq, sq_integral_mul_le_mul, sq_integral_le_mul_varianceCondExp, measureReal_le_exp_of_le_inner, klFun_exp_div, integral_klFun_likelihoodRatio, rare_klDiv_le, rare_recovery_bounds, mul_lt_of_bounds, cor_rare_label (P0047/Rare.lean), exists_label_law (B0142/Information/Lower.lean), klDiv_atomicMixture_eq (B0142/Information/AtomicMixture.lean)
+
+\begin{proof}
+For $0<p<1$ and $b\in\R$ let $(P,B,G)$ be an independent pair with $2$ labels in dimension $1$ and
+masses $(1-p,p)$ (\cref{lem:information-atomic}(e)), and put $X=b\,\ind{B^{-1}\{1\}}\sgl(1)$ and
+$V=\ind{B^{-1}\{1\}}$. Then $\bar V=p$ and, as in the proof of \cref{cor:envelope},
+$\HS V\le\int\abs{V-p}^2\,\dd P=p(1-p)\le p$.
+
+For the divergences put $x=b\sgl(1)$. The density of $\push PY$ with respect to $\gam1$ is
+$\marg=1-p+p\,\lr x$ (\cref{lem:information-atomic}), and \cref{lem:divergence}(a) expresses
+$\Jp$ and $\Jm$ as the integrals of the $[0,\infty]$-valued functions $\ofr{\psip(\marg)}$ and
+$\ofr{\psim(\marg)}$. Convexity of $\psip$ with $\psip(1)=0$ gives $\psip(\marg)\le p\,\psip(\lr x)$,
+and the change of measure of \cref{lem:density}(a) gives $\int\psip(\lr x)\,\dd\gam1=b^2/2<\infty$:
+it turns $\int\psip(\lr x)\,\dd\gam1=\int\lr x\cdot\psip(\lr x)/\lr x\,\dd\gam1$ into the integral of
+$u+e^{-u}-1$ over $z$, where $u=\nrm x^2/2+\inner xz$, and this integral is $\nrm x^2/2=b^2/2$.
+Hence $\Jp\le\ofr{p\,b^2/2}$. For the reverse divergence, $\log\marg\ge\log(1-p)$ and
+$\pos{\log\marg}\le\marg$, so $\log\marg$ is integrable, and as $\int\marg\,\dd\gam1=1$,
+$\Jm=\ofr{-\int\log\marg\,\dd\gam1}\le\ofr{-\log(1-p)}$.
+
+For the recovery, if $W$ is $\sig Y$-measurable with $\abs W\le1$ and $\int W^2\,\dd P>0$, then
+$\int W(V-p)\,\dd P=\int W(\cE VY-p)\,\dd P$ and the Cauchy--Schwarz inequality give
+$\bigl(\int W(V-p)\,\dd P\bigr)^2\le\int W^2\,\dd P\cdot\Rec VY$. Let $p\le1/4$ and
+$e^{-b^2/8}\le p$, let $t=(b/2)\sgl(1)$ and $W=\ind{\{Y\in A\}}$ with $A=\{y:\inner ty\ge b^2/4\}$.
+Markov's inequality for $e^{\inner tz}$ gives $\gam1(\{z:\inner tz\ge r\})\le e^{\nrm t^2/2-r}$,
+hence $q_0=\gam1(A)\le e^{-b^2/8}\le p$ and, applied to $-t$, $q_1=\gam1(A-b\sgl(1))\ge1-p$. Then
+$\int W(V-p)\,\dd P=p(1-p)(q_1-q_0)\ge3p/8$ and $\int W^2\,\dd P=(1-p)q_0+p\,q_1\le2p$, so
+$\Rec VY\ge(3p/8)^2/(2p)\ge p/16$.
+
+Finally let $b=\sqrt{8\log(1/p)}$, so that $e^{-b^2/8}=p$ and $p\,b^2/2=-4p\log p$. Both
+$-\log(1-p)$ and $-4p\log p$ tend to $0$ as $p\to0$ with $p>0$; choose $p\in(0,1/4)$ such that both
+are less than $\delta$ and $(\abs K+1)\sqrt{-\log(1-p)}<1/16$, $(\abs K+1)\sqrt{-4p\log p}<1/16$.
+Then $\Jm,\Jp\le\ofr\delta$, and for $J$ either divergence, with $s$ the corresponding bound
+$-\log(1-p)$ or $-4p\log p$, $K\HS V\sqrt{\toR J}\le(\abs K+1)\,p\sqrt s<p/16\le\Rec VY$.
+\end{proof}
+
+The next corollary concerns the same model with $b=\sqrt{8\log(1/p)}$ as $p\to0$, and a remainder
+linear in $J$ in place of $\eta\sqrt J$ in \cref{thm:sharp}(a). For a real $p$ we call a \emph{rare pair at $p$} an independent pair $(P,B,G)$ with $2$ labels in
+dimension $1$ such that $P(B^{-1}\{0\})=1-p$ and $P(B^{-1}\{1\})=p$; we put $W=\ind{B^{-1}\{1\}}$ and,
+for $p>0$, $b_p=\sqrt{8\log(1/p)}$ and $Y=b_p\,W\sgl(1)+G$.
+
+\begin{corollary}\label{cor:rare-limit}
+\begin{enumerate}[label=(\alph*)]
+\item Let $0\le p\le1$, let $P$ be a probability measure on $\Omega$ and let $B\colon\Omega\to\nset2$
+be measurable with $P(B^{-1}\{0\})=1-p$ and $P(B^{-1}\{1\})=p$. Then $\HS{\ind{B^{-1}\{1\}}}=p(1-p)$.
+\item For every real $\varepsilon>0$ there is a real $p_0>0$ such that
+$\abs{\Rec WY/p-1}<\varepsilon$ for every $p$ with $0<p<p_0$ and every rare pair at $p$.
+\item For every real $K<4$ and every real $\delta>0$ there are a real $p$ with $0<p<1$ and a rare
+pair at $p$ such that, for $V=2W-1$, some real $J$ with $0\le J\le\delta$ satisfies $\Jm=\ofr J$ and
+\[
+2\HS V\sqrt J+KJ<\Rec VY .
+\]
+\end{enumerate}
+\end{corollary}
+% Lean: covarianceHSNorm_rare, rare_recovery_threshold, rare_recovery_le, tendsto_sqrt_eight_log, rare_recovery_ratio, varianceCondExp_affine, rare_linear_remainder (P0047/RareLimit.lean), rare_klDiv_le, covarianceHSNorm_le_integral_sq (P0047/Rare.lean), exists_label_law (B0142/Information/Lower.lean)
+
+\begin{proof}
+(a) The mean of $W'=\ind{B^{-1}\{1\}}$ is $p$, and for a real target the double integral of
+\cref{def:recovery} is $(\int(W'-p)^2\,\dd P)^2$, so $\HS{W'}=(1-p)p^2+p(1-p)^2=p(1-p)$.
+
+(b) Let $0<p<1/2$ with $b=b_p>2$, and let $(P,B,G)$ be a rare pair at $p$. As $\int\cE WY\,\dd P=p$
+and $\int\cE WY^2\,\dd P\le\int W^2\,\dd P=p$, $\Rec WY\le p$. For the lower bound we argue as in the
+proof of \cref{cor:rare}, with the threshold $c=b/2+1$ in place of $b/2$: for
+$U=\ind{\{Y\in A\}}$ with $A=\{y:y_0\ge c\}$, Markov's inequality gives $q_0=\gam1(A)\le e^{-c^2/2}=pr$
+with $r=e^{-(b+1)/2}$, because $e^{-b^2/8}=p$, and $q_1=\gam1(A-b\sgl(1))\ge1-e_1$ with
+$e_1=e^{-(b/2-1)^2/2}$. If $e_1+pr<1$, then $\int U(W-p)\,\dd P=p(1-p)(q_1-q_0)\ge p(1-p)(1-e_1-pr)>0$
+and $\int U^2\,\dd P\le pr+p$, so
+\[
+\frac{(1-p)^2(1-e_1-pr)^2}{1+r}\le\frac{\Rec WY}p\le1 .
+\]
+As $p\to0$ with $p>0$, $b_p\to\infty$, so $e_1\to0$ and $r\to0$; hence $e_1+pr<1$ for small $p$,
+and the left-hand side, which depends only on $p$, tends to $1$.
+
+(c) Put $K'=\max(K,0)$ and $g=4-K'>0$. By (b) and since $-\log(1-p)\to0$ and $8p+8\sqrt{2p}\to0$ as
+$p\to0$, there is $p\in(0,1/2)$ with $-\log(1-p)<\delta$, $8p+8\sqrt{2p}<3g/4$ and
+$\Rec WY>(1-g/16)p$ for every rare pair at $p$; take a rare pair at $p$
+(\cref{lem:information-atomic}(e)). The proof of \cref{cor:rare} gives $\Jm\le\ofr{-\log(1-p)}$, so
+$J=\toR\Jm$ satisfies $\Jm=\ofr J$ and $0\le J\le-\log(1-p)<\delta$; moreover
+$-\log(1-p)\le p/(1-p)\le p+2p^2\le2p$. The conditional expectation is affine, so
+$\Rec VY=4\Rec WY>(4-g/4)p$, and $\HS V\le\int(V-2p+1)^2\,\dd P=4p(1-p)\le4p$ as in the proof of
+\cref{cor:envelope}. Hence
+\[
+2\HS V\sqrt J+KJ\le8p\sqrt{2p}+K'(p+2p^2)\le K'p+p\,(8p+8\sqrt{2p})<K'p+\tfrac34gp=(4-\tfrac g4)p<\Rec VY .
+\]
+\end{proof}
+
+The next corollary reads \cref{thm:classification} in terms of classification. For binary label data
+$(P,B,X,G)$ the success of a measurable $A\subseteq\Eu d$ is defined as in the paragraph on testing
+above, with $E=\Eu d$.
+
+\begin{corollary}\label{cor:bayes}
+Let $a>0$. The set of the numbers $\TV(\push PY,\gam d)$, over all $d\in\N$ and all binary label
+data in dimension $d$ for which some measurable $A\subseteq\Eu d$ has success at least $\Ncdf(a)$,
+has the least element $\Dmin(a)$.
+\end{corollary}
+% Lean: measureReal_inter_eq_half, success_eq, cor_bayes, totalVariation_cond_lt_one, cor_minimal_detection (P0047/Classification.lean), isGreatest_sub_totalVariation (P0047/Testing.lean), exists_mixtureDistance_eq_min (B0142/Detection/Mixture.lean), minimalMixtureDistance_mono (B0142/Detection/Monotone.lean), exists_normalCDF_eq (B0142/OneDim/NormalInverse.lean)
+
+\begin{proof}
+By the formula for the greatest success above, binary label data have a classifier of success at
+least $\Ncdf(a)$ if and only if $\Ncdf(a)\le(1+\tau)/2$, where $\tau=\TV(P_0,P_1)$.
+
+The value $\Dmin(a)$ is attained. By continuity of $\Fm(a,\cdot)$ on the compact interval $[0,a]$
+there is $h\in[0,a]$ with $\Fm(a,h)=\Dmin(a)$. Take a binary independent pair in dimension $1$
+(\cref{thm:classification}(b)) and the input $X=\sgl(h+a)$ on $B^{-1}\{0\}$, $X=\sgl(h-a)$
+elsewhere; by \cref{thm:classification}(c), $\tau=2\Ncdf(a)-1$, so some classifier has success
+$\Ncdf(a)$, and $\TV(\push PY,\gam1)=\Fm(a,h)=\Dmin(a)$.
+
+It is a lower bound. Let binary label data in dimension $d$ have a classifier of success at least
+$\Ncdf(a)$, so that $\Ncdf(a)\le(1+\tau)/2$. Conditioning on $B=i$ preserves the standard Gaussian
+law of $G$ and its independence of $X$, as shown in the proof of \cref{lem:reduction}, so the two
+conditional laws have positive densities with respect to $\gam d$ (\cref{lem:density}(b) and (e)
+for the two conditional measures); the integral of the smaller of the two densities is positive,
+and $\tau<1$. Hence $(1+\tau)/2\in(0,1)$, and there is $a'\in\R$ with $\Ncdf(a')=(1+\tau)/2$. As
+$\Ncdf$ is strictly increasing, $a\le a'$, so $a'>0$ and $\tau=2\Ncdf(a')-1$.
+\Cref{thm:classification}(a) gives $\Dmin(a')\le\TV(\push PY,\gam d)$, and
+$\Dmin(a)\le\Dmin(a')$ by \cref{lem:mixture}(j).
+\end{proof}
+
+At success $1/2=\Ncdf(0)$ the distance can vanish: for every $d\in\N$, the set of the numbers
+$\TV(\push PY,\gam d)$ over all binary label data in dimension $d$ for which some measurable
+$A\subseteq\Eu d$ has success at least $1/2$ has the least element $0$.
+% Lean: cor_minimal_detection_zero (P0047/Degenerate.lean)
+
+\begin{corollary}\label{cor:detection-limits}
+\begin{enumerate}[label=(\alph*)]
+\item $\Dmin(a)/a^2\to\Npdf(1)$ as $a\to0$ with $a>0$, and $\Dmin(a)\to1/2$ as $a\to\infty$.
+\item Let $(P,B,G)$ be a binary independent pair in dimension $1$, let $V=\sgl(1)$ on $B^{-1}\{0\}$
+and $V=\sgl(-1)$ elsewhere, and put $Y_t=tV+G$ for $t\in\R$. Then, as $t\to0$ with $t>0$,
+\[
+\frac{\Rec V{Y_t}}{\TV(\push P{Y_t},\gam1)}\to\sqrt{2\pi e} .
+\]
+\end{enumerate}
+\end{corollary}
+% Lean: cdfDifference_le_mixtureDistance, tendsto_minimalMixtureDistance_atTop, exists_second_difference_eq, mixtureDensity_zero_eq, one_add_sq_div_two_le_cosh, positiveRoot_zero_bounds, mixtureDistance_zero_eq, tendsto_mixtureDistance_zero_div_sq, minimalMixtureDistance_eq_zero_shift, tendsto_minimalMixtureDistance_div_sq (P0047/Detection.lean), tendsto_varianceCondExp_div_sq, one_div_normalPDF_one, tendsto_recovery_div_totalVariation (P0047/Coefficient.lean)
+
+\begin{proof}
+(a) Let $0<a\le1$. As $1<\astar$, \cref{thm:classification}(e) and \cref{lem:mixture}(e) give
+$\Dmin(a)=\Fm(a,0)$. Put $s=s_{a,0}$; then $r_{a,0}=-s$, $\cdfd a0$ is odd, and
+\cref{lem:mixture}(c)(iii) gives $\Fm(a,0)=2\Ncdf(s)-\Ncdf(s-a)-\Ncdf(s+a)$. The Cauchy mean value
+theorem for $u\mapsto\Ncdf(s+u)+\Ncdf(s-u)$ and $u\mapsto u^2$ on $[0,a]$, followed by the mean
+value theorem for $\Npdf$, gives $\zeta\in(s-a,s+a)$ with $\Fm(a,0)=a^2\zeta\Npdf(\zeta)$, since
+$\Npdf'(x)=-x\Npdf(x)$. Moreover $\mixd a0(x)=e^{-a^2/2}\cosh(ax)$ and $\cosh(as)=e^{a^2/2}$
+(\cref{lem:root-sign}(c)); as
+$\cosh y\le e^{y^2/2}$, $s\ge1$, and as $\cosh y\ge1+y^2/2$ and $e^x\le1+x+x^2$ for $0\le x\le1$,
+$\cosh(a(1+a^2/4))\ge1+a^2/2+a^4/4\ge e^{a^2/2}$, so $\mixd a0(1+a^2/4)\ge1$ and
+$s\le1+a^2/4$ by \cref{lem:mixture}(c)(ii). Hence $\zeta\to1$ and $\Dmin(a)/a^2=\zeta\Npdf(\zeta)
+\to\Npdf(1)$ as $a\to0$. For the second limit, $\Dmin(a)\le\Ncdf(a)-1/2<1/2$ by
+\cref{lem:mixture}(h). Take $h\in[0,a]$ with $\Fm(a,h)=\Dmin(a)$ (\cref{lem:mixture}(e)). By
+\cref{lem:mixture}(b), $\cdfd ah(x)\le\Fm(a,h)$ for every $x$, and at $x=a/2$, as $h\ge0$,
+$\cdfd ah(a/2)\ge\Ncdf(a/2)-\frac12\Ncdf(-a/2)-\frac12=\frac32\Ncdf(a/2)-1$, which tends to $1/2$.
+
+(b) As in the proof of \cref{cor:envelope}(a), $\int V\,\dd P=0$, $\HS V=1$ and
+$\Rec V{Y_t}/t^2\to1$. By \cref{thm:classification}(c) with $h=0$,
+$\TV(\push P{Y_t},\gam1)=\Fm(t,0)$, and $\Fm(t,0)/t^2\to\Npdf(1)$ by the proof of (a). Hence the
+ratio tends to $1/\Npdf(1)=\sqrt{2\pi e}$.
+\end{proof}
+
+\subsection{Relation to earlier work}\label{sec:intro-earlier}
+
+Mossel, Sly and Sohn ask whether weak recovery is information-theoretically equivalent to detection
+in general \cite[Section~1, p.~2]{MosselSlySohn2025}. For the sparse stochastic block model, detection
+there means a test that, from a single sample, distinguishes the model from a random graph model
+without community structure and with the same average degree, with Type~I and Type~II errors both
+tending to zero \cite[Section~1, p.~2]{MosselSlySohn2025}; they treat planted factor graphs as well.
+\Cref{thm:total-variation} is a quantitative implication of another kind, valid in every additive
+Gaussian model: along every family of target data, a recovery bounded away from zero forces a total
+variation distance from pure noise bounded away from zero, linearly.
+% Lean: cor_recovery_tendsto (P0047/Recovery.lean)
+It does not settle their question, and \cref{cor:large-shift} shows that recovery tending to $1$
+is compatible with a total variation distance below $1/2$. For spiked tensor models of order at
+least $3$, Perry, Wein and Bandeira discuss the implication from a total variation distance $o(1)$
+between the spiked and the unspiked model to the impossibility of weak recovery
+\cite[Section~2.1, p.~10]{PerryWeinBandeira2016}.
+
+Banks, Moore, Vershynin, Verzelen and Xu state a non-reconstruction implication under
+$D(P\Vert Q)=o(n)$ for additive Gaussian matrix models: for the planted model $X=M+W$ against the
+null model $X=W$, with Gaussian or Wigner noise $W$ and a prior with $\E M=0$ for which
+$\lim_nn^{-1}\E\nrm M_F^2$ exists, they prove that $D_{\mathrm{KL}}(P\Vert Q)=o(n)$ implies that the
+lower limits of $n^{-1}\E_P\nrm{\E[M\mid X]}_F^2$ and of $n^{-1}\E\inner M{\widehat M(X)}_F$, for every
+estimator with $\E\nrm{\widehat M(X)}_F^2=O(n)$, are zero, and that these lower limits are limits
+when $M=(\mathrm{snr}/\sqrt n)UV^\dagger$ with independent identically distributed rows of $U$ and
+$V$ \cite[Section~3.4, Theorem~4, p.~10, (20) and (21)]{BanksEtAl2017}. This is the direct
+predecessor of \cref{thm:sharp}. The estimates of \cref{thm:sharp} hold at the observation
+signal-to-noise ratio itself, for bounded targets and small absolute divergence, in either
+direction of relative entropy, with a threshold that does not depend on the dimension.
+% Lean: thm_sharp (P0047/Theorems.lean)
+Their hypothesis $o(n)$ admits much larger divergences, and \cref{thm:sharp} does not contain their
+theorem.
+
+The attainment in \cref{thm:sharp}(b), for a fixed input scaled to zero, belongs to the low
+signal-to-noise theory of Gaussian channels. For $Y_s=\sqrt s\,HX+N$ with a fixed matrix $H$, an
+input with finite second moment and independent standard Gaussian noise $N$, Guo, Shamai and
+Verd\'u prove $\frac{\dd}{\dd s}I(X;Y_s)=\frac12\E\nrm{HX-H\E[X\mid Y_s]}^2$
+\cite[Section~II-B, Theorem~2, p.~3]{GuoShamaiVerdu2004}. For finite-power inputs of the vector
+channel they also state the low signal-to-noise expansion
+$\mathrm{mmse}(s)=\tr(H\Sigma H^T)-s\tr(H\Sigma H^TH\Sigma H^T)+O(s^2)$, with $\Sigma$ the covariance
+matrix of the input \cite[Section~II-F, (93), p.~8]{GuoShamaiVerdu2004}. For a real input, Guo, Wu,
+Shamai and Verd\'u give formulas for the first three derivatives of the minimum mean-square error
+at positive signal-to-noise ratio through conditional moments
+\cite[Section~IV-A, Proposition~9, pp.~10--11]{GuoWuShamaiVerdu2010}. For location mixtures of
+Gaussians with compactly supported mixing variables $\theta$, $\theta^*$ in a fixed dimension whose
+moment tensors $T_k$ agree for $k<m$, Katsevich and Bandeira write the negative log-likelihood as a
+term $C_m(\theta^*)$ that does not depend on $\theta$, plus
+$\sigma^{-2m}\nrm{T_m(\theta)-T_m(\theta^*)}^2/(2\,m!)$, plus a remainder of order
+$(\delta/\sigma)^{2m+2}$ for $\sigma\ge\delta$, where $\sigma$ is the noise level and $\delta$ is the
+largest distance between points of the two supports \cite[Section~2.1, Theorem~2.1, p.~8, (2.12) and (2.13)]{KatsevichBandeira2020}.
+For the bounded input $t(V-\bar V)$, proportional to the centred target, \cref{lem:sharp-expansion}
+expands the density of the observation and the integrals that give the recovery and both relative
+entropies to leading order in $t$; its part (e) is \cref{thm:sharp}(b). The main claims of \cref{thm:sharp} are the upper bound (a), uniform over
+dimensions, Hilbert spaces, targets and joint laws, and its validity for both directions of
+relative entropy.
+
+\Cref{thm:label} is a square-root law of a different kind from that of covert communication. For
+the real additive white Gaussian noise channel with a random code shared by transmitter and
+receiver, Wang, Wornell and Zheng prove
+\[
+\lim_{\epsilon\downarrow0}\liminf_{N\to\infty}\frac{K_N(\delta,\epsilon)}{\sqrt{N\delta}}=1
+\]
+for every $\delta>0$, where $K_N(\delta,\epsilon)$ is the largest logarithm, in nats, of the number
+of messages of a code of blocklength $N$ with average error probability at most $\epsilon$ whose
+output law $Q_N$ satisfies $D(Q_N\Vert Q_0^{\times N})\le\delta$
+\cite[Section~V, Theorem~5, p.~9, with Section~II, (2) and (7), pp.~2--3]{WangWornellZheng2016}.
+In \cref{thm:label} the label law is fixed, the dimension of the observation is arbitrary and the
+divergence budget $\varepsilon$ tends to zero; the factor $\sqrt{n-1}$ comes from the number of
+labels and not from a number of channel uses.
+
+\subsection{Outline of the proofs}\label{sec:intro-outline}
+
+\Cref{sec:defs} fixes the notation, and \cref{app:auxiliary} collects the conventions on
+undefined values and the auxiliary estimates. \Cref{sec:densities} writes the law of the
+observation, the posterior means of bounded functions of the input and both relative entropies
+through the functions $\lik W$ and $\marg$ of \cref{def:likelihood}: $\marg$ is the density of
+$\push PY$ with respect to $\gam d$, and for bounded measurable nonnegative $W$ of positive mean $\lik W$ is
+positive and log-convex (\cref{lem:density,lem:divergence}). \Cref{sec:gaussian} states the
+Ehrhard inequality for two functions and for two sets (\cref{prop:ehrhard}) and the convexity of
+the Gaussian quantile of a continuous
+convex function of a standard Gaussian vector, which replaces the functions $\lik W$ by monotone
+log-convex functions on the line with the same law (\cref{lem:quantile,lem:quantile-limit}); it
+then compares integrals under opposite and equal ordering (\cref{lem:ordering}). \Cref{sec:recovery} combines these tools with an elementary
+estimate for monotone log-convex pairs on the line (\cref{lem:scalar}) into a bound for the
+posterior variance of events (\cref{prop:event}) and proves \cref{thm:total-variation}.
+\Cref{sec:correlation} states the Gaussian correlation inequality for closed
+origin-symmetric convex sets (\cref{prop:correlation}) and proves a bound of the distance of a
+bounded function from its affine projection by a two-point expression in rotated Gaussian
+coordinates (\cref{lem:rotation}), and \cref{sec:posterior} applies both to posterior probabilities
+of events and then to Hilbert-valued targets (\cref{lem:posterior-event,prop:near-affine}), which
+proves \cref{thm:affine}.
+
+The upper bound of \cref{thm:sharp} occupies \cref{sec:limits,sec:finite,sec:sharp}. For a sequence
+of finite families of densities whose divergence integral $\tau^4$ tends to zero, \cref{sec:limits}
+rescales the deviation of their sum by $\tau^2$ and the deviations of the individual densities by
+$\tau$, extracts a subsequence converging in law whose second component has Gaussian linear forms
+(\cref{lem:compact,lem:gaussian-limit}), and bounds by $4$ the sum of the squares of the entries of
+the limiting normalised covariance matrix (\cref{lem:stein,prop:matrix}). \Cref{sec:finite} deduces
+the bound for targets with finitely many values and for bounded targets in a fixed Euclidean space
+(\cref{lem:finite-values}(b), \cref{lem:fixed-dimension}), and \cref{sec:sharp} removes the
+dimension of the target by random sign projections and coordinatewise clipping, passes to Hilbert
+spaces (\cref{lem:projection,prop:hilbert}) and proves the attainment for a fixed centred input
+separately (\cref{lem:sharp-expansion}(e)). \Cref{sec:information} applies the limiting matrix to
+the mutual information of a label and constructs the extremal constellations
+(\cref{prop:label-upper,prop:label-lower}), which proves \cref{thm:label}.
+
+The proof of \cref{thm:classification} has two parts. \Cref{sec:binary} reduces binary label data in
+any dimension to a pair of monotone log-convex densities on the line and compares them with two
+shifted normal laws of the same separation (\cref{lem:reduction,lem:one-dim}). The
+one-dimensional minimisation follows: \cref{sec:mixture} describes $\Fm$ through the two roots of a
+convex density (\cref{lem:mixture}) and excludes a crossing point outside the roots by a
+minimisation in the endpoint coordinates
+(\cref{lem:endpoint-bounds,lem:no-local-min,prop:lower-bound}); \cref{sec:transition} locates the
+minimiser through the sign of the sum of the two roots
+(\cref{lem:root-sign,lem:bifurcation,prop:minimiser}) and encloses the transition point by rational
+bounds (\cref{lem:numerics}).
+
+\paragraph{Formal verification.} Every numbered statement is formalised in Lean~4 with Mathlib: in
+batch \href{https://github.com/clareLab/math/tree/\rev/batches/B0142}{\texttt{B0142}} (commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}}) of the repository
+\cite{clarelab2026math}, published by the author, where
+\cref{thm:sharp,thm:classification,thm:label,thm:total-variation,thm:affine} are, in this order, the
+results \texttt{R0347}, \texttt{R0349}, \texttt{R0348}, \texttt{R0346} and \texttt{R0350}, and in the Lake
+project \href{https://github.com/yifen9/math/tree/main/papers/P0047/lean}{\texttt{papers/P0047/lean}}
+of \cite{li2026math}, which restates the five theorems and contains part (b) of
+\cref{thm:affine}, \cref{cor:large-shift,cor:envelope,cor:rare,cor:rare-limit,cor:bayes,cor:detection-limits},
+\cref{lem:numerics}, parts (b) and (c) of \cref{prop:lower-bound} and the statements of this
+introduction on testing, classification, signed shifts, degenerate ranges and the constant
+$3584\pi+32$.
+\Cref{app:lean} lists the declarations of every numbered statement.

@@ -1,0 +1,192 @@
+% Conventions of the statements and auxiliary estimates
+This appendix states the conventions that make the operations in the statements total, the
+definition of Gaussian quantiles, and two auxiliary estimates used in the proof of
+\cref{prop:matrix}.
+
+\subsection{Total operations and quantiles}
+
+Division of real numbers is total, with $x/0=0$, and $\sqrt x=0$ for real $x<0$. The infimum
+$\inf A$ of a set $A\subseteq\R$ is the greatest lower bound if $A$ is nonempty and bounded below,
+and $\inf A=0$ otherwise. For a measure $\mu$ and a function $f$ with values in a real Banach space,
+the Bochner integral $\int f\,\dd\mu$ is $0$ when $f$ is not integrable.
+
+\begin{definition}\label{def:quantile}
+Let $\nu$ be a probability measure on $\R$. For $p\in\R$ put
+\[
+\quant\nu p=\inf\{s\in\R:p\le\nu((-\infty,s])\},
+\]
+where $s\mapsto\nu((-\infty,s])$ is the distribution function of $\nu$ (\path{cdf} of Mathlib, by
+\path{cdf_eq_real}). The \emph{Gaussian quantile} of $\nu$ is the function
+$\Qnt\nu(z)=\quant\nu{\Ncdf(z)}$ of $z\in\R$, and $\nu$ has \emph{convex Gaussian quantile} if
+$\Qnt\nu$ is convex on $\R$. A real random variable has convex Gaussian quantile if its law has.
+\end{definition}
+% Lean: quantile (B0142/Quantile/Basic.lean), normalCDF (B0142/OneDim/Normal.lean), cdf_eq_real (Mathlib/Probability/CDF.lean)
+
+\subsection{Pointwise covariance estimates and the logarithmic remainder}
+
+The next estimates hold for a finite family of positive functions on an arbitrary probability space;
+in them $U_\tau$, $Z_{\tau,i}$ and $\marg$ are defined by the formulas of
+\cref{sec:limits-setting}, and ($\psi1$) and ($\psi2$) are the conditions stated there.
+
+\begin{lemma}\label{lem:limits-coordinates}
+Let $\mu$ be a probability measure on a measurable space $\alpha$, $n\in\N$, $M_i\colon\alpha\to\R$
+measurable with $M_i(x)>0$ for all $x$ and $i\in\nset n$, $p\in\R^{\nset n}$, $\psi\colon\R\to\R$ a
+function satisfying ($\psi1$) and ($\psi2$) such that $\psi\circ\marg$ is $\mu$-integrable, and $\tau>0$
+with $\int\psi(\marg)\,\dd\mu=\tau^4$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\sum_ip_i=1$, then
+$\int\min\bigl(\abs{\textstyle\sum_iZ_{\tau,i}},1\bigr)\,\dd\mu\le5\tau+4\tau^4$.
+\item If every $M_i$ is $\mu$-integrable with $\int M_i\,\dd\mu=p_i$, then
+$\abs{\int Z_{\tau,i}\,\dd\mu}\le8\tau^3$ for every $i\in\nset n$.
+\item In this part $\mu$ may be any measure on $\alpha$. Suppose that every $M_i$ is
+$\mu$-integrable, $p_i\ge0$ for every $i$, $\sum_ip_i=1$, and that
+$U_\tau^2$ and every $Z_{\tau,l}^2$ are $\mu$-integrable. Then for all $i,j\in\nset n$
+\begin{multline*}
+\Bigl\lvert\frac1{\tau^2}\int\frac{(M_i-p_i\marg)(M_j-p_j\marg)}{\marg}\,\dd\mu
+-\int Z_{\tau,i}Z_{\tau,j}\,\dd\mu\Bigr\rvert\\
+\le\tau\Bigl(2\!\int U_\tau^2\,\dd\mu+\!\int Z_{\tau,i}^2\,\dd\mu+\!\int Z_{\tau,j}^2\,\dd\mu\Bigr)
++4\tau^2\!\int U_\tau^2\,\dd\mu+24\tau^2 .
+\end{multline*}
+\item Suppose that every $M_i$ is $\mu$-integrable, $p_i\ge0$ for every $i$, $\sum_ip_i=1$, $\tau\le1$,
+$U_\tau^2$ is $\mu$-integrable with $\int U_\tau^2\,\dd\mu\le4$, and that for real $K$, $R$ and $T$
+with $R\ge0$ every $Z_{\tau,l}^2$ is $\mu$-integrable with $\int Z_{\tau,l}^2\,\dd\mu\le K$ and
+$\int\max(Z_{\tau,l}^2-R,0)\,\dd\mu\le T$. Then
+\[
+\frac1{\tau^2}\int\sum_i\frac{(M_i-p_i\marg)^2}{\marg}
+\min\Bigl(\sum_j\Bigl\lvert\frac{M_j}{\marg}-p_j\Bigr\rvert,1\Bigr)\dd\mu
+\le n\bigl(4T+4R\tau(n(1+K)+5n)+24\tau^2\bigr).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: integral_min_abs_sum_le, sum_deviation_eq (B0142/Limit/Coordinates.lean), abs_integral_deviation_le, abs_covariance_le, abs_integral_covariance_sub_le, integral_cubic_le (B0142/Limit/Estimates.lean), max_sub_two_le (B0142/Limit/Moments.lean), abs_sub_mul_le, abs_covariance_sub_le, cubic_term_le (B0142/Limit/Transfer.lean), abs_mul_sub_mul_le (B0142/Limit/Truncation.lean)
+
+\begin{proof}
+Write $U=U_\tau$, $Z_i=Z_{\tau,i}$, $q_i=M_i/\marg$ and $\sigma=\marg-1$. In (a), (c) and (d),
+the mass constraint implies $n\ge1$. In (b) fix $i\in\nset n$, which already implies $n\ge1$. Thus
+in every nonvacuous argument $\marg>0$. Two facts are used repeatedly. First, on
+$\{\marg\le2\}$ every $M_i\le\marg\le2$, so $\min(M_i,2)=M_i$, $\min(\marg,2)=\marg$,
+\[
+M_i-p_i=\tau Z_i,\qquad \sigma=\tau^2U,\qquad\sum_iZ_i=\tau U\ \text{ if }\sum_ip_i=1 .
+\]
+Second, for $s\ge2$, ($\psi2$) gives $s\le8\psi(s)$ and $1\le4\psi(s)$, and $\psi(s)\ge0$ for $s>0$.
+
+(a) On $\{\marg\le2\}$, $\min(\abs{\sum_iZ_i},1)\le\tau\abs U\le\tau(1+U^2)$; on $\{\marg>2\}$ it is at
+most $1\le4\psi(\marg)$. Hence the integrand is at most $\tau(1+U^2)+4\psi(\marg)$, and
+\cref{lem:compact}(b) gives the bound $\tau(1+4)+4\tau^4$.
+
+(b) Pointwise $\min(M_i,2)-p_i=M_i-p_i-\max(M_i-2,0)$, and $\int(M_i-p_i)\,\dd\mu=0$; hence
+$\int Z_i\,\dd\mu=-\tau^{-1}\int\max(M_i-2,0)\,\dd\mu$. Since $M_i\le\marg$ and
+$\max(s-2,0)\le8\psi(s)$ for $s>0$ (trivial for $s\le2$, and $s-2\le s\le8\psi(s)$ for $s\ge2$), the
+integral is at most $8\tau^4$, and $\abs{\int Z_i\,\dd\mu}\le8\tau^3$.
+
+(c) Put $X_{ij}=(M_i-p_i\marg)(M_j-p_j\marg)/\marg$. Since $0<M_i\le\marg$ and $0\le p_i\le1$,
+$\abs{M_i-p_i\marg}\le\marg$, so $\abs{X_{ij}}\le\marg$ and $X_{ij}$ is integrable. We show the
+pointwise bound
+\[
+\Bigl\lvert\frac{X_{ij}}{\tau^2}-Z_iZ_j\Bigr\rvert\le\tau(2U^2+Z_i^2+Z_j^2)+4\tau^2U^2+
+\frac{24\,\psi(\marg)}{\tau^2},
+\]
+whose integral is the claim. On $\{\marg>2\}$, $\abs{X_{ij}}/\tau^2\le\marg/\tau^2\le8\psi(\marg)/\tau^2$
+and $\abs{Z_iZ_j}\le4/\tau^2\le16\psi(\marg)/\tau^2$, because $0<\min(M_l,2)\le2$ and
+$0\le p_l\le1$ give $\abs{Z_l}\le2/\tau$. On $\{\marg\le2\}$ we have $X_{ij}=\marg(q_i-p_i)(q_j-p_j)$, and the
+identity
+\[
+\marg(q_i-p_i)(q_j-p_j)-(M_i-p_i)(M_j-p_j)=\sigma(q_i-p_i)(q_j-p_j)-\sigma(q_i-p_i)q_j
+-\sigma q_i(q_j-p_j)-q_iq_j\sigma^2
+\]
+(expand $M_i-p_i=(q_i-p_i)+\sigma q_i$), together with $0\le q_i,q_j\le1$, $\abs{q_i-p_i}\le1$ and
+$\abs{q_i-p_i}\le\abs{M_i-p_i}+\abs\sigma$, gives
+\[
+\bigl\lvert X_{ij}-(M_i-p_i)(M_j-p_j)\bigr\rvert\le\abs\sigma\bigl(2\abs{M_i-p_i}+\abs{M_j-p_j}\bigr)
++4\sigma^2 .
+\]
+Substituting $M_i-p_i=\tau Z_i$, $\sigma=\tau^2U$, dividing by $\tau^2$ and using
+$2\abs U\abs{Z_i}\le U^2+Z_i^2$ and $\abs U\abs{Z_j}\le U^2+Z_j^2$ gives the pointwise bound.
+
+(d) Fix $i$ and put $m=\min(\sum_j\abs{q_j-p_j},1)\in[0,1]$ and
+$W=\sum_j(1+Z_j^2)+n(1+U^2)$. We show
+\[
+\frac{(M_i-p_i\marg)^2}{\marg}\,\frac m{\tau^2}\le4\max(Z_i^2-R,0)+4R\tau W+4\tau^2U^2
++\frac{8\,\psi(\marg)}{\tau^2}.
+\]
+On $\{\marg>2\}$ the left side is at most $\marg/\tau^2\le8\psi(\marg)/\tau^2$. On $\{\marg\le2\}$,
+$q_j-p_j=\tau Z_j-q_j\tau^2U$, so $\abs{q_j-p_j}\le\tau\abs{Z_j}+\tau^2\abs U$, and
+\[
+\frac{(M_i-p_i\marg)^2}{\marg}=\marg(q_i-p_i)^2\le2(\tau\abs{Z_i}+\tau^2\abs U)^2
+\le4\tau^2Z_i^2+4\tau^4U^2 .
+\]
+With $Z_i^2\le\max(Z_i^2-R,0)+R$ and $m\le1$ this gives
+$(M_i-p_i\marg)^2m/\marg\le4\tau^2(\max(Z_i^2-R,0)+Rm)+4\tau^4U^2$, and
+$m\le\sum_j(\tau\abs{Z_j}+\tau^2\abs U)\le\tau W$ by $\abs x\le1+x^2$ and $\tau^2\le\tau$. Dividing by
+$\tau^2$ gives the pointwise bound. The left side is integrable, being bounded by $\marg/\tau^2$.
+Summing over $i$ and integrating, with $\int W\,\dd\mu\le n(1+K)+n(1+4)$ and
+$\int\psi(\marg)\,\dd\mu=\tau^4$, gives at most $n(4T+4R\tau(n(1+K)+5n)+16\tau^2+8\tau^2)$.
+\end{proof}
+
+The following lemma compares two kinds of convex functions of the densities with the rescaled
+coordinates: a positive combination of the densities with the linear forms in $Z_\tau$, and a
+positive combination of their logarithms with a quadratic polynomial in $(U_\tau,Z_\tau)$. Off small
+sets the differences are small. Through \cref{lem:quantile,lem:quantile-limit} this transfers the
+convexity of Gaussian quantiles to the limit in the proof of \cref{prop:matrix}.
+
+\begin{lemma}\label{lem:gaussian-limit}
+\begin{enumerate}[label=(\alph*)]
+\item Let $z,p,m,v,\tau,R$ be real with $p>0$, $m>0$, $\tau>0$, $\abs z\le R$, $\tau R\le p/2$ and
+$\tau\abs v\le1$. Then
+\[
+\Bigl\lvert\frac{p(1+\tau v)}{\tau^2}\log\frac{p+\tau z}p-\Bigl(\frac z\tau+vz-\frac{z^2}{2m}\Bigr)
+\Bigr\rvert\le R^2\Bigl\lvert\frac1{2m}-\frac1{2p}\Bigr\rvert+\frac{\tau R^2\abs v}{2p}
++\frac{4\tau R^3}{p^2}.
+\]
+\end{enumerate}
+In (b) and (c) let $\mu,n,M,p,\psi,\tau$ be as in \cref{lem:limits-coordinates}, and assume
+$\sum_ip_i=1$.
+\begin{enumerate}[label=(\alph*),resume]
+\item For every $c\in\R$, $w\in\R^{\nset n}$ and real $\varepsilon>0$,
+\[
+\mu\Bigl(\Bigl\{\varepsilon\le\Bigl\lvert\sum_i(c+w_i)\frac{M_i-p_i}\tau-\sum_iw_iZ_{\tau,i}\Bigr\rvert
+\Bigr\}\Bigr)\le4\tau^4+\frac{4(c\tau)^2}{\varepsilon^2}.
+\]
+\item Assume moreover $p_i>0$ for every $i$, and let $m,v\in\R^{\nset n}$ with $m_i>0$ for every $i$
+and $R,\varepsilon\in\R$ with $\tau R\le p_i/2$ and $\tau\abs{v_i}\le1$ for every $i$ and
+\[
+\sum_i\Bigl(R^2\Bigl\lvert\frac1{2m_i}-\frac1{2p_i}\Bigr\rvert+\frac{\tau R^2\abs{v_i}}{2p_i}
++\frac{4\tau R^3}{p_i^2}\Bigr)<\varepsilon .
+\]
+Then
+\[
+\mu\Bigl(\Bigl\{\varepsilon\le\Bigl\lvert\sum_i\frac{p_i(1+\tau v_i)}{\tau^2}\log\frac{M_i}{p_i}
+-\Bigl(U_\tau-\sum_i\frac{Z_{\tau,i}^2}{2m_i}+\sum_iv_iZ_{\tau,i}\Bigr)\Bigr\rvert\Bigr\}\Bigr)
+\le4\tau^4+\sum_i\mu(\{R<\abs{Z_{\tau,i}}\}).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: abs_log_term_sub_le, measureReal_close_log_le (B0142/Limit/Logarithm.lean), measureReal_close_linear_le, sum_deviation_eq (B0142/Limit/Coordinates.lean), abs_log_one_add_sub_le (B0142/Limit/Truncation.lean)
+
+\begin{proof}
+(a) Put $y=\tau z/p$, so $\abs y\le\tau R/p\le1/2$ and $(p+\tau z)/p=1+y$. By
+\cref{lem:divergence}(b) for $\psim$ at $s=1+y$, the remainder $r=\log(1+y)-y+y^2/2$ satisfies
+$\abs r\le2\abs y^3$. Substituting $\log(1+y)=y-y^2/2+r$,
+\[
+\frac{p(1+\tau v)}{\tau^2}\log(1+y)-\Bigl(\frac z\tau+vz-\frac{z^2}{2m}\Bigr)
+=z^2\Bigl(\frac1{2m}-\frac1{2p}\Bigr)-\frac{\tau vz^2}{2p}+\frac{p(1+\tau v)r}{\tau^2}.
+\]
+The three terms are bounded by $R^2\abs{1/(2m)-1/(2p)}$, by $\tau R^2\abs v/(2p)$, and, since
+$0\le1+\tau v\le2$ and $\abs y^3\le\tau^3R^3/p^3$, by $4p\tau^3R^3/(p^3\tau^2)=4\tau R^3/p^2$.
+
+(b) Off the set $\{\marg>2\}$ we have $\min(M_i,2)=M_i$, so the difference inside the set equals
+$c\sum_iZ_{\tau,i}=c\tau U_\tau$ by the first fact in the proof of \cref{lem:limits-coordinates}.
+Hence the set is contained in $\{\marg>2\}\cup\{\varepsilon^2\le(c\tau)^2U_\tau^2\}$. By
+\cref{lem:compact}(c) the first set has measure at most $4\tau^4$, and by Markov's inequality and
+\cref{lem:compact}(b) the second has measure at most $4(c\tau)^2/\varepsilon^2$.
+
+(c) If $R<0$, the union of the coordinate exceptional sets $\{R<\abs{Z_{\tau,i}}\}$ is the entire
+space. Otherwise apply (a) off this union: let $x$ lie outside $\{\marg>2\}$ and outside every
+$\{R<\abs{Z_{\tau,i}}\}$. Then
+$M_i(x)=p_i+\tau Z_{\tau,i}(x)$ with $\abs{Z_{\tau,i}(x)}\le R$, and
+$U_\tau(x)=\sum_iZ_{\tau,i}(x)/\tau$. Applying (a) to $z=Z_{\tau,i}(x)$, $p=p_i$, $m=m_i$, $v=v_i$ for
+every $i$ and summing, the absolute difference at $x$ is at most the sum in the hypothesis, which is
+smaller than $\varepsilon$. So the set in question is contained in the union of $\{\marg>2\}$ and the
+sets $\{R<\abs{Z_{\tau,i}}\}$, and \cref{lem:compact}(c) bounds the measure of the first by
+$4\tau^4$.
+\end{proof}

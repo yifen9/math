@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0047](papers/P0047) Weak recovery and weak detection in Gaussian channels with sharp relative-entropy and binary classification bounds
+  - Preprint: [doi:10.5281/zenodo.25693350](https://doi.org/10.5281/zenodo.25693350)
+  - Formalisation: [papers/P0047/lean](papers/P0047/lean), which imports batch B0142 of [clareLab/math](https://github.com/clareLab/math)
 - [P0046](papers/P0046) Partition entropy of coinduction along separating chains of finite quotients
   - Preprint: [doi:10.5281/zenodo.25688206](https://doi.org/10.5281/zenodo.25688206)
   - Formalisation: [papers/P0046/lean](papers/P0046/lean), which imports batch B0135 of [clareLab/math](https://github.com/clareLab/math)

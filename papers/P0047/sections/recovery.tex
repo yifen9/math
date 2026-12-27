@@ -1,0 +1,286 @@
+% Scalar control and the total variation bound
+This section proves \cref{thm:total-variation}. For a weight $W$ of the input with $0\le W\le1$ and
+$0<\E W<1$, both weighted
+densities $\lik W$ and $\lik{1-W}$, whose sum is $\marg$, are positive and log-convex. When the mean is
+zero or one the corresponding centred posterior vanishes. By \cref{lem:quantile}(c) and
+\cref{lem:ordering} the two weighted densities are compared with a nondecreasing and a nonincreasing
+log-convex function on the line whose sum is close to $1$, and an elementary estimate for such pairs
+(\cref{lem:scalar}) bounds the posterior term of \cref{lem:density}(f) (\cref{prop:event}). A random
+sign of a Gaussian projection then turns the bounds for events into a bound for every
+Hilbert-valued target of norm at most one (\cref{lem:recovery-signs}). The estimates for weights under a divergence in
+\cref{prop:event}(b)--(e) serve the later sections.
+
+\subsection{Monotone log-convex pairs}\label{sec:recovery-scalar}
+
+\begin{lemma}\label{lem:scalar}
+\begin{enumerate}[label=(\alph*)]
+\item Let $H\colon\R\to\R$ be convex, let $\abs{H-1}$ be $\gamma$-integrable and
+$\int\abs{H-1}\,\dd\gamma\le\eta$. Then $\abs{(H(y)-H(x))/(y-x)}\le5832\eta$ whenever
+$-1\le x<y\le1$, and $\abs{H(z)-1}\le16038\eta$ whenever $\abs z\le1$.
+\item Let $f\colon\R\to\R$ be positive with $\log f$ convex. Then for all $x,h\in\R$,
+$(f(x+h)-f(x))^2\le f(x+h)\bigl(f(x+h)-2f(x)+f(x-h)\bigr)$.
+\item Let $f,g\colon\R\to\R$ be positive, with $f$ nondecreasing and $g$ nonincreasing, and $f$, $g$,
+$\log f$, $\log g$ convex. Let $f$ and $\abs{f+g-1}$ be $\gamma$-integrable, $p=\int f\,\dd\gamma$, and
+$\int\abs{f+g-1}\,\dd\gamma\le\eta$. Then for every $z\in\R$
+\[
+\abs{f(z)-p}\le60000\bigl(\sqrt{p\eta}+\eta\bigr)(1+\abs z)+\pos{f(z)+g(z)-1}.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: convexOn_near_one, exists_mem_Icc_abs_sub_le, slope_le_slope_of_convexOn, sq_sub_le_of_convexOn_log (B0142/Convex/Secant.lean), abs_sub_integral_le_of_monotone_antitone (B0142/Convex/MonotoneAntitone.lean), gaussianReal_Icc, normalPDF_three_ge, gaussianReal_Icc_ge, integral_abs_gaussianReal_le (B0142/OneDim/Intervals.lean)
+
+\begin{proof}
+(a) $H$ is continuous, being convex on $\R$. Since $\Npdf\ge\Npdf(3)\ge1/729$ on $[-3,3]$,
+$\gamma([a,b])\ge(b-a)/729$ for $-3\le a\le b\le3$. Let $b\ge a+1/2$. If
+$m_{a,b}=\min_{[a,b]}\abs{H-1}$, which the continuous function $\abs{H-1}$ attains, then
+$m_{a,b}/1458\le m_{a,b}\gamma([a,b])\le\int_{[a,b]}\abs{H-1}\,\dd\gamma\le\eta$; so some
+$z\in[a,b]$ has $\abs{H(z)-1}\le1458\eta$. Choose such points $a\in[-3,-2]$, $a'\in[-3/2,-1]$,
+$b'\in[1,3/2]$ and $b\in[2,3]$. The secant slopes over $[a,a']$ and $[b',b]$ are bounded in absolute
+value by $2\cdot1458\eta/(1/2)=5832\eta$. For a convex function the slope over $[x_1,x_2]$ is at most
+that over $[y_1,y_2]$ when $x_1\le y_1$, $x_2\le y_2$; so every slope over a subinterval of
+$[a',b']\supseteq[-1,1]$ lies between the slopes over $[a,a']$ and $[b',b]$, which gives the first
+claim. For $\abs z\le1$ with $z<b'$, the slope over $[z,b']$ is bounded by $5832\eta$ and
+$b'-z\le5/2$, so $\abs{H(z)-1}\le1458\eta+5832\eta\cdot5/2=16038\eta$. For $z=b'$, use the original
+bound $1458\eta$.
+
+(b) Log-convexity at the midpoint of $x-h$ and $x+h$ gives $f(x)^2\le f(x-h)f(x+h)$, and
+$(f(x+h)-f(x))^2-f(x+h)(f(x+h)-2f(x)+f(x-h))=f(x)^2-f(x-h)f(x+h)$.
+
+(c) Put $H=f+g$, which is convex, so (a) applies. Write $\Delta_f=f(\tfrac12)-2f(0)+f(-\tfrac12)$
+and likewise $\Delta_g$; both are nonnegative by (b), and $\Delta_f+\Delta_g$ is the second difference
+of $H$, which by (a) at the points $-\tfrac12,0,\tfrac12$ is at most $5832\eta$; hence
+$\Delta_f\le5832\eta$. Since $f$ is nondecreasing and positive,
+$p\ge\int_{[1/2,3]}f\,\dd\gamma\ge f(\tfrac12)\gamma([\tfrac12,3])\ge f(\tfrac12)\cdot5/1458$, so
+$f(\tfrac12)\le292p$. Put $\sigma=2(f(\tfrac12)-f(0))\ge0$. By (b) with $x=0$, $h=\tfrac12$,
+$\sigma^2\le4f(\tfrac12)\Delta_f\le4\cdot292p\cdot5832\eta\le3000^2p\eta$, so
+$\sigma\le3000\sqrt{p\eta}$. Since $\Delta_f\ge0$, $2(f(0)-f(-\tfrac12))\le\sigma$.
+
+We claim that for every $x$
+\[
+\abs{f(x)-f(0)}\le\pos{f(x)+g(x)-1}+16038\eta+(5832\eta+\sigma)+(5832\eta+\sigma)\abs x .
+\]
+For $0\le x\le\tfrac12$ this follows from $f(0)\le f(x)\le f(\tfrac12)$, and for
+$-\tfrac12\le x<0$ from $f(-\tfrac12)\le f(x)\le f(0)$. For $x<-\tfrac12$, $f(x)\le f(0)$ and
+convexity of $f$ bounds $(f(0)-f(x))/(-x)$ by the slope $2(f(0)-f(-\tfrac12))\le\sigma$. For
+$x>\tfrac12$, $f(x)\ge f(0)$; adjacent slopes of the convex function $g$ give
+$g(x)\ge g(\tfrac12)+2(g(\tfrac12)-g(0))(x-\tfrac12)$, and since the slope of $H$ over
+$[0,\tfrac12]$ is at least $-5832\eta$ by (a), $-2(g(\tfrac12)-g(0))\le5832\eta+\sigma$. With
+$\abs{H(\tfrac12)-1}\le16038\eta$,
+\[
+f(x)-f(0)\le\pos{H(x)-1}+\bigl(1-H(\tfrac12)\bigr)+\bigl(f(\tfrac12)-f(0)\bigr)
++(5832\eta+\sigma)(x-\tfrac12),
+\]
+which is at most the claimed bound.
+
+Integrating the claim against $\gamma$, with $\int\pos{H-1}\,\dd\gamma\le\eta$ and
+$\int\abs z\,\dd\gamma\le1$, gives $\abs{f(0)-p}\le\eta+16038\eta+2(5832\eta+\sigma)$. Adding this to
+the claim at $z$ and using $\sigma\le3000\sqrt{p\eta}$ gives the assertion, since
+$2\cdot16038+3\cdot5832+1\le60000$ and $3\cdot3000\le60000$.
+\end{proof}
+
+\subsection{Events and weights}\label{sec:recovery-event}
+
+In the next proposition $P$ is a probability measure on $\Omega$, $X\colon\Omega\to\Eu d$ is
+measurable, $\lik W=\lik W^{P,X}$ and $\marg=\marg^{P,X}$. For a function $\psi\colon\R\to\R$ we say
+that $\psi$ \emph{dominates the square} if $(s-1)^2/4\le\psi(s)$ for $0<s\le2$ and $s/8\le\psi(s)$
+for $s\ge2$; by \cref{lem:divergence}(b), $\psim$ and $\psip$ dominate the square.
+
+\begin{proposition}\label{prop:event}
+Let $d\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For every measurable $E\subseteq\Omega$, with $p=\int\ind E\,\dd P$,
+\[
+\int\frac{(\lik{\ind E}-p\marg)^2}{\marg}\,\dd\gam d\le2^{40}\int\abs{\marg-1}\,\dd\gam d .
+\]
+\item Let $M,N\colon\Eu d\to\R$ be continuous and $\gam d$-integrable, with $M,N>0$ everywhere,
+$\log M$ and $\log N$ convex, and $\int(M+N)\,\dd\gam d=1$; let $\psi$ dominate the square with
+$\psi\circ(M+N)$ integrable for $\gam d$, let $D\in\R$ with $\int\abs{M+N-1}\,\dd\gam d\le D$, and put
+$p=\int M\,\dd\gam d$. Then there are measurable $f,e\colon\R\to\R$ with $\push\gamma f=\push{(\gam d)}M$,
+$0\le e\le2$ everywhere, $\int e^2\,\dd\gamma\le32\int\psi(M+N)\,\dd\gam d$, and
+\[
+\abs{\min(f(z),2)-p}\le60000\bigl(\sqrt{pD}+D\bigr)(1+\abs z)+e(z)\qquad(z\in\R).
+\]
+\item Under the hypotheses of (b),
+\[
+\int\bigl(\min(M,2)-p\bigr)^2\dd\gam d\le16\cdot60000^2\,(pD+D^2)+64\int\psi(M+N)\,\dd\gam d .
+\]
+\item Let $W\colon\Omega\to\R$ be measurable with $0\le W\le1$ everywhere, let $\psi$ be measurable
+and dominate the square, let $\psi\circ\marg$ be $\gam d$-integrable, and let
+$J=\int\psi(\marg)\,\dd\gam d\le1/64$. Then, with $c=\int W\,\dd P$,
+\[
+\int\frac{\lik{W-c}^2}{\marg}\,\dd\gam d\le2^{41}\bigl(c\sqrt J+J\bigr).
+\]
+\item In a shift model let $\psi$ be measurable and dominate the square, let $\psi\circ\marg$ be
+$\gam d$-integrable and $J=\int\psi(\marg)\,\dd\gam d\le1/64$, and let $w\colon\alpha\to\R$ be
+measurable with $0\le w\le1$. Then $\Rec{w\circ T}Y\le2^{41}\bigl((\int w\circ T\,\dd P)\sqrt J+J\bigr)$.
+\end{enumerate}
+\end{proposition}
+% Lean: integral_sq_likelihood_indicator_le, likelihood_add_compl (B0142/Event/Bounds.lean), sq_sub_mul_div_le, sq_sub_mul_div_le_min, sq_min_sub_le, sq_pair_bound_le (B0142/Event/Inequalities.lean), exists_quantile_domination, lintegral_sq_min_countermonotone_le, ofReal_sq_min_le_lintegral, lintegral_Ioc_le_sq, lintegral_Ioc_le_linear, lintegral_Ioc_le_divergence (B0142/Limit/Domination.lean), integral_sq_min_sub_le, sq_sub_mul_div_le_min_add, integral_sq_likelihood_sub_le (B0142/Sharp/Refined.lean), varianceCondExp_le_of_unit, varianceCondExp_real_eq (B0142/Sharp/Minkowski.lean), integral_sq_gaussianReal (B0142/OneDim/Intervals.lean)
+
+\begin{proof}
+We use three elementary inequalities for reals $0\le M\le S$, $S>0$, $0\le p\le1$:
+$(M-pS)^2/S\le S$; $(M-pS)^2/S\le4(\min(M,2)-p)^2+4\abs{S-1}$, which for $S\le2$ follows from
+$(M-pS)^2/S=S(M/S-p)^2\le2(M/S-p)^2$ and $(M/S-M)^2=(M/S)^2(1-S)^2\le\abs{S-1}$, and for $S>2$ from the
+first inequality and $S\le4(S-1)$; and, if $\psi$ dominates the square,
+$(M-pS)^2/S\le4(\min(M,2)-p)^2+16\psi(S)$, which for $S>2$ follows from the first inequality and
+$S\le8\psi(S)$, for $S<1/2$ from $\psi(S)\ge1/16$, and for $1/2\le S\le2$ from $\min(M,2)=M$,
+$(M-pS)^2\le2(M-p)^2+2(S-1)^2$ and $S\ge1/2$.
+
+(a) Let $\Delta=\int\abs{\marg-1}\,\dd\gam d$, $M=\lik{\ind E}$ and $M'=\lik{\ind{E^c}}$, so that
+$M+M'=\marg$, $M,M'\ge0$, $\int\marg\,\dd\gam d=1$, $0\le p\le1$ and the complement has mass $1-p$. If
+$\Delta\ge1$, the first elementary inequality bounds the integral by $\int\marg\,\dd\gam d=1\le\Delta$.
+If $p=0$, then $M=0$ by \cref{lem:density}(d); if $p=1$, then $M'=0$ and $M=\marg$; in both cases the
+integrand vanishes. Otherwise $M$ and $M'$ are positive, continuous and log-convex by
+\cref{lem:density}(b),(c); let $f$ (nondecreasing) and $g$ (nonincreasing) be the representatives of
+\cref{lem:quantile}(c) with $\push\gamma f=\push{(\gam d)}M$ and $\push\gamma g=\push{(\gam d)}{M'}$. By
+\cref{lem:ordering}(a) with $k=1$, $\int\abs{f+g-1}\,\dd\gamma\le\Delta$, and the equality of laws gives
+$\int f\,\dd\gamma=\int M\,\dd\gam d=p$. By \cref{lem:scalar}(c) with $\eta=\Delta$,
+$\abs{f-p}\le u+b$ with $u(z)=60000(\sqrt{p\Delta}+\Delta)(1+\abs z)$ and $b=\pos{f+g-1}$. Since
+$\abs{\min(f,2)-p}\le\min(\abs{f-p},2)$, we get $(\min(f,2)-p)^2\le(u+\min(b,2))^2\le2u^2+4b$; and
+$u(z)^2\le8\cdot60000^2\Delta(1+z^2)$ because $(\sqrt{p\Delta}+\Delta)^2\le4\Delta$ for $\Delta\le1$ and
+$(1+\abs z)^2\le2(1+z^2)$. Integrating with $\int z^2\,\dd\gamma=1$,
+$\int(\min(f,2)-p)^2\,\dd\gamma\le(32\cdot60000^2+4)\Delta$, and the left side equals
+$\int(\min(M,2)-p)^2\,\dd\gam d$. The second elementary inequality then gives the bound
+$4(32\cdot60000^2+4)\Delta+4\Delta\le2^{40}\Delta$.
+
+(b) Let $f$ and $g$ be the representatives of $M$ and $N$ from \cref{lem:quantile}(c), and put
+$e=\min(\pos{f+g-1},2)$. As in (a), $\int\abs{f+g-1}\,\dd\gamma\le D$, $\int f\,\dd\gamma=p$, and
+$\abs{f(z)-p}\le60000(\sqrt{pD}+D)(1+\abs z)+\pos{f(z)+g(z)-1}$. If $\pos{f+g-1}\le2$ at $z$ this is the
+claim, because $\abs{\min(f,2)-p}\le\abs{f-p}$; otherwise $e(z)=2\ge\abs{\min(f(z),2)-p}$ since
+$0<\min(f,2)\le2$ and $0\le p\le1$. For the square of $e$: for real $y$, with $y'=\min(\pos y,2)$,
+$y'^2=\int_0^{y'}2(y'-u)\,\dd u\le\int_{(0,2]}2\ofr{y-u}\,\dd u$. With $y=f+g-1$, Tonelli and
+\cref{lem:ordering}(a) at the levels $1+u$ give
+\[
+\int e^2\,\dd\gamma\le\int\Bigl(\int_{(0,2]}2\ofr{M+N-(1+u)}\,\dd u\Bigr)\dd\gam d .
+\]
+For $s>0$ the inner integral at $s$ is at most $(s-1)^2\le4\psi(s)$ if $s\le2$ and at most
+$4(s-1)\le32\psi(s)$ if $s\ge2$; hence $\int e^2\,\dd\gamma\le32\int\psi(M+N)\,\dd\gam d$.
+
+(c) Put $A=60000(\sqrt{pD}+D)$. By (b), $(\min(f,2)-p)^2\le2A^2(1+\abs z)^2+2e^2$. Integrate:
+$\int(1+\abs z)^2\,\dd\gamma\le\int(2+2z^2)\,\dd\gamma=4$, $A^2\le2\cdot60000^2(pD+D^2)$, and the integral
+of $(\min(f,2)-p)^2$ against $\gamma$ equals that of $(\min(M,2)-p)^2$ against $\gam d$.
+
+(d) $\lik{W-c}=\lik W-c\marg$. Put $M=\lik W$ and $N=\lik{1-W}$, so $M+N=\marg$ and $0\le c\le1$. If
+$c=0$ then $M=0$, and if $c=1$ then $N=0$ and $M=\marg$, by \cref{lem:density}(d); the integrand
+vanishes. Otherwise $M,N$ satisfy the hypotheses of (b) by \cref{lem:density}(b),(c), and
+\cref{lem:divergence}(c) gives $\int\abs{\marg-1}\,\dd\gam d\le2\sqrt J+8J\le3\sqrt J$, since
+$\sqrt J\le1/8$. Part (c) with $D=3\sqrt J$ and the third elementary inequality give
+\[
+\int\frac{(M-c\marg)^2}{\marg}\,\dd\gam d\le4\cdot16\cdot60000^2(3c\sqrt J+9J)+4\cdot64J+16J
+\le2^{41}(c\sqrt J+J).
+\]
+
+(e) By \cref{lem:density}(f), $\Rec{w\circ T}Y=\int(\lik W-c\marg)^2/\marg\,\dd\gam d$ with
+$W=w\circ T$ and $X=\chi\circ T$, and (d) applies.
+\end{proof}
+
+\subsection{Random signs and Hilbert-valued targets}\label{sec:recovery-hilbert}
+
+Write $c_\gamma=\int\abs t\,\dd\gamma(t)$ and, for $u,\xi$ in a Euclidean space,
+$\sigma_\xi(u)=2\cdot\ind{(0,\infty)}(\inner u\xi)-1$, which is $1$ if $\inner u\xi>0$ and $-1$ otherwise. For a real inner product space $H$, $k\in\N$ and an orthonormal family $e=(e_j)_{j<k}$ in $H$, let
+$c_e\colon H\to\Eu k$ be the continuous linear map $c_e(v)=(\inner{e_j}v)_{j<k}$.
+
+\begin{lemma}\label{lem:recovery-signs}
+Let $m\in\N$ and let $P$ be a probability measure on $\Omega$.
+\begin{enumerate}[label=(\alph*)]
+\item $c_\gamma^2=2/\pi$. For $v,e\in\Eu m$ with $\nrm v=1$,
+$\int\sigma_\xi(v)\inner e\xi\,\dd\gam m(\xi)=c_\gamma\inner ve$.
+\item Let $V\colon\Omega\to\Eu m$ be measurable with $\nrm{V(\omega)}=1$ for every $\omega$, and let
+$b\colon\Omega\to\R$ be measurable and integrable. Then
+\[
+c_\gamma^2\Bigl\lVert\int b\,V\,\dd P\Bigr\rVert^2\le\int\Bigl(\int\sigma_\xi(V(\omega))\,b(\omega)\,
+\dd P(\omega)\Bigr)^2\dd\gam m(\xi).
+\]
+\item Let $d,k\in\N$, $X\colon\Omega\to\Eu d$ measurable, and $V\colon\Omega\to\Eu{k+1}$ measurable
+with $\nrm{V(\omega)}=1$ for every $\omega$, and let $\marg=\marg^{P,X}$. Then
+\[
+\sum_{j<k}\int\frac{\bigl(\int V(\omega)_j\,(\lr{X(\omega)}(y)-\marg(y))\,\dd P(\omega)\bigr)^2}{\marg(y)}
+\,\dd\gam d(y)\le\frac{2^{42}}{c_\gamma^2}\int\abs{\marg-1}\,\dd\gam d .
+\]
+\item Let $H$ be a real inner product space, $Q$ a measure on $\Omega$, $U\colon\Omega\to H$ strongly
+measurable and $B\in\R$, and suppose that $\sum_{j<k}\int\inner{e_j}{U}^2\,\dd Q\le B$ for every
+$k\in\N$ and every orthonormal family $(e_j)_{j<k}$ in $H$. Then $\int\nrm U^2\,\dd Q\le B$.
+\item In a shift model, let $H$ be a real Hilbert space and $v\colon\alpha\to H$ measurable such that
+$v\circ T$ is strongly measurable and $\nrm{v(T(\omega))}\le1$ for every $\omega$. Then
+\[
+\int\Bigl\lVert\cE{v\circ T}Y-\int v\circ T\,\dd P\Bigr\rVert^2\dd P\le\frac{2^{42}}{c_\gamma^2}
+\int\abs{\marg-1}\,\dd\gam d .
+\]
+\item Let $H$ be a real inner product space, $k\in\N$ and $e=(e_j)_{j<k}$ orthonormal in $H$. Then
+$\nrm{c_e(v)}\le\nrm v$ for every $v\in H$.
+\end{enumerate}
+\end{lemma}
+% Lean: integral_sign_inner, integral_sign_inner_orthogonal, indicator_sub_one_mul_self, abs_indicator_sub_one_le, integrable_sign_mul_inner, integral_inner_sq_stdGaussian (B0142/Recovery/Signs.lean), integral_comp_inner (B0142/Gaussian/Linear.lean), integral_Ioi_mul_exp_neg_mul_sq, sq_integral_abs_gaussianReal (B0142/Posterior/Vector.lean), sq_integral_mul_le_of_norm, sq_norm_integral_le (B0142/Recovery/Average.lean), sum_sq_integral_le, sum_integral_sq_div_le, integral_abs_gaussianReal_pos, abs_apply_le_one (B0142/Recovery/Bound.lean), integral_sign_mul_centred, abs_integral_mul_centred_le, integral_mul_centred_eq (B0142/Recovery/Centred.lean), integral_norm_sq_le_of_orthonormal, norm_sub_le_sum_inner_sq, sum_inner_sq_le_norm_sq (B0142/Recovery/Projection.lean), integral_norm_sq_condExp_le (B0142/Recovery/Hilbert.lean), extendedCoordinates, extendedCoordinates_castSucc, extendedCoordinates_last, continuous_extendedCoordinates, norm_extendedCoordinates (B0142/Recovery/Coordinates.lean), ContinuousLinearMap.comp_condExp_comm (Mathlib/MeasureTheory/Function/ConditionalExpectation/Basic.lean), orthonormalCoordinates, orthonormalCoordinates_apply, norm_orthonormalCoordinates_le (B0142/Sharp/Hilbert.lean)
+
+\begin{proof}
+(a) Since $\int_0^\infty te^{-t^2/2}\,\dd t=1$, $c_\gamma=2(2\pi)^{-1/2}$ and $c_\gamma^2=2/\pi$. Put
+$e'=e-\inner ve\,v$, so that $\inner{e'}v=0$. Since $\sigma_\xi(v)\inner v\xi=\abs{\inner v\xi}$, the
+integrand equals $\inner ve\abs{\inner v\xi}+\sigma_\xi(v)\inner{e'}\xi$. The reflection $R$ in the
+hyperplane orthogonal to $e'$ (the identity if $e'=0$) preserves $\gam m$, fixes $v$ and sends $e'$ to
+$-e'$, so the second term changes sign under $\xi\mapsto R\xi$ and has integral $0$. The law of
+$\inner v\xi$ under $\gam m$ is that of $\nrm vt=t$ under $\gamma$, so the first term has integral
+$c_\gamma\inner ve$.
+
+(b) Let $F(\xi)=\int\sigma_\xi(V)\,b\,\dd P$; then $\abs F\le\int\abs b\,\dd P$, and $F$ is measurable.
+Let $n=\int bV\,\dd P$; if $n=0$ there is nothing to prove. Otherwise let $e=n/\nrm n$. The function
+$(\xi,\omega)\mapsto\sigma_\xi(V(\omega))b(\omega)\inner e\xi$ is bounded by
+$\abs{\inner e\xi}\abs{b(\omega)}$, hence integrable for $\gam m\otimes P$, and by Fubini and (a)
+$\int F(\xi)\inner e\xi\,\dd\gam m=\int b\,c_\gamma\inner{V}{e}\,\dd P=c_\gamma\inner ne=c_\gamma\nrm n$.
+Since $\int\inner e\xi^2\,\dd\gam m=\nrm e^2=1$, the Cauchy--Schwarz inequality
+$(\int F\varphi)^2\le\int F^2$ for $\int\varphi^2=1$ gives the claim.
+
+(c) Fix $y$ and put $b(\omega)=\lr{X(\omega)}(y)-\marg(y)$, which is measurable, integrable, and
+satisfies $\int b\,\dd P=0$ and $\int\abs b\,\dd P\le2\marg(y)$. The sum over $j<k$ of
+$(\int V_jb\,\dd P)^2$ is at most $\nrm{\int bV\,\dd P}^2$, since the coordinates of the Bochner integral
+are the integrals of the coordinates; by (b),
+$c_\gamma^2\sum_{j<k}(\int V_jb\,\dd P)^2\le\int F_y(\xi)^2\,\dd\gam{k+1}(\xi)$ with
+$F_y(\xi)=\int\sigma_\xi(V)\,b\,\dd P$. For $E_\xi=\{\omega:\inner{V(\omega)}\xi>0\}$ we have
+$\sigma_\xi(V)=2\ind{E_\xi}-1$, so $\int b\,\dd P=0$ and the definitions give
+$F_y(\xi)=2\bigl(\lik{\ind{E_\xi}}(y)-P(E_\xi)\marg(y)\bigr)$. All integrands are bounded by multiples
+of $\marg$: $\abs{F_y(\xi)}\le2\marg(y)$ and $\abs{\int V_jb\,\dd P}\le2\marg(y)$, so
+$F_y(\xi)^2/\marg(y)\le4\marg(y)$, which is integrable for $\gam d\otimes\gam{k+1}$. Divide by $\marg(y)$,
+integrate in $y$, exchange the order (Fubini) and apply \cref{prop:event}(a) to the event $E_\xi$ for
+each $\xi$:
+\[
+\sum_{j<k}\int\frac{(\int V_jb\,\dd P)^2}{\marg}\,\dd\gam d\le\frac1{c_\gamma^2}\int\Bigl(\int
+\frac{F_y(\xi)^2}{\marg(y)}\,\dd\gam d(y)\Bigr)\dd\gam{k+1}(\xi)\le\frac{4\cdot2^{40}}{c_\gamma^2}
+\int\abs{\marg-1}\,\dd\gam d .
+\]
+
+(d) The empty family gives $B\ge0$. If $\nrm U^2$ is not $Q$-integrable, its integral is $0\le B$.
+Otherwise let $s_n$ be simple functions with $s_n\to U$ pointwise, let $K_n$ be the span of the finite
+range of $s_n$, with an orthonormal basis $(b^{(n)}_j)_j$, and put
+$g_n=\sum_j\inner{b^{(n)}_j}U^2$, the squared norm of the orthogonal projection of $U$ onto $K_n$. By
+Bessel's inequality $0\le g_n\le\nrm U^2$. Since $s_n(\omega)\in K_n$ and the projection is the nearest
+point of $K_n$, $\sqrt{g_n(\omega)}\ge\nrm{U(\omega)}-\nrm{U(\omega)-s_n(\omega)}$; hence
+$g_n\to\nrm U^2$ pointwise. Dominated convergence with the dominating function $\nrm U^2$ gives
+$\int g_n\,\dd Q\to\int\nrm U^2\,\dd Q$, and $\int g_n\,\dd Q\le B$ for every $n$ by hypothesis.
+
+(e) Let $Z=\cE{v\circ T}Y$ and $U=Z-\int v\circ T\,\dd P$, which is strongly measurable. We verify the
+hypothesis of (d) with $B=2^{42}c_\gamma^{-2}\int\abs{\marg-1}\,\dd\gam d$.
+Let $(e_j)_{j<k}$ be orthonormal in $H$. Put $w_j(\tau)=\max(-1,\min(1,\inner{e_j}{v(\tau)}))$; then
+$w_j$ is measurable, $\abs{w_j}\le1$, and $w_j(T(\omega))=\inner{e_j}{v(T(\omega))}$ because
+$\abs{\inner{e_j}{v(T(\omega))}}\le\nrm{v(T(\omega))}\le1$. The continuous linear functional
+$\inner{e_j}{\cdot}$ commutes with the conditional expectation and with the Bochner integral, so
+$\inner{e_j}{U}=\cE{w_j\circ T}Y-\int w_j\circ T\,\dd P$ almost everywhere, and \cref{lem:density}(f)
+gives
+\[
+\int\inner{e_j}U^2\,\dd P=\int\frac{(\lik{w_j\circ T}-c_j\marg)^2}{\marg}\,\dd\gam d
+=\int\frac{\bigl(\int w_j(T)\,(\lr X(y)-\marg(y))\,\dd P\bigr)^2}{\marg(y)}\,\dd\gam d(y),
+\]
+with $c_j=\int w_j\circ T\,\dd P$ and $X=\chi\circ T$. Let $\tilde V(\omega)\in\Eu{k+1}$ have the
+coordinates $\inner{e_j}{v(T(\omega))}$ for $j<k$ and $\bigl(1-\sum_{j<k}\inner{e_j}{v(T(\omega))}^2\bigr)^{1/2}$
+in the last place. By (f) and $\nrm{v(T(\omega))}\le1$ the radicand is nonnegative, so $\nrm{\tilde V}=1$; and
+$\tilde V$ is measurable, being a continuous function of $v\circ T$. Since $\tilde V_j=w_j\circ T$ for
+$j<k$, (c) bounds $\sum_{j<k}\int\inner{e_j}U^2\,\dd P$ by $B$.
+
+(f) $\nrm{c_e(v)}^2=\sum_j\inner{e_j}v^2\le\nrm v^2$ by Bessel's inequality.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:total-variation}]
+Target data are a shift model with $T=(X,V)$, which is measurable, $\chi$ the first projection, and
+$v$ the second projection, which is measurable with $v\circ T=V$ strongly measurable and of norm at
+most $1$. By \cref{lem:recovery-signs}(e), $\Rec VY\le2^{42}c_\gamma^{-2}\int\abs{\marg-1}\,\dd\gam d$.
+By \cref{lem:divergence}(a), $\int\abs{\marg-1}\,\dd\gam d=2\,\TV(\push PY,\gam d)$, and by
+\cref{lem:recovery-signs}(a), $c_\gamma^{-2}=\pi/2$. Hence $\Rec VY\le2^{42}\pi\,\TV(\push PY,\gam d)$.
+\end{proof}
