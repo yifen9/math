@@ -1,0 +1,129 @@
+% Products with large overlap
+
+In the proof of \cref{thm:coefficient-cost} each heavy product $\tens{W_x}$ of \cref{prop:expansion} has
+squared normalised overlap at least $\exp(-\tau)$ with a unitary. The proposition below approximates such
+a product within Frobenius distance $\varepsilon\exp(-\tau)\sqrt{q^n}/4$ by $\exp(T)$ times a convex
+combination of products of unitaries, with a bound on $T$ that does not depend on $n$. Throughout,
+$C=(\sqrt q+1)^2$.
+
+\needspace{0.3\textheight}
+\begin{proposition}\label{prop:large-overlap}
+Let $n,q\in\N$ with $n>0$, let $W\colon\nset n\to\C^{\nset q\times\nset q}$ with $\fnrm{W_i}^2=q$ for every $i$,
+let $U'\in\Ug{\nset q^n}$ and $\tau\ge0$ with
+\[
+\exp(-\tau)\le\Bigl|\frac1{q^n}\sum_{y,x\in\nset q^n}\conj{(\tens W)(y,x)}\,U'(y,x)\Bigr|^2,
+\]
+and put $C=(\sqrt q+1)^2$. For every $\varepsilon$ with $0<\varepsilon<1$ there are a real $T$ with
+$0\le T\le(C/2+1)\tau+\ln(16/\varepsilon)+1$, $N\in\N$, weights $w_j\ge0$ ($j\in\nset N$) with $\sum_jw_j=1$, and
+$V_{j,i}\in\Ug{\nset q}$ with
+\[
+\Bigl\|\tens W-\exp(T)\sum_{j\in\nset N}w_j\tens{V_j}\Bigr\|_{\mathrm F}\le\frac{\varepsilon\exp(-\tau)}4\sqrt{q^n}.
+\]
+\end{proposition}
+% Lean: exists_productOperator_convex_approximation (B0150/Truncation/Approximation.lean), poissonWeight, poissonWeight_nonneg, conj_mul_self_of_pow_eq_one, conj_pow_eq_pow_sub, sum_pow_add_pow_mul_conj_pow, sum_pow_pow_eq_ite, sum_conj_pow_mul_pow, sum_poissonWeight_mul_pow, sum_poissonWeight, sum_poissonWeight_mul_exp, pow_le_poissonKernel, poissonKernel_le_pow_add_pow, poissonKernel_le_one (B0150/Fourier/PoissonKernel.lean), exp_mul_sum_floor_le, exists_diagonal_truncation (B0150/Truncation/Diagonal.lean), frobeniusNorm_diagonal, frobeniusNorm_mul_mul_conjTranspose, productOperator_mul_diagonal_mul, sqrt_sum_sq_eq_frobeniusNorm, sqrt_sum_norm_sq_le, sqrt_sum_mul_sq, exists_productOperator_truncation (B0150/Truncation/ProductOperator.lean), sum_pow_four_le, sum_prod_sq_eq, sum_prod_pow_four_le (B0150/Truncation/Moments.lean), diagonal_mem_unitaryGroup (B0077/Spectral/SingularValue.lean), frobeniusNorm_sq_conjTranspose_mul (B0077/States/Rank.lean)
+
+The idea of the proof is as follows. After the local singular value decompositions
+$W_i=A_i\diag(s_{i\cdot})\adj{B_i}$, the product $\tens W$ is $(\tens A)\diag(S)\adj{(\tens B)}$ with the
+diagonal $S_k=\prod_is_{i,k_i}$ ($k\in\nset q^n$). Positive singular values are rounded down on a
+logarithmic grid of step $\Delta$, so that a product $S_k$ of positive factors becomes, up to a relative error
+$n\Delta$, a power $\exp(\Delta M_k)$ whose integer exponent $M_k$ is a sum of local integers. Zero singular
+values receive a separately chosen negative exponent and contribute only an absolute error. A finite Poisson
+average of characters of $\mathbb Z/N\mathbb Z$ replaces $\exp(\Delta M_k)$ by a number close to
+$\exp(T)r^{\abs{M_k-m_T}}$, where $r=\exp(-\Delta)$ and $T=\Delta m_T$; this agrees with $\exp(\Delta M_k)$
+when $M_k\le m_T$ and stays at most $\exp(T)$ when $M_k>m_T$. Since a character of a sum of local
+integers is a product of local phases, every term of the average is a product of unitaries. The entries with
+$M_k>m_T$, whose rounded product exceeds $\exp(T)$, are not reproduced; their error is at most
+$S_k\le\exp(-T)S_k^2$, and the sum of these squared errors is controlled by the fourth moment $\sum_kS_k^4$,
+which the overlap hypothesis bounds by $q^n\exp(C\tau)$.
+
+\begin{proof}
+Step 1 (finite Poisson weights). Let $N>0$, $0\le r<1$, $\omega=\exp(2\pi\mathrm i/N)$ and
+\[
+w_j=\frac{(1-r^N)(1-r^2)}{N(1+r^N)\abs{1-r\omega^j}^2}\ge0,\qquad
+F_N(a)=\frac{r^a+r^{N-a}}{1+r^N}\quad(a\in\N,\ a\le N).
+\]
+For $z\in\C$ with $z^N=1$ we have $\abs z=1$ and $\conj z^{N-1-m}=z^{m+1}$, so reflecting the index in the
+second sum gives $\sum_{m\in\nset N}(r^m+r^{N-m})\conj z^m=\sum_m(r\conj z)^m+rz\sum_m(rz)^m$. Multiplying by
+$\abs{1-rz}^2=(1-r\conj z)(1-rz)\ne0$ and summing the two geometric series gives
+$(1-r^N)(1-rz)+rz(1-r^N)(1-r\conj z)=(1-r^N)(1-r^2)$. With $z=\omega^j$,
+$w_j=(N(1+r^N))^{-1}\sum_{m\in\nset N}(r^m+r^{N-m})\conj{\omega^j}^{\,m}$. By the orthogonality
+$\sum_{j\in\nset N}\omega^{j(a-m)}=N\ind{m=a}$ for $a,m\in\nset N$, this gives
+$\sum_jw_j\exp(2\pi\mathrm i\,ju/N)=F_N(\abs u)$ for $u\in\mathbb Z$ with $2\abs u\le N$ (for $u<0$ use the
+exponent $N-\abs u$, which leaves $F_N$ unchanged), in particular $\sum_jw_j=F_N(0)=1$. Finally
+$r^a\le F_N(a)\le\min(1,r^a+r^{N-a})$ for $a\le N$: the lower bound because $r^{N+a}\le r^{N-a}$, the
+bound $r^a+r^{N-a}$ because $1+r^N\ge1$, and the bound $1$ because $(1-r^a)(1-r^{N-a})\ge0$.
+
+Step 2 (diagonal truncation). Let $s_{il}\ge0$ be real ($i\in\nset n$, $l\in\nset q$),
+$S_k=\prod_{i\in\nset n}s_{i,k_i}$ for $k\in\nset q^n$, $0<\Delta\le1$, $\xi>0$ and $T_0\in\R$. We claim that
+there are a real $T$ with $T_0\le T\le T_0+1$, $N\in\N$, weights $w_j\ge0$ ($j\in\nset N$) with $\sum_jw_j=1$
+and $z_{j,i,l}\in\C$ with $\abs{z_{j,i,l}}=1$ such that for every $k\in\nset q^n$
+\begin{equation}\label{eq:diagonal-truncation}
+\Bigl|S_k-\exp(T)\sum_{j\in\nset N}w_j\prod_{i\in\nset n}z_{j,i,k_i}\Bigr|
+\le n\Delta S_k+2\xi+2\exp(-T_0)S_k^2 .
+\end{equation}
+Put $m_T=\lceil T_0/\Delta\rceil$ and $T=\Delta m_T$, so $T_0\le T\le T_0+1$. For $s_{il}>0$ let
+$m_{il}=\lfloor\ln(s_{il})/\Delta\rfloor$; with $A$ the sum of the $\abs{m_{il}}$ over the positive $s_{il}$,
+$C_0=\lceil\abs{\ln\xi}/\Delta\rceil$ and $B_0=A+\abs{m_T}+C_0$, let $m_{il}=-B_0$ for $s_{il}=0$. Put
+$M_k=\sum_im_{i,k_i}$ and $u_k=M_k-m_T$. If all factors of $S_k$ are positive, then
+$\ln S_k-\Delta M_k=G\in[0,n\Delta]$, and $1-G\le\exp(-G)\le1$ gives
+$0\le S_k-\exp(\Delta M_k)\le n\Delta S_k$. If a factor vanishes, then $S_k=0$ and
+$M_k\le-B_0+A=-\abs{m_T}-C_0$, so $u_k\le0$ and $\exp(\Delta M_k)\le\xi$. In both cases
+$\abs{S_k-\exp(\Delta M_k)}\le n\Delta S_k+\xi$.
+
+The characters below have to see the exponent $u_k$ measured from the level $T$, and a character of
+$\mathbb Z/N\mathbb Z$ evaluated at a sum of local integers factorises over the sites only if the offset $m_T$
+is itself assigned to the sites. It is assigned to the site $0$, the same for every $k$: with
+$m'_{il}=m_{il}-\ind{i=0}\,m_T$ we have $\sum_im'_{i,k_i}=u_k$ for every $k$, which uses $n>0$. Let
+$c_0=\max\bigl(0,\lceil(T+\abs{\ln\xi})/\Delta\rceil\bigr)$, $N=2\max_k\abs{u_k}+2c_0+1$ (the maximum over the
+empty set being $0$), $r=\exp(-\Delta)$, $w_j$ the weights of Step 1 and
+\[
+z_{j,i,l}=\exp\Bigl(\frac{2\pi\mathrm i\,j\,m'_{il}}N\Bigr),\qquad
+\prod_{i\in\nset n}z_{j,i,k_i}=\exp\Bigl(\frac{2\pi\mathrm i\,j\,u_k}N\Bigr).
+\]
+Since $2\abs{u_k}\le N$, Step 1 gives $\sum_jw_j\prod_iz_{j,i,k_i}=F_N(a)$ with $a=\abs{u_k}$, and
+$N-a\ge c_0$ gives $\exp(T)r^{N-a}\le\exp(-\abs{\ln\xi})\le\xi$.
+If $u_k\le0$, then $\exp(T)r^a=\exp(\Delta M_k)$ and $0\le\exp(T)F_N(a)-\exp(\Delta M_k)\le\exp(T)r^{N-a}\le\xi$,
+so the error in \eqref{eq:diagonal-truncation} is at most $n\Delta S_k+2\xi$; this case also contains the
+entries with $S_k>\exp(T)$ whose rounded product does not exceed $\exp(T)$. If $u_k>0$, the rounded product
+exceeds $\exp(T)$: all factors are positive, $S_k\ge\exp(\Delta M_k)>\exp(T)$, and
+$0\le\exp(T)F_N(a)\le\exp(T)\le S_k$, so the error is at most $S_k\le\exp(-T)S_k^2\le\exp(-T_0)S_k^2$.
+
+Step 3 (return to matrices). Let $A_i,B_i\in\Ug{\nset q}$, $s_{il}$, $\Delta$, $\xi$, $T_0$ as in Step 2, and take
+$T,N,w,z$ from there and $V_{j,i}=A_i\diag(z_{j,i,\cdot})\adj{B_i}$, which is unitary because a diagonal
+matrix with entries of modulus $1$ is unitary. By the rules for products of one-site matrices
+(\cref{sec:defs}), $\tens{(A_i\diag(d_i)\adj{B_i})_i}=(\tens A)\diag\bigl(k\mapsto\prod_id_i(k_i)\bigr)\adj{(\tens B)}$
+for diagonals $d_i$, so $\tens{(A_i\diag(s_{i\cdot})\adj{B_i})_i}-\exp(T)\sum_jw_j\tens{V_j}=(\tens A)\diag(b)\adj{(\tens B)}$,
+where $b_k$ is the number inside the modulus in \eqref{eq:diagonal-truncation}. Multiplication by unitaries
+on either side preserves the Frobenius norm, $\fnrm{XZ\adj Y}=\fnrm Z$ for unitary $X,Y$, so this matrix has
+Frobenius norm $(\sum_k\abs{b_k}^2)^{1/2}$, and \eqref{eq:diagonal-truncation} with the triangle inequality
+for the Euclidean norm gives
+\begin{equation}\label{eq:product-truncation}
+\Bigl\|\tens{\bigl(A_i\diag(s_{i\cdot})\adj{B_i}\bigr)_i}-\exp(T)\sum_{j\in\nset N}w_j\tens{V_j}\Bigr\|_{\mathrm F}
+\le n\Delta\Bigl(\sum_kS_k^2\Bigr)^{1/2}+2\xi\sqrt{q^n}+2\exp(-T_0)\Bigl(\sum_kS_k^4\Bigr)^{1/2}.
+\end{equation}
+
+Step 4 (fourth moment). Let $s_{il}\ge0$ with $\sum_ls_{il}^2=q$ for every $i$, $f_i=q^{-1}\sum_ls_{il}$, and
+suppose $\exp(-\tau/2)\le\prod_if_i$. Then $\sum_kS_k^2=\prod_i\sum_ls_{il}^2=q^n$. For each $i$,
+$0\le s_{il}\le\sqrt q$ gives $(s_{il}^2-1)^2=(s_{il}+1)^2(s_{il}-1)^2\le C(s_{il}-1)^2$, and with
+$\sum_l(s_{il}-1)^2=2q(1-f_i)$ and $\sum_ls_{il}^4=\sum_l(s_{il}^2-1)^2+2\sum_ls_{il}^2-q$ we get
+$\sum_ls_{il}^4\le q+2Cq(1-f_i)\le q\exp(2C(1-f_i))$. Every $f_i$ is positive, since the product is
+positive, so $1-f_i\le-\ln f_i$ gives $\sum_i(1-f_i)\le-\ln\prod_if_i\le\tau/2$, and
+$\sum_kS_k^4=\prod_i\sum_ls_{il}^4\le q^n\exp(2C\sum_i(1-f_i))\le q^n\exp(C\tau)$. Thus only the mean $f_i$ of
+the singular values at each site enters, through $\sum_i(1-f_i)\le\tau/2$, and no bound on $\max_kS_k$ is
+needed.
+
+Assembly. The singular value decomposition (\cref{sec:matrix}) gives $A_i,B_i\in\Ug{\nset q}$ and real
+$s_{il}\ge0$ with $W_i=A_i\diag(s_{i\cdot})\adj{B_i}$ and $\sum_ls_{il}^2=\fnrm{W_i}^2=q$. The hypothesis
+excludes $q=0$, since then $q^n=0$ and the normalised overlap is $0<\exp(-\tau)$ by the convention for
+division by zero. By \cref{lem:product-operator} the modulus in the hypothesis is at most
+$q^{-n}\prod_i\sum_ls_{il}=\prod_if_i$, so $\exp(-\tau/2)\le\prod_if_i$, and Step 4 applies. Put
+\[
+\xi=\frac{\varepsilon\exp(-\tau)}{32},\qquad\Delta=\frac\xi n,\qquad
+T_0=\Bigl(\frac C2+1\Bigr)\tau+\ln\frac{16}\varepsilon ,
+\]
+so that $0<\Delta\le\xi\le1$ and $T_0\ge0$. Step 3 gives $T$, $N$, $w$ and $V$ with
+$0\le T_0\le T\le(C/2+1)\tau+\ln(16/\varepsilon)+1$, and by Step 4 the three terms of
+\eqref{eq:product-truncation} are at most $\xi\sqrt{q^n}$, $2\xi\sqrt{q^n}$ and
+$2\exp(-T_0+C\tau/2)\sqrt{q^n}=\frac{\varepsilon\exp(-\tau)}8\sqrt{q^n}$. Their sum is
+$\frac7{32}\varepsilon\exp(-\tau)\sqrt{q^n}\le\frac14\varepsilon\exp(-\tau)\sqrt{q^n}$.
+\end{proof}

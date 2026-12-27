@@ -40,9 +40,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0020](papers/P0020) The advantage of classical communication in quantum circuit cutting
   - Preprint: [doi:10.5281/zenodo.25616208](https://doi.org/10.5281/zenodo.25616208)
   - Formalisation: [papers/P0020/lean](papers/P0020/lean), which imports batch B0059 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0020/lean-product](papers/P0020/lean-product), which imports batch B0076
-- [P0019](papers/P0019) Average cut entropy and sparse product approximations of quantum states and unitaries
+- [P0019](papers/P0019) Mean cut entropy, approximate tensor rank, and the cost of product-unitary decompositions
   - Preprint: [doi:10.5281/zenodo.25616204](https://doi.org/10.5281/zenodo.25616204)
-  - Formalisation: [papers/P0019/lean](papers/P0019/lean), which imports batch B0077 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0019/lean](papers/P0019/lean), which imports batch B0077 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0019/lean-cost](papers/P0019/lean-cost), which imports batch B0150
 - [P0018](papers/P0018) The strong inverse conjecture for Gowers norms over prime fields and the structure of p-homogeneous nilspaces
   - Preprint: [doi:10.5281/zenodo.25616197](https://doi.org/10.5281/zenodo.25616197)
   - Formalisation: [papers/P0018/lean](papers/P0018/lean), which imports batch B0057 of [clareLab/math](https://github.com/clareLab/math), [papers/P0018/lean-homogeneous](papers/P0018/lean-homogeneous), which imports batch B0058, [papers/P0018/lean-structure](papers/P0018/lean-structure), which imports batch B0063, [papers/P0018/lean-twisted](papers/P0018/lean-twisted), which imports batch B0119, [papers/P0018/lean-dimension](papers/P0018/lean-dimension), which imports batch B0115, [papers/P0018/lean-translate](papers/P0018/lean-translate), which imports batch B0131, and [papers/P0018/lean-explicit](papers/P0018/lean-explicit), which imports batch B0133

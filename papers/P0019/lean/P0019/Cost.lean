@@ -796,4 +796,77 @@ theorem cor_cost_blocks (r : ℕ) (hr : 2 ≤ r) :
         ring
     _ = _ := by rw [hinv, mul_one]
 
+theorem frobeniusNorm_determinantUnitary_sub_bound_general {r K n : ℕ} (hK : 0 < K)
+    (hn : K * (r * r) + K = n) :
+    (frobeniusNorm (determinantUnitary hn - determinantApproximant hn) /
+      Real.sqrt (2 ^ n)) ^ 2 * (2 * (n : ℝ)) ≤
+        2 * ((r : ℝ) ^ 2 + 1) *
+          ((((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 + 3 * ((r : ℝ) + 1) ^ 4 / K) := by
+  have hK' : (0 : ℝ) < K := by exact_mod_cast hK
+  set M2 := ∑ X, blockWeight r X * amplitudeDeviation X ^ 2
+  set M4 := ∑ X, blockWeight r X * amplitudeDeviation X ^ 4
+  have hM2le := sum_blockWeight_mul_amplitudeDeviation_sq_le r
+  have hM4le := sum_blockWeight_mul_amplitudeDeviation_pow_four_le r
+  have hM20 : 0 ≤ M2 := Finset.sum_nonneg fun X _ =>
+    mul_nonneg (by unfold blockWeight; positivity) (sq_nonneg _)
+  have hS := sum_approximationDefect_le (r := r) hK
+  have hF := frobeniusNorm_sq_determinantUnitary_sub hn
+  have h2n : (2 : ℝ) ^ n = 2 ^ K * (2 ^ (r * r)) ^ K := by
+    rw [← hn, pow_add, mul_comm K, pow_mul, mul_comm]
+  have hnR : (n : ℝ) = K * ((r : ℝ) ^ 2 + 1) := by
+    rw [← hn]
+    push_cast
+    ring
+  have hQ : (0 : ℝ) < 2 ^ K * (2 ^ (r * r)) ^ K := by positivity
+  have hε : frobeniusNorm (determinantUnitary hn - determinantApproximant hn) ^ 2 /
+      (2 ^ K * (2 ^ (r * r)) ^ K) ≤ M4 / (K : ℝ) ^ 3 + 3 * M2 ^ 2 / (K : ℝ) ^ 2 := by
+    rw [hF, div_le_iff₀ hQ]
+    calc 2 ^ K * ∑ c : Fin K → Fin r → Fin r → Fin 2, approximationDefect (meanSquare c)
+        ≤ 2 ^ K * ((2 ^ (r * r)) ^ K * (M4 / (K : ℝ) ^ 3 + 3 * M2 ^ 2 / (K : ℝ) ^ 2)) :=
+          mul_le_mul_of_nonneg_left hS (by positivity)
+      _ = (M4 / (K : ℝ) ^ 3 + 3 * M2 ^ 2 / (K : ℝ) ^ 2) * (2 ^ K * (2 ^ (r * r)) ^ K) := by
+          ring
+  have hk : (K : ℝ) * (K : ℝ)⁻¹ = 1 := mul_inv_cancel₀ hK'.ne'
+  have hM2sq : M2 ^ 2 ≤ ((r : ℝ) + 1) ^ 4 := by
+    calc M2 ^ 2 ≤ (((r : ℝ) + 1) ^ 2) ^ 2 := pow_le_pow_left₀ hM20 hM2le 2
+      _ = ((r : ℝ) + 1) ^ 4 := by ring
+  have t1 : M4 / (K : ℝ) ^ 2 ≤ (((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 :=
+    div_le_div_of_nonneg_right hM4le (by positivity)
+  have t2 : 3 * M2 ^ 2 / (K : ℝ) ≤ 3 * ((r : ℝ) + 1) ^ 4 / K :=
+    div_le_div_of_nonneg_right (by linarith) hK'.le
+  rw [div_pow, Real.sq_sqrt (by positivity), h2n, hnR]
+  calc frobeniusNorm (determinantUnitary hn - determinantApproximant hn) ^ 2 /
+        (2 ^ K * (2 ^ (r * r)) ^ K) * (2 * ((K : ℝ) * ((r : ℝ) ^ 2 + 1))) ≤
+      (M4 / (K : ℝ) ^ 3 + 3 * M2 ^ 2 / (K : ℝ) ^ 2) * (2 * ((K : ℝ) * ((r : ℝ) ^ 2 + 1))) :=
+        mul_le_mul_of_nonneg_right hε (by positivity)
+    _ = 2 * ((r : ℝ) ^ 2 + 1) * (M4 / (K : ℝ) ^ 2 + 3 * M2 ^ 2 / K) := by
+        linear_combination (2 * ((r : ℝ) ^ 2 + 1) *
+          (M4 * ((K : ℝ)⁻¹) ^ 2 + 3 * M2 ^ 2 * (K : ℝ)⁻¹)) * hk
+    _ ≤ _ := mul_le_mul_of_nonneg_left (add_le_add t1 t2) (by positivity)
+
+theorem cor_cut_entropy_general {r K n : ℕ} (hK : 0 < K) (hn : K * (r * r) + K = n)
+    (A : Finset (Fin n)) :
+    vonNeumannEntropy (reducedState (D := fun _ => 2) (choiVector (determinantUnitary hn))
+      (A.disjSum A)) ≤
+        1 + Real.logb 2 ((1 + K * (((2 * r).choose r : ℕ) : ℝ) ^ 2) * K *
+          (((2 * r).choose r : ℕ) : ℝ)) +
+        2 * ((r : ℝ) ^ 2 + 1) *
+          ((((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 + 3 * ((r : ℝ) + 1) ^ 4 / K) := by
+  have h := vonNeumannEntropy_choiVector_le (q := 2) two_pos (determinantUnitary hn)
+    (determinantApproximant hn)
+    (choiVector_norm two_pos (determinantUnitary_mem_unitaryGroup hn)) A
+    (schmidtRankLE_approximantFunction hn A) (determinantApproximant_apply hn)
+  have hb := frobeniusNorm_determinantUnitary_sub_bound_general hK hn
+  have hl : Real.logb 2 ((2 : ℕ) : ℝ) = 1 := by
+    rw [Nat.cast_ofNat]
+    exact Real.logb_self_eq_one (by norm_num)
+  have e : (1 + (K : ℝ) * (((2 * r).choose r : ℕ) : ℝ) ^ 2) * K *
+      (((2 * r).choose r : ℕ) : ℝ) =
+        (((1 + K * ((2 * r).choose r * (2 * r).choose r)) * (K * (2 * r).choose r) : ℕ) : ℝ) := by
+    push_cast
+    ring
+  rw [e]
+  rw [hl, mul_one, Nat.cast_ofNat] at h
+  linarith
+
 end P0019

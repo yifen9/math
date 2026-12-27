@@ -423,4 +423,47 @@ theorem cor_antisymmetric_log_factor (c : ℝ) : ∃ r : ℕ, 2000 ≤ r ∧
   have h4 := hlow u hu
   linarith
 
+theorem rank_matricization_permutationMatrixState_le_factorial (r : ℕ)
+    (A : Finset (Fin r × Fin r)) :
+    (matricization (D := fun _ => 2) (permutationMatrixState r) A).rank ≤ r.factorial := by
+  let c : ℂ := (Real.sqrt r.factorial : ℂ)
+  let P : Matrix (∀ _ : {p // p ∈ A}, Fin 2) (Equiv.Perm (Fin r)) ℂ :=
+    fun y σ => if y = permutationMatrixRestrict A σ then ((Equiv.Perm.sign σ : ℤ) : ℂ) / c else 0
+  let Q : Matrix (Equiv.Perm (Fin r)) (∀ _ : {p // p ∉ A}, Fin 2) ℂ :=
+    fun σ z => if z = permutationMatrixRestrictCompl A σ then 1 else 0
+  have hM : matricization (D := fun _ => 2) (permutationMatrixState r) A = P * Q := by
+    ext y z
+    simp only [matricization, permutationMatrixState_eq, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    by_cases h : y = permutationMatrixRestrict A σ ∧ z = permutationMatrixRestrictCompl A σ
+    · rw [ite_eq_left ((symm_eq_permutationMatrix_iff A y z σ).mpr h)]
+      simp [P, Q, h.1, h.2, c]
+    · rw [ite_eq_right (fun h' => h ((symm_eq_permutationMatrix_iff A y z σ).mp h'))]
+      by_cases h₁ : y = permutationMatrixRestrict A σ
+      · have h₂ : ¬ z = permutationMatrixRestrictCompl A σ := fun h₂ => h ⟨h₁, h₂⟩
+        simp [P, Q, h₂]
+      · simp [P, Q, h₁]
+  rw [hM]
+  calc (P * Q).rank ≤ P.rank := Matrix.rank_mul_le_left P Q
+    _ ≤ Fintype.card (Equiv.Perm (Fin r)) := Matrix.rank_le_card_width P
+    _ = r.factorial := by rw [Fintype.card_perm, Fintype.card_fin]
+
+open scoped ComplexOrder in
+theorem vonNeumannEntropy_reducedState_permutationMatrixState_le_min (r : ℕ)
+    (A : Finset (Fin r × Fin r)) :
+    vonNeumannEntropy (reducedState (D := fun _ => 2) (permutationMatrixState r) A) ≤
+      Real.logb 2 ((min r.factorial ((2 * r).choose r) : ℕ) : ℝ) := by
+  have h1 : vonNeumannEntropy (reducedState (D := fun _ => 2) (permutationMatrixState r) A) ≤
+      Real.logb 2 (r.factorial : ℝ) := by
+    apply vonNeumannEntropy_le_logb_rank (posSemidef_reducedState _ _)
+    · rw [trace_reducedState, permutationMatrixState_norm]
+    · rw [reducedState_eq_mul_conjTranspose, Matrix.rank_self_mul_conjTranspose]
+      exact rank_matricization_permutationMatrixState_le_factorial r A
+  have h2 := vonNeumannEntropy_reducedState_permutationMatrixState_le A
+  rcases le_total r.factorial ((2 * r).choose r) with h | h
+  · rw [min_eq_left h]
+    exact h1
+  · rw [min_eq_right h]
+    exact h2
+
 end P0019

@@ -1,8 +1,7 @@
 % Overlaps with permuted products and the coefficient bound
-This subsection proves part (ii) of \cref{thm:cost}, with the notation of \cref{sec:cost-entropy}:
-$r,K,n\in\N$ with $Kr^2+K=n$, the pairing $\ip AB_{\mathrm F}$ and the functions of
-\cref{def:costentropy-functions}. The matrix $\DW$ serves as a witness: $\ip\DW\DU_{\mathrm F}\ge2^n(1-\Mtwo/(2K))$
-for $K>0$ by \cref{lem:norms}(b),(d), whereas its pairing with every permuted product $\perm\pi\tens V$
+This subsection proves part (a)(ii) of \cref{thm:cost}, and at its end parts (b) and (c), with the notation of \cref{sec:cost-entropy}:
+$r,K,n\in\N$ with $Kr^2+K=n$ and the pairing $\ip AB_{\mathrm F}$. The matrix $\DW$ serves as a witness:
+$\ip\DW\DU_{\mathrm F}\ge2^n(1-\Mtwo/(2K))$ for $K>0$ by \cref{lem:norms}(b),(c), whereas its pairing with every permuted product $\perm\pi\tens V$
 is small (\cref{lem:overlap-all}). A permutation that moves $b$ qubits reduces to $2^b$ product
 operators, each paired with $\DW$ through one determinant per block of control qubits
 (\cref{lem:overlap-product,lem:overlap-few}), and a permutation that moves many qubits gives a
@@ -15,7 +14,7 @@ $\mathrm{mv}(\pi)=\{i\in\nset n:\pi(i)\ne i\}$. A set $S\subseteq\nset n$ is \em
 if $\pi(i)\notin S$ for every $i\in S$, and then
 $\mathrm{fr}(\pi,S)=\{i\in\nset n:i\notin S,\ \pi(i)\notin S\}$ is its \emph{free set}.
 \end{definition}
-% Lean: movedSet (B0077/Determinant/Permutation.lean), freeSet (B0077/Determinant/ChoiPermutation.lean)
+% Lean: movedSet (B0077/Determinant/Permutation.lean), freeSet (B0077/Determinant/ChoiPermutation.lean), exists_separatedSet, card_freeSet_add_le (B0077/Determinant/ChoiBound.lean)
 
 \subsubsection{Product operators}\label{sec:costoverlap-product}
 
@@ -49,41 +48,25 @@ $\abs{d(Y)}^2+\abs{s(Y)}^2=2\abs{Y(0,0)}^2+2\abs{Y(1,1)}^2$.
 (b) With $x_j(1)=\abs{d(Y_{\qe(l,i,j)})}^2$ and $x_j(0)=\abs{s(Y_{\qe(l,i,j)})}^2$ we have
 $\abs{M_l(i,k)}^2=\prod_jx_j(\ind{k=j})$, so by \cref{lem:antisym-overlap}(a) and (a) every row
 satisfies $\sum_k\abs{M_l(i,k)}^2\le\prod_j(x_j(0)+x_j(1))\le4^r$. Hadamard's inequality
-(\cref{lem:hadamard}) gives $\abs{\det M_l}^2\le(4^r)^r$.
+(\cref{sec:matrix}) gives $\abs{\det M_l}^2\le(4^r)^r$.
 
-(c) Step 1. By \cref{lem:construction-rank}(b), $\DW(y,x)=f_{\DW}(\pc yx)$, and
-$(\tens Y)(y,x)=\prod_pY_p(y_p,x_p)$, and $(y,x)\mapsto\pc yx$ is a bijection onto the functions
-$w\colon\nset n\to\nset2\times\nset2$, so
-\[
-\ip{\tens Y}\DW_{\mathrm F}=\sum_w\Bigl(\prod_{p\in\nset n}\conj{Y_p(w_p)}\Bigr)f_{\DW}(w).
-\]
-
-Step 2. For $l\in\nset K$, $\sigma\in\Sym(\nset r)$, $p\in\nset n$ and $(a,b)\in\nset2\times\nset2$ let
-$\varsigma_{l,\sigma}(p,(a,b))=\rv b$ if $p=\qe(l,i,\sigma(i))$ for some $i\in\nset r$, and
-$\varsigma_{l,\sigma}(p,(a,b))=1$ otherwise. By the Leibniz formula,
-$\amp{\mathrm c(w)_l}=\sum_\sigma\frac{\sgn\sigma}{\sqrt{r!}}\prod_i\rv{w^{(2)}_{\qe(l,i,\sigma(i))}}
-=\sum_\sigma\frac{\sgn\sigma}{\sqrt{r!}}\prod_p\varsigma_{l,\sigma}(p,w_p)$. Inserting this into
-\cref{def:costentropy-functions} and multiplying out,
+(c) By \cref{def:block-operator,def:determinant-unitary},
+$\DW(y,x)=\ind{\ctrl y=\ctrl x}\sum_{l\in\nset K}K^{-1/2}\amp{(\ctrl x)_l}\,\jw l(\tgt y,\tgt x)$, and by the Leibniz
+formula $\amp{c_l}=\sum_{\sigma\in\Sym(\nset r)}\frac{\sgn\sigma}{\sqrt{r!}}\prod_{i\in\nset r}\rv{c_l(i,\sigma(i))}$.
+Inserting both into $\ip{\tens Y}\DW_{\mathrm F}=\sum_{y,x}\prod_p\conj{Y_p(y_p,x_p)}\,\DW(y,x)$, the summand of
+each $l$ and $\sigma$ is a product over the qubits $p$ of a function of $(y_p,x_p)$, so the sum over $(y,x)$
+factorises:
 \[
 \ip{\tens Y}\DW_{\mathrm F}=\sum_{l\in\nset K}\sum_{\sigma\in\Sym(\nset r)}\frac{\sgn\sigma}{\sqrt K\sqrt{r!}}
-\prod_{p\in\nset n}\sum_{a\in\nset2\times\nset2}o_{l,\sigma}(p,a),
+\Bigl(\prod_{t\in\nset K}\ip{Y_{\qe(t)}}{\jwf lt}_{\mathrm F}\Bigr)
+\Bigl(\prod_{l'\ne l}\prod_{i,j\in\nset r}s(Y_{\qe(l',i,j)})\Bigr)\prod_{i\in\nset r}M_l(i,\sigma(i)).
 \]
-with $o_{l,\sigma}(p,a)=\conj{Y_p(a)}\,\chi_p(a)\,\tau^l_p(a)\,\varsigma_{l,\sigma}(p,a)$, since the summand
-is a product over $p$ of functions of $w_p$.
-
-Step 3. For a control qubit $p=\qe(l',i,j)$, the factor $\chi_p(a,b)=\ind{a=b}$ restricts the sum to
-$a=b$, and $\tau^l_p=1$; hence $\sum_ao_{l,\sigma}(p,a)$ is $d(Y_p)$ if $l'=l$ and $j=\sigma(i)$, and
-$s(Y_p)$ otherwise. For a target qubit $p=\qe(t)$, $\chi_p=\varsigma_{l,\sigma}(p,\cdot)=1$ and
-$\tau^l_p=\jwf lt$, so the sum is $\ip{Y_p}{\jwf lt}_{\mathrm F}$. Grouping the control qubits of block
-$l$ by rows,
-\[
-\prod_p\sum_ao_{l,\sigma}(p,a)=\Bigl(\prod_{t\in\nset K}\ip{Y_{\qe(t)}}{\jwf lt}_{\mathrm F}\Bigr)
-\Bigl(\prod_{l'\ne l}\prod_{i,j\in\nset r}s(Y_{\qe(l',i,j)})\Bigr)\prod_{i\in\nset r}M_l(i,\sigma(i)),
-\]
-and by the Leibniz formula $\sum_\sigma\sgn\sigma\prod_iM_l(i,\sigma(i))=\det M_l$.
-
-Step 4. By (a) and (b), the term of $l$ has modulus at most
-$2^K(2^{r^2})^{K-1}2^{r^2}/(\sqrt K\sqrt{r!})=2^n/(\sqrt K\sqrt{r!})$, and there are $K$ terms.
+Indeed, a target qubit $p=\qe(t)$ contributes $\sum_{a,b}\conj{Y_p(a,b)}\jwf lt(a,b)$; a control qubit
+$p=\qe(l',i,j)$ carries the factor $\ind{y_p=x_p}$, so it contributes $\sum_b\conj{Y_p(b,b)}\rv b=d(Y_p)$ if
+$l'=l$ and $j=\sigma(i)$, and $\sum_b\conj{Y_p(b,b)}=s(Y_p)$ otherwise; grouping the control qubits of block
+$l$ by rows gives the entries of $M_l$. By the Leibniz formula the sum over $\sigma$ is $\det M_l$. By (a) and
+(b), the term of $l$ has modulus at most $2^K(2^{r^2})^{K-1}2^{r^2}/(\sqrt K\sqrt{r!})=2^n/(\sqrt K\sqrt{r!})$,
+and there are $K$ terms.
 \end{proof}
 
 \subsubsection{Permuted products}\label{sec:costoverlap-relabelled}
@@ -109,15 +92,16 @@ Let $n\in\N$, $\pi\in\Sym(\nset n)$ and $V_p\in\C^{\nset2\times\nset2}$ for $p\i
 (a) $(\perm\pi\tens V)(y,x)=\sum_z\ind{z=y\circ\pi}(\tens V)(z,x)=(\tens V)(y\circ\pi,x)$.
 
 (b) The count is clear. Fix $y,x$ and let $z^0\in Z_\pi$ have $z^0_i=y_{\pi(i)}$ for
-$i\in\mathrm{mv}(\pi)$. Since $\pi$ maps $\mathrm{mv}(\pi)$ onto itself, $z^0_{\pi^{-1}(p)}=y_p$ and
-$\Phi^{z^0}_p(y_p,x_p)=V_p(y_{\pi(p)},x_p)$ for every $p$, so
+$i\in\mathrm{mv}(\pi)$. For $p\in\mathrm{mv}(\pi)$, also $\pi^{-1}(p)\in\mathrm{mv}(\pi)$, and
+$z^0_{\pi^{-1}(p)}=y_p$. Thus $\Phi^{z^0}_p(y_p,x_p)=V_p(y_{\pi(p)},x_p)$. For $p\notin\mathrm{mv}(\pi)$, the same
+last equality holds because $\Phi^{z^0}_p=V_p$ and $\pi(p)=p$. So
 $(\tens{\Phi^{z^0}})(y,x)=(\perm\pi\tens V)(y,x)$ by (a). If $z\in Z_\pi$ differs from $z^0$ at $i$,
 then $i\in\mathrm{mv}(\pi)$ and $z_i\ne y_{\pi(i)}$, so the factor
 $\Phi^z_{\pi(i)}(y_{\pi(i)},x_{\pi(i)})$ contains $\ind{y_{\pi(i)}=z_i}=0$. Hence only $z^0$ contributes.
 
 (c) By (b) and conjugate linearity the pairing is a sum of $2^{\card{\mathrm{mv}(\pi)}}$ pairings
 $\ip{\tens{\Phi^z}}\DW_{\mathrm F}$. The entries of $\Phi^z_p$ are $0$ or entries of the unitary $V_p$,
-hence of modulus at most $1$ (\cref{lem:product-operator}(a)), and \cref{lem:overlap-product}(c)
+hence of modulus at most $1$, and \cref{lem:overlap-product}(c)
 bounds each term.
 \end{proof}
 
@@ -159,7 +143,7 @@ $\pi(j)\ne j$, $\pi(j)\notin S$ and $\pi(i)\ne j$ for $i\in S$. For the second c
 is disjoint from $\pi^{-1}(S)$, and $\mathrm{fr}(\pi,S)$ lies in the complement of
 $S\cup\pi^{-1}(S)$, which has $n-2\card S$ elements.
 
-(b) By \cref{def:choi} and \cref{lem:overlap-few}(a),
+(b) By the definition of the Choi vector (\cref{sec:defs}) and \cref{lem:overlap-few}(a),
 $\choi{\perm\pi\tens V}(w)=g(w)/\sqrt{2^n}$ with $g(w)=\prod_{i\in\nset n}V_i\bigl(w(\mathrm{inr}(\pi(i))),w(\mathrm{inl}(i))\bigr)$.
 For configurations $u,u'$ on $\dsum SS$ and $v$ on its complement, $(M\adj M)(u,u')=2^{-n}\sum_vg(\glue uv)\conj{g(\glue{u'}v)}$.
 Write the sum over $v$ as a sum over all configurations $w$ on $\nset n\sqcup\nset n$ that agree with
@@ -183,14 +167,15 @@ $\sum_{c,d}\abs{V_i(d,c)}^2=2$. So the product is $2^{\card{\mathrm{fr}(\pi,S)}}
 otherwise, because $u\ne u'$ differ at some $\mathrm{inl}(i)$ with $i\in S$ or some
 $\mathrm{inr}(\pi(i))$ with $\pi(i)\in S$.
 
-(c) Write $\adj U(A\adj A)U=\diag(\mu)$ with $U\in\Ug\lambda$ and $\mu\ge0$ (\cref{lem:cfc}(a)), and put
+(c) If $\lambda$ is empty, the assertion is immediate. Otherwise $B\adj B=t\cdot1$ implies $t\ge0$. Write
+$\adj U(A\adj A)U=\diag(\mu)$ with $U\in\Ug\lambda$ and $\mu\ge0$ (\cref{sec:matrix}), and put
 $P=\adj AU$, $Q=\adj BU$. Then $\sum_{u,v}\conj{B_{uv}}A_{uv}=\tr(A\adj B)=\sum_k\ip{P_{\cdot k}}{Q_{\cdot k}}$,
 where the columns satisfy $\nrm{P_{\cdot k}}^2=\mu_k$ and $\nrm{Q_{\cdot k}}^2=t$, so the
-Cauchy--Schwarz inequality (\cref{lem:contraction}(a)) bounds the modulus by $\sqrt t\sum_k\sqrt{\mu_k}$.
+Cauchy--Schwarz inequality bounds the modulus by $\sqrt t\sum_k\sqrt{\mu_k}$.
 At most $\rank A\le R$ of the $\mu_k$ are nonzero and $\sum_k\mu_k=\fnrm A^2$, so the Cauchy--Schwarz
 inequality on the nonzero $\mu_k$ gives $\sum_k\sqrt{\mu_k}\le\sqrt R\,\fnrm A$.
 
-(d) This is the reindexing $w=\glue uv$ of \cref{def:reduced}.
+(d) This is the reindexing $w=\glue uv$ of the matricisation (\cref{sec:defs}).
 
 (e) Put $B=\mtz{\dsum SS}{\choi{\perm\pi\tens V}}$ and $G=\mtz{\dsum SS}{\choi\DW}$. By \cref{lem:choi}(a)
 with $q=2$ and (d),
@@ -198,10 +183,10 @@ with $q=2$ and (d),
 \ip{\perm\pi\tens V}\DW_{\mathrm F}=2^n\sum_u\sum_v\conj{B_{uv}}\,G_{uv}.
 \]
 By (b), $B\adj B=t\cdot1$ with $t=2^{\card{\mathrm{fr}(\pi,S)}}/2^n$. By
-\cref{lem:construction-rank}(b),(c), $\DW(y,x)=f_{\DW}(\pc yx)$ and $\SR S{f_{\DW}}{KC}$, so $G$ has
+\cref{lem:construction-rank}(b), $\DW(y,x)=f_{\DW}(\pc yx)$ and $\SR S{f_{\DW}}{KC}$, so $G$ has
 rank at most $KC$ by \cref{lem:choi}(b) (with $q=2$ and $S$ in place of $A$). Now (c) with $G$ in
 place of $A$ bounds the double sum by $\sqrt{KC}\sqrt t\,\fnrm G$, and
-$\fnrm G=\nrm{\choi\DW}=\fnrm\DW/\sqrt{2^n}$ by \cref{lem:reduced}(a) and \cref{lem:choi}(a).
+$\fnrm G=\nrm{\choi\DW}=\fnrm\DW/\sqrt{2^n}$ by (d) and \cref{lem:choi}(a).
 \end{proof}
 
 \subsubsection{The coefficient bound}\label{sec:costoverlap-bound}
@@ -220,7 +205,7 @@ and for every $\pi\in\Sym(\nset n)$ and all $V_i\in\Ug{\nset2}$ ($i\in\nset n$),
 % Lean: norm_sum_star_mul_le_frobeniusNorm, norm_sum_star_mul_comm, sqrt_two_pow_div_le, sqrt_natCast_pow_ten, frobeniusNorm_determinantOperator, one_sub_le_of_two_le, norm_term_le (B0077/Determinant/Main.lean)
 
 \begin{proof}
-By \cref{lem:norms}(b),(d), $\fnrm\DW^2=2^K(2^{r^2})^K=2^n$. By \cref{lem:construction-moments}(b),
+By \cref{lem:norms}(b),(c), $\fnrm\DW^2=2^K(2^{r^2})^K=2^n$. By \cref{lem:construction-moments}(b),
 $\Mtwo\le(r+1)^2\le4r^2$, and $12r^2\le r^{10}$ for $r\ge2$, which gives the second claim.
 
 For the last claim put $F=r!\ge1$ and $b=\card{\mathrm{mv}(\pi)}$. If $2^b\le F^{1/4}$,
@@ -231,24 +216,6 @@ the bound $2^nr^52^r2^{-\card S}\le2^nr^52^rF^{-1/12}$. Since $F\ge1$, both boun
 $2^nr^52^rF^{-1/16}$.
 \end{proof}
 
-\begin{proof}[Proof of \cref{thm:cost}]
-Let $r\ge2$, $K=r^{10}$ and $n=r^{10}(r^2+1)$, so that $Kr^2+K=n$, and take the matrix $\DU$ of
-\cref{def:determinant-unitary}. It is unitary by \cref{lem:construction}(f), and part (i) is
-\cref{prop:cut-entropy}(d).
-
-For part (ii) let $m\in\N$, $\pi_j\in\Sym(\nset n)$, $c_j\in\C$ and $V_{j,i}\in\Ug{\nset2}$ for
-$j\in\nset m$ and $i\in\nset n$, let $\Phi=\sum_{j\in\nset m}c_j\perm{\pi_j}\tens{V_j}$, and assume
-$\fnrm{\DU-\Phi}/\sqrt{2^n}\le1/3$. Put $\delta=r^5\,2^r\,(r!)^{-1/16}=1/(2L(r))$.
-
-By \cref{lem:norms}(b),(d) and \cref{lem:overlap-all}, $\ip\DW\DU_{\mathrm F}=2^K\sum_c\sqrt{\msq c}$ is
-real and at least $2^n(1-\Mtwo/(2r^{10}))\ge\frac56\,2^n$. On the other hand
-$\ip\DW\DU_{\mathrm F}=\ip\DW{\DU-\Phi}_{\mathrm F}+\sum_jc_j\ip\DW{\perm{\pi_j}\tens{V_j}}_{\mathrm F}$.
-The Cauchy--Schwarz inequality $\abs{\ip AB_{\mathrm F}}\le\fnrm A\fnrm B$ (\cref{lem:overlap}(a),
-\cref{lem:contraction}(a)) and $\fnrm\DW=\sqrt{2^n}$ bound the first term by $2^n/3$, and
-\cref{lem:overlap-all}, with $\abs{\ip BA_{\mathrm F}}=\abs{\ip AB_{\mathrm F}}$, bounds each pairing in
-the sum by $2^n\delta$. Hence $\frac56\le\frac13+\delta\lone c$, that is, $L(r)\le\lone c$.
-\end{proof}
-
 The two bounds in the proof of \cref{lem:overlap-all} can be combined without the case distinction.
 With $C=\binom{2r}r$, $F=r!$ and $b=\card{\mathrm{mv}(\pi)}$, \cref{lem:overlap-few}(c) gives
 $x=2^nr^52^bF^{-1/2}$ and \cref{lem:overlap-many}(a),(e) give $y=2^nr^5\sqrt C\,2^{-b/3}$ as bounds for
@@ -256,18 +223,92 @@ the same pairing, and $\min(x,y)\le x^{1/4}y^{3/4}$, in which the powers of $2^b
 \[
 \abs{\ip{\perm\pi\tens V}\DW_{\mathrm F}}\le2^n\cdot r^5\,C^{3/8}\,F^{-1/8}
 \]
-for every $\pi\in\Sym(\nset n)$ and all $V_i\in\Ug{\nset2}$, and the proof of \cref{thm:cost} with
-$r^5C^{3/8}F^{-1/8}$ in place of $\delta$ gives the bound $\lone c\ge F^{1/8}/(2r^5C^{3/8})$ stated
-after \cref{thm:cost}. Raising to the eighth power, it exceeds $1$ when $256\,r^{40}C^3<r!$; this
-holds for $r=338$ by a finite computation and passes from $r$ to $r+1\ge339$, since
-$(r+1)^{40}\le2r^{40}$, $\binom{2r+2}{r+1}\le4C$ and $2\cdot4^3=128<r+1$.
-% Lean: norm_term_le_three_eighths, le_of_le_of_le_eighth, cor_cost_coefficient_three_eighths, cor_cost_three_eighths_gt_one, pow_mul_centralBinom_cube_lt_factorial, succ_pow_forty_le, sixty_four_mul_succ_pow_le (P0019/Cost.lean)
+for every $\pi\in\Sym(\nset n)$ and all $V_i\in\Ug{\nset2}$.
+% Lean: norm_term_le_three_eighths, le_of_le_of_le_eighth (P0019/Cost.lean)
 
-The same proofs with $K=8r^7$ and $n=8r^7(r^2+1)$ give the second bound stated after \cref{thm:cost}
-for the one matrix $\DU$. For $x\ge2$ the quantity of \cref{prop:cut-entropy}(a) with $8x^7$ in
-place of $x^{10}$ is at most $10$, so the left-hand side of \cref{prop:cut-entropy}(c) is at most
-$10$, and $\lb\bigl((1+K(CC))(KC)\bigr)\le6r+14\lb r+7$; the proof of \cref{prop:cut-entropy}(d) then gives the entropy
-bound $6r+14\lb r+18$. Further $1-\Mtwo/(2K)\ge\frac56$, $\fnrm\DW=\sqrt{2^n}$ and, as above,
-$\abs{\ip{\perm\pi\tens V}\DW_{\mathrm F}}\le2^n\sqrt K\,C^{3/8}F^{-1/8}$, so the proof of
-\cref{thm:cost} gives $\lone c\ge F^{1/8}/(2\sqrt K\,C^{3/8})$.
-% Lean: cor_cost_blocks, sum_moments_bound_blocks, logb_rank_le_blocks, frobeniusNorm_determinantUnitary_sub_bound_blocks, cor_cost_entropy_blocks, one_sub_le_blocks, frobeniusNorm_determinantOperator_blocks, norm_term_le_three_eighths_blocks (P0019/Cost.lean)
+\begin{proof}[Proof of \cref{thm:cost}(a)]
+Let $r\ge2$, $K=r^{10}$ and $n=r^{10}(r^2+1)$, so that $Kr^2+K=n$, and take the matrix $\DU$ of
+\cref{def:determinant-unitary}. It is unitary by \cref{lem:construction}(f), and part (i) is
+\cref{prop:cut-entropy}(d).
+
+For part (ii) let $m\in\N$, $\pi_j\in\Sym(\nset n)$, $c_j\in\C$ and $V_{j,i}\in\Ug{\nset2}$ for
+$j\in\nset m$ and $i\in\nset n$, let $\Phi=\sum_{j\in\nset m}c_j\perm{\pi_j}\tens{V_j}$, and assume
+$\fnrm{\DU-\Phi}/\sqrt{2^n}\le1/3$. Put $F=r!$, $C=\binom{2r}r$ and $\delta=r^5C^{3/8}F^{-1/8}$.
+
+By \cref{lem:norms}(b),(c) and \cref{lem:overlap-all}, $\ip\DW\DU_{\mathrm F}=2^K\sum_c\sqrt{\msq c}$ is
+real and at least $2^n(1-\Mtwo/(2r^{10}))\ge\frac56\,2^n$. On the other hand
+$\ip\DW\DU_{\mathrm F}=\ip\DW{\DU-\Phi}_{\mathrm F}+\sum_jc_j\ip\DW{\perm{\pi_j}\tens{V_j}}_{\mathrm F}$.
+The Cauchy--Schwarz inequality $\abs{\ip AB_{\mathrm F}}\le\fnrm A\fnrm B$ and $\fnrm\DW=\sqrt{2^n}$ bound the first term by $2^n/3$, and
+the bound $2^nr^5C^{3/8}F^{-1/8}$ after \cref{lem:overlap-all}, with
+$\abs{\ip BA_{\mathrm F}}=\abs{\ip AB_{\mathrm F}}$, bounds each pairing in the sum by $2^n\delta$. Hence
+$\frac56\le\frac13+\delta\lone c$, that is, $F^{1/8}/(2r^5C^{3/8})\le\lone c$. Finally $C\le4^r$ gives
+$C^{3/8}\le2^r$, and $F\ge1$ gives $F^{1/16}\le F^{1/8}$, so
+$L(r)=F^{1/16}/(2r^5\,2^r)\le F^{1/8}/(2r^5C^{3/8})$.
+\end{proof}
+
+
+\begin{proof}[Proof of \cref{thm:cost}(b)]
+Let $r$ and $n$ be as in (a), let $U\in\Ug{\nset2^n}$ satisfy (i) of (a), and put $e=\eU U$.
+Then $e\ge0$ (\cref{sec:unitary-bounds}). Taking $J=I$ in the minimum for each $I$ and using
+(i) of (a) gives $e\le6r+20\lb r+12$. Since $r\le2^r$ we have $\lb r\le r$, and $12\le6r$; hence
+$e\le32r$.
+
+Put $E_0=6r+20\lb r+12$, so that $0\le e\le E_0$. The function $t\mapsto t\lb(2+x/t)$, with the value $0$
+at $t=0$, is nondecreasing on $[0,\infty)$ for every $x\ge0$: its derivative at $t>0$ is
+$\bigl(\ln(2+y)-y/(2+y)\bigr)/\ln2$ with $y=x/t$, and $\ln(2+y)\ge(1+y)/(2+y)$ by $\ln(1+z)\ge z/(1+z)$.
+Hence $\Lambda=e\lb(2+n/e)\le E_0\lb(2+n/E_0)$, with $\Lambda$ as in \cref{thm:coefficient-cost}. Now
+\cref{thm:coefficient-cost} with $q=2$ and $\varepsilon=1/3$ gives $\pi\in\Sym(\nset n)$, $M\in\N$,
+$c\colon\nset M\to\C$ with $\abs{c_a}=\abs{c_b}$ for all $a,b$, and $V_{a,i}\in\Ug{\nset2}$ with normalised
+error at most $1/3$ and
+\[
+\lb\Bigl(1+M+\sum_a\abs{c_a}\Bigr)\le258000000\bigl(1+9\Lambda+\lb3\bigr)
+\le258000000\bigl(9E_0\lb(2+n/E_0)+3\bigr),
+\]
+since $\lb3\le2$. It remains to show $9E_0\lb(2+n/E_0)+3\le1655\,r\lb r$; then the right side is at
+most $258000000\cdot1655\,r\lb r\le\Cr\,r\lb r$. For $2\le r\le7$ this follows from
+$2+n/E_0\le2^k$ with $k=7,14,18,22,25,28$ respectively and lower bounds for $\lb r$. For $r\ge8$ write
+$l=\lb r$; then $r^5\le4^r$ gives $5l\le2r$, $E_0\ge6r$ and $n=r^{12}+r^{10}$ give
+$2+n/E_0\le2+(r^{11}+r^9)/6\le r^{11}/4$, so $\lb(2+n/E_0)\le11l-2$, and
+\[
+9E_0(11l-2)+3\le594\,rl+1980\,l^2+828\,l\le594\,rl+792\,rl+104\,rl\le1655\,rl,
+\]
+using $l^2\le\frac25rl$ and $l\le rl/8$. The argument uses only (i) of (a) and the unitarity of $U$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cost}(c)]
+Suppose that some $K\in\R$ has the property that for every $n\in\N$ and every $U\in\Ug{\nset2^n}$ there are
+$m$, $\pi_j$, $c_j$ and $V_{j,i}\in\Ug{\nset2}$ as in (a)(ii), with normalised distance at most $1/3$ from $U$ and
+$\lb(1+\sum_j\abs{c_j})\le K(1+\eU U)$; in this proof $K$ denotes this real number, not a number of blocks.
+Choose $k\in\N$ with $K\le k$, put $m_0=1664k+200$, $r=2^{m_0}\ge2$ and $n=r^{10}(r^2+1)$, and let $U$ be a
+unitary as in (a) for this $r$. By the first paragraph of the proof of (b), $0\le\eU U\le32r$, so
+$X=\sum_j\abs{c_j}$ satisfies $\lb(1+X)\le k(1+32r)\le k(1+52r)$, hence $X\le2^{k(1+52r)}$, and (a)(ii) gives
+$L(r)\le X$, that is $(r!)^{1/16}\le2^{r+1}r^5\,2^{k(1+52r)}$. This contradicts
+$\bigl(2^{r+1}r^5\,2^{k(1+52r)}\bigr)^{16}<r!$: with $j=m_0-1$ and $b=2^j$, so that $r=2b$ and $k\le j<b$,
+the last $b$ factors of $r!$ give $r!\ge b^b=2^{jb}$, while the left side is $2^g$ with
+$g=16\bigl(r+1+5m_0+k(1+52r)\bigr)=1664kb+32b+80j+16k+96$, and $g<1664kb+199b=jb$ because $80j+16k<96b$ and
+$96<71b$. The form with one permutation and the cost $\lb(1+M+\sum_a\abs{c_a})$ is a special case, since
+$\perm\pi\sum_ac_a\tens{V_a}=\sum_ac_a\perm\pi\tens{V_a}$ and $\lb(1+X)\le\lb(1+M+X)$.
+\end{proof}
+
+We prove the sentence on $r\ge2^{40}$ after \cref{thm:cost}. Since $\lb(r!)\ge r\lb r-r\lb3$, we have
+\[
+\lb L(r)\ge\frac{r\lb r}{16}-\Bigl(1+\frac{\lb3}{16}\Bigr)r-1-5\lb r .
+\]
+For $r\ge2^{40}$ the last three subtracted terms together are at most $(r\lb r)/32$, since $\lb3<2$,
+$\lb r\ge40$ and $1+5\lb r\le r/8$; so $L(r)\ge2^{(r\lb r)/32}$. Now let $r\ge2^{40}$ and $n=r^{10}(r^2+1)$,
+and let $U$ be the unitary of \cref{thm:cost}(a). For a combination as in (ii) of (a), with a permutation
+in each term, $\lone c\ge L(r)\ge2^{(r\lb r)/32}>0$, and both lower bounds $\lb\lone c\ge(r\lb r)/32$ and
+$\lb(1+m+\lone c)\ge(r\lb r)/32$ follow because $\lb$ is increasing and $1+m+\lone c\ge\lone c$.
+
+For $e=\eU U$, $e\le32r$ is the first paragraph of the proof of (b). If $e\ge1$, then
+$\lb(2+n/e)\le\lb(2+n)$; if $0<e<1$, then $2+n/e\le(2+n)/e$ and $-e\lb e\le2$ by
+$\ln(1/e)\le1/e-1$ and $\ln2>1/2$. So $\Lambda=e\lb(2+n/e)\le e\lb(2+n)+2$, also at $e=0$, and
+$\lb(2+n)\le14\lb r$ because $r^{14}-(2+n)=r^{10}(r^4-r^2-1)-2>0$. The approximation that
+\cref{thm:coefficient-cost} gives at $q=2$ and $\varepsilon=1/3$ is a combination as in (ii) of (a), so
+with $l=\lb r$
+\[
+\frac{rl}{32}\le\lb\Bigl(1+M+\sum_a\abs{c_a}\Bigr)\le258000000\,(1+9\Lambda+2)\le258000000\,(21+126\,el).
+\]
+As $rl\ge2^{40}\cdot40$, we have $258000000\cdot21\le rl/6400$, hence
+$\frac{199}{6400}\,rl\le258000000\cdot126\,el$ and $r\le6400\cdot258000000\cdot126\,e/199\le2^{40}e$.
+% Lean: cor_cost_family_entropy_sharp, cor_cost_asymptotic_explicit (P0019Cost/Bounds.lean), cor_cost_family_sharp (P0019Cost/Theorems.lean), averageLeastChoiEntropy_mul_logb_le, mul_logb_two_add_div_le, logb_two_add_le (B0150/Cost/Family.lean)

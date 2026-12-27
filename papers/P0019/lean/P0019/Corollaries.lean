@@ -114,13 +114,15 @@ theorem sum_norm_sq_productVector {ι : Type*} [Fintype ι] [DecidableEq ι] {D 
 theorem cor_antisymmetric_one (ψ : (Fin 1 × Fin 1 → Fin 2) → ℂ) (hψ : star ψ ⬝ᵥ ψ = 1) :
     (∀ u : Fin 1 × Fin 1 → Fin 2 → ℂ, ∏ p, ∑ k, ‖u p k‖ ^ 2 = 1 →
       ‖star (productVector (D := fun _ => 2) u) ⬝ᵥ ψ‖ ^ 2 ≤ 1 / (Nat.factorial 1 : ℝ)) ∧
-    ∀ u : (Fin 1 × Fin 1 → Fin 2) → Fin 1 × Fin 1 → Fin 2 → ℂ,
+    (∀ u : (Fin 1 × Fin 1 → Fin 2) → Fin 1 × Fin 1 → Fin 2 → ℂ,
       (∀ x y, star (productVector (D := fun _ => 2) (u x)) ⬝ᵥ
           productVector (D := fun _ => 2) (u y) = if x = y then 1 else 0) →
         Real.logb 2 (Nat.factorial 1 : ℝ) ≤ shannonEntropy (fun x =>
-          ‖star (productVector (D := fun _ => 2) (u x)) ⬝ᵥ ψ‖ ^ 2) := by
+          ‖star (productVector (D := fun _ => 2) (u x)) ⬝ᵥ ψ‖ ^ 2)) ∧
+    ∀ A : Finset (Fin 1 × Fin 1), vonNeumannEntropy (reducedState (D := fun _ => 2) ψ A) ≤
+      Real.logb 2 ((min (Nat.factorial 1) ((2 * 1).choose 1) : ℕ) : ℝ) := by
   have hψn : euclideanNorm ψ ^ 2 = 1 := by rw [euclideanNorm_sq_eq_re, hψ, Complex.one_re]
-  refine ⟨fun u hu => ?_, fun u hu => ?_⟩
+  refine ⟨fun u hu => ?_, fun u hu => ?_, fun A => ?_⟩
   · have hv : euclideanNorm (productVector (D := fun _ => 2) u) ^ 2 = 1 := by
       rw [euclideanNorm_sq, sum_norm_sq_productVector, hu]
     have h1 := norm_dotProduct_le (productVector (D := fun _ => 2) u) ψ
@@ -142,6 +144,20 @@ theorem cor_antisymmetric_one (ψ : (Fin 1 × Fin 1 → Fin 2) → ℂ) (hψ : s
     rw [Nat.factorial_one, Nat.cast_one, Real.logb_one, shannonEntropy]
     exact Finset.sum_nonneg fun x _ =>
       div_nonneg (Real.negMulLog_nonneg (sq_nonneg _) (hle x)) (Real.log_nonneg one_le_two)
+  · have h1 := vonNeumannEntropy_reducedState_le_card_two ψ hψ A
+    have h2 := vonNeumannEntropy_reducedState_le_card_two ψ hψ Aᶜ
+    rw [vonNeumannEntropy_reducedState_compl] at h2
+    have hc : A.card + Aᶜ.card = 1 := by
+      rw [Finset.card_add_card_compl]
+      simp
+    have hm : min (Nat.factorial 1) ((2 * 1).choose 1) = 1 := by decide
+    rw [hm, Nat.cast_one, Real.logb_one]
+    rcases Nat.eq_zero_or_pos A.card with h0 | h0
+    · rw [h0, Nat.cast_zero] at h1
+      exact h1
+    · have h0' : Aᶜ.card = 0 := by omega
+      rw [h0', Nat.cast_zero] at h2
+      exact h2
 
 theorem productVector_indicator {ι : Type*} [Fintype ι] [DecidableEq ι] {D : ι → ℕ}
     (x : ∀ i, Fin (D i)) :
@@ -1267,5 +1283,607 @@ theorem cor_determinant_amplitude (r : ℕ) :
       (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ ((r - 1) * r) = 1 := by
     rw [← mul_pow, hs, one_pow]
   linear_combination (-(((Equiv.Perm.sign σ : ℤ) : ℂ) * ∏ i, ((x (i, σ i) : ℕ) : ℂ))) * hc
+
+theorem card_compl_eq_sub {n : ℕ} (A : Finset (Fin n)) : (Aᶜ.card : ℝ) = n - A.card := by
+  have h := Finset.card_add_card_compl A
+  rw [Fintype.card_fin] at h
+  have h' : ((A.card + Aᶜ.card : ℕ) : ℝ) = n := by exact_mod_cast h
+  push_cast at h'
+  linarith
+
+theorem cor_entropy_le_of_sum_min (n d K : ℕ) (D : Fin n → ℕ)
+    (hD : ∀ i, 1 ≤ D i ∧ D i ≤ d) (ψ : (∀ i, Fin (D i)) → ℂ) (hψ : star ψ ⬝ᵥ ψ = 1)
+    (u : Fin K → ∀ i, Fin (D i) → ℂ) :
+    (∀ A : Finset (Fin n), vonNeumannEntropy (reducedState ψ A) ≤ 1 + Real.logb 2 K +
+      euclideanNorm (ψ - ∑ k, productVector (u k)) ^ 2 *
+        (min (A.card : ℝ) (n - A.card) * Real.logb 2 d)) ∧
+    averageEntanglementEntropy ψ ≤ 1 + Real.logb 2 K +
+      euclideanNorm (ψ - ∑ k, productVector (u k)) ^ 2 * Real.logb 2 d *
+        ((∑ A : Finset (Fin n), min (A.card : ℝ) (n - A.card)) / 2 ^ n) := by
+  obtain ⟨hA, -⟩ := cor_entropy_le_of_sum_card n d K D hD ψ hψ u
+  have hmin : ∀ A : Finset (Fin n), vonNeumannEntropy (reducedState ψ A) ≤ 1 + Real.logb 2 K +
+      euclideanNorm (ψ - ∑ k, productVector (u k)) ^ 2 *
+        (min (A.card : ℝ) (n - A.card) * Real.logb 2 d) := fun A => by
+    have h1 := hA A
+    have h2 := hA Aᶜ
+    rw [vonNeumannEntropy_reducedState_compl, card_compl_eq_sub] at h2
+    rcases le_total (A.card : ℝ) (n - A.card) with h | h
+    · rw [min_eq_left h]
+      exact h1
+    · rw [min_eq_right h]
+      exact h2
+  refine ⟨hmin, ?_⟩
+  set ε := euclideanNorm (ψ - ∑ k, productVector (u k))
+  set S := ∑ A : Finset (Fin n), min (A.card : ℝ) (n - A.card)
+  rw [averageEntanglementEntropy, Fintype.card_fin, div_le_iff₀ (by positivity)]
+  have h2 : (2 : ℝ) ^ n ≠ 0 := by positivity
+  have hinv : (2 : ℝ) ^ n * ((2 : ℝ) ^ n)⁻¹ = 1 := mul_inv_cancel₀ h2
+  calc ∑ A : Finset (Fin n), vonNeumannEntropy (reducedState ψ A)
+      ≤ ∑ A : Finset (Fin n), ((1 + Real.logb 2 K) +
+          ε ^ 2 * Real.logb 2 d * min (A.card : ℝ) (n - A.card)) :=
+        Finset.sum_le_sum fun A _ => by have := hmin A; linarith
+    _ = ∑ _A : Finset (Fin n), (1 + Real.logb 2 K) + ε ^ 2 * Real.logb 2 d * S := by
+        rw [Finset.sum_add_distrib, Finset.mul_sum]
+    _ = _ := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
+          nsmul_eq_mul, div_eq_mul_inv]
+        push_cast
+        linear_combination (-(ε ^ 2 * Real.logb 2 d * S)) * hinv
+
+theorem disjSum_compl {n : ℕ} (I J : Finset (Fin n)) : (I.disjSum J)ᶜ = Iᶜ.disjSum Jᶜ := by
+  ext x
+  cases x <;> simp
+
+theorem iInf_vonNeumannEntropy_choiVector_compl {n q : ℕ}
+    (U : Matrix (Fin n → Fin q) (Fin n → Fin q) ℂ) (I : Finset (Fin n)) :
+    ⨅ J : Finset (Fin n), vonNeumannEntropy (reducedState (D := fun _ => q) (choiVector U)
+      (Iᶜ.disjSum J)) = ⨅ J : Finset (Fin n), vonNeumannEntropy
+        (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J)) := by
+  refine (compl_involutive.surjective.iInf_comp (fun J : Finset (Fin n) => vonNeumannEntropy
+    (reducedState (D := fun _ => q) (choiVector U) (Iᶜ.disjSum J)))).symm.trans
+      (iInf_congr fun J => ?_)
+  show vonNeumannEntropy (reducedState (D := fun _ => q) (choiVector U) (Iᶜ.disjSum Jᶜ)) =
+    vonNeumannEntropy (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J))
+  rw [← disjSum_compl, vonNeumannEntropy_reducedState_compl]
+
+theorem cor_choi_entropy_le_min {n q M : ℕ} (hq : 0 < q)
+    {U : Matrix (Fin n → Fin q) (Fin n → Fin q) ℂ}
+    (hU : U ∈ Matrix.unitaryGroup (Fin n → Fin q) ℂ) (π : Equiv.Perm (Fin n)) (c : Fin M → ℂ)
+    (V : Fin M → Fin n → Matrix (Fin q) (Fin q) ℂ) :
+    (∑ I : Finset (Fin n), ⨅ J : Finset (Fin n), vonNeumannEntropy
+      (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J))) / 2 ^ n ≤
+        1 + Real.logb 2 M + (frobeniusNorm (U - permutationOperator π *
+          ∑ a, c a • productOperator (V a)) / Real.sqrt (q ^ n)) ^ 2 * Real.logb 2 q *
+            ((∑ I : Finset (Fin n), 2 * min (I.card : ℝ) (n - I.card)) / 2 ^ n) := by
+  have hmin : ∀ I : Finset (Fin n), ⨅ J : Finset (Fin n), vonNeumannEntropy
+      (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J)) ≤ 1 + Real.logb 2 M +
+        (frobeniusNorm (U - permutationOperator π * ∑ a, c a • productOperator (V a)) /
+          Real.sqrt (q ^ n)) ^ 2 * (2 * min (I.card : ℝ) (n - I.card) * Real.logb 2 q) :=
+    fun I => by
+      have h1 := iInf_vonNeumannEntropy_choiVector_le_card hq hU π c V I
+      have h2 := iInf_vonNeumannEntropy_choiVector_le_card hq hU π c V Iᶜ
+      rw [iInf_vonNeumannEntropy_choiVector_compl, card_compl_eq_sub] at h2
+      rcases le_total (I.card : ℝ) (n - I.card) with h | h
+      · rw [min_eq_left h]
+        exact h1
+      · rw [min_eq_right h]
+        exact h2
+  set ε := frobeniusNorm (U - permutationOperator π * ∑ a, c a • productOperator (V a)) /
+    Real.sqrt (q ^ n)
+  set S := ∑ I : Finset (Fin n), 2 * min (I.card : ℝ) (n - I.card)
+  rw [div_le_iff₀ (by positivity)]
+  have h2 : (2 : ℝ) ^ n ≠ 0 := by positivity
+  have hinv : (2 : ℝ) ^ n * ((2 : ℝ) ^ n)⁻¹ = 1 := mul_inv_cancel₀ h2
+  calc _ ≤ ∑ I : Finset (Fin n), ((1 + Real.logb 2 M) +
+          ε ^ 2 * Real.logb 2 q * (2 * min (I.card : ℝ) (n - I.card))) :=
+        Finset.sum_le_sum fun I _ => by have := hmin I; linarith
+    _ = ∑ _I : Finset (Fin n), (1 + Real.logb 2 M) + ε ^ 2 * Real.logb 2 q * S := by
+        rw [Finset.sum_add_distrib, Finset.mul_sum]
+    _ = _ := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_finset, Fintype.card_fin,
+          nsmul_eq_mul, div_eq_mul_inv]
+        push_cast
+        linear_combination (-(ε ^ 2 * Real.logb 2 q * S)) * hinv
+
+theorem cor_threshold_coefficient_sharp (c : ℝ) (hc : c < 1) :
+    ∃ t₀ : ℝ, 0 < t₀ ∧ ∀ t : ℝ, t₀ ≤ t → ∃ (N : ℕ) (p : Fin N → ℝ), (∀ x, 0 ≤ p x) ∧
+      ∑ x, p x = 1 ∧
+      ∑ x ∈ Finset.univ.filter (fun x => ¬ (2 : ℝ) ^ (-t) ≤ p x), p x = 1 ∧
+      c * shannonEntropy p / t < 1 := by
+  have h1c : 0 < 1 - c := by linarith
+  refine ⟨1 / (1 - c), div_pos one_pos h1c, fun t ht => ?_⟩
+  have ht0 : 0 < t := lt_of_lt_of_le (div_pos one_pos h1c) ht
+  have hct : c < t * (1 - c) := by
+    have : 1 ≤ t * (1 - c) := by rwa [div_le_iff₀ h1c] at ht
+    linarith
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ⌊(2 : ℝ) ^ t⌋₊ + 1 := ⟨_, rfl⟩
+  have hfl : (⌊(2 : ℝ) ^ t⌋₊ : ℝ) ≤ 2 ^ t := Nat.floor_le (by positivity)
+  have hN1 : (1 : ℝ) ≤ N := by
+    rw [hN]
+    push_cast
+    linarith [Nat.cast_nonneg (α := ℝ) ⌊(2 : ℝ) ^ t⌋₊]
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hNgt : (2 : ℝ) ^ t < N := by
+    rw [hN]
+    push_cast
+    exact Nat.lt_floor_add_one _
+  have hNle : (N : ℝ) ≤ 2 ^ (t + 1) := by
+    have h1 : (1 : ℝ) ≤ 2 ^ t := Real.one_le_rpow (by norm_num) ht0.le
+    rw [Real.rpow_add (by norm_num), Real.rpow_one, hN]
+    push_cast
+    linarith
+  refine ⟨N, fun _ => 1 / N, fun _ => by positivity, ?_, ?_, ?_⟩
+  · rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      mul_one_div_cancel hN0.ne']
+  · have hlt : ∀ x : Fin N, ¬ (2 : ℝ) ^ (-t) ≤ 1 / N := fun _ => by
+      rw [not_le, Real.rpow_neg (by norm_num), one_div]
+      exact (inv_lt_inv₀ hN0 (by positivity)).mpr hNgt
+    rw [Finset.filter_true_of_mem fun x _ => hlt x, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, mul_one_div_cancel hN0.ne']
+  · have hH : shannonEntropy (fun _ : Fin N => 1 / (N : ℝ)) = Real.logb 2 N := by
+      rw [shannonEntropy, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+        Real.negMulLog, one_div, Real.log_inv, Real.logb, neg_mul_neg, ← mul_div_assoc,
+        ← mul_assoc, mul_inv_cancel₀ hN0.ne', one_mul]
+    have hlog : Real.logb 2 N ≤ t + 1 := by
+      calc Real.logb 2 N ≤ Real.logb 2 ((2 : ℝ) ^ (t + 1)) :=
+            Real.logb_le_logb_of_le (by norm_num) hN0 hNle
+        _ = t + 1 := Real.logb_rpow (by norm_num) (by norm_num)
+    have hlog0 : 0 ≤ Real.logb 2 N := Real.logb_nonneg (by norm_num) hN1
+    rw [hH, div_lt_one ht0]
+    rcases le_or_gt c 0 with hc0 | hc0
+    · nlinarith [mul_le_mul_of_nonpos_left hlog0 hc0]
+    · nlinarith [mul_le_mul_of_nonneg_left hlog hc0.le]
+
+theorem trace_vecMulVec_star_self {κ : Type*} [Fintype κ] (v : κ → ℂ) :
+    (vecMulVec v (star v)).trace = star v ⬝ᵥ v := by
+  simp only [Matrix.trace, Matrix.diag, vecMulVec_apply, dotProduct, Pi.star_apply]
+  exact Finset.sum_congr rfl fun a _ => mul_comm _ _
+
+theorem conjTranspose_sum_smul_vecMulVec {κ : Type*} [Fintype κ] (V : κ → κ → ℂ)
+    (w : κ → ℝ) :
+    (∑ x, w x • vecMulVec (V x) (star (V x)))ᴴ = ∑ x, w x • vecMulVec (V x) (star (V x)) := by
+  rw [Matrix.conjTranspose_sum]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [Matrix.conjTranspose_smul, star_trivial, (isHermitian_vecMulVec_star (V x)).eq]
+
+theorem trace_sum_smul_vecMulVec {κ : Type*} [Fintype κ] (V : κ → κ → ℂ)
+    (hV : ∀ x, star (V x) ⬝ᵥ V x = 1) (w : κ → ℝ) :
+    (∑ x, w x • vecMulVec (V x) (star (V x))).trace = ((∑ x, w x : ℝ) : ℂ) := by
+  rw [Matrix.trace_sum, Complex.ofReal_sum]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [Matrix.trace_smul, trace_vecMulVec_star_self, hV x, Complex.real_smul, mul_one]
+
+theorem mul_conjTranspose_sum_smul_vecMulVec {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (V : κ → κ → ℂ) (hV : ∀ x y, star (V x) ⬝ᵥ V y = if x = y then 1 else 0) (w : κ → ℝ) :
+    (∑ x, w x • vecMulVec (V x) (star (V x))) * (∑ x, w x • vecMulVec (V x) (star (V x)))ᴴ =
+      ∑ x, (w x ^ 2) • vecMulVec (V x) (star (V x)) := by
+  rw [conjTranspose_sum_smul_vecMulVec, ← sq, pow_sum_smul_vecMulVec V hV w 2]
+
+theorem frobeniusNorm_sq_sum_smul_vecMulVec {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (V : κ → κ → ℂ) (hV : ∀ x y, star (V x) ⬝ᵥ V y = if x = y then 1 else 0) (w : κ → ℝ) :
+    frobeniusNorm (∑ x, w x • vecMulVec (V x) (star (V x))) ^ 2 = ∑ x, w x ^ 2 := by
+  rw [frobeniusNorm_sq_eq_re_trace, conjTranspose_sum_smul_vecMulVec, ← sq,
+    pow_sum_smul_vecMulVec V hV w 2,
+    trace_sum_smul_vecMulVec V (fun x => by rw [hV x x, ite_eq_left rfl]), Complex.ofReal_re]
+
+theorem vonNeumannEntropy_sum_smul_vecMulVec {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (V : κ → κ → ℂ) (hV : ∀ x y, star (V x) ⬝ᵥ V y = if x = y then 1 else 0) (p : κ → ℝ) :
+    vonNeumannEntropy (∑ x, p x • vecMulVec (V x) (star (V x))) = shannonEntropy p := by
+  have hω : (∑ x, p x • vecMulVec (V x) (star (V x))).IsHermitian :=
+    conjTranspose_sum_smul_vecMulVec V p
+  rw [vonNeumannEntropy_eq hω]
+  refine (sum_eigenvalues_eq_re_trace hω (fun t => Real.negMulLog t / Real.log 2)).trans ?_
+  rw [cfc_sum_smul_vecMulVec V hV p hω,
+    trace_sum_smul_vecMulVec V (fun x => by rw [hV x x, ite_eq_left rfl]), Complex.ofReal_re,
+    shannonEntropy]
+
+noncomputable def halfUniform (m : ℕ) (x : Fin (m + 1)) : ℝ :=
+  if x = 0 then 1 / 2 else 1 / (2 * m)
+
+theorem halfUniform_zero (m : ℕ) : halfUniform m 0 = 1 / 2 := by
+  simp [halfUniform]
+
+theorem halfUniform_succ {m : ℕ} (i : Fin m) : halfUniform m i.succ = 1 / (2 * m) := by
+  simp [halfUniform, Fin.succ_ne_zero]
+
+theorem halfUniform_nonneg (m : ℕ) (x : Fin (m + 1)) : 0 ≤ halfUniform m x := by
+  unfold halfUniform
+  split_ifs <;> positivity
+
+theorem sum_halfUniform {m : ℕ} (hm : 0 < m) : ∑ x, halfUniform m x = 1 := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  rw [Fin.sum_univ_succ, halfUniform_zero]
+  simp only [halfUniform_succ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [mul_one_div, mul_comm 2 (m : ℝ), div_mul_eq_div_div, div_self hm0.ne']
+  norm_num
+
+theorem sum_negMulLog_halfUniform {m : ℕ} (hm : 0 < m) :
+    ∑ x, Real.negMulLog (halfUniform m x) = Real.log 2 + Real.log m / 2 := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  rw [Fin.sum_univ_succ, halfUniform_zero]
+  simp only [halfUniform_succ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have h1 : Real.negMulLog (1 / 2) = Real.log 2 / 2 := by
+    rw [Real.negMulLog, one_div, Real.log_inv, neg_mul_neg, div_eq_inv_mul]
+  have h2 : Real.negMulLog (1 / (2 * m)) = (Real.log 2 + Real.log m) / (2 * m) := by
+    rw [Real.negMulLog, one_div, Real.log_inv, Real.log_mul two_ne_zero hm0.ne', neg_mul_neg,
+      div_eq_inv_mul]
+  have h3 : (m : ℝ) * ((Real.log 2 + Real.log m) / (2 * m)) = (Real.log 2 + Real.log m) / 2 := by
+    rw [mul_div_assoc', mul_comm 2 (m : ℝ), mul_div_mul_left _ _ hm0.ne']
+  rw [h1, h2, h3]
+  ring
+
+theorem sum_sq_sqrt_halfUniform {m : ℕ} (hm : 0 < m) :
+    ∑ x : Fin (m + 1), (if x = 0 then 0 else Real.sqrt (halfUniform m x)) ^ 2 = 1 / 2 := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  rw [Fin.sum_univ_succ, ite_eq_left rfl]
+  simp only [Fin.succ_ne_zero, ↓reduceIte, halfUniform_succ]
+  rw [Real.sq_sqrt (by positivity), Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, mul_one_div, mul_comm 2 (m : ℝ), div_mul_eq_div_div, div_self hm0.ne']
+  norm_num
+
+theorem cor_rank_entropy_additive_constant (c : ℝ) (hc : c < 1) :
+    ∃ (D : ℕ) (M N : Matrix (Fin D) (Fin D) ℂ), (M * Mᴴ).trace = 1 ∧ N.rank ≤ 1 ∧
+      frobeniusNorm (M - N) ^ 2 = 1 / 2 ∧
+      vonNeumannEntropy (M * Mᴴ) = 1 + Real.logb 2 ((D : ℝ) - 1) / 2 ∧
+      Real.logb 2 1 + frobeniusNorm (M - N) ^ 2 * Real.logb 2 D + c <
+        vonNeumannEntropy (M * Mᴴ) := by
+  have h1c : 0 < 1 - c := by linarith
+  obtain ⟨m, hmdef⟩ : ∃ m : ℕ, m = ⌈1 / (1 - c)⌉₊ + 1 := ⟨_, rfl⟩
+  have hm : 0 < m := by omega
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hmc : 1 / (1 - c) < m := by
+    rw [hmdef]
+    push_cast
+    linarith [Nat.le_ceil (1 / (1 - c))]
+  let V : Fin (m + 1) → Fin (m + 1) → ℂ := fun x a => if a = x then 1 else 0
+  have hV : ∀ x y, star (V x) ⬝ᵥ V y = if x = y then 1 else 0 := fun x y =>
+    star_indicator_dotProduct x (V y)
+  let w : Fin (m + 1) → ℝ := fun x => if x = 0 then Real.sqrt (halfUniform m x) else 0
+  let w' : Fin (m + 1) → ℝ := fun x => if x = 0 then 0 else Real.sqrt (halfUniform m x)
+  obtain ⟨M, hMdef⟩ : ∃ M : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ,
+      M = ∑ x, Real.sqrt (halfUniform m x) • vecMulVec (V x) (star (V x)) := ⟨_, rfl⟩
+  obtain ⟨N, hNdef⟩ : ∃ N : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ,
+      N = ∑ x, w x • vecMulVec (V x) (star (V x)) := ⟨_, rfl⟩
+  have hMM : M * Mᴴ = ∑ x, halfUniform m x • vecMulVec (V x) (star (V x)) := by
+    rw [hMdef, mul_conjTranspose_sum_smul_vecMulVec V hV]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Real.sq_sqrt (halfUniform_nonneg m x)]
+  have hMN : M - N = ∑ x, w' x • vecMulVec (V x) (star (V x)) := by
+    rw [hMdef, hNdef, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← sub_smul]
+    congr 1
+    by_cases hx : x = 0 <;> simp [w, w', hx]
+  have hN : N = vecMulVec (fun a => (Real.sqrt (halfUniform m 0) : ℂ) * V 0 a) (star (V 0)) := by
+    rw [hNdef, Finset.sum_eq_single 0 (fun x _ hx => by simp [w, hx])
+      (fun h => absurd (Finset.mem_univ 0) h)]
+    ext a b
+    simp [w, vecMulVec_apply, Complex.real_smul, mul_assoc]
+  have hfrob : frobeniusNorm (M - N) ^ 2 = 1 / 2 := by
+    rw [hMN, frobeniusNorm_sq_sum_smul_vecMulVec V hV]
+    exact sum_sq_sqrt_halfUniform hm
+  have hS : vonNeumannEntropy (M * Mᴴ) = 1 + Real.logb 2 (((m + 1 : ℕ) : ℝ) - 1) / 2 := by
+    rw [hMM, vonNeumannEntropy_sum_smul_vecMulVec V hV, shannonEntropy, ← Finset.sum_div,
+      sum_negMulLog_halfUniform hm, Nat.cast_add, Nat.cast_one, add_sub_cancel_right,
+      Real.logb]
+    have hl := Real.log_pos one_lt_two
+    rw [add_div, div_self hl.ne', div_right_comm]
+  refine ⟨m + 1, M, N, ?_, ?_, hfrob, hS, ?_⟩
+  · rw [hMM, trace_sum_smul_vecMulVec V (fun x => by rw [hV x x, ite_eq_left rfl]),
+      sum_halfUniform hm, Complex.ofReal_one]
+  · rw [hN]
+    exact Matrix.rank_vecMulVec_le _ _
+  · rw [hfrob, hS, Real.logb_one, Nat.cast_add, Nat.cast_one, add_sub_cancel_right, Real.logb,
+      Real.logb]
+    have hl := Real.log_pos one_lt_two
+    have hl2 := Real.log_two_gt_d9
+    have hdiff : Real.log ((m : ℝ) + 1) - Real.log m ≤ 1 / m := by
+      rw [← Real.log_div (by positivity : ((m : ℝ) + 1) ≠ 0) hm0.ne']
+      have h := Real.log_le_sub_one_of_pos
+        (div_pos (by positivity) hm0 : (0 : ℝ) < ((m : ℝ) + 1) / m)
+      have e : ((m : ℝ) + 1) / m - 1 = 1 / m := by
+        rw [add_div, div_self hm0.ne']
+        ring
+      linarith
+    have h1m : 1 / (m : ℝ) < 1 - c := by
+      rw [div_lt_iff₀ hm0]
+      rw [div_lt_iff₀ h1c] at hmc
+      linarith
+    have hkey : (Real.log ((m : ℝ) + 1) - Real.log m) / Real.log 2 < 2 * (1 - c) := by
+      rw [div_lt_iff₀ hl]
+      have h3 : (1 - c) * 1 < (1 - c) * (2 * Real.log 2) :=
+        mul_lt_mul_of_pos_left (by linarith) h1c
+      linarith
+    rw [sub_div] at hkey
+    linarith
+
+theorem vonNeumannEntropy_le_of_rank_binEntropy {κ κ' : Type*} [Fintype κ] [DecidableEq κ]
+    [Fintype κ'] (M N : Matrix κ κ' ℂ) (hM : (M * Mᴴ).trace = 1) {R : ℕ} (hN : N.rank ≤ R) :
+    ∃ p : ℝ, 0 ≤ p ∧ p ≤ frobeniusNorm (M - N) ^ 2 ∧
+      vonNeumannEntropy (M * Mᴴ) ≤ Real.binEntropy p / Real.log 2 +
+        (1 - p) * Real.logb 2 R + p * Real.logb 2 ((Fintype.card κ : ℝ) - R) := by
+  classical
+  have hNN := isHermitian_mul_conjTranspose_self N
+  have hUU : (hNN.eigenvectorUnitary : Matrix κ κ ℂ) * (hNN.eigenvectorUnitary : Matrix κ κ ℂ)ᴴ =
+      1 := eigenvectorUnitary_mul_conjTranspose hNN
+  obtain ⟨U, hU⟩ : ∃ U, U = (hNN.eigenvectorUnitary : Matrix κ κ ℂ) := ⟨_, rfl⟩
+  rw [← hU] at hUU
+  have hWW : (Uᴴ * M)ᴴ * (Uᴴ * M) = Mᴴ * M := by
+    rw [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc, ← Matrix.mul_assoc U,
+      hUU, Matrix.one_mul]
+  have hS : vonNeumannEntropy (M * Mᴴ) = vonNeumannEntropy ((Uᴴ * M) * (Uᴴ * M)ᴴ) := by
+    rw [vonNeumannEntropy_mul_conjTranspose_comm M,
+      vonNeumannEntropy_mul_conjTranspose_comm (Uᴴ * M), hWW]
+  have hX := posSemidef_self_mul_conjTranspose (Uᴴ * M)
+  have hdiag := sum_negMulLog_eigenvalues_le hX
+  have hq : ∀ j, (((Uᴴ * M) * (Uᴴ * M)ᴴ) j j).re = ∑ w, ‖(Uᴴ * M) j w‖ ^ 2 :=
+    re_mul_conjTranspose_apply _
+  simp only [hq] at hdiag
+  set q : κ → ℝ := fun j => ∑ w, ‖(Uᴴ * M) j w‖ ^ 2
+  have hq0 : ∀ j, 0 ≤ q j := fun j => Finset.sum_nonneg fun w _ => sq_nonneg _
+  have hq1 : ∑ j, q j = 1 := by
+    have h := frobeniusNorm_sq_eq_re_trace (Uᴴ * M)
+    rw [frobeniusNorm_sq, hWW, trace_mul_comm, hM, Complex.one_re] at h
+    exact h
+  set T := Finset.univ.filter (fun j => hNN.eigenvalues j ≠ 0) with hTdef
+  have hT : T.card ≤ R := by
+    have h := hNN.rank_eq_card_non_zero_eigs
+    rw [rank_self_mul_conjTranspose, Fintype.card_subtype] at h
+    rw [hTdef, ← h]
+    exact hN
+  have hzero : ∀ j ∉ T, ∀ w, (Uᴴ * N) j w = 0 := by
+    intro j hj w
+    have hν : hNN.eigenvalues j = 0 := by
+      simpa [hTdef] using hj
+    have hd := congrFun (congrFun (conjTranspose_mul_mul_eigenvectorUnitary hNN) j) j
+    rw [← hU, diagonal_apply_eq, hν, Complex.ofReal_zero] at hd
+    have hr := re_mul_conjTranspose_apply (Uᴴ * N) j
+    have e : (Uᴴ * N) * (Uᴴ * N)ᴴ = Uᴴ * (N * Nᴴ) * U := by
+      rw [conjTranspose_mul, conjTranspose_conjTranspose]
+      simp only [Matrix.mul_assoc]
+    rw [e, hd, Complex.zero_re] at hr
+    have h0 := (Finset.sum_eq_zero_iff_of_nonneg (fun w _ => sq_nonneg ‖(Uᴴ * N) j w‖)).mp
+      hr.symm w (Finset.mem_univ w)
+    simpa using h0
+  have htail : ∑ j ∈ Finset.univ.filter (fun j => ¬ hNN.eigenvalues j ≠ 0), q j ≤
+      frobeniusNorm (M - N) ^ 2 := by
+    rw [← frobeniusNorm_sq_conjTranspose_mul hUU (M - N), frobeniusNorm_sq]
+    calc ∑ j ∈ Finset.univ.filter (fun j => ¬ hNN.eigenvalues j ≠ 0), q j
+        = ∑ j ∈ Finset.univ.filter (fun j => ¬ hNN.eigenvalues j ≠ 0),
+            ∑ w, ‖(Uᴴ * (M - N)) j w‖ ^ 2 := by
+          refine Finset.sum_congr rfl fun j hj => Finset.sum_congr rfl fun w _ => ?_
+          have hjT : j ∉ T := by
+            rw [hTdef, Finset.mem_filter]
+            exact fun h => (Finset.mem_filter.mp hj).2 h.2
+          rw [Matrix.mul_sub, Matrix.sub_apply, hzero j hjT w, sub_zero]
+      _ ≤ ∑ j, ∑ w, ‖(Uᴴ * (M - N)) j w‖ ^ 2 :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+            fun j _ _ => Finset.sum_nonneg fun w _ => sq_nonneg _
+  obtain ⟨S, hTS, hScard⟩ := Finset.exists_superset_card_eq (s := T)
+    (n := min R (Fintype.card κ)) (le_min hT (Finset.card_le_univ T)) (min_le_right _ _)
+  set Q₂ := ∑ j ∈ Sᶜ, q j with hQ₂
+  have hQ₂0 : 0 ≤ Q₂ := Finset.sum_nonneg fun j _ => hq0 j
+  have hQ₂le : Q₂ ≤ frobeniusNorm (M - N) ^ 2 := by
+    refine le_trans ?_ htail
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun j _ _ => hq0 j
+    intro j hj
+    rw [Finset.mem_compl] at hj
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ j, fun h => hj (hTS ?_)⟩
+    rw [hTdef, Finset.mem_filter]
+    exact ⟨Finset.mem_univ j, h⟩
+  have hsplit := Finset.sum_add_sum_compl S (fun j => Real.negMulLog (q j))
+  have hsplit1 := Finset.sum_add_sum_compl S q
+  rw [hq1, ← hQ₂] at hsplit1
+  have hQ₁ : ∑ j ∈ S, q j = 1 - Q₂ := by linarith
+  have hg1 := sum_negMulLog_le_of_subset S q fun j _ => hq0 j
+  have hg2 := sum_negMulLog_le_of_subset Sᶜ q fun j _ => hq0 j
+  rw [hQ₁] at hg1
+  rw [← hQ₂] at hg2
+  have hQ₂1 : Q₂ ≤ 1 := by linarith [Finset.sum_nonneg fun j (_ : j ∈ S) => hq0 j]
+  have hSR : S.card ≤ R := by
+    rw [hScard]
+    exact min_le_left _ _
+  have hlogS : Real.log S.card ≤ Real.log R := by
+    rcases Nat.eq_zero_or_pos S.card with h | h
+    · rw [h, Nat.cast_zero, Real.log_zero]
+      exact Real.log_natCast_nonneg _
+    · exact Real.log_le_log (by exact_mod_cast h) (by exact_mod_cast hSR)
+  have hlast : Q₂ * Real.log Sᶜ.card = Q₂ * Real.log ((Fintype.card κ : ℝ) - R) := by
+    rcases le_or_gt R (Fintype.card κ) with h | h
+    · rw [min_eq_left h] at hScard
+      have hc : Sᶜ.card = Fintype.card κ - R := by rw [Finset.card_compl, hScard]
+      rw [hc, Nat.cast_sub h]
+    · rw [min_eq_right h.le] at hScard
+      have hSu : S = Finset.univ := Finset.eq_univ_of_card S hScard
+      have h0 : Q₂ = 0 := by rw [hQ₂, hSu, Finset.compl_univ, Finset.sum_empty]
+      rw [h0, zero_mul, zero_mul]
+  have hsum : ∑ j, Real.negMulLog (q j) ≤ Real.binEntropy Q₂ + (1 - Q₂) * Real.log R +
+      Q₂ * Real.log ((Fintype.card κ : ℝ) - R) := by
+    rw [← hsplit, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, ← hlast]
+    have h := mul_le_mul_of_nonneg_left hlogS (by linarith : (0 : ℝ) ≤ 1 - Q₂)
+    linarith
+  refine ⟨Q₂, hQ₂0, hQ₂le, ?_⟩
+  have hl := Real.log_pos one_lt_two
+  rw [hS, vonNeumannEntropy_eq hX.1, ← Finset.sum_div, Real.logb, Real.logb, div_le_iff₀ hl]
+  have e : (Real.binEntropy Q₂ / Real.log 2 + (1 - Q₂) * (Real.log R / Real.log 2) +
+      Q₂ * (Real.log ((Fintype.card κ : ℝ) - R) / Real.log 2)) * Real.log 2 =
+      Real.binEntropy Q₂ + (1 - Q₂) * Real.log R + Q₂ * Real.log ((Fintype.card κ : ℝ) - R) := by
+    rw [add_mul, add_mul, div_mul_cancel₀ _ hl.ne', mul_assoc, div_mul_cancel₀ _ hl.ne',
+      mul_assoc, div_mul_cancel₀ _ hl.ne']
+  rw [e]
+  exact hdiag.trans hsum
+
+theorem cor_entropy_le_of_sum_min_trivial (n d K : ℕ) (D : Fin n → ℕ)
+    (hD : ∀ i, 1 ≤ D i ∧ D i ≤ d) (ψ : (∀ i, Fin (D i)) → ℂ) (hψ : star ψ ⬝ᵥ ψ = 1)
+    (u : Fin K → ∀ i, Fin (D i) → ℂ) :
+    (∀ A : Finset (Fin n), vonNeumannEntropy (reducedState ψ A) ≤
+      min (A.card : ℝ) (n - A.card) * Real.logb 2 d) ∧
+    averageEntanglementEntropy ψ ≤ Real.logb 2 d *
+      ((∑ A : Finset (Fin n), min (A.card : ℝ) (n - A.card)) / 2 ^ n) ∧
+    (1 ≤ euclideanNorm (ψ - ∑ k, productVector (u k)) →
+      (∀ A : Finset (Fin n), min (A.card : ℝ) (n - A.card) * Real.logb 2 d ≤
+        1 + Real.logb 2 K + euclideanNorm (ψ - ∑ k, productVector (u k)) ^ 2 *
+          (min (A.card : ℝ) (n - A.card) * Real.logb 2 d)) ∧
+      Real.logb 2 d * ((∑ A : Finset (Fin n), min (A.card : ℝ) (n - A.card)) / 2 ^ n) ≤
+        1 + Real.logb 2 K + euclideanNorm (ψ - ∑ k, productVector (u k)) ^ 2 * Real.logb 2 d *
+          ((∑ A : Finset (Fin n), min (A.card : ℝ) (n - A.card)) / 2 ^ n)) := by
+  have hd : 0 ≤ Real.logb 2 d :=
+    div_nonneg (Real.log_natCast_nonneg d) (Real.log_nonneg one_le_two)
+  have hA : ∀ A : Finset (Fin n),
+      vonNeumannEntropy (reducedState ψ A) ≤ A.card * Real.logb 2 d := fun A => by
+    have h := vonNeumannEntropy_le_logb_rank (posSemidef_reducedState ψ A)
+      ((trace_reducedState ψ A).trans hψ) (Matrix.rank_le_card_width _)
+    exact h.trans (logb_card_le_card hD A)
+  have hmin : ∀ A : Finset (Fin n), vonNeumannEntropy (reducedState ψ A) ≤
+      min (A.card : ℝ) (n - A.card) * Real.logb 2 d := fun A => by
+    have h1 := hA A
+    have h2 := hA Aᶜ
+    rw [vonNeumannEntropy_reducedState_compl, card_compl_eq_sub] at h2
+    rcases le_total (A.card : ℝ) (n - A.card) with h | h
+    · rw [min_eq_left h]
+      exact h1
+    · rw [min_eq_right h]
+      exact h2
+  have hm0 : ∀ A : Finset (Fin n), 0 ≤ min (A.card : ℝ) (n - A.card) := fun A => by
+    have hle1 : A.card ≤ n := by simpa using Finset.card_le_univ A
+    have hle : (A.card : ℝ) ≤ n := by exact_mod_cast hle1
+    exact le_min (Nat.cast_nonneg _) (by linarith)
+  have hS : 0 ≤ (∑ A : Finset (Fin n), min (A.card : ℝ) (n - A.card)) / 2 ^ n :=
+    div_nonneg (Finset.sum_nonneg fun A _ => hm0 A) (by positivity)
+  refine ⟨hmin, ?_, fun hε => ?_⟩
+  · rw [averageEntanglementEntropy, Fintype.card_fin, div_le_iff₀ (by positivity)]
+    have h2 : (2 : ℝ) ^ n ≠ 0 := by positivity
+    calc ∑ A : Finset (Fin n), vonNeumannEntropy (reducedState ψ A)
+        ≤ ∑ A : Finset (Fin n), Real.logb 2 d * min (A.card : ℝ) (n - A.card) :=
+          Finset.sum_le_sum fun A _ => by have := hmin A; linarith
+      _ = Real.logb 2 d * ((∑ A : Finset (Fin n), min (A.card : ℝ) (n - A.card)) / 2 ^ n) *
+          2 ^ n := by
+          rw [← Finset.mul_sum, mul_assoc, div_mul_cancel₀ _ h2]
+  · set ε := euclideanNorm (ψ - ∑ k, productVector (u k))
+    have hε2 : 1 ≤ ε ^ 2 := one_le_pow₀ hε
+    have hmul : ∀ x : ℝ, 0 ≤ x → x ≤ 1 + Real.logb 2 K + ε ^ 2 * x := fun x hx => by
+      have := mul_le_mul_of_nonneg_right hε2 hx
+      have hK : 0 ≤ Real.logb 2 K :=
+        div_nonneg (Real.log_natCast_nonneg K) (Real.log_nonneg one_le_two)
+      linarith
+    refine ⟨fun A => hmul _ (mul_nonneg (hm0 A) hd), ?_⟩
+    have := hmul _ (mul_nonneg hd hS)
+    linarith
+
+theorem cor_choi_entropy_le_min_trivial {n q M : ℕ} (hq : 0 < q)
+    {U : Matrix (Fin n → Fin q) (Fin n → Fin q) ℂ}
+    (hU : U ∈ Matrix.unitaryGroup (Fin n → Fin q) ℂ) (π : Equiv.Perm (Fin n)) (c : Fin M → ℂ)
+    (V : Fin M → Fin n → Matrix (Fin q) (Fin q) ℂ) :
+    (∀ I : Finset (Fin n), ⨅ J : Finset (Fin n), vonNeumannEntropy
+      (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J)) ≤
+        min (I.card : ℝ) (n - I.card) * Real.logb 2 q) ∧
+    (∑ I : Finset (Fin n), ⨅ J : Finset (Fin n), vonNeumannEntropy
+      (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J))) / 2 ^ n ≤
+        Real.logb 2 q * ((∑ I : Finset (Fin n), min (I.card : ℝ) (n - I.card)) / 2 ^ n) ∧
+    (1 / Real.sqrt 2 ≤ frobeniusNorm (U - permutationOperator π *
+        ∑ a, c a • productOperator (V a)) / Real.sqrt (q ^ n) →
+      (∀ I : Finset (Fin n), min (I.card : ℝ) (n - I.card) * Real.logb 2 q ≤
+        1 + Real.logb 2 M + (frobeniusNorm (U - permutationOperator π *
+          ∑ a, c a • productOperator (V a)) / Real.sqrt (q ^ n)) ^ 2 *
+            (2 * I.card * Real.logb 2 q)) ∧
+      Real.logb 2 q * ((∑ I : Finset (Fin n), min (I.card : ℝ) (n - I.card)) / 2 ^ n) ≤
+        1 + Real.logb 2 M + (frobeniusNorm (U - permutationOperator π *
+          ∑ a, c a • productOperator (V a)) / Real.sqrt (q ^ n)) ^ 2 * Real.logb 2 q *
+            ((∑ I : Finset (Fin n), 2 * min (I.card : ℝ) (n - I.card)) / 2 ^ n)) := by
+  have hl : 0 ≤ Real.logb 2 q := Real.logb_nonneg one_lt_two (Nat.one_le_cast.mpr hq)
+  have hM : 0 ≤ Real.logb 2 M :=
+    div_nonneg (Real.log_natCast_nonneg M) (Real.log_nonneg one_le_two)
+  have hcard : ∀ I : Finset (Fin n), ⨅ J : Finset (Fin n), vonNeumannEntropy
+      (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J)) ≤
+        I.card * Real.logb 2 q := fun I => by
+    have h1 : ⨅ J : Finset (Fin n), vonNeumannEntropy (reducedState (D := fun _ => q)
+        (choiVector U) (I.disjSum J)) ≤ vonNeumannEntropy (reducedState (D := fun _ => q)
+          (choiVector U) (I.disjSum ∅)) :=
+      ciInf_le (Set.finite_range _).bddBelow _
+    rwa [vonNeumannEntropy_choiVector_inputs hq hU I] at h1
+  have hmin : ∀ I : Finset (Fin n), ⨅ J : Finset (Fin n), vonNeumannEntropy
+      (reducedState (D := fun _ => q) (choiVector U) (I.disjSum J)) ≤
+        min (I.card : ℝ) (n - I.card) * Real.logb 2 q := fun I => by
+    have h1 := hcard I
+    have h2 := hcard Iᶜ
+    rw [iInf_vonNeumannEntropy_choiVector_compl, card_compl_eq_sub] at h2
+    rcases le_total (I.card : ℝ) (n - I.card) with h | h
+    · rw [min_eq_left h]
+      exact h1
+    · rw [min_eq_right h]
+      exact h2
+  have hm0 : ∀ I : Finset (Fin n), 0 ≤ min (I.card : ℝ) (n - I.card) := fun I => by
+    have hle1 : I.card ≤ n := by simpa using Finset.card_le_univ I
+    have hle : (I.card : ℝ) ≤ n := by exact_mod_cast hle1
+    exact le_min (Nat.cast_nonneg _) (by linarith)
+  have hS : 0 ≤ (∑ I : Finset (Fin n), min (I.card : ℝ) (n - I.card)) / 2 ^ n :=
+    div_nonneg (Finset.sum_nonneg fun I _ => hm0 I) (by positivity)
+  refine ⟨hmin, ?_, fun h => ?_⟩
+  · rw [div_le_iff₀ (by positivity)]
+    have h2 : (2 : ℝ) ^ n ≠ 0 := by positivity
+    calc _ ≤ ∑ I : Finset (Fin n), Real.logb 2 q * min (I.card : ℝ) (n - I.card) :=
+          Finset.sum_le_sum fun I _ => by have := hmin I; linarith
+      _ = Real.logb 2 q * ((∑ I : Finset (Fin n), min (I.card : ℝ) (n - I.card)) / 2 ^ n) *
+          2 ^ n := by
+          rw [← Finset.mul_sum, mul_assoc, div_mul_cancel₀ _ h2]
+  · set ε := frobeniusNorm (U - permutationOperator π * ∑ a, c a • productOperator (V a)) /
+      Real.sqrt (q ^ n)
+    have hε : 1 / 2 ≤ ε ^ 2 := by
+      have := pow_le_pow_left₀ (by positivity) h 2
+      rwa [div_pow, one_pow, Real.sq_sqrt (by norm_num)] at this
+    refine ⟨fun I => ?_, ?_⟩
+    · have h3 := mul_le_mul_of_nonneg_right hε
+        (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg I.card)) hl)
+      have h4 := mul_le_mul_of_nonneg_right (min_le_left (I.card : ℝ) (n - I.card)) hl
+      linarith
+    · rw [← Finset.mul_sum, mul_div_assoc]
+      have h3 := mul_le_mul_of_nonneg_right hε (mul_nonneg hl (mul_nonneg zero_le_two hS))
+      linarith
+
+theorem cor_cut_entropy_general_trivial {r K n : ℕ} (hK : 0 < K) (hn : K * (r * r) + K = n)
+    (hK3 : (K : ℝ) ^ 3 ≤ ((r : ℝ) + 1) ^ 12 + 1) (A : Finset (Fin n)) :
+    vonNeumannEntropy (reducedState (D := fun _ => 2) (choiVector (determinantUnitary hn))
+      (A.disjSum A)) ≤ 2 * A.card ∧
+    (2 * A.card : ℝ) ≤ 2 * n ∧
+    (2 * n : ℝ) ≤ 2 * ((r : ℝ) ^ 2 + 1) *
+      ((((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 + 3 * ((r : ℝ) + 1) ^ 4 / K) ∧
+    (2 * n : ℝ) ≤ 1 + Real.logb 2 ((1 + K * (((2 * r).choose r : ℕ) : ℝ) ^ 2) * K *
+        (((2 * r).choose r : ℕ) : ℝ)) +
+      2 * ((r : ℝ) ^ 2 + 1) *
+        ((((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 + 3 * ((r : ℝ) + 1) ^ 4 / K) := by
+  have hS := vonNeumannEntropy_reducedState_le_card_two (choiVector (determinantUnitary hn))
+    (choiVector_norm two_pos (determinantUnitary_mem_unitaryGroup hn)) (A.disjSum A)
+  rw [Finset.card_disjSum] at hS
+  push_cast at hS
+  have hA : A.card ≤ n := by simpa using Finset.card_le_univ A
+  have hA' : (A.card : ℝ) ≤ n := by exact_mod_cast hA
+  have hK0 : (0 : ℝ) < K := by exact_mod_cast hK
+  have hn' : (n : ℝ) = K * ((r : ℝ) ^ 2 + 1) := by
+    rw [← hn]
+    push_cast
+    ring
+  have h1 : (K : ℝ) ≤ (((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 := by
+    rw [le_div_iff₀ (pow_pos hK0 2)]
+    have e : (K : ℝ) * (K : ℝ) ^ 2 = (K : ℝ) ^ 3 := by ring
+    linarith
+  have h2 : 0 ≤ 3 * ((r : ℝ) + 1) ^ 4 / K := by positivity
+  have h3 : (2 * n : ℝ) ≤ 2 * ((r : ℝ) ^ 2 + 1) *
+      ((((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 + 3 * ((r : ℝ) + 1) ^ 4 / K) := by
+    rw [hn']
+    have h4 := mul_le_mul_of_nonneg_left
+      (by linarith : (K : ℝ) ≤ (((r : ℝ) + 1) ^ 12 + 1) / (K : ℝ) ^ 2 +
+        3 * ((r : ℝ) + 1) ^ 4 / K)
+      (by positivity : (0 : ℝ) ≤ 2 * ((r : ℝ) ^ 2 + 1))
+    linarith
+  have hC1 : (1 : ℝ) ≤ (((2 * r).choose r : ℕ) : ℝ) :=
+    Nat.one_le_cast.mpr (Nat.choose_pos (by omega))
+  have hK1 : (1 : ℝ) ≤ K := Nat.one_le_cast.mpr hK
+  have hKC : (1 : ℝ) ≤ 1 + K * (((2 * r).choose r : ℕ) : ℝ) ^ 2 := by
+    have : (0 : ℝ) ≤ K * (((2 * r).choose r : ℕ) : ℝ) ^ 2 := by positivity
+    linarith
+  have hlog := Real.logb_nonneg one_lt_two
+    (one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hKC hK1) hC1)
+  exact ⟨by linarith, by linarith, h3, by linarith⟩
 
 end P0019
