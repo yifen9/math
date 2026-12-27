@@ -1,0 +1,508 @@
+% From energy to conditional information
+This section proves \cref{thm:energy-comparison}: under \hypH{} some $C>0$ has the comparison property
+of \cref{def:comparison-property}. The theorem is used in \cref{sec:partitions} and in
+\cref{sec:sofic}. Its core is a kernel version (\cref{def:kernel-comparison}), proved by a
+common colouring (\cref{lem:coloring}), a walk on cells and lamps (\cref{prop:lamps}) and its
+entropy (\cref{lem:walk-entropy}), with the dimension bound of \cref{lem:translations}.
+
+Throughout, for a finite set $\Omega$ and $r\in\N$ we write $\Omega^r$ for the set of maps
+$\Fin r\to\Omega$, and for $\nu\colon\Omega\to\R$ and $D\colon\Omega\times\Omega\to\R$ we put
+\[
+\nu^{\otimes r}(u)=\prod_{i\in\Fin r}\nu(u_i),\qquad D^{\otimes r}(u,u')=\prod_{i\in\Fin r}D(u_i,u'_i)
+\qquad(u,u'\in\Omega^r).
+\]
+If $\nu$ is a law, so is $\nu^{\otimes r}$, and if $D$ is stochastic, so is $D^{\otimes r}$.
+
+\begin{definition}\label{def:kernel-comparison}
+A real number $C$ has the \emph{kernel comparison property} if for every finite set $\Omega$, every
+law $\nu$ on $\Omega$, all stochastic matrices $P,D$ on $\Omega$ for which $\nu$ is stationary and
+every real $\beta\ge1$ such that $\kenergy\nu Df\le\beta\,\kenergy\nu Pf$ for every Hadamard space $X$
+and every $f\colon\Omega\to X$,
+\[
+\kent\nu D\le C\beta\bigl(1+\kent\nu P\bigr).
+\]
+\end{definition}
+% Lean: KernelComparison (B0039/Comparison/PairLaws.lean)
+
+\subsection{A common colouring}\label{sec:comparison-coloring}
+
+\begin{lemma}\label{lem:coloring}
+Let $\Omega$ be a finite set, $\nu$ a law on $\Omega$ and $D$ a stochastic matrix on $\Omega$ with
+$\kent\nu D>0$. There is $R_0\in\N$ such that for every $r\in\N$ with $r\ge R_0$, with
+$k=\fl{r\kent\nu D/4}$, there are a map $\kappa\colon\Omega^r\to\F_2^k$ and a set
+$G\subseteq\Omega^r$ such that
+\[
+\frac1{\card{\F_2^k}}\le4\sum_{u'\in\Omega^r}D^{\otimes r}(u,u')\,\bigl[\kappa(u')=z\bigr]
+\quad\text{for all }u\in G\text{ and }z\in\F_2^k,
+\qquad
+\frac12\le\sum_{u\in G}\nu^{\otimes r}(u),
+\]
+where $[\kappa(u')=z]$ is $1$ if $\kappa(u')=z$ and $0$ otherwise.
+\end{lemma}
+% Lean: sum_prod_coord, sum_prod_coord2, var_sum_gen, chebyshev_gen (B0039/Info/ProdLaw.lean), qq_eq_two_pow, var_le_sq, exists_le_avg, colour_fail, fail_small, mean_xiD, bad_mass_le, small_mass, smallW_le, uniform_increments (B0039/Comparison/Colouring.lean)
+
+\begin{proof}
+We use Chebyshev's inequality for a sum of independent coordinates: for finite sets $A$ and
+$\iota$, a law $\mu$ on $A$, maps $g_i\colon A\to\R$ with means $\bar g_i=\sum_a\mu(a)g_i(a)$ and
+$t>0$,
+\begin{equation}\label{eq:coloring-cheb}
+\sum_{u\in A^\iota}\mu^{\otimes\iota}(u)\,\Bigl[t\le\Bigl|\sum_i(g_i(u_i)-\bar g_i)\Bigr|\Bigr]
+\le\frac1{t^2}\sum_i\sum_a\mu(a)(g_i(a)-\bar g_i)^2 .
+\end{equation}
+
+Many rows are spread out. Write $h=\kent\nu D$. On $\Omega\times\Omega$ let
+$w(a)=\nu(a_1)D(a_1,a_2)$, a law, and $\xi(a)=-\lb D(a_1,a_2)$. Then $\sum_aw(a)\xi(a)=h$; let
+$v=\sum_aw(a)(\xi(a)-h)^2$. For $\theta\in\R$ and $u\in\Omega^r$ put
+\[
+\mathrm{bad}_\theta(u)=\sum_{u'\in\Omega^r}D^{\otimes r}(u,u')\Bigl[\sum_i\xi(u_i,u'_i)<\theta\Bigr].
+\]
+Identifying pairs $(u,u')$ with maps $\Fin r\to\Omega\times\Omega$, so that
+$\nu^{\otimes r}(u)D^{\otimes r}(u,u')=w^{\otimes r}$, and noting that $\sum_i\xi<3rh/4$ implies
+$\abs{\sum_i(\xi-h)}\ge rh/4$, \eqref{eq:coloring-cheb} with $t=rh/4$ gives for $r\ge1$
+\begin{equation}\label{eq:coloring-bad}
+\sum_{u}\nu^{\otimes r}(u)\,\mathrm{bad}_{3rh/4}(u)\le\frac{16v}{rh^2}.
+\end{equation}
+If $\mathrm{bad}_\theta(u)\le1/2$, then the weights
+$c_u(u')=D^{\otimes r}(u,u')\,[D^{\otimes r}(u,u')\le2^{-\theta}]$ satisfy $1/2\le\sum_{u'}c_u(u')\le1$
+and $0\le c_u(u')\le2^{-\theta}$, since $\lb D^{\otimes r}(u,u')=-\sum_i\xi(u_i,u'_i)\le-\theta$
+whenever $\sum_i\xi(u_i,u'_i)\ge\theta$ and $D^{\otimes r}(u,u')>0$.
+
+Random colourings. Let $\iota$ be a finite set, $c\colon\iota\to\R$ with $0\le c_i\le E$,
+$E\ge0$ and $1/2\le\sum_ic_i\le1$, and let $z\in\F_2^k$ and $q=\card{\F_2^k}=2^k$. Under the uniform
+law on colourings $\kappa\colon\iota\to\F_2^k$, the mass $\sum_ic_i[\kappa_i=z]$ has mean
+$\sum_ic_i/q\ge1/(2q)$, and its $i$th term has variance at most $c_i^2/q$, with
+$\sum_ic_i^2\le E\sum_ic_i\le E$. If the mass is below $1/(4q)$ its deviation from the mean is at
+least $1/(4q)$, so \eqref{eq:coloring-cheb} gives
+\begin{equation}\label{eq:coloring-fail}
+\sum_{\kappa}q^{-\card\iota}\Bigl[\sum_ic_i[\kappa_i=z]<\frac1{4q}\Bigr]\le16qE .
+\end{equation}
+
+Choice of $R_0$ and of the colouring. Put $R_0=\ceil{128v/h^2+24/h}+1$ and let $r\ge R_0$; then
+$128v\le rh^2$ and $24\le rh$. Let $k=\fl{rh/4}$, $q=2^k$, $\theta_0=3rh/4$ and $E=2^{-\theta_0}$. By
+\eqref{eq:coloring-bad} and $16v/(rh^2)\le1/8$, the set $G_0$ of $u$ with
+$\mathrm{bad}_{\theta_0}(u)\le1/2$ has $\sum_{u\in G_0}\nu^{\otimes r}(u)\ge3/4$. For $u\in G_0$,
+\eqref{eq:coloring-fail} with $\iota=\Omega^r$ and the weights $c_u$, summed over the $q$ colours,
+bounds the probability that some colour receives $c_u$-mass below $1/(4q)$ by $16q^2E$. Averaging
+over $u$, some colouring $\kappa\colon\Omega^r\to\F_2^k$ has failing $\nu^{\otimes r}$-mass in $G_0$
+at most $16q^2E=16\cdot2^{2k-3rh/4}\le16/64=1/4$, as $2k-3rh/4\le-rh/4\le-6$. Let $G$ be the set of
+$u\in G_0$ for which no colour fails. Then $\sum_{u\in G}\nu^{\otimes r}(u)\ge1/2$, and for $u\in G$
+and every $z$,
+\[
+\frac1{4q}\le\sum_{u'}c_u(u')\,[\kappa(u')=z]\le\sum_{u'}D^{\otimes r}(u,u')\,[\kappa(u')=z],
+\]
+which is the first assertion after multiplication by $4$.
+\end{proof}
+
+\subsection{A walk on cells and lamps}\label{sec:comparison-lamps}
+
+The energy comparison of $D$ against $P$ concerns maps on $\Omega$, while \cref{lem:translations}
+needs a translation kernel on a group $Q$ whose dimension $km$ is at least of the order of $r\kent\nu D$. The
+walk on cells and lamps connects the two. Its state is a configuration $u\in\Omega^r$ of $r$ cells
+and a lamp configuration $s\in Q$; a cell moves by one step of $P$, and a lamp $J$ adds the colour
+$\kappa(u)$ of the present cells. For a map $f$ of the lamps alone, the resampling coupling, which
+replaces the lamps by a uniform configuration when the cells lie in the good set $G$ of
+\cref{lem:coloring}, has energy at least $V_Q(f)/2$; the common colouring and the energy comparison
+bound this energy by that of the walk, and smoothing passes to a Ces\`aro average of the walk, which
+acts on $f$ as the translation kernel of its lamp weight. The entropy of that weight is at most the
+information produced by $T$ steps of the walk, which \cref{lem:walk-entropy}(e) bounds essentially by
+$T(1+\kent\nu P)$; the number of steps $T=2\ceil{mr\beta}$ is chosen so that the factor
+$1+60mr\beta/T$ that \cref{lem:smoothing}(d) produces from \cref{prop:lamps}(b) stays bounded.
+
+\begin{definition}\label{def:lamp-walk}
+Let $\Omega$ be a finite set, $r,m,k\in\N$, $Q=Q_{m,k}$ as in \cref{def:cesaro}(c) and
+$S=\Omega^r\times Q$. For $J\in\Fin m$ and $z\in\F_2^k$ let $e_J(z)\in Q$ be the map with value $z$ at
+$J$ and $0$ elsewhere, and for $u\in\Omega^r$, $c\in\Fin r$ and $y\in\Omega$ let $u[c\mapsto y]$ be
+$u$ with the value at $c$ replaced by $y$. Put $w_{\mathrm c}=(1-1/r)(1/r)$ and
+$w_{\mathrm l}=(1/r)(1/m)$.
+\begin{enumerate}[label=(\alph*)]
+\item For a matrix $P$ on $\Omega$ and $\kappa\colon\Omega^r\to\F_2^k$, the \emph{walk on cells and
+lamps} is the matrix $W=W(P,\kappa)$ on $S$ with
+\[
+W\bigl((u,s),q\bigr)=w_{\mathrm c}\sum_{c\in\Fin r}\sum_{y\in\Omega}P(u_c,y)\,
+\bigl[q=(u[c\mapsto y],s)\bigr]+w_{\mathrm l}\sum_{J\in\Fin m}\bigl[q=(u,s+e_J(\kappa(u)))\bigr].
+\]
+\item For $\nu\colon\Omega\to\R$ let $\nu_S(u,s)=\nu^{\otimes r}(u)/\card Q$ on $S$. For
+$G\subseteq\Omega^r$ the \emph{resampling coupling} is the weight $\Xi_G$ on $S\times S$ with
+$\Xi_G\bigl((u,s),(u',s')\bigr)=\nu_S(u,s)\,[u'=u]/\card Q$ if $u\in G$ and
+$\Xi_G\bigl((u,s),(u',s')\bigr)=\nu_S(u,s)\,[(u',s')=(u,s)]$ if $u\notin G$.
+\item For a matrix $M$ on $S$ and $\nu\colon\Omega\to\R$ the \emph{lamp weight} $p_{M,\nu}$ is
+given by
+$p_{M,\nu}(z)=\sum_{u\in\Omega^r}\nu^{\otimes r}(u)\sum_{u'\in\Omega^r}M\bigl((u,0),(u',z)\bigr)$ for
+$z\in Q$. It is a law when $M$ is stochastic and $\nu$ is a law.
+\end{enumerate}
+\end{definition}
+% Lean: LampVal, LSpace, resLaw, nQ, wCell, wLamp, physK, lNu, demandW (B0039/Comparison/Lamplighter.lean), incr, isLaw_incr (B0039/Comparison/Realisation.lean)
+
+For finite sets $A$ and $\iota$, $u,u'\in A^\iota$ and $T\subseteq\iota$ we write $u\triangleleft_Tu'$ for the element of $A^\iota$
+equal to $u'_i$ for $i\in T$ and to $u_i$ for $i\notin T$, and for $w\colon A\times A\to\R$ we put
+$w^{\otimes\iota}(u,u')=\prod_{i\in\iota}w(u_i,u'_i)$.
+
+\begin{proposition}\label{prop:lamps}
+\begin{enumerate}[label=(\alph*)]
+\item Let $A$ and $\iota$ be finite sets, $w\colon A\times A\to\R$ with $w(a,b)\ge0$ and
+$w(a,b)=w(b,a)$ for all $a,b$, $X$ a Hadamard space, $F\colon A^\iota\to X$ and $T\subseteq\iota$. Then
+\[
+\sum_{u,u'\in A^\iota}w^{\otimes\iota}(u,u')\,d\bigl(F(u),F(u\triangleleft_Tu')\bigr)^2\le
+\sum_{c\in T}\sum_{u,u'\in A^\iota}w^{\otimes\iota}(u,u')\,d\bigl(F(u),F(u\triangleleft_{\{c\}}u')\bigr)^2 .
+\]
+\end{enumerate}
+Let $\Omega$ be a finite set, $\nu$ a law on $\Omega$, $P,D$ stochastic matrices on $\Omega$ with
+$\nu$ stationary for $D$ and $\nu_xD_{xy}=\nu_yD_{yx}$ for all $x,y$, and $\beta\ge1$ a real number
+such that $\kenergy\nu Df\le\beta\,\kenergy\nu Pf$ for every Hadamard space $X$ and every
+$f\colon\Omega\to X$. Let $r,m,k\in\N$ with $r\ge2$ and $m\ge1$, let $\kappa\colon\Omega^r\to\F_2^k$
+and $G\subseteq\Omega^r$ be such that
+$1/\card{\F_2^k}\le4\sum_{u'}D^{\otimes r}(u,u')[\kappa(u')=z]$ for all $u\in G$ and
+$z\in\F_2^k$, and let $S$, $Q$, $W=W(P,\kappa)$, $\nu_S$ and $\Xi_G$ be as in
+\cref{def:lamp-walk}.
+\begin{enumerate}[label=(\alph*),resume]
+\item For every Hadamard space $X$ and every $F\colon S\to X$,
+$\energy{\Xi_G}F\le60\,m\,r\,\beta\;\kenergy{\nu_S}WF$.
+\item Assume moreover that $\nu$ is stationary for $P$ and $\sum_{u\in G}\nu^{\otimes r}(u)\ge1/2$, and
+let $T=2\ceil{mr\beta}$ and $p=p_{\Ces T(W),\nu}$. Then for every Hadamard space $X$ and every
+$f\colon Q\to X$,
+\[
+V_Q(f)\le5952\,E_p(f).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: mixAt, swapAt, sum_swapAt, split_energy (B0039/Comparison/Splitting.lean), physK, isStoch_physK, isStat_physK, lNu_mul_cell, lNu_mul_lamp (B0039/Comparison/Lamplighter.lean), sum_resample (B0039/Info/ProdLaw.lean), kEnergy_physK, energy_demandW, cell_split, lamp_split, good_avg (B0039/Comparison/DemandBound.lean), demand_le_phys (B0039/Comparison/DemandMain.lean), transInv_cesaro, kEnergy_transInv, demandW_margL, demandW_margR, energy_demandW_const (B0039/Comparison/Realisation.lean), lampVar_le_incrEnergy (B0039/Comparison/Variance.lean)
+
+\begin{proof}
+(a) Write $W(u,u')=w^{\otimes\iota}(u,u')$, and for $T\subseteq\iota$ let $\sigma_T$ be the map
+$(u,u')\mapsto(u\triangleleft_Tu',u'\triangleleft_Tu)$ of $A^\iota\times A^\iota$. It is an
+involution and preserves $W$, because $w$ is symmetric; hence $\sum W\cdot\Phi\circ\sigma_T=\sum W\cdot\Phi$
+for every $\Phi\colon A^\iota\times A^\iota\to\R$. We argue by induction on $T$; for $T=\emptyset$ both
+sides vanish. Let $c\notin T$ and, for $(u,u')$, consider the four points
+\[
+x_1=F(u),\quad x_2=F(u\triangleleft_{\{c\}}u'),\quad x_3=F(u\triangleleft_{T\cup\{c\}}u'),\quad
+x_4=F(u\triangleleft_Tu').
+\]
+Multiply \cref{lem:smoothing}(a) for them by $W(u,u')\ge0$ and sum over $(u,u')$; write $A_{ij}$ for
+the resulting sum of $W\,d(x_i,x_j)^2$. Under $\sigma_{\{c\}}$ the pair $(x_2,x_4)$ becomes $(x_1,x_3)$,
+since $(u\triangleleft_{\{c\}}u')\triangleleft_T(u'\triangleleft_{\{c\}}u)=u\triangleleft_{T\cup\{c\}}u'$
+when $c\notin T$; so $A_{24}=A_{13}$. In the same way $\sigma_{\{c\}}$ carries $(x_1,x_4)$ to
+$(x_2,x_3)$, so $A_{23}=A_{41}$, and $\sigma_T$ carries $(x_1,x_2)$ to $(x_4,x_3)$, so $A_{34}=A_{12}$.
+The summed inequality $A_{13}+A_{24}\le A_{12}+A_{23}+A_{34}+A_{41}$ thus becomes
+$A_{13}\le A_{12}+A_{41}$. Here $A_{13}$ is the left side for $T\cup\{c\}$, $A_{12}$ is the term of $c$,
+and $A_{41}$ is the left side for $T$, which is bounded by the induction hypothesis.
+
+(b) For $u\in\Omega^r$ write $F_u=F(u,\cdot)\colon Q\to X$, and $\varepsilon_J(u)=e_J(\kappa(u))$. The
+proof applies (a) twice, to two product structures, and joins them by a path of three steps:
+\[
+\begin{array}{lll}
+\text{lamps:}&A=\F_2^k,\ \iota=\Fin m,\ A^\iota=Q,&\text{one-coordinate moves }s\mapsto s+e_J(z);\\
+\text{cells:}&A=\Omega,\ \iota=\Fin r,\ A^\iota=\Omega^r,&\text{one-coordinate moves }u\mapsto u[c\mapsto y];
+\end{array}
+\]
+\[
+\begin{array}{ccc}
+(u,s)&\xrightarrow{\ \text{cells}\ }&(u',s)\\
+&&\Big\downarrow{\scriptstyle\text{lamp }J}\\
+(u,s+\varepsilon_J(u'))&\xleftarrow{\ \text{cells}\ }&(u',s+\varepsilon_J(u'))
+\end{array}
+\]
+By the definition of $\Xi_G$, pairs with $u\notin G$ have equal endpoints, and
+$\energy{\Xi_G}F=\sum_{u\in G}\nu^{\otimes r}(u)\,V_Q(F_u)$.
+
+Lamps. Apply (a) with $A=\F_2^k$, $\iota=\Fin m$, constant weight $w=\card{\F_2^k}^{-2}$, the map
+$F_u$ and $T=\Fin m$. Then $w^{\otimes m}=\card Q^{-2}$, $s\triangleleft_{\Fin m}s'=s'$, and
+$s\triangleleft_{\{J\}}s'=s+e_J(s'_J-s_J)$; summing over $s'$ and substituting $z=s'_J-s_J$ gives
+\[
+V_Q(F_u)\le\sum_{J\in\Fin m}\sum_{s\in Q}\frac1{\card Q}\sum_{z\in\F_2^k}\frac1{\card{\F_2^k}}\,
+d\bigl(F_u(s),F_u(s+e_J(z))\bigr)^2 .
+\]
+For $u\in G$ and $\varphi\ge0$ on $\F_2^k$, multiplying the colour inequality by $\varphi(z)$ and
+summing over $z$ gives $\sum_z\card{\F_2^k}^{-1}\varphi(z)\le4\sum_{u'}D^{\otimes r}(u,u')\varphi(\kappa(u'))$.
+With this, extending the sum over $u$ from $G$ to $\Omega^r$, and writing
+$\omega(u,u')=\nu^{\otimes r}(u)D^{\otimes r}(u,u')$,
+\begin{equation}\label{eq:lamps-A}
+\energy{\Xi_G}F\le4\sum_{u,u'}\omega(u,u')\sum_J\sum_s\frac1{\card Q}\,
+d\bigl(F(u,s),F(u,s+\varepsilon_J(u'))\bigr)^2 .
+\end{equation}
+Routing. By the triangle inequality along the three-step path displayed above, each squared distance
+in \eqref{eq:lamps-A} is at most three times the sum of the squared lengths of the three steps.
+Summed over $s$, the third step gives the same as the first, by the substitution
+$s\mapsto s+\varepsilon_J(u')$; summed over $J$, each gives a factor $m$. In the middle step,
+$\sum_u\omega(u,u')=\nu^{\otimes r}(u')$ by stationarity of $\nu$ for $D$. Hence the right side of
+\eqref{eq:lamps-A} is at most $12(2mE'+E_l)$, where
+\[
+E'=\sum_s\frac1{\card Q}\sum_{u,u'}\omega(u,u')\,d(F(u,s),F(u',s))^2,\qquad
+E_l=\sum_J\sum_{(u,s)\in S}\nu_S(u,s)\,d\bigl(F(u,s),F(u,s+\varepsilon_J(u))\bigr)^2 .
+\]
+Cells. Fix $s\in Q$ and apply (a) with $A=\Omega$, $\iota=\Fin r$, $w(x,y)=\nu_xD_{xy}$, which is
+symmetric by hypothesis, so that $w^{\otimes r}=\omega$, the map $u\mapsto F(u,s)$ and $T=\Fin r$.
+Then $u\triangleleft_{\{c\}}u'=u[c\mapsto u'_c]$, and summing out the coordinates of $u'$ other than
+$c$, as $D$ is stochastic,
+\[
+\sum_{u,u'}\omega(u,u')\,d(F(u,s),F(u',s))^2\le\sum_{c\in\Fin r}\sum_u\nu^{\otimes r}(u)\sum_{y}D(u_c,y)\,
+d\bigl(F(u,s),F(u[c\mapsto y],s)\bigr)^2 .
+\]
+For any matrix $K$ on $\Omega$, integrating the coordinate $u_c$ against $\nu$ writes
+$\sum_u\nu^{\otimes r}(u)\sum_yK(u_c,y)\,d(F(u,s),F(u[c\mapsto y],s))^2$ as
+$\sum_u\nu^{\otimes r}(u)\,\kenergy\nu K{F(u[c\mapsto\cdot],s)}$. Applying this to $K=D$, the
+hypothesis to each map $x\mapsto F(u[c\mapsto x],s)$, and this again to $K=P$, we obtain
+$E'\le\beta E_c$ with
+\[
+E_c=\sum_{c\in\Fin r}\sum_{(u,s)\in S}\nu_S(u,s)\sum_yP(u_c,y)\,d\bigl(F(u,s),F(u[c\mapsto y],s)\bigr)^2 .
+\]
+Constants. So $\energy{\Xi_G}F\le12(2m\beta E_c+E_l)$. Expanding the definition of $W$,
+$\kenergy{\nu_S}WF=w_{\mathrm c}E_c+w_{\mathrm l}E_l$, with $E_c,E_l\ge0$. Since $r\ge2$,
+$w_{\mathrm c}\ge1/(2r)$, so $E_c\le2r\,\kenergy{\nu_S}WF$, and $w_{\mathrm l}=1/(rm)$, so
+$E_l\le rm\,\kenergy{\nu_S}WF$. Hence $\energy{\Xi_G}F\le12(4mr\beta+rm)\kenergy{\nu_S}WF\le60mr\beta\,\kenergy{\nu_S}WF$,
+as $\beta\ge1$.
+
+(c) Since $r\ge1$ and $m\ge1$, the matrix $W$ is stochastic, as $r\,w_{\mathrm c}+m\,w_{\mathrm l}=1$,
+and $\nu_S$ is stationary for $W$: a cell move at $c$ preserves $\nu^{\otimes r}$ by stationarity of
+$\nu$ for $P$ in the coordinate $c$, and a lamp move is a translation of $Q$ for fixed $u$. The
+weight $\Xi_G$ is nonnegative with both marginals equal to $\nu_S$. Put $s_0=\ceil{mr\beta}\ge1$, so
+$T=2s_0$, let $X$ be a Hadamard space and $f\colon Q\to X$; $X$ is nonempty as it contains $f(0)$.
+By (b), \cref{lem:smoothing}(d) applies on $S$ with $\pi=\nu_S$, the matrix $W$, the weight $\Xi_G$,
+the constant $60mr\beta$ and $s=s_0$, to the map $F(u,s)=f(s)$; as $s_0\ge mr\beta$,
+\[
+\energy{\Xi_G}F\le96\Bigl(1+\frac{60mr\beta}{2s_0}\Bigr)\kenergy{\nu_S}{\Ces T(W)}F\le96\cdot31\,
+\kenergy{\nu_S}{\Ces T(W)}F .
+\]
+On the left, $F_u=f$ for every $u$, so
+$\energy{\Xi_G}F=\bigl(\sum_{u\in G}\nu^{\otimes r}(u)\bigr)V_Q(f)\ge V_Q(f)/2$. On the right, call
+a matrix $M$ on $S$ translation invariant if $M((u,s+t),(u',s'+t))=M((u,s),(u',s'))$ for all
+$u,u',s,s',t$. The matrix $W$ is translation invariant, and the class of translation invariant matrices
+contains the identity and is closed under $L(\cdot)$, products, powers and Ces\`aro averages, so
+$\Ces T(W)$ is translation invariant. For translation invariant $M$, substituting $s'=s+z$ and using
+$M((u,s),(u',s+z))=M((u,0),(u',z))$,
+\[
+\kenergy{\nu_S}MF=\sum_{s}\frac1{\card Q}\sum_z p_{M,\nu}(z)\,d(f(s),f(s+z))^2=E_{p_{M,\nu}}(f).
+\]
+Therefore $V_Q(f)/2\le2976\,E_p(f)$.
+\end{proof}
+
+\subsection{The information cost of the walk}\label{sec:comparison-entropy}
+
+\begin{lemma}\label{lem:walk-entropy}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\alpha$ be a finite set, $p$ a law on $\alpha$ and $\ell\colon\alpha\to\R$ with
+$\sum_a2^{-\ell(a)}\le1$. Then $\ent p\le\sum_ap(a)\ell(a)$.
+\item Let $\alpha$ be a finite set, $I$ a finite set of indices, and for $i\in I$ let $c_i\ge0$ and
+$p_i$ a law on $\alpha$. Then
+$\ent{\sum_{i\in I}c_ip_i}\le\sum_{i\in I}\bigl(c_i\ent{p_i}+\negml(c_i)/\log2\bigr)$.
+\item Let $\alpha,\alpha'$ be finite sets, $x$ a law on $\alpha$ and $K\colon\alpha\times\alpha'\to\R$
+such that $K(a,\cdot)$ is a law for every $a$. Then
+$\ent{\sum_ax(a)K(a,\cdot)}\le\ent x+\sum_ax(a)\ent{K(a,\cdot)}$.
+\item Let $\Omega$ be a finite set, $\nu\colon\Omega\to\R$ with $\nu\ge0$, and $P$ a stochastic matrix on
+$\Omega$ for which $\nu$ is stationary. Then $\kent\nu{P^n}\le n\,\kent\nu P$ for every $n\in\N$.
+\item Let $\Omega$ be a finite set, $\nu$ a law on $\Omega$, $P$ a stochastic matrix on $\Omega$ for
+which $\nu$ is stationary, $r,m,k\in\N$ with $r\ge1$ and $m\ge1$, $\kappa\colon\Omega^r\to\F_2^k$
+any map, $W=W(P,\kappa)$, $T\in\N$ with $T\ge1$, and $\theta=1/(2r)$. Then
+\[
+\ent{p_{\Ces T(W),\nu}}\le\lb T+\Bigl(r\,\ent\nu+T\bigl(1+\kent\nu P\bigr)
++(T\theta+1)\bigl(r+\lb m+\lb(T+1)\bigr)\Bigr).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: entropy_le_of_kraft, entropy_nonneg_of_law (B0039/Info/Entropy.lean), negMulLog_sum_le, entropy_smul, entropy_mix_le, sum_negMulLog_le_kraft, sum_negMulLog_le_logb_card, entropy_map_le, entropy_marg_le, entropy_prodLaw, entropy_vecMul_le (B0039/Info/EntropyMix.lean), kEnt_pow_le, cellOp_mul, physK_eq, lazy_eq, pow_expand (B0039/Comparison/Expansion.lean), kraft_counts, vS_len, resK_pow, vm_resK_pow, cost_cellOp, block_bound, lamp_cost, entropy_startLaw, sum_vm_pow, geom_lamp0, geom_lamp, walk_entropy, incr_eq, incr_entropy (B0039/Comparison/WalkEntropy.lean)
+
+\begin{proof}
+(a) to (d) are standard information inequalities: (a) is the Gibbs inequality for the
+subprobability $2^{-\ell}$, from $\negml(t)\le-t\log q+(q-t)$ for $q>0$, $t\ge0$; (b) follows from the
+subadditivity $\negml(\sum_jt_j)\le\sum_j\negml(t_j)$ for $t_j\ge0$ and the identity
+$\negml(ct)=c\,\negml(t)+t\,\negml(c)$; (c) is (b) with $I=\alpha$, $c_a=x(a)$ and $p_a=K(a,\cdot)$;
+and (d) follows by induction on $n$ from (c) applied to the rows $\sum_y(P^n)_{xy}P_{y\bullet}$ of
+$P^{n+1}$, with $\sum_x\nu_x(P^n)_{xy}=\nu_y$.
+
+(e) We use the notation of \cref{def:lamp-walk}, write $xM$ for the vector $q\mapsto\sum_px(p)M(p,q)$
+for $x\colon S\to\R$ and a matrix $M$ on $S$, and say that $x$ has \emph{cell marginal}
+$\nu^{\otimes r}$ if $\sum_sx(u,s)=\nu^{\otimes r}(u)$ for every $u$. Put $\mathcal J=\kent\nu P\ge0$.
+
+Decomposition of the lazy walk. For $\gamma\colon\Fin r\to\N$ let $\Pi_\gamma$ be the matrix on
+$S$ with $\Pi_\gamma((u,s),(u',s'))=\prod_i(P^{\gamma_i})(u_i,u'_i)\,[s'=s]$, which moves every cell
+$i$ by $\gamma_i$ steps of $P$ and leaves the lamps unchanged; then $\Pi_\gamma\Pi_{\gamma'}=\Pi_{\gamma+\gamma'}$
+and $\Pi_0=1$. Let $\Lambda_J((u,s),q)=[q=(u,s+e_J(\kappa(u)))]$ and $\Lambda=\frac1m\sum_J\Lambda_J$.
+Writing $\delta_c$ for the indicator of $c$, the cell move at $c$ is $\Pi_{\delta_c}$, so
+$W=w_{\mathrm c}\sum_c\Pi_{\delta_c}+w_{\mathrm l}\sum_J\Lambda_J$ and
+\[
+L(W)=(1-\theta)R+\theta\Lambda,\qquad
+R=\frac{1/2}{1-\theta}\,\Pi_0+\sum_{c\in\Fin r}\frac{w_{\mathrm c}/2}{1-\theta}\,\Pi_{\delta_c},
+\]
+since $w_{\mathrm l}/2=\theta/m$; the coefficients of $R$ are nonnegative with sum $1$, so $R$ and
+$\Lambda$ are stochastic. For matrices with $L=aR+b\Lambda$, induction on $n$ gives
+\begin{equation}\label{eq:walk-expand}
+L^n=a^nR^n+\sum_{t<n}b\,a^{n-1-t}\,L^t\Lambda R^{n-1-t}.
+\end{equation}
+Expanding by the last lamp update in this way, the walk splits into blocks of cell moves between
+successive lamp updates.
+
+Blocks without lamps. Between successive lamp updates the cell operators commute, so a block is
+determined by the multiplicities of its cell moves; we encode these multiplicities, not the ordered
+list of cell choices. Let $x$ be a law on $S$ with cell marginal $\nu^{\otimes r}$ and $n\in\N$. We
+show
+\begin{equation}\label{eq:walk-block}
+\ent{xR^n}\le\ent x+n(1+\mathcal J)+r .
+\end{equation}
+Expanding $R^n$ as a sum over words $w\in(\{\ast\}\cup\Fin r)^n$, with $\Pi_{\delta_\ast}=\Pi_0$, the
+multiplicativity of $\Pi$ gives $R^n=\sum_\gamma v(\gamma)\Pi_\gamma$, where $\gamma$ runs over maps
+$\Fin r\to\{0,\dots,n\}$ and $v(\gamma)\ge0$ is the total coefficient of the words in which every
+letter $c$ occurs $\gamma_c$ times; so $\sum_\gamma v(\gamma)=1$ and
+$\sum_\gamma v(\gamma)\sum_i\gamma_i\le n$, as every letter is one cell or none. By (b),
+$\ent{xR^n}\le\sum_\gamma v(\gamma)\ent{x\Pi_\gamma}+\sum_\gamma\negml(v(\gamma))/\log2$. The lengths
+$\ell(\gamma)=\sum_i(\gamma_i+1)$ satisfy $\sum_\gamma2^{-\ell(\gamma)}=\prod_i\sum_{j=0}^n2^{-(j+1)}\le1$,
+so (a), applied to the law $v$, bounds the second sum by $\sum_\gamma v(\gamma)\ell(\gamma)\le n+r$.
+For the first, (c) gives $\ent{x\Pi_\gamma}\le\ent x+\sum_px(p)\ent{\Pi_\gamma(p,\cdot)}$. For each
+$\gamma$, the conditional law of the updated cells given $(u,s)$ is the product of the rows
+$(P^{\gamma_i})_{u_i\bullet}$, with a deterministic lamp coordinate. Expanding the logarithm on its
+positive atoms and summing the other coordinates shows that its entropy is the sum of the row
+entropies. Zero atoms contribute zero. So $\ent{\Pi_\gamma((u,s),\cdot)}=\sum_i\ent{(P^{\gamma_i})_{u_i\bullet}}$,
+and as $x$ has cell marginal $\nu^{\otimes r}$ and the $i$th coordinate of $\nu^{\otimes r}$ has law
+$\nu$, $\sum_px(p)\ent{\Pi_\gamma(p,\cdot)}=\sum_i\kent\nu{P^{\gamma_i}}\le\bigl(\sum_i\gamma_i\bigr)\mathcal J$
+by (d). Averaging over $\gamma$ gives $\sum_\gamma v(\gamma)\ent{x\Pi_\gamma}\le\ent x+n\mathcal J$, and
+\eqref{eq:walk-block} follows.
+
+A lamp move. For every law $x$ on $S$, $\ent{x\Lambda}\le\ent x+\lb m$: each $x\Lambda_J$ is the
+image of $x$ under a map of $S$, so $\ent{x\Lambda_J}\le\ent x$ by the subadditivity of $\negml$, and
+(b) with the weights $1/m$ adds $m\,\negml(1/m)/\log2=\lb m$.
+
+Cell marginals. Let $x_0(u,s)=\nu^{\otimes r}(u)[s=0]$, a law with $\ent{x_0}=r\,\ent\nu$. Every
+$\Pi_\gamma$ preserves the property of having cell marginal $\nu^{\otimes r}$, by stationarity of $\nu$
+for each $P^{\gamma_i}$, and so do $R$, the $\Lambda_J$, which do not move the cells, and $W$ and $L(W)$.
+In particular every $x_0L(W)^t$ has cell marginal $\nu^{\otimes r}$.
+
+The walk. Fix $N\in\N$ and put
+\[
+B_N(n)=r\,\ent\nu+n(1+\mathcal J)+(n\theta+1)\,\ell_N,\qquad\ell_N=r+\lb m+\lb(N+1).
+\]
+We show $\ent{x_0L(W)^n}\le B_N(n)$ for $n\le N$, by strong induction on $n$. By
+\eqref{eq:walk-expand} with $a=1-\theta$ and $b=\theta$, $x_0L(W)^n=\sum_{i=0}^n\lambda_iy_i$ with
+$\lambda_i=\theta(1-\theta)^{n-1-i}$ and $y_i=x_0L(W)^i\Lambda R^{n-1-i}$ for $i<n$, and
+$\lambda_n=(1-\theta)^n$, $y_n=x_0R^n$. The $y_i$ are laws, $\lambda_i\ge0$ as $\theta\le1/2$, and
+$\sum_i\lambda_i=1$. By (b), $\ent{x_0L(W)^n}$ is at most $\sum_i\lambda_i\ent{y_i}$ plus the entropy
+of the weights $\lambda_i$, which is at most $\lb(n+1)\le\lb(N+1)$ by (a) with constant lengths. For
+$t<n$, the lamp move, \eqref{eq:walk-block} and the induction hypothesis give
+\[
+\ent{y_t}\le B_N(t)+\lb m+(n-1-t)(1+\mathcal J)+r
+=r\,\ent\nu+(n-1)(1+\mathcal J)+\lb m+r+(t\theta+1)\,\ell_N,
+\]
+and \eqref{eq:walk-block} gives $\ent{y_n}\le r\,\ent\nu+n(1+\mathcal J)+r$. We sum with the weights
+$\lambda_t$, using
+\[
+\sum_{t<n}\theta(1-\theta)^{n-1-t}(t\theta+1)=n\theta,\qquad\sum_{t<n}\lambda_t=1-(1-\theta)^n\in[0,1],
+\]
+the first by induction on $n$, together with $\lb m\ge0$ and $1+\mathcal J\ge0$. This gives
+$\ent{x_0L(W)^n}\le r\,\ent\nu+n(1+\mathcal J)+r+\lb m+n\theta\,\ell_N+\lb(N+1)=B_N(n)$.
+
+The lamp weight. By the definitions,
+$p_{\Ces T(W),\nu}(z)=\sum_{h<T}\frac1T\sum_{u'}(x_0L(W)^{h+1})(u',z)$. Each summand
+$z\mapsto\sum_{u'}(x_0L(W)^{h+1})(u',z)$ is a law, the image of $x_0L(W)^{h+1}$ under the projection
+to $Q$, so its entropy is at most $\ent{x_0L(W)^{h+1}}\le B_T(h+1)\le B_T(T)$, as $h+1\le T$. By (b)
+with the $T$ weights $1/T$, whose entropy is $\lb T$, the entropy of $p_{\Ces T(W),\nu}$ is at most
+$\lb T+B_T(T)$, which is the claim.
+\end{proof}
+
+\subsection{Energy comparison}\label{sec:comparison-proof}
+
+\begin{theorem}\label{thm:energy-comparison}
+Let $D_0=221608\cdot5952\cdot(8\cdot5952+2)$ and $C_0=68D_0+2$.
+\begin{enumerate}[label=(\alph*)]
+\item Assume \hypH{}. Then $2C_0$ has the kernel comparison property.
+\item If $C>0$ has the kernel comparison property, then $12C$ has the comparison property.
+\item Assume \hypH{}. Then some real number $C>0$ has the comparison property.
+\end{enumerate}
+\end{theorem}
+% Lean: PairLawComparison (B0039/Basic.lean), logb_nat_le, truncConst, kernelConst, kEnt_le_of_colouring, kEnt_le_of_reversible, kEnt_pairKernel_self, kernelComparison_of_noHadamardExpanders, exists_pairLawComparison (B0039/Comparison/Main.lean), pairKernel, mul_pairKernel, isStoch_pairKernel, isStat_pairKernel, kEnergy_pairKernel, kEnt_pairKernel, condEntropy_half_ge, condEntropy_half_le, energy_half_add (B0039/Comparison/PairComparison.lean), phiL, phiL_half, phiL_add_le, log_ratio_le, phiL_add_le_add, rowG, condEntropy_eq_rowG, rowG_concave, rowG_mix_le (B0039/Comparison/PairLaws.lean), symm2, diagLaw, energy_symm2, energy_diagLaw, condEntropy_diagLaw, condEntropy_symm2_ge, one_div_log_two_lt, pairLawComparison_of_kernelComparison (B0039/Comparison/Corollary.lean), condEntropy_nonneg (B0039/Proper.lean)
+
+\begin{proof}
+Steps 1 and 2 prove the kernel comparison for a reversible $D$, which carries the substance of the
+theorem. Steps 3 to 5 are elementary: they pass to a general $D$ by symmetrisation and to arbitrary
+pair laws by mixing with diagonal laws, and Step 6 combines the two.
+
+The reversible case. Step 1: a reversible pair with chosen parameters. Assume \hypH{}. Let
+$\Omega$, $\nu$, $P$, $D$ and $\beta$ be as in \cref{prop:lamps}(c) without $r,m,k,\kappa,G$, that is:
+$\nu$ a law, $P,D$ stochastic, $\nu$ stationary for both, $\nu_xD_{xy}=\nu_yD_{yx}$, $\beta\ge1$ and
+the energy comparison for all Hadamard targets. Write $J_P=\kent\nu P\ge0$ and $J_D=\kent\nu D$. Let
+$r,m,k\in\N$ with $r\ge2$, $m\ge1$, $\ent\nu\le m$, $\lb m+\lb(4m\beta)\le r$, $k\ge1$ and
+$rJ_D/4-1<k$, and let $\kappa\colon\Omega^r\to\F_2^k$ and $G\subseteq\Omega^r$ satisfy the two
+displayed properties of \cref{lem:coloring}. We show $J_D\le C_0\beta(1+J_P)$.
+
+Let $T=2\ceil{mr\beta}$ and $p=p_{\Ces T(W),\nu}$, a law on $Q$ as $\Ces T(W)$ is stochastic and $\nu$
+is a law. By \cref{prop:lamps}(c), $V_Q\le5952E_p$ for every Hadamard target, and $km\ge1$, so
+\cref{lem:translations} with $K_0=5952$ gives $km\le221608\cdot5952\,(8\cdot5952(\ent p+1)+2)\le
+D_0(\ent p+1)$, as $\ent p\ge0$. We bound $\ent p$ by \cref{lem:walk-entropy}(e) with $\theta=1/(2r)$.
+Since $m\ge1$, $r\ge2$ and $\beta\ge1$ we have $m\beta\ge1$ and $mr\beta\ge2$, and, using
+$\lb n\le n$ for $n\in\N$,
+\[
+\begin{gathered}
+\lb T\le T\le2mr\beta+2\le3mr\beta,\qquad T+1\le4m\beta\cdot r,\qquad T\theta\le m\beta+1,\\
+r+\lb m+\lb(T+1)\le r+\lb m+\lb(4m\beta)+\lb r\le3r,\\
+(T\theta+1)\bigl(r+\lb m+\lb(T+1)\bigr)\le(m\beta+2)\,3r\le9mr\beta,
+\end{gathered}
+\]
+and $r\,\ent\nu\le rm\le mr\beta$. Together, $\ent p+1\le17\,mr\beta\,(1+J_P)$. So
+$km\le17D_0\,mr\beta(1+J_P)$, and cancelling $m\ge1$, $k\le17D_0\,r\beta(1+J_P)$. Then
+\[
+rJ_D<4k+4\le68D_0\,r\beta(1+J_P)+4\le\bigl(68D_0\beta(1+J_P)+2\bigr)\,r,
+\]
+as $r\ge2$, so $J_D<68D_0\beta(1+J_P)+2\le C_0\beta(1+J_P)$, as $\beta(1+J_P)\ge1$.
+
+Step 2: reversible pairs. Under the hypotheses of Step 1 on $\Omega,\nu,P,D,\beta$ alone,
+$J_D\le C_0\beta(1+J_P)$. If $J_D\le0$ this holds as the right side is nonnegative. Otherwise let
+$m=\ceil{\ent\nu}+1$, let $R_0$ be given by \cref{lem:coloring}, and
+$r=R_0+\ceil{\lb m+\lb(4m\beta)}+\ceil{4/J_D}+2$. Then $r\ge R_0$, $r\ge2$,
+$\lb m+\lb(4m\beta)\le r$ and $rJ_D\ge4$, so $k=\fl{rJ_D/4}\ge1$ and $rJ_D/4-1<k$. With $\kappa,G$ from
+\cref{lem:coloring}, Step 1 applies.
+
+Symmetrisation. Step 3: half mixtures. For $t,T\in\R$ let $\phi(t,T)=\negml(t)+t\log T$, so that
+$\phi(t,T)=t(\log T-\log t)$ and $\phi(0,T)=0$, and for $a\colon V\to\R$ put
+$\Phi(a)=\sum_y\phi(a_y,\sum_{y'}a_{y'})$. For $w\ge0$ on $V\times V$, $\cent w=\sum_x\Phi(w(x,\cdot))/\log2$
+by \cref{def:finite-laws}(c). For $0\le t_i\le T_i$ ($i=1,2$):
+\[
+\phi(t_1,T_1)+\phi(t_2,T_2)\le\phi(t_1+t_2,T_1+T_2)\le\phi(t_1,T_1)+\phi(t_2,T_2)+\frac{t_1T_2}{T_1}+\frac{t_2T_1}{T_2}.
+\]
+The first inequality is trivial if $t_1=0$ or $t_2=0$, by monotonicity of $\log$; otherwise it follows
+from $\log s\le s-1$ at $s=T_i(t_1+t_2)/(t_i(T_1+T_2))$, multiplied by $t_i(T_1+T_2)$ and added. For
+the second, expand both sides by $\phi(t,T)=t(\log T-\log t)$. For each index with $t_i>0$, we have
+$T_i>0$ and may use $\log(t_1+t_2)\ge\log t_i$ and $\log(T_1+T_2)-\log T_i\le T_{3-i}/T_i$, the latter
+by $\log s\le s-1$. Indices with $t_i=0$ contribute zero to the expanded difference and to the
+corresponding error term. If both $t_i$ vanish, the claim is immediate. Moreover
+$\phi(t/2,T/2)=\phi(t,T)/2$ for $0\le t\le T$, and $\sum_ya_yc/\sum_{y'}a_{y'}\le c$ for $a\ge0$ and
+$c\ge0$. Applying these to the rows, for $w_1,w_2\ge0$ on $V\times V$:
+\begin{enumerate}[label=(\roman*)]
+\item $\cent{w_1}/2+\cent{w_2}/2\le\cent{(w_1+w_2)/2}$;
+\item $\cent{(w_1+w_2)/2}\le\cent{w_1}/2+\cent{w_2}/2+\bigl(\sum w_1/2+\sum w_2/2\bigr)/\log2$, where
+$\sum w$ is the sum of all values of $w$.
+\end{enumerate}
+In particular $\cent w\ge0$ for $w\ge0$ (each $\phi(a_y,\sum a)\ge0$), and the diagonal weight
+$\Delta_\rho(x,y)=\rho_x[x=y]$ of a $\rho\ge0$ has $\cent{\Delta_\rho}=0$ and energy $0$.
+
+Step 4: proof of (a). For a weight $w$ on $\Omega\times\Omega$ with $w\ge0$ and
+$\sum_yw(x,y)=\nu_x$ for every $x$, let $K_w(x,y)=w(x,y)/\nu_x$ if $\nu_x\ne0$ and
+$K_w(x,y)=\delta_{xy}$ if $\nu_x=0$. If $\nu_x=0$ then $w(x,\cdot)=0$, so $\nu_xK_w(x,y)=w(x,y)$ for
+all $x,y$. Hence $K_w$ is stochastic, $\kenergy\nu{K_w}f=\energy wf$, and $\kent\nu{K_w}=\cent w$ by
+\cref{def:finite-laws}(c) and \cref{def:kernels}; if moreover $w$ is symmetric, $\nu$ is stationary for
+$K_w$ and $\nu_xK_w(x,y)=\nu_yK_w(y,x)$.
+
+Let $\Omega,\nu,P,D,\beta$ be as in \cref{def:kernel-comparison} and $w(x,y)=\nu_xD_{xy}$. Its row sums
+are $\nu$ as $D$ is stochastic, and the row sums of its symmetrisation $\symz w$ are $\nu$ as $\nu$
+is stationary for $D$. The matrix $D'=K_{\symz w}$ is stochastic, $\nu$ is stationary for it and it is
+reversible, and $\kenergy\nu{D'}f=\energy{\symz w}f=\energy wf=\kenergy\nu Df\le\beta\,\kenergy\nu Pf$,
+since the energy of $w(y,x)$ equals that of $w$. By Step 2, $\kent\nu{D'}\le C_0\beta(1+J_P)$. Finally
+$\kent\nu D=\kent\nu{K_w}=\cent w$, as the rows of $D$ and $K_w$ with $\nu_x\ne0$ agree, and
+$\cent w\le2\,\cent{\symz w}=2\,\kent\nu{D'}$ by (i) of Step 3 applied to $w$ and
+$(x,y)\mapsto w(y,x)$, whose conditional entropy is nonnegative.
+
+Step 5: proof of (b). Let $V$ be a finite set, $\mu,\alpha$ pair laws on $V$ and $\beta\ge0$ with
+$\energy\mu f\le\beta\,\energy\alpha f$ for every Hadamard space $X$ and every $f\colon V\to X$. Let
+$\rho$ and $\sigma$ be the row sums of $\symz\mu$ and $\symz\alpha$, laws on $V$, and $\nu=(\rho+\sigma)/2$.
+The weights $l_D=(\symz\mu+\Delta_\sigma)/2$ and $l_P=(\symz\alpha+\Delta_\rho)/2$ are symmetric with row
+sums $\nu$, and the energies of a half mixture are the half sums of the energies, so
+$\energy{l_D}f=\energy\mu f/2$ and $\energy{l_P}f=\energy\alpha f/2$. By Step 4, $K_{l_D}$ and $K_{l_P}$
+are stochastic with $\nu$ stationary, and
+$\kenergy\nu{K_{l_D}}f\le\beta\,\kenergy\nu{K_{l_P}}f\le\max(1,\beta)\,\kenergy\nu{K_{l_P}}f$. The kernel
+comparison property with $\max(1,\beta)\ge1$ gives
+$\cent{l_D}\le C\max(1,\beta)\bigl(1+\cent{l_P}\bigr)$. By (i) applied twice and nonnegativity,
+$\cent\mu/4\le\cent{\symz\mu}/2\le\cent{l_D}$. By (ii), $\cent{\Delta_\rho}=0$ and the total masses $1$,
+$\cent{l_P}\le\cent{\symz\alpha}/2+1/\log2<\cent{\symz\alpha}/2+2$, since $\log2>1/2$. With
+$\max(1,\beta)\le1+\beta$ and $C>0$,
+\[
+\cent\mu\le4C(1+\beta)\Bigl(3+\tfrac12\cent{\symz\alpha}\Bigr)\le12C(1+\beta)\bigl(1+\cent{\symz\alpha}\bigr).
+\]
+
+Step 6: proof of (c). By (a), $2C_0>0$ has the kernel comparison property, and by (b) the
+number $C=12\cdot2C_0>0$ has the comparison property.
+\end{proof}

@@ -1,0 +1,336 @@
+% Fixed points, induction and measurable reduction
+This section proves \cref{thm:cocycle-reduction} and prepares \cref{thm:cocycle-entropy}. After the
+definition of cocycles we collect three tools. The first, \cref{lem:uniform-fixed}, turns the
+Hadamard fixed point property of a group with a finite generating set $S$ into a fixed point at
+controlled distance: the squared distance from any point $z$ to some fixed point is bounded by a
+constant multiple of the mean squared displacement of $z$ under $S$, uniformly over all actions on
+all Hadamard spaces. The second, \cref{lem:induction}, induces an isometric action on a space of
+square-integrable maps from a cocycle and an action of the target group, and reads a fixed point of
+the induced action as a measurable equivariant map. The third, \cref{lem:one-orbit}, uses
+ergodicity and metric properness to move an equivariant map into a single orbit, which yields the
+transfer to a finite stabiliser. In \cref{sec:cocycles-reduction} the induced action is applied on a
+scaled cone (\cref{sec:cone}), and in \cref{sec:cocycles-entropy} on the space given by
+\cref{thm:sofic-gaussian}.
+
+\begin{definition}\label{def:cocycle}
+Let $\Gamma$ be a group acting on a measurable space $\Omega$ such that $x\mapsto gx$ is
+measurable for every $g\in\Gamma$, let $\mu$ be a probability measure on $\Omega$, and let
+$\Lambda$ be a countable group in which every subset is measurable.
+\begin{enumerate}[label=(\alph*)]
+\item The action \emph{preserves} $\mu$ if $\mu(\{x:gx\in A\})=\mu(A)$ for every $g\in\Gamma$ and
+every measurable $A\subseteq\Omega$. It is \emph{ergodic} if it preserves $\mu$ and every measurable
+$A\subseteq\Omega$ such that for every $g\in\Gamma$ the sets $\{x:gx\in A\}$ and $A$ agree up to a
+$\mu$-null set satisfies $\mu(A)=0$ or $\mu(\Omega\setminus A)=0$.
+\item A map $\alpha\colon\Gamma\to(\Omega\to\Lambda)$, $g\mapsto\alpha_g$, is a \emph{cocycle} if
+every $\alpha_g$ is measurable and for all $g_1,g_2\in\Gamma$
+\[
+\alpha_{g_1g_2}(x)=\alpha_{g_1}(g_2x)\,\alpha_{g_2}(x)\qquad\text{for $\mu$-almost every }x\in\Omega .
+\]
+\end{enumerate}
+\end{definition}
+% Lean: CocycleReduction, CocycleEntropyBound (B0108/Statements/Main.lean)
+
+\subsection{Pointed square sums and a uniform fixed point constant}\label{sec:induction-uniform}
+
+\begin{definition}\label{def:pointed-l2}
+\begin{enumerate}[label=(\alph*)]
+\item Let $I$ be a set, $(X_i)_{i\in I}$ a family of metric spaces and $o=(o_i)_{i\in I}$ a point
+of $\prod_iX_i$. The \emph{pointed square sum} $\PLtwo o$ is the set of $x\in\prod_iX_i$ for
+which the family $(d(x_i,o_i)^2)_{i\in I}$ is summable, with
+\[
+d(x,y)=\Bigl(\sum_{i\in I}d(x_i,y_i)^2\Bigr)^{1/2}\qquad(x,y\in\PLtwo o);
+\]
+the family $(d(x_i,y_i)^2)_i$ is summable because
+$d(x_i,y_i)^2\le2d(x_i,o_i)^2+2d(o_i,y_i)^2$. Its \emph{base point} is $o$ itself.
+\item Let $Y$ be a Hadamard space and $c>0$. The \emph{rescaled space} $Y_c$ is the weighted
+product of \cref{def:realizable}(a) with one factor $Y$ and weight $c$; we identify its points with
+those of $Y$, so that $d_{Y_c}(y,y')^2=c\,d(y,y')^2$, and a surjective isometry $e$ of $Y$ acts on
+$Y_c$ by the same map $y\mapsto e(y)$.
+\item In the situation of (a) let $G$ be a group and $\rho_i\colon G\to\Isom(X_i)$ isometric
+actions such that for every $g\in G$ the family $(d(o_i,\rho_i(g)o_i)^2)_{i\in I}$ is summable.
+The \emph{diagonal action} of $G$ on $\PLtwo o$ is $(\rho(g)x)_i=\rho_i(g)x_i$.
+\end{enumerate}
+\end{definition}
+% Lean: PL2, PL2.dist_def, PL2.summable_dist, pl2Space (B0108/Hadamard/PointedL2.lean), PL2.basePoint, PL2.diagMap, PL2.diagHom (B0108/Hadamard/Diagonal.lean), rescaleSpace, rescaleSpace.of, rescaleSpace.point, rescaleSpace.hom (B0108/Hadamard/Rescale.lean)
+
+\begin{lemma}\label{lem:uniform-fixed}
+\begin{enumerate}[label=(\alph*)]
+\item In the situation of \cref{def:pointed-l2}(a), $d$ is a metric on $\PLtwo o$ with
+$d(x,y)^2=\sum_id(x_i,y_i)^2$ and $d(x_i,y_i)\le d(x,y)$ for every $i$. If every $X_i$ is
+complete, $\PLtwo o$ is complete; if every $X_i$ is a Hadamard space, $\PLtwo o$ is a Hadamard
+space, and $(\mathrm{mid}(x_i,y_i))_i$ is a midpoint of $x,y$ satisfying CN.
+\item In the situation of \cref{def:pointed-l2}(b), $Y_c$ is a Hadamard space with
+$d_{Y_c}(y,y')^2=c\,d(y,y')^2$, and $e\mapsto e$ is a homomorphism $\Isom(Y)\to\Isom(Y_c)$.
+\item In the situation of \cref{def:pointed-l2}(a), let $G$ be a group with isometric actions
+$\rho_i\colon G\to\Isom(X_i)$, and let $S\subseteq G$ generate $G$. If the family
+$(d(o_i,\rho_i(s)o_i)^2)_i$ is summable for every $s\in S$, then it is summable for every $g\in G$.
+If it is summable for every $g\in G$, the diagonal action maps $\PLtwo o$ to itself and is an
+isometric action $G\to\Isom(\PLtwo o)$.
+\item Let $\Gamma$ be a group with the Hadamard fixed point property $\FHad$ and $S\subseteq\Gamma$
+a finite set that generates $\Gamma$. There is a real number $A\ge0$ such that for every Hadamard
+space $Y$, every isometric action $\rho\colon\Gamma\to\Isom(Y)$ and every $z\in Y$ there is
+$p\in Y$ with $\rho(g)p=p$ for every $g\in\Gamma$ and
+\[
+\card S\,d(z,p)^2\le A^2\sum_{s\in S}d(z,\rho(s)z)^2 .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: sqrt_tsum_triangle, sq_dist_le, PL2.dist_sq, PL2.coord_le, PL2.midP, pl2Space (B0108/Hadamard/PointedL2.lean), rescaleSpace, rescaleSpace.dist_sq, rescaleSpace.hom (B0108/Hadamard/Rescale.lean), PL2.displacementSubgroup, PL2.summable_of_closure, PL2.dist_diagMap, PL2.diagHom (B0108/Hadamard/Diagonal.lean), fixed_of_closure, exists_uniformFixedPointConstant (B0108/Cocycle/UniformConstant.lean)
+
+\begin{proof}
+(a) For $x,y\in\PLtwo o$ the series $\sum_id(x_i,y_i)^2$ converges, as noted in
+\cref{def:pointed-l2}(a), and a single term is at most the sum. The triangle inequality follows
+from $d(x_i,z_i)\le d(x_i,y_i)+d(y_i,z_i)$ and the triangle inequality of the Euclidean norm on
+$\R^F$ for every finite $F\subseteq I$, by passing to the supremum over $F$; and $d(x,y)=0$ forces
+$x_i=y_i$ for every $i$. Let every $X_i$ be complete and $(u_n)$ a Cauchy sequence. By
+$d((u_m)_i,(u_n)_i)\le d(u_m,u_n)$ every coordinate converges to some $a_i\in X_i$. Given
+$\varepsilon>0$ choose $N$ with $d(u_m,u_n)\le\varepsilon$ for $m,n\ge N$; letting $n\to\infty$ in
+the finite sums gives $\sum_{i\in F}d((u_m)_i,a_i)^2\le\varepsilon^2$ for $m\ge N$ and finite $F$.
+With $d(a_i,o_i)^2\le2d(a_i,(u_N)_i)^2+2d((u_N)_i,o_i)^2$ this shows $a\in\PLtwo o$ and
+$d(u_m,a)\le\varepsilon$ for $m\ge N$. Let every $X_i$ be a Hadamard space and
+$m_i=\mathrm{mid}(x_i,y_i)$. CN at $o_i$ gives $d(m_i,o_i)^2\le d(x_i,o_i)^2/2+d(y_i,o_i)^2/2$, so
+$m\in\PLtwo o$; summing $d(x_i,m_i)^2=d(m_i,y_i)^2=d(x_i,y_i)^2/4$ and CN at $z_i$ over $i$ shows
+that $m$ is a midpoint of $x,y$ satisfying CN.
+
+(b) By \cref{lem:realizable}(a) the weighted product $Y_c$ is a Hadamard space, and
+$d_{Y_c}(y,y')^2=c\,d(y,y')^2$ by definition; so every surjective isometry of $Y$ is one of $Y_c$,
+and $e\mapsto e$ respects products and the identity.
+
+(c) The set $H$ of $g\in G$ for which $(d(o_i,\rho_i(g)o_i)^2)_i$ is summable is a subgroup, since
+$d(o_i,\rho_i(gh)o_i)^2\le2d(o_i,\rho_i(g)o_i)^2+2d(o_i,\rho_i(h)o_i)^2$ and
+$d(o_i,\rho_i(g^{-1})o_i)=d(\rho_i(g)o_i,o_i)$; so $S\subseteq H$ implies $H=G$. If $H=G$, the bound
+$d(\rho_i(g)x_i,o_i)^2\le2d(x_i,o_i)^2+2d(\rho_i(g)o_i,o_i)^2$ shows $\rho(g)x\in\PLtwo o$; each
+$\rho(g)$ preserves $d$, and coordinatewise $\rho(1)=\mathrm{id}$ and $\rho(gh)=\rho(g)\rho(h)$, so
+$\rho$ is a homomorphism into the surjective isometries.
+
+(d) A point fixed by every element of $S$ is fixed by every element of $\gen S=\Gamma$, since the
+set of elements fixing it is a subgroup. Suppose that the assertion fails. Then it fails for
+$A=2^j$ for every $j\in\N$, and we choose for each $j$ a Hadamard space $Y_j$, an isometric action
+$\rho_j$ of $\Gamma$ on $Y_j$ and $z_j\in Y_j$ such that, with
+\[
+\sigma_j=\sum_{s\in S}d(z_j,\rho_j(s)z_j)^2,
+\]
+every point $p\in Y_j$ fixed by $\rho_j(\Gamma)$ satisfies $4^j\sigma_j<\card S\,d(z_j,p)^2$. Each
+$\sigma_j$ is positive: if $\sigma_j=0$, every $s\in S$ fixes $z_j$, so $z_j$ is fixed by $\Gamma$,
+and $p=z_j$ gives $0<0$. In particular $S\ne\emptyset$. Put
+$c_j=\card S/(4^j\sigma_j)>0$, let $Z_j=(Y_j)_{c_j}$ be the rescaled space with the action
+$\rho'_j$ of $\Gamma$ given by (b), and let $o_j=z_j\in Z_j$. For $s\in S$,
+\[
+d_{Z_j}(o_j,\rho'_j(s)o_j)^2=c_j\,d(z_j,\rho_j(s)z_j)^2\le c_j\sigma_j=\card S\,4^{-j},
+\]
+which is summable in $j$. By (c) the diagonal action $D$ of $\Gamma$ on $\PLtwo o$, formed from the
+family $(Z_j)_{j\in\N}$, is an isometric action; by (a) $\PLtwo o$ is a Hadamard space, and it is
+nonempty because it contains $o$. By $\FHad$ there is $p\in\PLtwo o$ with $D(g)p=p$ for every $g$.
+For every $j$ the coordinate $p_j$ is fixed by every $\rho'_j(g)$, hence, as a point of $Y_j$, by
+every $\rho_j(g)$. Therefore $4^j\sigma_j<\card S\,d(z_j,p_j)^2$, and multiplying by $c_j$ gives
+$\card S<\card S\,c_jd(z_j,p_j)^2=\card S\,d_{Z_j}(p_j,o_j)^2$, that is
+$d_{Z_j}(p_j,o_j)^2>1$ for every $j$. This contradicts the summability of
+$(d_{Z_j}(p_j,o_j)^2)_j$, whose terms tend to $0$.
+\end{proof}
+
+\subsection{Square-integrable maps and induced actions}\label{sec:induction-induced}
+
+In this subsection and the next, the conditions of \cref{def:cocycle}(a) and (b) are used with the
+same wording for an arbitrary measure $\mu$ on $\Omega$; where a statement needs $\mu$ to be finite
+or a probability measure, it says so. A metric space carries its Borel $\sigma$-algebra.
+
+\begin{definition}\label{def:l2-maps}
+Let $\Omega$ be a measurable space with a measure $\mu$, $Y$ a separable metric space and $o\in Y$.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{square-integrable map based at $o$} is a measurable map $f\colon\Omega\to Y$ for
+which $x\mapsto d(f(x),o)^2$ is $\mu$-integrable. For two such maps put
+\[
+d(f,f')=\Bigl(\int_\Omega d(f(x),f'(x))^2\,d\mu(x)\Bigr)^{1/2}.
+\]
+The space $\Ltwo\mu Yo$ is the quotient of the set of square-integrable maps based at $o$ by the
+relation $d(f,f')=0$, with the induced distance; $[f]$ denotes the class of $f$, and for finite
+$\mu$ and $y\in Y$, $c_y$ is the constant map with value $y$.
+\item Let moreover $\Gamma$ be a group acting on $\Omega$ such that $x\mapsto gx$ is measurable and
+the action preserves $\mu$, let $\Lambda$ be a countable group in which every subset is
+measurable, $\rho\colon\Lambda\to\Isom(Y)$ an isometric action and $\alpha\colon\Gamma\to(\Omega\to\Lambda)$
+a map such that every $\alpha_g$ is measurable and $x\mapsto d(o,\rho(\alpha_g(x))o)^2$ is
+$\mu$-integrable for every $g\in\Gamma$. For $g\in\Gamma$ and a square-integrable map $f$ based at
+$o$ put
+\[
+(T_gf)(x)=\rho\bigl(\alpha_g(g^{-1}x)\bigr)f(g^{-1}x)\qquad(x\in\Omega).
+\]
+If $\alpha$ is a cocycle, the \emph{induced action} of $\Gamma$ on $\Ltwo\mu Yo$ is
+$g\cdot[f]=[T_gf]$.
+\end{enumerate}
+\end{definition}
+% Lean: L2Map, L2Map.dist_def, L2Map.const, l2Space (B0108/Cocycle/L2.lean), L2Map.actMap, L2Map.inducedMap, L2Map.inducedHom (B0108/Cocycle/Induced.lean)
+
+\begin{lemma}\label{lem:induction}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\Gamma$ be a group acting on a measurable space $\Omega$ such that $x\mapsto gx$ is
+measurable for every $g$, let $\mu$ be a finite measure preserved by the action, let $\Lambda$ be
+a group in which every subset is measurable and let $\alpha\colon\Gamma\to(\Omega\to\Lambda)$ be a
+map such that every $\alpha_g$ is measurable and, for all $g_1,g_2\in\Gamma$,
+$\alpha_{g_1g_2}(x)=\alpha_{g_1}(g_2x)\alpha_{g_2}(x)$ for $\mu$-almost every $x$. Let $\ell\colon\Lambda\to\R$ satisfy $\ell(u)\ge0$, $\ell(u^{-1})=\ell(u)$ and
+$\ell(uv)\le2\ell(u)+2\ell(v)$ for all $u,v\in\Lambda$, and let $S\subseteq\Gamma$ generate
+$\Gamma$. If $x\mapsto\ell(\alpha_s(x))$ is $\mu$-integrable for every $s\in S$, then
+$x\mapsto\ell(\alpha_g(x))$ is $\mu$-integrable for every $g\in\Gamma$.
+\item In the situation of \cref{def:l2-maps}(a), $d$ is a pseudometric on the set of
+square-integrable maps based at $o$, and $d(f,f')=0$ holds if and only if $f(x)=f'(x)$ for
+$\mu$-almost every $x$. If $\mu$ is finite and $Y$ is complete, this pseudometric is complete. If
+$\mu$ is finite and $Y$ is a Hadamard space, $\Ltwo\mu Yo$ is a Hadamard space.
+\item In the situation of \cref{def:l2-maps}(b), every $T_gf$ is a square-integrable map based at
+$o$ and $d(T_gf,T_gf')=d(f,f')$. If $\alpha$ is a cocycle, the induced action is a well defined
+isometric action $\Gamma\to\Isom(\Ltwo\mu Yo)$. If $\mu$ is finite, then for every $g\in\Gamma$
+\[
+d(c_o,T_gc_o)^2=\int_\Omega d\bigl(o,\rho(\alpha_g(x))o\bigr)^2\,d\mu(x).
+\]
+\item In the situation of \cref{def:l2-maps}(b) with $\alpha$ a cocycle, let $f$ be a
+square-integrable map based at $o$ with $g\cdot[f]=[f]$ for every $g\in\Gamma$. Then for every
+$g\in\Gamma$ and $\mu$-almost every $x\in\Omega$, $f(gx)=\rho(\alpha_g(x))f(x)$.
+\end{enumerate}
+\end{lemma}
+% Lean: cocycle_one_ae, cocycle_inv_ae, integrable_cocycle_of_closure (B0108/Cocycle/Basic.lean), sqrt_integral_sq_le, L2Map.integrable_sq_dist, L2Map.dist_sq, L2Map.dist_eq_zero_of_ae, L2Map.ae_eq_of_dist_eq_zero, L2Map.instCompleteSpace, L2Map.midMap, L2Map.dist_left_midMap, L2Map.dist_midMap_right, L2Map.cn_midMap, L2Map.instIsHadamard, l2Space (B0108/Cocycle/L2.lean), L2Map.measurable_action, L2Map.actMap, L2Map.dist_actMap, L2Map.dist_actMap_one, L2Map.dist_actMap_mul, L2Map.inducedHom, L2Map.inducedHom_mk, L2Map.dist_const_actMap_sq, L2Map.ae_equivariant_of_fixed (B0108/Cocycle/Induced.lean), ae_comp_smul (B0108/Cocycle/Ergodic.lean)
+
+\begin{proof}
+We first record two consequences of the cocycle law, valid for every measure $\mu$. The law at
+$(1,1)$ reads $\alpha_1(x)=\alpha_1(x)\alpha_1(x)$, so $\alpha_1(x)=1$ for $\mu$-almost every
+$x$. For $g\in\Gamma$ the law at $(g^{-1},g)$ gives $\alpha_1(x)=\alpha_{g^{-1}}(gx)\alpha_g(x)$,
+hence
+\[
+\alpha_{g^{-1}}(gx)=\alpha_g(x)^{-1}\qquad\text{for $\mu$-almost every }x.
+\tag{$\ast$}
+\]
+If the action preserves $\mu$, then for every $g$ the map $x\mapsto gx$ sends $\mu$ to $\mu$, so a
+property that holds for $\mu$-almost every $x$ also holds at $gx$ for $\mu$-almost every $x$, and
+$\int\varphi(gx)\,d\mu(x)=\int\varphi\,d\mu$ for every integrable $\varphi$.
+
+(a) Every map $x\mapsto\ell(\alpha_g(x))$ is measurable, because every subset of $\Lambda$ is
+measurable. The set of $g$ for which it is integrable contains $S$, and we show that it is a
+subgroup; then it contains $\gen S=\Gamma$. It contains $1$, since $\ell(\alpha_1(x))=\ell(1)$
+almost everywhere and constants are integrable for finite $\mu$. If $g$ and $h$ belong to it, then
+$x\mapsto\ell(\alpha_g(hx))$ is integrable by invariance of $\mu$, and the cocycle law gives
+$\ell(\alpha_{gh}(x))=\ell(\alpha_g(hx)\alpha_h(x))\le2\ell(\alpha_g(hx))+2\ell(\alpha_h(x))$ almost
+everywhere, so $gh$ belongs to it. If $g$ belongs to it, ($\ast$) applied at the
+point $g^{-1}x$ gives $\ell(\alpha_{g^{-1}}(x))=\ell(\alpha_g(g^{-1}x)^{-1})=\ell(\alpha_g(g^{-1}x))$
+almost everywhere, and the right side is integrable by invariance of $\mu$.
+
+(b) For square-integrable $f,f'$ the function $d(f(x),f'(x))^2$ is measurable and bounded by
+$2d(f(x),o)^2+2d(o,f'(x))^2$, hence integrable. The triangle inequality follows from the pointwise
+one and the Minkowski inequality in $L^2(\mu)$, and $d(f,f')=0$ holds exactly when
+$d(f(x),f'(x))=0$ almost everywhere. Let $\mu$ be finite and $Y$ complete. By extracting a rapidly
+Cauchy subsequence it suffices to treat sequences satisfying the following bound:
+$d(u_n,u_m)<8^{-N}$ for all $n,m\ge N$. Then the Markov inequality gives
+$\mu(\{x:d(u_n(x),u_{n+1}(x))^2\ge4^{-n}\})\le16^{-n}$, and by the Borel--Cantelli lemma
+$(u_n(x))_n$ is a Cauchy sequence for $\mu$-almost every $x$. The set where the sequence is Cauchy
+is measurable by the countable Cauchy criterion. Define $G$ there by the pointwise limit and
+elsewhere by $o$. This defines a measurable representative. The Fatou lemma gives
+$\int d(u_n(x),G(x))^2\,d\mu\le64^{-n}$, so $G$ is square-integrable based at $o$ and $u_n\to G$.
+Let $\mu$ be finite and $Y$ a Hadamard space. For square-integrable $f,f'$ the map
+$m(x)=\mathrm{mid}(f(x),f'(x))$ is measurable, since $\mathrm{mid}$ is continuous, and the midpoint
+argument of \cref{lem:uniform-fixed}(a), with integrals in place of sums, shows that $m$ is
+square-integrable, that $d(f,m)=d(m,f')=d(f,f')/2$, and that CN holds for $z,f,f',m$ for every
+square-integrable $z$. These relations pass to the quotient $\Ltwo\mu Yo$, which is complete as the
+metric quotient of a complete pseudometric space; so $\Ltwo\mu Yo$ is a Hadamard space.
+
+(c) The map $(y,u)\mapsto\rho(u)y$ on $Y\times\Lambda$ is measurable, because $\Lambda$ is countable
+with all subsets measurable and every $\rho(u)$ is continuous; hence $T_gf$ is measurable. Since
+$d(\rho(u)y,o)\le d(\rho(u)y,\rho(u)o)+d(\rho(u)o,o)=d(y,o)+d(o,\rho(u)o)$,
+\[
+d((T_gf)(x),o)^2\le2d(f(g^{-1}x),o)^2+2d\bigl(o,\rho(\alpha_g(g^{-1}x))o\bigr)^2,
+\]
+and both terms are integrable by invariance of $\mu$ under $x\mapsto g^{-1}x$. As every $\rho(u)$ is
+an isometry, $d((T_gf)(x),(T_gf')(x))=d(f(g^{-1}x),f'(g^{-1}x))$, and the change of variables
+$x\mapsto g^{-1}x$ gives $d(T_gf,T_gf')=d(f,f')$. Hence $[f]\mapsto[T_gf]$ is a well defined
+isometry of $\Ltwo\mu Yo$. Let $\alpha$ be a cocycle. Since $\alpha_1=1$ almost everywhere,
+$T_1f=f$ almost everywhere. For $g,h\in\Gamma$, the cocycle law at the pair $(g,h)$ and the point
+$(gh)^{-1}x$, which holds for almost every $x$ by invariance of $\mu$, reads
+$\alpha_{gh}((gh)^{-1}x)=\alpha_g(g^{-1}x)\,\alpha_h(h^{-1}g^{-1}x)$, and therefore
+\[
+(T_{gh}f)(x)=\rho\bigl(\alpha_g(g^{-1}x)\bigr)\rho\bigl(\alpha_h(h^{-1}g^{-1}x)\bigr)f(h^{-1}g^{-1}x)
+=(T_g(T_hf))(x)
+\]
+for almost every $x$. Thus $1\cdot[f]=[f]$ and $(gh)\cdot[f]=g\cdot(h\cdot[f])$; in particular
+$g^{-1}$ acts by the inverse of $g$, every $g$ acts by a surjective isometry, and the induced action
+is a homomorphism $\Gamma\to\Isom(\Ltwo\mu Yo)$. Finally, for finite $\mu$,
+$(T_gc_o)(x)=\rho(\alpha_g(g^{-1}x))o$, so
+$d(c_o,T_gc_o)^2=\int d(o,\rho(\alpha_g(g^{-1}x))o)^2\,d\mu(x)$, and the change of variables
+$x\mapsto gx$ gives the displayed formula.
+
+(d) From $g^{-1}\cdot[f]=[f]$ and (b), $(T_{g^{-1}}f)(x)=f(x)$ for almost every $x$, that is,
+$\rho(\alpha_{g^{-1}}(gx))f(gx)=f(x)$. By ($\ast$), $\rho(\alpha_{g^{-1}}(gx))$ is
+the inverse of $\rho(\alpha_g(x))$ for almost every $x$, and applying $\rho(\alpha_g(x))$ gives
+$f(gx)=\rho(\alpha_g(x))f(x)$ for almost every $x$.
+\end{proof}
+
+\subsection{Reduction to one orbit}\label{sec:induction-orbit}
+
+For an isometric action $\rho$ of a group $\Lambda$ on a metric space $Y$ and $y\in Y$ we write
+$\Stab(y)=\{u\in\Lambda:\rho(u)y=y\}$, a subgroup of $\Lambda$.
+
+\begin{lemma}\label{lem:one-orbit}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\rho$ be a metrically proper isometric action of a group $\Lambda$ on a metric space $Y$.
+For every $y\in Y$ the stabiliser $\Stab(y)$ is finite and the orbit $\{\rho(u)y:u\in\Lambda\}$ is
+closed in $Y$.
+\item Let $\Gamma$ act on a measurable space $\Omega$ and let $\mu$ be a measure on $\Omega$ for
+which the action is ergodic. Let $X$ be a nonempty measurable space with a countable family of
+measurable sets that separates its points, and let $\varphi\colon\Omega\to X$ be measurable with
+$\varphi(gx)=\varphi(x)$ for every $g\in\Gamma$ and $\mu$-almost every $x$. Then there is $c\in X$
+with $\varphi(x)=c$ for $\mu$-almost every $x$.
+\item Let $\Gamma$ act on a measurable space $\Omega$ such that $x\mapsto gx$ is measurable for
+every $g$, and let $\mu$ be a measure on $\Omega$ for which the action is ergodic. Let $\Lambda$ be
+a countable group with a $\sigma$-algebra, $Y$ a nonempty separable metric space,
+$\rho\colon\Lambda\to\Isom(Y)$ a metrically proper isometric action and
+$\alpha\colon\Gamma\to(\Omega\to\Lambda)$ a map. Let $f\colon\Omega\to Y$ be measurable with
+$f(gx)=\rho(\alpha_g(x))f(x)$ for every $g\in\Gamma$ and $\mu$-almost every $x$. Then there is a
+measurable set $E\subseteq\Omega$ containing $\mu$-almost every point such that for every $x_0\in E$
+there is a measurable $h\colon\Omega\to\Lambda$ with $\rho(h(x))f(x_0)=f(x)$ for every $x\in E$
+and, for every $g\in\Gamma$ and $\mu$-almost every $x$,
+\[
+h(gx)^{-1}\alpha_g(x)h(x)\in\Stab(f(x_0)).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: stabilizer, mem_stabilizer, finite_stabilizer, dist_orbit_eq, isClosed_orbit, exists_transfer_of_equivariant (B0108/Cocycle/Orbit.lean), ae_eq_const_of_ae_invariant, ae_comp_smul (B0108/Cocycle/Ergodic.lean)
+
+\begin{proof}
+(a) Every $u\in\Stab(y)$ satisfies $d(y,\rho(u)y)\le0$, and the set of such $u$ is finite by
+properness. Let $z$ lie in the closure of the orbit and choose $u_0$ with
+$d(\rho(u_0)y,z)<1/2$. The set $T=\{\rho(u_0v)y:d(y,\rho(v)y)\le1\}$ is finite by properness. We
+claim that $z$ lies in the closure of $T$. Given $\varepsilon>0$ choose $u$ with
+$d(\rho(u)y,z)<\min(\varepsilon,1/2)$ and put $v=u_0^{-1}u$. Then
+$d(y,\rho(v)y)=d(\rho(u_0)y,\rho(u)y)\le d(\rho(u_0)y,z)+d(z,\rho(u)y)<1$, so
+$\rho(u)y=\rho(u_0v)y\in T$, and it lies within $\varepsilon$ of $z$. A finite set is closed, so
+$z\in T$, and $z$ lies in the orbit.
+
+(b) For every measurable $U\subseteq X$ the set $\varphi^{-1}(U)$ is measurable and, for every $g$,
+agrees with $\{x:gx\in\varphi^{-1}(U)\}$ up to a $\mu$-null set. By ergodicity $\varphi^{-1}(U)$ is
+null or conull. Let $(U_k)_{k\in\N}$ be a separating family of measurable sets and choose
+$V_k\in\{U_k,X\setminus U_k\}$ with $\varphi^{-1}(V_k)$ conull. The set
+$N=\bigcap_k\varphi^{-1}(V_k)$ is conull, and $\varphi(N)\subseteq\bigcap_kV_k$, which has at most
+one point because the family separates points. Hence $\varphi$ is constant on $N$ if $N$ is
+nonempty, and every $c\in X$ will do if $N$ is empty, since then $\mu=0$.
+
+(c) As a separable metric space, $Y$ has a dense sequence $(y_j)_{j\in\N}$. For $j\in\N$ put
+$\varphi_j(x)=\inf_{u\in\Lambda}d(y_j,\rho(u)f(x))$, a countable infimum of measurable functions,
+hence measurable. Let $g\in\Gamma$. For almost every $x$,
+$\rho(u)f(gx)=\rho(u\alpha_g(x))f(x)$ for every $u$, and since $u\mapsto u\alpha_g(x)$ is a
+bijection of $\Lambda$, $\varphi_j(gx)=\varphi_j(x)$. By (b) applied to $X=\R$ there are $c_j$ with
+$\varphi_j=c_j$ almost everywhere. Put $E=\bigcap_j\{x:\varphi_j(x)=c_j\}$; it is measurable and,
+as a countable intersection of conull sets, conull.
+
+For $x,x'\in E$ the point $f(x)$ lies in the orbit of $f(x')$. Indeed, let $\varepsilon>0$ and choose
+$j$ with $d(y_j,f(x))<\varepsilon/2$. Then $\varphi_j(x)<\varepsilon/2$ (take $u=1$), and
+$\varphi_j(x')=c_j=\varphi_j(x)$, so there is $v$ with $d(y_j,\rho(v)f(x'))<\varepsilon/2$ and
+hence $d(f(x),\rho(v)f(x'))<\varepsilon$. So $f(x)$ lies in the closure of the orbit of $f(x')$,
+which is closed by (a).
+
+Fix $x_0\in E$ and a surjection $e\colon\N\to\Lambda$. The set
+$E'=\{x:\rho(e_m)f(x_0)=f(x)\text{ for some }m\}=\bigcup_mf^{-1}(\{\rho(e_m)f(x_0)\})$ is
+measurable, since points of $Y$ are closed, and $E\subseteq E'$ by the previous paragraph. For $x\in\Omega$ let $k(x)$ be the least $k\in\N$ with
+$\rho(e_k)f(x_0)=f(x)$ or $x\notin E'$, and put $h(x)=e_{k(x)}$. For every $k$ the set of $x$
+satisfying the condition for this $k$ is measurable, so $x\mapsto k(x)$ is measurable and so is
+$h$, for every $\sigma$-algebra on $\Lambda$. For $x\in E$ we have $x\in E'$, hence
+$\rho(h(x))f(x_0)=f(x)$. Let $g\in\Gamma$. For almost every $x$ we have $x\in E$, $gx\in E$ (the
+action preserves $\mu$) and $f(gx)=\rho(\alpha_g(x))f(x)$, and then
+\[
+\rho\bigl(h(gx)^{-1}\alpha_g(x)h(x)\bigr)f(x_0)=\rho(h(gx))^{-1}\rho(\alpha_g(x))f(x)
+=\rho(h(gx))^{-1}f(gx)=f(x_0). \qedhere
+\]
+\end{proof}

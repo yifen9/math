@@ -1,0 +1,230 @@
+% Rational heights and box partitions
+
+This section proves \cref{thm:height} and, in \cref{sec:inner}, \cref{thm:no-coarse}. The box labels $\bxl g$ of \cref{def:box} cut
+$\F_p^d$ into boxes of side $\fl{\sqrt p}$ after the change of variables $g^{-1}$, and the
+conditional entropy between $\bxl1$ and $\bxl g$ is controlled by the rational height
+$\mht pg$. \Cref{lem:line-box} counts the points of an affine line modulo $p$ in a square box in
+terms of the rational height of its slope; \cref{prop:lower-height} turns this count into the
+lower bound, \cref{prop:upper-height} gives the upper bound, and \cref{sec:height-proof} combines
+them with \cref{thm:partitions}. The lower bound and the upper bound for $d=3$ are used again in
+\cref{sec:inner}.
+
+\subsection{Rational heights and box partitions}\label{sec:defs-heights}
+
+\begin{definition}\label{def:height}
+Let $p\in\N$. For $a\in\Z/p$ the \emph{rational height} $\rht pa\in\N$ is the infimum of the set of
+$L\in\N$ for which there are integers $u,v$ with $v\not\equiv0$ and $u\equiv av$ in $\Z/p$,
+$\abs u\le L$ and $\abs v\le L$. For $d\in\N$ and $g\in\SL_d(\Z/p)$, with rows and columns indexed
+by $\Fin d$,
+\[
+\mht pg=\max_{i,j\in\Fin d}\max\bigl(\rht p{g_{ij}},\rht p{(g^{-1})_{ij}}\bigr).
+\]
+\end{definition}
+% Lean: rationalHeight, matrixHeight (B0116/Statements/Main.lean)
+
+\begin{definition}\label{def:box}
+Let $p,d\in\N$, put $b=\fl{\sqrt p}$, and let $g\in\SL_d(\Z/p)$. For
+$U\in(\Z/p)^{\Fin d}$ the \emph{box vector} $\boxv gU\in\N^{\Fin d}$ has coordinates
+\[
+\boxv gU_i=\fl{[(g^{-1}U)_i]_p/b},\qquad i\in\Fin d,
+\]
+where $g^{-1}U$ is the product of the matrix $g^{-1}$ with the column vector $U$, and the \emph{box
+label} of $g$ is the label $\bxl g=\enc\circ\boxv g{\cdot}$ on $(\Z/p)^{\Fin d}$, where
+$\enc\colon\N^{\Fin d}\to\N$ is the injective encoding \texttt{Encodable.encode} of Mathlib. For a
+prime $p$ the space $\F_p^d=(\Z/p)^{\Fin d}$ carries the uniform probability measure $\Unif$, which
+gives every point mass $p^{-d}$, and $\bxl 1(U)=\enc\bigl((\fl{[U_i]_p/b})_i\bigr)$.
+\end{definition}
+% Lean: boxIndex, SpecialLinearHeight (B0116/Statements/Main.lean)
+
+For a prime $p$, $i,j\in\Fin3$ and $t\in\F_p$ let $e_{ij}(t)\in\SL_3(\F_p)$ be $I+tE_{ij}$ if
+$i\ne j$, where $E_{ij}$ is the matrix unit, and the identity if $i=j$.
+% Lean: elementaryMatrix, det_elementaryMatrix, elementary, elementary_apply, elementary_self (B0116/SpecialLinear/Elementary.lean)
+
+Throughout we use the entropy gap $G_T$, the natural conditional entropy $\mathcal J$ and the
+transpose $\nu^\top$ of \cref{sec:partitions-finite}; by \cref{lem:truncation}(a),
+$\mathcal J(\nu)\ge0$ when $\nu\ge0$. For a finite measure $\mu$ on a finite set $\Omega$ with all
+subsets measurable, and for maps $X,Y$ to finite sets, write $\nu_{X,Y}$ for their joint mass
+array, $\nu_{X,Y}(x,y)=\mu\{\omega:X(\omega)=x,\ Y(\omega)=y\}$. If $\mu$ is a probability measure
+and $P,Q$ are labels with values at most $n$, then $P_n=P$, $Q_n=Q$ and $\nu_{P,Q}=\lambda_n^{P,Q}$
+when $P,Q$ are regarded as maps to $\Fin{n+1}$, so by \cref{lem:truncation}(e)
+\begin{equation*}\tag{M}
+\hm\mu PQ=\frac{\max\bigl(\mathcal J(\nu_{P,Q}),\,\mathcal J(\nu_{P,Q}^{\top})\bigr)}{\log2}.
+\end{equation*}
+% Lean: entropyGap_nonneg (B0116/Information/Gap.lean), lawPair, truncLaw_eq_lawPair (B0116/Information/Pair.lean), truncLaw, maxCondEntropy_min_eq (B0116/Information/TruncatedLaw.lean), lawEntropyBits (B0116/Words/EmpiricalEntropy.lean)
+
+\subsection{A line in a box}\label{sec:height-line}
+
+Integers are mapped to $\F_p$ by
+reduction, and a congruence $u\equiv w$ between integers or elements of $\F_p$ means equality in
+$\F_p$.
+
+\begin{lemma}\label{lem:line-box}
+Let $p$ be a prime, $b=\fl{\sqrt p}$, $a\in\F_p$ and $L=\rht pa$.
+\begin{enumerate}[label=(\alph*)]
+\item $1\le L\le b+1$.
+\item Let $u,v\in\Z$ with $v\not\equiv0$, $u\equiv av$, $\abs u\le L$ and $\abs v\le L$. If
+$\tau,\sigma\in\Z$ satisfy $\sigma\equiv a\tau$ and $v\sigma=u\tau$, then there is $r\in\Z$
+with $\tau=rv$ and $\sigma=ru$.
+\item For $e\in\Z$ and $m\in\N$ let $P(a,e,m)$ be the set of pairs
+$(x,y)\in\Fin m\times\Fin m$ with $y\equiv ax+e$. Then
+\[
+\card{P(a,e,m)}\le\bigl(\fl{m/L}+1\bigr)\bigl(\fl{4Lm/p}+1\bigr).
+\]
+\item If $p\ge5$, then $\card{P(a,e,b)}\le21b/L$ for every $e\in\Z$, the right side being a
+quotient of real numbers.
+\item Let $c\in\F_p$ and $m,x,y\in\N$ with $m>0$. The number of $t\in\F_p$ with
+$\fl{[t]_p/m}=x$ and $\fl{[at+c]_p/m}=y$ is at most $\card{P(a,e,m)}$ for
+$e=[a\,xm+c-ym]_p$, where $xm$ and $ym$ are read in $\F_p$.
+\end{enumerate}
+\end{lemma}
+% Lean: one_le_rationalHeight, rationalHeight_le_sqrt_add_one, lattice_eq_mul (B0116/SpecialLinear/Height.lean), boxPairs, card_boxPairs_le_nat, card_boxPairs_le (B0116/SpecialLinear/BoxCount.lean), card_box_preimage_le (B0116/SpecialLinear/Boxes.lean)
+
+\begin{proof}
+(a) The pair $([a]_p,1)$ shows that the set defining $L$ is nonempty, so the infimum is attained by
+some $u,v$ with $v\not\equiv0$, whence $L\ge\abs v\ge1$. The upper bound is Dirichlet's
+pigeonhole argument: for $p\ge3$ and $n=b+1$ one has $n<p<n^2$, and among the $n+1$ multiples
+$at$, $0\le t\le n$, two have representatives in the same one of $n$ intervals of length
+$q=\fl{(p-1)/n}+1\le n$; their difference $t'-t\in(0,n]$ and $r'-r$ with $\abs{r'-r}<q$ give
+$L\le n$. For $p=2$, the pair $([a]_2,1)$ gives $L\le1$.
+
+(b) A nonzero pair $(\tau',\sigma')$ of integers with $\sigma'\equiv a\tau'$ has
+$\max(\abs{\tau'},\abs{\sigma'})\ge L$, by definition of $L$ if $\tau'\not\equiv0$ and because it
+is a nonzero multiple of $p$ otherwise, and $p\ge b+1\ge L$ by (a). Division with remainder $\tau=kv+\varrho$,
+$0\le\varrho<\abs v$, gives $\sigma-ku\equiv a\varrho$ and $v(\sigma-ku)=u\varrho$, so
+$\abs{\sigma-ku}<\abs u\le L$ if $u\ne0$ and $\sigma-ku=0$ if $u=0$; as also $\varrho<\abs v\le L$,
+the pair $(\varrho,\sigma-ku)$ is zero, and $r=k$ works.
+
+(c) Fix $u,v$ attaining $L$ and put $D(x,y)=vy-ux$. On $P(a,e,m)$ all values of $D$ are
+congruent to $ve$ and lie in $[-2Lm,2Lm]$, so $D$ takes at most $\fl{4Lm/p}+1$ values there. Two
+points of one fibre of $D$ differ by $r(v,u)$ for some $r\in\Z$, by (b); since one of
+$\abs u,\abs v$ equals $L$, the corresponding coordinate divided by $L$ separates them, so a
+fibre has at most $\fl{m/L}+1$ points.
+
+(d) For $m=b$ and $p\ge5$ one has $b\ge2$, so $b^2\le p$ gives $2b\le p$, and $L\le b+1\le2b$ by
+(a). Hence $(\fl{b/L}+1)L\le b+L\le3b$ gives $\fl{b/L}+1\le\fl{3b/L}$, and
+$4Lb\le4b^2+4b\le4p+2p=6p$ gives $\fl{4Lb/p}+1\le7$; so (c) gives
+$\card{P(a,e,b)}\le7\cdot3b/L=21b/L$.
+
+(e) The map $t\mapsto([t]_p-xm,[at+c]_p-ym)$ is injective and sends the $t$ in question into
+$P(a,e,m)$, by reduction modulo $p$.
+\end{proof}
+
+\subsection{The lower height estimate}\label{sec:height-lower}
+
+\begin{proposition}\label{prop:lower-height}
+Let $d\ge1$, let $p$ be a prime and $g\in\SL_d(\F_p)$. Then
+\[
+\lb\mht pg-6\le\hm{\Unif}{\bxl1}{\bxl g}.
+\]
+\end{proposition}
+% Lean: logb_matrixHeight_sub_le, condEntropy_boxVector_ge, log_sub_le_mul, mulVecEquiv, lawPair_comp_equiv, card_filter_coord_mul, card_filter_val_div_lt, one_le_matrixHeight (B0116/SpecialLinear/Lower.lean), entropyGap_comp_le, entropyGap_sum_le, entropyGap_ge_mul_log (B0116/Information/Refinement.lean), entropyGap_add_ge (B0116/Information/Gap.lean), condEntropy_lawPair_le, condEntropy_ge_of_rows (B0116/Information/Pair.lean), card_box_eq (B0116/SpecialLinear/Boxes.lean), mulVec_update, filter_row_eq (B0116/SpecialLinear/Lower.lean)
+
+\begin{proof}
+Write $B=\mht pg$, $b=\fl{\sqrt p}$, $P=\bxl1$, $Q=\bxl g$ and $\nu=\nu_{P,Q}$. By (M) it suffices to
+show $\log B-6\log2\le\max(\mathcal J(\nu),\mathcal J(\nu^\top))$. This is clear if $B\le64$, as
+$\mathcal J\ge0$. Let $B>64$ and choose $i,j$ with $B=\rht p{M_{ij}}$ for $M=g^{-1}$ or $M=g$; by
+\cref{lem:line-box}(a), $b\ge64$ and $p\ge5$. If $M=g$, replace $\nu$ by $\nu^\top$, which is the
+joint law of $\bxl1$ and $U\mapsto\enc\boxv1{gU}$ since $W\mapsto gW$ preserves $\Unif$; so in both
+cases we bound $\mathcal J$ of the joint law of $U\mapsto\enc\boxv1U$ and $U\mapsto\enc\boxv1{MU}$.
+
+The bound comes in three steps. First, $\mathcal J(\nu_{X,Y})$ does not increase when
+the second map is coarsened or the first refined, by subadditivity of $\negml$ in each row and
+\cref{lem:truncation}(a) over the merged rows; so it suffices to bound $\mathcal J(\nu_{X,Y})$ for
+the finer input $X(U)=(\enc\boxv1U,U^{(j)})$, $U^{(j)}$ being $U$ with its $j$th coordinate replaced by
+$0$, and the coarser output $Y(U)=\fl{[(MU)_i]_p/b}$. Second, call $U$ full if
+$\fl{[U_j]_p/b}<\fl{p/b}$. The row of $X$ through a full $U_0$ consists of the $b$ vectors whose
+$j$th coordinate $t$ runs through one box, and on it $(MU)_i=M_{ij}t+c_0$; by
+\cref{lem:line-box}(e),(d) each value of $Y$ is taken on at most $21b/B$ of them. A row of
+nonnegative masses with total $U_x$ and all entries at most $\kappa U_x$ has gap at least
+$U_x\log(1/\kappa)$, since $u_r\log(1/\kappa)\le\negml(u_r)+u_r\log U_x$ for $0\le u_r\le\kappa U_x$;
+with $\kappa=21/B$ and the mass $\theta=b\fl{p/b}/p$ of the full vectors this gives
+$\theta\log(B/21)\le\mathcal J(\nu_{X,Y})$. Third, $\theta\ge1-1/b$ and
+$0\le\log(B/21)\le B/21-1\le b$ give $\theta\log(B/21)\ge\log B-\log21-1\ge\log B-6\log2$, because
+$21e<64$.
+\end{proof}
+
+\subsection{The upper height estimate}\label{sec:height-upper}
+
+For $d,B\in\N$ put $\lambda_d(B)=\bigl((4B+1)^d(4dB+3)\bigr)^d$.
+
+\begin{proposition}\label{prop:upper-height}
+\begin{enumerate}[label=(\alph*)]
+\item For every $d\in\N$, every prime $p$ and every $g\in\SL_d(\F_p)$,
+\[
+\hm{\Unif}{\bxl1}{\bxl g}\le\lb\lambda_d\bigl(\mht pg\bigr).
+\]
+\item For all $d,B\in\N$ with $B\ge1$,
+\[
+\lb\lambda_d(B)\le d\bigl(d\lb5+\lb(4d+3)\bigr)+d(d+1)\lb B.
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: boxCountBound, maxCondEntropy_boxIndex_le, card_image_coord_le, card_image_boxIndex_le, card_image_boxIndex_one_le, card_row_support_le, card_image_le_of_fiber, lawEntropyBits_le_logb, boxEntropyConstant, logb_boxCountBound_le, rationalHeight_le_matrixHeight, rationalHeight_le_matrixHeight_inv (B0116/SpecialLinear/Upper.lean), card_image_emod_div_le, exists_mul_val_eq, val_sum_eq, val_in_box, card_image_box_le (B0116/SpecialLinear/Arcs.lean), condEntropy_le_log, entropyGap_le_mul_log (B0116/Information/Support.lean)
+
+\begin{proof}
+(a) Let $B=\mht pg$, $b=\fl{\sqrt p}$, $P=\bxl1$, $Q=\bxl g$ and $\nu=\nu_{P,Q}$. Let $(\Omega,\mu)$
+be a finite probability space, $n\in\N$, and let $P',Q'$ be measurable labels taking values at
+most $n$; if every row and every column of $\lambda_n^{P',Q'}$ has at most $M\ge1$ nonzero
+entries, then $\hm\mu{P'}{Q'}\le\lb M$, because a row with total $U$ and at most $M$ nonzero
+entries has gap $U\sum_r\negml(u_r/U)\le U\log M$ by the bound of the entropy of a law by the
+logarithm of the size of its support, the totals of the rows sum to $1$, and
+\cref{lem:truncation}(e) applies. So it suffices to count the boxes of outputs met by one box
+of inputs. Fix a box $\{U:\boxv1U=z\}$ and a row $a$ of $g^{-1}$, whose entries have rational
+height at most $B$, and choose $u_k,v_k$ with $\abs{u_k},\abs{v_k}\le B$ attaining $\rht p{a_k}$.
+The integers $J_k(U)$ with $v_k[a_kU_k]_p=u_k[U_k]_p+pJ_k(U)$ lie in $[-2B,2B]$, so $J$ takes at
+most $(4B+1)^d$ values. For $U,U_0$ in the box with $J(U)=J(U_0)$ the integers $Z=\sum_k[a_kU_k]_p$
+differ by at most $dB(b-1)$, and a set of integers in an interval of length $s$ meets, after
+reduction modulo $p$ and division by $b$, at most $2\fl{s/b}+3$ indices, which is at most $4dB+3$
+for $s=2dB(b-1)$. Hence each coordinate of $\boxv gU$ takes at most $(4B+1)^d(4dB+3)$ values on
+the box, and a row of $\nu$ has at most $\lambda_d(B)$ nonzero entries. Columns are treated in the
+same way with the rows of $g$, after the substitution $U=gW$.
+
+(b) For $B\ge1$, $4B+1\le5B$ and $4dB+3\le(4d+3)B$, so
+$\lambda_d(B)\le(5^d(4d+3))^dB^{d(d+1)}$; take binary logarithms.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:height}}{the height theorem}}\label{sec:height-proof}
+
+The first assertion of \cref{thm:height}, for $d\ge1$, a prime $p$ and $g\in\SL_d(\F_p)$, is
+\cref{prop:lower-height} together with \cref{prop:upper-height}(a) and (b) applied to
+$B=\mht pg$; here $B\ge1$ because $B\ge\rht p{g_{00}}\ge1$ by \cref{lem:line-box}(a).
+
+For the second assertion assume \hypH{} and fix $d\ge1$. \Cref{thm:partitions} gives a real
+number $K\ge1$ with the properties stated there. Put
+\[
+A_d=d\bigl(d\lb5+\lb(4d+3)\bigr),\qquad c=K^{-1},\qquad
+C=\max\Bigl(\abs{A_d}+1,\ \frac{d(d+1)}{\log2},\ 6\Bigr),
+\]
+so that $c>0$ and $C\ge6>0$. Let $p$ be a prime and $G=\SL_d(\F_p)$. Apply
+\cref{thm:partitions} to $\Omega=\F_p^d$, in which every subset is measurable, with the
+probability measure $\Unif$: it gives a Hadamard space $X$ and points $x_q\in X$ for all labels
+$q$ on $\F_p^d$. The group $G$ acts on $\F_p^d$ by $g\cdot U=gU$; each $U\mapsto gU$ is a
+bijection and therefore measurable and preserves $\Unif$. So \cref{thm:partitions} also gives a
+homomorphism $\rho_1\colon G\to\Isom(X)$ with $\rho_1(g)x_q=x_{q(g^{-1}\cdot)}$ for every
+measurable label $q$ of finite entropy. On the finite space $\F_p^d$ every label is measurable
+and bounded, and a bounded label has finite entropy, since only finitely many of its atoms are
+nonempty. As $\bxl1(g^{-1}U)=\enc\boxv1{g^{-1}U}=\bxl g(U)$, we obtain
+\[
+\rho_1(g)x_{\bxl1}=x_{\bxl g}\qquad(g\in G).
+\]
+
+Let $Y=L^2(G;\R)$ of \cref{def:realizable}(a), a Hadamard space on which $G$ acts through the
+permutations $v\mapsto gv$ by surjective isometries $(\rho_2(g)\varphi)(v)=\varphi(g^{-1}v)$, both
+by \cref{lem:realizable}(a). Let $\delta\in Y$ be the indicator of the identity.
+Then $\rho_2(g)\delta$ is the indicator of $g$, so $g\mapsto\rho_2(g)\delta$ is injective, and
+$d(\delta,\rho_2(g)\delta)^2\le1$, every term of the sum being at most $1$. Let $Z$ be
+the weighted product of $X$ and $Y$ with both weights $1$, a Hadamard space by
+\cref{lem:realizable}(a), let
+$\rho(g)=\rho_1(g)\times\rho_2(g)$, a homomorphism $G\to\Isom(Z)$, and $o=(x_{\bxl1},\delta)$.
+The orbit map $g\mapsto\rho(g)o$ is injective because its second coordinate is, and
+\[
+d(o,\rho(g)o)^2=D_1+D_2,\qquad D_1=d(x_{\bxl1},x_{\bxl g})^2,\quad D_2=d(\delta,\rho_2(g)\delta)^2\in[0,1].
+\]
+Fix $g$, let $h=\hm\Unif{\bxl1}{\bxl g}$, $\ell=\log\mht pg\ge0$ and $\epsilon=\log2$, so that
+$0<\epsilon<1$. By \cref{thm:partitions}, $K^{-1}h\le D_1\le h$, and by the first assertion,
+$\ell/\epsilon-6\le h\le A_d+d(d+1)\ell/\epsilon$. Since $\ell\le\ell/\epsilon$, we get
+$K^{-1}(\ell-6)\le K^{-1}h\le D_1$, and $K^{-1}\cdot6\le6\le C$, so
+$c\,\ell-C\le D_1\le D_1+D_2$. On the other side
+$D_1+D_2\le h+1\le\abs{A_d}+1+\bigl(d(d+1)/\epsilon\bigr)\ell\le C+C\ell=C(1+\ell)$. This
+proves the second assertion, with constants $c,C$ that depend only on $d$.
+% Lean: specialLinearHeight, specialLinearHeightAction, specialLinearAction, displacement_sq_bounds, finiteEntropy_of_le, pairSpace, pairPoint, dist_pairPoint_sq, pairHom, l2Space, leftHom, diracOne, dist_diracOne_sq_le, leftHom_diracOne_injective (B0116/SpecialLinear/Action.lean), boxPartitionEntropyHeight, one_le_matrixHeight, uniformOn_map_equiv, mulVecEquiv, boxIndex_one_eq (B0116/SpecialLinear/Lower.lean), conditionalEntropyHadamardEmbedding (B0116/Embedding/Theorem.lean), WProd, L2Fin (B0039/Hadamard/Product.lean)

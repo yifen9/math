@@ -1,0 +1,208 @@
+% Actions from finite permutations
+This section proves \cref{thm:sofic-gaussian,cor:sofic-actions}. A sofic group is
+modelled by permutations of finite sets (\cref{lem:permutation-models}); on each model the vertices
+are placed in a Hadamard space by \cref{thm:kraft-realization}, with lengths given by the
+generators; the permutations act on the normalised square product of \cref{def:realizable}(a),
+and the action of $\Gamma$ is obtained in an ultralimit (\cref{sec:sofic-proof}). The exponential
+orbit bound then gives metric properness, and with a fixed point it forces finiteness
+(\cref{sec:sofic-proper}).
+
+\begin{definition}\label{def:sofic}
+For a finite nonempty set $V$ and $\sigma,\tau\in\Sym(V)$ the \emph{normalised Hamming distance}
+is $\dH(\sigma,\tau)=\card{\{v\in V:\sigma(v)\ne\tau(v)\}}/\card V$. A group $\Gamma$ is
+\emph{sofic} if for every finite set $F\subseteq\Gamma$ and every real $\varepsilon>0$ there are
+$n\in\N$ and a map $\sigma\colon\Gamma\to\Sym(\Fin{n+1})$ with $\sigma(1)=1$,
+$\dH(\sigma(gh),\sigma(g)\sigma(h))\le\varepsilon$ for all $g,h\in F$, and
+$\dH(\sigma(g),1)\ge1-\varepsilon$ for every $g\in F$ with $g\ne1$.
+\end{definition}
+% Lean: permDist, IsSofic (B0039/Statements/Main.lean)
+
+For a set $\iota$ let $F(\iota)$ be the free group on $\iota$, with generators also written
+$i\in\iota$; for a group $\Gamma$ and $s\colon\iota\to\Gamma$ let $\pi_s\colon F(\iota)\to\Gamma$
+be the homomorphism with $\pi_s(i)=s_i$. The normalised Hamming distance
+satisfies $0\le\dH\le1$, is symmetric, satisfies the triangle inequality, and
+$\dH(\rho\sigma,\rho\tau)=\dH(\sigma\rho,\tau\rho)=\dH(\sigma^{-1},\tau^{-1})=\dH(\sigma,\tau)$,
+$\dH(\sigma^{-1},\tau)=\dH(1,\sigma\tau)$, and the proportion of fixed points of $\rho$ is
+$1-\dH(\rho,1)$.
+
+\subsection{Permutation models}\label{sec:sofic-models}
+
+\begin{lemma}\label{lem:permutation-models}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\Gamma$ be a countable sofic group, $\iota$ a countable set and $s\colon\iota\to\Gamma$
+a map. There are $m\colon\N\to\N$, homomorphisms $\sigma_n\colon F(\iota)\to\Sym(\Fin{m_n+1})$
+and finite sets $I_n\subseteq\iota$ such that $\sigma_n(i)=1$ for $i\notin I_n$, and for every
+$w\in F(\iota)$, $\dH(\sigma_n(w),1)\to0$ if $\pi_s(w)=1$ and $\dH(\sigma_n(w),1)\to1$ if
+$\pi_s(w)\ne1$.
+\item Let $V$ be a finite nonempty set, $I\subseteq\iota$ finite, $\tau\colon\iota\to\Sym(V)$ and
+$c\colon\iota\to\R$. For $x,y\in V$ let $\mathcal N(x,y)=\{i\in I:\ y=\tau_ix\text{ or }x=\tau_iy\}$
+and
+\[
+\ell(x,y)=\begin{cases}0,&x=y,\\ \min_{i\in\mathcal N(x,y)}c_i,&x\ne y,\ \mathcal N(x,y)\ne\emptyset,\\
+\lb(2\card V),&x\ne y,\ \mathcal N(x,y)=\emptyset.\end{cases}
+\]
+Then $\ell$ is symmetric and vanishes on the diagonal; if $c_i\ge1$ for every $i$, then
+$\ell(x,y)\ge1$ for $x\ne y$; $\ell(x,\tau_ix)\le c_i$ for $i\in I$ and $x\ne\tau_ix$; and if
+$\sum_{i\in I}2^{1-c_i}\le\frac12$, then $\sum_{y\ne x}2^{-\ell(x,y)}\le1$ for every $x$.
+\item If $C$ has the comparison property and $C\le C'$, then $C'$ has the comparison property.
+\end{enumerate}
+\end{lemma}
+% Lean: permDist_nonneg, permDist_le_one, permDist_comm, permDist_triangle, permDist_mul_left, permDist_mul_right, permDist_inv, permDist_inv_mul_le, permDist_one_sub_le, exists_sofic_models (B0039/Sofic/Basic.lean), nbrs, cost, cost_symm, cost_diag, one_le_cost, cost_le, cost_term_le, kraft_cost (B0039/Action/Costs.lean), condEntropy_nonneg, pairLawComparison_mono (B0039/Proper.lean)
+
+\begin{proof}
+(a) is the standard passage from sofic approximations to homomorphisms of the free group. Enumerate
+$\Gamma$ as $\gamma(0),\gamma(1),\dots$ and $\iota$ by an injection $e\colon\iota\to\N$, put
+$F_n=\{\gamma(0),\dots,\gamma(n)\}$, $\varepsilon_n=1/(n+1)$ and $I_n=\{i:e(i)<n\}$, take
+$\sigma'_n\colon\Gamma\to\Sym(\Fin{m_n+1})$ from \cref{def:sofic} for $F_n$ and $\varepsilon_n$,
+and let $\sigma_n$ be the homomorphism with $\sigma_n(i)=\sigma'_n(s_i)$ for $i\in I_n$ and
+$\sigma_n(i)=1$ otherwise. By induction on $w$, using the invariance of $\dH$ under
+multiplication, the triangle inequality, the bound
+$\dH(\sigma'_n(gh),\sigma'_n(g)\sigma'_n(h))\le\varepsilon_n$ for $g,h\in F_n$ (every element of
+$\Gamma$ lies in $F_n$ for large $n$) and $\dH(\sigma^{-1},\tau)=\dH(1,\sigma\tau)$ for inverse
+letters, $\dH(\sigma_n(w),\sigma'_n(\pi_s(w)))\to0$; this gives both limits, since
+$\sigma'_n(1)=1$ and $\dH(\sigma'_n(g),1)\ge1-\varepsilon_n$ for $1\ne g\in F_n$.
+
+(b) Symmetry and the diagonal are clear, and $\lb(2\card V)\ge1$ gives $\ell\ge1$ off the
+diagonal when $c\ge1$. For $i\in I$ and $x\ne\tau_ix$ we have $i\in\mathcal N(x,\tau_ix)$, so
+$\ell(x,\tau_ix)\le c_i$. For $y\ne x$, $2^{-\ell(x,y)}\le\sum_{i\in\mathcal N(x,y)}2^{-c_i}+
+1/(2\card V)$. Each $\tau_i$ contributes at most two neighbours $\tau_ix$ and $\tau_i^{-1}x$ of $x$,
+which may coincide, so summing over $y\ne x$ gives at most $\sum_{i\in I}2\cdot2^{-c_i}+\frac12\le1$.
+
+(c) In \cref{def:comparison-property}, $\cent{\symz\alpha}\ge0$, every row term
+$w_x\negml(w(x,y)/w_x)$ being nonnegative, and $\beta\ge0$; so
+$C(1+\beta)(1+\cent{\symz\alpha})\le C'(1+\beta)(1+\cent{\symz\alpha})$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:sofic-gaussian}}{the Gaussian action theorem}}\label{sec:sofic-proof}
+
+Assume \hypH{}. By \cref{thm:energy-comparison} there is $C>0$ with the comparison property; by
+\cref{lem:permutation-models}(c) so has $C'=\max(C,\frac14)>0$. Put $K=4C'$, so $K\ge1$. Let
+$\Gamma$, $s$ and $c$ be as in \cref{thm:sofic-gaussian}, and write $\iota$ for its countable index
+set $I$.
+
+\medskip\noindent Step 1 (finite configurations). Let $m$, $\sigma_n$ and $I_n$ be given by
+\cref{lem:permutation-models}(a), and put $V_n=\Fin{m_n+1}$. Since the terms are positive,
+$\sum_{i\in I_n}2^{1-c_i}\le\sum_i2^{1-c_i}\le\frac12$. \Cref{lem:permutation-models}(b) with
+$\tau_i=\sigma_n(i)$ and \cref{thm:kraft-realization} with the constant $C'$ give a Hadamard space
+$X_n$ and $f_n\colon V_n\to X_n$ with $d(f_n(x),f_n(y))^2\le\ell(x,y)$ for $x\ne y$ and
+$\sum_y2^{-Kd(f_n(x),f_n(y))^2}\le2^K$ for every $x$. Then
+\[
+d\bigl(f_n(x),f_n(\sigma_n(i)x)\bigr)^2\le c_i\qquad\text{for all }i\in\iota,\ x\in V_n:
+\]
+if $\sigma_n(i)x=x$ the left side is $0\le c_i$; otherwise $i\in I_n$, because $\sigma_n(i)=1$ for
+$i\notin I_n$, and the left side is at most $\ell(x,\sigma_n(i)x)\le c_i$.
+
+\medskip\noindent Step 2 (path bounds). For every $w\in F(\iota)$ there is $L_w\ge0$ such that for
+every finite set $V$, every homomorphism $\tau\colon F(\iota)\to\Sym(V)$, every pseudometric space
+$X$ and every $f\colon V\to X$ with $d(f(x),f(\tau(i)x))^2\le c_i$ for all $i,x$,
+$d(f(x),f(\tau(w)^{-1}x))\le L_w$ for every $x$. For each $w$, choose a reduced word and let $L_w$
+be the sum of $\sqrt{\max(c_i,0)}$ over its letters, counting multiplicity and ignoring signs.
+Concatenation and cancellation give $L_{uv}\le L_u+L_v$. The path estimate follows by the triangle
+inequality along the chosen word, since a letter $i$ or $i^{-1}$ moves a point by at most
+$\sqrt{\max(c_i,0)}$, by the hypothesis applied at $\tau(i)^{-1}x$ or at $x$.
+
+\medskip\noindent Step 3 (the limit action of the free group). Let $A_n=L^2(V_n;X_n)$, a Hadamard
+space by \cref{lem:realizable}(a), with the point $p_n=f_n$, and let $F(\iota)$ act on $A_n$ by
+$\rho_n(w)\varphi=\sigma_n(w)\cdot\varphi$. For $w\in F(\iota)$ the coordinate $v$ of
+$\rho_n(w)p_n$ is $f_n(\sigma_n(w)^{-1}v)$, which equals $f_n(v)$ when $\sigma_n(w)v=v$, so by
+Step 2
+\[
+d\bigl(\rho_n(w)p_n,p_n\bigr)^2\le L_w^2\,\dH\bigl(\sigma_n(w),1\bigr)\le L_w^2 .
+\]
+Hence the condition of \cref{def:realizable}(c) holds, and by \cref{lem:realizable}(b),(c) the
+ultralimit $Z$ of the $A_n$ based at $(p_n)$ is a Hadamard space with the limit action $\rho$ of
+$F(\iota)$; let $o=[(p_n)_n]$. Then $d(\rho_n(w)p_n,p_n)\to d(\rho(w)o,o)$ along $\mathfrak U$.
+
+\medskip\noindent Step 4 (the kernel). If $\pi_s(w)=1$, then $\dH(\sigma_n(w),1)\to0$ by
+\cref{lem:permutation-models}(a), so $d(\rho_n(w)p_n,p_n)\to0$ along the cofinite filter and
+hence along $\mathfrak U$, and $\rho(w)o=o$. Let $S=\{\rho(u)o:u\in F(\iota)\}$, which is countable
+because $F(\iota)$ is countable. If $\pi_s(w)=1$, then $\pi_s(u^{-1}wu)=1$ for every $u$, so
+$\rho(w)\rho(u)o=\rho(u)\rho(u^{-1}wu)o=\rho(u)o$: every element of the kernel of $\pi_s$ fixes $S$
+pointwise.
+
+\medskip\noindent Step 5 (the hull). Let $S_0=S$, let $S_{j+1}$ be $S_j$ together with all
+midpoints $\mathrm{mid}(x,y)$, $x,y\in S_j$, and let $H$ be the closure of $\bigcup_jS_j$. Every
+$S_j$ is countable, so $H$ is separable. The union is closed under midpoints and $\mathrm{mid}$ is
+continuous, so $H$ is closed under midpoints; being closed in a complete space, $H$ is complete, and
+with the restricted metric it is a Hadamard space. An isometry of $Z$ maps midpoints to midpoints,
+by uniqueness of midpoints; hence an isometry $\phi$ with $\phi(S)\subseteq S$ satisfies
+$\phi(S_j)\subseteq S_j$ for all $j$ and, by continuity, $\phi(H)\subseteq H$, and an isometry
+fixing $S$ pointwise fixes $H$ pointwise. Every $\rho(u)$ and its inverse $\rho(u^{-1})$ map $S$
+into $S$, so $\rho$ restricts to a homomorphism $\rho_H\colon F(\iota)\to\Isom(H)$, and by Step 4
+the kernel of $\pi_s$ lies in the kernel of $\rho_H$. Since $s$ generates $\Gamma$, $\pi_s$ is
+surjective, and there is a homomorphism $\rho_\Gamma\colon\Gamma\to\Isom(H)$ with
+$\rho_\Gamma(\pi_s(w))=\rho_H(w)$ for all $w$. The point $o=\rho(1)o$ lies in $S\subseteq H$.
+
+\medskip\noindent Step 6 (generators). For $i\in\iota$,
+\[
+d\bigl(p_n,\rho_n(i)p_n\bigr)^2=\frac1{\card{V_n}}\sum_vd\bigl(f_n(v),f_n(\sigma_n(i)^{-1}v)\bigr)^2
+\le c_i
+\]
+by Step 1 applied at $\sigma_n(i)^{-1}v$. In the limit,
+$d(o,\rho_\Gamma(s_i)o)^2=d(o,\rho(i)o)^2\le c_i$.
+
+\medskip\noindent Step 7 (the orbit sum). Choose $w_g\in F(\iota)$ with $\pi_s(w_g)=g$ for every
+$g\in\Gamma$, and let $E\subseteq\Gamma$ be finite. Fix $n$, write $V=V_n$, $f=f_n$,
+$\tau_g=\sigma_n(w_g)$ and $\Phi(x,y)=2^{-Kd(f(x),f(y))^2}\in(0,1]$, and let $B$ be the set of
+$x\in V$ for which $\tau_g^{-1}x=\tau_{g'}^{-1}x$ for some $g\ne g'$ in $E$. By convexity of
+$t\mapsto2^t$,
+\[
+2^{-Kd(p_n,\rho_n(w_g)p_n)^2}=2^{\frac1{\card V}\sum_x(-Kd(f(x),f(\tau_g^{-1}x))^2)}
+\le\frac1{\card V}\sum_x\Phi(x,\tau_g^{-1}x).
+\]
+For $x\notin B$ the points $\tau_g^{-1}x$, $g\in E$, are distinct, so
+$\sum_{g\in E}\Phi(x,\tau_g^{-1}x)\le\sum_y\Phi(x,y)\le2^K$; for $x\in B$ the sum is at most
+$\card E$. Summing over $g\in E$ and exchanging the sums,
+\[
+\sum_{g\in E}2^{-Kd(p_n,\rho_n(w_g)p_n)^2}\le2^K+\card E\,\frac{\card B}{\card V}.
+\]
+Every $x\in B$ is a fixed point of $\tau_g\tau_{g'}^{-1}$ for some pair $g\ne g'$ in $E$, so
+$\card B/\card V\le\sum_{g\ne g'}\bigl(1-\dH(\tau_g\tau_{g'}^{-1},1)\bigr)$. For $g\ne g'$ the word
+$w_gw_{g'}^{-1}$ satisfies $\pi_s(w_gw_{g'}^{-1})=gg'^{-1}\ne1$, so
+$\dH(\sigma_n(w_gw_{g'}^{-1}),1)\to1$ by \cref{lem:permutation-models}(a), and the right side of
+the last display tends to $2^K$ as $n\to\infty$. The left side tends along $\mathfrak U$ to
+$\sum_{g\in E}2^{-Kd(o,\rho(w_g)o)^2}=\sum_{g\in E}2^{-Kd(o,\rho_\Gamma(g)o)^2}$ by Step 3 and
+continuity. Hence every finite partial sum of the nonnegative family
+$(2^{-Kd(o,\rho_\Gamma(g)o)^2})_{g\in\Gamma}$ is at most $2^K$, so the family is summable and its
+sum is at most $2^K$.
+
+The space $H$ is a separable Hadamard space, and $\rho_\Gamma$ and $o$ have the properties of
+\cref{thm:sofic-gaussian} with $K=4\max(C,\frac14)$.
+
+\subsection{Properness and fixed points}\label{sec:sofic-proper}
+
+An orbit sum as in \cref{thm:sofic-gaussian} forces metric properness: if $\rho$ is an isometric
+action of a group $\Gamma$ on a metric space $X$, $o\in X$, $K\ge0$ and
+$(2^{-Kd(o,\rho(g)o)^2})_{g\in\Gamma}$ is summable with sum at most $2^K$, then for every $R\in\R$
+each $g$ with $d(o,\rho(g)o)\le R$ contributes at least $2^{-KR^2}$ to a sum of at most $2^K$, so
+the set of these $g$ is finite, and since $d(o,\rho(g)o)\le d(x,\rho(g)x)+2d(o,x)$ the action is
+metrically proper. For a countable set $\Gamma$ and an injection $e\colon\Gamma\to\N$ the costs
+$c_g=3+e(g)\ge1$ satisfy $2^{1-c_g}=\frac14(\frac12)^{e(g)}$, so $(2^{1-c_g})_g$ is summable with
+sum at most $\frac12$. Finally, a residually finite group $\Gamma$, that is, a group in which the
+intersection of all normal subgroups of finite index is trivial, is sofic: for finite
+$F\subseteq\Gamma$ the intersection $N$ of finitely many normal subgroups of finite index avoiding
+the elements $g\ne1$ of $F$ is normal of finite index, and left translation on $\Gamma/N$,
+transported to $\Fin{k}$ with $k=\card{\Gamma/N}$, is a homomorphism under which every $g\in F$
+with $g\ne1$ moves every point, since $gxN=xN$ would give $g\in N$ by normality.
+% Lean: finite_of_gaussian, metricallyProper_of_gaussian, two_rpow_cost, geometric_costs (B0039/Proper.lean), exists_avoiding, smul_ne_of_notMem, permDist_permCongr, isSofic_of_residuallyFinite (B0039/Sofic/Basic.lean)
+
+\begin{proof}[Proof of \cref{cor:sofic-actions}]
+Assume \hypH{} for (a), (b) and (d). (a) Let $\Gamma$ be a countable sofic group. Apply
+\cref{thm:sofic-gaussian} to $I=\Gamma$, $s$ the identity, which generates $\Gamma$, and the
+costs $c_g=3+e(g)$ of the preceding paragraph. This gives a separable Hadamard space $X$, a
+homomorphism $\rho\colon\Gamma\to\Isom(X)$ and $o\in X$ with an orbit sum at most $2^K$, so $\rho$
+is metrically proper, and $X$ is nonempty since $o\in X$. (b) A countable residually finite group
+is sofic, and (a) applies.
+
+(d) Let $\Gamma$ be a countable group with $\FHad$. If $\Gamma$ is not sofic there is nothing to
+prove. If it is sofic, (a) gives a metrically proper action $\rho$ on a nonempty separable
+Hadamard space $X$; let $o\in X$. By $\FHad$ there is $q\in X$ with $\rho(g)q=q$ for every $g$,
+and then
+\[
+d(o,\rho(g)o)\le d(o,q)+d(q,\rho(g)o)=d(o,q)+d(\rho(g)q,\rho(g)o)=2d(o,q)
+\]
+for every $g\in\Gamma$. Properness at $o$ with $R=2d(o,q)$ shows that $\Gamma$ is finite.
+
+(c) Let $\Gamma$ be an infinite countable sofic group with $\FHad$. If \hypH{} held, (d) would
+make $\Gamma$ finite or not sofic, which it is not; hence \hypH{} fails.
+\end{proof}

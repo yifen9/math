@@ -1,0 +1,424 @@
+% Geometry of finite-entropy partitions
+This section proves \cref{thm:partitions}. A label of finite entropy is approximated by its
+truncations $\min(p,n)$ (\cref{lem:truncation}); a pair of truncated labels is sampled
+independently $N$ times, which turns the pair into a pair of words; the words of a fixed length
+are placed in one Hadamard space by \cref{thm:kraft-realization} applied to lengths given by
+conditional type classes (\cref{lem:types,prop:word-table}); and the sampling error is controlled
+uniformly (\cref{lem:sample}). The point $x_p$ is an ultralimit of the resulting maps of finite
+range (\cref{sec:partitions-proof}). Throughout, the entropies of labels are those of
+\cref{def:label-entropy}.
+
+\subsection{Finite conditional entropies and truncated laws}\label{sec:partitions-finite}
+
+\begin{definition}\label{def:entropy-gap}
+\begin{enumerate}[label=(\alph*)]
+\item For a finite set $T$ and $u\colon T\to\R$ the \emph{entropy gap} is
+$G_T(u)=\sum_{r\in T}\negml(u_r)-\negml\bigl(\sum_{r\in T}u_r\bigr)$.
+\item For finite sets $A,B$ and $\nu\colon A\times B\to\R$ the \emph{natural conditional entropy}
+is
+\[
+\mathcal J(\nu)=\sum_{a\in A}G_B\bigl(\nu(a,\cdot)\bigr)
+=\sum_{(a,b)}\negml(\nu(a,b))-\sum_{a}\negml\Bigl(\sum_b\nu(a,b)\Bigr),
+\]
+and $\nu^\top\colon B\times A\to\R$ is $\nu^\top(b,a)=\nu(a,b)$. For $A=B$ put
+$\bar h(\nu)=\max\bigl(\mathcal J(\nu),\mathcal J(\nu^\top)\bigr)/\log2$.
+\item Let $\Omega$ be a measurable space with a probability measure $\mu$. For labels $p,q$ and
+$n\in\N$ the \emph{truncated law} is the map $\lambda_n^{p,q}\colon\Fin{n+1}\times\Fin{n+1}\to\R$,
+\[
+\lambda_n^{p,q}(a,b)=\mu\{\omega:\ \min(p(\omega),n)=a,\ \min(q(\omega),n)=b\}.
+\]
+For a label $p$ and $k\in\N$ we write $p_k=\min(p,k)$.
+\end{enumerate}
+\end{definition}
+% Lean: entropyGap (B0116/Information/Gap.lean), condEntropy (B0116/Information/Conditional.lean), lawEntropyBits (B0116/Words/EmpiricalEntropy.lean), truncate, truncPair, truncLaw (B0116/Information/TruncatedLaw.lean)
+
+\begin{lemma}\label{lem:truncation}
+\begin{enumerate}[label=(\alph*)]
+\item For a finite set $T$ and $u,v\colon T\to\R$ with $u,v\ge0$, $G_T(u)\ge0$ and
+$G_T(u)+G_T(v)\le G_T(u+v)$.
+\item Let $A,B$ be finite sets and $\nu\colon A\times B\to\R$ with $\nu\ge0$ and $\sum\nu\le1$.
+Then $\mathcal J(\nu)\le\sum_{b\in B}\negml\bigl(\sum_{a\in A}\nu(a,b)\bigr)$. For every $\nu\colon A\times B\to\R$, if there is a map
+$f\colon A\to B$ with $\nu(a,b)=0$ whenever $b\ne f(a)$, then $\mathcal J(\nu)=0$.
+\end{enumerate}
+Let now $\Omega$ be a measurable space with a probability measure $\mu$, and let $p,q$ be
+measurable labels of finite entropy.
+\begin{enumerate}[label=(\alph*),resume]
+\item $\entm\mu{p_n}\to\entm\mu p$ as $n\to\infty$.
+\item The family $\bigl(\negml(\mu\{\omega:(p(\omega),q(\omega))=r\})\bigr)_{r\in\N\times\N}$ is
+summable, $\jentm\mu{p_n}{q_n}\to\jentm\mu pq$ and $\hm\mu{p_n}{q_n}\to\hm\mu pq$ as
+$n\to\infty$.
+\item For every $n\in\N$, $\hm\mu{p_n}{q_n}=\bar h(\lambda_n^{p,q})$, and
+\[
+\frac{\mathcal J(\lambda_n^{p,q})+\mathcal J\bigl((\lambda_n^{p,q})^\top\bigr)}{\log2}\le
+\entm\mu p+\entm\mu q .
+\]
+\item For $k\le n$,
+\[
+\frac{\mathcal J(\lambda_n^{p,p_k})+\mathcal J\bigl((\lambda_n^{p,p_k})^\top\bigr)}{\log2}\le
+\entm\mu p-\entm\mu{p_k} .
+\]
+\end{enumerate}
+In (e) the first identity holds for all measurable labels $p,q$, and (c) and (f) hold for every
+measurable label $p$ of finite entropy.
+\end{lemma}
+% Lean: entropyGap_nonneg, entropyGap_add_ge (B0116/Information/Gap.lean), condEntropy_le_entropy, condEntropy_eq_zero_of_graph (B0116/Information/Conditional.lean), entropy_min_le, tendsto_entropy_min (B0116/Information/Countable.lean), summable_jointAtoms, tendsto_jointEntropy_min, tendsto_maxCondEntropy_min, maxCondEntropy_min_eq, condEntropy_truncLaw_add_le, condEntropy_truncLaw_min_le (B0116/Information/TruncatedLaw.lean)
+
+\begin{proof}
+(a) and (b) are the standard information inequalities written with $\negml$. Since $\log$ is
+increasing, $\negml(\sum_it_i)\le\sum_i\negml(t_i)$ for finitely many $t_i\ge0$, which is
+$G_T(u)\ge0$. For $U=\sum u>0$ the identity $\negml(Ut)=t\negml(U)+U\negml(t)$ gives
+$G_T(u)=U\sum_r\negml(u_r/U)$, and $G_T(u)=0$ for $U=0$; the second assertion of (a) is then the
+concavity of $\negml$ with the weights $U/(U+V)$ and $V/(U+V)$, applied for each $r$ (it is an
+identity if $U=0$ or $V=\sum v=0$). For (b), (a) and induction over $A$ give
+$\mathcal J(\nu)\le G_B\bigl(\sum_a\nu(a,\cdot)\bigr)\le\sum_b\negml\bigl(\sum_a\nu(a,b)\bigr)$,
+the last step because $0\le\sum\nu\le1$ gives $\negml(\sum\nu)\ge0$; and a row that vanishes
+outside one entry has gap zero.
+
+(c) For $k<n$ the atoms $\{p_n=k\}$ and $\{p=k\}$ coincide, the atom $\{p_n=n\}$ is the disjoint
+union of the atoms $\{p=k\}$, $k\ge n$, and $\{p_n=k\}=\emptyset$ for $k>n$. Hence
+\[
+\frac1{\log2}\sum_{k<n}\negml\bigl(\mu(p^{-1}(k))\bigr)\le\entm\mu{p_n}\le\entm\mu p .
+\]
+The left inequality drops the nonnegative term $k=n$. The right one uses that for a summable
+family of nonnegative masses $t_i\le1$ with sum $t$ and summable $\negml(t_i)$ one has
+$\negml(t)\le\sum_i\negml(t_i)$: finite subadditivity passes to the limit by continuity of
+$\negml$. The left side tends to $\entm\mu p$, and the squeeze gives (c).
+
+(d) Let $u\subseteq\N\times\N$ be finite, and choose $m\in\N$ sufficiently large that
+$u\subseteq\Fin m\times\Fin m$. On $\Fin m\times\Fin m$ the atoms of $(p,q)$ and of $(p_m,q_m)$
+coincide, so (b) for $\lambda_m^{p,q}$, whose marginals are the laws of $p_m$ and $q_m$, and the
+right inequality of (c) give
+\[
+\sum_{r\in u}\negml\bigl(\mu\{(p,q)=r\}\bigr)\le\log2\cdot\jentm\mu{p_m}{q_m}
+\le\log2\,\bigl(\entm\mu p+\entm\mu q\bigr).
+\]
+Bounded partial sums of a nonnegative family give summability. The squeeze of (c), now with the
+atoms in $\Fin n\times\Fin n$, gives $\jentm\mu{p_n}{q_n}\to\jentm\mu pq$, and with (c) and the
+continuity of the minimum $\hm\mu{p_n}{q_n}\to\hm\mu pq$.
+
+(e) Write $\lambda=\lambda_n^{p,q}$, with marginals $\lambda_1,\lambda_2$, the laws of $p_n$ and
+$q_n$. Since $\mathcal J(\lambda)=\sum\negml(\lambda)-\sum\negml(\lambda_1)$ and
+$\mathcal J(\lambda^\top)=\sum\negml(\lambda)-\sum\negml(\lambda_2)$, subtracting the smaller of
+the two marginal entropies from the joint entropy gives $\hm\mu{p_n}{q_n}=\bar h(\lambda)$. The
+inequality is (b) for $\lambda$ and $\lambda^\top$, which gives
+$\mathcal J(\lambda)\le\log2\cdot\entm\mu{q_n}$ and $\mathcal J(\lambda^\top)\le
+\log2\cdot\entm\mu{p_n}$, together with (c).
+
+(f) Put $\nu=\lambda_n^{p,p_k}$. Since $\min(\min(a,n),k)=\min(a,k)$ for $k\le n$, $\nu(a,b)=0$
+unless $b=\min(a,k)$, so $\mathcal J(\nu)=0$ by (b), and therefore
+$\mathcal J(\nu^\top)=\sum\negml(\nu_1)-\sum\negml(\nu_2)$ for the laws $\nu_1,\nu_2$ of $p_n$
+and $p_k$. Thus $\mathcal J(\nu^\top)/\log2=\entm\mu{p_n}-\entm\mu{p_k}\le\entm\mu p-
+\entm\mu{p_k}$ by (c).
+\end{proof}
+
+\subsection{Conditional types}\label{sec:partitions-types}
+
+In this subsection $A$ is a finite set, $a=\card A$, $N\in\N$, and words are elements of
+$A^{\Fin N}$. Permutations $\sigma$ of $\Fin N$ act on words by $x\mapsto x\circ\sigma^{-1}$.
+
+\begin{definition}\label{def:types}
+For words $x,y$ the \emph{joint type} of $(x,y)$ is the map $n^{x,y}\colon A\times A\to\N$,
+$n^{x,y}(\alpha,\beta)=\card{\{i\in\Fin N:(x_i,y_i)=(\alpha,\beta)\}}$, and the letter counts of
+$x$ are $n^x(\alpha)=\card{\{i:x_i=\alpha\}}$. The \emph{conditional type class} of $y$ given $x$
+is $\Tcl xy=\{y'\in A^{\Fin N}:n^{x,y'}=n^{x,y}\}$, and
+\[
+\etype xy=\sum_{r\in A\times A}\negml\bigl(n^{x,y}(r)\bigr)-\sum_{\alpha\in A}\negml\bigl(n^x(\alpha)\bigr)
+=\sum_\alpha n^x(\alpha)\log n^x(\alpha)-\sum_rn^{x,y}(r)\log n^{x,y}(r).
+\]
+\end{definition}
+% Lean: jointType, typeClass, letterCount (B0116/Words/Types.lean), jointTypeCondEntropy (B0116/Words/Multinomial.lean)
+
+\begin{lemma}\label{lem:types}
+Let $x,y$ be words.
+\begin{enumerate}[label=(\alph*)]
+\item The set of joint types $\{n^{x,y'}:y'\in A^{\Fin N}\}$ has at most $(N+1)^{a^2}$ elements,
+and $\sum_{y'}1/\card{\Tcl x{y'}}$ equals its number of elements.
+\item For every $y'\in\Tcl xy$ there is a permutation $\sigma$ of $\Fin N$ with
+$x\circ\sigma^{-1}=x$ and $y\circ\sigma^{-1}=y'$.
+\item $\card{\Tcl xy}\prod_rn^{x,y}(r)!=\prod_\alpha n^x(\alpha)!$.
+\item $\log\card{\Tcl xy}\le\etype xy\le a^2\log(N+1)+\log\card{\Tcl xy}$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_image_jointType_le, sum_inv_card_typeClass, exists_perm_of_jointType_eq, card_fixingPerms, card_fixingPerms_eq, card_typeClass_mul (B0116/Words/Types.lean), factorial_mul_prod_pow_le, prod_factorial_mul_pow_le, card_typeClass_mul_prod_pow_le, prod_pow_le_card_typeClass_mul, log_card_typeClass_le, jointTypeCondEntropy_le (B0116/Words/Multinomial.lean)
+
+\begin{proof}
+(a) A joint type is a map on the $a^2$ pairs with values in $\{0,\dots,N\}$, and the words $y'$
+of a given joint type with $x$ form one class $\Tcl x{y'}$, which contributes $1$ to the sum.
+
+(b) and (c) are the orbit argument. For every pair $c$ the fibres $\{i:(x_i,y'_i)=c\}$ and
+$\{i:(x_i,y_i)=c\}$ have the same cardinality, and bijections between them give $\tau$ with
+$(x_{\tau(i)},y_{\tau(i)})=(x_i,y'_i)$; put $\sigma=\tau^{-1}$. So the group of permutations
+fixing $x$, which has $\prod_\alpha n^x(\alpha)!$ elements, acts transitively on $\Tcl xy$ by
+$\sigma\mapsto y\circ\sigma$, with stabiliser the permutations fixing $x$ and $y$, of which there
+are $\prod_rn^{x,y}(r)!$; this is (c).
+
+(d) This is the standard conditional type class estimate. For natural numbers $k_\beta$ with
+$s=\sum_\beta k_\beta$, the multinomial expansion of $s^s=(\sum_\beta k_\beta)^s$ gives
+\[
+s!\prod_\beta k_\beta^{k_\beta}\le\Bigl(\prod_\beta k_\beta!\Bigr)s^s\le(s+1)^{\card A}\,
+s!\prod_\beta k_\beta^{k_\beta},
+\]
+with $0^0=1$: the first because the term with exponents $k$ is at most the sum, the second
+because there are at most $(s+1)^{\card A}$ terms and each is at most the term with exponents
+$k$, which follows from $l!\,l^m\le m!\,l^l$ for $l,m\in\N$. When $l=0$, the last inequality is
+equality for $m=0$ and has zero left side for $m>0$; for $l>0$, compare the successive factors
+between $l$ and $m$ with $l$. Apply this to every row $k_\beta=n^{x,y}(\alpha,\beta)$,
+$s=n^x(\alpha)\le N$, multiply over $\alpha$, replace $\prod_\alpha n^x(\alpha)!/\prod_r
+n^{x,y}(r)!$ by $\card{\Tcl xy}$ using (c), and take logarithms, since
+$\etype xy=\log\prod_\alpha n^x(\alpha)^{n^x(\alpha)}-\log\prod_rn^{x,y}(r)^{n^{x,y}(r)}$.
+\end{proof}
+
+\subsection{The word table}\label{sec:partitions-table}
+
+\Cref{thm:kraft-realization} bounds the squared distances of a configuration only from above, by
+prescribed lengths, and controls them from below only on average, through the exponential row
+sums. The word table turns this into a pointwise lower bound. The lengths are taken invariant
+under simultaneous permutations of the coordinates, and averaging over these permutations makes
+the squared distance from $x$ constant on the conditional type class $\Tcl xy$; the row sum at $x$
+then contains $\card{\Tcl xy}$ equal terms, which forces this common value to be at least
+$\lb\card{\Tcl xy}/K-1$, and by \cref{lem:types}(d) this is the conditional information up to the
+error $b$.
+
+\begin{proposition}\label{prop:word-table}
+Let $A$ be a finite nonempty set with $a=\card A$, let $C>0$ have the comparison property, let
+$N\in\N$ with $N>0$, and put $K=\max(1,4C)$, $b=a^2\lb(N+1)$ and, for words $x,y\in A^{\Fin N}$,
+$w(x,y)=\max\bigl(\etype xy,\etype yx\bigr)/\log2$. There are a Hadamard space $Y$ and a map
+$g\colon A^{\Fin N}\to Y$ such that for all words $x,y$
+\[
+K^{-1}\,\frac{w(x,y)}N-\frac{1+b}N\le d(g(x),g(y))^2\le\frac{w(x,y)}N+\frac{1+b}N .
+\]
+\end{proposition}
+% Lean: typeEntropyBits, typeCountBound, wordCost, one_le_wordCost, wordCost_le, wordCost_perm, rpow_neg_wordCost_le, wordCost_kraft, permAverage, permAverage_le, permAverage_perm, sum_rpow_permAverage_le, logb_card_typeClass_le, exists_word_table (B0116/Words/Table.lean)
+
+\begin{proof}
+For words $x\ne y$ put
+\[
+c(x,y)=1+\lb\Bigl((N+1)^{a^2}\max\bigl(\card{\Tcl xy},\card{\Tcl yx}\bigr)\Bigr),
+\]
+and $c(x,x)=0$. Then $c$ is symmetric, $c(x,y)\ge1$ for $x\ne y$ since the argument of $\lb$ is at
+least $1$, and $c(x\circ\sigma^{-1},y\circ\sigma^{-1})=c(x,y)$ for every permutation $\sigma$ of
+$\Fin N$, because joint types and hence the cardinalities of type classes are invariant under
+simultaneous permutation. For $x\ne y$, $2^{-c(x,y)}\le\frac12(N+1)^{-a^2}/\card{\Tcl xy}$, so by
+\cref{lem:types}(a)
+\[
+\sum_{y\ne x}2^{-c(x,y)}\le\tfrac12(N+1)^{-a^2}\sum_y\frac1{\card{\Tcl xy}}\le\tfrac12\le1 .
+\]
+By \cref{lem:types}(d) and $\lb t=\log t/\log2$,
+$\lb\max(\card{\Tcl xy},\card{\Tcl yx})\le w(x,y)$, hence
+\begin{equation*}
+c(x,y)\le1+b+w(x,y)\quad(x\ne y),\qquad
+w(x,y)-b\le\lb\max\bigl(\card{\Tcl xy},\card{\Tcl yx}\bigr).
+\tag{$\ast$}
+\end{equation*}
+
+\Cref{thm:kraft-realization}, applied on the finite nonempty set $A^{\Fin N}$, gives a Hadamard
+space $X_0$ and $f\colon A^{\Fin N}\to X_0$ with $d(f(x),f(y))^2\le c(x,y)$ for $x\ne y$ and
+$\sum_y2^{-4Cd(f(x),f(y))^2}\le2^{4C}$ for every $x$. Since $4C\le K$, also
+$\sum_y2^{-Kd(f(x),f(y))^2}\le2^{4C}\le2^K$. Let
+\[
+\bar D(x,y)=\frac1{N!}\sum_{\sigma\in\Sym(\Fin N)}d\bigl(f(x\circ\sigma^{-1}),f(y\circ\sigma^{-1})\bigr)^2 .
+\]
+Then $\bar D$ is symmetric, $\bar D(x,x)=0$, $\bar D(x\circ\tau^{-1},y\circ\tau^{-1})=\bar D(x,y)$
+for every permutation $\tau$, and $\bar D(x,y)\le c(x,y)$ for $x\ne y$, since every term is at most
+$c(x\circ\sigma^{-1},y\circ\sigma^{-1})=c(x,y)$. By convexity of $t\mapsto2^t$, then reindexing
+$y\mapsto y\circ\sigma^{-1}$ in each row,
+\[
+\sum_y2^{-K\bar D(x,y)}\le\frac1{N!}\sum_\sigma\sum_y2^{-Kd(f(x\circ\sigma^{-1}),f(y))^2}\le2^K .
+\]
+If $y'\in\Tcl xy$, \cref{lem:types}(b) gives $\sigma$ with $x\circ\sigma^{-1}=x$ and
+$y\circ\sigma^{-1}=y'$, so $\bar D(x,y')=\bar D(x,y)$. Keeping only the terms $y'\in\Tcl xy$ in
+the row sum gives $\card{\Tcl xy}2^{-K\bar D(x,y)}\le2^K$, that is
+$\lb\card{\Tcl xy}/K-1\le\bar D(x,y)$; by symmetry of $\bar D$ the same holds with $\Tcl yx$, so
+$\lb\max(\card{\Tcl xy},\card{\Tcl yx})/K-1\le\bar D(x,y)$. With ($\ast$), $K\ge1$ and $b\ge0$,
+\[
+K^{-1}w(x,y)-1-b\le\frac{w(x,y)-b}K-1\le\bar D(x,y)\le1+b+w(x,y),
+\]
+where the upper bound uses ($\ast$) for $x\ne y$ and $\bar D(x,x)=0\le1+b+w(x,x)$.
+
+Finally let $Y$ be the weighted product of copies of $X_0$ indexed by $\Sym(\Fin N)$ with all
+weights $1/(N\cdot N!)>0$ (\cref{def:realizable}(a), \cref{lem:realizable}(a)), and
+$g(x)=(f(x\circ\sigma^{-1}))_\sigma$. Then $d(g(x),g(y))^2=\bar D(x,y)/N$, and dividing the last
+display by $N$ gives the assertion.
+\end{proof}
+
+\subsection{Sampling}\label{sec:partitions-sampling}
+
+For a finite set $R$, $N\in\N$, a word $z\in R^{\Fin N}$ and $P\subseteq R$ we write
+$F_P(z)=\card{\{i:z_i\in P\}}/N$ for the frequency of $P$ in $z$, and for a law $w$ on $R$ we write
+$w^{\otimes N}(z)=\prod_{i\in\Fin N}w(z_i)$, which is a law on $R^{\Fin N}$. For a finite set $A$ a
+word $z\in(A\times A)^{\Fin N}$ has coordinate words $z^1,z^2\in A^{\Fin N}$. For $N>0$, define
+the empirical law by $\hat z(r)=F_{\{r\}}(z)$ for $r\in A\times A$.
+
+\begin{lemma}\label{lem:sample}
+\begin{enumerate}[label=(\alph*)]
+\item For every real $\varepsilon>0$ there is $M\in\R$ such that for every finite set $R$, every law
+$w$ on $R$, every $P\subseteq R$ and every $N\in\N$ with $N>0$,
+\[
+\sum_{z\in R^{\Fin N}}w^{\otimes N}(z)\,\Bigl|\negml\bigl(F_P(z)\bigr)-\negml\Bigl(\sum_{\alpha\in P}w(\alpha)\Bigr)\Bigr|
+\le\varepsilon+\frac MN .
+\]
+\end{enumerate}
+Let $A$ be a finite set, $N\in\N$ with $N>0$, and let $w(x,y)$ be as in \cref{prop:word-table}.
+\begin{enumerate}[label=(\alph*),resume]
+\item For every $z\in(A\times A)^{\Fin N}$, $w(z^1,z^2)/N=\bar h(\hat z)$.
+\item For every law $\nu$ on $A\times A$,
+\[
+\sum_z\nu^{\otimes N}(z)\,\frac{w(z^1,z^2)}N\le\frac{\mathcal J(\nu)+\mathcal J(\nu^\top)}{\log2}.
+\]
+\item Let $\varepsilon>0$ and $M\ge0$ satisfy the conclusion of (a), let $\nu$ be a law on
+$A\times A$ and $S\subseteq A\times A$ with $\nu(r)=0$ for $r\notin S$. Then
+\[
+\sum_z\nu^{\otimes N}(z)\,\Bigl|\frac{w(z^1,z^2)}N-\bar h(\nu)\Bigr|\le
+\frac{4\card S(\varepsilon+M/N)}{\log2}.
+\]
+\end{enumerate}
+For $n\in\N$ put $N_n=(n+1)^4$ and $s_n=\bigl(1+(n+1)^2\lb(N_n+1)\bigr)/N_n$, and for a law
+$\nu$ on $\Fin{n+1}\times\Fin{n+1}$ put
+$\mathcal E_n(\nu)=\sum_{z}\nu^{\otimes N_n}(z)\,w(z^1,z^2)/N_n$, the sum over
+$z\in(\Fin{n+1}\times\Fin{n+1})^{\Fin{N_n}}$.
+\begin{enumerate}[label=(\alph*),resume]
+\item $0\le s_n\le6/(n+1)$ for every $n$; in particular $s_n\to0$.
+\item Let $c,n_0\in\N$ and $L\in\R$, and for every $n$ let $\nu_n$ be a law on
+$\Fin{n+1}\times\Fin{n+1}$ and $S_n\subseteq\Fin{n+1}\times\Fin{n+1}$ with $\card{S_n}\le c$ and
+$\nu_n(r)=0$ for $r\notin S_n$, such that $\bar h(\nu_n)=L$ for every $n\ge n_0$. Then
+$\mathcal E_n(\nu_n)\to L$.
+\end{enumerate}
+\end{lemma}
+% Lean: chebyshev_gen (B0039/Info/ProdLaw.lean), sum_weight_freq, sum_weight_indicator_le, exists_negMulLog_uniform, abs_negMulLog_sub_le_one, exists_sum_weight_negMulLog_freq_le (B0116/Information/Empirical.lean), entropyGap_mul (B0116/Information/Gap.lean), concaveOn_condEntropy, sum_mul_condEntropy_le, sum_weight_empiricalLaw (B0116/Information/Conditional.lean), sum_weight_abs_condEntropy_le, jointTypeCondEntropy_div, wordEntropyBits, wordEntropyBits_eq, sum_weight_wordEntropyBits_le, sum_weight_abs_wordEntropyBits_le (B0116/Words/EmpiricalEntropy.lean), wordCount, stageError, stageError_le, tendsto_stageError, expectedBits, tendsto_expectedBits (B0116/Embedding/Stage.lean)
+
+\begin{proof}
+(a) is the law of large numbers for a finite alphabet, uniformly in the law. By uniform
+continuity of $\negml$ on $[0,1]$ choose $\delta>0$ with $\abs{\negml(s)-\negml(t)}<\varepsilon$
+for $s,t\in[0,1]$, $\abs{s-t}<\delta$, and put $M=\delta^{-2}$; as $0\le\negml\le e^{-1}$ on
+$[0,1]$, the integrand is at most $\varepsilon$ plus the indicator of
+$\{\abs{F_P-\sum_{\alpha\in P}w(\alpha)}\ge\delta\}$, whose mass is at most $1/(N\delta^2)$ by
+the Chebyshev inequality for the $N$ independent terms $[z_i\in P]/N$ of variance at most
+$1/N^2$.
+
+(b) With $n^{z^1,z^2}(r)=N\hat z(r)$, $n^{z^1}(\alpha)=N\sum_\beta\hat z(\alpha,\beta)$ and
+$\negml(Nt)=N\negml(t)-Nt\log N$, the terms with $\log N$ cancel and
+$\etype{z^1}{z^2}/N=\mathcal J(\hat z)$; exchanging the coordinates gives the transpose.
+
+(c) By $G_T(cu)=c\,G_T(u)$ for $c\ge0$ and \cref{lem:truncation}(a), $\mathcal J$ and
+$\nu\mapsto\mathcal J(\nu^\top)$ are concave and nonnegative on nonnegative arrays, so
+$\bar h(\hat z)\le(\mathcal J(\hat z)+\mathcal J(\hat z^\top))/\log2$. The mean of $\hat z$ under
+$\nu^{\otimes N}$ is $\nu$, and Jensen's inequality with (b) gives (c).
+
+(d) Expanding $\mathcal J$, $\abs{\mathcal J(\hat z)-\mathcal J(\nu)}$ is at most the sum of
+$\abs{\negml(\hat z(r))-\negml(\nu(r))}$ over $r$ and of the corresponding differences of the
+row sums over $\alpha$. Terms with $r\notin S$, or with $\alpha$ not a first coordinate of an
+element of $S$, vanish almost surely; each other term has mean at most $\varepsilon+M/N$ by (a),
+with $P=\{r\}$ or $P=\{r:r_1=\alpha\}$. The transpose is treated by swapping the two coordinates
+of every letter, and $\abs{\max(a,b)-\max(a',b')}\le\abs{a-a'}+\abs{b-b'}$ and (b) give (d).
+
+(e) With $m=n+1$, $\lb(m^4+1)\le1+4m$, so $s_n\le(1+m^2(1+4m))/m^4\le6/m$.
+
+(f) Given $\theta>0$, put $\varepsilon=\theta\log2/(8(c+1))$, take $M$ from (a), replace it by $\max(M,0)$, which also satisfies (a), and take $N_0$
+with $M/N_n\le\varepsilon$ for $n\ge N_0$; this is the diagonal choice of the sample sizes. For
+$n\ge\max(N_0,n_0)$, (d) gives $\abs{\mathcal E_n(\nu_n)-L}\le8c\varepsilon/\log2<\theta$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:partitions}}{the embedding theorem}}\label{sec:partitions-proof}
+
+Assume \hypH{}. By \cref{thm:energy-comparison} there is $C>0$ with the comparison property; put
+$K=\max(1,4C)\ge1$. The proof has six steps; the first fixes everything that does not depend on the
+probability space.
+
+\medskip\noindent Step 1 (tables and the law function). For $n\in\N$ apply \cref{prop:word-table} to the
+alphabet $\Fin{n+1}$ and the length $N_n=(n+1)^4$ of \cref{lem:sample}; since
+$\card{\Fin{n+1}}^2=(n+1)^2$, the additive error $(1+b)/N_n$ is $s_n$. We obtain Hadamard spaces
+$Y_n$ and maps $g_n\colon\Fin{n+1}^{\Fin{N_n}}\to Y_n$ with
+\[
+K^{-1}\frac{w(x,y)}{N_n}-s_n\le d(g_n(x),g_n(y))^2\le\frac{w(x,y)}{N_n}+s_n .
+\]
+For $\nu\colon\Fin{n+1}\times\Fin{n+1}\to\R$ put
+$\mathcal D_n(\nu)=\sum_z\prod_{i\in\Fin{N_n}}\nu(z_i)\,d(g_n(z^1),g_n(z^2))^2$. For a law $\nu$, summing the display
+against the law $\nu^{\otimes N_n}$ gives
+\begin{equation*}
+K^{-1}\mathcal E_n(\nu)-s_n\le\mathcal D_n(\nu)\le\mathcal E_n(\nu)+s_n .
+\tag{$\ast$}
+\end{equation*}
+For a measure $\xi$ on $\N\times\N$ let $\xi_n(a,b)$ be the real value, in the sense of
+\cref{sec:conventions}, of $\xi\{(k,l):\min(k,n)=a,\ \min(l,n)=b\}$ for $(a,b)\in
+\Fin{n+1}\times\Fin{n+1}$, and put $\delta(\xi)=\ulim\bigl(\mathcal D_n(\xi_n)\bigr)_n$, with
+$\ulim$ as in \cref{def:realizable}(b). This defines $\delta$ on all measures on $\N\times\N$.
+
+\medskip\noindent Step 2 (the space). Fix a measurable space $\Omega$ with a probability measure
+$\mu$. For $n\in\N$ let $S_n$ be the set of maps $F\colon\Omega^{\Fin{N_n}}\to Y_n$ with finite
+range and measurable fibres, with $d(F,G)^2=\int d(F(\omega),G(\omega))^2\,d\mu^{\otimes N_n}(\omega)$,
+a pseudometric by the Cauchy--Schwarz inequality. The pointwise midpoint of $F$ and $G$ lies in
+$S_n$, and the midpoint identities and CN hold in $S_n$ by integration of those of $Y_n$. The
+ultralimit completeness argument of \cref{lem:realizable}(b) applies to pseudometric factors
+without completeness, and its midpoint argument requires only the midpoint identities and CN in
+each factor; so \cref{def:realizable}(b),(c) and \cref{lem:realizable}(b),(c) apply to the
+spaces $S_n$. Equivalently, one can first pass to the metric quotients of the $S_n$.
+
+For a measurable label $p$ let $P_n(p)\in S_n$ be the map
+$\omega\mapsto g_n\bigl((\min(p(\omega_i),n))_{i}\bigr)$, and let $o_n=P_n(0)$ for the constant
+label $0$. The word $(\min(p(\omega_i),n),\min(q(\omega_i),n))_i$ has the law
+$(\lambda_n^{p,q})^{\otimes N_n}$ under the product measure, so
+\begin{equation*}
+d\bigl(P_n(p),P_n(q)\bigr)^2=\mathcal D_n(\lambda_n^{p,q})
+\qquad\text{for measurable labels }p,q.
+\tag{$\ast\ast$}
+\end{equation*}
+If $p$ is measurable of finite entropy, then by ($\ast\ast$), ($\ast$),
+\cref{lem:sample}(c),(e) and \cref{lem:truncation}(e) for the pair $(p,0)$, together with
+$\entm\mu0=0$,
+\[
+d\bigl(P_n(p),o_n\bigr)^2\le\mathcal E_n(\lambda_n^{p,0})+s_n\le\entm\mu p+\entm\mu0+6
+=\entm\mu p+6 .
+\]
+So $(P_n(p))_n$ is a bounded sequence based at $(o_n)_n$. Let $X$ be the ultralimit of the
+$S_n$ based at $(o_n)$, a Hadamard space by the preceding paragraph, and for every label $p$ put
+$x_p=[(P_n(p))_n]$ if $p$ is measurable of finite entropy and $x_p=[(o_n)_n]$ otherwise.
+
+\medskip\noindent Step 3 (the law function). Let $p,q$ be measurable of finite entropy. By
+\cref{lem:realizable}(b) and ($\ast\ast$), $\mathcal D_n(\lambda_n^{p,q})\to d(x_p,x_q)^2$ along
+$\mathfrak U$. For $\xi=(p,q)_*\mu$ we have $\xi_n=\lambda_n^{p,q}$, since the preimage under
+$(p,q)$ of $\{(k,l):(\min(k,n),\min(l,n))=(a,b)\}$ is the atom defining $\lambda_n^{p,q}(a,b)$.
+Hence $d(x_p,x_q)^2=\delta((p,q)_*\mu)$.
+
+\medskip\noindent Step 4 (bounded labels). Let $p,q$ be measurable with $p,q\le n_0$ everywhere; they have
+finite entropy since $p=p_{n_0}$ and $q=q_{n_0}$ take finitely many values. Let $S_n'$ be the image
+of $\Fin{n_0+1}\times\Fin{n_0+1}$ under $(k,l)\mapsto(\min(k,n),\min(l,n))$; then
+$\card{S_n'}\le(n_0+1)^2$ and $\lambda_n^{p,q}$ vanishes outside $S_n'$. For $n\ge n_0$,
+\cref{lem:truncation}(e) gives $\bar h(\lambda_n^{p,q})=\hm\mu{p_n}{q_n}=\hm\mu pq$. By
+\cref{lem:sample}(f), $\mathcal E_n(\lambda_n^{p,q})\to\hm\mu pq$, and $s_n\to0$ by
+\cref{lem:sample}(e). Passing to the limit along $\mathfrak U$, which is finer than the cofinite
+filter, in ($\ast$) with $\nu=\lambda_n^{p,q}$, and using Step 3,
+\[
+K^{-1}\hm\mu pq\le d(x_p,x_q)^2\le\hm\mu pq .
+\]
+
+\medskip\noindent Step 5 (general labels). Let $p$ be measurable of finite entropy and $k\in\N$; then $p_k$ is
+measurable of finite entropy. For $n\ge k$, which holds along $\mathfrak U$, ($\ast\ast$),
+($\ast$), \cref{lem:sample}(c) and \cref{lem:truncation}(f) give
+$d(P_n(p),P_n(p_k))^2\le\entm\mu p-\entm\mu{p_k}+s_n$, hence in the limit
+\[
+d(x_p,x_{p_k})^2\le\entm\mu p-\entm\mu{p_k},
+\]
+which tends to $0$ as $k\to\infty$ by \cref{lem:truncation}(c). Let now $p,q$ be measurable of
+finite entropy. By the triangle inequality,
+$\abs{d(x_{p_k},x_{q_k})-d(x_p,x_q)}\le d(x_{p_k},x_p)+d(x_{q_k},x_q)\to0$. By Step 4 applied to
+$p_k,q_k\le k$,
+$K^{-1}\hm\mu{p_k}{q_k}\le d(x_{p_k},x_{q_k})^2\le\hm\mu{p_k}{q_k}$, and
+$\hm\mu{p_k}{q_k}\to\hm\mu pq$ by \cref{lem:truncation}(d). Letting $k\to\infty$ gives
+$K^{-1}\hm\mu pq\le d(x_p,x_q)^2\le\hm\mu pq$.
+
+\medskip\noindent Step 6 (the action). Let $\Gamma$ act on $\Omega$ such that every translation
+$\omega\mapsto\gamma\omega$ is measurable and carries $\mu$ to $\mu$. Then the diagonal translation
+$(\omega_i)_i\mapsto(\gamma\omega_i)_i$ carries $\mu^{\otimes N_n}$ to $\mu^{\otimes N_n}$. For
+$F\in S_n$ put $(\rho_n(\gamma)F)(\omega)=F(\gamma^{-1}\omega)$. By the change of variables formula,
+$\rho_n(\gamma)$ preserves $d$; we have $\rho_n(1)F=F$ and
+$\rho_n(\gamma\gamma')=\rho_n(\gamma)\rho_n(\gamma')$, so $\rho_n$ is a homomorphism into the
+surjective isometries of $S_n$. Since $o_n$ is constant, $\rho_n(\gamma)o_n=o_n$, so the condition
+of \cref{def:realizable}(c) holds with $C=0$, and the limit action is a homomorphism
+$\rho\colon\Gamma\to\Isom(X)$. If $p$ is measurable of finite entropy, so is
+$p(\gamma^{-1}\cdot)$: it is measurable, and its atoms $\{p(\gamma^{-1}\cdot)=k\}$ are preimages
+of the atoms of $p$ under a measure preserving map, so they have the same masses. Pointwise
+$\rho_n(\gamma)P_n(p)=P_n(p(\gamma^{-1}\cdot))$, hence
+$\rho(\gamma)x_p=x_{p(\gamma^{-1}\cdot)}$.
+
+Steps 3, 5 and 6 are the three assertions of \cref{thm:partitions}, with $K=\max(1,4C)$ and the
+function $\delta$ of Step 1, which was chosen before the probability space.
