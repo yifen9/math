@@ -1,0 +1,314 @@
+This section proves the estimates on information densities that \cref{sec:selection} uses.
+
+Throughout, $\Omega$ is a finite set and $\mu\colon\Omega\to\R$. For $g\colon\Omega\to\R$ we write
+$\E[g]=\sum_{\omega\in\Omega}\mu(\omega)g(\omega)$; inside $\E[\,\cdot\,]$ maps on $\Omega$ are
+evaluated at $\omega$, so that for instance $\E[\phi(F,G)]=\sum_\omega\mu(\omega)\phi(F(\omega),G(\omega))$.
+For a condition $\mathcal C$ on $\omega$ we write $\Pr[\mathcal C]=\E[\ind{\mathcal C}]$. The tuple
+$(U,V,A,B)$ is the map $\omega\mapsto(U(\omega),(V(\omega),(A(\omega),B(\omega))))$, and
+$p_{U,V,A,B}(u,v,a,b)$ is its mass at $(u,(v,(a,b)))$. From \cref{def:densities} on,
+$S_1,S_2,S_3,S_4$ are sets, $U\colon\Omega\to S_1$, $V\colon\Omega\to S_2$, $A\colon\Omega\to S_3$
+and $B\colon\Omega\to S_4$, and $\Delta$ and $e_1,\dots,e_4$ are those of $(U,V,A,B)$
+(\cref{sec:defs-notation}).
+
+\subsection{Conditional densities}\label{sec:densities-tails}
+
+\begin{definition}\label{def:densities}\label{def:posterior}\label{def:joint-ratio}
+Let $T_1,T_2,T_3$ be sets and $F_j\colon\Omega\to T_j$ for $j=1,2,3$. For $x_j\in T_j$ the
+\emph{conditional information density} and the \emph{conditional self-information} are
+\[
+i_{F_1;F_2\mid F_3}(x_1,x_2,x_3)=\log\frac{p_{F_1,F_2,F_3}(x_1,x_2,x_3)\,p_{F_3}(x_3)}
+{p_{F_1,F_3}(x_1,x_3)\,p_{F_2,F_3}(x_2,x_3)},\qquad
+S_{F_1\mid F_2}(x_1,x_2)=-\log\cp{F_1}{F_2}(x_1\mid x_2).
+\]
+For $u\in S_1$, $v\in S_2$, $a\in S_3$ and $b\in S_4$ the \emph{joint log ratio} is
+\[
+W(u,v,a,b)=\log\frac{p_{U,V,A,B}(u,v,a,b)\,p_V(v)\,p_V(v)}{p_{U,V}(u,v)\,p_{A,V}(a,v)\,p_{B,V}(b,v)} .
+\]
+If $S_1$ is finite, put
+\[
+q_u(a,b)=\frac{p_{A,U}(a,u)\,p_{B,U}(b,u)}{p_U(u)},\qquad
+Q(a,b)=\sum_{u'\in S_1}q_{u'}(a,b),\qquad
+\sigma_{ab}(u)=\frac{q_u(a,b)}{Q(a,b)},
+\]
+and define the \emph{posterior log ratio}
+\[
+P(u,v,a,b)=\log\frac{p_{A,U}(a,u)\,p_{B,U}(b,u)\,p_V(v)}{p_U(u)\,Q(a,b)\,p_{U,V}(u,v)} .
+\]
+\end{definition}
+% Lean: condInfoDensity, condSelfInfo (B0154/General/Density.lean), condIndepLaw, posteriorLogRatio, jointLogRatio (B0154/General/Posterior.lean)
+
+All divisions and logarithms here follow the conventions of \cref{sec:defs}. The numbers
+$q_u(a,b)$ combine the masses of $a$ and of $b$ together with $u$ as if $A$ and $B$ were
+conditionally independent given $U$, and $\sigma_{ab}$ normalises them over the candidates $u$; we
+call $\sigma_{ab}$ the \emph{posterior}. \Cref{prop:posterior} bounds $P$ above by $S_{U\mid V}$ and its mean below by $\Delta+e_1+e_3$, so
+that a linear deficit makes $P$ large with positive probability (\cref{lem:support}(c)); in
+\cref{sec:selection-slice} a large value of $P$ bounds the weight of every competing candidate by
+a multiple of its posterior weight.
+
+\begin{lemma}\label{lem:tails}
+Let $T_1,T_2,T_3$ be sets, $F_j\colon\Omega\to T_j$, and write $i=i_{F_1;F_2\mid F_3}(F_1,F_2,F_3)$
+and $I=\CMI{F_1}{F_2}{F_3}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mu(\omega)\ge0$ for every $\omega$, then $\E[i]=I$,
+$\E[S_{F_1\mid F_2}(F_1,F_2)]=\CEnt{F_1}{F_2}$, and $S_{F_1\mid F_2}(x_1,x_2)\ge0$ for all
+$x_1\in T_1$ and $x_2\in T_2$.
+\item If $\mu$ is a law and $T_1,T_2,T_3$ are finite, then
+\[
+\E[\pos{-i}]\le1,\qquad \E[\pos{i}]\le I+1,
+\]
+and for every $r>0$
+\[
+\Pr[r<i]\le\frac{I+1}r,\qquad \Pr[r<-i]\le\frac1r .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: sum_mul_condInfoDensity, sum_mul_condSelfInfo, condSelfInfo_nonneg, sum_mul_max_neg_condInfoDensity_le, sum_mul_max_condInfoDensity_le, sum_mul_ite_condInfoDensity_lt, sum_mul_ite_neg_condInfoDensity_lt (B0154/General/Density.lean)
+
+\begin{proof}
+(a) The identity $\E[i]=I$ is the second formula of \cref{lem:logbounds}(e). If $\mu(\omega)>0$,
+the masses $p_{F_1,F_2}(F_1(\omega),F_2(\omega))$ and $p_{F_2}(F_2(\omega))$ are positive
+(\cref{lem:fibres}(a)), so $S_{F_1\mid F_2}(F_1,F_2)=\log p_{F_2}(F_2)-\log p_{F_1,F_2}(F_1,F_2)$
+at $\omega$, and \cref{lem:fibres}(d) gives $\E[S_{F_1\mid F_2}(F_1,F_2)]=\Ent{F_1,F_2}-\Ent{F_2}$.
+For the sign, $0\le p_{F_1,F_2}(x_1,x_2)\le p_{F_2}(x_2)$ by \cref{lem:fibres}(b), so
+$\cp{F_1}{F_2}(x_1\mid x_2)\in[0,1]$ and its logarithm is at most $0$.
+
+(b) We first bound log likelihood ratios once. Let $F$ be a map from $\Omega$ into a finite set
+$T$ and $\phi\colon T\to\R$ with $\phi\ge0$ and $\sum_T\phi\le1$. Since $\pos{\log x}\le x$ for
+$x\ge0$ (by $\log x\le x-1$ for $x>0$ and $\log0=0$), the formula of \cref{lem:fibres}(c) for the
+mean of a test divided by the mass of its fibre gives
+\[
+\E\Bigl[\pos{\log\frac{\phi(F)}{p_F(F)}}\Bigr]\le\E\Bigl[\frac{\phi(F)}{p_F(F)}\Bigr]
+=\sum_{f\in\supp F}\phi(f)\le1 .
+\]
+Now let $F=(F_1,F_2,F_3)$ and $\phi(x_1,x_2,x_3)=p_{F_1,F_3}(x_1,x_3)\,p_{F_2,F_3}(x_2,x_3)/p_{F_3}(x_3)$.
+Masses outside the positive image vanish (\cref{lem:fibres}(a)), so \cref{lem:fibres}(e) gives
+$\sum_{x_1}p_{F_1,F_3}(x_1,x_3)=\sum_{x_2}p_{F_2,F_3}(x_2,x_3)=p_{F_3}(x_3)$; hence
+$\sum_{x_1,x_2}\phi(x_1,x_2,x_3)=p_{F_3}(x_3)$, also when $p_{F_3}(x_3)=0$, and $\sum\phi=1$ by
+\cref{lem:fibres}(c). For every $\omega$ one has $-i(\omega)=\log(\phi(F(\omega))/p_F(F(\omega)))$:
+at a tuple of mass zero both logarithms are zero by the conventions of \cref{sec:defs}, and at a
+tuple of positive mass all the marginal factors are positive. The bound above gives
+$\E[\pos{-i}]\le1$, and since $\pos x=x+\pos{-x}$, (a) gives $\E[\pos i]\le I+1$. Finally, if
+$\E[\pos g]\le m$ and $r>0$, the pointwise bound $\ind{r<g}\le\pos g/r$ and $\mu\ge0$ give
+$\Pr[r<g]\le m/r$; apply this to $g=i$ and to $g=-i$.
+\end{proof}
+
+\subsection{The posterior log ratio}\label{sec:densities-posterior}
+
+\begin{proposition}\label{prop:posterior}
+Let $S_1$ be finite.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mu(\omega)\ge0$ for every $\omega$, then $0\le Q(a,b)$ and $q_u(a,b)\le Q(a,b)$ for
+all $u,a,b$, and for every $\omega$ with $\mu(\omega)>0$
+\[
+Q(A(\omega),B(\omega))>0\qquad\text{and}\qquad
+P(U(\omega),V(\omega),A(\omega),B(\omega))\le S_{U\mid V}(U(\omega),V(\omega)).
+\]
+\item If $\mu$ is a law and $S_3$ and $S_4$ are finite, then
+\[
+\sum_{(a,b)\in S_3\times S_4}Q(a,b)=1,\qquad \E[\log Q(A,B)]\le-\Ent{A,B},\qquad
+\Delta+e_1+e_3\le\E[P(U,V,A,B)] ,
+\]
+and more precisely
+\[
+\E[P(U,V,A,B)]=\Delta+e_1+e_3+\sum_{(a,b)\in S_3\times S_4}p_{A,B}(a,b)\log\frac{p_{A,B}(a,b)}{Q(a,b)} .
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: condIndepLaw_nonneg, le_condIndepLaw, condIndepLaw_pos, posteriorLogRatio_le_condSelfInfo, sum_condIndepLaw, sum_mul_log_condIndepLaw_le, ingletonDeficit_add_le_sum_mul_posteriorLogRatio (B0154/General/Posterior.lean), cor_posterior_density_eq (P0050/Corollaries.lean)
+
+\begin{proof}
+(a) Each $q_u(a,b)$ is a quotient of nonnegative masses, so $Q(a,b)\ge0$ is at least each of its
+summands. Let $\mu(\omega)>0$ and $(u,v,a,b)=(U(\omega),V(\omega),A(\omega),B(\omega))$. The masses
+$p_{A,U}(a,u)$, $p_{B,U}(b,u)$, $p_U(u)$, $p_V(v)$ and $p_{U,V}(u,v)$ are positive
+(\cref{lem:fibres}(a)), so $Q(a,b)\ge q_u(a,b)>0$, and $q_u(a,b)\le Q(a,b)$ shows that the
+argument of the logarithm in $P(u,v,a,b)$ is at most $p_V(v)/p_{U,V}(u,v)=1/\cp UV(u\mid v)$, both
+being positive. Taking logarithms gives $P(u,v,a,b)\le S_{U\mid V}(u,v)$.
+
+(b) By \cref{lem:fibres}(a), (e), $\sum_ap_{A,U}(a,u)=\sum_bp_{B,U}(b,u)=p_U(u)$, so
+$\sum_{a,b}q_u(a,b)=p_U(u)$, also when $p_U(u)=0$, and $\sum_{a,b}Q(a,b)=\sum_up_U(u)=1$.
+On atoms of positive mass $Q(A,B)$ and $p_{A,B}(A,B)$ are positive, and
+$\log Q(A,B)=\log(Q(A,B)/p_{A,B}(A,B))+\log p_{A,B}(A,B)$. The second term has mean $-\Ent{A,B}$
+(\cref{lem:fibres}(d)). By \cref{lem:logbounds}(b) and \cref{lem:fibres}(c), the first has mean at
+most $\log\sum_{(a,b)\in\supp(A,B)}Q(a,b)$, the logarithm of a positive number at most
+$\sum_{a,b}Q(a,b)=1$, hence at most $0$.
+
+For the last two claims, on atoms of positive mass all six factors in $P(U,V,A,B)$ are positive, so
+$P$ splits into $\log p_{A,U}(A,U)+\log p_{B,U}(B,U)+\log p_V(V)-\log p_U(U)-\log Q(A,B)-\log p_{U,V}(U,V)$.
+By \cref{lem:fibres}(c), (d), $-\E[\log Q(A,B)]=\Ent{A,B}+D$ with
+$D=\sum_{(a,b)}p_{A,B}(a,b)\log(p_{A,B}(a,b)/Q(a,b))$, and $D\ge0$ by the second claim. Taking
+means with \cref{lem:fibres}(d),
+\[
+\E[P(U,V,A,B)]=\Ent U-\Ent V+\Ent{U,V}-\Ent{A,U}-\Ent{B,U}+\Ent{A,B}+D.
+\]
+Permuting the entries of a tuple does not change its entropy (\cref{lem:fibres}(f)). Expanding
+$\Delta$, $e_1=\CMI UAV$ and $e_3=\CMI UBV$ by the definitions of \cref{sec:defs-notation},
+\begin{align*}
+\Delta&=\Ent U+\Ent V-\Ent{U,V}-\Ent{U,A}-\Ent{V,A}+\Ent{U,V,A}-\Ent{U,B}-\Ent{V,B}+\Ent{U,V,B}+\Ent{A,B},\\
+e_1&=\Ent{U,V}+\Ent{A,V}-\Ent V-\Ent{U,A,V},\qquad
+e_3=\Ent{U,V}+\Ent{B,V}-\Ent V-\Ent{U,B,V},
+\end{align*}
+and with $\Ent{A,V}=\Ent{V,A}$, $\Ent{B,V}=\Ent{V,B}$, $\Ent{U,A,V}=\Ent{U,V,A}$,
+$\Ent{U,B,V}=\Ent{U,V,B}$, $\Ent{A,U}=\Ent{U,A}$ and $\Ent{B,U}=\Ent{U,B}$ the sum
+$\Delta+e_1+e_3$ is the right side of the last display without $D$.
+\end{proof}
+
+\begin{lemma}\label{lem:joint-density}
+Let $\mu$ be a law.
+\begin{enumerate}[label=(\alph*)]
+\item One has
+\[
+\begin{aligned}
+\E[W(U,V,A,B)]&=\Ent{U,V}+\Ent{A,V}+\Ent{B,V}-2\Ent V-\Ent{U,V,A,B}\\
+&=\CEnt UV+\CEnt VU-\Delta-e_2-e_4-\CEnt{(U,V)}{(A,B)}\le\CEnt UV+\CEnt VU-\Delta .
+\end{aligned}
+\]
+\item If $S_1,S_2,S_3,S_4$ are finite, then $\E[\pos{-W(U,V,A,B)}]\le1$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_mul_jointLogRatio_eq, sum_mul_jointLogRatio_le, sum_mul_max_neg_jointLogRatio_le (B0154/General/Posterior.lean), cor_joint_density_eq (P0050/Corollaries.lean)
+
+\begin{proof}
+(a) On atoms of positive mass the six masses in $W$ are positive, so $W$ splits into
+$\log p_{U,V,A,B}(U,V,A,B)+2\log p_V(V)-\log p_{U,V}(U,V)-\log p_{A,V}(A,V)-\log p_{B,V}(B,V)$,
+and \cref{lem:fibres}(d) gives the first equality. For the second, expand $\Delta$ as in the proof
+of \cref{prop:posterior}, and use the definitions of \cref{sec:defs-notation} together with
+$\Ent{V,U}=\Ent{U,V}$, $\Ent{A,U}=\Ent{U,A}$, $\Ent{B,U}=\Ent{U,B}$, $\Ent{A,V}=\Ent{V,A}$,
+$\Ent{B,V}=\Ent{V,B}$, $\Ent{V,A,U}=\Ent{U,V,A}$ and $\Ent{V,B,U}=\Ent{U,V,B}$
+(\cref{lem:fibres}(f)):
+\begin{align*}
+&\CEnt UV+\CEnt VU-\Delta-\E[W(U,V,A,B)]\\
+&\quad=2\Ent{U,V}-2\Ent U+\Ent{U,A}+\Ent{U,B}-\Ent{U,V,A}-\Ent{U,V,B}-\Ent{A,B}+\Ent{U,V,A,B}\\
+&\quad=e_2+e_4+\CEnt U{(V,A,B)}+\CEnt V{(A,B)},
+\end{align*}
+where $e_2=\Ent{U,V}+\Ent{U,A}-\Ent U-\Ent{U,V,A}$, $e_4=\Ent{U,V}+\Ent{U,B}-\Ent U-\Ent{U,V,B}$,
+$\CEnt U{(V,A,B)}=\Ent{U,V,A,B}-\Ent{V,A,B}$ and $\CEnt V{(A,B)}=\Ent{V,A,B}-\Ent{A,B}$; the
+last two terms sum to $\Ent{U,V,A,B}-\Ent{A,B}=\CEnt{(U,V)}{(A,B)}$ by \cref{lem:fibres}(f). The
+four terms are nonnegative by \cref{lem:logbounds}(d), (g), which gives the inequality.
+
+(b) Put $\psi(u,v,a,b)=p_{U,V}(u,v)\,p_{A,V}(a,v)\,p_{B,V}(b,v)/(p_V(v)\,p_V(v))\ge0$. As in the
+proof of \cref{lem:tails}(b), $\sum_{a,b}\psi(u,v,a,b)=p_{U,V}(u,v)$, also when $p_V(v)=0$, since
+then $0\le p_{U,V}(u,v)\le p_V(v)=0$; summing over $(u,v)$ gives $\sum\psi=1$. With $F=(U,V,A,B)$
+one has $-W(F(\omega))=\log(\psi(F(\omega))/p_F(F(\omega)))$ for every $\omega$: at a tuple of mass
+zero both logarithms are zero by the conventions of \cref{sec:defs}, and at a tuple of positive
+mass all the marginal factors are positive. The bound for log likelihood ratios in the proof of
+\cref{lem:tails}(b) gives the claim.
+\end{proof}
+
+\subsection{Conditional supports}\label{sec:densities-support}
+
+\begin{lemma}\label{lem:support}
+Let $\mu$ be a law and $K\in\R$, and suppose that for every $v\in S_2$
+\[
+\card{\{U(\omega):\omega\in\Omega,\ V(\omega)=v,\ \mu(\omega)>0\}}\le K .
+\]
+\begin{enumerate}[label=(\alph*)]
+\item $\CEnt UV\le\log K$.
+\item For every $s\ge1$,
+\[
+\E\bigl[S_{U\mid V}(U,V)\,\ind{s<S_{U\mid V}(U,V)}\bigr]\le K\,se^{-s} .
+\]
+\item If $S_1$ is finite, then for all $h\ge0$ and $s\ge1$
+\[
+\E[P(U,V,A,B)]\le h+s\Pr[h\le P(U,V,A,B)]+K\,se^{-s} .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: condEntropy_le_log_of_card_le, sum_mul_tail_condSelfInfo_le, sum_mul_posteriorLogRatio_le (B0154/General/Posterior.lean)
+
+\begin{proof}
+We write $\supp(U\mid V)$ for the set $\{u\in S_1:p_{U,V}(u,V)>0\}$, which depends on
+$\omega$ through $V$; at $\omega$ it is the set of the hypothesis at $v=V(\omega)$
+(\cref{lem:fibres}(a)), so it has at most $K$ elements. On atoms of positive mass $p_{U,V}(U,V)$ and $p_V(V)$ are positive and
+$e^{S_{U\mid V}(U,V)}=p_V(V)/p_{U,V}(U,V)$. By \cref{lem:fibres}(c),
+$\E[e^{S_{U\mid V}(U,V)}]=\sum_{t\in\supp(U,V)}p_V(t_2)$; writing
+$p_V(t_2)=\sum_\omega\mu(\omega)\ind{V(\omega)=t_2}$ and exchanging the sums,
+\[
+\E\bigl[e^{S_{U\mid V}(U,V)}\bigr]=\sum_\omega\mu(\omega)\,
+\card{\{t\in\supp(U,V):t_2=V(\omega)\}}=\E\bigl[\card{\supp(U\mid V)}\bigr]\le K,
+\]
+since $t\mapsto t_1$ maps the set in the middle bijectively onto $\supp(U\mid V)$ at $\omega$
+(\cref{lem:fibres}(a)).
+
+(a) On atoms of positive mass $e^{S_{U\mid V}(U,V)}\ge1$, since $p_{U,V}(U,V)\le p_V(V)$, so its
+mean is at least $1$. By \cref{lem:tails}(a) and \cref{lem:logbounds}(b),
+$\CEnt UV=\E[\log e^{S_{U\mid V}(U,V)}]\le\log\E[e^{S_{U\mid V}(U,V)}]\le\log K$.
+
+(b) Let $\mu(\omega)>0$ and $x=\cp UV(U(\omega)\mid V(\omega))>0$, so that
+$S_{U\mid V}(U(\omega),V(\omega))=-\log x$. If $s<-\log x$, then $x<e^{-s}$ and
+\cref{lem:smallprob}(a) gives $-\log x\le se^{-s}/x=se^{-s}e^{S_{U\mid V}(U(\omega),V(\omega))}$;
+otherwise the integrand vanishes and the same bound holds. Taking means and using the display
+above gives (b).
+
+(c) Let $\mu(\omega)>0$, and write $P$ and $S$ for $P(U,V,A,B)$ and $S_{U\mid V}(U,V)$ at $\omega$.
+Then $P\le S$ by \cref{prop:posterior}(a), $S\ge0$ by \cref{lem:tails}(a), and
+$P\le h+s\,\ind{h\le P}+S\,\ind{s<S}$: if $P<h$ the right side is at least $h$; if $h\le P$ it is
+at least $s\ge S$ when $S\le s$ and at least $S$ when $s<S$, and $S\ge P$. Taking means,
+with $\sum_\omega\mu(\omega)=1$ and (b), gives (c).
+\end{proof}
+
+\begin{remark}\label{rem:dilution}
+Let $\mu\colon\Omega\to\R$ and $p\in\R$. Let $\Omega^*=\Omega\cup\{\ast\}$ with a point
+$\ast\notin\Omega$, and put $\mu_p(\ast)=1-p$ and $\mu_p(\omega)=p\mu(\omega)$ for $\omega\in\Omega$.
+For a map $F$ on $\Omega$ let $F^*$ agree with $F$ on $\Omega$ and send $\ast$ to a new value.
+The mass of $F^*$ under $\mu_p$ is $1-p$ at the new value and $p\,p_F(s)$ at $s$. If
+$\mu$ is a law and $0\le p\le1$, then $\mu_p$ is a law and
+$\Ent{F^*}=p\Ent F+\eta(p)+\eta(1-p)$; the same holds for pairs and triples of these maps. The
+binary term $\eta(p)+\eta(1-p)$ therefore cancels in every conditional entropy and conditional
+mutual information, while $J^*=pJ+\eta(p)+\eta(1-p)$ and
+$\MI{A^*}{B^*}=p\MI AB+\eta(p)+\eta(1-p)$. Hence for $(U^*,V^*,A^*,B^*)$ under $\mu_p$ one has
+$\Delta^*=p\Delta$, $e_i^*=pe_i$ for $i=1,2,3,4$, $\CEnt{U^*}{V^*}=p\CEnt UV$ and
+$\CEnt{V^*}{U^*}=p\CEnt VU$. If $p>0$, then for every $v\in S_2$ the set
+$\{U^*(o):o\in\Omega^*,\ V^*(o)=v,\ \mu_p(o)>0\}$ has as many elements as
+$\{U(\omega):\omega\in\Omega,\ V(\omega)=v,\ \mu(\omega)>0\}$. Consequently, if $p>0$, $K\ge1$
+and the hypothesis of \cref{lem:support} holds for $\mu$, $U$, $V$ and $K$, then for every value
+$v'$ of $V^*$, the new value included, the set $\{U^*(o):o\in\Omega^*,\ V^*(o)=v',\ \mu_p(o)>0\}$
+has at most $K$ elements; at the new value it is contained in $\{U^*(\ast)\}$.
+\end{remark}
+% Lean: dilute, flag, isLaw_dilute, law_flag_none, law_flag_some, entropy_flag, entropy_flag_pair, entropy_flag_triple, mutualInfo_flag, condMutualInfo_flag, condEntropy_flag, card_support_flag, cor_dilution (P0050/Dilution.lean), cor_dilution_support (P0050/Corollaries.lean)
+
+\subsection{Jointly typical quadruples}\label{sec:densities-typical}
+
+\needspace{20\baselineskip}
+\begin{proposition}\label{prop:joint-typical}\label{def:good}
+Let $S_1,S_2,S_3,S_4$ be finite, let $\mu$ be a law and let $C,h,r,s_1,s_2,K,s,\beta\in\R$. A
+quadruple $(u,v,a,b)\in S_1\times S_2\times S_3\times S_4$ is \emph{jointly typical} with
+parameters $(h,r,s_1,s_2)$ if
+\begin{enumerate}[label=(\roman*)]
+\item $p_{U,V,A,B}(u,v,a,b)>0$ and $h\le P(u,v,a,b)$;
+\item $-r\le i_{V;A\mid U}(v,a,u)\le r$, $-r\le i_{U;A\mid V}(u,a,v)\le r$,
+$-r\le i_{V;B\mid U}(v,b,u)\le r$ and $-r\le i_{U;B\mid V}(u,b,v)\le r$;
+\item $W(u,v,a,b)\le s_1$ and $S_{V\mid U}(v,u)\le s_2$.
+\end{enumerate}
+Suppose that the four errors of $(U,V,A,B)$ are at most $C$, that $h\ge0$, $r>0$, $s_1>0$,
+$s_2>0$ and $s\ge1$, that
+$\card{\{U(\omega):\omega\in\Omega,\ V(\omega)=v,\ \mu(\omega)>0\}}\le K$ for every $v\in S_2$, and
+that
+\[
+h+K\,se^{-s}+s\Bigl(\beta+\frac{4(C+2)}r+\frac{\CEnt UV+\CEnt VU-\Delta+1}{s_1}
++\frac{\CEnt VU}{s_2}\Bigr)\le\Delta .
+\]
+Then $\beta\le\Pr[(U,V,A,B)\text{ is jointly typical with parameters }(h,r,s_1,s_2)]$.
+\end{proposition}
+% Lean: IsJointlyTypical, typical_mass_ge (B0154/General/Typical.lean)
+
+\begin{proof}
+Let $\mathcal T$ be the event that $(U,V,A,B)$ is jointly typical. On an atom of positive mass
+the first condition of (i) holds, so $\mathcal T$ fails there only if $h\le P(U,V,A,B)$ fails or
+one of the ten inequalities $x_j\le r_j$ of (ii) and (iii) fails; hence
+$\ind{h\le P(U,V,A,B)}-\sum_j\ind{r_j<x_j}\le\ind{\mathcal T}$ there, and taking means,
+$\Pr[\mathcal T]\ge\Pr[h\le P(U,V,A,B)]-\Phi$ with $\Phi=\sum_j\Pr[r_j<x_j]$.
+
+We bound $\Phi$. The densities in (ii) have means $e_2=\CMI VAU$, $e_1=\CMI UAV$, $e_4=\CMI VBU$
+and $e_3=\CMI UBV$, all at most $C$, so by \cref{lem:tails}(b) the four upper bounds of (ii) fail
+with probability at most $(C+1)/r$ each and the four lower bounds with probability at most $1/r$
+each. By \cref{lem:joint-density}, $\E[\pos W]=\E[W]+\E[\pos{-W}]\le\CEnt UV+\CEnt VU-\Delta+1$,
+and $\E[\pos{S_{V\mid U}(V,U)}]=\CEnt VU$ by \cref{lem:tails}(a). The Markov bound at the end of
+the proof of \cref{lem:tails}(b) now gives
+\[
+\Phi\le\frac{4(C+2)}r+\frac{\CEnt UV+\CEnt VU-\Delta+1}{s_1}+\frac{\CEnt VU}{s_2}.
+\]
+By \cref{prop:posterior}(b), $e_1,e_3\ge0$ (\cref{lem:logbounds}(g)) and \cref{lem:support}(c),
+$\Delta\le\E[P(U,V,A,B)]\le h+s\Pr[h\le P(U,V,A,B)]+K\,se^{-s}$. With the hypothesis this gives
+$s(\beta+\Phi)\le s\Pr[h\le P(U,V,A,B)]$, and dividing by $s>0$,
+$\Pr[\mathcal T]\ge\Pr[h\le P(U,V,A,B)]-\Phi\ge\beta$.
+\end{proof}

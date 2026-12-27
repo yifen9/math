@@ -1,0 +1,135 @@
+% Sampling weighted arrays
+\subsection{Weighted arrays}\label{sec:sampling-arrays}
+
+The weighted sampling result, \cref{prop:sampling}, turns a family of weighted arrays $q_l$, one
+for each colour $l$ of a finite set $\Lambda$, whose positive cells are separated by two relations,
+into an induced matching decomposition on $m$ vertices per side with a positive proportion of the
+colours and matchings of linear size. It is applied in
+\cref{prop:colour-entropy} for palette parity laws and in \cref{prop:overlap} for general laws. The
+vertices are two independent lists of $m$ labels, one drawn from each side of the arrays.
+
+Let $\mathcal X$ be a finite set, $\pi\colon\mathcal X\to\R$ and $m\in\N$. The \emph{product weight}
+of a list $x=(x_i)_{i\in\nset m}\in\mathcal X^{\nset m}$ is
+$\pi^{\otimes m}(x)=\prod_{i\in\nset m}\pi(x_i)$, and sums over $x$ range over
+$\mathcal X^{\nset m}$. Distributing the product gives, for all functions
+$\varphi_i\colon\mathcal X\to\R$, $i\in\nset m$,
+\begin{equation}\label{eq:product-weights}
+\sum_x\pi^{\otimes m}(x)\prod_{i\in\nset m}\varphi_i(x_i)
+=\prod_{i\in\nset m}\sum_{a\in\mathcal X}\pi(a)\varphi_i(a) .
+\end{equation}
+If $\sum_a\pi(a)=1$, then taking $\varphi_i=1$ except at one or two indices gives
+$\sum_x\pi^{\otimes m}(x)=1$, $\sum_x\pi^{\otimes m}(x)\varphi(x_k)=\sum_a\pi(a)\varphi(a)$ for
+$k\in\nset m$, and
+$\sum_x\pi^{\otimes m}(x)\varphi(x_k)\psi(x_{k'})=\bigl(\sum_a\pi(a)\varphi(a)\bigr)\bigl(\sum_a\pi(a)\psi(a)\bigr)$
+for $k,k'\in\nset m$ with $k\ne k'$ and all $\varphi,\psi\colon\mathcal X\to\R$.
+% Lean: piWeight, sum_piWeight_mul_prod, sum_piWeight, sum_piWeight_mul_apply, sum_piWeight_mul_apply_mul_apply (B0154/Sampling/ProductWeights.lean)
+
+\begin{lemma}\label{lem:secondmoment}
+Let $\mathcal X$ be a finite set, $\pi\colon\mathcal X\to\R$ with $\pi\ge0$ and $\sum_a\pi(a)=1$,
+and $m\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $f\colon\mathcal X\to\R$ satisfies $0\le f\le1$, then, with $\pi(f)=\sum_a\pi(a)f(a)$,
+\[
+\sum_x\pi^{\otimes m}(x)\Bigl(\sum_{j\in\nset m}f(x_j)\Bigr)^2\le m\,\pi(f)+m^2\pi(f)^2 .
+\]
+\item Let $\mathcal Y$ be a finite set and $\nu\colon\mathcal Y\to\R$, with $\nu\ge0$
+and $\sum_b\nu(b)=1$; let $m>0$, let $w\colon\mathcal X\times\mathcal Y\to\R$
+satisfy $0\le w\le1$, and let $D\in\R$ be such that $\sum_{b\in\mathcal Y}\nu(b)w(a,b)\le D/m$
+for every $a$ with $\pi(a)>0$. Then for every $i\in\nset m$,
+\[
+\sum_{x\in\mathcal X^{\nset m}}\sum_{y\in\mathcal Y^{\nset m}}\pi^{\otimes m}(x)\,\nu^{\otimes m}(y)
+\Bigl(\sum_{j\in\nset m}w(x_i,y_j)\Bigr)^2\le D+D^2 .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: sum_piWeight_mul_sq_le (B0154/Sampling/ProductWeights.lean), pairExpect_row_sq_le (B0154/Sampling/InducedMatchings.lean)
+
+\begin{proof}
+(a) Expanding the square gives the sum over $j,j'\in\nset m$ of
+$\sum_x\pi^{\otimes m}(x)f(x_j)f(x_{j'})$. By \eqref{eq:product-weights} this is $\pi(f)^2$ for
+$j\ne j'$, and for $j=j'$ it is at most $\sum_x\pi^{\otimes m}(x)f(x_j)=\pi(f)$, since $f^2\le f$
+and $\pi^{\otimes m}\ge0$. Summing over the $m$ diagonal and the $m^2-m$ other pairs gives the
+bound, as $\pi(f)^2\ge0$.
+
+(b) We condition on the sampled row. Let $\sigma(a)=\sum_b\nu(b)w(a,b)$. For fixed $x$, part (a)
+for $\nu$ and the function $w(x_i,\cdot)$ bounds the inner sum over $y$ by
+$g(x_i)=m\sigma(x_i)+m^2\sigma(x_i)^2$, so the left side is at most
+$\sum_x\pi^{\otimes m}(x)g(x_i)=\sum_a\pi(a)g(a)$ by \eqref{eq:product-weights}. If $\pi(a)>0$,
+then $0\le m\sigma(a)\le D$, so $g(a)\le D+D^2$; since $\sum_a\pi(a)=1$, the sum is at most
+$D+D^2$.
+\end{proof}
+
+\begin{proposition}[Weighted sampling]\label{prop:sampling}
+Let $\mathcal X,\mathcal Y,\Lambda$ be finite sets, and let $\pi\colon\mathcal X\to\R$ and
+$\nu\colon\mathcal Y\to\R$ be nonnegative with $\sum_a\pi(a)=\sum_b\nu(b)=1$. Let
+$\Phi\subseteq\mathcal X\times\Lambda$ and $\Psi\subseteq\mathcal Y\times\Lambda$ be relations,
+let $\beta,C,K\in\R$ with $\beta>0$ and $K\ge1$, and let
+$q_l\colon\mathcal X\times\mathcal Y\to\R$, $l\in\Lambda$, be nonnegative functions such that for
+all $l\in\Lambda$, $a\in\mathcal X$ and $b\in\mathcal Y$
+\[
+\beta\le\sum_{a',b'}q_l(a',b'),\qquad
+\sum_{b'}q_l(a,b')\le e^C\pi(a),\qquad
+\sum_{a'}q_l(a',b)\le e^C\nu(b),\qquad
+q_l(a,b)\le K\pi(a)\nu(b),
+\]
+and such that whenever $q_l(a,b)>0$, for every $l'\in\Lambda$,
+\[
+\Phi(a,l')\ \text{and}\ \Psi(b,l')\quad\Longleftrightarrow\quad l'=l .
+\]
+Let $m=\cl K$ and
+\[
+\fs(\beta,C)=\frac{\beta^2}{16(e^C+e^{2C})} .
+\]
+Then $\RS m\bigl(\fs(\beta,C)\card\Lambda/2,\ \fs(\beta,C)\,m/2\bigr)$.
+\end{proposition}
+% Lean: hasInducedMatchings_of_sampling (B0154/Sampling/InducedMatchings.lean)
+
+\begin{proof}
+Since $K\ge1$, $m\ge K\ge1$. Put $\theta=e^C+e^{2C}$, $R_1=4\theta/\beta$ and
+$f=\fs(\beta,C)=\beta/(4R_1)$, all positive.
+
+By the fourth bound, $q_l(a,b)=0$ whenever $\pi(a)\nu(b)=0$. Let
+$w_l(a,b)=q_l(a,b)/(m\pi(a)\nu(b))$ if $\pi(a)\nu(b)>0$ and $w_l(a,b)=0$ otherwise. Then
+$\pi(a)\nu(b)w_l(a,b)=q_l(a,b)/m$ for all $a,b$; $0\le w_l\le1$, since $K\le m$; $w_l(a,b)>0$ implies
+$q_l(a,b)>0$; and by the second and third bounds $\sum_b\nu(b)w_l(a,b)\le e^C/m$ for $\pi(a)>0$ and
+$\sum_a\pi(a)w_l(a,b)\le e^C/m$ for $\nu(b)>0$.
+
+For $G\colon\mathcal X^{\nset m}\times\mathcal Y^{\nset m}\to\R$ put
+$\E G=\sum_x\sum_y\pi^{\otimes m}(x)\nu^{\otimes m}(y)G(x,y)$. This is linear and monotone in $G$,
+and $\E c=c$ for constants by \eqref{eq:product-weights}. The sets $\mathcal X,\mathcal Y$ are
+nonempty, so a pair of lists maximising $G$ exists, and it satisfies $G(x,y)\ge\E G$. By
+\eqref{eq:product-weights}, $\E w_l(x_i,y_j)=\sum_{a,b}\pi(a)\nu(b)w_l(a,b)=\frac1m\sum_{a,b}q_l(a,b)$
+for all $i,j\in\nset m$.
+
+For lists $x,y$ let $\rho_l(i)=\sum_jw_l(x_i,y_j)$ and
+$\kappa_l(j)=\sum_iw_l(x_i,y_j)$, and let $W_l(i,j)=w_l(x_i,y_j)$ if $\rho_l(i)\le R_1$ and
+$\kappa_l(j)\le R_1$, and $W_l(i,j)=0$ otherwise. Then $0\le W_l(i,j)\le w_l(x_i,y_j)$, every row
+and column sum of $W_l$ is at most $R_1$, and $W_l(i,j)>0$ implies $q_l(x_i,y_j)>0$. A cell removed
+lies in a row with $\rho_l(i)>R_1$ or a column with $\kappa_l(j)>R_1$, so the removed mass is at
+most $\sum_i\rho_l(i)\ind{\rho_l(i)>R_1}+\sum_j\kappa_l(j)\ind{\kappa_l(j)>R_1}$, and
+$r\ind{r>R_1}\le r^2/R_1$ for $r\ge0$; hence
+\[
+\sum_{i,j}w_l(x_i,y_j)-\sum_{i,j}W_l(i,j)\le\frac1{R_1}\Bigl(\sum_i\rho_l(i)^2+\sum_j\kappa_l(j)^2\Bigr).
+\]
+\Cref{lem:secondmoment}(b) with $D=e^C$, applied to $w_l$ and, with the two lists exchanged, to
+the transposed array, gives $\E\rho_l(i)^2\le\theta$ and $\E\kappa_l(j)^2\le\theta$. With
+$\E\sum_{i,j}w_l(x_i,y_j)=m\sum_{a,b}q_l(a,b)\ge m\beta$ we obtain
+\[
+\E\sum_{i,j}W_l(i,j)\ge m\beta-\frac{2m\theta}{R_1}=\frac{m\beta}2 .
+\]
+Let $F_l(x,y)=\frac1{2R_1}\sum_{i,j}W_l(i,j)$. The $m$ row sums of $W_l$ are at most $R_1$, so
+$0\le F_l\le m$, and $\E F_l\ge m\beta/(4R_1)=fm$ for every $l\in\Lambda$.
+
+Let $\Lambda'(x,y)=\{l\in\Lambda:F_l(x,y)\ge fm/2\}$. Pointwise
+$\sum_lF_l\le m\card{\Lambda'}+fm\card\Lambda/2$, so $fm\card\Lambda\le m\E\card{\Lambda'}+fm\card\Lambda/2$
+and $\E\card{\Lambda'}\ge f\card\Lambda/2$. Fix lists $x,y$ with $\card{\Lambda'(x,y)}\ge f\card\Lambda/2$.
+
+For each $l$, \cref{lem:separation}(a) applied to $W_l$ on $\nset m\times\nset m$
+gives a matching $M_l$ of cells with $W_l>0$ and $2R_1F_l(x,y)\le2R_1\card{M_l}$, so
+$\card{M_l}\ge fm/2$ for $l\in\Lambda'(x,y)$. Let $\Phi'(i,l')$ hold if $\Phi(x_i,l')$, and
+$\Psi'(j,l')$ if $\Psi(y_j,l')$. For $(i,j)\in M_l$ one has $q_l(x_i,y_j)>0$, so the separation
+hypothesis says that $\Phi'(i,l')$ and $\Psi'(j,l')$ hold if and only if $l'=l$.
+\Cref{lem:separation}(b) with $D=\Lambda'(x,y)$ and $s=fm/2>0$ gives
+$\RSLR{\nset m}{\nset m}(\card{\Lambda'(x,y)},fm/2)$, and \cref{lem:transport}(a) with extension by isolated vertices
+(\cref{sec:calculus-graphs}) gives the claim.
+\end{proof}

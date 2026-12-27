@@ -1,0 +1,140 @@
+% Graph operations
+This section transports, multiplies, copies and thins induced matching decompositions and builds
+them from separated matchings (\cref{sec:calculus-graphs}), and then proves the weighted sampling
+result (\cref{sec:sampling-arrays}) on which both extraction arguments end.
+
+\subsection{Graph operations}\label{sec:calculus-graphs}
+
+\begin{lemma}\label{lem:transport}
+Let $L,R,L',R'$ be sets and $k,s,k',s'\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\RSLR LR(k,s)$, $k'\le k$ and $s'\le s$, then $\RSLR LR(k',s')$.
+\item If $g\colon L\to L'$ and $h\colon R\to R'$ are injective and $\RSLR LR(k,s)$ holds, then
+$\RSLR{L'}{R'}(k,s)$.
+\item If $\RSLR LR(k,s)$ and $\RSLR{L'}{R'}(k',s')$ hold and $k'\ge0$, $s'\ge0$, then
+$\RSLR{L\times L'}{R\times R'}(kk',ss')$.
+\item If $L$ and $R$ are finite, $\RSLR LR(k,s)$ holds, $k\ge0$, $s\ge0$ and $r\in\N$, then
+there are finite sets $L_r,R_r$ with $\card{L_r}=\card L^r$, $\card{R_r}=\card R^r$ and
+$\RSLR{L_r}{R_r}(k^r,s^r)$.
+\item If $\RSLR LR(k,s)$ holds and $t\in\N$, $t>0$, then
+$\RSLR{\nset t\times L}{\nset t\times R}(k,ts)$.
+\end{enumerate}
+\end{lemma}
+% Lean: HasInducedMatchings.mono, HasInducedMatchings.map, HasInducedMatchings.prod, HasInducedMatchings.pow, HasInducedMatchings.copies (B0154/Graph/Basic.lean)
+
+\begin{proof}
+Let $(E,\chi)$ witness $\RSLR LR(k,s)$, with $T=\chi(E)$ and classes $E_i$. For (a) the same
+$(E,\chi)$ is a witness. For (b) put $\phi=g\times h$, take the edge set $\phi(E)$ and the
+colouring that equals $\chi(e)$ at $\phi(e)$ and $0$ off $\phi(L\times R)$; since $\phi$ is
+injective, the classes are the images of the $E_i$, with the same cardinalities and the same set of
+colours, and both clauses of \cref{def:partition} are reflected by $g$ and $h$.
+
+For (c) let $(E',\chi')$ witness $\RSLR{L'}{R'}(k',s')$, with $T'=\chi'(E')$ and classes $E'_j$, and
+fix an injective pairing $\langle\cdot,\cdot\rangle\colon\N\times\N\to\N$. Take the edges
+$((x,x'),(y,y'))$ with $(x,y)\in E$ and $(x',y')\in E'$, coloured
+$\langle\chi(x,y),\chi'(x',y')\rangle$. The colour set has $\card T\card{T'}$ elements and the class
+of $\langle i,j\rangle$ is in bijection with $E_i\times E'_j$; as $k'\ge0$ and $s'\ge0$, we have
+$kk'\le\card Tk'\le\card T\card{T'}$ and $ss'\le\card{E_i}\card{E'_j}$. Two distinct edges of one
+colour have components of equal colour in both factors and distinct components in at least one
+factor, and these differ in both coordinates by clause (i) of that factor; so do the two edges. A corner with equal colours on its
+two arms projects, by injectivity of the pairing, to a corner in each factor with equal colours on
+its arms; in a factor the projected corner may be degenerate, with its two first vertices or its two
+second vertices equal, and clause (ii) of \cref{def:partition} allows this. Clause (ii) in each
+factor gives equality of both components of the colours.
+
+For (d) we induct on $r$. For $r=0$ take one-point sets $L_0=R_0=\{*\}$ with the single edge
+$(*,*)$ of colour $0$: there is one colour, its class has one edge, and
+$\card L^0=\card R^0=k^0=s^0=1$. For the step apply (c) to the witness for $r$ and to $(E,\chi)$,
+with $k,s\ge0$; this gives $\RSLR{L_r\times L}{R_r\times R}(k^{r+1},s^{r+1})$.
+
+For (e) take the edges $((a,x),(a,y))$ with $a\in\nset t$ and $(x,y)\in E$, coloured $\chi(x,y)$.
+Since $t>0$ the colour set is $T$, and the class of $i$ is in bijection with $\nset t\times E_i$, of
+cardinality $t\card{E_i}\ge ts$. Two distinct edges of equal colour either lie in different copies,
+and then differ in both coordinates since each edge carries one copy index at both endpoints, or
+lie in one copy and differ in both coordinates by clause (i) of $E$; the three edges of a corner lie
+in one copy and project to a corner of $E$ with the same colours.
+\end{proof}
+
+Extension by isolated vertices passes between the two kinds of graph statements. Let $N\in\N$ and
+$k,s\in\R$. If $L$ and $R$ are finite sets with $\card L\le N$ and $\card R\le N$, then
+$\RSLR LR(k,s)$ implies $\RS N(k,s)$, by \cref{lem:transport}(b) with injections of $L$ and $R$
+into $\nset N$; and $\RS N(k,s)$ implies $\RSLR{\nset N}{\nset N}(k,s)$, the two statements having
+the same clauses. Hence $\RSLR{\nset N}{\nset N}(k,s)$ and $\RS N(k,s)$ are equivalent, and $\RS N$
+denotes either of them below.
+% Lean: ruzsaSzemerediGraph_of_hasInducedMatchings, hasInducedMatchings_of_ruzsaSzemerediGraph (B0154/Graph/Basic.lean)
+
+\begin{lemma}\label{lem:averages}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item For $N\in\N$ and $k,s\in\R$, $\RS N(k,s)$ implies $\RSa N(k,s)$.
+\item Let $I$ be a set, $w\colon I\to\R$ and $d\in\N$. For every $n\in\N$ and every finite
+$K\subseteq I$ with $\card K=n$ and $d\le n$ there is $D\subseteq K$ with $\card D=d$ and
+\[
+d\sum_{i\in K}w(i)\le n\sum_{i\in D}w(i) .
+\]
+\item Let $N,d\in\N$ with $d>0$, let $(E,\chi)$ be an induced matching partition on $\nset N$ with
+$d\le\card{\chi(E)}$, and let $s\in\R$ with $s\card{\chi(E)}\le\card E$. Then there is
+$E'\subseteq\nset N\times\nset N$ such that $(E',\chi)$ is an induced matching partition on
+$\nset N$, $\card{\chi(E')}=d$ and $sd\le\card{E'}$.
+\end{enumerate}
+\end{lemma}
+% Lean: ruzsaSzemerediGraphAvg_of_ruzsaSzemerediGraph, exists_subset_card_mul_sum_ge (B0154/Graph/Average.lean), exists_partition_card_eq (B0154/Parity/GraphLaw.lean)
+
+\begin{proof}
+(a) The same witness serves: $\card E=\sum_{i\in\chi(E)}\card{E_i}\ge s\card{\chi(E)}$.
+
+(b) Let $D$ consist of $d$ elements of $K$ of largest weight, so that $w(j)\le w(i)$ for $j\in
+K\setminus D$ and $i\in D$; the $d$ largest weights have average at least the mean. Indeed, for
+$d=0$ both sides vanish, and for $d>0$ each of the $n-d$ weights outside $D$ is at most the average
+of the weights in $D$, so $d\sum_{K\setminus D}w\le(n-d)\sum_Dw$, and adding $d\sum_Dw$ gives the
+claim.
+
+(c) Apply (b) to the weights $w(i)=\card{E_i}$ on $K=\chi(E)$ with $n=\card{\chi(E)}$: there is
+$D\subseteq\chi(E)$ with $\card D=d$ and $d\card E\le\card{\chi(E)}\sum_{i\in D}\card{E_i}$. Let
+$E'=\{e\in E:\chi(e)\in D\}$. Both clauses of \cref{def:partition} pass to subsets of $E$ with the
+same colouring, $\chi(E')=D$ since every colour of $D$ occurs in $E$, and
+$\card{E'}=\sum_{i\in D}\card{E_i}$. Hence $sd\card{\chi(E)}\le d\card E\le\card{E'}\card{\chi(E)}$,
+and $\card{\chi(E)}\ge d>0$ gives $sd\le\card{E'}$.
+\end{proof}
+
+\begin{lemma}\label{lem:separation}
+For sets $I,I'$, a set $M\subseteq I\times I'$ is a \emph{matching} if any two distinct elements of $M$ differ in both coordinates.
+\begin{enumerate}[label=(\alph*)]
+\item Let $I,I'$ be finite sets, $W\colon I\times I'\to\R$ nonnegative and $R_1\in\R$ with
+$\sum_{j\in I'}W(i,j)\le R_1$ for every $i\in I$ and $\sum_{i\in I}W(i,j)\le R_1$ for every
+$j\in I'$. Then there is a matching $M\subseteq I\times I'$ with $W(e)>0$ for every $e\in M$ and
+\[
+\sum_{e\in I\times I'}W(e)\le2R_1\card M .
+\]
+\item Let $I,I'$ be sets, $\Lambda$ a finite set, $M_l\subseteq I\times I'$ a finite matching for
+every $l\in\Lambda$, and $\Phi\subseteq I\times\Lambda$, $\Psi\subseteq I'\times\Lambda$ relations
+such that for every $l\in\Lambda$, every $(i,j)\in M_l$ and every $l'\in\Lambda$,
+\[
+\Phi(i,l')\ \text{and}\ \Psi(j,l')\quad\Longleftrightarrow\quad l'=l .
+\]
+Let $D\subseteq\Lambda$ and $s>0$ with $s\le\card{M_l}$ for every $l\in D$. Then
+$\RSLR I{I'}(\card D,s)$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsMatching, exists_matching_of_sum_le, hasInducedMatchings_of_separated (B0154/Graph/Matching.lean)
+
+\begin{proof}
+(a) Let $M$ be a matching of maximal cardinality among the finitely many matchings all of whose
+elements have $W>0$, and let $S_1,S_2$ be the sets of first and second coordinates of its elements,
+so $\card{S_1},\card{S_2}\le\card M$. By maximality every $e$ with $W(e)>0$ has $e_1\in S_1$ or
+$e_2\in S_2$, so $\sum_eW(e)$ is at most the sum of the rows in $S_1$ and the columns in $S_2$,
+which is at most $(\card{S_1}+\card{S_2})R_1$. If $M\ne\emptyset$, then $R_1\ge W(e)>0$ for
+$e\in M$ and the claim follows; if $M=\emptyset$, this bound is $0$.
+
+(b) An edge lies in at most one $M_l$: if $e\in M_l\cap M_{l'}$, the hypothesis for $M_{l'}$ at
+$l'$ gives $\Phi(e_1,l')$ and $\Psi(e_2,l')$, and the hypothesis for $M_l$ then gives $l'=l$.
+Let $c\colon\Lambda\to\N$ be injective, $E=\bigcup_{l\in D}M_l$, and let $\chi(e)=c(l)$ for the
+unique $l\in D$ with $e\in M_l$, and $\chi(e)=0$ for $e\notin E$. The class of $c(l)$ in $E$ is
+$M_l$ for $l\in D$. Each $M_l$ with $l\in D$ is nonempty, as $\card{M_l}\ge s>0$, so
+$\chi(E)=c(D)$ and $\card{\chi(E)}=\card D$. Clause (i) of \cref{def:partition}: two edges of
+equal colour lie in the same $M_l$, a matching. Clause (ii): let
+$(x,y)\in M_{l_0}$, $(x,y')\in M_{l_1}$, $(x',y)\in M_{l_2}$ with $l_0,l_1,l_2\in D$ and
+$c(l_1)=c(l_2)$, so $l_1=l_2$. The hypothesis for $M_{l_1}$ at $(x,y')$ gives $\Phi(x,l_1)$, and
+for $M_{l_1}=M_{l_2}$ at $(x',y)$ it gives $\Psi(y,l_1)$; the hypothesis for $M_{l_0}$ at $(x,y)$
+then gives $l_1=l_0$, so $\chi(x,y)=\chi(x,y')$.
+\end{proof}

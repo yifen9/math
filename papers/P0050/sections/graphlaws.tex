@@ -1,0 +1,264 @@
+We now prove the implication from graphs to palette parity laws and assemble
+\cref{thm:equivalence}. A single induced matching partition is turned into a palette parity law
+by sampling a uniform edge and an independent uniform mask (\cref{lem:one-graph}); the entropies
+of this law follow from \cref{prop:palette}, and the numerical clauses of \cref{def:palette}
+reduce to inequalities between $\log N$, $\log\card E$ and the number of colours. In
+\cref{prop:reverse} the number of colours is chosen first, as a function of $\varepsilon$, and
+the size of the graph is chosen after it; no padding is needed.
+
+\subsection{One graph}\label{sec:graphlaws-one}
+
+\begin{lemma}\label{lem:one-graph}
+Let $N,d\in\N$, let $(E,\chi)$ be an induced matching partition on $\nset N$ with
+$E\ne\emptyset$ and $\card{\chi(E)}=d$, and let $c,\varepsilon\in\R$. Suppose that for all real
+numbers $x,y,z$ with $x\le\log N$, $y\le\log N$ and $0\le z\le\log d$ one has
+\begin{gather*}
+0<d\log2-z,\qquad
+x+z-\log\card E\le\varepsilon(d\log2-z),\qquad
+y+z-\log\card E\le\varepsilon(d\log2-z),\\
+c\varepsilon\log(1/\varepsilon)(d\log2-z)\le3\log\card E-z-2x-2y .
+\end{gather*}
+Then $\Pal(c,\varepsilon,0)$ holds.
+\end{lemma}
+% Lean: paletteParityLaw_of_graph (B0154/Parity/GraphLaw.lean)
+
+\begin{proof}
+Choose a bijection $\theta\colon\chi(E)\to\nset d$. Take $\Omega=E\times\Ftwo^d$, where $E$ is
+regarded as a finite set, the constant function $\mu=1/(\card E\,2^d)$, which is a law since
+$E\ne\emptyset$, the sets $S=T=\nset N$ and, for $\omega=((x,y),u)$,
+\[
+X(\omega)=x,\quad Y(\omega)=y,\quad Z(\omega)=\theta(\chi(x,y)),\quad U(\omega)=u,
+\]
+together with the incident colour sets
+\[
+P_x=\{z\in\nset d:\ \chi(e)=\theta^{-1}(z)\text{ for some }e\in E\text{ with first coordinate }x\},
+\]
+and $Q_y$ defined in the same way with the second coordinate $y$.
+% Lean: isLaw_uniform (B0154/Parity/GraphLaw.lean)
+Clause (i) of \cref{def:palette} holds. For every map $g$ on $E$ and all $u,w$, the set of
+$(e,v)\in\Omega$ with $(v,g(e))=(u,w)$ is $\{g=w\}\times\{u\}$, which has $2^{-d}$ times as many
+elements as $\{g=w\}\times\Ftwo^d$; so, with respect to every constant function on $\Omega$ in place
+of $\mu$, the map $U$ is uniform and independent of $g$ composed with the first projection. With
+$g(e)=(e_1,e_2,\theta(\chi(e)))$ this is clause (ii).
+% Lean: isUniformIndep_prod (B0154/Parity/GraphLaw.lean)
+For clause (iii) let $\omega=((x,y),u)$. The edge $(x,y)$ itself shows $Z(\omega)\in P_x\cap Q_y$.
+Conversely, if $z\in P_x\cap Q_y$, there are edges $(x,y_1),(x_2,y)\in E$ with
+$\chi(x,y_1)=\theta^{-1}(z)=\chi(x_2,y)$, and clause (ii) of \cref{def:partition}, applied to
+$(x,y),(x,y_1),(x_2,y)\in E$, gives $\chi(x,y)=\theta^{-1}(z)$, that is, $z=Z(\omega)$.
+
+By \cref{prop:palette}, $M=\MI UV=d\log2-\Ent Z$, $e_1=\MI XZ$, $e_3=\MI YZ$ and
+$\Delta=\Ent Z-\MI XZ-\MI YZ-\MI XY$. For every injective map $g$ on $E$, every value of $g$
+composed with the first projection has mass $2^d/(\card E\,2^d)$, so its entropy is $\log\card E$
+(\cref{lem:fibres}(d)).
+% Lean: entropy_uniform_of_injective (B0154/Parity/GraphLaw.lean)
+Hence $\Ent{X,Y}=\log\card E$. Moreover $(X,Z)(\omega)=(X,Z)(\omega')$ holds if and only if
+$(X,Y)(\omega)=(X,Y)(\omega')$: equal edges have equal colours, and two edges with the same first
+coordinate and the same colour are equal by clause (i) of \cref{def:partition}. So
+$\Ent{X,Z}=\log\card E$ by \cref{lem:fibres}(f), and in the same way $\Ent{Y,Z}=\log\card E$.
+
+Put $x=\Ent X$, $y=\Ent Y$ and $z=\Ent Z$. By \cref{lem:logbounds}(c), $x\le\log N$, $y\le\log N$
+and $0\le z\le\log d$, so the hypothesis applies to $(x,y,z)$. By the definitions of
+\cref{sec:defs-notation},
+$\MI XZ=x+z-\log\card E$, $\MI YZ=y+z-\log\card E$ and $\MI XY=x+y-\log\card E$, so that
+$M=d\log2-z$ and $\Delta=3\log\card E-z-2x-2y$, and the four inequalities of the hypothesis are
+clauses (iv) to (vi) of \cref{def:palette} for $(c,\varepsilon,0)$.
+\end{proof}
+
+\subsection{The reverse implication}\label{sec:graphlaws-reverse}
+
+\begin{proposition}\label{prop:reverse}
+Let $\alpha,\delta\in\R$ with $\alpha>0$ and $\delta>0$, and let $N_0\in\N$. Suppose that
+$\RSad N\delta(\alpha)$ holds for every $N\in\N$ with $N\ge N_0$. Then there is $c>0$ with
+\[
+c=\frac{\delta}{3(1+2\delta)\log(2/\min(\alpha,1))}
+\]
+and there is $\varepsilon_0>0$ such that $\Pal(c,\varepsilon,0)$ holds for every $\varepsilon$
+with $0<\varepsilon<\varepsilon_0$.
+\end{proposition}
+% Lean: paletteParityLaw_of_graphs (B0154/Parity/GraphLaw.lean), log_le_half_mul_log_two (B0154/Parity/Parameters.lean)
+
+\begin{proof}
+Put $a=\min(\alpha,1)$ and $t=\log(2/a)$, so that $0<a\le1$, $\log a=\log2-t\le0$ and
+$t\ge\log2$. We first record a calculation that is used again in the proof of
+\cref{cor:subsequences}.
+
+Claim. Let $N,d\in\N$ with $N\ge1$ and $d\ge4$, let $(E',\chi)$ be an induced matching partition on
+$\nset N$ with $\card{\chi(E')}=d$ and $aNd\le\card{E'}$, and let $\varepsilon,c\in\R$ with
+$0<\varepsilon\le1$, $c\ge0$, $2t\le\varepsilon d\log2$ and
+$c\varepsilon\log(1/\varepsilon)\,d\log2\le3\log a-\log N+2\log d$. Then $\Pal(c,\varepsilon,0)$.
+
+Indeed $E'\ne\emptyset$ and $\log a+\log N+\log d\le\log\card{E'}$. Let $x,y\le\log N$ and
+$0\le z\le\log d$, and put $M=d\log2-z$. Since $\log d\le d\log2/2$ for $d\ge4$, by
+$\log(d/4)\le d/4-1$ and $\log2>1/2$, we have $\frac12d\log2\le M\le d\log2$, so $M>0$ and $\varepsilon M\ge t$.
+Then $x+z-\log\card{E'}\le\log N+\log d-\log\card{E'}\le-\log a\le t\le\varepsilon M$, and
+likewise for $y$. As $\log(1/\varepsilon)\ge0$,
+\[
+c\varepsilon\log(1/\varepsilon)M\le c\varepsilon\log(1/\varepsilon)\,d\log2\le3\log a-\log N+2\log d
+\le3\log\card{E'}-z-2x-2y ,
+\]
+and \cref{lem:one-graph} gives $\Pal(c,\varepsilon,0)$.
+
+Now put $\rho=2/(1+2\delta)$, so that $0<\rho<2$ and $\rho(1/2+\delta)=1$, and $c=(2-\rho)/(12t)$,
+which is the stated value since $2-\rho=4\delta/(1+2\delta)$. Let
+\[
+K=\max\Bigl\{\frac{\log2+3t}{\frac34(2-\rho)},\ \frac{\log(N_0+1)}{\rho}\Bigr\},\qquad
+\varepsilon_0=\min\{1/2,\ e^{-K}\}>0 ,
+\]
+fix $\varepsilon\in(0,\varepsilon_0)$ and put $L=\log(1/\varepsilon)$; then $L>K$ and $L>0$. Let
+$d=\cl{2t/(\varepsilon\log2)}$, so that $2t\le\varepsilon d\log2\le2t+\varepsilon\log2\le3t$;
+then $\varepsilon d\ge2$, hence $d\ge2/\varepsilon>4$ and $\log d\ge L$. Let $N=\cl{d^\rho}$. Then
+$\log N\le\log2+\rho\log d$, $N\ge d^\rho\ge e^{\rho L}\ge N_0+1$, and
+$d=(d^\rho)^{1/2+\delta}\le N^{1/2+\delta}$. By hypothesis there is an induced matching partition
+$(E,\chi)$ on $\nset N$ with $N^{1/2+\delta}\le\card{\chi(E)}$ and $\alpha N\card{\chi(E)}\le\card E$,
+and \cref{lem:averages}(c) gives $(E',\chi)$ with $\card{\chi(E')}=d$ and $aNd\le\alpha Nd\le\card{E'}$.
+Finally $c\varepsilon L\,d\log2\le cL\cdot3t=\frac14(2-\rho)L$, while, by $\log d\ge L$ and the
+choice of $K$,
+\[
+3\log a-\log N+2\log d\ge(2-\rho)\log d+2\log2-3t\ge(2-\rho)L+2\log2-3t\ge\tfrac14(2-\rho)L .
+\]
+The claim gives $\Pal(c,\varepsilon,0)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:equivalence}]
+(C1) implies (C2): take $\tau=0$ for every $\varepsilon$. (C2) implies (C3): if $c>0$ and $\Pp(c)$
+holds, \cref{thm:extraction}(a) gives $\alpha>0$ such that $\RSd N{\delta}(\alpha)$ holds for all
+large $N$ with $\delta=ce^{-8/c}/256>0$. (C3) implies (C4): by \cref{lem:averages}(a),
+$\RS N(k,s)$ implies $\RSa N(k,s)$. (C4) implies (C1), with the stated constant $c$: this is
+\cref{prop:reverse}. The three equivalences follow by going around the cycle
+(C1)$\Rightarrow$(C2)$\Rightarrow$(C3)$\Rightarrow$(C4)$\Rightarrow$(C1).
+\end{proof}
+
+\subsection{Variants and consequences}\label{sec:graphlaws-variants}
+
+By \cref{prop:palette}, clauses (i) to (iii) of \cref{def:palette} give $e_2=e_1$ and $e_4=e_3$.
+Hence $\Pal(c,\varepsilon,\tau)$ holds if and only if it holds with clause (v) replaced by the
+condition that all four errors of $(U,V,A,B)$ are at most $\varepsilon M$.
+% Lean: PaletteParityLawFour, cor_four_errors (P0050/Palette.lean)
+
+The construction of \cref{lem:one-graph} needs neither the vertex sets $\nset N$ nor that every
+colour occurs on an edge.
+
+\begin{corollary}\label{cor:decomposition-law}
+Let $L,R$ be sets, let $(E,\chi)$ be an induced matching decomposition with $E\subseteq L\times R$
+and $E\ne\emptyset$, let $\Gamma\subseteq\N$ be finite with $\chi(E)\subseteq\Gamma$, let $d\in\N$
+and let $\theta\colon\Gamma\to\nset d$ be a bijection. On $\Omega=E\times\Ftwo^d$ let $\mu$ be the
+constant $1/(\card E\,2^d)$, put $X(\omega)=x$, $Y(\omega)=y$, $Z(\omega)=\theta(\chi(x,y))$ and
+$U(\omega)=u$ for $\omega=((x,y),u)$, and let $P_x$ and $Q_y$ be the sets of the colours
+$\theta(\chi(e))$ of the edges $e\in E$ with first coordinate $x$ and with second coordinate $y$.
+Then these data satisfy clauses (i) to (iii) of \cref{def:palette}, and if for some
+$c,\varepsilon,\tau\in\R$ they satisfy clauses (iv) to (vi), then $\Pal(c,\varepsilon,\tau)$ holds.
+\end{corollary}
+% Lean: decompLaw, decompColour, decompLeft, decompRight, cor_decomposition_law (P0050/Graphs.lean), PaletteTests (P0050/Palette.lean)
+
+\begin{proof}
+The proof of clauses (i) to (iii) in \cref{lem:one-graph} uses only that $E$ is finite and
+nonempty, that $(E,\chi)$ is an induced matching decomposition and that $\theta$ is injective, and
+it applies verbatim. The last claim is \cref{def:palette}.
+\end{proof}
+
+\begin{corollary}\label{cor:padding}
+Let $\Omega$ and $W_0$ be finite sets, $\mu$ a law on $\Omega$, $w$ a law on $W_0$ and $U,V,A,B$
+maps on $\Omega$. On $\Omega\times W_0$ put $\mu'(\omega,t)=\mu(\omega)w(t)$ and
+$F'(\omega,t)=(F(\omega),t)$ for $F=U,V,A,B$, and let $\Ent w$ be the entropy of the identity of
+$W_0$ under $w$. Then $\mu'$ is a law, $\Delta(U',V',A',B')=\Delta(U,V,A,B)$, the error $e_i'$ of
+$(U',V',A',B')$ under $\mu'$ equals the error $e_i$ of $(U,V,A,B)$ under $\mu$ for $i=1,2,3,4$,
+and $\MI{U'}{V'}=\MI UV+\Ent w$. Consequently, for $c,\varepsilon\in\R$ and $M=\MI UV+\Ent w$,
+the conditions $\MI{U'}{V'}>0$, $e_1',e_3'\le\varepsilon\MI{U'}{V'}$ and
+$c\varepsilon\log(1/\varepsilon)\MI{U'}{V'}\le\Delta(U',V',A',B')$ hold if and only if $M>0$,
+$e_1,e_3\le\varepsilon M$ and $c\varepsilon\log(1/\varepsilon)M\le\Delta(U,V,A,B)$.
+\end{corollary}
+% Lean: padLaw, cor_padding, cor_padding_tests (P0050/Corollaries.lean)
+
+\begin{proof}
+The mass of a value $(s,t)$ of $F'$ under $\mu'$ is $p_F(s)w(t)$, and a tuple of maps $F'$ is a bijective
+image of $(F,t)$ for the corresponding tuple $F$ of maps on $\Omega$. By \cref{lem:fibres}(d), (f)
+every such entropy gains $\Ent w$, which cancels in every conditional mutual information and in
+$\Delta$ and remains once in $\MI{U'}{V'}$. The second claim follows by substitution.
+\end{proof}
+
+\begin{proposition}\label{prop:repeated-colour}
+Let $c,\varepsilon,\tau\in\R$ and suppose that $\Pal(c,\varepsilon,\tau)$ holds. Then there are
+data as in \cref{def:palette} satisfying clauses (i) to (vi) together with
+$\omega,\omega'\in\Omega$ such that $\mu(\omega)>0$, $\mu(\omega')>0$, $X(\omega)=X(\omega')$,
+$Z(\omega)=Z(\omega')$, $Y(\omega)\ne Y(\omega')$ and
+\[
+p_{X,Y,Z}(X(\omega),Y(\omega),Z(\omega))\ne p_{X,Y,Z}(X(\omega'),Y(\omega'),Z(\omega')) .
+\]
+\end{proposition}
+% Lean: copyWeight, splitLaw, cor_split_witness (P0050/Copies.lean), PaletteTests (P0050/Palette.lean)
+
+\begin{proof}
+Take data for $\Pal(c,\varepsilon,\tau)$, put $\Omega'=\Omega\times\{0,1\}$,
+$\mu'(\omega,t)=\mu(\omega)w(t)$ with $w(0)=1/3$, $w(1)=2/3$, $Y'(\omega,t)=(Y(\omega),t)$ and
+$Q'_{(y,t)}=Q_y$, and keep $X,Z,U,P$. Maps of $\omega$ keep their masses and a value $(s,t)$ of $(F,t)$ has
+the mass $p_F(s)w(t)$, so clauses (i) to (iii) hold. By \cref{lem:fibres}(d),(f), entropies of
+maps containing $t$ gain $\eta(\tfrac13)+\eta(\tfrac23)$, which cancels in $\MI{Y'}Z$ and
+$\MI X{Y'}$, and by \cref{prop:palette} $M$, $e_1$, $e_3$ and $\Delta$ are unchanged. For
+$\mu(\omega_0)>0$ the points $(\omega_0,1)$ and $(\omega_0,0)$ have triple masses
+$\tfrac23m\ne\tfrac13m$ with $m=p_{X,Y,Z}(X(\omega_0),Y(\omega_0),Z(\omega_0))\ge\mu(\omega_0)>0$.
+\end{proof}
+
+Without the numerical clauses the same splitting gives an explicit example. Let $d=1$,
+$\Omega=\Ftwo^{\nset1}\times\{0,1\}$, $\mu(u,t)=w(t)/2$ with $w$ as above, $X=Z=0$,
+$Y'(u,t)=(0,t)$, $U(u,t)=u$ and all palettes equal to $\{0\}$. Then $\mu$ is a law, $U$ is uniform
+on $\Ftwo^{\nset1}$ and independent of $(X,Y',Z)$, $\{0\}\cap\{0\}=\{0\}$, and for every $u$ the
+atoms $(u,1)$ and $(u,0)$ have positive mass and different values of $Y'$, while
+$p_{X,Y',Z}(0,(0,1),0)=2/3$ and $p_{X,Y',Z}(0,(0,0),0)=1/3$.
+% Lean: copyWeight, splitLaw (P0050/Copies.lean), cor_split_example (P0050/Graphs.lean)
+
+\begin{corollary}\label{cor:obstruction}
+Let $c>0$ and $d_c=ce^{-8/c}/256$. If $\Pp(c)$ holds, then there is $\alpha>0$ such that
+$\Pz(c')$ holds for $c'=d_c/(3(1+2d_c)\log(2/\min(\alpha,1)))$.
+\end{corollary}
+% Lean: cor_padding_removal (P0050/Palette.lean)
+
+\begin{proof}
+\Cref{thm:extraction}(a) gives $\alpha>0$ and $N_0$ with $\RSd N{d_c}(\alpha)$ for $N\ge N_0$, so
+$\RSad N{d_c}(\alpha)$ for these $N$ by \cref{lem:averages}(a), and \cref{prop:reverse} with
+$\delta=d_c$ gives $\Pz(c')$.
+\end{proof}
+
+\needspace{10\baselineskip}
+\begin{corollary}\label{cor:subsequences}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Let $\alpha,\delta>0$, and suppose that for every $N_0\in\N$ there is $N\ge N_0$ with
+$\RSad N\delta(\alpha)$. Then there is $c>0$ with
+\[
+c=\frac{\delta}{2\log(2/\min(\alpha,1))\,(1/2+\delta)}
+\]
+such that for every $t>0$ there is $\varepsilon$ with $0<\varepsilon<t$ and $\Pal(c,\varepsilon,0)$.
+\item Consider the following assertions.
+(F1) There is $c>0$ such that for every $t>0$ there is $\varepsilon$ with $0<\varepsilon<t$ and
+$\Pal(c,\varepsilon,0)$.
+(F2) There is $c>0$ such that for every $t>0$ there are $\varepsilon$ with $0<\varepsilon<t$ and
+$\tau\ge0$ with $\Pal(c,\varepsilon,\tau)$.
+(F3) There are $\alpha,\delta>0$ such that for every $N_0\in\N$ there is $N\ge N_0$ with
+$\RSd N\delta(\alpha)$.
+(F4) The same as (F3) with $\RSad N\delta(\alpha)$.
+Then (F1) and (F2) are equivalent, (F2) and (F3) are equivalent, and (F3) and (F4) are equivalent.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_return_frequent, FrequentPaletteZero, FrequentPalette, FrequentGraphs, FrequentGraphsAvg, cor_subsequences (P0050/Palette.lean), log_le_half_mul_log_two (B0154/Parity/Parameters.lean)
+
+\begin{proof}
+(a) Put $a=\min(\alpha,1)$, $\ell=\log(2/a)$, which is the number $t$ of the claim in the proof of
+\cref{prop:reverse}, and $p=1/2+\delta$; then $\ell\ge\log2$ and $c=\delta/(2\ell p)>0$. Let $t>0$,
+put $D_0=2(4+2\ell/\log2+2\ell/(t\log2))+2$ and $L=\max(3\ell/\delta,\log D_0/p)+1$, and take
+$N\ge\cl{e^L}$ with $\RSad N\delta(\alpha)$. Then $3\ell\le\delta\log N$ and $N^p\ge D_0$. Let
+$d=\fl{N^p}$, so that $d\ge N^p/2\ge D_0/2$, hence $d\ge4$, $d\log2>2\ell$ and $td\log2>2\ell$,
+and $p\log N-\log2\le\log d\le p\log N$. Put $\varepsilon=2\ell/(d\log2)$. Then
+$0<\varepsilon<t$, $\varepsilon\le1$, $\varepsilon d\log2=2\ell$, and
+$0\le\log(1/\varepsilon)\le\log d$ because $1/\varepsilon\le d$. \Cref{lem:averages}(c) gives
+$(E',\chi)$ with $\card{\chi(E')}=d$ and $aNd\le\card{E'}$. Now
+$c\varepsilon\log(1/\varepsilon)\,d\log2=2c\ell\log(1/\varepsilon)\le2c\ell p\log N=\delta\log N$,
+while, using $2p-1=2\delta$ and $3\ell\le\delta\log N$,
+\[
+3\log a-\log N+2\log d\ge\log2-3\ell+2\delta\log N\ge\delta\log N ,
+\]
+and the claim gives $\Pal(c,\varepsilon,0)$.
+
+(b) (F1) implies (F2): take $\tau=0$. (F2) implies (F3) with $\delta=ce^{-8/c}/128$ by
+\cref{thm:extraction}(b). (F3) implies (F4) by \cref{lem:averages}(a). (F4) implies (F1) by (a).
+Each equivalence follows by going around this cycle of implications.
+\end{proof}
