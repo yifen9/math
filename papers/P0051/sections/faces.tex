@@ -1,0 +1,286 @@
+% Solution density at prescribed min-rank
+\begin{theorem}\label{thm:density}
+For $r\in\N$ let $\Omega_r$ be the set of clique numbers of $\GA A$ and $\Delta_r$ the set of the
+ratios $\card{\Sol(M,f)}/2^n$ for systems $(M,f)$ for $A$, over all $m,n\in\N$ and all partial
+matrices $A$ over $\F$ on $\nset m\times\nset n$ with $\mr(A)=r$. The least element of $\Omega_r$
+and the least upper bound of $\Delta_r$ are
+\[
+(1,1)\ (r=0),\qquad(2,1/2)\ (r=1),\qquad(4,1/4)\ (r\ge2),
+\]
+and for $r\le2$ the least upper bound lies in $\Delta_r$. More precisely, write $L=\card{\Sol(M,f)}$
+for a system $(M,f)$.
+\begin{enumerate}[label=(\roman*)]
+\item For all $m,n\in\N$ and every partial matrix $A$ over $\F$ on $\nset m\times\nset n$:
+$\mr(A)=0$ if and only if $\KA A=\emptyset$; if $\mr(A)=0$, some system for $A$ has $L=2^n$; if
+$\mr(A)\ge1$, then $\GA A$ contains a $2$-clique and $2L\le2^n$ for every system for $A$; if
+$\mr(A)\ge2$, then $\GA A$ contains a $4$-clique and $4L\le2^n$ for every system for $A$.
+\item For all $r\in\N$ and $\epsilon\in\R$ with $r\ge2$ and $\epsilon>0$ there are $m,n\in\N$ and a
+partial matrix $A$ over $\F$ on $\nset m\times\nset n$ with $\mr(A)=r$, no $5$-clique in $\GA A$ and a
+system for $A$ with $(1/4-\epsilon)2^n\le L$.
+\item There are $n\in\N$ and a partial matrix $A$ over $\F$ on $\nset1\times\nset n$ with $\mr(A)=1$,
+no $3$-clique in $\GA A$ and a system for $A$ with $2L=2^n$.
+\end{enumerate}
+\end{theorem}
+% Lean: SolutionDensityByMinRank (B0162/Statements/Main.lean), R0396 (B0162/Verify.lean), lower_side, minRank_le_one (B0162/LowerSide.lean), min_rank_does_not_bound, firstRows, minRank_firstRows_succ_le, exists_eq_of_steps (B0162/MinRankDoesNotBound.lean), thm_density (P0051/Theorems.lean), cor_extremal_zero, cor_extremal_one, cor_extremal_ge_two, cor_extremal_two, solutionDensities, cliqueNumbers (P0051/Optima.lean), SimpleGraph.cliqueNum (Mathlib/Combinatorics/SimpleGraph/Clique.lean)
+
+\begin{proof}[Proof of (i) and (iii)]
+Call a column $j$ active if some $A_{ij}=1$; then $e_j\in\KA A$. If $\KA A=\emptyset$, no column is
+active and the zero matrix completes $A$. If $\mr(A)=0$, a completion of rank $0$ is zero, so
+$(\zf Az)_i=0$ whenever $z|_{D_i}=0$ by \cref{prop:dictionary}(b); hence $\KA A=\emptyset$, and $M=0$,
+$f=0$ give $L=2^n$. If $\mr(A)\ge1$, some $j$ is active and $\{0,e_j\}$ is a $2$-clique. If no row has
+a $0$ in an active column and a $1$ elsewhere, then $M_{ij}=c_iu_j$, with $c_i=1$ if row $i$ contains
+a $1$ and $c_i=0$ otherwise, and $u_j=1$ if $j$ is active and $u_j=0$ otherwise, is a completion of
+rank at most $1$. So $\mr(A)\ge2$ gives $A_{ia}=0$, $A_{ib}=1$ with $a$ active, and
+$\{0,e_a,e_b,e_a+e_b\}$ is a $4$-clique, since its pairwise sums lie in
+$\{e_a,e_b,e_a+e_b\}\subseteq\KA A$, row $i$ witnessing $e_a+e_b$. The bounds on $L$ follow from
+\cref{prop:dictionary}(b),(c),(e). For (iii) take $A=M=(1)$ and $f=0$: $1\le\mr(A)\le\rank M=1$ by
+(i), $\Sol(M,f)=\{0\}$, and $\GA A$ has two vertices.
+\end{proof}
+
+Part (ii) and the values of the extremal quantities are proved in \cref{sec:faces-prefix}.
+
+\subsection{Face matrices}\label{sec:faces-faces}
+
+\begin{definition}\label{def:faces}
+A \emph{sign vector} of length $N$ is an $x\in\{-1,0,1\}^{\nset N}$; $\wt(x)$ is the number of $k$
+with $x_k\ne0$, and likewise for binary vectors, and $x\onface v$ means $v_k=x_k$ whenever $x_k\ne0$.
+Put $\tw(x)_k=(-1)^{k+1}x_k$. Then $\alt(x)$ is the number of maximal runs of equal letters in
+$\tw(x)_0\cdots\tw(x)_{N-1}$ after the zeros are deleted, and $\fsign(z)$ is the first nonzero letter
+of $z$, or $0$. For $t\in\N$, $\FR Nt=\{x:N-t\le\alt(x)\}$, and $\FC Nt$ is the set of its members
+without zeros. For $\iota\colon I\to\{-1,0,1\}^{\nset N}$ and $\kappa\colon J\to\{-1,0,1\}^{\nset N}$
+the \emph{face pattern} $A(\iota,\kappa)$ on $I\times J$ has entry $1$ if $\iota(i)\onface\kappa(j)$,
+otherwise $0$ if $-\iota(i)\onface\kappa(j)$, otherwise $\st$. The \emph{face matrix} $\AF Nt$ is the
+face pattern of the inclusions of $\FR Nt$ and $\FC Nt$.
+\end{definition}
+% Lean: alternatingTwist, signRunCount, FaceRow, FaceCol, IsOnFace, faceMatrix (B0162/Statements/Main.lean), facePattern, faceMatrix_eq (B0162/FacePattern.lean), alternation, firstSign (B0162/SignChanges.lean), hammingNorm (Mathlib/InformationTheory/Hamming.lean)
+
+For example, let $N=3$, $t=1$ and $x=(1,0,-1)$. Then $\tw(x)=(-1,0,1)$, $\alt(x)=2$ and
+$\fsign(\tw x)=-1$. The $v\in\FC31$ with $x\onface v$ are exactly $(1,1,-1)$ and
+$(1,-1,-1)$; their twists are $(-1,1,1)$ and $(-1,-1,1)$, and both have alternation $2$ and
+$\fsign(\tw v)=-1$.
+% Lean: cor_face_example (P0051/Example.lean)
+
+The twist turns each sign change of a zero-free $v$ between adjacent positions into a repetition of
+$\tw(v)$, so $\alt(v)$ is $N$ minus the number of sign changes of $v$. Hence the columns of $\AF Nt$
+are the zero-free vectors with at most $t$ sign changes, and for $t+1\le N$ there are
+$2\sum_{j\le t}\binom{N-1}j$ of them, by the bijection in the proof of \cref{prop:faces}(i), although
+every sign vector with $N-t\le\alt(x)$ is a row.
+% Lean: card_faceCol, alternation_eq_of_full (B0162/SignChanges.lean)
+
+For a completion $M$ of $A(\iota,\kappa)$ let $E(x)$ be the span of the columns $M_{\cdot j}$ with
+$x\onface\kappa(j)$. Alishahi and Hajiabolhassan~\cite[\S2 and proof of Lemma~1,
+pp.~4--7]{AlishahiHajiabolhassan} label a signed vector by its alternation number and its first
+nonzero sign, and use that two comparable signed vectors with the same alternation number have the
+same first nonzero sign. Alishahi and Meunier~\cite[proof of Theorem~1, \S3, p.~5]{AlishahiMeunier}
+sign a sum of ranks by ordering two spans; below, the two spans belong to opposite faces. The idea of
+\cref{lem:opposite-spans} is as follows. A row $x$ has a column on its face, which is $1$ in row $x$,
+whereas every column on the opposite face is $0$ there; so $E(x)\ne E(-x)$, and with $r=\rank M$ both
+dimensions lie between $1$ and $r-1$. Spans shrink as faces grow: $x\onface y$ gives
+$E(y)\subseteq E(x)$. A row $x$ is labelled by $\dim E(x)+\dim E(-x)$, shifted to start at $N-t$,
+with a sign recording which of $E(x)$, $E(-x)$ comes first in a fixed order; every other nonzero
+sign vector is labelled by a given odd map $\lambda$ with $0<\card{\lambda}<N-t$ there, and $0$ by $0$. This labelling is odd and never gives opposite labels to two distinct nested nonzero vectors, so the
+octahedral Tucker lemma bounds $N$ by the largest label, $N-t+2r-4$.
+
+\begin{lemma}\label{lem:opposite-spans}
+Let $I,J$ be finite sets with $I\ne\emptyset$, $\iota,\kappa$ as in \cref{def:faces}, $t+1\le N$, and
+$\lambda\colon\{-1,0,1\}^{\nset N}\to\Z$. Assume that for every $i$, $\iota(i)\ne0$,
+$\iota(i')=-\iota(i)$ for some $i'$, and $\iota(i)\onface\kappa(j)$ for some $j$; that
+$\lambda(x)\ne0$, $\card{\lambda(x)}+t<N$ and $\lambda(-x)=-\lambda(x)$ for every $x\ne0$ outside
+$\iota(I)$; and that $\lambda(x)\ne-\lambda(y)$ whenever $x,y\notin\iota(I)$, $x\ne0$, $x\ne y$ and
+$x\onface y$. Then $t+4\le2\rank M$ for every completion $M$ of $A(\iota,\kappa)$; in particular
+$t+4\le2\mr(A(\iota,\kappa))$.
+\end{lemma}
+% Lean: two_mul_rank_ge_of_labelling, two_mul_minRank_ge_of_labelling, faceSpan_properties, faceSpan_anti (B0162/FaceRankLower.lean), octahedral_tucker (B0162/OctahedralTucker.lean)
+
+\begin{proof}
+Let $r=\rank M$, $d(x)=\dim E(x)$, $x=\iota(i)$ and $x\onface\kappa(j)$. Then $M_{ij}=1$, while
+$M_{ij'}=0$ whenever $-x\onface\kappa(j')$, as $x\ne0$. So $M_{\cdot j}\in E(x)\setminus E(-x)$,
+$d(x)\ge1$, and $d(-x)<r$; with a row equal to $-x$, $1\le d(\pm x)\le r-1$. Fix an injective code of
+the subspaces of $\F^I$ in $\N$. On $\iota(I)$ let $\lambda'(x)=\pm(N-t+d(x)+d(-x)-2)$, with sign $+$
+exactly when $E(x)$ has the smaller code. Set $\lambda'(0)=0$ and $\lambda'(x)=\lambda(x)$ for nonzero
+$x\notin\iota(I)$. We use the octahedral Tucker lemma in the following form: if
+$\lambda'\colon\{-1,0,1\}^{\nset N}\to\Z$ satisfies $0<\card{\lambda'(x)}\le m$ and
+$\lambda'(-x)=-\lambda'(x)$ for $x\ne0$, and $\lambda'(x)\ne-\lambda'(y)$ whenever $0\ne x\onface y$ and
+$x\ne y$, then $N\le m$. Take $m=N-t+2r-4$. As $\iota(I)=-\iota(I)$ and $E(x)\ne E(-x)$, $\lambda'$ is
+odd; $N-t\le\card{\lambda'}\le m$ on $\iota(I)$, and $\card{\lambda'}<N-t$ elsewhere. Let
+$0\ne x\onface y$, $x\ne y$, and $\lambda'(x)=-\lambda'(y)$. The magnitudes exclude that exactly one of
+$x,y$ lies in $\iota(I)$, and the hypothesis on $\lambda$ that neither does. If both do, then
+$E(\pm y)\subseteq E(\pm x)$, equal magnitudes force equality in both inclusions, so
+$\lambda'(x)=\lambda'(y)$ and hence $\lambda'(y)=0$, which is impossible. Hence $N\le m$, that is,
+$t+4\le2r$.
+\end{proof}
+
+\begin{lemma}\label{lem:lifting}
+Let $I$ be a set, $J$ a finite set, $\iota,\kappa$ as in \cref{def:faces}, $t+1\le N$, $\iota(i)\ne0$
+and $N-t\le\wt(\iota(i))$ for all $i$, $A=A(\iota,\kappa)$, $\rho=\fl{(N-t-1)/2}$ and
+$\beta=\sum_{k=0}^{\rho}\binom Nk$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $I$ be finite, let some $\kappa(j_0)$ be the all-minus vector, and let every vector obtained
+from it by changing one coordinate to $1$ be a value of $\kappa$. Then some $S\subseteq\F^J$ with
+$x+y\notin\KA A$ for all $x,y\in S$ has $\card S=\beta2^{\card J}/2^{N+1}\ge
+(\frac14-\frac{t+1}{4\sqrt N})2^{\card J}$, and some system $(M,f)$ for $A$ has
+$(\frac14-\frac{t+1}{4\sqrt N})2^{\card J}\le\beta2^{\card J}/2^{N+1}\le\card{\Sol(M,f)}$.
+\item Let $\rho',K\in\N$ with $2\rho'+t<N$, and let $c\colon\nset K\to\V N$ be such that for every
+$w\in\V N$ there exists $m\in\nset K$ with $\wt(w+c_m)\le\rho'$. Then $\GA A$ is $2K$-colourable.
+\item For every $N\ge1$ and $B\subseteq\V N$ with $2^N\le4\card B$, some $c\colon\nset{3N}\to\V N$
+satisfies: for every $w\in\V N$ there is $m$ with $w+c_m\in B$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_solutions_card_ge_facePattern, exists_solutions_ball_facePattern, vertexMatrixWithParity_surjective, card_hammingNorm_le (B0162/FaceDensity.lean), vertexMatrix_mulVec_eq_one, add_notMem_generatingSet (B0162/FacePattern.lean), colorable_facePattern, exists_cover_translates (B0162/FaceColouring.lean), sum_choose_ge (B0162/BinomialTail.lean)
+
+\begin{proof}
+Let $P$ be the $\nset N\times J$ matrix over $\F$ with $P_{kj}=1$ if $\kappa(j)_k=1$ and $P_{kj}=0$
+otherwise, and let $p(z)=\sum_jz_j$. First, if $z\in\KA A$ and $p(z)=0$, then $\wt(Pz)\ge N-t$.
+Indeed, let $i$ witness $z\in\KA A$ and $x=\iota(i)$, and let $S_\pm=\{j:\pm x\onface\kappa(j)\}$;
+these sets are disjoint as $x\ne0$, and the stars of row $i$ are the other columns. So $z_j=0$ off
+$S_+\cup S_-$, the row equation gives $\sum_{S_+}z_j=1$, and $p(z)=0$ gives $\sum_{S_-}z_j=1$. If
+$x_k=1$, then $\kappa(j)_k=1$ for $j\in S_+$ and $\kappa(j)_k=-1$ for $j\in S_-$, so
+$(Pz)_k=\sum_{S_+}z_j=1$; likewise $(Pz)_k=\sum_{S_-}z_j=1$ if $x_k=-1$. As $\wt(x)\ge N-t$, the claim
+follows. Consequently $z+z'\notin\KA A$ whenever $p(z)=p(z')$, $\wt(Pz+c),\wt(Pz'+c)\le\rho'$ for
+some $c\in\V N$ and $2\rho'+t<N$, since $p(z+z')=0$ and $P(z+z')=(Pz+c)+(Pz'+c)$ has weight at most
+$2\rho'<N-t$.
+
+(a) The linear map $z\mapsto(p(z),Pz)$ from $\F^J$ to $\F\times\V N$ is onto, as $e_{j_0}$ maps to
+$(1,0)$ and $e_{j_0}+e_j$, for $\kappa(j)$ the all-minus vector with coordinate $k$ changed, maps to
+$(0,e_k)$; so its fibres have $2^{\card J}/2^{N+1}$ elements. Let $S$ be the preimage of
+$\{0\}\times\{w:\wt(w)\le\rho\}$. The ball has $\beta$ elements, which gives $\card S$, and $S$ has
+the required property by the consequence above with $c=0$ and $\rho'=\rho$, as $2\rho+t<N$; by
+\cref{prop:dictionary}(d), $S$ lies in some $\Sol(\zf A,f)$. For the estimate of $\beta$, split
+$2^N=\sum_{k\le N}\binom Nk$ into the $\rho+1$ lowest terms, the $\rho+1$ highest terms, which also sum
+to $\beta$ by symmetry, and the $N-2\rho-1\le t+1$ middle terms, each at most $\binom N{\fl{N/2}}$. As
+$\binom N{\fl{N/2}}^2N\le4^N$, by induction on the central binomial coefficients, this gives
+$2^N\le2\beta+(t+1)2^N/\sqrt N$, that is, $\beta\ge(\frac12-\frac{t+1}{2\sqrt N})2^N$.
+
+(b) Colour $z$ by $p(z)$ and an index $m$ with $\wt(Pz+c_m)\le\rho'$. Two vertices of the same colour
+are not adjacent by the consequence above and \cref{prop:dictionary}(b), so $2K$ colours suffice.
+
+(c) For every $U\subseteq\V N$, $\sum_{c\in\V N}\card{\{w\in U:w+c\in B\}}=\card U\,\card B$, so, as
+$2^N\le4\card B$, some translate of $B$ meets at least a quarter of $U$. Apply this assertion successively to the uncovered
+set, whose size after $j$ steps is at most $2^N(3/4)^j$; as $(3/4)^{3N}2^N<1$, the set is empty after
+$3N$ steps.
+\end{proof}
+
+\begin{proposition}\label{prop:faces}
+\begin{enumerate}[label=(\roman*)]
+\item Let $N,t\in\N$, $2\le t$, $t+1\le N$, $A=\AF Nt$, $n=\card{\FC Nt}$ and
+$\rho=\fl{(N-t-1)/2}$. Then $n=2\sum_{j=0}^{t}\binom{N-1}j$, $t+4\le2\mr(A)$ and $\mr(A)\le t+2$; some
+system $(M,f)$ for $A$ satisfies
+\[
+\Bigl(\frac14-\frac{t+1}{4\sqrt N}\Bigr)2^n\le\Bigl(\sum_{j=0}^{\rho}\binom Nj\Bigr)\frac{2^n}{2^{N+1}}
+\le\card{\Sol(M,f)};
+\]
+if $2(t+1)\le\sqrt N$, then $\GA A$ is $6N$-colourable; and $\mr(A)\le k$ for every $k\in\N$ and every
+linear broadcast $w\colon\F^{\FC Nt}\to\V k$ for $A$.
+\item For $t\in\N$ let $A_t=\AF{t^3}t$, $n_t=\card{\FC{t^3}t}$, and let $\delta_t$ be the supremum of
+$\card{\Sol(M,f)}/2^{n_t}$ over systems $(M,f)$ for $A_t$. Then $\delta_t\to\frac14$ as $t\to\infty$.
+If $t\ge3$ and $D=\log_2n_t$, then $D/(8\log_2D)\le\mr(A_t)\le8D/\log_2D$, some system $(M,f)$ for
+$A_t$ has $\bigl(\frac14-\frac{t+1}{4t^{3/2}}\bigr)2^{n_t}\le\card{\Sol(M,f)}$, and
+$\frac14-\frac{t+1}{4t^{3/2}}\le\delta_t\le\frac14$; if moreover $2(t+1)\le t^{3/2}$, there are
+broadcasts for $A_t$ into $\nset{6t^3}$ and into $\V b$, $b=\ceilp{\log_2(6t^3)}$, whereas every
+linear broadcast for $A_t$ into $\V k$ has $t+4\le2k$.
+\end{enumerate}
+\end{proposition}
+% Lean: FaceMatrices (B0162/Statements/Main.lean), R0397 (B0162/Verify.lean), face_matrices, log_over_log_log, card_faceCol_cube_le (B0162/FaceTheorems.lean), card_faceCol, alternation_mono, firstSign_eq_of_alternation_eq (B0162/SignChanges.lean), two_mul_minRank_ge_alternation, minRank_faceMatrix_le, le_alternation_update (B0162/FaceMatrices.lean), finrank_add_minRank_le_of_fintype, minRank_le_of_isBroadcast_of_fintype (B0162/FaceColouring.lean), four_mul_sum_choose_ge (B0162/BinomialTail.lean), thm_faces (P0051/Theorems.lean), cor_face_order, pow_self_le_card_faceCol, faceDensities, faceDensity, cor_face_density_bounds, cor_face_density, cor_face_messages, exists_isBroadcast_of_colorable, exists_isBroadcast_bits_of_colorable (P0051/Faces.lean), four_mul_card_solutions_le (P0051/Optima.lean)
+
+\begin{proof}
+(i) For $v$ without zeros let $D(v)=\{k<N-1:v_k\ne v_{k+1}\}$. The twist negates one entry of each
+adjacent pair, so $\alt(v)=N-\card{D(v)}$, and $v\mapsto(v_0,D(v))$ is injective from $2^N$ vectors into
+a set of $2\cdot2^{N-1}$, hence bijective; $\FC Nt$ corresponds to $\card D\le t$.
+
+For the lower bound let $\iota$ take exactly the values in $\FR Nt$ and $\kappa$ every value in
+$\FC Nt$, and apply \cref{lem:opposite-spans} with $\lambda(x)=\fsign(\tw x)\alt(x)$. If $x\onface y$,
+the zero-free twisted word of $x$ is a subword of that of $y$, so $\alt(x)\le\alt(y)$; hence filling the
+zeros of a row with $1$ gives a column extending it. Rows are nonzero as $\alt\le\wt$, negation
+preserves $\alt$ and negates $\fsign\circ\tw$, and the constant vector $1$ is a row. A nonzero
+$x\notin\FR Nt$ has $0<\alt(x)<N-t$, and for such $x\onface y$ equal magnitudes $\alt(x)=\alt(y)$ force
+$\fsign(\tw x)=\fsign(\tw y)$, by the subword property, so $\lambda(x)=-\lambda(y)$ gives
+$\lambda(y)=0$.
+
+For the upper bound, a row $x$ has $\wt(x)\ge N-t$, so $x_k\ne0$ for some $k\le t$, and $M_{xv}=1$ if
+$v_k=x_k$, else $0$, is a completion whose row $x$ is $(\ind{v_k=1})_v$ or its sum with the all-ones
+row; so $\rank M\le t+2$.
+
+The all-minus vector has $\alt=N$, and a change of one coordinate changes at most two adjacent pairs,
+so $\alt\ge N-2\ge N-t$; \cref{lem:lifting}(a) gives the system. If $2(t+1)\le\sqrt N$, then
+$(t+1)/(2\sqrt N)\le\frac14$, so $2^N\le4\sum_{j\le\rho}\binom Nj$ by the estimate of $\beta$ in the
+proof of \cref{lem:lifting}, and \cref{lem:lifting}(c),(b) give $2\cdot3N$ colours. The bound on
+linear broadcasts is \cref{prop:dictionary}(h), after relabelling rows and columns by ordinals.
+
+(ii) Let $t\ge3$, so $N=t^3\ge9t$. By (i), $\binom ab\le a^b$ and $2(t+1)\le t^3\le t^t$,
+$4\le n_t\le t^{4t}$; each factor of $\binom{t^3-1}t=\prod_{i<t}\frac{t^3-1-i}{t-i}$ is at least $t$, so
+$n_t\ge t^t$. Hence $D\ge2$ and $t\log_2t\le D\le4t\log_2t\le t^4$. In both cases $t\le D$ and $D<t$
+we get $D\le4t\log_2D$, so $D/\log_2D\le4t\le8\mr(A_t)$ by (i). Further $\log_2D\le4\log_2t$, so
+$8D/\log_2D\ge2t\ge t+2\ge\mr(A_t)$. The system is that of (i), as $\sqrt{t^3}=t^{3/2}$; it gives the
+lower bound on $\delta_t$, and \cref{thm:density}(i), after relabelling rows and columns by ordinals,
+gives $\delta_t\le\frac14$ since $\mr(A_t)\ge2$. As $(t+1)/(4t^{3/2})\le1/(2\sqrt t)$, $\delta_t\to\frac14$.
+If $2(t+1)\le t^{3/2}$, a $6t^3$-colouring of $\GA{A_t}$ from (i) is a broadcast by
+\cref{prop:dictionary}(i), and so is its composite with an injection $\nset{6t^3}\to\V b$; a linear
+broadcast into $\V k$ has $t+4\le2\mr(A_t)\le2k$ by (i).
+\end{proof}
+
+\begin{corollary}\label{cor:face-colouring}
+\textup{(a)} For $N,\rho\in\N$ with $2\rho+1\le N$,
+\[
+ \frac14-\sqrt{\frac2\pi}\,\frac{N-2\rho-1}{4\sqrt N}\le\frac1{2^{N+1}}\sum_{j=0}^{\rho}\binom Nj .
+\]
+\textup{(b)} For $N,t\in\N$ with $2\le t$, $t+1\le N$ and $2(t+1)\le\sqrt N$, $\GA{\AF Nt}$ is
+$4N$-colourable.
+\end{corollary}
+% Lean: cor_binomial_tail, wallis_centralBinom, centralBinom_sq_mul_pi_le, choose_middle_sq_mul_pi_le, choose_middle_mul_sqrt_le_pi (P0051/Corollaries.lean), cor_face_colouring, exists_translates_uncovered_le_card, exists_cover_translates_of_lt, sqrt_two_div_pi_le, cover_condition (P0051/Colouring.lean), two_pow_le_sum_choose (B0162/BinomialTail.lean), colorable_facePattern (B0162/FaceColouring.lean), Real.Wallis.W_eq_factorial_ratio, Real.Wallis.le_W (Mathlib/Analysis/Real/Pi/Wallis.lean)
+
+\begin{proof}
+(a) As in the proof of \cref{lem:lifting}(a), $2^N\le2\sum_{j\le\rho}\binom Nj+(N-2\rho-1)\binom N{\fl{N/2}}$.
+Wallis's inequality gives $\pi k\binom{2k}k^2\le16^k$, and with
+$\binom{2k+1}k=\binom{2k+2}{k+1}/2$ this yields $\binom N{\fl{N/2}}\sqrt N\le\sqrt{2/\pi}\,2^N$ for
+every $N$; dividing by $2^{N+1}$ gives (a).
+
+(b) Let $\rho=\fl{(N-t-1)/2}$ and let $B$ be the set of $w\in\V N$ with $\wt(w)\le\rho$. Then
+$N-2\rho-1\le t+1\le\sqrt N/2$ and $\sqrt{2/\pi}\le4/5$, so (a) gives $\card B\ge\frac3{10}2^N$, and
+$2^N(2^N-\card B)^{2N}<2^{2N^2}$ as $2\cdot(7/10)^2<1$. For every $K$, averaging over $c\in\V N$ as in
+the proof of \cref{lem:lifting}(c) gives $c\colon\nset K\to\V N$ such that at most
+$(2^N-\card B)^K2^N/2^{NK}$ points $w$ have no $m$ with $w+c_m\in B$; for $K=2N$ this is less than $1$,
+and \cref{lem:lifting}(b) with $\rho'=\rho$ gives $2K=4N$ colours.
+\end{proof}
+
+The full cube behaves in the same way. For $t+1\le N$ let $Q$ be the set of sign vectors of length
+$N$ without zeros, and let $A$ be the face pattern of the inclusions of $\{x:N-t\le\wt(x)\}$ and $Q$.
+Then $\card Q=2^N$, $t+4\le2\mr(A)$, $\mr(A)\le t+2$, and some system $(M,f)$ for $A$ has
+$\bigl(\frac14-\frac{t+1}{4\sqrt N}\bigr)2^{2^N}\le\card{\Sol(M,f)}$. For the proof, apply
+\cref{lem:opposite-spans} with $\lambda(x)=\fsign(x)\wt(x)$, a strict extension having larger weight,
+and argue as in the proof of \cref{prop:faces}(i), with \cref{lem:lifting}(a).
+% Lean: all_faces_matrices, card_cubeVertex (B0162/FaceTheorems.lean), CubeFace, CubeVertex, allFacesMatrix (B0162/FacePattern.lean), two_mul_minRank_ge_support (B0162/FaceMatrices.lean), cor_full_cube (P0051/Faces.lean)
+
+\subsection{Prescribed min-rank}\label{sec:faces-prefix}
+
+\begin{proof}[Proof of \cref{thm:density}(ii)]
+Let $t=2r$, $\eta=\min(\epsilon,1/21)$ and $N=\ceilp{((t+2)/(4\eta))^2}+t+1$, so that
+$(t+1)/(4\sqrt N)\le\eta$. Enumerate $\FR Nt$ as $g_0,\dots,g_{K-1}$ and $\FC Nt$ as
+$\kappa_0,\dots,\kappa_{n-1}$, let $A_k$ be the face pattern of $(g_a)_{a<k}$ and $(\kappa_b)_{b<n}$, and
+$a_k=\mr(A_k)$. Then $a_0=0$; appending row $k$ of $\zf{(A_{k+1})}$ to a completion of rank $a_k$ gives
+$a_{k+1}\le a_k+1$; and $2a_K\ge t+4$ by the proof of \cref{prop:faces}(i). So $a_k=r$ for some $k$;
+let $A=A_k$. Its rows have $\wt\ge N-t$ and its columns include the all-minus vector and its changes,
+as $t\ge2$, so \cref{lem:lifting}(a) gives $S$ with $\card S\ge(\frac14-\eta)2^n>2^n/5$. A $5$-clique
+would contradict \cref{prop:dictionary}(e), and \cref{prop:dictionary}(d) gives the system.
+\end{proof}
+
+\begin{proof}[Proof of the values in \cref{thm:density}]
+For $r\ge1$ the lower bounds on clique numbers and the upper bounds on densities are
+\cref{thm:density}(i), and \cref{thm:density}(ii),(iii) give no $5$-clique, resp.\ $3$-clique, and
+densities above every $b<\frac14$, resp.\ equal to $\frac12$; for $r=2$ take the $2\times2$ identity,
+$M=I$, $f=0$, $L=1$. For $r=0$, $\GA A$ has a vertex and $L\le2^n$, and $m=n=0$ gives $\KA A=\emptyset$,
+so $\mr(A)=0$ by (i), one vertex and $L=1$.
+\end{proof}
+
+\begin{corollary}\label{cor:extremal}
+(a) If $g\colon\N\to\R$ and $\card{\Sol(M,f)}\le g(\mr(A))2^n$ for all $m,n\in\N$, all partial
+matrices $A$ over $\F$ on $\nset m\times\nset n$ and all systems $(M,f)$ for $A$, then $g(r)\ge\frac14$
+for every $r\ge2$ and $g(r)\not\to0$ as $r\to\infty$. (b) For every real $c>0$ there are $m,n\in\N$, a
+partial matrix $A$ over $\F$ on $\nset m\times\nset n$ and a system $(M,f)$ for $A$ with
+$2^{n-c\mr(A)}<\card{\Sol(M,f)}$.
+\end{corollary}
+% Lean: cor_density_bound, cor_no_exponential_bound (P0051/Optima.lean)
+
+\begin{proof}
+(a) follows from the value $\frac14$ in \cref{thm:density}, and (b) from (a) with $g(r)=2^{-cr}$ at
+$r=\ceilp{2/c}+2$.
+\end{proof}

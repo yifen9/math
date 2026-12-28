@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0051](papers/P0051) Solution density of binary semi-linear systems and linear hashing of low-degree zero sets
+  - Preprint: [doi:10.5281/zenodo.25733211](https://doi.org/10.5281/zenodo.25733211)
+  - Formalisation: [papers/P0051/lean](papers/P0051/lean), which imports batch B0162 of [clareLab/math](https://github.com/clareLab/math)
 - [P0050](papers/P0050) Ingleton stability and induced matchings of linear size: a converse for palette parity laws
   - Preprint: [doi:10.5281/zenodo.25694516](https://doi.org/10.5281/zenodo.25694516)
   - Formalisation: [papers/P0050/lean](papers/P0050/lean), which imports batch B0154 of [clareLab/math](https://github.com/clareLab/math)

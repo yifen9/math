@@ -1,0 +1,209 @@
+% Uniform loads on all cosets
+For $B=(v_0,\dots,v_{t-1})\in\V n^t$ and $u\in\V t$ put $Bu=\sum_{j\in\nset t}u_jv_j$; for $v\in\V n$,
+$(v,B)\in\V n^{t+1}$ is the tuple $(v,v_0,\dots,v_{t-1})$, and $\varnothing$ is the tuple with $t=0$.
+For $D\subseteq\V n$ and $x\in\V n$, $\lambda\in\R$, put
+\[
+ \begin{gathered}
+ \hit_D(B,x)=\card{\{u\in\V t:x+Bu\in D\}},\quad \mu_D=2^t\,\frac{\card D}{2^n},\quad
+ Z_D(B,x)=\hit_D(B,x)-\mu_D,\\
+ \Phi_D(\lambda,B)=\ln\Bigl(2^{-n}\sum_{x\in\V n}e^{\lambda Z_D(B,x)}\Bigr),
+ \end{gathered}
+\]
+hits being counted with multiplicity.
+
+Kumar~\cite[Theorem~7, p.~10]{Kumar} bounds the expected logarithmic moment
+$\ln\E_ye^{\lambda(L_y-\mu)}$ of the fibre loads $L_y$, with mean $\mu$, of a uniform linear map by
+$\mu(e^\lambda-\lambda-1)$, sampling the kernel one vector at a time, and Jaber, Kumar and
+Zuckerman~\cite[Lemma~3, p.~7]{JaberKumarZuckerman} show that the potential
+$\E_x\beta^{\card{(x+W)\cap S}}$ of a set $S$ at most squares in expectation when a new direction is
+drawn outside the span $W$ of the earlier ones. Results on loads under uniform linear maps and
+surjections are compared with \cref{thm:hashing} in the introduction. In \cref{lem:moment} tuples are
+sampled with replacement; \cref{thm:hashing} samples a uniform subspace of prescribed dimension.
+
+\begin{lemma}\label{lem:moment}
+Let $D\subseteq\V n$, $t\in\N$ and $\lambda\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item $\Phi_D(\lambda,B)\ge0$ for every $B\in\V n^t$, and
+$\sum_{B\in\V n^t}\Phi_D(\lambda,B)\le2^{(n+1)t}\,\Phi_D(\lambda,\varnothing)$.
+\item If $\card\lambda\le1$, then $\Phi_D(\lambda,\varnothing)\le(\card D/2^n)\lambda^2$.
+\item If $a,\gamma>0$, $\card\lambda\le1$ and $\mu_D\lambda^2=\gamma a$, then at most $\gamma\,2^{nt}$
+tuples $B\in\V n^t$ satisfy $\Phi_D(\lambda,B)>a$.
+\item For all $c\in\R$ and $B\in\V n^t$, at most $2^ne^{\Phi_D(\lambda,B)-c}$ points $x\in\V n$
+satisfy $\lambda Z_D(B,x)>c$.
+\end{enumerate}
+\end{lemma}
+% Lean: tupleCombination, hitCount, deviation, logMoment, sum_hitCount, logMoment_nonneg, sum_logMoment_cons_le, sum_logMoment_le, logMoment_zero_le, card_logMoment_gt_le, card_lt_deviation_le (B0162/HashingMoment.lean), card_logMoment_gt_le_mul (B0162/UniformHashing.lean)
+
+\begin{proof}
+Write $E_B=\sum_xe^{\lambda Z_D(B,x)}$. Translating by $Bu$ for each $u$ gives
+$\sum_x\hit_D(B,x)=2^t\card D$, so $\sum_xZ_D(B,x)=0$, and $1+z\le e^z$ gives $E_B\ge2^n$, that is
+$\Phi_D(\lambda,B)\ge0$. Since $Z_D((v,B),x)=Z_D(B,x)+Z_D(B,x+v)$, the bijection
+$(x,v)\mapsto(x,x+v)$ gives $\sum_vE_{(v,B)}=E_B^2$. By concavity of $\ln$,
+$2^{-n}\sum_v\Phi_D(\lambda,(v,B))\le\ln(2^{-2n}E_B^2)=2\Phi_D(\lambda,B)$, so prepending a vector at
+most doubles the mean of $\Phi_D$ over tuples, and induction on $t$ proves (a). (b) With
+$p=\card D/2^n$, $Z_D(\varnothing,x)=\ind D(x)-p$, so
+$e^{\Phi_D(\lambda,\varnothing)}=e^{-\lambda p}(1+p(e^\lambda-1))$; then $\ln y\le y-1$ and
+$e^\lambda-1-\lambda\le\lambda^2$ for $\card\lambda\le1$ give the claim. (c) By (a) and (b), $a$ times
+the number of such $B$ is at most
+$2^{(n+1)t}\Phi_D(\lambda,\varnothing)\le2^{nt}\mu_D\lambda^2=\gamma a\,2^{nt}$; divide by $a>0$.
+(d) Each such $x$ contributes more than $e^c$ to $E_B=2^ne^{\Phi_D(\lambda,B)}$.
+\end{proof}
+
+\begin{lemma}\label{lem:compress}
+Let $m,q,d\in\N$ and $P_0,\dots,P_{m-1}\colon\V n\to\F$. For a matrix $\rho\in\F^{\nset q\times\nset m}$
+and $k\in\nset q$ write $(\rho P)_k=\sum_{i\in\nset m}\rho_{ki}P_i$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $S$ be a finite set and $y_w\in\V n$ ($w\in S$), each with some $P_i(y_w)\ne0$. Then some $\rho\in\F^{\nset q\times\nset m}$ satisfies
+$2^q\,\card{\{w\in S:(\rho P)_k(y_w)=0\ \forall k\in\nset q\}}\le\card S$.
+\item If every $P_i$ has degree at most $d$, then so has $(\rho P)_k$ for every $\rho$ and $k$.
+\item If every $P_i$ has degree at most $d$ and $C=\{x:P_i(x)=0\ \forall i\in\nset m\}$, then for every
+$b\in\N$ there are $Q_0,\dots,Q_{b-1}\colon\V n\to\F$ of degree at most $d$ such that
+$C'=\{x:Q_k(x)=0\ \forall k\in\nset b\}$ satisfies $C\subseteq C'$ and
+$\card{C'}\,2^b\le\card C\,2^b+2^n$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_combination_card_le, combination_mem, card_combination_vanish (B0162/HashingCertificate.lean), exists_relaxation (B0162/UniformHashing.lean), card_level_mul, card_dotProduct_eq_zero (B0162/RowFull.lean), hasDegreeAtMost_iff (B0162/AlgebraicNormalForm.lean)
+
+\begin{proof}
+(a) For $a\ne0$ in $\V m$, translation along a coordinate with $a_j=1$ swaps the two level sets of
+$\alpha\mapsto\sum_i\alpha_ia_i$, so $2^q\card{\{\rho:\rho a=0\}}=2^{mq}$ over the $q$ rows; summing
+over $w\in S$ with $a=(P_i(y_w))_i$, choose $\rho$ at most the average. (b) By \cref{def:degree} the
+maps of degree at most $d$ form the $\F$-linear span of the monomials $\prod_{j\in T}x_j$ with
+$\card T\le d$, which contains every linear combination of its members. (c) Take $Q=\rho P$ from (a)
+with $q=b$, $S=\V n\setminus C$, $y_w=w$; then $C\subseteq C'$, and $C'\setminus C$ has at most
+$2^n/2^b$ points.
+\end{proof}
+
+The two tails in the proof of \cref{thm:hashing} compress differently: in the lower tail the moment is
+that of $C$, so $t+1$ tests chosen by (a) after $B$ and a deviating translate are fixed need only cut
+out $C$ on that translate, while in the upper tail agreement of the tests must preserve hits, so the
+moment is taken for the set $C'$ of (c), fixed before $B$ is sampled.
+
+\begin{theorem}\label{thm:hashing}
+Let $n,d,t\in\N$ and $\epsilon,\delta\in\R$ with $1\le d$, $0<\epsilon\le1/2$ and $0<\delta\le1/2$, and
+let $C\subseteq\V n$ be a nonempty common zero set of degree at most $d$. Put $s=n-\log_2\card C$ and
+assume
+\[
+ s+32\bigl(d\log_2(2+s/d)+\log_2(1/\epsilon)+\log_2(1/\delta)\bigr)\le t\le n .
+\]
+Then the number of subspaces $U\le\V n$ with $\dim U=t$ such that some $x\in\V n$ violates
+\[
+ (1-\epsilon)\,2^{t-s}\le\card{\{c\in C:c-x\in U\}}\le(1+\epsilon)\,2^{t-s}
+\]
+is at most $\delta$ times the number of all subspaces $U\le\V n$ with $\dim U=t$.
+\end{theorem}
+% Lean: UniformHashing (B0162/Statements/Main.lean), R0400 (B0162/Verify.lean), uniform_hashing, le_hitCount_of_logMoment_le, hitCount_le_of_logMoment_le, neg_le_of_two_pow_le, hitCount_mono, hitCount_eq_card_filter (B0162/UniformHashing.lean), tupleLinearMap_apply (B0162/HashingCertificate.lean), two_pow_le_four_mul_card_linearIndependent, card_linearIndependent_filter, card_linearIndependent_span_eq, finrank_span_of_linearIndependent, two_pow_le_four_mul_prod, prod_one_sub_two_pow_ge, prod_one_sub_ge, sum_range_two_pow (B0162/HashingSubspaces.lean), card_linearIndependent (Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Card.lean), hashing_condition, logb_two_one_add_le, logb_two_exp_le, logb_two_natCast_le, logb_two_eight_div (B0162/HashingConstant.lean), reedMullerDim_le_exp, logb_two_le_sub_one, one_le_logb_two (B0162/ReedMullerBound.lean), two_rpow_sub_logb, sub_logb_nonneg (B0162/LinearCoverBound.lean), thm_hashing (P0051/Theorems.lean)
+
+The conclusion of \cref{thm:hashing} also holds without the hypothesis $1\le d$ and with the
+hypothesis on $t$ replaced by $t\le n$ and $128(\ln2)\,d\,(t+1+b)\RM td<2^{t-s}\delta\epsilon^2$, where
+$b=\ceilp{s+\log_2(8/\epsilon)}$; this is the margin on which the following proof rests.
+% Lean: cor_hashing_implicit (P0051/Hashing.lean)
+
+\begin{proof}
+Let $C=\{x:P_i(x)=0\ \forall i\in\nset m\}$ with $P_i$ of degree at most $d$. Since
+$0<\card C\le2^n$, $s\ge0$, and $\mu:=2^{t-s}=2^t\card C/2^n=\mu_C$. Put $R=\RM td$, $\gamma=\delta/8$
+and $b=\ceilp{s+\log_2(8/\epsilon)}$. The proof rests on the margin
+\[
+ (\ln2)\,d\,(t+1+b)\,R<\gamma\epsilon^2\mu/16 ,
+\]
+that is, $128(\ln2)d(t+1+b)R<\mu\delta\epsilon^2$, which is proved from the hypothesis on $t$ at the
+end. Two deterministic implications show that a tuple of small logarithmic moment has every load in
+the interval: \cref{lem:agreement} turns one deviating base point into at least $2^{n-dqR}$ base points whose
+deviation, for $C$ in the lower tail and for $C'$ in the upper tail, is at least as large, $q$ being the
+number of tests used, and \cref{lem:moment}(d) bounds the number of such points for a tuple of small
+moment. \Cref{lem:moment}(c) then counts the tuples of large moment.
+
+Apply \cref{lem:compress}(c) once, with this $b$, to obtain $Q_0,\dots,Q_{b-1}$ and $C'\supseteq C$.
+From $2^b\ge2^s\,8/\epsilon$ and $2^n=2^s\card C$ we get $2^n\le(\epsilon/8)\card C\,2^b$, hence
+$\card{C'}\le(1+\epsilon/8)\card C$; with $\mu'=\mu_{C'}$, $\mu\le\mu'\le(1+\epsilon/8)\mu$. Put
+$\lambda_1=-\gamma\epsilon/2$, $a_1=\gamma\epsilon^2\mu/4$, $\lambda_2=\gamma\epsilon/4$ and
+$a_2=\gamma\epsilon^2\mu'/16$. Since $\gamma\epsilon\le1/32$, both $\card{\lambda_j}\le1$, and
+$\mu\lambda_1^2=\gamma a_1$, $\mu'\lambda_2^2=\gamma a_2$ with $a_1,a_2>0$.
+
+Lower tail: if $B\in\V n^t$ has $\Phi_C(\lambda_1,B)\le a_1$, then $\hit_C(B,x)\ge(1-\epsilon)\mu$ for
+all $x$. Suppose $\hit_C(B,x_0)<(1-\epsilon)\mu$. Let $S=\{z\in\V t:x_0+Bz\notin C\}$, so
+$\card S\le2^t$ and every $z\in S$ has some $P_i(x_0+Bz)\ne0$. \Cref{lem:compress}(a), (b) with
+$q=t+1$ and $y_z=x_0+Bz$ give $\rho$ with
+$2^{t+1}\card{\{z\in S:(\rho P)_k(x_0+Bz)=0\ \forall k\}}\le2^t$, so this set is empty. The local tests
+$T_k=(\rho P)_k$, $k\in\nset{t+1}$, have degree at most $d$, and on the translate
+$x_0+\{Bz:z\in\V t\}$ they cut out exactly $C$. Let
+\[
+ X=\{x\in\V n:T_k(x+Bz)=T_k(x_0+Bz)\text{ for all }k\in\nset{t+1},\ z\in\V t\}.
+\]
+\Cref{lem:agreement}, for these $t+1$ functions and the linear map $z\mapsto Bz$, gives
+$2^n\le2^{d(t+1)R}\card X$. Hits pass from $x\in X$ to $x_0$: if $x+Bz\in C$, then all $P_i$, hence all
+$T_k$, vanish at $x+Bz$, so $T_k(x_0+Bz)=0$ for all $k$, so $z\notin S$ and $x_0+Bz\in C$. Thus
+$\hit_C(B,x)\le\hit_C(B,x_0)<(1-\epsilon)\mu$ and $\lambda_1Z_C(B,x)>\gamma\epsilon^2\mu/2=2a_1$ for
+all $x\in X$. By \cref{lem:moment}(d) with $c=2a_1$, $\card X\le2^ne^{-a_1}$. The two fractions
+$\card X/2^n\ge2^{-d(t+1)R}$ and $\card X/2^n\le e^{-a_1}$ give $a_1\le d(t+1)R\ln2$, whereas the
+margin gives $d(t+1)R\ln2<\gamma\epsilon^2\mu/16<a_1$.
+
+Upper tail: if $B\in\V n^t$ has $\Phi_{C'}(\lambda_2,B)\le a_2$, then $\hit_C(B,x)\le(1+\epsilon)\mu$
+for all $x$. Suppose $\hit_C(B,x_0)>(1+\epsilon)\mu$. As $(1+\epsilon/2)(1+\epsilon/8)\le1+\epsilon$, we
+have $(1+\epsilon/2)\mu'\le(1+\epsilon)\mu$, and $\hit_{C'}(B,x_0)\ge\hit_C(B,x_0)$ because
+$C\subseteq C'$; so $Z_{C'}(B,x_0)>\epsilon\mu'/2$. Let $X'$ be the set of $x$ with
+$Q_k(x+Bz)=Q_k(x_0+Bz)$ for all $k\in\nset b$ and $z\in\V t$; \cref{lem:agreement} with $b$ functions
+gives $2^n\le2^{dbR}\card{X'}$. For $x\in X'$, $x+Bz\in C'$ if and only if $x_0+Bz\in C'$, so all hits
+of $C'$ are preserved: $\hit_{C'}(B,x)=\hit_{C'}(B,x_0)$ and
+$\lambda_2Z_{C'}(B,x)>\gamma\epsilon^2\mu'/8=2a_2$. By \cref{lem:moment}(d),
+$\card{X'}\le2^ne^{-a_2}\le2^ne^{-\gamma\epsilon^2\mu/16}$, whence $\gamma\epsilon^2\mu/16\le dbR\ln2$,
+against the margin.
+
+Counting: by \cref{lem:moment}(c) the sets $\mathcal B_1=\{B:\Phi_C(\lambda_1,B)>a_1\}$ and
+$\mathcal B_2=\{B:\Phi_{C'}(\lambda_2,B)>a_2\}$ of tuples in $\V n^t$ have at most $\gamma2^{nt}$
+members each, and by the two tails every $B\notin\mathcal B_1\cup\mathcal B_2$ satisfies
+$(1-\epsilon)\mu\le\hit_C(B,x)\le(1+\epsilon)\mu$ for all $x$. It remains to pass from tuples to
+subspaces. If $B$ is linearly independent, $u\mapsto x+Bu$ maps the hit parameters injectively onto
+$\{c\in C:c-x\in\spn B\}$, so $\hit_C(B,x)=\card{\{c\in C:c-x\in\spn B\}}$. The number
+$\prod_{i\in\nset t}(2^n-2^i)$ of linearly independent $B\in\V n^t$ is at least $2^{nt}/4$: for $t=0$
+there is one tuple, which is independent; for $1\le t\le n$ separate the last factor
+$1-2^{t-1-n}\ge\frac12$ of $\prod_{i\in\nset t}(1-2^{i-n})$ and apply
+$\prod_i(1-a_i)\ge1-\sum_ia_i$ to the preceding factors, whose sum is
+$(2^{t-1}-1)/2^n\le\frac12$. The linearly independent tuples spanning a given $t$-dimensional $U$
+are its $k_t=\prod_{i\in\nset t}(2^t-2^i)>0$ ordered bases, so for every property $\mathcal P$ of
+subspaces the number of linearly independent $B$ with $\mathcal P(\spn B)$ is $k_t$ times the
+number of $U\le\V n$ with $\dim U=t$ and $\mathcal P(U)$. Let $\mathcal P(U)$ say that some $x$
+violates the bounds of the theorem. Every independent $B$ with $\mathcal P(\spn B)$ lies in
+$\mathcal B_1\cup\mathcal B_2$, so there are at most $2\gamma2^{nt}=(\delta/4)2^{nt}$ of them, at most
+$\delta$ times the number of independent tuples. Applied to $\mathcal P$ and to the trivial property,
+the count by ordered bases turns this into the claim after cancelling $k_t$.
+
+It remains to prove the margin. Put $u=2+s/d$, $L=\log_2u$, $E=\log_2(1/\epsilon)$,
+$\Delta=\log_2(1/\delta)$ and $y=t-s$. As $u,1/\epsilon,1/\delta\ge2$, we have $L,E,\Delta\ge1$, and
+$y\ge32(dL+E+\Delta)$; hence $t\ge y\ge d$. Since $\log_2(8/\epsilon)=3+E$, $b<s+4+E$ and
+$t+1+b\le2t$. By $R\le(et/d)^d$ for $1\le d\le t$ and $\ln2<1$, $128(\ln2)d(t+1+b)R$ is below
+$\Theta=256\,d\,t\,(et/d)^d$. With $r=t/d\ge1$ and $w=y/d\ge32$,
+\[
+ \log_2\Theta=8+2\log_2d+(d+1)\log_2r+d\log_2e .
+\]
+Now $r=s/d+w\le u(1+w)$, so $0\le\log_2r\le L+\log_2(1+w)$; further $\log_2(1+w)\le w/4$, from
+$1+w\le(1+w/16)^4$ and $\log_2v\le v-1$ for $v\ge2$; $\log_2d\le d$ and $\log_2e\le3/2$, from
+$e\le2\sqrt2$. As $d\ge1$, these give $(d+1)\log_2r\le2dL+2d\log_2(1+w)\le2dL+y/2$ and
+\[
+ \log_2\Theta\le8+\tfrac72d+2dL+\tfrac y2\le y-\Delta-2E=\log_2(2^y\delta\epsilon^2),
+\]
+the second step by $y/2\ge16(dL+E+\Delta)$ and $14dL\ge14d\ge8+\tfrac72d$. Thus
+$128(\ln2)d(t+1+b)R<\Theta\le\mu\delta\epsilon^2$.
+\end{proof}
+
+Under the hypotheses of \cref{thm:hashing}, since $\delta<1$ and subspaces of dimension $t\le n$
+exist, some $U\le\V n$ with $\dim U=t$ has the property that every linear surjection
+$\phi\colon\V n\to\V{n-t}$ with kernel $U$ satisfies $\phi(C)=\V{n-t}$ and
+$(1-\epsilon)2^{t-s}\le\card{\{c\in C:\phi(c)=y\}}\le(1+\epsilon)2^{t-s}$ for every $y\in\V{n-t}$, as the
+fibres of $\phi$ are the cosets $x+U$ and $(1-\epsilon)2^{t-s}>0$.
+% Lean: cor_good_subspace_all (P0051/Corollaries.lean), cor_good_subspace, exists_submodule_finrank_eq, map_eq_map_iff (P0051/Covers.lean)
+
+\begin{corollary}\label{cor:surjections}
+Under the hypotheses of \cref{thm:hashing}, the number of linear surjections
+$\phi\colon\V n\to\V{n-t}$ for which some $y\in\V{n-t}$ violates
+$(1-\epsilon)2^{t-s}\le\card{\{c\in C:\phi(c)=y\}}\le(1+\epsilon)2^{t-s}$ is at most $\delta$ times the
+number of all linear surjections $\V n\to\V{n-t}$.
+\end{corollary}
+% Lean: cor_surjections, natCard_surj_filter, natCard_surj_ker_eq, map_eq_map_iff (P0051/Covers.lean), R0400 (B0162/Verify.lean)
+
+\begin{proof}
+For a linear surjection $\phi$ the fibre $\phi^{-1}(\phi(x))$ is $x+\ker\phi$ and $\dim\ker\phi=t$, so
+$\phi$ violates the bounds if and only if $\ker\phi$ does in \cref{thm:hashing}. The surjections with a
+given $t$-dimensional kernel $U$ correspond to the isomorphisms $\V n/U\to\V{n-t}$, equally many for
+every $U$; multiply \cref{thm:hashing} by their number.
+\end{proof}
