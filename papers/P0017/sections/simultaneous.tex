@@ -1,0 +1,498 @@
+% Simultaneous separation for a finite set of primes (batch B0152: Multigraph, Layer, Gluing, Network, Separation; R0369)
+The networks $\Gk k$ of \cref{thm:simultaneous} are assembled from one layer for every $p\in P$, the core
+of the network $\Nk k$ of \cref{def:network-k} for $p$ without its leaves (\cref{prop:layer}), copied
+often enough, with all hubs identified to one vertex. The sessions are copies of demands of the layer of
+$\min P$; for every session and every other layer one unused demand of that layer is replaced by two
+attachment edges to the ends of the session, chosen greedily so that every cycle of the augmented
+multigraph keeps at least $k+4$ arcs (\cref{lem:walks,prop:greedy}). The code of any one layer is
+transported along its attachments (\cref{prop:glued-code}), and \cref{thm:girth} bounds every code in
+characteristic zero (\cref{prop:glued-converse}).
+
+Throughout the section $V$ and $A$ are sets and $\varepsilon\colon A\to V\times V$; cycles of
+$\varepsilon$ are those of \cref{def:network}, and an arc $a$ \emph{joins} $u$ and $w$ if
+$\varepsilon(a)=(u,w)$ or $\varepsilon(a)=(w,u)$. A \emph{walk} from $x$ to $y$ is a list
+$s=\langle(a_0,w_0),\dots,(a_{n-1},w_{n-1})\rangle$ in $A\times V$ such that, with $w_{-1}=x$, the arc
+$a_t$ joins $w_{t-1}$ and $w_t$ for every $t<n$, and $w_{n-1}=y$ (the empty list is a walk from $x$ to
+$x$); its \emph{length} is $n$, its \emph{vertex list} is $\langle x,w_0,\dots,w_{n-1}\rangle$, and its
+\emph{arc list} is $\langle a_0,\dots,a_{n-1}\rangle$. For $U\subseteq A$, a \emph{$U$-walk} is a walk
+all of whose arcs lie in $U$; for $r\in\N$ we write $\wdist Uxy\ge r$ if every $U$-walk from $x$ to $y$
+has length at least $r$ (in particular if there is none); $U$ has \emph{girth at least $g$} if every
+cycle $(c,v)$ of $\varepsilon$ with $c_i\in U$ for every $i$ has at least $g$ arcs. If $V$ is finite,
+$\Bl UxR$ is the set of the vertices $y$ reached from $x$ by a $U$-walk of length at most $R$, and
+$\Gamma_U(z)$ the set of the vertices $y$ such that some arc of $U$ joins $z$ and $y$.
+% Lean: IsWalk, walkVertices (B0073/Graph/Potential.lean), CycleBound, WalkBound (B0152/Multigraph/Girth.lean), ball, neighborSet (B0152/Multigraph/Ball.lean)
+
+\begin{lemma}[Walks, cycles and balls]\label{lem:walks}
+Let $U\subseteq A$, $x,z\in V$ and $g,R,\Delta\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\varepsilon'\colon B\to V\times V$, $f\colon A\to B$ is injective with
+$\varepsilon'(f(a))=\varepsilon(a)$ for every $a$, and $(c,v)$ is a cycle of $\varepsilon$, then
+$(f\circ c,v)$ is a cycle of $\varepsilon'$.
+\item If every cycle of $\varepsilon$ has at least $g\ge3$ arcs, then $\varepsilon(\gamma)_1\ne\varepsilon(\gamma)_2$
+for every $\gamma\in A$, and $\gamma=\gamma'$ whenever $\varepsilon(\gamma)=\varepsilon(\gamma')$ or $\varepsilon(\gamma)$ is
+$\varepsilon(\gamma')$ with its two entries exchanged.
+\item Let $U$ have girth at least $g$, let $\eta\in U$ join $u$ and $w$, and let $\alpha,\beta\in A$
+and $a,b\in V$ with $\varepsilon(\alpha)=(a,u)$, $\varepsilon(\beta)=(b,w)$, $a\ne b$, $w\ne a$ and
+\[
+\wdist Uau\ge g\tm1,\qquad\wdist Ubw\ge g\tm1,\qquad\wdist Ubu\ge g\tm2.
+\]
+Then $(U\setminus\{\eta\})\cup\{\alpha,\beta\}$ has girth at least $g$.
+\end{enumerate}
+Let now $V$ be finite.
+\begin{enumerate}[label=(\alph*),resume]
+\item If $\card{\Gamma_U(z')}\le\Delta$ for every $z'\in V$, then $\card{\Bl UxR}\le(\Delta+1)^R$.
+\item If $y\in V$ and $\wdist Uxy\ge R+1$ fails, then $y\in\Bl UxR$.
+\item If $W$ is a finite set of arcs that contains every arc of $U$ with an end $z$, then
+$\card{\Gamma_U(z)}\le\card W$.
+\end{enumerate}
+\end{lemma}
+% Lean: IsWalk.append, IsWalk.of_append, IsWalk.mem_last, IsWalk.ends_mem, IsWalk.exists_reverse, IsWalk.exists_suffix, IsWalk.exists_path, IsWalk.not_mem_of_nodup, IsWalk.length_pos, cyclicEdge, joins_cyclicEdge, cycleWalk, isWalk_cycleWalk, walkVertices_cycleWalk, length_cycleWalk, nodup_cycleWalk, mem_cycleWalk, exists_walk_of_isCycle (B0152/Multigraph/Walk.lean), IsCycle.comp, not_isCycle_of_le (B0152/Multigraph/Cycle.lean), CycleBound, WalkBound, CycleBound.mono, WalkBound.mono, WalkBound.symm, WalkBound.of_path, CycleBound.walkBound, CycleBound.insert_of_walkBound, CycleBound.reroute (B0152/Multigraph/Girth.lean), exists_cycle_of_walk (B0073/Graph/Potential.lean), ball, neighborSet, mem_ball, mem_neighborSet, mem_ball_of_not_walkBound, card_ball_le (B0152/Multigraph/Ball.lean), GluingData.card_neighborSet_le (B0152/Gluing/Height.lean)
+
+\begin{proof}
+We use six facts on walks, each an induction on the first list or a direct check.
+(i) If $s$ is a walk from $x$ to $y$ and $t$ one from $y$ to $z$, then $s\,t$ is a walk from $x$ to
+$z$; conversely, if $s\,t$ is a walk from $x$ to $z$, then $s$ is a walk from $x$ to some $y'$ and $t$
+one from $y'$ to $z$. (ii) Reversing the vertex list and the arc list of a walk from $x$ to $y$ gives a
+walk from $y$ to $x$. (iii) A walk from $x$ to $y$ contains a walk from $x$ to $y$ with pairwise
+distinct vertices, of no greater length, whose entries are entries of the first: shorten the tail,
+and if $x$ occurs on the shortened tail keep its suffix from that occurrence, otherwise put the first
+step in front. (iv) If $s_1\,\langle q\rangle\,s_2$ is a walk with pairwise distinct vertices, then no
+entry of $s_1$ or $s_2$ has the arc of $q$: the vertex list of the prefix ending just before $q$ and
+that of the suffix starting just after $q$ are disjoint, the ends of the arc of $q$ lie one in each
+list, and another occurrence of that arc in either part would contradict disjointness. (v) A walk
+between distinct vertices has length at least $1$. (vi) If $(c,v)$ is a cycle with $n+1$ arcs and
+$i\in\nset{n+1}$, then, reading $c$ and $v$ periodically, the $n$ steps starting at $i+1$ form a walk
+from $v_{i+1}$ to $v_{i+n+1}=v_i$ with pairwise distinct vertices whose arcs are among the $c_j$, $j\ne i$.
+
+(a) is immediate. (b) A loop is a cycle with one arc, and two arcs $\gamma\ne\gamma'$ with equal or exchanged ends, neither a loop, form a cycle with two arcs.
+
+(c) Girth bounds and the bounds $\wdist Uxy\ge r$ pass to subsets of $U$; the latter are symmetric in
+$x,y$ by (ii), and by (iii) it suffices to test walks with pairwise distinct vertices. First, if
+$\eta\in U$ and $\varepsilon(\eta)=(u,w)$, then $\wdist{U\setminus\{\eta\}}wu\ge g\tm1$: a
+$(U\setminus\{\eta\})$-walk from $w$ to $u$ of length $d$ with distinct vertices uses no arc twice by
+(iv), and closed by $\eta$ it is a cycle with $d+1$ arcs in $U$, as in the proof of
+\cref{prop:potential}(a), so $d+1\ge g$. Second, if $\varepsilon(\alpha)=(x,y)$ and
+$\wdist Uyx\ge g\tm1$, then $U\cup\{\alpha\}$ has girth at least $g$: deleting $\alpha$ from a cycle
+through it with $n+1$ arcs leaves, by (vi), a $U$-walk of length $n$ between $y$ and $x$, so
+$n+1\ge g$, and a cycle avoiding $\alpha$ has at least $g$ arcs by hypothesis.
+
+Let $U_0=U\setminus\{\eta\}$. By the first fact and symmetry, $\wdist{U_0}wu\ge g\tm1$, and $U_0$ has girth at least
+$g$. Since $\wdist{U_0}ua\ge g\tm1$, the second fact shows that $U_1=U_0\cup\{\alpha\}$ has girth at
+least $g$, and it remains to show $\wdist{U_1}wb\ge g\tm1$. Let $s$ be a $U_1$-walk from $w$ to $b$ with
+distinct vertices. If $s$ avoids $\alpha$, it is a $U$-walk, of length at least $g\tm1$ by
+$\wdist Ubw\ge g\tm1$. Otherwise $\alpha$ occurs exactly once by (iv), and by (i)
+$s=s_1\,\langle(\alpha,z)\rangle\,s_2$ with $U_0$-walks $s_1$ from $w$ to some $y'$ and $s_2$ from $z$ to
+$b$, where $\{y',z\}=\{a,u\}$. If $y'=a$, then $s_1$ has length at least $1$ by (v), as $a\ne w$, and
+$s_2$ runs from $u$ to $b$ and has length at least $g\tm2$; if $y'=u$, then $s_1$ runs from $w$ to $u$
+in $U_0$ and has length at least $g\tm1$. In both cases $s$ has length at least $g\tm1$.
+
+(d) Induction on $R$: $\Bl Ux0=\{x\}$, and removing the last step puts $\Bl Ux{R+1}$ inside the union
+of $\Bl UxR$ and the sets $\Gamma_U(z')$, $z'\in\Bl UxR$. (e) A walk of length at most $R$ witnesses
+the failure. (f) Restrict $W$ to the arcs incident with $z$, and map such an arc to its other end,
+taking a loop at $z$ to $z$. The image contains $\Gamma_U(z)$.
+\end{proof}
+
+\subsection{The layers and the common hub}\label{sec:simultaneous-layers}
+
+\begin{proposition}[The layer for $p$]\label{prop:layer}
+Let $p$ be a prime and $k\ge2$, with the parameters of \cref{lem:parameters} and the network $\Nk k$ of
+\cref{def:network-k} for $p$. Let $H_p$ be the network obtained from $\Ncore k$
+(\cref{prop:core-girth}) by deleting the $2\card\Dem$ leaves $\cn{leaf}(d,b)$: its vertices are the
+base vertices, the hub $\hub$ and the interior vertices, its edges are $\CBE\sqcup(\PIdx\times\nset L)$
+with the ends of \cref{def:network-k} and capacity $1$, its session set is $\Dem$, and
+$\src(d)=\early d$, $\snk(d)=\late d$. Let $\theta$ be the height of \cref{lem:structure} restricted to
+$V(H_p)$.
+\begin{enumerate}[label=(\alph*)]
+\item Every vertex of $H_p$ is reachable from $\hub$ in $\ug{H_p}$, and every cycle of $\aug{H_p}$ has
+at least $k+4$ arcs. $\theta(\hub)=L$, $\theta(\src d)=\theta(\snk d)=0$ and $\src(d)\ne\snk(d)$ for
+every $d\in\Dem$, and the heights of the two ends of every arc of $\aug{H_p}$ differ by at most $1$. At
+every vertex $v\ne\hub$ at most $3q+2$ arcs of $\aug{H_p}$ have $v$ as an end.
+\item $0<\card\Dem\le q^{k+2}$, $\card{E(H_p)}=\card\CBE+\card\PIdx\cdot L$,
+$q^k\le\card{V(H_p)\setminus\{\hub\}}$ and $\card{V(H_p)}\le10k\,q^{k+2}$.
+\item For every field $K$ and all $m,n\in\N$, if $\Nk k$ achieves the rate $(m,n)$ over $K$, then so
+does $H_p$. In particular $H_p$ achieves the rate $(1,1)$ over $\GF p{2e}$ and the rate $(2e,2e)$ over
+every field of characteristic $p$.
+\end{enumerate}
+\end{proposition}
+% Lean: Layer.Vertex, Layer.toVertex, Layer.ofVertex, Layer.network, Layer.hub, Layer.height, Layer.toVertex_injective, Layer.toVertex_ofVertex, Layer.coreVertex_edgeEnds, Layer.toVertex_augmentedEnds, Layer.girth, Layer.height_hub, Layer.height_src, Layer.height_snk, Layer.height_le, Layer.src_ne_snk, Layer.coreNetwork_isCycle_bound, Layer.card_augmentedNeighbors_le, Layer.degree (B0152/Layer/Basic.lean), reachable_of_adj_or_eq, Layer.ofVertex_toVertex, Layer.adj_or_eq, Layer.reachable_hub, Layer.achievesRate_of_network, Layer.achievesRate_charP, Layer.card_edge, Layer.card_vertex_le, Layer.pow_le_card_ne_hub, Layer.card_demand_le (B0152/Layer/Properties.lean), Construction.network_achievesRate (B0073/Achievability/Schedule.lean), Construction.card_demand_pos (B0073/Separation/Characteristic.lean)
+
+\begin{proof}
+Let $\rho\colon V(\Nk k)\to V(H_p)$ fix every vertex of $H_p$ and map $\cn{leaf}(d,\tru)\mapsto\early d$
+and $\cn{leaf}(d,\fls)\mapsto\late d$; composed with the inclusion it is the map $\psi$ of
+\cref{prop:core-girth}, so the inclusion $V(H_p)\to V(\Nk k)$ maps the ends of every arc of $\aug{H_p}$
+to those of the same arc of $\aug{(\Ncore k)}$ and cycles to cycles (\cref{lem:walks}(a)). The girth
+bound follows from \cref{prop:core-girth}(d) and $2L\ge k+4$ (\cref{lem:parameters}(a)). By
+\cref{lem:structure}(a), $\theta(\hub)=L$, base vertices have height $0$ and the ends of a path edge
+have heights $t$ and $t+1$; core base edges and demand arcs join base vertices, and the two ends of a
+demand are distinct, since they are adjacent in $\LU Fk$. Adjacent vertices of $\ug{\Nk k}$ have
+equal or adjacent images under $\rho$, so walks from $\hub$ in the connected graph $\ug{\Nk k}$
+(\cref{lem:structure}(d)) map to walks in $\ug{H_p}$. For (c), \cref{prop:contraction}(b),(c) with
+$\rho$, the identity on core edges and $\bot$ on leaf edges carry a code of $\Nk k$ to $H_p$ with the
+same loads; \cref{thm:scalar-code}(b) and \cref{prop:change-field}(c), as in the proof of
+\cref{thm:sep}(3), give the two rates.
+
+For the degree, \cref{lem:walks}(b) makes the map to the other end injective on the arcs of
+$\aug{H_p}$ at $v$, so it suffices to count neighbours. A base vertex has at most $q$ base neighbours,
+one for each value of the $0$-th coordinate (\cref{lem:lu-neighbours}(e)), and at most $2A\le2q$
+neighbours $\pi(1)$, $\pi\in\PIdx$ with $\pi(0)=v$, as $L\ge3$; an interior vertex has the two
+neighbours of its path. (b) is \cref{lem:parameters}(j), \cref{prop:size}(a)
+($\card\Dem=A(A\tm1)q^{k-1}\le q^{k+2}$), \cref{lem:parameters}(i) with $h=q^{k-1}$ ($q^k$ left
+vertices, none of them $\hub$), \cref{prop:core-girth}(c) and \cref{prop:size}(c).
+\end{proof}
+
+\begin{definition}[Gluing data, stages and assignments]\label{def:gluing}
+\emph{Gluing data} consist of a finite set $I$ with decidable equality, a \emph{base} $i_0\in I$,
+networks $H_i$ with \emph{hubs} $\hub_i\in V(H_i)$ and \emph{copy numbers} $c_i\in\N$ for $i\in I$, a
+number $T\in\N$ of sessions and a \emph{base map} $\delta_0\colon\nset T\to\nset{c_{i_0}}\times S(H_{i_0})$.
+\begin{enumerate}[label=(\alph*)]
+\item The vertex set is
+\[
+\mathcal V=\{\hub\}\sqcup\{(i,x,v):i\in I,\ x\in\nset{c_i},\ v\in V(H_i)\setminus\{\hub_i\}\}\sqcup(\nset T\times\{\tru,\fls\}).
+\]
+The \emph{copy map} $\iota_{i,x}\colon V(H_i)\to\mathcal V$, $x\in\nset{c_i}$, maps $\hub_i$ to $\hub$
+and $v\ne\hub_i$ to $(i,x,v)$, and $\ell_{m,b}=(m,b)$ are the \emph{leaves}. A \emph{position} of the
+layer $i$ is a pair $y=(x,d)\in\nset{c_i}\times S(H_i)$, with \emph{ends}
+$u_i(y)=\iota_{i,x}(\src d)$ and $w_i(y)=\iota_{i,x}(\snk d)$; we write $a_m=u_{i_0}(\delta_0(m))$ and
+$b_m=w_{i_0}(\delta_0(m))$.
+\item The \emph{ambient arcs} are the \emph{copied edges} and \emph{demand arcs} $(i,x,a)$, with
+$x\in\nset{c_i}$ and $a\in E(H_i)\sqcup S(H_i)$, and the \emph{attachments} $(i,m,y,b)$, with
+$m\in\nset T$, a position $y$ of the layer $i$ and $b\in\{\tru,\fls\}$. Their ends are
+\begin{gather*}
+\varepsilon(i,x,a)=\bigl(\iota_{i,x}(\augends(a)_1),\iota_{i,x}(\augends(a)_2)\bigr),\\
+\varepsilon(i,m,y,\tru)=(a_m,u_i(y)),\qquad
+\varepsilon(i,m,y,\fls)=(b_m,w_i(y)).
+\end{gather*}
+\item A \emph{stage} $\tau$ is a family of partial maps $\tau_i$ from $\nset T$ to the positions of the
+layer $i$. The set $U_\tau$ of its \emph{present} arcs consists of all copied edges, the demand arcs
+$(i,x,d)$ such that $\tau_i(m)\ne(x,d)$ for every $m$, and the attachments $(i,m,y,b)$ with
+$\tau_i(m)=y$; $U_\tau^\circ$ consists of the arcs of $U_\tau$ neither of whose ends is $\hub$. The
+stage is \emph{partially injective} if $\tau_i(m)=\tau_i(m')$, both defined, implies $m=m'$. The
+\emph{empty stage} has every $\tau_i(m)$ undefined.
+\item An \emph{assignment} $\sigma$ is a family of maps $\sigma_i$ from $\nset T$ to the positions of the
+layer $i$, for $i\ne i_0$; its \emph{final stage} has $\tau_{i_0}(m)$ undefined and $\tau_i=\sigma_i$
+for $i\ne i_0$, and we write $U_\sigma$ for its set of present arcs.
+\item For maps $\theta_i\colon V(H_i)\to\N$ and $L,g,\Delta_0\in\N$, the data are \emph{admissible} if for
+every $i\in I$ every cycle of $\aug{H_i}$ has at least $g$ arcs, $\theta_i(\hub_i)=L$, the values of
+$\theta_i$ at the two ends of every arc of $\aug{H_i}$ differ by at most $1$, $\theta_i(\src d)=
+\theta_i(\snk d)=0$ and $\src(d)\ne\snk(d)$ for every session $d$ of $H_i$, at most $\Delta_0$ arcs of
+$\aug{H_i}$ have $v$ as an end for every $v\ne\hub_i$, and moreover $g\le2L$, $3\le g$ and $\delta_0$ is
+injective. The \emph{height} on $\mathcal V$ is $\theta(\hub)=L$, $\theta(i,x,v)=\theta_i(v)$ and
+$\theta(\ell_{m,b})=0$.
+\end{enumerate}
+\end{definition}
+% Lean: GluingData, GluingData.Vertex, GluingData.Edge, GluingData.Stage, GluingData.Assignment, GluingData.CoreEdge, GluingData.copy, GluingData.leaf, GluingData.baseSource, GluingData.baseTarget, GluingData.edgeEnds, GluingData.IsPresent, GluingData.present, GluingData.finalStage, GluingData.copy_hub, GluingData.copy_of_ne, GluingData.copy_eq_hub_iff, GluingData.copy_ne_leaf, GluingData.eq_of_copy_eq, GluingData.copy_inj, GluingData.copy_injective (B0152/Gluing/Defs.lean), GluingData.emptyStage (B0152/Gluing/Initial.lean), GluingData.IsPartialInjective (B0152/Gluing/Greedy.lean), GluingData.Admissible, GluingData.vertexHeight, GluingData.hubFree (B0152/Gluing/Height.lean)
+
+\subsection{Paired insertion and the greedy choice}\label{sec:simultaneous-greedy}
+
+\begin{lemma}[Heights and local counts]\label{lem:gluing-counts}
+Consider gluing data, and walks and girth for the ambient arcs and their ends $\varepsilon$.
+\begin{enumerate}[label=(\alph*)]
+\item If every cycle of $\aug{H_i}$ has at least $g$ arcs for every $i\in I$, then $U_\tau$ has girth at
+least $g$ for the empty stage $\tau$.
+\end{enumerate}
+Assume now that the data are admissible for $\theta_i$, $L$, $g$, $\Delta_0$.
+\begin{enumerate}[label=(\alph*),resume]
+\item If $\tau$ is a stage, $x,y\in\mathcal V$, $\theta(x)=\theta(y)=0$, $r<2L$ and
+$\wdist{U_\tau}xy\ge r+1$ fails, then $y\in\Bl{U_\tau^\circ}xr$.
+\item If $\tau$ is partially injective, then $\card{\Gamma_{U_\tau^\circ}(z)}\le\Delta_0(2\card I+3)$
+for every $z\in\mathcal V$.
+\item Let $i\in I$ and $f\colon S(H_i)\to V(H_i)$ with $f(d)\ne\hub_i$ for every $d$, such that
+$\iota_{i,x}(f(d))$ is an end of the demand arc $(i,x,d)$ for all $x$ and $d$. Then for every finite
+$Y\subseteq\mathcal V$ at most $\card Y\Delta_0$ positions $(x,d)$ of the layer $i$ have
+$\iota_{i,x}(f(d))\in Y$.
+\end{enumerate}
+\end{lemma}
+% Lean: GluingData.edgeCopy, GluingData.vertexCopy, GluingData.vertexCopy_of_eq_copy, GluingData.vertexCopy_of_joins, GluingData.isLayerEdge_of_mem_present_empty, GluingData.edgeCopy_eq_of_joins, GluingData.cycleBound_emptyStage (B0152/Gluing/Initial.lean), GluingData.Admissible.pos, GluingData.Admissible.src_ne_hub, GluingData.Admissible.snk_ne_hub, GluingData.Admissible.vertexHeight_copy, GluingData.Admissible.vertexHeight_baseSource, GluingData.Admissible.vertexHeight_baseTarget, GluingData.Admissible.edge_lipschitz, GluingData.Admissible.height_le_of_isWalk, GluingData.Admissible.two_mul_le_length, GluingData.Admissible.mem_hubFree, GluingData.Admissible.mem_ball_hubFree, GluingData.edgeEnds_ne_leaf, GluingData.Admissible.card_layerEdge_le (B0152/Gluing/Height.lean), GluingData.demandEdgeOf, GluingData.attachmentBit, GluingData.attachmentEdge, GluingData.Admissible.card_baseSource_le, GluingData.Admissible.card_baseTarget_le, GluingData.Admissible.card_attachment_layer_le, GluingData.Admissible.card_attachment_base_le, GluingData.Admissible.card_neighborSet_hubFree_le, GluingData.Admissible.card_copy_mem_le (B0152/Gluing/Greedy.lean)
+
+\begin{proof}
+(a) For the empty stage $U_\tau$ contains no attachment, so every arc of a cycle in $U_\tau$ carries a
+tag $(i,x)$. Two consecutive arcs share a vertex, which determines the tag unless it is $\hub$, and
+$\hub$ occurs at most once on the cycle; so the tag never changes, and the cycle lifts along
+$\iota_{i,x}$ to a cycle of $\aug{H_i}$ with the same number of arcs.
+
+(b) Every ambient arc changes the height by at most $1$: a copied edge or demand arc by
+admissibility, an attachment because both of its ends are ends of sessions, of height $0$. Hence a walk
+of length $n$ changes the height by at most $n$, and a walk between vertices of height $0$ through
+$\hub$, of height $L$, has length at least $2L$. A $U_\tau$-walk of length at most $r<2L$ from $x$ to
+$y$ therefore avoids $\hub$, so all its arcs lie in $U_\tau^\circ$.
+
+(c) $\Gamma_{U_\tau^\circ}(\hub)$ is empty; let $z\ne\hub$. A vertex other than $\hub$ that is not a leaf
+determines its layer and copy, and leaves are ends of no ambient arc, so by admissibility at most
+$\Delta_0$ copied edges and demand arcs have the end $z$. The map $m\mapsto(i_0,\delta_0(m))$ is
+injective and sends the sessions with $a_m=z$ to demand arcs at $z$; so at most $\Delta_0$ sessions have
+$a_m=z$, and likewise $b_m=z$. An attachment $(i,m,y,b)$ in $U_\tau$ is determined by $(m,i,b)$ through
+$y=\tau_i(m)$, and its first end is $a_m$ or $b_m$; so at most $2\Delta_0\card I$ attachments in
+$U_\tau$ have the first end $z$. By partial injectivity it is also determined by its demand arc
+$(i,y)$ and $b$, and its second end is an end of that demand arc; so at most $2\Delta_0$ have the second
+end $z$. Together at most $\Delta_0(2\card I+3)$ arcs of $U_\tau^\circ$ have the end $z$, and
+\cref{lem:walks}(f) applies.
+
+(d) The map $(x,d)\mapsto(i,x,d)$ sends these positions injectively to demand arcs with an end in $Y$,
+and, as $\iota_{i,x}(f(d))\ne\hub$, by the count in the proof of (c) at most $\Delta_0$ of them have a
+given end in $Y$.
+\end{proof}
+
+\begin{proposition}[Greedy assignment]\label{prop:greedy}
+Let the gluing data be admissible for $\theta_i$, $L$, $g$, $\Delta_0$, and put
+$\Delta=\Delta_0(2\card I+3)$ and $X=3\Delta_0(\Delta+1)^{g\tm2}$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\tau$ be a partially injective stage such that $U_\tau$ has girth at least $g$, let
+$i\ne i_0$ and $m\in\nset T$ with $\tau_i(m)$ undefined, and let $X+T\le c_i\card{S(H_i)}$. Then there
+is a position $y$ of the layer $i$ such that $\tau_i(m')\ne y$ for every $m'\in\nset T$ and $U_{\tau'}$
+has girth at least $g$, where the stage $\tau'$ is obtained from $\tau$ by setting $\tau'_i(m)=y$.
+\item If $X+T\le c_i\card{S(H_i)}$ for every $i\ne i_0$, there is an assignment $\sigma$ such that every
+$\sigma_i$ is injective and $U_\sigma$ has girth at least $g$.
+\end{enumerate}
+\end{proposition}
+% Lean: GluingData.Admissible.ball_mono, GluingData.Admissible.exists_extension, GluingData.Admissible.exists_assignment (B0152/Gluing/Greedy.lean)
+
+\begin{proof}
+(a) Put $a=a_m$, $b=b_m$, and let $B_a=\Bl{U_\tau^\circ}a{g\tm2}$ and $B_b=\Bl{U_\tau^\circ}b{g\tm2}$;
+by \cref{lem:gluing-counts}(c) and \cref{lem:walks}(d) each has at most $(\Delta+1)^{g\tm2}$ elements.
+Reject a position $y$ of the layer $i$ if
+\[
+u_i(y)\in B_a\cup B_b\qquad\text{or}\qquad w_i(y)\in B_b .
+\]
+By \cref{lem:gluing-counts}(d) with $f=\src$ and $Y=B_a\cup B_b$, and with $f=\snk$ and $Y=B_b$, at most
+$2(\Delta+1)^{g\tm2}\Delta_0+(\Delta+1)^{g\tm2}\Delta_0=X$ positions are rejected. The positions used
+by $\tau_i$ are the values $\tau_i(m')$, $m'\ne m$, so fewer than $T$; hence more than
+$c_i\card{S(H_i)}-T\ge X$ positions are unused, and some unused position $y$ is not rejected.
+
+Write $u=u_i(y)$ and $w=w_i(y)$, of height $0$ like $a$ and $b$. As $u\notin B_a$,
+\cref{lem:gluing-counts}(b) with $r=g\tm2<2L$ gives $\wdist{U_\tau}au\ge g\tm1$; likewise $w\notin B_b$
+gives $\wdist{U_\tau}bw\ge g\tm1$, and $u\notin B_b$, with the radius $g\tm3$ and
+$\Bl{U_\tau^\circ}b{g\tm3}\subseteq B_b$, gives $\wdist{U_\tau}bu\ge g\tm2$. These are the three
+distance tests of \cref{lem:walks}(c). Moreover $a\ne b$, since $\delta_0(m)$ is a session with
+distinct ends that are not $\hub$ and $\iota_{i_0,x}$ is injective off $\hub_{i_0}$, and $w\ne a$,
+since $w\ne\hub$ lies in a copy of the layer $i\ne i_0$ while $a$ lies in a copy of the layer $i_0$. The
+demand arc $\eta=(i,y)$ is present, as $y$ is unused, and has the ends $(u,w)$. Remove $\eta$ and add
+$\alpha=(i,m,y,\tru)$ with ends $(a,u)$ and $\beta=(i,m,y,\fls)$ with ends $(b,w)$: by
+\cref{lem:walks}(c) the set $(U_\tau\setminus\{\eta\})\cup\{\alpha,\beta\}$ has girth at least $g$,
+and it contains $U_{\tau'}$, since an arc that becomes present is $\alpha$ or $\beta$ and the only arc
+that ceases to be present is $\eta$.
+
+(b) Let $\langle(i_1,m_1),\dots,(i_n,m_n)\rangle$ enumerate the pairs with $i_j\ne i_0$ without repetition.
+By induction on $j$ there is a partially injective stage $\tau^{(j)}$ such that $U_{\tau^{(j)}}$ has
+girth at least $g$, $\tau^{(j)}_{i_0}$ is undefined everywhere, and $\tau^{(j)}_i(m)$ is defined exactly
+for the pairs $(i,m)$ among the first $j$: for $j=0$ take the empty stage, which has girth at least $g$
+by \cref{lem:gluing-counts}(a), and apply (a) to pass from $j$ to $j+1$; the new value is unused, which
+keeps partial injectivity. For $j=n$ let $\sigma_i(m)=\tau^{(n)}_i(m)$; then $\tau^{(n)}$ is the final
+stage of $\sigma$, and partial injectivity makes every $\sigma_i$ injective.
+\end{proof}
+
+\subsection{The network, its codes and the converse}\label{sec:simultaneous-network}
+
+\begin{proposition}[The glued network]\label{prop:glued-network}
+Let $\sigma$ be an assignment for gluing data. Let $H(\sigma)$ be the network on $\mathcal V$ whose
+edges are the copies $(i,x,e)$, $e\in E(H_i)$, with the ends of \cref{def:gluing}(b), and the
+\emph{attachment edges} $(i,m,\tru)$ and $(i,m,\fls)$ for $i\ne i_0$ and $m\in\nset T$, with the ends of
+the attachments $(i,m,\sigma_i(m),\tru)$ and $(i,m,\sigma_i(m),\fls)$, all of capacity $1$, with the
+session set $\nset T$, $\src(m)=a_m$ and $\snk(m)=b_m$. Let $N(\sigma)$ be the network obtained from
+$H(\sigma)$ by adding the \emph{leaf edges} $(m,\tru)$ with the ends $(\ell_{m,\tru},a_m)$ and
+$(m,\fls)$ with the ends $(b_m,\ell_{m,\fls})$, of capacity $1$, and taking $\src(m)=\ell_{m,\tru}$ and
+$\snk(m)=\ell_{m,\fls}$. Let $\Phi=\card{E(H(\sigma))}$.
+\begin{enumerate}[label=(\alph*)]
+\item $N(\sigma)$ has leaf terminals.
+\item If $\delta_0$ is injective and $U_\sigma$ has girth at least $g$, then every cycle of
+$\aug{H(\sigma)}$ has at least $g$ arcs, and if moreover $g\ge3$, then $N(\sigma)$ is simple.
+\item If every vertex of $H_i$ is reachable from $\hub_i$ in $\ug{H_i}$ for every $i\in I$, then
+$\ug{N(\sigma)}$ is connected.
+\item $\Phi=\sum_{i\in I}c_i\card{E(H_i)}+2T\cdot\card{I\setminus\{i_0\}}$,
+$\card{\mathcal V}\le1+\sum_{i\in I}c_i\card{V(H_i)}+2T$, and
+$\card{V(H_i)\setminus\{\hub_i\}}\le\card{\mathcal V}$ for every $i$ with $c_i>0$.
+\end{enumerate}
+\end{proposition}
+% Lean: GluingData.attachSource, GluingData.attachTarget, GluingData.coreEnds, GluingData.coreNetwork, GluingData.networkEnds, GluingData.network, GluingData.edgeOfCore, GluingData.edgeEnds_edgeOfCore, GluingData.edgeOfCore_injective, GluingData.isPresent_edgeOfCore (B0152/Gluing/Defs.lean), GluingData.coreNetwork_girth, GluingData.coreEnds_ne_leaf, GluingData.leafEdge_ends, GluingData.leaf_inj, GluingData.network_isSimple, GluingData.isLeaf_of_unique, GluingData.network_isLeaf, GluingData.network_hasLeafTerminals, GluingData.reachable_copy, GluingData.network_connected, GluingData.card_vertex_le, GluingData.card_le_card_vertex, GluingData.card_coreEdge (B0152/Gluing/Network.lean)
+
+\begin{proof}
+(a) No end of an edge of $H(\sigma)$ is a leaf, and $\ell_{m,b}$ is an end of the leaf edge $(m,b)$ only.
+(b) Map a copy $(i,x,e)$ to the ambient arc $(i,x,e)$, an attachment edge $(i,m,b)$ to the attachment
+$(i,m,\sigma_i(m),b)$, and a session $m$ to the base demand arc $(i_0,\delta_0(m))$. This map preserves
+ordered ends, is injective by the tags and the injectivity of $\delta_0$, and takes values in $U_\sigma$,
+because the base stage is empty. \Cref{lem:walks}(a) gives the girth, and for $g\ge3$
+\cref{lem:walks}(b) excludes loops and pairs of parallel edges in $H(\sigma)$; a leaf edge has exactly one
+leaf end, which belongs to no other edge. (c) The copy maps send adjacent vertices of $\ug{H_i}$ to
+adjacent vertices, so every copied vertex is reachable from $\hub$, and every leaf is adjacent to $a_m$
+or $b_m$. (d) Count the summands of \cref{def:gluing}(a) and of the edge set, and embed
+$V(H_i)\setminus\{\hub_i\}$ by $\iota_{i,0}$.
+\end{proof}
+
+\begin{proposition}[One chosen layer suffices]\label{prop:glued-code}
+Let $\sigma$ be an assignment for gluing data, $K$ a field and $b\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\delta_0$ is injective, $\cp(e)=1$ for every edge $e$ of $H_{i_0}$ and $H_{i_0}$ achieves the
+rate $(b,b)$ over $K$, then $N(\sigma)$ achieves the rate $(b,b)$ over $K$.
+\item Let $i\ne i_0$. If $\sigma_{i'}$ is injective for every $i'\ne i_0$, $\cp(e)=1$ for every edge
+$e$ of $H_i$ and $H_i$ achieves the rate $(b,b)$ over $K$, then $N(\sigma)$ achieves the rate $(b,b)$ over $K$.
+\end{enumerate}
+\end{proposition}
+% Lean: IsCausalAfter, knowledge_mono, mem_knowledge_of_mem, single_mem_knowledge, isCausalAfter_append, isLinearCode_routingCode, load_routingCode (B0152/Network/Routing.lean), countP_pairs_le, GluingData.pairs, GluingData.mem_pairs, GluingData.pullback, GluingData.pullback_single_of_eq, GluingData.pullback_single_of_forall_ne, GluingData.transportTx, GluingData.sender_transportTx, GluingData.receiver_transportTx, GluingData.entry, GluingData.exit, GluingData.knowledge_pullback_le, GluingData.isCausalAfter_block, GluingData.single_mem_knowledge_block, GluingData.blocks, GluingData.isCausalAfter_blocks, GluingData.single_mem_knowledge_blocks, GluingData.load_blocks, GluingData.leafTx, GluingData.attachTx, GluingData.leafList, GluingData.attachList, GluingData.isCausalAfter_leafList_true, GluingData.isCausalAfter_of_known, GluingData.load_leafList, GluingData.load_attachList, GluingData.load_leafList_eq_zero, GluingData.load_attachList_eq_zero, GluingData.load_blocks_eq_zero, GluingData.achievesRate_base, GluingData.achievesRate_attached (B0152/Gluing/Code.lean)
+
+\begin{proof}
+Let $i$ be the layer of the hypothesis and $\delta=\delta_0$ in (a), $\delta=\sigma_i$ in (b); in both
+cases $\delta$ is injective. For $m\in\nset T$ with $\delta(m)=(x_m,d_m)$ let
+$\cn{in}_m=\iota_{i,x_m}(\src d_m)$ and $\cn{out}_m=\iota_{i,x_m}(\snk d_m)$; in (a) these are $a_m$
+and $b_m$. Knowledge in $N(\sigma)$ is taken for the owner map $\nset T\times\nset b\to\nset T$ and in
+$H_i$ for $S(H_i)\times\nset b\to S(H_i)$. Let $C$ be a linear code of $H_i$ over $K$ with
+$\load_C(e)\le b$ for every edge.
+
+For a copy $x\in\nset{c_i}$ let $P_x\colon K^{S(H_i)\times\nset b}\to
+K^{\nset T\times\nset b}$ be the linear map
+\[
+(P_xz)(m,j)=\begin{cases}z(d_m,j)&\text{if }x_m=x,\\0&\text{otherwise.}\end{cases}
+\]
+By the injectivity of $\delta$, $P_x\unit{(d,j)}=\unit{(m,j)}$ if $\delta(m)=(x,d)$, and
+$P_x\unit{(d,j)}=0$ if no $m$ has $\delta(m)=(x,d)$. For a transmission $t$ of $H_i$ let $t^x$ be the
+transmission $((i,x,\edge t),\fwd t,P_x\vect t)$ of $N(\sigma)$; its sender and receiver are the images
+under $\iota_{i,x}$ of those of $t$, and for a list $l$ let $l^x=(t^x)_{t\in l}$. Let $Q$ be a list of
+transmissions of $N(\sigma)$ with $\unit{(m,j)}\in\Kn{}Q{\cn{in}_m}$ for every $m$ with $x_m=x$ and every
+$j$. Then
+\[
+P_x\bigl(\Kn{}lv\bigr)\subseteq\Kn{}{Q\,l^x}{\iota_{i,x}(v)}\qquad\text{for every list $l$ of $H_i$ and
+every $v\in V(H_i)$}.
+\]
+As the knowledge is spanned by the source units and the received vectors, it suffices to consider the
+generators: a source unit $\unit{(d,j)}$ at $v=\src d$ goes to $0$ or to $\unit{(m,j)}$ with
+$\cn{in}_m=\iota_{i,x}(v)$, known after $Q$, and the vector of an entry $t$ of $l$ received at $v$ goes
+to the vector of $t^x$, received at $\iota_{i,x}(v)$. Applied at every cut $C=l_1\langle t\rangle l_2$,
+the inclusion shows that $C^x$ is valid after $Q$ (\cref{sec:models-flow}), and applied to $l=C$ and
+$v=\snk d_m$ it gives $\unit{(m,j)}\in\Kn{}{Q\,C^x}{\cn{out}_m}$ for $x_m=x$.
+
+Now suppose that $Q$ supplies $\unit{(m,j)}$ at $\cn{in}_m$ for every $m$ and $j$. The preceding
+argument then applies to every copy $x$, and still applies after any earlier blocks have been appended
+to $Q$, as knowledge grows with the list. Let $\Sigma=C^0\,C^1\cdots C^{c_i-1}$. Every block is valid
+after $Q$ followed by the earlier blocks, so $\Sigma$ is valid after $Q$, block by block, and
+$\unit{(m,j)}\in\Kn{}{Q\,\Sigma}{\cn{out}_m}$ for every $m$ and $j$. A copied edge $(i,x,e)$ occurs only
+in the block $C^x$, so its load in $\Sigma$ is $\load_C(e)\le b$, and no other edge occurs in $\Sigma$.
+
+For $(m,j)$ in a fixed order of $\nset T\times\nset b$ let $\Lambda_\tru$ forward $\unit{(m,j)}$
+along the leaf edge $(m,\tru)$ from $\ell_{m,\tru}$ to $a_m$, and $\Lambda_\fls$ along $(m,\fls)$ from
+$b_m$ to $\ell_{m,\fls}$; in (b) let $\Theta_\tru$ forward it along $(i,m,\tru)$ from $a_m$ to
+$\cn{in}_m$, and $\Theta_\fls$ backwards along $(i,m,\fls)$ from $\cn{out}_m$ to $b_m$. The code is
+$\Lambda_\tru\,\Sigma\,\Lambda_\fls$ in (a) and $\Lambda_\tru\,\Theta_\tru\,\Sigma\,\Theta_\fls\,\Lambda_\fls$
+in (b), with $Q=\Lambda_\tru$, respectively $Q=\Lambda_\tru\Theta_\tru$, which supplies every unit at
+$\cn{in}_m$. Every part is valid after the parts before it: an entry of $\Lambda_\tru$ sends a source
+unit from its source, and an entry of $\Theta_\tru$, $\Theta_\fls$ or $\Lambda_\fls$ sends a unit already
+known at its sender, at $a_m$ after $\Lambda_\tru$, at $\cn{out}_m$ after $\Sigma$, and at $b_m$ after
+$\Theta_\fls$. As validity is kept under concatenation, the code is valid after the empty list, and every
+unit is known at $\ell_{m,\fls}$ at the end, so it is a linear code. Every used leaf or attachment edge
+carries at most $b$ symbols, one for each $j$, the attachment edges of the other layers are unused, and
+$\Sigma$ uses only copied edges; so every load is at most $b$.
+\end{proof}
+
+\begin{proposition}[The converse on the core]\label{prop:glued-converse}
+Let $\sigma$ be an assignment for gluing data such that $\delta_0$ is injective and $U_\sigma$ has girth
+at least $g$, and let $\Phi=\card{E(H(\sigma))}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $K$ is a field of characteristic zero and $N(\sigma)$ achieves the rate $(m,n)$ over $K$, then
+$(g\tm1)\,T\,m\le\Phi\,n$.
+\item If $g\ge2$ and $T>0$, then $\lcc K{N(\sigma)}\le\ofr{\Phi/((g-1)T)}$ for every field $K$ of
+characteristic zero, and $\flow(N(\sigma))\le\ofr{\Phi/((g-1)T)}$.
+\end{enumerate}
+\end{proposition}
+% Lean: GluingData.contractVertex, GluingData.coreEdgeOf, GluingData.contractVertex_copy, GluingData.contractVertex_coreEnds, GluingData.isLinearCode_contract, GluingData.mul_le_of_achievesRate, GluingData.linearCodingCapacity_le, GluingData.flow_mul_le, GluingData.fractionalFlowRate_le (B0152/Gluing/Bound.lean), girth_bound (B0073/GirthBound.lean), Network.fractionalFlowRate_le_linearCodingCapacity (B0126/Flow/Main.lean)
+
+\begin{proof}
+(a) Let $\psi$ map $\ell_{m,\tru}\mapsto a_m$ and $\ell_{m,\fls}\mapsto b_m$ and fix every other vertex,
+and let $\phi$ be the identity on the edges of $H(\sigma)$ and $\bot$ on the leaf edges. The ends of an
+edge of $H(\sigma)$ are no leaves, a leaf edge has both ends mapped to $a_m$ or to $b_m$, and $\psi$ maps
+the terminals of $N(\sigma)$ to those of $H(\sigma)$; so \cref{prop:contraction}(b),(c) turn a code of
+rate $(m,n)$ into a linear code of $H(\sigma)$ for the owner map $\nset T\times\nset m\to\nset T$ with
+the same load on every edge of $H(\sigma)$. By \cref{prop:glued-network}(b) and \cref{thm:girth} with
+$J=\nset T\times\nset m$,
+\[
+(g\tm1)\,T\,m\le\sum_{e\in E(H(\sigma))}\load(e)\le\Phi\,n .
+\]
+(b) For $n>0$ divide by $(g-1)Tn>0$ and take the supremum of \cref{def:code}; for the flow use
+\cref{prop:flow-capacity} with the field $\Q$.
+\end{proof}
+
+\subsection{Choice of parameters and the proof of \texorpdfstring{\cref{thm:simultaneous}}{the theorem}}\label{sec:simultaneous-proof}
+
+Let $P$ be a nonempty finite set of primes, $r=\card P$, $p_*=\max P$ and $k\ge2$. For $p\in P$,
+$H_p$ is the layer of \cref{prop:layer} for $p$ and $k$, $q_p$, $e_p$, $L$ are the parameters of
+\cref{lem:parameters} for $p$ and $k$, and $d_p=\card{S(H_p)}$. Let $Q=\sum_{p\in P}q_p$,
+$\Delta_0=3Q+2$, $\Delta=\Delta_0(2r+3)$, $X=3\Delta_0(\Delta+1)^{k+2}$, $T=kX$ and
+$c_p=\fl{(T+X)/d_p}+1$ for $p\in P$. The gluing data have $I=P$, base $i_0=\min P$, the layers $H_p$
+with their hubs, the copy numbers $c_p$, $T$ sessions, and the base map $\delta_0$ that sends
+$m\in\nset T$ to the entry $m$ of a fixed enumeration of $\nset{c_{i_0}}\times S(H_{i_0})$.
+% Lean: Separation.fieldSum, Separation.maxDegree, Separation.slack, Separation.sessionCount, Separation.layerOf, Separation.copiesOf, Separation.baseDemandOf, Separation.data, Separation.heightOf (B0152/Separation/Parameters.lean)
+
+\begin{proof}[Proof of \cref{thm:simultaneous}]
+For $k<2$ let $\Gk k$ be any network, for instance $\NBH$. Let $k\ge2$.
+
+(i) Room. $\Delta_0\ge2$, so $X\ge1$ and $T>0$. By \cref{prop:layer}(b),
+$0<d_p\le q_p^{k+2}\le(\Delta+1)^{k+2}\le X$, and division with remainder gives
+$T+X\le c_pd_p\le T+X+d_p\le T+2X$ and $c_p\le T+X+1$. In particular $T\le c_{i_0}d_{i_0}$, so
+$\delta_0$ is well defined and injective. The data are admissible for the heights $\theta$ of
+\cref{prop:layer}, $L$, $g=k+4$ and $\Delta_0$, by \cref{prop:layer}(a), $3q_p+2\le\Delta_0$,
+$k+4\le2L$ (\cref{lem:parameters}(a)) and $3\le k+4$. As $(k+4)\tm2=k+2$, the number $X$ of
+\cref{prop:greedy} is the present $X$, and $X+T\le c_pd_p$; so \cref{prop:greedy}(b) gives an
+assignment $\sigma$ such that every $\sigma_p$ is injective and $U_\sigma$ has girth at least $k+4$. We
+choose it once for $P$ and $k$ and put $\Gk k=N(\sigma)$; no choice depends on a field.
+
+(ii) Structure. $\Gk k$ has leaf terminals and unit capacities by \cref{prop:glued-network}(a) and
+its definition, it is simple by \cref{prop:glued-network}(b) with $g=k+4\ge3$, and $\ug{\Gk k}$ is
+connected by \cref{prop:glued-network}(c) and \cref{prop:layer}(a).
+
+(iii) Codes. Let $p\in P$. As $p>1$ and $k^3\ge8>1$, $\cn{clog}_p(k^3)\ge1$, so
+$e_p=\cn{clog}_p(k^3)$ and $n_p=2e_p>0$. By \cref{prop:layer}(c), $H_p$ achieves the rate $(n_p,n_p)$
+over every field $K$ of characteristic $p$ and the rate $(1,1)$ over $\GF p{n_p}$, and its capacities
+are $1$; \cref{prop:glued-code}(a) if $p=\min P$, and \cref{prop:glued-code}(b) otherwise, with the
+injectivity of the $\sigma_{p'}$, carry both rates to $\Gk k$. The session $0\in\nset T$ exists, and
+\cref{prop:leaf-cut}(c) gives $\lcc K{\Gk k}=1$.
+
+(iv) Converse. By \cref{prop:layer}(b) and \cref{prop:size}(e), $\card{E(H_p)}\le(3+21/k)\,d_p$, so,
+with $c_pd_p\le T+2X$ and $X=T/k$,
+\[
+c_p\card{E(H_p)}\le\Bigl(3+\frac{21}k\Bigr)(T+2X)=T\Bigl(3+\frac{27}k+\frac{42}{k^2}\Bigr).
+\]
+Summing over the $r$ layers and adding the $2T(r-1)$ attachment edges of \cref{prop:glued-network}(d)
+gives $\Phi=\card{E(H(\sigma))}\le T\bigl(5r-2+(27/k+42/k^2)\,r\bigr)$. By \cref{prop:glued-converse}(b)
+with $g=k+4$ and $T>0$, $\lcc K{\Gk k}$ for $K$ of characteristic zero and $\flow(\Gk k)$ are at most
+$\ofr{\Phi/((k+3)T)}\le\ofr{\Bndt Pk}$. With the bound $1$ of \cref{prop:leaf-cut}, the same holds for
+every assignment $\sigma$ for these data such that $U_\sigma$ has girth at least $k+4$: $\lcc K{N(\sigma)}$
+and $\flow(N(\sigma))$ are at most $\min\bigl\{1,\bigl(2(r-1)+\sum_{p\in P}(c_pd_p/T)\,(\card{E(H_p)}/d_p)\bigr)/(k+3)\bigr\}$. As $\Bndt Pk>0$ and $\lcc K{\Gk k}=1$ for $K$ of characteristic
+$p\in P$, the two quotients $\lcc K{\Gk k}/\lcc{K'}{\Gk k}$, for $K'$ of characteristic zero, and
+$\lcc K{\Gk k}/\flow(\Gk k)$ are at least $(\Bndt Pk)^{-1}$ in $\Ri$.
+
+(v) Size. Let $\nu_k=\log\card{V(\Gk k)}$; the vertex set of $\Gk k$ is $\mathcal V$. By
+\cref{prop:size}(d), $q_p\le p^2k^6\le p_*^2k^6$, so $Q\le r\,p_*^2k^6$. Let $Z=6(2r+3)Q$. Then $Q$,
+$\Delta_0$ and $\Delta+1$ are at most $Z$, so $X\le3Z^{k+3}$, $T\le3kZ^{k+3}$, $c_p\le T+X+1\le3T$, and
+$\card{V(H_p)}\le10k\,Z^{k+2}$ by \cref{prop:layer}(b). By \cref{prop:glued-network}(d),
+\[
+\card{\mathcal V}\le1+30\,r\,k\,Z^{k+2}\,T+2T\le33\,r\,k\,Z^{k+2}\,T\le99\,r\,k^2Z^{2k+5}.
+\]
+As $c_{i_0}>0$, $\card{\mathcal V}\ge\card{V(H_{i_0})\setminus\{\hub\}}\ge q_{i_0}^k\ge(k^6)^k$ by
+\cref{prop:layer}(b) and \cref{prop:size}, so $\nu_k\ge6k\log k$. Let $a=99r$ and
+$b=6(2r+3)r\,p_*^2$, so that $a,b\ge1$ and $\card{\mathcal V}\le a\,k^2(b\,k^6)^{2k+5}$. With
+$\log2\le\log k$, $2\le k$ and $2k+5\le5k$,
+\[
+\nu_k\le\log a+2\log k+(2k+5)(\log b+6\log k)\le\bigl(\log_2a+1+5\log_2b+30\bigr)\,k\log k
+=\csz P\,k\log k .
+\]
+For the second upper bound, a session joins two distinct vertices and $\ug{\Gk k}$ is connected, so
+every vertex is an end of an edge and $\card{\mathcal V}\le2\card{E(\Gk k)}$. The edges of $\Gk k$ are
+those of $H(\sigma)$ and the $2T$ leaf edges, and $27/k+42/k^2\le24$, so
+$\card{\mathcal V}\le2\bigl(T(29r-2)+2T\bigr)=58rT=58rkX$. Let $Y=32p_*^4k^6$. As $r\le p_*$, we have
+$\Delta_0\le5rp_*^2k^6$, $\Delta+1\le Y$, $X\le3Y^{k+3}$ and $\card{\mathcal V}\le186\,p_*kY^{k+3}$. So
+\[
+\nu_k\le\log(186p_*)+\log k+(k+3)\bigl(\log(32p_*^4)+6\log k\bigr),
+\]
+and with $\log186\le8\log2$, $\log2\le\log k$, $2\le k$ and $\log p_*\le(\log_2p_*)\log k$ the right
+side is at most $\bigl(33+\tfrac{21}2\log_2p_*\bigr)\,k\log k$.
+
+(vi) Limits. The last display and $\nu_k\ge6k\log k$ give $\nu_k=6k\log k+O(k)$, so
+$\nu_k/(k\log k)\to6$, $\log\nu_k/\log k\to1$ and $\nu_k/(k\log\nu_k)\to6$. As $k\Bndt Pk\to5r-2>0$,
+and likewise $k\Bnd Pk\to5r-2$, it follows that $\Bndt Pk\,\nu_k/\log\nu_k$ and
+$\Bnd Pk\,\nu_k/\log\nu_k$ tend to $6(5r-2)$ and $(\Bndt Pk)^{-1}/(\nu_k/\log\nu_k)$ tends to
+$(6(5r-2))^{-1}$.
+\end{proof}
+% Lean: cor_simultaneous_vertices, exists_network_size, card_vertex_le_size, card_vertex_le_two_mul, slack_le, slack_real_le, log_size_eq, size_uniform, ofReal_inv_le_one_div, tendsto_size_ratio, tendsto_bound_mul (P0017Gluing/Size.lean), cor_simultaneous_construction, exists_network_tight, ratio_le_tight, gluing_card_coreEdge_le_tight, card_coreEdge_le_tight, tight_count, tight_key, tight_poly, cor_simultaneous_exact_bound (P0017Gluing/Tight.lean), Separation.card_layer_pos, Separation.le_copies_mul, Separation.copies_mul_le, Separation.copies_le, Separation.baseDemandOf_injective, Separation.fieldOrder_le_fieldSum, Separation.admissible, Separation.card_I, Separation.room, Separation.exists_assignment (B0152/Separation/Parameters.lean), Separation.fieldSum_pos, Separation.card_demand_le_slack, Separation.slack_pos, Separation.card_vertex_le (B0152/Separation/Bounds.lean), Separation.sessionCount_pos, Separation.log_le_of_le, Separation.sizeBase, Separation.sizeConstant, Separation.fieldSum_le, Separation.two_le_sup, Separation.card_le_sup, Separation.log_card_vertex_le, Separation.log_card_vertex_ge, Separation.sizeConstant_eq, Separation.exponent_eq_clog (B0152/Separation/Main.lean), Layer.achievesRate_of_network (B0152/Layer/Properties.lean), Construction.network_achievesRate (B0073/Achievability/Schedule.lean), Network.linearCodingCapacity_eq_one (B0073/Code/LeafCut.lean)
+
+For $P=\{p\}$ we have $r=1$ and $p_*=p$. For $k\ge1$ write $\Bnd{\{p\}}k=(3+\varepsilon_k)/(k+3)$,
+where $\varepsilon_k=1158/k+2304/k^2$, and set $\varepsilon_0=0$; then $\varepsilon_k\to0$. For $k\ge2$
+the integer $2\,\cn{clog}_p(k^3)$ is positive, and $\Bndt{\{p\}}k\le\Bnd{\{p\}}k$. Hence the networks of
+\cref{thm:simultaneous} for $\{p\}$, with $c_1=6$, $c_2=\csz{\{p\}}$ and $n=2\,\cn{clog}_p(k^3)$, have all
+the properties of \cref{thm:sep}.
+% Lean: cor_characteristic_separation (P0017Gluing/Corollaries.lean), cor_simultaneous_vertices (P0017Gluing/Size.lean), bound_tight_le (P0017Gluing/Tight.lean)

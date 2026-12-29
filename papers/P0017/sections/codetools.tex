@@ -1,7 +1,7 @@
 This section collects three operations on linear codes that the later sections use. When $N$ has
 leaf terminals, all capacities are $1$ and there is a session, every rate $(k,n)$ that $N$ achieves
 satisfies $k\le n$, which gives the value $1$ of the linear coding capacity in
-\cref{sec:separation,sec:amplification}, and the fractional flow rate is at most $1$
+\cref{sec:achievability,sec:simultaneous}, and the fractional flow rate is at most $1$
 (\cref{prop:leaf-cut}). Codes move between fields along ring homomorphisms and by restriction of
 scalars (\cref{prop:change-field}), which carries the code of \cref{sec:achievability} to every field
 of characteristic $p$. Contracting edges and identifying vertices maps codes to codes and flows to
@@ -62,55 +62,31 @@ over every field $K$ of characteristic $p$.
 % Lean: Network.achievesRate_map, Network.achievesRate_restrictScalars, Network.achievesRate_of_basis, exists_of_flatMap_eq_append_cons, Network.expand, Network.load_cons, Network.load_append, Network.load_flatMap_expand, Network.knowledge_expand, Network.achievesRate_of_expand, Network.repr_mul_apply, Network.restrictScalarsVector, Network.restrictScalarsVector_single (B0073/Code/Scalars.lean)
 
 \begin{proof}
-All three parts come from one construction, in which $m\in\N$ is arbitrary. Let $k'\in\N$ and let
-$\Phi_0,\dots,\Phi_{m-1}\colon F^{S\times\nset k}\to F'^{S\times\nset{k'}}$ be maps. For a transmission
-$t$ over $F$ let $\mathrm{ex}_\Phi(t)$ be the list of the transmissions
-$(\edge t,\fwd t,\Phi_\alpha(\vect t))$ for $\alpha=0,1,\dots,m-1$, and for a list $C$ let
-$C^\Phi=\bigl(\mathrm{ex}_\Phi(t)\bigr)_{t\in C}$. For every $\alpha\in\nset m$ assume
-\begin{enumerate}[label=(\roman*)]
-\item $\Phi_\alpha(x+y)=\Phi_\alpha(x)+\Phi_\alpha(y)$ and $\Phi_\alpha(0)=0$ for all
-$x,y\in F^{S\times\nset k}$;
-\item $\Phi_\alpha(cx)\in\spn_{F'}\{\Phi_\beta(x):\beta\in\nset m\}$ for all $c\in F$ and
-$x\in F^{S\times\nset k}$;
-\item $\Phi_\alpha(\unit{(i,a)})\in\spn_{F'}\{\unit{(i,a')}:a'\in\nset{k'}\}$ for all $i\in S$ and
-$a\in\nset k$;
-\end{enumerate}
-and assume moreover
-\begin{enumerate}[label=(\roman*),start=4]
-\item $\unit{(i,a')}\in\spn_{F'}\{\Phi_\beta(\unit{(i,a)}):(a,\beta)\in\nset k\times\nset m\}$ for
-all $i\in S$ and $a'\in\nset{k'}$.
-\end{enumerate}
-We show that if $N$ achieves the rate $(k,n)$ over $F$, then it achieves $(k',nm)$ over $F'$.
+Let $C$ be a linear code over $F$ for $S\times\nset k$ with $\load_C(e)\le\cp(e)\,n$ for every edge $e$.
 
-Let $C$ be a linear code over $F$ for $S\times\nset k$ with $\load_C(e)\le\cp(e)\,n$. For every list
-$l$, vertex $v$ and $\alpha$, $\Phi_\alpha$ maps $\Kn{}lv$ into $\Kn{}{l^\Phi}v$: the set of $x$
-with $\Phi_\beta(x)\in\Kn{}{l^\Phi}v$ for all $\beta$ is an $F$-subspace by (i) and (ii), and it
-contains the source generators by (iii) and every received $\vect t$, since
-$(\edge t,\fwd t,\Phi_\alpha(\vect t))$ is an entry of $l^\Phi$ with the receiver of $t$. For
-causality, an induction on $C$ shows that the part of $C^\Phi$ before an entry of
-$\mathrm{ex}_\Phi(t)$, where $C=a_1\langle t\rangle a_2$, contains $a_1^\Phi$; that entry has the
-sender of $t$, so causality of $C$, the mapping property and monotonicity of knowledge give
-causality of $C^\Phi$. Decoding follows from the mapping property and (iv), and since
-$\mathrm{ex}_\Phi(t)$ consists of $m$ transmissions on $\edge t$ and load is additive under
-concatenation, $\load_{C^\Phi}(e)=m\load_C(e)\le\cp(e)\,nm$.
-
-(a) Take $m=1$, $k'=k$ and $\Phi_0(x)=\sigma\circ x$: (i) and (ii) hold since $\sigma$ is a ring
-homomorphism, with $\Phi_0(cx)=\sigma(c)\Phi_0(x)$, and (iii), (iv) since
-$\Phi_0(\unit{(i,a)})=\unit{(i,a)}$.
-
-(b) For $z\in F$ let $z_\alpha\in F'$ be its coordinate at $b_\alpha$, let
-$\varphi\colon\nset k\times\nset m\to\nset{km}$ be the bijection $(a,\beta)\mapsto\beta+ma$, and take
-$k'=km$ and $\Phi_\alpha=R_\alpha$, where
+(b) For $z\in F$ let $z_\alpha\in F'$ be its coordinate at $b_\alpha$, and for $\alpha\in\nset m$ let
+$R_\alpha\colon F^{S\times\nset k}\to F'^{S\times\nset{km}}$ be the map with
+$R_\alpha(x)(i,\beta+ma)=\bigl(x(i,a)\,b_\beta\bigr)_\alpha$ for $a\in\nset k$ and $\beta\in\nset m$.
+Let $C'$ be the list obtained from $C$ by replacing every entry $t$ with the $m$ transmissions
+$(\edge t,\fwd t,R_\alpha(\vect t))$, $\alpha=0,\dots,m-1$. The maps $R_\alpha$ are additive, and
+$(b_\beta)_\alpha=\ind{\alpha=\beta}$ gives $R_\alpha(\unit{(i,a)})=\unit{(i,\alpha+ma)}$. For $c\in F$,
+expanding $y=\sum_\beta y_\beta b_\beta$ gives $(cy)_\alpha=\sum_\beta y_\beta(cb_\beta)_\alpha$, where
+$\bigl((cb_\beta)_\alpha\bigr)_{\alpha,\beta}$ is the matrix of multiplication by $c$ in the basis $b$;
+hence
 \[
-R_\alpha(x)\bigl(i,\varphi(a,\beta)\bigr)=\bigl(x(i,a)\,b_\beta\bigr)_\alpha
-\qquad(x\in F^{S\times\nset k}).
+R_\alpha(cx)=\sum_{\beta\in\nset m}(cb_\beta)_\alpha\,R_\beta(x).
 \]
-Condition (i) holds since multiplication by $b_\beta$ and the coordinates are additive. Expanding
-$y=\sum_\beta y_\beta b_\beta$ gives $(cy)_\alpha=\sum_\beta y_\beta\,(c\,b_\beta)_\alpha$, where
-$\bigl((c\,b_\beta)_\alpha\bigr)_{\alpha,\beta}$ is the matrix of multiplication by $c$ in the basis $b$; hence
-$R_\alpha(cx)=\sum_\beta(c\,b_\beta)_\alpha\,R_\beta(x)$, which is (ii); and $(b_\beta)_\alpha=1$ for
-$\beta=\alpha$ and $0$ otherwise gives $R_\alpha(\unit{(i,a)})=\unit{(i,\varphi(a,\alpha))}$, which
-is (iii) and, as $\varphi$ is onto, (iv).
+So for every list $l$ and vertex $v$, the set of the $x$ with $R_\beta(x)\in\Kn{}{l'}v$ for every
+$\beta$, where $l'$ is the list obtained from $l$ as $C'$ from $C$, is an $F$-subspace; it contains the
+generators of $\Kn{}lv$, since the source units go to source units and every received $\vect t$ goes to
+received vectors of $l'$; so $R_\alpha$ maps $\Kn{}lv$ into $\Kn{}{l'}v$. The entries of $C'$ before
+one coming from $t$, where $C=l_1\langle t\rangle l_2$, include those coming from $l_1$, and they have
+the sender of $t$; so causality of $C$, this mapping property and the monotonicity of knowledge give
+causality of $C'$. Every unit $\unit{(i,a')}$, $a'\in\nset{km}$, is some $R_\alpha(\unit{(i,a)})$, which
+gives decoding, and $\load_{C'}(e)=m\load_C(e)\le\cp(e)\,nm$.
+
+(a) The same argument with $m=1$, $k$ in place of $km$ and the map $x\mapsto\sigma\circ x$, which is
+additive, satisfies $\sigma\circ(cx)=\sigma(c)(\sigma\circ x)$ and fixes the units.
 
 (c) By (b) with $F'=\Z/p$ and $k=n=1$, $N$ achieves the rate $(m,m)$ over $\Z/p$, and (a) along the
 ring homomorphism $\Z/p\to K$ gives it over $K$.
@@ -151,9 +127,11 @@ $i\in S(N)$.
 If $r\in\R$ and $(f_i)_{i\in S(N)}$ is a multicommodity flow of rate $r$ in $N$, then the maps
 $f'_{i'}(e',b)=f_{\kappa^{-1}(i')}(\iota(e'),b)$, $i'\in S(N')$, form a multicommodity flow of rate $r$
 in $N'$.
+\item For every list $C$ of transmissions of $N$ and every $e'\in E(N')$,
+$\load_{C^\phi}(e')=\sum_{e\in E(N),\ \phi(e)=e'}\load_C(e)$.
 \end{enumerate}
 \end{proposition}
-% Lean: Network.contractTransmission, Network.mem_contractTransmission, Network.receiver_contract, Network.sender_eq_receiver_contract, Network.knowledge_le_contract, Network.isLinearCode_contract, Network.load_contract (B0073/Code/Contraction.lean), exists_of_flatMap_eq_append_cons, Network.knowledge_mono, Network.load_cons, Network.load_append (B0073/Code/Scalars.lean), Network.sum_ite_fiber, Network.isMulticommodityFlow_contract (B0083/DegreeReduction/Contraction.lean)
+% Lean: Network.contractTransmission, Network.mem_contractTransmission, Network.receiver_contract, Network.sender_eq_receiver_contract, Network.knowledge_le_contract, Network.isLinearCode_contract, Network.load_contract (B0073/Code/Contraction.lean), exists_of_flatMap_eq_append_cons, Network.knowledge_mono, Network.load_cons, Network.load_append (B0073/Code/Scalars.lean), Network.sum_ite_fiber, Network.isMulticommodityFlow_contract (B0083/DegreeReduction/Contraction.lean), Network.load_contract_eq_sum (B0126/Split/Contraction.lean)
 
 \begin{proof}
 If $t'$ is an entry of $\phi_*(t)$, then $\phi(\edge t)=\edge t'$, $\fwd t'=\fwd t$ and
@@ -179,9 +157,9 @@ exactly $a_1^\phi$. As $\snd t'=\psi(\snd a)$ and $\vect t'=\vect a$, causality 
 causality of $C^\phi$. For decoding, (a) with $l_1=C$ carries $\unit j\in\Kn oC{\snk(o(j))}$ into
 $\Kn{o'}{C^\phi}{\psi(\snk(o(j)))}=\Kn{o'}{C^\phi}{\snk(o'(j))}$ by (H4).
 
-(c) Load is additive under concatenation, so by induction on $C$ it suffices to take $C=\langle
-t\rangle$; then both sides equal $1$ if $\phi(\edge t)=e'$ and $0$ otherwise, the right side by the
-hypothesis on $\iota$.
+(e) and (c) Load is additive under concatenation, so by induction on $C$ it suffices to take
+$C=\langle t\rangle$; then both sides of (e) equal $\ind{\phi(\edge t)=e'}$. In (c) the edges $e$
+with $\phi(e)=e'$ are the single edge $\iota(e')$.
 
 (d) Nonnegativity is inherited, and reindexing the sum over $S(N')$ by $\kappa$ and (F3) give the
 capacity condition. For $v'\in V(N')$, $i'\in S(N')$ and $i=\kappa^{-1}(i')$, sum the conservation equations of $f_i$
@@ -192,7 +170,8 @@ contribute $0$ by (F2), and as $\iota$ is injective the others give $\netout(f'_
 right side becomes $r\,\ind{v'=\src_{N'}(i')}-r\,\ind{v'=\snk_{N'}(i')}$ by (F4).
 \end{proof}
 
-Liu, Li and Li state that a coding advantage passes from a minor of a graph to the graph, and that
-finitely many forbidden minors determine the graphs on which fractional routing is always optimal
-\cite[abstract]{LiuLiLi2026minor}; \cref{prop:contraction} instead concerns networks with capacities
+Liu, Li and Li prove that a finite simple undirected graph admits a coding advantage if one of its
+minors does \cite[Theorem~2]{LiuLiLi2026minor}, and that a finite family of forbidden minors
+characterises the graphs that admit one \cite[Theorem~3]{LiuLiLi2026minor}; \cref{prop:contraction}
+instead concerns networks with capacities
 and sessions, and passes codes and flows from a network to a contraction of it.

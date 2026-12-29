@@ -1,10 +1,7 @@
 % Scalar solutions in maximum degree three (batch B0126: Split, Separation; R0301 to R0303)
-A vector code with at most $n$ transmissions per edge is spread out in space: every edge becomes $n$
-parallel paths of length two, every session becomes $k$ sessions with private leaves, and each
-transmission receives a path of its own (\cref{prop:split-code}). The reduction of \cref{sec:degree}
-turns the resulting edge schedule into a scalar linear solution in maximum degree three. Contracting the paths
-maps codes and flows of the new network back to the old one, with the factors $k$ and $n$
-(\cref{prop:split-upper}), and this carries the upper bounds over.
+A code with at most $n$ transmissions per edge becomes, on a split network, a scalar linear solution in
+maximum degree three (\cref{prop:split-code,prop:split-reduce}); contraction carries codes and flows back
+with the factors $k$ and $n$ (\cref{prop:split-upper}).
 
 \subsection{The split network}\label{sec:scalar-split}
 
@@ -28,15 +25,13 @@ $\phi\colon E(\Sp knN)\to E\sqcup\{\bot\}$ with $\phi[e,j,\fls]=e$ and $\phi(x)=
 edge $x$.
 \item Let $C=\langle t_0,\dots,t_{L-1}\rangle$ be a list of transmissions of $N$ with coding vectors in
 $K^{S\times\nset k}$, $K$ a field. For $e\in E$ and $j\in\N$, the \emph{position} $\cn{pos}_C(e,j)$ is
-the $\ell\in\nset L$ with $\edge t_\ell=e$ and $\cn{occ}_C(\ell)=j$ (\cref{def:occurrence}), which is
-unique by \cref{lem:lists}(e), and $\cn{pos}_C(e,j)=\bot$ if there is none.
+the $\ell\in\nset L$ with $\edge t_\ell=e$ and $\cn{occ}_C(\ell)=j$, where $\cn{occ}_C(\ell)$ is the number of
+entries on $e$ among the first $\ell$ entries $\take_\ell C$ (as in the proof of \cref{prop:round}), and
+$\cn{pos}_C(e,j)=\bot$ if there is none; $\ell$ is unique, since the occurrence numbers of the entries on
+one edge are strictly increasing.
 \end{enumerate}
 \end{definition}
-% Lean: Network.SplitVertex, Network.SplitEdge, Network.splitEnds, Network.splitNetwork (B0126/Split/Basic.lean), Network.position (B0126/Split/Code.lean), Network.splitVertexMap, Network.splitEdgeMap (B0126/Split/Contraction.lean)
-
-So every edge $e$ becomes $n$ parallel paths from $\tail e$ over $m_{e,j}$ to $\head e$, and every session
-$i$ becomes $k$ sessions with pendant leaves at $\src(i)$ and $\snk(i)$. Under $\phi$ the second half of
-each path stands for $e$, and all other edges are contracted.
+% Lean: Network.SplitVertex, Network.SplitEdge, Network.splitEnds, Network.splitNetwork (B0126/Split/Basic.lean), Network.position (B0126/Split/Code.lean), Network.splitVertexMap, Network.splitEdgeMap (B0126/Split/Contraction.lean), Network.occurrence, Network.occurrence_lt_of_lt, Network.eq_of_occurrence_eq (B0126/Code/Occurrence.lean)
 
 \begin{proposition}[Structure of the split network]\label{prop:split-structure}
 Let $N$ be a network, $k,n\in\N$ and $X_0=\Sp knN$.
@@ -47,9 +42,17 @@ Let $N$ be a network, $k,n\in\N$ and $X_0=\Sp knN$.
 \item If $n>0$ and every vertex of $N$ is an end of some edge, then every vertex of $X_0$ is an end of
 some edge.
 \item If $n>0$ and $\ug N$ is connected, then $\ug{X_0}$ is connected.
+\item Let $x\in E(X_0)$. If $\phi(x)=e\in E$, then $\Ends_N(e)=(\psi(\tail x),\psi(\head x))$; if
+$\phi(x)=\bot$, then $\psi(\tail x)=\psi(\head x)$. If $n>0$, then for every $e\in E$ at most $n$ edges $x$
+of $X_0$ have $\phi(x)=e$.
+\item Let $h\colon E(X_0)\times\{\tru,\fls\}\to\R$ and $\bar h(e,b)=\sum_{j\in\nset n}h([e,j,\fls],b)$ for
+$e\in E$ and $b\in\{\tru,\fls\}$. Then for every $v\in V$
+\[
+\sum_{w\in V(X_0),\,\psi(w)=v}\netout_{X_0}(h,w)=\netout_N(\bar h,v).
+\]
 \end{enumerate}
 \end{proposition}
-% Lean: Network.splitNetwork_isSimple, Network.splitNetwork_isLeaf_src, Network.splitNetwork_isLeaf_snk, Network.splitNetwork_hasLeafTerminals, Network.card_splitNetwork_vertex, Network.card_splitNetwork_session, Network.card_le_card_splitNetwork, Network.splitNetwork_exists_edge, Network.splitNetwork_adj, Network.splitNetwork_reachable_of_adj, Network.splitNetwork_reachable, Network.splitNetwork_exists_reachable_inl, Network.splitNetwork_connected (B0126/Split/Basic.lean)
+% Lean: Network.splitNetwork_isSimple, Network.splitNetwork_isLeaf_src, Network.splitNetwork_isLeaf_snk, Network.splitNetwork_hasLeafTerminals, Network.card_splitNetwork_vertex, Network.card_splitNetwork_session, Network.card_le_card_splitNetwork, Network.splitNetwork_exists_edge, Network.splitNetwork_adj, Network.splitNetwork_reachable_of_adj, Network.splitNetwork_reachable, Network.splitNetwork_exists_reachable_inl, Network.splitNetwork_connected (B0126/Split/Basic.lean), Network.splitEdgeMap_ends, Network.splitEdgeMap_none, Network.card_filter_splitEdgeMap_le (B0126/Split/Contraction.lean), Network.netOutflow_fiber_splitNetwork (B0126/Split/Flow.lean), Network.sum_ite_fiber (B0083/DegreeReduction/Contraction.lean)
 
 \begin{proof}
 Every edge of $X_0$ has exactly one end that is a middle vertex or a session leaf, and this end
@@ -57,7 +60,14 @@ determines the edge up to the flag of a half; the two halves of one path are not
 $\tail e\ne\head e$. This gives (a), and (b) follows as $s_{i,a}$ and $t_{i,a}$ lie only on $[i,a,\tru]$
 and $[i,a,\fls]$. Parts (c) and (d) are read off from the definition, with $j=0$ in (d). For (e), a walk
 in $\ug N$ lifts to $\ug{X_0}$ along the paths with $j=0$, and every middle vertex and every session leaf
-is adjacent to an old vertex.
+is adjacent to an old vertex. Part (f) is read off from \cref{def:split}; the edges $x$ with $\phi(x)=e$
+are the halves $[e,j,\fls]$, $j\in\nset n$. (g) Exchanging the sums over $w$ and over the edges as in the
+proof of \cref{prop:contraction}(d), the left side is
+\[
+\sum_{x\in E(X_0)}\bigl(h(x,\tru)-h(x,\fls)\bigr)\bigl(\ind{\psi(\tail x)=v}-\ind{\psi(\head x)=v}\bigr).
+\]
+By (f), the terms with $\phi(x)=\bot$ vanish, and in the term of $[e,j,\fls]$ the last factor is
+$\ind{\tail e=v}-\ind{\head e=v}$; the sum over $j$ gives the right side.
 \end{proof}
 
 \begin{proposition}[Codes with at most $n$ uses per edge]\label{prop:split-code}
@@ -85,24 +95,21 @@ every $e\in E$.
 rate $(1,1)$ over $K$.
 \end{enumerate}
 \end{proposition}
-% Lean: Network.position_eq_some, Network.eq_of_position_eq_some, Network.single_comp_fst, Network.splitDirection, Network.splitVector, Network.splitStage, Network.splitDirection_half, Network.splitVector_half, Network.splitStage_half, Network.split_sender_receiver, Network.occurrence_lt_of_load, Network.split_invariant, Network.split_causal, Network.split_decode, Network.achievesRate_degreeReduction_splitNetwork (B0126/Split/Code.lean), Network.degreeReduction_achievesRate (B0083/DegreeReduction/Code.lean), Network.single_mem_earlierKnowledge (B0073/Code/Schedule.lean), Network.map_mem_knowledge (B0079/Code/Valid.lean), cor_split_achievesRate (P0017Scalar/Scalar.lean)
-
-Thus $t_\ell$ runs along the path of its edge with the number $\cn{occ}_C(\ell)$, over the half at its
-sender at stage $2\ell+1$ and over the half at its receiver at stage $2\ell+2$; the message $((i,a),0)$
-enters from $s_{i,a}$ at stage $0$ and leaves to $t_{i,a}$ at stage $2L+1$.
+% Lean: Network.position_eq_some, Network.eq_of_position_eq_some, Network.single_comp_fst, Network.splitDirection, Network.splitVector, Network.splitStage, Network.splitDirection_half, Network.splitVector_half, Network.splitStage_half, Network.split_sender_receiver, Network.occurrence_lt_of_load, Network.split_invariant, Network.split_causal, Network.split_decode, Network.achievesRate_degreeReduction_splitNetwork (B0126/Split/Code.lean), Network.degreeReduction_achievesRate (B0083/DegreeReduction/Code.lean), Network.single_mem_earlierKnowledge (B0073/Code/Schedule.lean), Network.single_mem_knowledge, Network.codingVector_mem_knowledge, Network.map_mem_knowledge (B0079/Code/Valid.lean), cor_split_achievesRate (P0017Scalar/Scalar.lean), Network.occurrence_lt_load, Network.exists_get_of_mem_take (B0126/Code/Occurrence.lean)
 
 \begin{proof}
-\emph{Senders and receivers.} Suppose that $\load_C(e)\le n$ for every $e$, and let $\ell\in\nset L$. By
-\cref{lem:lists}(d), $\cn{occ}_C(\ell)<\load_C(\edge t_\ell)\le n$, so $t_\ell$ has the two halves
+\emph{Senders and receivers.} Suppose that $\load_C(e)\le n$ for every $e$, and let $\ell\in\nset L$. Then
+$\cn{occ}_C(\ell)<\load_C(\edge t_\ell)\le n$, so $t_\ell$ has the two halves
 $[\edge t_\ell,\cn{occ}_C(\ell),b]$ and the middle vertex $m_\ell=m_{\edge t_\ell,\cn{occ}_C(\ell)}$, and by
 \cref{def:split}(c) the position of these halves is $\ell$. By the ends in \cref{def:split}(a), the
 half with $b=\fwd t_\ell$ is sent from the old vertex $\snd t_\ell$ to $m_\ell$, and the half with
 $b\ne\fwd t_\ell$ from $m_\ell$ to the old vertex $\rcv t_\ell$.
 
-(a) The map $x\mapsto x^*$ is linear with $\unit{(i,a)}^*=\unit{((i,a),0)}$, so by
-\cref{lem:validity}(d) it suffices to consider the generators of $\Kn{}{\take_\ell C}v$. If $\src(i)=v$,
+(a) The map $x\mapsto x^*$ is linear with $\unit{(i,a)}^*=\unit{((i,a),0)}$, so, as the knowledge is
+spanned by the source units and the received vectors, it suffices to consider the generators of
+$\Kn{}{\take_\ell C}v$. If $\src(i)=v$,
 then $\unit{(i,a)}^*$ is the vector of $[i,a,\tru]$, which is received at $v$ at stage $0<2\ell+1$. An entry
-of $\take_\ell C$ received at $v$ is $t_{\ell'}$ with $\ell'<\ell$ (\cref{lem:lists}(f)), and
+of $\take_\ell C$ received at $v$ is $t_{\ell'}$ with $\ell'<\ell$, and
 $(\vect t_{\ell'})^*$ is the vector of its second half, which is received at $v$ at stage
 $2\ell'+2<2\ell+1$.
 
@@ -121,39 +128,6 @@ with load $1$ on every edge, and by (b), \cref{prop:dr-code} applies to $X_0$ wi
 
 \subsection{Upper bounds}\label{sec:scalar-bounds}
 
-The contraction $\phi$ has $n$ preimages for every edge, so \cref{prop:contraction}(c),(d), in which
-every edge has one preimage, are extended first.
-
-\begin{lemma}[Contraction with several preimages per edge]\label{lem:split-fibres}
-\begin{enumerate}[label=(\alph*)]
-\item Let $M$, $M'$ be networks, $\phi'\colon E(M)\to E(M')\sqcup\{\bot\}$ a map, $C$ a list of
-transmissions of $M$, and $C^{\phi'}$ as in \cref{prop:contraction}. Then
-$\load_{C^{\phi'}}(e')=\sum_{x\in E(M),\,\phi'(x)=e'}\load_C(x)$ for every $e'\in E(M')$.
-\item Let $N$ be a network, $k,n\in\N$, $X_0=\Sp knN$ and $x\in E(X_0)$. If $\phi(x)=e\in E$, then
-$\Ends_N(e)=(\psi(\tail x),\psi(\head x))$; if $\phi(x)=\bot$, then $\psi(\tail x)=\psi(\head x)$. If
-$n>0$, then for every $e\in E$ at most $n$ edges $x$ of $X_0$ have $\phi(x)=e$.
-\item In the setting of (b), let $h\colon E(X_0)\times\{\tru,\fls\}\to\R$ and
-$\bar h(e,b)=\sum_{j\in\nset n}h([e,j,\fls],b)$ for $e\in E$ and $b\in\{\tru,\fls\}$. Then for every
-$v\in V$
-\[
-\sum_{w\in V(X_0),\,\psi(w)=v}\netout_{X_0}(h,w)=\netout_N(\bar h,v).
-\]
-\end{enumerate}
-\end{lemma}
-% Lean: Network.load_contract_eq_sum, Network.splitEdgeMap_ends, Network.splitEdgeMap_none, Network.card_filter_splitEdgeMap_le (B0126/Split/Contraction.lean), Network.netOutflow_fiber_splitNetwork (B0126/Split/Flow.lean), Network.sum_ite_fiber (B0083/DegreeReduction/Contraction.lean)
-
-\begin{proof}
-(a) Load is additive under concatenation, and for a single transmission $t$ both sides are
-$\ind{\phi'(\edge t)=e'}$. (b) This is read off from \cref{def:split}; the edges $x$ with $\phi(x)=e$ are
-the halves $[e,j,\fls]$, $j\in\nset n$. (c) Exchanging the sums over $w$ and over the edges as in the
-proof of \cref{prop:contraction}(d), the left side is
-\[
-\sum_{x\in E(X_0)}\bigl(h(x,\tru)-h(x,\fls)\bigr)\bigl(\ind{\psi(\tail x)=v}-\ind{\psi(\head x)=v}\bigr).
-\]
-By (b), the terms with $\phi(x)=\bot$ vanish, and in the term of $[e,j,\fls]$ the last factor is
-$\ind{\tail e=v}-\ind{\head e=v}$; the sum over $j$ gives the right side.
-\end{proof}
-
 \begin{proposition}[Codes and flows of the split network contract]\label{prop:split-upper}
 Let $N$ be a network with $\cp(e)=1$ for every edge $e$, let $k,n\in\N$ with $n>0$, and $X_0=\Sp knN$.
 \begin{enumerate}[label=(\alph*)]
@@ -168,17 +142,18 @@ form a multicommodity flow of rate $kr/n$ in $N$.
 \item $k\flow(X_0)\le n\flow(N)$ in $\Ri$.
 \end{enumerate}
 \end{proposition}
-% Lean: Network.achievesRate_of_splitNetwork, Network.linearCodingCapacity_splitNetwork_le (B0126/Split/Contraction.lean), Network.netOutflow_const_mul, Network.netOutflow_sum, Network.isMulticommodityFlow_of_splitNetwork, Network.fractionalFlowRate_splitNetwork_le (B0126/Split/Flow.lean), Network.isLinearCode_contract (B0073/Code/Contraction.lean)
+% Lean: Network.achievesRate_of_splitNetwork, Network.linearCodingCapacity_splitNetwork_le (B0126/Split/Contraction.lean), Network.netOutflow_const_mul, Network.netOutflow_sum, Network.isMulticommodityFlow_of_splitNetwork, Network.fractionalFlowRate_splitNetwork_le (B0126/Split/Flow.lean), Network.isLinearCode_contract (B0073/Code/Contraction.lean), Network.load_contract_eq_sum, Network.splitEdgeMap_ends, Network.card_filter_splitEdgeMap_le (B0126/Split/Contraction.lean), Network.relabel_mem_knowledge, Network.isLinearCode_relabel, Network.load_relabel (B0126/Code/Relabel.lean)
 
 \begin{proof}
 (a) Let $C$ be a linear code of $X_0$ for the owner map $((i,a),c)\mapsto(i,a)$ on
 $(S\times\nset k)\times\nset m$ with $\load_C(x)\le m'$ for every edge $x$. Apply
 \cref{prop:contraction}(b) to $C$ with $\phi$, $\psi$ and the owner map $((i,a),c)\mapsto i$ in $N$: (H1)
-and (H2) are \cref{lem:split-fibres}(b), and (H3) and (H4) hold because $\psi(s_{i,a})=\src(i)$ and
+and (H2) are \cref{prop:split-structure}(f), and (H3) and (H4) hold because $\psi(s_{i,a})=\src(i)$ and
 $\psi(t_{i,a})=\snk(i)$. So $C^\phi$ is a linear code of $N$ for this owner map, and its $k$ groups of $m$
 messages now belong to the one session $i$. Relabelling the messages along the bijection
-$((i,a),c)\mapsto(i,\beta_{k,m}(a,c))$ gives a linear code for $S\times\nset{km}$ with the same loads
-(\cref{lem:lists}(g)). By \cref{lem:split-fibres}(a),(b), its load on $e$ is a sum of at most $n$ loads of
+$((i,a),c)\mapsto(i,c+ma)$ gives a linear code for $S\times\nset{km}$ with the same loads
+(relabelling along a bijection of the messages keeps the knowledge and the loads). By
+\cref{prop:contraction}(e) and \cref{prop:split-structure}(f), its load on $e$ is a sum of at most $n$ loads of
 $C$, hence at most $nm'=\cp(e)\,nm'$.
 
 (b) If $X_0$ achieves the rate $(m,m')$ over $K$ with $m'>0$, then
@@ -188,7 +163,7 @@ $(m,m')$, with which multiplication by $k$ commutes in $\Ri$.
 (c) The maps $g_i$ are nonnegative. For each $j$ the capacity of $[e,j,\fls]$ bounds
 $\sum_{(i,a)}\bigl(f_{(i,a)}([e,j,\fls],\tru)+f_{(i,a)}([e,j,\fls],\fls)\bigr)$ by $1$; summing over $j$ and
 dividing by $n$ gives at most $1=\cp(e)$ for $(g_i)$. For the conservation equations let $v\in V$ and
-$(i,a)\in S\times\nset k$. By \cref{lem:split-fibres}(c), the conservation equations of $f_{(i,a)}$ at the
+$(i,a)\in S\times\nset k$. By \cref{prop:split-structure}(g), the conservation equations of $f_{(i,a)}$ at the
 vertices $w$ with $\psi(w)=v$ add up to
 \[
 \netout_N\bigl(\bar f_{(i,a)},v\bigr)=r\,\ind{v=\psi(s_{i,a})}-r\,\ind{v=\psi(t_{i,a})}
@@ -219,6 +194,15 @@ over $K$.
 multiply by $k$ and use \cref{prop:split-upper}(b),(d).
 \end{proof}
 
+If $\tail e\ne\head e$ for every edge $e$ of $N$, then for all $k,n\in\N$, with $y=n\card E$ and
+$z=k\card S$,
+\[
+\card{V(\Dr{\Sp knN})}=4(y+z)+16(y+z)(2y+z),
+\]
+by \cref{prop:dr-structure}(h) for $\Sp knN$, which has no loops, leaf terminals, $z$ sessions and
+$2y+2z$ edges.
+% Lean: cor_card_split_reduce (P0017Scalar/Size.lean), card_splitNetwork_edge, card_degreeReduction_splitNetwork (P0017Scalar/Simultaneous.lean)
+
 \begin{proof}[Proof of \cref{thm:scalar}]
 Let $X_0=\Sp knN$ and $X=\Dr{X_0}$, a network that depends only on $N$, $k$ and $n$. As $N$ has no loops,
 $X_0$ is simple, and it has leaf terminals (\cref{prop:split-structure}(a),(b)).
@@ -235,7 +219,7 @@ are \cref{prop:split-reduce}.
 
 \subsection{Separations by scalar linear solutions}\label{sec:scalar-sep}
 
-Let $p$ be a prime, $k\in\N$, $e=\max(1,\cn{clog}_p(k^3))$ the exponent of \cref{lem:parameters} and
+Let $p$ be a prime, $k\in\N$, $e=\max(1,\cn{clog}_p(k^3))$ the exponent of \cref{sec:construction} and
 $\Nk k$ the network of \cref{def:network-k}, which achieves the rate $(2e,2e)$ over $\Z/p$ if $k\ge2$. We
 apply \cref{prop:split-reduce} to this rate and put
 \[
@@ -246,34 +230,39 @@ X_k=\Dr{\Sp{2e}{2e}{\Nk k}}.
 Let $p$ be a prime, $k\ge2$ and $v=\card{V(\Nk k)}$.
 \begin{enumerate}[label=(\alph*)]
 \item $X_k$ is simple, $\ug{X_k}$ is connected and $X_k$ has leaf terminals.
-\item $2e<v$ and $v\le\card{V(X_k)}\le2816\,v^{12}$.
-\item $6\,k\log k\le\log\card{V(X_k)}\le\bigl(186+48\log p/\log2\bigr)\,k\log k$, with the natural
+\item $2e<v$ and $v\le\card{V(X_k)}$.
+\item $12\,k\log k\le\log\card{V(X_k)}\le\bigl(53/2+6\log p/\log2\bigr)\,k\log k$, with the natural
 logarithm.
 \item $X_k$ achieves the rate $(1,1)$ over $\Z/p$, and for every field $K$ of characteristic $p$, $X_k$
 achieves the rate $(1,1)$ over $K$ and $\lcc K{X_k}=1$.
 \item $\lcc K{X_k}\le\ofr{(3+21/k)/(k+3)}$ for every field $K$ of characteristic zero, and
 $\flow(X_k)\le\ofr{(3+21/k)/(k+3)}$.
 \end{enumerate}
+Moreover $\log\card{V(X_k)}/(k\log k)\to12$ as $k\to\infty$.
 \end{proposition}
-% Lean: Network.scalarNetwork, Network.two_mul_exponent_pos, Network.network_loopless, Network.scalarNetwork_isSimple, Network.scalarNetwork_hasLeafTerminals, Network.scalarNetwork_connected, Network.two_mul_exponent_lt_card, Network.card_scalarNetwork_le, Network.card_le_card_scalarNetwork, Network.log_card_scalarNetwork_ge, Network.log_card_scalarNetwork_le, Network.scalarNetwork_achievesRate_zmod, Network.scalarNetwork_achievesRate_charP, Network.scalarNetwork_capacity_charP, Network.le_of_natCast_mul_le (B0126/Separation/ScalarDegreeThree.lean), cor_scalar_separation_tight (P0017Scalar/Tight.lean), Network.fractionalFlowRate_le_linearCodingCapacity (B0126/Flow/Main.lean), Network.card_edge_le (B0083/DegreeReduction/Card.lean), Network.exists_edge_of_connected (B0083/DegreeReduction/Connected.lean), Construction.card_vertex_pos (B0083/Separation/DegreeThree.lean)
+% Lean: cor_scalar_card_eq, log_card_scalarNetwork, cor_scalar_size_uniform, cor_scalar_size_limit, network_edge_bounds, two_mul_exponent_le, fiberSize_le_pow (P0017Scalar/Size.lean), Network.scalarNetwork, Network.two_mul_exponent_pos, Network.network_loopless, Network.scalarNetwork_isSimple, Network.scalarNetwork_hasLeafTerminals, Network.scalarNetwork_connected, Network.two_mul_exponent_lt_card, Network.card_scalarNetwork_le, Network.card_le_card_scalarNetwork, Network.log_card_scalarNetwork_ge, Network.log_card_scalarNetwork_le, Network.scalarNetwork_achievesRate_zmod, Network.scalarNetwork_achievesRate_charP, Network.scalarNetwork_capacity_charP, Network.le_of_natCast_mul_le (B0126/Separation/ScalarDegreeThree.lean), cor_scalar_separation_tight (P0017Scalar/Tight.lean), Network.fractionalFlowRate_le_linearCodingCapacity (B0126/Flow/Main.lean), Network.card_edge_le (B0083/DegreeReduction/Card.lean), Network.exists_edge_of_connected (B0083/DegreeReduction/Connected.lean), Construction.card_vertex_pos (B0083/Separation/DegreeThree.lean)
 
 \begin{proof}
 By \cref{lem:parameters}(a), $2e>0$. The network $\Nk k$ is simple, $\ug{\Nk k}$ is connected, and $\Nk k$
 has leaf terminals, unit capacities and a session $d$ (\cref{lem:structure}(c),(d), \cref{def:network-k},
-\cref{lem:demand-pos}). Let $X_0=\Sp{2e}{2e}{\Nk k}$.
+\cref{lem:parameters}(j)). Let $X_0=\Sp{2e}{2e}{\Nk k}$.
 
 (a) By \cref{prop:split-structure}(a),(b),(e), $X_0$ is simple, has leaf terminals and $\ug{X_0}$ is
 connected, and $(d,0)$ is a session of $X_0$; apply \cref{prop:dr-structure}(a),(c),(e).
 
-(b) By \cref{prop:size}(c), $2e<2^{2e}\le p^{2e}=q\le q^k\le v$. Since
-$\card{E(\Nk k)}\le v^2$ (\cref{prop:dr-structure}(f)) and $\card{S(\Nk k)}\le v$, as $\src$ is injective,
-\cref{prop:split-structure}(c) gives $\card{V(X_0)}\le v+v\cdot v^2+2v\cdot v\le4v^3$, and
-\cref{prop:dr-structure}(f) gives $\card{V(X_k)}\le11(4v^3)^4=2816\,v^{12}$. As $\src(d)\ne\snk(d)$, every
-vertex of $\Nk k$ is an end of some edge (\cref{prop:dr-structure}(d)), so
-$v\le\card{V(X_0)}\le\card{V(X_k)}$ by \cref{prop:split-structure}(c),(d) and \cref{prop:dr-structure}(g).
+(b) By \cref{prop:size}(c), $2e<2^{2e}\le p^{2e}=q\le q^k\le v$. As $\src(d)\ne\snk(d)$, every vertex of
+$\Nk k$ is an end of some edge (\cref{prop:dr-structure}(d)), so $v\le\card{V(X_0)}\le\card{V(X_k)}$ by
+\cref{prop:split-structure}(c),(d) and \cref{prop:dr-structure}(g).
 
-(c) Insert \cref{prop:size}(f) into (b) and use $\log2816\le12\log2\le6\,k\log k$; the constants are
-$6+12\cdot15=186$ and $12\cdot4=48$.
+(c) By the count after \cref{prop:split-reduce}, $\card{V(X_k)}=4(y+z)+16(y+z)(2y+z)$ with
+$y=2e\card{E(\Nk k)}$ and $z=2e\card{S(\Nk k)}$. By \cref{prop:size}(a) and \cref{lem:parameters}(i),
+$q^{k+1}\le\card{E(\Nk k)}$ and $2(\card{E(\Nk k)}+\card{S(\Nk k)})\le9q^{k+1}$, and $2e\le6k$. So
+$q^{2k}\le\card{V(X_k)}\le26244\,k^2q^{2k+2}$, and with $k^6\le q\le p^2k^6$ (\cref{prop:size}(d))
+\[
+12\,k\log k\le\log\card{V(X_k)}\le\log26244+(12k+14)\log k+(4k+4)\log p .
+\]
+As $\log26244\le15\log2$, $\log2\le\log k$ and $k\ge2$, the right side is at most
+$\bigl(53/2+6\log p/\log2\bigr)\,k\log k$. Dividing the display by $k\log k$ gives the limit.
 
 (d) By part (3) of the proof of \cref{thm:sep}, $\Nk k$ achieves the rate $(2e,2e)$ over $\Z/p$, so
 $X_k$ achieves the rate $(1,1)$ over $\Z/p$ by \cref{prop:split-reduce}(a), and over $K$ by
@@ -289,32 +278,67 @@ since $mx\le my$ implies $x\le y$ for $m\in\N$ with $m>0$ and $x,y\in\Ri$. By
 \begin{proof}[Proof of \cref{thm:sep-scalar}]
 Take the networks $X_k$ above, and let $k\ge2$. (1) is \cref{prop:scalar-nk}(a) and the capacities in
 \cref{def:degree-reduction}. (2) is \cref{prop:dr-structure}(c) for $\Sp{2e}{2e}{\Nk k}$, which has leaf
-terminals. (3) is \cref{prop:scalar-nk}(c), (4) and (5) are \cref{prop:scalar-nk}(d), and (6) and (7) follow
-from \cref{prop:scalar-nk}(e), as $21/k\le1152/k$.
+terminals. (3) follows from \cref{prop:scalar-nk}(c), (4) and (5) are \cref{prop:scalar-nk}(d), and (6) and (7) are
+\cref{prop:scalar-nk}(e).
 \end{proof}
 
-\begin{proof}[Proof of \cref{thm:first-primes-scalar}]
-Let $n\ge1$, and let $N$ be the network for the first $n$ primes stated after \cref{thm:finite-primes}: it
-is simple, has unit capacities and leaf terminals, for every field $K$ of characteristic $\pr i$ with
-$i<n$ it has $\lcc KN=1$ and achieves a rate $(m,m)$ with $m>0$ over $K$, and $\lcc KN\le(2^n)^{-1}$ for
-every field $K$ of characteristic zero. As $\lcc KN=1$ for a field $K$ of characteristic $\pr0$, $N$ has a
-session $s$ (the statement after \cref{thm:finite-primes}).
+\Cref{thm:simultaneous} passes to maximum degree three in the same way.
 
-\emph{A common rate.} For $i<n$ there is $m_i>0$ such that $N$ achieves the rate $(m_i,m_i)$ over
-$\Z/\pr i$: the property holds for a copy of this field in the fixed universe of fields, and
-\cref{prop:change-field}(a) along the isomorphism moves the code to $\Z/\pr i$. Let
-$M=\prod_{i<n}m_i>0$. Repeating the code in $M/m_i$ blocks (\cref{lem:lists}(h)), $N$ achieves the rate
-$(M,M)$ over $\Z/\pr i$ for every $i<n$. So one split network serves all $n$ primes; let $X=\Dr{\Sp MMN}$.
+\begin{corollary}[Simultaneous separation in maximum degree three]\label{cor:simultaneous-degree}
+Let $P$ be a nonempty finite set of primes and $r=\card P$. There are networks $Z_k$, $k\in\N$, such
+that, with $\nu_k=\log\card{V(Z_k)}$, for every $k\ge2$:
+\begin{enumerate}[label=(\arabic*)]
+\item $Z_k$ is simple, $\ug{Z_k}$ is connected, $\cp(x)=1$ for every edge $x$ of $Z_k$, $Z_k$ has leaf
+terminals, and for every vertex $v$ of $Z_k$ at most three edges $x$ of $Z_k$ have $\tail x=v$ or
+$\head x=v$;
+\item $12\,k\log k\le\nu_k$;
+\item for every $p\in P$, $Z_k$ achieves the rate $(1,1)$ over $\Z/p$, and for every field $K$ of
+characteristic $p$, $\lcc K{Z_k}=1$ and $Z_k$ achieves the rate $(1,1)$ over $K$;
+\item for every field $K$ of characteristic zero, $\lcc K{Z_k}\le\ofr{\Bndt Pk}$, and
+$\flow(Z_k)\le\ofr{\Bndt Pk}$;
+\end{enumerate}
+and, as $k\to\infty$, $\nu_k/(k\log k)\to12$ and $\Bndt Pk\,\nu_k/\log\nu_k\to12(5r-2)$.
+\end{corollary}
+% Lean: cor_simultaneous_degree_three_family, exists_network_degree_three, tendsto_bound_mul_twelve, log_size_three_eq, exponent_le_cube (P0017Gluing/DegreeThreeSize.lean), cor_simultaneous_degree_three, card_terminal_eq, card_terminalDart_eq, card_degreeReduction_eq, card_splitNetwork_edge, card_degreeReduction_splitNetwork, card_bounds_of_eq (P0017Gluing/Simultaneous.lean)
 
-\emph{Structure and flow.} As in the proof of \cref{thm:scalar}, $X$ is simple, has unit capacities and leaf
-terminals, and every vertex is an end of at most three edges. By \cref{prop:split-reduce}(c),
-$M\flow(X)\le M\flow(N)$, so $\flow(X)\le\flow(N)$ after cancelling $M$. By \cref{prop:flow-capacity} for
-a field $K_0$ of characteristic zero in the fixed universe, $\flow(N)\le\lcc{K_0}N\le(2^n)^{-1}$.
+\begin{proof}
+Let $k\ge2$, $G=\Gk k$ the network of \cref{thm:simultaneous}, $n_p=2\,\cn{clog}_p(k^3)$,
+$b=\prod_{p\in P}n_p>0$ and $Z_k=\Dr{\Sp bbG}$. Repeating the codes of \cref{thm:simultaneous}(3) in
+$b/n_p$ blocks, as in the proof of \cref{thm:finite-primes}, $G$ achieves the rate $(b,b)$ over $\Z/p$
+for every $p\in P$, and (1), (3) and (4) follow from \cref{thm:simultaneous}(1),(4),(5) as in that
+proof. By the count after \cref{prop:split-reduce}, with $y=b\card{E(G)}$ and $z=b\card{S(G)}\le y$,
+$32y^2\le\card{V(Z_k)}\le104y^2$. Every vertex of $G$ is an end of an edge, so
+$\card{E(G)}\ge\card{V(G)}/2\ge k^{6k}/2$ by \cref{thm:simultaneous}(2), which gives (2); the estimates
+of step (v) of the proof of \cref{thm:simultaneous} give $\log\card{E(G)}\le6k\log k+O_P(k)$, and
+$\log b=O_P(\log k)$. So $\nu_k=12k\log k+O_P(k)$, and the limits follow as in step (vi) there.
+\end{proof}
 
-(a) Let $K$ have characteristic $\pr i$ with $i<n$. By \cref{prop:split-reduce}(a), $X$ achieves the rate
-$(1,1)$ over $\Z/\pr i$, hence over $K$ (\cref{prop:change-field}(a)), and $\lcc KX=1$ by
-\cref{prop:leaf-cut}(c) with the session $(s,0)$ of $X$.
+\begin{proof}[Proof of \cref{thm:finite-primes}]
+(a) Let $P$ be a nonempty finite set of primes, $\delta>0$, $r=\card P$ and $k=\max\bigl(2,\ce{1160r/\delta}\bigr)$. Then $\Bndt Pk\le\Bnd Pk\le1160r/k\le\delta$: the first inequality as $27\le1158$ and
+$42\le2304$, the second as $k(5r-2+(1158/k+2304/k^2)r)\le5rk+2310r\le1160r(k+3)$ for $k\ge2$. Let
+$N=\Gk k$ be the network of \cref{thm:simultaneous}. Part (1) of the theorem gives the structure of $N$,
+part (5) gives $\flow(N)\le\delta$, part (3) gives, in characteristic $p\in P$, $\lcc KN=1$ and the rate
+$(m,m)$ with $m=2\,\cn{clog}_p(k^3)>0$, and part (4) gives $\lcc KN\le\delta$ in characteristic zero.
 
-(b) Let $K$ have characteristic zero. By \cref{prop:split-reduce}(b), $M\,\lcc KX\le M\,\lcc KN$, so
-$\lcc KX\le\lcc KN\le(2^n)^{-1}$.
+(c) Let $n\ge1$ and $P_n=\{\pr0,\dots,\pr{n-1}\}$. As $P_n$ is nonempty, (a) holds for $P_n$ and
+$\delta=(2^n)^{-1}$.
+
+For (b) with $P_n$ and $(2^n)^{-1}$, let $N$ be the network of (a) for $P_n$ and $(2^n)^{-1}$. Since the linear coding capacity of a network without sessions is infinite (the
+empty list is a linear code of every rate when there are no sessions), the equality $\lcc KN=1$ for a field $K$ of characteristic $\pr0=2$
+implies that $N$ has a session $s$. For $i<n$ there is $m_i>0$ such that $N$ achieves the rate
+$(m_i,m_i)$ over $\Z/\pr i$: the property holds for a copy of this field in the fixed universe of fields,
+and \cref{prop:change-field}(a) along the isomorphism moves the code to $\Z/\pr i$. Let
+$M=\prod_{i<n}m_i>0$. Repeating the code in $M/m_i$ blocks along the block embeddings of the proof of
+\cref{prop:round}, $N$ achieves the rate $(M,M)$ over $\Z/\pr i$ for every $i<n$, so one split network
+serves all $n$ primes; let $X=\Dr{\Sp MMN}$. As in the proof of \cref{thm:scalar}, $X$ is simple, has unit
+capacities and leaf terminals, every vertex lies on at most three edges, and $\ug X$ is connected, as
+$\ug N$ is connected and $N$ has the session $s$. By
+\cref{prop:split-reduce}(c), $M\flow(X)\le M\flow(N)$, so $\flow(X)\le\flow(N)\le(2^n)^{-1}$. Let $K$ have
+characteristic $\pr i$ with $i<n$. By \cref{prop:split-reduce}(a), $X$ achieves the rate $(1,1)$ over
+$\Z/\pr i$, hence over $K$ (\cref{prop:change-field}(a)), and $\lcc KX=1$ by \cref{prop:leaf-cut}(c) with
+the session $(s,0)$ of $X$. Let $K$ have characteristic zero. By \cref{prop:split-reduce}(b),
+$M\,\lcc KX\le M\,\lcc KN$, so $\lcc KX\le\lcc KN\le(2^n)^{-1}$.
+
+(b) Let $P$ be a finite set of primes and $\delta>0$. Take $n\ge1$ so large that $P\subseteq P_n$ and
+$(2^n)^{-1}\le\delta$; the network $X$ of (c) for $n$ has the properties of (b) for $P$ and $\delta$.
 \end{proof}

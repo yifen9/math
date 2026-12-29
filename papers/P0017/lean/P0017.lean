@@ -9,4 +9,5 @@ public import P0017.Flow
 public import P0017.Sharp
 public import P0017.Asymptotic
 public import P0017.CoreCycle
+public import P0017.Ratio
 public import P0017.Verify
