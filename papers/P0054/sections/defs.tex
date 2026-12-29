@@ -1,0 +1,161 @@
+\subsection{Laws and information quantities}\label{sec:laws}
+
+Logarithms are natural. In the definitions, division and logarithm are the total operations on $\R$ with $a/0=0$,
+$\log0=0$ and $\log x=\log\abs x$ for $x<0$. Tuples associate to the right:
+$(f,g,h)$ is $\omega\mapsto(f(\omega),(g(\omega),h(\omega)))$. Sets of values of random variables
+are arbitrary; only the sample space is finite. Let $\Omega$ be a finite set and
+$\mu\colon\Omega\to\R$. Then $\mu$ is a \emph{law} if $\mu_\omega\ge0$ for every $\omega$ and
+$\sum_\omega\mu_\omega=1$. For $f\colon\Omega\to S$ the \emph{law of $f$} is
+$p_f(s)=\sum_{\omega:\,f(\omega)=s}\mu_\omega$; we write $p(x,y)$ for $p_{(X,Y)}(x,y)$, and
+similarly for other tuples. For maps $f,g,h$ on $\Omega$ the \emph{entropy}, \emph{conditional
+entropy}, \emph{mutual information} and \emph{conditional mutual information} are
+\[
+\begin{aligned}
+H(f)&=\sum_{s\in f(\Omega)}-p_f(s)\log p_f(s),&
+H(f\mid g)&=H(f,g)-H(g),\\
+I(f;g)&=H(f)+H(g)-H(f,g),&
+I(f;g\mid h)&=H(f,h)+H(g,h)-H(h)-H(f,g,h).
+\end{aligned}
+\]
+For maps $X,Y,A,B,W$ on $\Omega$ and $\alpha,\beta\in\R$, the \emph{Ingleton deficit}, the
+\emph{shape value} of $W$, the \emph{minimal shape} and the sum $T_W$ are
+\[
+\begin{aligned}
+\Delta(X,Y;A,B)&=I(X;Y)-I(X;Y\mid A)-I(X;Y\mid B)-I(A;B),\\
+s_W(\alpha,\beta)&=\alpha H(X\mid W)+\beta H(Y\mid W)-I(X;Y\mid W),\\
+\smin(\alpha,\beta)&=\max\{\alpha H(X)+\beta H(Y)-I(X;Y),\ \alpha H(X\mid Y),\ \beta H(Y\mid X)\},\\
+T_W&=I(X;Y\mid W)+I(W;X\mid Y)+I(W;Y\mid X).
+\end{aligned}
+\]
+% Lean: IsLaw, law, entropy, condEntropy, mutualInfo, condMutualInfo, ingletonDeficit, shapeValue, minimalShape (B0165/Statements/Main.lean)
+
+\subsection{Uniform edges and singular values}\label{sec:edges}
+
+\begin{definition}\label{def:edge}
+Let $L,R$ be finite sets, $E\subseteq L\times R$ a relation, written $E(x,y)$, and
+$d_1,d_2\in\N$. The relation is \emph{biregular of degrees $d_1,d_2$} if every $x\in L$ has exactly
+$d_1$ elements $y$ with $E(x,y)$ and every $y\in R$ has exactly $d_2$ elements $x$ with $E(x,y)$.
+Its number of edges is $N=\card{\{(x,y)\in L\times R:E(x,y)\}}$. For a finite $\Omega$,
+$\mu\colon\Omega\to\R$, $X\colon\Omega\to L$ and $Y\colon\Omega\to R$, the pair $(X,Y)$ is a
+\emph{uniform edge} of $E$ if for all $x\in L$ and $y\in R$
+\[
+p(x,y)=\begin{cases}1/N,& E(x,y),\\ 0,&\text{otherwise.}\end{cases}
+\]
+\end{definition}
+% Lean: IsBiregular, edgeCount, IsUniformEdge (B0165/Statements/Main.lean)
+
+Being a uniform edge concerns the pair law only and is separate from $\mu$ being a law; maps
+$A,B,W$ on the same $\Omega$ may carry randomness beyond $(X,Y)$. We write
+$m=\card L$, $n=\card R$, $\sigma=\sqrt{d_1d_2}$ and $\rho=d_2/m$.
+
+\begin{definition}\label{def:spectral}
+For a relation $E$ on finite $L,R$ the \emph{biadjacency matrix} $M\in\R^{L\times R}$ has
+$M_{xy}=1$ if $E(x,y)$ and $M_{xy}=0$ otherwise, and for $d_2\in\N$ the \emph{centred matrix} is
+$U_{xy}=M_{xy}-d_2/m$. Let $T\colon\R^L\to\R^R$, $(Tf)_y=\sum_xM_{xy}f_x$, be the linear map of
+$M\tr$ between the Euclidean spaces $\R^L$ and $\R^R$, and let
+$\theta_0\ge\theta_1\ge\dots\ge\theta_{m-1}$ be the eigenvalues, counted with multiplicity, of the
+self-adjoint map $T^*T$ of $\R^L$, whose matrix is $MM\tr$. The \emph{singular values} of $E$ are
+$\lambda_{i+1}=\sqrt{\theta_i}$ for $i<m$ and $\lambda_{i+1}=0$ for $i\ge m$: the list is padded
+with zeros, and $\lambda_1,\lambda_2$ belong to the indices $0,1$ of the eigenvalue list.
+\end{definition}
+% Lean: biadjacency, singularValue (B0165/Statements/Main.lean), centered (B0165/Spectral/Centered.lean)
+
+\begin{definition}\label{def:extension}
+Let $E$ be a relation on finite $L,R$. An \emph{extension} of $E$ consists of a finite set
+$\Omega'$, a law $\mu'$ on $\Omega'$, a uniform edge $(X',Y')$ of $E$ for $\mu'$ and a map $W'$
+from $\Omega'$ to a set. For $\alpha,\beta\in\R$ let $\mathcal S(\alpha,\beta)$ and $\mathcal T$ be
+the sets of the values $s_{W'}(\alpha,\beta)$ and $T_{W'}$ of all extensions, computed with
+$\mu',X',Y'$, and let $S(\alpha,\beta)=\sup\mathcal S(\alpha,\beta)$ and $\Ent=\inf\mathcal T$, where the supremum of a set that is empty or not bounded above, and the infimum of a set that is empty or not bounded below, are taken to be $0$.
+\end{definition}
+% Lean: shapeValues, entanglementValues, extensionShape, extensionEntanglement, entropy_unit, shapeValue_unit, entanglement_unit, shapeValue_snd, shapeValue_fst, mem_shapeValues, mem_entanglementValues, shapeValue_le_entropies, bddAbove_shapeValues, bddBelow_entanglementValues, le_extensionShape, cor_extension_shape_ge (P0054/Extrema.lean)
+
+Here $\Omega'$ ranges over all finite sets, so $W'$ may use randomness that a given sample space
+does not carry. If $\mu$ is a law on $\Omega$, $X,Y$ are maps on
+$\Omega$ and $W$ is the map from $\Omega$ to a one-point set, then
+$s_W(\alpha,\beta)=\alpha H(X)+\beta H(Y)-I(X;Y)$ for all $\alpha,\beta\in\R$ and $T_W=I(X;Y)$. If
+moreover $E$ is biregular, $(X,Y)$ is a uniform edge of $E$ and $\alpha,\beta\ge0$, then
+$\mathcal S(\alpha,\beta)$ is nonempty and bounded above, $\mathcal T$ is nonempty and bounded below,
+and $\smin(\alpha,\beta)\le S(\alpha,\beta)$. Indeed, $(X,W)$, $(Y,W)$, $(X,Y,W)$ have the fibres
+of $X$, $Y$, $(X,Y)$ and $H(W)=0$; likewise $W=Y$ and $W=X$ give $s_W=\alpha H(X\mid Y)$ and
+$s_W=\beta H(Y\mid X)$, so the three terms of $\smin$ lie in $\mathcal S(\alpha,\beta)$; and by
+\cref{sec:facts}, $s_{W'}(\alpha,\beta)\le\alpha H(X')+\beta H(Y')=\alpha\log m+\beta\log n$ and
+$T_{W'}\ge0$ for every extension.
+% Lean: entropy_unit, shapeValue_unit, entanglement_unit, shapeValue_snd, shapeValue_fst, mem_shapeValues, mem_entanglementValues, shapeValue_le_entropies, bddAbove_shapeValues, bddBelow_entanglementValues, le_extensionShape, cor_extension_shape_ge (P0054/Extrema.lean)
+
+\subsection{Standard facts}\label{sec:facts}
+
+For finite $\Omega$, $\mu\colon\Omega\to\R$ and $f\colon\Omega\to S$ the \emph{positive image}
+is $D_f=\{f(\omega):\mu_\omega>0\}$, and for $F\colon\Omega\to\R$ we write
+$\E F=\sum_\omega\mu_\omega F(\omega)$. Let $\mu\ge0$. Averages may be taken over the positive
+image: $\sum_\omega\mu_\omega\varphi(f(\omega))=\sum_{s\in D_f}p_f(s)\varphi(s)$ for
+$\varphi\colon S\to\R$, and $H(f)=\E\bigl(-\log p_f(f)\bigr)$. If $f(\omega)=f(\omega')$ exactly when
+$g(\omega)=g(\omega')$, for all $\omega,\omega'$ of positive mass, then $H(f)=H(g)$. Always
+$H(f\mid g)\ge0$. If $\mu$ is a
+law, then $H(f)\le\log\card{D_f}$, $I(f;g)\ge0$ and $I(f;g\mid h)\ge0$ for all maps $f,g,h$ on
+$\Omega$; if $S_1,S_2$ are finite, $X\colon\Omega\to S_1$, $Y\colon\Omega\to S_2$, $A\colon\Omega\to S_3$, and there are $F\colon S_1\times S_3\to\R$ and $G\colon S_2\times S_3\to\R$ with $p(x,y,a)=F(x,a)G(y,a)$ for all $x,y,a$, then
+$I(X;Y\mid A)=0$; and for $A\colon\Omega\to S_1$, $B\colon\Omega\to S_2$ and maps
+$\varphi\colon S_1\to W_1$, $\psi\colon S_2\to W_2$,
+\[
+I(A;B)=I(\varphi A;\psi B)+I(A;\psi B\mid\varphi A)+I(A;B\mid\psi B)\ge I(\varphi A;\psi B).
+\]
+% Lean: supportImage, sum_mul_comp, entropy_eq, entropy_congr, condEntropy_nonneg, entropy_le_log_card, mutualInfo_nonneg, condMutualInfo_nonneg (B0165/Information/Basic.lean), condMutualInfo_eq_zero_of_factor, mutualInfo_eq_chain, mutualInfo_comp_comp_le (B0165/Information/Independence.lean)
+
+Let $E$ be a relation on finite $L,R$. If $E$ is biregular of degrees $d_1,d_2$, then
+$N=md_1=nd_2$. If $N>0$, some law on a finite set has a uniform edge of $E$. Let $(X,Y)$ be a
+uniform edge of $E$ for $\mu$ on a finite $\Omega$. For every $F\colon L\times R\to V$ and $v\in V$,
+\[
+p_{F(X,Y)}(v)=\card{\{(x,y):E(x,y),\ F(x,y)=v\}}/N .
+\]
+If $\mu\ge0$, then $E(X(\omega),Y(\omega))$ whenever $\mu_\omega>0$. If $\mu$ is a law, then
+$N>0$ and $H(X,Y)=\log N$; if in addition $E$ is biregular of degrees $d_1,d_2$, then
+$m,n,d_1,d_2>0$, $p_X(x)=1/m$ and $p_Y(y)=1/n$ for all $x\in L$, $y\in R$, $H(X)=\log m$ and
+$H(Y)=\log n$.
+% Lean: edgeCount_of_isBiregular, edgeCount_of_isBiregular', exists_isUniformEdge, IsUniformEdge.law_comp, IsUniformEdge.edge, IsUniformEdge.edgeCount_pos, IsUniformEdge.entropy_pair, IsUniformEdge.entropy_fst, IsUniformEdge.entropy_snd (B0165/Information/Uniform.lean), IsUniformEdge.pos_facts (B0165/Ingleton/Deficit.lean), IsUniformEdge.law_fst, IsUniformEdge.law_snd (B0165/Spectral/Mixing.lean)
+
+\subsection{The spectrum of a biregular relation}\label{sec:spectrum}
+
+\begin{proposition}\label{prop:spectrum}
+Let $E$ be a relation on finite $L,R$, biregular of degrees $d_1,d_2$.
+\begin{enumerate}[label=(\alph*)]
+\item If $L\ne\emptyset$, then $\lambda_1^2=d_1d_2$.
+\item If $d_2>0$, $m>1$ and $c\in\N$ is such that any two distinct $x,x'\in L$ have exactly $c$
+common neighbours $y$, then $\lambda_2^2=d_1-c$.
+\item For all $a\colon L\to\C$ and $b\colon R\to\C$,
+\[
+\Bigl\lvert\sum_{x\in L}\sum_{y\in R}U_{xy}a_xb_y\Bigr\rvert
+\le\lambda_2\Bigl(\sum_x\abs{a_x}^2\Bigr)^{1/2}\Bigl(\sum_y\abs{b_y}^2\Bigr)^{1/2},
+\]
+and in particular the same holds for all $a\colon L\to\R$ and $b\colon R\to\R$.
+\item Let $\mu$ be a law, $(X,Y)$ a uniform edge of $E$ and $\ell\in\R$ with
+$\abs{\sum_{x,y}U_{xy}f_xg_y}\le\ell\nrm f\nrm g$ for all $f\colon L\to\R$, $g\colon R\to\R$. Then
+for all $a\colon L\to\R$ and $b\colon R\to\R$
+\[
+\E\,a(X)b(Y)\le\E\,a(X)\,\E\,b(Y)+\frac{\ell}{\sigma}\sqrt{\E\,a(X)^2}\sqrt{\E\,b(Y)^2}.
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: singularValue_zero_sq, singularValue_one_sq_of_codegree, norm_sq_gramMap_le, gram_onesVec, norm_sq_gramMap_le_of_sum_eq_zero, inner_gramMap_eq_codegree (B0165/Spectral/Biadjacency.lean), eigenvalues_zero_eq, norm_sq_le_eigenvalues_one, eigenvalues_one_eq_of_split (B0165/Spectral/Eigenvalues.lean), centered_sum_eq, sum_sq_sub_mean_le, centered_sq_le, norm_centered_bilinear_le (B0165/Spectral/Centered.lean), abs_sum_centered_le, IsUniformEdge.sum_mul_mul_le (B0165/Spectral/Mixing.lean), blockAdjacency, blockEigenvalues, cor_block_eigenvalues, singleEdge, cor_block_single_edge (P0054/Block.lean), gramMap, singularValue_eq, finrank_euclidean (B0165/Spectral/Biadjacency.lean), apply_eigenvectorBasis_real, norm_sq_apply_eq_sum (B0165/Spectral/Eigenvalues.lean)
+
+\begin{proof}
+Let $T$ be as in \cref{def:spectral}. Cauchy--Schwarz in each column gives
+$\nrm{Tf}^2\le d_1d_2\nrm f^2$, and $T^*T\one=d_1d_2\one$; testing the bound on an orthonormal
+eigenbasis gives (a). If $f\perp\one$ and $m>1$, then $\nrm{Tf}^2\le\theta_1\nrm f^2$: in case of a
+tie $\theta_1=\theta_0$ this is the norm bound, and otherwise the top eigenspace is the line of
+$\one$. In (b), $(T^*Tw)_x=d_1w_x+c\sum_{x'\ne x}w_{x'}=(d_1-c)w_x$ for $w\perp\one$. The spectral
+multiset of $T^*T$ therefore consists of one entry $d_1d_2$ from the constant subspace and $m-1$
+entries $d_1-c$ from its orthogonal complement; these entries may coincide, and $d_1-c\le d_1d_2$.
+For (c), biregularity gives $\sum_xU_{xy}u_x=(Tw)_y$ with $w=u-\bar u\one$, $\bar u=\sum_xu_x/m$, and
+subtracting the mean lowers $\nrm u^2$ by $m\bar u^2$; for $m\le1$ both sides are trivial. Apply
+this to the real and imaginary parts of $a$, add, and use Cauchy--Schwarz against $b$. For (d),
+$m,n,d_1,d_2>0$ and $\E\,a(X)b(Y)=\frac1N\sum_{x,y}(U_{xy}+d_2/m)a_xb_y$ by \cref{sec:facts}. As
+$\sum_xa_x=m\,\E\,a(X)$, $\sum_yb_y=n\,\E\,b(Y)$ and $N=nd_2$, the constant part is
+$\E\,a(X)\,\E\,b(Y)$; as $\nrm a^2=m\,\E\,a(X)^2$, $\nrm b^2=n\,\E\,b(Y)^2$ and $N=\sqrt{mn}\,\sigma$,
+the centred part is at most $\frac\ell N\nrm a\nrm b=\frac\ell\sigma\sqrt{\E\,a(X)^2}\sqrt{\E\,b(Y)^2}$.
+\end{proof}
+
+Let $\eta_1\ge\eta_2\ge\dots$ be the eigenvalues, with multiplicity, of the symmetric matrix $A_E$
+on $L\sqcup R$ with $A_E(x,y)=A_E(y,x)=M_{xy}$ for $x\in L$, $y\in R$ and all other entries zero.
+If $\lambda_2>0$, then $\eta_1=\lambda_1$ and $\eta_2=\lambda_2$. For the relation
+on $\{*\}\times\{*\}$ that relates $*$ to $*$, $\lambda_1=1$ and $\lambda_2=0$, while
+$A_E=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ has $\eta_1=1$ and $\eta_2=-1$.
+% Lean: blockAdjacency, blockEigenvalues, cor_block_eigenvalues, singleEdge, cor_block_single_edge (P0054/Block.lean), gramMap, singularValue_eq, finrank_euclidean (B0165/Spectral/Biadjacency.lean), apply_eigenvectorBasis_real, norm_sq_apply_eq_sum (B0165/Spectral/Eigenvalues.lean)

@@ -1,0 +1,361 @@
+This section proves the following theorem.
+
+\begin{theorem}\label{thm:ingleton}
+Let $L,R$ be finite sets, $E$ a relation on $L\times R$, biregular of degrees $d_1,d_2\in\N$, let
+$\Omega$ be a finite set and $S,T$ sets, and let $\mu\colon\Omega\to\R$, $X\colon\Omega\to L$,
+$Y\colon\Omega\to R$, $A\colon\Omega\to S$ and $B\colon\Omega\to T$. If $\mu$ is a law and $(X,Y)$ is
+a uniform edge of $E$, then
+\[
+\Delta(X,Y;A,B)\le\log\max\{1,\lambda_2^2/\lambda_1\}+\tfrac{144}5,
+\]
+and $\frac{144}5\le64$; in particular $\Delta(X,Y;A,B)\le\log\max\{1,\lambda_2^2/\lambda_1\}+64$.
+\end{theorem}
+% Lean: cor_best_constant, best_constant_bounds, ingletonDeficit_le_of_bound_sharp, sum_mul_le_of_tail_const, log_thirteen_le (P0054/Constant.lean), thm_ingleton (P0054/Theorems.lean), SpectralIngletonConstantError (B0165/Statements/Main.lean), spectral_ingleton_constant_error, ingletonDeficit_comm, ingletonDeficit_relabel, max_zero_log_le (B0165/Ingleton/ConstantError.lean), R0409 (B0165/Verify.lean)
+
+If $E$ has no edges, no law has a uniform edge of $E$ (\cref{sec:facts}), and the theorem is
+vacuous.
+% Lean: IsUniformEdge.edgeCount_pos (B0165/Information/Uniform.lean)
+
+\subsection{Densities, two identities and a branch}\label{sec:tail-densities}
+
+Throughout \cref{sec:tail-densities,sec:tail-level,sec:tail-sum}, except in \cref{lem:cuts,lem:kernel} and the paragraph before \cref{lem:kernel}, which state their own hypotheses, $E$ is biregular of degrees
+$d_1,d_2$ on finite $L,R$, $\mu$ is a law on a finite $\Omega$, $(X,Y)$ is a uniform edge of $E$,
+$A\colon\Omega\to S$ and $B\colon\Omega\to T$ with $S,T$ finite, and $\ell>0$ is a real number with
+$\abs{\sum_{x,y}U_{xy}f_xg_y}\le\ell\nrm f\nrm g$ for all $f\colon L\to\R$, $g\colon R\to\R$. For an
+event $P$ write $\Pr(P)=\sum_{\omega:P(\omega)}\mu_\omega$. Put
+\[
+\Rst=\log\sigma-\log\ell,\qquad g=2\log\ell-\log\sigma,\qquad G=\max\{0,g\}.
+\]
+
+For maps $f,f',h$ on $\Omega$ and values $s,t,w$ the \emph{pair density} and the \emph{conditional
+density} are
+\begin{gather*}
+i(f;f')(s,t)=\log p(s,t)-\log p(s)-\log p(t),\\
+i(f;f'\mid h)(s,t,w)=\log p(s,t,w)+\log p(w)-\log p(s,w)-\log p(t,w),
+\end{gather*}
+with $p$ the law of the tuple of maps indicated by the arguments; at $\omega$ they are evaluated at
+the values of the maps. By \cref{sec:facts}, $\E\,i(f;f')=I(f;f')$ and $\E\,i(f;f'\mid h)=I(f;f'\mid h)$.
+For the pair density, cancellation against the positive joint probabilities leaves the sum of
+$p(s)p(t)$ over their joint support, and for the conditional density the corresponding sum is
+bounded by the sum over $w$; so, with $e^{-i}$ taken at atoms of positive mass,
+\[
+\E\,e^{-i(f;f')}\le\sum_{s,t}p(s)p(t)\le1,\qquad
+\E\,e^{-i(f;f'\mid h)}\le\sum_{w:\,p(w)>0}\frac{\sum_sp(s,w)\sum_tp(t,w)}{p(w)}\le1 .
+\]
+Markov's inequality gives, for every real $u$,
+$\Pr(i(f;f')<-u)\le e^{-u}$ and $\Pr(i(f;f'\mid h)<-u)\le e^{-u}$.
+% Lean: pairDensity, condDensity, mutualInfo_eq_sum_pairDensity, condMutualInfo_eq_sum_condDensity, sum_mul_pair_ratio_le_one, sum_mul_cond_ratio_le_one, sum_filter_le_exp_of_ratio, sum_pairDensity_lt_le, sum_condDensity_lt_le (B0165/Information/Density.lean)
+
+Values of $X,Y,A,B$ are written $x,y,\alpha,\beta$, at an atom $\omega$ those of the maps at $\omega$,
+and $Z$ stands for $X$ or $Y$, with values $z$. Write $a_Z=i(A;Z)(\alpha,z)$, $b_Z=i(B;Z)(\beta,z)$, $j=i(A;B)(\alpha,\beta)$ and
+$v=(a_X+a_Y)/2$. The \emph{excess}
+\[
+e_Z(\alpha,\beta,z)=\log p(z)+\log p(\alpha,\beta)-\log p(\alpha,z)-\log p(\beta,z)
+=-\log p(z)+j-a_Z-b_Z
+\]
+satisfies $e_Z\ge i(A;B\mid Z)$ wherever $p(\alpha,\beta,z)>0$, since $p(\alpha,\beta,z)\le p(\alpha,\beta)$.
+% Lean: excessDensity, excessDensity_eq, condDensity_le_excessDensity (B0165/Ingleton/Kernel.lean)
+
+The \emph{deficit density} is $D=i(X;Y)-i(X;Y\mid A)-i(X;Y\mid B)-i(A;B)$, so $\E D=\Delta$, and
+\[
+L_A=\tfrac12\bigl(\log p(x,\alpha)+\log p(y,\alpha)\bigr)-\log p(x,y,\alpha)-\log\ell ,
+\]
+and $L_B$ likewise with $\beta$. On a positive atom $p(x,y)=1/N$, $p(x)=1/m$, $p(y)=1/n$ and
+$N^2=mnd_1d_2$, so $\log p(x,y)=\frac12(\log p(x)+\log p(y))-\log\sigma$. Expanding, the terms
+$\log p(\alpha)$ and $\log p(\beta)$ cancel and
+\[
+\begin{aligned}
+-i(X;Y\mid A)-i(X;Y\mid B)-j={}&\log p(x,\alpha)+\log p(y,\alpha)-\log p(x,y,\alpha)\\
+&+\log p(x,\beta)+\log p(y,\beta)-\log p(x,y,\beta)-\log p(\alpha,\beta);
+\end{aligned}
+\]
+with the edge identity this gives, on positive atoms,
+\[
+D=g+L_A+L_B-\tfrac12(e_X+e_Y),\qquad v-j=\Rst-L_A+D+i(X;Y\mid B).
+\]
+% Lean: deficitDensity, geometricRatio, ingletonDeficit_eq_sum, deficitDensity_comm, IsUniformEdge.log_identity, deficitDensity_eq, pairDensity_average_eq (B0165/Ingleton/Deficit.lean)
+
+Let $u\ge1$. An atom $\omega$ is in the \emph{$A$-branch} if $\mu_\omega>0$, $D>G+8u$, $L_B\le L_A$, and
+each of $j$, $i(X;Y\mid B)$, $i(A;B\mid X)$, $i(A;B\mid Y)$, $a_X$, $a_Y$ is at least $-u$; its
+\emph{level} is the natural floor $k=\fl{L_A}_+$. On the $A$-branch,
+\[
+k\ge3,\quad k\ge\fl{\tfrac72u},\quad k\ge\tfrac52u,\quad L_A\ge k,\quad \abs{e_X},\abs{e_Y}\le4k,\quad v-j\ge\Rst-k+6u .
+\]
+Indeed $e_Z\ge i(A;B\mid Z)\ge-u$, so the first identity and $g\le G$ give $8u<2L_A+u$; hence
+$L_A>\frac72u$, so $k\ge\fl{\frac72u}$ by the monotonicity of the floor, and $k>\frac72u-1$, which gives $k\ge3$ and $k\ge\frac52u$. It also gives
+$e_X+e_Y<4(k+1)-16u$, so $e_Z<4k+4-15u\le4k$, while $e_Z\ge-u\ge-4k$. In the second identity use $L_A<k+1$, $D>8u$ and
+$i(X;Y\mid B)\ge-u$.
+% Lean: branchEvent (B0165/Ingleton/Branch.lean), level_facts (B0165/Ingleton/Deficit.lean), level_facts_floor (P0054/TailBound.lean)
+
+\subsection{The cost of a level}\label{sec:tail-level}
+
+\begin{lemma}\label{lem:cuts}
+Let $L,R$ be finite sets, $V\in\R^{L\times R}$ and $\ell'\ge0$ with
+$\abs{\sum_{x,y}V_{xy}f_xg_y}\le\ell'\nrm f\nrm g$ for all $f\colon L\to\R$, $g\colon R\to\R$. Let
+$h\in\N$, let $C\subset\R$ be finite with $\card C\le2^h$, and let $c\colon L\to\R$,
+$d\colon R\to\R$. Then for all $f\colon L\to\R$ and $g\colon R\to\R$
+\[
+\Bigl\lvert\sum_{(x,y):\,\exists r\in C,\ d_y\le r\le c_x}V_{xy}f_xg_y\Bigr\rvert\le(h+1)\,\ell'\nrm f\nrm g .
+\]
+\end{lemma}
+% Lean: abs_sum_cut_le, abs_sum_index_lt_le, abs_sum_rectangle_le (B0165/Spectral/Triangular.lean)
+
+\begin{proof}
+Replacing $f$ by
+$f\one_P$ and $g$ by $g\one_Q$ only lowers the norms, so the sum over a rectangle $P\times Q$ costs at
+most $\ell'\nrm f\nrm g$. We show by induction on $h\in\N$ that for $\theta\colon L\to\N$ and
+$\eta\colon R\to\N$ with values at most $2^h$,
+$\abs{\sum_{\eta_y<\theta_x}V_{xy}f_xg_y}\le(h+1)\ell'\nrm f\nrm g$. For $h=0$ the mask is the rectangle
+$\{\theta_x=1\}\times\{\eta_y=0\}$. For the step put $H=2^h$, $f^1=f\one_{\{\theta\le H\}}$, $f^2=f-f^1$,
+$g^1=g\one_{\{\eta<H\}}$ and $g^2=g-g^1$. The pair $(f^1,g^1)$ carries the ordered mask of
+$\min(\theta,H),\min(\eta,H)$, the pair $(f^2,g^2)$ that of $\theta-H,\eta-H$ (truncated subtraction), the pair
+$(f^2,g^1)$ the full rectangle, and the pair $(f^1,g^2)$ nothing, since $\eta\ge H\ge\theta$ there. The
+induction hypothesis and $ab+cd\le\sqrt{a^2+c^2}\sqrt{b^2+d^2}$ with
+$\nrm{f^1}^2+\nrm{f^2}^2=\nrm f^2$ bound the two diagonal blocks together by $(h+1)\ell'\nrm f\nrm g$,
+and the rectangle adds $\ell'\nrm f\nrm g$. Finally, the mask of the lemma is $\eta_y<\theta_x$ for
+$\theta_x=\card{\{r\in C:r\le c_x\}}$ and $\eta_y=\card{\{r\in C:r<d_y\}}$, both at most $2^h$.
+\end{proof}
+
+Put $v(\alpha,x,y)=\frac12\bigl(i(A;X)(\alpha,x)+i(A;Y)(\alpha,y)\bigr)$ and, for $k\in\N$ and real
+$u$,
+\[
+M_k=\sum_{\alpha\in S}\sum_{x\in L}\sum_{y\in R}\frac{p(\alpha,x)p(\alpha,y)}{p(\alpha)}\,
+e^{\Rst-v(\alpha,x,y)-k}\,\one_{\{v(\alpha,x,y)\ge\Rst-k+3u\}} .
+\]
+It collects the contribution of the constant matrix $\rho\one\one\tr$ in the proof of \cref{prop:level}.
+% Lean: levelMass (B0165/Ingleton/Branch.lean)
+
+For a finite $\Omega$, $\mu\colon\Omega\to\R$ with $\mu_\omega\ge0$ for all $\omega$, maps $A,B,Z$ on $\Omega$ and values $\alpha,\beta,z$ let $a_Z$, $b_Z$, $j$ and $e_Z$ be as in
+\cref{sec:tail-densities}, with $Z$ in place of $X$ or $Y$. For real $u$ and $k\in\N$ call
+$(\alpha,\beta,z)$ \emph{admissible} if $p(\alpha,\beta,z)>0$, $j\ge-u$ and $\abs{e_Z}\le4k$. Its
+\emph{section} is the set of $\beta'$ with $p(\alpha,\beta',z)>0$, $i(A;B)(\alpha,\beta')\ge-u$,
+$\fl{e_Z(\alpha,\beta',z)}=\fl{e_Z(\alpha,\beta,z)}$ (integer floors) and
+$b_Z(\beta',z)\le b_Z(\beta,z)$, and its \emph{mass} $m_Z$ is the sum of
+$p(\alpha,\beta',z)/p(\alpha,z)$ over the section. For a value $z$ of $Z$ let $K_z$ be the measure on
+$\R$ that gives mass $p(\beta\mid z)/(8k+1)$, where $p(\beta\mid z)=p(\beta,z)/p(z)$, to the point
+\[
+\kappa_Z(\beta,\nu)=-\log p(z)-b_Z(\beta,z)-\nu
+\]
+for every $\beta$ and every integer $\nu\in[-4k,4k]$.
+% Lean: IsAdmissible, lowerSection, sectionMass, kernelValue, kernelProb (B0165/Ingleton/Kernel.lean)
+
+\begin{lemma}\label{lem:kernel}
+Let $\Omega$ be finite, $\mu_\omega\ge0$ for all $\omega$, and let $A,B,Z$ be maps on $\Omega$, the
+values of $B$ in a finite set. Let $u\ge1$ be real and $k\ge3$ natural. Then every admissible
+triple $(\alpha,\beta,z)$ with $m_Z\ge e^{-k}$ satisfies
+\[
+K_z\bigl([a_Z-j,\,a_Z+2u]\bigr)\ge e^{-15k/2}.
+\]
+\end{lemma}
+% Lean: exp_le_kernelProb, eight_mul_add_one_le_exp, kernelValue, kernelProb, IsAdmissible, lowerSection, sectionMass, excessDensity_eq, condDensity_le_excessDensity (B0165/Ingleton/Kernel.lean)
+
+\begin{proof}
+The kernel does not involve $\alpha$, although the interval does. Put
+$\nu=\fl{e_Z(\alpha,\beta,z)}$, an integer in $[-4k,4k]$. For $\beta'$ in the section, the excess formula
+gives $\kappa_Z(\beta',\nu)=a_Z-i(A;B)(\alpha,\beta')+e_Z(\alpha,\beta',z)-\nu$, which is below
+$a_Z+u+1\le a_Z+2u$ and at least $\kappa_Z(\beta,\nu)\ge a_Z-j$. Also
+$i(A;B\mid Z)(\alpha,\beta',z)\le e_Z(\alpha,\beta',z)<4k+1$, that is,
+$p(\beta'\mid z)\ge e^{-4k-1}p(\alpha,\beta',z)/p(\alpha,z)$. The single slice $\nu$ therefore has
+mass at least $e^{-4k-1}m_Z/(8k+1)\ge e^{-15k/2}$, since $8k+1\le e^{5k/2-1}$ for $k\ge3$.
+\end{proof}
+
+\begin{proposition}\label{prop:level}
+Under the hypotheses of \cref{sec:tail-densities}, let $u\ge1$ be real and $k\ge3$ a natural number.
+Then the probability that $\omega$ is in the $A$-branch and $\fl{L_A}_+=k$ is at most
+$(48k+5)e^{-k}+M_k$.
+\end{proposition}
+% Lean: sum_level_le, sum_sum_law_eq_one (B0165/Ingleton/Branch.lean), integerCuts, card_integerCuts_le, exists_integer_cut, sum_filter_le_add_four, one_div_two_pow_le, sum_mul_classMass_le, sum_fail_le (B0165/Ingleton/Level.lean), abs_sum_cut_le (B0165/Spectral/Triangular.lean), exp_geometricRatio, degree_mul_sqrt_eq, sum_cut_le, sum_restriction_le (B0165/Ingleton/Restriction.lean), lowerSection, sectionMass, IsAdmissible, sum_mass_bad_le, sum_bad_le, exp_le_kernelProb (B0165/Ingleton/Kernel.lean), intervalIndex, intervalIndex_mono, intervalIndex_of_mem, intervalIndex_eq_of_forall, exists_quantile_cuts (B0165/Information/Quantile.lean), classMass, sum_classMass_le, classMass_le_one, kernelProb_mul_le, exists_same_class (B0165/Ingleton/Gap.lean)
+
+\begin{proof}
+We first bound the atoms at which a given set of cuts meets an interval $J$ built from $a_X,a_Y$.
+
+\paragraph{Restricted mass.} Let $C\subset\R$ be finite with $\card C\le2^h$, and let $q,t\in\R$ satisfy
+$2t+4u\le q$. Write $J=[q-a_Y-2u,\,a_X+2u]$. We show
+\[
+\Pr\bigl(\mu_\omega>0,\ L_A\ge k,\ C\cap J\ne\emptyset\bigr)\le(h+1)e^{-k}+
+\sum_{\alpha,x,y}\frac{p(\alpha,x)p(\alpha,y)}{p(\alpha)}e^{\Rst-v-k}\one_{\{v\ge t\}} .
+\]
+On a positive atom $e^{L_A}=\sqrt{p(\alpha,x)p(\alpha,y)}/(\ell\,p(x,y,\alpha))$, so on the event
+$\mu_\omega\le(e^{-k}/\ell)\,\mu_\omega\,\varphi(x,y,\alpha)/p(x,y,\alpha)$ with
+$\varphi=\sqrt{p(\alpha,x)p(\alpha,y)}\,\one_{\{C\cap J\ne\emptyset\}}$. Summing over $\omega$ and using
+\cref{sec:facts} and the fact that positive atoms are edges, the probability is at most
+$(e^{-k}/\ell)\sum_\alpha\sum_{x,y}M_{xy}\varphi(x,y,\alpha)$. Terms with $p(\alpha)=0$ vanish. For
+$p(\alpha)>0$ the vectors $f_x=\sqrt{p(\alpha,x)/p(\alpha)}$ and $g_y=\sqrt{p(\alpha,y)/p(\alpha)}$
+are unit vectors, and $\sum_{x,y}M_{xy}\varphi=p(\alpha)\sum_{x,y}(U_{xy}+\rho)f_xg_y\one_{\{C\cap
+J\ne\emptyset\}}$. \Cref{lem:cuts} with $V=U$, $c_x=a_X+2u$ and $d_y=q-a_Y-2u$ bounds the $U$ part by
+$(h+1)\ell$. In the $\rho$ part the mask gives $a_X+a_Y\ge q-4u$, hence $v\ge t$; where
+$p(\alpha,x),p(\alpha,y)>0$, the relations $e^{2v}=mnf_x^2g_y^2$ and $\rho=\sigma/\sqrt{mn}$ give
+$\rho f_xg_y=\ell f_x^2g_y^2e^{\Rst-v}$, and the other entries vanish. Multiplying by $e^{-k}/\ell$
+and summing over $\alpha$ with $\sum_\alpha p(\alpha)=1$ gives the bound.
+
+\paragraph{The hit.} Take $h=32k$, $q=2(\Rst-k+5u)$ and $t=\Rst-k+3u$, so that $2t+4u=q$ and the last sum
+is $M_k$. Since $L_A\ge k$ on the branch, the branch atoms at level $k$ with $C\cap J\ne\emptyset$
+have probability at most $(32k+1)e^{-k}+M_k$ whenever $\card C\le2^{32k}$.
+
+\paragraph{The integer mesh.} Suppose $\Rst<16k$, and let $C$ be the set of integers in $[-50k,50k]$; since
+$k<2^k$, $\card C=100k+1\le2^{k+7}\le2^{32k}$. Every branch atom at level $k$ hits $C$: put
+$z=\max\{q-a_Y-2u,-50k\}$. By the branch facts, $2v\ge2j+2(\Rst-k+6u)\ge q\ge q+1-4u$, so
+$z\le a_X+2u-1$ (note $a_X+2u-1\ge u-1\ge0$); and $a_Y\ge-u$ with $u\le\frac25k$ gives $z\le34k$. Hence the integer $\lceil z\rceil$
+lies in $C\cap J$, and the bound $(32k+1)e^{-k}+M_k$ proves the proposition in this case.
+
+\paragraph{Lower sections.} From now on $\Rst\ge16k$. For $Z\in\{X,Y\}$, the atoms whose triple $(A,B,Z)$ is admissible with $m_Z<e^{-k}$ have probability at most
+$(8k+1)e^{-k}$. Indeed, fix $\alpha,z$ with $p(\alpha,z)>0$ and one of the $8k+1$ possible floors; if
+this floor has failures, the failure $\beta_0$ with the largest $b_Z$ has all failures of the floor,
+ties included, in its section, so their conditional mass is below $e^{-k}$. Sum over floors, multiply
+by $p(\alpha,z)$ and sum over $\alpha,z$. For the other admissible triples \cref{lem:kernel} applies.
+
+\paragraph{Quantile cuts.} For finite $C\subset\R$ put $\iota_C(t)=\card{\{r\in C:r<t\}}+\card{\{r\in
+C:r\le t\}}$; it is nondecreasing, odd exactly on $C$, and equal to $2\gamma$ on the $\gamma$th open gap of $C$,
+$0\le\gamma\le\card C$, the two outer rays included. Index the points of the kernels $K_x$ by
+$\tau=(\beta,x,\nu)$, with weight $w_\tau=p(\beta,x)/(8k+1)$ (total one) and value $\kappa_X(\beta,\nu)$
+taken at $z=x$, and
+let $N_0=2^{32k}$. Let $F(t)$ and $F^-(t)$ be the weights of the indices with value $\le t$ and $<t$,
+and let $C$ be the set of values $c$ with $\fl{N_0F^-(c)}<\fl{N_0F(c)}$. For $c<c'$ in $C$,
+$\fl{N_0F(c)}\le\fl{N_0F^-(c')}<\fl{N_0F(c')}$, so $c\mapsto\fl{N_0F(c)}$ injects $C$ into
+$\{1,\dots,N_0\}$. If the indices with $\iota_C(\text{value})=2\gamma$ had weight above $1/N_0$, let $t_0\le t_1$
+be their least and greatest values; they and the indices below $t_0$ lie at or below $t_1$, so
+$\fl{N_0F^-(t_0)}<\fl{N_0F(t_1)}$. The least value $c\in[t_0,t_1]$ with $\fl{N_0F^-(t_0)}<\fl{N_0F(c)}$
+lies in $C$, because $F^-(c)$ is $F^-(t_0)$ or $F$ at the preceding value in $[t_0,c)$; then
+$\iota_C(c)$ is odd while $\iota_C(t_0)=\iota_C(t_1)=2\gamma$, contradicting monotonicity. With
+\[
+f_\gamma(x)=K_x\{\iota_C=2\gamma\},\qquad g_\gamma(y)=K_y\{s:\iota_C(q-s)=2\gamma\},
+\]
+conditioning gives
+\[
+P_\gamma=\E f_\gamma(X)=\sum_\tau w_\tau\one_{\{\iota_C(\kappa_X(\beta,\nu))=2\gamma\}}\le2^{-32k}\le e^{-16k}.
+\]
+
+\paragraph{Missed intervals.} Consider the atoms with $\mu_\omega>0$ at which both triples $(A,B,X)$ and
+$(A,B,Y)$ are admissible with masses $m_X,m_Y\ge e^{-k}$, $v-j\ge\Rst-k+6u$, and $C\cap J=\emptyset$.
+For $s\in[a_X-j,a_X+2u]$ and $s'\in[a_Y-j,a_Y+2u]$ we have $s+s'\ge2(v-j)\ge q$, so
+$q-a_Y-2u\le q-s'\le s\le a_X+2u$ and $[q-s',s]\subseteq J$ misses $C$; hence $s$ and $q-s'$ lie in the
+same open gap, $\iota_C(s)=\iota_C(q-s')=2\gamma$ with $\gamma\le\card C$. Expanding the product of the two kernel
+masses over pairs of kernel points,
+\[
+e^{-15k}\le K_x([a_X-j,a_X+2u])\,K_y([a_Y-j,a_Y+2u])\le\Phi(x,y)=\sum_{\gamma=0}^{\card C}f_\gamma(x)g_\gamma(y)
+\]
+on these atoms, so their probability is at most $e^{15k}\,\E\Phi(X,Y)$. Each kernel point lies in at
+most one class and $\sum_\beta p(\beta\mid z)\le1$, so $0\le f_\gamma,g_\gamma\le1$ and
+$\sum_\gamma f_\gamma,\sum_\gamma g_\gamma\le1$; put $Q_\gamma=\E g_\gamma(Y)$. By \cref{prop:spectrum}(d), $\ell/\sigma=e^{-\Rst}\le
+e^{-16k}$, $f_\gamma^2\le f_\gamma$ and $g_\gamma^2\le g_\gamma$,
+\[
+\E\Phi(X,Y)\le\sum_\gamma\bigl(P_\gamma Q_\gamma+e^{-16k}\sqrt{P_\gamma Q_\gamma}\bigr)
+\le e^{-16k}\Bigl(\sum_\gamma Q_\gamma+\bigl(\textstyle\sum_\gamma P_\gamma\bigr)^{1/2}\bigl(\sum_\gamma Q_\gamma\bigr)^{1/2}\Bigr)
+\le2e^{-16k},
+\]
+and the probability is at most $2e^{-k}$.
+
+\paragraph{Addition.} By the branch facts, a branch atom at level $k$ has both triples admissible. Either
+$C\cap J\ne\emptyset$, or one of the two section masses is below $e^{-k}$, or it is one of the atoms
+just treated. The four costs add to
+$(32k+1)e^{-k}+M_k+2(8k+1)e^{-k}+2e^{-k}=(48k+5)e^{-k}+M_k$.
+\end{proof}
+
+\subsection{Summing the levels}\label{sec:tail-sum}
+
+\begin{proposition}\label{prop:tail}
+Under the hypotheses of \cref{sec:tail-densities}, for every real $u\ge1$, with $k_u=\fl{\frac72u}$
+and $d=(1-e^{-1})^{-1}$,
+\[
+\Pr\bigl(D>G+8u\bigr)\le9e^{-u}+2de^{-k_u}\Bigl(48k_u+5+\frac{48}{e-1}\Bigr)+4e^{-3u},
+\]
+and the right-hand side is at most $13e^{-u}$ if $u\ge\frac{13}5$.
+\end{proposition}
+% Lean: cor_sharper_tail, sum_branch_le_floor, sum_shift_geometric_le (P0054/TailBound.lean), tail_const_bound, decay_bound (P0054/Constant.lean), sum_levelMass_le, sum_filter_le_of_cover (B0165/Ingleton/Tail.lean), sum_level_le (B0165/Ingleton/Branch.lean), deficitDensity_comm (B0165/Ingleton/Deficit.lean), pairDensity_comm, condDensity_comm, sum_pairDensity_lt_le, sum_condDensity_lt_le (B0165/Information/Density.lean)
+
+\begin{proof}
+Only finitely many levels occur on the $A$-branch, and each satisfies $k\ge3$ and $k\ge k_u$ by
+the branch facts; sum \cref{prop:level} over them. For the first terms put $x=e^{-1}$, so that
+$1/(1-x)=d$ and $x/(1-x)=1/(e-1)$; writing $k=k_u+i$,
+\[
+\sum_{k\ge k_u}(48k+5)e^{-k}=x^{k_u}\sum_{i\ge0}(48k_u+5+48i)x^i=de^{-k_u}\Bigl(48k_u+5+\frac{48}{e-1}\Bigr).
+\]
+For the second terms fix $\alpha,x,y$ and put $c=\Rst-v(\alpha,x,y)$; the varying factor is
+$e^{c-k}\one_{\{k\ge c+3u\}}$. Its sum over $k$ starts at $k_0\ge c+3u$ and is at most
+$e^{c-k_0}/(1-e^{-1})\le2e^{-3u}$. The weights $p(\alpha,x)p(\alpha,y)/p(\alpha)$ have sum
+$\sum_\alpha p(\alpha)\le1$ by marginalisation, so $\sum_kM_k\le2e^{-3u}$, and the $A$-branch has
+probability at most $de^{-k_u}(48k_u+5+48/(e-1))+2e^{-3u}$.
+
+The \emph{$B$-branch} is the $A$-branch of the pair $(B,A)$ in place of $(A,B)$, and the same bound
+applies to it. As $D$, $i(A;B)$ and $i(A;B\mid Z)$ are symmetric in $A,B$, the following holds. Let
+$\mu_\omega>0$ and $D>G+8u$, and suppose none of the nine densities
+\[
+j,\ i(X;Y\mid A),\ i(X;Y\mid B),\ i(A;B\mid X),\ i(A;B\mid Y),\ a_X,\ a_Y,\ b_X,\ b_Y
+\]
+is below $-u$. Then $\omega$ is in the $A$-branch if $L_B\le L_A$ and in the $B$-branch otherwise.
+Adding nine lower tails and two branches gives the bound.
+
+Let $u\ge\frac{13}5$. Then $k_u\ge9$ and $u<\frac27(k_u+1)$, so
+$e^{-k_u}=e^{(2-5k_u)/7}e^{-2(k_u+1)/7}\le e^{(2-5k_u)/7}e^{-u}$. Induction gives
+$(48i+34)e^{(2-5i)/7}\le466e^{-6}$ for every natural $i\ge9$. With $d\le\frac85$, $48/(e-1)\le29$,
+$e^{-6}\le\frac1{400}$ and $e^{-3u}\le e^{-5}e^{-u}\le e^{-u}/143$, the bound is at most
+$(9+\frac{16}5\cdot\frac{466}{400}+\frac4{143})e^{-u}\le13e^{-u}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:ingleton}]
+First let $S,T$ be finite and $\ell$ as in \cref{sec:tail-densities}, and put $a=\frac{13}5$, so
+that $\log13\le a$. With $\zeta=\pos{D-G}$, $\Delta=\E D\le G+\E\zeta$; for $0<h\le1$, bounding
+$\Pr(\zeta>8hr)$ by $1$ for $r<r_0=\lceil a/h\rceil$ and by $13e^{-hr}$ for $r\ge r_0$
+(\cref{prop:tail} with $u=hr\ge a$) gives, as $13e^{-a}\le1$,
+$\E\zeta\le8hr_0+8h\cdot13e^{-hr_0}/(1-e^{-h})\le8(1+a)+16h$, and $h\to0$ gives
+$\Delta\le G+8(1+\frac{13}5)=G+\frac{144}5$.
+
+Now let $S,T$ be arbitrary. The map $A'(\omega)=\{\omega'\in\Omega:A(\omega')=A(\omega)\}$ takes values
+in the finite set of subsets of $\Omega$, and $A'(\omega)=A'(\omega')$ if and only if
+$A(\omega)=A(\omega')$. By \cref{sec:facts} every entropy in $\Delta$ is unchanged when $A$ is
+replaced by $A'$; as $\Delta(X,Y;A,B)=\Delta(X,Y;B,A)$, the same holds for $B$. So we may assume
+$S,T$ finite.
+
+By \cref{sec:facts}, $L\ne\emptyset$ and $d_1,d_2>0$, so $\lambda_1=\sigma>0$ by
+\cref{prop:spectrum}(a). If $\lambda_2>0$, take $\ell=\lambda_2$, admissible by
+\cref{prop:spectrum}(c); then $G=\max\{0,\log(\lambda_2^2/\lambda_1)\}$. If $\lambda_2=0$, the
+centred form vanishes by \cref{prop:spectrum}(c), so $\ell=\sqrt\sigma$ is admissible and gives
+$g=0$; again $G=0=\max\{0,\log(\lambda_2^2/\lambda_1)\}$, as $\log0=0$. Finally
+$\max\{0,\log x\}\le\log\max\{1,x\}$ for $x\ge0$.
+\end{proof}
+
+\subsection{Positive information}\label{sec:tail-loss}
+
+The clipping at one in \cref{thm:ingleton} can be removed at the price of a term that depends on
+$I(X;Y)$ alone.
+
+\begin{corollary}\label{cor:ingleton}
+Let $\Omega$ be a finite set, $L,R,S,T$ sets, $\mu$ a law on $\Omega$, and $X,Y,A,B$ maps from
+$\Omega$ to $L,R,S,T$. Then $\Delta(X,Y;A,B)\le I(X;Y)$. If moreover $L,R$ are finite, $E$ is a
+relation on $L\times R$, biregular of degrees $d_1,d_2\in\N$, and $(X,Y)$ is a uniform edge of $E$,
+then $H(Y\mid X)=\log d_1$, $H(X\mid Y)=\log d_2$, $I(X;Y)=\log(mn/N)$, $e^{-I(X;Y)}=d_2/m$ and
+$(1-e^{-I(X;Y)})\max(d_1,d_2)\le\lambda_2^2$; if $\min\{m,n\}>1$, then
+$(1-e^{-I(X;Y)})\max(d_1,d_2)\le(N-d_1d_2)/(\min\{m,n\}-1)\le\lambda_2^2$. If in addition $I(X;Y)>0$, then $\lambda_2>0$ and
+\[
+\Delta(X,Y;A,B)\le\min\Bigl\{I(X;Y),\ \log\frac{\lambda_2^2}{\lambda_1}-\log\bigl(1-e^{-I(X;Y)}\bigr)+\frac{144}5\Bigr\},
+\]
+and if $0<\varepsilon\le I(X;Y)$, then
+$\Delta(X,Y;A,B)\le\log(\lambda_2^2/\lambda_1)+\frac{144}5-\log(1-e^{-\varepsilon})$.
+\end{corollary}
+% Lean: cor_deficit_le_info, cor_uniform_entropies, sum_centered_row_sq, sum_centered_col_sq, row_le_singularValue, col_le_singularValue, exp_neg_mutualInfo, cor_spectral_lower, singularValue_zero_le_max (P0054/Uniform.lean), cor_trace_lower, sum_sq_singularValue, singularValue_eq_zero_of_card_le (P0054/Trace.lean), cor_unclipped_sharp, cor_unclipped_threshold_sharp, cor_best_constant (P0054/Constant.lean), entropy_pair_comm (B0165/Shape/Entanglement.lean)
+
+\begin{proof}
+The three subtracted informations in $\Delta$ are nonnegative (\cref{sec:facts}), so
+$\Delta\le I(X;Y)$. By \cref{sec:facts}, $m,n,d_1,d_2>0$, $N=md_1=nd_2$, $H(X)=\log m$,
+$H(Y)=\log n$ and $H(X,Y)=H(Y,X)=\log N$, which gives the three entropy values and
+$e^{-I(X;Y)}=N/(mn)=\rho$. For $x\in L$, as $M_{xy}^2=M_{xy}$ and $n\rho=d_1$,
+$\sum_yU_{xy}^2=d_1(1-2\rho)+n\rho^2=d_1(1-\rho)$; \cref{prop:spectrum}(c) with the indicator of $x$ and
+the row $U_{x\cdot}$ bounds this sum $s$ by $\lambda_2\sqrt s$, hence by $\lambda_2^2$, and the columns
+give $d_2(1-\rho)\le\lambda_2^2$ in the same way. If $\min\{m,n\}>1$, the squares of the singular values
+add up to the trace $md_1=N$ of $MM\tr$, $\lambda_1^2=d_1d_2$, at most $\min\{m,n\}$ singular values are
+nonzero and the others are at most $\lambda_2$, so $N-d_1d_2\le(\min\{m,n\}-1)\lambda_2^2$; and
+$N-d_1d_2=(1-\rho)md_1=(1-\rho)nd_2$ with $\min\{m,n\}-1<\min\{m,n\}$.
+
+By \cref{prop:spectrum}(a), $0<\lambda_1=\sigma\le\max(d_1,d_2)$. If $I(X;Y)>0$, then
+$c=1-e^{-I(X;Y)}\in(0,1]$ and $c\lambda_1\le\lambda_2^2$, so $\lambda_2>0$ and
+$\max\{1,\lambda_2^2/\lambda_1\}\le\lambda_2^2/(c\lambda_1)$. Therefore
+$\log\max\{1,\lambda_2^2/\lambda_1\}\le\log(\lambda_2^2/\lambda_1)-\log c$, and \cref{thm:ingleton}
+together with $\Delta\le I(X;Y)$ gives the minimum. For $0<\varepsilon\le I(X;Y)$ use
+$\log(1-e^{-\varepsilon})\le\log(1-e^{-I(X;Y)})$.
+\end{proof}
+
+For $n\ge3$ and the relation $x\ne y$ on $\{0,\dots,n-1\}$, every uniform edge $(X,Y)$ for a law $\mu$ has
+$\lambda_1=n-1$, $\lambda_2=1$, $e^{-I(X;Y)}=1-\frac1n$ and $\Delta(X,Y;X,Y)=0$, and for all real
+$C_2<1$ and $C_3$ some $n\ge3$ and some uniform edge of this relation for a law satisfy
+$\log(\lambda_2^2/\lambda_1)-C_2\log(1-e^{-I(X;Y)})+C_3<\Delta(X,Y;X,Y)$.
+% Lean: cor_complement_facts, cor_unit_coefficient, isBiregular_ne_fin, deficit_self (P0054/Examples.lean)
