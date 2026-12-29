@@ -1,0 +1,440 @@
+This section proves \cref{thm:outputs}. \Cref{sec:entropy-setfn} fixes the entropy of
+finite observations and shows that the output entropy $\fQ C$ of a unit $C$ is a polymatroid whose
+discrete derivatives are conditional entropies. \Cref{sec:entropy-blocks} compares output entropies
+of a product with those of its factors: on whole blocks the entropy multiplies by the order of the
+first factor, and on the tensor square of a triangular matrix it dominates the sum over rows.
+\Cref{sec:entropy-column} bounds the excess $\dfc y$ of \cref{def:jump-defect} on a partially
+sampled column from below, with an explicit entropy gain for sums over $\Fp$ that is proved in
+\cref{app:gain}. These three estimates are the inputs of \cref{sec:profile}.
+
+\subsection{Conditional entropy as a set function}\label{sec:entropy-setfn}
+
+Throughout, $\Omega$ and all sets of values are finite.
+
+\begin{definition}\label{def:entropy}
+Let $P$ be a real function on $\Omega$. It is a \emph{law}, or a \emph{probability}, if
+$P(\omega)\ge0$ for every $\omega$ and $\sum_{\omega\in\Omega}P(\omega)=1$. For a map $U$ from
+$\Omega$ to a finite set $\mathcal A$, the \emph{law of $U$} is
+$\lw PU(a)=\sum_{\omega\in\Omega,\ U(\omega)=a}P(\omega)$. With $\nml(t)=-t\log t$, so that
+$\nml(0)=0$, the \emph{entropy} of $U$ in natural units and in base $b\in\R$ are
+\[
+\Lnat_P(U)=\sum_{a\in\mathcal A}\nml\bigl(\lw PU(a)\bigr),\qquad
+\Hb b(U)=\frac{\Lnat_P(U)}{\log b},
+\]
+and for a further map $V$ from $\Omega$ to a finite set the \emph{conditional entropy} in base $b$
+is $\Hb b(U\mid V)=\Hb b((U,V))-\Hb b(V)$, where $(U,V)$ is the map
+$\omega\mapsto(U(\omega),V(\omega))$. The law $P$ is omitted from the notation when it is fixed, and
+$\Hb b(U_1,\dots,U_r)$ is the entropy of the tuple.
+\end{definition}
+% Lean: IsLaw, law, entropyNats (B0139/Entropy/Basic.lean), IsProbability, entropy, condEntropy (B0139/Statements/Main.lean)
+
+\begin{definition}\label{def:setentropy}
+For a finite set $J$, a finite set $\mathcal B$ and real functions $\nu_j$ on $\mathcal B$, $j\in J$,
+the \emph{product} $\bigotimes_{j\in J}\nu_j$ is the function $\omega\mapsto\prod_{j\in J}\nu_j(\omega_j)$
+on $\mathcal B^J$; when all $\nu_j$ equal $\nu$ we write $\nu^{\otimes J}$. For a real function $P$ on
+$\Omega$, a map $T$ from $\Omega$ to the families $(T_i)_{i\in\iota}$ indexed by a set $\iota$ with
+values in a finite set, and a finite $A\subseteq\iota$, the \emph{set entropy} of $A$ is
+$\Lnat_P(T_A)=\Lnat_P\bigl(\omega\mapsto(T(\omega)_i)_{i\in A}\bigr)$.
+\end{definition}
+% Lean: prodLaw (B0139/Entropy/Product.lean), setEntropy (B0139/Entropy/Family.lean)
+
+\begin{definition}\label{def:condlaw}
+Let $\mathcal U$ and $\mathcal D$ be finite sets and $\lambda$ a real function on
+$\mathcal U\times\mathcal D$. For $e\in\mathcal D$ and $u\in\mathcal U$ put
+\[
+r(e)=\sum_{u\in\mathcal U}\lambda(u,e),\qquad m_e(u)=\frac{\lambda(u,e)}{r(e)}.
+\]
+When $r(e)=0$, $m_e$ is the zero function, by the convention $x/0=0$, and it enters the conditional
+entropy of a law (\cref{prop:source-polymatroid}(2)(e)) only with weight zero. For a real function $m$
+on a finite set $\mathcal A$ we write $\Lnat(m)=\sum_{a\in\mathcal A}\nml(m(a))$.
+\end{definition}
+% Lean: marginalLaw, conditionalLaw (B0139/Entropy/Conditional.lean), lawEntropy (B0139/Entropy/Sum.lean)
+
+\begin{definition}\label{def:source}
+Let $p$ be a prime, $\Ycal$ a finite set, $\mu$ a real function on $\Fp\times\Ycal$, $\iota$ a finite
+set and $C$ a matrix on $\iota$ over $\Fp$. On $\Omega=(\Fp\times\Ycal)^\iota$ let $P=\mu^{\otimes\iota}$,
+and write $\omega_x=(X_x,Y_x)$, $\Xv=(X_x)_{x\in\iota}$ and $\Yv=(Y_x)_{x\in\iota}$. Let $T(\omega)$ be
+the family on the disjoint union $\iota\sqcup\iota$ of two copies of $\iota$ with values in
+$\Fp\sqcup\Ycal$ that takes the value $(C\Xv)_x$ at $x$ in the first copy and $Y_x$ at $x$ in the
+second. For $S\subseteq\iota$, the \emph{side entropy} $\side C(S)$ is the set entropy of the union
+of $S$ in the first copy with the whole second copy, that is, the entropy in natural units of the
+observation of $(C\Xv)_x$ for $x\in S$ together with all of $\Yv$, and the \emph{output entropy} is
+\[
+\fQ C(S)=\frac{\side C(S)-\side C(\varnothing)}{\log p}.
+\]
+The \emph{source entropy} of $\mu$ is $H(\mu)=(\Lnat_\mu(\omega)-\Lnat_\mu(Y))/\log p$, where
+$\Lnat_\mu(\omega)$ is the entropy of the identity map of $\Fp\times\Ycal$ and $Y$ the second
+coordinate.
+\end{definition}
+% Lean: sourceFamily, sideEntropy, outputEntropy, sourceEntropy (B0139/Polarization/Source.lean)
+
+\begin{definition}\label{def:outputmeans}
+Let $p$ be a prime, $\Ycal$ a finite set, $\mu$ a real function on $\Fp\times\Ycal$, $A$ a
+$d\times d$ matrix over $\Fp$, $k\in\N$ and $N=d^k$. On $\Omega=(\Fp\times\Ycal)^{\nset N}$ let
+$P=\mu^{\otimes\nset N}$, write $\Xv$ and $\Yv$ as in \cref{def:source}, and let $Z=\Bk k\Xv$ for the
+matrix $\Bk k=A^{\otimes k}$ of \cref{def:kronpow}. For $S\subseteq\nset N$ let $Z_S=(Z_x)_{x\in S}$.
+For $s\in\R$ the \emph{mean output entropy} and the \emph{mean conditional output entropy} are
+\begin{align*}
+\Mk k(s)&=\frac1N\sum_{S\subseteq\nset N}\bw s(S)\,\Hb p\bigl(Z_S\mid\Yv\bigr),\\
+\bk k(s)&=\frac1N\sum_{S\subseteq\nset N}\bw s(S)\sum_{x\in\nset N}
+\Hb p\bigl(Z_x\mid Z_{S-x},\Yv\bigr),
+\end{align*}
+with the conditional entropies under $P$ and the weights $\bw s(S)$ of \cref{def:bern}. The inner
+sum in $\bk k(s)$ runs over all $x\in\nset N$, also over $x\notin S$. The functions $\Mk k$ and
+$\bk k$ depend on $p$, $A$ and $\mu$, which are fixed when they are used.
+\end{definition}
+% Lean: bernoulliWeight, meanOutputEntropy, meanConditionalOutputEntropy (B0139/Statements/Main.lean)
+
+\begin{definition}\label{def:polymatroid}
+Let $\kappa$ be a finite set with $n=\card\kappa$ and $H\in\R$. A real function $f$ on the subsets
+of $\kappa$ is a \emph{polymatroid with value $H$} if it is submodular and increasing,
+$f(\varnothing)=0$, $f(\kappa)=nH$, and $\gr xf(S)\le1$ for all $x\in\kappa$ and $S\subseteq\kappa$.
+For a real function $f$ on the subsets of $\kappa$ and $s\in\R$ put $g(x,S)=\gr xf(S)$ and, with
+the average $\avg\cdot s$ of \cref{def:gains} on $D=\kappa$,
+\[
+\Mf f(s)=\frac{\Bern sf}{n},\quad \bfm f(s)=\avg gs,\quad
+\Tf f(s)=\avg{g^2(1-g)}s,\quad \Vf f(s)=\avg{g^2}s-\bfm f(s)^2 .
+\]
+For a family of real functions $f_k$ on the sets of words of length $k$ over $\nset d$, $k\in\N$,
+we write $\Ient k=\int_0^1\Mf{f_k}(s)\,ds$ and $\Jent k=\int_0^1\bfm{f_k}(s)(1-\bfm{f_k}(s))\,ds$.
+\end{definition}
+% Lean: IsPolymatroid, meanValue, meanGradient, meanGradientCubic, gradientVariance (B0139/Polarization/Polymatroid.lean), integratedMeanValue, IsKroneckerFamily.integral_mul_one_sub_le (B0139/Polarization/Tower.lean)
+
+The next proposition collects the properties of entropy used below and identifies $\fQ C$ and its
+discrete derivatives with conditional entropies. Part (1) holds for every real function $P$ unless
+a hypothesis on $P$ is stated; for its conditional form, part (2) uses $r(e)$ and $m_e$ of
+\cref{def:condlaw}.
+
+\begin{proposition}\label{prop:source-polymatroid}
+\begin{enumerate}
+\item Let $P$ be a real function on $\Omega$ and let $U\colon\Omega\to\mathcal A$,
+$V\colon\Omega\to\mathcal B$ and $T\colon\Omega\to\mathcal C$ be maps to finite sets.
+\begin{enumerate}
+\item $\Lnat_P(U)=\sum_{\omega\in\Omega}P(\omega)\bigl(-\log\lw PU(U(\omega))\bigr)$.
+\item If $U(\omega)=U(\omega')\iff V(\omega)=V(\omega')$ for all $\omega,\omega'\in\Omega$, then
+$\Lnat_P(U)=\Lnat_P(V)$. If $\varphi\colon\mathcal A\to\mathcal A'$ is injective, then
+$\Lnat_P(\varphi\circ U)=\Lnat_P(U)$. If $e\colon\Omega'\to\Omega$ is a bijection, then
+$\Lnat_{P\circ e}(U\circ e)=\Lnat_P(U)$.
+\item For $\varphi\colon\mathcal A\to\mathcal A'$ and $c\in\mathcal A'$,
+$\lw P{\varphi\circ U}(c)=\sum_{a\in\mathcal A,\ \varphi(a)=c}\lw PU(a)$. If $Q$ is a real function on
+$\mathcal A$ with $\lw PU(a)=Q(a)$ for every $a$, then $\Lnat_P(\varphi\circ U)=\Lnat_Q(\varphi)$.
+\item If $P\ge0$ and $V(\omega)=V(\omega')$ implies $U(\omega)=U(\omega')$ for all $\omega,\omega'$,
+then $\Lnat_P(U)\le\Lnat_P(V)$.
+\item Let $P$ be a law. Then $\Lnat_P(U)\ge0$, the entropy of a constant map is $0$, and
+$\Lnat_P(U)\le\log\card{\mathcal A}$ if $\mathcal A$ is nonempty. If $q$ is a real function on
+$\mathcal A$ with $q\ge0$, $\sum_{a\in\mathcal A}q(a)\le1$ and $q(U(\omega))>0$ whenever
+$P(\omega)>0$, then $\Lnat_P(U)\le\sum_{\omega\in\Omega}P(\omega)\bigl(-\log q(U(\omega))\bigr)$.
+\item If $P$ is a law, then $\Lnat_P(U,V,T)+\Lnat_P(T)\le\Lnat_P(U,T)+\Lnat_P(V,T)$.
+\item Let $T$ be a map from $\Omega$ to the families $(T_i)_{i\in\iota}$ indexed by a set $\iota$ with
+values in a finite set. If $P\ge0$ and $A\subseteq A'$ are finite subsets of $\iota$, then
+$\Lnat_P(T_A)\le\Lnat_P(T_{A'})$. If $P$ is a law, then for all finite $A,A'\subseteq\iota$
+\[
+\Lnat_P(T_{A\cup A'})+\Lnat_P(T_{A\cap A'})\le\Lnat_P(T_A)+\Lnat_P(T_{A'}),\qquad
+\Lnat_P(T_{A\cup A'})\le\Lnat_P(T_A)+\Lnat_P(T_{A'}).
+\]
+\end{enumerate}
+\item Let $J$ and $\mathcal B$ be finite sets and $\nu=(\nu_j)_{j\in J}$ real functions on $\mathcal B$.
+\begin{enumerate}
+\item Let $P_1$ and $P_2$ be laws on $\Omega_1$ and $\Omega_2$ and $f$, $g$ maps from $\Omega_1$ and
+$\Omega_2$ to finite sets. Under the law $(\omega_1,\omega_2)\mapsto P_1(\omega_1)P_2(\omega_2)$,
+the entropy of $(\omega_1,\omega_2)\mapsto(f(\omega_1),g(\omega_2))$ is $\Lnat_{P_1}(f)+\Lnat_{P_2}(g)$.
+\item For maps $g_j\colon\mathcal B\to\mathcal A$, $j\in J$, the map
+$G(\omega)=(g_j(\omega_j))_{j\in J}$ has under $\bigotimes_j\nu_j$ the law
+$z\mapsto\prod_{j\in J}\lw{(\nu_j)}{g_j}(z_j)$. If every $\nu_j$ is a law, then $\bigotimes_j\nu_j$
+is a law and $\Lnat_{\bigotimes_j\nu_j}(G)=\sum_{j\in J}\Lnat_{\nu_j}(g_j)$.
+\item Let every $\nu_j$ be a law and $a\in J$. For maps $f$ on $\mathcal B$ and $g$ on the families
+$(\omega_j)_{j\ne a}$, both to finite sets, the entropy under $\bigotimes_{j\in J}\nu_j$ of
+$\omega\mapsto(f(\omega_a),g((\omega_j)_{j\ne a}))$ is
+$\Lnat_{\nu_a}(f)+\Lnat_{\bigotimes_{j\ne a}\nu_j}(g)$.
+\item Let $P\ge0$ and let $U$ and $V$ be maps from $\Omega$ to finite sets $\mathcal A$ and
+$\mathcal B$. Then
+\[
+\Lnat_P(U,V)-\Lnat_P(V)=\sum_{b\in\mathcal B}\lw PV(b)\sum_{a\in\mathcal A}
+\nml\Bigl(\frac{\lw P{(U,V)}(a,b)}{\lw PV(b)}\Bigr).
+\]
+\item Let $\lambda$ be a law on $\mathcal U\times\mathcal D$ and $\Phi\colon\mathcal U^J\to\mathcal T$ a
+map to a finite set. Under $\lambda^{\otimes J}$ on $(\mathcal U\times\mathcal D)^J$ write
+$\omega_j=(u_j,\delta_j)$, $u=(u_j)_j$ and $\delta=(\delta_j)_j$. Then
+\[
+\Lnat_{\lambda^{\otimes J}}(\Phi(u),\delta)-\Lnat_{\lambda^{\otimes J}}(\delta)
+=\sum_{\delta\in\mathcal D^J}\Bigl(\prod_{j\in J}r(\delta_j)\Bigr)
+\Lnat_{\bigotimes_{j\in J}m_{\delta_j}}(\Phi).
+\]
+\end{enumerate}
+\item Let $p$ be a prime, $\Ycal$ and $\iota$ finite sets, $\mu$ a real function on $\Fp\times\Ycal$
+and $C$ a matrix on $\iota$ over $\Fp$, with the notation of \cref{def:source} and the law $P$
+there.
+\begin{enumerate}
+\item For every $S\subseteq\iota$, $\fQ C(S)=\Hb p\bigl((C\Xv)_S\mid\Yv\bigr)$, and for every
+$S\subseteq\iota$ and $x\in\iota$,
+$\gr x\fQ C(S)=\Hb p\bigl((C\Xv)_x\mid(C\Xv)_{S-x},\Yv\bigr)$.
+\item If $\mu$ is a law, then $\side C(\varnothing)=\card\iota\,\Lnat_\mu(Y)$, where $Y$ is the second
+coordinate on $\Fp\times\Ycal$. If moreover $C$ is a unit, then
+$\side C(\iota)=\card\iota\,\Lnat_\mu(\omega)$, the entropy of the identity map of $\Fp\times\Ycal$.
+\item If $\mu$ is a law and $C$ is a unit, then $\fQ C$ is a polymatroid with value $H(\mu)$.
+\end{enumerate}
+\end{enumerate}
+\end{proposition}
+% Lean: entropyNats_eq_sum, entropyNats_congr, entropyNats_le_of_determines, entropyNats_nonneg, entropyNats_const, entropyNats_le_log_card, entropyNats_le_gibbs, entropyNats_triple_le (B0139/Entropy/Basic.lean), entropyNats_comp_equiv, entropyNats_pair_prod, law_prodLaw, isLaw_prodLaw, entropyNats_prodLaw (B0139/Entropy/Product.lean), law_comp, entropyNats_comp_eq, entropyNats_comp_injective (B0139/Sofic/Entropy.lean), setEntropy_mono, setEntropy_union_add_inter, setEntropy_union_le (B0139/Entropy/Family.lean), entropyNats_prodLaw_splitAt (B0139/Polarization/Slice.lean), entropyNats_pair_sub_eq, entropyNats_pair_prodLaw (B0139/Entropy/Conditional.lean), condEntropy_eq_outputEntropy, condEntropy_eq_grad (B0139/Polarization/Outputs.lean), sideEntropy_empty, sideEntropy_univ, isPolymatroid_outputEntropy (B0139/Polarization/Source.lean)
+
+\begin{proof}
+(1) and (2) are the standard properties of Shannon entropy and of product laws (Gibbs' inequality,
+data processing, the chain rule and independence), extended to real $P$ where no hypothesis is
+stated; each is proved by a declaration listed for this proposition in \cref{app:lean}.
+
+(3) (a) By \cref{def:entropy}, $\Hb p(U\mid V)=(\Lnat_P(U,V)-\Lnat_P(V))/\log p$. The pair
+$((C\Xv)_S,\Yv)$ and the restriction of $T(\omega)$ to $S$ in the first copy and the whole second copy
+have the same fibres, so by (1)(b) its entropy is $\side C(S)$, and $\Lnat_P(\Yv)=\side C(\varnothing)$.
+In the same way the two entropies in the derivative identity are $\side C(S+x)$ and $\side C(S-x)$,
+and their difference divided by $\log p$ is $\fQ C(S+x)-\fQ C(S-x)$.
+(b) By (1)(b) and (2)(b), the observation of $\Yv$ has entropy $\card\iota\,\Lnat_\mu(Y)$. If $C$ is a
+unit, $(C\Xv,\Yv)$ determines $\Xv=C^{-1}(C\Xv)$ and hence $\omega$, and (2)(b) gives
+$\card\iota\,\Lnat_\mu(\omega)$.
+(c) By (2)(b), $P$ is a law. For $S\subseteq\iota$ let $S^\sqcup$ be the union of $S$ in the first copy
+with the whole second copy; then $S\mapsto S^\sqcup$ preserves unions, intersections and inclusion,
+so (1)(g) gives that $\fQ C$ is submodular and increasing. Clearly $\fQ C(\varnothing)=0$, and by
+(b), $\fQ C(\iota)=\card\iota(\Lnat_\mu(\omega)-\Lnat_\mu(Y))/\log p=\card\iota\,H(\mu)$. Finally
+$(S+x)^\sqcup$ is the union of $(S-x)^\sqcup$ and the element $x$ of the first copy, whose set
+entropy is at most $\log\card\Fp=\log p$ by (1)(d) and (e); the union bound of (1)(g) gives
+$\gr x\fQ C(S)\le1$.
+\end{proof}
+
+\subsection{Whole blocks and triangular slices}\label{sec:entropy-blocks}
+
+In this subsection the index set of a product is identified with a product set by a bijection
+$e$. For $S'\subseteq\kappa$ and a finite set $\alpha$ we write $e(\alpha\times S')$ for the image of
+$\alpha\times S'$; this is the block $\Blk{S'}$ of \cref{sec:subsets-interp} transported by $e$. The
+first lemma says that observing whole blocks of a product $A\otimes Q$ with $A$ a unit is the same
+as observing the corresponding outputs of $Q$ in $\card\alpha$ independent rows.
+
+\begin{lemma}\label{lem:whole-blocks}
+Let $p$ be a prime, $\Ycal$ a finite set and $\mu$ a real function on $\Fp\times\Ycal$, with the
+side and output entropies of \cref{def:source}.
+\begin{enumerate}
+\item Let $\alpha$, $\kappa$ and $\iota$ be finite sets, $A$ a unit matrix on $\alpha$, $Q$ a matrix on
+$\kappa$ and $C$ a matrix on $\iota$ over $\Fp$, and $e\colon\alpha\times\kappa\to\iota$ a bijection
+with $C_{e(i),e(j)}=A_{i_1j_1}Q_{i_2j_2}$ for all $i=(i_1,i_2)$ and $j=(j_1,j_2)$ in
+$\alpha\times\kappa$. If $\mu$ is a law, then for every $S'\subseteq\kappa$
+\[
+\side C\bigl(e(\alpha\times S')\bigr)=\card\alpha\,\side Q(S'),\qquad
+\fQ C\bigl(e(\alpha\times S')\bigr)=\card\alpha\,\fQ Q(S').
+\]
+\item Let $C$ be a matrix on a finite set $\iota$ and $\sigma$ a permutation of $\iota$ with
+$C_{\sigma(i),\sigma(j)}=C_{ij}$ for all $i,j\in\iota$. Then $\side C(\sigma(S))=\side C(S)$ for every
+$S\subseteq\iota$.
+\end{enumerate}
+\end{lemma}
+% Lean: mulVec_blockEquiv, prodLaw_blockEquiv, sideEntropy_block, outputEntropy_block, sideEntropy_perm, prodLaw_permEquiv (B0139/Polarization/Block.lean)
+
+\begin{proof}
+(1) Regroup a configuration $\omega\in(\Fp\times\Ycal)^\iota$ into rows: the bijection
+$\eta\mapsto\omega$, $\omega_{e(a,x)}=\eta_a(x)$, from $((\Fp\times\Ycal)^\kappa)^\alpha$ onto
+$(\Fp\times\Ycal)^\iota$ carries $\bigotimes_{a\in\alpha}\mu^{\otimes\kappa}$ to $\mu^{\otimes\iota}$, since
+both are the product of the values $\mu(\eta_a(x))$. Let $\Xv_b$ be the vector of first coordinates
+of $\eta_b$ and $R_b=Q\Xv_b$. Writing $j=e(b,y)$ in the sum defining $(C\Xv)_{e(a,x)}$ and using the
+hypothesis on $C$,
+\[
+(C\Xv)_{e(a,x)}=\sum_{b\in\alpha}A_{ab}\,(R_b)_x\qquad(a\in\alpha,\ x\in\kappa).
+\]
+By \cref{prop:source-polymatroid}(1)(b) for this bijection, $\side C(e(\alpha\times S'))$ is the entropy under
+$\bigotimes_a\mu^{\otimes\kappa}$ of the observation of $(C\Xv)_{e(a,x)}$ for $a\in\alpha$ and $x\in S'$
+together with all second coordinates. For fixed $x\in S'$ the observed values form the vector
+$A\bigl((R_b)_x\bigr)_{b\in\alpha}$, which determines $((R_b)_x)_b$ because $A$ is a unit. Hence the
+observation has the fibres of $\eta\mapsto(o(\eta_a))_{a\in\alpha}$, where $o(\eta_a)$ is the
+observation of $((R_a)_x)_{x\in S'}$ and of the second coordinates of $\eta_a$, and
+\cref{prop:source-polymatroid}(1)(b) and \cref{prop:source-polymatroid}(2)(b) give $\sum_{a\in\alpha}\side Q(S')$. The identity
+for $\fQ C$ follows from those at $S'$ and at $S'=\varnothing$, since $e(\alpha\times\varnothing)=\varnothing$.
+
+(2) The bijection $\omega\mapsto\omega\circ\sigma^{-1}$ of $(\Fp\times\Ycal)^\iota$ preserves
+$\mu^{\otimes\iota}$. For $\omega'=\omega\circ\sigma^{-1}$ the reindexing $j\mapsto\sigma(j)$ and the
+hypothesis give $(C\Xv')_{\sigma(x)}=(C\Xv)_x$, and the second coordinate of $\omega'$ at
+$\sigma(x)$ is $Y_x$. Thus the observation defining $\side C(\sigma(S))$, evaluated at $\omega'$, has
+the fibres of the observation defining $\side C(S)$ at $\omega$, and \cref{prop:source-polymatroid}(1)(b) applies.
+\end{proof}
+
+The second comparison concerns the tensor square of a matrix that becomes lower triangular after a
+relabelling of its indices by an injective label $v$. The output entropy of the square on a set
+$S$ of cells dominates the sum of the output entropies of the rows $S_i$ of $S$ (\cref{def:setfun}).
+
+\begin{proposition}\label{prop:square-slices}
+Let $p$ be a prime, $\Ycal$ a finite set and $\mu$ a law on $\Fp\times\Ycal$. Let $\kappa$ and
+$\iota$ be finite sets, $Q$ a matrix on $\kappa$ over $\Fp$ and $v\colon\kappa\to\N$ an injective map
+such that $Q_{ii}\ne0$ for every $i\in\kappa$ and $Q_{ij}\ne0$ implies $v(j)\le v(i)$. Let $C$ be a
+matrix on $\iota$ and $e\colon\kappa\times\kappa\to\iota$ a bijection with
+$C_{e(i),e(j)}=Q_{i_1j_1}Q_{i_2j_2}$ for all $i,j\in\kappa\times\kappa$. Then for every
+$S\subseteq\kappa\times\kappa$
+\[
+\sum_{i\in\kappa}\bigl(\side Q(S_i)-\side Q(\varnothing)\bigr)\le\side C(e(S))-\side C(\varnothing).
+\]
+\end{proposition}
+% Lean: sideEntropy_eq_rows, sideEntropy_rows_congr, sideEntropy_eq_row, sideEntropy_slice_step, sideEntropy_slice (B0139/Polarization/Slice.lean)
+
+\begin{proof}
+Regroup configurations into rows as in the proof of \cref{lem:whole-blocks}(1), now with
+$\alpha=\kappa$: $\eta=(\eta_j)_{j\in\kappa}$ with $\eta_j\in(\Fp\times\Ycal)^\kappa$ has the law
+$\bigotimes_{j\in\kappa}\mu^{\otimes\kappa}$, and with $R_j=Q\Xv_j$ the output at the cell $e(i,y)$ is
+\[
+Z(i,y)=\sum_{j\in\kappa}Q_{ij}\,(R_j)_y .
+\]
+For $t\subseteq\kappa$ let $S_{(t)}=\{z\in S:z_1\in t\}$ and let $O_t(\eta)$ be the observation of
+$Z(z)$ for $z\in S_{(t)}$ together with all second coordinates of all rows. By \cref{prop:source-polymatroid}(1)(b)
+for the regrouping bijection, $\side C(e(S_{(t)}))=\Lnat(O_t)$. In the same way, for a single row
+under $\mu^{\otimes\kappa}$ with $R=Q\Xv$, $\side Q(T)$ is the entropy of the observation of
+$(R_y)_{y\in T}$ and of the second coordinates, for every $T\subseteq\kappa$.
+
+The main step is the following. Let $a\in\kappa$ and $t\subseteq\kappa$ with $v(x)<v(a)$ for every
+$x\in t$. Then
+\begin{equation}\label{eq:slice-step}
+\side Q(S_a)-\side Q(\varnothing)\le\side C\bigl(e(S_{(t+a)})\bigr)-\side C\bigl(e(S_{(t)})\bigr).
+\end{equation}
+Let $W(\eta)=(\eta_j)_{v(j)<v(a)}$ be the observation of the entire rows of smaller label. Two
+facts on $W$ are used. First, if $v(i)<v(a)$, then $Z(i,y)$ is determined by $W$ for every $y$,
+because $Q_{ij}\ne0$ implies $v(j)\le v(i)<v(a)$. Second, every $j\ne a$ with $Q_{aj}\ne0$ has
+$v(j)<v(a)$, by the hypothesis and injectivity of $v$; hence
+$Z(a,y)=Q_{aa}(R_a)_y+\sum_{j\ne a}Q_{aj}(R_j)_y$ with the sum determined by $W$, and since
+$Q_{aa}\ne0$, given $W$ the values $Z(a,y)$ and $(R_a)_y$ determine each other.
+
+Let $U$ be the observation of $Z(a,y)$ for $y\in S_a$. Then $O_{t+a}$ and $(U,O_t)$ have the same
+fibres, so the right side of \eqref{eq:slice-step} is $\Lnat(U,O_t)-\Lnat(O_t)$, which by
+\cref{prop:source-polymatroid}(1)(f) is at least $\Lnat(U,W,O_t)-\Lnat(W,O_t)$. Since every element of $t$ has label
+smaller than $v(a)$, the two facts show that $(U,W,O_t)$ has the fibres of the pair formed by the
+observation $((R_a)_y)_{y\in S_a}$ with the second coordinates of $\eta_a$, and the observation $W'$
+of $W$ with the second coordinates of the rows $j\ne a$; and that $(W,O_t)$ has the fibres of the
+pair formed by the second coordinates of $\eta_a$ and $W'$. The first component of each pair is a
+function of $\eta_a$ and the second a function of $(\eta_j)_{j\ne a}$, so \cref{prop:source-polymatroid}(2)(c)
+gives
+\[
+\Lnat(U,W,O_t)-\Lnat(W,O_t)=\bigl(\side Q(S_a)+\Lnat(W')\bigr)-\bigl(\side Q(\varnothing)+\Lnat(W')\bigr),
+\]
+by the description of $\side Q$ in a single row. This proves \eqref{eq:slice-step}.
+
+Now prove by induction on $t$ that
+$\sum_{i\in t}(\side Q(S_i)-\side Q(\varnothing))\le\side C(e(S_{(t)}))-\side C(\varnothing)$ for every
+$t\subseteq\kappa$, adding at each step an element $a$ of maximal label. For $t=\varnothing$ both
+sides vanish because $S_{(\varnothing)}=\varnothing$. If $a\notin t$ has $v(a)\ge v(x)$ for $x\in t$,
+then $v(x)<v(a)$ by injectivity, and \eqref{eq:slice-step} adds the term of $a$ on the left and
+the increment from $S_{(t)}$ to $S_{(t+a)}$ on the right. For $t=\kappa$ we have $S_{(\kappa)}=S$,
+which is the assertion.
+\end{proof}
+
+\subsection{A partially sampled column}\label{sec:entropy-column}
+
+This subsection bounds the excess $\dfc y$ of \cref{def:jump-defect} for the output entropy of
+$A\otimes Q$ on a column that is sampled inside a block of whole columns. Given the whole columns,
+the partially sampled column behaves like the outputs of $A$ applied to $d$ independent symbols,
+each with the conditional law of one row; for such outputs \cref{prop:indep-inputs} in
+\cref{app:gain} gives an explicit gain when $A$ is triangular with a nonzero entry off the diagonal.
+For a set $S$ of columns and a further column
+$y\notin S$ of $Q$, its derivative $g=\gr y\fQ Q(S)$ lies in $[0,1]$ by
+\cref{prop:source-polymatroid}(3)(c), and the excess at the block of the whole columns $S$ is bounded
+below by a multiple of $g^2(1-g)$, the integrand of $\Tf{\fQ Q}$ in \cref{def:polymatroid}.
+
+For two independent copies of a pair $(X,Y)$ with $X$ in $\Zm q$, $q$ prime, Guruswami and Velingker
+\cite[Theorem~1]{GuruswamiVelingker2014} prove that the normalised conditional entropy of $X_1+X_2$
+given $(Y_1,Y_2)$ exceeds $\Hb q(X\mid Y)$ by at least $\alpha(q)\Hb q(X\mid Y)(1-\Hb q(X\mid Y))$ for a
+constant $\alpha(q)>0$.
+
+\begin{proposition}\label{prop:cond-gain}
+Let $p$ be a prime, $\Ycal$ a finite set and $\mu$ a law on $\Fp\times\Ycal$, with the side and
+output entropies of \cref{def:source}. Let $d\in\N$ and let $A$ be a $d\times d$ unit matrix over
+$\Fp$ with $A_{ij}=0$ for $i<j$ and $A_{ii}\ne0$ for every $i$, and let $l_0,j_0\in\nset d$ with
+$j_0\ne l_0$ and $A_{l_0j_0}\ne0$. Let $\kappa$ and $\iota$ be finite sets, $Q$ a unit matrix on
+$\kappa$, $C$ a matrix on $\iota$ over $\Fp$, and $e\colon\nset d\times\kappa\to\iota$ a bijection with
+$C_{e(i),e(j)}=A_{i_1j_1}Q_{i_2j_2}$ for all $i,j\in\nset d\times\kappa$. For $T\subseteq\nset d\times\kappa$
+put $F(T)=\fQ C(e(T))$, and let $\dfc y$ be the excess of \cref{def:jump-defect} for $F$ at the
+parameter $s$, that is,
+\[
+\dfc y(X)=\bern s{\nset d}\bigl[B\mapsto F(X\cup(B\times\{y\}))\bigr]-s\,F\bigl(X\cup(\nset d\times\{y\})\bigr)-(1-s)F(X).
+\]
+If $0\le s\le1$, $y\in\kappa$, $S\subseteq\kappa$, $y\notin S$ and $g=\gr y\fQ Q(S)$, then
+\[
+\frac{(\log p)^2}{64p^5}\,s(1-s)\,g^2(1-g)\le\dfc y(\nset d\times S).
+\]
+\end{proposition}
+% Lean: outputPair, sideEntropy_eq_outputPair, sideEntropy_eq_outputPair_snd, sourceFamily_block_iff, sideEntropy_block_insert, sideEntropy_block_insert_sub, defect_eq_of_add, defect_outputEntropy_eq, sum_prod_mul_mul, outputEntropy_defect_ge (B0139/Polarization/Gain.lean), bern_rowsEntropy_sub_ge_mul, cor_cond_gain (P0024Polar/Gain.lean)
+
+\begin{proof}
+We begin with the law of one row. On $(\Fp\times\Ycal)^\kappa$ under $\mu^{\otimes\kappa}$ let $R=Q\Xv$ and
+consider the pair $(R_y,\varepsilon)$ with $\varepsilon=((R_x)_{x\in S},\Yv)$, a value in
+$\Fp\times\mathcal D$, $\mathcal D=\Fp^S\times\Ycal^\kappa$. Let $\lambda$ be its law, a law on
+$\Fp\times\mathcal D$, and let $r$ and $m_\varepsilon$ be as in \cref{def:condlaw} with
+$\mathcal U=\Fp$; thus $\sum_\varepsilon r(\varepsilon)=1$, $m_\varepsilon$ is a law when
+$r(\varepsilon)>0$, and $0\le m_\varepsilon\le1$ always. The pair $(R_y,\varepsilon)$ has the fibres
+of the observation defining $\side Q(S+y)$, and $\varepsilon$ those of the observation defining
+$\side Q(S)$; by \cref{prop:source-polymatroid}(1)(b), (c) these side entropies are the entropies under $\lambda$ of the
+identity map and of the second coordinate. Since $y\notin S$, $\gr y\fQ Q(S)=(\side Q(S+y)-\side Q(S))/\log p$,
+and \cref{prop:source-polymatroid}(2)(d) gives
+\begin{equation}\label{eq:gain-row}
+g\log p=\sum_{\varepsilon\in\mathcal D}r(\varepsilon)\,\Lnat(m_\varepsilon).
+\end{equation}
+
+Next we write the excess as a mean over rows. For $\delta\in\mathcal D^{\nset d}$ let $\Psi_\delta(B)$ be the
+function $R$ of \cref{prop:indep-inputs} for the family $(m_{\delta_j})_{j\in\nset d}$ and the
+matrix $A$. Regroup a configuration on $\iota$ into rows $\eta_j\in(\Fp\times\Ycal)^\kappa$,
+$j\in\nset d$, as in the proof of \cref{lem:whole-blocks}(1), and let $R_j=Q\Xv_j$. For
+$B\subseteq\nset d$, the observation defining $\side C(e(\nset d\times S\cup B\times\{y\}))$ consists
+of the values $(A((R_j)_x)_j)_a$ for $a\in\nset d$ and $x\in S$, of $(A((R_j)_y)_j)_a$ for $a\in B$, and
+of all second coordinates. Because $A$ is a unit, the first group determines $((R_j)_x)_j$ for each
+$x\in S$; so the observation has the fibres of $(((Au)_a)_{a\in B},\delta)$, where
+$(u_j,\delta_j)=((R_j)_y,\varepsilon_j)$ is the pair of row $j$. By \cref{prop:source-polymatroid}(2)(b) the
+family of these pairs has the law $\lambda^{\otimes\nset d}$, and \cref{prop:source-polymatroid}(1)(c) gives
+\[
+\side C\bigl(e(\nset d\times S\cup B\times\{y\})\bigr)=\Lnat_{\lambda^{\otimes\nset d}}\bigl(((Au)_a)_{a\in B},\delta\bigr).
+\]
+For $B=\varnothing$ the right side is $\Lnat_{\lambda^{\otimes\nset d}}(\delta)$, and
+\cref{prop:source-polymatroid}(2)(e) with $\Phi(u)=((Au)_a)_{a\in B}$ yields
+\[
+F(\nset d\times S\cup B\times\{y\})=F(\nset d\times S)+\varphi(B),\qquad
+\varphi(B)=\frac1{\log p}\sum_{\delta\in\mathcal D^{\nset d}}\Bigl(\prod_jr(\delta_j)\Bigr)\Psi_\delta(B).
+\]
+Inserting this into the definition of $\dfc y$ and using linearity and constants
+(\cref{lem:bern-split}(1)), $\dfc y(\nset d\times S)=\Bern s\varphi-s\,\varphi(\nset d)$, so
+\begin{equation}\label{eq:gain-excess}
+\log p\cdot\dfc y(\nset d\times S)=\sum_{\delta}\Bigl(\prod_jr(\delta_j)\Bigr)
+\bigl(\Bern s\Psi_\delta-s\,\Psi_\delta(\nset d)\bigr).
+\end{equation}
+
+It remains to bound the right side of \eqref{eq:gain-excess} from below. For every
+$\varepsilon\in\mathcal D$ choose $a_0(\varepsilon)\in\Fp$ with $m_\varepsilon(u)\le m_\varepsilon(a_0(\varepsilon))$ for all $u$,
+and put
+\[
+\Xi=\sum_{\varepsilon}r(\varepsilon)\bigl(1-m_\varepsilon(a_0(\varepsilon))\bigr),\qquad
+\Theta=\sum_{\varepsilon}r(\varepsilon)\sqrt{1-m_\varepsilon(a_0(\varepsilon))}.
+\]
+Let $\delta\in\mathcal D^{\nset d}$. If $r(\delta_j)>0$ for every $j$, all $m_{\delta_j}$ are laws, and
+\cref{prop:indep-inputs}(1) with $M=m_{\delta_{j_0}}(a_0(\delta_{j_0}))\le1$, followed by
+\cref{prop:indep-inputs}(3) and $s(1-s)\ge0$, gives
+\[
+\frac{s(1-s)}{16p^3}\bigl(1-m_{\delta_{j_0}}(a_0(\delta_{j_0}))\bigr)\bigl(\log p-\Lnat(m_{\delta_{l_0}})\bigr)
+\le\Bern s\Psi_\delta-s\,\Psi_\delta(\nset d).
+\]
+Multiply by $\prod_jr(\delta_j)\ge0$; if $r(\delta_j)=0$ for some $j$, both sides of the product
+inequality vanish. Sum over $\delta$. For weights $w$ on $\mathcal D$ with $\sum_\varepsilon w(\varepsilon)=1$,
+$j_0\ne l_0$ and real functions $f_1,f_2$ on $\mathcal D$, the sum over $\delta\in\mathcal D^{\nset d}$
+factorises as
+\[
+\sum_\delta\Bigl(\prod_jw(\delta_j)\Bigr)f_1(\delta_{j_0})f_2(\delta_{l_0})
+=\Bigl(\sum_\varepsilon w(\varepsilon)f_1(\varepsilon)\Bigr)\Bigl(\sum_\varepsilon w(\varepsilon)f_2(\varepsilon)\Bigr),
+\]
+since the product of sums over the coordinates $j\ne j_0,l_0$ equals one. With $w=r$ the left side of
+the summed inequality becomes $s(1-s)(16p^3)^{-1}\,\Xi\sum_\varepsilon r(\varepsilon)(\log p-\Lnat(m_\varepsilon))$,
+and by \eqref{eq:gain-row} and $\sum r=1$ the last sum is $(1-g)\log p$. With
+\eqref{eq:gain-excess} we obtain
+\begin{equation}\label{eq:gain-main}
+\frac{s(1-s)}{16p^3}\,\Xi\,(1-g)\log p\le\log p\cdot\dfc y(\nset d\times S).
+\end{equation}
+
+Next we bound $\Xi$ from below. For $r(\varepsilon)>0$, \cref{prop:prime-gain}(2) gives
+$\Lnat(m_\varepsilon)\le2p\sqrt{1-m_\varepsilon(a_0(\varepsilon))}$, and terms with $r(\varepsilon)=0$ vanish, so
+\eqref{eq:gain-row} gives $g\log p\le2p\,\Theta$. The Cauchy--Schwarz inequality with the factors
+$\sqrt{r(\varepsilon)}$ and $\sqrt{r(\varepsilon)}\sqrt{1-m_\varepsilon(a_0(\varepsilon))}$ and $\sum r=1$ gives
+$\Theta^2\le\Xi$. By \cref{prop:source-polymatroid}(3)(c), $0\le g\le1$, so
+$0\le g\log p/(2p)\le\Theta$ and $\Xi\ge\Theta^2\ge g^2(\log p)^2/(4p^2)$. Finally, as $s(1-s)\ge0$,
+$1-g\ge0$ and $\log p>0$,
+\[
+\frac{(\log p)^2}{64p^5}\,s(1-s)\,g^2(1-g)\log p
+=\frac{s(1-s)}{16p^3}(1-g)\log p\cdot\frac{g^2(\log p)^2}{4p^2}
+\le\frac{s(1-s)}{16p^3}\,\Xi\,(1-g)\log p,
+\]
+and \eqref{eq:gain-main} divided by $\log p$ is the assertion.
+\end{proof}

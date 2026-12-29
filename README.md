@@ -94,6 +94,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0025](papers/P0025) Commutativity gadgets for quantum constraint satisfaction: model separations and the complexity of recognition
   - Preprint: [doi:10.5281/zenodo.25693940](https://doi.org/10.5281/zenodo.25693940)
   - Formalisation: [papers/P0025/lean](papers/P0025/lean), which imports batch B0060 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0025/lean-complexity](papers/P0025/lean-complexity), which imports batch B0127
+- [P0024](papers/P0024) Random restrictions of Kronecker products: entropy polarization, bit-MAP decoding and rank
+  - Preprint: [doi:10.5281/zenodo.25740367](https://doi.org/10.5281/zenodo.25740367)
+  - Formalisation: [papers/P0024/lean](papers/P0024/lean), which imports batch B0061 of [clareLab/math](https://github.com/clareLab/math), [papers/P0024/lean-polar](papers/P0024/lean-polar), which imports batch B0139, and [papers/P0024/lean-mixed](papers/P0024/lean-mixed), which imports batch B0157
 - [P0023](papers/P0023) Finite-dimensional solutions of prism incidence systems and rank stability on the integers
   - Preprint: [doi:10.5281/zenodo.25616220](https://doi.org/10.5281/zenodo.25616220)
   - Formalisation: [papers/P0023/lean](papers/P0023/lean), which imports batch B0074 of [clareLab/math](https://github.com/clareLab/math)

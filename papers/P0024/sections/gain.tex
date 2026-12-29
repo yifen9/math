@@ -1,0 +1,194 @@
+This appendix proves the explicit gain used in \cref{prop:cond-gain}. It works with real functions on
+a finite abelian group $G$, written additively; laws are as in \cref{def:entropy} and
+$\Lnat(m)=\sum_{a\in G}\nml(m(a))$ is the entropy of \cref{def:condlaw}. The case used is $G=\Fp$.
+
+\begin{definition}\label{def:shift-conv}
+For real functions $m$, $q$ and $w$ on $G$ and $t\in G$ put
+\[
+m_t(x)=m(x-t),\qquad (m*w)(x)=\sum_{t\in G}w(t)\,m(x-t),\qquad D(m,q)=\sum_{x\in G}\bigl(m(x)-q(x)\bigr)^2 .
+\]
+\end{definition}
+% Lean: shiftLaw, convLaw, sqDist (B0139/Entropy/Sum.lean)
+
+Thus $m*w=\sum_tw(t)m_t$ is the mixture of the translates of $m$ with the weights $w$. The lemma
+below shows that $m*w$ is the law of a sum of independent observations and that mixing translates
+raises the entropy by at least the mean squared distance of the translates from the mixture.
+
+\begin{lemma}\label{lem:mix-translates}
+\begin{enumerate}
+\item If $m$ and $w$ are laws on $G$, then $m*w$ is a law. For real functions $P_1$ and $P_2$ on
+finite sets $\Omega_1$ and $\Omega_2$ and maps $f\colon\Omega_1\to G$ and $g\colon\Omega_2\to G$, the law of
+$(\omega_1,\omega_2)\mapsto f(\omega_1)+g(\omega_2)$ under $(\omega_1,\omega_2)\mapsto P_1(\omega_1)P_2(\omega_2)$
+is $\lw{(P_1)}f*\lw{(P_2)}g$.
+\item For real numbers $q$ and $M$ with $0\le q\le1$, $0\le M\le1$, and $q=0$ if $M=0$,
+\[
+\frac{(q-M)^2}{2}\le q\log q-q\log M-q+M .
+\]
+\item If $m$ and $w$ are laws on $G$, then
+\[
+\sum_{t\in G}w(t)\,D(m_t,m*w)\le\Lnat(m*w)-\Lnat(m).
+\]
+\item If $w$ is a law on $G$, then for all real functions $m$ and $q$ on $G$
+\[
+\sum_{t\in G}\sum_{t'\in G}w(t)w(t')\,D(m_t,m_{t'})\le2\sum_{t\in G}w(t)\,D(m_t,q).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: isLaw_convLaw, convLaw_le_one (B0139/Entropy/Sum.lean), law_add_prod (B0139/Polarization/Triangular.lean), log_le_half_sub_inv, sq_one_sub_div_two_le, sq_sub_div_two_le, sum_pair_sq_le_two, sum_sqDist_pair_le_two (P0024Polar/Gain.lean), pinskerGap, binary_pinsker, log_sum_le, sum_sq_le_sq_sum, sum_sq_sub_le_kl, sum_kl_eq, sum_sqDist_le_one (P0024Polar/Pinsker.lean)
+
+\begin{proof}
+(1) The values $(m*w)(x)=\sum_tw(t)m(x-t)$ are nonnegative and at most $\sum_tw(t)=1$, and summing
+over $x$ first gives $\sum_tw(t)\sum_xm(x-t)=1$, since $x\mapsto x-t$ is a bijection of $G$. For the
+second assertion, the fibre of the pair $(f(\omega_1),g(\omega_2))$ over $(a,b)$ is the product of the
+fibres of $f$ and $g$, so the pair has the law $(a,b)\mapsto\lw{(P_1)}f(a)\lw{(P_2)}g(b)$; by
+\cref{prop:source-polymatroid}(1)(c) for $\varphi(a,b)=a+b$, the law of the sum at $z$ is
+$\sum_{b\in G}\lw{(P_2)}g(b)\lw{(P_1)}f(z-b)$.
+
+(2) If $q=0$ the claim is $M^2/2\le M$, true for $0\le M\le1$. Otherwise $M>0$ by hypothesis. For
+fixed $M$ put $\phi(x)=x\log x-x\log M-x+M-(x-M)^2/2$ for $0<x\le1$. Then $\phi(M)=0$,
+$\phi'(x)=\log x-\log M-(x-M)$ vanishes at $M$, and $\phi''(x)=1/x-1\ge0$, so $\phi$ is convex with
+minimum $0$ at $M$, and $\phi(q)\ge0$.
+
+(3) We first show: for laws $q$ and $M$ on a finite set with $q(x)=0$ whenever $M(x)=0$,
+\[
+\sum_x\bigl(q(x)-M(x)\bigr)^2\le\sum_{q(x)>0}q(x)\bigl(\log q(x)-\log M(x)\bigr).
+\]
+Let $P$ be the set where $q>M$, $\alpha=q(P)$ and $\beta=M(P)$. On $P$ and on its complement the
+differences have constant sign and sums $\alpha-\beta$ and $-(\alpha-\beta)$, and a sum of squares of
+numbers of one sign is at most the square of their sum, so the left side is at most $2(\alpha-\beta)^2$.
+By the log-sum inequality on $P$ and on its complement, the right side is at least
+$\alpha\log(\alpha/\beta)+(1-\alpha)\log((1-\alpha)/(1-\beta))$ when $0<\beta<1$, and this is at least
+$2(\alpha-\beta)^2$ by the binary Pinsker inequality: as a function of $\beta\in(0,1)$ the difference
+vanishes at $\beta=\alpha$ and has derivative $(\beta-\alpha)\bigl(1/(\beta(1-\beta))-4\bigr)$, of the
+sign of $\beta-\alpha$. If $\beta=0$, then $\alpha=0$, and if $\beta=1$, then $\alpha=1$, since $q$
+vanishes where $M$ does; in both cases the left side is at most $2(\alpha-\beta)^2=0$.
+
+Fix $t$ with $w(t)>0$; then $(m*w)(x)\ge w(t)m(x-t)$, so $m_t$ vanishes where $m*w$ does, and both are
+laws by (1). The claim for $q=m_t$ and $M=m*w$, multiplied by $w(t)$ and summed over $t$ (terms with
+$w(t)=0$ vanish), bounds the left side of (3) by $\sum_tw(t)\sum_xm_t(x)(\log m_t(x)-\log(m*w)(x))$.
+Here $\sum_xm_t(x)\log m_t(x)=-\Lnat(m)$ for every $t$ by the change of variables $x\mapsto x-t$, and
+since $\sum_tw(t)m_t(x)=(m*w)(x)$, the terms with $\log(m*w)(x)$ contribute
+$-\sum_x(m*w)(x)\log(m*w)(x)=\Lnat(m*w)$, with $0\log0=0$. The sum is therefore
+$\Lnat(m*w)-\Lnat(m)$.
+
+(4) For $x\in G$, $(m_t(x)-m_{t'}(x))^2=u_t^2+u_{t'}^2-2u_tu_{t'}$ with $u_t=m_t(x)-q(x)$. Multiply by $w(t)w(t')$ and
+sum over $t$, $t'$ and $x$. As $\sum_{t'}w(t')=1$, the first two terms contribute
+$2\sum_tw(t)D(m_t,q)$, and the third contributes $-2\sum_x\bigl(\sum_tw(t)u_t\bigr)^2\le0$.
+\end{proof}
+
+Over a prime field every nonzero translation generates the group, and this turns the bound of
+\cref{lem:mix-translates} into a gain proportional to the entropy deficit $\log p-\Lnat(m)$.
+
+\begin{proposition}\label{prop:prime-gain}
+Let $p$ be a prime and $m$ a law on $\Fp$.
+\begin{enumerate}
+\item Let $w$ be a law on $\Fp$ and $M\in\R$ with $w(t)\le M$ for every $t\in\Fp$ and $M\le1$. Then
+\[
+\frac{(1-M)\bigl(\log p-\Lnat(m)\bigr)}{16p^3}\le\Lnat(m*w)-\Lnat(m).
+\]
+\item For every $a\in\Fp$, $\Lnat(m)\le2p\sqrt{1-m(a)}$.
+\end{enumerate}
+\end{proposition}
+% Lean: lawEntropy_convLaw_sub_ge, lawEntropy_le_sqrt, sqDist_shiftLaw_shiftLaw, sqDist_shiftLaw_nsmul, sqDist_shiftLaw_le_of_ne, sqDist_uniform_le, log_card_sub_lawEntropy_le, negMulLog_le_one_sub, negMulLog_le_two_sqrt (B0139/Entropy/Sum.lean)
+
+\begin{proof}
+We first record five estimates on a finite abelian group $G$, with $u$ the constant function
+$1/\card G$.
+
+(a) For every real function $m$ and $t,t'\in G$, $D(m_t,m_{t'})=D(m,m_{t'-t})$, by the change of
+variables $x\mapsto x+t$.
+
+(b) For every real function $m$, $s\in G$ and $n\in\N$, $D(m,m_{ns})\le n^2D(m,m_s)$. Indeed
+$m(x)-m(x-ns)=\sum_{i<n}\bigl(m(x-is)-m(x-is-s)\bigr)$ by telescoping, the Cauchy--Schwarz
+inequality bounds the square of this sum by $n\sum_{i<n}(m(x-is)-m(x-is-s))^2$, and after summing
+over $x$ each of the $n$ inner sums equals $D(m,m_s)$ by the change of variables $x\mapsto x-is$.
+
+(c) If $G=\Fp$ and $s\ne0$, then $D(m,m_r)\le p^2D(m,m_s)$ for every real function $m$ and every
+$r\in\Fp$. Since $s$ is invertible, $r=ns$ for the natural number $n<p$ representing $r/s$; apply
+(b) and $n^2\le p^2$.
+
+(d) If $m$ is a law and $C\in\R$ satisfies $D(m,m_r)\le C$ for every $r\in G$, then $D(m,u)\le C$.
+Since $\sum_{r}m(x-r)=1$, we have $m(x)-1/\card G=\card G^{-1}\sum_r(m(x)-m(x-r))$, and the
+Cauchy--Schwarz inequality gives $(m(x)-1/\card G)^2\le\card G^{-1}\sum_r(m(x)-m(x-r))^2$. Summing
+over $x$ and interchanging the sums, $D(m,u)\le\card G^{-1}\sum_rD(m,m_r)\le C$.
+
+(e) If $m$ is a law, then $\log\card G-\Lnat(m)\le\card G\,D(m,u)$: by $\sum_am(a)=1$ and
+$\log z\le z-1$, $\log\card G-\Lnat(m)=\sum_{m(a)>0}m(a)\log(\card G\,m(a))\le\sum_am(a)(\card G\,m(a)-1)$,
+and the last sum equals $\card G\,D(m,u)$ after expanding the square.
+
+(1) Let $G=\Fp$, so $\card G=p$, and put $\Delta=D(m,u)$. By (c) and (d) with
+$C=p^2D(m,m_s)$, $\Delta\le p^2D(m,m_s)$ for every $s\ne0$; by (e), $\log p-\Lnat(m)\le p\Delta$.
+For $t\ne t'$, (a) and this bound give $D(m_t,m_{t'})=D(m,m_{t'-t})\ge\Delta/p^2$. Since
+$\sum_tw(t)^2\le M\sum_tw(t)=M$, the pairs $t\ne t'$ have total weight
+$\sum_{t\ne t'}w(t)w(t')=1-\sum_tw(t)^2\ge1-M$, and therefore
+\[
+\frac{(1-M)\Delta}{p^2}\le\sum_{t,t'}w(t)w(t')D(m_t,m_{t'})\le2\sum_tw(t)D(m_t,m*w)
+\le2\bigl(\Lnat(m*w)-\Lnat(m)\bigr)
+\]
+by \cref{lem:mix-translates}(4) with $q=m*w$ and \cref{lem:mix-translates}(3). As $1-M\ge0$ and
+$\Lnat(m*w)-\Lnat(m)\ge0$ by \cref{lem:mix-translates}(3),
+$(1-M)(\log p-\Lnat(m))\le(1-M)p\Delta\le16p^3(\Lnat(m*w)-\Lnat(m))$.
+
+(2) Put $\nu=1-m(a)\in[0,1]$, so that $\nu\le\sqrt\nu$. For $x\ge0$, $\nml(x)\le1-x$: for $x=0$,
+$\nml(x)=0\le1-x$, and for $x>0$, multiply $\log(1/x)\le1/x-1$ by $x$. For $0\le x\le1$, this inequality applied to $\sqrt x$ gives
+$\nml(x)=2\sqrt x\,\nml(\sqrt x)\le2\sqrt x$. Every $b\ne a$ has $m(b)\le1-m(a)=\nu$, since
+$m(a)+m(b)\le1$. Hence $\nml(m(a))\le\nu\le\sqrt\nu$ and $\nml(m(b))\le2\sqrt{m(b)}\le2\sqrt\nu$ for
+the $p-1$ elements $b\ne a$, and
+$\Lnat(m)\le\sqrt\nu+2(p-1)\sqrt\nu\le2p\sqrt\nu$.
+\end{proof}
+The next proposition applies this gain to the outputs of a matrix $A$ on $d$ independent symbols.
+
+\begin{proposition}\label{prop:indep-inputs}
+Let $p$ be a prime, $d\in\N$, $m=(m_j)_{j\in\nset d}$ a family of laws on $\Fp$ and $A$ a $d\times d$
+matrix over $\Fp$. Under $\bigotimes_{j\in\nset d}m_j$ on $\Fp^d$, with $\Xv$ the identity map, put
+$R(B)=\Lnat\bigl((A\Xv)_B\bigr)$ for $B\subseteq\nset d$.
+\begin{enumerate}
+\item Let $l_0,j_0\in\nset d$ with $A_{l_0l_0}\ne0$, $j_0\ne l_0$ and $A_{l_0j_0}\ne0$, and let
+$M\in\R$ with $m_{j_0}(u)\le M$ for every $u\in\Fp$ and $M\le1$. Then
+\[
+\frac{(1-M)\bigl(\log p-\Lnat(m_{l_0})\bigr)}{16p^3}\le\Lnat\bigl((A\Xv)_{l_0}\bigr)-\Lnat(m_{l_0}).
+\]
+\item Suppose that $A_{ij}=0$ for $i<j$ and $A_{ii}\ne0$ for every $i$. If $l\in\nset d$ and
+$B\subseteq\nset d$ with $b<l$ for every $b\in B$, then $\Lnat(m_l)\le R(B+l)-R(B)$. For every
+$B\subseteq\nset d$, $\sum_{l\in B}\Lnat(m_l)\le R(B)$.
+\item If $A$ is a unit, then $R(\nset d)=\sum_{l\in\nset d}\Lnat(m_l)$. If $A$ is a unit with
+$A_{ij}=0$ for $i<j$ and $A_{ii}\ne0$ for every $i$, then for every $l_0\in\nset d$ and
+$0\le s\le1$, with the subset average on $\nset d$,
+\[
+s(1-s)\Bigl(\Lnat\bigl((A\Xv)_{l_0}\bigr)-\Lnat(m_{l_0})\Bigr)\le\Bern sR-s\,R(\nset d).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: entropyNats_row_sub_ge, rowsEntropy_insert_sub_ge, sum_lawEntropy_le_rowsEntropy, rowsEntropy_univ, bern_rowsEntropy_sub_ge, law_prodLaw_add_splitAt, convLaw_le, law_le_of_injective, lawEntropy_law_injective, rowsEntropy (B0139/Polarization/Triangular.lean), bern_rowsEntropy_sub_ge_mul (P0024Polar/Gain.lean)
+
+\begin{proof}
+(1) Write $(A\Xv)_{l_0}=A_{l_0l_0}X_{l_0}+\Sigma$ with $\Sigma=\sum_{j\ne l_0}A_{l_0j}X_j$, a function of
+$(X_j)_{j\ne l_0}$. Splitting off the coordinate $l_0$ by the bijection of
+\cref{prop:source-polymatroid}(2)(c), \cref{lem:mix-translates}(1) shows that $(A\Xv)_{l_0}$ has the law $m'*w$,
+where $m'$ is the law of $u\mapsto A_{l_0l_0}u$ under $m_{l_0}$ and $w$ the law of $\Sigma$ under
+$\bigotimes_{j\ne l_0}m_j$; both are laws. As $u\mapsto A_{l_0l_0}u$ is injective,
+$\Lnat(m')=\Lnat(m_{l_0})$ by \cref{prop:source-polymatroid}(1)(b). Splitting $\Sigma$ in the same way at $j_0$,
+$\Sigma=A_{l_0j_0}X_{j_0}+\Sigma'$ and $w=m''*w'$, where $m''$ is the law of $u\mapsto A_{l_0j_0}u$ under
+$m_{j_0}$ and $w'$ a law. The map $u\mapsto A_{l_0j_0}u$ is injective, so every value of $m''$ is a
+value of $m_{j_0}$ or $0$, and in both cases at most $M$ (note $M\ge m_{j_0}(0)\ge0$). Hence
+$w(z)=\sum_tw'(t)m''(z-t)\le M\sum_tw'(t)=M$ for every $z$. Since the entropy of an observation is
+the entropy of its law, $\Lnat((A\Xv)_{l_0})=\Lnat(m'*w)$, and \cref{prop:prime-gain}(1) for $m'$
+and $w$ gives the claim.
+
+(2) This is the argument of \eqref{eq:slice-step} with single symbols in place of rows. Let $W$ be
+the observation of $(X_j)_{j<l}$. Given $W$, every $(A\Xv)_i$ with $i\in B$ is known, since
+$A_{ij}\ne0$ implies $j\le i<l$, and $(A\Xv)_l=A_{ll}X_l+\sum_{j<l}A_{lj}X_j$ and $X_l$ determine each
+other, as $A_{ll}\ne0$. Hence \cref{prop:source-polymatroid}(1)(f), applied as in \eqref{eq:slice-step}, and
+\cref{prop:source-polymatroid}(2)(c), with \cref{prop:source-polymatroid}(1)(e) for the constant map under $m_l$, give
+$R(B+l)-R(B)\ge\Lnat(X_l,W)-\Lnat(W)=\Lnat(m_l)$. The second assertion
+follows by induction on $B$, adding at each step its largest element, from $R(\varnothing)=0$.
+
+(3) If $A$ is a unit, $(A\Xv)_{\nset d}$ determines $\Xv=A^{-1}(A\Xv)$, so $R(\nset d)$ is the entropy
+of $\Xv$, which is $\sum_l\Lnat(m_l)$ by \cref{prop:source-polymatroid}(2)(b). Under the further
+hypotheses put $q(B)=R(B)-\sum_{l\in B}\Lnat(m_l)$. It is submodular by
+\cref{prop:source-polymatroid}(1)(g), as the subtracted sum is modular; $q\ge0$ by (2),
+$q(\varnothing)=0$, $q(\nset d)=0$ by the first assertion, and
+$q(\{l_0\})=\Lnat((A\Xv)_{l_0})-\Lnat(m_{l_0})$. By \cref{lem:one-block}(3)(b),
+$s(1-s)\,q(\{l_0\})\le\Bern sq$, and by \cref{lem:bern-split}(1)(c), (d) and (3)(a),
+$\Bern sq=\Bern sR-s\sum_l\Lnat(m_l)=\Bern sR-s\,R(\nset d)$.
+\end{proof}

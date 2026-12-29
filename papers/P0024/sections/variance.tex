@@ -1,0 +1,516 @@
+% Kronecker products and the two variance terms
+This section studies the configuration rank of a Kronecker product $P\otimes Q$ and proves the
+two estimates on which the rank results rest: the integral of the variance term $\bvar Q$ is
+controlled by the gain $\ner{A\otimes Q}-\ner Q$ when $A$ is a nonmonomial unit
+(\cref{prop:first-var}), and for units $P$ and $Q$ the integral of the variance term $\gvar Q$ is
+controlled by the two gains $\ner{P\otimes Q}-\ner Q$ and $\ner{P\otimes Q}-\ner P$
+(\cref{prop:second-var}(3)), with a sharper bound for $P=Q$ (\cref{prop:second-var}(2)). For powers the gains are increments of the integrated
+profile (\cref{lem:succ-double}).
+
+Throughout, $K$ is a field. For matrices $P$ on a finite set $D$ and $Q$ on a finite set $E$, the
+\emph{Kronecker product} $P\otimes Q$ is the matrix on $D\times E$ with entries
+$(P\otimes Q)_{(i,x),(j,y)}=P_{ij}Q_{xy}$; it satisfies
+$(P\otimes Q)(P'\otimes Q')=PP'\otimes QQ'$, a Kronecker product of units is a unit, and
+$(P\otimes Q)^{-1}=P^{-1}\otimes Q^{-1}$ for units $P$ and $Q$. For a bijection $e\colon D'\to D$
+we write $P^e$ for the matrix of \cref{prop:cfg-rank}(1)(g). Blocks $\Blk Y=D\times Y$ are those of
+\cref{def:jump-defect}. Rows $S_i$ and columns $S^y$ of a set $S\subseteq D\times E$ are those
+of \cref{def:setfun}.
+
+\subsection{Direct sums and reindexing}\label{sec:reindex}
+
+For $j\in D$ let $L_j\colon K^E\to K^{D\times E}$ place a vector in the row $j$:
+$(L_jw)(i,y)=w(y)$ if $i=j$ and $0$ otherwise. Each $L_j$ is injective with $L_je_y=e_{(j,y)}$, and
+since the images of different $L_j$ are supported on different rows, the span of
+$\bigcup_{j\in J}L_j(U_j)$ has dimension $\sum_{j\in J}\dim\spn U_j$ for sets $U_j\subseteq K^E$ and
+$J\subseteq D$. For a unit $P$ on $D$ the injective map $\Phi=P^{-1}\otimes1$ sends the column of
+$P\otimes Q$ at $(j,y)$ to $L_jQ_y$, because $(P^{-1}\otimes1)(P\otimes Q)=1\otimes Q$, and it maps
+$\spn\{e_p:p\in\Blk S\}$ into itself, hence onto itself, for every $S\subseteq E$.
+
+For a finite set $\sigma$ and a family $C=(C_j)_{j\in\sigma}$ of matrices on $\nset{c_j}$ we write
+$C^{\otimes\sigma}$ for its matrix in the sense of \cref{def:mixed}, on the words on $\sigma$. The
+entries are products over $\sigma$, so $C^{\otimes\sigma}C'^{\otimes\sigma}=(CC')^{\otimes\sigma}$
+with $(CC')_j=C_jC'_j$ and $1^{\otimes\sigma}=1$; hence $C^{\otimes\sigma}$ is a unit when every $C_j$
+is. In particular, for the matrices $\Pf S$ of \cref{def:mixed}, $\Pf S$ is a unit for every finite
+$S$ when every $A_i$ is, and the set of words on $S$ is nonempty when every $d_i\ge1$. Comparing entries, the following matrices arise from
+one another by reindexing rows and columns along one bijection: $C^{\otimes\sigma}$ and
+$(C_{e(j)})_{j\in\omega}^{\otimes\omega}$ for a bijection $e\colon\omega\to\sigma$;
+$C^{\otimes\sigma}$ and $(C|_\omega)^{\otimes\omega}\otimes(C|_{\omega'})^{\otimes\omega'}$ when $\sigma$ is
+the disjoint union of $\omega$ and $\omega'$, along the restriction of words; $\Pf{\{i\}}$ and $A_i$;
+$\Pf{\nset k}$ and the matrix $B$ of \cref{def:mixed}, along $\nu$; $Q\otimes P$ and $P\otimes Q$,
+along $(y,i)\mapsto(i,y)$; and $P^e\otimes Q$ and $P\otimes Q$. Since $\ner{C^e}=\ner C$
+(\cref{prop:cfg-rank}(2)(j)), all these matrices have the same normalised profile; in particular
+$\ner B=\ner{\Pf{\nset k}}$, $\ner{\Pf{S\cup T}}=\ner{\Pf S\otimes\Pf T}$ for disjoint $S$ and $T$,
+$\ner{\Pf{T\cup\{i\}}}=\ner{A_i\otimes\Pf T}$ for $i\notin T$, $\ner{Q\otimes P}=\ner{P\otimes Q}$
+and $\ner{P^e\otimes Q}=\ner{P\otimes Q}$.
+% Lean: blkLin_injective (private, B0061/Configuration/Kronecker.lean), blkLin_single (private, B0061/Configuration/Kronecker.lean), finrank_span_biUnion_blk (private, B0061/Configuration/Kronecker.lean), kron_inv_one_injective (private, B0061/Configuration/Kronecker.lean), kron_inv_one_col_kron (private, B0061/Configuration/Kronecker.lean), map_span_single_prod (private, B0061/Configuration/Kronecker.lean), kronFamily_mul, kronFamily_one, kronFamily_isUnit, kronFamily_submatrix_piCongrLeft, normExpRank_kronFamily_congr, kronFamily_submatrix_sumPiEquivProdPi, normExpRank_kronFamily_sum, kronecker_submatrix_prodComm, normExpRank_kronecker_comm, normExpRank_kronecker_congr_left, subKron_isUnit, nonempty_subKron_index, normExpRank_subKron_union, uniqueSingleton, subKron_singleton_submatrix, normExpRank_subKron_insert, kronProd_eq_submatrix, univPiEquiv, subKron_univ_submatrix, normExpRank_kronProd (B0157/Product.lean)
+
+\subsection{Linear algebra of a product}\label{sec:variance-product}
+
+The configuration rank of $P\otimes Q$ on a block $\Blk S$ splits along the rows of the product
+when $P$ is a unit: the map $P^{-1}\otimes1$ of \cref{sec:reindex} turns the columns of $P\otimes Q$
+into copies of columns of $Q$ placed in single rows.
+
+\begin{proposition}\label{prop:slices}
+Let $D$ and $E$ be finite sets, $P$ a matrix on $D$ and $Q$ a matrix on $E$.
+\begin{enumerate}[label=(\alph*)]
+\item If $P$ is a unit, then for every $S\subseteq E$ and every $T\subseteq D\times E$,
+\[
+\cfg{P\otimes Q}(\Blk S,T)=\sum_{i\in D}\cfg Q(S,T_i).
+\]
+\item If $P$ and $Q$ are units, then for every $S\subseteq D\times E$ and every
+$T\subseteq E$,
+\[
+\cfg{P\otimes Q}(S,\Blk T)=\sum_{i\in D}\cfg Q(S_i,T).
+\]
+\item If $P$ is a unit and $t\in\R$, then for every $S\subseteq E$, with $\er{P\otimes Q}$ and
+$\er Q$ taken at $t$,
+\[
+\er{P\otimes Q}(\Blk S)=\card D\,\er Q(S).
+\]
+In particular, for $d\in\N$ and a unit $d\times d$ matrix $A$, $\er{A\otimes Q}(\nset d\times
+S)=d\,\er Q(S)$.
+\item If $P$ is a unit, $D\ne\varnothing$, $0\le s\le1$ and $0\le t\le1$, then
+$\ner Q(s,t)\le\ner{P\otimes Q}(s,t)$. In particular, $\ner Q(s,t)\le\ner{A\otimes Q}(s,t)$ for
+$A$ as in (c) with $d>0$.
+\item If $Q$ is a unit, $E\ne\varnothing$, $0\le s\le1$ and $0\le t\le1$, then
+$\ner P(s,t)\le\ner{P\otimes Q}(s,t)$.
+\item Let $\tau$ be a set, $d\colon\tau\to\N$ and $A_i$ a unit matrix on $\nset{d_i}$ over $K$ with
+$d_i\ge1$ for every $i\in\tau$, and let $\Pf S$ be the matrix of the family $(A_i)_{i\in S}$. If
+$S\subseteq S'$ are finite subsets of $\tau$, $0\le s\le1$ and $0\le t\le1$, then
+$\ner{\Pf S}(s,t)\le\ner{\Pf{S'}}(s,t)$.
+\end{enumerate}
+\end{proposition}
+% Lean: cfgRank_kron_univ_left, cfgRank_kron_rows (B0061/Configuration/Kronecker.lean), blkLin_injective (private, B0061/Configuration/Kronecker.lean), blkLin_single (private, B0061/Configuration/Kronecker.lean), finrank_span_biUnion_blk (private, B0061/Configuration/Kronecker.lean), kron_inv_one_injective (private, B0061/Configuration/Kronecker.lean), kron_inv_one_col_kron (private, B0061/Configuration/Kronecker.lean), map_span_single_prod (private, B0061/Configuration/Kronecker.lean), expRank_kron_univ_left, normExpRank_kron_ge (B0061/RankFunction/Kronecker.lean), expRank_kron_univ_left', normExpRank_le_kronecker_right, normExpRank_le_kronecker_left, normExpRank_subKron_mono, normExpRank_kronecker_comm, normExpRank_subKron_union, subKron_isUnit, nonempty_subKron_index (B0157/Product.lean)
+
+\begin{proof}
+(a) Let $\Phi=P^{-1}\otimes1$ and $L_j$ be as in \cref{sec:reindex}. The span whose dimension is
+$\cfg{P\otimes Q}(\Blk S,T)$ is the sum of $\spn\{e_p:p\in\Blk S\}$ and of the span of the columns of
+$P\otimes Q$ on $T$. The injective map $\Phi$ preserves dimensions, maps the first span onto itself,
+which is the span of $\bigcup_{j\in D}L_j(\{e_y:y\in S\})$, and maps the column at $(j,y)\in T$, that
+is, with $y\in T_j$, to $L_jQ_y$. Hence $\cfg{P\otimes Q}(\Blk S,T)$ is the dimension of the span of
+$\bigcup_{j\in D}L_j\bigl(\{e_y:y\in S\}\cup\{Q_y:y\in T_j\}\bigr)$, which is
+$\sum_{j\in D}\cfg Q(S,T_j)$.
+
+(b) $P\otimes Q$ is a unit with inverse $P^{-1}\otimes Q^{-1}$. By the exchange identity of
+\cref{prop:cfg-rank}(1)(f), then (a) for $P^{-1}$ and $Q^{-1}$, and the exchange identity for $Q$,
+\[
+\cfg{P\otimes Q}(S,\Blk T)=\cfg{P^{-1}\otimes Q^{-1}}(\Blk T,S)
+=\sum_{i\in D}\cfg{Q^{-1}}(T,S_i)=\sum_{i\in D}\cfg Q(S_i,T).
+\]
+
+(c) By \cref{def:cfg} and (a), $\er{P\otimes Q}(\Blk S)$ is the average at $t$ over
+$T\subseteq D\times E$ of $\sum_{i\in D}\cfg Q(S,T_i)$, which is $\card D\,\er Q(S)$ by
+\cref{lem:bern-split}(3)(g).
+
+(d) Put $n_1=\card D>0$. For $0\le t\le1$ the function $F=\er{P\otimes Q}$ is submodular by
+\cref{prop:cfg-rank}(2)(a). For the mean $M$ of \cref{def:interp} for $F$ at $s$,
+\cref{lem:interp}(1) and (3) give $\bern sE[S'\mapsto F(\Blk{S'})]=M(\varnothing)\le M(E)=\Bern sF$,
+and by (c) the left side is $n_1\Bern s\er Q$. If $E$ is empty both profiles are $0$; otherwise
+divide by $n_1\card E>0$.
+
+(e) By (d) with the unit $Q$ on the nonempty set $E$ as the first factor,
+$\ner P(s,t)\le\ner{Q\otimes P}(s,t)=\ner{P\otimes Q}(s,t)$ (\cref{sec:reindex}).
+
+(f) By \cref{sec:reindex}, $\ner{\Pf{S'}}=\ner{\Pf S\otimes\Pf{S'\setminus S}}$, and
+$\Pf{S'\setminus S}$ is a unit on a nonempty set of words; apply (e).
+\end{proof}
+
+The next lemma measures how much the rank grows when only part $Y\times\{x\}$ of a further block is
+added. For a row $j$ let $Z_j$ be the span of the coordinate vectors on $S$ and the columns of $Q$ on
+$T_j$; the rows $j$ in the set $G$ below are those for which $e_x$ is not zero in the quotient
+$K^E/Z_j$. After $P^{-1}\otimes1$ is applied, the added vector $e_{(i,x)}$ has the row
+$(P^{-1})_{ji}e_x$ at $j$, so modulo the old span it is the vector $\bigl((P^{-1})_{ji}\bigr)_{j\in G}$
+in the sum of the lines spanned by the images of $e_x$ in these quotients, and the gain is at least
+the rank of these vectors for $i\in Y$.
+
+\begin{lemma}\label{lem:partial-block}
+Let $D$ and $E$ be finite sets, $P$ a unit matrix on $D$ and $Q$ a matrix on $E$. Let $x\in E$,
+$S\subseteq E$, $T\subseteq D\times E$, $Y\subseteq D$, and
+\[
+G=\{j\in D:\cfg Q(S+x,T_j)=\cfg Q(S,T_j)+1\}.
+\]
+Then
+\[
+\rk P^{-1}[G,Y]+\cfg{P\otimes Q}(\Blk S,T)\le\cfg{P\otimes Q}\bigl(\Blk S\cup(Y\times\{x\}),T\bigr).
+\]
+\end{lemma}
+% Lean: cfgRank_kron_block (B0061/Configuration/Kronecker.lean), kron_inv_one_injective (private, B0061/Configuration/Kronecker.lean), kron_inv_one_col_kron (private, B0061/Configuration/Kronecker.lean), finrank_add_finrank_map_le (B0061/Configuration/Basic.lean)
+
+\begin{proof}
+For $j\in G$, $e_x\notin Z_j$ by \cref{prop:cfg-rank}(1)(c), so there is a linear functional
+$\phi_j$ on $K^E$ with $\phi_j(e_x)=1$ and $\phi_j(Z_j)=0$. Let $\pi\colon K^{D\times E}\to K^G$,
+$\pi(v)_j=\phi_j\bigl(v(j,\cdot)\bigr)$, where $v(j,\cdot)$ is the row $y\mapsto v(j,y)$. Let $W$ be
+the span of the configuration family of $P\otimes Q$ for $(\Blk S,T)$ and
+$U=\spn\{e_{(i,x)}:i\in Y\}$; the span for $(\Blk S\cup(Y\times\{x\}),T)$ is $W+U$. Let
+$\Phi=P^{-1}\otimes1$.
+
+First, $\Phi(W)\subseteq\ker\pi$: by the proof of \cref{prop:slices}(a), $\Phi(W)$ is spanned by the
+vectors $L_{j'}w$ with $w\in\{e_y:y\in S\}\cup\{Q_z:z\in T_{j'}\}$, whose row at $j\in G$ is $w\in Z_j$
+if $j=j'$ and $0$ otherwise. Second, the row of $\Phi e_{(i,x)}$ at $j$ is $(P^{-1})_{ji}e_x$, so
+$\pi(\Phi e_{(i,x)})$ is the column of $P^{-1}[G,Y]$ at $i\in Y$, and
+$\dim\pi(\Phi(U))=\rk P^{-1}[G,Y]$. The map $\Phi$ is injective, and for a linear map $L$ and
+subspaces $U_0\subseteq\ker L$ and $U'$ we have $\dim U_0+\dim L(U')\le\dim(U_0+U')$, by the
+dimension formula and rank and nullity of $L$ on $U'$. With $U_0=\Phi(W)$, $U'=\Phi(U)$ and $L=\pi$,
+\[
+\rk P^{-1}[G,Y]+\dim W\le\dim\bigl(\Phi(W)+\Phi(U)\bigr)=\dim(W+U).\qedhere
+\]
+\end{proof}
+
+\subsection{The first variance term}\label{sec:variance-first}
+
+Here $A$ is a unit $d\times d$ matrix that is not monomial and $Q$ is an arbitrary matrix on a
+finite set $E$. When a block $\Blk{\{x\}}=\nset d\times\{x\}$ is added to $\Blk S$ only in a random
+part $Y\times\{x\}$, \cref{lem:partial-block} bounds the gain below by the rank of a random set of
+columns of rows of $A^{-1}$. Since some column of $A^{-1}$ has two nonzero entries, the average of
+this rank exceeds the linear interpolation by a multiple of $\mg Q(x,S)(1-\mg Q(x,S))$
+(\cref{prop:strict-gain}(3)); through \cref{prop:block-sum} this yields \cref{prop:first-var}.
+
+\begin{proposition}\label{prop:strict-gain}
+\begin{enumerate}
+\item Let $G$ be a finite set, $d\in\N$, $M$ a matrix over $K$ with rows indexed by $G$ and columns
+indexed by $\nset d$, and suppose that $\rk M=\card G$. Let $c$ be the number of $i\in\nset d$ for
+which the column of $M$ at $i$ is nonzero. Then for $0\le s\le1$,
+\[
+s\card G+s(1-s)\,\ind{\card G<c}\le\bern s{\nset d}\bigl[Y\mapsto\rk M[G,Y]\bigr].
+\]
+\item \begin{enumerate}
+\item Let $n\in\N$ and let $P$ be a monomial $n\times n$ matrix over $K$. Then $P^{-1}$ is
+monomial.
+\item Let $d\in\N$ and let $A$ be a $d\times d$ matrix over $K$ that is not monomial. Then
+$d>0$.
+\item If moreover $A$ is a unit, then every column of $A^{-1}$ is nonzero, and some column of
+$A^{-1}$ has two nonzero entries: there are $i,j,j'\in\nset d$ with $j\ne j'$,
+$(A^{-1})_{ji}\ne0$ and $(A^{-1})_{j'i}\ne0$.
+\item If $A$ is a $d\times d$ unit over $K$, then there is a permutation $\sigma$ of $\nset d$ with
+$(A^{-1})_{\sigma(i),i}\ne0$ for every $i\in\nset d$.
+\end{enumerate}
+\item Let $d\in\N$, let $A$ be a unit $d\times d$ matrix over $K$ that is not monomial, and let $Q$
+be a matrix on a finite set $E$. Let $x\in E$ and $S\subseteq E$ with $x\notin S$, and let
+$0\le s\le1$ and $0\le t\le1$. Let $F=\er{A\otimes Q}$ at $t$, a function on the subsets of
+$\nset d\times E$, and let $\dfc x$ be the excess of \cref{def:jump-defect} for $F$ at $s$. With
+$z=\mg Q(x,S)$ at $t$,
+\[
+s(1-s)\,z(1-z)\le\dfc x(\Blk S).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: range_submatrix_col, rank_cols_mono_of_subset, rank_cols_submodular, bern_rank_cols_ge_ind, exists_perm_inv_ne_zero, defect_kron_ge_sharp (P0024/StrictGain.lean), isMonomial_inv, not_monomial_inv (B0061/Configuration/Monomial.lean), pos_of_not_isMonomial (B0061/RankFunction/Kronecker.lean)
+
+\begin{proof}
+(1) The function $\phi(Y)=\rk M[G,Y]$ on the subsets of $\nset d$ is the dimension of the span of the
+columns on $Y$, so it is increasing and, by the dimension formula, submodular, with
+$\phi(\varnothing)=0$ and $\phi(\nset d)=\card G$. If $c\le\card G$, the claim is
+\cref{lem:one-block}(3)(a). Otherwise choose $\card G$ linearly independent columns; they are nonzero,
+so some nonzero column $i_0$ lies outside them, and $\phi(\nset d-i_0)=\card G$. By
+\cref{lem:bern-split}(1)(g) with $D=\nset d-i_0$ and $x=i_0$,
+$\bern s{\nset d}\phi=s\,\bern sD[Y\mapsto\phi(Y+i_0)]+(1-s)\,\bern sD\phi$. By
+\cref{lem:one-block}(3)(a), $\bern sD\phi\ge s\card G$, and, for the submodular function
+$Y\mapsto\phi(Y+i_0)-\phi(\{i_0\})$ with $\phi(\{i_0\})=1$, $\bern sD[Y\mapsto\phi(Y+i_0)]\ge1+s(\card G-1)$.
+Hence $\bern s{\nset d}\phi\ge s\bigl(s\card G+1-s\bigr)+(1-s)s\card G=s\card G+s(1-s)$.
+
+(2) (a) Row $i$ of $P$ has its nonzero entry $w_i$ in a column $\sigma(i)$, and $\sigma$ is injective
+since every column has one nonzero entry, hence a permutation. The matrix with the entry
+$w_k^{-1}$ at $(\sigma(k),k)$ and $0$ elsewhere is a right inverse of $P$, so it is $P^{-1}$, and it
+is monomial. (b) For $d=0$ the conditions of \cref{def:monomial} hold vacuously. (c) A zero column
+$i$ of $A^{-1}$ would give $(AA^{-1})_{ii}=0$, and a zero row would contradict $A^{-1}A=1$. If no
+column had two nonzero entries, let $\tau(i)$ be the row of the nonzero entry of column $i$; every
+row $j$ has a nonzero entry, in a column $i$ with $\tau(i)=j$, so $\tau$ is surjective, hence a
+bijection; then row $j$ has its only nonzero entry in the column $\tau^{-1}(j)$, $A^{-1}$ would be
+monomial, and by (a) so would $A=(A^{-1})^{-1}$. (d) The determinant of $A^{-1}$ is nonzero, so some
+term $\pm\prod_i(A^{-1})_{\sigma(i),i}$ of its expansion over permutations is nonzero.
+
+(3) Write $R=\cfg{A\otimes Q}$ and $\chi(T')=\cfg Q(S+x,T')-\cfg Q(S,T')$ for $T'\subseteq E$. As
+$x\notin S$, $\bern tE\chi=\mg Q(x,S)=z$ by \cref{prop:cfg-rank}(2)(c). For $T\subseteq\nset d\times E$
+let $G(T)=\{j:\chi(T_j)=1\}$; as $\chi$ takes the values $0$ and $1$ (\cref{prop:cfg-rank}(1)(c)),
+$\card{G(T)}=\sum_j\chi(T_j)$, and \cref{prop:slices}(a) with $\Blk S\cup\Blk{\{x\}}=\Blk{(S+x)}$
+gives $R(\Blk S\cup\Blk{\{x\}},T)-R(\Blk S,T)=\card{G(T)}$.
+
+Step 1, fixed $T$. Let $M=A^{-1}[G(T),\nset d]$; its rows are rows of a unit, so
+$\rk M=\card{G(T)}$, and let $c(T)$ be the number of its nonzero columns. By
+\cref{lem:partial-block} for $P=A$ and by (1),
+\[
+s(1-s)\ind{\card{G(T)}<c(T)}
+\le\bern s{\nset d}\bigl[Y\mapsto R(\Blk S\cup(Y\times\{x\}),T)-R(\Blk S,T)\bigr]
+-s\bigl(R(\Blk S\cup\Blk{\{x\}},T)-R(\Blk S,T)\bigr).
+\]
+
+Step 2, averaging over $T$. Since $F(X)=\bern t{\nset d\times E}[T\mapsto R(X,T)]$, exchanging the
+averages (\cref{lem:bern-split}(1)(e)) shows that $\dfc x(\Blk S)$ is the average over $T$ at $t$ of
+the right side of Step 1. Take $\sigma$ of (2)(d) and, by (2)(c), $i_0$ and $j'\ne\sigma(i_0)$ with
+$(A^{-1})_{j'i_0}\ne0$. The columns $\sigma^{-1}(j)$, $j\in G(T)$, of $M$ are nonzero, so
+$c(T)\ge\card{G(T)}$, and if $j'\in G(T)$ and $\sigma(i_0)\notin G(T)$, the column $i_0$ is a further
+nonzero column. The rows $T_{j'}$ and $T_{\sigma(i_0)}$ are independent with the averages of
+$\chi$ equal to $z$ (\cref{lem:bern-split}(3)(g)), so this event has average $z(1-z)$, and by
+\cref{lem:bern-split}(1)(f) the claim follows.
+\end{proof}
+
+\begin{proposition}\label{prop:first-var}
+Let $d\in\N$, let $A$ be a unit $d\times d$ matrix over $K$ that is not monomial, and let $Q$ be a
+matrix on a finite set $E$.
+\begin{enumerate}[label=(\alph*)]
+\item For $0\le s\le1$, $0\le t\le1$ and $0\le\delta\le1$,
+\[
+\frac\delta d\,s(1-s)^{d-1}\bvar Q\bigl((1-\delta)s,t\bigr)
+-\delta\Bigl(\mgain Q\bigl((1-\delta)s,t\bigr)-\mgain Q\bigl((1-\delta)s+\delta,t\bigr)\Bigr)
+\le\ner{A\otimes Q}(s,t)-\ner Q(s,t).
+\]
+\item For $0\le t\le1$, $0<\eta\le1/2$ and $0<\delta\le\eta/2$,
+\[
+\int_0^1\bvar Q(u,t)\,du\le\frac\eta2+\frac{d\,2^{d-1}}{\eta^d}
+\Biggl(\frac1\delta\int_0^1\bigl(\ner{A\otimes Q}(s,t)-\ner Q(s,t)\bigr)\,ds+\delta\Biggr).
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: normExpRank_kron_defect, integral_bernGainVar_le (B0061/RankFunction/Kronecker.lean)
+
+\begin{proof}
+(a) By \cref{prop:strict-gain}(2)(c), some column of $A^{-1}$ has two nonzero entries, so $d\ge2$
+and $s(1-s)^{d-1}\le s(1-s)$. If $E$ is empty, then $\bvar Q$, $\mgain Q$, $\ner Q$ and
+$\ner{A\otimes Q}$ vanish by the convention on division by zero, and both sides are $0$. Let $E$ be
+nonempty, put $n=\card E$, $u=(1-\delta)s\in[0,1]$, $F=\er{A\otimes Q}$ at $t$, and let $\jmp x$ and
+$\dfc x$ be the jump and the excess of \cref{def:jump-defect} for $F$ at $s$, all gains being taken
+at $t$. For $x\in E$ and $S''\subseteq E$ with $x\notin S''$, \cref{prop:slices}(c) gives
+\[
+\jmp x(\Blk{S''})=F(\Blk{(S''+x)})-F(\Blk{S''})=d\bigl(\er Q(S''+x)-\er Q(S'')\bigr)=d\,\mg Q(x,S''),
+\]
+and with \cref{prop:strict-gain}(3) and $\mg Q(x,S'')\in[0,1]$ (\cref{prop:cfg-rank}(2)(c)),
+$(\dfc x-\jmp x)(\Blk{S''})\ge s(1-s)^{d-1}\mg Q(x,S'')(1-\mg Q(x,S''))-d\,\mg Q(x,S'')$.
+Average over $S''$ on $E-x$, at $u$ for this inequality and at $u+\delta$ for the identity. The
+function $S\mapsto\mg Q(x,S)$ is unchanged when $x$ is erased from $S$, because a discrete
+derivative at $x$ does not depend on the membership of $x$ (\cref{lem:bern-split}(5)(a)); by \cref{lem:bern-split}(2)(d) its averages
+on $E-x$ and on $E$ coincide. Hence
+\begin{multline*}
+s(1-s)^{d-1}\bern uE\bigl[\mg Q(x,\cdot)(1-\mg Q(x,\cdot))\bigr]-d\,\bern uE\mg Q(x,\cdot)
++d\,\bern{u+\delta}E\mg Q(x,\cdot)\\
+\le\bern u{E-x}\bigl[S''\mapsto(\dfc x-\jmp x)(\Blk{S''})\bigr]
++\bern{u+\delta}{E-x}\bigl[S''\mapsto\jmp x(\Blk{S''})\bigr].
+\end{multline*}
+Summing over $x\in E$ and using \cref{def:gains}, the left sides add up to
+$n\bigl(s(1-s)^{d-1}\bvar Q(u,t)-d\,\mgain Q(u,t)+d\,\mgain Q(u+\delta,t)\bigr)$. The function $F$
+is submodular by \cref{prop:cfg-rank}(2)(a), so by \cref{prop:block-sum} $\delta$ times the sum of the right
+sides is at most $\Bern sF-\bern sE[S'\mapsto F(\Blk{S'})]$. By \cref{def:cfg},
+$\Bern sF=dn\,\ner{A\otimes Q}(s,t)$, and by \cref{prop:slices}(c),
+$\bern sE[S'\mapsto F(\Blk{S'})]=d\,\Bern s\er Q=dn\,\ner Q(s,t)$. Therefore
+\[
+\delta n\Bigl(s(1-s)^{d-1}\bvar Q(u,t)-d\,\mgain Q(u,t)+d\,\mgain Q(u+\delta,t)\Bigr)
+\le dn\bigl(\ner{A\otimes Q}(s,t)-\ner Q(s,t)\bigr),
+\]
+and dividing by $dn>0$ gives (a).
+
+(b) Again $d>0$, and $\delta\le\eta/2\le1/4$, so $0<\delta<1$. All functions of $s$ below are
+continuous by \cref{prop:cfg-rank}(2)(h), hence integrable on bounded intervals. Put
+\[
+\varepsilon=\int_0^1\bigl(\ner{A\otimes Q}(s,t)-\ner Q(s,t)\bigr)\,ds,\qquad
+J=\int_0^1s(1-s)^{d-1}\bvar Q\bigl((1-\delta)s,t\bigr)\,ds,
+\]
+and $I_1=\int_0^{1-\delta}\mgain Q(u,t)\,du$, $I_2=\int_\delta^1\mgain Q(u,t)\,du$. Integrating (a)
+over $s\in[0,1]$ and substituting $u=(1-\delta)s$ and $u=(1-\delta)s+\delta$ in the two integrals of
+$\mgain Q$ gives
+\[
+\frac\delta dJ-\frac{\delta}{1-\delta}\,(I_1-I_2)\le\varepsilon .
+\]
+Since $0\le\mgain Q\le1$ on $[0,1]$ (\cref{prop:cfg-rank}(2)(f)),
+$I_1-I_2=\int_0^\delta\mgain Q-\int_{1-\delta}^1\mgain Q\le\delta$. By \cref{prop:slices}(d),
+$\varepsilon\ge0$. Multiplying by $1-\delta$ we get
+$\frac\delta d(1-\delta)J\le(1-\delta)\varepsilon+\delta(I_1-I_2)\le\varepsilon+\delta^2$, that is,
+\[
+(1-\delta)J\le d\Bigl(\frac\varepsilon\delta+\delta\Bigr).
+\]
+Let $a=\eta/(1-\delta)$ and $a'=(1-\eta)/(1-\delta)$. Then $\eta\le a\le a'\le1$, and
+$a'\le1-\eta/2$, because $1-\eta\le(1-\delta)(1-\eta/2)$ is equivalent to $\delta(1-\eta/2)\le\eta/2$,
+which holds as $\delta\le\eta/2$. The substitution $u=(1-\delta)s$ gives
+\[
+\int_\eta^{1-\eta}\bvar Q(u,t)\,du=(1-\delta)\int_a^{a'}\bvar Q\bigl((1-\delta)s,t\bigr)\,ds .
+\]
+For $s\in[a,a']$ we have $s\ge\eta$ and $1-s\ge\eta/2$, so $s(1-s)^{d-1}\ge\eta(\eta/2)^{d-1}$, and
+$\bvar Q((1-\delta)s,t)\ge0$ by \cref{prop:cfg-rank}(2)(f) since $(1-\delta)s\in[0,1]$. The integrand of
+$J$ is nonnegative on $[0,1]$, so its integral over $[a,a']$ is at most $J$. Hence
+\[
+\eta\Bigl(\frac\eta2\Bigr)^{d-1}\int_\eta^{1-\eta}\bvar Q(u,t)\,du
+\le(1-\delta)\int_a^{a'}s(1-s)^{d-1}\bvar Q\bigl((1-\delta)s,t\bigr)\,ds\le(1-\delta)J
+\le d\Bigl(\frac\varepsilon\delta+\delta\Bigr).
+\]
+As $d\ge1$, $\eta(\eta/2)^{d-1}=\eta^d/2^{d-1}$, so
+$\int_\eta^{1-\eta}\bvar Q(u,t)\,du\le\frac{d\,2^{d-1}}{\eta^d}(\varepsilon/\delta+\delta)$. Finally
+$\bvar Q\le1/4$ on $[0,1]$ by \cref{prop:cfg-rank}(2)(f), so each of the integrals over $[0,\eta]$ and
+$[1-\eta,1]$ is at most $\eta/4$. Adding the three integrals gives (b).
+\end{proof}
+
+\subsection{The tensor square and the second variance term}\label{sec:variance-square}
+
+For units $P$ on $D$ and $Q$ on $E$ we compare $f=\er{P\otimes Q}$ on the subsets of $D\times E$
+with the sum $g$ of the values of $\er Q$ on the rows. The derivatives of $g$ are gains of $Q$ on
+rows, and after exchange of the two factors those of $f$ are compared in the same way with gains of
+$P$ on columns. A gain on a row and a gain on a column at the same point depend on disjoint
+parts of the random set, and the resulting independence produces $\gvar Q$. For $P=Q$ the two
+comparisons coincide, which gives the sharper bound of \cref{prop:second-var}(2). For
+$S\subseteq D\times E$ we write $S^\top=\{(y,i):(i,y)\in S\}\subseteq E\times D$.
+
+\begin{proposition}\label{prop:second-var}
+\begin{enumerate}
+\item Let $D$ and $E$ be finite sets.
+\begin{enumerate}
+\item For every real function $\varphi$ on the subsets of $E$, all $i\in D$, $y\in E$ and
+$S\subseteq D\times E$,
+$\gr{(i,y)}\bigl[S'\mapsto\sum_{j\in D}\varphi(S'_j)\bigr](S)=\gr y\varphi(S_i)$.
+\item For all $S\subseteq D\times E$, $i\in D$ and $y\in E$,
+$\bigl(S\cap(\{i\}\times(E-y))\bigr)_i=S_i-y$, $\bigl(S\cap((D-i)\times\{y\})\bigr)^y=S^y-i$ and
+$(S^\top)_y=S^y$.
+\item Let $D'$ and $E'$ be sets, $F$ a real function on the finite subsets of $D'\times E'$ and
+$G$ a real function on those of $E'\times D'$ with $G(S^\top)=F(S)$ for every finite
+$S\subseteq D'\times E'$. Then $\gr{(y,i)}G(S^\top)=\gr{(i,y)}F(S)$ for all $i\in D'$, $y\in E'$
+and every finite $S\subseteq D'\times E'$.
+\item If $P$ is a unit matrix on $D$, $Q$ a unit matrix on $E$ and $0\le t\le1$, then for every
+$S\subseteq D\times E$, with all functions at $t$, $\sum_{i\in D}\er Q(S_i)\le\er{P\otimes Q}(S)$.
+\item Let $D$ and $E$ be nonempty, $P$ a unit matrix on $D$, $Q$ a unit matrix on $E$,
+$0\le t\le1$, $0<\eta<1$ and $0<\delta\le1-\eta$. Then, with all functions at $t$ and the averages
+$\Bern s$ over the subsets of $D\times E$,
+\begin{multline*}
+\int_0^1\frac1{\card D\card E}\sum_{(i,y)\in D\times E}\Bern s\Bigl[S\mapsto
+\bigl\lvert\gr{(i,y)}\er{P\otimes Q}(S)-\mg Q(y,S_i)\bigr\rvert\Bigr]\,ds\\
+\le2\eta+2\delta+\frac2{\delta\eta}\int_0^1\bigl(\ner{P\otimes Q}(s,t)-\ner Q(s,t)\bigr)\,ds .
+\end{multline*}
+\item For every matrix $P$ on $D$, every matrix $Q$ on $E$ and all $s,t\in\R$, with all
+functions at $t$,
+\begin{multline*}
+\sum_{i\in D}\sum_{y\in E}\bern s{D\times E}\Bigl[S\mapsto
+\bigl\lvert\gr{(i,y)}\er{P\otimes Q}(S)-\mg P(i,S^y)\bigr\rvert\Bigr]\\
+=\sum_{(y,i)\in E\times D}\bern s{E\times D}\Bigl[S'\mapsto
+\bigl\lvert\gr{(y,i)}\er{Q\otimes P}(S')-\mg P(i,S'_y)\bigr\rvert\Bigr].
+\end{multline*}
+\end{enumerate}
+\item Let $Q$ be a unit matrix on a finite set $E$, let $0\le t\le1$, $0<\eta<1$ and
+$0<\delta\le1-\eta$. Then
+\[
+\int_0^1\gvar Q(u,t)\,du\le2\eta+2\delta+\frac2{\delta\eta}\int_0^1
+\bigl(\ner{Q\otimes Q}(s,t)-\ner Q(s,t)\bigr)\,ds .
+\]
+\item Let $D$ and $E$ be nonempty finite sets, $n_1=\card D$, $n_2=\card E$, $P$ a matrix on $D$ and
+$Q$ a matrix on $E$.
+\begin{enumerate}
+\item For $s,t\in\R$, with the gains at $t$,
+\begin{multline*}
+\frac1{n_1n_2}\sum_{i\in D}\sum_{y\in E}\bern s{D\times E}\Bigl[S\mapsto
+\bigl(\mg Q(y,S_i)-\mg P(i,S^y)\bigr)^2\Bigr]\\
+=\gvar Q(s,t)+\gvar P(s,t)+\bigl(\mgain Q(s,t)-\mgain P(s,t)\bigr)^2 .
+\end{multline*}
+\item Let $P$ and $Q$ be units, $0\le t\le1$, $0<\eta<1$ and $0<\delta\le1-\eta$, and put
+\[
+L_Q=\int_0^1\bigl(\ner{P\otimes Q}(s,t)-\ner Q(s,t)\bigr)\,ds,\qquad
+L_P=\int_0^1\bigl(\ner{P\otimes Q}(s,t)-\ner P(s,t)\bigr)\,ds .
+\]
+Then $\int_0^1\gvar Q(u,t)\,du\le4\eta+4\delta+2(L_Q+L_P)/(\delta\eta)$.
+\item Let $P$ and $Q$ be units, $0\le t\le1$, $\Delta\ge0$, and let $L_Q\le\Delta$ and
+$L_P\le\Delta$ for $L_Q$ and $L_P$ as in (b). Then $\int_0^1\gvar Q(u,t)\,du\le12\,\Delta^{1/3}$.
+\end{enumerate}
+\end{enumerate}
+\end{proposition}
+% Lean: grad_sum_rowSlice, rowSlice_inter_erase, colSlice_inter_erase, rowSlice_map_prodComm, integral_gainVar_le (B0061/RankFunction/Variance.lean), expRank_kron_rowSlice_sum_le, integral_abs_grad_sub_rowSlice_le, grad_map_prodComm', sum_bern_abs_grad_colSlice, bern_marginalGain_mul_slice, sq_sub_le_abs_add, mul_sub_sq_div_le, sq_sum_bern_marginalGain_le, gainVar_le_quarter, gainVar_le_sum_sq_slice, integral_gainVar_le_kron, integral_gainVar_le_cbrt (B0157/KroneckerVariance.lean), kronecker_submatrix_prodComm, normExpRank_kronecker_comm (B0157/Product.lean), gainVar_row_column_eq (P0024Mixed/RowColumn.lean)
+
+\begin{proof}
+(1)(a) Inserting or erasing $(i,y)$ changes only the row at $i$, by inserting or erasing $y$; in the
+difference only the term $j=i$ remains. (b) Each identity compares memberships. (c) Transposition
+commutes with insertion and erasure: $(S\pm(i,y))^\top=S^\top\pm(y,i)$.
+(d) For fixed $S$ the function $T\mapsto\cfg{P\otimes Q}(S,T)$ is submodular
+(\cref{prop:cfg-rank}(1)(b)). For its mean $M$ of \cref{def:interp}, with first factor $D$ and
+parameter $t$, \cref{lem:interp}(1) and (3) give $M(\varnothing)\le M(E)=\er{P\otimes Q}(S)$, and by
+\cref{prop:slices}(b), $M(\varnothing)=\bern tE\bigl[T'\mapsto\sum_{i\in D}\cfg Q(S_i,T')\bigr]
+=\sum_{i\in D}\er Q(S_i)$.
+(e) Put $f=\er{P\otimes Q}$ and $g(S)=\sum_{i\in D}\er Q(S_i)$ on the subsets of $\Omega=D\times E$,
+at $t$, and $n_1=\card D$, $n_2=\card E$. We apply \cref{prop:int-compare}. By
+\cref{prop:cfg-rank}(2)(a), $f$ is submodular and increasing; $g$ is submodular by
+\cref{lem:submod-diff}(4) and (5); $g\le f$ by (d); and by (a) and \cref{prop:cfg-rank}(2)(c),
+$\gr{(i,y)}g(S)=\mg Q(y,S_i)\in[0,1]$. The endpoint term vanishes: by \cref{prop:cfg-rank}(2)(d),
+$f(\Omega)=g(\Omega)=n_1n_2$ and $f(\varnothing)=g(\varnothing)=tn_1n_2$. By
+\cref{lem:bern-split}(3)(g), $\Bern sg=n_1\bern sE\er Q$, so
+$\Bern s(f-g)/(n_1n_2)=\ner{P\otimes Q}(s,t)-\ner Q(s,t)$, and \cref{prop:int-compare} gives the
+claim.
+(f) $P\otimes Q$ is $Q\otimes P$ reindexed along $S\mapsto S^\top$ (\cref{sec:reindex}), so
+$\er{Q\otimes P}(S^\top)=\er{P\otimes Q}(S)$ by \cref{prop:cfg-rank}(2)(j). By (c) and (b),
+$\gr{(i,y)}\er{P\otimes Q}(S)=\gr{(y,i)}\er{Q\otimes P}(S^\top)$ and $\mg P(i,S^y)=\mg P(i,(S^\top)_y)$,
+and \cref{lem:bern-split}(2)(f) for the transposition moves each average to $E\times D$.
+
+Independence of a row gain and a column gain. Let $P$ and $Q$ be matrices on finite sets $D$ and
+$E$, $s,t\in\R$, $i\in D$ and $y\in E$. A gain at $y$ ignores the membership of $y$
+(\cref{lem:bern-split}(5)(a)), so by (1)(b), $\mg Q(y,S_i)$ depends only on $S\cap(\{i\}\times(E-y))$
+and $\mg P(i,S^y)$ only on $S\cap((D-i)\times\{y\})$, two disjoint sets. By
+\cref{lem:bern-split}(2)(c), (3)(f) and (3)(i), the average of the product of the two gains is
+$\bern sE\mg Q(y,\cdot)\cdot\bern sD\mg P(i,\cdot)$. With
+$\alpha^C_x=\bern s{D_C}[\mg C(x,\cdot)^2]$ and $\beta^C_x=\bern s{D_C}\mg C(x,\cdot)$ for a matrix
+$C$ on a finite set $D_C$, expanding the square gives
+\begin{equation}\label{eq:slice-square}
+\bern s{D\times E}\Bigl[S\mapsto\bigl(\mg Q(y,S_i)-\mg P(i,S^y)\bigr)^2\Bigr]
+=\alpha^Q_y+\alpha^P_i-2\beta^Q_y\beta^P_i .
+\end{equation}
+
+(2) If $E$ is empty, $\gvar Q$, $\ner Q$ and $\ner{Q\otimes Q}$ vanish and the claim is
+$0\le2\eta+2\delta$. Let $n=\card E>0$, take all functions at $t$, let $\Bern s$ average over the
+subsets of $E\times E$, and put $Z_{iy}=\gr{(i,y)}\er{Q\otimes Q}$ and
+$\Theta(s)=n^{-2}\sum_{i,y}\Bern s\bigl[S\mapsto\abs{Z_{iy}(S)-\mg Q(y,S_i)}\bigr]$. By (1)(e) for
+$P=Q$, $\int_0^1\Theta$ is at most the right side, and $\gvar Q(\cdot,t)$ and $\Theta$ are continuous
+(\cref{prop:cfg-rank}(2)(h), \cref{lem:bern-split}(5)(c)); it suffices to show
+$\gvar Q(s,t)\le\Theta(s)$ for $0\le s\le1$. By (1)(f) for $P=Q$, exchanging the names of the
+indices, $\sum_{i,y}\Bern s\bigl[\abs{Z_{iy}-\mg Q(i,S^y)}\bigr]=n^2\Theta(s)$. For $X,Y\in[0,1]$ and
+real $Z$, $(X-Y)^2\le\abs{X-Y}\le\abs{Z-X}+\abs{Z-Y}$; with $X=\mg Q(y,S_i)$ and $Y=\mg Q(i,S^y)$, in
+$[0,1]$ by \cref{prop:cfg-rank}(2)(c), and $Z=Z_{iy}(S)$, averaging and summing gives
+$\sum_{i,y}\Bern s\bigl[(\mg Q(y,S_i)-\mg Q(i,S^y))^2\bigr]\le2n^2\Theta(s)$. By
+\eqref{eq:slice-square} with $P=Q$ and \cref{def:gains}, the left side is
+$2n\sum_x\alpha_x-2(\sum_x\beta_x)^2=2n^2\gvar Q(s,t)$, where $\alpha_x=\alpha^Q_x$ and
+$\beta_x=\beta^Q_x$.
+
+(3)(a) With $a_Q=\sum_y\alpha^Q_y$, $b_Q=\sum_y\beta^Q_y$, $a_P=\sum_i\alpha^P_i$ and
+$b_P=\sum_i\beta^P_i$, \eqref{eq:slice-square} makes the left side
+$a_Q/n_2+a_P/n_1-2(b_Q/n_2)(b_P/n_1)$, and by \cref{def:gains} $\mgain Q(s,t)=b_Q/n_2$,
+$\gvar Q(s,t)=a_Q/n_2-(b_Q/n_2)^2$ and likewise for $P$; expanding the square gives the identity.
+(b) For $0\le s\le1$, $\gvar P(s,t)=\avg{(\mg P-\mgain P(s,t))^2}s\ge0$ by \cref{lem:bern-split}(1)(c),
+(f) and (h), so (a) gives $n_1n_2\gvar Q(s,t)\le\sum_{i,y}\bern s{D\times E}[(\mg Q(y,S_i)-\mg P(i,S^y))^2]$.
+As in (2), with $X=\mg Q(y,S_i)$, $Y=\mg P(i,S^y)$ and $Z=\gr{(i,y)}\er{P\otimes Q}(S)$, this and
+(1)(f) give $\gvar Q(s,t)\le\Theta_1(s)+\Theta_2(s)$, where $\Theta_1$ and $\Theta_2$ are the
+integrands of (1)(e) for the pair $(P,Q)$ on $(D,E)$ and for $(Q,P)$ on $(E,D)$. Integrating and
+applying (1)(e) twice gives the bound with $L_Q$ and $\int_0^1(\ner{Q\otimes P}-\ner P)$, which is
+$L_P$ as $\ner{Q\otimes P}=\ner{P\otimes Q}$ (\cref{sec:reindex}).
+(c) Put $q=\int_0^1\gvar Q(u,t)\,du$; by (b), $q\le4\eta+4\delta+4\Delta/(\delta\eta)$. If $\Delta=0$
+and $q>0$, the choice $\eta=\delta=\min(1/2,q/16)$ gives $q\le q/2$, which is impossible. If
+$0<\Delta\le1/8$, the choice $\eta=\delta=\Delta^{1/3}\le1/2$ gives $q\le12\Delta^{1/3}$. If
+$\Delta>1/8$, then by \cref{prop:cfg-rank}(2)(i), (f), $\gvar Q\le b(1-b)\le1/4$ on $[0,1]$ with
+$b=\mgain Q$, so $q\le1/4<12\Delta^{1/3}$.
+\end{proof}
+
+\subsection{Powers and the integrated profile}\label{sec:variance-powers}
+
+For $Q=\Wk k$ the reindexings $\consE$ and $\appE$ of \cref{def:words} identify $\Wk{k+1}$ with
+$A\otimes\Wk k$ and $\Wk{k+k}$ with $\Wk k\otimes\Wk k$, so the gains in
+\cref{prop:first-var,prop:second-var} are increments of $\Ik k(t)$.
+
+\begin{lemma}\label{lem:succ-double}
+Let $d,k\in\N$ and let $A$ be a $d\times d$ matrix over $K$.
+\begin{enumerate}[label=(\alph*)]
+\item For $a,b\in\nset d$ and words $x,y$ of length $k$,
+$(\Wk{k+1})_{\consE(a,x),\consE(b,y)}=(A\otimes\Wk k)_{(a,x),(b,y)}$, and for words $x,y,x',y'$ of
+length $k$, $(\Wk{k+k})_{\appE(x,x'),\appE(y,y')}=(\Wk k\otimes\Wk k)_{(x,x'),(y,y')}$.
+\item For all $s,t\in\R$,
+$\ner{k+1}(s,t)=\ner{A\otimes\Wk k}(s,t)$, $\ner{k+k}(s,t)=\ner{\Wk k\otimes\Wk k}(s,t)$ and
+$\ner k(s,t)=\ner{\Bk k}(s,t)$.
+\item If $A$ is a unit, then $\Wk k$ and $\Bk k$ are units.
+\item For $0\le t\le1$, $\Ik k(t)\le1$.
+\end{enumerate}
+\end{lemma}
+% Lean: wordKron_succ, wordKron_add, wordKron_isUnit, kronNormRank_succ_eq, kronNormRank_add_eq, integratedRank_le_one (B0061/KroneckerPower.lean), kronNormRank_eq_normExpRank (B0061/RandomSubmatrix.lean), kronPow_isUnit (B0061/MinorCount.lean)
+
+\begin{proof}
+(a) By \cref{def:kronpow} the entries are products over the positions of the words. For the first
+identity separate the factor $A_{ab}$ at position $0$ from the product over the other $k$
+positions, which is $(\Wk k)_{x,y}$; for the second split $\nset{k+k}$ into $\nset k$ and $k+\nset k$.
+
+(b) By (a), $\Wk{k+1}$ reindexed along $\consE$ is $A\otimes\Wk k$ and $\Wk{k+k}$ reindexed along
+$\appE$ is $\Wk k\otimes\Wk k$, and $\Bk k$ is $\Wk k$ reindexed along $x'\mapsto\wrd(x')$; such a
+reindexing does not change $\ner C$ (\cref{prop:cfg-rank}(2)(j)), and $\ner k=\ner{\Wk k}$ by
+\cref{def:words}.
+
+(c) By induction on $k$: $\Wk0$ is the $1\times1$ matrix $(1)$, and if $\Wk k$ is a unit, so is
+$A\otimes\Wk k$, hence by (a) its reindexing $\Wk{k+1}$. The matrix $\Bk k$ is a reindexing of
+$\Wk k$.
+
+(d) By \cref{prop:cfg-rank}(2)(f), (h), $\ner k(s,t)\le1$ for $s\in[0,1]$ and $\ner k$ is continuous
+in $s$; integrate over $[0,1]$.
+\end{proof}

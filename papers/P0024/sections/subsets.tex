@@ -1,0 +1,776 @@
+This section collects the calculus of subset averages that the rest of the paper uses: the algebra
+of the averages $\bern sD$ of \cref{def:bern} (\cref{sec:subsets-calculus}), the configuration rank
+and its averages (\cref{sec:subsets-config}), a comparison, for a submodular function on the subsets
+of a product $D\times E$, of the average over whole blocks $D\times T$ with the average over
+independent coordinates (\cref{sec:subsets-interp}), and a comparison of the discrete derivatives of
+two submodular functions together with a rounding lemma (\cref{sec:variance-compare}). The last two
+enter both variance estimates of \cref{sec:variance} and the entropy estimates of
+\cref{sec:profile}.
+
+\begin{definition}\label{def:setfun}
+Let $f$ be a real function on the finite subsets of a set $\Omega$. For $x\in\Omega$ and a finite
+$S\subseteq\Omega$, the \emph{discrete derivative} of $f$ at $x$ is
+\[
+\gr x f(S)=f(S+x)-f(S-x).
+\]
+The function $f$ is \emph{submodular} if $f(S\cap T)+f(S\cup T)\le f(S)+f(T)$ for all finite
+$S,T\subseteq\Omega$, and \emph{increasing} if $f(S)\le f(T)$ whenever $S\subseteq T$. For finite sets
+$D$ and $E$ and $S\subseteq D\times E$, the \emph{row} of $S$ at $i\in D$ and the \emph{column} of $S$
+at $y\in E$ are
+\[
+S_i=\{y\in E:(i,y)\in S\},\qquad S^y=\{i\in D:(i,y)\in S\}.
+\]
+\end{definition}
+% Lean: grad, Submodular, rowSlice, colSlice (B0061/Defs.lean)
+
+\subsection{Calculus on subsets}\label{sec:subsets-calculus}
+
+In this subsection $\Omega$ is a set, $D$, $D_1$, $D_2$, $P$, $Q$ and $B$ are finite subsets of
+$\Omega$, and $f$ and $g$ are real functions on the finite subsets of $\Omega$. For $0\le s\le1$
+part (2)(a) says that a sample on a disjoint union is the union of independent samples on the two
+parts, (2)(j) that replacing the part of a sample inside $B$ by the part inside $B$ of a fresh
+independent sample does not change the average, (4)(a) that the union of independent samples at
+$p$ and at $q$ is a sample at $p+q-pq$, and (4)(b), (c) that if a set $M$ is sampled at $\delta$ and
+then $S$ is sampled at $s$ on $D\setminus M$, the sets $S$ and $S\cup M$ are samples on $D$ at
+$(1-\delta)s$ and at $(1-\delta)s+\delta$.
+
+\begin{lemma}[Product sampling]\label{lem:bern-split}
+Let $s,c,p,q,\delta\in\R$.
+\begin{enumerate}
+\item Algebra.
+\begin{enumerate}
+\item $\bern s\varnothing f=f(\varnothing)$.
+\item If $f(S)=g(S)$ for every $S\subseteq D$, then $\bern sDf=\bern sDg$.
+\item $\bern sD(f+g)=\bern sDf+\bern sDg$, $\bern sD(f-g)=\bern sDf-\bern sDg$,
+$\bern sD(-f)=-\bern sDf$, $\bern sD[S\mapsto cf(S)]=c\,\bern sDf$,
+$\bern sD[S\mapsto f(S)c]=(\bern sDf)\,c$ and $\bern sD[S\mapsto f(S)/c]=(\bern sDf)/c$.
+\item For a finite set $I$ and real functions $f_i$, $i\in I$, on the finite subsets of $\Omega$,
+$\bern sD\bigl[S\mapsto\sum_{i\in I}f_i(S)\bigr]=\sum_{i\in I}\bern sDf_i$.
+\item For a further set $\Omega'$, a finite $D'\subseteq\Omega'$ and a real function
+$\phi$ of a finite $S\subseteq\Omega$ and a finite $T\subseteq\Omega'$,
+$\bern sD\bigl[S\mapsto\bern q{D'}[T\mapsto\phi(S,T)]\bigr]
+=\bern q{D'}\bigl[T\mapsto\bern sD[S\mapsto\phi(S,T)]\bigr]$.
+\item Let $0\le s\le1$. If $f(S)\ge0$ for every $S\subseteq D$, then $\bern sDf\ge0$; if
+$f(S)\le g(S)$ for every $S\subseteq D$, then $\bern sDf\le\bern sDg$.
+\item If $x\in\Omega\setminus D$, then
+$\bern s{D+x}f=s\,\bern sD[S\mapsto f(S+x)]+(1-s)\,\bern sDf$.
+\item $\bern sD[S\mapsto c]=c$, $\bern 1Df=f(D)$ and $\bern 0Df=f(\varnothing)$.
+\end{enumerate}
+\item Restriction and resampling.
+\begin{enumerate}
+\item If $D_1\cap D_2=\varnothing$, then
+$\bern s{D_1\cup D_2}f=\bern s{D_1}\bigl[S_1\mapsto\bern s{D_2}[S_2\mapsto f(S_1\cup S_2)]\bigr]$.
+\item If $D_1\subseteq D$, then $\bern sD[S\mapsto f(S\cap D_1)]=\bern s{D_1}f$.
+\item If $P,Q\subseteq D$ and $P\cap Q=\varnothing$, then
+$\bern sD[S\mapsto f(S\cap P)\,g(S\cap Q)]=\bern sD[S\mapsto f(S\cap P)]\cdot\bern sD[S\mapsto g(S\cap Q)]$.
+\item Let $x\in D$ and suppose that $f(S-x)=f(S)$ for every finite $S\subseteq\Omega$. Then
+$\bern sDf=\bern s{D-x}f$, $\bern sD\bigl[S\mapsto\ind{x\notin S}f(S)\bigr]=(1-s)\,\bern sDf$ and
+$\bern sD\bigl[S\mapsto\ind{x\in S}f(S)\bigr]=s\,\bern sDf$.
+\item For a set $\Omega'$, an injective map $e\colon\Omega\to\Omega'$ and a real function $f'$ on
+the finite subsets of $\Omega'$, $\bern s{e(D)}f'=\bern sD[S\mapsto f'(e(S))]$.
+\item For finite sets $\Omega$ and $\Omega'$, a bijection $e\colon\Omega\to\Omega'$ and a real
+function $f'$ on the subsets of $\Omega'$, $\bern s{\Omega'}f'=\bern s{\Omega}[S\mapsto f'(e(S))]$.
+\item If $\Omega$ is finite, then $\Bern s[S\mapsto f(\cmp S)]=\Bern{1-s}f$, with
+$\cmp S=\Omega\setminus S$.
+\item If $x\in D$, then $\bern sDf=s\,\bern sD[S\mapsto f(S+x)]+(1-s)\,\bern sD[S\mapsto f(S-x)]$.
+\item If $x\in D$, then $\bern sD\bigl[S\mapsto\ind{x\in S}f(S)\bigr]=s\,\bern s{D-x}[S\mapsto f(S+x)]$.
+\item If $B\subseteq D$, then
+$\bern sD\bigl[S\mapsto\bern sD[U\mapsto f((S\setminus B)\cup(U\cap B))]\bigr]=\bern sDf$.
+\end{enumerate}
+\item Moments and slices.
+\begin{enumerate}
+\item If $x\in D$, then $\bern sD\bigl[S\mapsto\ind{x\in S}\bigr]=s$.
+\item $\bern sD\bigl[S\mapsto\card S\bigr]=s\card D$.
+\item If $x\in D$, then $\bern sD\bigl[S\mapsto\ind{S=\{x\}}\bigr]=s(1-s)^{\card D-1}$.
+\item $\bern sD\bigl[S\mapsto(\card S-s\card D)^2\bigr]=s(1-s)\card D$.
+\item Let $D$ be a set and $E$ a finite set, and for a finite $S\subseteq D\times E$ and $i\in D$
+let $S_i=\{y\in E:(i,y)\in S\}$. For finite $S,T\subseteq D\times E$, $i\in D$, a finite
+$J\subseteq D$ and $U\subseteq E$: $y\in S_i$ if and only if $(i,y)\in S$; $(S\cup T)_i=S_i\cup T_i$
+and $(S\cap T)_i=S_i\cap T_i$; if $T\subseteq J\times E$ and $i\notin J$, then $T_i=\varnothing$;
+$(\{i\}\times U)_i=U$ and $(S\cap(\{i\}\times E))_i=S_i$.
+\item In the setting of (e), for $i\in D$ and a real function $g$ on the subsets of $E$,
+$\bern s{\{i\}\times E}[T\mapsto g(T_i)]=\bern sEg$; if $D$ is finite, then also
+$\bern s{D\times E}[T\mapsto g(T_i)]=\bern sEg$.
+\item In the setting of (e), for a finite $J\subseteq D$ and real functions $g_i$, $i\in D$, on the
+subsets of $E$,
+$\bern s{J\times E}\bigl[T\mapsto\prod_{i\in J}g_i(T_i)\bigr]=\prod_{i\in J}\bern sEg_i$;
+if $D$ is finite, then $\bern s{D\times E}\bigl[T\mapsto\prod_{i\in D}g_i(T_i)\bigr]=\prod_{i\in
+D}\bern sEg_i$ and $\bern s{D\times E}\bigl[T\mapsto\sum_{i\in D}g_i(T_i)\bigr]=\sum_{i\in
+D}\bern sEg_i$.
+\item Let $D$ be a finite set and $E$ a set, and for a finite $S\subseteq D\times E$ and $y\in E$
+let $S^y=\{i\in D:(i,y)\in S\}$. For such $S$, $y\in E$ and $U\subseteq D$: $i\in S^y$ if and only
+if $(i,y)\in S$; $(U\times\{y\})^y=U$ and $(S\cap(D\times\{y\}))^y=S^y$.
+\item In the setting of (h), for $y\in E$ and a real function $g$ on the subsets of $D$,
+$\bern s{D\times\{y\}}[T\mapsto g(T^y)]=\bern sDg$; if $E$ is finite, then also
+$\bern s{D\times E}[T\mapsto g(T^y)]=\bern sDg$.
+\end{enumerate}
+\item Change of parameter.
+\begin{enumerate}
+\item $\bern pD\bigl[S\mapsto\bern qD[U\mapsto f(S\cup U)]\bigr]=\bern{p+q-pq}Df$.
+\item $\bern\delta D\bigl[M\mapsto\bern s{D\setminus M}f\bigr]=\bern{(1-\delta)s}Df$.
+\item $\bern\delta D\bigl[M\mapsto\bern s{D\setminus M}[S\mapsto f(S\cup M)]\bigr]=\bern{(1-\delta)s+\delta}Df$.
+\item If $f(S)\le f(T)$ whenever $S\subseteq T\subseteq D$, then $p'\mapsto\bern{p'}Df$ is increasing
+on $[0,1]$; if $f(T)\le f(S)$ whenever $S\subseteq T\subseteq D$, then $p'\mapsto\bern{p'}Df$ is
+decreasing on $[0,1]$.
+\end{enumerate}
+\item Derivative in the parameter.
+\begin{enumerate}
+\item For $x\in\Omega$ and a finite $S\subseteq\Omega$, $\gr xf(S-x)=\gr xf(S)$.
+\item The function $p'\mapsto\bern{p'}Df$ is differentiable at $s$ with derivative
+$\sum_{x\in D}\bern sD\gr xf$.
+\item The function $p'\mapsto\bern{p'}Df$ is continuous on $\R$.
+\item For all $a,b\in\R$,
+$\int_a^b\sum_{x\in D}\bern {p'}D\gr xf\,dp'=\bern bDf-\bern aDf$.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+% Lean: weight_nonneg (private, B0061/Bernoulli/Basic.lean), bern_empty, bern_congr, bern_add, bern_sub, bern_neg, bern_const_mul, bern_mul_const, bern_div_const, bern_sum, bern_nonneg, bern_mono, bern_insert, bern_const, bern_one, bern_zero (B0061/Bernoulli/Basic.lean), bern_comm (B0061/Interpolation.lean), bern_union_disjoint (B0061/Bernoulli/Basic.lean), union_inter_eq_left (private, B0061/Bernoulli/Basic.lean), union_inter_eq_right (private, B0061/Bernoulli/Basic.lean), bern_inter, bern_mul_inter, bern_of_erase_eq, bern_map, bern_finsetCongr, bern_compl (B0061/Bernoulli/Basic.lean), bern_split, bern_ite_mem, bern_resample (B0061/Interpolation.lean), bern_mem, bern_card, bern_eq_singleton, bern_card_sub_sq, mem_rowSlice, rowSlice_union, rowSlice_inter, rowSlice_eq_empty, rowSlice_map_sectR, rowSlice_inter_block, bern_block_rowSlice, bern_rowSlice (B0061/Bernoulli/Basic.lean), bern_prod_rowSlice_aux (private, B0061/Bernoulli/Basic.lean), bern_prod_rowSlice, bern_sum_rowSlice, mem_colSlice, colSlice_map_sectL, colSlice_inter_block, bern_block_colSlice, bern_colSlice (B0061/Bernoulli/Basic.lean), bern_union (B0061/Bernoulli/Union.lean), insert_sdiff_insert_of_notMem (private, B0061/Bernoulli/Union.lean), bern_mix_sdiff, bern_mix_union, bern_monotoneOn, bern_antitoneOn (B0061/Bernoulli/Union.lean), grad_erase, hasDerivAt_bern, continuous_bern, integral_sum_bern_grad (B0061/Bernoulli/Deriv.lean)
+
+\begin{proof}
+Every induction on a finite set below adds one element $x$ at a time to a set not containing it,
+splits the averages at $x$ by (1)(g), and is carried out for all functions at once, so that the
+induction hypothesis applies both to $f$ and to $S\mapsto f(S+x)$.
+
+(1) Parts (a) to (f) follow from \cref{def:bern}: the only subset of $\varnothing$ is
+$\varnothing$, with weight $1$; finite sums distribute over the operations of (c), with division by
+$c$ read as multiplication by $c^{-1}$ (also for $c=0$); (d) and (e) exchange two finite sums; and
+for $0\le s\le1$ every weight $s^m(1-s)^l$ is nonnegative. (g) The subsets of $D+x$ are the sets
+$S$ and $S+x$ with $S\subseteq D$, each obtained once, and the weight on $D+x$ of $S+x$ is $s$ times,
+that of $S$ is $1-s$ times, the weight of $S$ on $D$. (h) By induction from (a) and (g): $sc+(1-s)c=c$,
+$\bern 1{D+x}f=\bern 1D[S\mapsto f(S+x)]$ and $\bern 0{D+x}f=\bern 0Df$.
+
+(2) (a) Induction on $D_2$. Since $S_1\cup(S_2+x)=(S_1\cup S_2)+x$, splitting at $x$ both
+$\bern s{D_1\cup(D_2+x)}f$ and the inner averages over $D_2+x$ gives the same combination of the
+two cases of the induction hypothesis, by (1)(c). (b) is (a) for the disjoint sets $D_1$ and
+$D\setminus D_1$ together with (1)(h), since $(S_1\cup S_2)\cap D_1=S_1$. (c) By (b) the left side
+is an average over $P\cup Q$, by (a) it is the iterated average over $S_1\subseteq P$ and
+$S_2\subseteq Q$ of $f(S_1)g(S_2)$, which factorises by (1)(c), and (b) identifies the factors.
+(d) With $D'=D-x$ we have $f(S+x)=f(S)$ for $S\subseteq D'$, and (1)(g) for $D=D'+x$ gives the
+three identities. (e) Induction on $D$, with $e(D+x)=e(D)+e(x)$ and $e(x)\notin e(D)$; (f) is (e)
+with $D=\Omega$. (g) Reindex the sum of \cref{def:bern} by $T=\cmp S$; the weight of $S$ at $s$ is
+the weight of $T$ at $1-s$. (h) and (i) are (1)(g) for $D=(D-x)+x$, rewritten with $(S+x)+x=S+x$,
+$(S+x)-x=S$ and $S-x=S$ for $S\subseteq D-x$. (j) By (b) with $D_1=B$ and with $D_1=D\setminus B$,
+the left side is $\bern s{D\setminus B}\bigl[S_1\mapsto\bern sB[V\mapsto f(S_1\cup V)]\bigr]$,
+which is $\bern sDf$ by (a).
+
+(3) (a) is the third identity of (2)(d) for the constant $1$, with (1)(h). (b) and (d) follow by
+induction from (1)(g), (c), (h): $s(s\card D+1)+(1-s)s\card D=s(\card D+1)$, and with
+$u=\card S-s\card D$, $s(u+1-s)^2+(1-s)(u-s)^2=u^2+s(1-s)$. (c) Only the term indexed by $S=\{x\}$
+can contribute. Its weight is $s(1-s)^{\card D-1}$. (e) and (h) compare memberships. (f) and (i)
+are (2)(e) for the injective maps $y\mapsto(i,y)$ and $i\mapsto(i,y)$, with (e), (h) and (2)(b) for
+$D_1=\{i\}\times E$ and $D_1=D\times\{y\}$. (g) Induction on $J$: for $j\notin J$, $(J+j)\times E$ is
+the disjoint union of $\{j\}\times E$ and $J\times E$; by (2)(a) and (e) the integrand becomes
+$g_j((T_1)_j)\prod_{i\in J}g_i((T_2)_i)$ for $T_1\subseteq\{j\}\times E$ and $T_2\subseteq J\times
+E$, and (1)(c), the induction hypothesis and (f) give the product. The sum follows from (1)(d) and
+(f).
+
+(4) (a) to (c) by induction on $D$. For (a), with $r=p+q-pq$, three of the four unions of $S$ or
+$S+x$ with $U$ or $U+x$ equal $(S\cup U)+x$, so the left side for $D+x$ is $(p+(1-p)q)$ times the
+average of $f((S\cup U)+x)$ plus $(1-p)(1-q)$ times that of $f(S\cup U)$, and $p+(1-p)q=r$. For (b),
+put $u=(1-\delta)s$; since $(D+x)\setminus(M+x)=D\setminus M$ and $(D+x)\setminus M=(D\setminus M)+x$
+for $M\subseteq D$, the left side for $D+x$ is
+$\delta A_0+(1-\delta)(sA_1+(1-s)A_0)=uA_1+(1-u)A_0$, where $A_1$ and $A_0$ are the left sides for
+$D$ with $S\mapsto f(S+x)$ and with $f$. For (c), in the same way with $S\cup(M+x)=(S+x)\cup
+M=(S\cup M)+x$, the left side for $D+x$ is $(u+\delta)B_1+(1-u-\delta)B_0$. (d) Let $0\le p_1\le p_2\le1$; if $p_1=1$, then $p_2=1$ and there is nothing to show, so let
+$p_1<1$. Then $r=(p_2-p_1)/(1-p_1)\in[0,1]$ and $p_1+r-p_1r=p_2$, so by (1)(h), (1)(f)
+and (a),
+$\bern{p_1}Df=\bern{p_1}D\bigl[S\mapsto\bern rD[U\mapsto f(S)]\bigr]
+\le\bern{p_1}D\bigl[S\mapsto\bern rD[U\mapsto f(S\cup U)]\bigr]=\bern{p_2}Df$. For a decreasing $f$
+apply this to $-f$.
+
+(5) (a) $(S-x)+x=S+x$ and $(S-x)-x=S-x$. (b) Induction on $D$. With
+$A(p')=\bern{p'}D[S\mapsto f(S+x)]$ and $B(p')=\bern{p'}Df$, (1)(g) gives
+$\bern{p'}{D+x}f=p'A(p')+(1-p')B(p')$, whose derivative at $s$ is, by the product rule and the
+induction hypothesis, $A(s)-B(s)+s\sum_{y\in D}\bern sD\gr y[V\mapsto f(V+x)]+(1-s)\sum_{y\in D}\bern
+sD\gr yf$. For $S\subseteq D$, $\gr xf(S+x)=\gr xf(S)=f(S+x)-f(S)$, so by (1)(g) the term $y=x$ of
+$\sum_{y\in D+x}\bern s{D+x}\gr yf$ is $A(s)-B(s)$; for $y\in D$, $\gr yf(S+x)=\gr y[V\mapsto
+f(V+x)](S)$, and (1)(g) gives the remaining terms. (c) A function differentiable everywhere is
+continuous. (d) By (b) and (c) the integrand is continuous and is the derivative of
+$p'\mapsto\bern{p'}Df$; apply the fundamental theorem of calculus.
+\end{proof}
+
+\subsection{Two families of vectors}\label{sec:subsets-config}
+
+This subsection proves the properties of the configuration rank, the dimension of the span of the
+coordinate vectors on $S$ and the columns of a matrix $C$ on $T$, and of its averages. Its
+ingredients are the diminishing returns of submodular functions and the dimension formula. The
+identity $\cfg C(S,T)=\card S+\rk C[\cmp S,T]$ of \cref{prop:cfg-rank}(1)(d) relates the
+configuration rank to the ranks of submatrices.
+
+\begin{lemma}[Diminishing returns]\label{lem:submod-diff}
+Let $\Omega$ be a set and $f$ a submodular real function on the finite subsets of $\Omega$.
+\begin{enumerate}
+\item If $X\subseteq X'$ and $Y\cap X'=\varnothing$ for finite $X,X',Y\subseteq\Omega$, then
+$f(X'\cup Y)-f(X')\le f(X\cup Y)-f(X)$.
+\item For every $x\in\Omega$, $\gr xf(T)\le\gr xf(S)$ whenever $S\subseteq T$.
+\item Let $\Omega'$ be a set and $F$ a real function of a finite $S\subseteq\Omega$ and a finite
+$T\subseteq\Omega'$ such that $S\mapsto F(S,T)$ is submodular for every $T$. If $0\le p\le1$ and
+$D'\subseteq\Omega'$ is finite, then $S\mapsto\bern p{D'}[T\mapsto F(S,T)]$ is submodular.
+\item For a finite set $I$ and submodular real functions $f_i$, $i\in I$, on the finite subsets of
+$\Omega$, the function $S\mapsto\sum_{i\in I}f_i(S)$ is submodular.
+\item Let $D$ be a set, $E$ a finite set, $g$ a submodular real function on the subsets of $E$ and
+$i\in D$. With the rows $S_i$ of \cref{lem:bern-split}(3)(e), the function $S\mapsto g(S_i)$ on the finite subsets of $D\times E$ is submodular.
+\item Let $n\in\N$, let $f$ be a submodular real function on the subsets of $\nset n$, and for $m\le n$
+let $\bar f(m)$ be the mean of $f$ over the subsets of $\nset n$ with $m$ elements.
+\begin{enumerate}
+\item If $m+2\le n$, then $\bar f(m)+\bar f(m+2)\le2\bar f(m+1)$.
+\item If $m\le n$, then $\bern{m/n}{\nset n}f\le\bar f(m)$.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+% Lean: Submodular.diff_le, Submodular.grad_antitone, submodular_bern, submodular_sum, submodular_comp_rowSlice (B0061/Submodular.lean), layerMean, layerMean_concave, sum_sigma_gain_eq, sum_sigma_gain_succ_le, exists_support_line, bern_concave_le, bern_eq_bern_layerMean, bern_le_layerMean (P0024/Layers.lean), layerAvg, layerAvg_concave, bern_le_layerAvg (P0024Polar/Layers.lean)
+
+\begin{proof}
+(1) The submodular inequality for $X\cup Y$ and $X'$ reads $f(X)+f(X'\cup Y)\le f(X\cup Y)+f(X')$,
+since $(X\cup Y)\cap X'=X$ and $(X\cup Y)\cup X'=X'\cup Y$.
+(2) Apply (1) to $S-x\subseteq T-x$ and $Y=\{x\}$, and use $(U-x)\cup\{x\}=U+x$.
+(3) By \cref{lem:bern-split}(1)(c) the two sides of the submodular inequality for the average are
+the averages of the two sides for $F(\cdot,T)$, compared term by term by
+\cref{lem:bern-split}(1)(f).
+(4) Add the inequalities.
+(5) $(S\cap T)_i=S_i\cap T_i$ and $(S\cup T)_i=S_i\cup T_i$ by \cref{lem:bern-split}(3)(e).
+(6)(a) For $\card S=m$ and distinct $x,y\notin S$, (1) gives $f(S+x+y)-f(S+y)\le f(S+x)-f(S)$. Under the
+uniform choice of such a triple $(S,x,y)$ the sets $S$, $S+x$, $S+y$ and $S+x+y$ are uniform among the
+subsets with $m$, $m+1$, $m+1$ and $m+2$ elements, so averaging gives
+$\bar f(m+2)-\bar f(m+1)\le\bar f(m+1)-\bar f(m)$.
+(b) For $n=0$ both sides are $f(\varnothing)$. Let $n>0$. A sequence with the property (a) lies below a
+line through its value at $m$: there is $\delta\in\R$ with $\bar f(r)\le\bar f(m)+(r-m)\delta$ for
+$r\le n$. By the expansion by sizes of \cref{lem:by-size}(1), the average of $f$ at $m/n$ is that of
+$S\mapsto\bar f(\card S)$; its weights are nonnegative, and \cref{lem:bern-split}(1)(c), (f), (h) and
+(3)(b), with the mean $m$ of $\card S$, bound it by $\bar f(m)$.
+\end{proof}
+
+In the rest of this subsection $K$ is a field, $D$ is a finite set with $n=\card D$ and $C$ is a
+matrix on $D$ over $K$. Vectors are in $K^D$, and for $S\subseteq D$ we write $\cmp S=D\setminus S$.
+
+\begin{definition}\label{def:cfg}
+Let $C$ be a matrix on a finite set $D$ with $n=\card D$ over a field $K$, and let $s,t\in\R$. The
+\emph{configuration rank} of $S,T\subseteq D$ is the dimension of the span of the coordinate vectors
+on $S$ and the columns of $C$ on $T$,
+\[
+\cfg C(S,T)=\dim_K\spn\bigl(\{e_x:x\in S\}\cup\{C_y:y\in T\}\bigr),
+\]
+and we put
+\[
+\er C(S)=\bern tD\bigl[T\mapsto\cfg C(S,T)\bigr],\qquad
+\ner C(s,t)=\frac{\bern sD\er C}{n}.
+\]
+The function $\er C$ depends on $t$, which is suppressed when it is fixed.
+\end{definition}
+% Lean: cfgVec, cfgRank, expRank, normExpRank (B0061/Defs.lean)
+
+\begin{definition}\label{def:gains}
+In the setting of \cref{def:cfg}, the \emph{gain} of $x\in D$ at $S\subseteq D$ is $\mg C(x,S)=\gr x\er C(S)$. For a real function $Z$
+of $x\in D$ and $S\subseteq D$ write $\avg Zs=n^{-1}\sum_{x\in D}\bern sD[S\mapsto Z(x,S)]$. The
+\emph{mean gain} and the two \emph{variance terms} are
+\[
+\mgain C(s,t)=\avg{\mg C}s,\qquad
+\bvar C(s,t)=\avg{\mg C(1-\mg C)}s,\qquad
+\gvar C(s,t)=\avg{\mg C^2}s-\mgain C(s,t)^2 .
+\]
+The prime in $\gvar C$ is part of the name and does not denote a derivative.
+\end{definition}
+% Lean: marginalGain, meanGain, bernGainVar, gainVar (B0061/Defs.lean)
+
+\begin{definition}\label{def:words}
+Let $d,k\in\N$ and let $A$ be a $d\times d$ matrix over a field. The bijections
+\[
+\consE\colon\nset d\times\nset d^{\nset k}\to\nset d^{\nset{k+1}},\qquad
+\appE\colon\nset d^{\nset k}\times\nset d^{\nset k}\to\nset d^{\nset{k+k}}
+\]
+prepend a letter and concatenate two words: $\consE(a,x)$ has the letters $a,x_0,\dots,x_{k-1}$,
+and $\appE(x,y)$ has the letter $x_l$ at position $l$ and $y_l$ at position $k+l$ for $l\in\nset k$.
+With $\ner C$ and $\mgain C$ of \cref{def:cfg,def:gains}, for $s,t\in\R$ we write
+\[
+\ner k(s,t)=\ner{\Wk k}(s,t),\qquad
+\Ik k(t)=\int_0^1\ner k(s,t)\,ds,\qquad
+\Jk k(t)=\int_0^1\mgain{\Wk k}(s,t)\bigl(1-\mgain{\Wk k}(s,t)\bigr)\,ds .
+\]
+\end{definition}
+% Lean: consE, appE, kronNormRank, integratedRank, bernVarIntegral (B0061/Defs.lean)
+
+\begin{proposition}[Configuration rank]\label{prop:cfg-rank}
+\begin{enumerate}
+\item Let $S,T\subseteq D$. In the clauses involving $x$, let $x\in D$.
+\begin{enumerate}
+\item $\cfg C(S,T)\le\card S+\card T$ and $\cfg C(S,T)\le n$.
+\item $S\mapsto\cfg C(S,T)$ and $T\mapsto\cfg C(S,T)$ are increasing, and, as real functions,
+submodular.
+\item $\cfg C(S+x,T)$ equals $\cfg C(S,T)$ or $\cfg C(S,T)+1$, and it equals $\cfg C(S,T)+1$ if and
+only if $e_x\notin\spn(\{e_z:z\in S\}\cup\{C_y:y\in T\})$.
+\item $\cfg C(S,T)=\card S+\rk C[\cmp S,T]$.
+\item $\cfg C(S,\varnothing)=\card S$ and $\cfg C(D,T)=n$.
+\item If $C$ is a unit, then $\rk C[D,T]=\card T$, $\cfg C(\varnothing,T)=\card T$ and
+$\cfg C(S,T)=\cfg{C^{-1}}(T,S)$.
+\item For a finite set $D'$, a bijection $e\colon D'\to D$, the matrix
+$C^e=(C_{e(i),e(j)})_{i,j\in D'}$ on $D'$ and $S',T'\subseteq D'$,
+$\cfg{C^e}(S',T')=\cfg C(e(S'),e(T'))$.
+\end{enumerate}
+\item Let $s,t\in\R$ and $S\subseteq D$. In the clauses involving $x$, let $x\in D$. The function
+$\er C$ and the gains are taken at the parameter $t$.
+\begin{enumerate}
+\item If $0\le t\le1$, then $\er C$ is submodular and increasing.
+\item For every $T\subseteq D$, $\cfg C(S+x,T)$ equals $\cfg C(S-x,T)$ or $\cfg C(S-x,T)+1$.
+\item $\mg C(x,S)=\bern tD\bigl[T\mapsto\cfg C(S+x,T)-\cfg C(S-x,T)\bigr]$, and if $0\le t\le1$,
+then $0\le\mg C(x,S)\le1$.
+\item $\er C(D)=n$, and if $C$ is a unit, then $\er C(\varnothing)=tn$.
+\item If $D\ne\varnothing$, then $\ner C(1,t)=1$; if moreover $C$ is a unit, then $\ner C(0,t)=t$
+and $\ner C(s,t)=t+\int_0^s\mgain C(u,t)\,du$.
+\item If $0\le s\le1$ and $0\le t\le1$, then $\ner C(s,t)\le\min(s+t,1)$, $0\le\mgain C(s,t)\le1$
+and $0\le\bvar C(s,t)\le1/4$.
+\item If $0\le s\le1$, then $t'\mapsto\ner C(s,t')$ is increasing on $[0,1]$; if $0\le t\le1$, then
+$s'\mapsto\mgain C(s',t)$ is decreasing on $[0,1]$.
+\item The function $s'\mapsto\ner C(s',t)$ is differentiable at $s$ with derivative $\mgain C(s,t)$,
+and the functions $s'\mapsto\ner C(s',t)$, $\mgain C(s',t)$, $\bvar C(s',t)$ and $\gvar C(s',t)$ are
+continuous on $\R$.
+\item $\mgain C(s,t)\bigl(1-\mgain C(s,t)\bigr)=\bvar C(s,t)+\gvar C(s,t)$.
+\item For a finite set $D'$, a bijection $e\colon D'\to D$, the matrix $C^e$ of (1)(g) and
+$S'\subseteq D'$, $\er{C^e}(S')=\er C(e(S'))$ and $\ner{C^e}(s,t)=\ner C(s,t)$.
+\end{enumerate}
+\end{enumerate}
+\end{proposition}
+% Lean: image_cfgVec, image_cfgVec_insert_left, cfgRank_le_card, cfgRank_le_card_univ, cfgRank_mono_left, cfgRank_mono_right (B0061/Configuration/Basic.lean), disjSum_inter_disjSum (private, B0061/Configuration/Basic.lean), disjSum_union_disjSum (private, B0061/Configuration/Basic.lean), cfgRank_submodular_left, cfgRank_submodular_right, cfgRank_insert_left, cfgRank_insert_left_eq_iff, cfgRank_eq, rank_submatrix_cols_of_isUnit, cfgRank_empty_right, cfgRank_univ_left, cfgRank_empty_left, cfgRank_inv, cfgRank_submatrix (B0061/Configuration/Basic.lean), finrank_span_image_submodular (private, B0061/Configuration/Basic.lean), finrank_span_insert (private, B0061/Configuration/Basic.lean), finrank_map_add_finrank_inf_ker (B0061/Configuration/Basic.lean), expRank_submodular, expRank_monotone, cfgRank_insert_erase, marginalGain_eq, marginalGain_mem_Icc, expRank_univ, expRank_empty, normExpRank_one_left, normExpRank_zero_left, normExpRank_eq_add_integral_meanGain, normExpRank_le_min, meanGain_mem_Icc, bernGainVar_mem_Icc, normExpRank_monotoneOn_right, meanGain_antitoneOn, hasDerivAt_normExpRank, continuous_meanGain, meanGain_mul_one_sub, expRank_submatrix, normExpRank_submatrix (B0061/RankFunction/Basic.lean), continuous_bernGainVar, continuous_normExpRank (B0061/RankFunction/Kronecker.lean), continuous_gainVar (B0061/RankFunction/Variance.lean)
+
+\begin{proof}
+(1) Write $G(S,T)=\{e_z:z\in S\}\cup\{C_y:y\in T\}$; it is the image of the disjoint union of $S$
+and $T$ under the family that sends $z$ in the first copy of $D$ to $e_z$ and $y$ in the second copy
+to $C_y$, and $G(S+x,T)=G(S,T)\cup\{e_x\}$.
+(a) $G(S,T)$ has at most $\card S+\card T$ elements and spans a subspace of $K^D$.
+(b) The span grows with the generating set. For a family $v$ of vectors and finite index sets $A$
+and $B$, $\spn v(A\cap B)\subseteq\spn v(A)\cap\spn v(B)$ and $\spn v(A\cup B)=\spn v(A)+\spn v(B)$, so
+the dimension formula $\dim(U+U')+\dim(U\cap U')=\dim U+\dim U'$ gives
+$\dim\spn v(A\cap B)+\dim\spn v(A\cup B)\le\dim\spn v(A)+\dim\spn v(B)$. Intersections and unions of
+the disjoint unions of $S,T$ and of $S',T'$ are the disjoint unions of $S\cap S',T\cap T'$ and of
+$S\cup S',T\cup T'$, which gives submodularity in each argument.
+(c) $\spn(G(S,T)\cup\{e_x\})=Ke_x+\spn G(S,T)$ equals $\spn G(S,T)$ if $e_x\in\spn G(S,T)$, and
+otherwise has dimension one more, by the dimension formula with $Ke_x\cap\spn G(S,T)=0$.
+(d) Let $\pi\colon K^D\to K^{\cmp S}$ restrict vectors to $\cmp S$. It is surjective with
+$\ker\pi=\spn\{e_z:z\in S\}$, of dimension $\card S$. For $U=\spn G(S,T)$ we have $\ker\pi\subseteq
+U$, and $\pi(U)$ is spanned by the columns $\pi C_y$, $y\in T$, of $C[\cmp S,T]$. Rank and nullity of
+$\pi$ restricted to $U$ give $\dim U=\dim\pi(U)+\dim(U\cap\ker\pi)=\rk C[\cmp S,T]+\card S$.
+(e) By (d): a matrix with no columns, or no rows, has rank $0$.
+(f) The columns of a unit are linearly independent, so $\rk C[D,T]=\card T$, and (d) with
+$\cmp\varnothing=D$ gives $\cfg C(\varnothing,T)=\card T$. The injective map $v\mapsto C^{-1}v$ sends
+$e_z$ to $(C^{-1})_z$ and $C_y$ to $e_y$, hence $\spn G(S,T)$ isomorphically onto the span of the
+generating set of $\cfg{C^{-1}}(T,S)$.
+(g) By (d), as $C^e[\cmp{S'},T']$ is $C[\cmp{e(S')},e(T')]$ with rows and columns reindexed along
+bijections induced by $e$, which does not change the rank.
+
+(2) (a) Submodularity is \cref{lem:submod-diff}(3) for $F=\cfg C$, by (1)(b); monotonicity follows
+from (1)(b) and \cref{lem:bern-split}(1)(f).
+(b) This is (1)(c) for $S-x$, as $S+x=(S-x)+x$.
+(c) The identity is \cref{def:gains} with \cref{lem:bern-split}(1)(c). For $0\le t\le1$ the integrand
+takes values in $\{0,1\}$ by (b), and \cref{lem:bern-split}(1)(f), (h) give the bounds.
+(d) By (1)(e), (1)(f), \cref{lem:bern-split}(1)(h) and (3)(b).
+(e) For $n\ne0$, \cref{lem:bern-split}(1)(h) gives $\ner C(1,t)=\er C(D)/n=1$ and
+$\ner C(0,t)=\er C(\varnothing)/n$, which is $t$ for a unit by (d); the integral formula follows
+from (h) below and the fundamental theorem of calculus.
+(f) By (1)(a), \cref{lem:bern-split}(1)(c), (f), (h) and (3)(b), $\er C(S)\le\card S+tn$ and
+$\er C(S)\le n$; averaging over $S$ at $s$ and dividing by $n$ gives $\ner C(s,t)\le\min(s+t,1)$
+(for $n=0$, $\ner C(s,t)=0\le\min(s+t,1)$, as $s+t\ge0$). By (c) the averages of the gains lie in
+$[0,1]$, so $0\le\mgain C(s,t)\le1$, and $\mg C(1-\mg C)=1/4-(\mg C-1/2)^2\in[0,1/4]$ gives the bound
+on $\bvar C$.
+(g) By (1)(b) and \cref{lem:bern-split}(4)(d), $\er C(S)$ increases with $t'\in[0,1]$; average over
+$S$ and divide by $n$. By (a) and \cref{lem:submod-diff}(2) each $\mg C(x,\cdot)$ is decreasing, and
+\cref{lem:bern-split}(4)(d) gives the second claim.
+(h) By \cref{lem:bern-split}(5)(b) the derivative of $s'\mapsto\bern{s'}D\er C$ at $s$ is
+$\sum_{x\in D}\bern sD\mg C(x,\cdot)$; divide by $n$. The four functions are built by finite sums,
+division by $n$, squaring and subtraction from functions $s'\mapsto\bern{s'}D\phi$, which are
+continuous by \cref{lem:bern-split}(5)(c).
+(i) By \cref{lem:bern-split}(1)(c), $\bvar C=\mgain C-\avg{\mg C^2}s$, hence
+$\mgain C(1-\mgain C)=\bvar C+\avg{\mg C^2}s-\mgain C^2=\bvar C+\gvar C$.
+(j) By (1)(g) and \cref{lem:bern-split}(2)(f) for $e$, applied to the average over $T'$ and then to
+the average over $S'$, with $\card{D'}=\card D$.
+\end{proof}
+\subsection{From whole blocks to independent coordinates}\label{sec:subsets-interp}
+
+Let $D$ and $E$ be finite sets and $F$ a submodular function on the subsets of $D\times E$. This
+subsection compares two averages of $F$ at the same parameter $s$: the average
+$\bern s{D\times E}F$ over sets that contain each element of $D\times E$ independently, and the
+average $\bern sE[T\mapsto F(D\times T)]$ over unions of whole blocks $D\times\{y\}$. For $0\le s\le1$ the first is
+at least the second (\cref{lem:interp}), and \cref{prop:block-sum} bounds the difference from below
+by a sum over the blocks of averages of the excess and the jump of the next definition. In
+\cref{sec:variance} this bound is applied to configuration ranks of Kronecker products, and in
+\cref{sec:profile} to entropies of outputs.
+
+\begin{definition}\label{def:jump-defect}
+Let $D$ be a finite set and $E$ a set. For a finite $Y\subseteq E$ put $\Blk Y=D\times Y$, so that
+$\Blk{\{y\}}=D\times\{y\}$ is the \emph{block} of $y\in E$. Let $F$ be a real function on the finite
+subsets of $D\times E$ and $s\in\R$. For $y\in E$ and a finite $X\subseteq D\times E$, the
+\emph{jump} and the \emph{excess} at $y$ are
+\begin{align*}
+\jmp y(X)&=F\bigl(X\cup\Blk{\{y\}}\bigr)-F(X),\\
+\dfc y(X)&=\bern sD\bigl[Z\mapsto F\bigl(X\cup(Z\times\{y\})\bigr)\bigr]-s\,F\bigl(X\cup\Blk{\{y\}}\bigr)-(1-s)\,F(X).
+\end{align*}
+The excess depends on $F$ and $s$, and the jump on $F$; both are suppressed in the notation.
+\end{definition}
+% Lean: jump, defect (B0061/Defs.lean)
+
+Thus $\dfc y(X)$ compares the average of $F$ after adding a random part of the block of $y$,
+each element taken with probability $s$, with the average after adding the whole block with
+probability $s$ and nothing otherwise.
+
+\begin{lemma}\label{lem:one-block}
+In the setting of \cref{def:jump-defect} let $F$ be submodular, $0\le s\le1$ and $y\in E$.
+\begin{enumerate}
+\item $\dfc y(X)\ge0$ for every finite $X\subseteq D\times E$.
+\item If $X_-\subseteq X\subseteq X_+$ are finite subsets of $D\times E$ and
+$X_+\cap\Blk{\{y\}}=\varnothing$, then
+$\dfc y(X_-)-\jmp y(X_-)+\jmp y(X_+)\le\dfc y(X)$.
+\item Let $\Omega$ be a set and $U\subseteq\Omega$ finite.
+\begin{enumerate}
+\item If $g$ is a submodular real function on the finite subsets of $\Omega$ with $g(\varnothing)=0$,
+then $s\,g(U)\le\bern sUg$.
+\item If $q$ is a submodular real function on the finite subsets of $\Omega$ with $q(S)\ge0$ for
+$S\subseteq U$ and $q(\varnothing)=q(U)=0$, then $s(1-s)\,q(\{i\})\le\bern sUq$ for every $i\in U$.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+% Lean: bern_ge_mul_of_submodular (private, B0061/Interpolation.lean), defect_nonneg, defect_squeeze (B0061/Interpolation.lean), bern_ge_mul_of_submod, bern_ge_mul_one_sub_of_submod (P0024/StrictGain.lean), mul_le_bern_of_submodular, mul_one_sub_le_bern (P0024Polar/Gain.lean)
+
+\begin{proof}
+(3)(a) We use induction on $U$; for $U=\varnothing$ both sides vanish. Let $u\in\Omega\setminus U$. For $Y\subseteq U$,
+\cref{lem:submod-diff}(1) with $Y\subseteq U$ and the set $\{u\}$, which is disjoint from $U$, gives
+$g(Y)+\bigl(g(U+u)-g(U)\bigr)\le g(Y+u)$. Averaging over $Y\subseteq U$ by \cref{lem:bern-split}(1)(c), (f) and (h), $\bern sUg+\bigl(g(U+u)-g(U)\bigr)\le\bern sU[Y\mapsto g(Y+u)]$. By
+\cref{lem:bern-split}(1)(g), this inequality multiplied by $s\ge0$ and the induction hypothesis,
+\[
+\bern s{U+u}g\ge s\bigl(\bern sUg+g(U+u)-g(U)\bigr)+(1-s)\bern sUg
+=\bern sUg+s\bigl(g(U+u)-g(U)\bigr)\ge s\,g(U+u).
+\]
+(b) By \cref{lem:bern-split}(1)(g) with $D=U-i$ and $x=i$,
+$\bern sUq=s\,\bern s{U-i}[S\mapsto q(S+i)]+(1-s)\,\bern s{U-i}q$, and the second average is
+nonnegative. The function $g(S)=q(S+i)-q(\{i\})$ on the finite subsets of $\Omega-i$ is submodular with
+$g(\varnothing)=0$, so (a) gives $\bern s{U-i}g\ge s\,g(U-i)=-s\,q(\{i\})$, that is,
+$\bern s{U-i}[S\mapsto q(S+i)]\ge(1-s)\,q(\{i\})$. Multiply by $s\ge0$.
+
+(1) Let $g(Z)=F(X\cup(Z\times\{y\}))-F(X)$ for $Z\subseteq D$. Since
+$(X\cup(A\times\{y\}))\cap(X\cup(B\times\{y\}))=X\cup((A\cap B)\times\{y\})$ and
+$(X\cup(A\times\{y\}))\cup(X\cup(B\times\{y\}))=X\cup((A\cup B)\times\{y\})$, the submodularity of $F$
+gives that of $g$, and $g(\varnothing)=0$. By \cref{lem:bern-split}(1)(c) and (h),
+$\dfc y(X)=\bern sDg-s\,g(D)$, which is nonnegative by (3)(a) with $U=D$.
+
+(2) Since $X\subseteq X_+$, also $X\cap\Blk{\{y\}}=\varnothing$. Let $Z\subseteq D$. The set
+$(D\setminus Z)\times\{y\}$ is disjoint from $X\cup(Z\times\{y\})$, which contains $X_-\cup(Z\times\{y\})$,
+and $W\cup(Z\times\{y\})\cup((D\setminus Z)\times\{y\})=W\cup\Blk{\{y\}}$ for every $W$. So
+\cref{lem:submod-diff}(1) gives
+\[
+F(X\cup\Blk{\{y\}})-F(X_-\cup\Blk{\{y\}})\le F(X\cup(Z\times\{y\}))-F(X_-\cup(Z\times\{y\})).
+\]
+Averaging over $Z$ by \cref{lem:bern-split}(1)(c), (f) and (h),
+\[
+F(X\cup\Blk{\{y\}})-F(X_-\cup\Blk{\{y\}})\le\bern sD\bigl[Z\mapsto F(X\cup(Z\times\{y\}))\bigr]
+-\bern sD\bigl[Z\mapsto F(X_-\cup(Z\times\{y\}))\bigr].
+\]
+By \cref{lem:submod-diff}(1) with the set $\Blk{\{y\}}$, which is disjoint from $X_+$, applied to
+$X\subseteq X_+$ and to $X_-\subseteq X_+$, we have $\jmp y(X_+)\le\jmp y(X)$ and
+$\jmp y(X_+)\le\jmp y(X_-)$. By \cref{def:jump-defect} and the averaged inequality above,
+\[
+\dfc y(X)-\dfc y(X_-)\ge(1-s)\bigl(F(X\cup\Blk{\{y\}})-F(X_-\cup\Blk{\{y\}})\bigr)-(1-s)\bigl(F(X)-F(X_-)\bigr)
+=(1-s)\bigl(\jmp y(X)-\jmp y(X_-)\bigr).
+\]
+Finally
+$(1-s)(\jmp y(X)-\jmp y(X_-))\ge(1-s)(\jmp y(X_+)-\jmp y(X_-))\ge\jmp y(X_+)-\jmp y(X_-)$, where the
+first inequality uses $1-s\ge0$ and $\jmp y(X)\ge\jmp y(X_+)$, and the second uses $s\ge0$ and
+$\jmp y(X_+)-\jmp y(X_-)\le0$.
+\end{proof}
+
+The comparison of the two averages runs through a family of intermediate averages, in which the
+blocks of a set $P\subseteq E$ are sampled coordinate by coordinate and the other blocks as wholes.
+
+\begin{definition}\label{def:interp}
+Let $D$ and $E$ be finite sets, $F$ a real function on the subsets of $D\times E$ and $s\in\R$, and
+let $\Blk\cdot$ be as in \cref{def:jump-defect}. For $P\subseteq E$, $S\subseteq D\times E$ and
+$T\subseteq E$ put $\sigma_P(S,T)=\bigl(S\cap\Blk P\bigr)\cup\Blk{T\setminus P}$ and
+\[
+M(P)=\bern s{D\times E}\Bigl[S\mapsto\bern sE\bigl[T\mapsto F(\sigma_P(S,T))\bigr]\Bigr].
+\]
+\end{definition}
+% Lean: interpMean (B0061/Defs.lean)
+
+\begin{lemma}\label{lem:interp}
+In the setting of \cref{def:interp}:
+\begin{enumerate}
+\item $M(\varnothing)=\bern sE[T\mapsto F(\Blk T)]$ and $M(E)=\bern s{D\times E}F$.
+\item If $y\in E\setminus P$, then
+\[
+M(P+y)-M(P)=\bern s{D\times E}\Bigl[S\mapsto\bern sE\Bigl[T\mapsto
+\dfc y\bigl((S\cap\Blk P)\cup\Blk{T\setminus(P+y)}\bigr)\Bigr]\Bigr],
+\]
+with the excess $\dfc y$ of $F$ at the parameter $s$.
+\item If $F$ is submodular, $0\le s\le1$ and $P\subseteq P'\subseteq E$, then $M(P)\le M(P')$.
+\end{enumerate}
+\end{lemma}
+% Lean: interpMean_empty, interpMean_univ (B0061/Interpolation.lean), fixedPart (private, B0061/Interpolation.lean), fixedPart_insert_right (private, B0061/Interpolation.lean), fixedPart_erase_right (private, B0061/Interpolation.lean), fixedPart_resample (private, B0061/Interpolation.lean), block_inter (private, B0061/Interpolation.lean), sigma_insert_eq (private, B0061/Interpolation.lean), sigma_eq (private, B0061/Interpolation.lean), bern_block_insert (private, B0061/Interpolation.lean), bern_coord_insert (private, B0061/Interpolation.lean), interpMean_insert, interpMean_mono (B0061/Interpolation.lean)
+
+\begin{proof}
+(1) We have $\sigma_\varnothing(S,T)=\Blk T$, so the inner average does not depend on $S$ and the
+outer average of the constant is the constant by \cref{lem:bern-split}(1)(h). Likewise
+$\sigma_E(S,T)=S$, since $\Blk E=D\times E$ and $T\setminus E=\varnothing$.
+
+(2) Write $B_y=\Blk{\{y\}}$ and $\Phi(S,T)=(S\cap\Blk P)\cup\Blk{T\setminus(P+y)}$ for the set in
+the excess. Since $y\notin P$, the following identities hold for all $S,U\subseteq D\times E$ and
+$T\subseteq E$:
+\begin{enumerate}[label=(\roman*)]
+\item $\Phi(S,T+y)=\Phi(S,T)=\Phi(S,T-y)$;
+\item $\Phi\bigl((S\setminus B_y)\cup(U\cap B_y),T\bigr)=\Phi(S,T)$ and
+$\bigl((S\setminus B_y)\cup(U\cap B_y)\bigr)\cap B_y=U\cap B_y$;
+\item $\sigma_{P+y}(S,T)=\Phi(S,T)\cup(S\cap B_y)$ and $\sigma_P(S,T)=\Phi(S,T)\cup\Blk{T\cap\{y\}}$.
+\end{enumerate}
+Each is checked elementwise: a pair $(i,b)$ lies in $\Phi(S,T)$ if and only if either $b\in P$ and
+$(i,b)\in S$, or $b\in T$ and $b\notin P+y$, so membership in $\Phi(S,T)$ does not depend on whether
+$y\in T$ nor on the part of $S$ in $B_y$.
+
+First, by (iii) and \cref{lem:bern-split}(1)(e),
+$M(P+y)=\bern sE\bigl[T\mapsto\bern s{D\times E}[S\mapsto F(\Phi(S,T)\cup(S\cap B_y))]\bigr]$. For fixed
+$T$, \cref{lem:bern-split}(2)(j) with $B=B_y$ and (ii) give
+\[
+\bern s{D\times E}\bigl[S\mapsto F(\Phi(S,T)\cup(S\cap B_y))\bigr]
+=\bern s{D\times E}\Bigl[S\mapsto\bern s{D\times E}\bigl[U\mapsto F(\Phi(S,T)\cup(U\cap B_y))\bigr]\Bigr].
+\]
+By \cref{lem:bern-split}(2)(b) the inner average is $\bern s{B_y}[V\mapsto F(\Phi(S,T)\cup V)]$, and
+since $B_y$ is the image of $D$ under the injective map $i\mapsto(i,y)$, by \cref{lem:bern-split}(2)(e)
+it equals $\bern sD[Z\mapsto F(\Phi(S,T)\cup(Z\times\{y\}))]$. Exchanging the averages back,
+\[
+M(P+y)=\bern s{D\times E}\Bigl[S\mapsto\bern sE\Bigl[T\mapsto\bern sD\bigl[Z\mapsto
+F(\Phi(S,T)\cup(Z\times\{y\}))\bigr]\Bigr]\Bigr].
+\]
+Second, by (iii), for fixed $S$ the inner average in $M(P)$ is the average over $T$ of
+$F(\Phi(S,T)\cup\Blk{T\cap\{y\}})$. Splitting it at $y$ by \cref{lem:bern-split}(2)(h), and using
+$(T+y)\cap\{y\}=\{y\}$, $(T-y)\cap\{y\}=\varnothing$ and (i),
+\[
+M(P)=\bern s{D\times E}\Bigl[S\mapsto\bern sE\bigl[T\mapsto s\,F(\Phi(S,T)\cup B_y)+(1-s)\,F(\Phi(S,T))\bigr]\Bigr].
+\]
+Subtracting the two expressions by \cref{lem:bern-split}(1)(c), the integrand is
+$\dfc y(\Phi(S,T))$ by \cref{def:jump-defect}.
+
+(3) It suffices to show $M(P)\le M(P\cup Q)$ for every $Q\subseteq E$ and to take $Q=P'$. We use
+induction on $Q$. Let $z\notin Q$. If $z\in P\cup Q$, then $P\cup(Q+z)=P\cup Q$. Otherwise, by (2),
+$M((P\cup Q)+z)-M(P\cup Q)$ is an average at $s$ of values of the excess $\dfc z$, which are
+nonnegative by \cref{lem:one-block}(1), and the average is nonnegative by \cref{lem:bern-split}(1)(f).
+\end{proof}
+
+The next proposition estimates all blocks at once through a random marking of blocks. For a set
+$L\subseteq E$ of marked blocks, the interpolation of \cref{lem:interp} from $M(\varnothing)$ to
+$M(L)$ adds the marked blocks one at a time, and by \cref{lem:interp}(2) its increment at a marked
+block $y$ is an average of excesses $\dfc y(X)$ at sets $X$ that contain parts of the other marked
+blocks and, as wholes, the unmarked blocks of a random set $T\subseteq E$. Each such excess is at
+least the value that \cref{lem:one-block}(2) gives at the smallest of these sets, the unmarked
+blocks of $T$ taken whole, corrected by the jumps there and at the largest, which contains in
+addition all other marked blocks whole. This lower bound, $T_y(L)$ in the proof, depends only on
+$L$ and $y$. When each block is marked independently with probability $\delta$ and the bound is
+averaged over $L$, the unmarked blocks of $T$ form a sample of $E-y$ at $(1-\delta)s$, and together
+with the other marked blocks a sample at $(1-\delta)s+\delta$ (\cref{lem:bern-split}(4)(b) and (c));
+these are the two averages in the proposition. Since the increments add up to at most
+$M(E)-M(\varnothing)$, their sum over the marked blocks is bounded by the difference of the two
+averages of $F$.
+
+\begin{proposition}\label{prop:block-sum}
+Let $D$ and $E$ be finite sets, $F$ a submodular real function on the subsets of $D\times E$,
+$0\le s\le1$ and $0\le\delta\le1$, and let $\jmp y$ and $\dfc y$ be the jump and the excess of $F$ at
+the parameter $s$. Then
+\[
+\delta\sum_{y\in E}\Bigl(\bern{(1-\delta)s}{E-y}\bigl[U\mapsto\dfc y(\Blk U)-\jmp y(\Blk U)\bigr]
++\bern{(1-\delta)s+\delta}{E-y}\bigl[U\mapsto\jmp y(\Blk U)\bigr]\Bigr)
+\le\bern s{D\times E}F-\bern sE\bigl[T\mapsto F(\Blk T)\bigr].
+\]
+\end{proposition}
+% Lean: interpTerm (B0061/Defs.lean), interpTerm_le (private, B0061/Interpolation.lean), sum_interpTerm_le, defect_sum_le (B0061/Interpolation.lean)
+
+\begin{proof}
+Let $M$ be as in \cref{def:interp}. For $L\subseteq E$ and $y\in E$ put
+\[
+T_y(L)=\bern s{E\setminus L}\bigl[U\mapsto\dfc y(\Blk U)-\jmp y(\Blk U)+\jmp y\bigl(\Blk{U\cup(L-y)}\bigr)\bigr].
+\]
+
+Step 1: if $y\notin P$ and $P+y\subseteq L$, then $T_y(L)\le M(P+y)-M(P)$. Since $T\cap(E\setminus
+L)=T\setminus L$, \cref{lem:bern-split}(2)(b) gives
+$T_y(L)=\bern sE[T\mapsto\dfc y(\Blk{T\setminus L})-\jmp y(\Blk{T\setminus L})+\jmp
+y(\Blk{(T\setminus L)\cup(L-y)})]$, which we also read, by \cref{lem:bern-split}(1)(h), as an average
+over $S\subseteq D\times E$ of this average over $T$. By \cref{lem:interp}(2), $M(P+y)-M(P)$ is the
+average of $\dfc y(\Phi(S,T))$ with $\Phi(S,T)=(S\cap\Blk P)\cup\Blk{T\setminus(P+y)}$, and by
+\cref{lem:bern-split}(1)(f) it suffices to compare the integrands with \cref{lem:one-block}(2) for
+$X_-=\Blk{T\setminus L}$, $X=\Phi(S,T)$ and $X_+=\Blk{(T\setminus L)\cup(L-y)}$. Its hypotheses hold:
+$T\setminus L\subseteq T\setminus(P+y)$ because $P+y\subseteq L$, so $X_-\subseteq X$; a pair $(i,b)\in
+S\cap\Blk P$ has $b\in P\subseteq L-y$, and a pair $(i,b)\in\Blk{T\setminus(P+y)}$ has $b\in T$,
+$b\ne y$, hence $b\in L-y$ or $b\in T\setminus L$, so $X\subseteq X_+$; and $y\notin T\setminus L$ since
+$y\in L$, and $y\notin L-y$, so $X_+\cap\Blk{\{y\}}=\varnothing$.
+
+Step 2: if $P\subseteq L$, then $\sum_{y\in P}T_y(L)\le M(P)-M(\varnothing)$. This follows from Step 1 by
+induction on $P$, adding one element $y\notin P$ at a time.
+
+Step 3: for every $L\subseteq E$, Step 2 with $P=L$, \cref{lem:interp}(3) and \cref{lem:interp}(1)
+give
+\[
+\sum_{y\in L}T_y(L)\le M(L)-M(\varnothing)\le M(E)-M(\varnothing)
+=\bern s{D\times E}F-\bern sE\bigl[T\mapsto F(\Blk T)\bigr].
+\]
+
+Step 4: for every $y\in E$,
+\[
+\bern\delta E\bigl[L\mapsto\ind{y\in L}\,T_y(L)\bigr]
+=\delta\Bigl(\bern{(1-\delta)s}{E-y}\bigl[U\mapsto\dfc y(\Blk U)-\jmp y(\Blk U)\bigr]
++\bern{(1-\delta)s+\delta}{E-y}\bigl[U\mapsto\jmp y(\Blk U)\bigr]\Bigr).
+\]
+By \cref{lem:bern-split}(2)(i) the left side is $\delta\,\bern\delta{E-y}[L'\mapsto T_y(L'+y)]$. For
+$L'\subseteq E-y$ we have $E\setminus(L'+y)=(E-y)\setminus L'$ and $(L'+y)-y=L'$, so by
+\cref{lem:bern-split}(1)(c)
+\[
+T_y(L'+y)=\bern s{(E-y)\setminus L'}\bigl[U\mapsto\dfc y(\Blk U)-\jmp y(\Blk U)\bigr]
++\bern s{(E-y)\setminus L'}\bigl[U\mapsto\jmp y(\Blk{U\cup L'})\bigr].
+\]
+Averaging over $L'$ at $\delta$ on $E-y$, \cref{lem:bern-split}(4)(b) turns the first term into the first
+average on the right and \cref{lem:bern-split}(4)(c), applied to $V\mapsto\jmp y(\Blk V)$, turns the second
+into the second.
+
+Step 5: by Step 4, \cref{lem:bern-split}(1)(c) and (d), the left side of the proposition is
+$\bern\delta E\bigl[L\mapsto\sum_{y\in E}\ind{y\in L}T_y(L)\bigr]=\bern\delta E\bigl[L\mapsto\sum_{y\in
+L}T_y(L)\bigr]$. By Step 3 and \cref{lem:bern-split}(1)(f) and (h), since $0\le\delta\le1$, this is at most
+$\bern s{D\times E}F-\bern sE[T\mapsto F(\Blk T)]$.
+\end{proof}
+
+\subsection{Comparing discrete derivatives and a rounding lemma}\label{sec:variance-compare}
+
+The second variance term is treated by comparing the discrete derivatives of two submodular
+functions $g\le f$ that agree at the empty and at the full set: the integrated $L^1$ distance of
+their derivatives is controlled by the integrated mean of $f-g$. The comparison is stated for
+general set functions; \cref{sec:variance-square} applies it to a tensor square.
+
+\begin{lemma}[One-sided comparison of discrete derivatives]\label{lem:one-sided}
+Let $f$ and $g$ be submodular real functions on the finite subsets of a set $\Omega$ with
+$g(S)\le f(S)$ for every finite $S\subseteq\Omega$.
+\begin{enumerate}[label=(\alph*)]
+\item For all finite $S,U\subseteq\Omega$,
+\[
+\sum_{x\in U\setminus S}\pos{\gr xg(S)-\gr xf(S)}\le f(S)-g(S)
++\sum_{x\in U\setminus S}\bigl(\gr xg(S)-\gr xg(S\cup U)\bigr).
+\]
+\item If $\Omega$ is finite, then for $0\le s\le1$ and $0\le\delta\le1$,
+\begin{multline*}
+\delta(1-s)\sum_{x\in\Omega}\Bern s\bigl[S\mapsto\pos{\gr xg(S)-\gr xf(S)}\bigr]\\
+\le\Bern s(f-g)+\delta(1-s)\sum_{x\in\Omega}\Bigl(\Bern s\gr xg-\Bern{\delta+(1-\delta)s}\gr xg\Bigr).
+\end{multline*}
+\end{enumerate}
+\end{lemma}
+% Lean: sum_max_grad_sub_le, bern_sum_max_grad_sub_le (B0061/Gradient.lean)
+
+\begin{proof}
+(a) By \cref{lem:submod-diff}(2) each $\gr xg$ is decreasing, so $\gr xg(S)-\gr xg(S\cup U)\ge0$ for
+every $x$. We first show that for every $P\subseteq U\setminus S$,
+\[
+\sum_{x\in P}\bigl(\gr xg(S\cup U)-\gr xf(S)\bigr)\le(g-f)(S\cup P)-(g-f)(S),
+\]
+where the summand is $(\gr xg(S)-\gr xf(S))-(\gr xg(S)-\gr xg(S\cup U))$. For $P=\varnothing$ both
+sides vanish. Let $x\in U\setminus S$, $x\notin P$, with $P\subseteq U\setminus S$. Then
+$x\notin S\cup P$, so $\gr xg(S\cup P)=g(S\cup P+x)-g(S\cup P)$ and likewise for $f$. By
+\cref{lem:submod-diff}(2), $\gr xg(S\cup U)\le\gr xg(S\cup P)$ as $S\cup P\subseteq S\cup U$, and
+$\gr xf(S\cup P)\le\gr xf(S)$. Hence
+\[
+\gr xg(S\cup U)-\gr xf(S)\le\gr xg(S\cup P)-\gr xf(S\cup P)
+=(g-f)(S\cup P+x)-(g-f)(S\cup P),
+\]
+and adding this to the inequality for $P$ gives the inequality for $P+x$. Now let $P$ be the set of
+$x\in U\setminus S$ with $\gr xg(S)-\gr xf(S)>0$. The left side of (a) equals
+$\sum_{x\in P}(\gr xg(S)-\gr xf(S))$, and $(g-f)(S\cup P)\le0$. The inequality for this $P$ gives
+\[
+\sum_{x\in P}\bigl(\gr xg(S)-\gr xf(S)\bigr)\le f(S)-g(S)+\sum_{x\in P}\bigl(\gr xg(S)-\gr xg(S\cup U)\bigr),
+\]
+and the last sum is at most the sum over $U\setminus S$, since its terms are nonnegative.
+
+(b) Average (a) over $S$ sampled at $s$ and $U$ sampled at $\delta$ on $\Omega$; the averages are
+order preserving (\cref{lem:bern-split}(1)(f)). Write each sum over $U\setminus S$ as the sum over all
+$x\in\Omega$ of the term times $\ind{x\in U}\ind{x\notin S}$. Let $\psi(S,U)$ be a function that is
+unchanged when $x$ is erased from $S$ and unchanged when $x$ is erased from $U$. By
+\cref{lem:bern-split}(2)(d), the average over $U$ of $\ind{x\in U}\psi(S,U)$ is $\delta$ times the
+average of $\psi(S,U)$, and then the average over $S$ of $\ind{x\notin S}$ times a function unchanged
+by erasing $x$ from $S$ is $(1-s)$ times its average; thus
+\[
+\Bern s\Bigl[S\mapsto\Bern\delta\bigl[U\mapsto\ind{x\in U\setminus S}\psi(S,U)\bigr]\Bigr]
+=\delta(1-s)\,\Bern s\Bigl[S\mapsto\Bern\delta\bigl[U\mapsto\psi(S,U)\bigr]\Bigr].
+\]
+The term $\pos{\gr xg(S)-\gr xf(S)}$ and the term $\gr xg(S)-\gr xg(S\cup U)$ have this invariance,
+since a discrete derivative at $x$ ignores the membership of $x$, and the sets $(S-x)\cup U$ and
+$S\cup(U-x)$ differ from $S\cup U$ at most in $x$. The left side of (a) therefore averages to the
+left side of (b). On the right, $f(S)-g(S)$ does not depend on $U$, and the average of
+$\gr xg(S\cup U)$ over independent $S$ and $U$ at $s$ and $\delta$ is
+$\Bern{s+\delta-s\delta}\gr xg$ by \cref{lem:bern-split}(4)(a), with $s+\delta-s\delta=\delta+(1-\delta)s$.
+\end{proof}
+
+\begin{proposition}[Integrated comparison of discrete derivatives]\label{prop:int-compare}
+Let $\Omega$ be a finite nonempty set with $n=\card\Omega$, and let $f$ and $g$ be real functions on
+the subsets of $\Omega$ such that $f$ is submodular and increasing, $g$ is submodular, $g(S)\le f(S)$
+for every $S$, and $0\le\gr xg(S)\le1$ for all $x\in\Omega$ and $S\subseteq\Omega$. Let $0<\eta<1$
+and $0<\delta\le1-\eta$. Then
+\begin{multline*}
+\int_0^1\frac1n\sum_{x\in\Omega}\Bern s\bigl[S\mapsto\abs{\gr xf(S)-\gr xg(S)}\bigr]\,ds\\
+\le\frac{(f(\Omega)-g(\Omega))-(f(\varnothing)-g(\varnothing))}n+2\eta+2\delta
++\frac2{\delta\eta}\int_0^1\frac{\Bern s(f-g)}n\,ds .
+\end{multline*}
+\end{proposition}
+% Lean: integral_grad_diff_le (B0061/Gradient.lean)
+
+\begin{proof}
+Since $f$ is increasing, $\gr xf(S)\ge0$. Put
+\[
+P(s)=\frac1n\sum_{x}\Bern s\bigl[S\mapsto\pos{\gr xg(S)-\gr xf(S)}\bigr],\quad
+a(s)=\frac{\Bern s(f-g)}n,\quad
+b(u)=\frac1n\sum_x\Bern u\gr xg .
+\]
+These functions are continuous (\cref{lem:bern-split}(5)(c)). For $s,u\in[0,1]$, $a(s)\ge0$,
+$0\le b(u)\le1$ and $P(s)\le1$, the last because $\pos{\gr xg-\gr xf}\le1$ by $\gr xg\le1$ and
+$\gr xf\ge0$; all three use that averages at parameters in $[0,1]$ are order preserving and
+preserve constants (\cref{lem:bern-split}(1)(f) and (h)).
+
+Step 1, a pointwise bound. Let $0\le s\le1-\eta$. Dividing \cref{lem:one-sided}(b) by $n$ gives
+$\delta(1-s)P(s)\le a(s)+\delta(1-s)\bigl(b(s)-b(\delta+(1-\delta)s)\bigr)$. If
+$P(s)-(b(s)-b(\delta+(1-\delta)s))\le0$, then this quantity is at most $a(s)/(\delta\eta)$ since
+$a(s)\ge0$. Otherwise, as $\delta\eta\le\delta(1-s)$,
+$\delta\eta\bigl(P(s)-b(s)+b(\delta+(1-\delta)s)\bigr)\le a(s)$. In both cases
+\[
+P(s)\le\frac{a(s)}{\delta\eta}+b(s)-b\bigl(\delta+(1-\delta)s\bigr)\qquad(0\le s\le1-\eta).
+\]
+
+Step 2, the integral of $P$. Integrate this bound over $[0,1-\eta]$. The substitution
+$u=\delta+(1-\delta)s$ gives
+$\int_0^{1-\eta}b(\delta+(1-\delta)s)\,ds=(1-\delta)^{-1}\int_\delta^{c}b(u)\,du$ with
+$c=(1-\delta)(1-\eta)+\delta$, and $1-\eta\le c\le1$. As $b\ge0$ on $[0,1]$ and $(1-\delta)^{-1}\ge1$,
+this is at least $\int_\delta^{1-\eta}b$. Hence
+$\int_0^{1-\eta}b(s)\,ds-\int_0^{1-\eta}b(\delta+(1-\delta)s)\,ds\le\int_0^\delta b\le\delta$, using
+$b\le1$. Moreover $\int_0^{1-\eta}a\le\int_0^1a$ as $a\ge0$, and $\int_{1-\eta}^1P\le\eta$ as $P\le1$.
+Together,
+\[
+\int_0^1P(s)\,ds\le\eta+\delta+\frac1{\delta\eta}\int_0^1a(s)\,ds .
+\]
+
+Step 3, conclusion. For real $v$ and $w$, $\abs{v-w}=(v-w)+2\pos{w-v}$. With $v=\gr xf(S)$,
+$w=\gr xg(S)$ and $\gr xf-\gr xg=\gr x(f-g)$,
+\[
+\frac1n\sum_x\Bern s\bigl[S\mapsto\abs{\gr xf(S)-\gr xg(S)}\bigr]
+=\frac1n\sum_x\Bern s\gr x(f-g)+2P(s).
+\]
+By \cref{lem:bern-split}(5)(d), the integral over $[0,1]$ of $\sum_x\Bern s\gr x(f-g)$ is
+$\Bern1(f-g)-\Bern0(f-g)=(f(\Omega)-g(\Omega))-(f(\varnothing)-g(\varnothing))$, using the endpoint
+values of \cref{lem:bern-split}(1)(h). Adding twice the bound for $\int_0^1P$ gives the claim.
+\end{proof}
+
+The following rounding lemma compares the area under a decreasing function with values in $[0,1]$
+with a minimum. It is applied to the mean gains of the rank and entropy profiles.
+
+\begin{lemma}[Rounding]\label{lem:rounding}
+Let $b\colon\R\to\R$ be continuous on $[0,1]$, with $b(u')\le b(u)$ for $0\le u\le u'\le1$ and
+$0\le b(u)\le1$ for $u\in[0,1]$, and let $0\le s\le1$. Then
+\[
+\Bigl\lvert\int_0^sb(u)\,du-\min\Bigl(s,\int_0^1b(u)\,du\Bigr)\Bigr\rvert
+\le\int_0^1b(u)\bigl(1-b(u)\bigr)\,du .
+\]
+\end{lemma}
+% Lean: abs_integral_sub_min_le_one (P0024/Rounding.lean), abs_integral_sub_min_le_sharp (P0024Mixed/SharpRate.lean)
+
+\begin{proof}
+Put $c=\int_0^1b$ and $\Lambda=\int_0^1b(1-b)$. As $0\le b\le1$ on $[0,1]$, $\int_0^sb\le s$ and
+$\int_0^sb\le c$, so the left side is
+$\min(s,c)-\int_0^sb=\min\bigl(\int_0^s(1-b),\int_s^1b\bigr)$. Let $\beta=b(s)\in[0,1]$. Since $b$ is
+decreasing, $b\ge\beta$ on $[0,s]$ and $1-b\ge1-\beta$ on $[s,1]$, so
+$\beta\int_0^s(1-b)\le\int_0^sb(1-b)$ and $(1-\beta)\int_s^1b\le\int_s^1b(1-b)$. The minimum of two
+numbers is at most their combination with the weights $\beta$ and $1-\beta$, and adding the two
+inequalities bounds this combination by $\Lambda$.
+\end{proof}

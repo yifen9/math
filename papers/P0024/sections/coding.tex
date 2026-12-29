@@ -1,0 +1,312 @@
+% Random frozen sets
+This section proves \cref{thm:frozen}. The binary kernel $\Kt$ is a lower triangular unit that is
+not monomial, so \cref{thm:outputs} applies to it with $p=2$ and the law $\mu(x,y)=W(y\mid x)/2$ of a
+uniform input bit and the corresponding channel output; the source entropy of this law is
+$1-\capa(C)$. \Cref{sec:coding-symmetry} fixes channels, codes and bit-MAP errors, and bounds each
+bit-MAP error $\err iF$ of a code with frozen set $F$ by half the discrete derivative of the output
+entropy at $F$; the symmetry of the channel allows us to freeze the transformed bits to zero.
+\Cref{sec:coding-proof} passes from the random set of \cref{thm:outputs}, which contains each
+position independently, to a uniform set of fixed size $\clp{s2^k}$ and completes the proof.
+
+\subsection{Channel symmetry and zero frozen values}\label{sec:coding-symmetry}
+
+\begin{definition}\label{def:channel}
+Let $\Ycal$ be a finite set. A \emph{binary-input symmetric channel} $C$ with output set $\Ycal$
+consists of real numbers $W(y\mid x)$ for $x\in\Ft$ and $y\in\Ycal$ with $W(y\mid x)\ge0$ and
+$\sum_{y\in\Ycal}W(y\mid x)=1$ for every $x$, and of a permutation $\iota$ of $\Ycal$ with
+$\iota(\iota(y))=y$ and $W(\iota(y)\mid x+1)=W(y\mid x)$ for all $x$ and $y$. For a real function
+$\pi$ on $\Ft$, the \emph{mutual information} is
+\[
+\IC C(\pi)=\Hb2(X)+\Hb2(Y)-\Hb2(X,Y)
+\]
+for the two coordinates $X$ and $Y$ on $\Ft\times\Ycal$ under the function
+$(x,y)\mapsto\pi(x)W(y\mid x)$, where $\Hb2(X,Y)$ is the entropy of the identity map of
+$\Ft\times\Ycal$, and the \emph{capacity} of $C$ is
+\[
+\capa(C)=\sup\{\IC C(\pi):\pi\text{ a probability on }\Ft\},
+\]
+the supremum in $\R$ of this set of real numbers.
+\end{definition}
+% Lean: BinaryInputSymmetricChannel, mutualInformation, capacity (B0139/Statements/Main.lean)
+
+\begin{definition}\label{def:biterror}
+Let $C$ be a binary-input symmetric channel with output set $\Ycal$, $N\in\N$, and let $B$ be an
+$N\times N$ matrix over $\Ft$. For $x\in\Ft^N$ and $y\in\Ycal^N$ put
+$\WN(y\mid x)=\prod_{l\in\nset N}W(y_l\mid x_l)$. For $F\subseteq\nset N$ let
+$\Code F=\{x\in\Ft^N:(Bx)_l=0\text{ for every }l\in F\}$, and for $i\in\nset N$ let
+\[
+\err iF=\sum_{y\in\Ycal^N}\min\Biggl(\ \sum_{\substack{x\in\Code F\\(Bx)_i=0}}
+\frac{\WN(y\mid x)}{\card{\Code F}},\ \sum_{\substack{x\in\Code F\\(Bx)_i=1}}
+\frac{\WN(y\mid x)}{\card{\Code F}}\Biggr).
+\]
+For $k\in\N$, $N=2^k$ and $B=\Bk k$ the $k$-th Kronecker power of the matrix $\Kt$ over $\Ft$ we
+call $\err iF$ the \emph{bit-MAP error} of position $i$ for the frozen set $F$, and we put
+\[
+\aerr F=\frac{\sum_{i\in\cmp F}\err iF}{\card{\cmp F}},\qquad \cmp F=\nset N\setminus F .
+\]
+By the convention $x/0=0$ of \cref{sec:conventions}, $\aerr{\nset N}=0$.
+\end{definition}
+% Lean: channelProd, bitError (B0139/Polarization/BitError.lean), bitMAPError (B0139/Statements/Main.lean), kronPow_mul, kronPow_one, polarKernelT, polarKernelT_mul_self, cor_convention_inv, sum_two_pow_add_one, rev_finFunctionFinEquiv, finFunctionFinEquiv_symm_rev, revMatrix, revMatrix_mul_mul, cor_convention_transpose (P0024Polar/Convention.lean)
+
+When $x$ is uniform on $\Code F$ and $y$ has the law $\WN(\cdot\mid x)$ given $x$, the two inner sums
+in $\err iF$ are the probabilities that $(Bx)_i=0$ and the output is $y$, and that $(Bx)_i=1$ and
+the output is $y$; the code $\Code F$ is the code in which the transformed bits $(Bx)_l$, $l\in F$,
+are frozen to zero. For $B=\Bk k$ we have $\Bk k\Bk k=1$ over $\Ft$, and $\Bk k^{\mathsf T}=R\Bk kR$ for the
+matrix $R$ of the reversal $i\mapsto2^k-1-i$ of $\nset{2^k}$; so the transform $x\mapsto\Bk kx$ is its own
+inverse, and its transpose is the same transform with the positions of input and output reversed.
+
+Throughout, $C$ is a binary-input symmetric channel with output set $\Ycal$,
+transition numbers $W(y\mid x)$ and involution $\iota$, and $\pi_0$ is the function with
+$\pi_0(0)=\pi_0(1)=1/2$ on $\Ft$. The first lemma gives the source entropy of the uniform input, the
+capacity and the rate of the codes of \cref{thm:frozen}.
+
+\begin{lemma}\label{lem:source-choice}
+\begin{enumerate}
+\item The function $\mu(x,y)=W(y\mid x)/2$ is a law on $\Ft\times\Ycal$, and its source entropy of
+\cref{def:source} with $p=2$ is $H(\mu)=1-\IC C(\pi_0)$.
+\item
+\begin{enumerate}
+\item $\capa(C)=\IC C(\pi_0)$.
+\item Under $\mu$, $\Hb2(X\mid Y)=1-\capa(C)$ for the two coordinates $X$ and $Y$.
+\item If $B$ is an $N\times N$ matrix over $\Ft$ that is a unit and $F\subseteq\nset N$, then the set
+of $x\in\Ft^N$ with $(Bx)_l=0$ for every $l\in F$ has $2^{N-\card F}$ elements.
+\item Let $0\le s\le1$. Then $(2^k-\clp{s2^k})/2^k\to1-s$ as $k\to\infty$, and if $F_k\subseteq\nset{2^k}$
+with $\card{F_k}=\clp{s2^k}$ for every $k$, then $\log_2\card{\Code{F_k}}/2^k\to1-s$, with
+$\Code{F_k}$ formed for the $k$-th Kronecker power of $\Kt$.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+% Lean: outputLaw, rowEntropy, law_fst_channel, law_snd_channel, law_id_channel, mutualInformation_eq, rowEntropy_add_one, outputLaw_flip, mutualInformation_le_uniform, isProbability_uniform, capacity_le_uniform, sourceEntropy_uniform (B0139/Polarization/Capacity.lean), isLaw_uniformSource (B0139/Polarization/Frozen.lean), cor_capacity_uniform, cor_uniform_source_entropy, card_code, cor_rate, cor_code_rate (P0024Polar/Boundary.lean), condEntropy_fst_snd (P0024Polar/Marginal.lean), isUnit_polarKernel, ceil_le_two_pow (P0024Polar/BitErrors.lean)
+
+\begin{proof}
+(1) Clearly $\mu\ge0$, and $\sum_{x,y}\mu(x,y)=\frac12\sum_x\sum_yW(y\mid x)=1$. Under $\mu$ the first
+coordinate $X$ has the law $\pi_0$, so $\Lnat_\mu(X)=2\nml(1/2)=\log2$, and since
+$\mu(x,y)=\pi_0(x)W(y\mid x)$, the definition of $\IC C(\pi_0)$ gives
+$\IC C(\pi_0)=(\Lnat_\mu(X)+\Lnat_\mu(Y)-\Lnat_\mu(\omega))/\log2=1-H(\mu)$.
+
+(2)(a) For a real function $\nu$ on $\Ft$ put $q_\nu(y)=\sum_x\nu(x)W(y\mid x)$ and
+$R(x)=\sum_y\nml(W(y\mid x))$. Under $(x,y)\mapsto\nu(x)W(y\mid x)$ the two coordinates have the laws
+$\nu$ and $q_\nu$, and $\nml(ab)=a\nml(b)+b\nml(a)$ with $\sum_yW(y\mid x)=1$ gives
+$\sum_y\nml(\nu(x)W(y\mid x))=\nml(\nu(x))+\nu(x)R(x)$; hence
+\[
+\IC C(\nu)\log2=\sum_{y\in\Ycal}\nml(q_\nu(y))-\sum_{x\in\Ft}\nu(x)R(x).
+\]
+The substitutions $y\mapsto\iota(y)$ and $x\mapsto x+1$ and $W(\iota(y)\mid x+1)=W(y\mid x)$ give
+$R(1)=R(0)$ and $q_{\nu'}(\iota(y))=q_\nu(y)$ for $\nu'(x)=\nu(x+1)$. Let $\nu$ be a probability. Then
+$\sum_x\nu(x)R(x)=R(0)=\sum_x\pi_0(x)R(x)$ and $q_{\pi_0}=\frac12q_\nu+\frac12q_{\nu'}$, so the concavity
+of $\nml$ on $[0,\infty)$ and $\sum_y\nml(q_{\nu'}(y))=\sum_y\nml(q_\nu(y))$ give
+$\sum_y\nml(q_\nu(y))\le\sum_y\nml(q_{\pi_0}(y))$, that is, $\IC C(\nu)\le\IC C(\pi_0)$. Since $\pi_0$ is
+a probability, the set whose supremum is $\capa(C)$ contains $\IC C(\pi_0)$ and is bounded above by
+it.
+(b) The pair of the two coordinates is the identity of $\Ft\times\Ycal$, so $\Hb2(X\mid Y)=H(\mu)$ by
+\cref{prop:source-polymatroid}(1)(b); apply (1) and (a).
+(c) The map $x\mapsto Bx$ is a bijection of $\Ft^N$, and $2^{N-\card F}$ vectors vanish on $F$.
+(d) From $s2^k\le\clp{s2^k}<s2^k+1$ and $\clp{s2^k}\le2^k$,
+$1-s-2^{-k}\le(2^k-\clp{s2^k})/2^k\le1-s$. The $k$-th Kronecker power of $\Kt$ is a unit by
+\cref{lem:succ-double}(c), since $\det\Kt=1$, so (c) gives $\log_2\card{\Code{F_k}}=2^k-\clp{s2^k}$.
+\end{proof}
+
+By (2)(b), the hypothesis $1-\capa(C)<s$ of \cref{thm:frozen} says that $s$ exceeds the source
+entropy $H$ of the uniform input, which is the threshold of \cref{thm:outputs} for $p=2$, and by
+(2)(d) the codes of \cref{thm:frozen} have rate tending to $1-s<\capa(C)$.
+
+
+The next proposition is the comparison of a bit-MAP error with a conditional entropy. Its proof
+first removes the condition that the frozen bits are zero: a translation of the input by a suitable
+vector changes the frozen values to zero and acts on the outputs by the involution $\iota$ at the
+translated positions.
+
+\begin{proposition}\label{prop:frozen-values}
+Let $N\in\N$, let $B$ be an $N\times N$ matrix over $\Ft$ that is a unit, let $F\subseteq\nset N$ and
+$i\in\nset N$ with $i\notin F$, let $\mu(x,y)=W(y\mid x)/2$, and let $\fQ B$ be the output entropy of
+\cref{def:source} for $p=2$, the law $\mu$ and the matrix $B$. For $a\in\Ft$, $z\in\Ft^F$ and
+$y\in\Ycal^N$ put
+\[
+q(a,z,y)=\sum_{\substack{x\in\Ft^N\\(Bx)_i=a,\ (Bx)_F=z}}2^{-N}\,\WN(y\mid x),
+\]
+where $(Bx)_F=((Bx)_l)_{l\in F}$. Then
+\[
+\err iF=\sum_{z\in\Ft^F}\ \sum_{y\in\Ycal^N}\min\bigl(q(0,z,y),q(1,z,y)\bigr)
+\qquad\text{and}\qquad
+\err iF\le\frac{\gr i\fQ B(F)}2.
+\]
+\end{proposition}
+% Lean: channelProd, jointOutputLaw, pairEquiv, flipOutputs, sum_channelProd, channelProd_flip, prodLaw_pairEquiv, law_eq_jointOutputLaw, jointOutputLaw_flip, sum_min_jointOutputLaw, sum_jointOutputLaw (B0139/Polarization/BitError.lean), isLaw_uniformSource, jointOutputLaw_zero, sum_jointOutputLaw_zero, bitError_eq_sum_min (B0139/Polarization/Frozen.lean), negMulLog_scale, two_mul_log_two_le_binEntropy, log_two_mul_two_le_of_le, log_two_mul_two_min_le, log_two_mul_two_sum_min_le, two_mul_bitError_le_grad, cor_frozen_values (P0024Polar/FrozenValues.lean)
+
+\begin{proof}
+Let $\Omega=(\Ft\times\Ycal)^N$ with the product $P$ of copies of $\mu$, and write $\omega\in\Omega$
+as the pair $(x,y)$ with $x\in\Ft^N$ and $y\in\Ycal^N$. Then $P(\omega)=2^{-N}\WN(y\mid x)$, so
+$q(a,z,y)$ is the mass under $P$ of the event that $(Bx)_i=a$, $(Bx)_F=z$ and the output is $y$;
+in other words, $q$ is the law under $P$ of the observation $\omega\mapsto((Bx)_i,(Bx)_F,y)$. In
+particular $\sum_{a,z,y}q(a,z,y)=1$, since $\mu$ is a law (\cref{lem:source-choice}(1)) and so is the
+product $P$ (\cref{prop:source-polymatroid}(2)(b)).
+
+Step 1 (translation). Fix $z\in\Ft^F$. Let $v\in\Ft^N$ agree with $z$ on $F$ and vanish elsewhere,
+so that $v_i=0$ as $i\notin F$, and let $x_0=B^{-1}v$, so that $Bx_0=v$. Let $\phi$ be the
+bijection of $\Ycal^N$ that applies $\iota$ at the positions $l$ with $(x_0)_l=1$ and leaves the
+other positions unchanged; $\phi$ is its own inverse. Since $W(\iota(y_l)\mid x_l+1)=W(y_l\mid x_l)$,
+we have $\WN(\phi(y)\mid x+x_0)=\WN(y\mid x)$ for all $x,y$. Substituting $x\mapsto x+x_0$ in the
+sum defining $q(a,z,\phi(y))$, and using $B(x+x_0)=Bx+v$, $v_i=0$ and that in $\Ft$ the condition
+$(Bx)_F+z=z$ means $(Bx)_F=0$, we obtain
+\[
+q(a,z,\phi(y))=q(a,0,y)\qquad(a\in\Ft,\ y\in\Ycal^N).
+\]
+Since $\phi$ is a bijection, summation over $y$ gives
+$\sum_y\min(q(0,z,y),q(1,z,y))=\sum_y\min(q(0,0,y),q(1,0,y))$ and
+$\sum_a\sum_yq(a,z,y)=\sum_a\sum_yq(a,0,y)$.
+
+Step 2 (the zero fibre). By definition of $\Code F$, for $a\in\Ft$ and $y\in\Ycal^N$,
+\[
+q(a,0,y)=2^{-N}\sum_{\substack{x\in\Code F\\(Bx)_i=a}}\WN(y\mid x),
+\]
+and since $\sum_y\WN(y\mid x)=\prod_l\sum_{y_l}W(y_l\mid x_l)=1$ for every $x$, the sum over $a$ and
+$y$ is $\sum_a\sum_yq(a,0,y)=2^{-N}\card{\Code F}$.
+
+Step 3 (the identity). By Step 1, the total mass $1=\sum_z\sum_a\sum_yq(a,z,y)$ equals
+$2^{\card F}\cdot2^{-N}\card{\Code F}$; in particular $\card{\Code F}\ne0$. By Step 2, the two inner sums in the definition of $\err iF$ (\cref{def:biterror}) are
+$2^N q(0,0,y)/\card{\Code F}$ and $2^Nq(1,0,y)/\card{\Code F}$, so
+\[
+\err iF=\frac{2^N}{\card{\Code F}}\sum_y\min\bigl(q(0,0,y),q(1,0,y)\bigr)
+=2^{\card F}\sum_y\min\bigl(q(0,0,y),q(1,0,y)\bigr)
+=\sum_z\sum_y\min\bigl(q(0,z,y),q(1,z,y)\bigr),
+\]
+the last equality by Step 1 again, since there are $2^{\card F}$ values of $z$.
+
+Step 4 (two masses). For real $a,b\ge0$,
+\[
+2(\log2)\min(a,b)\le\nml(a)+\nml(b)-\nml(a+b).
+\]
+By symmetry let $a\le b$. If $a=0$ both sides vanish. If $a>0$, put $v=a/(a+b)\le1/2$; the right side
+is $(a+b)h(v)$ with $h(v)=\nml(v)+\nml(1-v)$, and $h$ is concave with $h(0)=0$ and $h(1/2)=\log2$, so
+$h(v)\ge2v\log2$ and the right side is at least $2a\log2$.
+
+Step 5 (comparison with the entropy). Let $U(\omega)=(Bx)_i$ and $O(\omega)=((Bx)_F,y)$. For each
+value $o$ of $O$ the masses $P_{(U,O)}(0,o)$ and $P_{(U,O)}(1,o)$ are nonnegative with sum
+$P_O(o)$. Applying Step 4 to them and summing over $o$, and using
+$\Lnat(U,O)=\sum_o\bigl(\nml(P_{(U,O)}(0,o))+\nml(P_{(U,O)}(1,o))\bigr)$ and
+$\Lnat(O)=\sum_o\nml(P_O(o))$, gives
+\[
+2(\log2)\sum_o\min\bigl(P_{(U,O)}(0,o),P_{(U,O)}(1,o)\bigr)\le\Lnat(U,O)-\Lnat(O).
+\]
+Here $P_{(U,O)}(a,(z,y))=q(a,z,y)$, so by Step 3 the left side is $2(\log2)\,\err iF$. Dividing
+by $2\log2$, the right side becomes $\Hb2(U\mid O)/2$. Since $F-i=F$ and $(Bx)_F$ together with $y$ is
+the observation $(Z_{F-i},\Yv)$ for $Z=B\Xv$, \cref{prop:source-polymatroid}(3)(a) gives
+$\Hb2(U\mid O)=\gr i\fQ B(F)$.
+\end{proof}
+
+\subsection{The fixed-size layer}\label{sec:coding-proof}
+
+The frozen set of \cref{thm:frozen} is uniform among the sets of a fixed size $m$, while
+\cref{thm:outputs} concerns a set sampled at a parameter $s$. The next lemma passes between the two
+through the means of the output entropy over the sets of one size: for a prime $p$, a $d\times d$
+matrix $A$ over $\Fp$, a finite set $\Ycal$, a law $\mu$ on $\Fp\times\Ycal$, $k\in\N$, $N=d^k$ and
+$m\le N$, let $\bar M_{k,m}$ be the mean of $\Hb p(Z_S\mid\Yv)$ over the sets $S\subseteq\nset N$ with
+$\card S=m$, under the law of \cref{def:outputmeans}. Part (1) bounds the mean bit-MAP error on a
+layer by an increment of these means, and part (2) compares them with $\Mk k$.
+
+\begin{lemma}\label{lem:transfer}
+\begin{enumerate}
+\item Let $C$ be a binary-input symmetric channel with a finite output set, $\mu(x,y)=W(y\mid x)/2$,
+$H=\Hb2(X\mid Y)$ for the two coordinates under $\mu$, $k\in\N$, $N=2^k$, and let $\bar M_{k,m}$ and
+$\Mk k$ be formed for $p=2$, $A=\Kt$ and $\mu$. Let $m\in\N$ with $m<N$, and let $\mathbb E$ denote the
+average over the $\binom Nm$ sets $F\subseteq\nset N$ with $\card F=m$.
+\begin{enumerate}
+\item $\mathbb E\aerr F\le(\bar M_{k,m+1}-\bar M_{k,m})/2$.
+\item If $w\in\R$ satisfies $\min(s,H)-\Mk k(s)\le w$ for every $s\in[0,1]$, and $\clp{NH}<m$, then
+\[
+\mathbb E\aerr F\le\frac{Nw}{2\bigl(m-\clp{NH}\bigr)}.
+\]
+\end{enumerate}
+\item Let $p$ be a prime, $\Ycal$ a finite set, $\mu$ a probability on $\Fp\times\Ycal$ and
+$H=\Hb p(X\mid Y)$ for the two coordinates under $\mu$.
+\begin{enumerate}
+\item If $A$ is a unit and $d>0$, then for all $k\in\N$ and $m\le N$,
+\[
+\Mk k\Bigl(\frac mN\Bigr)\le\frac{\bar M_{k,m}}N\le\min\Bigl(\frac mN,H\Bigr).
+\]
+\item Under the hypotheses of \cref{thm:outputs}, for every $\varepsilon>0$ there is $k_0\in\N$ such
+that for all $k\ge k_0$ and all $m\le N$,
+\[
+\Bigl|\frac{\bar M_{k,m}}N-\min\Bigl(\frac mN,H\Bigr)\Bigr|\le\varepsilon .
+\]
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+% Lean: layer_diff_le_of_gap, layer_mean_bitError_le, cor_fixed_layer_mean, cor_fixed_layer_rate (P0024Polar/FixedLayer.lean), layerAvg, sub_le_card_of_polymatroid, sub_le_card_sub, layerAvg_le, layerAvg_card, layerAvg_le_add, abs_layerAvg_sub_le, bern_layerAvg, abs_bern_le, abs_layerAvg_sub_bern_le, layerEntropy, layerEntropy_eq, meanOutputEntropy_eq_bern, cor_layer_entropy, layerAvg_concave, bern_le_layerAvg, cor_layer_entropy_exact (P0024Polar/Layers.lean)
+
+\begin{proof}
+For a polymatroid $f$ with value $H$ on the subsets of $\nset N$ write $\bar f(r)$ for its mean over
+the sets with $r$ elements. Then $\bar f$ satisfies \cref{lem:submod-diff}(6), and
+$\bar f(r)\le\min(r,NH)$, since $f(S)\le\card S$ by $f(\varnothing)=0$ and $\gr xf\le1$, and
+$f(S)\le f(\nset N)=NH$.
+
+(1) The matrix $\Bk k$ is a unit (\cref{lem:succ-double}(c), $\det\Kt=1$), so
+$f=\fQ{\Bk k}$ is a polymatroid with value $H$ by \cref{prop:source-polymatroid}(3)(c) and
+\cref{lem:source-choice}(2)(b), and $\bar f(r)=\bar M_{k,r}$ by \cref{prop:source-polymatroid}(3)(a).
+(a) For $\card F=m$, \cref{prop:frozen-values} gives
+$\aerr F\le\sum_{i\notin F}\gr if(F)/(2(N-m))$. The map $(F,i)\mapsto(F+i,i)$ is a bijection from the
+pairs with $\card F=m$, $i\notin F$ onto the pairs with $\card{F'}=m+1$, $i\in F'$, so
+$\sum_{\card F=m}\sum_{i\notin F}\gr if(F)=(m+1)\binom N{m+1}\bar f(m+1)-(N-m)\binom Nm\bar f(m)$, and
+$(m+1)\binom N{m+1}=(N-m)\binom Nm$. Averaging gives (a).
+(b) Put $m_0=\clp{NH}$, so $NH\le m_0<m<N$. By \cref{lem:submod-diff}(6)(a), $\bar f$ is concave, so
+$\bar f(m+1)-\bar f(m)\le(\bar f(m)-\bar f(m_0))/(m-m_0)$. Here $\bar f(m)\le NH$, and by
+\cref{lem:submod-diff}(6)(b), \cref{def:polymatroid} and \cref{prop:source-polymatroid}(3)(a),
+$\bar f(m_0)\ge\Bern{m_0/N}f=N\Mk k(m_0/N)\ge N(H-w)$, as $\min(m_0/N,H)=H$. With (a) this gives (b).
+
+(2)(a) As in (1), $f=\fQ{\Bk k}$ is a polymatroid with value $H$ and $\bar f(m)=\bar M_{k,m}$; by
+\cref{lem:submod-diff}(6)(b), $N\Mk k(m/N)=\Bern{m/N}f\le\bar f(m)\le\min(m,NH)$.
+(b) By \cref{prop:ordinary-rank}(1), $d\ge2$, and by (a),
+$\Mk k(m/N)-\min(m/N,H)\le \bar M_{k,m}/N-\min(m/N,H)\le0$; \cref{thm:outputs}(1) at $s=m/N\in[0,1]$
+bounds the left side below by $-\varepsilon$ for $k\ge k_0$.
+\end{proof}
+
+\subsubsection{Proof of the frozen set theorem}\label{sec:proof-frozen}
+
+Part (1) applies the first clause of \cref{thm:outputs} through \cref{lem:transfer}(1) at the layer
+of size $m=\clp{s2^k}$. Parts (2) and (3)(b) follow from part (1); part (3)(a) repeats the translation
+of \cref{prop:frozen-values}.
+
+\begin{proof}[Proof of \cref{thm:frozen}]
+(1) Let $C$, $s$ and $\varepsilon$ be as in \cref{thm:frozen}(1), let $\mu(x,y)=W(y\mid x)/2$, a law on
+$\Ft\times\Ycal$ by \cref{lem:source-choice}(1), and write $K=\Kt$ over $\Ft$.
+
+Step 1 (the kernel). $\det K=1$, so $K$ is a unit; its second row $(1,1)$ has two nonzero entries, so
+$K$ is not monomial; and with $\sigma=\tau$ the transposition of $0$ and $1$, the matrix
+$(K_{\sigma(i),\tau(j)})_{ij}$ has the rows $(1,1)$ and $(0,1)$. Thus $K$ satisfies the hypotheses of
+\cref{thm:outputs} with $p=2$ and $d=2$.
+
+Step 2 (the layer). Let $H=\Hb2(X\mid Y)$ under $\mu$; by \cref{lem:source-choice}(2)(a), (b),
+$H=1-\capa(C)<s$. Let $v>0$. By \cref{thm:outputs}(1) there is $k_0$ such that
+$\min(s',H)-\Mk k(s')\le v$ for all $k\ge k_0$ and $s'\in[0,1]$. Let $N=2^k$ and $m=\clp{sN}$, so
+that $sN\le m<sN+1$. If moreover $(1-s)N\ge1$ and $(s-H)N\ge2$, then $m<N$ and
+$m-\clp{NH}>sN-NH-1\ge(s-H)N/2>0$, and \cref{lem:transfer}(1)(b) with $w=v$ gives
+$\mathbb E\aerr F\le v/(s-H)$ for the average $\mathbb E$ over the sets of size $m$.
+
+Step 3 (conclusion). Each $\err iF$ is a sum of minima of nonnegative numbers, so $\aerr F\ge0$, and
+each $F$ counted in $P_k$ has $\aerr F>\varepsilon$. Hence $\varepsilon P_k\le\mathbb E\aerr F$, and
+$0\le P_k\le v/(\varepsilon(s-H))$ for all large $k$. As $v>0$ is arbitrary, $P_k\to0$.
+
+(2) With $m_k$, $\mathbb E_k$ and $\beta_\tau$ as in \cref{thm:frozen}(2), each $\err iF$ is nonnegative
+and at most the sum over $y$ of the first argument of its minimum, which is the number of
+$x\in\Code F$ with $(\Bk kx)_i=0$ divided by $\card{\Code F}$, since $\sum_y\WN(y\mid x)=1$. Hence
+$0\le\aerr F\le1$ and $\beta_\tau(F)\ge0$, and each $i$ counted in $\beta_\tau(F)$ contributes more
+than $\tau$ to the sum of the errors over $\cmp F$, so $\tau\beta_\tau(F)\le\aerr F$. Since $s<1$,
+$m_k\le2^k$ and $\binom{2^k}{m_k}>0$.
+(a) Let $\varepsilon>0$ and let $P_k$ be the fraction of (1) at the tolerance $\varepsilon/2$. For
+every $F$, $\aerr F\le\varepsilon/2+\ind{\varepsilon/2<\aerr F}$, so
+$\mathbb E_k\aerr F\le\varepsilon/2+P_k<\varepsilon$ for all large $k$, by (1).
+(b) $0\le\mathbb E_k\beta_\tau(F)\le\mathbb E_k\aerr F/\tau\to0$ by (a).
+(c) If $\eta<\beta_\tau(F)$, then $\tau\eta<\tau\beta_\tau(F)\le\aerr F$, so the fraction is
+nonnegative and at most the fraction of (1) at the tolerance $\tau\eta>0$.
+
+(3)(a) Put $x_0=B^{-1}z$, so that $Bx_0=z$, and let $\phi$ be the bijection of $\Ycal^N$ that applies
+$\iota$ at the positions $l$ with $(x_0)_l=1$, as in Step 1 of the proof of \cref{prop:frozen-values};
+then $\WN(\phi(y)\mid x+x_0)=\WN(y\mid x)$. Since $B(x+x_0)=Bx+z$, the substitution $x\mapsto x+x_0$
+maps $\Code F$ bijectively onto $\Code{F,z}$ and turns the condition $(B(x+x_0))_i=a$ into
+$(Bx)_i=a+z_i$. Substituting $y\mapsto\phi(y)$ and then $x\mapsto x+x_0$, the inner sum of
+$\err i{F,z}$ for the value $a$ becomes the inner sum of $\err iF$ for the value $a+z_i$. If $z_i=0$
+this is $\err iF$; if $z_i=1$, the two arguments of each minimum are interchanged, and the symmetry
+of $\min$ gives $\err iF$ again.
+(b) By \cref{lem:succ-double}(c) and $\det\Kt=1$, $\Bk k$ is a unit, so by (a) the fraction is that of
+(1).
+\end{proof}
