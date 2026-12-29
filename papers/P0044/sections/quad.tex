@@ -1,0 +1,101 @@
+We seek, for each receiver, a linear combination of the broadcast bits whose contribution from a block
+is invariant under its unknown shift unless the block belongs to that receiver. By
+\cref{lem:kernel}(c) the receiver $y$ knows each block $z_x$ up to the shift by $e\,v(x,y)$ with an
+unknown $e\in\Ft$, and on its own block $v(y,y)$ has all entries $1$ and $e=z_{y,0}$ is the demand.
+This section shows that the cycle form $\cyc(a(x,y),\cdot)$ has the required property, as a
+consequence of an identity over an arbitrary commutative ring, and then assembles $\qb$ and its
+decoder.
+
+\subsection*{The odd cycle identity}
+
+For a commutative monoid $S$ and $c\colon C\to S$ put $\opr_i(c)=\prod_{t\in\nset k}c_{i+1+2t}$ for
+$i\in C$ and $\opr(c)=(\opr_i(c))_{i\in C}$.
+
+\begin{proposition}\label{prop:odd-cycle}
+Let $S$ be a commutative ring, $k\in\N$ and $c,w\colon C\to S$, and write $\opr_i=\opr_i(c)$ for
+$i\in C$. Then
+\[
+\sum_{i\in C}c_i\,(w_i+\opr_i)(w_{i+1}+\opr_{i+1})-\sum_{i\in C}c_i\,w_iw_{i+1}
+=2\sum_{i\in C}c_i\,\opr_{i+1}\,w_i+(2k+1)\prod_{j\in C}c_j .
+\]
+\end{proposition}
+% Lean: odd_cycle_identity (B0107/Basic/Identity.lean), prod_shift, prod_range_odd_even, prod_range_add_eq_prod, prod_cycle, two_mul_add_one_eq_zero, natCast_inj_of_lt (B0107/Basic/Coordinates.lean)
+
+\begin{proof}
+For a commutative monoid $S$ and $f\colon C\to S$ the products $\opr_i(f)$ satisfy two rules. First,
+for every $j\in C$,
+\[
+f(j-1)\,\opr_{j-1}(f)=f(j)\,\opr_{j+1}(f),
+\]
+because both sides equal $\prod_{t\in\nset{k+1}}f(j+2t)$: on the left
+$\opr_{j-1}(f)=\prod_{t<k}f(j+2t)$ supplies the factors $t<k$, and $f(j-1)=f(j+2k)$, as $2k+1=0$ in
+$C$, is the factor $t=k$; on the right $f(j)$ is the factor $t=0$ and
+$\opr_{j+1}(f)=\prod_{t<k}f(j+2+2t)$ supplies the factors $t=1,\dots,k$. Second, for every $i\in C$,
+\[
+f(i)\,\opr_i(f)\,\opr_{i+1}(f)=\prod_{j\in C}f(j),
+\]
+because the left side is the product of $f(i+s)$ over $s=0$, the odd $s<2k+1$ and the positive even
+$s<2k+1$, that is over $s\in\nset{2k+1}$, and $s\mapsto i+s$ maps $\nset{2k+1}$ bijectively onto $C$,
+since natural numbers below $2k+1$ that are equal in $C$ are equal and both sets have $2k+1$
+elements. Expanding each summand of the first sum gives
+\[
+\sum_i c_iw_iw_{i+1}+\sum_i c_i\opr_{i+1}w_i+\sum_i c_i\opr_iw_{i+1}+\sum_i c_i\opr_i\opr_{i+1}.
+\]
+In the third sum substitute $i=j-1$, a bijection of $C$; by the first rule for $f=c$ the summand
+$c_{j-1}\opr_{j-1}w_j$ equals $c_j\opr_{j+1}w_j$, so the third sum equals the second. By the second
+rule for $f=c$ every summand of the fourth sum equals $\prod_jc_j$, and $C$ has $2k+1$ elements, so
+the fourth sum is $(2k+1)\prod_jc_j$. Subtracting $\sum_ic_iw_iw_{i+1}$ gives the claim.
+\end{proof}
+
+Over $\Ft$ the identity becomes a rule for shifting $w$ along $\opr(c)$. Let $c,w\colon C\to\Ft$ and
+$e\in\Ft$. For $e=0$ nothing changes; for $e=1$, \cref{prop:odd-cycle} with $S=\Ft$ has $2=0$ and
+$2k+1=1$. Hence
+\[
+\cyc\bigl(c,\,w+e\,\opr(c)\bigr)=\cyc(c,w)+e\prod_{j\in C}c_j .
+\]
+In the example after \cref{lem:kernel}, $\cyc(a(x,y),w)=w_0w_1+w_1w_2$ for every $w\colon C\to\Ft$.
+% Lean: example_cycleForm, examplePoint (P0044/Examples.lean), cycleForm_add_mul (B0107/Basic/Identity.lean)
+
+\subsection*{The quadratic broadcast}
+
+Since $a_i(x,y)=(1+x_i)+y_i$ is affine in $y$, the $d+1$ bits of $\qb$ serve all $2^d$ receivers at
+once.
+
+\begin{proof}[Proof of \cref{thm:main}(Q)]
+Let $k\in\N$.
+
+(i) $\card{\Cst}=\card C+1=(2k+1)+1=2k+2$.
+
+(ii) Put $\bc(\ast,x,i)=1+x_i$ and $\bc(j,x,i)=\ind{i=j}$ for $j,i\in C$ and $x\in P$, and for
+$o\in\Cst$ let $\Bil o(z,z')=\sum_{x\in P}\sum_{i\in C}\bc(o,x,i)\,z_{x,i}\,z'_{x,i+1}$, an
+$\Ft$-bilinear form on $\Msg k\Ft$. Its diagonal $Q_o(z)=\Bil o(z,z)$ is a quadratic form, and
+$Q_o=\qb_o$, since for $o=j\in C$ only $i=j$ contributes to the inner sum, also when $d=1$ and $i+1=i$.
+
+(iv) Let $y\in P$ and take $R=\rep y$, which is $\Ft$-linear and depends only on $y$; let
+$z\in\Msg k\Ft$. First, writing $a_i(x,y)=(1+x_i)+y_i$ in
+$\cyc(a(x,y),z_x)=\sum_ia_i(x,y)z_{x,i}z_{x,i+1}$, distributing and interchanging the sums over $x$
+and $i$ in the part with $y_i$ gives
+\[
+\sum_{x\in P}\cyc\bigl(a(x,y),z_x\bigr)=\qb_\ast(z)+\sum_{i\in C}y_i\,\qb_i(z).
+\]
+Next let $w=\rep y(\side y(z))$ and $e_x=z_{x,\piv y(x)}$ for $x\in P$. Since $t\mapsto i+1+2t$ is
+injective on $\nset k$, $v_i(x,y)=\opr_i(a(x,y))$, so \cref{lem:kernel}(c) reads
+$z_x=w_x+e_x\,\opr(a(x,y))$ in block form. The shift rule with $c=a(x,y)$ and
+$\prod_{j\in C}a_j(x,y)=\ind{x=y}$ give, block by block,
+\[
+\cyc\bigl(a(x,y),z_x\bigr)=\cyc\bigl(a(x,y),w_x\bigr)+e_x\,\ind{x=y}.
+\]
+For $x\ne y$ the unknown shift $e_x$ disappears, and summing over $x$ leaves the single extra term
+$e_y=z_{y,\piv y(y)}=z_{y,0}$, since $\piv y(y)=0$ by \cref{lem:kernel}(c). Comparing with the first
+display, $\qb_\ast(z)+\sum_iy_i\qb_i(z)=\sum_x\cyc(a(x,y),w_x)+z_{y,0}$, and adding
+$\sum_x\cyc(a(x,y),w_x)$ to both sides, using $2=0$ in $\Ft$, gives the formula of (iv).
+
+(iii) Define $D\colon P\times\SI{\Ft}\times\Ft^{\Cst}\to\Ft$ by
+\[
+D(y,s,q)=q_\ast+\sum_{i\in C}y_i\,q_i+\sum_{x\in P}\cyc\bigl(a(x,y),\rep y(s)_x\bigr).
+\]
+By the formula of (iv) with $R=\rep y$, $D(y,\side y(z),\qb(z))=z_{y,0}$ for all $y$ and $z$, so
+$\qb$ is decodable. For fixed $y$ the decoder is the sum of a linear function of the broadcast and a
+quadratic function of the side information.
+\end{proof}
+% Lean: broadcastCoefficient, broadcastBilinear, quadraticBroadcast_eq_bilinear, sum_cycleForm, decoding_formula, quadratic_broadcast (B0107/QuadraticCode.lean), cycleForm_add_mul (B0107/Basic/Identity.lean), agreementProduct_eq_prod, prod_agreement (B0107/Basic/Values.lean), pivot_self (B0107/SideInformation.lean)

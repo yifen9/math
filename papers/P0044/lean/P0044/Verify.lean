@@ -1,0 +1,47 @@
+module
+
+public import P0044.Bits
+public import P0044.Linear
+public import P0044.Fibre
+public import P0044.Examples
+
+#print axioms P0044.thm_quadratic_broadcast
+#print axioms P0044.thm_one_copy_lower_bound
+#print axioms P0044.thm_linear_length_bounds
+#print axioms P0044.decodable_comp
+#print axioms P0044.cor_bits_strict
+#print axioms P0044.exists_decodable_bits
+#print axioms P0044.minBits_spec
+#print axioms P0044.minBits_le
+#print axioms P0044.le_minBits
+#print axioms P0044.minBits_strict
+#print axioms P0044.cor_minBits_bounds
+#print axioms P0044.eventually_logb_le
+#print axioms P0044.cor_minBits_ratio
+#print axioms P0044.cor_minBits_theta
+#print axioms P0044.cor_minBits_one
+#print axioms P0044.exists_linear_decodable
+#print axioms P0044.cor_minLinear
+#print axioms P0044.sideInformation_copyMap
+#print axioms P0044.cor_linear_one_copy
+#print axioms P0044.quadratic_lt_iff
+#print axioms P0044.cor_linear_exceeds_iff
+#print axioms P0044.cor_linear_longer
+#print axioms P0044.cor_linear_ratio
+#print axioms P0044.cor_ratio_tendsto
+#print axioms P0044.cor_ratio_receivers
+#print axioms P0044.cor_fibre_card
+#print axioms P0044.sideInformation_copy
+#print axioms P0044.cor_quadratic_copies
+#print axioms P0044.decodable_iff_linear_decoder
+#print axioms P0044.cor_ratio_per_copy
+#print axioms P0044.sqrt_log_scale
+#print axioms P0044.ratio_order_bounds
+#print axioms P0044.cor_ratio_order
+#print axioms P0044.row_sum_eq
+#print axioms P0044.spectrum_eq
+#print axioms P0044.example_agreement
+#print axioms P0044.example_representative
+#print axioms P0044.example_cycleForm
+#print axioms P0044.sideInformation_zero_eq
+#print axioms P0044.cor_zero_alphabet

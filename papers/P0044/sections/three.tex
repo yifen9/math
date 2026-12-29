@@ -1,0 +1,83 @@
+\paragraph{Dimension three.} Let $k=1$, so $d=3$ and $\Odd i=\{i+1\}$; by \cref{lem:kernel}(a),
+$v_i(x,y)=\ind{x_{i+1}=y_{i+1}}=1+x_{i+1}+y_{i+1}$. For $x\in P$ and
+$j\in C$ put
+\[
+\maj(x)=x_0x_1+x_1x_2+x_2x_0\in\Ft,\qquad \lc(x,j)=\ind{x_j=x_{j+2}}\in\Ft,
+\]
+where $j+2=j-1$ in $C$, and let the \emph{majority broadcast} be the $\Ft$-linear map
+$\Emaj\colon\Msg 1\Ft\to\Ft^2$ with
+\[
+\Emaj(z)_g=\sum_{x\in P}\sum_{j\in C}\ind{\maj(x)=g}\,\lc(x,j)\,z_{x,j}\qquad(g\in\Ft),
+\]
+the two coordinates of $\Ft^2$ being indexed by $g\in\Ft$.
+
+\begin{theorem}\label{thm:dim-three}
+There is a decodable $\Ft$-linear map $E\colon\Msg 1\Ft\to\Ft^2$.
+\end{theorem}
+% Lean: linear_broadcast_dimension_three (B0107/DimensionThree.lean), Statements.LinearBroadcastDimensionThree (B0107/Statements/Main.lean), R0249 (B0107/Verify.lean)
+
+\begin{proof}
+We show that $\Emaj$ is decodable. First, let $x,y\in P$ with $\maj(x)=\maj(y)$; we show
+$\sum_{j\in C}\lc(x,j)\,v_j(x,y)=\ind{x=y}$. Replacing $x$ and $y$ by $x+111$ and $y+111$ changes
+neither $\lc(x,\cdot)$ nor $v(x,y)$, and $\maj(x+111)=\maj(x)+1$, so we may assume
+$\maj(x)=\maj(y)=0$, that is, $x,y\in\{000,100,010,001\}$. For $x=000$ all three values $\lc(x,j)$ are $1$, and
+$\sum_{j\in C}(1+y_{j+1})$ is $1$ for $y=000$ and $0$ for the other three labels. If $x$ has its
+single $1$ at position $r$, the only nonzero value $\lc(x,j)$ is at $j=r-1$, and $v_{r-1}(x,y)=1+x_r+y_r=y_r$,
+which on these four labels is $\ind{x=y}$.
+
+Next, $\Emaj$ and $\side y$ are $\Ft$-linear, so it suffices that $\side y(z)=0$ and $\Emaj(z)=0$
+imply $z_{y,0}=0$ for every $y\in P$: a decoder may return the demand of a message chosen with the
+observed pair $(\side y(z),\Emaj(z))$, and two messages with the same pair differ by a message with
+both observations zero, since $\side y(z-z')=\side y(z)-\side y(z')$. Let $\side y(z)=0$ and
+$\Emaj(z)=0$. As $\rep y$ is linear, \cref{lem:kernel}(c) gives $z_{x,j}=z_{x,\piv y(x)}\,v_j(x,y)$
+for all $x\in P$ and $j\in C$. In the coordinate $g=\maj(y)$ of $\Emaj(z)$, a block $x$ with
+$\maj(x)\ne\maj(y)$ contributes nothing, and by the first step a block $x$ with $\maj(x)=\maj(y)$
+contributes
+\[
+\sum_{j\in C}\lc(x,j)\,z_{x,j}=z_{x,\piv y(x)}\sum_{j\in C}\lc(x,j)\,v_j(x,y)
+=\ind{x=y}\,z_{x,\piv y(x)}.
+\]
+Only the block $x=y$ survives, and $\piv y(y)=0$ (\cref{lem:kernel}(c)), so
+$0=\Emaj(z)_{\maj(y)}=z_{y,0}$.
+\end{proof}
+% Lean: majority, linearCoefficient, majorityBroadcast, agreementProduct_eq_of_one, sum_linearCoefficient, sideInformation_sub, decodable_of_kernel, majorityBroadcast_decodable (B0107/DimensionThree.lean), pivot, pivot_self, representative, eq_representative_add (B0107/SideInformation.lean)
+
+For general $k\in\N$, the length $2k+2$ of the quadratic broadcast compares with the least one-copy length as follows.
+
+\begin{corollary}\label{cor:least-length}
+For $k\in\N$ let $\mlen(k)$ be the least $\ell\in\N$ for which there is a decodable map
+$E\colon\Msg k\Ft\to\Ft^\ell$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $k\in\N$ there is a decodable map $E\colon\Msg k\Ft\to\Ft^{\mlen(k)}$, and
+$\logt\bigl(1+2^{k+1}/(2k+1)\bigr)\le\mlen(k)\le2k+2$.
+\item For every real $\varepsilon>0$ there is $k_0\in\N$ with $2k+2\le(2+\varepsilon)\,\mlen(k)$ for
+all $k\ge k_0$.
+\item $\mlen(1)=2$, and there is a decodable $\Ft$-linear map $E\colon\Msg1\Ft\to\Ft^2$.
+\end{enumerate}
+\end{corollary}
+% Lean: minBits, exists_decodable_bits, minBits_spec, minBits_le, le_minBits, cor_minBits_bounds, cor_bits_strict, minBits_strict, eventually_logb_le, cor_minBits_ratio, cor_minBits_one (P0044/Bits.lean), decodable_comp (P0044/Transfer.lean), code_lower_bound_bits (B0107/CodeLowerBound.lean), quadratic_broadcast (B0107/QuadraticCode.lean), linear_broadcast_dimension_three (B0107/DimensionThree.lean)
+
+\begin{proof}
+(a) If $E$ is decodable with decoder $D$ and $f\colon A\to B$, $h\colon B\to A$ satisfy $h\circ f=\mathrm{id}$,
+then $f\circ E$ is decodable with the decoder $(y,s,e)\mapsto D(y,s,h(e))$. Applied to the decodable
+map $\qb$ of \cref{thm:main}(Q)(iii) and $f(w)=w\circ\sigma^{-1}$, $h(w')=w'\circ\sigma$ for a
+bijection $\sigma\colon\Cst\to\nset{2k+2}$, which exists as $\card{\Cst}=2k+2$
+(\cref{thm:main}(Q)(i)), this gives a decodable map
+$\Msg k\Ft\to\Ft^{2k+2}$. So the set of lengths with a decodable map contains $2k+2$, its least
+element $\mlen(k)$ belongs to it and is at most $2k+2$, and \cref{thm:onecopy}(b) applied to a
+decodable map of length $\mlen(k)$ gives the lower bound.
+
+(b) First, $(2+\varepsilon)\logt(2k+1)\le\varepsilon(k+1)$ for all large $k$: with
+$c=\varepsilon\ln2/(2(2+\varepsilon))>0$ we have $\ln t\le ct$ for all large real $t$, so
+$(2+\varepsilon)\ln(2k+1)\le\tfrac12\varepsilon\ln2\,(2k+1)\le\varepsilon(k+1)\ln2$. Next, as $\logt$
+is strictly increasing, (a) gives
+$(k+1)-\logt(2k+1)=\logt\bigl(2^{k+1}/(2k+1)\bigr)<\logt\bigl(1+2^{k+1}/(2k+1)\bigr)\le\mlen(k)$.
+Multiplying by $2+\varepsilon$ and inserting the first estimate, for all large $k$
+\[
+2k+2=(2+\varepsilon)(k+1)-\varepsilon(k+1)\le(2+\varepsilon)\bigl((k+1)-\logt(2k+1)\bigr)
+<(2+\varepsilon)\,\mlen(k).
+\]
+
+(c) \Cref{thm:dim-three} gives the linear map and $\mlen(1)\le2$. If $\mlen(1)\le1$, then (a) at
+$k=1$, where $1+2^2/3=7/3$, gives $\logt(7/3)\le1=\logt2$, hence $7/3\le2$, which is false.
+\end{proof}

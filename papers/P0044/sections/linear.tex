@@ -1,0 +1,148 @@
+In this section $F$ is a field and $b\in\N$. We prove part (L) of \cref{thm:main}.
+
+Fix a receiver $y$ and a map $c\colon P\to F^b$. By \cref{lem:kernel}(b), adding $c_x$ to every
+coordinate $z_{x,i}$ with $v_i(x,y)=1$ does not change $\side y(z)$, while it adds $c_y$ to the
+demand $z_{y,0}$, since $v_0(y,y)=1$ by \cref{lem:kernel}(a). The perturbation is invisible to
+$y$, so only the broadcast can reveal $c_y$. By \cref{lem:kernel}(a) the condition $v_i(x,y)=1$
+depends on $y$ only through the pattern $\res yi\in\Ft^k$, so the perturbation is a sum of $d$
+pieces, one for each $i\in C$, each selected by the pair $(i,\res yi)$. There are $d2^k$ such pairs
+in all, and the lower bound comes from showing that a decodable linear encoder, evaluated on the
+pieces of all pairs, determines $c$.
+
+For $i\in C$ and $\sigma\in\Ft^k$ let $\Sel_{i,\sigma}\colon(F^b)^P\to\Msg k{F^b}$ be the $F$-linear
+map with $\Sel_{i,\sigma}(h)_{x,j}=h_x$ if $j=i$ and $\res xi=\sigma$, and
+$\Sel_{i,\sigma}(h)_{x,j}=0$ otherwise. For an $F$-linear map $E\colon\Msg k{F^b}\to F^\ell$ let
+$\SelMap E\colon(F^b)^P\to(F^\ell)^{C\times\Ft^k}$ be the $F$-linear map with
+$\SelMap E(h)(i,\sigma)=E(\Sel_{i,\sigma}(h))$. The receiver $y$ uses the $d$ entries
+$\SelMap E(h)(i,\res yi)$, $i\in C$, of the $d2^k$ entries of $\SelMap E(h)$.
+
+\begin{proposition}\label{prop:injective}
+Let $F$ be a field, let $k,b,\ell\in\N$, and let $E\colon\Msg k{F^b}\to F^\ell$ be a decodable
+$F$-linear map. Then $\SelMap E$ is injective.
+\end{proposition}
+% Lean: oddOffsetMap_injective, oddOffsetSelection, oddOffsetMap, sum_oddOffsetSelection (B0107/LinearCodes.lean)
+
+\begin{proof}
+Let $D$ be a decoder for $E$. Since $\SelMap E$ is linear, it suffices to show that its kernel is
+zero. Let $h\in(F^b)^P$ with $\SelMap E(h)=0$, fix $y\in P$, and put
+$\delta=\sum_{i\in C}\Sel_{i,\res yi}(h)\in\Msg k{F^b}$.
+
+First we compute $\delta$. For $x\in P$ and $j\in C$ the entry $\delta_{x,j}$ is the sum over $i\in C$
+of $\Sel_{i,\res yi}(h)_{x,j}$, and the summand with index $i$ vanishes unless $i=j$. Hence
+\[
+\delta_{x,j}=\begin{cases}h_x&\text{if }\res xj=\res yj,\\0&\text{otherwise.}\end{cases}
+\]
+By \cref{lem:kernel}(a) the condition $\res xj=\res yj$ is equivalent to $v_j(x,y)=1$.
+
+Next, by linearity of $E$,
+$E(\delta)=\sum_{i\in C}E(\Sel_{i,\res yi}(h))=\sum_{i\in C}\SelMap E(h)(i,\res yi)=0$. By the
+formula for $\delta$, \cref{lem:kernel}(b) applies to the messages $0$ and $g=\delta$ with $c=h$
+and gives $\side y(\delta)=\side y(0+\delta)=\side y(0)$. Since $E(0)=0$, the decoder receives the
+same arguments for $\delta$ and for $0$, and
+\[
+\delta_{y,0}=D\bigl(y,\side y(\delta),E(\delta)\bigr)=D\bigl(y,\side y(0),E(0)\bigr)=0_{y,0}=0.
+\]
+Finally $\res y0=\res y0$, so $\delta_{y,0}=h_y$ by the formula for $\delta$. Hence $h_y=0$. As $y$
+was arbitrary, $h=0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}(L)(i)]
+Let $E\colon\Msg k{F^b}\to F^\ell$ be a decodable $F$-linear map. By \cref{prop:injective},
+$\SelMap E$ is an injective linear map between finite-dimensional $F$-vector spaces, so the dimension
+of its domain is at most that of its codomain. Since $\card P=2^{2k+1}$, $\card C=2k+1$ and $\card{\Ft^k}=2^k$, these
+dimensions are $2^{2k+1}b$ and $(2k+1)2^k\ell$, so
+\[
+2^k\bigl(b\,2^{k+1}\bigr)=2^{2k+1}b\le(2k+1)2^k\ell=2^k\bigl((2k+1)\ell\bigr).
+\]
+Cancelling the positive factor $2^k$ gives $b\,2^{k+1}\le(2k+1)\ell$.
+\end{proof}
+
+For the upper bound the encoder uses only the coordinates $z_{x,0}$. For $x\in P$ write
+$\evr x=(x_{2s})_{s\in\nset{k+1}}\in\Ft^{k+1}$, with $2s$ read in $C$, and for $t\in\Ft^{k+1}$
+let the \emph{even class} $\ecl t$ be the set of $x\in P$ with $x_{2s}=t_s$ for all
+$s\in\nset{k+1}$, so that $x\in\ecl{\evr x}$. The encoder sends one sum per even class and copy,
+from which a receiver subtracts the coordinates $z_{x,0}$ of its classmates.
+
+\begin{proof}[Proof of \cref{thm:main}(L)(ii)]
+Let $\Ehat\colon\Msg k{F^b}\to F^{\Ft^{k+1}\times\nset b}$ be the map with
+$\Ehat(z)(t,c)=\sum_{x\in\ecl t}(z_{x,0})_c$; it is $F$-linear, and its index set
+$\Ft^{k+1}\times\nset b$ has $b\,2^{k+1}$ elements. Fix $y\in P$ and $z\in\Msg k{F^b}$, and let
+$x\in\ecl{\evr y}$ with $x\ne y$. Then $x_j\ne y_j$ for some $j\in C$. Every element of $C$ is $2s$
+with $s\in\nset{k+1}$ or $1+2t$ with $t\in\nset k$, and $x$ agrees with $y$ at the former, so
+$j=1+2t$ with $t\in\nset k$. Since $v_0(x,y)=\prod_{t'\in\nset k}a_{1+2t'}(x,y)$ has the factor
+$a_j(x,y)=\ind{x_j=y_j}=0$, we get $v_0(x,y)=0$ and $\side y(z)(x,0,0)=z_{x,0}$ by the first case
+of the side information. As $y\in\ecl{\evr y}$, the map $D$ with
+\[
+D(y,s,e)_c=e(\evr y,c)-\sum_{x\in\ecl{\evr y}\setminus\{y\}}\bigl(s(x,0,0)\bigr)_c
+\]
+for $s\in\SI{(F^b)}$, $e\in F^{\Ft^{k+1}\times\nset b}$ and $c\in\nset b$ therefore gives
+$D(y,\side y(z),\Ehat(z))_c=\sum_{x\in\ecl{\evr y}}(z_{x,0})_c
+-\sum_{x\in\ecl{\evr y}\setminus\{y\}}(z_{x,0})_c=(z_{y,0})_c$, and $\Ehat$ is decodable.
+A bijection $\theta$ from $\nset{b\,2^{k+1}}$ onto $\Ft^{k+1}\times\nset b$ gives the linear isomorphism
+$w\mapsto w\circ \theta$ from $F^{\Ft^{k+1}\times\nset b}$ onto $F^{b\,2^{k+1}}$. The map $\Ehat$ followed
+by it is decodable, with the decoder $D$ applied after $w\mapsto w\circ \theta^{-1}$.
+\end{proof}
+% Lean: evenFilter, evenSumBroadcast, agreementProduct_zero_eq_zero, evenSumBroadcast_decodable (B0107/LinearCodes.lean), coordinate_even_or_odd (B0107/Basic/Coordinates.lean), agreement_eq, agreementProduct_eq_prod (B0107/Basic/Values.lean), exists_linear_decodable (P0044/Linear.lean), decodable_comp (P0044/Transfer.lean)
+
+By \cref{thm:main}(Q)(i) the quadratic broadcast has $d+1=2k+2$ bits, the length with which part
+(L)(iii) compares a linear encoder of one copy; over a field $F\ne\Ft$ the comparison is between
+numbers of symbols over different alphabets.
+
+\begin{proof}[Proof of \cref{thm:main}(L)(iii)]
+Let $E\colon\Msg kF\to F^\ell$ be a decodable $F$-linear map with decoder $D$, and let
+$\pi\colon\Msg k{F^1}\to\Msg kF$ be the linear map that takes the entry $0$ of every coordinate.
+Each case of the side information commutes with $\pi$, so
+$\side y(\pi(z))(x,i,j)=(\side y(z)(x,i,j))_0$, and $E\circ\pi$ is decodable with the decoder
+whose single entry is $D(y,((s(x,i,j))_0)_{x,i,j},e)$. Part (L)(i) with $b=1$ gives
+$2^{k+1}\le(2k+1)\ell$, and dividing by $(2k+1)(2k+2)$ gives the inequality. For $u=2^{2k+1}$ we
+have $\logt u=2k+1$ and $\sqrt{2u}=2^{k+1}$, which gives the identity; the ratio $2^{k+1}/((2k+1)(2k+2))$ tends to infinity
+because $(2k+1)(2k+2)\le4(k+1)^2$ and $(k+1)^2/2^{k+1}\to0$. The inequality $(2k+1)(2k+2)<2^{k+1}$
+fails for $k\le6$, where the two sides are $2,12,30,56,90,132,182$ and $2,4,8,16,32,64,128$, holds
+for $k=7$ as $240<256$, and passes from $n\ge7$ to $n+1$ because
+$(2n+3)(2n+4)<2(2n+1)(2n+2)$. Dividing by $2k+1>0$, it is equivalent to $2k+2<2^{k+1}/(2k+1)$, which
+therefore holds exactly when $k\ge7$, and then $2k+2<2^{k+1}/(2k+1)\le\ell$.
+\end{proof}
+% Lean: cor_linear_one_copy, copyMap, sideInformation_copyMap, cor_linear_ratio, cor_ratio_receivers, cor_ratio_tendsto, quadratic_lt_iff, cor_linear_exceeds_iff, cor_linear_longer (P0044/Linear.lean), linear_lower_bound (B0107/LinearCodes.lean)
+
+For $b$ copies the quadratic broadcast is applied to each copy. For $z\in\Msg k{\Ft^b}$ and
+$c\in\nset b$ let $z^{(c)}\in\Msg k\Ft$ be the copy $c$, $z^{(c)}_{x,i}=(z_{x,i})_c$, and let
+$\qb^{(b)}$ be the map from $\Msg k{\Ft^b}$ to the maps $\nset b\to\Ft^{\Cst}$ with
+$\qb^{(b)}(z)(c)=\qb(z^{(c)})$. For a field $F$ and $k,b\in\N$ let $\llin(F,k,b)$ be the least
+$\ell\in\N$ for which there is a decodable $F$-linear map $\Msg k{F^b}\to F^\ell$; it exists by
+\cref{thm:main}(L)(ii).
+
+\begin{corollary}\label{cor:copies}
+\begin{enumerate}[label=(\alph*)]
+\item For all $k,b\in\N$, the set $\nset b\times\Cst$ has $b(2k+2)$ elements; for all $c\in\nset b$
+and $o\in\Cst$ there is a quadratic form $Q$ on the $\Ft$-vector space $\Msg k{\Ft^b}$ with
+$\qb^{(b)}(z)(c)_o=Q(z)$ for all $z$; and $\qb^{(b)}$ is decodable.
+\item Let $F$ be a field, $k\in\N$, $b\ge1$ and $u=2^{2k+1}$. Then, in $\R$,
+\[
+\frac{b\,2^{k+1}}{2k+1}\le\llin(F,k,b),\qquad
+\frac{2^{k+1}}{(2k+1)(2k+2)}\le\frac{\llin(F,k,b)}{b\,(2k+2)},\qquad
+\frac{2^{k+1}}{(2k+1)(2k+2)}=\frac{\sqrt{2u}}{\logt u\,(\logt u+1)}.
+\]
+\item For every $k\ge1$, with $u=2^{2k+1}$ and $\kappa=\sqrt2\,(\ln2)^2$,
+\[
+\frac34\,\kappa\,\frac{\sqrt u}{(\ln u)^2}\le\frac{2^{k+1}}{(2k+1)(2k+2)}\le\kappa\,\frac{\sqrt u}{(\ln u)^2},
+\]
+and $2^{k+1}/((2k+1)(2k+2))=\Theta\bigl(\sqrt{2^{2k+1}}/(\ln 2^{2k+1})^2\bigr)$ as $k\to\infty$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_quadratic_copies, copiesBroadcast, copyProjection, sideInformation_copy (P0044/Theorems.lean), cor_ratio_per_copy, minLinear, cor_minLinear, cor_ratio_receivers, sqrt_log_scale, ratio_order_bounds, cor_ratio_order (P0044/Linear.lean), quadratic_broadcast (B0107/QuadraticCode.lean), linear_lower_bound (B0107/LinearCodes.lean)
+
+\begin{proof}
+(a) The count is \cref{thm:main}(Q)(i). The entry $(c,o)$ is the quadratic form $Q_o$ of
+\cref{thm:main}(Q)(ii) composed with the linear map $z\mapsto z^{(c)}$. Each case of the side
+information commutes with taking copy $c$, so $\side y(z^{(c)})(x,i,j)=(\side y(z)(x,i,j))_c$, and if
+$D$ is a decoder for $\qb$, the map whose entry $c$ is $D(y,((s(x,i,j))_c)_{x,i,j},e(c))$ is a decoder
+for $\qb^{(b)}$.
+
+(b) Part (L)(i) of \cref{thm:main} for a decodable map of length $\llin(F,k,b)$ gives
+$b\,2^{k+1}\le(2k+1)\llin(F,k,b)$; dividing by $2k+1$, and by $(2k+1)b(2k+2)>0$, gives the two
+inequalities, and the identity is that of \cref{thm:main}(L)(iii).
+
+(c) We have $\ln u=(2k+1)\ln2$ and $\sqrt u=\sqrt2\,2^k$, so $\kappa\sqrt u/(\ln u)^2=2^{k+1}/(2k+1)^2$,
+and the middle term equals this times $(2k+1)/(2k+2)$, which lies in $[3/4,1]$ for $k\ge1$. The two
+bounds give the $\Theta$ relation.
+\end{proof}

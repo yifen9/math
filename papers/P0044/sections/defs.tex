@@ -1,0 +1,157 @@
+Throughout, $k$ is a natural number and $d=2k+1$. For $n\in\N$ we write $\nset n=\{j\in\N:j<n\}$, so
+that $\nset 0$ is empty, and $F^n$ for the space of maps $\nset n\to F$. The receivers of the instance
+are labelled by the binary vectors of length $d$, the messages are arranged in blocks indexed by these
+vectors, and what a receiver knows about a block depends on how its label compares with the block label
+on certain coordinates. Iverson brackets $\ind{\cdot}\in\{0,1\}$ are read in the ring in which the
+formula lives.
+
+\begin{definition}\label{def:instance}
+Let $k\in\N$ and $d=2k+1$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{coordinates} are the elements of $C=\Zm d$, and the \emph{points} are the maps
+$x\colon C\to\Ft$, written $x=(x_i)_{i\in C}$; they form the set $P=\Ft^C$. For a set $M$, a
+\emph{message} over $M$ is a map $z\colon P\times C\to M$, written $z=(z_{x,i})$, with \emph{blocks}
+$z_x=(z_{x,i})_{i\in C}$; the messages over $M$ form the set $\Msg kM$.
+\item The \emph{odd offsets} of $i\in C$ form the set $\Odd i=\{i+1+2t : t\in\nset k\}\subseteq C$,
+with $t$ read in $C$. The \emph{restriction} of $x\in P$ to $\Odd i$ is the vector
+$\res xi\in\Ft^k$ with entries $(\res xi)_t=x_{i+1+2t}$ for $t\in\nset k$.
+\item For $x,y\in P$ and $j\in C$, the \emph{agreement} is $a_j(x,y)=1+x_j+y_j\in\Ft$, and
+$a(x,y)=(a_j(x,y))_{j\in C}$. For $i\in C$, the \emph{agreement product} is
+$v_i(x,y)=\prod_{j\in\Odd i}a_j(x,y)$, and $v(x,y)=(v_i(x,y))_{i\in C}$.
+\item Let $M$ be an additive commutative group and $y\in P$. The \emph{side information} of the
+receiver $y$ on a message $z\in\Msg kM$ is the map $\side y(z)\colon P\times C\times C\to M$ with
+\[
+\side y(z)(x,i,j)=
+\begin{cases}
+z_{x,i} & \text{if } v_i(x,y)=0,\\
+z_{x,i}-z_{x,j} & \text{if } v_i(x,y)\ne0 \text{ and } v_j(x,y)=1,\\
+0 & \text{otherwise.}
+\end{cases}
+\]
+The receiver $y$ \emph{demands} $z_{y,0}$.
+\item Let $M$ be an additive commutative group and $A$ a set. A map $E\colon\Msg kM\to A$ is
+\emph{decodable} if there is a map $D\colon P\times\SI M\times A\to M$ with
+$D(y,\side y(z),E(z))=z_{y,0}$ for all $y\in P$ and all $z\in\Msg kM$.
+\end{enumerate}
+\end{definition}
+% Lean: Coordinate, Point, Message, oddOffsets, agreement, agreementProduct, sideInformation, Decodable (B0107/Statements/Main.lean), oddOffsetRestriction (B0107/Basic/Values.lean)
+
+The map $D$ of (e) is arbitrary, so decodability is zero-error decoding with no restriction on the
+decoder; a map $E$ is called an encoder, and $E(z)$ its broadcast. There are $u=\card P=2^d$
+receivers, one for each point, and a message over $\Ft$ has $du$ coordinates. On a block $x$ the
+receiver $y$ sees the coordinates $z_{x,i}$ with $v_i(x,y)=0$, each repeated $d$ times, and the
+differences $z_{x,i}-z_{x,j}$ of the coordinates with $v_i(x,y)=v_j(x,y)=1$, while the remaining
+entries are zero; on its own block every agreement product is $1$, so it sees only differences there.
+A map $g\in\Msg kM$ with $g_{x,i}=c_x$ for $v_i(x,y)=1$ and $g_{x,i}=0$ otherwise, for some
+$c\colon P\to M$, we call a \emph{shift in the kernel of} $\side y$: adding it to a message does not
+change what $y$ sees (\cref{lem:kernel}(b)).
+
+Over $\Ft$ the receiver can undo such a shift up to one unknown element per block by reading its
+observations against one coordinate of agreement product one. Fix $y\in P$. For $x\in P$ the
+\emph{pivot} $\piv y(x)\in C$ is $0$ if $v_0(x,y)=1$; otherwise it is a fixed choice of $p\in C$
+with $v_p(x,y)=1$ if such a $p$ exists, and $0$ if none exists. The \emph{representative map} is the
+$\Ft$-linear map $\rep y\colon\SI{\Ft}\to\Msg k\Ft$ with $\rep y(s)_{x,i}=s(x,i,\piv y(x))$.
+
+\begin{lemma}\label{lem:kernel}
+Let $k\in\N$ and $y\in P$.
+\begin{enumerate}[label=(\alph*)]
+\item For all $x\in P$ and $i\in C$, $v_i(x,y)=\ind{\res xi=\res yi}$; in particular
+$v_i(x,y)\in\{0,1\}$, $v_i(x,y)=1$ if and only if $\res xi=\res yi$, and $v_i(y,y)=1$.
+\item Let $M$ be an additive commutative group. If $z,g\in\Msg kM$ and $c\colon P\to M$ satisfy
+$g_{x,i}=c_x$ for $v_i(x,y)=1$ and $g_{x,i}=0$ otherwise, then $\side y(z+g)=\side y(z)$.
+\item $\piv y(y)=0$, and for all $z\in\Msg k\Ft$, $x\in P$ and $i\in C$,
+\[
+z_{x,i}=\rep y\bigl(\side y(z)\bigr)_{x,i}+z_{x,\piv y(x)}\,v_i(x,y).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: agreementProduct_eq, agreementProduct_eq_one_iff, agreementProduct_eq_zero_or_one, agreementProduct_self, agreement_eq, agreementProduct_eq_prod (B0107/Basic/Values.lean), oddOffsets_injOn, prod_oddOffsets (B0107/Basic/Coordinates.lean), sideInformation_add, eq_representative_add, pivot, representative, agreementProduct_pivot, pivot_self (B0107/SideInformation.lean)
+
+\begin{proof}
+(a) Each agreement is $a_j(x,y)=\ind{x_j=y_j}$, a check over $\Ft^2$. The map $t\mapsto i+1+2t$ is
+injective on $\nset k$, since $2t=2t'$ in $C$ with $2t,2t'<d$ gives $t=t'$, so
+$v_i(x,y)=\prod_{t\in\nset k}\ind{x_{i+1+2t}=y_{i+1+2t}}=\ind{\res xi=\res yi}$. The other claims
+follow.
+
+(b) By (a) the entry at $(x,i,j)$ falls under one of the cases $v_i(x,y),v_j(x,y)\in\{0,1\}$, and
+in these cases the entry of $\side y(z+g)$ is $z_{x,i}+0$, $(z_{x,i}+c_x)-(z_{x,j}+c_x)$ or $0$.
+
+(c) $\piv y(y)=0$ because $v_0(y,y)=1$ by (a). Put $p=\piv y(x)$; the first term is
+$\side y(z)(x,i,p)$. If $v_i(x,y)=0$, it is $z_{x,i}$ and the second term is $0$. If $v_i(x,y)=1$,
+then $i$ witnesses a coordinate of agreement product one, so $v_p(x,y)=1$ by the choice of the
+pivot, the first term is $z_{x,i}-z_{x,p}$, and adding $z_{x,p}$ gives $z_{x,i}$.
+\end{proof}
+
+For example, let $k=1$, $y=000$ and $x=001$, so that $x_2=1$ and $x_0=x_1=0$. Then $a(x,y)=(1,1,0)$,
+$v(x,y)=(1,0,1)$ and $\piv y(x)=0$, and for every $z\in\Msg1\Ft$ the block $x$ of the representative
+is $\rep y(\side y(z))_x=(0,\,z_{x,1},\,z_{x,2}+z_{x,0})$.
+% Lean: example_agreement, example_representative, examplePoint (P0044/Examples.lean)
+
+\begin{definition}\label{def:quadratic}
+Let $k\in\N$. The \emph{cycle form} of $c,w\colon C\to\Ft$ is
+$\cyc(c,w)=\sum_{i\in C}c_iw_iw_{i+1}$. Let $\Cst=C\sqcup\{\ast\}$. The \emph{quadratic broadcast}
+is the map $\qb\colon\Msg k\Ft\to\Ft^{\Cst}$, $z\mapsto(\qb_o(z))_{o\in\Cst}$, with
+\[
+\qb_\ast(z)=\sum_{x\in P}\sum_{i\in C}(1+x_i)\,z_{x,i}z_{x,i+1},\qquad
+\qb_i(z)=\sum_{x\in P}z_{x,i}z_{x,i+1}\quad(i\in C).
+\]
+\end{definition}
+% Lean: cycleForm, quadraticBroadcast (B0107/Statements/Main.lean)
+
+For each receiver $y$, the combination $\qb_\ast+\sum_iy_i\qb_i$ is invariant under the shifts in
+the kernel of $\side y$ on the blocks $x\ne y$ and changes by the unknown shift on the block $y$
+(\cref{sec:quad}). In parts (L)(i) and (L)(ii) of the following theorem a message carries $b$ copies over a field
+$F$: it is an element of $\Msg k{F^b}$, $(z_{x,i})_c$ denotes the copy $c\in\nset b$ of the
+coordinate $z_{x,i}\in F^b$, and a linear map $\Msg k{F^b}\to F^\ell$ may combine all copies of
+all coordinates.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}[label=(\Alph*),align=left]
+\item[(Q)] For every $k\in\N$ the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item $\card{\Cst}=2k+2$.
+\item For every $o\in\Cst$ there is a quadratic form $Q_o$ on the $\Ft$-vector space $\Msg k\Ft$
+with $\qb_o(z)=Q_o(z)$ for all $z\in\Msg k\Ft$.
+\item The map $\qb$ is decodable.
+\item For every $y\in P$ there is an $\Ft$-linear map $R\colon\SI{\Ft}\to\Msg k\Ft$ such that for
+all $z\in\Msg k\Ft$
+\[
+z_{y,0}=\qb_\ast(z)+\sum_{i\in C}y_i\,\qb_i(z)+\sum_{x\in P}\cyc\bigl(a(x,y),R(\side y(z))_x\bigr).
+\]
+\end{enumerate}
+\item[(L)] Let $F$ be a field.
+\begin{enumerate}[label=(\roman*)]
+\item For all $k,b,\ell\in\N$, every decodable $F$-linear map $E\colon\Msg k{F^b}\to F^\ell$
+satisfies $b\,2^{k+1}\le(2k+1)\ell$.
+\item For all $k,b\in\N$ there is a decodable $F$-linear map $E\colon\Msg k{F^b}\to F^{b\,2^{k+1}}$.
+\item For all $k,\ell\in\N$, every decodable $F$-linear map $E\colon\Msg kF\to F^\ell$ satisfies,
+in $\R$,
+\[
+\frac{2^{k+1}}{(2k+1)(2k+2)}\le\frac{\ell}{2k+2},
+\]
+and $2k+2<\ell$ if $k\ge7$. For every $k\in\N$, with $u=2^d$ the number of receivers,
+\[
+\frac{2^{k+1}}{(2k+1)(2k+2)}=\frac{\sqrt{2u}}{\logt u\,(\logt u+1)},
+\]
+and $2k+2<2^{k+1}/(2k+1)$ if and only if $k\ge7$. Finally $2^{k+1}/((2k+1)(2k+2))\to\infty$ as
+$k\to\infty$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+% Lean: thm_quadratic_broadcast, thm_linear_length_bounds (P0044/Theorems.lean), Statements.QuadraticBroadcast, Statements.LinearLengthBounds, Statements.LinearLowerBound, Statements.LinearUpperBound (B0107/Statements/Main.lean), quadratic_broadcast (B0107/QuadraticCode.lean), linear_lower_bound, linear_upper_bound (B0107/LinearCodes.lean), R0248, R0250 (B0107/Verify.lean), exists_linear_decodable, cor_linear_one_copy, cor_linear_ratio, copyMap, sideInformation_copyMap, quadratic_lt_iff, cor_linear_exceeds_iff, cor_linear_longer, cor_ratio_tendsto, cor_ratio_receivers (P0044/Linear.lean), decodable_comp (P0044/Transfer.lean)
+
+\begin{theorem}\label{thm:onecopy}
+Let $k\in\N$. \textup{(a)} Every decodable map $E\colon\Msg k\Ft\to A$ to a finite set $A$ satisfies
+$2^{k+1}+(2k+1)\le(2k+1)\card A$. \textup{(b)} For every $\ell\in\N$, every decodable map
+$E\colon\Msg k\Ft\to\Ft^\ell$ satisfies $\logt\bigl(1+2^{k+1}/(2k+1)\bigr)\le\ell$.
+\end{theorem}
+% Lean: thm_one_copy_lower_bound (P0044/Theorems.lean), Statements.OneCopyLowerBound, Statements.GeneralLowerBound (B0107/Statements/Main.lean), general_lower_bound (B0107/CodeLowerBound.lean), R0249 (B0107/Verify.lean)
+
+For $k=0$ part (a) gives $\card A\ge3$, but every decodable map $E\colon\Msg0\Ft\to A$ to a finite
+set $A$ satisfies $\card A\ge4$: as $\Odd0$ is empty and $C$ has one element, $\side y(z)=0$ for all
+$y\in P$ and $z\in\Msg0\Ft$, so the decoder recovers both coordinates of $z$ from $E(z)$, and $E$ is
+injective on the four messages.
+% Lean: cor_zero_alphabet, sideInformation_zero_eq, thm_one_copy_lower_bound (P0044/Theorems.lean)
+
+Part (Q) of \cref{thm:main} is proved in \cref{sec:quad} and part (L) in \cref{sec:linear};
+parts (a) and (b) of \cref{thm:onecopy} and \cref{thm:dim-three} are proved in \cref{sec:bound}.
