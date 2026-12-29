@@ -1,0 +1,241 @@
+% The cost of reading one bit
+
+Majority on a set $V$ of $2(h+r)+1$ cells stores a bit $b$ robustly without using the position of
+the faults: the writer puts $b$ everywhere, and at most $h+r$ cells of $V$ can show $\nb b$
+(\cref{lem:facts}(ii)). On $2(h+r)$ cells no reader works. An unknown error can be treated as a
+known fault (\cref{lem:add-zero}); split the cells into two sets $X$ and $Y$ of at most $h+r$ cells
+each, and the centre for $b=0$ with faults on $X$ and the centre for $b=1$ with faults on $Y$
+combine into two words that agree on the cells read (\cref{lem:support}). An adaptive reader pays differently for the two error budgets. Each known
+fault costs one query: an adversary answers $0$ to every newly read cell and declares it faulty,
+which uses up the budget $h$ one query at a time. The unknown errors cost $2r+1$ queries: once the
+fault set is fixed, two centres for opposite bits are both within reach, and an adversary keeps both
+alive by spending at most $r$ errors on each side (\cref{lem:adversary}). The section proves the following theorem except for part (c).
+
+\begin{theorem}\label{thm:query}
+Let $\Omega$ be a finite set and $h,r,q\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item There are $U\subseteq\Omega$ with $\card U\le q$ and an $(h,r)$-robust
+  $f\colon\words\Omega\to\bits$ depending on $U$ if and only if $2(h+r)+1\le\min\{q,\card\Omega\}$.
+\item If a decision tree $T$ on $\Omega$ has $\costT T(x)\le q$ for every $x\in\words\Omega$ and
+  $\evalT T$ is $(h,r)$-robust, then $h+2r+1\le q$.
+\item If $h+2^h(2r+1)\le\card\Omega$, then some decision tree $T$ on $\Omega$ has
+  $\costT T(x)\le h+2r+1$ for every $x\in\words\Omega$, and $\evalT T$ is $(h,r)$-robust.
+\item For every $n\ge1$, the triangle tree $\triT n$ on $\Tri(n)$ (\cref{def:triangle}) has $\costT{\triT n}(x)=n$ for
+  every $x\in\words{\Tri(n)}$, $\evalT{\triT n}$ is $(n\tm1,0)$-robust, and
+  $2\card{\Tri(n)}=n(n+1)$.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_query_cost (P0045/Theorems.lean), cor_one_batch (P0045/Queries.lean), Statements.RobustQueryCost (B0113/Statements/Main.lean), Statements.robust_query_cost (B0113/Main.lean), R0263 (B0113/Verify.lean), nonadaptive_threshold, majority_robust (B0113/Nonadaptive.lean), adaptive_aux, adaptive_lower (B0113/Adversary.lean), adaptive_threshold (B0113/TwoBatch.lean), rowSet, badSet, card_filter_succ_lt, card_filter_ge_split, badSet_card, triangleAdversaryWord, triangleTreeFrom_cost, triangleTreeFrom_safe, two_mul_sum_range_succ, triangleTree_spec (B0113/Triangle.lean)
+
+Part (d) attains the bound of (b) for $r=0$ on $n(n+1)/2$ coordinates.
+
+\subsection{One batch}\label{sec:cost-support}
+
+\begin{lemma}\label{lem:add-zero}
+Let $\Omega$ be finite, $h,r\in\N$ and $f\colon\words\Omega\to\bits$ $(h,r)$-robust. Then $f$ is
+$(h+r,0)$-robust.
+\end{lemma}
+% Lean: robust_add_zero (P0045/Queries.lean), distOff_le_card (B0113/Basic.lean)
+
+\begin{proof}
+Let $\card S\le h+r$ and $b$ a bit. Choose $S_1\subseteq S$ with $\card{S_1}=\min\{h,\card S\}$ and a
+centre $z$ of $f$ for $S_1$ and $b$. If $\dOff Sxz=0$, every $i\notin S_1$ with $x_i\ne z_i$ lies in
+$S\setminus S_1$, which has at most $r$ elements; so $\dOff{S_1}xz\le r$ and $f(x)=b$.
+\end{proof}
+
+\begin{lemma}\label{lem:support}
+Let $\Omega$ be finite, $h,r\in\N$, $U\subseteq\Omega$ and $f\colon\words\Omega\to\bits$
+$(h,r)$-robust and depending on $U$. Then $2(h+r)+1\le\card U$.
+\end{lemma}
+% Lean: card_le_of_dependsOn, distOff_le_card (B0113/Basic.lean), robust_add_zero (P0045/Queries.lean)
+
+\begin{proof}
+By \cref{lem:add-zero}, $f$ is $(k,0)$-robust with $k=h+r$. Suppose $\card U\le2k$. Choose
+$X\subseteq U$ with $\card X=\min\{k,\card U\}$ and put $Y=U\setminus X$, so $\card Y\le k$.
+Robustness at $(X,0)$ gives $z_0$ and at $(Y,1)$ gives $z_1$. Let $x$ equal $z_1$ on $X$ and $z_0$
+elsewhere; then $\dOff X{x}{z_0}=0$ and $f(x)=0$. Let $x'$ equal $x$ on $U$ and $z_1$ off $U$; then
+$f(x')=f(x)$, as $f$ depends on $U$. Off $Y$ the word $x'$ equals $z_1$, on $X$ as $x$ does and off
+$U$ by definition; so $\dOff Y{x'}{z_1}=0$ and $f(x')=1$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:query}(a)]
+If $U$ and $f$ exist, \cref{lem:support} gives $2(h+r)+1\le\card U$, and $\card U\le q$,
+$\card U\le\card\Omega$. Conversely, choose $V\subseteq\Omega$ with $\card V=2(h+r)+1$; then $U=V$
+and $f=\maj V{h+r}$ qualify by \cref{lem:facts}(ii).
+\end{proof}
+
+In particular, for all $h,r,N\in\N$, $\Feas(1,h,r,N)$
+holds if and only if $h=0$ and $2r+1\le N$, since by (a) with $\Omega=\nset N$ and $q=h+2r+1$ it
+holds if and only if $2(h+r)+1\le\min\{h+2r+1,N\}$.
+
+\subsection{The adversary}\label{sec:cost-adversary}
+
+For $A\subseteq\Omega$ and words $x,y$, the word $\mix_A(x,y)$ equals $y$ on $A$ and $x$ off $A$.
+
+\begin{lemma}\label{lem:adversary}
+Let $\Omega$ be finite, $P\subseteq\Omega$, $p,c_0,c_1$ words, $r\in\N$ and
+$f\colon\words\Omega\to\bits$ such that $f(x)=0$ for every $x$ with $\restr xP=\restr pP$ and
+$\dOff P{x}{c_0}\le r$, and $f(x)=1$ for every $x$ with $\restr xP=\restr pP$ and
+$\dOff P{x}{c_1}\le r$. If $T$ is a decision tree with $\evalT T(x)=f(x)$ for every $x$ with
+$\restr xP=\restr pP$, then some $x$ with $\restr xP=\restr pP$ has $2r+1\le\costT T(x)$.
+\end{lemma}
+% Lean: mixWord, adversary_aux, adversary (B0113/Adversary.lean), distOff_le_card (B0113/Basic.lean)
+
+\begin{proof}
+Let $d_\epsilon$ equal $p$ on $P$ and $c_\epsilon$ off $P$, for $\epsilon=0,1$. The adversary walks
+down $T$ from the root and keeps two disjoint error sets $A_0,A_1$ with $\card{A_0},\card{A_1}\le r$,
+both empty at the start. At a node $\queryT(i,k)$: if $i\in A_0$ or $d_0(i)=d_1(i)$, the walk
+continues at $k(d_0(i))$; if $i\in A_1$, at $k(d_1(i))$. Otherwise $i\notin A_0\cup A_1$ and
+$d_0(i)\ne d_1(i)$. If $\card{A_0}<r$, the adversary adds $i$ to $A_0$ and continues at $k(d_0(i))$;
+else if $\card{A_1}<r$, it keeps $A_0$, adds $i$ to $A_1$ and continues at $k(d_1(i))$. If both
+budgets are exhausted, the walk stops at this node.
+
+Let $A_0,A_1$ be the sets at the end of the walk, $x_0=\mix_{A_1}(d_0,d_1)$ and
+$x_1=\mix_{A_0}(d_1,d_0)$. Since the sets only grow and stay disjoint, at every node passed both words
+carry at $i$ the bit by which the walk continued, so both follow the walk. Both agree with $p$ on $P$,
+as $d_0=d_1=p$ there; off $P$, $x_0$ differs from $c_0$ only inside $A_1$ and $x_1$ from $c_1$ only
+inside $A_0$, so $f(x_0)=0$ and $f(x_1)=1$. If the walk ended at a leaf, the two words would receive
+the same output of $T$, which is impossible, as $\evalT T=f$ on both and $f(x_0)\ne f(x_1)$. So
+the walk stopped with $\card{A_0}=\card{A_1}=r$.
+Each element of $A_0\cup A_1$ was added at its own node of the walk, and the node where the walk
+stopped is one more query on the path of $x_0$; hence $2r+1\le\costT T(x_0)$.
+\end{proof}
+
+\begin{lemma}\label{lem:restriction}
+Let $\Omega$ be finite, $h,r\in\N$ and $f\colon\words\Omega\to\bits$ $(h,r)$-robust.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\card S\le h$, $p$ a word and $T$ a decision tree with $\evalT T(x)=f(x)$ for every $x$
+  with $\restr xS=\restr pS$. Then some $x$ with $\restr xS=\restr pS$ has $2r+1\le\costT T(x)$.
+\item Let $\card X\le h$ and $\card Y\le h$. There is a word $p$ such that for every decision tree $T$
+  with $\evalT T(x)=f(x)$ for every $x$ with $\restr x{X\cup Y}=\restr p{X\cup Y}$ some such $x$ has
+  $2r+1\le\costT T(x)$.
+\end{enumerate}
+\end{lemma}
+% Lean: robust_restriction_cost, exists_restriction_cost (B0113/Adversary.lean), distOff_le_distOff (B0113/Basic.lean)
+
+\begin{proof}
+(a) Take the centres $c_0,c_1$ of $f$ at $(S,0)$ and $(S,1)$ and apply \cref{lem:adversary} with
+$P=S$. (b) Take $z_0$ at $(X,0)$, $z_1$ at $(Y,1)$, and let $p$ equal $z_1$ on $X$ and $z_0$ off $X$.
+Let $\restr x{X\cup Y}=\restr p{X\cup Y}$. Every $i\notin X$ with $x_i\ne z_{0,i}$ lies outside $Y$,
+since $x=p=z_0$ on $Y\setminus X$, so $\dOff X{x}{z_0}\le\dOff{X\cup Y}{x}{z_0}$; likewise every
+$i\notin Y$ with $x_i\ne z_{1,i}$ lies outside $X$, since $x=p=z_1$ on $X$, so
+$\dOff Y{x}{z_1}\le\dOff{X\cup Y}{x}{z_1}$. Hence \cref{lem:adversary} applies with
+$P=X\cup Y$, $c_0=z_0$ and $c_1=z_1$.
+\end{proof}
+
+Part (b) is used in \cref{sec:two} to bound the first batch.
+
+\begin{proof}[Proof of \cref{thm:query}(b)]
+Fix an $(h,r)$-robust $f$. We show by induction on a tree $T$: for every $S$ with $\card S\le h$, if
+$\evalT T(x)=f(x)$ for every $x$ vanishing on $S$, then some $x$ vanishing on $S$ has
+$(h\tm\card S)+2r+1\le\costT T(x)$. For a leaf, \cref{lem:restriction}(a) with $p\equiv0$ gives a word
+of cost at least $2r+1>0$, which is impossible, so the claim holds. Let $T=\queryT(i,k)$. If
+$\card S=h$, \cref{lem:restriction}(a) with $p\equiv0$ gives the word. If $i\in S$, every word
+vanishing on $S$ moves to $k(0)$, so $\evalT{k(0)}=f$ on these words, and the induction hypothesis
+for $k(0)$ and $S$ gives $x$ with $(h\tm\card S)+2r+1\le\costT{k(0)}(x)<\costT T(x)$. If $i\notin S$
+and $\card S<h$, put $S'=S\cup\{i\}$, so $\card{S'}=\card S+1\le h$; the words vanishing on $S'$ move
+to $k(0)$, and the induction hypothesis for $k(0)$ and $S'$ gives $x$ vanishing on $S'$ with
+$(h-\card S-1)+2r+1\le\costT{k(0)}(x)=\costT T(x)-1$.
+
+Now let $T_0$ be as in (b) and $f=\evalT{T_0}$. The claim for $T=T_0$ and $S=\emptyset$ gives $x$
+with $h+2r+1\le\costT{T_0}(x)\le q$.
+\end{proof}
+
+Part (c) is proved in \cref{sec:two}, after the construction of \cref{thm:two}(a): the two-batch
+function constructed there is computed by a tree of cost $h+2r+1$ (\cref{lem:facts}(iii)).
+
+For $r\ge1$ the robust functions on the least support are rigid, and for $h,r\ge1$ an optimal tree
+needs one more cell.
+
+\begin{proposition}\label{prop:min-support}
+Let $\Omega$ be finite and $h,r\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $r\ge1$, $\card\Omega=2h+2r+1$ and $f\colon\words\Omega\to\bits$ is $(h,r)$-robust, then
+  some word $z$ has $f(x)=\ind{h+r<\dOff\emptyset xz}$ for every word $x$.
+\item If $h,r\ge1$ and $T$ is a decision tree on $\Omega$ with $\costT T(x)\le h+2r+1$ for every
+  $x\in\words\Omega$ and $\evalT T$ $(h,r)$-robust, then $2h+2r+2\le\card\Omega$.
+\end{enumerate}
+\end{proposition}
+% Lean: min_support_center, min_support_tree, center_anti, center_exchange, center_consistent, distOff_add_distOff_not (P0045/Support.lean), card_le_of_dependsOn, distOff_le_card (B0113/Basic.lean), adversary (B0113/Adversary.lean), dependsOn_univ (B0113/TwoBatch.lean)
+
+\begin{proof}
+(a) Call $z$ a $b$-centre for $S$ if $f(x)=b$ whenever $\dOff Sxz\le r$. First, if $z_0$ is a
+$0$-centre for $S$, $z_1$ a $1$-centre for $T$, at most $2r+1$ cells lie outside $S\cup T$ and
+$p\notin S\cup T$, then $z_{1,p}\ne z_{0,p}$. Otherwise the set $D$ of cells outside $S\cup T$ where
+$z_0$ and $z_1$ differ misses $p$ and has at most $2r$ elements; take $A\subseteq D$ with
+$\card A=\min\{r,\card D\}$, and let $x$ equal $z_1$ on $A\cup S$ and $z_0$ elsewhere. Then
+$\dOff S{x}{z_0}\le\card A\le r$, and off $T$ the word $x$ differs from $z_1$ only inside
+$D\setminus A$, so $\dOff T{x}{z_1}\le r$; hence $f(x)$ is both $0$ and $1$.
+
+Next, let $S,S'$ have $h$ elements each with $\card{S\cup S'}\le h+1$, let $z,z'$ be $0$-centres
+for $S,S'$ and $p\notin S\cup S'$. As $\card\Omega-(h+2)\ge h$, some $T$ with $\card T=h$ avoids
+$S\cup S'\cup\{p\}$; a $1$-centre $y$ for $T$ leaves $2r+1$ cells outside $S\cup T$ and outside
+$S'\cup T$, so the first step gives $z_p\ne y_p\ne z'_p$, that is, $z_p=z'_p$. Exchanging one
+element at a time, by induction on $\card{S\setminus S'}$, any two $0$-centres for sets of size $h$
+agree at every cell outside both sets. Let $z_p$ be the value at $p$ of a $0$-centre for any set of
+size $h$ that avoids $p$. Then every $0$-centre for a set $S$ of size $h$ equals $z$ off $S$, and
+by the first step every $1$-centre for a set $T$ of size $h$ equals $\nb z$, the word with entries
+$1-z_p$, off $T$.
+
+Let $x$ be a word. If $\dOff\emptyset xz\le h+r$, choose $S$ of size $h$ that contains all but at
+most $r$ of the cells where $x\ne z$; a $0$-centre for $S$ equals $z$ off $S$, so it is within $r$ of
+$x$ off $S$ and $f(x)=0$. Otherwise $\dOff\emptyset x{\nb z}=\card\Omega-\dOff\emptyset xz\le h+r$,
+and the same argument with $\nb z$ and a $1$-centre gives $f(x)=1$.
+
+(b) The function $\evalT T$ depends on $\Omega$, so \cref{lem:support} gives
+$2h+2r+1\le\card\Omega$. Suppose equality holds, and take $z$ from (a). Then $\evalT T(x)=0$ when
+$\dOff\emptyset xz\le h+r$, and $\evalT T(x)=1$ when $\dOff\emptyset x{\nb z}\le h+r$, as then
+$\dOff\emptyset xz\ge h+r+1$. \Cref{lem:adversary} with $P=\emptyset$, $c_0=z$, $c_1=\nb z$ and the
+radius $h+r$ gives a word $x$ with $2(h+r)+1\le\costT T(x)\le h+2r+1$, against $h\ge1$.
+\end{proof}
+
+\subsection{The triangle}\label{sec:cost-triangle}
+
+\begin{definition}\label{def:triangle}
+Let $\Tri(n)=\{(i,j)\in\N^2 : j\le i<n\}$. For $m\in\N$ and $(i,j)\in\Tri(n)$ the tree
+$\triF nm ij$ queries $(i,j)$; for $m=0$ it outputs the bit $b$ read, and for $m+1$ it continues
+with $\triF nm{i+1}{j+b}$ if $i+1<n$ and outputs $b$ otherwise. The \emph{triangle tree} is
+$\triT n=\triF n{n-1}00$ for $n\ge1$ and $\triT0=\leafT(0)$.
+\end{definition}
+% Lean: Tri, triangleTreeFrom, triangleTree (B0113/Statements/Main.lean)
+
+On $\Tri(n)$ the tree $\triT n$ walks down one row per query, moving right exactly when it reads a
+$1$, and outputs the bit it reads in row $n-1$. To defend the bit $b$ against a fault set $S$, the
+writer computes a backward family of unsafe columns. In the last row the unsafe columns are the faulty
+cells; in an earlier row a faulty cell is charged as unsafe only when the next row has an unsafe column.
+
+\begin{proof}[Proof of \cref{thm:query}(d)]
+By induction on $m$, $\triF nmij$ has cost $m+1$ on every word when $i+m+1=n$, so
+$\costT{\triT n}(x)=n$; and row $i$ of $\Tri(n)$ has $i+1$ elements, so $2\card{\Tri(n)}=n(n+1)$ by
+induction on $n$.
+
+Unsafe columns. For $S\subseteq\Tri(n)$ and $i\in\N$ let $\rowSet(S,i)=\{j:(i,j)\in S\}$, and
+define $\badSet(S,m,i)\subseteq\N$ by $\badSet(S,0,i)=\rowSet(S,i)$ and, with
+$B'=\badSet(S,m,i+1)$, $\badSet(S,m+1,i)=\emptyset$ if $B'=\emptyset$ and
+\[
+\badSet(S,m+1,i)=\rowSet(S,i)\cup\{j\in B' : j+1\in B'\}\quad\text{otherwise.}
+\]
+For a nonempty finite $B\subseteq\N$, the set $\{j\in B:j+1\in B\}$ misses $\max B$ and so has fewer
+than $\card B$ elements. Write $S_{\ge i}$ and $S_{=i}$ for the sets of $(i',j)\in S$ with $i'\ge i$,
+respectively $i'=i$; then $\card{S_{\ge i}}=\card{S_{=i}}+\card{S_{\ge i+1}}$ and
+$\card{\rowSet(S,i)}\le\card{S_{=i}}$. By induction on $m$, if $\badSet(S,m,i)\ne\emptyset$ then
+\begin{equation*}
+\card{\badSet(S,m,i)}+m\le\card{S_{\ge i}}.
+\end{equation*}
+For $m=0$ this is $\card{\rowSet(S,i)}\le\card{S_{=i}}$. For $m+1$, $B'=\badSet(S,m,i+1)$ is nonempty,
+the induction hypothesis gives $\card{B'}+m\le\card{S_{\ge i+1}}$, and
+$\card{\badSet(S,m+1,i)}\le\card{S_{=i}}+\card{B'}-1$; adding, the left side is at most
+$\card{S_{=i}}+\card{S_{\ge i+1}}=\card{S_{\ge i}}$.
+
+Robustness. Let $\card S\le n-1$ and $b$ a bit. Let $z(i,j)=1$ if and only if
+$j\in\badSet(S,n-i-2,i+1)$, for $i+1<n$, and $z(n-1,j)=b$. Let $\dOff S{x}{z}\le0$, that is, $x=z$ off
+$S$. We show by induction on $m$: if $i+m+1=n$ and $j\notin\badSet(S,m,i)$, then
+$\evalT{\triF nmij}(x)=b$. For $m=0$, $i=n-1$ and $j\notin\rowSet(S,i)$, so $(i,j)\notin S$ and the
+bit read is $x(i,j)=z(i,j)=b$. For $m+1$, $i+1<n$ and the walk continues at $(i+1,j+x(i,j))$, so we
+need $j+x(i,j)\notin B'=\badSet(S,m,i+1)$. This is clear if $B'=\emptyset$. Otherwise
+$j\notin\badSet(S,m+1,i)\supseteq\rowSet(S,i)$, so $(i,j)\notin S$ and $x(i,j)=z(i,j)$, which is $1$ exactly when $j\in B'$, as
+$n-i-2=m$. If $j\in B'$, the walk goes to $j+1$, and $j+1\notin B'$ because $j$ is not in
+$\{j'\in B':j'+1\in B'\}\subseteq\badSet(S,m+1,i)$. If $j\notin B'$, it stays at $j$. Finally
+$0\notin\badSet(S,n-1,0)$: otherwise the displayed bound gives $1+(n-1)\le\card S\le n-1$. The claim
+at $(0,0)$ gives $\evalT{\triT n}(x)=b$.
+\end{proof}

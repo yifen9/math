@@ -1,0 +1,122 @@
+% Packing the first answers
+
+This section proves the lower bound of \cref{thm:least}. Let $f$ be $(h,r)$-robust and computable in
+$R$ batches with budget $h+2r+1$, with first batch $G$. Under each first answer $w$ the residual tree
+yields a set $U_w\supseteq G$ of $h+1$ coordinates; the sets $U_w\setminus G$ are distinct by
+\cref{lem:adversary}, a binomial bound limits $\card G$, and iterating on one residual gives
+\cref{prop:packing}. The paragraph on the exponent set after it turns this into the exponent of
+\cref{thm:least}.
+
+In this section $\Omega$ is finite. For $i\in\Omega$ and a bit $b$, $\ovr yib$ is the override of
+$y$ on $\{i\}$ by $b$. For $G\subseteq\Omega$ and $u\in\words G$, $\cube(G,u)$ is the word equal to
+$u$ on $G$ and to $0$ off $G$.
+
+\begin{proposition}\label{prop:packing}
+\begin{enumerate}[label=(\alph*)]
+\item Let $L,k\in\N$ with $\card\Omega\le2^L$. For all $h,r\in\N$ and every $(h,r)$-robust
+  $f\colon\words\Omega\to\bits$ in $\Bat{k+1}{h+2r+1}$, $h+1\le(L+1)^k$.
+\item Let $R,h,r\in\N$. If $f\colon\words\Omega\to\bits$ is $(h,r)$-robust and lies in
+  $\Bat{(R\tm1)+1}{h+2r+1}$, then $h+1\le(\clog{\card\Omega}+1)^{R\tm1}$. If $\Feas(R,h,r,N)$, then
+  $h+1\le(\clog N+1)^{R\tm1}$.
+\end{enumerate}
+\end{proposition}
+% Lean: batch_coordinate_lower_bound, exists_unqueried_coordinate, exists_queried_set, cubeWord, distOff_erase_le, collision_aux, collision, first_batch_packing (B0113/Packing.lean), cor_packing, cor_packing_feasible (P0045/Batches.lean)
+
+\begin{proof}
+Let $f\colon\words\Omega\to\bits$, $G\subseteq\Omega$, $y$ a word and $m,n\in\N$.
+
+Extraction. If $\card G<\card\Omega$ and $\TC(f,G,y,m+1)$, then there is $i\notin G$ with
+$\TC(f,G\cup\{i\},\ovr yib,m)$ for both bits $b$. We induct on the tree $T$ that computes $f$ with
+cost at most $m+1$ on the words $x$ with $\restr xG=\restr yG$, for all $y$. If $T=\leafT(c)$, any
+$i\notin G$ serves, the leaf having cost $0$. If $T=\queryT(j,k)$ with $j\in G$, every such $x$ has
+$x_j=y_j$, so $k(y_j)$ computes $f$ there with cost at most $m$, and the induction hypothesis for
+$k(y_j)$ applies. If $j\notin G$, take $i=j$: a word that agrees with $\ovr yjb$ on $G\cup\{j\}$ has
+$x_j=b$, so $k(b)$ computes $f$ on it with cost at most $m$. By induction on $n$ it follows that if
+$\card G+n<\card\Omega$ and $\TC(f,G,y,m+n+1)$, then there are $U\supseteq G$ with
+$\card U=\card G+n+1$, $v\in U\setminus G$ and a word $y'$ that agrees with $y$ on $G$ such that
+$\TC(f,U,\ovr{y'}vb,m)$ for both bits $b$: for $n=0$ take $U=G\cup\{i\}$, $v=i$ and $y'=y$; for
+$n+1$, extract $i\notin G$ with $\TC(f,G\cup\{i\},\ovr yi0,m+n+1)$ and apply the case $n$ to
+$G\cup\{i\}$ and $\ovr yi0$, which agrees with $y$ on $G$.
+
+Collision. Let $f$ be $(h,r)$-robust, $G\subseteq U\subseteq\Omega$ with $\card U=h+1$ and
+$u\ne u'$ in $\words G$. Then there are no $v,v'\in U\setminus G$ and words $y,y'$ with
+$y_j=\cube(G,u)_j$ and $y'_j=\cube(G,u')_j$ for every $j\in G$ such that $\TC(f,U,\ovr yvb,2r)$ and
+$\TC(f,U,\ovr{y'}{v'}b,2r)$ for both bits $b$. Suppose they exist, and choose $i\in G$ with
+$u_i\ne u'_i$. Robustness for $U\setminus\{i\}$, of size $h$, and the bit $0$ gives a word $c_0$ with
+$f(x)=0$ whenever $\dOff{U\setminus\{i\}}x{c_0}\le r$. The bit $c_0(i)$ equals $u_i$ or $u'_i$; the
+two cases are symmetric, and we assume $u_i=c_0(i)$ and use $v$ and $y$. Robustness for
+$U\setminus\{v\}$ and the bit $1$ gives $c_1$ with $f(x)=1$ whenever
+$\dOff{U\setminus\{v\}}x{c_1}\le r$. Let $p=\ovr yv{c_1(v)}$ and let $T$ compute $f$ with cost at
+most $2r$ on the words $x$ with $\restr xU=\restr pU$; it exists by hypothesis with $b=c_1(v)$. If $x_j=c_j$ for a coordinate $j$ and a word
+$c$, then $\dOff{U\setminus\{j\}}xc\le\dOff Uxc$, since a coordinate off $U\setminus\{j\}$ that is
+not off $U$ is $j$, where $x$ and $c$ agree. Such an $x$ has $x_i=y_i=u_i=c_0(i)$, as $i\in G$ and
+$v\notin G$, and $x_v=c_1(v)$; so $\dOff Ux{c_0}\le r$ implies $f(x)=0$ and $\dOff Ux{c_1}\le r$
+implies $f(x)=1$. \Cref{lem:adversary} with the set $U$, the word $p$ and the centres $c_0,c_1$
+gives such an $x$ with $\costT T(x)\ge2r+1$, a contradiction. Only the pair whose answer agrees with
+$c_0$ at $i$ is used, so the last cells $v$ and $v'$ of the two answers need not be equal.
+
+First batch. Let $k\in\N$, let $f$ be $(h,r)$-robust and $G\subseteq\Omega$ with
+$\card G\le h$ be such that $x\mapsto f(\ovr xGw)$ lies in $\Bat{k+1}{h+2r+1-\card G}$ for every
+$w\in\words G$. Then $2^{\card G}\le\binom{\card\Omega-\card G}{h-\card G+1}$. Indeed, $f$ depends
+on $\Omega$, so \cref{lem:support} gives $2(h+r)+1\le\card\Omega$. For a word $y$,
+\cref{lem:facts}(iii) gives a tree that computes the residual at $w=\restr yG$ with cost at most
+$h+2r+1-\card G$; as $\ovr xGw=x$ whenever $\restr xG=\restr yG$, it computes $f$ on these words, so
+$\TC(f,G,y,h+2r+1-\card G)$. Fix $w\in\words G$. As $\card G+(h-\card G)=h<\card\Omega$ and
+$2r+(h-\card G)+1=h+2r+1-\card G$, extraction with $m=2r$, $n=h-\card G$
+and $y=\cube(G,w)$ gives $U_w\supseteq G$ with $\card{U_w}=h+1$, $v_w\in U_w\setminus G$ and a word
+$y_w$ that agrees with $\cube(G,w)$ on $G$ and has $\TC(f,U_w,\ovr{y_w}{v_w}b,2r)$ for both bits $b$.
+If $U_w\setminus G=U_{w'}\setminus G$ with $w\ne w'$, then $U_w=U_{w'}$, against the collision
+claim. So $w\mapsto U_w\setminus G$ maps the $2^{\card G}$ words $w$ injectively to the subsets of
+size $h-\card G+1$ of the $\card\Omega-\card G$ coordinates outside $G$.
+
+Proof of (a). Induction on $k$, for all $h$, $r$ and $f$. For $k=0$, $f$ depends on some
+$U$ with $\card U\le h+2r+1$, and \cref{lem:support} gives $2(h+r)+1\le\card U$; so $h=0$ and
+$h+1=1=(L+1)^0$. For $k+1$, if $h=0$ then $h+1=1\le(L+1)^{k+1}$. Let $h>0$ and let $G$ be a first
+batch: $\card G\le h+2r+1$ and every residual lies in $\Bat{k+1}{h+2r+1\tm\card G}$.
+\Cref{lem:first-batch} gives $a=\card G\le h$. By the first-batch claim, $\binom nj\le n^j$ and
+$\card\Omega-a\le2^L$,
+\[
+  2^a\le\binom{\card\Omega-a}{h-a+1}\le(\card\Omega-a)^{h-a+1}\le2^{L(h-a+1)},
+\]
+so $a\le L(h-a+1)$. By \cref{lem:facts}(i) the residual at $w\equiv0$ is $(h-a,r)$-robust, and it
+lies in $\Bat{k+1}{(h-a)+2r+1}$. The induction hypothesis gives $h-a+1\le(L+1)^k$, and
+$h+1=a+(h-a+1)\le(L+1)(h-a+1)\le(L+1)^{k+1}$.
+
+Proof of (b). Since $\card\Omega\le2^{\clog{\card\Omega}}$, (a) with $L=\clog{\card\Omega}$ and
+$k=R\tm1$ gives the first bound; the second is the first for $\Omega=\nset N$.
+\end{proof}
+
+\paragraph{The exponent set.} For $R,h,r\in\N$ let
+$\expSet(R,h,r)=\{t\in\N : h+2r+2\le2^t,\ h+1\le t^{R\tm1}\}$. For $R\ge2$ this set has a least
+element, since it contains $h+2r+1$: $h+2r+1<2^{h+2r+1}$, and $h+1\le(h+2r+1)^{R-1}$ as $R-1\ge1$. For
+$R\ge2$, its least element is the integer $g$ of \cref{thm:least}. If $g$ is the least element of
+$\expSet(R,h,r)$ and $\Feas(R,h,r,N)$, then $g\le\clog N+1$: with $L=\clog N$, a witness $f$ depends
+on $\nset N$, so \cref{lem:support} gives $2(h+r)+1\le N$ and $h+2r+2\le2N\le2^{L+1}$, while
+\cref{prop:packing}(b) gives $h+1\le(L+1)^{R\tm1}$; so $L+1\in\expSet(R,h,r)$. Finally, for $R\ge2$
+and $M=\max\{\logb(h+2r+2),(h+1)^{1/(R-1)}\}$ we have $1\le M\le g$, $g=\cl M$ and $g<M+1$.
+Indeed, for $t\in\N$, $\logb(h+2r+2)\le t$ if and only if $h+2r+2\le2^t$, and $(h+1)^{1/(R-1)}\le t$
+if and only if $h+1\le t^{R-1}$. So $M\ge\logb2=1$; $M\le g$ as $g\in\expSet(R,h,r)$, hence
+$\cl M\le g$; and the integer $\cl M$ lies in $\expSet(R,h,r)$, so $g\le\cl M<M+1$.
+% Lean: exponentSet, exponent_exists, exponent_le_clog, exponent_real_bounds (B0113/LeastCoordinates.lean), exponent_eq_ceil (P0045/Coordinates.lean)
+
+For two batches the exact minimum $h+2^h(2r+1)$ of \cref{sec:two} can be set against $g$.
+
+\begin{corollary}\label{cor:two-exponent}
+For $h,r\in\N$ let $N_2(h,r)=h+2^h(2r+1)$.
+\begin{enumerate}[label=(\alph*)]
+\item If $g$ is the least element of $\expSet(2,h,r)$, then $\clog{N_2(h,r)}\le2g\tm1$.
+\item If $g\ge4$ is even and $r\in\N$ satisfies $2r+1=2^g-g-1$, then $g$ is the least element of
+  $\expSet(2,g-1,r)$ and $\clog{N_2(g-1,r)}=2g-1$.
+\item Let $r\in\N$ and let $g(h)$ be the least element of $\expSet(2,h,r)$ for every $h\in\N$. Then
+  $\clog{N_2(h,r)}/g(h)\to1$ as $h\to\infty$.
+\end{enumerate}
+\end{corollary}
+% Lean: two_batch_exponent, two_batch_exponent_sharp, two_batch_exponent_ratio (P0045/Coordinates.lean), exponentSet, exponent_exists (B0113/LeastCoordinates.lean)
+
+\begin{proof}
+(a) As $h+2r+2\le2^g$ and $h+1\le g$, and $h<2^h$,
+$N_2(h,r)\le2^h(2r+2)\le2^{g-1}2^g$. (b) Here $h+2r+2=2^g-1$, so $g$ is the least $t$ with
+$h+2r+2\le2^t$, and $h+1=g$. Since $2^{g-1}>g+1$ for $g\ge4$, $N_2(g-1,r)=g-1+2^{g-1}(2^g-g-1)$
+exceeds $2^{2g-2}$, while (a) bounds its logarithm by $2g-1$. (c) For $h\ge2r+2$ one has
+$h+2r+2\le2h<2^{h+1}$, so $g(h)=h+1$, and $h+1\le\clog{N_2(h,r)}\le h+\clog{(2r+2)}$.
+\end{proof}

@@ -1,0 +1,158 @@
+% Two batches force disjoint voting blocks
+
+A two-batch reader first reads an address and then votes in a block chosen by the answer. Take
+$h=r=1$, $\Omega=\nset7$, the address cell $0$ and the blocks $V_0=\{1,2,3\}$, $V_1=\{4,5,6\}$, and
+let $f(x)=\maj{V_{x_0}}1(x)$; this is the construction in the proof of \cref{thm:two}(a) with
+$\card\Omega=7$. When the faulty cell is a vote $v\in V_0$ and $b$ is a bit, every word $z$ with
+$z_0=1$ and $z_j=b$ for $j\in V_0\cup V_1$ is a centre: $f(x)=b$ whenever $\dOff{\{v\}}xz\le1$. A
+word that the reader sends to $V_0$ differs from $z$ at $0$, so the error that selects the block pays
+for the faulty vote. When the faulty cell is $0$, every word $z$ with $z_j=b$ for $j\in V_0\cup V_1$
+has $f(x)=b$ whenever $\dOff{\{0\}}xz\le1$.
+% Lean: two_batch_example, exampleBlock, exampleReader, block_count_le (P0045/Layout.lean)
+At the budget $h+2r+1$ and for
+$h\ge1$ this layout is forced (\cref{thm:two}(b)): $h$ address cells and $2^h$ disjoint blocks of
+$2r+1$ votes, read by majority after one sign word fixed for all addresses (\cref{thm:two}(c)).
+
+\begin{theorem}\label{thm:two}
+Let $\Omega$ be finite and $h,r\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item Some $(h,r)$-robust $f\colon\words\Omega\to\bits$ lies in $\Bat2{h+2r+1}$ if and only if
+  $h+2^h(2r+1)\le\card\Omega$.
+\item Let $h\ge1$, let $f\colon\words\Omega\to\bits$ be $(h,r)$-robust, $G\subseteq\Omega$, and let
+  $V_w\subseteq\Omega$ for $w\in\words G$ be such that $\card G+\card{V_w}\le h+2r+1$ and
+  $x\mapsto f(\ovr xGw)$ depends on $V_w$ for every $w$. Then $\card G=h$; $\card{V_w}=2r+1$ and
+  $V_w\cap G=\emptyset$ for every $w$; and $V_w\cap V_{w'}=\emptyset$ for all $w\ne w'$.
+\item Under the hypotheses of (b), including $h\ge1$, some word $\sigma$ has
+  $f(x)=\maj{V_{\restr xG}}r(x\oplus\sigma)$ for every word $x$, where $x\oplus\sigma$ is the word
+  with entries $x_j\oplus\sigma_j$.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_two_batch (P0045/Theorems.lean), Statements.TwoBatchCoordinates (B0113/Statements/Main.lean), Statements.two_batch_coordinates (B0113/Main.lean), R0264 (B0113/Verify.lean), restrict_override, residual_dependsOn_sdiff, layout_disjoint_aux, two_batch_layout, two_batch_card_le, two_batch_exists, two_batch_threshold, dependsOn_univ, adaptive_threshold (B0113/TwoBatch.lean), override_of_mem, override_of_notMem, override_override, override_eq_self, distOff_le_card, exists_tree_of_batched (B0113/Basic.lean), adaptive_lower (B0113/Adversary.lean), residual_ball, cor_signed_majority (P0045/Layout.lean), cor_adaptive_cost, cor_support_cost (P0045/Queries.lean), cor_two_batch, cor_two_batch_least (P0045/Batches.lean)
+
+The first step bounds the first batch in any number of batches.
+
+\begin{lemma}\label{lem:first-batch}
+Let $\Omega$ be finite, $k,h,r\in\N$ with $h\ge1$, $f\colon\words\Omega\to\bits$ $(h,r)$-robust and
+$G\subseteq\Omega$ with $\card G\le h+2r+1$ such that $x\mapsto f(\ovr xGw)$ lies in
+$\Bat{k+1}{(h+2r+1)\tm\card G}$ for every $w\in\words G$. Then $\card G\le h$.
+\end{lemma}
+% Lean: first_batch_le (B0113/TwoBatch.lean), cor_first_batch (P0045/Batches.lean), treeComputable_read, treeComputable_of_residuals, treeComputable_of_batched (B0113/Basic.lean)
+
+\begin{proof}
+Write $m=(h+2r+1)\tm\card G$ and suppose $\card G\ge h+1$. Choose $U\subseteq G$ with
+$\card U=h+1$, $X\subseteq U$ with $\card X=h$, and $Y=U\setminus X$; then $\card Y=1\le h$. By
+\cref{lem:restriction}(b) for $X,Y$ there is a word $p$ such that every tree computing $f$ on the
+words $x$ with $\restr xU=\restr pU$ has cost at least $2r+1$ at one of them. By \cref{lem:facts}(iii)
+each residual satisfies $\TC(x\mapsto f(\ovr xGw),\emptyset,y,m)$ for every $y$; as in the proof of
+\cref{lem:facts}(iii), the tree for the residual at $w=\restr yG$ computes $f$ on the words that agree
+with $y$ on $G$, so $\TC(f,G,y,m)$ for every $y$. Reading the coordinates of $G\setminus U$ first
+(the first step of the proof of \cref{lem:facts}(iii), with $U\cup(G\setminus U)=G$) gives
+$\TC(f,U,p,\card{G\setminus U}+m)$. The cost of this tree is at most
+$(\card G-h-1)+(h+2r+1-\card G)=2r$ on every word that agrees with $p$ on $U$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:two}(b)]
+Write $f_w(x)=f(\ovr xGw)$. Since $\card G+\card{V_w}\le h+2r+1$, we have $\card G\le h+2r+1$ and the residual $f_w$
+lies in $\Bat1{(h+2r+1)\tm\card G}$, so \cref{lem:first-batch} with $k=0$ gives $\card G\le h$.
+
+Step 1 (the residuals depend on $V_w\setminus G$). If $x,y$ agree on $V_w\setminus G$, then
+$\ovr xGw$ and $\ovr yGw$ agree on $V_w$, both being $w$ on $G$; since overriding twice on $G$ with
+$w$ is overriding once, $f_w(x)=f_w(\ovr xGw)=f_w(\ovr yGw)=f_w(y)$.
+
+Step 2 (sizes). By \cref{lem:facts}(i), $f_w$ is $(h-\card G,r)$-robust, and by Step 1 and
+\cref{lem:support},
+\[
+2(h-\card G+r)+1\le\card{V_w\setminus G}\le\card{V_w}\le h+2r+1-\card G .
+\]
+Hence $h-\card G\le0$, so $\card G=h$; then $2r+1\le\card{V_w\setminus G}\le\card{V_w}\le2r+1$, so
+$\card{V_w}=2r+1$ and $V_w\setminus G=V_w$, that is, $V_w\cap G=\emptyset$.
+
+Step 3 (disjointness). Let $w\ne w'$ and suppose $v\in V_w\cap V_{w'}$; then $v\notin G$.
+Choose $i\in G$ with $w_i\ne w'_i$. The set $S_0=(G\setminus\{i\})\cup\{v\}$ has at most $h$
+elements; let $d_0$ be a centre of $f$ for $S_0$ and the bit $0$. As $w_i\ne w'_i$, one of them
+equals $d_0(i)$; call that address $u$, so $u_i=d_0(i)$ and $v\in V_u$, $\card{V_u}=2r+1$,
+$V_u\cap G=\emptyset$.
+
+Let $c_1$ be a centre of $f$ for $G$ and the bit $1$. Split the $2r$ elements of
+$V_u\setminus\{v\}$ into $R_1$ and $R_2$ with $r$ elements each. Let $y$ equal $c_1$ on
+$R_1\cup\{v\}$ and $d_0$ elsewhere, and define
+\[
+x=\ovr yGu,\qquad x'_j=\begin{cases}u_j,&j\in G,\\ y_j,&j\in V_u,\\ (c_1)_j,&\text{otherwise.}\end{cases}
+\]
+At $i$ the word $x$ equals $u_i=d_0(i)$, and off $G$ it equals $y$, which differs from $d_0$ only on
+$R_1\cup\{v\}$; so $x$ differs from $d_0$ off $S_0$ only inside $R_1$, $\dOff{S_0}x{d_0}\le r$ and
+$f(x)=0$. Off $G$ the word $x'$ equals $c_1$ except on $V_u$, where it equals $y$, which is $c_1$ on
+$R_1\cup\{v\}$; so $x'$ differs from $c_1$ off $G$ only inside $R_2$, $\dOff G{x'}{c_1}\le r$ and
+$f(x')=1$. Both words equal $u$ on $G$, so $f(x)=f_u(x)$ and $f(x')=f_u(x')$, and they agree on
+$V_u$; since $f_u$ depends on $V_u$, $f(x)=f(x')$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:two}(a)]
+Suppose $f\in\Bat2{h+2r+1}$ is $(h,r)$-robust. If $h=0$, then $f$ depends on $\Omega$, and
+\cref{lem:support} gives $2r+1\le\card\Omega$, which is $h+2^h(2r+1)\le\card\Omega$. If $h\ge1$,
+the first batch $G$ has $\card G\le h+2r+1$, and each residual depends on a set $V_w$ with
+$\card{V_w}\le(h+2r+1)\tm\card G$, so $\card G+\card{V_w}\le h+2r+1$. By (b) the sets $G$ and
+$V_w$, $w\in\words G$, are pairwise disjoint, with sizes $h$ and $2r+1$, so their union has
+$h+2^h(2r+1)\le\card\Omega$ elements.
+
+Conversely, let $h+2^h(2r+1)\le\card\Omega$. Choose $G\subseteq\Omega$ with $\card G=h$ and an
+injection $e\colon\words G\times\nset{2r+1}\to\Omega\setminus G$, possible since
+$2^h(2r+1)\le\card\Omega-h$. Put $V_w=e(\{w\}\times\nset{2r+1})$; these sets have $2r+1$ elements,
+avoid $G$ and are pairwise disjoint. Let $f(x)=\maj{V_{\restr xG}}r(x)$. Since $\ovr xGw$ is $w$ on
+$G$ and $x$ off $G$, and $\maj{V_w}r$ depends on $V_w$ (\cref{lem:facts}(ii)),
+$f(\ovr xGw)=\maj{V_w}r(x)$. So $f\in\Bat2{h+2r+1}$, with first batch $G$ and residuals depending on
+$V_w$, $\card{V_w}=2r+1=(h+2r+1)\tm h$.
+
+Let $\card S\le h$ and $b$ a bit. Since $\card S\le\card G$,
+\[
+\sum_{w}\card{S\cap V_w}\le\card{S\setminus G}\le\card{G\setminus S},
+\]
+the first since the sets $S\cap V_w$ are pairwise disjoint and contained in $S\setminus G$, the
+second since $\card{S\setminus G}+\card{S\cap G}=\card S\le\card G=\card{G\setminus S}+\card{G\cap S}$.
+Hence there is an injection $\varphi$ from
+the pairs $(w,j)$ with $j<\card{S\cap V_w}$ into $G\setminus S$: each faulty vote is charged to a
+non-faulty address cell. For $g\in G$ let $\kappa(g)=w$ if $g=\varphi(w,j)$ and $\kappa(g)\equiv0$
+if $g$ is not in the image, and let the centre be
+\[
+z_g=1-\kappa(g)_g\ (g\in G),\qquad z_j=b\ (j\notin G).
+\]
+Let $\dOff Sxz\le r$, let $T$ be the set of $j\notin S$ with $x_j\ne z_j$ and $w=\restr xG$. Each
+$\varphi(w,j)$ lies in $G\setminus S$, where $x$ equals $w$ and $z$ equals $1-w$, so it lies in $T$;
+these $\card{S\cap V_w}$ cells lie in $G$, hence outside $T\cap V_w$, and so
+$\card{S\cap V_w}+\card{T\cap V_w}\le\card T\le r$. A vote $j\in V_w$ with $x_j\ne b$ lies in
+$S\cap V_w$ or, as $z_j=b$ off $G$, in $T\cap V_w$. At most $r$ votes of $V_w$ differ from $b$,
+and \cref{lem:facts}(ii) gives $f(x)=\maj{V_w}r(x)=b$.
+\end{proof}
+
+The construction attains the bound of \cref{thm:query}(b): for finite $\Omega$ with
+$h+2^h(2r+1)\le\card\Omega$ and $q\in\N$, some decision tree $T$ on $\Omega$ with $\costT T(x)\le q$
+for every $x$ has $\evalT T$ $(h,r)$-robust if and only if $h+2r+1\le q$, by \cref{thm:query}(b)
+and, conversely, by (a) and \cref{lem:facts}(iii); so $h+2r+1$ is the least such $q$. Likewise, if
+$2(h+r)+1\le\card\Omega$, then $2(h+r)+1$ is the least $q$ for which some $(h,r)$-robust $f$ depends
+on a set of at most $q$ coordinates (\cref{thm:query}(a)); and by (a) with $\Omega=\nset N$,
+$\Feas(2,h,r,N)$ holds if and only if $h+2^h(2r+1)\le N$, so $h+2^h(2r+1)$ is the least such $N$.
+
+\begin{proof}[Proof of \cref{thm:query}(c)]
+This is the converse just proved, at $q=h+2r+1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:two}(c)]
+By (b), $\card G=h$ and $\card{V_w}=2r+1$. Let $z^0,z^1$ be centres of $f$ for $G$ and
+the bits $0,1$, and put $\sigma=z^0$.
+
+Step 1. If $y$ differs from $z^b$ in at most $r$ cells of $V_w$, then $f(\ovr yGw)=b$.
+Indeed, let $y'$ equal $y$ on $V_w$ and $z^b$ off $V_w$; then $f(\ovr yGw)=f(\ovr{y'}Gw)$ by
+dependence on $V_w$, and off $G$ the word $\ovr{y'}Gw$ differs from $z^b$ only at cells of $V_w$
+where $y\ne z^b$, so $f(\ovr{y'}Gw)=b$.
+
+Step 2. For every $w$, $z^1_j=1-z^0_j$ for all $j\in V_w$. Otherwise the set $D$ of
+$j\in V_w$ with $z^0_j\ne z^1_j$ has at most $2r$ elements. Take $A\subseteq D$ with
+$\card A=\min\{r,\card D\}$ and let $y$ be $z^1$ on $A$ and $z^0$ elsewhere. In $V_w$ the word $y$
+differs from $z^0$ only on $A$ and from $z^1$ only on $D\setminus A$, which has at most $r$
+elements; by Step 1, $f(\ovr yGw)$ is both $0$ and $1$.
+
+Step 3. Let $x$ be a word and $w=\restr xG$, so that $f(x)=f(\ovr xGw)$, and
+$\maj{V_w}r(x\oplus z^0)=1$ exactly when more than $r$ cells of $V_w$ have $x_j\ne z^0_j$. If at
+most $r$ do, Step 1 gives $f(x)=0$. Otherwise at most $(2r+1)-(r+1)=r$ cells of $V_w$ have
+$x_j=z^0_j$, which by Step 2 are the cells with $x_j\ne z^1_j$, and Step 1 gives $f(x)=1$.
+\end{proof}

@@ -1,0 +1,415 @@
+% A recursive construction for a fixed number of batches
+
+This section proves \cref{thm:least} and the asymptotic forms of \cref{thm:asymptotic,cor:orders}.
+The two-batch function of \cref{thm:two} reads a first batch $G$ of $h$ cells and takes the majority
+of a block $V_w$ of $2r+1$ cells chosen by the answer $w$ on $G$. The recursion uses six properties
+of this layout: $G$ has a prescribed size; it is disjoint from the vote region $B=\bigcup_wV_w$;
+every vote lies in $B$; the list of votes is determined by the bits outside $B$; the votes obey an
+error bound of \cref{sec:votes}; and the list of votes, with the bits on $G$, is computed in a given
+number of batches. A layer puts a new first batch $H$ in front of such a scheme. Each answer $a$ on
+$H$ selects its own copy of the old coordinates; an old vote at position $i$ moves to the row
+$(i,\lambda)$, where the label $\lambda$ is a group majority of old bits on $G$, and from the row to
+the cell given by a table entry. Sparse tables keep the copies nearly disjoint
+(\cref{lem:sparse-table}), the labels make every copy whose votes meet a small fault set far from one
+common word (\cref{lem:labels}), and \cref{prop:merge,lem:prepend} give the new error bound.
+
+Batched computation of data, typically addresses, is the following notion.
+
+\begin{definition}\label{def:batchedmap}
+Let $\mathcal Y$ be a set and $q\in\N$. A map $F\colon\words\Omega\to\mathcal Y$ lies in $\Bmap1q$ if
+$F(x)=F(y)$ whenever $\restr xU=\restr yU$, for some finite $U$ with $\card U\le q$. For $k\ge1$,
+$F\in\Bmap{k+1}q$ if some finite $G\subseteq\Omega$ with $\card G\le q$ has
+$x\mapsto F(\ovr xGw)$ in $\Bmap k{q\tm\card G}$ for every $w\in\words G$.
+\end{definition}
+% Lean: BatchedMap (B0113/BatchedMap.lean)
+
+One more batch reads the bits at the computed addresses (\cref{lem:maps}(b)); all constructions of
+this paper end in this way.
+
+\begin{lemma}\label{lem:maps}
+Let $\mathcal Y,\mathcal Z$ be sets, $k\ge1$ and $q,q',w\in\N$, and let $F\colon\words\Omega\to\mathcal Y$ lie in
+$\Bmap kq$.
+\begin{enumerate}[label=(\alph*)]
+\item Then $g\circ F\in\Bmap kq$ for $g\colon\mathcal Y\to\mathcal Z$, $F\in\Bmap k{q'}$ for $q'\ge q$, and
+  $x\mapsto F(\ovr xGv)$ lies in $\Bmap kq$ for finite $G$ and $v\in\words G$. If
+  $\iota\colon I\to\Omega$ is injective and $F'\colon\words I\to\mathcal Y$ lies in $\Bmap kq$, then
+  $x\mapsto F'(x\circ\iota)$ lies in $\Bmap kq$.
+\item For $a\colon\mathcal Y\to\Omega^{\nset w}$ and $\varphi\colon\mathcal Y\times\words{\nset w}\to\bits$, the
+  function $x\mapsto\varphi\bigl(F(x),(x_{a(F(x))_j})_{j<w}\bigr)$ lies in $\Bat{k+1}{q+w}$.
+\item If $f\in\Bat kq$ and $k\le k'$, then $f\in\Bat{k'}q$.
+\end{enumerate}
+\end{lemma}
+% Lean: BatchedMap.comp, BatchedMap.precomp, batched_of_batchedMap, batched_succ, batched_mono (B0113/BatchedMap.lean), BatchedMap.mono_budget, BatchedMap.precomp_override, override_comm (B0113/Transcript.lean)
+
+\begin{proof}
+By induction on $k$. In (a), for $g\circ F$ and for a larger budget the batches are kept, and for
+$x\mapsto F'(x\circ\iota)$ they are replaced by their images under $\iota$, since an override of $x$
+on $\iota(G)$ is an override of $x\circ\iota$ on $G$. For precomposition by $x\mapsto\ovr xGv$ and
+$k=1$, the set $U$ still works, since $\ovr xGv$ and $\ovr yGv$ agree on $U$ when $x$ and $y$ do. For
+$k+1$, retain the first batch $H$. Given its answer $u$, put $u'=v$ on $H\cap G$ and $u'=u$ on
+$H\setminus G$. The identity
+\[
+  \ovr{\ovr xHu}Gv=\ovr{\ovr xGv}H{u'}
+\]
+reduces the claim to the induction hypothesis for the residual at $u'$. In (b), for $k=1$ the value
+$F(x)=b_0$ is fixed once $U$ is read, and the residual depends on the at most $w$ coordinates
+$a(b_0)_j$, within the budget $(q+w)\tm\card U\ge w$. For $k+1$ apply the induction hypothesis to the
+residuals $x\mapsto F(\ovr xGu)$ with $\varphi$ replaced by the function that uses the known value
+$u_i$ when an address is a coordinate $i\in G$; the budget is $(q+w)\tm\card G=(q\tm\card G)+w$. In
+(c) an empty first batch adds a batch, as $\ovr x\emptyset v=x$.
+\end{proof}
+
+\begin{definition}\label{def:scheme}
+Let $w,n,a,m,k\in\N$. We write $\VS(w,n,a,m,k)$ if there are $G,B\subseteq\nset n$ and a vote map
+$\alpha$ with $w$ votes on $\nset n$ (so $\alpha(x)\colon\nset w\to\nset n$ is injective for every
+word $x$) such that
+\begin{enumerate}[label=(\arabic*)]
+\item $\card G=k$;
+\item $G\cap B=\emptyset$;
+\item $\alpha(x)_j\in B$ for every word $x$ and every $j<w$;
+\item $\alpha(x)=\alpha(x')$ whenever $x_i=x'_i$ for every $i\notin B$;
+\item $\VEB(\nset n,B,m,\alpha)$;
+\item the map $x\mapsto(\alpha(x),\restr xG)$ lies in $\Bmap{a+1}m$.
+\end{enumerate}
+\end{definition}
+% Lean: VoteScheme (B0113/Layer.lean)
+
+Clause (6) carries $\restr xG$ along with the votes because the next layer computes its labels from
+these bits without a further read.
+
+\begin{lemma}\label{lem:base}
+Let $R,h,r,n,a,k,w\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $a+2\le R$ and $\VS(2r+1,n,a,h,k)$, then $\Feas(R,h,r,n)$.
+\item If $k+2^kw\le n$, then $\VS(w,n,0,k,k)$.
+\end{enumerate}
+\end{lemma}
+% Lean: feasible_of_voteScheme, voteScheme_base (B0113/Layer.lean), voteErrorBound_seed, voteErr, majorityVote, VoteErrorBound, voteErr_le, robust_majorityVote (B0113/MajorityVote.lean)
+
+\begin{proof}
+(a) Let $(G,B,\alpha)$ be the scheme and $f=\mv(\alpha,r)$. By clause (5) and the remark after
+\eqref{eq:veb}, $f$ is $(h,r)$-robust. By clause (6) and \cref{lem:maps}(b), with the addresses
+$(\alpha(x)_j)_{j<2r+1}$ and the majority of the bits read, $f\in\Bat{a+2}{h+2r+1}$, and
+$a+2\le(R\tm1)+1$ with \cref{lem:maps}(c) gives $\Feas(R,h,r,n)$.
+
+(b) Choose $G\subseteq\nset n$ with $\card G=k$ and an injection
+$e\colon\words G\times\nset w\to\nset n\setminus G$, which exists as $2^kw\le n-k$. Put
+$B=\nset n\setminus G$ and $\alpha(x)_j=\beta(\restr xG)_j$ with $\beta(v)_j=e(v,j)$. Clauses (1)
+to (4) hold, and (6) holds with $a=0$, as $x\mapsto(\alpha(x),\restr xG)$ depends on $G$. For (5),
+the images of the vote lists $\beta(v)$ lie in $B$ and are pairwise disjoint. Given $S$ and $b$, take
+$y\equiv b$ and $p(v)=\card{S\cap\beta(v)(\nset w)}$; disjointness gives
+$\sum_vp(v)\le\card{(\nset n\setminus G)\cap S}$, and if $x$ agrees with $y$ on
+$(\nset n\setminus G)\setminus(S\cup T)$, a vote of $\beta(v)$ that differs from $b$ lies in
+$S\cap\beta(v)(\nset w)$ or in $(\nset n\setminus G)\cap T$. This is
+$\CEB(\nset n\setminus G,B,0,\card G+w,(x\mapsto\beta(v))_{v\in\words G})$ for the family of
+constant vote maps, and \cref{lem:prepend} with $U=\nset n\setminus G$ gives
+$\VEB(\nset n,B,\card G,\alpha)$.
+\end{proof}
+
+\subsection{Labels far from a fault set}\label{sec:layer-labels}
+
+A fault set $S$ with $\card S\le Q$ shows fewer than $2^k$ labels when $Q<2^k$. A word far from all
+of them, written into the cells from which the labels are computed, gives the far family of
+\cref{def:far}. For sets $I,A$, $c\in\N$ and $u\colon A\times\nset c\to I$, the group majority of
+$y\in\words I$ is the word $\gmaj_u(y)\in\words A$ with $\gmaj_u(y)_l=1$ if and only if
+$c\le2\card{\{\mu<c : y_{u(l,\mu)}=1\}}$; a tie counts as $1$.
+
+\begin{lemma}\label{lem:labels}
+Let $I,Y,A$ be finite sets, $K$ a set and $w,c,Q,k,k_f\in\N$. Let $e_a\colon I\times\words A\to Y$ be
+injective for every $a\in K$, and let $\pi\colon Y\to I\times\words A$ satisfy $\pi(e_a(p))=p$ for
+all $a$ and $p$. Let $u\colon A\times\nset c\to I$ be injective, $B\subseteq I$ with $u(p)\notin B$
+for every $p$, and $D\subseteq Y$ with $\pi(y)_1\in B$ for every $y\in D$. Let
+$\alpha=(\alpha_a)_{a\in K}$ be vote maps with $w$ votes on $Y$ such that
+\[
+ \pi(\alpha_a(x)_j)_2=\gmaj_u\bigl(i\mapsto x_{e_a(i,0)}\bigr)\qquad\text{for all }a,x,j,
+\]
+where $0\in\words A$ is the zero word. If $Q<2^k$, $6k\le\card A$ and
+$k_f\le(\fl{\card A/4}+1)\fl{(c+1)/2}$, then $\Far(\alpha,a\mapsto e_a(I\times\words A),D,k_f,Q)$.
+\end{lemma}
+% Lean: farFamily_of_labels, groupMajority, sum_pow_agree, two_pow_le_three_pow, exists_far_word (B0113/FarWords.lean)
+
+\begin{proof}
+Let $\card S\le Q$ and $n=\card A$. The set $\mathcal P=\{\pi(s)_2 : s\in S\}$ of labels has fewer
+than $2^k$ elements. Some $\zeta\in\words A$ differs from every $x\in\mathcal P$ in more than
+$\fl{n/4}$ places. Indeed, for $x\in\words A$,
+$\sum_{z\in\words A}3^{\card{\{i : z_i=x_i\}}}=\prod_{i\in A}(3+1)=4^n$, so the ball of words that
+differ from $x$ in at most $\fl{n/4}$ places, which agree with $x$ in at least $n-\fl{n/4}$ places,
+has at most $4^n/3^{n-\fl{n/4}}$ elements. If the balls around the $x\in\mathcal P$ covered $\words A$,
+then $2^n3^{n-\fl{n/4}}\le\card{\mathcal P}\,4^n$, that is $3^{n-\fl{n/4}}<2^{k+n}$; but $6k\le n$
+gives $2^{24(k+n)}\le2^{28n}\le3^{18n}\le3^{24(n-\fl{n/4})}$, as
+$2^{28}=268435456\le387420489=3^{18}$, so $2^{k+n}\le3^{n-\fl{n/4}}$.
+
+Define $z\in\words Y$ by $z_y=\zeta_l$ if $\pi(y)_1=u(l,\mu)$ for some $(l,\mu)$, which is unique as
+$u$ is injective, and $z_y=0$ otherwise. Let $a$, $x$, $j$ with $\alpha_a(x)_j\in S$, and let
+$\tau=\gmaj_u(i\mapsto x_{e_a(i,0)})$. By hypothesis $\tau=\pi(\alpha_a(x)_j)_2\in\mathcal P$, so
+$\Lambda=\{l : \zeta_l\ne\tau_l\}$ has at least $\fl{n/4}+1$ elements. The cells
+$\kappa(l,\mu)=e_a(u(l,\mu),0)$ are pairwise distinct, lie in the image of $e_a$, satisfy
+$\pi(\kappa(l,\mu))_1=u(l,\mu)\notin B$, hence lie outside $D$, and carry $z_{\kappa(l,\mu)}=\zeta_l$.
+Fix $l\in\Lambda$ and let $s=\card{\{\mu<c : x_{\kappa(l,\mu)}=1\}}$. If $\zeta_l=0$, then $\tau_l=1$,
+so $c\le2s$ and the $s$ cells with value $1$ disagree with $z$; if $\zeta_l=1$, then $\tau_l=0$, so
+$2s<c$ and the $c-s>c/2$ cells with value $0$ disagree with $z$. In both cases at least
+$\fl{(c+1)/2}$ cells $\kappa(l,\mu)$ disagree with $z$. Summing over $l\in\Lambda$,
+\[
+ k_f\le(\fl{n/4}+1)\fl{(c+1)/2}\le\card\Lambda\,\fl{(c+1)/2}
+ \le\card{\{y\in e_a(I\times\words A)\setminus D : x_y\ne z_y\}}.\qedhere
+\]
+\end{proof}
+
+\subsection{Sparse tables and transport}\label{sec:layer-tables}
+
+The copy for the answer $a$ is the graph of $\rho\mapsto F(a,\rho)$, embedded into the new
+coordinates: for finite sets $K,P$, $M\in\N$, $F\colon K\times P\to\nset M$ and $a\in K$ let
+$\graph(F,a)=\{(\rho,F(a,\rho)) : \rho\in P\}\subseteq P\times\nset M$. A table whose graphs overlap
+little exists by a union bound.
+
+\begin{lemma}\label{lem:sparse-table}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\Omega,Y,K$ be sets, $t,L\in\N$, $V_a\subseteq\Omega$ finite for $a\in K$, and
+  $\psi\colon\Omega\to Y$ injective. If $\Sparse(V,t,L)$, then $\Sparse(a\mapsto\psi(V_a),t,L)$.
+\item Let $K,P$ be finite sets and $M,L,t\in\N$ with $M>0$ and
+  $\card K^2(L+1)(L\card PL)^t\le M^t$. Then there is $F\colon K\times P\to\nset M$ with
+  $\Sparse(a\mapsto\graph(F,a),t,L)$.
+\end{enumerate}
+\end{lemma}
+% Lean: sparseFamily_map, rowGraph, card_rowGraph, card_constrained_mul_le, biUnion_rowGraph, exists_constraints, choose_le_pow', table_count_le, exists_sparse_table (B0113/Table.lean)
+
+\begin{proof}
+(a) $\psi$ preserves cardinalities and $\bigcup_{a\in C}\psi(V_a)=\psi(\bigcup_{a\in C}V_a)$.
+
+(b) Let $N_0=\card K\card P$ and let $F$ be chosen uniformly among the $M^{N_0}$ tables. A
+\emph{witness} of length $d$ is a set $C\subseteq K$ with maps $e\colon\nset d\to C\times P$, injective,
+and $p\colon\nset d\to C$ such that $(p_i,e(i)_2)\notin e(\nset d)$ for every $i$; the table
+\emph{obeys} it if $F(e(i))=F(p_i,e(i)_2)$ for every $i$, that is, if the cell $e(i)$ collides with the
+cell of the key $p_i$ in the same row $e(i)_2$. A table that obeys a given witness is determined by
+its values off $e(\nset d)$, since the value at $e(i)$ equals the value at
+$(p_i,e(i)_2)\notin e(\nset d)$. As $e$ is injective, $d\le N_0$, and $F$ obeys the witness with
+probability at most $M^{N_0-d}/M^{N_0}=M^{-d}$.
+
+Let $F$ fail to be sparse at some $C$ with $\card C\le L$. As $\card{\graph(F,a)}=\card P$,
+\[
+ \card C\card P>\Bigl\lvert\bigcup_{a\in C}\graph(F,a)\Bigr\rvert+t(\card C\tm1).
+\]
+This is impossible for $\card C\le1$, so $j=\card C$ satisfies $2\le j\le L$, and $F$ obeys a witness
+on $C$ of length $d=t(j-1)$. Indeed, $\theta(a,\rho)=(\rho,F(a,\rho))$ maps $C\times P$ onto
+$\bigcup_{a\in C}\graph(F,a)$. Choose one preimage $\mathrm{rep}(v)\in C\times P$ of every value $v$;
+at least $d$ points of $C\times P$ are not representatives. Let $e$ enumerate $d$ of them and let
+$p_i$ be the first component of $\mathrm{rep}(\theta(e(i)))$. As $\theta$ keeps the component $\rho$,
+$(p_i,e(i)_2)=\mathrm{rep}(\theta(e(i)))$, which is a representative and so not in $e(\nset d)$, and
+$F(e(i))=F(\mathrm{rep}(\theta(e(i))))$, as both are the second component of $\theta(e(i))$.
+
+For fixed $j$ there are at most $\binom{\card K}{j}(j\card P)^dj^d\le\card K^j(j\card P)^dj^d$
+witnesses with $\card C=j$ and $d=t(j-1)$; for a value of $j$ with no witness the contribution is
+zero. Since
+\[
+ \card K^j(j\card P)^{t(j-1)}j^{t(j-1)}(L+1)
+ \le\bigl(\card K^2\bigr)^{j-1}\bigl((L\card PL)^t\bigr)^{j-1}(L+1)^{j-1}\le M^{t(j-1)},
+\]
+by $\card K^j\le(\card K^2)^{j-1}$, $j\le L$, $L+1\le(L+1)^{j-1}$ and the hypothesis raised to the
+power $j-1$, the union bound shows that $F$ obeys a witness with $\card C=j$ with probability at most
+$1/(L+1)$. Summing over the $(L+1)\tm2$ values of $j$, $F$ fails with probability at most
+$((L+1)\tm2)/(L+1)<1$, so some table is sparse.
+\end{proof}
+
+The error bound survives the move of the votes to new cells because a vote's value can be written
+back into the old word without changing the old list of votes.
+
+\begin{lemma}\label{lem:transport}
+Let $I,Y$ be finite sets, $B\subseteq I$, $V,D\subseteq Y$, $m\in\N$, $\alpha$ a vote map with $w$
+votes on $I$, $\beta$ a vote map with $w$ votes on $Y$, $\pi\colon Y\to I$ and
+$\mathrm{place}\colon I\to Y$. Assume that $\alpha(x)_j\in B$ for all $x,j$; that $\alpha(x)=\alpha(x')$
+whenever $x_i=x'_i$ for every $i\notin B$; that $\beta(x)_j\in V\cap D$ for all $x,j$; that
+$\mathrm{place}(i)\in V\setminus D$ and $\pi(\mathrm{place}(i))=i$ for every $i\notin B$; that
+$\pi(\beta(x)_j)=\alpha(x\circ\mathrm{place})_j$ for all $x,j$; and that $\VEB(I,B,m,\alpha)$. Then
+$\VEB(V,D,m,\beta)$.
+\end{lemma}
+% Lean: voteErrorBound_transport (B0113/Transport.lean)
+
+\begin{proof}
+Given $S$ and $b$, let $z$ be the word of $\VEB(I,B,m,\alpha)$ for $\pi(V\cap S)$ and $b$, and let
+the new word be $b$ on $D$ and $z_{\pi(y)}$ at $y\notin D$. Let $x$ agree with it on
+$V\setminus(S\cup T)$ and put $y=x\circ\mathrm{place}$. Let $\tilde x\in\words I$ be $x_{\beta(x)_j}$
+at $\alpha(y)_j$, $z$ at the other points of $B$, and $y$ off $B$. As $\tilde x=y$ off $B$, $\alpha(\tilde x)=\alpha(y)$,
+so the $j$th vote of $\alpha$ at $\tilde x$ has the value $x_{\beta(x)_j}$ and
+$\err(\beta,x,b)=\err(\alpha,\tilde x,b)$. Moreover $\tilde x_i=z_i$ for $i\notin\pi(V\cap S)\cup\pi(V\cap T)$: if
+$i=\alpha(y)_j=\pi(\beta(x)_j)$, the cell $\beta(x)_j\in V\cap D$ is outside $S\cup T$ and carries
+$b=z_i$; if $i\notin B$, the cell $\mathrm{place}(i)\in V\setminus D$ is outside $S\cup T$ and
+carries $z_i$; at the other points of $B$, $\tilde x_i=z_i$ by definition. The hypothesis with $\pi(V\cap T)$ and $\card{\pi(X)}\le\card X$ gives
+$\err(\beta,x,b)\le(\card{V\cap S}\tm m)+\card{V\cap T}$.
+\end{proof}
+
+\subsection{One layer}\label{sec:layer-one}
+
+\begin{proposition}\label{prop:extend}
+Let $w,n,a,m,k,l,c,t,M,b,Q,n'\in\N$ with $\VS(w,n,a,m,k)$ and $0<n$. Assume
+\begin{align*}
+ &Q<2^{\fl{l/6}},\qquad lc\le k,\qquad 8t\le(\fl{l/4}+1)\fl{(c+1)/2},\\
+ &b+m+w\le Q,\qquad 1\le t,\qquad 32t\le m,\\
+ &0<M,\qquad (2^b)^2(Q+2)\bigl((Q+1)(n2^l)(Q+1)\bigr)^t\le M^t,\qquad b+n2^lM\le n'.
+\end{align*}
+Then $\VS(w,n',a+1,b+m,b)$.
+\end{proposition}
+% Lean: voteScheme_extend (B0113/Layer.lean), groupMajority_congr (B0113/FarWords.lean), restrict_override (B0113/TwoBatch.lean), override_of_notMem (B0113/Basic.lean)
+
+\begin{proof}
+Let $(G,B,\alpha)$ be the old scheme. The first line of hypotheses serves the labels, the second the
+merging of copies, the third the table and the size.
+
+Step 1 (label cells). As $lc\le k=\card G$, there is an injection
+$u\colon\nset l\times\nset c\to G$; its values lie outside $B$ by clause (2).
+
+Step 2 (new coordinates). Choose $H\subseteq\nset{n'}$ with $\card H=b$, and an injection
+$\psi\colon(\nset n\times\words{\nset l})\times\nset M\to\nset{n'}\setminus H$, which exists as
+$n2^lM\le n'-b$.
+
+Step 3 (table). Apply \cref{lem:sparse-table}(b) with $K=\words H$, $P=\nset n\times\words{\nset l}$
+and $L=Q+1$; as $\card K=2^b$, $\card P=n2^l$ and $L+1=Q+2$, its hypothesis is the counting
+hypothesis. This gives $F$ with $\Sparse(a'\mapsto\graph(F,a'),t,Q+1)$.
+
+Step 4 (copies). For a key $a'\in\words H$ and a row $\rho\in P$ let
+$e_{a'}(\rho)=\psi(\rho,F(a',\rho))$; it is injective in $\rho$. Let $\pi(y)=\rho$ if
+$y=\psi(\rho,\mu)$ and $\pi(y)=(0,0)$ otherwise (here $n>0$ is used), so that
+$\pi(e_{a'}(\rho))=\rho$. The copy $V_{a'}=e_{a'}(P)=\psi(\graph(F,a'))$ lies in
+$\nset{n'}\setminus H$, and $\Sparse(V,t,Q+1)$ by \cref{lem:sparse-table}(a).
+
+Step 5 (votes). Put $\mathrm{place}_{a'}(i)=e_{a'}(i,0)$ and, for a word $x$ on $\nset{n'}$ with
+$y=x\circ\mathrm{place}_{a'}$,
+\[
+ \lambda_{a'}(x)=\gmaj_u(y),\qquad
+ \alpha'_{a'}(x)_j=e_{a'}\bigl(\alpha(y)_j,\lambda_{a'}(x)\bigr),
+\]
+a vote map with $w$ votes. The new vote region is $D=\{y\notin H : \pi(y)_1\in B\}$, so $H\cap D=\emptyset$,
+$\alpha'_{a'}(x)_j\in V_{a'}\cap D$ by clause (3), and $\mathrm{place}_{a'}(i)\in V_{a'}\setminus D$ for
+$i\notin B$.
+
+Step 6 (error bounds). \Cref{lem:transport}, with $\pi$ followed by the first component,
+$\mathrm{place}=\mathrm{place}_{a'}$ and $\beta=\alpha'_{a'}$, gives $\VEB(V_{a'},D,m,\alpha'_{a'})$
+from clauses (3) to (5). \Cref{lem:labels}, with $A=\nset l$, $k=\fl{l/6}$ (so
+$6\fl{l/6}\le l$) and $k_f=8t$, gives $\Far(\alpha',V,D,8t,Q)$, since
+$\pi(\alpha'_{a'}(x)_j)_2=\lambda_{a'}(x)$. \Cref{prop:merge} with $U=\nset{n'}\setminus H$ gives
+$\CEB(\nset{n'}\setminus H,D,m,Q,\alpha')$, and \cref{lem:prepend} with the first set $H$, as
+$\card H+m+w\le Q$, gives $\VEB(\nset{n'},D,b+m,x\mapsto\alpha'_{\restr xH}(x))$.
+
+Step 7 (the new scheme). Take $H$, $D$ and $x\mapsto\alpha'_{\restr xH}(x)$. Clauses (1), (2), (3)
+and (5) hold by Steps 2, 5 and 6. For (4) let $x,x'$ agree off $D$. Then $\restr xH=\restr{x'}H$, and
+$x,x'$ agree at $\mathrm{place}_{a'}(i)$ for $i\notin B$; so the old lists agree by the old clause (4),
+and the labels agree because $\gmaj_u$ reads only the cells $u(p)\notin B$. For (6) take $H$ as
+first batch, of size $b\le b+m$. For $v\in\words H$ the overridden word $\ovr xHv$ has
+$\restr{(\ovr xHv)}H=v$ and $\ovr xHv\circ\mathrm{place}_v=x\circ\mathrm{place}_v$, since
+$\mathrm{place}_v(i)\notin H$. The label $\gmaj_u(y)$ is a function of $\restr yG$, as $u$ takes values
+in $G$. Hence the residual $x\mapsto(\alpha'_v(\ovr xHv),v)$ is $\Gamma_v\circ\Phi\circ\iota_v$, where
+$\iota_v(x)=x\circ\mathrm{place}_v$, $\Phi(y)=(\alpha(y),\restr yG)$ and $\Gamma_v$ rebuilds the
+new list from the old list and the old bits on $G$. By the old clause (6) and \cref{lem:maps}(a)
+the residual lies in $\Bmap{a+1}m=\Bmap{a+1}{(b+m)\tm b}$, so the new map lies in $\Bmap{a+2}{b+m}$.
+\end{proof}
+
+In the copy of $a'$ the old word is stored in the cells with label $0$, and the $j$th vote sits in
+the row of the same old position with the actual label $\lambda=\lambda_{a'}(x)$, where
+$e_{a'}(\rho)=\psi(\rho,F(a',\rho))$:
+\[
+\begin{array}{llll}
+ & \text{old position} & \text{row in }P & \text{cell in }\nset{n'}\setminus H\\
+\text{label-zero embedding} & i\in\nset n & (i,0) & \mathrm{place}_{a'}(i)=e_{a'}(i,0)\\
+\text{actual vote} & \alpha(y)_j\in B & (\alpha(y)_j,\lambda) & \alpha'_{a'}(x)_j=e_{a'}(\alpha(y)_j,\lambda)\\
+\text{shared cell} & & \rho & \psi(\rho,\mu)\in V_{a'}\cap V_{a''}\iff F(a',\rho)=\mu=F(a'',\rho)
+\end{array}
+\]
+The projection $\pi$ reads each line from right to left.
+
+\subsection{Iterating the layers}\label{sec:layer-iterate}
+
+With $T=6g$ the parameters of \cref{prop:extend} can be chosen so that a layer multiplies the
+number of absorbed faults by at most $T+1$ and roughly squares the number of coordinates.
+
+\begin{proposition}\label{prop:upper}
+Let $R,h,r,g\in\N$ with $R\ge2$ and $g$ the least element of $\expSet(R,h,r)$. Then there is
+$N\in\N$ with $\Feas(R,h,r,N)$ and $\clog N\le180000\cdot2^{R-2}g$.
+\end{proposition}
+% Lean: batch_upper, layerCapacity, layerHeight, layerCapacity_ge, pow_le_layerCapacity, layerHeight_add, voteScheme_scale, voteScheme_build (B0113/UpperBound.lean)
+
+\begin{proof}
+Let $Q=h+2r+1$, $w=2r+1$ and $T=6g$. Then $1\le w\le Q$ and $Q+1\le2^g$, as $g\in\expSet(R,h,r)$, so
+$g\ge1$ and $\fl{T/6}=g$. Let $\Ccap0T=16384\,T$, $\Ccap{j+1}T=(T+1)\Ccap jT$, $\Hgt0T=20000\,T$ and
+$\Hgt{j+1}T=2\Hgt jT+10000\,T$. By induction on $j$,
+\[
+ 16384\,T\le\Ccap jT,\qquad T^{j+1}\le\Ccap jT,\qquad \Hgt jT=(30000\cdot2^j-10000)\,T.
+\]
+
+Step 1 (one layer). Let $\VS(w,n,a,m,k)$ with $0<n\le2^A$, $16384\,T\le m\le2k$, $b\le Tm$ and
+$b+m+w\le Q$. Then $\VS(w,2^{2A+10000T},a+1,b+m,b)$. We apply \cref{prop:extend} with
+\[
+ l=T,\qquad c=\fl{k/T}\ge1,\qquad t=\fl{m/1024}\ge1,\qquad M=2^{A+8195T},\qquad n'=2^{2A+10000T}.
+\]
+Then $Q<2^{\fl{l/6}}$, $Tc\le k$ and $32t\le m$. Since $k<T(c+1)\le2Tc$, $1024t\le m\le2k$,
+$T+1\le4(\fl{T/4}+1)$ and $c\le2\fl{(c+1)/2}$, we get
+$256t<Tc\le(T+1)c\le8(\fl{T/4}+1)\fl{(c+1)/2}$, so $8t\le(\fl{T/4}+1)\fl{(c+1)/2}$. For the count,
+$Q+2\le2^{2T}$ and $(Q+1)(n2^T)(Q+1)\le2^{A+3T}$, as $Q+1\le2^g\le2^T$ and $n\le2^A$; so the left side of the counting hypothesis is at
+most $2^{2b+2T+(A+3T)t}$, and $2b+2T+(A+3T)t\le(A+8195T)t$ because $b\le Tm\le T(1024t+1023)$ and
+$T\le Tt$. Finally $n2^TM\le2^{2A+8196T}$ and $b\le Q<2^g\le2^{2A+8196T}$, so
+$b+n2^TM\le2\cdot2^{2A+8196T}\le n'$.
+
+Step 2 (iteration). For every $j\in\N$ and every $h'\le\Ccap jT$ with $h'+w\le Q$ there are
+$n,k,a\in\N$ with $h'+w\le n\le2^{\Hgt jT}$, $a\le j$, $h'\le2k$ if $h'=\Ccap jT$, and
+$\VS(w,n,a,h',k)$. We induct on $j$, for all $h'$ at once. For $j=0$ take $n=h'+2^{h'}w$, $k=h'$,
+$a=0$ and \cref{lem:base}(b); then $h'\le2k$, and $h'+w\le n<2^{h'}+2^{h'}2^g\le2^{h'+g+1}\le2^{20000T}$,
+as $h'<2^{h'}$, $w<2^g$, $h'\le16384T$ and $g+1\le T$. For $j+1$ and $h'\le\Ccap jT$ the induction
+hypothesis applies, since $\Hgt jT\le\Hgt{j+1}T$, and the clause for $h'=\Ccap{j+1}T$ is void as
+$\Ccap jT<\Ccap{j+1}T$. Otherwise $m=\Ccap jT<h'\le(T+1)m$, and the induction
+hypothesis at $h'=m$, where $m+w<Q$, gives $\VS(w,n,a,m,k)$ with $m\le2k$, $m+w\le n\le2^{\Hgt jT}$
+(so $n>0$) and $a\le j$. Step 1 with $b=h'-m\le Tm$ and $A=\Hgt jT$ gives
+$\VS(w,2^{\Hgt{j+1}T},a+1,h',h'-m)$, and $h'+w\le Q<2^{\Hgt{j+1}T}$. If $h'=(T+1)m$, then
+$h'-m=Tm\ge m$ and $h'\le2(h'-m)$.
+
+Step 3. As $h<g^{R-1}\le T^{R-1}\le\Ccap{R-2}T$, Step 2 at $j=R-2$ and $h'=h$ gives
+$\VS(2r+1,n,a,h,k)$ with $n\le2^{\Hgt{R-2}T}$ and $a\le R-2$, and \cref{lem:base}(a) gives
+$\Feas(R,h,r,n)$. Finally $\clog n\le\Hgt{R-2}{6g}\le30000\cdot2^{R-2}\cdot6g=180000\cdot2^{R-2}g$.
+\end{proof}
+
+The quantitative form of the results on $R$ batches is the following theorem; \cref{thm:asymptotic}
+is derived from it in \cref{sec:layer-closed}.
+
+\begin{theorem}\label{thm:least}
+Let $R\ge2$ and $h,r\in\N$, and let $M=\max\{\logb(h+2r+2),(h+1)^{1/(R-1)}\}$. There are
+$n,g\in\N$ such that $n$ is the least $N\in\N$ with $\Feas(R,h,r,N)$, $g$ is the least $t\in\N$
+with $h+2r+2\le2^t$ and $h+1\le t^{R-1}$, and
+\[
+  M\le g\le M+1,\qquad g\le\clog n+1,\qquad \clog n\le180000\cdot2^{R-2}g.
+\]
+\end{theorem}
+% Lean: thm_least_coordinates (P0045/Theorems.lean), Statements.LeastCoordinatesForBatches (B0113/Statements/Main.lean), Statements.least_coordinates_for_batches (B0113/Main.lean), R0265 (B0113/Verify.lean), least_coordinates_of_upper, exponentSet, exponent_exists, exponent_le_clog, exponent_real_bounds (B0113/LeastCoordinates.lean), batch_upper (B0113/UpperBound.lean)
+
+\begin{proof}
+Let $R\ge2$ and $h,r\in\N$. By the paragraph on $\expSet$ after \cref{prop:packing},
+$\expSet(R,h,r)$ has a least element $g$, and \cref{prop:upper} gives $N$ with $\Feas(R,h,r,N)$ and
+$\clog N\le180000\cdot2^{R-2}g$. So the set of $N'$ with $\Feas(R,h,r,N')$ has a least element
+$n\le N$. By the same paragraph, $g\le\clog n+1$ and $M\le g\le M+1$; and
+$\clog n\le\clog N\le180000\cdot2^{R-2}g$ by monotonicity of $u\mapsto\lceil\log_2u\rceil$.
+\end{proof}
+
+\subsection{Asymptotic forms}\label{sec:layer-closed}
+
+For $R\ge2$ and $h,r\in\N$ let $N_R(h,r)$ be the least $N$ with $\Feas(R,h,r,N)$, which exists by
+\cref{thm:least}, and let $M=\max\{\logb(h+2r+2),(h+1)^{1/(R-1)}\}$ as there. For real functions
+$f,f'$, $f=\Theta(f')$ along a limit means that there are constants $C,C'$ with
+$\lvert f\rvert\le C\lvert f'\rvert$ and $\lvert f'\rvert\le C'\lvert f\rvert$ at all arguments far
+enough along the limit.
+
+\begin{corollary}\label{cor:orders}
+Let $R\ge2$ and $r\in\N$. As $h\to\infty$, $\logb N_R(h,r)=\Theta(h^{1/(R-1)})$.
+\end{corollary}
+% Lean: cor_log_theta_fixed, log_theta_fixed_aux, cor_log_theta_three, cor_log_theta_four, cor_log_theta_five (P0045/Coordinates.lean)
+
+\begin{proof}[Proof of \cref{thm:asymptotic,cor:orders}]
+Let $n=N_R(h,r)$ and $K_R=180000\cdot2^{R-1}+1$. By \cref{thm:least} and $1\le M$ (the paragraph on
+$\expSet$ after \cref{prop:packing}), $M\le g\le\clog n+1$ and
+$\clog n+1\le180000\cdot2^{R-2}(M+1)+1\le K_RM$. By \cref{lem:support}, $n\ge2(h+r)+1\ge1$. With
+$\logb n\le\clog n\le\logb n+1$, $\logb(n+1)\le\clog n+1$ and $1\le\logb(n+1)$ this gives
+$M\le3\logb(n+1)$ and $\logb(n+1)\le K_RM$, the bounds of \cref{thm:asymptotic}.
+
+For the limit let $h+r\ge2$ and $X=\max\{\logb(h+r),h^{1/(R-1)}\}$. Then $1\le X\le M$, and
+$M\le3X$ because $h+2r+2\le(h+r)^3$ and $(h+1)^{1/(R-1)}\le2h^{1/(R-1)}$ for $h\ge1$, while
+$(h+1)^{1/(R-1)}=1\le X$ for $h=0$. As $n\ge5$, $1\le\logb n$, and the bounds on $\clog n$ give
+$X\le3\logb n$ and $\logb n\le3K_RX$. Both sides being nonnegative, this is the joint limit of
+\cref{thm:asymptotic} as $h+r\to\infty$. For \cref{cor:orders} let $\gamma=1/(R-1)\in(0,1]$ and
+$h\ge\max\{r,2\}$: then $h^\gamma\le X$, and $\ln(h+r)\le(h+r)^\gamma/\gamma\le2h^\gamma/\gamma$ gives
+$X\le(2/(\gamma\ln2)+1)h^\gamma$; compose with the joint limit along $h\mapsto(h,r)$.
+\end{proof}

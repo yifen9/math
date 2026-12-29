@@ -1,0 +1,75 @@
+% Definitions and proofs for the related models
+
+At $r=0$ robustness has several known names. Bassalygo, Gelfand and Pinsker
+\cite[Section~II, p.~881]{BassalygoGelfandPinsker1991} define codes for channels with localized
+errors, a model that they trace to their reference~[2]; Li \cite[p.~4, paragraph above
+Definition~1.5]{Li2015} describes non-oblivious bit-fixing sources, uniform except for at most $q$
+bits that depend arbitrarily on the others; Gabizon and Shaltiel \cite[Definitions~1.5
+and~1.10]{GabizonShaltiel2012} define zero-error dispersers and stuck-at noisy memory schemes; and
+Chattopadhyay and Gurumukhani \cite[Section~2.1, p.~5]{ChattopadhyayGurumukhani2026} write
+$P^b_S(f)$ for the probability that the coalition $S$ can force the output $b$. We use the
+following specialisations, choosing deterministic encoders and, for the non-oblivious sources, fully
+uniform good bits; $\oplus$ is addition modulo~$2$ and the weight of a word is its number of ones.
+
+\begin{definition}\label{def:sources}
+Let $n,M,m,t,l,q,s,e\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item Maps $\varphi$, sending $\mu\in\nset M$ and $E\subseteq\nset n$ to a word on $\nset n$, and
+  $\psi\colon\words{\nset n}\to\nset M$ \emph{correct localized errors} with parameters $t,l$ if
+  $\psi(\varphi(\mu,E)\oplus\epsilon)=\mu$ for every $\mu$, every $E$ with $\card E\le l$ and every
+  $\epsilon$ of weight at most $t$ that vanishes off $E$.
+\item $f\colon\words{\nset n}\to\bits$ is a \emph{zero-error disperser for non-oblivious bit-fixing
+  sources with $q$ bad bits} if for every $Q$ with $\card Q\le q$, every
+  $g\colon\words{\nset n}\to\words Q$ such that $g(y)=g(y')$ whenever $y,y'$ agree off $Q$, and every
+  bit $b$, some $y$ has $f(\ovr yQ{g(y)})=b$.
+\item For $f\colon\words{\nset n}\to\bits$, $S\subseteq\nset n$ and a bit $b$,
+  $P^b_S(f)=2^{-n}\card{\{x : f(\ovr xSj)=b\text{ for some }j\in\words S\}}$.
+\item Maps $E$, sending $S\subseteq\nset n$, $u\in\words S$ and $z\in\words{\nset m}$ to a word on
+  $\nset n$, and $D\colon\words{\nset n}\to\words{\nset m}$ form an \emph{$(s,e)$ stuck-at noisy
+  scheme} if for all $S$ with $\card S\le s$, $u$ and $z$, $\restr{E(S,u,z)}S=u$ and
+  $D(E(S,u,z)\oplus\xi)=z$ for every $\xi$ of weight at most $e$.
+\end{enumerate}
+\end{definition}
+% Lean: CorrectsLocalizedErrors, ZeroErrorDisperserNonOblivious, forcingProbability, IsStuckAtNoisyScheme (P0045/Sources.lean)
+
+\begin{proposition}\label{prop:models}
+Let $n,h,r\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For $\psi\colon\words{\nset n}\to\nset2$, some $\varphi$ makes $(\varphi,\psi)$ correct localized
+  errors with $t=l=h$ if and only if $x\mapsto\ind{\psi(x)=1}$ is $(h,0)$-robust.
+\item $f\colon\words{\nset n}\to\bits$ is a zero-error disperser for non-oblivious bit-fixing sources
+  with $h$ bad bits if and only if $f$ is $(h,0)$-robust.
+\item $f\colon\words{\nset n}\to\bits$ is $(h,0)$-robust if and only if $P^{1-b}_S(f)<1$ for every
+  $S$ with $\card S\le h$ and every bit $b$.
+\item If $f\colon\words{\nset n}\to\bits$ is $(h,r)$-robust, then for some $E$ the pair $(E,D)$
+  with $D(x)_0=f(x)$ is an $(h,r)$ stuck-at noisy scheme with $m=1$.
+\item For $n=2$ the pair $(E,D)$ with $D(x)_0=x_0\oplus x_1$ is a $(1,0)$ stuck-at noisy scheme with
+  $m=1$ for some $E$, while $x\mapsto x_0\oplus x_1$ is not $(1,0)$-robust.
+\item If $f\colon\words{\nset n}\to\bits$ is $(h,r)$-robust, $S\subseteq\nset n$ has $\card S\le h$
+  and $b$ is a bit, then
+  $P^{1-b}_S(f)\le1-2^{-(n-\card S)}\sum_{i=0}^{r}\binom{n-\card S}i$.
+\end{enumerate}
+\end{proposition}
+% Lean: cor_localized_code, cor_disperser, cor_forcing_probability, cor_stuck_at, cor_stuck_at_converse_fails, distOff_le_zero_iff, center_zero_iff, center_iff_forcingProbability, parity_fill, forcingProbability_le, ball_card_ge (P0045/Sources.lean)
+
+\begin{proof}
+For $r=0$ a word $z$ is a centre for $S$ and $b$ exactly when $f(\ovr zSj)=b$ for every
+$j\in\words S$, since $\dOff Sxz\le0$ means that $x=\ovr zSj$ with $j=\restr xS$. (a) A code gives
+the centre $\varphi(\mu,S)$ for the message $\mu$ with $\ind{\mu=1}=b$, as every $x$ agreeing with it
+off $S$ is $\varphi(\mu,S)\oplus\epsilon$ with $\epsilon$ vanishing off $S$; conversely let
+$\varphi(\mu,E)$ be a centre for $E$ and $\ind{\mu=1}$ when $\card E\le h$, and define $\varphi$
+arbitrarily on inadmissible fault sets. (b) A centre $z$ for $Q$ and $b$ gives
+$y=z$ for every $g$. If no centre exists for $S$ and $b$, then every $z$ has some $j_z$ with
+$f(\ovr zS{j_z})\ne b$; the choice $g(y)=j_{y'}$, where $y'$ is $y$ with the coordinates of $S$ set
+to $0$, depends only on $y$ off $S$, and no $y$ gives $f(\ovr yS{g(y)})=b$. (c) A centre $z$ for $S$
+and $b$ is a word outside the set counted by $P^{1-b}_S(f)$, and conversely. (d) Let
+$E(S,u,z)=\ovr{z'}Su$ for $\card S\le h$, where $z'$ is a centre for $S$ and $z_0$, and define the
+encoder arbitrarily on inadmissible fault sets; a word $E(S,u,z)\oplus\xi$ differs
+from $z'$ off $S$ only where $\xi$ is $1$. (e) If $\card S\le1$, some position $j\notin S$ is free,
+and setting it fixes the parity to $z_0$; so $E$ exists. For $S=\{0\}$ and $b=1$ a centre $z$ would
+give the same parity to the two words that equal $z$ at $1$ and differ at $0$. (f) Let $z$ be a
+centre for $S$ and $b$. If $\dOff Sxz\le r$, then $\dOff S{\ovr xSj}z\le r$ and so
+$f(\ovr xSj)=b$ for every $j\in\words S$; hence $x$ is not counted by $P^{1-b}_S(f)$. Such words $x$
+are chosen freely on $S$ and differ from $z$ in at most $r$ of the $n-\card S$ positions off $S$, so
+there are at least $2^{\card S}\sum_{i=0}^{r}\binom{n-\card S}i$ of them.
+\end{proof}

@@ -37,6 +37,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0046](papers/P0046) Partition entropy of coinduction along separating chains of finite quotients
   - Preprint: [doi:10.5281/zenodo.25688206](https://doi.org/10.5281/zenodo.25688206)
   - Formalisation: [papers/P0046/lean](papers/P0046/lean), which imports batch B0135 of [clareLab/math](https://github.com/clareLab/math)
+- [P0045](papers/P0045) Optimal-query storage of one bit with known fault locations and bounded adaptivity
+  - Preprint: [doi:10.5281/zenodo.25741082](https://doi.org/10.5281/zenodo.25741082)
+  - Formalisation: [papers/P0045/lean](papers/P0045/lean), which imports batch B0113 of [clareLab/math](https://github.com/clareLab/math)
 - [P0044](papers/P0044) Logarithmic-length quadratic index codes with coded side information and an exponential vector-linear lower bound
   - Preprint: [doi:10.5281/zenodo.25738198](https://doi.org/10.5281/zenodo.25738198)
   - Formalisation: [papers/P0044/lean](papers/P0044/lean), which imports batch B0107 of [clareLab/math](https://github.com/clareLab/math)

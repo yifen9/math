@@ -1,0 +1,88 @@
+% Robust storage and batched queries
+
+Throughout, $\Omega$ is a set of coordinates, finite where distances are taken,
+$\nset n=\{0,\dots,n-1\}$, and $a\tm b=\max\{a-b,0\}$ is truncated subtraction of natural numbers.
+
+\begin{definition}\label{def:robust}
+A \emph{word} is a map $x\colon\Omega\to\bits$; $\words\Omega$ is the set of words and $\restr xU$
+the restriction of $x$ to $U\subseteq\Omega$. For finite $G\subseteq\Omega$, $w\in\words G$ and
+$x\in\words\Omega$, the \emph{override} $\ovr xGw$ equals $w_i$ at $i\in G$ and $x_i$ at $i\notin G$.
+For finite $\Omega$, $S\subseteq\Omega$ and words $x,z$, the \emph{distance off $S$} is
+$\dOff Sxz=\card{\{i\in\Omega : i\notin S,\ x_i\ne z_i\}}$. Let $h,r\in\N$. For finite $\Omega$, a
+function $f\colon\words\Omega\to\bits$ is \emph{$(h,r)$-robust} if for every $S\subseteq\Omega$ with
+$\card S\le h$ and every bit $b$ there is a word $z$ such that $f(x)=b$ for every word $x$ with
+$\dOff Sxz\le r$. For any $\Omega$ and finite $U\subseteq\Omega$, $f$ \emph{depends on $U$} if
+$f(x)=f(y)$ whenever $\restr xU=\restr yU$. For finite $V\subseteq\Omega$ and $k\in\N$,
+the \emph{majority} $\maj Vk$ is the function with $\maj Vk(x)=1$ if and only if
+$k<\card{\{i\in V : x_i=1\}}$.
+\end{definition}
+% Lean: Word, distOff, override, Robust, DependsOn (B0113/Statements/Main.lean), majority (B0113/Basic.lean)
+
+The quantifiers are $\forall S\,\forall b\,\exists z\,\forall x$ for one fixed $f$: the centre $z$
+depends on $S$ and $b$, the reader $f$ does not. A writer storing $b$ is told a set $S$ of at most
+$h$ faulty cells and writes $z$; the reader sees a word that is arbitrary on $S$ and differs from $z$
+in at most $r$ further cells. The writer knows where the faults are, not the values they will show.
+The majority of three bits is $(1,0)$-robust with $z\equiv b$ (\cref{lem:facts}(ii)) and ignores the
+position of the fault; the constructions of \cref{sec:two,sec:layer,sec:assign} use it.
+
+\begin{definition}\label{def:batches}
+A \emph{decision tree} on $\Omega$ is a leaf $\leafT(b)$ with a bit $b$ or a node $\queryT(i,k)$
+with $i\in\Omega$ and a map $k$ from $\bits$ to decision trees. Recursively,
+$\evalT{\leafT(b)}(x)=b$, $\costT{\leafT(b)}(x)=0$,
+$\evalT{\queryT(i,k)}(x)=\evalT{k(x_i)}(x)$ and $\costT{\queryT(i,k)}(x)=\costT{k(x_i)}(x)+1$; so
+$\costT T(x)$ counts the queries on the path of $x$, a repeated query each time. For finite
+$P\subseteq\Omega$, a word $y$ and $m\in\N$, $\TC(f,P,y,m)$ means that some tree $T$ has
+$\evalT T(x)=f(x)$ and $\costT T(x)\le m$ for every $x$ with $\restr xP=\restr yP$.
+Let $q\in\N$. A function $f\colon\words\Omega\to\bits$ lies in $\Bat1q$ if it depends on some
+finite $U$ with $\card U\le q$. For $k\ge1$, $f\in\Bat{k+1}q$ if some finite $G\subseteq\Omega$ with
+$\card G\le q$ has $x\mapsto f(\ovr xGw)$ in $\Bat k{q\tm\card G}$ for every $w\in\words G$; $G$ is
+the \emph{first batch} and these functions are the \emph{residuals}. A function in $\Bat kq$ is
+computable in $k$ \emph{batches}. For $R,h,r,N\in\N$, $\Feas(R,h,r,N)$ means that some $(h,r)$-robust
+$f\colon\words{\nset N}\to\bits$ lies in $\Bat{(R\tm1)+1}{h+2r+1}$.
+\end{definition}
+% Lean: DTree, DTree.eval, DTree.cost, Batched, Feasible (B0113/Statements/Main.lean), TreeComputable (B0113/Basic.lean)
+
+For $R\ge1$ the index $(R\tm1)+1$ is $R$. Each residual chooses its next batch from the answers on
+$G$, and the budget $h+2r+1$ is shared by all batches of one history. Batched functions are closed
+under override: for $k\ge1$, if $f\in\Bat kq$, $G$ is finite and $v\in\words G$, then
+$x\mapsto f(\ovr xGv)$ lies in $\Bat kq$ (\cref{lem:maps}(a), as a function in $\Bat kq$ is a
+batched map with values in $\bits$, \cref{def:batchedmap}).
+
+\begin{lemma}\label{lem:facts}
+Let $h,r,k,q\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\Omega$ is finite, $f$ is $(h,r)$-robust, $\card G\le h$ and $w\in\words G$, then
+  $x\mapsto f(\ovr xGw)$ is $(h\tm\card G,r)$-robust.
+\item For finite $V\subseteq\Omega$, $\maj Vk$ depends on $V$; if $\card V=2k+1$ and
+  $\card{\{i\in V:x_i\ne b\}}\le k$, then $\maj Vk(x)=b$; if $\Omega$ is finite and
+  $\card V=2(h+r)+1$, then $\maj V{h+r}$ is $(h,r)$-robust.
+\item If $f\in\Bat{k+1}q$, then $\TC(f,\emptyset,y,q)$ for every word $y$, and some decision tree
+  $T$ has $\evalT T=f$ and $\costT T(x)\le q$ for every word $x$.
+\item Let $I$, $\Omega$ be finite, $\iota\colon I\to\Omega$ injective and $f\colon\words I\to\bits$
+  $(h,r)$-robust. Then $x\mapsto f(x\circ\iota)$ is $(h,r)$-robust on $\words\Omega$.
+\item If $\Feas(R,h,r,N)$, $R\le R'$ and $N\le N'$, then $\Feas(R',h,r,N')$.
+\end{enumerate}
+\end{lemma}
+% Lean: robust_override, majority_dependsOn, majority_eq, treeComputable_read, TreeComputable.mono, treeComputable_of_dependsOn, treeComputable_of_residuals, treeComputable_of_batched, exists_tree_of_batched (B0113/Basic.lean), majority_robust (B0113/Nonadaptive.lean), robust_precomp, cor_feasible_mono, batched_iff_batchedMap (P0045/Batches.lean), BatchedMap.precomp, batched_mono (B0113/BatchedMap.lean)
+
+\begin{proof}
+(i) For $S$ and $b$ take the centre of $f$ for $G\cup S$; off $G\cup S$, $\ovr xGw$ agrees with $x$.
+(ii) Count the ones in $V$; for robustness take $z\equiv b$, as the votes differing from $b$ lie in
+$S$ or among the at most $r$ disagreements off $S$.
+(iii) Reading a finite set $A$ first adds $\card A$ to the cost: if $\TC(f,P\cup A,y',m)$ for every
+$y'$, then $\TC(f,P,y,\card A+m)$ for every $y$, by reading the coordinates of $A$ one at a time and
+continuing with the tree for $y$ updated by the answers. Now induct on $k$. If $f$ depends on $U$
+with $\card U\le q$, read $U$ and output from a leaf. For $k+1$ and the first batch $G$, the tree
+that the induction hypothesis gives for the residual at $w=\restr{y'}G$ computes $f$ on the words
+$x$ with $\restr xG=\restr{y'}G$, since then $\ovr xGw=x$; reading $G$ first gives cost
+$\card G+(q\tm\card G)=q$. The tree for $y\equiv0$ computes $f$ on every word.
+(iv) For $S\subseteq\Omega$ and $b$, let $z$ be the centre of $f$ for $S'=\iota^{-1}(S)$, with
+$\card{S'}\le\card S$, and let $z'$ be $z_i$ at $\iota(i)$ and $0$ off $\iota(I)$. A disagreement of
+$x\circ\iota$ with $z$ at $i\notin S'$ is one of $x$ with $z'$ at $\iota(i)\notin S$, so
+$\dOff{S'}{x\circ\iota}z\le\dOff Sx{z'}$.
+(v) Let $f$ witness $\Feas(R,h,r,N)$ and $\iota\colon\nset N\to\nset{N'}$ be the inclusion. The
+function $x\mapsto f(x\circ\iota)$ is computed with the same budget in as many batches, each batch
+replaced by its image under $\iota$, since an override of $x$ on $\iota(G)$ is an override of
+$x\circ\iota$ on $G$ (\cref{lem:maps}(a)); an empty first batch adds a batch, as $\ovr x\emptyset v=x$
+(\cref{lem:maps}(c)); and (iv) gives robustness.
+\end{proof}

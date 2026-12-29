@@ -1,0 +1,351 @@
+% Choosing the query and vote tables
+
+This section chooses the two hash components of the addresses of \cref{sec:addr}: the query table
+$\sg$, which gives the third component of the address of a query position, and the vote table
+$\sv$, which gives that of a vote position. Throughout, $h,w,t,B,E\in\N$ and the linear forms
+$\Lambda$ are fixed. A \emph{query table} is a map
+$\sigma\colon\nset h\times\words{\nset h}\to\words{\nset E}$ and a \emph{vote table} a map
+$\sigma\colon\nset w\times\words{\nset h}\to\words{\nset E}$; $\Sigma_{\mathrm g}$ and
+$\Sigma_{\mathrm v}$ are the sets of them, and $\qaddr_\sigma(\nu,x)$, $\maddr_\sigma(j,x)$ are the
+addresses of \eqref{eq:addr} computed with the table $\sigma$. A random table is uniform on
+$\Sigma_{\mathrm g}$ or $\Sigma_{\mathrm v}$, and $\Ex_\sigma$, $\Pr_\sigma$ refer to this
+distribution. A set $G\subseteq\nset h\times\Addr(B,E)$ of corrupted query cells is fixed until
+\cref{prop:query-table}.
+
+The quantity to control is the sum $\sum_x2^{-\clean(G,\sigma,x)}$ of \cref{prop:query-table}, which
+is large when many words have many query cells in $G$. Its summands are not independent, since all words read the cells of the first batch; \cref{prop:path-moment} bounds
+its moments batch by batch. \Cref{prop:query-table} then fixes one query table that is good for every
+small $G$, and \cref{prop:vote-table}, with that query table fixed, chooses the vote table; both are
+used in the proof of \cref{prop:assignment}.
+
+\subsection{Sums over tables}\label{sec:hash-sums}
+
+In this subsection $I$ and $X$ are finite sets, $X^I$ is the set of maps $I\to X$, and in (a), (b)
+and (d) below $\sigma$ runs over $X^I$. Each clause is followed by its form in expectation
+notation.
+
+\begin{lemma}\label{lem:independence}
+\begin{enumerate}[label=(\alph*)]
+\item Let $J\subseteq I$ and $f,g\colon X^I\to\R$, where $f(\sigma)=f(\sigma')$ whenever
+  $\sigma_i=\sigma'_i$ for all $i\in J$, and $g(\sigma)=g(\sigma')$ whenever $\sigma_i=\sigma'_i$
+  for all $i\notin J$. Then
+  $\bigl(\sum_\sigma f(\sigma)g(\sigma)\bigr)\card{X^I}=\bigl(\sum_\sigma f(\sigma)\bigr)\bigl(\sum_\sigma g(\sigma)\bigr)$,
+  that is, $\Ex_\sigma[fg]=\Ex_\sigma f\cdot\Ex_\sigma g$.
+\item For $T\subseteq I$ and $\varphi\colon I\times X\to\R$,
+  $\sum_\sigma\prod_{i\in T}\varphi(i,\sigma_i)=\bigl(\prod_{i\in T}\sum_{x\in X}\varphi(i,x)\bigr)\card X^{\card I\tm\card T}$,
+  that is, $\Ex_\sigma\prod_{i\in T}\varphi(i,\sigma_i)=\prod_{i\in T}\Ex_{x\in X}\varphi(i,x)$.
+\item Let $\alpha$ be a finite set and $f\colon\alpha\to\R$ with $f\ge0$. For every $c\in\R$,
+  $\card{\{a: c\le f(a)\}}\cdot c\le\sum_af(a)$; for every $T\ge0$ in $\R$ and $K\in\N$,
+  $\card{\{a: T<f(a)\}}\cdot T^K\le\sum_af(a)^K$. That is,
+  $c\Pr_a[c\le f(a)]\le\Ex_af$ and $T^K\Pr_a[T<f(a)]\le\Ex_af^K$.
+\item Let $\mathcal A$ be a finite set, $C_a\subseteq I$ for $a\in\mathcal A$ pairwise disjoint,
+  and $Z_a\colon X^I\to\R$ with $Z_a(\sigma)=Z_a(\sigma')$ whenever $\sigma$ and $\sigma'$ agree on
+  $C_a$. Let $u\ge0$ and $0\le Z_a\le u$ for all $a\in\mathcal A$, and put
+  $S=\sum_{a\in\mathcal A}Z_a$. Then for every $j\in\N$,
+  \[
+  \Bigl(\sum_\sigma S(\sigma)^{j+1}\Bigr)\card{X^I}\le
+  \Bigl(\sum_{a\in\mathcal A}\sum_\sigma Z_a(\sigma)+j\,u\,\card{X^I}\Bigr)\sum_\sigma S(\sigma)^j,
+  \]
+  that is, $\Ex_\sigma S^{j+1}\le\bigl(\sum_{a\in\mathcal A}\Ex_\sigma Z_a+j\,u\bigr)\Ex_\sigma S^j$.
+\end{enumerate}
+\end{lemma}
+% Lean: mixOn, mixOn_involutive, sum_mul_of_disjoint, sum_prod_coord, card_mul_le_sum, pow_succ_le_add, mul_pow_le_bounded, sum_pow_bounded_step (B0113/Independence.lean), card_mul_pow_le_sum (B0113/TreeWeight.lean)
+
+\begin{proof}
+If $X^I$ is empty, all sums in (a), (b) and (d) vanish; let it be nonempty.
+(a) Write $\card{X^I}\sum_\sigma fg$ as the sum of $f(\sigma)g(\sigma)$ over pairs $(\sigma,\tau)$.
+Exchange the values of $\sigma,\tau$ on $I\setminus J$; this is an involution of
+$X^I\times X^I$. The resulting first map agrees with $\sigma$ on $J$ and with $\tau$ off $J$, so its
+contribution is $f(\sigma)g(\tau)$, and the sum becomes $\sum_\sigma f\sum_\tau g$.
+(b) Put $\varphi(i,\cdot)=1$ for $i\notin T$ and expand the product of sums over all of $I$.
+(c) Sum $c$, respectively $T^K\le f(a)^K$, over the set counted and use $f\ge0$ elsewhere.
+(d) We have $S^{j+1}=\sum_aZ_aS^j$, and $Y_a=S-Z_a\ge0$ reads only coordinates outside $C_a$. By
+induction on $m$, $(y+z)^{m+1}\le y^{m+1}+(m+1)z(y+z)^m$ for $y,z\ge0$, so $Z_a\le u$ gives
+$Z_aS^j\le Z_aY_a^j+j\,u\,Z_aS^{j\tm1}$. By (a) and $Y_a\le S$,
+$\Ex[Z_aY_a^j]=\Ex Z_a\,\Ex Y_a^j\le\Ex Z_a\,\Ex S^j$. Summing over $a$ and using
+$\sum_aZ_aS^{j-1}=S^j$ for $j\ge1$ (the term is absent for $j=0$) gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:moment-sum}
+Let $X$ be nonempty, $C_a\subseteq I$ and $Y_a\colon X^I\to\R$ for $a$ in a set $\iota$, let
+$A,\mu\in\R$ and $K\in\N$ with $1\le A$ and $0\le\mu$, and let $V\subseteq\iota$ be finite. Assume
+that the $C_a$, $a\in V$, are pairwise disjoint, that for $a\in V$ we have $Y_a\ge0$ and
+$Y_a(\sigma)=Y_a(\sigma')$ whenever $\sigma$ and $\sigma'$ agree on $C_a$, that $2\card VK\le A$,
+and that
+\[
+ \Ex_\sigma Y_a^m\le m!\,A^{m-1}\mu^m\qquad(a\in V,\ 1\le m\le K).
+\]
+Then for every $j$ with $1\le j\le K$,
+\[
+ \Ex_\sigma\Bigl(\sum_{a\in V}Y_a\Bigr)^j\le j!\,\mu^j\,2\card V A^{j-1}.
+\]
+\end{lemma}
+% Lean: sum_moment_le (B0113/Moment.lean)
+
+\begin{proof}
+Induction on $V$. For $V=\emptyset$ the left side is $0$. Let $V'=V\cup\{b\}$ with $b\notin V$,
+assume the hypotheses for $V'$, and write $S=\sum_{a\in V}Y_a$, $j=j'+1$ and $F=j!\,\mu^j$. The
+hypotheses hold for $V$ (as $2\card VK\le2\card{V'}K$), so the induction hypothesis bounds $\Ex S^k$ for $1\le k\le K$. As $Y_b$
+reads coordinates in $C_b$ and $S$ coordinates outside $C_b$, \cref{lem:independence}(a) gives
+$\Ex[Y_b^iS^k]=\Ex Y_b^i\,\Ex S^k$, and by the binomial theorem
+\[
+ \Ex(Y_b+S)^j=\sum_{i=0}^{j}\binom ji\,\Ex Y_b^i\,\Ex S^{j-i}.
+\]
+The term $i=0$ is at most $F\cdot2\card VA^{j'}$ by the induction hypothesis, and the term $i=j$ at
+most $FA^{j'}$ by the hypothesis on $Y_b$. For $1\le i\le j'$ the two hypotheses give
+\[
+ \binom ji\,i!\,A^{i-1}\mu^i\cdot(j-i)!\,\mu^{j-i}\,2\card VA^{j-i-1}=F\cdot2\card VA^{j'-1},
+\]
+and there are $j'$ such terms. If $j'\ge1$, then $j'\le K$ and $j'\cdot2\card V\le2\card VK\le A$,
+so together they are at most $FA^{j'}$. Altogether
+$\Ex(Y_b+S)^j\le F(2\card V+2)A^{j'}=F\cdot2\card{V'}A^{j'}$.
+\end{proof}
+
+\subsection{The path weight}\label{sec:hash-path}
+
+\begin{definition}\label{def:path-weight}
+Let $G\subseteq\nset h\times\Addr(B,E)$, $k,n\in\N$, $u\in\words{\nset h}$ and
+$\sigma\in\Sigma_{\mathrm g}$. \emph{Batch $k$} is the set of $\nu\in\nset h$ with
+$tk\le\nu<t(k+1)$. For $\gamma\in\words{\text{batch }k}$, $\setB(k,u,\gamma)$ is the word equal to
+$\gamma$ on batch $k$ and to $u$ elsewhere. Further
+\begin{align*}
+ \rhits_\sigma(k,n,u)&=\card{\{\nu\in\nset h: tk\le\nu<t(k+n),\ (\nu,\qaddr_\sigma(\nu,u))\in G\}},\\
+ \region(k,u)&=\{(\nu,v)\in\nset h\times\words{\nset h}: tk\le\bstart(t,\nu),\ v_m=u_m\text{ for all }m<tk\},\\
+ \bcells(k,u)&=\{(\nu,\trunc(tk,u)):\nu\in\text{batch }k\},
+\end{align*}
+and the \emph{path weight} is defined by $\pw(0,k,u,\sigma)=1$ and
+\[
+ \pw(n+1,k,u,\sigma)=2^{\rhits_\sigma(k,1,u)}\cdot
+ \Ex_{\gamma\in\words{\text{batch }k}}\pw(n,k+1,\setB(k,u,\gamma),\sigma).
+\]
+\end{definition}
+% Lean: BatchIndex, setBatch, rangeHits, pathWeight, region, batchCells (B0113/Moment.lean)
+
+\begin{proposition}\label{prop:path-moment}
+Let $G\subseteq\nset h\times\Addr(B,E)$, $K\in\N$ and $A\in\R$ with $0<t$, $1\le A$,
+$2\cdot2^tK\le A$ and $8\card G\le2^E$, and put $p=\card G/2^E$ and
+$\varphi=(1+2p)^t(1+4p)$. Then for all $n,k\in\N$ and $u\in\words{\nset h}$ with $t(k+n)<h+t$ and
+all $j$ with $1\le j\le K$,
+\[
+ \Ex_{\sigma\in\Sigma_{\mathrm g}}\pw(n,k,u,\sigma)^j\le j!\,A^{j-1}(\varphi^n)^j.
+\]
+\end{proposition}
+% Lean: queryAddress_slot, rangeHits_one_congr, batchCells_subset_region, region_succ_subset, pathWeight_congr, region_disjoint, batchCells_disjoint_region, card_batchIndex, card_batch_le, one_le_card_batch, batchWeight_pow_eq, sum_batchWeight_pow_le, pathWeight_nonneg, card_batchCells, batch_factor_le, pathWeight_moment (B0113/Moment.lean)
+
+\begin{proof}
+\emph{Step 1: locality.} If $\sigma$ and $\sigma'$ agree at $(\nu,\trunc(\bstart(t,\nu),u))$, then
+$\qaddr_\sigma(\nu,u)=\qaddr_{\sigma'}(\nu,u)$. Hence $\rhits_\sigma(k,1,u)$ depends on $\sigma$ only
+through its values on $\bcells(k,u)$. Since $\bcells(k,u)\subseteq\region(k,u)$ and
+$\region(k+1,\setB(k,u,\gamma))\subseteq\region(k,u)$ (the word $\setB(k,u,\gamma)$ agrees with $u$
+below $tk$), induction on $n$ shows that $\pw(n,k,u,\sigma)$ depends on $\sigma$ only through its
+values on $\region(k,u)$.
+
+\emph{Step 2: disjointness.} For $\gamma\ne\gamma'$ the regions $\region(k+1,\setB(k,u,\gamma))$
+and $\region(k+1,\setB(k,u,\gamma'))$ are disjoint: a cell of both would carry a word that agrees
+below $t(k+1)$ with both $\setB(k,u,\gamma)$ and $\setB(k,u,\gamma')$, which differ at some position
+of batch $k$. For $t>0$, $\bcells(k,u)$ is disjoint from every $\region(k+1,u')$, because a cell
+$(\nu,\cdot)$ with $\nu$ in batch $k$ has $\bstart(t,\nu)=tk<t(k+1)$.
+
+\emph{Step 3: the batch factor.} Let $b$ be the size of batch $k$; then $b\le t$,
+$\card{\bcells(k,u)}=b$ and $\card{\words{\text{batch }k}}=2^b$, and $b\ge1$ if $tk<h$. For each $j$,
+$(2^{\rhits_\sigma(k,1,u)})^j$ is the product over $c\in\bcells(k,u)$ of $2^j$ or $1$ according as
+the address of $c$ built with the value $\sigma(c)$ lies in $G$ or not. For a fixed cell at most
+$\card G$ of the $2^E$ values of $\sigma(c)$ give an address in $G$, since the value is the last
+component of the address. So \cref{lem:independence}(b) gives
+\[
+ \Ex_\sigma\bigl(2^{\rhits_\sigma(k,1,u)}\bigr)^j\le(1+2^jp)^b .
+\]
+Moreover, for $0\le p\le1/8$, $b\ge1$ and $j\ge2$,
+\[
+ 2(1+2^jp)^b2^b\le(1+4p)(2^j)^b,
+\]
+since $2(1+2^jp)\le2^j(\tfrac12+2p)$ by $2^j\ge4$, and $(\tfrac12+2p)^b\le\tfrac12+2p$ as
+$\tfrac12+2p\le1$.
+
+\emph{Step 4: induction on $n$.} We have $p\le1/8$ and $\varphi\ge1$. For $n=0$ the path weight is
+$1$ and $1\le j!A^{j-1}$. Let the claim hold for $n$ and let $t(k+n+1)<h+t$; then $tk<h$, so
+$1\le b\le t$, and $t(k+1+n)<h+t$, so the claim holds at $k+1$ for every word. Write
+$W=2^{\rhits_\sigma(k,1,u)}$, $Y_\gamma=\pw(n,k+1,\setB(k,u,\gamma),\sigma)\ge0$ and
+$S=\sum_\gamma Y_\gamma$, so that $\pw(n+1,k,u,\sigma)=W\,S/2^b$. The factor $W$ is common to all
+$2^b$ children of the branching: it reads only the $b$ cells of $\bcells(k,u)$, which every word
+of the branch consults, as they are addressed by the part of $u$ below $tk$. The child $Y_\gamma$
+reads only $\region(k+1,\setB(k,u,\gamma))$ by Step 1, and by Step 2 these regions are pairwise
+disjoint and disjoint from $\bcells(k,u)$. So $W$ and $S$ are functions of disjoint sets of cells,
+and \cref{lem:independence}(a) gives
+\[
+ \Ex_\sigma\pw(n+1,k,u,\sigma)^j=2^{-bj}\,\Ex_\sigma W^j\cdot\Ex_\sigma S^j .
+\]
+If $j=1$, the induction hypothesis for each of the $2^b$ children gives
+$\Ex_\sigma S\le2^b\varphi^n$, and the first display of Step~3 with
+$(1+2p)^b\le(1+2p)^t\le\varphi$ gives $\Ex_\sigma W\le\varphi$; the product is at most
+$2^b\varphi^{n+1}$. If $j\ge2$, apply \cref{lem:moment-sum} to the $2^b$ children with
+$C_\gamma=\region(k+1,\setB(k,u,\gamma))$, $\mu=\varphi^n$ and the induction hypothesis as moment
+bound; its condition holds as $2\cdot2^bK\le2\cdot2^tK\le A$. It gives
+$\Ex_\sigma S^j\le j!\,(\varphi^n)^j\,2\cdot2^bA^{j-1}$. With the two displays of Step~3 and
+$1+4p\le\varphi\le\varphi^j$,
+\[
+ \Ex_\sigma W^j\cdot\Ex_\sigma S^j\le j!\,A^{j-1}(\varphi^n)^j\cdot2(1+2^jp)^b2^b
+ \le j!\,A^{j-1}(\varphi^{n+1})^j\,2^{bj}.
+\]
+In both cases multiplying by $2^{-bj}$ gives the claim for $n+1$.
+\end{proof}
+
+\subsection{The query table}\label{sec:hash-query}
+
+For $G\subseteq\nset h\times\Addr(B,E)$, $\sigma\in\Sigma_{\mathrm g}$ and
+$x\in\words{\nset h}$ let $\corr(G,\sigma,x)$ and $\clean(G,\sigma,x)$ be the numbers of
+$\nu\in\nset h$ with $(\nu,\qaddr_\sigma(\nu,x))\in G$ and $\notin G$ respectively; so
+$\clean(G,\sigma,x)+\corr(G,\sigma,x)=h$. When the query table $\sg$ is fixed we write
+$\clean(G,x)=\clean(G,\sg,x)$. The two propositions below follow one pattern: a bound on the $K$-th
+moment of a nonnegative quantity $Z$ for one set $G$ (one pair $(G,A)$), the bound $2^{-4tK}$ on the
+probability that $Z$ is beyond its threshold by \cref{lem:independence}(c), and a union bound over
+fewer than $2^{4tK}$ sets (pairs).
+
+\begin{proposition}\label{prop:query-table}
+Let $s,q,K,L\in\N$ with $2\le t$, $h\le ts$, $ts<h+t$, $1\le K\le2^{2t}$,
+$(2t+4)s\cdot4q+16q\le2^E$, $\card{\nset h\times\Addr(B,E)}+1\le2^L$ and $2qL<4tK$. Then there is a
+query table $\sigma$ such that for every $G\subseteq\nset h\times\Addr(B,E)$ with $\card G\le2q$,
+\[
+ \sum_{x\in\words{\nset h}}2^{-\clean(G,\sigma,x)}\le2^{10t}.
+\]
+\end{proposition}
+% Lean: extensions, batchCount, corruptedCount, cleanCount, cleanCount_add_corruptedCount, extensions_zero, extensions_succ, extensions_disjoint, batchCount_succ, rangeHits_zero, rangeHits_succ, rangeHits_one_of_agree, pathWeight_mul_eq, pathWeight_eq_sum, card_small_finsets_le, growth_le_two (B0113/TreeWeight.lean), pathWeight_bad_mul_le, exists_queryHash (B0113/QueryHashing.lean)
+
+\begin{proof}
+\emph{Step 1: the path sum.} Let $\ext(k,n,u)$ be the set of words that agree with $u$ outside the
+positions $\nu$ with $tk\le\nu<t(k+n)$, and $\bcount(k,n)$ the number of these positions. Then
+$\ext(k,0,u)=\{u\}$, $\bcount(k,0)=0$ and $\rhits_\sigma(k,0,\cdot)=0$; further $\ext(k,n+1,u)$ is the
+disjoint union of the sets $\ext(k+1,n,\setB(k,u,\gamma))$ over $\gamma\in\words{\text{batch }k}$,
+$\bcount(k,n+1)=\bcount(k,1)+\bcount(k+1,n)$ and
+$\rhits_\sigma(k,n+1,x)=\rhits_\sigma(k,1,x)+\rhits_\sigma(k+1,n,x)$. A word $x$ of
+$\ext(k+1,n,\setB(k,u,\gamma))$ agrees with $u$ below $tk$, and query addresses on batch $k$ read
+only the bits below $tk$, so $\rhits_\sigma(k,1,x)=\rhits_\sigma(k,1,u)$. Induction on $n$ therefore
+gives
+\[
+ \pw(n,k,u,\sigma)\,2^{\bcount(k,n)}=\sum_{x\in\ext(k,n,u)}2^{\rhits_\sigma(k,n,x)}.
+\]
+As $h\le ts$, every position lies in the range of $k=0$, $n=s$: then $\ext(0,s,u)$ is the set of all
+words, $\bcount(0,s)=h$ and $\rhits_\sigma(0,s,x)=\corr(G,\sigma,x)$, so with $h=\clean+\corr$, for
+every $u$,
+\[
+ \pw(s,0,u,\sigma)=\sum_{x}2^{-\clean(G,\sigma,x)}.
+\]
+
+\emph{Step 2: the moment for one set $G$.} Fix $G$ with $\card G\le2q$ and a word $u$, and put
+$p=\card G/2^E$, $\varphi=(1+2p)^t(1+4p)$ and $A=2\cdot2^tK\ge1$. Then $8\card G\le16q\le2^E$ and
+$(2t+4)s\,p\le(2t+4)s\cdot2q/2^E\le\tfrac12$, so $1+y\le e^y$ and $e^{1/2}\le2$ give
+$\varphi^s\le\exp((2t+4)sp)\le2$. \Cref{prop:path-moment} with $n=s$, $k=0$ (allowed as $ts<h+t$)
+and $j=K$, together with $K!\le K^K$, $A^{K-1}\le A^K$ and $K\le2^{2t}$, gives
+\[
+ \Ex_\sigma\pw(s,0,u,\sigma)^K\le K^K(2\cdot2^tK)^K2^K=(4\cdot2^tK^2)^K\le2^{(5t+2)K}.
+\]
+
+\emph{Step 3: the threshold.} Let $\mathrm{bad}(G)$ be the set of $\sigma$ with
+$2^{10t}<\pw(s,0,u,\sigma)$. By \cref{lem:independence}(c) at $T=2^{10t}$ and $4t+5t+2\le10t$ (as
+$t\ge2$),
+\[
+ \Pr_\sigma[\sigma\in\mathrm{bad}(G)]\le2^{(5t+2)K}/2^{10tK}\le2^{-4tK}.
+\]
+
+\emph{Step 4: all sets $G$.} The subsets of a finite set $\alpha$ with at most $m$ elements number
+at most $(\card\alpha+1)^m$, since each is the set of values of a map from $\nset m$ to $\alpha$
+with one extra value for none. So, as $\card{\nset h\times\Addr(B,E)}+1\le2^L$, there are at most
+$2^{2qL}$ sets $G$ with $\card G\le2q$. Take $u=0$; by Step 3 the union of the sets
+$\mathrm{bad}(G)$ has probability at most $2^{2qL-4tK}<1$. A table $\sigma$
+outside every $\mathrm{bad}(G)$ satisfies $\pw(s,0,0,\sigma)\le2^{10t}$ for every $G$ with
+$\card G\le2q$, and Step 1 turns this into the claim.
+\end{proof}
+
+\subsection{The vote table}\label{sec:hash-vote}
+
+A word $x$ that is not protected by the first part of the assignment of \cref{sec:assign} needs, on
+its $\ell$ clean query cells, at least $v$ disagreements with a random filling, where $v$ is its
+number of vote cells in the faulty set. For the remaining words considered in
+\cref{prop:assignment}, the demanded number $v$ of disagreements satisfies $4v\le\ell$. Their
+failure probability is therefore at most the lower tail defined below (\cref{lem:lower-tail}(d)), which is
+at most $2^{-8t}$ once $64t\le\ell$ (\cref{lem:lower-tail}(a)).
+
+\begin{lemma}\label{lem:lower-tail}
+For $\ell,v\in\N$ let
+$\tail(\ell,v)=2^{-\ell}\sum_{i<v,\ 4i\le\ell}\binom\ell i$.
+\begin{enumerate}[label=(\alph*)]
+\item $0\le\tail(\ell,v)\le(881/1000)^\ell$, and $\tail(\ell,v)\le(1/256)^t$ whenever $64t\le\ell$.
+\item If $1\le\ell$, then $\tail(\ell,v)\le\bigl((1+\ell)^v-1\bigr)/2^\ell$.
+\item For real $y\ge0$ and $n\in\N$, $(1+y)^n-1\le ny(1+y)^n$; if moreover $ny\le1$, then
+  $(1+y)^n-1\le3ny$.
+\item Let $\alpha$ be a finite set, $T\subseteq\alpha$, $c\in\words\alpha$ and $v\in\N$. The number
+  of $F\in\words\alpha$ with $\card{\{a\in T: F_a\ne c_a\}}<v$ is at most
+  $\bigl(\sum_{i<v}\binom{\card T}i\bigr)2^{\card\alpha\tm\card T}$, and at most
+  $\tail(\card T,v)\,2^{\card\alpha}$ if $4v\le\card T$.
+\end{enumerate}
+\end{lemma}
+% Lean: lowerTail, lowerTail_nonneg, tail_weight_ge_one, lowerTail_le_pow, lowerTail_le_of_le, sum_choose_add_one_le, lowerTail_le_pow_sub, one_add_pow_sub_one_le, one_add_pow_sub_one_le_three, card_few_disagreements_le, card_few_disagreements_le_lowerTail (B0113/LowerTail.lean)
+
+\begin{proof}
+(a) Give each $\binom\ell i$ with $4i\le\ell$ the weight $(5/4)^\ell(256/625)^i=(5/4)^{\ell-4i}\ge1$
+and add the missing terms with $i\le\ell$; the binomial theorem gives
+$2^\ell\tail(\ell,v)\le(5/4)^\ell(1+256/625)^\ell=(881/500)^\ell$. If $64t\le\ell$, then
+$(881/1000)^\ell\le((881/1000)^{64})^t\le(1/256)^t$.
+(b) Drop the condition $4i\le\ell$ and use $\sum_{i<v}\binom\ell i+1\le(1+\ell)^v$, by induction on
+$v$ from $\binom\ell v\le\ell^v\le(1+\ell)^v\le\ell(1+\ell)^v$.
+(c) The first bound follows by induction from
+$(1+y)^{n+1}-1=(1+y)((1+y)^n-1)+y$. For the second, insert $(1+y)^n\le e^{ny}\le e<3$ into the first.
+(d) The map $F\mapsto(\{a\in T:F_a\ne c_a\},\restr F{\alpha\setminus T})$ is injective and its image
+consists of pairs of a subset of $T$ with fewer than $v$ elements and a word on $\alpha\setminus T$.
+If $4v\le\card T$, the condition $4i\le\card T$ holds for all $i<v$, and
+$2^{\card\alpha}=2^{\card T}2^{\card\alpha-\card T}$.
+\end{proof}
+
+For a vote table $\sigma$, $A\subseteq\nset w\times\Addr(B,E)$ and a word $x$, let
+$\hits(\sigma,A,x)$ be the number of $j\in\nset w$ with $(j,\maddr_\sigma(j,x))\in A$.
+
+\begin{proposition}\label{prop:vote-table}
+Let $q,K,L\in\N$ and let $\sg$ be a query table, with $1\le t$, $3whq\,2^{15t}\le2^E$,
+$2K\le2^{4t}$, $\sum_x2^{-\clean(G,\sg,x)}\le2^{10t}$ for every
+$G\subseteq\nset h\times\Addr(B,E)$ with $\card G\le2q$, $\card{\nset h\times\Addr(B,E)}+1\le2^L$,
+$\card{\nset w\times\Addr(B,E)}+1\le2^L$ and $3qL<4tK$. Then there is a vote table $\sv$ such that
+for all $G\subseteq\nset h\times\Addr(B,E)$ and $A\subseteq\nset w\times\Addr(B,E)$ with
+$\card G\le2q$ and $\card A\le q$,
+\[
+ \sum_{x:\ 64t\le\clean(G,\sg,x)}\tail\bigl(\clean(G,\sg,x),\hits(\sv,A,x)\bigr)<1.
+\]
+\end{proposition}
+% Lean: majorityHits, card_word, sum_pow_majorityHits_le, sum_lowerTail_majorityHits_le, card_majorityHash_bad_mul_le, exists_majorityHash (B0113/MajorityHashing.lean)
+
+\begin{proof}
+Write $\Sigma=\Sigma_{\mathrm v}$ and $p=\card A/2^E$ for a set $A$ with $\card A\le q$; then
+$3whp\,2^{15t}\le1$.
+
+\emph{Step 1: one word.} Fix $x$ and $\ell\in\N$. The number $(1+\ell)^{\hits(\sigma,A,x)}$ is the
+product over the $w$ distinct cells $(j,x)$, $j\in\nset w$, of $1+\ell$ or $1$ according as the
+address of $j$ built with the value $\sigma(j,x)$ lies in $A$ or not. The first two components of
+that address do not depend on $\sigma$, so at most $\card A$ of the $2^E$ values give an address in
+$A$, and \cref{lem:independence}(b) gives $\Ex_\sigma(1+\ell)^{\hits(\sigma,A,x)}\le(1+\ell p)^w$.
+If $\ell\ge1$ and $w\ell p\le1$, then \cref{lem:lower-tail}(b),(c) give
+\[
+ \Ex_\sigma\tail(\ell,\hits(\sigma,A,x))\le\frac{(1+\ell p)^w-1}{2^\ell}\le\frac{3w\ell p}{2^\ell}.
+\]
+
+\emph{Step 2: the moment for one pair.} Let $\ell$ be a function from words to $\N$ with
+$\ell(x)\le h$ and $\sum_x2^{-\ell(x)}\le2^{10t}$, let $\card A\le q$, and let $\mathcal L$ be the
+set of words with $64t\le\ell(x)$. For $x\in\mathcal L$ put $Z_x(\sigma)=\tail(\ell(x),\hits(\sigma,A,x))$
+and let $Z=\sum_{x\in\mathcal L}Z_x$. The variable $Z_x$ reads $\sigma$ only on the cells
+$\nset w\times\{x\}$, which are disjoint for different $x$, and $0\le Z_x\le u=2^{-8t}$ by
+\cref{lem:lower-tail}(a). For $x\in\mathcal L$, $\ell(x)\ge64t\ge1$ and $w\ell(x)p\le whp\le1$, so
+Step 1 and $\ell(x)\le h$ give $\Ex_\sigma Z_x\le3whp\,2^{-\ell(x)}$, and
+$\sum_{x\in\mathcal L}\Ex_\sigma Z_x\le3whp\,2^{10t}$. Put $c=3whp\,2^{10t}+Ku$. By induction on
+$j\le K$, $\Ex_\sigma Z^j\le c^j$: the case $j=0$ is an equality, and \cref{lem:independence}(d)
+gives $\Ex_\sigma Z^{j+1}\le(3whp\,2^{10t}+ju)\,c^j\le c^{j+1}$ for $j<K$.
+
+\emph{Step 3: the threshold.} Every $\sigma$ with $1\le Z(\sigma)$ has $1\le Z(\sigma)^K$, so
+\cref{lem:independence}(c) at the threshold $1$ gives $\Pr_\sigma[1\le Z]\le\Ex_\sigma Z^K\le c^K$.
+Moreover $c\,2^{4t}\le1$: the first part is $3whp\,2^{14t}\le\frac12\cdot3whp\,2^{15t}\le\tfrac12$
+as $2^t\ge2$, and the second is $K2^{-8t}2^{4t}=K/2^{4t}\le\tfrac12$. Hence
+$\Pr_\sigma[1\le Z]\le2^{-4tK}$.
+
+\emph{Step 4: all pairs.} For a pair $(G,A)$ with $\card G\le2q$ and $\card A\le q$ apply Steps 2
+and 3 to $\ell(x)=\clean(G,\sg,x)\le h$, which satisfies the moment hypothesis by assumption. As in
+Step 4 of the proof of \cref{prop:query-table}, there are at most $2^{2qL}\cdot2^{qL}=2^{3qL}$ pairs,
+and $2^{3qL}<2^{4tK}$. So the union of the sets of $\sigma$ found in Step 3 has probability below
+$1$, and any $\sv$ outside all of them satisfies the claim for every pair.
+\end{proof}

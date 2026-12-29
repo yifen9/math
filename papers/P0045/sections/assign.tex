@@ -1,0 +1,208 @@
+% One assignment for all histories
+
+This section proves \cref{thm:many}. By \cref{prop:criterion} it suffices to prove
+$\HasA(\qaddr,\maddr,S)$ for every $S$ with $\card S\le h$. The tables $\Lambda$, $\sg$
+and $\sv$ of \cref{sec:addr,sec:hash} are fixed first; the assignment is then built for the given
+$S$. Throughout, $\cells(G,x)$, $\clean(G,x)$ and $\hits(A,x)$ are taken with respect to the fixed
+tables, and a cell $s=(\nu,p)\in\nset h\times\Addr(B,E)$ has position $s_1=\nu$.
+
+A word $x$ with $\hits(A,x)=v>0$ demands $v$ disagreeing clean cells. Reserving $v$ cells of
+$\cells(G,x)$ for $x$ and writing into each reserved cell $s$ the bit opposite to $x_{s_1}$ meets
+this demand, but it may cost another word $y$ a cell: if $s=(\nu,\qaddr(\nu,x))$,
+$\qaddr(\nu,y)=\qaddr(\nu,x)$ and $y_\nu\ne x_\nu$, then $s$ is a clean cell of $y$ whose written
+value agrees with $y_\nu$. Such a position satisfies $\fd(x,y)\le\nu$ and carries equal query
+addresses, so for fixed $x\ne y$ there are at most $t+\card{\coll(x,y)}$ of them
+(\cref{lem:overlap}(d)). The construction therefore reserves cells only for a subfamily $X$ of words
+chosen so that the demands inside $X$ can be met simultaneously (\cref{lem:subfamily}), matches them
+by Hall's theorem, and fills every remaining cell by one table that the tail estimate of
+\cref{prop:vote-table} provides for all words outside $X$ at once (\cref{prop:assignment}).
+
+The next lemma chooses the subfamily. Its data are abstract; in \cref{prop:assignment} the set
+$\Gamma(x)$ will be the clean query cells of $x$, $v(x)$ its number of vote cells in $S$, $a(x,y)$ the
+number of positions in batches after the first difference of $x$ and $y$, and $c(x,y)$ the number
+of their address collisions. For $F\subseteq T$ write
+$C(F)=\sum_{x\in F}\sum_{y\in F\setminus\{x\}}c(x,y)$. If $f\colon T\times T\to\N$ and $M\in\N$
+satisfy $f(x,y)\le M$ for all distinct $x,y\in F$, then
+$\sum_{x\in F}\sum_{y\in F\setminus\{x\}}f(x,y)\le\card F\,(\card F\tm1)\,M$, since each of the $\card F$
+inner sums has $\card F\tm1$ terms; we call this the pair bound.
+
+\begin{lemma}\label{lem:subfamily}
+Let $T$ be a finite set, $\alpha$ a set, $\Gamma$ a map from $T$ to the finite subsets of $\alpha$,
+$v\colon T\to\N$, $a,c\colon T\times T\to\N$ and $\rho,s_0,t,B\in\N$ with $2^{20}t\le B$. Assume:
+$\rho\le\card{\Gamma(x)}$ and $v(x)\le s_0$ for every $x$, and $s_0\le\rho$; for all $x\ne y$,
+$\rho+a(x,y)\le\card{\Gamma(x)\cup\Gamma(y)}+c(x,y)$, $65536\,c(x,y)\le a(x,y)$, and
+$c(x,y)=0$ if $a(x,y)+t\le B$; and for every $F\subseteq T$,
+$\sum_{x\in F}v(x)\le s_0+\sum_{x\in F}\sum_{y\in F\setminus\{x\}}c(x,y)$.
+Then there is $X\subseteq T$ such that
+\begin{enumerate}[label=(\alph*)]
+\item $\sum_{x\in F}v(x)\le\card{\bigcup_{x\in F}\Gamma(x)}$ for every $F\subseteq X$;
+\item $\sum_{x\in X}v(x)\le2\rho$;
+\item for every $x\notin X$ with $0<v(x)$ and all $m,n\in\N$ with $m<v(x)$,
+$n\le m+\sum_{y\in X}(t+c(x,y))$ and $n\le\sum_{y\in X}v(y)$:
+$64t+n\le\card{\Gamma(x)}$ and $4v(x)+n\le\card{\Gamma(x)}$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_erase_le, exists_hall_subfamily (B0113/GoodSubfamily.lean)
+
+\begin{proof}
+The proof has two regimes. If $\rho>256t$, the subfamily consists of the words whose demand is large
+compared with their clean cells; there are at most $31$ of them, and their collisions are paid for
+from $\rho$. If $\rho\le256t$, it consists of the words with positive demand and few clean cells;
+any two of them first differ so late that they have no address collision, and their demands add up
+without interaction. The inequalities below verify (a) to (c) in each regime.
+Write $\gamma_x=\card{\Gamma(x)}$. Note that $v(x)\le s_0\le\rho\le\gamma_y$ for all $x,y$.
+
+\emph{Case $256t<\rho$.} Let $X=\{x:\gamma_x<16v(x)\}$.
+
+Step 1: $2047\,c(x,y)\le\rho$ for distinct $x,y\in X$. Indeed
+$\rho+65536\,c\le\rho+a\le\gamma_x+\gamma_y+c<16v(x)+16v(y)+c\le32\rho+c$, so
+$65535\,c<31\rho$.
+
+Step 2: $\card X\le31$. Otherwise take $F\subseteq X$ with $\card F=32$. By Step 1 and the
+pair bound with $f=2047c$, $2047\,C(F)\le32\cdot31\,\rho$. By the definition of $X$,
+$32(\rho+1)\le\sum_{x\in F}(\gamma_x+1)\le16\sum_{x\in F}v(x)\le16\rho+16\,C(F)$. Multiplying by
+$2047$ gives $65504(\rho+1)\le32752\rho+15872\rho=48624\rho$, which is false.
+
+Step 3: (a). For $\card F=0$ there is nothing to prove, and for $F=\{x\}$ we have
+$v(x)\le\rho\le\gamma_x$. Let $\card F\ge2$ and choose distinct $x_0,y_0\in F$ with $a(x_0,y_0)=a_0$
+maximal among ordered pairs of distinct elements of $F$; put $c_0=c(x_0,y_0)$. For distinct
+$x,y\in F$, $65536\,c(x,y)\le a(x,y)\le a_0$, so, by the pair bound with $f=65536c$ and $M=a_0$, $65536\,C(F)\le\card F(\card F-1)a_0\le930\,a_0$
+by Step 2. Hence, using $\rho+a_0\le\card{\Gamma(x_0)\cup\Gamma(y_0)}+c_0$ and $65536\,c_0\le a_0$,
+\[
+65536\sum_{x\in F}v(x)\le65536\rho+930\,a_0\le65536(\rho+a_0-c_0)
+\le65536\,\Bigl\lvert\bigcup_{x\in F}\Gamma(x)\Bigr\rvert .
+\]
+
+Step 4: (b). By Step 1, the pair bound with $f=2047c$ and Step 2,
+$2047\,C(X)\le31\cdot30\,\rho$, so $\sum_Xv\le\rho+C(X)\le2\rho$.
+
+Step 5: (c). Let $x\notin X$, so $16v(x)\le\gamma_x$. For $y\in X$ we have $y\ne x$ and
+$\rho+65536\,c(x,y)\le\gamma_x+\gamma_y+c(x,y)$ with $\gamma_y<16v(y)\le16\rho$; hence
+$65535\,c(x,y)<\gamma_x+15\rho\le16\gamma_x$ and $4095\,c(x,y)\le\gamma_x$. Since $\card X\le31$ and $m<v(x)$,
+\[
+n<v(x)+31t+\tfrac{31}{4095}\gamma_x .
+\]
+With $256t<\rho\le\gamma_x$ and $v(x)\le\gamma_x/16$ this gives
+$64t+n<\bigl(\tfrac{95}{256}+\tfrac1{16}+\tfrac{31}{4095}\bigr)\gamma_x<\gamma_x$ and
+$4v(x)+n<\bigl(\tfrac5{16}+\tfrac{31}{256}+\tfrac{31}{4095}\bigr)\gamma_x<\gamma_x$.
+
+\emph{Case $\rho\le256t$.} Let $X=\{x:0<v(x),\ \gamma_x\le128(\rho+t)\}$. For distinct $x,y\in X$,
+$\rho+a\le\gamma_x+\gamma_y+c\le256(\rho+t)+c$ and $65536\,c\le a$; so
+$65535\,a\le65536(255\rho+256t)\le65536^2t$, whence $a+t\le2^{20}t\le B$ and $c(x,y)=0$. Thus
+$C(F)=0$ and $\sum_{x\in F}v(x)\le s_0\le\rho$ for every $F\subseteq X$. This gives (a), since a
+nonempty $F$ contains some $x$ with $\rho\le\gamma_x\le\card{\bigcup_F\Gamma}$, and (b). For (c),
+$x\notin X$ and $0<v(x)$ give $\gamma_x>128(\rho+t)$, while $n\le\sum_Xv\le\rho$ and $v(x)\le\rho$;
+so $64t+n\le64t+\rho$ and $4v(x)+n\le5\rho$ are both below $\gamma_x$.
+\end{proof}
+
+\begin{proposition}\label{prop:assignment}
+Let $h,w,t,B,E,q\in\N$ with $0<t$, $2^{20}t\le B$ and $h\le q$; let
+$\Lambda\colon(\nset h\sqcup\nset w)\times\nset E\to(\Zm2)^{\nset h}$ satisfy
+$\SigSep(h,w,t,E,\Lambda)$, and let $\sg\colon\nset h\times\words{\nset h}\to\words{\nset E}$ and
+$\sv\colon\nset w\times\words{\nset h}\to\words{\nset E}$ be tables such that for all
+$G\subseteq\nset h\times\Addr(B,E)$ with $\card G\le2q$ and $A\subseteq\nset w\times\Addr(B,E)$ with
+$\card A\le q$,
+\[
+\sum_{x:\ 64t\le\clean(G,x)}\tail\bigl(\clean(G,x),\hits(A,x)\bigr)<1 .
+\]
+Then $\HasA(\qaddr,\maddr,S)$ holds for every $S\subseteq(\nset h\sqcup\nset w)\times\Addr(B,E)$
+with $\card S\le h$, where $\qaddr$ and $\maddr$ are formed from $t,B,\Lambda,\sg,\sv$ as in
+\eqref{eq:addr}.
+\end{proposition}
+% Lean: hasAssignment_of_tables (B0113/Assignment.lean), exists_allocation (B0113/Allocation.lean)
+
+\begin{proof}
+Let $G=\{(\nu,p):(\inl\nu,p)\in S\}$ and $A=\{(j,p):(\inr j,p)\in S\}$. Their images in $S$ are
+disjoint, so $\card G+\card A\le h$. Put $\rho=h-\card G$ and, for words $x,y$,
+$\Gamma(x)=\cells(G,x)$, $v(x)=\hits(A,x)$, $a(x,y)=\later(\fd(x,y))$ and
+$c(x,y)=\card{\coll(x,y)}$.
+
+Step 1 (the subfamily). The hypotheses of \cref{lem:subfamily} hold with $s_0=\card A$:
+$\rho\le\card{\Gamma(x)}$ by the first inequality of \cref{lem:overlap}(a); $v(x)$ is the number of
+vote cells of $x$ in $A$, so $v(x)\le\card A\le\rho$; the union inequality is the second inequality
+of \cref{lem:overlap}(a); $65536\,c(x,y)\le a(x,y)$ is \cref{prop:separation}(b), as $65536=2^{16}$;
+$c(x,y)=0$ when $a(x,y)+t\le B$ is \cref{lem:overlap}(c); and $\sum_Fv\le\card A+C(F)$ is
+\cref{lem:overlap}(b). Let $X$ be the set it provides.
+
+Step 2 (matching). Replicate the demands: let $I=\{(x,j):x\in X,\ j<v(x)\}$, and allow $(x,j)$
+the cells of $\Gamma(x)$. A set $J\subseteq I$ lying over $F\subseteq X$ has at most $v(x)$ elements
+over each $x\in F$, so by \cref{lem:subfamily}(a)
+$\card J\le\sum_{x\in F}v(x)\le\card{\bigcup_{x\in F}\Gamma(x)}$, and this union is the set of cells
+allowed to $J$. Hall's marriage theorem gives an injective map $f$ on $I$ with $f(x,j)\in\Gamma(x)$.
+Put $P=f(I)$, $\mathrm{val}(s)=\nb{x_{s_1}}$ for $s=f(x,j)$ (well defined by injectivity) and
+$\mathrm{val}=0$ off $P$. Then (i) $\card P\le\card I=\sum_Xv\le2\rho$ by \cref{lem:subfamily}(b);
+(ii) every $x\in X$ has at least $v(x)$ cells $s\in P\cap\Gamma(x)$ with $\mathrm{val}(s)\ne x_{s_1}$,
+namely the distinct cells $f(x,j)$, $j<v(x)$; (iii) every $s\in P$ has an owner $y\in X$ with
+$s\in\Gamma(y)$ and $\mathrm{val}(s)\ne y_{s_1}$, namely any $y$ with $s=f(y,j)$.
+
+Step 3 (the enlarged set). Let $G'=G\cup P$. Then
+$\card{G'}\le\card G+2(h-\card G)\le2h\le2q$ and $\card A\le h\le q$, so the hypothesis on the
+tables applies to $(G',A)$.
+
+Step 4 (the remaining words). Let $Y$ be the set of words $x\notin X$ with $0<v(x)$ such that
+fewer than $v(x)$ cells $s\in P\cap\Gamma(x)$ have $\mathrm{val}(s)\ne x_{s_1}$. Fix $x\in Y$, let
+$n=\card{P\cap\Gamma(x)}$ and let $m<v(x)$ be the number of those disagreeing cells. A
+non-disagreeing cell $s\in P\cap\Gamma(x)$ has an owner $y\in X$ by Step 2(iii):
+$s\in\cells(G,y)$ and $\mathrm{val}(s)\ne y_{s_1}$. Then $x_{s_1}=\mathrm{val}(s)\ne y_{s_1}$, so
+$\fd(x,y)\le s_1$, and $\qaddr(s_1,x)=s_2=\qaddr(s_1,y)$ because $s$ is a clean cell of both. Since
+$x\ne y$, \cref{lem:overlap}(d) bounds the number of such positions by $t+c(x,y)$; hence
+$n\le m+\sum_{y\in X}(t+c(x,y))$, and $n\le\card P\le\sum_Xv$. \Cref{lem:subfamily}(c) gives
+$64t+n\le\card{\Gamma(x)}$ and $4v(x)+n\le\card{\Gamma(x)}$. As
+$\cells(G',x)=\Gamma(x)\setminus P$, we have $\clean(G',x)+n=\card{\Gamma(x)}$, so
+$64t\le\clean(G',x)$ and $4v(x)\le\clean(G',x)$.
+
+Step 5 (one table for all of $Y$). Let $\Sigma$ be the set of maps
+$F_0\colon\nset h\times\Addr(B,E)\to\bits$, so $\card\Sigma=2^{\card{\nset h\times\Addr(B,E)}}$. For
+$x\in Y$ let $\mathrm{bad}(x)$ be the set of $F_0\in\Sigma$ with fewer than $v(x)$ cells
+$s\in\cells(G',x)$ such that $F_0(s)\ne x_{s_1}$. Since $4v(x)\le\card{\cells(G',x)}$,
+\cref{lem:lower-tail}(d) gives
+$\card{\mathrm{bad}(x)}\le\tail(\clean(G',x),\hits(A,x))\,\card\Sigma$. Since
+$Y\subseteq\{x:64t\le\clean(G',x)\}$ and the tail is nonnegative (\cref{lem:lower-tail}(a)), Step 3 gives
+\[
+\Bigl\lvert\bigcup_{x\in Y}\mathrm{bad}(x)\Bigr\rvert\le\card\Sigma\sum_{x\in Y}
+\tail\bigl(\clean(G',x),\hits(A,x)\bigr)<\card\Sigma ,
+\]
+so some $F_0\in\Sigma$ lies in no $\mathrm{bad}(x)$.
+
+Step 6 (gluing). Let $F=\mathrm{val}$ on $P$ and $F=F_0$ off $P$. For every word $x$, the vote
+cells of $x$ in $S$ number $v(x)$, and the query positions $\nu$ with $(\inl\nu,\qaddr(\nu,x))\notin S$
+and $F(\nu,\qaddr(\nu,x))\ne x_\nu$ correspond bijectively to the cells $s\in\Gamma(x)$ with
+$F(s)\ne x_{s_1}$ (\cref{lem:overlap}(a)); so it remains to find $v(x)$ such cells. For $x\in X$ they are given by
+Step 2(ii), as $F=\mathrm{val}$ on $P\cap\Gamma(x)$. If $v(x)=0$ there is nothing to
+prove. If $x\notin X$ and at least $v(x)$ cells of $P\cap\Gamma(x)$ disagree under $\mathrm{val}$,
+they disagree under $F$. Otherwise $x\in Y$, and since $F_0\notin\mathrm{bad}(x)$ at least $v(x)$
+cells of $\cells(G',x)=\Gamma(x)\setminus P$ satisfy $F(s)=F_0(s)\ne x_{s_1}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:many}]
+Let $d=2^{27}+2^{20}$; then $t\ge64$. If $h=0$, take $N=2r+1\le(2r+1)2^{dt}$: as $t\ge1$,
+$\fl{(t-1)/t}=0$, and $\Feas(1,0,r,2r+1)$ holds for the majority of all $2r+1$ coordinates, which
+depends on them all and is $(0,r)$-robust by \cref{lem:facts}(ii).
+
+Let $h\ge1$ and put $q=h+2r+1$, $w=2r+1$, $B=2^{20}t$, $E=2^{26}t$, $L=t+B+2E=(1+2^{20}+2^{27})t$,
+$K=qL$ and $s=\fl{(h+t-1)/t}$. The parameters satisfy the following.
+\begin{enumerate}[label=(\roman*)]
+\item $2^{64}(h+2r+2)\le2^{64+\clog{(h+2r+2)}}\le2^t$, since $x\le2^{\clog x}$; so $q+1\le2^t$, and
+$h,w,q\le2^t$.
+\item $2^{28}t\le2^t$ for $t\ge64$ (induction on $t$), so $L\le2^t$; hence $1\le K\le2^{2t}$ and
+$2K\le2^{2t}\cdot2^{2t}=2^{4t}$; as $K\ge1$ and $4t>3$, $2qL<4tK$ and $3qL<4tK$.
+\item By division with remainder, $h\le ts<h+t$; so $1\le s$ (as $h\ge1$) and $s\le ts<2\cdot2^t$.
+\item $2t+4\le2^t$ and $3t+5\le E$, so
+$(2t+4)s\cdot4q+16q\le8\cdot2^{3t}+16\cdot2^t\le24\cdot2^{3t}\le2^{3t+5}\le2^E$, and
+$3wqh\,2^{15t}\le2^{18t+2}\le2^E$.
+\item $\card{\Addr(B,E)}=2^{B+2E}$, so for $m\in\{h,w\}$, $m+1\le2^t$ gives
+$\card{\nset m\times\Addr(B,E)}+1\le(m+1)2^{B+2E}\le2^{t+B+2E}=2^L$.
+\end{enumerate}
+The tables are chosen in this order. \Cref{prop:separation}(a) ($1\le t$, $h+w\le2^t$, $2^{26}t\le E$)
+gives $\Lambda$ with $\SigSep(h,w,t,E,\Lambda)$. \Cref{prop:query-table} with $2\le t$, (ii), (iii),
+(iv) and (v) gives $\sg$ with $\sum_x2^{-\clean(G,x)}\le2^{10t}$ whenever $\card G\le2q$.
+\Cref{prop:vote-table} with $1\le t$, (ii), (iv), (v) and this $\sg$ gives $\sv$ satisfying the
+hypothesis of \cref{prop:assignment}. Only now is $S$ given: for every $S$ with $\card S\le h$,
+\cref{prop:assignment} ($0<t$, $2^{20}t\le B$, $h\le q$) gives $\HasA(\qaddr,\maddr,S)$.
+
+Finally apply \cref{prop:criterion}(b) with $P=\Addr(B,E)$, $b(k)=tk$ and the address maps
+$\qaddr$, $\maddr$: $b(0)=0$, $b$ is monotone, $h\le b(s)$ and $1\le s$ by (iii); and for
+$tk\le\nu<t(k+1)$ we have $\bstart(t,\nu)=tk$, so by \eqref{eq:addr} $\qaddr(\nu,x)$ depends only
+on the $x_\mu$ with $\mu<tk$. It gives $\Feas(s+1,h,r,N)$ with
+$N=(h+2r+1)\,2^{B+2E}=(h+2r+1)\,2^{dt}$.
+\end{proof}

@@ -1,0 +1,201 @@
+% Sharing coordinates without counting a fault twice
+
+In the two-batch layout of \cref{sec:two} the blocks of votes are disjoint. The construction of
+\cref{sec:layer} replaces them by overlapping copies of a vote scheme for fewer faults, one for each
+answer to a new first batch. A cell in two copies would be charged once in each by bounds proved
+copy by copy, and the copies may ask for different centre values there, while the writer has one
+fault budget and writes one word. This section sets up an error calculus in which one word serves
+all copies and every fault is charged once: \cref{lem:prepend} pays for a first batch,
+\cref{lem:cores} gives private cores to heavily exposed copies, and \cref{prop:merge} combines them
+with the lightly exposed ones.
+
+\subsection{Vote maps and error bounds}\label{sec:votes-bounds}
+
+In this section $\Omega$ is a set, and $U,B,G,S,T$ denote finite subsets of $\Omega$. For $w\in\N$ a
+\emph{vote map} $\alpha$ with $w$ votes assigns to every word $x$ an injective map
+$\alpha(x)\colon\nset w\to\Omega$; the coordinates $\alpha(x)_j$ are the \emph{votes} of $x$. For a
+bit $b$ let
+\begin{equation}\label{eq:err}
+  \err(\alpha,x,b)=\card{\{j\in\nset w : x_{\alpha(x)_j}\ne b\}}\le w,
+\end{equation}
+and let $\mv(\alpha,r)(x)=\maj{\nset w}r\bigl((x_{\alpha(x)_j})_{j<w}\bigr)$ be the majority of the
+votes (\cref{def:robust}). For $m\in\N$, the \emph{vote error bound} $\VEB(U,B,m,\alpha)$ holds if
+for every $S$ and every bit $b$ there is a word $z$ with $z_i=b$ for all $i\in B$ such that for every
+word $x$ and every $T$
+\begin{equation}\label{eq:veb}
+  x_i=z_i\text{ for all }i\in U\setminus(S\cup T)\ \Longrightarrow\
+  \err(\alpha,x,b)\le(\card{U\cap S}\tm m)+\card{U\cap T}.
+\end{equation}
+The set $S$ holds the faults, the first $m$ of them inside $U$ are free, and $T$ contains the
+disagreements with the centre $z$. If $\Omega$ is finite, $w=2r+1$ and $\VEB(U,B,m,\alpha)$ holds,
+then $\mv(\alpha,r)$ is $(m,r)$-robust: for $\card S\le m$ and $b$ take $z$ as in \eqref{eq:veb}
+and, for a word $x$ with $\dOff Sxz\le r$, the set $T=\{i\notin S : x_i\ne z_i\}$; the hypothesis of
+\eqref{eq:veb} holds, $\card{U\cap S}\tm m=0$ and $\card{U\cap T}\le\dOff Sxz\le r$, so at most $r$
+votes differ from $b$ and \cref{lem:facts}(ii) gives $\mv(\alpha,r)(x)=b$.
+
+The following notion asks for one word for a whole family of vote maps and splits one budget into charges.
+
+\begin{definition}\label{def:charged}
+Let $K$ be a finite set, $(\alpha_a)_{a\in K}$ vote maps with $w$ votes and $m,Q\in\N$. The
+\emph{charged error bound} $\CEB(U,B,m,Q,\alpha)$ holds if for every $S$ with $\card S\le Q$ and
+every bit $b$ there are a word $y$ with $y_i=b$ for all $i\in B$ and a map $p\colon K\to\N$ with
+$\sum_{a\in K}p(a)\le\card{U\cap S}\tm m$ such that for every $a\in K$, every word $x$ and every
+$T$: if $x_i=y_i$ for all $i\in U\setminus(S\cup T)$, then
+$\err(\alpha_a,x,b)\le p(a)+\card{U\cap T}$.
+\end{definition}
+% Lean: ChargedErrorBound (B0113/MajorityVote.lean)
+
+A family indexed by the answers on a set $G$ becomes a single vote map once $G$ is read first. The
+charges for faults in the copies are paid for by disagreements on clean cells of $G$.
+
+\begin{lemma}\label{lem:prepend}
+Let $G,U,B\subseteq\Omega$ be finite with $G\cap U=\emptyset$ and $G\cap B=\emptyset$, let
+$m,Q,w\in\N$, and let $(\alpha_k)_{k\in\words G}$ be vote maps with $w$ votes such that
+$\CEB(U,B,m,Q,\alpha)$ and $\card G+m+w\le Q$. Then $\VEB(G\cup U,B,\card G+m,\beta)$ holds for the
+vote map $\beta(x)=\alpha_{\restr xG}(x)$.
+\end{lemma}
+% Lean: exists_charge_word, sum_tsub_le, voteErrorBound_prepend (B0113/MajorityVote.lean)
+
+\begin{proof}
+Let $S$ and $b$ be given, $S_0=(G\cup U)\cap S$ and $c=\card{S_0}\tm(\card G+m)$. If $Q<\card{S_0}$, the
+constant word $b$ works, as $\err(\beta,x,b)\le w\le Q-\card G-m<c$ by \eqref{eq:err}. Let
+$\card{S_0}\le Q$, and take $y$ and $p$ from the charged error bound at $S_0$ and $b$, so that
+$\sum_kp(k)\le\card{U\cap S_0}\tm m$. Put $p'(k)=p(k)\tm c$. Then $\sum_kp'(k)\le(\sum_kp(k))\tm c$
+(subtract $c$ from one summand $p(k_0)\ge c$, or all $p'(k)$ vanish), and as
+$\card{S_0}=\card{G\cap S_0}+\card{U\cap S_0}$, a case split on $\card{U\cap S_0}\le m$ and on $c=0$ gives
+\[
+  \sum_kp'(k)\le(\card{U\cap S_0}\tm m)\tm\bigl((\card{G\cap S_0}+\card{U\cap S_0})\tm(\card G+m)\bigr)
+  \le\card{G\setminus S_0}.
+\]
+So there is an injective map $\varphi$ from the units $(k,l)$, $k\in\words G$, $l<p'(k)$, into
+$G\setminus S_0$. Let $z_i=y_i$ for $i\notin G$, $z_{\varphi(k,l)}=1-k_{\varphi(k,l)}$, and $z_i=1$ at
+the other $i\in G$; then $z_i=b$ on $B$, as $B\cap G=\emptyset$. Let $x$ and $T$ satisfy $x_i=z_i$ for
+all $i\in(G\cup U)\setminus(S\cup T)$, and let $k=\restr xG$. The $p'(k)$ distinct cells
+$\varphi(k,l)$ lie in $G\setminus S$ and carry $x_{\varphi(k,l)}=k_{\varphi(k,l)}\ne z_{\varphi(k,l)}$,
+so they lie in $T$ and
+$p'(k)\le\card{G\cap T}$. On $U\setminus(S\cup T)=U\setminus(S_0\cup T)$ we have $x=z=y$, so the
+charged error bound gives
+\[
+  \err(\beta,x,b)=\err(\alpha_k,x,b)\le p(k)+\card{U\cap T}\le p'(k)+c+\card{U\cap T}
+  \le c+\card{(G\cup U)\cap T},
+\]
+which is \eqref{eq:veb} for $G\cup U$ and $\card G+m$.
+\end{proof}
+
+\subsection{Heavy and light members of a sparse family}\label{sec:votes-sparse}
+
+The copies of \cref{sec:layer} occupy sets $V_a$ that overlap little in total; a member is heavy
+when many of its cells are faulty or shared with other heavy members.
+
+\begin{definition}\label{def:sparse}
+Let $K$ be a set, $V=(V_a)_{a\in K}$ a family of finite subsets of $\Omega$ and $t,L\in\N$. Then
+$\Sparse(V,t,L)$ holds if
+$\sum_{a\in C}\card{V_a}\le\card{\bigcup_{a\in C}V_a}+t(\card C\tm1)$ for every finite $C\subseteq K$
+with $\card C\le L$. For finite $S\subseteq\Omega$, finite $C\subseteq K$ and $a\in K$ put
+$\exposed(V,S,C,a)=V_a\cap\bigl(S\cup\bigcup_{a'\in C\setminus\{a\}}V_{a'}\bigr)$.
+\end{definition}
+% Lean: SparseFamily, exposed (B0113/Incidence.lean)
+
+\begin{lemma}\label{lem:cores}
+Let $K$ be a finite set, $V=(V_a)_{a\in K}$ finite subsets of $\Omega$, and $t,L,m\in\N$ with
+$\Sparse(V,t,L)$, $1\le t$ and $32t\le m$, and let $S\subseteq\Omega$ be finite with $\card S<L$.
+Then there are $C\subseteq K$ and finite sets $P_a\subseteq\Omega$ $(a\in K)$ such that
+$\card C<L$, $\card{V_a\cap(S\cup\bigcup_{a'\in C}V_{a'})}<8t$ for every $a\notin C$, $P_a\subseteq V_a$
+for every $a\in C$, $P_a\cap P_{a'}=\emptyset$ for distinct $a,a'\in C$, and
+\[
+  \sum_{a\in C}\bigl((\card{V_a\cap S}+\card{V_a\setminus P_a})\tm m\bigr)\le\card S\tm m.
+\]
+\end{lemma}
+% Lean: sum_card_eq_sum_count, exposed_count_le, exposed_mass, exposed_mono, exposed_close, exists_disjoint_parts, sum_charge_le, exists_disjoint_cores (B0113/Incidence.lean)
+
+\begin{proof}
+For finite $S'$ and $D\subseteq K$ with $\card D\le L$ we use the exposure bound
+\[
+  \sum_{a\in D}\card{\exposed(V,S',D,a)}\le\card{S'}+2t(\card D\tm1).
+\]
+Indeed, a cell $i$ of $Y=\bigcup_{a\in D}V_a$ that lies in $c_i\ge1$ members is exposed for at most
+$\ind{i\in S'}+2(c_i-1)$ of them (if $c_i=1$, the cell lies in no other member and is exposed only when $i\in S'$; if $c_i\ge2$,
+then $c_i\le2(c_i-1)$), and
+$\sum_{i\in Y}(c_i-1)=\sum_{a\in D}\card{V_a}-\card Y\le t(\card D\tm1)$ by sparsity. Exposure
+grows with $D$.
+
+Heavy members. Among the $D\subseteq K$ with $\card D\le L$ and
+$\card{\exposed(V,S,D,a)}\ge8t$ for all $a\in D$ choose $C$ of largest size. By
+the exposure bound, $8t\card C\le\card S+2t\card C$, so $6t\card C\le\card S<L\le6tL$ and $\card C<L$.
+An $a\notin C$ with $\card{V_a\cap(S\cup\bigcup_{a'\in C}V_{a'})}\ge8t$ would make $C\cup\{a\}$ a
+larger such set, since this set is $\exposed(V,S,C\cup\{a\},a)$ and the members of $C$ keep their
+exposure.
+
+Cores. If $\card C\le1$, take $P_a=V_a$; the sum is $0$ or $\card{V_a\cap S}\tm m\le\card S\tm m$.
+Let $\card C\ge2$. For nonempty $D\subseteq C$, the exposure bound with $S'=\emptyset$ gives
+$\sum_{a\in D}\card{\exposed(V,\emptyset,D,a)}<(2t+1)\card D$, so some $a\in D$ meets
+$X_a=\bigcup_{a'\in D\setminus\{a\}}V_{a'}$ in at most $2t$ cells; put $P_a=V_a\setminus X_a$, which is
+disjoint from every $P_{a'}\subseteq V_{a'}\subseteq X_a$ with $a'\in D\setminus\{a\}$, and
+continue with $D\setminus\{a\}$. By induction on $\card D$ this gives pairwise disjoint
+$P_a\subseteq V_a$ $(a\in C)$ with $\card{V_a\setminus P_a}\le2t$, and $P_a$ is arbitrary for $a\notin C$.
+
+Charges. Let $e_a=\card{\exposed(V,S,C,a)}$ and $s_a=\card{V_a\cap S}+\card{V_a\setminus P_a}$,
+so $s_a\le e_a+2t$. If $s_a\le m$ for all $a\in C$ the sum is $0$. Otherwise fix $a_0\in C$ with
+$s_{a_0}>m$. Every $a\in C\setminus\{a_0\}$ has $(s_a\tm m)+8t\le e_a$: if $s_a\le m$ by the choice
+of $C$, and otherwise as $s_a-m+8t\le e_a+10t-m\le e_a$ by $32t\le m$. With
+$s_{a_0}-m\le e_{a_0}+2t-m$ and the exposure bound,
+\[
+  \sum_{a\in C}(s_a\tm m)\le\card S+2t(\card C-1)-8t(\card C-1)+2t-m\le\card S-m,
+\]
+since $6t(\card C-1)\ge2t$ as $\card C\ge2$.
+\end{proof}
+
+The light members are handled by a single word that is far, outside the vote region, from every
+word in which a vote of a member falls on a fault. In \cref{sec:layer} such a word comes from the
+labels of the copies (\cref{lem:labels}).
+
+\begin{definition}\label{def:far}
+Let $\alpha$ be a vote map with $w$ votes and $V,B\subseteq\Omega$ finite. Then $\Within(\alpha,V,B)$
+holds if $\alpha(x)_j\in V\cap B$ for every word $x$ and every $j<w$. For a set $K$, vote maps
+$(\alpha_a)_{a\in K}$ with $w$ votes, finite sets $V=(V_a)_{a\in K}$, finite $B$ and $k,Q\in\N$,
+$\Far(\alpha,V,B,k,Q)$ holds if for every finite $S$ with $\card S\le Q$ there is a word $z$ such
+that $k\le\card{\{i\in V_a\setminus B : x_i\ne z_i\}}$ for all $a\in K$, all words $x$ and all $j<w$
+with $\alpha_a(x)_j\in S$.
+\end{definition}
+% Lean: VotesWithin, FarFamily (B0113/Merge.lean)
+
+\begin{proposition}\label{prop:merge}
+Let $K$ be a finite set, $w,t,m,Q\in\N$, $U,B\subseteq\Omega$ finite, $(\alpha_a)_{a\in K}$ vote maps
+with $w$ votes and $V=(V_a)_{a\in K}$ finite sets. Assume that $V_a\subseteq U$ and
+$\Within(\alpha_a,V_a,B)$ for every $a$, that $1\le t$ and $32t\le m$, that $\Sparse(V,t,Q+1)$ and
+$\Far(\alpha,V,B,8t,Q)$, and that $\VEB(V_a,B,m,\alpha_a)$ for every $a$. Then
+$\CEB(U,B,m,Q,\alpha)$.
+\end{proposition}
+% Lean: voteErr_le_of_light, chargedErrorBound_merge (B0113/Merge.lean)
+
+\begin{proof}
+Let $\card S\le Q$, let $b$ be a bit and $S'=U\cap S$, so $\card{S'}<Q+1$. \Cref{lem:cores} with
+$L=Q+1$ at $S'$ gives $C$ and sets $P_a$. Let $z$ be the word of $\Far(\alpha,V,B,8t,Q)$ for $S'$,
+and $y^a$ the word of $\VEB(V_a,B,m,\alpha_a)$ for $S'\cup(V_a\setminus P_a)$ and $b$. Put $y_i=b$ for
+$i\in B$, $y_i=y^a_i$ for $i\in P_a\setminus B$ with $a\in C$ (the $P_a$ are disjoint on $C$), and
+$y_i=z_i$ elsewhere; let $p(a)=(\card{V_a\cap S'}+\card{V_a\setminus P_a})\tm m$ for $a\in C$ and
+$p(a)=0$ otherwise, so $\sum_ap(a)\le\card{U\cap S}\tm m$ by \cref{lem:cores}. Let $a\in K$, $x$ a
+word and $T$ a set with $x_i=y_i$ for all $i\in U\setminus(S\cup T)$; as $V_a\subseteq U$,
+$\card{V_a\cap T}\le\card{U\cap T}$.
+
+Heavy members, $a\in C$. A cell of $V_a$ outside $S'\cup(V_a\setminus P_a)\cup T$ lies in
+$P_a\setminus S$, so $x=y=y^a$ there (both are $b$ on $B$), and $\VEB(V_a,B,m,\alpha_a)$ gives
+$\err(\alpha_a,x,b)\le p(a)+\card{V_a\cap T}$, as
+$\card{V_a\cap(S'\cup(V_a\setminus P_a))}\le\card{V_a\cap S'}+\card{V_a\setminus P_a}$.
+
+Light members, $a\notin C$. Let $U'=S'\cup\bigcup_{a'\in C}V_{a'}$, so $\card{V_a\cap U'}<8t$ by
+\cref{lem:cores}. (i) At $i\in V_a\setminus(B\cup U'\cup T)$, $x_i=y_i=z_i$, since $i\in U\setminus S$
+(as $V_a\cap S\subseteq U'$) and $i$ lies in no $P_{a'}$ with $a'\in C$. (ii) At
+$i\in(V_a\cap B)\setminus(S\cup T)$, $x_i=y_i=b$. The set $W$ of votes $\alpha_a(x)_j$ with
+$x_{\alpha_a(x)_j}\ne b$ lies in $V_a\cap B$ and has $\err(\alpha_a,x,b)$ elements, as $\alpha_a(x)$ is
+injective. If no vote lies in $S$, then $W\subseteq V_a\cap T$ by (ii). Otherwise a vote lies in
+$V_a\cap S\subseteq S'$, and the far word gives $\card D\ge8t$ for
+$D=\{i\in V_a\setminus B : x_i\ne z_i\}$; the disjoint sets $W$ and $D$ lie in
+$(V_a\cap U')\cup(V_a\cap T)$ by (i) and (ii), so $\card W+8t<8t+\card{V_a\cap T}$. In both cases
+$\err(\alpha_a,x,b)\le\card{V_a\cap T}\le p(a)+\card{U\cap T}$.
+\end{proof}
+
+In \cref{prop:extend} the copies are indexed by the answers on the new first batch $H$, and
+\cref{prop:merge} followed by \cref{lem:prepend} with $G=H$ turns the vote error bounds of the copies
+into a vote error bound for the whole new scheme.
+

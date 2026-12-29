@@ -1,0 +1,158 @@
+% Introduction
+
+A writer stores one bit $b$ in a memory whose cells are indexed by a finite set $\Omega$. Before
+writing, the writer is told a set $S$ of at most $h$ faulty cells, which may show arbitrary values
+when read; at most $r$ further cells outside $S$, unknown to the writer, may also be changed. A
+reader that knows neither $S$ nor the values on it has to return $b$. A function
+$f\colon\words\Omega\to\bits$ is \emph{$(h,r)$-robust} if for every $S\subseteq\Omega$ with
+$\card S\le h$ and every bit $b$ there is a word $z$ with $f(x)=b$ for every word $x$ that differs
+from $z$ in at most $r$ coordinates outside $S$ (\cref{def:robust}): the writer stores $z$, which
+depends on $S$ and $b$, and the reader evaluates the fixed function $f$. The majority of
+$2(h+r)+1$ cells is robust (\cref{lem:facts}(ii)), and no robust function depends on fewer cells
+(\cref{thm:query}(a)). Ahlswede, Bassalygo and Pinsker \cite[\S2, condition~(1)]{AhlswedeBassalygoPinsker1999}
+define codes of length $n$ correcting $t$ localized errors, whose codewords depend on the message and on the set
+of $t$ possible error positions, and note \cite[\S1]{AhlswedeBassalygoPinsker1999} that their
+transmission rate is zero when $t\ge n/2$. This paper asks how many cells a reader needs when its at
+most $h+2r+1$ queries on every word, a number no tree computing a robust function can go below
+(\cref{thm:query}(b)), come in a fixed number of batches.
+
+A function is computable in one batch of $q$ queries if it depends on at most $q$ coordinates, and
+in $k+1$ batches if, for some first batch $G$ of at most $q$ coordinates, each residual
+$x\mapsto f(\ovr xGw)$ with $w\in\words G$ is computable in $k$ batches of $q-\card G$ queries; so
+the next batch may depend on all earlier answers, and $q$ bounds the number of queries of every
+history (\cref{def:batches}). For $R\ge1$, $\Feas(R,h,r,N)$ states that some $(h,r)$-robust
+function on $\words{\nset N}$, where $\nset N=\{0,\dots,N-1\}$, is computable in $R$ batches of
+$h+2r+1$ queries. Storage counts memory cells only: the description of the reader, its work between
+batches and the work of the writer are not charged. Below, $\clog n$ is the least $k\in\N$ with
+$n\le2^k$, $\logb$ is the real logarithm to base $2$, and powers with exponent $1/(R-1)$ are real
+powers.
+
+We determine the two-batch minimum and the form that every optimal two-batch layout has
+(\cref{thm:two}), determine
+the order of the logarithm of the minimum for every fixed number of batches
+(\cref{thm:asymptotic}), and give a construction with polynomially many cells when the number of
+batches grows with $h$ (\cref{thm:many,cor:polynomial}). For $R\ge2$ and $h,r\in\N$ let
+$M=\max\{\logb(h+2r+2),(h+1)^{1/(R-1)}\}$ and $K_R=180000\cdot2^{R-1}+1$.
+
+\begin{theorem}\label{thm:asymptotic}
+Let $R\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item For all $h,r\in\N$ there is a least $N\in\N$ with $\Feas(R,h,r,N)$; write $N_R(h,r)$ for it.
+  Then $M\le3\logb(N_R(h,r)+1)$ and $\logb(N_R(h,r)+1)\le K_RM$.
+\item As $h+r\to\infty$,
+  $\logb N_R(h,r)=\Theta\bigl(\max\{\logb(h+r),h^{1/(R-1)}\}\bigr)$, with constants depending
+  only on $R$.
+\end{enumerate}
+\end{theorem}
+% Lean: cor_log_scale, cor_log_theta, cor_closed_form, leastCoordinates, leastCoordinates_ge, logb_le_clog, clog_le_logb_add_one, logb_succ_le_clog_add_one, one_le_logb_of_two_le, exponent_pos, cor_log_bounds, isTheta_of_bounds (P0045/Coordinates.lean), least_coordinates_closed_of_upper, exponent_real_bounds (B0113/LeastCoordinates.lean), batch_upper (B0113/UpperBound.lean), card_le_of_dependsOn (B0113/Basic.lean), dependsOn_univ (B0113/TwoBatch.lean)
+
+\Cref{thm:least} at the end of \cref{sec:layer} gives the quantitative form, with the least
+$g\in\N$ such that $h+2r+2\le2^g$ and $h+1\le g^{R-1}$ and the constant $180000\cdot2^{R-2}$, and
+\cref{thm:asymptotic} is proved after it. For fixed $r$ and $h\to\infty$ the orders are those of
+\cref{tab:orders}; for fixed $r$, the step from two batches to three replaces a number of cells
+exponential in $h$ by one exponential in $\sqrt h$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cl}
+\hline
+$R$ & $N_R(h,r)$\\
+\hline
+$2$ & $h+2^h(2r+1)$\\
+$3$ & $2^{\Theta(h^{1/2})}$\\
+$4$ & $2^{\Theta(h^{1/3})}$\\
+$5$ & $2^{\Theta(h^{1/4})}$\\
+$R$ & $2^{\Theta(h^{1/(R-1)})}$\\
+\hline
+\end{tabular}
+\caption{The least number of cells for $R$ batches of $h+2r+1$ queries, for fixed $r$ as
+$h\to\infty$; $2^{\Theta(\phi)}$ means that $\logb N_R(h,r)=\Theta(\phi)$. The row $R=2$ is exact
+for all $h,r$ (\cref{thm:two}(a) with $\card\Omega=N$); the other rows are \cref{cor:orders}.}
+\label{tab:orders}
+\end{table}
+
+\paragraph{Two batches.} An $(h,r)$-robust function in $\Bat2{h+2r+1}$ exists on $\Omega$ exactly
+when $\card\Omega\ge h+2^h(2r+1)$ (\cref{thm:two}(a)). Let $h\ge1$, let $f$ be $(h,r)$-robust, let
+$G\subseteq\Omega$, and for each $w\in\words G$ let $V_w$ be a set on which the residual
+$x\mapsto f(\ovr xGw)$ depends, with $\card G+\card{V_w}\le h+2r+1$ for each $w$. Then $G$ has $h$
+cells, the sets $V_w$ are pairwise disjoint blocks of $2r+1$ cells outside $G$ (\cref{thm:two}(b)),
+and for one word $\sigma$, $f(x)$ is the majority on $V_{\restr xG}$ of $x\oplus\sigma$ for every
+$x$ (\cref{thm:two}(c)).
+
+\paragraph{The read budget.} Every decision tree whose output is $(h,r)$-robust makes at least
+$h+2r+1$ queries on some word, a repeated query counted each time (\cref{thm:query}(b)); when
+$\card\Omega\ge h+2^h(2r+1)$, some tree attains this bound (\cref{thm:query}(c)). $\Feas(1,h,r,N)$
+holds exactly when $h=0$ and $2r+1\le N$ (\cref{thm:query}(a) and the sentence after its proof in \cref{sec:cost-support}). For $r=0$
+and every $n\ge1$ the triangle tree $\triT n$ on the $n(n+1)/2$ cells of $\Tri(n)$ makes exactly
+$n$ queries on every word and computes an $(n\tm1,0)$-robust function (\cref{thm:query}(d)), which
+attains the bound at $n=h+1$.
+
+\paragraph{Polynomial storage.} If the number of batches may grow with $h$, polynomially many cells
+suffice. For all $h,r,t\in\N$ with $t\ge64+\clog{(h+2r+2)}$ some
+$N\le(h+2r+1)\,2^{(2^{27}+2^{20})t}$ has $\Feas(\fl{(h+t-1)/t}+1,h,r,N)$ (\cref{thm:many}). For
+fixed $r$, there are real $c,C$ such that for every $h\ge2$ some $R\le Ch/\logb h$ and
+$N\le(h+r+1)^c$ have $\Feas(R,h,r,N)$; and for every real $c$ there are $C'>0$ and $h_0$ such that
+$\Feas(R,h,r,N)$ with $N\le(h+r+1)^c$ and $h\ge h_0$ implies $R\ge C'\ln h/\ln\ln h$, where $\ln$ is
+the natural logarithm (\cref{cor:polynomial,cor:polynomial-batches}).
+
+\paragraph{Related models.} The following facts are \cref{prop:models} in \cref{app:models}, where
+the sources of these notions are cited. For $r=0$, $(h,0)$-robustness is the decoding condition of a
+binary code of size two for localized errors with $t=l=h$, and it is zero-error dispersion for
+non-oblivious bit-fixing sources with $h$ bad bits and uniform good bits. Every $(h,r)$-robust
+function is the decoder of a stuck-at noisy memory scheme with one output bit, and the parity of two
+bits, the decoder of such a scheme for one stuck cell and no noise, is not $(1,0)$-robust, so the
+converse fails. Without noise, Gabizon and Shaltiel \cite[full version, Theorem~1.8, PDF
+p.~5]{GabizonShaltiel2012} identify the decoders of stuck-at memory schemes, whose encoder is given
+the stuck cells and their values, with zero-error dispersers for bit-fixing sources, whose fixed bits
+do not depend on the others. Con, Gabrys and Yaakobi \cite[arXiv version, Introduction,
+p.~2]{ConGabrysYaakobi2025} study strong stuck-at codes, in which the frozen set and its maximum size
+are known to the encoder and neither is known to the decoder. These works do not consider the number
+of queries or of batches of the decoder.
+
+\paragraph{Comparison.} Canonne and Gur \cite[Definition~4.2, arXiv version, printed
+p.~8]{CanonneGur2018} call an algorithm $(k,q)$-round-adaptive if its $q$ queries come in $k+1$
+rounds, each depending on the answers of the earlier rounds; their definition allows randomised
+linear queries over a finite field and specialises to deterministic queries of single coordinates,
+so that $R$ batches are $R-1$ rounds of adaptivity in their terms, and their Lemma~4.4 (printed
+p.~9) is a lower bound on the number of queries of $(k,q)$-round-adaptive randomised linear decision
+trees computing their functions $f_{k+1}\colon\mathbb F^n\to\mathbb F$ over a finite field $\mathbb F$ with
+$n$ elements, for $k\le c(n/\log n)^{1/3}$ with an absolute constant $c>0$. For every $R\ge2$ we fix the worst-case query
+budget at its attainable minimum $h+2r+1$ and minimise the number of coordinates over all robust
+functions; what an additional batch reduces is the number of cells (\cref{tab:orders}).
+Chattopadhyay and Gurumukhani \cite[Section~2.1, p.~5]{ChattopadhyayGurumukhani2026} write
+$P^b_S(f)$ for the probability over a uniform input that the coalition $S$ can set its coordinates
+so that $f$ outputs $b$, and their Theorem~3.1 (p.~8) gives, for every $\varepsilon>0$ and every
+function from $n$ variables over a finite alphabet to $\bits$, a coalition of size
+$O_\varepsilon(n/\sqrt{\log n})$ and a bit $b$ with $P^b_S(f)\ge1-\varepsilon$. By
+\cref{prop:models}(c), $(h,0)$-robustness states that $P^{1-b}_S(f)<1$ for all $S$ with
+$\card S\le h$ and all bits $b$; for an $(h,r)$-robust $f$ on $\words{\nset n}$, such $S$ and $b$,
+$P^{1-b}_S(f)\le1-2^{-(n-\card S)}\sum_{i=0}^{r}\binom{n-\card S}i$ (\cref{prop:models}(f)). The tables in the proofs of \cref{thm:least,thm:many} are chosen
+by counting.
+
+\paragraph{Ideas of the proofs.} The lower bound of \cref{thm:query}(b) is an adversary that
+declares every newly read cell faulty until $h$ faults are used and then keeps two centres for
+opposite bits within reach (\cref{sec:cost}). The lower bounds of \cref{thm:asymptotic,thm:least}
+rest on a collision. For $h>0$, \cref{lem:first-batch} gives $\card G\le h$ for the first batch $G$.
+Under each first answer we extract $h-\card G+1$ fresh coordinates, leaving the last answer free.
+Equality of two extracted sets would give a restriction on which the residual budget is $2r$,
+whereas \cref{lem:adversary} requires $2r+1$; so the sets are distinct and
+$2^{\card G}\le\binom{\card\Omega-\card G}{h-\card G+1}$. Iterating on one residual gives
+$h+1\le(\clog{\card\Omega}+1)^{R\tm1}$ (\cref{prop:packing}(b)). The upper bounds share cells. In
+the two-batch layout a fault on a vote is paid for by the error that selects its block
+(\cref{sec:two}). A layer puts a new first batch in front of a scheme for fewer faults, with one
+copy of the scheme for each answer and few cells shared between copies; an error calculus charges
+each fault once and lets one written word serve all copies (\cref{sec:votes}), and labels read from
+earlier answers keep the copies that meet a fault set far from a common word (\cref{sec:layer}).
+For \cref{thm:many} each later query goes to an address computed from the earlier answers by a
+window, a linear signature and two tables (\cref{sec:addr}); the tables are chosen by bounding
+moments of sums over all tables (\cref{sec:hash}), and one assignment of cells serves every history
+at once (\cref{sec:assign}).
+
+\paragraph{Formal verification.} Every numbered statement is formalised in Lean~4 with Mathlib: in
+batch \href{https://github.com/clareLab/math/tree/\rev/batches/B0113}{\texttt{B0113}} (commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}}) of the repository
+\cite{clarelab2026math}, published by the author, where
+\cref{thm:query}, \cref{thm:two}(a),(b), \cref{thm:least} and \cref{thm:many} are the results \texttt{R0263}, \texttt{R0264},
+\texttt{R0265} and \texttt{R0266}, and in the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0045/lean}{\texttt{papers/P0045/lean}} of
+\cite{li2026math}. \Cref{app:lean} lists the declarations of every numbered statement.
