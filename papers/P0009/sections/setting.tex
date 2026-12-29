@@ -1,213 +1,487 @@
-\subsection{Conventions}
+\subsection{Conventions}\label{sec:conv}
 
-Logarithms are natural. For a finite set $T$ and $u,v\in\mathbb C^T$ we write
-$\langle u,v\rangle=\sum_{t\in T}\overline{u(t)}\,v(t)$, which is conjugate linear in the first
-argument, and $\|u\|=\langle u,u\rangle^{1/2}$. A matrix on $T$ is a map $M\colon T\times T\to\mathbb C$;
-we write $(Mu)(t)=\sum_{s}M(t,s)u(s)$, $\operatorname{Tr}M=\sum_tM(t,t)$, $M^*(s,t)=\overline{M(t,s)}$
-and $(MN)(s,t)=\sum_rM(s,r)N(r,t)$; the same formulas define $M^*$ and products for rectangular
-matrices. A matrix $M$ is Hermitian if $M^*=M$, and positive semidefinite if it is Hermitian and
-$\langle u,Mu\rangle$ is a real number $\ge0$ for every $u\in\mathbb C^T$. The identity matrix is $I$.
-For $y\ge0$ and real $s\ge0$ the power $y^s$ is $e^{s\log y}$ if $y>0$, $0$ if $y=0$ and $s>0$,
-and $1$ if $y=0$ and $s=0$ (so $y^0=1$ for all $y\ge0$); for
-$y_i\ge0$ and $s,s'\ge0$ we have $(\prod_iy_i)^s=\prod_iy_i^s$, $(y^s)^{s'}=y^{ss'}$, and $y\mapsto y^s$ is
-nondecreasing on $[0,\infty)$. For $z\in\mathbb C$ we write $x=\operatorname{Re}z$ and $y=\operatorname{Im}z$
-when no confusion arises; $\arg w\in(-\pi,\pi]$ is the principal argument and, for $w\ne0$,
-$\operatorname{Log}w=\log|w|+i\arg w$ is the principal logarithm. A function is entire if it is
-complex differentiable on all of $\mathbb C$.
+All entropies and rates are in nats unless a base is specified. In scalar formulas involving the real
+logarithm we put $\log x=\log|x|$ for $x\ne0$ and $\log0=0$. A quotient with denominator $0$ is $0$. In entropy expressions we put $0\log0=0$,
+and the min-entropy of the zero operator is $+\infty$. Negative arguments of the real square root have
+value zero, and $0^{-2}=0$. For a finite set $T$ and $u,v\in\mathbb C^T$ we write
+$\langle u,v\rangle=\sum_{t\in T}\overline{u(t)}\,v(t)$, conjugate linear in the first argument, and
+$\|u\|=\langle u,u\rangle^{1/2}$. A matrix on $T$ is a map $M\colon T\times T\to\mathbb C$, with
+$(Mu)(t)=\sum_sM(t,s)u(s)$, $\operatorname{Tr}M=\sum_tM(t,t)$, $M^*(s,t)=\overline{M(t,s)}$ and the
+usual product; the same formulas define adjoints and products of rectangular matrices, whose rows and
+columns are indexed by two finite sets. A matrix $M$ is Hermitian if $M^*=M$, and positive
+semidefinite if it is Hermitian and $\langle u,Mu\rangle$ is a real number $\ge0$ for every $u$; we
+write $A\le B$ if $B-A$ is positive semidefinite. The identity matrix is $I$. For $y\ge0$ and real
+$s\ge0$, $y^s=e^{s\log y}$ if $y>0$, $0^s=0$ if $s>0$ and $0^0=1$. For $z\in\mathbb C$ we write
+$x=\operatorname{Re}z$ and $y=\operatorname{Im}z$ when no confusion arises; $\arg w\in(-\pi,\pi]$ is the
+principal argument and $\operatorname{Log}w=\log|w|+i\arg w$ for $w\ne0$. A function is entire if it
+is complex differentiable on all of $\mathbb C$.
+
+The conditional min-entropies of \cref{def:condent} below change only by the factor $\log2$ in base
+$2$. For finite sets $E\ne\emptyset$ and $X$ and a matrix $M$ on $E\times X$ let $H_2(X|E)_M$ be the
+supremum in the extended reals of the real $\ell$ such that $2^{-\ell}\mu\otimes I_X-M$ is positive
+semidefinite for some positive semidefinite $\mu$ on $E$ with $\operatorname{Tr}\mu=1$, and for positive
+semidefinite $M$ let $H^\varepsilon_2(X|E)_M$ be the supremum of $H_2(X|E)_N$ over
+$N\in\mathcal B^{P,1}_\varepsilon(M)$. With $(\log2)(\pm\infty)=\pm\infty$ we have
+$H_{\min}(X|E)_M=(\log2)H_2(X|E)_M$ and $H^{\varepsilon,1}_{\min}(X|E)_M=(\log2)H^\varepsilon_2(X|E)_M$, so for
+real $h$ the bound $H_2(X|E)_\sigma\ge H^\varepsilon_2(X|E)_\rho-h$ is the bound
+$H_{\min}(X|E)_\sigma\ge H^{\varepsilon,1}_{\min}(X|E)_\rho-h\log2$: a witness $\mu$ of trace less than one is
+replaced by $\mu+cI_E$ with $c=(1-\operatorname{Tr}\mu)/|E|$, and $x\mapsto(\log2)x$ is an order
+isomorphism of the extended reals.
+% Lean: binaryCondMinEntropy, binarySmoothMinEntropy, scaleEReal, scaleEReal_coe, scaleEReal_sub, mem_minEntropyFeasible_iff_normalized, binaryCondMinEntropy_scale, binarySmoothMinEntropy_scale, cor_binary_requirement (P0009Chain/Corollaries.lean)
 
 \subsection{Four qubits and their copies}
 
-\begin{definition}[words, pairs and the two cuts]\label{def:cuts}
 Let $\mathsf W=\{0,1\}^4$, whose elements are the words $x=x_Ax_Bx_Cx_D$ indexing the basis of four
-qubits $A$, $B$, $C$, $D$, and let $\mathsf P=\{0,1\}^2$, whose elements are written $p=p(0)p(1)$. The
-two cuts are the bijections $e_{AB},e_{AC}\colon\mathsf P\times\mathsf P\to\mathsf W$,
+qubits $A$, $B$, $C$, $D$, and let $\mathsf P=\{0,1\}^2$, with elements $p=p(0)p(1)$. The two cuts are
+the bijections $e_{AB},e_{AC}\colon\mathsf P\times\mathsf P\to\mathsf W$,
 \[
-e_{AB}(a,c)=a(0)\,a(1)\,c(0)\,c(1),\qquad e_{AC}(a,c)=a(0)\,c(0)\,a(1)\,c(1).
+e_{AB}(a,c)=a(0)\,a(1)\,c(0)\,c(1),\qquad e_{AC}(a,c)=a(0)\,c(0)\,a(1)\,c(1);
 \]
-Thus in $e_{AB}(a,c)$ the pair $a$ carries the qubits $A,B$ and $c$ carries $C,D$, and in
-$e_{AC}(a,c)$ the pair $a$ carries $A,C$ and $c$ carries $B,D$.
-\end{definition}
-% Lean: Statements.Word, Statements.Pair, Statements.cutAB, Statements.cutAC (B0031/Statements/Main.lean), eAB, eAC (B0031/Data.lean)
-
-\begin{definition}[the vector $\Omega$ and the rate]\label{def:omega}
-Let $\omega=-\tfrac12+i\tfrac{\sqrt3}2$. The vector $\Omega\in\mathbb C^{\mathsf W}$ has the entries
+in $e_{AB}(a,c)$ the pair $a$ carries the qubits $A,B$, and in $e_{AC}(a,c)$ it carries $A,C$. Let
+$\omega=-\frac12+i\frac{\sqrt3}2$, and let $\Omega\in\mathbb C^{\mathsf W}$ have the entries
 \[
 \Omega(0011)=\Omega(1100)=\tfrac1{\sqrt6},\qquad
 \Omega(0101)=\Omega(1010)=\tfrac{\omega}{\sqrt6},\qquad
 \Omega(0110)=\Omega(1001)=\tfrac{\omega^2}{\sqrt6},
 \]
-and $\Omega(x)=0$ for the other ten words. Let
+and $\Omega(x)=0$ for the other ten words. This is the state $|M_4\rangle$ of Higuchi and Sudbery
+\cite[Section~3]{higuchi2000}, whose equation (3.1) gives its marginals on $AB$, $AC$ and $AD$; its
+marginals on $AB$ and on $AC$ have the eigenvalues $\frac12,\frac16,\frac16,\frac16$
+(\cref{rem:spectra}). Let
 \[
-R=\log2+\tfrac12\log3-\tfrac1{1000}.
+h=\log2+\tfrac12\log3,\qquad R=h-\tfrac1{1000}.
 \]
-\end{definition}
-% Lean: Statements.cubeRoot, Statements.state, Statements.rate (B0031/Statements/Main.lean)
 
-\begin{definition}[$n$ copies and the two marginals]\label{def:copies}
-Let $n\in\mathbb N$, $n=0$ included, and $[n]=\{0,\dots,n-1\}$. Let $\mathsf W_n$ be the set of maps
-$[n]\to\mathsf W$ and $\mathsf P_n$ the set of maps $[n]\to\mathsf P$. The copies of each qubit are
-merged into one party: the basis of $n$ copies of the four qubits is indexed by $\mathsf W_n$, and
-$x\in\mathsf W_n$ has the word $x_i$ in copy $i$. Put $\Omega_n(x)=\prod_{i\in[n]}\Omega(x_i)$. For
-$X\in\{AB,AC\}$ let $e^n_X\colon\mathsf P_n\times\mathsf P_n\to\mathsf W_n$ be the bijection
-$e^n_X(a,c)_i=e_X(a_i,c_i)$. For a matrix $\sigma$ on $\mathsf W_n$, its marginal on $X$ is the matrix
-$\sigma_X$ on $\mathsf P_n$ with
-\[
-\sigma_X(a,a')=\sum_{c\in\mathsf P_n}\sigma\bigl(e^n_X(a,c),e^n_X(a',c)\bigr).
-\]
-In coordinates, $\sigma_{AB}(a,a')=\sum_c\sigma(x,x')$ with $x_i=a_i(0)a_i(1)c_i(0)c_i(1)$ and
-$x'_i=a'_i(0)a'_i(1)c_i(0)c_i(1)$, and $\sigma_{AC}(a,a')=\sum_c\sigma(x,x')$ with
-$x_i=a_i(0)c_i(0)a_i(1)c_i(1)$ and $x'_i=a'_i(0)c_i(0)a'_i(1)c_i(1)$. So $\sigma_{AB}$ is the partial
-trace over the parties $C,D$ and $\sigma_{AC}$ the partial trace over $B,D$.
-\end{definition}
-% Lean: Statements.marginal, Statements.statePow (B0031/Statements/Main.lean), cutEquiv (B0031/Data.lean), marginal_cutAB, marginal_cutAC (B0031/Bounds.lean)
+Let $n\in\mathbb N$, $n=0$ included, $[n]=\{0,\dots,n-1\}$, $\mathsf W_n$ the set of maps
+$[n]\to\mathsf W$, $\mathsf P_n$ the set of maps $[n]\to\mathsf P$ and $\mathsf J_n$ the set of maps
+$[n]\to\{0,1,2,3\}$. The copies of each qubit are merged into one party: the basis of $n$ copies of
+the four qubits is indexed by $\mathsf W_n$, $x\in\mathsf W_n$ has the word $x_i$ in copy $i$, and
+$\Omega_n(x)=\prod_{i\in[n]}\Omega(x_i)$. For $X\in\{AB,AC\}$ let
+$e^n_X\colon\mathsf P_n\times\mathsf P_n\to\mathsf W_n$ be the bijection $e^n_X(a,c)_i=e_X(a_i,c_i)$.
+More generally, for finite sets $V$, $T_1$, $T_2$, a bijection $e\colon T_1\times T_2\to V$ and a matrix
+$\sigma$ on $V$, the marginal of $\sigma$ along $e$ is the matrix $M_e(\sigma)$ on $T_1$ with
+$M_e(\sigma)(a,a')=\sum_{c\in T_2}\sigma(e(a,c),e(a',c))$, and for $u\in\mathbb C^{T_1}$, $w\in\mathbb C^{T_2}$
+the vector $u\otimes_ew\in\mathbb C^V$ is $(u\otimes_ew)(e(a,c))=u(a)w(c)$. For a matrix $\sigma$ on
+$\mathsf W_n$ its marginal on $X$ is $\sigma_X=M_{e^n_X}(\sigma)$, a matrix on $\mathsf P_n$; so $\sigma_{AB}$
+is the partial trace over the parties $C,D$ and $\sigma_{AC}$ the partial trace over $B,D$.
+% Lean: Statements.Word, Statements.Pair, Statements.cutAB, Statements.cutAC, Statements.cubeRoot, Statements.state, Statements.rate, Statements.marginal, Statements.statePow (B0031/Statements/Main.lean), eAB, eAC, cutEquiv (B0031/Data.lean), margOf, tensorOf (B0031/PSD.lean), marginal_cutAB, marginal_cutAC (B0031/Bounds.lean)
 
-The two kinds of tests on a matrix $\sigma$ on $\mathsf W_n$ are the purity tests
+The purity tests on a matrix $\sigma$ on $\mathsf W_n$ are
 $\operatorname{Re}\operatorname{Tr}(\sigma_{AB}\sigma_{AB})\le e^{-nR}$ and
-$\operatorname{Re}\operatorname{Tr}(\sigma_{AC}\sigma_{AC})\le e^{-nR}$, and the operator tests, which
-require $e^{-nR}I-\sigma_{AB}$ and $e^{-nR}I-\sigma_{AC}$ to be positive semidefinite. For positive
-semidefinite $\sigma$ the traces $\operatorname{Tr}\sigma$, $\operatorname{Tr}(\sigma_{AB}\sigma_{AB})$ and
-$\operatorname{Tr}(\sigma_{AC}\sigma_{AC})$ are real (\cref{lem:psd}(a), \cref{lem:marg}(a) and
-\cref{lem:purity}(a) below); the real parts $\operatorname{Re}\operatorname{Tr}$ are written throughout to
-match the formal statements.
+$\operatorname{Re}\operatorname{Tr}(\sigma_{AC}\sigma_{AC})\le e^{-nR}$, and the operator tests require
+$e^{-nR}I-\sigma_{AB}$ and $e^{-nR}I-\sigma_{AC}$ to be positive semidefinite. For positive semidefinite
+$\sigma$ these traces are real (\cref{sec:psd}); the real parts are written to match the formal
+statements. In these terms \cref{thm:main} states that every positive semidefinite $\sigma$ on
+$\mathsf W_n$ with $\operatorname{Re}\operatorname{Tr}\sigma\le1$ that passes the purity tests or the
+operator tests has $\langle\Omega_n,\sigma\Omega_n\rangle$ real and
+$0\le\langle\Omega_n,\sigma\Omega_n\rangle\le e^{-n/2000000}$. The number $h$ is the von Neumann entropy
+of the $AB$ and of the $AC$ marginal of $\Omega\Omega^*$ (\cref{rem:spectra}(d)).
 
-In these terms \cref{thm:main} of the introduction states that every positive semidefinite matrix
-$\sigma$ on $\mathsf W_n$ with $\operatorname{Re}\operatorname{Tr}\sigma\le1$ that passes the purity tests or
-the operator tests has a real overlap with $\Omega_n$ and $0\le\langle\Omega_n,\sigma\Omega_n\rangle\le e^{-n/2000000}$, where
-\[
-\langle\Omega_n,\sigma\Omega_n\rangle=\sum_{x,y\in\mathsf W_n}\overline{\Omega_n(x)}\,\sigma(x,y)\,\Omega_n(y).
-\]
+\subsection{Positive semidefinite matrices and marginals}\label{sec:psd}
 
-The number $\log2+\frac12\log3$ is the von Neumann entropy of the $AB$ marginal of
-$\Omega\Omega^*$ and of its $AC$ marginal (\cref{rem:spectra}); this fact is not used in the proof.
-The proof uses Hölder's inequality along the two cuts and a three-lines estimate on the strip
-$0\le\operatorname{Re}z\le\frac14$, with a Möbius map in the weight, followed by the maximum modulus
-principle on the disc of radius $\frac1{500}$ with a quadratic majorant.
+Let $V$, $T_1$, $T_2$ be finite sets, $e\colon T_1\times T_2\to V$ a bijection, $\sigma$ a positive
+semidefinite matrix on $V$ and $x,y\in\mathbb C^V$. The spectral theorem gives a matrix $G$ with
+$\sigma=G^*G$, so $\langle x,\sigma y\rangle=\langle Gx,Gy\rangle$ and $\operatorname{Tr}\sigma=\sum_{k,v}|G(k,v)|^2$.
+Hence $\langle x,\sigma x\rangle$ and $\operatorname{Tr}\sigma$ are real and $\ge0$, and the Cauchy--Schwarz
+inequality, once for $\langle Gx,Gy\rangle$ and once for each entry of $Gy$, gives
+\begin{equation}\label{eq:cs}
+|\langle x,\sigma y\rangle|\le\sqrt{\operatorname{Re}\langle x,\sigma x\rangle}\sqrt{\operatorname{Re}\langle y,\sigma y\rangle},
+\qquad\operatorname{Re}\langle y,\sigma y\rangle\le\operatorname{Re}\operatorname{Tr}\sigma\cdot\operatorname{Re}\langle y,y\rangle .
+\end{equation}
+The marginal $M=M_e(\sigma)$ is $H^*H$ with $H((k,c),a)=G(k,e(a,c))$, so it is positive semidefinite;
+$\operatorname{Tr}M_e(\sigma)=\operatorname{Tr}\sigma$ for every matrix $\sigma$, since $e$ is a bijection; and
+for $u\in\mathbb C^{T_1}$ and $w\in\mathbb C^{T_2}$ with $\langle w,w\rangle=1$ the Cauchy--Schwarz inequality
+in the variable $c$ gives $|(G(u\otimes_ew))(k)|^2\le\sum_c|(Hu)(k,c)|^2$, hence
+\begin{equation}\label{eq:margtest}
+\operatorname{Re}\langle u\otimes_ew,\sigma(u\otimes_ew)\rangle\le\operatorname{Re}\langle u,Mu\rangle .
+\end{equation}
+For a matrix $N$ on a finite set $T$: if $N$ is Hermitian, then
+$\operatorname{Re}\operatorname{Tr}(NN)=\sum_{a,a'}|N(a,a')|^2$; for every family $(b_J)$ in $\mathbb C^T$
+with $\langle b_J,b_K\rangle=1$ for $J=K$ and $0$ otherwise, Bessel's inequality applied to the rows
+of $N$ and the Cauchy--Schwarz inequality give $\sum_J|\langle b_J,Nb_J\rangle|^2\le\sum_{a,a'}|N(a,a')|^2$;
+and if $N$ and $lI-N$ are positive semidefinite for a real $l$, then, writing $N=G^*G$,
+$l\operatorname{Tr}N-\operatorname{Tr}(NN)=\operatorname{Tr}(G(lI-N)G^*)\ge0$, that is,
+\begin{equation}\label{eq:purity}
+\operatorname{Re}\operatorname{Tr}(NN)\le l\operatorname{Re}\operatorname{Tr}N .
+\end{equation}
+With $N=\sigma_X$ and $\operatorname{Re}\operatorname{Tr}\sigma\le1$, \eqref{eq:purity} shows that a
+positive semidefinite $\sigma$ on $\mathsf W_n$ that passes the operator tests passes the purity tests.
+% Lean: quad_real, trace_real, psd_cauchy_schwarz, quad_le_trace, margOf_posSemidef, trace_margOf, quad_tensor_le, purity_eq, sum_diag_sq_le, purity_le (B0031/PSD.lean), purity_le_bound (private), no_simultaneous_smoothing (B0031/Main.lean), lem_marg_psd, lem_marg_trace, lem_purity (P0009/Theorems.lean)
 
-\subsection{Positive semidefinite matrices and marginals}
+\subsection{Distances and smooth min-entropies}
 
-In this subsection $V$, $T_1$, $T_2$ are finite sets, $e\colon T_1\times T_2\to V$ is a bijection and
-$\sigma$ is a matrix on $V$.
+The parties form a finite set $\Lambda$, possibly empty, party $i$ has a finite set $X_i$, possibly
+empty, and $\mathcal H_Q=\mathbb C^{X_Q}$ with $X_Q=\prod_{i\in Q}X_i$ for $Q\subseteq\Lambda$, with the
+conventions for the empty product and the zero space recorded before \cref{thm:all}. An operator on
+$\mathbb C^Y$, $Y$ finite, is identified with its matrix on $Y$. For $S\subseteq\Lambda$, $u\in X_S$ and
+$v\in X_{\Lambda\setminus S}$, $u\sqcup v\in X_\Lambda$ agrees with $u$ on $S$ and with $v$ off $S$, and the
+marginal of a matrix $M$ on $X_\Lambda$ on $S$ is the matrix $M_S$ on $X_S$ with
+$M_S(u,u')=\sum_{v\in X_{\Lambda\setminus S}}M(u\sqcup v,u'\sqcup v)$, the partial trace over the parties
+outside $S$; $M_\Lambda=M$, and $M_\emptyset$ is the $1\times1$ matrix $\operatorname{Tr}M$. For a Hermitian
+matrix $M$ on $Y$ we fix a unitary $U$ and real $x_k$ with $M=U\operatorname{diag}(x)U^*$, and for
+$f\colon\mathbb R\to\mathbb R$ we put $f(M)=U\operatorname{diag}(f(x_k))U^*$; in particular $\sqrt M$ for positive
+semidefinite $M$, $M_+=f(M)$ for $f(x)=x_+=\max\{x,0\}$, and $M_-=M_+-M$. Traces of Hermitian matrices
+are real and are written without real parts.
 
-\begin{definition}[marginal and product vectors along a cut]\label{def:margof}
-The marginal of $\sigma$ along $e$ is the matrix $M_e(\sigma)$ on $T_1$ with
-$M_e(\sigma)(a,a')=\sum_{c\in T_2}\sigma(e(a,c),e(a',c))$. For $u\in\mathbb C^{T_1}$ and
-$w\in\mathbb C^{T_2}$ the vector $u\otimes_ew\in\mathbb C^V$ is defined by
-$(u\otimes_ew)(e(a,c))=u(a)w(c)$.
+\begin{definition}[states, distances and smooth min-entropies]\label{def:smooth}
+Let $Y$ be a finite set and $\mathcal H=\mathbb C^Y$.
+\begin{enumerate}[label=(\alph*)]
+\item The set of subnormalised states is
+$\mathcal S_\le(\mathcal H)=\{\rho:\rho\text{ positive semidefinite},\ \operatorname{Tr}\rho\le1\}$, and
+$\rho$ is normalised if $\operatorname{Tr}\rho=1$. A pure state is a matrix $\psi\psi^*$ with
+$\psi\in\mathcal H$ and $\|\psi\|\le1$.
+\item The trace norm of a rectangular matrix $Z$ is $\|Z\|_1=\operatorname{Tr}\sqrt{Z^*Z}$. For
+$\rho,\sigma\in\mathcal S_\le(\mathcal H)$ the trace distance, the generalised fidelity and the purified
+distance are
+\begin{gather*}
+\Delta(\rho,\sigma)=\tfrac12\|\rho-\sigma\|_1+\tfrac12|\operatorname{Tr}\rho-\operatorname{Tr}\sigma|,\\
+F(\rho,\sigma)=\|\sqrt\rho\sqrt\sigma\|_1+\sqrt{(1-\operatorname{Tr}\rho)(1-\operatorname{Tr}\sigma)},\qquad
+P(\rho,\sigma)=\sqrt{1-F(\rho,\sigma)^2}.
+\end{gather*}
+\item For a Hermitian matrix $M$ on $Y$, $\lambda_{\max}(M)$ is its largest eigenvalue if $Y$ is
+nonempty and $0$ if $Y$ is empty, and $H_{\min}(M)=-\log\lambda_{\max}(M)$ if $\lambda_{\max}(M)>0$
+and $H_{\min}(M)=+\infty$ otherwise. For $\rho\in\mathcal S_\le(\mathcal H)$, a real $\varepsilon$ and
+$X\in\{\Delta,P\}$, the ball is $\mathcal B^X_\varepsilon(\rho)=\{\tau\in\mathcal S_\le(\mathcal H):X(\rho,\tau)\le\varepsilon\}$,
+the smooth min-entropy is the supremum in the extended real line
+$H^{\varepsilon,X}_{\min}(\rho)=\sup_{\tau\in\mathcal B^X_\varepsilon(\rho)}H_{\min}(\tau)$,
+$H^\varepsilon_{\min}=H^{\varepsilon,P}_{\min}$, and $H^{\varepsilon,1}_{\min}(\rho)$ is the supremum of
+$H_{\min}(\tau)$ over the normalised $\tau\in\mathcal B^P_\varepsilon(\rho)$.
+\item For $\rho\in\mathcal S_\le(\mathcal H_\Lambda)$ and $S\subseteq\Lambda$,
+$H_{\min}(S)_\rho=H_{\min}(\rho_S)$, $H^{\varepsilon,X}_{\min}(S)_\rho=H^{\varepsilon,X}_{\min}(\rho_S)$ and
+$H^{\varepsilon,1}_{\min}(S)_\rho=H^{\varepsilon,1}_{\min}(\rho_S)$; the ball is the ball around the marginal of
+the given state.
+\item For a Hermitian matrix $M$ with eigenvalues $\mu_j$, counted with multiplicity,
+$H(M)=\sum_j\eta(\mu_j)$, where $\eta(0)=0$ and $\eta(x)=-x\log|x|$ otherwise; for a state this is its
+von Neumann entropy. For $T\subseteq\Lambda$, $S(T)_\rho=H(\rho_T)/\log2$ is the entropy of $\rho_T$ in bits.
+\item For $n\in\mathbb N$ and a matrix $\rho$ on $X_\Lambda$, $\rho^{\otimes n}$ is the matrix on
+$\prod_{i\in\Lambda}X_i^{[n]}$, in which party $i$ holds the $n$ copies $X_i^{[n]}$ of $X_i$, with
+$\rho^{\otimes n}(x,y)=\prod_{k\in[n]}\rho\bigl((x_i(k))_{i\in\Lambda},(y_i(k))_{i\in\Lambda}\bigr)$.
+\end{enumerate}
 \end{definition}
-% Lean: margOf, tensorOf (B0031/PSD.lean)
+% Lean: Statements.Subnormalised, Statements.traceNorm, Statements.fidelity, Statements.purifiedDistance, Statements.traceDistance, Statements.lamMax, Statements.minEntropy, Statements.smoothMinEntropy, Statements.smoothMinEntropyTrace, Statements.entropyOf, Statements.Cfg, Statements.CfgIn, Statements.CfgOut, Statements.join, Statements.marginal, Statements.tensorPow (B0098/Statements/Main.lean), smoothMinEntropyNormalised (B0098/Basic.lean)
 
-By \cref{def:copies}, $\sigma_{AB}=M_{e^n_{AB}}(\sigma)$ and $\sigma_{AC}=M_{e^n_{AC}}(\sigma)$, with
-$T_1=T_2=\mathsf P_n$ and $V=\mathsf W_n$; the two sides agree entry by entry by definition.
+The letter $F$ denotes the generalised fidelity from here on; it is unrelated to the function
+$F_\sigma$ of \cref{sec:copies}. Tomamichel, Colbeck and Renner show that $F(\rho,\sigma)$ is the
+fidelity of the normalised states $\rho\oplus(1-\operatorname{Tr}\rho)$ and
+$\sigma\oplus(1-\operatorname{Tr}\sigma)$ \cite[Lemma~3]{tomamichel2010}. Drescher and Fawzi write $D$ for
+$\Delta$, and the ball conventions of their paper and of Drescher's report are recalled before
+\cref{thm:all}. The
+smoothing lemma \cite[Lemma~IV.1]{drescher2013a} writes $2^{-H_{\min}}$, so its logarithm has base $2$;
+by \cref{lem:domin}(c) the comparison of a min-entropy with a smooth target is the same in every base
+$b>1$.
 
-\begin{lemma}[factorisation]\label{lem:factor}
-If $\sigma$ is positive semidefinite, there are a finite set $\mathcal K$ and a matrix $G$ with rows
-indexed by $\mathcal K$ and columns by $V$ such that $\sigma=G^*G$.
-\end{lemma}
-% Lean: quad_real, trace_real, psd_cauchy_schwarz, quad_le_trace, margOf_posSemidef, quad_tensor_le, purity_le (B0031/PSD.lean; the lemma is the private exists_gram_factor, used in each of these proofs)
+For positive semidefinite $R$, $S$ on a finite set $T$ we also write
+$f(R,S)=\operatorname{Tr}\sqrt{\sqrt R\,S\sqrt R}$, $F(R,S)=f(R,S)+\sqrt{(1-\operatorname{Tr}R)(1-\operatorname{Tr}S)}$
+and $P(R,S)=\sqrt{1-F(R,S)^2}$; by \cref{lem:spec}(l), $f(R,S)=\|\sqrt R\sqrt S\|_1$, so for $R,S\in\mathcal S_\le$
+these are the quantities of \cref{def:smooth}(b), and $F(R,S)=f(R,S)$ if $\operatorname{Tr}R=1$. The
+Frobenius norm of a rectangular matrix $A$ is $\|A\|_F=(\sum_{s,t}|A(s,t)|^2)^{1/2}$, and a contraction
+is a matrix $C$ with $C^*C\le I$.
 
-\begin{proof}
-By the spectral theorem for Hermitian matrices there are an orthonormal basis
-$(f_k)_{k\in\mathcal K}$ of $\mathbb C^V$ and real numbers $\mu_k$ with $\sigma f_k=\mu_kf_k$, and
-$\sigma(x,y)=\sum_k\mu_kf_k(x)\overline{f_k(y)}$. Since $\mu_k=\langle f_k,\sigma f_k\rangle\ge0$, the
-vectors $g_k=\sqrt{\mu_k}f_k$ satisfy $\sigma(x,y)=\sum_kg_k(x)\overline{g_k(y)}$. Let $G(k,x)=\overline{g_k(x)}$.
-Then $(G^*G)(x,y)=\sum_k\overline{G(k,x)}G(k,y)=\sum_kg_k(x)\overline{g_k(y)}=\sigma(x,y)$.
-\end{proof}
-
-\begin{lemma}\label{lem:psd}
-Let $\sigma$ be positive semidefinite and $x,y\in\mathbb C^V$.
+\begin{lemma}[standard matrix facts]\label{lem:spec}
+Let $Y$, $Y'$, $T$, $K$, $D$ be finite sets, $M$ a Hermitian matrix on $Y$ with eigenvalues $x_k$, and
+$f,g\colon\mathbb R\to\mathbb R$. Let $\theta_+(x)=1$ for $x>0$ and $\theta_+(x)=0$ otherwise. Matrices $A$, $B$, $C$,
+$X$, $Z$ below are rectangular of sizes for which the products are defined.
 \begin{enumerate}[label=(\alph*)]
-\item $\langle x,\sigma x\rangle$ is real and $\ge0$, and $\operatorname{Tr}\sigma$ is real and $\ge0$.
-\item $|\langle x,\sigma y\rangle|\le\sqrt{\operatorname{Re}\langle x,\sigma x\rangle}\,\sqrt{\operatorname{Re}\langle y,\sigma y\rangle}$.
-\item $\operatorname{Re}\langle y,\sigma y\rangle\le\operatorname{Re}\operatorname{Tr}\sigma\cdot\operatorname{Re}\langle y,y\rangle$.
+\item $f(M)=p(M)$ for every real polynomial $p$ with $p(x_k)=f(x_k)$ for all $k$, and such $p$ exist.
+$f(M)$ is Hermitian, $f(M)g(M)=(fg)(M)$, $(f-g)(M)=f(M)-g(M)$, $\operatorname{Tr}f(M)=\sum_kf(x_k)$, and
+$f(M)$ is positive semidefinite if and only if $f(x_k)\ge0$ for every $k$. If $M$ is positive
+semidefinite, then $\sqrt M$ is positive semidefinite and $\sqrt M\sqrt M=M$.
+\item If $V$ has rows indexed by $Y$, $V^*V=I$, $d\in\mathbb R^K$, $f(0)=0$ and $V\operatorname{diag}(d)V^*$ is
+Hermitian, then $f(V\operatorname{diag}(d)V^*)=V\operatorname{diag}(f(d_k))V^*$.
+\item If $f(0)=0$, then $\sum_kf(\lambda_k(AA^*))=\sum_kf(\lambda_k(A^*A))$, over the eigenvalues counted
+with multiplicity.
+\item If $A$ has rows indexed by $Y$, $N=AA^*$, $g(x)=x^{-1/2}$ for $x>0$ and $g(x)=0$ otherwise, and
+$G=g(N)A$, then $\sqrt NG=A$ and $GG^*\le I$.
+\item $|\operatorname{Tr}(AB)|\le\|A\|_F\|B\|_F$. If $C^*C\le I$, then $\|CA\|_F\le\|A\|_F$ and $CC^*\le I$;
+if $CC^*\le I$, then $\|AC\|_F\le\|A\|_F$. For positive semidefinite $A$, $B$ on one set,
+$\operatorname{Re}\operatorname{Tr}(AB)\ge0$, and if $I-A$ and $B$ are positive semidefinite, then
+$\operatorname{Re}\operatorname{Tr}(AB)\le\operatorname{Tr}B$.
+\item There is $W$ with $WW^*\le I$, $W^*\sqrt{X^*X}=X$ and $\operatorname{Tr}(XW)=\|X\|_1$. For every $V$
+with $VV^*\le I$, $|\operatorname{Tr}(XV)|\le\|X\|_1$; and $\|X+Z\|_1\le\|X\|_1+\|Z\|_1$ for $X$, $Z$ of
+the same size.
+\item $\|M\|_1=\sum_k|x_k|$, and if $0\le Q\le I$, then $\operatorname{Re}\operatorname{Tr}(QM)\le\sum_k(x_k)_+=\operatorname{Tr}M_+$,
+with equality for $Q=\theta_+(M)$.
+\item For $A,B\in\mathcal S_\le(\mathbb C^Y)$, $\Delta(A,B)=\max\{\operatorname{Tr}(A-B)_+,\operatorname{Tr}(A-B)_-\}$.
+\item Let $A$, $B$ be positive semidefinite on $Y$ and $A_1$, $B_1$ matrices with rows indexed by $Y$ and
+columns by $K$, with $A_1A_1^*=A$ and $B_1B_1^*=B$. Then $|\operatorname{Tr}(A_1^*B_1)|\le\|\sqrt A\sqrt B\|_1$,
+and there are such $A_1$, $B_1$ with $K=Y\sqcup Y$, $A_1=[\sqrt A,0]$ and
+$\operatorname{Tr}(A_1^*B_1)=\|\sqrt A\sqrt B\|_1$.
+\item For $A,B\in\mathcal S_\le(\mathbb C^Y)$, $0\le F(A,B)\le1$,
+\begin{equation}\label{eq:DP}
+\Delta(A,B)\le P(A,B)\le\sqrt{2\Delta(A,B)}
+\end{equation}
+and
+\begin{equation}\label{eq:DF}
+1-F(A,B)\le\Delta(A,B).
+\end{equation}
+\item Let $(K_m)_{m\in\mathcal M}$ be a finite family of matrices with rows indexed by $Y'$ and columns by
+$Y$ with $\sum_mK_m^*K_m\le I$, and $\mathcal E(A)=\sum_mK_mAK_m^*$. For $A,B\in\mathcal S_\le(\mathbb C^Y)$,
+$\mathcal E(A)\in\mathcal S_\le(\mathbb C^{Y'})$, $F(A,B)\le F(\mathcal E(A),\mathcal E(B))$ and
+\begin{equation}\label{eq:mono}
+\Delta(\mathcal E(A),\mathcal E(B))\le\Delta(A,B),\qquad P(\mathcal E(A),\mathcal E(B))\le P(A,B).
+\end{equation}
+The two inequalities \eqref{eq:mono} hold for every complex linear map $\mathcal E$ from the matrices
+on $Y$ to the matrices on $Y'$ that is completely positive (for every $k\in\mathbb N$ it maps positive
+semidefinite block matrices $(Z_{pq})_{p,q\in[k]}$ to positive semidefinite block matrices
+$(\mathcal E(Z_{pq}))_{p,q}$) and satisfies $\operatorname{Re}\operatorname{Tr}\mathcal E(Z)\le\operatorname{Tr}Z$ for every
+positive semidefinite $Z$.
+\item For positive semidefinite $R$, $S$ on $T$, $f(R,S)\ge0$ and $f(R,S)=\operatorname{Tr}\sqrt{\sqrt S\,R\sqrt S}$.
+\item If $A$ and $B$ have rows indexed by $T$ and columns by $K$, $AA^*=R$ and $BB^*=S$, then
+$|\operatorname{Tr}A^*B|\le f(R,S)$.
+\item For every matrix $N$ with rows indexed by $T$ and columns by $D$ there is a matrix $V$ of the
+same shape with $(\sqrt SV)(\sqrt SV)^*\le S$ and $\operatorname{Tr}(N^*\sqrt SV)=f(NN^*,S)$.
+\item $f(R,S)^2\le\operatorname{Tr}R\operatorname{Tr}S$ and $\operatorname{Tr}R\le f(R,R)$.
+\item If $R\le S$, then $\sqrt R\le\sqrt S$.
 \end{enumerate}
 \end{lemma}
-% Lean: quad_real, trace_real, psd_cauchy_schwarz, quad_le_trace (B0031/PSD.lean)
+% Lean: cfc_eq_conj, exists_polynomial_eval_eq, cfc_eq_aeval, isHermitian_cfc, cfc_mul_cfc, cfc_sub, trace_cfc, posSemidef_cfc, pseudoInverseSqrt, sum_eigenvalues_mul_conjTranspose (B0098/Matrix/Functional.lean), nonneg_of_posSemidef_cfc (B0098/Matrix/Smoothing.lean), posSemidef_cfc_sqrt, cfc_sqrt_mul_self, factor_through_sqrt (B0098/Matrix/Support.lean), cfc_isometry (B0098/Matrix/Isometry.lean), sqrt_eq_cfc, re_trace_mul_nonneg, re_trace_mul_le, exists_polar, norm_trace_mul_le_traceNorm, traceNorm_add_le, traceNorm_of_isHermitian, re_trace_mul_le_sum_max, sum_max_eq_re_trace, traceDistance_eq_max (B0098/Matrix/TraceNorm.lean), frobeniusNorm, norm_trace_mul_le, frobeniusNorm_mul_le_left, frobeniusNorm_mul_le_right (B0098/Matrix/Frobenius.lean), posSemidef_one_sub_mul_conjTranspose_of_contraction (B0098/Matrix/Conjugation.lean), norm_trace_le_traceNorm_sqrt, exists_trace_eq_traceNorm, kraus_monotonicity, subnormalised_kraus (B0098/Matrix/Kraus.lean), fidelity_le_sqrt, fidelity_nonneg, fidelity_le_one (B0098/Matrix/Fidelity.lean), re_trace_sub_sqrt_sq_le, distance_comparison, fidelity_bounds (B0098/Matrix/Distance.lean), exists_kraus, cp_monotonicity (B0098/Matrix/Choi.lean), exists_trace_eq_traceNorm_fromCols (B0098/Matrix/Attained.lean), FidelityBounds, DistanceComparison, KrausMonotonicity, CPMonotonicity, ampliationMap (B0098/Basic.lean), fidelity_nonneg, fidelity_eq_swap, norm_trace_le_fidelity, exists_trace_eq_fidelity, fidelity_sq_le, trace_le_fidelity_self (B0085/Fidelity.lean), posSemidef_cfc_sqrt_sub (B0085/Matrix/Monotone.lean)
 
 \begin{proof}
-Write $\sigma=G^*G$ by \cref{lem:factor}. Then
-$\langle x,\sigma y\rangle=\sum_{k}\overline{(Gx)(k)}\,(Gy)(k)=\langle Gx,Gy\rangle$, so
-$\langle x,\sigma x\rangle=\sum_k|(Gx)(k)|^2$, and
-$\operatorname{Tr}\sigma=\sum_x\sum_k\overline{G(k,x)}G(k,x)=\sum_x\sum_k|G(k,x)|^2$. This gives (a).
-For (b), the triangle inequality and the Cauchy--Schwarz inequality for sums give
-$|\langle Gx,Gy\rangle|\le\sum_k|(Gx)(k)||(Gy)(k)|\le(\sum_k|(Gx)(k)|^2)^{1/2}(\sum_k|(Gy)(k)|^2)^{1/2}$.
-For (c), $|(Gy)(k)|^2=|\sum_xG(k,x)y(x)|^2\le(\sum_x|G(k,x)|^2)(\sum_x|y(x)|^2)$ for every $k$;
-summing over $k$ gives $\langle y,\sigma y\rangle\le\operatorname{Tr}\sigma\cdot\|y\|^2$.
+(a) Lagrange interpolation gives $p$; since $M^j=U\operatorname{diag}(x_k^j)U^*$, $p(M)=f(M)$, and the
+other claims follow from $U^*U=UU^*=I$ and $\langle u,f(M)u\rangle=\sum_kf(x_k)|(U^*u)(k)|^2$.
+(b), (c) Take a polynomial $p=Xq$ that agrees with $f$ at $0$ and on all eigenvalues involved. Then
+$(VDV^*)^j=VD^jV^*$ for $j\ge1$ gives (b), and $(AA^*)^jA=A(A^*A)^j$ gives
+$\operatorname{Tr}p(AA^*)=\operatorname{Tr}(A^*A\,q(A^*A))=\operatorname{Tr}p(A^*A)$, which is (c) by (a).
+(d) With $E=\theta_+(N)$, (a) gives $\sqrt Ng(N)=E=g(N)Ng(N)$; since $(I-E)N(I-E)=0$, the rows of $(I-E)A$
+vanish, so $EA=A$, $\sqrt NG=A$ and $GG^*=E\le I$.
+(e) The first inequality is the Cauchy--Schwarz inequality for $\sum_{s,t}A(s,t)B(t,s)$. If $C^*C\le I$,
+then $\|A\|_F^2-\|CA\|_F^2=\operatorname{Tr}(A^*(I-C^*C)A)\ge0$, and $CC^*-(CC^*)^2=C(I-C^*C)C^*\ge0$ bounds the
+eigenvalues of $CC^*$ by $1$; the right multiplication is the left one for the adjoints. For positive
+semidefinite $A$, $B$, $\operatorname{Tr}(AB)=\operatorname{Tr}(\sqrt AB\sqrt A)\ge0$, and this applied to $I-A$ and
+$B$ gives the last claim.
+(f) With $D=\sqrt{X^*X}$, (d) for $X^*$ gives $W=g(X^*X)X^*$ with $DW=X^*$ and $WW^*=\theta_+(X^*X)$, so
+$\operatorname{Tr}(XW)=\operatorname{Tr}(DWW^*)=\operatorname{Tr}D$. For $VV^*\le I$, (e) gives
+$|\operatorname{Tr}(XV)|=|\operatorname{Tr}((W^*\sqrt D)(\sqrt DV))|\le\|\sqrt D\|_F^2=\|X\|_1$, and the triangle
+inequality follows with $W$ chosen for $X+Z$.
+(g), (h) In an eigenbasis of $M$, $\sqrt{M^*M}=U\operatorname{diag}(|x_k|)U^*$ and
+$\operatorname{Tr}(QM)=\sum_kx_k\langle U\delta_k,QU\delta_k\rangle$ with weights in $[0,1]$. For (h) apply (g)
+to $A-B$: $\|A-B\|_1=\operatorname{Tr}(A-B)_++\operatorname{Tr}(A-B)_-$ and $\operatorname{Tr}(A-B)$ is their
+difference.
+(i) By (d), $A_1=\sqrt AG$ and $B_1=\sqrt BH$ with $GG^*\le I$ and $HH^*\le I$, so
+$\operatorname{Tr}(A_1^*B_1)=\operatorname{Tr}(\sqrt A\sqrt B\,HG^*)$ and (e), (f) apply. For the equality
+take $W$ of (f) for $\sqrt A\sqrt B$ and $B_1=[\sqrt BW,\ (\sqrt B(I-WW^*)\sqrt B)^{1/2}]$.
+(j) Let $a=\operatorname{Tr}A$, $b=\operatorname{Tr}B$, $Q$ a projection, $p=\operatorname{Tr}(QA)$ and
+$q=\operatorname{Tr}(QB)$. Splitting $\operatorname{Tr}(A_1^*B_1)$ of (i) along $Q$ and $I-Q$ and using (e),
+the Cauchy--Schwarz inequality in $\mathbb R^2$ gives $F(A,B)\le\sqrt{pq}+\sqrt{(1-p)(1-q)}\le\sqrt{1-(p-q)^2}$.
+With $Q=0$ this is $F\le1$, and with $Q=\theta_+(\pm(A-B))$ and (h) it is $F^2\le1-\Delta^2$, the first
+inequality of \eqref{eq:DP}. For \eqref{eq:DF} let $u=\sqrt A$, $v=\sqrt B$ and $J=\theta_+(u-v)-\theta_+(v-u)$; then
+$\operatorname{Tr}(J(A-B))=\operatorname{Tr}(|u-v|(u+v))\ge\operatorname{Tr}(u-v)^2=a+b-2\operatorname{Re}\operatorname{Tr}(uv)$
+by (e), and $\operatorname{Tr}(J(A-B))\le\|A-B\|_1$, $\operatorname{Re}\operatorname{Tr}(uv)\le\|uv\|_1$ by (f) and
+$\sqrt{(1-a)(1-b)}\ge1-\max\{a,b\}$ give $F\ge1-\Delta$. Finally $P^2=(1-F)(1+F)\le2\Delta$.
+(k) For $\Delta$, with $D=A-B$ and $Q=\theta_+(\mathcal E(D))$, (g) gives
+$\operatorname{Tr}\mathcal E(D)_+=\operatorname{Tr}(Q'D)\le\operatorname{Tr}D_+$ for $Q'=\sum_mK_m^*QK_m\in[0,I]$, and
+likewise for $D_-$. For $F$, the blocks $K_mA_1$ and $K_mB_1$ of the factors of (i) factor $\mathcal E(A)$ and
+$\mathcal E(B)$; with $G=\sum_mK_m^*K_m$ the loss $\operatorname{Re}\operatorname{Tr}(A_1^*(I-G)B_1)$ is at most
+$\sqrt{(a-a')(b-b')}$ by (e), $a'=\operatorname{Tr}\mathcal E(A)$, $b'=\operatorname{Tr}\mathcal E(B)$, and the
+Cauchy--Schwarz inequality in $\mathbb R^2$ absorbs it into the second term of $F$. A completely positive
+$\mathcal E$ with $\operatorname{Re}\operatorname{Tr}\mathcal E(Z)\le\operatorname{Tr}Z$ has such $K_m$, read off a
+factorisation of the positive semidefinite matrix $(\mathcal E(\delta_p\delta_q^*))_{p,q\in Y}$.
+(l) is (c) for $\sqrt R\sqrt S$ and the square root; (m) is (i) with (l); (n) takes $V=H^{-1/2}X^*$ for
+$X=N^*\sqrt S$ and $H=X^*X$, as in (d); (o) is (n) with $N=\sqrt R$ and (e), and (m) with $A=B=\sqrt R$.
+(p) If $(\sqrt S-\sqrt R)v=\lambda v$ with $\|v\|=1$ and $\lambda<0$, then
+$0\le\langle v,(S-R)v\rangle=\lambda\langle v,(\sqrt S+\sqrt R)v\rangle$ forces $\sqrt Sv=\sqrt Rv=0$, which
+contradicts $\lambda\ne0$.
 \end{proof}
 
-\begin{lemma}\label{lem:marg}
-Let $\sigma$ be positive semidefinite and $M=M_e(\sigma)$.
+The inequalities \eqref{eq:DP} are equation~(1) of \cite[Section~II.B]{drescher2013a}, and \eqref{eq:mono}
+is their equation~(2), contractivity under trace non-increasing completely positive maps; see also
+\cite[Lemmas~6 and~7]{tomamichel2010}. For a finite set $T$ we write $\mathcal S_\le(T)$ for
+$\mathcal S_\le(\mathbb C^T)$.
+
+\begin{definition}[conditional min-entropies and smoothing]\label{def:condent}
+Let $E$ and $X$ be finite sets. For a matrix $\mu$ on $E$, $\mu\otimes I_X$ is the matrix on $E\times X$
+with $(\mu\otimes I_X)((e,x),(e',x'))=\mu(e,e')$ if $x=x'$ and $0$ otherwise.
 \begin{enumerate}[label=(\alph*)]
-\item $M$ is positive semidefinite, in particular Hermitian.
-\item $\operatorname{Tr}M=\operatorname{Tr}\sigma$; this holds for every matrix $\sigma$.
-\item For $u\in\mathbb C^{T_1}$ and $w\in\mathbb C^{T_2}$ with $\langle w,w\rangle=1$,
-$\operatorname{Re}\langle u\otimes_ew,\sigma(u\otimes_ew)\rangle\le\operatorname{Re}\langle u,Mu\rangle$.
+\item For a matrix $M$ on $E\times X$, the set of feasible levels is
+\[
+\mathcal L(M)=\bigl\{\ell\in\mathbb R:\ e^{-\ell}\,\mu\otimes I_X-M\text{ is positive semidefinite for
+some }\mu\in\mathcal S_\le(E)\bigr\},
+\]
+and the conditional min-entropy is $H_{\min}(X|E)_M=\sup\mathcal L(M)$, the supremum in the extended
+reals $[-\infty,+\infty]$, with $\sup\varnothing=-\infty$.
+\item Let $b\in\{\le,1\}$, $\varepsilon\in\mathbb R$ and $M$ a positive semidefinite matrix on
+$E\times X$. The ball $\mathcal B^{P,b}_\varepsilon(M)$ is the set of positive semidefinite matrices $N$
+on $E\times X$ with $P(M,N)\le\varepsilon$ and $\operatorname{Tr}N\le1$ if $b={\le}$, $\operatorname{Tr}N=1$
+if $b=1$. The smooth conditional min-entropy is
+\[
+H^{\varepsilon,b}_{\min}(X|E)_M=\sup\bigl\{H_{\min}(X|E)_N:N\in\mathcal B^{P,b}_\varepsilon(M)\bigr\},
+\]
+the supremum in the extended reals. We put $a_\le=0$ and $a_1=\log2$.
+\item Let $\Lambda$ be a finite set, $d\colon\Lambda\to\mathbb N$ and $d_E\in\mathbb N$. For
+$S\subseteq\Lambda$ let $\mathsf C_S$ be the set of maps $u$ on $S$ with $u(i)\in[d_i]$ for every
+$i\in S$ (a single element if $S=\varnothing$), and for $u\in\mathsf C_S$ and $v\in\mathsf C_{\Lambda\setminus S}$
+let $u\sqcup v\in\mathsf C_\Lambda$ agree with $u$ on $S$ and with $v$ off $S$. For a matrix $K$ on
+$[d_E]\times\mathsf C_\Lambda$, its marginal $K_{EA_S}$ is the matrix on $[d_E]\times\mathsf C_S$ with
+\[
+K_{EA_S}\bigl((e,u),(e',u')\bigr)=\sum_{v\in\mathsf C_{\Lambda\setminus S}}K\bigl((e,u\sqcup v),(e',u'\sqcup v)\bigr),
+\]
+and $H_{\min}(A_S|E)_K=H_{\min}(\mathsf C_S|[d_E])_{K_{EA_S}}$ and, when $K_{EA_S}$ is positive semidefinite,
+$H^{\varepsilon,b}_{\min}(A_S|E)_K=H^{\varepsilon,b}_{\min}(\mathsf C_S|[d_E])_{K_{EA_S}}$.
+\item Let $n\in\mathbb N$ and $\mathsf B_n$ the set of maps $[n]\to\{0,1\}$. For
+$a,b,c,d\in\mathsf B_n$ the word sequence $w(a,b,c,d)\in\mathsf W_n$ has the word $a_ib_ic_id_i$ in
+copy $i$. Let $M_n$ be the matrix with rows indexed by $\mathsf B_n^3$ and columns by $\mathsf B_n$,
+$M_n((a,b,c),d)=\Omega_n(w(a,b,c,d))$, and $\tau_n=M_nM_n^*$, the matrix on $\mathsf B_n^3$ with
+\[
+\tau_n\bigl((a,b,c),(a',b',c')\bigr)=\sum_{d\in\mathsf B_n}\Omega_n(w(a,b,c,d))\,\overline{\Omega_n(w(a',b',c',d))}.
+\]
+For a matrix $\sigma$ on $\mathsf B_n^3$ its marginals on $A^nB^n$ and on $A^nC^n$ are the matrices on
+$\mathsf B_n\times\mathsf B_n$
+\begin{gather*}
+\sigma_{A^nB^n}\bigl((a,b),(a',b')\bigr)=\sum_{c\in\mathsf B_n}\sigma\bigl((a,b,c),(a',b',c)\bigr),\\
+\sigma_{A^nC^n}\bigl((a,c),(a',c')\bigr)=\sum_{b\in\mathsf B_n}\sigma\bigl((a,b,c),(a',b,c')\bigr),
+\end{gather*}
+and with $E=X=\mathsf B_n$ we write $H_{\min}(B^n|A^n)_\sigma=H_{\min}(X|E)_{\sigma_{A^nB^n}}$,
+$H_{\min}(C^n|A^n)_\sigma=H_{\min}(X|E)_{\sigma_{A^nC^n}}$, and likewise for the smooth values when the marginal is positive semidefinite.
+\end{enumerate}
+\end{definition}
+% Lean: Statements.fidelity, Statements.purifiedDistance, Statements.condMinEntropy, Statements.SmoothingBall, Statements.smoothMinEntropy, Statements.Idx, Statements.IdxIn, Statements.IdxOut, Statements.join, Statements.marginalOn, Statements.Bits, Statements.BitTriple, Statements.word, Statements.rhoPow, Statements.marginalAB, Statements.marginalAC (B0085/Statements/Main.lean), minEntropyFeasible, condMinEntropy_eq (B0085/Entropy.lean), wordEquiv, stateMatrix, rhoPow_eq (B0085/Extension.lean)
+
+The map $(a,b,c,d)\mapsto w(a,b,c,d)$ is a bijection $\mathsf B_n^4\to\mathsf W_n$; in $\tau_n$ the first,
+second and third string label the copies of $A$, $B$ and $C$. In (d), the matrix $M_n$ indexes the
+copies of $D$ by its columns. For $a,b\in\mathsf B_n$ let $\pi_n(a,b)\in\mathsf P_n$ be the sequence of
+pairs $i\mapsto a_ib_i$; this is a bijection $\mathsf B_n\times\mathsf B_n\to\mathsf P_n$, inverse to
+$a\mapsto(a^{(0)},a^{(1)})$ of \cref{sec:cond}. In (c), $\mathcal H_i=\mathbb C^{[d_i]}$,
+$E=\mathbb C^{[d_E]}$ and $\mathcal H_S=\mathbb C^{\mathsf C_S}$, which is the notation of the
+introduction.
+For $b>1$ and a Hermitian $M$ let $H_{\min,b}(M)=-\log_b\lambda_{\max}(M)$ if $\lambda_{\max}(M)>0$ and
+$+\infty$ otherwise, and let $H^\varepsilon_{\min,b}$ be the supremum of $H_{\min,b}$ over the $P$-ball, as
+in \cref{def:smooth}(c).
+
+\begin{lemma}\label{lem:domin}
+Let $Y$ be a finite set, $\mathcal H=\mathbb C^Y$, $\rho\in\mathcal S_\le(\mathcal H)$ and $\varepsilon\in\mathbb R$.
+\begin{enumerate}[label=(\alph*)]
+\item $H^{\varepsilon,1}_{\min}(\rho)\le H^\varepsilon_{\min}(\rho)\le H^{\varepsilon,\Delta}_{\min}(\rho)$.
+\item Let $M$ and $N$ be Hermitian matrices on $Y$ and $x,l\in\mathbb R$. Then $x\le H_{\min}(M)$ if and
+only if $\lambda_{\max}(M)\le e^{-x}$. If $Y$ is nonempty, $\lambda_{\max}(M)\le l$ if and only if $lI-M$
+is positive semidefinite. If $M$ is positive semidefinite, $H_{\min}(M)\le H_{\min}(N)$ if and only if
+$\lambda_{\max}(N)\le\lambda_{\max}(M)$.
+\item Let $\sigma$ be Hermitian on $Y$ and $\mathcal B$ a set of positive semidefinite matrices on $Y$.
+Then $\sup_{\tau\in\mathcal B}H_{\min}(\tau)\le H_{\min}(\sigma)$ if and only if
+$\lambda_{\max}(\sigma)\le\lambda_{\max}(\tau)$ for every $\tau\in\mathcal B$. If $\sigma$ is positive
+semidefinite, then $H^\varepsilon_{\min}(\rho)\le H_{\min}(\sigma)$ if and only if for every
+$\tau\in\mathcal B^P_\varepsilon(\rho)$ and every $c\in\mathbb R$ with $cI-\tau$ positive semidefinite,
+$cI-\sigma$ is positive semidefinite. For every $b>1$, $H^\varepsilon_{\min,b}(\rho)\le H_{\min,b}(\sigma)$
+if and only if $H^\varepsilon_{\min}(\rho)\le H_{\min}(\sigma)$.
+\item If $\varepsilon\ge0$, there is $\tau\in\mathcal B^P_\varepsilon(\rho)$ with
+$H^\varepsilon_{\min}(\rho)=H_{\min}(\tau)$.
 \end{enumerate}
 \end{lemma}
-% Lean: margOf_posSemidef, trace_margOf, quad_tensor_le (B0031/PSD.lean), lem_marg_psd, lem_marg_trace (P0009/Theorems.lean)
+% Lean: smoothing_ball_inclusion, iSup_minEntropy_le_iff, minEntropy_le_iff, smoothing_operator_form, lamMax_le_iff, lam_max_loewner, base_independence (B0098/Matrix/Smoothing.lean), smoothing_attained (B0098/Matrix/Attained.lean), SmoothingBallInclusion, SmoothingOperatorForm, LamMaxLoewner, BaseIndependence, SmoothingAttained, minEntropyBase, smoothMinEntropyBase (B0098/Basic.lean), le_minEntropy_of_lamMax_le, lamMax_le_of_le_minEntropy (B0098/Classification/Consequences.lean), smoothMinEntropyNormalised_le (P0009Marginal/Corollaries.lean)
 
 \begin{proof}
-Write $\sigma=G^*G$ and let $H$ be the matrix with rows indexed by $\mathcal K\times T_2$ and columns by
-$T_1$, $H((k,c),a)=G(k,e(a,c))$. Then
-\[
-M(a,a')=\sum_c\sum_k\overline{G(k,e(a,c))}\,G(k,e(a',c))=\sum_{(k,c)}\overline{H((k,c),a)}\,H((k,c),a')=(H^*H)(a,a').
-\]
-(a) A matrix $H^*H$ is Hermitian and $\langle u,H^*Hu\rangle=\|Hu\|^2\ge0$.
-(b) $\operatorname{Tr}M=\sum_a\sum_c\sigma(e(a,c),e(a,c))=\sum_{v\in V}\sigma(v,v)$, because $e$ is a bijection.
-(c) For every $k$,
-\[
-(G(u\otimes_ew))(k)=\sum_{a,c}G(k,e(a,c))u(a)w(c)=\sum_c\beta_k(c)w(c),\qquad
-\beta_k(c)=\sum_aG(k,e(a,c))u(a)=(Hu)(k,c).
-\]
-By the Cauchy--Schwarz inequality, $|(G(u\otimes_ew))(k)|^2\le\sum_c|\beta_k(c)|^2\sum_c|w(c)|^2=\sum_c|\beta_k(c)|^2$.
-Summing over $k$ and using the proof of \cref{lem:psd}(a) for $\sigma$ and for $M=H^*H$ gives
-$\langle u\otimes_ew,\sigma(u\otimes_ew)\rangle\le\sum_{k,c}|(Hu)(k,c)|^2=\langle u,Mu\rangle$.
+(a) The normalised members of $\mathcal B^P_\varepsilon(\rho)$ form a subset of it, and
+$\mathcal B^P_\varepsilon(\rho)\subseteq\mathcal B^\Delta_\varepsilon(\rho)$ by \eqref{eq:DP}; a supremum over a
+subset is not larger.
+
+(b) If $\lambda_{\max}(M)\le0$, both sides of the first equivalence hold. Otherwise
+$x\le-\log\lambda_{\max}(M)$ if and only if $\lambda_{\max}(M)\le e^{-x}$. For the second,
+$lI-M=U\operatorname{diag}(l-x_k)U^*$ is positive semidefinite if and only if $x_k\le l$ for all $k$
+(\cref{lem:spec}(a)), that is, $\lambda_{\max}(M)\le l$ when $Y$ is nonempty. For the third,
+$\lambda_{\max}(M)\ge0$; if $\lambda_{\max}(M)=0$, then $H_{\min}(M)=+\infty$ and both sides say
+$\lambda_{\max}(N)\le0$, and if $\lambda_{\max}(M)>0$ the claim follows because $-\log$ reverses the order
+on $(0,\infty)$ and $H_{\min}(N)=+\infty$ exactly when $\lambda_{\max}(N)\le0$.
+
+(c) The supremum is at most $H_{\min}(\sigma)$ if and only if every term is, which by the third part
+of (b) is the first claim. For the second, take $\mathcal B=\mathcal B^P_\varepsilon(\rho)$. If $Y$ is empty,
+all matrices on $Y$ are $0$, every $\lambda_{\max}$ is $0$ and every $cI-\sigma$ is positive
+semidefinite. If $Y$ is nonempty, $\lambda_{\max}(\sigma)\le\lambda_{\max}(\tau)$ holds if and only if
+every $c$ with $cI-\tau\ge0$ has $cI-\sigma\ge0$, by the second part of (b) applied to $\tau$ with
+$l=c$ and to $\sigma$, and conversely with $c=\lambda_{\max}(\tau)$. For the base, $-\log_bt=-\log t/\log b$
+with $\log b>0$, so for real $s,t$ the comparison of the two values, each $+\infty$ at a nonpositive
+argument, is the same in both bases; apply it term by term to the two suprema.
+
+(d) If $Y$ is empty, take $\tau=\rho$. Let $Y$ be nonempty, $A_1=[\sqrt\rho,0]$ with columns indexed by
+$Y\sqcup Y$, and let $\mathcal Z$ be the set of matrices $Z$ of the same size with $t(Z)=\operatorname{Tr}ZZ^*\le1$,
+$\beta(Z)=\operatorname{Re}\operatorname{Tr}(A_1^*Z)+\sqrt{(1-\operatorname{Tr}\rho)(1-t(Z))}\ge0$ and
+$1-\beta(Z)^2\le\varepsilon^2$. By \cref{lem:spec}(i), $\beta(Z)\le F(\rho,ZZ^*)$, so $ZZ^*\in\mathcal B^P_\varepsilon(\rho)$
+for $Z\in\mathcal Z$; conversely, for $\tau\in\mathcal B^P_\varepsilon(\rho)$, \cref{lem:spec}(i) gives $B_1$ with $B_1B_1^*=\tau$ and $\operatorname{Tr}(A_1^*B_1)=\|\sqrt\rho\sqrt\tau\|_1$, so $\beta(B_1)=F(\rho,\tau)\ge0$, $1-\beta(B_1)^2=P(\rho,\tau)^2\le\varepsilon^2$ and $B_1\in\mathcal Z$. So $\{ZZ^*:Z\in\mathcal Z\}=\mathcal B^P_\varepsilon(\rho)$, and
+$\mathcal Z$ contains $[\sqrt\rho,0]$ because $\varepsilon\ge0$. The set $\mathcal Z$ is closed and bounded, since
+$t(Z)\le1$ bounds every entry. Let $l$ be the infimum of $\lambda_{\max}(ZZ^*)$ over $\mathcal Z$. The sets
+$\mathcal Z_j=\{Z\in\mathcal Z:(l+\frac1{j+1})I-ZZ^*\ge0\}$, $j\in\mathbb N$, are closed, nonempty by (b) and
+decreasing, so by compactness they have a common point $Z$; then $lI-ZZ^*\ge0$, so $\tau=ZZ^*$ has
+$\lambda_{\max}(\tau)=l$, and by (c) $H^\varepsilon_{\min}(\rho)=H_{\min}(\tau)$.
 \end{proof}
 
-\begin{lemma}\label{lem:purity}
-Let $N$ be a matrix on a finite set $T$.
+Let $p_0=\frac12$, $p_1=p_2=p_3=\frac16$, and for $n\in\mathbb N$ and $J\in\mathsf J_n$ let
+$p_J=\prod_{i\in[n]}p_{J_i}$; all $p_J$ are positive and $\sum_Jp_J=(\frac12+3\cdot\frac16)^n=1$ by the
+distributive law. Let $b_n(\theta)=\exp(-2n\theta^2/(\log3)^2)$ and $\rho_n=\Omega_n\Omega_n^*$ on $\mathsf W_n$.
+
+\begin{lemma}\label{lem:trunc}
 \begin{enumerate}[label=(\alph*)]
-\item If $N$ is Hermitian, then $\operatorname{Re}\operatorname{Tr}(NN)=\sum_{a,a'\in T}|N(a,a')|^2$.
-\item If $(b_J)_{J\in\mathcal I}$ is a finite family in $\mathbb C^T$ with
-$\langle b_J,b_K\rangle=1$ for $J=K$ and $0$ otherwise, then
-$\sum_J|\langle b_J,Nb_J\rangle|^2\le\sum_{a,a'}|N(a,a')|^2$.
-\item If $N$ is positive semidefinite, $l\in\mathbb R$ and $lI-N$ is positive semidefinite, then
-$\operatorname{Re}\operatorname{Tr}(NN)\le l\operatorname{Re}\operatorname{Tr}N$.
+\item For $n\in\mathbb N$ and $\theta\ge0$,
+$\sum_{J\in\mathsf J_n:\,p_J>e^{-n(h-\theta)}}p_J\le b_n(\theta)$.
+\item Let $Y$, $K$ be finite sets, $U$ a matrix with rows indexed by $Y$ and columns by $K$ with
+$U^*U=I$, $\mu\in[0,\infty)^K$ with $\sum_k\mu_k\le1$, $M=U\operatorname{diag}(\mu)U^*$, $c\ge0$ and
+$\vartheta=\sum_{k:\,\mu_k>c}\mu_k$. Then there is $\Gamma_0\in\mathcal S_\le(\mathbb C^Y)$ with $cI-\Gamma_0$
+positive semidefinite and $\Delta(M,\Gamma_0)\le\vartheta$. If $\varepsilon>0$ and $2\vartheta\le\varepsilon^2$, then every
+positive semidefinite $\sigma$ on $Y$ with $H^\varepsilon_{\min}(M)\le H_{\min}(\sigma)$ has $cI-\sigma$ positive
+semidefinite. If $\sum_k\mu_k=1$, $\vartheta<1$ and $Y$ is nonempty, there is a positive semidefinite $\Gamma$
+on $Y$ with $\operatorname{Tr}\Gamma=1$, $\lambda_{\max}(\Gamma)\le c/(1-\vartheta)$, $P(M,\Gamma)=\sqrt\vartheta$ and
+$\Delta(M,\Gamma)=\vartheta$.
+\item Let $\varepsilon>0$ and
+\begin{equation}\label{eq:n0}
+n_0(\varepsilon)=\Bigl\lceil2\cdot10^6(\log3)^2\max\bigl\{2\log(1/\varepsilon),\log2\bigr\}\Bigr\rceil .
+\end{equation}
+For $n\ge n_0(\varepsilon)$ there is a positive semidefinite $\Gamma$ on $\mathsf P_n$ with
+$\operatorname{Tr}\Gamma=1$, $P((\rho_n)_{AB},\Gamma)\le\varepsilon$, $\Delta((\rho_n)_{AB},\Gamma)\le\varepsilon$ and
+$\lambda_{\max}(\Gamma)\le e^{-nR}$; and for $X\in\{AB,AC\}$ each of
+$H^{\varepsilon,1}_{\min}(X)_{\rho_n}$, $H^\varepsilon_{\min}(X)_{\rho_n}$ and $H^{\varepsilon,\Delta}_{\min}(X)_{\rho_n}$ is at
+least $nR$.
 \end{enumerate}
 \end{lemma}
-% Lean: purity_eq, sum_diag_sq_le, purity_le (B0031/PSD.lean), lem_purity (P0009/Theorems.lean)
+% Lean: typical_weight (B0098/Classification/Weight.lean), TypicalWeight, threshold, WitnessSmoothEntropy (B0098/Classification/Basic.lean), exists_truncation, posSemidef_smul_one_sub_of_smoothMinEntropy_le (B0098/Matrix/Truncation.lean), exists_normalised_truncation (B0098/Matrix/Isometry.lean), exists_flat_approximant, witness_smooth_entropy, le_threshold (B0098/Classification/Entropy.lean), exists_normalised_truncation_eq (P0009Marginal/Truncation.lean)
 
 \begin{proof}
-(a) $\operatorname{Tr}(NN)=\sum_{a,a'}N(a,a')N(a',a)=\sum_{a,a'}N(a,a')\overline{N(a,a')}$.
+(a) With $K(J)=|\{i:J_i=0\}|$, $p_J=\exp(-n\log6+K(J)\log3)$ and $\log6=h+\frac12\log3$, so
+$p_J>e^{-n(h-\theta)}$ if and only if $K(J)>\frac n2+u$ with $u=n\theta/\log3$. For $n=0$ the unique
+product weight is $1$, the strict upper tail is empty, and the inequality reads $0\le1$. For $n>0$ and
+$s\ge0$, bounding the indicator by $e^{s(K(J)-n/2-u)}$ and summing by the distributive law gives the tail
+bound $e^{-su}\cosh(s/2)^n\le\exp(-su+ns^2/8)$, since $\cosh y\le e^{y^2/2}$; take $s=4u/n$.
 
-(b) We use Bessel's inequality: for an orthonormal family $(b_J)$ and $r\in\mathbb C^T$,
-$\sum_J|\langle b_J,r\rangle|^2\le\|r\|^2$, since
-$0\le\|r-\sum_J\langle b_J,r\rangle b_J\|^2=\|r\|^2-\sum_J|\langle b_J,r\rangle|^2$. By the
-Cauchy--Schwarz inequality and $\|b_J\|=1$,
-$|\langle b_J,Nb_J\rangle|^2\le\sum_a|(Nb_J)(a)|^2$. For $a\in T$ let $r_a(a')=\overline{N(a,a')}$.
-Then $(Nb_J)(a)=\langle r_a,b_J\rangle$, whose modulus is $|\langle b_J,r_a\rangle|$, so
-\[
-\sum_J|\langle b_J,Nb_J\rangle|^2\le\sum_a\sum_J|\langle b_J,r_a\rangle|^2\le\sum_a\|r_a\|^2=\sum_{a,a'}|N(a,a')|^2.
-\]
+(b) Let $d_k=\mu_k$ if $\mu_k\le c$ and $d_k=0$ otherwise, and $\Gamma_0=U\operatorname{diag}(d)U^*$. Then
+$cI-\Gamma_0=c(I-UU^*)+U\operatorname{diag}(c-d_k)U^*\ge0$, and $M-\Gamma_0=U\operatorname{diag}(\mu_k-d_k)U^*$ is
+positive semidefinite of trace $\vartheta$, so $\Delta(M,\Gamma_0)=\vartheta$ by \cref{lem:spec}(g). If
+$2\vartheta\le\varepsilon^2$, then $\Gamma_0\in\mathcal B^P_\varepsilon(M)$ by \eqref{eq:DP}, and \cref{lem:domin}(c) gives
+the second claim. Under the hypotheses of the third claim let $\Gamma=\Gamma_0/(1-\vartheta)$. Then
+$\lambda_{\max}(\Gamma)\le c/(1-\vartheta)$, and by \cref{lem:spec}(b), since $\mu_kd_k=d_k^2$,
+$\sqrt M\sqrt\Gamma=U\operatorname{diag}(d_k/\sqrt{1-\vartheta})U^*$ has trace norm $\sqrt{1-\vartheta}$, so
+$F(M,\Gamma)=\sqrt{1-\vartheta}$ and $P(M,\Gamma)=\sqrt\vartheta$. Finally $M-\Gamma=U\operatorname{diag}(e_k)U^*$ with
+$e_k=\mu_k$ if $\mu_k>c$ and $e_k=-\mu_k\vartheta/(1-\vartheta)$ otherwise, so $\|M-\Gamma\|_1=2\vartheta$ by
+\cref{lem:spec}(b),(g) and $\Delta(M,\Gamma)=\vartheta$.
 
-(c) Write $N=G^*G$ by \cref{lem:factor}. The matrix $G(lI-N)G^*$ is positive semidefinite, because
-it is Hermitian and $\langle u,G(lI-N)G^*u\rangle=\langle G^*u,(lI-N)G^*u\rangle\ge0$. By \cref{lem:psd}(a)
-its trace is real and $\ge0$. Since $\operatorname{Tr}(XY)=\operatorname{Tr}(YX)$,
-\[
-\operatorname{Tr}\bigl(G(lI-N)G^*\bigr)=\operatorname{Tr}\bigl(G^*G(lI-N)\bigr)=\operatorname{Tr}\bigl(N(lI-N)\bigr)=l\operatorname{Tr}N-\operatorname{Tr}(NN).
-\]
-Taking real parts gives $0\le l\operatorname{Re}\operatorname{Tr}N-\operatorname{Re}\operatorname{Tr}(NN)$.
+(c) By \cref{lem:spectral}(d), $(\rho_n)_{AB}=(\rho_n)_{AC}=U_n\operatorname{diag}(p_J)U_n^*$ with $U_n^*U_n=I$, and
+$\mathsf P_n$ is nonempty. Let $c=e^{-n(h-1/2000)}$ and $\vartheta=\sum_{p_J>c}p_J$. For $n\ge n_0(\varepsilon)$,
+(a) gives $\vartheta\le\min\{\varepsilon^2,\frac12\}$, and the third claim of (b) gives a normalised $\Gamma$ with
+$P\le\sqrt\vartheta\le\varepsilon$, hence $\Delta\le\varepsilon$ by \eqref{eq:DP}, and $\lambda_{\max}(\Gamma)\le2c\le e^{-nR}$,
+since $n\ge2000\log2$. By \cref{lem:domin}(b), $H_{\min}(\Gamma)\ge nR$, and $\Gamma$ lies in the three balls.
 \end{proof}
 
-\begin{proposition}[operator tests imply purity tests]\label{prop:reduction}
-Let $\sigma$ be a positive semidefinite matrix on $\mathsf W_n$ with
-$\operatorname{Re}\operatorname{Tr}\sigma\le1$, and let $X\in\{AB,AC\}$. If $e^{-nR}I-\sigma_X$ is
-positive semidefinite, then $\operatorname{Re}\operatorname{Tr}(\sigma_X\sigma_X)\le e^{-nR}$.
-\end{proposition}
-% Lean: purity_le, trace_margOf, margOf_posSemidef (B0031/PSD.lean), marginal_cutAB, marginal_cutAC (B0031/Bounds.lean), no_simultaneous_smoothing (B0031/Main.lean; the proposition is a step of its proof, through the private purity_le_bound)
+The conjecture of Drescher and Fawzi smooths the marginal, so (c) is the bound it needs. The
+asymptotic equipartition property \cite[Theorem~9]{tomamichel2009} gives lower bounds of the same kind
+for all sufficiently large $n$, for the ball of subnormalised states.
+
+\begin{lemma}\label{lem:pure}
+Let $Y$ be a finite set, $\psi\in\mathbb C^Y$ with $\|\psi\|=1$, $\rho=\psi\psi^*$, $\sigma\in\mathcal S_\le(\mathbb C^Y)$
+and $O=\langle\psi,\sigma\psi\rangle$.
+\begin{enumerate}[label=(\alph*)]
+\item $F(\rho,\sigma)^2=O$ and $P(\rho,\sigma)^2=1-O$.
+\item $\Delta(\rho,\sigma)\ge1-O$.
+\item For every positive semidefinite $\Psi$ on $Y$, of any trace,
+$\|\Psi-\rho\|_1\ge1-\langle\psi,\Psi\psi\rangle$ and $\|\Psi-\rho\|_1\ge|\operatorname{Tr}\Psi-1|$.
+\end{enumerate}
+\end{lemma}
+% Lean: rank_one_fidelity (B0098/Matrix/RankOne.lean), RankOneFidelity (B0098/Classification/Basic.lean)
 
 \begin{proof}
-By \cref{lem:marg}(a),(b), $\sigma_X$ is positive semidefinite with
-$\operatorname{Re}\operatorname{Tr}\sigma_X=\operatorname{Re}\operatorname{Tr}\sigma\le1$. By
-\cref{lem:purity}(c) with $l=e^{-nR}>0$,
-$\operatorname{Re}\operatorname{Tr}(\sigma_X\sigma_X)\le e^{-nR}\operatorname{Re}\operatorname{Tr}\sigma_X\le e^{-nR}$.
+(a) By \cref{lem:spec}(b), $\sqrt\rho=\rho$, so
+$\|\sqrt\rho\sqrt\sigma\|_1=\|\psi(\sqrt\sigma\psi)^*\|_1=\|\sqrt\sigma\psi\|=O^{1/2}$, and the second term of
+$F$ vanishes because $\operatorname{Tr}\rho=1$. (b) With $X=\rho-\sigma$ and the self-adjoint unitary
+$V=2\rho-I$, \cref{lem:spec}(f) gives $\|\rho-\sigma\|_1\ge\operatorname{Tr}(XV)=2(1-O)-(1-\operatorname{Tr}\sigma)$, and
+adding $\frac12(1-\operatorname{Tr}\sigma)$ gives $\Delta\ge1-O$. (c) \Cref{lem:spec}(f) with $X=\rho-\Psi$ and
+$V=\rho$, respectively $V=I$.
 \end{proof}
+
+Part (a) is the identity for the generalised fidelity with a normalised pure state; see
+\cite[Lemma~3]{tomamichel2010} for the formula of the generalised fidelity, and
+\cite[Definitions~3.7 and~3.8]{tomamichel2016}, where the generalised fidelity is squared by definition
+and the purified distance is the square root of one minus it.

@@ -1,0 +1,394 @@
+This section proves \cref{thm:chain-smoothing} and \cref{thm:chain}, with the notation of
+\cref{def:condent}. For a finite set $\Lambda$, natural numbers $d_i$, $i\in\Lambda$, and
+$S\subseteq\Lambda$, the set $\mathsf C_S=\prod_{i\in S}[d_i]$ indexes the basis of $\mathcal H_S$; it has one
+element if $S=\varnothing$. Up to \cref{lem:accum} the conditioning system $E$ has the space $\mathbb C^Y$
+for an arbitrary finite set $Y$, and an operator on $EA_S$ is a matrix on $Y\times\mathsf C_S$; from
+\cref{thm:chain-smoothing} on, $Y=[d_E]$.
+
+Without a conditioning system, nested or disjoint sets of parties suffice (\cref{thm:all}). The filters
+used below may act on the common system $E$, so disjoint sender sets no longer give disjoint supports for
+these filters, and by \cref{thm:chain} two disjoint nonempty sets no longer admit conditional smoothing
+with finite loss. The construction therefore runs along a chain
+$S_1\supseteq\cdots\supseteq S_k$. At step $j$ it applies a filter (\cref{lem:filter}) that acts on
+$EA_{S_j}$ and as the identity on the other parties, with the target $e^{-h_j}W\otimes I$ for one operator
+$W$ on $E$ common to all steps; \cref{prop:persist} keeps the bounds already obtained on the larger
+sets, and \cref{lem:accum} controls the defect in Frobenius norm.
+
+\subsection{Lifting, tracing and one filter}
+
+\begin{lemma}[lifting and tracing]\label{lem:liftop}
+Let $U\subseteq T\subseteq S\subseteq\Lambda$. For $u\in\mathsf C_S$ let $u|_T\in\mathsf C_T$ be its
+restriction, and write $u\sim_Tu'$ if $u$ and $u'$ agree on $S\setminus T$. For a matrix $G$ on
+$Y\times\mathsf C_T$ and a matrix $K$ on $Y\times\mathsf C_S$ let $L^S_T(G)$ be the matrix on
+$Y\times\mathsf C_S$ and $\pi^S_T(K)$ the matrix on $Y\times\mathsf C_T$ with
+\begin{gather*}
+L^S_T(G)\bigl((a,u),(a',u')\bigr)=\begin{cases}G\bigl((a,u|_T),(a',u'|_T)\bigr)&\text{if }u\sim_Tu',\\
+0&\text{otherwise,}\end{cases}\\
+\pi^S_T(K)\bigl((a,t),(a',t')\bigr)=\sum_{\substack{u,u'\in\mathsf C_S,\ u\sim_Tu'\\u|_T=t,\ u'|_T=t'}}
+K\bigl((a,u),(a',u')\bigr).
+\end{gather*}
+\begin{enumerate}[label=(\alph*)]
+\item $L^S_T(I)=I$, $L^S_T(GG')=L^S_T(G)L^S_T(G')$, $L^S_T(G)^*=L^S_T(G^*)$,
+$L^S_T(G-G')=L^S_T(G)-L^S_T(G')$ and $L^S_T(cG)=cL^S_T(G)$ for $c\in\mathbb C$; $L^S_T(G)$ is positive
+semidefinite if $G$ is; $L^S_T(L^T_U(G))=L^S_U(G)$ for $G$ on $Y\times\mathsf C_U$; and
+$L^S_T(W\otimes I_{A_T})=W\otimes I_{A_S}$ for every matrix $W$ on $Y$.
+\item $\pi^S_T(K)^*=\pi^S_T(K^*)$, $\pi^S_T(K-K')=\pi^S_T(K)-\pi^S_T(K')$, $\pi^S_T(cK)=c\,\pi^S_T(K)$ for
+$c\in\mathbb C$, $\pi^S_T(K)$ is positive semidefinite if $K$ is, and
+$\operatorname{Tr}\pi^S_T(K)=\operatorname{Tr}K$.
+\item For $G,G'$ on $Y\times\mathsf C_T$ and $H,H'$ on $Y\times\mathsf C_U$,
+\begin{align*}
+\operatorname{Tr}\bigl(L^S_T(G)K\bigr)&=\operatorname{Tr}\bigl(G\,\pi^S_T(K)\bigr),\\
+\pi^S_T\bigl(L^S_T(G)KL^S_T(G')^*\bigr)&=G\,\pi^S_T(K)\,G'^*,\\
+\pi^S_T\bigl(L^S_U(H)KL^S_U(H')^*\bigr)&=L^T_U(H)\,\pi^S_T(K)\,L^T_U(H')^*.
+\end{align*}
+\item For $S=\Lambda$, $\pi^\Lambda_T(K)=K_{EA_T}$ is the marginal of \cref{def:condent}(c), with $Y$ in
+place of $[d_E]$. Hence $(cK)_{EA_T}=cK_{EA_T}$ for real $c$, $K_{EA_T}$ is positive semidefinite if $K$
+is, and $\operatorname{Tr}K_{EA_T}=\operatorname{Tr}K$.
+\end{enumerate}
+\end{lemma}
+% Lean: restrictIdx, AgreeOff, glueIdx, liftOp, partialTrace, liftOp_apply, partialTrace_apply, liftOp_mul, conjTranspose_liftOp, liftOp_one, liftOp_sub, liftOp_smul, posSemidef_liftOp, liftOp_liftOp, liftOp_kronecker_one, trace_liftOp_mul, partialTrace_liftOp_conj, partialTrace_liftOp_conj_of_subset, conjTranspose_partialTrace, partialTrace_sub, partialTrace_smul, posSemidef_partialTrace, trace_partialTrace (B0085/PartialTrace.lean), idxUniv, fullEquiv, marginalOn_eq_partialTrace (B0085/Chain.lean), marginalOn_smul, posSemidef_marginalOn, trace_marginalOn (B0085/Classify.lean)
+
+\begin{proof}
+Identify $\mathsf C_S$ with $\mathsf C_T\times\mathsf C_{S\setminus T}$ by $u\mapsto(u|_T,u|_{S\setminus T})$.
+Then $L^S_T(G)=G\otimes I_{\mathsf C_{S\setminus T}}$, and $\pi^S_T(K)$ is the partial trace of $K$ over
+$\mathsf C_{S\setminus T}$. The identities of (a) are those of $G\mapsto G\otimes I$; positivity is preserved
+since $G\otimes I=(\sqrt G\otimes I)(\sqrt G\otimes I)^*$; composition holds because $\mathsf C_{S\setminus U}$
+is identified with $\mathsf C_{T\setminus U}\times\mathsf C_{S\setminus T}$; and both sides of the last
+identity are $W\otimes I_{\mathsf C_S}$. In (c), both sides of the first identity equal
+$\sum G((a,t),(a',t'))K((a',t',v),(a,t,v))$ over $a,a'\in Y$, $t,t'\in\mathsf C_T$ and
+$v\in\mathsf C_{S\setminus T}$. For every matrix $Z$ on $Y\times\mathsf C_T$, the first identity, (a) and
+cyclicity of the trace give
+$\operatorname{Tr}(\pi^S_T(L^S_T(G)KL^S_T(G')^*)Z)=\operatorname{Tr}(L^S_T(G'^*ZG)K)=\operatorname{Tr}(G\,\pi^S_T(K)\,G'^*Z)$,
+and the matrix units $Z$ separate entries; the third identity is the second for $L^T_U(H)$ and
+$L^T_U(H')$, by the composition rule. In (b), adjoint and linearity follow by summation, the trace is
+the first identity of (c) with $G=I$, and for positive semidefinite $K$ and every vector $z$,
+$\langle z,\pi^S_T(K)z\rangle=\operatorname{Tr}(L^S_T(zz^*)K)\ge0$, the trace of a product of two positive
+semidefinite matrices. For $S=\Lambda$ the sum defining $\pi^\Lambda_T(K)$ is that of
+\cref{def:condent}(c), and (d) follows from (b).
+\end{proof}
+
+\begin{lemma}[one filter]\label{lem:filter}
+Let $\tau$ and $D$ be positive semidefinite matrices on a finite set. With the spectral calculus for the
+Hermitian matrix $\tau-D$ put
+\[
+Q=(\tau-D)_+,\qquad\Pi=\theta_+(\tau-D),\qquad M=D+Q,\qquad G=\sqrt D\,M^{-1/2},
+\]
+where $x_+=\max\{x,0\}$, $\theta_+$ is the function of \cref{lem:spec}, and $M^{-1/2}$ is $g(M)$ for the function $g$ of \cref{lem:spec}(d).
+\begin{enumerate}[label=(\alph*)]
+\item $Q$ and $Q-(\tau-D)$ are positive semidefinite, $\Pi$ is positive semidefinite and a
+contraction, and $\operatorname{Tr}Q=\operatorname{Tr}\bigl(\Pi(\tau-D)\bigr)$.
+\item $G$ is a contraction, $GMG^*=D$, and $D-GXG^*$ is positive semidefinite for every matrix $X$ such
+that $M-X$ is positive semidefinite; in particular $D-G\tau G^*$ and $D-GDG^*$ are positive semidefinite.
+\item $\operatorname{Tr}\bigl((I-G)\tau(I-G)^*\bigr)\le\operatorname{Tr}Q$.
+\end{enumerate}
+\end{lemma}
+% Lean: excessPart, excessProjection, filterOp, posSemidef_excessPart, posSemidef_excessPart_sub, posSemidef_excessProjection, posSemidef_one_sub_excessProjection, trace_excessPart, posSemidef_one_sub_filterOp, filterOp_mul_conj, posSemidef_sub_filterOp_conj, posSemidef_sub_filterOp_conj_self, posSemidef_sub_filterOp_conj_bound, re_trace_filter_defect_le (B0085/Filter.lean)
+
+\begin{proof}
+(a) The functions $x_+$, $x_+-x$ and $\theta_+$ are nonnegative, $\theta_+^2=\theta_+\le1$ and
+$x\,\theta_+(x)=x_+$; the spectral calculus turns these scalar facts into the claims. (b) By (a),
+$M-D=Q$ and $M-\tau=Q-(\tau-D)$ are positive semidefinite, and so is $M$. Let $P_M=\theta_+(M)$ be the
+support projection of $M$. The scalar identities $g(x)\,x\,g(x)=\theta_+(x)$ and $x\,g(x)=\sqrt x$ for
+$x\ge0$ give $M^{-1/2}MM^{-1/2}=P_M$ and $M^{-1/2}M=\sqrt M$, and $P_M\sqrt D=\sqrt D$ because
+$\sqrt D\sqrt D^*=D\le M$. Hence
+\[
+I-G^*G=(I-P_M)+M^{-1/2}QM^{-1/2},\qquad GMG^*=\sqrt D\,P_M\sqrt D=D,
+\]
+the first is positive semidefinite, and for $X$ as stated $D-GXG^*=G(M-X)G^*$ is positive semidefinite.
+Take $X=\tau$ and $X=D$. (c) Since $M-\tau$ is positive semidefinite, the trace of $(I-G)\tau(I-G)^*$ is at
+most that of $(I-G)M(I-G)^*$. As $GM=\sqrt D\sqrt M$ and $GMG^*=D$,
+\[
+\operatorname{Tr}\bigl((I-G)M(I-G)^*\bigr)=\operatorname{Tr}M+\operatorname{Tr}D-2\operatorname{Re}\operatorname{Tr}\bigl(\sqrt D\sqrt M\bigr).
+\]
+Since $D\le M$, $\sqrt D\le\sqrt M$ by \cref{lem:spec}(p), and $\operatorname{Tr}(\sqrt D(\sqrt M-\sqrt D))\ge0$
+as the trace of a product of two positive semidefinite matrices. So
+$\operatorname{Re}\operatorname{Tr}(\sqrt D\sqrt M)\ge\operatorname{Tr}D$, and the right-hand side is at most
+$\operatorname{Tr}M-\operatorname{Tr}D=\operatorname{Tr}Q$.
+\end{proof}
+
+The filter is that of \cite[Lemma~5 and its proof]{dattaRenner2009}, there with
+$\alpha^{1/2}\beta^{-1/2}$, $\beta=\alpha+\Delta$, for a conditional min-entropy; Datta uses
+$\sqrt\alpha\,\beta^{-1/2}$ for the max-relative entropy \cite[Lemma~14, p.~7, and its proof, p.~10]{datta2009}.
+The simultaneous operator bounds of Regula, Lami and Datta recalled in the introduction use the
+operator geometric mean $A\#(A+Q)^{-1}$ of the proof of their Theorem~5 \cite{regula2026}. In \cref{lem:filter} the denominator is
+$D+(\tau-D)_+$, and the property used below is that $GDG^*\le D$.
+
+\begin{lemma}[two trace estimates]\label{lem:twotrace}
+Let $R$ and $S$ be positive semidefinite matrices on the same finite set with $\operatorname{Tr}R=1$ and
+$\operatorname{Tr}S\le1$, and let $\varepsilon\in\mathbb R$.
+\begin{enumerate}[label=(\alph*)]
+\item If $Z$, $\Gamma$, $A$ are square matrices on the same finite set, $Z$ and $\Gamma$ are contractions and
+$\|A\|_F=1$, then $\operatorname{Re}\operatorname{Tr}\bigl(Z(\Gamma AA^*\Gamma^*-AA^*)\bigr)\le2\|(I-\Gamma)A\|_F$.
+\item $\|\sqrt R\|_F=1$.
+\item If $P(R,S)\le\varepsilon$, then $f(R,S)\ge1-\varepsilon^2$.
+\item If $\varepsilon\ge0$, $P(R,S)\le\varepsilon$ and $Z$ is a positive semidefinite contraction on the set
+of $R$ and $S$, then $\operatorname{Re}\operatorname{Tr}(Z(R-S))\le2\sqrt2\,\varepsilon$.
+\end{enumerate}
+\end{lemma}
+% Lean: re_trace_mul_conj_sub_le, frobeniusNorm_cfc_sqrt, one_sub_le_fidelity, re_trace_mul_sub_le_of_purifiedDistance (B0085/ChainSteps.lean)
+
+\begin{proof}
+We use \cref{lem:spec}(e). (a) With
+$N_0=(I-\Gamma)A$, $\Gamma AA^*\Gamma^*-AA^*=-\Gamma AN_0^*-N_0A^*$, and $\|Z\Gamma A\|_F\le1$,
+$\|ZN_0\|_F\le\|N_0\|_F$. (b) $\|\sqrt R\|_F^2=\operatorname{Tr}R=1$. (c) Since $0\le P(R,S)\le\varepsilon$, we have $\varepsilon\ge0$,
+and \cref{lem:condfacts}(a) gives $f(R,S)^2\ge1-\varepsilon^2$. Also $f(R,S)\ge0$ and
+$f(R,S)^2\le\operatorname{Tr}R\operatorname{Tr}S\le1$ by \cref{lem:spec}(l),(o), so $f(R,S)\ge f(R,S)^2$.
+(d) Let $A=\sqrt R$. By \cref{lem:spec}(n) with $N=A$ there is $B$ with $S-BB^*$ positive semidefinite and
+$\operatorname{Tr}(A^*B)=f(R,S)$. For $N=A-B$, (b), (c) and $\operatorname{Tr}(BB^*)\le\operatorname{Tr}S\le1$ give
+$\|N\|_F^2=\operatorname{Tr}(A^*A)-2f(R,S)+\operatorname{Tr}(B^*B)\le2\varepsilon^2$. Since
+$\operatorname{Tr}(Z(S-BB^*))\ge0$, $\operatorname{Tr}(ZNN^*)\ge0$ and $AA^*-BB^*=AN^*+NA^*-NN^*$,
+$\operatorname{Re}\operatorname{Tr}(Z(R-S))\le\operatorname{Re}\operatorname{Tr}(ZAN^*)+\operatorname{Re}\operatorname{Tr}(ZNA^*)\le2\|N\|_F\le2\sqrt2\,\varepsilon$.
+\end{proof}
+
+\subsection{Nested senders}
+
+Each smoothed marginal comes with its own witness, $\rho'_j\le e^{-h_j}\mu_j\otimes I_{A_{S_j}}$ for a
+subnormalised $\mu_j$ on $E$. A filter towards $e^{-h_j}\mu_j\otimes I$ acts on $E$, and \cref{lem:filter}(b) bounds the
+filtered matrices only by the filter's own target; for a bound $e^{-h_i}\mu_i\otimes I$ reached earlier on a larger
+set $S_i$, with $\mu_i$ unrelated to $\mu_j$, it gives nothing. If all targets are multiples $c_jW\otimes I$ of one operator $W$ on $E$, the bound on $S_i$ is
+the lift of the positive multiple $(c_i/c_j)$ of the target on $S_j$, and the filter keeps it below
+itself (\cref{lem:filter}(b)). The sum $W=\sum_j\mu_j$ dominates every witness, at the cost of
+$\operatorname{Tr}W\le k$, which becomes the loss $\log k$.
+
+\begin{proposition}[persistence on supersets]\label{prop:persist}
+Let $k\in\mathbb N$, let $S_1,\dots,S_k\subseteq\Lambda$, let $W$ be a positive semidefinite matrix on $Y$,
+$c_1,\dots,c_k$ real numbers and $\rho$ a positive semidefinite matrix on $Y\times\mathsf C_\Lambda$, and put
+$D_j=c_j\,(W\otimes I_{A_{S_j}})$. The formulas of \cref{lem:filter}, with the conventions of \cref{sec:conv},
+define $G$ for all Hermitian $\tau$ and $D$. Let $\Gamma_0=I$ and, for $m\in\mathbb N$, $K_m=\Gamma_m\rho\Gamma_m^*$ and
+\[
+\Gamma_{m+1}=L^\Lambda_{S_{m+1}}(G_{m+1})\,\Gamma_m\quad\text{if }m<k,\qquad\Gamma_{m+1}=\Gamma_m\quad\text{if }m\ge k,
+\]
+where $G_{m+1}$ is the matrix $G$ of \cref{lem:filter} for $\tau=\pi^\Lambda_{S_{m+1}}(K_m)$ and $D=D_{m+1}$.
+\begin{enumerate}[label=(\alph*)]
+\item Every $K_m$ is positive semidefinite. If $c_j\ge0$ for every $j$, then every $D_j$ is positive
+semidefinite and every $\Gamma_m$ is a contraction.
+\item If $S_1\supseteq S_2\supseteq\cdots\supseteq S_k$ and $c_j>0$ for every $j$, then
+$D_i-\pi^\Lambda_{S_i}(K_m)$ is positive semidefinite for $1\le i\le m\le k$.
+\end{enumerate}
+\end{proposition}
+% Lean: boundOp, chainProduct, chainState, chainFilter, chainProduct_succ, chainState_succ, posSemidef_boundOp, posSemidef_chainState, posSemidef_one_sub_liftOp, posSemidef_one_sub_chainProduct, posSemidef_boundOp_sub_chainState (B0085/Chain.lean)
+
+\begin{proof}
+For $m<k$ write $L_{m+1}=L^\Lambda_{S_{m+1}}(G_{m+1})$, so that $K_{m+1}=L_{m+1}K_mL_{m+1}^*$.
+
+(a) Congruence preserves positive semidefiniteness, so $K_m$ is positive semidefinite, and $W\otimes I$
+is positive semidefinite, so $D_j$ is when $c_j\ge0$. Then for $m<k$ the matrix
+$\tau=\pi^\Lambda_{S_{m+1}}(K_m)$ is positive semidefinite by \cref{lem:liftop}(b), $G_{m+1}$ is a
+contraction by \cref{lem:filter}(b), and $I-L_{m+1}^*L_{m+1}=L^\Lambda_{S_{m+1}}(I-G_{m+1}^*G_{m+1})$ is
+positive semidefinite by \cref{lem:liftop}(a). By induction on $m$, using
+$I-(L\Gamma)^*(L\Gamma)=(I-\Gamma^*\Gamma)+\Gamma^*(I-L^*L)\Gamma$, every $\Gamma_m$ is a contraction.
+
+(b) Induction on $m$; for $m=0$ there is nothing to prove. Let $m<k$, $j=m+1$, and assume the claim for
+$m$. By (a), \cref{lem:filter} applies to $\tau=\pi^\Lambda_{S_j}(K_m)$ and $D_j$. For $i=j$,
+\cref{lem:liftop}(c) gives $\pi^\Lambda_{S_j}(K_{j})=G_j\tau G_j^*$, and $D_j-G_j\tau G_j^*$ is positive
+semidefinite. Let $i<j$. Then $S_j\subseteq S_i$, and with $L'=L^{S_i}_{S_j}(G_j)$, \cref{lem:liftop}(c)
+gives $\pi^\Lambda_{S_i}(K_j)=L'\,\pi^\Lambda_{S_i}(K_m)\,L'^*$, which is at most $L'D_iL'^*$ by the
+induction hypothesis and congruence. By \cref{lem:filter}(b), $D_j-G_jD_jG_j^*$ is positive semidefinite;
+dividing by $c_j>0$ and multiplying by $c_i>0$ shows that
+$c_i(W\otimes I_{A_{S_j}})-G_j\,c_i(W\otimes I_{A_{S_j}})\,G_j^*$ is positive semidefinite. Its lift
+$L^{S_i}_{S_j}$ is $D_i-L'D_iL'^*$, by \cref{lem:liftop}(a), and it is positive semidefinite. Hence
+$D_i-\pi^\Lambda_{S_i}(K_j)$ is positive semidefinite.
+\end{proof}
+
+\begin{lemma}[accumulated defect]\label{lem:accum}
+In the setting of \cref{prop:persist}(b) suppose that $\operatorname{Tr}\rho=1$, let $\varepsilon\ge0$, and for
+$j=1,\dots,k$ let $\rho'_j$ be a positive semidefinite matrix on $Y\times\mathsf C_{S_j}$ with
+$\operatorname{Tr}\rho'_j\le1$, $P(\rho_{EA_{S_j}},\rho'_j)\le\varepsilon$ and $D_j-\rho'_j$ positive semidefinite.
+Let $e_0=0$ and $e_{m+1}=e_m+\sqrt{2\sqrt2\,\varepsilon+2e_m}$. Then $e_m\ge0$ for every $m\in\mathbb N$, and
+\[
+\|(I-\Gamma_m)\sqrt\rho\|_F\le e_m\qquad(0\le m\le k).
+\]
+\end{lemma}
+% Lean: chainSlack_nonneg, frobeniusNorm_chain_defect_le (B0085/ChainSmoothing.lean)
+
+\begin{proof}
+The numbers $e_m$ are nonnegative by induction. Let $A=\sqrt\rho$, so $AA^*=\rho$ and $\|A\|_F=1$ by
+\cref{lem:twotrace}(b). For $m=0$ the defect is $0$. Let $m<k$, $j=m+1$, and assume
+$\|(I-\Gamma_m)A\|_F\le e_m$. Write $\pi=\pi^\Lambda_{S_j}$, $\tau=\pi(K_m)$, $R=\pi(\rho)=\rho_{EA_{S_j}}$
+(\cref{lem:liftop}(d)), and let $Q$, $\Pi$ and $G_j$ be those of \cref{lem:filter} for $\tau$ and $D_j$.
+By \cref{lem:filter}(a),
+\[
+\operatorname{Tr}Q=\operatorname{Re}\operatorname{Tr}\bigl(\Pi(\tau-R)\bigr)+\operatorname{Re}\operatorname{Tr}\bigl(\Pi(R-\rho'_j)\bigr)
+-\operatorname{Re}\operatorname{Tr}\bigl(\Pi(D_j-\rho'_j)\bigr).
+\]
+By \cref{lem:liftop}(b),(c) the first term is
+$\operatorname{Re}\operatorname{Tr}(L^\Lambda_{S_j}(\Pi)(\Gamma_mAA^*\Gamma_m^*-AA^*))$; the matrix $L^\Lambda_{S_j}(\Pi)$ is
+a contraction, as $\Pi$ is, and $\Gamma_m$ is a contraction by \cref{prop:persist}(a), so
+\cref{lem:twotrace}(a) bounds the first term by $2e_m$. The matrix $R$ is positive semidefinite of trace
+one by \cref{lem:liftop}(b), so \cref{lem:twotrace}(d) bounds the second term by $2\sqrt2\,\varepsilon$. The
+third trace is nonnegative, as the trace of a product of two positive semidefinite matrices. Hence
+$\operatorname{Tr}Q\le2\sqrt2\,\varepsilon+2e_m$. With $L_j=L^\Lambda_{S_j}(G_j)$ we have
+$I-L_j=L^\Lambda_{S_j}(I-G_j)$, and \cref{lem:liftop}(b),(c) and \cref{lem:filter}(c) give
+\[
+\|(I-L_j)\Gamma_mA\|_F^2=\operatorname{Tr}\bigl(\pi((I-L_j)K_m(I-L_j)^*)\bigr)
+=\operatorname{Tr}\bigl((I-G_j)\tau(I-G_j)^*\bigr)\le\operatorname{Tr}Q .
+\]
+Since $(I-\Gamma_{m+1})A=(I-\Gamma_m)A+(I-L_j)\Gamma_mA$, the triangle inequality for $\|\cdot\|_F$ gives
+$\|(I-\Gamma_{m+1})A\|_F\le e_m+\sqrt{2\sqrt2\,\varepsilon+2e_m}=e_{m+1}$.
+\end{proof}
+
+\begin{theorem}\label{thm:chain-smoothing}
+Let $\Lambda$ be a finite set, $k\in\mathbb N$ and $S_1\supseteq S_2\supseteq\cdots\supseteq S_k$ subsets of
+$\Lambda$. For $\varepsilon\ge0$ let $e_0(\varepsilon)=0$ and
+$e_{m+1}(\varepsilon)=e_m(\varepsilon)+\sqrt{2\sqrt2\,\varepsilon+2e_m(\varepsilon)}$, and write $e_k=e_k(\varepsilon)$.
+In (a), (b) and (e) let $d_E,d_i\in\mathbb N$ and let $\rho$ be a state on $E\otimes\mathcal H_\Lambda$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\varepsilon\ge0$, and for $j=1,\dots,k$ let $\rho'_j\in\mathcal S_\le$ on $EA_{S_j}$,
+$\mu_j\in\mathcal S_\le(E)$ and $h_j\in\mathbb R$ satisfy
+\[
+P(\rho_{EA_{S_j}},\rho'_j)\le\varepsilon\qquad\text{and}\qquad\rho'_j\le e^{-h_j}\mu_j\otimes I_{A_{S_j}}.
+\]
+If $e_k<1$, there is a state $\sigma$ on $E\otimes\mathcal H_\Lambda$ with $P(\rho,\sigma)\le e_k$
+and $H_{\min}(A_{S_j}|E)_\sigma\ge h_j-\log k+2\log(1-e_k)$ for $j=1,\dots,k$.
+\item Let $b\in\{\le,1\}$ and $0\le\varepsilon<1$ with $e_k<1$. There is a state $\sigma$ on
+$E\otimes\mathcal H_\Lambda$ with $P(\rho,\sigma)\le e_k$ and
+\[
+H_{\min}(A_{S_j}|E)_\sigma\ge H^{\varepsilon,b}_{\min}(A_{S_j}|E)_\rho-\log k+2\log(1-e_k)
+\qquad(j=1,\dots,k).
+\]
+\item Let $k\ge1$, and put $g(\varepsilon)=e_k(\varepsilon)$ if $e_k(\varepsilon)\le1-1/\sqrt2$ and
+$g(\varepsilon)=1$ otherwise. Then $g(\varepsilon)\to0$ as
+$\varepsilon\to0^+$, and for every $0<\varepsilon<1$, all $d_E,d_i\in\mathbb N$ and every state $\rho$ on
+$E\otimes\mathcal H_\Lambda$ there is a state $\sigma$ with $P(\rho,\sigma)\le g(\varepsilon)$ and
+$H_{\min}(A_{S_j}|E)_\sigma\ge H^{\varepsilon,1}_{\min}(A_{S_j}|E)_\rho-\log(2k)$ for $j=1,\dots,k$.
+\item Let $\mathcal F$ be a family of subsets of $\Lambda$ any two members of which are nested, with
+$k=|\mathcal F|\ge1$, and put $g_0(\varepsilon)=\sqrt{2e_k(\varepsilon)-e_k(\varepsilon)^2}$ if
+$e_k(\varepsilon)\le\frac18$ and $g_0(\varepsilon)=1$ otherwise. Then $g_0(\varepsilon)\to0$ as
+$\varepsilon\to0^+$, and for every $0<\varepsilon<1$, all $d_E,d_i\in\mathbb N$ and every state $\rho$ on
+$E\otimes\mathcal H_\Lambda$ there is a state $\sigma$ with $P(\rho,\sigma)\le g_0(\varepsilon)$ and
+$H_{\min}(A_S|E)_\sigma\ge H^{\varepsilon,1}_{\min}(A_S|E)_\rho-\log(2k)$ for every $S\in\mathcal F$.
+\item Let $\varepsilon\in\mathbb R$, $\omega$ the marginal of $\rho$ on $E$ and
+$\sigma=|\mathsf C_\Lambda|^{-1}\omega\otimes I_{A_\Lambda}$. Then $\sigma$ is a state with $P(\rho,\sigma)\le1$,
+and $H^{\varepsilon,1}_{\min}(A_T|E)_\rho\le\log|\mathsf C_T|\le H_{\min}(A_T|E)_\sigma$ for every
+$T\subseteq\Lambda$.
+\end{enumerate}
+\end{theorem}
+% Lean: R0190 (B0085/Verify.lean), Statements.chainSlack, Statements.ChainSmoothing (B0085/Statements/Main.lean), chain_smoothing, kronecker_sub_eq (B0085/ChainSmoothing.lean), chain_smoothing_slack, slack_le_sqrt (P0009Chain/ChainSlack.lean), cor_chain_targets_exact_slack, cor_chain_constant_sharp_slack, tendsto_slack_ite, sharp_cutoff_pos, neg_log_two_le_of_sharp, product_state_bounds (P0009Chain/Exact.lean), exists_ball_attained (P0009Chain/Attain.lean), thm_chain_smoothing, cor_chain_constant (P0009Chain/Theorems.lean), posSemidef_marginalOn, trace_marginalOn, chainSlack_zero, continuous_chainSlack (B0085/Classify.lean), cor_chain_family, exists_antitone_enum (P0009Chain/Corollaries.lean)
+
+\begin{proof}
+(a) For $k=0$ take $\sigma=\rho$; then $P(\rho,\sigma)=0$ by \cref{lem:condfacts}(a). Let $k\ge1$,
+$W=\sum_{j=1}^k\mu_j$ and $c_j=e^{-h_j}>0$, and let $D_j$, $\Gamma_m$, $K_m$ be those of \cref{prop:persist}
+for $Y=[d_E]$. Then $W$ is positive semidefinite with $\operatorname{Tr}W\le k$, and
+\[
+D_j-\rho'_j=c_j\bigl((W-\mu_j)\otimes I_{A_{S_j}}\bigr)+\bigl(e^{-h_j}\mu_j\otimes I_{A_{S_j}}-\rho'_j\bigr)
+\]
+is positive semidefinite. So \cref{prop:persist}(b) and \cref{lem:accum} apply, with
+$\rho_{EA_{S_j}}=\pi^\Lambda_{S_j}(\rho)$ by \cref{lem:liftop}(d). Let $A=\sqrt\rho$ and $B=\Gamma_kA$, so that
+$K_k=BB^*$ and $t=\operatorname{Tr}K_k=\|B\|_F^2$. By \cref{lem:twotrace}(b) and \cref{lem:accum},
+\[
+\operatorname{Re}\operatorname{Tr}(A^*B)=\operatorname{Tr}(A^*A)-\operatorname{Re}\operatorname{Tr}\bigl(A^*(I-\Gamma_k)A\bigr)\ge1-e_k ,
+\]
+and $\operatorname{Re}\operatorname{Tr}(A^*B)\le\|A\|_F\|B\|_F=\sqrt t\le1$, since $\Gamma_k$ is a contraction
+(\cref{prop:persist}(a)). As $e_k<1$, $0<(1-e_k)^2\le t\le1$. Let $\sigma=t^{-1}K_k$, a state, and
+$B'=t^{-1/2}B$, so $B'B'^*=\sigma$. With $x=\operatorname{Re}\operatorname{Tr}(A^*B)$ and $y=\sqrt t$,
+\cref{lem:spec}(m) gives $f(\rho,\sigma)\ge|\operatorname{Tr}(A^*B')|\ge x/y$, and
+\[
+e_k^2\ge\|(I-\Gamma_k)A\|_F^2=1-2x+y^2=1-\frac{x^2}{y^2}+\Bigl(y-\frac xy\Bigr)^2\ge1-f(\rho,\sigma)^2,
+\]
+so \cref{lem:condfacts}(a) gives $P(\rho,\sigma)\le e_k$.
+By \cref{prop:persist}(b) with $m=k$ and \cref{lem:liftop}(b),(d),
+$t\,\sigma_{EA_{S_j}}\le e^{-h_j}W\otimes I_{A_{S_j}}$. With $\ell=h_j-\log k+\log t$ this reads
+$\sigma_{EA_{S_j}}\le e^{-\ell}(W/k)\otimes I_{A_{S_j}}$, and $W/k\in\mathcal S_\le(E)$, so
+$H_{\min}(A_{S_j}|E)_\sigma\ge\ell\ge h_j-\log k+2\log(1-e_k)$.
+
+(b) Each marginal $\rho_{EA_{S_j}}$ is a state (\cref{lem:liftop}(d)). By \cref{lem:condfacts}(c) there are
+$r_j=H^{\varepsilon,b}_{\min}(A_{S_j}|E)_\rho\in\mathbb R$, $\rho'_j\in\mathcal S_\le$ on $EA_{S_j}$ and
+$\mu_j\in\mathcal S_\le(E)$ with $P(\rho_{EA_{S_j}},\rho'_j)\le\varepsilon$ and
+$\rho'_j\le e^{-r_j}\mu_j\otimes I_{A_{S_j}}$. Apply (a) with $h_j=r_j$.
+
+(e) Since $\operatorname{Tr}\rho=1$, $|\mathsf C_\Lambda|\ge1$, and $\omega$ is a state. For $T\subseteq\Lambda$,
+$\sigma_{EA_T}=|\mathsf C_T|^{-1}\omega\otimes I_{A_T}$, so $H_{\min}(A_T|E)_\sigma\ge\log|\mathsf C_T|$. If $N'$
+is a state on $EA_T$ and $N'\le e^{-\ell}\mu\otimes I_{A_T}$ with $\mu\in\mathcal S_\le(E)$, taking traces
+gives $1\le e^{-\ell}|\mathsf C_T|$; so every member of the ball of states around $\rho_{EA_T}$ has
+conditional min-entropy at most $\log|\mathsf C_T|$, and so has their supremum. Finally $P(\rho,\sigma)\le1$
+by \cref{lem:condfacts}(a).
+
+(c) For fixed $m$ the map $\varepsilon\mapsto e_m(\varepsilon)$ is continuous on $[0,\infty)$, by induction on
+$m$, and $e_m(0)=0$; hence $e_k(\varepsilon)\le1-1/\sqrt2$ for small $\varepsilon$, and $g(\varepsilon)\to0$.
+Let $0<\varepsilon<1$, dimensions and $\rho$ be given. If $e_k\le1-1/\sqrt2$, apply (b) with $b=1$: since
+$(1-e_k)^2\ge\frac12$, $-\log k+2\log(1-e_k)\ge-\log(2k)$. Otherwise take the state $\sigma$ of (e); then
+$P(\rho,\sigma)\le1$, and $\log(2k)>0$.
+
+(d) Two nested members of $\mathcal F$ with the same cardinality are equal, so listing $\mathcal F$ by
+decreasing cardinality gives $S_1\supseteq\cdots\supseteq S_k$ with $\mathcal F=\{S_1,\dots,S_k\}$, and (c)
+applies, since $g\le g_0$: $\frac18\le1-1/\sqrt2$, and $e\le\sqrt{2e-e^2}$ for $0\le e\le1$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:chain}}{the conditional classification}}\label{sec:chain-proof}
+
+\begin{proof}[Proof of \cref{thm:chain}]
+Let $m=|\Lambda|$, $k=m+1$ and $c_0=2000000$, and write $e_k=e_k(\varepsilon)$.
+
+(i)$\Rightarrow$(ii). Suppose that any two members of $\mathcal F$ are nested. For $0\le j\le m$ let $T_j$ be
+the union of the members $T\in\mathcal F$ with $|T|+j\le m$ (the empty set if there is none). Then
+$T_0\supseteq T_1\supseteq\cdots\supseteq T_m$, and $T_{m-|T|}=T$ for $T\in\mathcal F$: the set $T$ belongs to
+that union, and every member $U$ of it has $|U|\le|T|$ and is nested with $T$, so $U\subseteq T$. Put
+$g(\varepsilon)=\sqrt{2e_k-e_k^2}$ if $e_k\le\frac12$, $g(\varepsilon)=1$ otherwise, and
+\[
+L(\varepsilon)=\max\Bigl\{\log k+2\log2+1,\ \log\frac1{1-\varepsilon^2}\Bigr\}\qquad(0<\varepsilon<1).
+\]
+Only $0<\varepsilon<1$ enters the assertion. Extend $L$ arbitrarily elsewhere. As in the proof of
+\cref{thm:chain-smoothing}(c), $g(\varepsilon)\to0$ as $\varepsilon\to0^+$. Let $0<\varepsilon<1$,
+$d_E,d_i\in\mathbb N$ and $\rho$ a state; its marginals are states (\cref{lem:liftop}(d)).
+
+If $e_k\le\frac12$, then for each $j$ \cref{lem:condfacts}(c) gives the real number
+$r_j=H^{\varepsilon,b}_{\min}(A_{T_j}|E)_\rho$, and $\rho'_j\in\mathcal S_\le$ on $EA_{T_j}$ and
+$\mu_j\in\mathcal S_\le(E)$ with $P(\rho_{EA_{T_j}},\rho'_j)\le\varepsilon$ and
+$\rho'_j\le e^{-r_j}\mu_j\otimes I_{A_{T_j}}\le e^{-(r_j-1)}\mu_j\otimes I_{A_{T_j}}$; repeated and empty levels are included.
+\Cref{thm:chain-smoothing}(a) for the $k$ sets $T_0\supseteq\cdots\supseteq T_m$, with $h_j=r_j-1$ at the
+level $T_j$, gives a state $\sigma$ with $P(\rho,\sigma)\le g(\varepsilon)$ and, since
+$\log(1-e_k)\ge-\log2$,
+$H_{\min}(A_{T_j}|E)_\sigma\ge r_j-1-\log k-2\log2\ge H^{\varepsilon,b}_{\min}(A_{T_j}|E)_\rho-L(\varepsilon)$.
+For $S\in\mathcal F$ take $j=m-|S|$.
+
+If $e_k>\frac12$, let $\sigma$ be the product state of \cref{thm:chain-smoothing}(e); then $H_{\min}(A_S|E)_\sigma\ge\log|\mathsf C_S|$ for every $S\subseteq\Lambda$,
+and by \cref{lem:condfacts}(b)
+\[
+H^{\varepsilon,b}_{\min}(A_S|E)_\rho\le\log|\mathsf C_S|+\log\frac1{1-\varepsilon^2}\le H_{\min}(A_S|E)_\sigma+L(\varepsilon),
+\]
+while $P(\rho,\sigma)\le1=g(\varepsilon)$ by \cref{lem:condfacts}(a).
+
+(ii)$\Rightarrow$(iii). Since $g(\varepsilon)\to0$ as $\varepsilon\to0^+$, there is $\varepsilon\in(0,1)$ with
+$g(\varepsilon)<1$; take $\gamma=g(\varepsilon)$ and $L=L(\varepsilon)$.
+
+(iii)$\Rightarrow$(i). Let $\varepsilon$, $\gamma$, $L$ be as in (iii), and suppose that $S,T\in\mathcal F$ are
+not nested. Choose $p\in S\setminus T$ and $q\in T\setminus S$. Let $a=\max\{\gamma,0\}<1$ and choose
+$n\in\mathbb N$ with
+\[
+n>\max\Bigl\{c_0(\log3)^2\log\frac2{\varepsilon^2},\ 2000(L+a_b),\ c_0\log\frac1{1-a^2}\Bigr\}.
+\]
+Let $d_E=d_p=d_q=2^n$ and $d_i=1$ for $i\notin\{p,q\}$. Then $x\mapsto(x_p,x_q)$ is a bijection of
+$\mathsf C_\Lambda$ onto $[2^n]^2$, and with the inverse $\beta\colon[2^n]\to\mathsf B_n$ of
+$c\mapsto\sum_{i\in[n]}c(i)2^i$ the map $\iota(a',x)=(\beta(a'),\beta(x_p),\beta(x_q))$ is a bijection of
+$[2^n]\times\mathsf C_\Lambda$ onto $\mathsf B_n^3$, the space of $A^nB^nC^n$. For a matrix $X$ on $\mathsf B_n^3$
+let $X^\iota=X\circ(\iota\times\iota)$. Since every party other than $p$ and $q$ has dimension one, the sum
+defining $(X^\iota)_{EA_S}$ runs over the coordinate $q$ alone, so $(X^\iota)_{EA_S}$ is $X_{A^nB^n}$
+reindexed by $\beta\times\beta$, and in the same way $(X^\iota)_{EA_T}$ is $X_{A^nC^n}$ reindexed. Let
+$\rho=\tau_n^\iota$, a state by \cref{lem:taumarg}. By (iii) there is a state $\sigma$ with
+$P(\rho,\sigma)\le\gamma$ and $H_{\min}(A_U|E)_\sigma\ge H^{\varepsilon,b}_{\min}(A_U|E)_\rho-L$ for $U=S,T$, and
+$\sigma=\sigma'^\iota$ for a state $\sigma'$ on $\mathsf B_n^3$. A reindexing by bijections is a conjugation by
+permutation matrices; it preserves positivity, traces and fidelities, hence $P$, the feasible levels and
+the smoothing balls. So
+\[
+H_{\min}(B^n|A^n)_{\sigma'}\ge H^{\varepsilon,b}_{\min}(B^n|A^n)_{\tau_n}-L,\qquad
+H_{\min}(C^n|A^n)_{\sigma'}\ge H^{\varepsilon,b}_{\min}(C^n|A^n)_{\tau_n}-L,
+\]
+and $P(\tau_n,\sigma')=P(\rho,\sigma)\le\gamma$. The two bounds on $n$ of \cref{thm:cond-fidelity} hold, so
+\cref{thm:cond-fidelity}(b) gives $P(\tau_n,\sigma')\ge\sqrt{1-e^{-n/c_0}}>a\ge\gamma$, since
+$e^{-n/c_0}<1-a^2$, a contradiction. Hence any two members of $\mathcal F$ are nested.
+\end{proof}
+
+For $b\in\{\le,1\}$, the family of all nonempty subsets of $\Lambda$ admits conditional smoothing with
+finite loss if and only if $|\Lambda|\le1$, and it satisfies condition (iii) of \cref{thm:chain} if and only
+if $|\Lambda|\le1$: two distinct elements $x,y$ give the sets $\{x\}$ and $\{y\}$, which are not nested; if $\Lambda=\varnothing$, the
+family is empty, and if $|\Lambda|=1$, its only member is $\Lambda$.
+% Lean: cor_chain_all, isChain_nonempty_iff (P0009Chain/Theorems.lean)
+
+The necessity persists when the output is only required to be subnormalised. Let $b\in\{\le,1\}$,
+$S,T\subseteq\Lambda$ with $S\not\subseteq T$ and $T\not\subseteq S$, and $\varepsilon$, $\gamma$, $L$ real with
+$0<\varepsilon<1$ and $\gamma<1$. Then there are $d_E,d_i\in\mathbb N$ and a state $\rho$ on
+$E\otimes\mathcal H_\Lambda$ such that no $\sigma\in\mathcal S_\le$ on $E\otimes\mathcal H_\Lambda$ with
+$P(\rho,\sigma)\le\gamma$ satisfies both $H_{\min}(A_S|E)_\sigma\ge H^{\varepsilon,b}_{\min}(A_S|E)_\rho-L$ and
+$H_{\min}(A_T|E)_\sigma\ge H^{\varepsilon,b}_{\min}(A_T|E)_\rho-L$: the proof of (iii)$\Rightarrow$(i) applies
+unchanged, as \cref{thm:cond-fidelity}(b) holds for every $\sigma'\in\mathcal S_\le$ on $A^nB^nC^n$.
+% Lean: cor_incomparable_subnormalized (P0009Chain/Corollaries.lean)

@@ -1,6 +1,7 @@
 module
 
 public import P0009Crossing.Theorems
+public import P0009Crossing.Corollaries
 
 #print axioms P0009Crossing.thm_crossing
 #print axioms P0009Crossing.thm_specialises
@@ -14,3 +15,49 @@ public import P0009Crossing.Theorems
 #print axioms P0009Crossing.lem_cut_facts
 #print axioms P0009Crossing.lem_place_cutAB
 #print axioms P0009Crossing.lem_place_cutAC
+#print axioms P0009Crossing.onlyAt_injective
+#print axioms P0009Crossing.restrictTo_inN
+#print axioms P0009Crossing.extendOne_submatrix
+#print axioms P0009Crossing.smul_sub_submatrix_eq
+#print axioms P0009Crossing.cor_cond_crossing
+#print axioms P0009Crossing.chi_mul_self
+#print axioms P0009Crossing.star_chi
+#print axioms P0009Crossing.chi_add
+#print axioms P0009Crossing.sum_chi_mul_chi
+#print axioms P0009Crossing.state_flipWord
+#print axioms P0009Crossing.chi_parityWord_mul_state
+#print axioms P0009Crossing.fin2_add_add
+#print axioms P0009Crossing.flipBit_involutive
+#print axioms P0009Crossing.flipPair_involutive
+#print axioms P0009Crossing.flipWord_involutive
+#print axioms P0009Crossing.flipEach_involutive
+#print axioms P0009Crossing.phase_mul_self
+#print axioms P0009Crossing.star_phase
+#print axioms P0009Crossing.pauliConj_posSemidef
+#print axioms P0009Crossing.pauliConj_sub
+#print axioms P0009Crossing.pauliConj_smul
+#print axioms P0009Crossing.trace_pauliConj
+#print axioms P0009Crossing.statePow_flipEach
+#print axioms P0009Crossing.phase_mul_statePow
+#print axioms P0009Crossing.overlap_eq_sum
+#print axioms P0009Crossing.overlap_pauliConj
+#print axioms P0009Crossing.marginal_pauliConj
+#print axioms P0009Crossing.marginal_cutAB_pauliConj
+#print axioms P0009Crossing.marginal_cutAC_pauliConj
+#print axioms P0009Crossing.phase_parityPair
+#print axioms P0009Crossing.pauliConj_tensorOne
+#print axioms P0009Crossing.sum_phase_mul
+#print axioms P0009Crossing.sum_diag_flipEach
+#print axioms P0009Crossing.sum_pauliConj
+#print axioms P0009Crossing.tensorOne_one
+#print axioms P0009Crossing.tensorOne_smul
+#print axioms P0009Crossing.tensorOne_sum
+#print axioms P0009Crossing.marginal_smul
+#print axioms P0009Crossing.marginal_sum
+#print axioms P0009Crossing.average_const
+#print axioms P0009Crossing.twirl_posSemidef
+#print axioms P0009Crossing.trace_twirl
+#print axioms P0009Crossing.overlap_twirl
+#print axioms P0009Crossing.exp_rate_eq
+#print axioms P0009Crossing.marginal_twirl_le
+#print axioms P0009Crossing.no_conditional_smoothing

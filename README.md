@@ -103,8 +103,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0010](papers/P0010) Almost commuting pairs of matrices are close in rank to commuting pairs
   - Preprint: [doi:10.5281/zenodo.25529035](https://doi.org/10.5281/zenodo.25529035)
   - Formalisation: [papers/P0010/lean](papers/P0010/lean), which imports batches B0038, B0044 and B0050 of [clareLab/math](https://github.com/clareLab/math)
-- [P0009](papers/P0009) A characterisation of simultaneous min-entropy smoothing
-  - Formalisation: [papers/P0009/lean](papers/P0009/lean), which imports batch B0031 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0009/lean-crossing](papers/P0009/lean-crossing), which imports batch B0036
+- [P0009](papers/P0009) Simultaneous min-entropy smoothing of families of quantum marginals
+  - Preprint: [doi:10.5281/zenodo.25733808](https://doi.org/10.5281/zenodo.25733808)
+  - Formalisation: [papers/P0009/lean](papers/P0009/lean), which imports batch B0031 of [clareLab/math](https://github.com/clareLab/math), [papers/P0009/lean-chain](papers/P0009/lean-chain), which imports batch B0085, [papers/P0009/lean-marginal](papers/P0009/lean-marginal), which imports batch B0098, [papers/P0009/lean-conditional](papers/P0009/lean-conditional), which imports batch B0048, [papers/P0009/lean-crossing](papers/P0009/lean-crossing), which imports batch B0036, and [papers/P0009/lean-flow](papers/P0009/lean-flow), which imports batch B0042
 - [P0008](papers/P0008) 3-SAT under small-bias promises on the distribution of satisfying assignments
   - Preprint: [doi:10.5281/zenodo.25415818](https://doi.org/10.5281/zenodo.25415818)
   - Formalisation: [papers/P0008/lean](papers/P0008/lean), which imports batch B0004 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0008/lean-grouped](papers/P0008/lean-grouped), which imports batch B0024
