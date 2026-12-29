@@ -112,9 +112,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0007](papers/P0007) Hamming approximation of unique 3-SAT solutions at half the length with inverse square root advantage
   - Preprint: [doi:10.5281/zenodo.25405995](https://doi.org/10.5281/zenodo.25405995)
   - Formalisation: [papers/P0007/lean](papers/P0007/lean), which imports batch B0016 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0007/lean-decoder](papers/P0007/lean-decoder), which imports batch B0003
-- [P0006](papers/P0006) Entropy functions of at most seven subgroups of (Z/4)^3 x (Z/2)^r are sums of rank functions over GF(2) and GF(7)
+- [P0006](papers/P0006) Sharp entropy thresholds for subgroups of (Z/4)^4 x (Z/2)^r
   - Preprint: [doi:10.5281/zenodo.25405739](https://doi.org/10.5281/zenodo.25405739)
-  - Formalisation: [papers/P0006/lean](papers/P0006/lean), which imports batches B0017, B0045 and B0052 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0006/lean-fields](papers/P0006/lean-fields), which imports batch B0051
+  - Formalisation: [papers/P0006/lean](papers/P0006/lean), which imports batches B0017, B0045 and B0052 of [clareLab/math](https://github.com/clareLab/math), [papers/P0006/lean-fields](papers/P0006/lean-fields), which imports batch B0051, and [papers/P0006/lean-four](papers/P0006/lean-four), which imports batch B0145
 - [P0005](papers/P0005) Conversion rates between four-party tensors that agree under every grouping
   - Preprint: [doi:10.5281/zenodo.25404884](https://doi.org/10.5281/zenodo.25404884)
   - Formalisation: [papers/P0005/lean](papers/P0005/lean), which imports batch B0021 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0005/lean-rates](papers/P0005/lean-rates), which imports batch B0043

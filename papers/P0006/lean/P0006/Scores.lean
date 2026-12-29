@@ -77,6 +77,14 @@ theorem lem_witnessvalues :
   · rw [Witness.witnessEntropy_eq, full]
     norm_num
 
+theorem def_witness :
+    (∀ s : Subsets,
+      witnessEntropy s = Real.log (Nat.card (Witness.joint s).range) / Real.log 2 ∧
+      witnessEntropy s = 6 - Real.log (Nat.card ↥(s.inf kernels)) / Real.log 2 ∧
+      ∃ k : ℤ, witnessEntropy s = k) ∧
+    witnessEntropy = profile 2 kernels :=
+  ⟨lem_witnessvalues.1, lem_witnessvalues.2.1⟩
+
 theorem witness_table :
     (∀ s ∈ ({{0}, {1}, {2}, {6}} : Finset Subsets), witnessEntropy s = 2) ∧
     witnessEntropy {7} = 3 ∧

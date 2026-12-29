@@ -80,15 +80,16 @@ theorem IsIntegerModel.comp {keep : Label → Bool} {v : Label → ℤ × ℤ ×
     · rintro ⟨t, rfl⟩
       exact ⟨(π.symm t.1, π.symm t.2.1, π.symm t.2.2), by simp⟩
 
+theorem tableColumns_dvd : ∀ r : Fin 9, ∀ i j k : Label,
+    intDet (tableColumns r i) (tableColumns r j) (tableColumns r k) ≠ 0 →
+      intDet (tableColumns r i) (tableColumns r j) (tableColumns r k) ∣ 240 := by
+  decide +kernel
+
 theorem exists_tableColumns_model (keep : Label → Bool) (ht : keep ≠ fun _ => true) :
     ∃ (r : Fin 9) (π : Equiv.Perm Label), IsIntegerModel keep (tableColumns r ∘ π) ∧
       ∀ i j k, intDet (tableColumns r (π i)) (tableColumns r (π j)) (tableColumns r (π k)) ≠ 0 →
-        intDet (tableColumns r (π i)) (tableColumns r (π j)) (tableColumns r (π k)) ∣ 720 := by
-  have dvd : ∀ r : Fin 9, ∀ i j k : Label,
-      intDet (tableColumns r i) (tableColumns r j) (tableColumns r k) ≠ 0 →
-        intDet (tableColumns r i) (tableColumns r j) (tableColumns r k) ∣ 720 := by
-    decide +kernel
+        intDet (tableColumns r (π i)) (tableColumns r (π j)) (tableColumns r (π k)) ∣ 240 := by
   obtain ⟨π, σ, r, h, rfl⟩ := exists_collineation_tableKeep keep ht
-  exact ⟨r, π, ((tab_models r).comp h).1, fun i j k => dvd r _ _ _⟩
+  exact ⟨r, π, ((tab_models r).comp h).1, fun i j k => tableColumns_dvd r _ _ _⟩
 
 end P0006

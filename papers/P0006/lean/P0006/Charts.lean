@@ -88,6 +88,43 @@ theorem cor_recode {I E : Type} [AddCommGroup E] [Finite E] (hE : ∀ t : E, t +
   refine ⟨funext fun s => ?_, binary_of_counts hE U card⟩
   rw [profile, profile, card, top]
 
+def cubeSplit (E : Type) [AddCommGroup E] : W × E ≃+ ((Fin 4 × Fin 4) × E) × Fin 4 where
+  toFun x := (((x.1.1, x.1.2.1), x.2), x.1.2.2)
+  invFun y := ((y.1.1.1, y.1.1.2, y.2), y.1.2)
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+
+theorem profile_comap_equiv {I G G' : Type} [AddCommGroup G] [AddCommGroup G'] (p : ℕ)
+    (e : G ≃+ G') (K : I → AddSubgroup G') :
+    profile p (fun i => (K i).comap e.toAddMonoidHom) = profile p K := by
+  funext s
+  have meet : s.inf (fun i => (K i).comap e.toAddMonoidHom) =
+      (s.inf K).comap e.toAddMonoidHom := by
+    ext x
+    simp only [mem_meet, AddSubgroup.mem_comap]
+  have sub : Nat.card ↥((s.inf K).comap e.toAddMonoidHom) = Nat.card ↥(s.inf K) :=
+    Nat.card_congr (e.toEquiv.subtypeEquiv fun _ => Iff.rfl)
+  rw [profile, profile, meet, sub, Nat.card_congr e.toEquiv]
+
+theorem two_factor_profile {I E : Type} [AddCommGroup E] [Finite E] (hE : ∀ t : E, t + t = 0)
+    (H : I → AddSubgroup ((Fin 4 × Fin 4) × E)) : IsProfile 2 (profile 2 H) := by
+  have absent : ¬ Hits fun i => ((H i).prod (⊤ : AddSubgroup (Fin 4))).comap
+      (cubeSplit E).toAddMonoidHom := by
+    intro hit
+    obtain ⟨j, hj⟩ := hit 3
+    have mem : ((0, 0, 1) : V) ∈ plane 3 := by
+      rw [← hj, SetLike.mem_coe]
+      exact AddSubgroup.mem_map.mpr ⟨(((0 : Fin 4), (0 : Fin 4), (1 : Fin 4)), (0 : E)),
+        AddSubgroup.mem_comap.mpr
+          (AddSubgroup.mem_prod.mpr ⟨(H j).zero_mem, AddSubgroup.mem_top _⟩), rfl⟩
+    exact (show ¬ ortho 3 ((0, 0, 1) : V) by decide) mem
+  have eq : profile 2 (fun i => ((H i).prod (⊤ : AddSubgroup (Fin 4))).comap
+      (cubeSplit E).toAddMonoidHom) = profile 2 H :=
+    (profile_comap_equiv 2 (cubeSplit E) fun i => (H i).prod ⊤).trans (padded_profile (Fin 4) H)
+  rw [← eq]
+  exact recoding_profile (missing hE absent)
+
 theorem recoding_not_hom (E : Type) [AddCommGroup E] (hE : ∀ t : E, t + t = 0)
     (f : Cube × E ≃ (Bits3 × Bits3) × E) : ¬ ∀ x y, f (x + y) = f x + f y := by
   intro hom
