@@ -1,0 +1,236 @@
+This section works at an arbitrary order $D$ and uses the decomposition hypothesis only through
+$\SbF Df$ for one nondecreasing $f$. For a finite set $L\subseteq\dual V$ we write
+$\ker L=\{v\in V:\ell(v)=0\text{ for all }\ell\in L\}$, and for a finite set $\Lambda$, forms
+$S_x\colon V^{k_x}\to\Fp p$ ($x\in\Lambda$) and $\mu\colon\Lambda\to\N$ we define $\symProd(S,\mu;h)$ as in
+\cref{def:symprod}(b) with $\Lambda$ in place of $\nset M$.
+
+Integrating a combination of symmetrised products produces one integer lift $R_x$ for each generator
+$S_x$, and every product that uses $S_x$ uses the same $R_x$. For instance, if $p$ is prime and $S_0,S_1$
+are symmetric $p$-classical bilinear forms on $\Fp p^n$ with the integer lifts $R_0,R_1$ of the proof of
+\cref{prop:classical}, then at order four the maps
+$\pdiv{\binom{R_0}2}1$ and $\pdiv{R_0R_1}1$ have fourth differences $\cir p(\symProd(S,(2,0);h))$ and
+$\cir p(\symProd(S,(1,1);h))$; the two rows share the input $R_0$. So inputs, not rows, are counted.
+% Example: exists_integral (B0055/Integration.lean), BinomialTerm.IsValid.cubeDiff_eq, BinomialTerm.binomialTopForm_eq_symmetrisedProduct (B0055/BinomialTerm.lean), topForm_eq (B0055/TopForm.lean)
+
+\subsection{Binomial sums}\label{sec:sums-binomial}
+
+\begin{definition}\label{def:terms}
+Let $K$ be a field and $V$ a $K$-vector space.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{term} $t=(\mathcal P,f,c)$ is a finite set $\mathcal P$ of subsets of $\nset e$, maps
+$f_B\colon V^e\to K$ for $B\subseteq\nset e$, and $c\in K$, with value $t(h)=c\prod_{B\in\mathcal P}f_B(h)$;
+it is \emph{valid on} $J$ if $\mathcal P$ partitions $J$ and $f_B$ is multilinear on $B$ for $B\in\mathcal P$.
+\item For $W\subseteq V$, $J\subseteq\nset e$, $u\colon V^e\to K$ and $N\in\N$, $\Dec WJuN$ (a
+\emph{decomposition of size at most $N$ on $W$}) means that there are a finite set $I$ with
+$\card I\le N$ and terms $t_a$, $a\in I$, valid on $J$ with at least two blocks each, such that
+$u(h)=\sum_{a\in I}t_a(h)$ whenever all $h_i\in W$.
+\end{enumerate}
+\end{definition}
+% Lean: Term, Term.eval, Term.IsValid, DecompOn (B0055/Terms.lean)
+
+\paragraph{Split presentations and restriction.}
+Let $K$ be a field, $V$ a $K$-vector space and $T\colon V^d\to K$. If $\PR r(T)$, then
+$\Dec W{\nset d}Tr$ for every $W\subseteq V$, the $j$-th term having the blocks $A_j,A_j^c$.
+Conversely, if $\Dec V{\nset d}TN$, then $\PR r(T)$ for some $r\le N$: split off one block $B$ of each
+term; the coefficient times the other factors is multilinear on $\nset d\setminus B$, and a map
+multilinear on $B$ is a multilinear map of $\res hB$ (extend by zero). The restriction statement is
+the following. Let $e\in\N$, let $f\colon\N\to\N$ be nondecreasing with $\SbF ef$, let $p$ be prime,
+$V$ a finite-dimensional $\Fp p$-vector space, $O\subseteq\{p\}$, $T\colon V^e\to\Fp p$ symmetric and
+multilinear, $L\subseteq\dual V$ finite and $N\in\N$ with $\Dec{\ker L}{\nset e}TN$, and suppose that
+for every $q\in O$, $T(h)=0$ whenever $h_i\in\ker L$ for all $i$ and $h_i=h_j$ for all $i,j$ in some
+$A\subseteq\nset e$ with $\card A=q$. Then there are a finite set $L'\subseteq\dual V$ with
+$L\subseteq L'$, a finite set $\Lambda$, $k_x\in\N$ and multilinear $S_x\colon V^{k_x}\to\Fp p$ for
+$x\in\Lambda$, and $c\colon\N^\Lambda\to\Fp p$, such that $\card{L'}+\card\Lambda\le\card L+f(N)$;
+$2\le k_x<e$, $S_x$ is symmetric, and $S_x$ is $q$-classical for every $q\in O$, for every $x$; and
+$T(h)=\sum_{\mu\in\nset{e+1}^\Lambda}c(\mu)\symProd(S,\mu;h)$ whenever $h_i\in\ker L'$ for all $i$.
+Indeed, the restriction of $T$ to $(\ker L)^e$ is symmetric, $q$-classical for $q\in O$, and has $\PR r$
+for some $r\le N$ by the comparison above; $\SbF ef$ at length $r$ gives forms $\ell_t$, $t<m$, and
+generators on $\ker L$ with $m+\card\Lambda\le f(N)$, and composing everything with a projection $\pi$ onto
+$\ker L$ fixing it (\cref{sec:defs-differences}) gives $L'=L\cup\{\ell_t\circ\pi\}$ and the $S_x$.
+% Lean of the paragraph: decompOn_of_partitionRankLE (B0055/Terms.lean), partitionRankLE_of_decompOn, exists_decomposition_of_bound, multilinearMapOn, extendByZero, isMultilinearOn_comp_linearMap, kernelSubmodule (B0169/Restriction.lean), kernel (B0055/Decomposition.lean), exists_projection (B0055/Projection.lean), symmetrisedProduct (B0055/SymProd.lean)
+
+\begin{definition}\label{def:validsum}
+Let $p\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For a set $V$, $R\colon V\to\Z$ and $e\in\N$, $\pdiv Re\colon V\to\T$ is $x\mapsto R(x)/p^e\bmod1$, read as $0$ if $p^e=0$.
+If $V$ is an additive commutative group, $R$ has \emph{$p$-adic degree at most} $s\in\N$ if
+$p^{j+1}$ divides $\cd thR(x)$ for all $j,t\in\N$ with $t>s+j(p\tm1)$, $h\in V^t$ and $x\in V$.
+\item A \emph{binomial sum} $\Phi$ on a set $V$ consists of $k,q\in\N$, \emph{inputs} $R_i\colon V\to\Z$
+and $s_i\in\N$ for $i\in\nset k$, and \emph{rows} given by $m_{ji}\in\N$, $e_j\in\N$, $z_j\in\Z$ for
+$j\in\nset q$, $i\in\nset k$. Its value at $x\in V$ is
+\[
+\Phi(x)=\sum_{j<q}z_j\,\pdiv{\textstyle\prod_{i<k}\binom{R_i}{m_{ji}}}{e_j}(x),\qquad
+\binom am=\frac{a(a-1)\cdots(a-m+1)}{m!}\quad(a\in\Z),
+\]
+and row $j$ has \emph{degree} $d_j=\sum_im_{ji}s_i+(e_j\tm1)(p\tm1)$.
+\item For $V$ an additive commutative group, $\Phi$ is \emph{valid at} $D\in\N$ if every input $R_i$
+has $p$-adic degree at most $s_i$ and satisfies $s_i\ge2$, and every row $j$ satisfies
+$\sum_im_{ji}\ge2$, $e_j\ge1$ and $d_j\le D$.
+\item For an additive homomorphism $L\colon V'\to V$, $\Phi\circ L$ has the inputs $R_i\circ L$ and
+otherwise the data of $\Phi$; $\divp\Phi$ has $e_j+1$ in place of $e_j$; for a binomial sum $\Psi$ on
+$V$, $\Phi\oplus\Psi$ has the inputs of $\Phi$ followed by those of $\Psi$, the rows of $\Phi$
+followed by those of $\Psi$, and multiplicity $0$ for every row of one at every input of the other.
+\end{enumerate}
+\end{definition}
+% Lean: HasPadicDegree (B0055/PadicDegree.lean), circleDiv (B0055/TopForm.lean), BinomialSum, BinomialSum.monomial, BinomialSum.toFun, BinomialSum.termDegree, BinomialSum.IsValid, BinomialSum.comp, BinomialSum.divPrime, BinomialSum.appendM, BinomialSum.append (B0169/BinomialSum.lean)
+
+\paragraph{Closure properties.}
+Let $p,D\in\N$ and let $\Phi,\Psi$ be binomial sums on a set $V$. Row by row, one has
+$(\Phi\oplus\Psi)(x)=\Phi(x)+\Psi(x)$ for all $x$, and $p\,\divp\Phi(x)=\Phi(x)$ for all $x$ if $p$ is
+prime. Let $V$ be an additive commutative group and $L\colon V'\to V$ an additive homomorphism of additive commutative groups. Then
+$(\Phi\circ L)(x)=\Phi(L(x))$ for all $x$. If $\Phi$ and $\Psi$ are valid at $D$, then $\Phi$ is valid
+at every $D'\ge D$; $\Phi\circ L$ and $\Phi\oplus\Psi$ are valid at $D$, as
+$\cd th(R_i\circ L)(x)=\cd t{L\circ h}R_i(L(x))$; and $\divp\Phi$ is valid at $D+(p\tm1)$. If
+$p\ge1$, $R\colon V\to\Z$ has $p$-adic degree at most $s$ and $e\ge1$, then
+$\cd th\pdiv Re=\pdiv{\cd thR}e$ vanishes for $t>s+(e-1)(p-1)$, so $\deg\pdiv Re\le s+(e-1)(p-1)$.
+For $p$ prime and maps $R_i\colon V\to\Z$ of $p$-adic degree at most $s_i$ and $m_i\in\N$, $i\in\nset k$,
+with $s_i\ge1$, and $s_i\ge2$ or $m_i<p$, the product $\prod_i\binom{R_i}{m_i}$ has $p$-adic degree
+at most $\sum_im_is_i$; this is Corollary~6.9 of Li \cite[p.~45]{LiSymmetricV5}, proved in Lean as
+\texttt{B0055.hasPadicDegree\_prod\_choose} \cite{clarelab2026math}. Hence, if $p$ is prime and $\Phi$
+is valid at $D$, every row $j$ has degree at most $d_j\le D$, and $\deg\Phi\le D$.
+% Lean of the paragraph: BinomialSum.toFun_append, BinomialSum.nsmul_toFun_divPrime, BinomialSum.toFun_comp, BinomialSum.IsValid.mono, BinomialSum.IsValid.comp, BinomialSum.IsValid.append, BinomialSum.IsValid.divPrime, BinomialSum.IsValid.isNonclassicalPoly, BinomialSum.IsValid.isNonclassicalPoly_monomial, BinomialSum.term, BinomialSum.IsValid.term, BinomialSum.term_degreeBound (B0169/BinomialSum.lean), HasPadicDegree.comp_add, HasPadicDegree.isNonclassicalPoly (B0055/PadicDegree.lean), hasPadicDegree_prod_choose (B0055/BinomialValuation.lean), BinomialTerm.IsValid.isNonclassicalPoly (B0055/BinomialTerm.lean)
+
+\begin{proposition}\label{prop:inputs}
+Let $p$ be prime, $D\in\N$, $V$ an additive commutative group and $\Phi$ a binomial sum on $V$ with $k$
+inputs, valid at $D$. There are $F_i\colon V\to\T$, $i\in\nset k$, with $\deg F_i\le D\tm1$ for every
+$i$, such that $\Phi(x)=\Phi(x')$ whenever $F_i(x)=F_i(x')$ for every $i$.
+\end{proposition}
+% Lean: BinomialSum.IsValid.exists_inputs, BinomialSum.sub_one_mul_lt, BinomialSum.isNonclassicalPoly_circleDiv_zero (B0169/BinomialSum.lean), BinomialTerm.choose_sub_dvd (B0055/BinomialTerm.lean), HasPadicDegree.isNonclassicalPoly (B0055/PadicDegree.lean), circleDiv_eq_iff (B0055/TopForm.lean), Nat.exists_eq_pow_mul_and_not_dvd (Mathlib/Data/Nat/Factorization/Basic.lean), sub_one_mul_multiplicity_factorial_lt_of_ne_zero (Mathlib/NumberTheory/Padics/PadicVal/Basic.lean)
+
+\begin{proof}
+Write $m_{ji}!=p^{f_{ji}}u_{ji}$ with $p\nmid u_{ji}$, let $b_i$ be the maximum of $e_j+f_{ji}$ over the rows
+$j$ with $m_{ji}\ne0$, and put $F_i=\pdiv{R_i}{b_i}$ ($F_i=0$ if there is no such row). For such $j$ with
+$b_i=e_j+f_{ji}$, the exponent of $p$ in $m!$ is less than $m/(p-1)$, so $(p-1)f_{ji}\le m_{ji}-1$; and
+$s_i+m_{ji}-1<\sum_lm_{jl}s_l$, since $\sum_lm_{jl}\ge2$ and $s_l\ge2$. Hence
+$s_i+(b_i-1)(p-1)<d_j\le D$, and $\deg F_i\le D-1$ by the closure properties after \cref{def:validsum}. If
+$F_i(x)=F_i(x')$ for all $i$, then $p^{e_j+f_{ji}}\mid R_i(x)-R_i(x')$ whenever $m_{ji}\ne0$; as
+$m!\binom am$ is an integer polynomial in $a$ and $p\nmid u_{ji}$, $p^{e_j}$ divides
+$\binom{R_i(x)}{m_{ji}}-\binom{R_i(x')}{m_{ji}}$, so every row, and hence $\Phi$, takes the same value at
+$x$ and $x'$.
+\end{proof}
+
+\subsection{The top difference of a binomial sum}\label{sec:sums-top}
+
+In this subsection $p$ is prime. The top difference of a single row has the following form; this is
+Proposition~7.3 of Li \cite[p.~48]{LiSymmetricV5}, proved in Lean as \texttt{B0055.cubeDiff\_binomial}
+\cite{clarelab2026math}. Let $V$ be an
+$\Fp p$-vector space, $R_i\colon V\to\Z$ of $p$-adic degree at most $s_i$ and $m_i\in\N$ for $i\in\nset k$,
+with $s_i\ge1$, and $s_i\ge2$ or $m_i<p$, and let $e\ge1$ and $D=\sum_im_is_i+(e-1)(p-1)$. For
+$B\subseteq\nset D$ and $i\in\nset k$ put $v_{B,i}=\fl{(\card B\tm s_i)/(p-1)}$ and
+$\beta_i(B;h)=\bv\bigl(\topF{\pdiv{R_i}{v_{B,i}+1}},B;h\bigr)$, the top form being of order
+$s_i+v_{B,i}(p-1)$. Then
+\[
+\cd Dh\pdiv{\textstyle\prod_i\binom{R_i}{m_i}}{e}(x)=\cir p\Bigl(\sum_{(\mathcal P,l)}
+\prod_{B\in\mathcal P}\beta_{l(B)}(B;h)\Bigr),
+\]
+where $(\mathcal P,l)$ runs over the partitions $\mathcal P$ of $\nset D$ and the maps
+$l\colon\mathcal P\to\nset k$ with $\card{l^{-1}(i)}=m_i$ for every $i$. If $e=1$, a nonzero product
+has $\card B=s_{l(B)}+v_{B,l(B)}(p-1)$ for every block, and the block sizes add up to $D=\sum_im_is_i$; so
+every $v_{B,l(B)}=0$, and the right-hand side is $\cir p(\symProd(G,m;h))$ for the forms $G_i$, the top forms
+of $\pdiv{R_i}1$ of order $s_i$.
+% Lean of the paragraph: cubeDiff_binomial, binomialFactor, binomialEval, binomialTopForm, partitionLabellings, sum_level_eq, admissible_of_binomialEval_ne_zero (B0055/BinomialTopForm.lean), BinomialTerm.IsValid.cubeDiff_eq, BinomialTerm.binomialTopForm_eq_symmetrisedProduct (B0055/BinomialTerm.lean)
+
+\begin{proposition}\label{prop:topdiff}
+Let $p$ be prime, $V$ an $\Fp p$-vector space, $D\ge1$ and $\Phi$ a binomial sum on $V$ with $k$
+inputs, valid at $D$. There is a map $T\colon V^D\to\Fp p$ with $\cd Dh\Phi(x)=\cir p(T(h))$ for all
+$h\in V^D$ and $x\in V$, and $\Dec V{\nset D}T{2^Dk}$.
+\end{proposition}
+% Lean: BinomialSum.IsValid.exists_topForm, BinomialSum.IsValid.decompOn_topForm, BinomialSum.IsValid.topForm_eq, BinomialSum.IsValid.binomialEval_eq, BinomialSum.IsValid.restPart_isMultilinearOn, BinomialSum.binomialFactor_isMultilinearOn, BinomialSum.IsValid.cubeDiff_toFun, BinomialSum.IsValid.cubeDiff_monomial, BinomialSum.topForm, BinomialSum.blockFactor, BinomialSum.restPart, BinomialSum.FirstBlock (B0169/BinomialSumTopForm.lean), isMultilinearOn_topForm (B0055/TopForm.lean), blockEval_isMultilinearOn (B0055/Forms.lean)
+
+\begin{proof}
+Let $\tau_j(h)$ be the sum inside $\cir p$ in the formula above for row $j$ if $d_j=D$, and $\tau_j=0$ if
+$d_j<D$, as then the row has degree less than $D$ (closure properties after \cref{def:validsum}). With
+$T(h)=\sum_jz_j\tau_j(h)$, additivity gives $\cd Dh\Phi(x)=\cir p(T(h))$. Each $\beta_i(B;\cdot)$ is
+multilinear on $B$, being the evaluation on $B$ of the top form of a map whose degree is at most its order
+(closure properties after \cref{def:validsum}; \cref{sec:defs-differences}). A pair $(\mathcal P,l)$ of row $j$ has $\sum_im_{ji}\ge2$ blocks, so its
+block $B\ni0$ satisfies $B\ne\nset D$. Grouping by $B$ and $i=l(B)$,
+\[
+T(h)=\sum_{(B,i)}\beta_i(B;h)\,G_{B,i}(h),\qquad
+G_{B,i}(h)=\sum_{j:\,d_j=D}z_j\sum_{\substack{(\mathcal P,l):\,B\in\mathcal P,\\ l(B)=i}}\
+\prod_{B'\in\mathcal P\setminus\{B\}}\beta_{l(B')}(B';h),
+\]
+where $G_{B,i}$ is multilinear on $\nset D\setminus B$, which the blocks $B'\ne B$ partition. Each of the
+at most $2^Dk$ pairs $(B,i)$ with $0\in B\ne\nset D$ gives one term with blocks $B$ and $\nset D\setminus B$.
+\end{proof}
+
+\subsection{Classical integration and contraction}\label{sec:sums-integration}
+
+\begin{proposition}\label{prop:classical}
+Let $D\ge1$ and let $f\colon\N\to\N$ be nondecreasing with $\SbF Df$. Let $p$ be prime, $n\in\N$,
+$X=\Fp p^n$, $P\colon X\to\T$ with $\deg P\le D$, $T\colon X^D\to\Fp p$ with
+$\cd DhP(x)=\cir p(T(h))$ for all $h,x$, $L_0\subseteq\dual X$ finite and $N\in\N$ with
+$\Dec{\ker L_0}{\nset D}TN$, and suppose that $T(h)=0$ whenever $h_i\in\ker L_0$ for all $i$ and
+$h_i=h_j$ for all $i,j$ in some $A\subseteq\nset D$ with $\card A=p$. Then there are a finite set
+$L\subseteq\dual X$ with $L_0\subseteq L$, a binomial sum $\Phi$ on $X$ with $k$ inputs, valid at $D$,
+and $P_<\colon X\to\T$ with $\deg P_<\le D\tm1$, such that $\card L+k\le\card{L_0}+f(N)$ and
+$P(x)=P_<(x)+\Phi(x)$ for every $x\in\ker L$.
+\end{proposition}
+% Lean: exists_classical_binomialSum (B0169/LinearClassicalCase.lean), exists_integral, multilinear_expansion, cubeDiff_monomial, symmetrisedProduct_coordinates (B0055/Integration.lean), hasPadicDegree_val_comp (B0055/PadicDegree.lean), hasPadicDegree_prod_choose (B0055/BinomialValuation.lean), symmetrisedProduct_eq_zero, termOfCount, cubeDiff_comp_hom (B0055/ClassicalCase.lean), BinomialTerm.binomialTopForm_eq_symmetrisedProduct (B0055/BinomialTerm.lean), isMultilinearOn_of_toCircle, isSymmetricOn_of_toCircle, topForm_eq (B0055/TopForm.lean), exists_projection (B0055/Projection.lean)
+
+\begin{proof}
+As a top form (\cref{sec:defs-differences}), $T$ is symmetric and multilinear, so the
+restriction statement after \cref{def:terms} with $O=\{p\}$ gives $L'\supseteq L_0$, $\Lambda$,
+$p$-classical symmetric generators $S_x$ of orders $k_x$ and $c$, with
+$\card{L'}+\card\Lambda\le\card{L_0}+f(N)$ and the identity on $\ker L'$. For each $x$
+the integer lift of Li \cite[Proposition~7.8(f), p.~51]{LiSymmetricV5}, proved in Lean as
+\texttt{B0055.exists\_integral} \cite{clarelab2026math}, gives $R_x\colon X\to\Z$ of $p$-adic degree
+at most $k_x$ with $\cd{k_x}h\pdiv{R_x}1(y)=\cir p(S_x(h))$ for all $h,y$; so $\deg\pdiv{R_x}1\le k_x$
+(closure properties after \cref{def:validsum}) and $S_x$ is the top form of $\pdiv{R_x}1$ of order $k_x$.
+
+The shared inputs are these $R_x$, one for each generator. Let $\mathcal M$ be the set of
+$\mu\in\nset{D+1}^\Lambda$ with $\sum_x\mu_xk_x=D$; for $\mu\notin\mathcal M$, $\symProd(S,\mu;h)=0$, as
+the block sizes of a nonzero labelled partition add up to $\sum_x\mu_xk_x\ne D$, and for $\mu\in\mathcal M$,
+$\sum_x\mu_x\ge2$, as $k_x\le D-1$. Let $\Phi$ have the inputs $R_x$ with $s_x=k_x\ge2$ and, for
+$\mu\in\mathcal M$, the row $m_{\mu x}=\mu_x$, $e_\mu=1$, $z_\mu=\val(c(\mu))$; it is valid at $D$ with
+$d_\mu=D$ and has $\card\Lambda$ inputs. By the case $e=1$ of the formula of \cref{sec:sums-top}, the
+unweighted monomial of row $\mu$ has $D$-th difference $\cir p(\symProd(S,\mu;h))$. The contribution of the
+row is $\cir p(c(\mu)\symProd(S,\mu;h))$. Hence, for $h\in(\ker L')^D$ and all $y$,
+\[
+\cd Dh(P-\Phi)(y)=\cir p\Bigl(T(h)-\sum_{\mu\in\nset{D+1}^\Lambda}c(\mu)\symProd(S,\mu;h)\Bigr)=0.
+\]
+For a projection $\pi$ of $X$ onto $\ker L'$ fixing it, $L=L'$ and $P_<=(P-\Phi)\circ\pi$ have the
+required properties, as $\cd DhP_<(y)=\cd D{\pi\circ h}(P-\Phi)(\pi(y))=0$ and $\pi(x)=x$ on $\ker L'$.
+\end{proof}
+
+\begin{proposition}\label{prop:contraction}
+Let $p$ be prime, $V$ an $\Fp p$-vector space, $r\in\N$, $T\colon V^{r+p}\to\Fp p$, $L'\subseteq\dual V$
+finite, $\Lambda$ a finite set, $k_x\in\N$ and $S_x\colon V^{k_x}\to\Fp p$ for $x\in\Lambda$, and
+$c\colon\N^\Lambda\to\Fp p$. Suppose that $2\le k_x<r+p$ and $S_x$ is multilinear and symmetric for
+every $x$, and that $T(h)=\sum_{\mu\in\nset{r+p+1}^\Lambda}c(\mu)\symProd(S,\mu;h)$ whenever
+$h_i\in\ker L'$ for all $i$. Let $\kappa\colon\nset{r+p}\to\nset{r+1}$ send $i<p$ to $0$ and $i\ge p$
+to $i-p+1$, and $T'(h')=T(h'\circ\kappa)$. Then $\Dec{\ker L'}{\nset{r+1}}{T'}{2^{r+p}\card\Lambda}$.
+\end{proposition}
+% Lean: decompOn_contraction (B0169/LinearContraction.lean), contractionIndex, contractionIndex_eq_zero_iff, contractionIndex_injOn, contractionIndex_surjective, isMultilinearOn_comp, diagonal_add, IsMultilinearOn.piecewise_add, IsMultilinearOn.piecewise_smul, isSymmetricOn_blockEval (B0055/Contraction.lean), sum_eq_sum_fixed, exists_cycle, Labelling.exists_superset_of_fixed (B0055/Classical.lean), labelEval_permLabel, Labelling.count_permLabel, Labelling.isPartition_permLabel (B0055/SymProd.lean), blockEval_isMultilinearOn (B0055/Forms.lean)
+
+\begin{proof}
+Let $A=\nset p\subseteq\nset{r+p}$ and let $\rho$ be a cyclic permutation of $A$, extended by the
+identity, so $\rho^p=1$. Fix $h'\in(\ker L')^{r+1}$ and put $h=h'\circ\kappa$, so $h\circ\rho=h$ and
+$T'(h')$ is given by the identity. The permutation $\rho$ acts on the labelled partitions $(\mathcal P,l)$ of $\nset{r+p}$ by moving the
+blocks. This preserves the label counts and, as $h\circ\rho=h$ and the $S_x$ are symmetric, the
+product $\prod_{B}\bv(S_{l(B)},B;h)$. The orbits have $1$ or $p$ elements, and an orbit of $p$
+elements contributes $p$ times one value, that is $0$. So $T'(h')=\sum_{(\mathcal P,l)\in Y}
+c(\mu_l)\prod_B\bv(S_{l(B)},B;h)$, where $\mu_l$ is the vector of label counts and $Y$ is the set of
+fixed pairs whose blocks labelled $x$ have $k_x$ elements.
+
+For $(\mathcal P,l)\in Y$, some block $B_0$ contains $A$. Indeed, let $B\ni0$; if $\rho(B)=B$, then $B$ contains the orbit $A$ of $0$. Otherwise the translates
+$\rho^m(B)$, $m<p$, are $p$ distinct, hence disjoint, blocks; a point of $B$ outside $A$ would lie in
+all of them, so they lie in $A$, are singletons, and $\card B=1<2$, a contradiction. As
+$\card{B_0}<r+p$, $B_0\ne\nset{r+p}$. Since $\kappa(i)=\kappa(j)$ forces $i=j$ or $i,j\in A$, the
+images $\kappa(B)$, $B\in\mathcal P$, are pairwise disjoint, and those with $B\ne B_0$ partition the
+nonempty set $\nset{r+1}\setminus\kappa(B_0)$.
+
+For $B$ with $A\subseteq B$ or $A\cap B=\emptyset$, the map
+$h'\mapsto\bv(S_x,B;h'\circ\kappa)$ is multilinear on $\kappa(B)$. This is clear if $\kappa$ is
+injective on $B$. If $A\subseteq B$, the variable $h'_0$ fills the $p$ slots of $A$. Expanding
+$a+b$ in these slots gives a sum over the subsets of $A$ carrying $a$; $\rho$ permutes these subsets,
+the summand is constant on orbits by symmetry, and only the orbits $\{\emptyset\}$ and $\{A\}$ have
+fewer than $p$ elements, so the value is additive in $h'_0$. Scaling $h'_0$ by $\lambda$ multiplies it
+by $\lambda^p=\lambda$.
+
+Splitting off $B_0$ as in the proof of \cref{prop:topdiff}, $T'(h')=\sum_{(B,x)}\bv(S_x,B;h'\circ\kappa)\,G_{B,x}(h')$
+for $h'\in(\ker L')^{r+1}$, where $(B,x)$ runs over the pairs with $A\subseteq B\ne\nset{r+p}$ and
+$x\in\Lambda$, and $G_{B,x}(h')$ is the sum, over the pairs of $Y$ with $B\in\mathcal P$ and $l(B)=x$,
+of $c(\mu_l)$ times the factors $\bv(S_{l(B')},B';h'\circ\kappa)$ of the other blocks, multilinear on
+$\nset{r+1}\setminus\kappa(B)$ as their images partition this set and each, as $B'\cap A=\emptyset$, is multilinear on its image. This gives at most $2^{r+p}\card\Lambda$
+terms with blocks $\kappa(B)\ni0$ and $\nset{r+1}\setminus\kappa(B)$.
+\end{proof}
