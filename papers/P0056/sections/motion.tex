@@ -1,0 +1,157 @@
+% Moving a kernel along a line
+
+When the rank at $u$ is maximal, a vector killed by $u^j$ modulo the socle continues to a polynomial
+curve whose value at $t$ is killed by $(u+tz)^j$ modulo the socle for all but finitely many $t$. Its coefficient of $t$, read in two
+directions, gives the mixed products of \cref{lem:mixed}, from which \cref{lem:translation} derives
+the formulas for $(uy+z)^n$ used in \cref{sec:layers}.
+
+\begin{lemma}\label{lem:lifting}
+Let $F$ be a field and $E,W$ vector spaces over $F$ with $W$ finite-dimensional. For $K\ge1$ and
+linear maps $\Phi_0,\dots,\Phi_{K-1}\colon E\to W$ put $\Phi(t)=\sum_{m<K}t^m\Phi_m$ for $t\in F$.
+\begin{enumerate}[label=(\roman*)]
+\item Only finitely many $t\in F$ have $\rk\Phi(t)<\rk\Phi_0$.
+\item Let $\rk\Phi(t)\le\rk\Phi_0$ for all $t\in F$ and let $x\in E$ with $\Phi_0x=0$. There are
+$N\ge1$ and $c_0,\dots,c_{N-1}\in E$ with $c_0=x$ and $\Phi(t)\bigl(\sum_{k<N}t^kc_k\bigr)=0$ for all
+but finitely many $t\in F$.
+\end{enumerate}
+\end{lemma}
+% Lean: lineFamily, exists_pivot, pivotMatrix, le_rank_of_det, finite_rank_lt, exists_lift (B0166/Rank/Line.lean)
+
+\begin{proof}
+Let $r=\rk\Phi_0$, choose $h_1,\dots,h_r\in E$ with $\Phi_0h_1,\dots,\Phi_0h_r$ a basis of the image,
+and extend the coordinates in this basis to a linear $\varphi\colon W\to F^r$. The polynomial matrix
+$B(t)=\bigl(\varphi(\Phi(t)h_j)_i\bigr)_{i,j}$ has $B(0)=1$; where $\det B(t)\ne0$ the
+$\Phi(t)h_j$ are independent, which gives (i). For (ii) put
+\[
+c(t)=\det B(t)\,x-\sum_{j=1}^r\bigl(\adj B(t)\,\varphi(\Phi(t)x)\bigr)_jh_j ,
+\]
+with constant term $x$ as $\varphi(\Phi_0x)=0$. If $\det B(t)\ne0$, the $\Phi(t)h_j$ span the
+image of $\Phi(t)$ by the rank bound, so $\Phi(t)c(t)=\sum_j\beta_j\Phi(t)h_j$, and applying
+$\varphi$ gives $B(t)\beta=\det B(t)\varphi(\Phi(t)x)-B(t)\adj B(t)\varphi(\Phi(t)x)=0$, so $\beta=0$.
+\end{proof}
+
+Let $V$ be a vector space over $F$. A map $M\colon V\to\operatorname{Hom}_F(E,W)$ is a \emph{line
+family} if for all $v,w\in V$ there are $K\ge1$ and $\Phi_0,\dots,\Phi_{K-1}$ as above with
+$M(v+tw)=\Phi(t)$ for all $t\in F$. Let $\operatorname{Max}(M)$ be the set of $v\in V$ with
+$\rk M(w)\le\rk M(v)$ for all $w\in V$, and call $O\subseteq V$ \emph{open along lines} if for all
+$v\in O$ and $w\in V$ only finitely many $t\in F$ have $v+tw\notin O$. As ranks are bounded by
+$\dim W$, $\operatorname{Max}(M)$ is nonempty for every map $M$, also when $V$ is only an abelian
+group. If $M$ is a line family, $\operatorname{Max}(M)$ is open along lines: by
+\cref{lem:lifting}(i) for $M(v+tw)=\Phi(t)$, off a finite set $\rk M(v+tw)\ge\rk M(v)$, the maximum.
+The intersection of two sets $O_1,O_2$ open along lines is open along lines, as the exceptional sets
+unite; if $F$ is infinite and $v_i\in O_i$, only finitely many $t$ have $v_1+t(v_2-v_1)\notin O_1$
+or $v_2+(1-t)(v_1-v_2)\notin O_2$, and both points are equal, so $O_1\cap O_2\ne\emptyset$.
+% Lean: IsLineFamily, maxRankSet, LineOpen, maxRankSet_nonempty, lineOpen_maxRankSet, LineOpen.inter, LineOpen.inter_nonempty (B0166/Rank/Generic.lean)
+
+For the rest of this section, $F$ is a field and $A$ a finite-dimensional
+vector space over $F$ with a commutative associative product. Powers of elements of $A$ are taken in
+the unitisation $\uz A$ of \cref{sec:conventions}, with $A$ identified with $\{0\}\times A$; for
+exponents at least $1$ these are the positive powers of \cref{sec:conventions}. For $c\in\uz A$ let
+$\Mul c\colon A\to A$, $x\mapsto cx$. An element $r\in\uz A$ \emph{annihilates $A$} if $rx=0$ for all
+$x\in A$; for $r\in A$ this means $r\in\soc A=\{x\in A:xA=0\}$. These elements form an ideal of $\uz A$, and if
+$k\in\N$ has $k_F\ne0$ and $kr$ annihilates $A$, so does $r$. For $j\in\N$ and $u\in A$ let
+\[
+L_j(u)\colon A\to A/\soc A,\qquad x\mapsto u^jx+\soc A ,
+\]
+so that $L_j(u)x=0$ exactly when $u^jx$ annihilates $A$. Since
+$(v+tw)^j=\sum_{m\le j}t^m\binom jm w^mv^{j-m}$ in $\uz A$, the map $u\mapsto\pi\circ\Mul{u^j}\circ\sigma$
+is a line family for all linear maps $\pi$ and $\sigma$; in particular $L_j$ and $u\mapsto\Mul{u^j}$
+are line families.
+% Lean: toUnitization, toUnitization_pow (B0166/Product/Ring.lean), mulMap, IsSoc, isSoc_zero, isSoc_toUnitization_iff, IsSoc.mul_right, IsSoc.mul_left, IsSoc.add, IsSoc.of_natCast_mul, isLineFamily_mulMap (B0166/Socle/Multiplication.lean), socleMap, socleMap_eq_zero_iff, isLineFamily_socleMap (B0166/Socle/MixedProducts.lean)
+
+\begin{lemma}\label{lem:mixed}
+Let $F$ be infinite, $j\in\N$, $u\in\operatorname{Max}(L_j)$, and let $x,w\in A$ be such that $u^jx$
+and $u^jw$ annihilate $A$.
+\begin{enumerate}[label=(\roman*)]
+\item If $j_F\ne0$, then $u^{j-1}xw$ annihilates $A$.
+\item If $i_F\ne0$ for $1\le i\le j$, then $u^{j-m}x^mw$ annihilates $A$ for every $m\le j$.
+\end{enumerate}
+\end{lemma}
+% Lean: socleMap, socleMap_eq_zero_iff, isLineFamily_socleMap, exists_curve, coeff_one_line_curve, isSoc_one, isSoc_mixed (B0166/Socle/MixedProducts.lean), mulMap, IsSoc, isSoc_toUnitization_iff, IsSoc.mul_right, IsSoc.mul_left, IsSoc.add, IsSoc.sub, IsSoc.of_natCast_mul, isLineFamily_mulMap, coeff_one_mul, coeff_one_pow, eq_zero_of_eval_eq_zero, isSoc_coeff (B0166/Socle/Multiplication.lean)
+
+\begin{proof}
+If $Q\in\uz A[t]$ and $Q(t)$ annihilates $A$ for infinitely many
+$t\in F$, then every coefficient $Q_k$ annihilates $A$: for $b\in A$ and a linear form $\ell$ on
+$\uz A$, the polynomial $\ell(Q(t)b)$ over $F$ has infinitely many roots, so every coefficient
+$Q_kb$ of $Qb$ vanishes. Second, for $y\in A$, \cref{lem:lifting}(ii) applied to $L_j$ along the
+line $u+ty$, whose rank hypothesis is $u\in\operatorname{Max}(L_j)$, gives
+$c(t)=\sum_{k<N}t^kc_k$ with $c_0=x$ such that $(u+ty)^jc(t)$ annihilates $A$ for all but finitely
+many $t$; put $c_1=0$ if $N=1$. From $(PQ)_1=P_0Q_1+P_1Q_0$ and $(P^q)_1=qP_0^{q\tm1}P_1$, the
+coefficient of $t$ in $(u+ty)^pc(t)^q$ is
+\begin{equation}\label{eq:motion-coefficient}
+qu^px^{q\tm1}c_1+pu^{p\tm1}yx^q\qquad(p,q\in\N).
+\end{equation}
+
+(i) Let $z\in A$ and take the curve for $y=z$. As $F$ is infinite, \eqref{eq:motion-coefficient} with
+$p=j$, $q=1$ shows that $u^jc_1+ju^{j-1}zx$ annihilates $A$. Multiplying by $w$ and using
+$u^jc_1w=(u^jw)c_1=0$ gives $j\,u^{j-1}xwz=0$, hence $u^{j-1}xwz=0$ since $j_F\ne0$. As $z$ is
+arbitrary, $u^{j-1}xw$ annihilates $A$.
+
+(ii) We induct on $m$, for all $u\in\operatorname{Max}(L_j)$ and all $x,w$ at once. For $m=0$ the
+claim is the hypothesis on $w$, and for $m=1$ it is (i). Let $1\le m<j$ and assume the claim for
+$m$. Take the curve for $y=w$. As $\operatorname{Max}(L_j)$ is open along lines, also
+$u+tw\in\operatorname{Max}(L_j)$ for all but finitely many $t$; let $T$ be the infinite set of $t$
+at which both properties hold. By \eqref{eq:motion-coefficient} with $p=j$, $q=1$ the element
+$u^jc_1+ju^{j-1}wx$ annihilates $A$, and so does $u^{j-1}wx$ by (i) with $x$ and $w$ exchanged;
+hence $u^jc_1$ annihilates $A$. For $t\in T$ the induction hypothesis at the point $u+tw$, with
+both vectors equal to $c(t)$, shows that $(u+tw)^{j-m}c(t)^{m+1}$ annihilates $A$. By
+\eqref{eq:motion-coefficient} with $p=j-m$, $q=m+1$ so does
+\[
+(m+1)\,u^{j-m}x^mc_1+(j-m)\,u^{j-m-1}x^{m+1}w .
+\]
+The induction hypothesis at $u$ for the vectors $x$ and $c_1$ shows that the first term annihilates
+$A$. Hence $(j-m)\,u^{j-(m+1)}x^{m+1}w$ annihilates $A$, and $(j-m)_F\ne0$ because
+$1\le j-m\le j$.
+\end{proof}
+
+For $n\in\N$ let
+\[
+G_n=\operatorname{Max}(L_{n\tm2})\cap\operatorname{Max}(L_{n\tm1})\cap
+\operatorname{Max}\bigl(u\mapsto\Mul{u^{n\tm1}}\bigr)\subseteq A .
+\]
+
+\begin{lemma}\label{lem:translation}
+Let $n\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item If $F$ and $A$ lie in the universe of \cref{sec:conventions}, then $G_n$ is open along lines,
+and it is nonempty if $F$ is infinite.
+\end{enumerate}
+Suppose from now on that $F$ is infinite and $i_F\ne0$ for $1\le i<n$.
+\begin{enumerate}[label=(\roman*),resume]
+\item Let $u\in\operatorname{Max}(L_{n\tm1})$ and let $z\in A$ be such that $u^{n\tm1}z$ annihilates
+$A$. Then $(u+z)^na=u^na$ for every $a\in A$, that is, $\Mul{(u+z)^n}=\Mul{u^n}$, and
+$(u+z)^{n\tm1}h$ annihilates $A$ for every $h\in A$ such that $u^{n\tm1}h$ annihilates $A$. If
+$n\ge1$, then $z^n$ annihilates $A$. If $n\ge2$, then $(uy+z)^n=u^ny^n+z^n$ for every $y\in A$.
+\item If $n\ge2$, $u\in\operatorname{Max}(L_{n-2})$ and $z\in A$ with $u^{n-2}z=0$, then
+$(uy+z)^n=u^ny^n$ for every $y\in A$.
+\end{enumerate}
+\end{lemma}
+% Lean: powerMap, genericSet, lineOpen_genericSet (B0166/PowerSubspace/Rank.lean), genericSet_nonempty_of_infinite (P0056/Corollaries.lean), IsSoc.sum, isSoc_power_mul, mul_power_eq_zero, power_translate_kernel, power_translate_socle, isSoc_power_socle, translate_power_mul, isSoc_translate (B0166/Socle/Translation.lean), isLineFamily_mulMap (B0166/Socle/Multiplication.lean), toUnitization_pow (B0166/Product/Ring.lean)
+
+\begin{proof}
+(i) The three maps are line families by the remark before \cref{lem:mixed}, so the three sets are
+open along lines and nonempty by the paragraph after \cref{lem:lifting}, and so is their
+intersection $G_n$ when $F$ is infinite; an
+intersection of sets open along lines is open along lines for every $F$.
+
+(ii) For $1\le m\le n$, \cref{lem:mixed}(ii) with $j=n-1$, $x=w=z$ and exponent $m-1$ shows that
+$u^{n-m}z^m$ annihilates $A$. In
+\[
+(u+z)^na=\sum_{m\le n}\tbinom nm z^mu^{n-m}a
+\]
+every term with $m\ge1$ therefore vanishes, which leaves $u^na$. Likewise
+$(u+z)^{n\tm1}h=\sum_{m\le n\tm1}\binom{n\tm1}m u^{n\tm1-m}z^mh$, and each term annihilates $A$ by
+\cref{lem:mixed}(ii) with $j=n\tm1$, $x=z$, $w=h$ and exponent $m$. If $n\ge1$, the case $m=n$ above says that
+$z^n$ annihilates $A$. Finally, for $n\ge2$,
+\[
+(uy+z)^n=\sum_{m\le n}\tbinom nm\,\bigl(u^{n-m}z^m\bigr)\,y^{n-m},
+\]
+and for $1\le m\le n-1$ the factor $y^{n-m}$ lies in $A$, so the term vanishes; the terms $m=0$ and
+$m=n$ are $u^ny^n$ and $z^n$.
+
+(iii) For $n=2$ the hypothesis is $z=0$, and $(uy)^2=u^2y^2$. Let $n\ge3$; then $u^{n-2}z=0$
+annihilates $A$, and $i_F\ne0$ for $1\le i\le n-2$. For $1\le m<n$, \cref{lem:mixed}(ii) with $j=n-2$, $x=w=z$ and
+exponent $m-1$ shows that $u^{n-1-m}z^m$ annihilates $A$, and multiplying by
+$u$ gives $u^{n-m}z^m=0$. For $m=n$ the exponent $n-2$ shows that $z^{n-1}$ annihilates $A$, so
+$z^n=0$. In the expansion of $(uy+z)^n$ displayed in (ii) only the term $u^ny^n$ remains.
+\end{proof}

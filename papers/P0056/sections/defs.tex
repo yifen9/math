@@ -1,0 +1,77 @@
+\subsection{Conventions}\label{sec:conventions}
+
+The natural numbers $\N$ contain $0$, and $a\tm b=\max(a-b,0)$. Rings are commutative with $1$. For
+a field $F$ and $d\in\N$, $F^d$ is the space of functions $\{0,\dots,d-1\}\to F$ with pointwise
+operations, $n_F=n\cdot1_F$, and $\chr F$ is the characteristic. For a module $M$ over a ring $R$,
+$\dim_RM$, or $\dim M$, is the rank of $M$ as a natural number (Mathlib's \texttt{Module.finrank});
+over a field it is the dimension of a finite-dimensional space and $0$ for an
+infinite-dimensional one. A prime power is $\ell^b$ with $\ell$ prime and $b\ge1$, whereas $p^a$ with
+$a\ge0$ includes $p^0=1$. The fields, rings, vector spaces and semigroups over which the conditions
+below, \cref{def:contracted} and the theorems quantify range over one fixed universe of sets
+(Lean's \texttt{Type}).
+
+Let $A$ be a set with a binary operation, written $(x,y)\mapsto xy$. For $k\ge1$ and
+$x_1,\dots,x_{k-1},z\in A$, the \emph{product of length $k$} of these entries is the right fold
+$x_1(x_2(\cdots(x_{k-1}z)\cdots))$, equal to $z$ for $k=1$. For $n\in\N$ and $x\in A$, the
+\emph{positive power} $x^n$ is the product of length $\max(n,1)$ all of whose entries are $x$; thus
+$x^0=x^1=x$ and $x^{n+1}=x\,x^n$ for $n\ge1$. If $A$ has an element $0$, then $\Zv k$ means that
+$k\ge1$ and every product of length $k$ equals $0$, and the operation is \emph{nilpotent} if $\Zv k$
+holds for some $k$. For a ring $R$ and an $R$-module $A$, a \emph{product} on $A$ is an $R$-bilinear
+map $A\times A\to A$, $(x,y)\mapsto xy$; no unit is assumed. It is \emph{associative} if
+$(xy)z=x(yz)$, and \emph{commutative associative} if moreover $xy=yx$, for all $x,y,z\in A$. The
+convention $x^0=x$ applies to positive powers only. Powers of scalars, polynomials, endomorphisms
+and elements of a unital ring such as $\uz A$ below have their usual meaning, with zeroth power $1$.
+
+For submodules $V,W,U\subseteq A$ and $m,n\in\N$, $\NP nV$ means that $v^n\ne0$ for every nonzero
+$v\in V$; $\IP nW$ means that every $w\in W$ equals $r^n$ for some $r\in A$; and $\HP mnU$ means
+that for every nonzero $w\in U$ there is $r\in A$ with $r^m=w$ and $r^n\ne0$. For a field $F$ and
+$n\in\N$, $\BP Fn$ means: for every finite-dimensional $F$-vector space $A$, every commutative
+associative nilpotent product on $A$ and every subspace $V\subseteq A$ with $\NP nV$, one has
+$n\dim V\le\dim A$.
+% Lean: BilinearProduct, positivePower, ProductsVanish, IsNilpotentProduct, binaryProduct, power, IsAssociativeProduct, IsCommAssocProduct, NonzeroPowers, ConsistsOfPowers, HasRootsWithNonzeroPower, PowerSubspaceInequality (B0166/Statements/Main.lean)
+
+For a commutative associative product on $A$, the \emph{unitisation} $\uz A=R\oplus A$ with
+$(a,x)(b,y)=(ab,ay+bx+xy)$ is a commutative ring, and $x\mapsto(0,x)$ is an injective $R$-linear
+map with $(0,xy)=(0,x)(0,y)$ and $(0,x)^n=(0,x^n)$ for $n\ge1$.
+% Lean: ProductRing, ProductRing.instAddCommGroup, ProductRing.instModule, ProductRing.instNonUnitalCommRing, ProductRing.instIsScalarTower, ProductRing.instSMulCommClass, toUnitization, toUnitization_add, toUnitization_mul, toUnitization_smul, toUnitization_injective, toUnitization_pow (B0166/Product/Ring.lean), Unitization.instCommRing, Unitization.fst_mul, Unitization.snd_mul (Mathlib/Algebra/Algebra/Unitization.lean)
+
+\subsection{Truncated chains and the equality example}\label{sec:chains}
+
+For a field $F$ and $d,n\in\N$ let $\Chain dn$ be the $F$-vector space with basis $\ce kj$, $k<d$,
+$1\le j\le n$, and the product given on basis vectors by $\ce ki\ce kj=\ce k{i+j}$ if $i+j\le n$, all
+other products of basis vectors being $0$: a direct sum of $d$ copies of $tF[t]/(t^{n+1})$, with
+$\ce kj$ standing for $t^j$ in the copy $k$.
+
+\begin{corollary}\label{cor:sharp}
+For every field $F$ and all $n,d\ge1$ there are a commutative associative product on $A=F^{nd}$
+satisfying $\Zv{n+1}$ and a subspace $V\subseteq A$ with $\dim V=d$ and $\NP nV$. In particular
+$n\dim V=\dim A$.
+\end{corollary}
+% Lean: cor_sharp (P0056/Dimension.lean), sharpPowerBound, nonzeroChainEquiv, chain_finrank, chainGenerator, chainGenerator_linearIndependent, chain_power_sum, chain_power_ne_zero, chainSpan_nonzeroPowers (B0166/Examples/SharpBound.lean), ChainSemigroup, ChainSemigroup.mul, ChainSemigroup.mul_assoc', ChainSemigroup.mul_comm', ChainSemigroup.len, ChainSemigroup.len_mul, ChainSemigroup.len_le, ChainSemigroup.productsVanish, ChainSemigroup.mk_mul_mk_other, ChainSemigroup.mk_zero_mul (B0166/Examples/Chains.lean), contractedProduct_commAssoc, contracted_productsVanish, contracted_finrank (B0166/Contracted/Basic.lean), transportProduct, transport_commAssoc, transport_productsVanish, transport_nonzeroPowers (B0166/Product/Constructions.lean), Module.finrank_fin_fun (Mathlib/LinearAlgebra/Dimension/Constructions.lean)
+
+\begin{proof}
+On basis vectors $\ce ki,\ce{k'}j,\ce{k''}l$ both associations equal $\ce k{i+j+l}$ if $k=k'=k''$ and
+$i+j+l\le n$, and $0$ otherwise, so the product of $\Chain dn$ is commutative associative; degrees
+add in nonzero products of basis vectors, so it satisfies $\Zv{n+1}$, and $\dim\Chain dn=dn$. Let
+$V_0$ be the span of the $d$ vectors $\ce k1$. For $1\le m<n$ one has $\ce k1\ce km=\ce k{m+1}$ and
+$\ce l1\ce km=0$ for $l\ne k$, so induction on $m$ gives
+$(\sum_kc_k\ce k1)^m=\sum_kc_k^m\ce km$ for $1\le m\le n$. At $m=n$ a nonzero $c_k$ gives the
+nonzero coefficient $c_k^n$ at $\ce kn$, so $\NP n{V_0}$. Transport of the product along a linear
+equivalence $\Chain dn\to F^{nd}$ keeps commutative associativity and $\Zv{n+1}$, and carries $V_0$
+to a $d$-dimensional subspace $V$ with $\NP nV$; finally $\dim F^{nd}=nd$.
+\end{proof}
+
+\begin{corollary}\label{cor:rootsharp}
+Let $F$ be an algebraically closed field, $m,n,d\in\N$ and $1\le m\le n$. Then there are a
+commutative associative product on $A=F^{nd}$ satisfying $\Zv{n+1}$ and $g_k\in A$, $k<d$, such
+that the span $U$ of the $g_k^m$ has $\dim U=d$ and $\HP mnU$. In particular
+$n\dim U=\dim A$.
+\end{corollary}
+% Lean: cor_root_sharp, chainLevel_linearIndependent (P0056/Corollaries.lean), chainGenerator, chain_power_sum, chain_power_ne_zero, chain_finrank (B0166/Examples/SharpBound.lean), transportProduct, transport_commAssoc, transport_productsVanish, transport_power (B0166/Product/Constructions.lean)
+
+\begin{proof}
+We work in $\Chain dn$ with $g_k=\ce k1$ and transport as in the proof of \cref{cor:sharp}.
+There $g_k^m=\ce km$, so $\dim U=d$. A nonzero $u=\sum_kc_k\ce km$ has the root $r=\sum_ks_k\ce k1$ with
+$s_k^m=c_k$, since $r^m=\sum_ks_k^m\ce km=u$, and $r^n=\sum_ks_k^n\ce kn\ne0$ as some $c_k$, hence
+$s_k$, is nonzero.
+\end{proof}
