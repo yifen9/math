@@ -1,0 +1,298 @@
+This section proves \cref{thm:kernels}. The kernels of a model are compared with coordinate
+permutations of bit strings: by \cref{thm:couplings} a doubly stochastic kernel $K$ with small
+defect $\emin K$ is close, in the entropy of the coordinatewise sum, to some coordinate permutation
+$\Tp\alpha$, and the kernel distance of two such kernels is then controlled by the number of
+coordinates on which the two permutations disagree. A kernel model therefore yields an approximate
+action by permutations of $\D n$, with the separation preserved, and \cref{lem:weighted-perms}(k)
+turns it into a sofic approximation. The converse uses the kernels $\Pd\sigma$ of the permutations
+of a sofic approximation.
+
+Throughout this section $n\in\N$, all kernels are kernels on $\Om n$, and on $\Om n$ the
+coordinatewise sum modulo $2$ is written $+$; every word is its own negative.
+
+\subsection{Coordinate permutations}\label{sec:kernels-perms}
+
+\begin{definition}\label{def:coordinates}
+Let $n\in\N$ and $\sigma\in\Sym{\D n}$. The \emph{coordinate permutation} $\Tp\sigma\colon\Om
+n\to\Om n$ is $(\Tp\sigma x)_j=x_{\sigma^{-1}(j)}$, so that the letter at position $i$ moves to
+position $\sigma(i)$ and $\Tp{\sigma\tau}=\Tp\sigma\Tp\tau$ for $\sigma,\tau\in\Sym{\D n}$. Its
+kernel is $\Pd\sigma(x,y)=\ind{y=\Tp\sigma x}$.
+\end{definition}
+% Lean: permuteCoords, permuteCoords_mul (B0139/Sofic/Entropy.lean), deterministicKernel (B0139/Sofic/Kernel.lean)
+
+Thus $\Tp\sigma(x+x')=\Tp\sigma x+\Tp\sigma x'$, and $\Tp\sigma$ is a bijection of $\Om n$ with
+inverse $\Tp{\sigma^{-1}}$.
+
+\begin{definition}\label{def:perm-entropy}
+Let $u_n(x)=2^{-n}$ for $x\in\Om n$ be the uniform law, and let $X$ be the identity observable
+of $\Om n$. For $\alpha,\beta\in\Sym{\D n}$ put
+\[
+p(\alpha,\beta)=\ent{\Tp\alpha X+\Tp\beta X},\qquad
+m(\alpha,\beta)=\card{\{i\in\D n:\alpha(i)\ne\beta(i)\}},
+\]
+the entropy being taken under $u_n$.
+\end{definition}
+% Lean: uniformLaw, permEntropy (B0139/Sofic/Entropy.lean)
+
+\begin{lemma}\label{lem:disagreements}
+Let $\alpha,\beta\in\Sym{\D n}$, and let $c$ be the number of cycles of $\beta^{-1}\alpha$, fixed
+points counted as cycles.
+\begin{enumerate}[label=(\alph*)]
+\item $p(\alpha,\beta)=\ent{\Tp{\beta^{-1}\alpha}X+X}=n-c$.
+\item $p(\alpha,\beta)\le m(\alpha,\beta)\le2\,p(\alpha,\beta)$.
+\end{enumerate}
+\end{lemma}
+% Lean: permEntropy_eq_cycles, card_le_two_mul_permEntropy (P0031Entropy/Cycles.lean), entropyNats_uniformLaw, permEntropy_eq, filter_mul_ne_eq, permEntropy_le (B0139/Sofic/Entropy.lean)
+
+\begin{proof}
+(a) Since $\Tp{\beta^{-1}}$ is injective, \cref{lem:gibbs}(a) gives
+$p(\alpha,\beta)=\ent{\Tp\gamma X+X}$ with $\gamma=\beta^{-1}\alpha$. The map $x\mapsto\Tp\gamma x+x$
+is linear over $\mathbb F_2=\D2$, and its kernel consists of the words that are constant on every
+cycle of $\gamma$, so it has dimension $c$ and the image has $2^{n-c}$ elements. The image of the
+uniform $X$ is uniform on the image, because all fibres are translates of the kernel, so its
+entropy is $n-c$.
+
+(b) The set $M$ of indices moved by $\gamma$ has $m(\alpha,\beta)$ elements. A cycle of length $l$
+contributes $l-1$ to $n-c$, and $l$ to $\card M$ if $l\ge2$; as $l-1\le l\le2(l-1)$ for $l\ge2$,
+summing over the cycles gives $n-c\le\card M\le2(n-c)$.
+\end{proof}
+
+\subsection{Replacing a kernel by a coordinate permutation}\label{sec:kernels-replace}
+
+\begin{definition}\label{def:deviation}
+Let $K$ and $L$ be kernels and $\alpha\in\Sym{\D n}$. The \emph{deviation} of $K$ from $\alpha$
+is $b(K,\alpha)=\ent{Y+\Tp\alpha X}$, the entropy under $\klaw K$ of the observable
+$(x,y)\mapsto y+\Tp\alpha x$. The \emph{chain law} of $K$ and $L$ and the \emph{product coupling}
+of $K$ and $L$ are
+\[
+\chi_{K,L}(x,y,z)=2^{-n}L(x,y)K(y,z),\qquad C_{K,L}(x;y,y')=K(x,y)L(x,y')
+\qquad(x,y,y',z\in\Om n).
+\]
+For a coupling $C$ of $K$ and $L$ we write $\ent{Y\xor Y'}_C$ as in \cref{def:kernels}; it is the
+entropy of $(x,y,y')\mapsto y+y'$ under the function $\mu_C(x,y,y')=2^{-n}C(x;y,y')$.
+\end{definition}
+% Lean: kernelDeviation, chainLaw, productCoupling, couplingLaw, couplingEntropy, kernelDistance_eq (B0139/Sofic/Kernel.lean)
+
+The chain law describes running $L$ and then $K$ from a uniform input, so that its outer marginal
+is $\klaw{\kc KL}$. The next lemma is the analogue for kernels of \cref{lem:weighted-perms}: the
+deviations are subadditive under composition, and up to the deviations the kernel distance of two
+kernels is the entropy $p$ of \cref{def:perm-entropy}.
+
+\begin{lemma}\label{lem:kernel-perm}
+Let $K$ and $L$ be doubly stochastic kernels and $\alpha,\beta,\sigma,\tau\in\Sym{\D n}$.
+\begin{enumerate}[label=(\alph*)]
+\item $\klaw K$ is a probability and a uniform coupling of two bit strings of length $n$, and
+  $\kc KL$ is doubly stochastic. The kernel $\Pd\sigma$ is doubly stochastic,
+  $\kc{\Pd\sigma}{\Pd\tau}=\Pd{\sigma\tau}$ and $\Id=\Pd1$. The product coupling $C_{K,L}$ is a
+  coupling of $K$ and $L$, and $\mu_C$ is a probability for every coupling $C$ of $K$ and $L$.
+\item There is $\alpha\in\Sym{\D n}$ with $b(K,\alpha)\le1872\,\emin K$.
+\item $b(\kc KL,\alpha\beta)\le b(K,\alpha)+b(L,\beta)$.
+\item $\kd KL\ge0$. If $n>0$, then $n\kd KL\le\ent{Y\xor Y'}_C$ for every coupling $C$ of $K$ and
+  $L$, and
+  \[
+  p(\alpha,\beta)-b(K,\alpha)-b(L,\beta)\le n\kd KL\le b(K,\alpha)+p(\alpha,\beta)+b(L,\beta),
+  \qquad b(L,\alpha)-b(K,\alpha)\le n\kd KL .
+  \]
+\item $b(\Pd\sigma,\sigma)=0$ and $\emin{\Pd\sigma}=0$.
+\item If $n>0$, then $\kd{\Pd\alpha}{\Pd\beta}\,n\le m(\alpha,\beta)\le2\,n\kd{\Pd\alpha}{\Pd\beta}$.
+\end{enumerate}
+\end{lemma}
+% Lean: isLaw_kernelLaw, isUniformCoupling_kernelLaw, isDoublyStochasticKernel_kernelComp, deterministicKernel, isDoublyStochasticKernel_deterministicKernel, isDoublyStochasticKernel_permuteCoords, kernelComp_deterministicKernel, kernelComp_permuteCoords, identityKernel_eq, isKernelCoupling_productCoupling, isLaw_couplingLaw, law_couplingLaw_fst, law_couplingLaw_left, law_couplingLaw_right, law_chainLaw_outer, law_chainLaw_first, law_chainLaw_second, isLaw_chainLaw, exists_kernelDeviation_le, kernelDeviation_kernelComp_le, permEntropy_le_coupling, couplingEntropy_le, kernelDeviation_le_coupling, couplingEntropy_nonneg, mul_kernelDistance_eq, mul_kernelDistance_le, le_mul_kernelDistance, mul_kernelDistance_le_permEntropy, permEntropy_le_mul_kernelDistance, kernelDeviation_le_mul_kernelDistance, kernelDistance_nonneg, kernelDeviation_permuteCoords, meanMinVariationOfInformation_nonneg, meanMinVariationOfInformation_permuteCoords (B0139/Sofic/Kernel.lean), entropyNats_comp_eq (B0139/Sofic/Entropy.lean), kernelDistance_permuteCoords_le, card_le_kernelDistance_permuteCoords (B0139/Sofic/Main.lean), card_le_two_mul_kernelDistance_permuteCoords (P0031Entropy/Cycles.lean)
+
+\begin{proof}
+(a) The row and column sums of $\klaw K$ are $2^{-n}$ and those of $\kc KL$ are $1$, because those
+of $K$ and $L$ are $1$. The kernel $\Pd\sigma$ has a single entry $1$ in each row and each column,
+$(\kc{\Pd\sigma}{\Pd\tau})(x,z)=\sum_y\ind{y=\Tp\tau x}\ind{z=\Tp\sigma y}=\ind{z=\Tp{\sigma\tau}x}$,
+and $\Tp1$ is the identity. The marginal conditions for $C_{K,L}$ are the row sums of $L$ and of
+$K$, and $\mu_C$ has total mass $2^{-n}\sum_x\sum_yK(x,y)=1$. The entropy of an observable of some
+coordinates of a triple depends only on their law; by the marginal conditions and the row and
+column sums of $K$ and $L$, the laws of $x$, $(x,y)$ and $(x,y')$ under $\mu_C$ are $u_n$,
+$\klaw K$ and $\klaw L$, and those of $(x,z)$, $(y,z)$ and $(x,y)$ under $\chi_{K,L}$ are
+$\klaw{\kc KL}$, $\klaw K$ and $\klaw L$. These facts are used in (c) and (d).
+
+(b) By (a), \cref{thm:couplings}(a) applies to $\klaw K$ and gives $\alpha$ with
+$\ent{\Zs\alpha}\le1872\,\emin K$. Since
+$(y+\Tp\alpha x)_{\alpha(i)}=y_{\alpha(i)}+x_i=\Zs\alpha_i(x,y)$, the observable $Y+\Tp\alpha X$ is
+the image of $\Zs\alpha$ under the bijection $\Tp\alpha$, and \cref{lem:gibbs}(a) gives
+$b(K,\alpha)=\ent{\Zs\alpha}$.
+
+(c) Under $\chi_{K,L}$, $z+\Tp{\alpha\beta}x=(z+\Tp\alpha y)+\Tp\alpha(y+\Tp\beta x)$. By
+\cref{lem:gibbs}(d),(a), the entropy of the left-hand side, which is $b(\kc KL,\alpha\beta)$, is at
+most the sum of the entropies of $z+\Tp\alpha y$ and $y+\Tp\beta x$, which are $b(K,\alpha)$ and
+$b(L,\beta)$.
+
+(d) Let $C$ be a coupling of $K$ and $L$. Under $\mu_C$,
+\[
+\begin{aligned}
+\Tp\alpha x+\Tp\beta x&=\bigl((y+\Tp\alpha x)+(y+y')\bigr)+(y'+\Tp\beta x),\\
+y+y'&=\bigl((y+\Tp\alpha x)+(\Tp\alpha x+\Tp\beta x)\bigr)+(y'+\Tp\beta x),\\
+y'+\Tp\alpha x&=(y+y')+(y+\Tp\alpha x),
+\end{aligned}
+\]
+and subadditivity (\cref{lem:gibbs}(d)) gives
+$p(\alpha,\beta)\le b(K,\alpha)+\ent{Y\xor Y'}_C+b(L,\beta)$,
+$\ent{Y\xor Y'}_C\le b(K,\alpha)+p(\alpha,\beta)+b(L,\beta)$ and
+$b(L,\alpha)\le\ent{Y\xor Y'}_C+b(K,\alpha)$. The couplings form a nonempty set, containing
+$C_{K,L}$ by (a), on which $\ent{Y\xor Y'}_C\ge0$ by (a) and \cref{lem:gibbs}(d). So for $n>0$,
+$n\kd KL$ is the infimum of a nonempty set bounded below by $0$; hence $\kd KL\ge0$,
+$n\kd KL\le\ent{Y\xor Y'}_C$ for every $C$, and $n\kd KL$ is at least every common lower bound of
+the $\ent{Y\xor Y'}_C$. For $n=0$, $\kd KL=0$. The first and third inequalities give the lower
+bounds, and the second with $C=C_{K,L}$ gives the upper bound.
+
+(e) Under $\klaw{\Pd\sigma}$ every pair of positive mass has $y=\Tp\sigma x$, so
+$y+\Tp\sigma x=0$ and $\Zs\sigma=0$ there; \cref{lem:gibbs}(d) gives $b(\Pd\sigma,\sigma)=0$, and
+\cref{thm:couplings}(a) gives $\emin{\Pd\sigma}\le2\ent{\Zs\sigma}=0$, while
+$\emin{\Pd\sigma}\ge0$ because every conditional entropy is nonnegative (\cref{lem:gibbs}(b)).
+
+(f) By (e), the deviations of $\Pd\alpha$ from $\alpha$ and of $\Pd\beta$ from $\beta$ vanish.
+The upper bound of (d) and \cref{lem:disagreements}(b) give
+$n\kd{\Pd\alpha}{\Pd\beta}\le p(\alpha,\beta)\le m(\alpha,\beta)$, and the lower bound of (d) and
+\cref{lem:disagreements}(b) give $m(\alpha,\beta)\le2p(\alpha,\beta)\le2n\kd{\Pd\alpha}{\Pd\beta}$.
+\end{proof}
+
+\subsection{Finite tests and the first two equivalences}\label{sec:kernels-two}
+
+\begin{definition}\label{def:kernel-model}
+Let $G$ be a group, $F\subseteq G$ finite, $\eps\in\R$ and $s\colon G\to\R$, with the conventions
+of \cref{sec:conventions} for finite tests. An \emph{$(F,\eps,s)$-kernel model}
+of $G$ is a pair $(n,K)$ of $n\in\N$ with $n>0$ and a map $g\mapsto K_g$ from $G$ to the doubly
+stochastic kernels on $\Om n$ with $K_1=\Id$ such that
+\[
+\kd{\kc{K_g}{K_h}}{K_{gh}}\le\eps\quad(g,h\in F),\qquad s_g\le\kd{K_g}{\Id}\quad(g\in F,\ g\ne1).
+\]
+\end{definition}
+% Lean: Statements.SoficIffDoublyStochasticKernelModels, Statements.kernelDistance, Statements.kernelComp, Statements.identityKernel (B0139/Statements/Main.lean)
+
+We prove \cref{thm:kernels}(a),(b). Let $G$ be a group.
+
+Step 1: from a sofic approximation to kernels. Let $G$ be sofic, $F\subseteq G$ finite and
+$\eps>0$. By \cref{def:sofic} for $F$ and $\min(\eps,1/4)$ there are $n>0$ and
+$\sigma\colon G\to\Sym{\D n}$ with $\sigma_1=1$, at most $\min(\eps,1/4)\,n$ points $x$ with
+$\sigma_{gh}(x)\ne\sigma_g(\sigma_h(x))$ for $g,h\in F$, and at most $\min(\eps,1/4)\,n$ fixed
+points of $\sigma_g$ for $g\in F\setminus\{1\}$. Put $K_g=\Pd{\sigma_g}$. By
+\cref{lem:kernel-perm}(a),(e), every $K_g$ is doubly stochastic, $K_1=\Id$ and $\emin{K_g}=0$ for
+every $g\in G$. For $g,h\in F$, $\kc{K_g}{K_h}=\Pd{\sigma_g\sigma_h}$, and
+\cref{lem:kernel-perm}(f) gives
+$n\kd{\kc{K_g}{K_h}}{K_{gh}}\le m(\sigma_g\sigma_h,\sigma_{gh})\le\eps n$. For
+$g\in F\setminus\{1\}$, $m(\sigma_g,1)\ge3n/4$, and \cref{lem:kernel-perm}(f) gives
+$3n/4\le2n\kd{K_g}\Id$, so $\kd{K_g}\Id\ge3/8\ge1/4$. This is the condition of (a).
+
+Step 2: the condition of (a) implies that of (b), with $c\equiv1/4$, since
+$\emin{K_g}=0\le\eps n$.
+
+Step 3: two estimates. Let $n>0$, let $K_g,K_h,K_{gh}$ be doubly stochastic kernels with
+$\kd{\kc{K_g}{K_h}}{K_{gh}}\le\eps$, and let $\rho,\rho',\rho''\in\Sym{\D n}$ and $t\in\R$ satisfy
+$b(K_g,\rho)\le tn$, $b(K_h,\rho')\le tn$ and $b(K_{gh},\rho'')\le tn$. By
+\cref{lem:disagreements}(b), \cref{lem:kernel-perm}(d) for $\kc{K_g}{K_h}$ and $K_{gh}$, and
+\cref{lem:kernel-perm}(c),
+\[
+m(\rho\rho',\rho'')\le2p(\rho\rho',\rho'')\le2\bigl(n\eps+b(\kc{K_g}{K_h},\rho\rho')+b(K_{gh},\rho'')\bigr)
+\le2(\eps+3t)\,n .
+\]
+If moreover $s\in\R$ satisfies $s\le\kd{K_g}\Id$, then the upper bound of
+\cref{lem:kernel-perm}(d) for $K_g$ and $\Id=\Pd1$, with $b(\Pd1,1)=0$, and
+\cref{lem:disagreements}(b) give $sn\le n\kd{K_g}\Id\le tn+p(\rho,1)\le tn+m(\rho,1)$, that is
+$(s-t)n\le m(\rho,1)$.
+
+Step 4: the condition of (b) implies soficity. Let $c$ be as in (b); we verify the hypothesis of
+\cref{lem:weighted-perms}(k). Let $F_0\subseteq G$ be finite, and let $c_0>0$ be the minimum of $c$
+over $F_0\setminus\{1\}$, or $c_0=1$ if this set is empty. Let $\alpha>0$, put
+\[
+\eta=\min\Bigl(\frac\alpha{16851},\frac{c_0}{3744}\Bigr)>0,\qquad F'=F_0\cup\{gh:g,h\in F_0\},
+\]
+and let $(n,K)$ be an $(F',\eta,c)$-kernel model with $\emin{K_g}\le\eta n$ for $g\in F'$. Let
+$\sigma_1=1$, and for $x\ne1$ let $\sigma_x$ satisfy $b(K_x,\sigma_x)\le1872\,\emin{K_x}$
+(\cref{lem:kernel-perm}(b)). Then $b(K_x,\sigma_x)\le1872\eta n$ for every $x\in F'$, for $x=1$
+because $K_1=\Pd1$ and $b(\Pd1,1)=0$. For $g,h\in F_0$, Step~3 with $t=1872\eta$ gives
+\[
+\card{\{x\in\D n:\sigma_{gh}(x)\ne\sigma_g(\sigma_h(x))\}}=m(\sigma_g\sigma_h,\sigma_{gh})
+\le2(\eta+3\cdot1872\eta)\,n\le16851\,\eta n\le\alpha n,
+\]
+and for $g\in F_0\setminus\{1\}$, Step~3 with $s=c_g\ge c_0$ and $1872\eta\le c_0/2$ gives
+$\card{\{x:\sigma_g(x)\ne x\}}=m(\sigma_g,1)\ge c_0n/2$. As $\sigma_1=1$ and $n>0$, the hypothesis of
+\cref{lem:weighted-perms}(k) holds with $\beta=c_0/2$ and the set $\D n$, and $G$ is sofic.
+
+Steps 1, 2 and 4 prove (a) and (b).
+
+For a countable group $G$ the finite tests can be replaced by one sequence of kernel models: $G$
+is sofic if and only if there are $n_k\in\N$ with $n_k>0$ and maps $g\mapsto K_{k,g}$ from $G$ to
+the doubly stochastic kernels on $\Om{n_k}$, for $k\in\N$, such that $K_{k,1}=\Id$ for every $k$,
+$\kd{\kc{K_{k,g}}{K_{k,h}}}{K_{k,gh}}\to0$ as $k\to\infty$ for all $g,h\in G$, for every $g\ne1$
+there is $c>0$ with $c\le\kd{K_{k,g}}\Id$ for all sufficiently large $k$, and
+$\emin{K_{k,g}}/n_k\to0$ as $k\to\infty$ for every $g\in G$. Indeed, if $G$ is sofic, Step~1 for
+$F_k=\{g_0,\dots,g_k\}$, where $k\mapsto g_k$ is a surjection of $\N$ onto $G$, and $\eps=1/(k+1)$
+gives such kernels, with vanishing defects, product errors that are nonnegative
+(\cref{lem:kernel-perm}(d)) and at most $1/(k+1)$ for $k\ge\max(i,j)$ at $(g_i,g_j)$, and
+separation $1/4$ at $g_i\ne1$ for $k\ge i$. Conversely, with $c_g$ as in the hypothesis for
+$g\ne1$, a finite $F$ and $\eps>0$, for all large $k$ the product errors on $F\times F$ are at most
+$\eps$, $c_g\le\kd{K_{k,g}}\Id$ for $g\in F\setminus\{1\}$, and $\emin{K_{k,g}}/n_k<\eps$, and
+therefore $\emin{K_{k,g}}\le\eps n_k$, for $g\in F$; so the condition of (b) holds and $G$ is
+sofic by Step~4.
+% Lean: cor_countable (P0031Entropy/Sofic.lean), SoficIffDoublyStochasticKernelSequences, soficIffDoublyStochasticKernelSequences, kernels_of_isSofic, isSofic_of_kernels (B0139/Sofic/Main.lean)
+
+\subsection{Testing only generators}\label{sec:kernels-generators}
+
+We prove \cref{thm:kernels}(c). Let $G$ be a group and $S\subseteq G$ a finite set that generates
+$G$ as a monoid. The permutations attached to elements outside $S$ are products along words in
+$S$, and the following estimate controls their deviations.
+
+Step 1: words. Let $n>0$, let $g\mapsto K_g$ be a map from $G$ to the doubly stochastic kernels
+with $K_1=\Id$, let $\tau\colon G\to\Sym{\D n}$, let $F'\subseteq G$ be finite with $S\subseteq F'$,
+and let $\eta,t\in\R$ satisfy $\kd{\kc{K_g}{K_h}}{K_{gh}}\le\eta$ for $g,h\in F'$ and
+$b(K_s,\tau_s)\le tn$ for $s\in S$. If $s_1,\dots,s_k\in S$ and every prefix product
+$s_1\cdots s_j$, $0\le j\le k$, lies in $F'$, then
+\[
+b(K_{s_1\cdots s_k},\tau_{s_1}\cdots\tau_{s_k})\le k(\eta+t)\,n .
+\]
+For $k=0$ the left-hand side is $b(\Pd1,1)=0$ (\cref{lem:kernel-perm}(e)). For the inductive step
+let $g=s_1\cdots s_k$, $\rho=\tau_{s_1}\cdots\tau_{s_k}$ and $s=s_{k+1}$; then $g,s\in F'$, and the
+last inequality of \cref{lem:kernel-perm}(d) for $\kc{K_g}{K_s}$ and $K_{gs}$, followed by
+\cref{lem:kernel-perm}(c), gives
+\[
+b(K_{gs},\rho\tau_s)\le b(\kc{K_g}{K_s},\rho\tau_s)+n\kd{\kc{K_g}{K_s}}{K_{gs}}
+\le b(K_g,\rho)+b(K_s,\tau_s)+\eta n\le(k+1)(\eta+t)n .
+\]
+
+Step 2: the equivalence. If $G$ is sofic, Step~1 of \cref{sec:kernels-two} with $c\equiv1/4$ gives
+the condition of (c), since the defects vanish. Conversely let $c$ be as in (c); we verify the
+hypothesis of \cref{lem:weighted-perms}(k). Let $F_0\subseteq G$ be finite and $c_0$ as in Step~4
+of \cref{sec:kernels-two}. Choose for every $g\in G$ a finite sequence $w_g$ of elements of $S$
+with product $g$. Let $F''=F_0\cup\{gh:g,h\in F_0\}$, let $F'$ be the union of $S$ and of all
+prefix products of the $w_g$, $g\in F''$, the empty and the full prefix included, so that
+$F''\subseteq F'$, and let $R$ be the largest length of the $w_g$, $g\in F''$, or $R=0$ if $F''$ is
+empty. Let $\alpha>0$ and put
+\[
+t_0=1873(R+1),\qquad\eta=\min\Bigl(\frac\alpha{3(1+3t_0)},\frac{c_0}{2t_0}\Bigr)>0 .
+\]
+Let $(n,K)$ be an $(F',\eta,c)$-kernel model with $\emin{K_s}\le\eta n$ for $s\in S$. For $s\in G$
+let $\tau_s$ be given by \cref{lem:kernel-perm}(b) for $K_s$, so that $b(K_s,\tau_s)\le1872\eta n$
+for $s\in S$. Let $\sigma_1=1$ and, for $g\ne1$, let $\sigma_g$ be the product of the $\tau_s$
+along $w_g$. For $g\in F''$, $b(K_g,\sigma_g)\le t_0\eta n$: for $g=1$ the left-hand side is $0$,
+and otherwise Step~1 with $t=1872\eta$ gives at most $1873R\eta n$. For $g,h\in F_0$, Step~3 of
+\cref{sec:kernels-two} with $t=t_0\eta$ gives
+$m(\sigma_g\sigma_h,\sigma_{gh})\le2(\eta+3t_0\eta)n\le\alpha n$, and for $g\in F_0\setminus\{1\}$
+it gives $m(\sigma_g,1)\ge(c_g-t_0\eta)n\ge c_0n/2$. As in Step~4 of \cref{sec:kernels-two},
+\cref{lem:weighted-perms}(k) shows that $G$ is sofic.
+
+A finite set $A$ that generates $G$ as a group yields the monoid generating set $A\cup A^{-1}$, so
+by (c), $G$ is sofic if and only if there is a separation function $c$ such that for every finite
+$F\subseteq G$ and every real $\eps>0$ there is an $(F,\eps,c)$-kernel model $(n,K)$ of $G$ with
+$\emin{K_s}\le\eps n$ for all $s\in A\cup A^{-1}$.
+% Lean: cor_group_generators (P0031Entropy/Sofic.lean), soficIffDoublyStochasticKernelsGenerators (B0139/Sofic/Main.lean)
+
+Batch \texttt{B0062} of~\cite{clarelab2026math} proves in Lean that the groups
+$\mathrm{EL}_4(\Z[V])$ and $\mathrm{EL}_4(\mathbb F_\ell[V])$, $\ell$ prime, of Li recalled in
+\cref{sec:intro-groups} are not sofic, for the following group $V$. Let $e_0,e_1,e_2$ be the
+standard basis of $\Z[1/2]^3$, and let $H$ be the group of triples $(v,t,z)$ with
+$v\in\Z[1/2]^3$, $t\in\Z[1/2]$ and $z\in\Z[1/2]^3/\Z e_0$, with product
+$(v,t,z)(v',t',z')=(v+v',t+t',z+z'+[t'v])$, where $[w]$ is the class of $w$. Let $U=H\rtimes\Z$,
+the generator of $\Z$ acting by $(v,t,z)\mapsto(2v,t/2,z)$, and $V=U\rtimes F_4$, the $i$-th free
+generator fixing $\Z$ and acting on $H$ by $(v,t,z)\mapsto(A_iv,t,A_iz)$, where
+$A_1,\dots,A_4\in\Mat3{\Z[1/2]}$ fix $e_0$ and send $(e_1,e_2)$ to $(e_1-e_2,e_2)$, $(e_1,e_2-e_1)$,
+$(e_1/2,2e_2)$ and $(e_1+e_0/2,e_2)$. For a ring $R$, $\mathrm{EL}_4(R)$ is the subgroup of the
+invertible $4\times4$ matrices over $R$ generated by the matrices $I+rE_{ij}$ with $i\ne j$ and
+$r\in R$, $E_{ij}$ being the matrix unit. Since these groups are not sofic, \cref{thm:kernels}
+shows that none of its three conditions holds for $\mathrm{EL}_4(\Z[V])$ or for any
+$\mathrm{EL}_4(\mathbb F_\ell[V])$, $\ell$ prime, the third for every finite set $S$ that generates
+the group as a monoid.
+% Lean: HasExactKernelModels, HasKernelModels, HasKernelModelsAt, no_kernel_models_of_not_isSofic, cor_no_kernel_models_int, cor_no_kernel_models_zmod (P0031Entropy/Sofic.lean), linearSoficNotSofic, linearSoficNotSoficFiniteField (batches/B0139/B0062/Main.lean), Statements.V, Statements.EL (batches/B0139/B0062/Statements/Main.lean)

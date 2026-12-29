@@ -1,0 +1,144 @@
+This section proves \cref{thm:signed}. The argument is the rational and real analogue of the
+forward implication of \cref{sec:rigidity}: the classes of the cube modulo the preimage lattice
+$\lat A$ play the part of the labels, a concentration estimate on the cube, as in the proof of
+\cref{prop:rigidity}, gives a common translate for the rows of $A$, and a character sum over the cube
+rounds each row with small error to a vector of integers. Orthogonality then forces this vector to be
+a signed coordinate vector, so that no recognition of roots of unity as in the proof of
+\cref{prop:rigidity} is needed.
+
+\begin{definition}\label{def:norms}
+Let $n\in\N$. For $X\in\Mat n\C$ the squared Frobenius norm is
+$\fro X^2=\sum_{i,j\in\D n}\abs{X_{ij}}^2$. The \emph{normalised Hilbert--Schmidt norm} of
+$X\in\Mat n\R$ and of $X\in\Mat n\C$ is
+\[
+\hs X=\sqrt{\frac1n\sum_{i,j\in\D n}\abs{X_{ij}}^2}.
+\]
+\end{definition}
+% Lean: frobeniusNormSq (B0092/Rigidity/Gram.lean), Statements.hsNorm, Statements.hsNormC (B0092/Statements/Main.lean)
+
+\begin{definition}\label{def:lattice}
+Let $n\in\N$ and $A\in\Mat n\Q$. The \emph{preimage lattice} of $A$ is the subgroup
+$\lat A=\{x\in\Z^n:Ax\in\Z^n\}$ of $\Z^n$, where $\Z^n$ is viewed inside $\Q^n$, and
+$\idx A\in\N$ is the index of $\lat A$ in $\Z^n$ if this index is finite and $0$ otherwise.
+\end{definition}
+% Lean: Statements.latticePreimage, Statements.OrthogonalNearSignedPerm (B0092/Statements/Main.lean)
+
+We use the cube $\{0,1\}^{\D n}$, the points $x^{(i,b)}$, the Hamming distance $d_{\mathrm H}$, the
+rounding $\lfloor t\rceil$, the distance $\langle t\rangle$ to the nearest integer and the products
+$\theta\cdot x=\sum_j\theta_jx_j$ of \cref{sec:rigidity}.
+
+\begin{lemma}\label{lem:lattice-classes}
+\begin{enumerate}[label=(\alph*)]
+\item For every $n\in\N$ and $A\in\Mat n\Q$, the subgroup $\lat A$ has finite index in $\Z^n$, so
+that $\idx A\ge1$.
+\item Let $n\in\N$ with $n>0$ and $A\in\Ort n\Q$. There are $y\in\R^n$ and $\xi(x)\in\R^n$ for
+$x$ in the cube such that $\sum_{j\in\D n}A_{ij}x_j-y_i-\xi_i(x)\in\Z$ for all $x$ and all
+$i\in\D n$, and
+\[
+\sum_x\sum_{i\in\D n}\xi_i(x)^2\le2^n\sqrt{\frac{n\log\idx A}2} .
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: mem_latticePreimage, latticePreimage_finiteIndex, sum_sq_mulVec_of_orthogonal, transpose_mul_self_map_of_mem, sq_toNat_sub_toNat, exists_class_errors (B0092/Orth/Lattice.lean), sum_cube_succ, sum_exp_le_cube, card_le_cube_lower_tail (B0092/Orth/Cube.lean), Statements.latticePreimage (B0092/Statements/Main.lean)
+
+\begin{proof}
+(a) If $D$ is a positive common denominator of the entries of $A$, then $A(Dw)=(DA)w\in\Z^n$ for
+every $w\in\Z^n$, so $\lat A$ contains $D\Z^n$, which has finite index in $\Z^n$.
+
+(b) Write $\iota=\idx A\ge1$ and let $B=A_\R$. Since $A\tr A=I$, also $B\tr B=I$, and therefore
+$\sum_i(Bw)_i^2=w\tr B\tr Bw=\sum_jw_j^2$ for every $w\in\R^n$.
+
+Regard each point $x$ of the cube as an element of $\Z^n$ and let $\phi(x)$ be its class in the
+quotient $\Z^n/\lat A$, which has $\iota$ elements. The fibres of $\phi$ over the at most $\iota$
+classes in its image have sizes summing to $2^n$, so some fibre $\Gamma$ satisfies
+$2^n\le\iota\card\Gamma$; in particular $\Gamma\ne\varnothing$. For $x,x'\in\Gamma$ we have
+$x'-x\in\lat A$.
+
+For each $x$ let $g(x)\in\Gamma$ be a point nearest to $x$ in Hamming distance,
+$Z(x)=d_{\mathrm H}(x,g(x))$ and $\bar Z=2^{-n}\sum_xZ(x)$. As in the common translate of the proof
+of \cref{prop:rigidity}, $Z$ changes by at most $1$ with one coordinate and vanishes on $\Gamma$, so
+the concentration estimate (iii) of that proof with $t=\bar Z$ gives
+$2^n/\iota\le\card\Gamma\le2^n\exp(-2\bar Z^2/n)$, that is $\bar Z\le\sqrt{n\log\iota/2}$.
+
+Fix $x_0\in\Gamma$ and put $y=Bx_0$ and $\xi(x)=B(x-g(x))$. Then
+$\sum_jA_{ij}x_j-y_i-\xi_i(x)=(B(g(x)-x_0))_i=(A(g(x)-x_0))_i$, which is an integer since
+$g(x)-x_0\in\lat A$. By orthogonality, and since the coordinates of $x-g(x)$ are $0$ or $\pm1$,
+\[
+\sum_i\xi_i(x)^2=\sum_j(x_j-g(x)_j)^2=d_{\mathrm H}(x,g(x))=Z(x),
+\]
+and summing over $x$ gives $\sum_x\sum_i\xi_i(x)^2=2^n\bar Z\le2^n\sqrt{n\log\iota/2}$.
+\end{proof}
+
+\begin{lemma}\label{lem:signed-rows}
+Let $n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\theta\in\R^n$, $y\in\R$, let $\xi(x)\in\R$ for $x$ in the cube, and let $\eta\ge0$ be real
+with $2\pi^2\eta\le\frac1{16}$, such that $\theta\cdot x-y-\xi(x)\in\Z$ for every $x$ and
+$\sum_x\xi(x)^2\le\eta2^n$. Then
+\[
+\sum_{j\in\D n}\bigl(\theta_j-\lfloor \theta_j\rceil\bigr)^2\le2\pi^2\eta .
+\]
+\item Let $\theta\in\R^n$ with $\sum_j\theta_j^2=1$ and $\sum_j(\theta_j-\lfloor \theta_j\rceil)^2\le\frac1{16}$. Then
+there is $j_0\in\D n$ with $\lfloor \theta_{j_0}\rceil\in\{1,-1\}$ and $\lfloor \theta_j\rceil=0$ for every
+$j\ne j_0$.
+\end{enumerate}
+\end{lemma}
+% Lean: norm_one_add_exp, sum_exp_cube, abs_cos_pi_mul_le, sum_sq_sub_round_le, exists_signed_entry (B0092/Orth/Rows.lean)
+
+\begin{proof}
+(a) Since $\theta\cdot x-y-\xi(x)$ is an integer, $e^{2\pi i\,\theta\cdot x}=e^{2\pi iy}e^{2\pi i\xi(x)}$, and
+$\cos s\ge1-s^2/2$ gives
+$2^n(1-2\pi^2\eta)\le\sum_x\cos(2\pi\xi(x))\le\abs{\sum_xe^{2\pi i\,\theta\cdot x}}$. On the other hand
+$\sum_xe^{2\pi i\,\theta\cdot x}=\prod_j(1+e^{2\pi i\theta_j})$ and $\abs{1+e^{2\pi i\theta_j}}=2\abs{\cos(\pi \theta_j)}
+\le2\exp(-2\langle \theta_j\rangle^2)$, because $\abs{\cos(\pi \theta_j)}=\cos u$ for
+$u=\pi(\theta_j-\lfloor \theta_j\rceil)\in[-\frac\pi2,\frac\pi2]$ and $\cos u\le1-\frac2{\pi^2}u^2\le
+\exp(-\frac2{\pi^2}u^2)$ there. Hence $1-v\le\exp(-2\sum_j\langle \theta_j\rangle^2)$ with
+$v=2\pi^2\eta\le\frac12$, and $\log(1-v)\ge-2v$ gives $\sum_j\langle \theta_j\rangle^2\le v$, where
+$\langle \theta_j\rangle=\abs{\theta_j-\lfloor \theta_j\rceil}$.
+
+(b) Let $m_j=\lfloor \theta_j\rceil$ and $N=\sum_jm_j^2\in\N$. Expanding the hypothesis and using the
+Cauchy--Schwarz inequality, $\frac{15}{16}+N\le2\sum_j\theta_jm_j\le2\sqrt N$, that is
+$(\sqrt N-1)^2\le\frac1{16}$, so $N=1$: exactly one $m_{j_0}$ is nonzero, and $m_{j_0}\in\{1,-1\}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:signed}]
+Let $B=A_\R$. Then $B\tr B=BB\tr=I$, so every row and every column of $B$ has sum of squares $1$.
+Let $\iota=\idx A$, which is at least $1$ by \cref{lem:lattice-classes}(a), let
+$\lambda=\log\iota\ge0$ and $\eta=(\lambda/(2n))^{1/4}\ge0$, so that $\eta^4=\lambda/(2n)$. For
+every $P\in\Mat n\Z$, $\hs{A_\R-P_\R}^2=n^{-1}\sum_{i,j}(B_{ij}-P_{ij})^2$ by
+\cref{def:norms}. For a real $b$ and an integer $p$ we use $(b-p)^2\le2b^2+2p^2$.
+
+Suppose first that $\eta>1/(32\pi^2)$, and let $P=I$, a signed permutation matrix. Then
+$\sum_{i,j}(B_{ij}-I_{ij})^2\le\sum_i(2\sum_jB_{ij}^2+2)=4n$, while $128\pi^2\eta>4$. Hence
+$\hs{A_\R-I}^2\le4<128\pi^2\eta$.
+
+Suppose now that $\eta\le1/(32\pi^2)$. Then $2\pi^2\eta\le\frac1{16}$. By
+\cref{lem:lattice-classes}(b) there are $y$ and $\xi$ with $\sum_jB_{ij}x_j-y_i-\xi_i(x)\in\Z$ and
+\[
+\sum_x\sum_i\xi_i(x)^2\le2^n\sqrt{n\lambda/2}=2^nn\eta^2 ,
+\]
+since $n\lambda/2=(n\eta^2)^2$. Let $G=\{i\in\D n:\sum_x\xi_i(x)^2\le\eta2^n\}$. For $i\in G$,
+\cref{lem:signed-rows}(a) applied to the row $(B_{ij})_j$, to $y_i$ and to $\xi_i$ gives
+\[
+\sum_j\bigl(B_{ij}-\lfloor B_{ij}\rceil\bigr)^2\le2\pi^2\eta\le\frac1{16},
+\]
+and \cref{lem:signed-rows}(b) gives $j(i)\in\D n$ with $\lfloor B_{i,j(i)}\rceil=\pm1$ and
+$\lfloor B_{ij}\rceil=0$ for $j\ne j(i)$. Since $(B_{i,j(i)}\mp1)^2\le\frac1{16}$, we have
+$\abs{B_{i,j(i)}}\ge\frac34$, so $B_{i,j(i)}^2\ge\frac9{16}$. The map $i\mapsto j(i)$ is injective
+on $G$: two distinct rows of $G$ with the same column would give that column a sum of squares at
+least $\frac98>1$. Extend it to a permutation $\sigma$ of $\D n$ with $\sigma(i)=j(i)$ for $i\in
+G$, put $w_i=\lfloor B_{i,\sigma(i)}\rceil$ for $i\in G$ and $w_i=1$ for $i\notin G$, and let
+$P_{ij}=w_i$ if $j=\sigma(i)$ and $P_{ij}=0$ otherwise. Every $w_i$ lies in $\{1,-1\}$, so $P$ is
+a monomial matrix with entries in $\{0,1,-1\}$, that is a signed permutation matrix.
+
+For $i\in G$ the row $i$ of $P$ is $(\lfloor B_{ij}\rceil)_j$, so
+$\sum_j(B_{ij}-P_{ij})^2\le2\pi^2\eta$. For $i\notin G$, $\sum_j(B_{ij}-P_{ij})^2\le
+2\sum_jB_{ij}^2+2\sum_jP_{ij}^2=4$. Every $i\notin G$ has $\sum_x\xi_i(x)^2>\eta2^n$. If $\eta=0$,
+the total is at most $0$ and no such $i$ exists. If $\eta>0$, the number $k$ of such $i$ satisfies
+$k\eta2^n\le2^nn\eta^2$, so $k\le n\eta$. In both cases
+\[
+\sum_{i,j}(B_{ij}-P_{ij})^2\le n\cdot2\pi^2\eta+4n\eta\le128\pi^2\eta\,n,
+\]
+because $\pi^2\ge1$. Division by $n$ gives the claim.
+\end{proof}
+% Lean: isMonomial_of_perm_zero, nine_div_sixteen_le_sq, hsNorm_sq, orthogonal_near_signed_perm (B0092/Orth/Main.lean), R0214 (B0092/Verify.lean), Statements.OrthogonalNearSignedPerm (B0092/Statements/Main.lean)

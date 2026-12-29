@@ -1,0 +1,450 @@
+This section proves \cref{thm:pairing}. The argument uses of the matroid only its rank function
+on two tagged copies of $\D n$, each of full rank $n$, and the step that turns a nearly additive
+choice of completions into one permutation uses only six inequalities between the sets of the two
+copies. These are isolated first as a pairing distance (\cref{def:pairing-distance}), for which
+\cref{prop:one-permutation} gives one permutation; \cref{sec:couplings} applies it to entropy. For
+rank functions, \cref{lem:exchanges} bounds the average cost $e(I)$ of completing each set $I$ of
+the first copy to a basis by the excess $s=\logt N-n$ of the number of bases, \cref{lem:symmdiff}
+shows that the completions are nearly additive, \cref{lem:linear-map} replaces them by parities,
+and \cref{prop:matching} reads off a permutation. \Cref{sec:matroids-proof} transfers the result
+to matroids, and \cref{cor:matroid-distance} controls the rank of every set $b(I)\cup c(\sigma(J))$.
+
+For a finite set $E$ and $X\subseteq E$ we write $E\setminus X$ for the complement, for
+$I\subseteq\D n$ we write $I^c=\D n\setminus I$, and $X\sd Y$ is the symmetric difference.
+
+\subsection{Pairing distances}
+
+\begin{definition}\label{def:pairing-distance}
+Let $n\in\N$. A \emph{pairing distance} on $\D n$ is a function $d$ that assigns a real number
+$d(I,J)$ to every pair of subsets $I,J\subseteq\D n$ such that for all $I,I',J,J'\subseteq\D n$
+\begin{enumerate}[label=(P\arabic*)]
+\item $\bigl|\card I-\card J\bigr|\le d(I,J)$;
+\item $d(\varnothing,\varnothing)=0$;
+\item $d(I\cap I',J\cap J')+d(I\cup I',J\cup J')\le d(I,J)+d(I',J')$;
+\item $d(I,J')\le d(I,J)+\card{J\sd J'}$;
+\item $\card{J\sd J'}\le d(I,J)+d(I,J')$;
+\item $\card{I\sd I'}\le d(I,J)+\card{J\sd J'}+d(I',J')$.
+\end{enumerate}
+\end{definition}
+% Lean: PairingDistance (B0139/Coupling/PairingDistance.lean)
+
+\begin{proposition}\label{prop:one-permutation}
+Let $n\in\N$ and let $d$ be a pairing distance on $\D n$. Then $d\ge0$, and there is
+$\pi\in\Sym{\D n}$ with
+\[
+d(K,\pi(K))\le312\cdot\frac1{2^n}\sum_{I\subseteq\D n}\min_{J\subseteq\D n}d(I,J)
+\qquad(K\subseteq\D n).
+\]
+\end{proposition}
+% Lean: PairingDistance.nonneg, PairingDistance.nearest, PairingDistance.minDist, PairingDistance.minDist_eq_inf', PairingDistance.card_compl_symmDiff_le, PairingDistance.d_compl_le, PairingDistance.d_symmDiff_le, PairingDistance.sum_d_translate_le, PairingDistance.sum_defect_le, PairingDistance.exists_parityMap_close, PairingDistance.d_parityMap_le, PairingDistance.exists_perm (B0139/Coupling/PairingDistance.lean), exists_parity_approx (B0034/Comb/Walsh.lean), exists_perm_near_parityMap (B0034/Comb/Parity.lean)
+
+The proof, given after \cref{prop:matching}, is the argument of
+\cref{lem:symmdiff,lem:linear-map,prop:matching} with the minimal distance in place of the
+completion count of \cref{lem:exchanges}.
+
+\subsection{Rank functions}\label{sec:matroids-rank}
+
+\begin{definition}\label{def:matroid-rank}
+Let $M$ be a matroid on a set $\alpha$, which need not be finite, with ground set $E(M)$. For
+$X\subseteq\alpha$ let $\rkM X\in\N$ be the rank of $X\cap E(M)$ in $M$ when that rank is finite,
+and $0$ otherwise. The number $\nb M$ of bases of $M$ is the cardinality of the set of bases of $M$
+if this set is finite and $0$ otherwise.
+\end{definition}
+% Lean: Statements.TwoBasesPairing (B0034/Statements/Main.lean)
+
+\begin{definition}\label{def:rankfn}
+Let $E$ be a finite set. A \emph{rank function} on $E$ is a map $r$ from the set of subsets of
+$E$ to $\N$ such that for all $X,Y\subseteq E$
+\[
+r(X)\le\card X,\qquad r(X)\le r(Y)\ \text{if}\ X\subseteq Y,\qquad
+r(X\cap Y)+r(X\cup Y)\le r(X)+r(Y).
+\]
+A set $X\subseteq E$ is \emph{independent} if $r(X)=\card X$, and it is a \emph{basis} if it is
+independent and $r(X)=r(E)$. The \emph{distance} of $X,Y\subseteq E$ is the integer
+\[
+D(X,Y)=2r(X\cup Y)-r(X)-r(Y).
+\]
+\end{definition}
+% Lean: RankFn, RankFn.Indep, RankFn.IsBase, RankFn.dist (B0034/Comb/RankFn.lean)
+
+\begin{lemma}[extension and distance]\label{lem:extension}
+Let $r$ be a rank function on a finite set $E$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A subset of an independent set is independent. If $Y$ is independent and $X\subseteq E$,
+  there is $Z\subseteq X\setminus Y$ such that $Y\cup Z$ is independent and $r(Y\cup Z)=r(Y\cup X)$.
+  If $Y$ is independent and $S\subseteq E$ satisfies $r(S)=r(E)$, there is $Z\subseteq S\setminus Y$
+  such that $Y\cup Z$ is a basis.
+\item For all $X,Y,Z\subseteq E$, $D(X,Y)=D(Y,X)$ and $D(X,Z)\le D(X,Y)+D(Y,Z)$. If $X\cup Y$ is
+  independent, then $D(X,Y)=\card{X\sd Y}$.
+\end{enumerate}
+\end{lemma}
+% Lean: RankFn.r_union_le, RankFn.r_insert_le, RankFn.Indep.mono, RankFn.exists_indep_extension, RankFn.exists_isBase_extension, RankFn.dist_comm, RankFn.dist_triangle, RankFn.dist_of_indep, card_symmDiff_add_card_inter (B0034/Comb/RankFn.lean)
+
+\begin{proof}
+(a) These are the standard augmentation facts for rank functions. The first follows from
+$\card Y=r(Y)\le r(X)+\card{Y\setminus X}$ for $X\subseteq Y$. The second follows by induction on
+$\card X$: an element $x$ is added to $Z$ when $r(Y\cup Z\cup\{x\})=r(Y\cup Z)+1$, and otherwise $Z$
+is kept, by submodularity for $Y\cup X$ and $Y\cup Z\cup\{x\}$. The third is the second for $X=S$,
+since $r(E)=r(S)\le r(Y\cup S)=r(Y\cup Z)$.
+
+(b) Symmetry is clear. Submodularity for $X\cup Y$ and $Y\cup Z$, whose intersection contains $Y$
+and whose union contains $X\cup Z$, gives $r(Y)+r(X\cup Z)\le r(X\cup Y)+r(Y\cup Z)$, which is
+the triangle inequality after doubling and subtracting $r(X)+r(Z)+2r(Y)$. If $X\cup Y$ is
+independent, so are $X$ and $Y$, and
+$D(X,Y)=2\card{X\cup Y}-\card X-\card Y=\card{X\sd Y}$.
+\end{proof}
+
+\subsection{Two bases and exchanges}\label{sec:matroids-exchanges}
+
+\begin{definition}\label{def:twobases}
+Let $n\in\N$ and let $E_n=\D n\sqcup\D n$ be the disjoint union of a left and a right copy of
+$\D n$. For $I,J\subseteq\D n$ let $I\sqcup J\subseteq E_n$ be the union of the left copy of $I$ and
+the right copy of $J$; every subset of $E_n$ is $I\sqcup J$ for exactly one pair $(I,J)$. A
+\emph{two-base structure} of size $n$ is a rank function $r$ on $E_n$ such that
+\[
+r(\D n\sqcup\varnothing)=r(\varnothing\sqcup\D n)=r(E_n)=n .
+\]
+For such $r$ and $I,J\subseteq\D n$ put
+\[
+\rho(I,J)=r(I\sqcup J),\qquad d(I,J)=2\rho(I,J)-\card I-\card J\in\Z,
+\]
+let $N$ be the number of bases of $r$, let $s=\logt N-n$, and let $N_I$ be the number of sets
+$J\subseteq\D n$ such that $I\sqcup J^c$ is a basis. For every $I\subseteq\D n$ we fix a set
+$f(I)\subseteq\D n$ such that $I\sqcup f(I)^c$ is a basis, which exists by
+\cref{lem:exchanges}(b), and we put $e(I)=d(I,f(I))$.
+\end{definition}
+% Lean: TwoBases, TwoBases.ρ, TwoBases.d, TwoBases.numBases, TwoBases.s, TwoBases.b, TwoBases.exchange, TwoBases.isBase_exchange, TwoBases.e (B0034/Comb/TwoBases.lean)
+
+\begin{lemma}[counting exchanges]\label{lem:exchanges}
+Let $r$ be a two-base structure of size $n$, with $\rho$, $d$, $N$, $s$, $N_I$, $f$ and $e$ as in
+\cref{def:twobases}, and let $I,J\subseteq\D n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The sets $I\sqcup\varnothing$ and $\varnothing\sqcup J$ are independent,
+  $\rho(I,\varnothing)=\card I$, $\rho(\varnothing,J)=\card J$, $\card I\le\rho(I,J)$,
+  $\card J\le\rho(I,J)$, $\abs{\card I-\card J}\le d(I,J)$, $d(I,J)\ge0$ and
+  $d(\varnothing,\varnothing)=0$.
+\item There is a set $J'\subseteq\D n$ such that $I\sqcup J'^c$ is a basis. If $I\sqcup J^c$ is a
+  basis, then $\card J=\card I$. In particular $\card{f(I)}=\card I$ and
+  $e(I)=2(\rho(I,f(I))-\card I)$.
+\item $N=\sum_{I\subseteq\D n}N_I$ and $2^{\rho(I,f(I))-\card I}\le N_I$.
+\item $2^n\le N$, $N>0$, $n\le\logt N$ and $s\ge0$.
+\item $\sum_{I\subseteq\D n}e(I)\le2^n\cdot2s$.
+\end{enumerate}
+\end{lemma}
+% Lean: TwoBases.indep_inl, TwoBases.indep_inr, TwoBases.ρ_inl, TwoBases.ρ_inr, TwoBases.card_le_ρ_left, TwoBases.card_le_ρ_right, TwoBases.abs_card_sub_le_d, TwoBases.d_nonneg, TwoBases.d_empty, TwoBases.exists_isBase_disjSum_compl, TwoBases.card_eq_of_isBase, TwoBases.card_exchange, TwoBases.e_eq, TwoBases.numBases_eq_card, TwoBases.numBases_eq_sum_b, TwoBases.two_pow_le_b, TwoBases.two_pow_le_numBases, TwoBases.numBases_pos, TwoBases.n_le_logb, TwoBases.s_nonneg, TwoBases.sum_e_le (B0034/Comb/TwoBases.lean)
+
+\begin{proof}
+(a) The set $\D n\sqcup\varnothing$ has rank $n$ and $n$ elements, so it and its subset
+$I\sqcup\varnothing$ are independent (\cref{lem:extension}(a)), and $\rho(I,\varnothing)=\card I$;
+the right copy is treated in the same way. Monotonicity gives $\card I\le\rho(I,J)$ and
+$\card J\le\rho(I,J)$, which together are $\abs{\card I-\card J}\le d(I,J)$; and
+$d(\varnothing,\varnothing)=2r(\varnothing)=0$.
+
+(b) The last assertion of \cref{lem:extension}(a) for $Y=I\sqcup\varnothing$ and
+$S=\varnothing\sqcup\D n$ gives $Z'\subseteq\D n$ with $I\sqcup Z'$ a basis; take $J'=Z'^c$. A
+basis $I\sqcup J^c$ is independent of rank $n$, so $\card I+n-\card J=n$. Applied to $J=f(I)$ this
+gives the rest.
+
+(c) As $X=I\sqcup J^c$ runs over the subsets of $E_n$, $(I,J)$ runs once over the pairs of subsets
+of $\D n$, so $N=\sum_IN_I$. By \cref{lem:extension}(a) for $Y=I\sqcup\varnothing$ and
+$X=\varnothing\sqcup f(I)$ there is $Z'\subseteq f(I)$ with $I\sqcup Z'$ independent of rank
+$\rho(I,f(I))$, so $\card{Z'}=\rho(I,f(I))-\card I$. For $U\subseteq Z'$ the set $I\sqcup U$ is
+independent, and the last assertion of \cref{lem:extension}(a), with $S$ the basis
+$I\sqcup f(I)^c$, gives $W\subseteq f(I)^c$ with $I\sqcup(U\cup W)$ a basis. Then
+$J_U=(U\cup W)^c$ is counted by $N_I$, and $J_U^c\cap f(I)=U$, so $U\mapsto J_U$ is injective on
+the $2^{\card{Z'}}$ subsets of $Z'$.
+
+(d) By (c), $N\ge\sum_I1=2^n$.
+
+(e) By (b) and (c), $e(I)/2\le\logt N_I$ with $N_I>0$. Concavity of $\log$ with the weights
+$2^{-n}$ gives $2^{-n}\sum_I\log N_I\le\log(2^{-n}\sum_IN_I)=\log N-n\log2$; hence
+$\frac12\sum_Ie(I)\le\sum_I\logt N_I\le2^ns$.
+\end{proof}
+
+\begin{lemma}\label{lem:rank-pairing}
+Let $r$ be a two-base structure of size $n$ with distance $D$ (\cref{def:rankfn}). The function
+$(I,J)\mapsto D(I\sqcup\varnothing,\varnothing\sqcup J)$ is a pairing distance on $\D n$, and it equals
+the function $d$ of \cref{def:twobases}.
+\end{lemma}
+% Lean: exists_pairingDistance_of_twoBases (P0031Entropy/RankPairing.lean), RankFn.dist_comm, RankFn.dist_triangle, RankFn.dist_of_indep, RankFn.r_union_le, card_symmDiff_add_card_inter (B0034/Comb/RankFn.lean), TwoBases.indep_inl, TwoBases.indep_inr, TwoBases.ρ_inl, TwoBases.ρ_inr, TwoBases.dist_inl_inr (B0034/Comb/TwoBases.lean), PairingDistance (B0139/Coupling/PairingDistance.lean)
+
+\begin{proof}
+By \cref{lem:exchanges}(a), $D(I\sqcup\varnothing,\varnothing\sqcup J)=2\rho(I,J)-\card I-\card J=d(I,J)$,
+and (P1), (P2) hold. (P3) is submodularity of $r$ at $I\sqcup J$ and $I'\sqcup J'$. As
+$\varnothing\sqcup(J\cup J')$ and $(I\cup I')\sqcup\varnothing$ are independent,
+\cref{lem:extension}(b) gives $D(\varnothing\sqcup J,\varnothing\sqcup J')=\card{J\sd J'}$ and
+$D(I\sqcup\varnothing,I'\sqcup\varnothing)=\card{I\sd I'}$, and (P4), (P5), (P6) are triangle
+inequalities of \cref{lem:extension}(b).
+\end{proof}
+
+\subsection{Symmetric differences}\label{sec:matroids-symmdiff}
+
+\begin{lemma}[symmetric differences]\label{lem:symmdiff}
+Let $r$ be a two-base structure of size $n$, with $\rho$, $d$, $s$, $f$ and $e$ as in
+\cref{def:twobases}, and let $D$ be the distance of $r$. Let $I,I',J,J',K\subseteq\D n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $d(I\cap I',J\cap J')+d(I\cup I',J\cup J')\le d(I,J)+d(I',J')$.
+\item $D(I\sqcup\varnothing,\varnothing\sqcup J)=d(I,J)$,
+  $D(\varnothing\sqcup J,\varnothing\sqcup J')=\card{J\sd J'}$ and
+  $D(I\sqcup\varnothing,I'\sqcup\varnothing)=\card{I\sd I'}$. Consequently
+  \[
+  d(I,J')\le d(I,J)+\card{J\sd J'},\qquad\card{J\sd J'}\le d(I,J)+d(I,J'),\qquad
+  \card{I\sd I'}\le d(I,J)+\card{J\sd J'}+d(I',J').
+  \]
+\item $\card{f(I)^c\sd f(I^c)}\le e(I)+e(I^c)$ and $d(I^c,f(I)^c)\le e(I)+2e(I^c)$.
+\item $d(I\sd J,f(I)\sd f(J))\le2\bigl(e(I)+e(I^c)+e(J)+e(J^c)\bigr)$.
+\item $\sum_{I\subseteq\D n}d\bigl(K,f(I)\sd f(I\sd K)\bigr)\le2^n\cdot16s$.
+\item $\sum_{I\subseteq\D n}\sum_{J\subseteq\D n}\card{f(I\sd J)\sd(f(I)\sd f(J))}\le4^n\cdot18s$.
+\end{enumerate}
+\end{lemma}
+% Lean: TwoBases.d_inter_add_d_union, TwoBases.dist_inl_inr, TwoBases.dist_inr_inr, TwoBases.dist_inl_inl, TwoBases.d_le_d_add_card, TwoBases.card_le_d_add_d, TwoBases.card_le_d_add_card_add_d, disjSum_inter_disjSum, disjSum_union_disjSum, disjSum_symmDiff_disjSum (B0034/Comb/TwoBases.lean), TwoBases.compl_symmDiff_eq, TwoBases.card_compl_symmDiff_le, TwoBases.d_compl_le, TwoBases.symmDiff_eq_union_inter, TwoBases.d_symmDiff_le, TwoBases.sum_e_compl, TwoBases.sum_e_symmDiff, TwoBases.sum_e_symmDiff_compl, TwoBases.sum_d_translate_le, TwoBases.sum_defect_le (B0034/Comb/Symm.lean), sum_compl_eq, sum_symmDiff_eq, sum_const_finset (B0034/Comb/Sums.lean)
+
+\begin{proof}
+(a) The intersection and the union of $I\sqcup J$ and $I'\sqcup J'$ are $(I\cap I')\sqcup(J\cap J')$
+and $(I\cup I')\sqcup(J\cup J')$; apply submodularity and
+$\card{I\cap I'}+\card{I\cup I'}=\card I+\card{I'}$, and likewise for $J,J'$.
+
+(b) The first identity is the definition with \cref{lem:exchanges}(a). The sets
+$\varnothing\sqcup(J\cup J')$ and $(I\cup I')\sqcup\varnothing$ are independent by
+\cref{lem:exchanges}(a), so \cref{lem:extension}(b) gives the other two. The three inequalities are
+the triangle inequality and symmetry of $D$ (\cref{lem:extension}(b)) for the paths
+$I\sqcup\varnothing\to\varnothing\sqcup J\to\varnothing\sqcup J'$,
+$\varnothing\sqcup J\to I\sqcup\varnothing\to\varnothing\sqcup J'$ and
+$I\sqcup\varnothing\to\varnothing\sqcup J\to\varnothing\sqcup J'\to I'\sqcup\varnothing$.
+
+(c) The third inequality of (b) with $I'=I^c$, $J=f(I)$ and $J'=f(I^c)$ gives
+$n\le e(I)+\card{f(I)\sd f(I^c)}+e(I^c)$, and $f(I)^c\sd f(I^c)$ is the complement of
+$f(I)\sd f(I^c)$, which gives the first inequality. The first inequality of (b) then gives
+$d(I^c,f(I)^c)\le e(I^c)+\card{f(I^c)\sd f(I)^c}\le e(I)+2e(I^c)$.
+
+(d) Write $F=f(I)$ and $G=f(J)$. By (a) for $(I,F)$ and $(J^c,G^c)$, dropping the nonnegative
+term of the unions (\cref{lem:exchanges}(a)), and by (c) for $J$,
+$d(I\cap J^c,F\cap G^c)\le e(I)+e(J)+2e(J^c)$; in the same way
+$d(I^c\cap J,F^c\cap G)\le e(I)+2e(I^c)+e(J)$. These two pairs have intersection
+$(\varnothing,\varnothing)$, where $d$ vanishes, and union $(I\sd J,F\sd G)$, so a third
+application of (a) adds the two bounds.
+
+(e) Apply (d) to $I$ and $I\sd K$ and sum over $I$. Since $I\mapsto I^c$, $I\mapsto I\sd K$ and
+$I\mapsto(I\sd K)^c$ permute the subsets of $\D n$, each of the four sums of $e$ equals
+$\sum_Ie(I)\le2^n\cdot2s$ (\cref{lem:exchanges}(e)).
+
+(f) By the second inequality of (b) and by (d), the summand is at most
+$e(I\sd J)+2e(I)+2e(I^c)+2e(J)+2e(J^c)$. Summed over $I$ and $J$, each term gives its coefficient
+times $2^n\sum_Ie(I)$, so the total is at most $9\cdot2^n\cdot2^n\cdot2s$.
+\end{proof}
+
+\subsection{Recovering a linear map}\label{sec:matroids-linear}
+
+\begin{definition}\label{def:walsh}
+Let $n\in\N$. For $S,X\subseteq\D n$ the \emph{Walsh character} is
+$\chi_S(X)=(-1)^{\card{S\cap X}}$, and for a function $g$ from the subsets of $\D n$ to $\R$ the
+\emph{Walsh coefficient} of $g$ at $S$ is
+\[
+\widehat g(S)=\sum_{X\subseteq\D n}g(X)\chi_S(X).
+\]
+For a family $S=(S_\ell)_{\ell\in\D n}$ of subsets of $\D n$ the \emph{parity map} of $S$ sends
+$X\subseteq\D n$ to
+\[
+p_S(X)=\{\ell\in\D n:\card{S_\ell\cap X}\text{ is odd}\}.
+\]
+\end{definition}
+% Lean: walsh, fhat (B0034/Comb/Walsh.lean), parityMap (B0034/Comb/Parity.lean)
+
+The parity map is additive, $p_S(X\sd Y)=p_S(X)\sd p_S(Y)$.
+
+\begin{lemma}[recovering a linear map]\label{lem:linear-map}
+Let $n\in\N$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every function $\phi$ from the subsets of $\D n$ to $\{0,1\}$ there is a set
+  $S\subseteq\D n$ such that
+  \[
+  2^n\cdot\card{\{X:\phi(X)\ne\ind{\card{S\cap X}\text{ odd}}\}}
+  \le\card{\{(X,Y):\phi(X\sd Y)\ne\phi(X)+\phi(Y)\bmod2\}},
+  \]
+  where $X$ and $Y$ run over the subsets of $\D n$.
+\item Let $r$ be a two-base structure of size $n$, with $d$, $s$ and $f$ as in
+  \cref{def:twobases}. There is a family $S=(S_\ell)_{\ell\in\D n}$ of subsets of $\D n$ such that
+  \[
+  \sum_{I\subseteq\D n}\card{f(I)\sd p_S(I)}\le2^n\cdot18s .
+  \]
+\item In the situation of (b), every family $S$ of subsets of $\D n$ that satisfies the inequality
+  of (b) satisfies $d(K,p_S(K))\le52s$ for every $K\subseteq\D n$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_parity_approx, walsh_symmDiff, walsh_comm, walsh_empty, sum_walsh, sum_walsh_mul_walsh, inversion, parseval, triple, neg_one_pow_eq_sgn, walsh_eq_sgn, sgn_mul_sgn, sgn_mul_sgn_mul_sgn, sgn_sq (B0034/Comb/Walsh.lean), card_symmDiff_add_two_mul, card_symmDiff_le (B0034/Comb/RankFn.lean), inter_symmDiff_eq (B0034/Comb/Sums.lean), parityMap_symmDiff, mem_parityMap, even_card_symmDiff_iff (B0034/Comb/Parity.lean), TwoBases.exists_parityMap_close, TwoBases.d_parityMap_le, sum_card_eq_sum_card_filter, mem_symmDiff_symmDiff_iff (B0034/Comb/Main.lean)
+
+\begin{proof}
+Since $S\cap(X\sd Y)=(S\cap X)\sd(S\cap Y)$ and $\card{P\sd Q}+2\card{P\cap Q}=\card P+\card Q$,
+we have $\chi_S(X\sd Y)=\chi_S(X)\chi_S(Y)$, and $\chi_S(X)=\chi_X(S)$. For $u\in U$ the map
+$X\mapsto X\sd\{u\}$ permutes the subsets and changes the sign of $\chi_U$, so $\sum_X\chi_U(X)$ is
+$2^n$ for $U=\varnothing$ and $0$ otherwise; hence $\sum_S\chi_S(X)\chi_S(Y)=2^n\ind{X=Y}$. For
+every real $g$ on the subsets this gives, by expanding $\widehat g$ and summing over $S$ first,
+\[
+\sum_S\widehat g(S)\chi_S(Y)=2^ng(Y),\qquad\sum_S\widehat g(S)^2=2^n\sum_Xg(X)^2,\qquad
+2^n\sum_X\sum_Yg(X)g(Y)g(X\sd Y)=\sum_S\widehat g(S)^3 ,
+\]
+the third after replacing $2^ng(X\sd Y)$ by $\sum_S\widehat g(S)\chi_S(X)\chi_S(Y)$.
+
+(a) Put $g(X)=(-1)^{\phi(X)}$, choose $S$ with $\widehat g(S)$ maximal, and let $A$ and $B$ be the
+two cardinalities of the claim. Since $(-1)^\alpha(-1)^\beta=1-2\ind{\alpha\ne\beta}$ and
+$(-1)^{\alpha+\beta+\gamma}=1-2\ind{\gamma\ne\alpha+\beta\bmod2}$ for bits,
+$\widehat g(S)=2^n-2A$, $\sum_Xg(X)^2=2^n$ and $\sum_{X,Y}g(X)g(Y)g(X\sd Y)=4^n-2B$. As
+$\widehat g(S')^3\le\widehat g(S)\widehat g(S')^2$ for every $S'$, the identities give
+$2^n(4^n-2B)\le(2^n-2A)\,4^n$, that is $2^nA\le B$.
+
+(b) For $\ell\in\D n$ apply (a) to $\phi_\ell(X)=\ind{\ell\in f(X)}$, giving $S_\ell$ and the
+cardinalities $A_\ell\le2^{-n}B_\ell$. Counting by $\ell$, $\sum_I\card{f(I)\sd p_S(I)}=\sum_\ell
+A_\ell$, and since $\ell\in f(I\sd J)\sd(f(I)\sd f(J))$ exactly when
+$\phi_\ell(I\sd J)\ne\phi_\ell(I)+\phi_\ell(J)\bmod2$, $\sum_\ell B_\ell$ is the double sum of
+\cref{lem:symmdiff}(f), which is at most $4^n\cdot18s$.
+
+(c) Fix $K$ and let $I\subseteq\D n$. By additivity, $p_S(K)=p_S(I)\sd p_S(I\sd K)$, so the set
+$(f(I)\sd f(I\sd K))\sd p_S(K)$ lies in the union of $f(I)\sd p_S(I)$ and
+$f(I\sd K)\sd p_S(I\sd K)$, and the first inequality of \cref{lem:symmdiff}(b) gives
+\[
+d(K,p_S(K))\le d\bigl(K,f(I)\sd f(I\sd K)\bigr)+\card{f(I)\sd p_S(I)}
++\card{f(I\sd K)\sd p_S(I\sd K)} .
+\]
+Summing over $I$, the first terms contribute at most $2^n\cdot16s$ by \cref{lem:symmdiff}(e), and
+each of the other two at most $2^n\cdot18s$, the last after the change of variable
+$I\mapsto I\sd K$. Hence $2^nd(K,p_S(K))\le2^n\cdot52s$.
+\end{proof}
+
+\subsection{Recovering the matching}\label{sec:matroids-matching}
+
+\begin{proposition}[recovering the matching]\label{prop:matching}
+Let $n\in\N$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $S=(S_\ell)_{\ell\in\D n}$ be a family of subsets of $\D n$ and $c\in\R$, and assume
+  $\abs{\card{p_S(K)}-\card K}\le c$ for every $K\subseteq\D n$. Then there is
+  $\sigma\in\Sym{\D n}$ such that $\card{p_S(K)\sd\sigma(K)}\le11c$ for every $K\subseteq\D n$.
+\item Let $r$ be a two-base structure of size $n$, with $\rho$, $N$ and $s$ as in
+  \cref{def:twobases}. Then $2^n\le N$, and there is $\sigma\in\Sym{\D n}$ such that
+  \[
+  \rho(I,\sigma(I))\le\card I+312s\qquad(I\subseteq\D n).
+  \]
+\end{enumerate}
+\end{proposition}
+% Lean: exists_perm_near_parityMap, bias, bias_pos, sum_bias_walsh, sum_bias, ite_odd_eq, sum_bias_odd, sum_bias_mul_card, odd_card_singleton_inter, mem_parityMap (B0034/Comb/Parity.lean), TwoBases.exists_perm (B0034/Comb/Main.lean)
+
+\begin{proof}
+(a) For $K\subseteq\D n$ put $\beta(K)=(1/4)^{\card K}(3/4)^{n-\card K}>0$, the probability of $K$
+when every element of $\D n$ is chosen independently with probability $1/4$. Expanding the product
+$\prod_i(\frac34+\frac14(-1)^{\ind{i\in U}})$ gives $\sum_K\beta(K)\chi_U(K)=2^{-\card U}$ for
+$U\subseteq\D n$, and $\sum_K\beta(K)=1$. Since $\ind{k\text{ odd}}=(1-(-1)^k)/2$, it follows that
+$\sum_K\beta(K)\ind{\card{U\cap K}\text{ odd}}=(1-2^{-\card U})/2$, and with $U=\{i\}$ that
+$\sum_K\beta(K)\card K=n/4$.
+
+Let $m_0$ be the number of $\ell$ with $S_\ell=\varnothing$ and $n_2$ the number of $\ell$ with
+$\card{S_\ell}\ge2$. Only nonempty $S_\ell$ can meet $\D n$ in an odd number of elements, so
+$\card{p_S(\D n)}\le n-m_0$, and the hypothesis for $K=\D n$ gives $m_0\le c$. As
+$\card{p_S(K)}=\sum_\ell\ind{\card{S_\ell\cap K}\text{ odd}}$,
+\[
+\sum_\ell\frac{1-2^{-\card{S_\ell}}}2=\sum_K\beta(K)\card{p_S(K)}\le\sum_K\beta(K)(\card K+c)
+=\frac n4+c .
+\]
+For every $k\in\N$, $(1-2^{-k})/2\ge\frac14+\frac18\ind{k\ge2}-\frac14\ind{k=0}$ (both sides are
+$0$ for $k=0$ and $\frac14$ for $k=1$, and the left side is at least $\frac38$ for $k\ge2$), so
+$\frac n4+\frac{n_2}8-\frac{m_0}4\le\frac n4+c$ and $n_2\le2m_0+8c$.
+
+Let $K_0$ be the set of $i\in\D n$ such that $S_\ell\ne\{i\}$ for every $\ell$. If
+$\ell\in p_S(K_0)$, then $\card{S_\ell\cap K_0}$ is odd, so $S_\ell\ne\varnothing$, and $S_\ell=\{i\}$
+would give $i\in K_0$, contrary to the definition of $K_0$; so $\card{p_S(K_0)}\le n_2$, and the hypothesis for $K=K_0$
+gives $\card{K_0}\le n_2+c\le2m_0+9c\le11c$. For $i\notin K_0$ choose $\tau(i)$ with
+$S_{\tau(i)}=\{i\}$; then $\tau$ is injective on $\D n\setminus K_0$, and we extend it to a
+permutation $\sigma$ of $\D n$. For $\ell\notin\sigma(K_0)$ and $i=\sigma^{-1}(\ell)$ we have
+$S_\ell=\{i\}$, so $\ell\in p_S(K)$ exactly when $\ell\in\sigma(K)$. Hence
+$p_S(K)\sd\sigma(K)\subseteq\sigma(K_0)$ and $\card{p_S(K)\sd\sigma(K)}\le11c$.
+
+(b) The inequality $2^n\le N$ is \cref{lem:exchanges}(d). Let $S$ be the family of
+\cref{lem:linear-map}(b). By \cref{lem:exchanges}(a) and \cref{lem:linear-map}(c),
+$\abs{\card{p_S(K)}-\card K}\le d(K,p_S(K))\le52s$, so (a) with $c=52s$ gives $\sigma$ with
+$\card{p_S(I)\sd\sigma(I)}\le572s$. By the first inequality of \cref{lem:symmdiff}(b),
+$d(I,\sigma(I))\le52s+572s=624s$, and $d(I,\sigma(I))=2\rho(I,\sigma(I))-2\card I$ because
+$\card{\sigma(I)}=\card I$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:one-permutation}]
+By (P1), $d\ge0$. For each $I\subseteq\D n$ choose $f(I)$ with $d(I,f(I))=\min_Jd(I,J)=:b_I$, and
+put $m=\sum_Ib_I$. The maps $I\mapsto I^c$ and $I\mapsto I\sd K$ permute the subsets of $\D n$, so
+\[
+\sum_Ib_{I^c}=\sum_Ib_{I\sd K}=\sum_Ib_{(I\sd K)^c}=m\qquad(K\subseteq\D n).
+\tag{$\ast$}
+\]
+The proofs of \cref{lem:symmdiff}(c)--(f) and \cref{lem:linear-map}(b),(c) use of $d$ and $f$
+only the inequalities of \cref{lem:symmdiff}(a),(b), which are (P3)--(P6), the nonnegativity of
+$d$, $d(\varnothing,\varnothing)=0$ and $e(I)=d(I,f(I))$, and they use the bound
+$\sum_Ie(I)\le2^n\cdot2s$ of \cref{lem:exchanges}(e) only as an upper bound for the sums in
+\textup{($\ast$)}. Carried out with $b_I$ in place of $e(I)$ and $m$ in place of $2^n\cdot2s$,
+they give a family $S$ of subsets of $\D n$ with
+\[
+\sum_{X\subseteq\D n}\card{f(X)\sd p_S(X)}\le9m,\qquad
+2^n\,d(K,p_S(K))\le26m\qquad(K\subseteq\D n).
+\]
+Put $c=26m/2^n$. By (P1), $\abs{\card{p_S(K)}-\card K}\le d(K,p_S(K))\le c$ for every $K$, so
+\cref{prop:matching}(a) gives $\pi$ with $\card{p_S(K)\sd\pi(K)}\le11c$, and (P4) gives
+$d(K,\pi(K))\le d(K,p_S(K))+\card{p_S(K)\sd\pi(K)}\le12c=312\,m/2^n$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:pairing}}{the pairing theorem}}\label{sec:matroids-proof}
+
+Let $\alpha$, $n$, $M$, $b$ and $c$ be as in \cref{thm:pairing}, let $\beta\colon E_n\to\alpha$ be
+$b$ on the left copy and $c$ on the right copy of $\D n$, which is injective, and put
+$r(X)=\rkM{\beta(X)}$ for $X\subseteq E_n$. As $\beta(X)$ is a finite subset of the ground set,
+$r(X)$ is its rank in $M$, and $r(X)\le\card{\beta(X)}=\card X$. Monotonicity and submodularity of
+the matroid rank, with $\beta(X\cap Y)=\beta(X)\cap\beta(Y)$ and
+$\beta(X\cup Y)=\beta(X)\cup\beta(Y)$, make $r$ a rank function, and since $b(\D n)$ and $c(\D n)$
+are bases of $n$ elements whose union is the ground set, $r$ is a two-base structure of size $n$
+with $\rho(I,J)=\rkM{b(I)\cup c(J)}$. A set $X$ is a basis of $r$ if and only if $\beta(X)$ is a
+basis of $M$: both mean that $\beta(X)$ is independent with $n=\card X$ elements, since an
+independent set lies in a basis and all bases of $M$ have $n$ elements. Every basis of $M$ lies in $\beta(E_n)$, so $X\mapsto\beta(X)$ is a bijection
+between the bases, $N=\nb M$ and $s=\logt\nb M-n$. \Cref{prop:matching}(b) now gives $2^n\le\nb M$
+and $\sigma\in\Sym{\D n}$ with
+$\rkM{b(I)\cup c(\sigma(I))}=\rho(I,\sigma(I))\le\card I+312(\logt\nb M-n)$ for all $I$, which is
+\cref{thm:pairing}.
+
+The pairing controls the rank of every set $b(I)\cup c(\sigma(J))$, also for $I\ne J$, in both
+directions, and its existence characterises the matroids with few bases.
+
+\begin{corollary}\label{cor:matroid-distance}
+Let $\alpha$, $n$, $M$, $b$ and $c$ be as in \cref{thm:pairing} and put $N=\nb M$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item There is $\sigma\in\Sym{\D n}$ with
+  $\abs{\rkM{b(I)\cup c(\sigma(J))}-\card{I\cup J}}\le312\,(\logt N-n)$ for all
+  $I,J\subseteq\D n$.
+\item Let $\sigma\in\Sym{\D n}$ and $k\in\N$. If $\rkM{b(I)\cup c(\sigma(J))}\le\card{I\cup J}+k$
+  for all $I,J\subseteq\D n$, and in particular if
+  $\abs{\rkM{b(I)\cup c(\sigma(J))}-\card{I\cup J}}\le k$ for all $I,J\subseteq\D n$, then
+  \[
+  N\le\sum_{j=0}^{\min(k,\lfloor n/2\rfloor)}\binom n{2j}\binom{2j}j2^{n-2j}.
+  \]
+\item $N=2^n$ if and only if there is $\sigma\in\Sym{\D n}$ with
+  $\rkM{b(I)\cup c(\sigma(J))}=\card{I\cup J}$ for all $I,J\subseteq\D n$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_rank_distance, ncard_isBase_le_of_rank_le, cor_rank_distance_converse, cor_two_pow_iff, card_pairs_le, rank_pairs_eq (P0031/Matroid.lean), thm_pairing (P0031/Theorems.lean), matroidTwoBases, matroidTwoBases_ρ, matroidTwoBases_numBases (B0034/Matroid.lean), TwoBases.card_le_ρ_left, TwoBases.card_le_ρ_right, TwoBases.numBases_eq_card (B0034/Comb/TwoBases.lean)
+
+\begin{proof}
+Let $r$ be the two-base structure above, with $\rho(I,J)=\rkM{b(I)\cup c(J)}$ and $N$ bases. By
+\cref{lem:exchanges}(a), $\card I\le\rho(I,J)$ and $\card J\le\rho(I,J)$.
+
+(a) Let $\sigma$ be given by \cref{thm:pairing}, let $I,J\subseteq\D n$ and $L=I\cup J$. By
+monotonicity $\rho(I,\sigma(J))\le\rho(L,\sigma(L))\le\card L+312(\logt N-n)$. Submodularity for
+$I\sqcup\sigma(J)$ and $J\sqcup\sigma(J)$ gives
+$\rho(I\cap J,\sigma(J))+\rho(L,\sigma(J))\le\rho(I,\sigma(J))+\rho(J,\sigma(J))$; here
+$\rho(I\cap J,\sigma(J))\ge\card J$, $\rho(L,\sigma(J))\ge\card L$ and
+$\rho(J,\sigma(J))\le\card J+312(\logt N-n)$, so $\rho(I,\sigma(J))\ge\card L-312(\logt N-n)$.
+
+(b) Every subset of $E_n$ is $I\sqcup\sigma(J)$ for exactly one pair $(I,J)$. If it is a basis,
+then $\rho(I,\sigma(J))=\card I+\card J=n$, and the hypothesis gives
+$\card I+\card J\le\card{I\cup J}+k$, that is $\card{I\cap J}\le k$. So $N$ is at most the number
+of pairs $(I,J)$ with $\card I+\card J=n$ and $\card{I\cap J}\le k$. For such a pair let
+$j=\card{I\cap J}$; then $\card{I\cup J}=n-j$, the set $W=(I\cap J)\cup(\D n\setminus(I\cup J))$
+has $2j$ elements, so $j\le\lfloor n/2\rfloor$, and every element outside $W$ lies in exactly one
+of $I$ and $J$. The pair is therefore determined by $(j,W,I\cap J,I\setminus W)$, with $W$ a
+$2j$-subset of $\D n$, $I\cap J$ a $j$-subset of $W$ and $I\setminus W$ a subset of
+$\D n\setminus W$, which gives the bound. The two-sided hypothesis implies the one-sided one.
+
+(c) If $N=2^n$, then $\logt N-n=0$ and (a) gives the equalities. Conversely, (b) with $k=0$ gives
+$N\le2^n$, and $N\ge2^n$ by \cref{thm:pairing}.
+\end{proof}

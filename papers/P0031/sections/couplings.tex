@@ -1,0 +1,589 @@
+This section proves \cref{thm:couplings}. The argument runs parallel to the proof of
+\cref{thm:pairing}. The entropy of a set of observed letters takes the place of the rank of a set of
+matroid elements; it is monotone and submodular, and the uniformity of the two words gives it
+maximal value on each side, so that it defines a pairing distance (\cref{def:pairing-distance}) and
+\cref{prop:one-permutation} yields one coordinate permutation for all sets of positions. The second
+half of the section constructs, for a fixed alignment $\sigma$, a single law on tables of letter
+permutations whose loss is controlled by the conditional entropies of the blocks along $\sigma$
+(\cref{lem:tables}). The results on bit strings are used in \cref{sec:kernels}.
+
+Throughout this section $\Omega$ denotes a finite set and $P\colon\Omega\to\R$ a function. We say
+that an observable $V\colon\Omega\to C$ \emph{determines} an observable $U\colon\Omega\to B$ if
+$V(\omega)=V(\omega')$ implies $U(\omega)=U(\omega')$ for all $\omega,\omega'\in\Omega$. For
+observables $U$ and $V$ we write $(U,V)$ for the observable $\omega\mapsto(U(\omega),V(\omega))$.
+
+\subsection{Entropy and uniform couplings}\label{sec:couplings-entropy}
+
+\begin{definition}\label{def:entropy}
+Let $\Omega$ be a finite set and $P\colon\Omega\to\R$. A function $\mu\colon\Omega\to\R$ is a
+\emph{probability} if $\mu\ge0$ and $\sum_{\omega\in\Omega}\mu(\omega)=1$. For a finite set $B$, a
+map $U\colon\Omega\to B$ and a real number $b$, the \emph{entropy to base $b$} of $U$ under $P$ is
+\[
+H_b(U)=\frac1{\log b}\sum_{u\in B}\nml\Bigl(\sum_{\omega\in\Omega:\ U(\omega)=u}P(\omega)\Bigr),
+\]
+and for a second map $V\colon\Omega\to C$ to a finite set $C$ the \emph{conditional entropy} is
+$H_b(U\mid V)=H_b(U,V)-H_b(V)$, where $(U,V)\colon\Omega\to B\times C$. We write $\ent U=H_2(U)$
+and $\cent UV=H_2(U\mid V)$; the law $P$ is always named in the context. We call the maps
+$U\colon\Omega\to B$ \emph{observables} and, when $P$ is a probability, \emph{random variables}.
+\end{definition}
+% Lean: Statements.entropy, Statements.condEntropy, Statements.IsProbability (B0139/Statements/Main.lean)
+
+\begin{definition}\label{def:coupling}
+Let $q,n\in\N$ and put $\Wd qn=\D q^{\D n}$, the set of words of length $n$ over the alphabet
+$\D q$, and $\Om n=\Wd2n$, the set of bit strings of length $n$, where $\D2$ carries addition
+modulo $2$. A \emph{uniform coupling} of two words of length $n$ over $\D q$ is a function
+$P\colon\Wd qn\times\Wd qn\to\R$ with $P\ge0$ and
+\[
+\sum_{y\in\Wd qn}P(x,y)=\frac1{q^n}\quad(x\in\Wd qn),\qquad
+\sum_{x\in\Wd qn}P(x,y)=\frac1{q^n}\quad(y\in\Wd qn).
+\]
+For $\omega=(x,y)\in\Wd qn\times\Wd qn$ put $X(\omega)=x$ and $Y(\omega)=y$, and for
+$I\subseteq\D n$ let $X_I(\omega)=(x_i)_{i\in I}$ and $Y_I(\omega)=(y_i)_{i\in I}$, observables
+with values in $\D q^I$. For every function $P\colon\Wd qn\times\Wd qn\to\R$ and
+$I,J\subseteq\D n$, the \emph{variation of information} under $P$ is
+\[
+\vi{X_I}{Y_J}=\cent{X_I}{Y_J}+\cent{Y_J}{X_I},
+\]
+and the \emph{mean minimal variation of information} of $P$ is
+\[
+\emin P=\frac1{2^n}\sum_{I\subseteq\D n}\ \min_{J\subseteq\D n}\vi{X_I}{Y_J},
+\]
+where the sum and the minimum run over all subsets of $\D n$, the empty set included, with no
+condition on the cardinalities.
+\end{definition}
+% Lean: Statements.IsUniformCoupling, Statements.variationOfInformation, Statements.meanMinVariationOfInformation (B0139/Statements/Main.lean)
+
+\begin{definition}\label{def:alignment}
+Let $n\in\N$, let $P\colon\Om n\times\Om n\to\R$ and let $\sigma\in\Sym{\D n}$. For
+$S\subseteq\D n$ let $Y_{\sigma,S}(x,y)=(y_{\sigma(i)})_{i\in S}\in\D2^S$, and put
+\[
+\hsig\sigma=\frac1{2^n}\sum_{S\subseteq\D n}\cent{Y_{\sigma,S}}{X_S},\qquad
+\Zs\sigma(x,y)=(x_i+y_{\sigma(i)})_{i\in\D n}\in\Om n,
+\]
+the sum in $\Zs\sigma$ being taken in $\D2$, that is modulo $2$.
+\end{definition}
+% Lean: Statements.UniformCouplingsNearPermutations, Statements.condEntropy, Statements.entropy (B0139/Statements/Main.lean)
+
+\begin{definition}\label{def:tables}
+Let $q,n\in\N$. A \emph{table} is an element $\tau=(\tau_i)_{i\in\D n}$ of $\Tab qn$, a letter
+permutation for each coordinate. Let $P\colon\Wd qn\times\Wd qn\to\R$, $\pi\in\Sym{\D n}$ and
+$Q\colon\Tab qn\to\R$. The \emph{match mass} of $(\pi,Q)$ at $x,y\in\Wd qn$ and the \emph{loss}
+of $(\pi,Q)$ are
+\[
+\mm\pi Q(x,y)=\sum_{\substack{\tau\in\Tab qn\\ \tau_i(x_i)=y_{\pi(i)}\ (i\in\D n)}}Q(\tau),\qquad
+\loss\pi Q=\sum_{x,y\in\Wd qn}P(x,y)\bigl(-\logt\mm\pi Q(x,y)\bigr).
+\]
+The pair $(\pi,Q)$ is \emph{admissible} for $P$ if $Q$ is a probability and $\mm\pi Q(x,y)>0$ for
+all $x,y$ with $P(x,y)>0$. The coordinates of a table drawn from $Q$ need not be independent.
+\end{definition}
+% Lean: Statements.UniformCouplingsNearPermutations, Statements.IsProbability (B0139/Statements/Main.lean)
+
+\begin{definition}\label{def:entropy-nats}
+Let $B$ be a finite set and $U\colon\Omega\to B$. The \emph{law} of $U$ under $P$ is
+$P_U(u)=\sum_{\omega\in\Omega:\,U(\omega)=u}P(\omega)$ for $u\in B$, so that
+$\ent U=\frac1{\log2}\sum_{u\in B}\nml(P_U(u))$. Let $\iota$ and $\alpha$ be finite sets and
+$T\colon\Omega\to\alpha^\iota$. For $A\subseteq\iota$ let $T_A(\omega)=(T(\omega)_i)_{i\in A}$, and
+put
+\[
+r_T(A)=\ent{T_A},\qquad D_T(A,A')=2r_T(A\cup A')-r_T(A)-r_T(A')\qquad(A,A'\subseteq\iota).
+\]
+\end{definition}
+% Lean: law, entropyNats (B0139/Entropy/Basic.lean), setEntropy, setDist (B0139/Entropy/Family.lean), entropy_eq (B0139/Coupling/Uniform.lean)
+
+The function $r_T$ plays the role of the rank function of \cref{sec:matroids}, and $D_T$ that of
+the distance of \cref{lem:extension}. The following standard properties of entropy are used; part
+(c) is the Gibbs inequality and part (e) the submodularity of entropy.
+
+\begin{lemma}\label{lem:gibbs}
+Let $B,C,E$ be finite sets and let $U\colon\Omega\to B$, $V\colon\Omega\to C$ and
+$W\colon\Omega\to E$.
+\begin{enumerate}[label=(\alph*)]
+\item $\ent U=\sum_{\omega\in\Omega}P(\omega)\bigl(-\logt P_U(U(\omega))\bigr)$. If $U$ and $V$
+  determine each other, then $\ent U=\ent V$; if $\phi\colon B\to C$ is injective, then
+  $\ent{\phi\circ U}=\ent U$.
+\item If $P\ge0$ and $V$ determines $U$, then $\ent U\le\ent V$.
+\end{enumerate}
+Suppose from now on that $P$ is a probability.
+\begin{enumerate}[label=(\alph*),resume]
+\item Let $\mu\colon B\to\R$ satisfy $\mu\ge0$, $\sum_{u\in B}\mu(u)\le1$ and $\mu(U(\omega))>0$ for every
+  $\omega$ with $P(\omega)>0$. Then
+  $\ent U\le\sum_{\omega\in\Omega}P(\omega)\bigl(-\logt\mu(U(\omega))\bigr)$.
+\item $0\le\ent U$, and $\ent U\le\logt\card B$ if $B\ne\varnothing$. If $b\in B$ and
+  $U(\omega)=b$ for every $\omega$ with $P(\omega)>0$, then $\ent U=0$. Moreover
+  \[
+  \ent{U,V,W}+\ent W\le\ent{U,W}+\ent{V,W},\qquad\ent{U,V}\le\ent U+\ent V,
+  \]
+  and if $B$ carries an addition, then $\ent{U+V}\le\ent U+\ent V$ for $V\colon\Omega\to B$.
+\item Let $\iota,\alpha$ be finite sets and $T\colon\Omega\to\alpha^\iota$. Then $r_T(\varnothing)=0$,
+  $r_T\ge0$, $r_T(A)\le r_T(A')$ for $A\subseteq A'$, and
+  \[
+  r_T(A\cup A')+r_T(A\cap A')\le r_T(A)+r_T(A'),\qquad D_T(A,A'')\le D_T(A,A')+D_T(A',A''),
+  \]
+  and $D_T(A,A')=D_T(A',A)$, for all $A,A',A''\subseteq\iota$.
+\end{enumerate}
+\end{lemma}
+% Lean: entropyNats_eq_sum, entropyNats_congr, entropyNats_le_of_determines, entropyNats_le_gibbs, entropyNats_nonneg, entropyNats_le_log_card, entropyNats_const, entropyNats_triple_le (B0139/Entropy/Basic.lean), entropyNats_comp_injective, entropyNats_eq_zero_of_eq, entropyNats_add_le (B0139/Sofic/Entropy.lean), entropyNats_pair_le (B0139/Coupling/Main.lean), setEntropy_empty, setEntropy_nonneg, setEntropy_mono, setEntropy_union_add_inter, setDist_comm, setDist_triangle (B0139/Entropy/Family.lean)
+
+For entropy the axioms of a pairing distance come from the following lemma. We write
+$\D n\sqcup\D n=\D n\times\{1,2\}$ and, for $I,J\subseteq\D n$,
+$I\sqcup J=(I\times\{1\})\cup(J\times\{2\})$; then
+$(I\sqcup J)\cup(I'\sqcup J')=(I\cup I')\sqcup(J\cup J')$ and likewise for intersections.
+For $q,n\in\N$ and $\sigma\in\Sym{\D n}$ let
+$T^\sigma\colon\Wd qn\times\Wd qn\to\D q^{\D n\sqcup\D n}$ be given by
+$T^\sigma(x,y)_{(i,1)}=x_i$ and $T^\sigma(x,y)_{(i,2)}=y_{\sigma(i)}$; it lists the letters of the
+first word and, along $\sigma$, those of the second.
+
+\begin{lemma}\label{lem:entropy-distance}
+\begin{enumerate}[label=(\alph*)]
+\item Let $P$ be a probability on $\Omega$, $\alpha$ a finite set, $T\colon\Omega\to
+  \alpha^{\D n\sqcup\D n}$ and $\ell>0$ a real number with $r_T(I\sqcup\varnothing)=\card I\,\ell$
+  and $r_T(\varnothing\sqcup J)=\card J\,\ell$ for all $I,J\subseteq\D n$. Then
+  $d(I,J)=D_T(I\sqcup\varnothing,\varnothing\sqcup J)/\ell$ is a pairing distance on $\D n$.
+\item Let $P$ be a probability on $\Omega$, $\iota$ and $\alpha\ne\varnothing$ finite sets,
+  $T\colon\Omega\to\alpha^\iota$ and $A\subseteq A'\subseteq\iota$. If
+  $r_T(A')=\card{A'}\logt\card\alpha$, then $r_T(A)=\card A\logt\card\alpha$.
+\item Let $q,n\in\N$ with $q\ge1$, let $P$ be a uniform coupling of two words of length $n$ over
+  $\D q$ and let $\sigma\in\Sym{\D n}$. Then $P$ is a probability, and
+  \[
+  r_{T^\sigma}(I\sqcup\varnothing)=\card I\logt q,\qquad r_{T^\sigma}(\varnothing\sqcup J)=\card J\logt q
+  \qquad(I,J\subseteq\D n).
+  \]
+\item Let $q,n\in\N$ and $P\colon\Wd qn\times\Wd qn\to\R$. Then
+  $\vi{X_I}{Y_J}=D_{T^1}(I\sqcup\varnothing,\varnothing\sqcup J)$ for all $I,J\subseteq\D n$.
+\end{enumerate}
+\end{lemma}
+% Lean: entropicPairing, setDist_left, setDist_right, setEntropy_eq_of_le (B0139/Entropy/Pairing.lean), isLaw_of_isUniformCoupling, coupledFamily, law_fst, law_snd_perm, setEntropy_left, setEntropy_right, variationOfInformation_eq (B0139/Coupling/Uniform.lean)
+
+\begin{proof}
+(a) Write $\bar d(I,J)=D_T(I\sqcup\varnothing,\varnothing\sqcup J)=2r_T(I\sqcup J)-\card I\ell-\card J\ell$.
+Since $\card{J\sd J'}=2\card{J\cup J'}-\card J-\card{J'}$, the hypothesis gives
+\[
+D_T(\varnothing\sqcup J,\varnothing\sqcup J')=\card{J\sd J'}\ell,\qquad
+D_T(I\sqcup\varnothing,I'\sqcup\varnothing)=\card{I\sd I'}\ell .
+\]
+We verify the homogeneous versions of (P1)--(P6), replacing $d$ by $\bar d$ and each cardinality
+by $\ell$ times that cardinality. Division by $\ell>0$ gives the assertions. For (P1), monotonicity
+(\cref{lem:gibbs}(e)) gives $r_T(I\sqcup J)\ge\card I\ell$ and $r_T(I\sqcup J)\ge\card J\ell$, so
+$\bar d(I,J)\ge(2\max(\card I,\card J)-\card I-\card J)\ell=\Bigl|\card I-\card J\Bigr|\,\ell$.
+Axiom~(P2) is $r_T(\varnothing)=0$. For (P3), apply submodularity to $I\sqcup J$ and $I'\sqcup J'$
+and subtract $\ell$ times the identity $\card{I\cap I'}+\card{I\cup I'}=\card I+\card{I'}$ and its
+analogue for $J,J'$. Axiom~(P4) is the triangle inequality of \cref{lem:gibbs}(e) through
+$\varnothing\sqcup J$; axiom~(P5) is the triangle inequality between $\varnothing\sqcup J$ and
+$\varnothing\sqcup J'$ through $I\sqcup\varnothing$, together with the symmetry of $D_T$. For
+(P6), the triangle inequality gives
+$\card{I\sd I'}\ell\le\bar d(I,J)+D_T(\varnothing\sqcup J,I'\sqcup\varnothing)$, and a second
+triangle inequality through $\varnothing\sqcup J'$ bounds the last term by
+$\card{J\sd J'}\ell+\bar d(I',J')$.
+
+(b) For every $A''\subseteq\iota$, \cref{lem:gibbs}(d) applied to $T_{A''}$, which takes values in
+a set of $\card\alpha^{\card{A''}}$ elements, gives $r_T(A'')\le\card{A''}\logt\card\alpha$.
+Subadditivity, a consequence of \cref{lem:gibbs}(e), gives
+$\card{A'}\logt\card\alpha=r_T(A')\le r_T(A)+r_T(A'\setminus A)\le r_T(A)+(\card{A'}-\card A)\logt\card\alpha$.
+Hence $r_T(A)\ge\card A\logt\card\alpha$, and the reverse inequality was shown first.
+
+(c) Summing the row sums of $P$ over the $q^n$ words $x$ gives $\sum P=1$, so $P$ is a
+probability. The observables $T^\sigma_{\D n\sqcup\varnothing}$ and $X$ determine each other, and
+$P_X(x)=q^{-n}$ for every $x$, so $\ent X=n\logt q$ by \cref{lem:gibbs}(a); part (b) with
+$\alpha=\D q$, $A'=\D n\sqcup\varnothing$ and $A=I\sqcup\varnothing$ gives the first identity. For
+the second, the law of $T^\sigma_{\varnothing\sqcup\D n}=(y_{\sigma(i)})_{i\in\D n}$ at a word $w$
+is the column sum of $P$ at the word $j\mapsto w_{\sigma^{-1}(j)}$, that is $q^{-n}$, and the same
+argument applies.
+
+(d) By \cref{def:entropy}, $\vi{X_I}{Y_J}=2\ent{X_I,Y_J}-\ent{X_I}-\ent{Y_J}$, since
+$\ent{X_I,Y_J}=\ent{Y_J,X_I}$ by \cref{lem:gibbs}(a). The observables $(X_I,Y_J)$, $X_I$ and $Y_J$
+determine and are determined by $T^1_{I\sqcup J}$, $T^1_{I\sqcup\varnothing}$ and
+$T^1_{\varnothing\sqcup J}$, and $(I\sqcup\varnothing)\cup(\varnothing\sqcup J)=I\sqcup J$.
+\end{proof}
+
+The mean minimal variation of information allows a fresh choice of the right set $J$ for each left
+set $I$; one coordinate permutation does almost as well for all $I$ at once.
+
+\begin{corollary}\label{cor:one-permutation-entropy}
+Let $q,n\in\N$ with $q\ge2$ and let $P$ be a uniform coupling of two words of length $n$ over
+$\D q$. Then there is $\pi\in\Sym{\D n}$ with $\vi{X_I}{Y_{\pi(I)}}\le312\,\emin P$ for every
+$I\subseteq\D n$.
+\end{corollary}
+% Lean: exists_perm_variationOfInformation_le (B0139/Coupling/Uniform.lean), PairingDistance.exists_perm (B0139/Coupling/PairingDistance.lean)
+
+\begin{proof}
+By \cref{lem:entropy-distance}(c), $P$ is a probability, and $\ell=\logt q>0$ since $q\ge2$. By
+\cref{lem:entropy-distance}(c) and (a), applied to $T=T^1$,
+$d_P(I,J)=D_{T^1}(I\sqcup\varnothing,\varnothing\sqcup J)/\ell$ is a pairing distance, and by
+\cref{lem:entropy-distance}(d), $\vi{X_I}{Y_J}=\ell\,d_P(I,J)$. Hence
+$\emin P=\ell\cdot2^{-n}\sum_I\min_Jd_P(I,J)$, and \cref{prop:one-permutation} applied to $d_P$,
+multiplied by $\ell$, gives the claim.
+\end{proof}
+
+\subsection{Blocks along an alignment}\label{sec:couplings-blocks}
+
+For the rest of the section fix $q,n\in\N$, a function $P\colon\Wd qn\times\Wd qn\to\R$ and an
+alignment $\sigma\in\Sym{\D n}$, which matches the letter $x_i$ of the first word with the letter
+$y_{\sigma(i)}$ of the second. For words over $\D q$ we use the notation
+$Y_{\sigma,S}(x,y)=(y_{\sigma(i)})_{i\in S}\in\D q^S$ of \cref{def:alignment}.
+
+\begin{definition}\label{def:block}
+With $T^\sigma$ as before \cref{lem:entropy-distance} put
+$\beta_\sigma(A)=r_{T^\sigma}(A)$ for $A\subseteq\D n\sqcup\D n$, and for $S\subseteq\D n$ and
+$i\in\D n$
+\[
+\Delta_S=\beta_\sigma(S\sqcup S)-\card S\logt q,\qquad
+a_{S,i}=2\beta_\sigma(S_i\sqcup S_i)-\beta_\sigma(S_i\sqcup S)-\beta_\sigma(S\sqcup S_i),
+\]
+where $S_i=S\cup\{i\}$. Thus $\beta_\sigma(S\sqcup S)$ is the entropy of the block
+$B_S=(X_i,Y_{\sigma(i)})_{i\in S}$ of aligned letter pairs.
+\end{definition}
+% Lean: coupledFamily (B0139/Coupling/Uniform.lean), blockEntropy, condEntropyExcess, coordinateTerm (B0139/Coupling/Local.lean), blockValue (B0139/Coupling/Recovery.lean)
+
+When $q\ge1$ and $P$ is a uniform coupling, $\Delta_S$ is the conditional entropy of the right half of
+the block given the left half (\cref{lem:block-cost}(b)). For every $P$ and all $S$ and $i$,
+\[
+a_{S,i}=\cent{Y_{\sigma(i)}}{B_S,X_i}+\cent{X_i}{B_S,Y_{\sigma(i)}} ,
+\]
+the uncertainty of each of the two aligned letters $X_i$ and $Y_{\sigma(i)}$ given the block $B_S$
+and the other one.
+% Lean: coordinateTerm_eq_condEntropy (P0031Entropy/Blocks.lean), coordinateTerm, blockEntropy (B0139/Coupling/Local.lean), coupledFamily (B0139/Coupling/Uniform.lean)
+
+The following lemma bounds the averages of $\Delta_S$ and
+$a_{S,i}$ over $S$ by the average of $\Delta_S$; part (a) is a general fact on submodular functions.
+
+\begin{lemma}\label{lem:block-cost}
+\begin{enumerate}[label=(\alph*)]
+\item Let $D$ be a real function on the subsets of $\D n$ with $D(\varnothing)=0$ and
+  $D(S\cup S')+D(S\cap S')\le D(S)+D(S')$ for all $S,S'$. Then
+  \[
+  \sum_{S\subseteq\D n}\ \sum_{i\notin S}\bigl(D(S\cup\{i\})-D(S)\bigr)\le\sum_{S\subseteq\D n}D(S).
+  \]
+\end{enumerate}
+Suppose from now on that $q\ge1$ and that $P$ is a uniform coupling.
+\begin{enumerate}[label=(\alph*),resume]
+\item For every $S\subseteq\D n$, $\Delta_S=\cent{Y_{\sigma,S}}{X_S}$ and
+  $\vi{X_S}{Y_{\sigma(S)}}=2\Delta_S$. Moreover $\Delta_S\ge0$, $\Delta_\varnothing=0$ and
+  $\Delta_{S\cup S'}+\Delta_{S\cap S'}\le \Delta_S+\Delta_{S'}$ for all $S,S'$.
+\item $\sum_S\sum_{i\notin S}a_{S,i}\le2\sum_S\Delta_S$.
+\item $\sum_S\bigl(\beta_\sigma(S\sqcup S)+\beta_\sigma(S^c\sqcup S^c)-\beta_\sigma(\D n\sqcup\D n)\bigr)\le2\sum_S\Delta_S$.
+\end{enumerate}
+\end{lemma}
+% Lean: marginal_antitone, sum_marginal_le, sum_mem_eq_sum_notMem, sum_sum_compl_le, setEntropy_biUnion_sub_le, condEntropyExcess_nonneg, condEntropyExcess_empty, condEntropyExcess_submodular, sum_sum_insert_le, sum_left_le, sum_right_le, sum_coordinateTerm_le, sum_mutualInformation_le (B0139/Coupling/Local.lean), sum_coordinateTerm_le_two, coordinateTerm_eq_condEntropy (P0031Entropy/Blocks.lean), condEntropyExcess_eq, condEntropy_eq_condEntropyExcess, setEntropy_map, variationOfInformation_map_eq (B0139/Coupling/Main.lean)
+
+\begin{proof}
+(a) For $A\subseteq B$ and $i\notin B$, submodularity applied to $A\cup\{i\}$ and $B$ gives
+$D(B\cup\{i\})-D(B)\le D(A\cup\{i\})-D(A)$. We show
+$\sum_{i\in S}(D(S)-D(S\setminus\{i\}))\le D(S)$ by induction on $S$, the case $S=\varnothing$
+being trivial. If $a\notin S$, the term of $S\cup\{a\}$ at $a$ is $D(S\cup\{a\})-D(S)$, and for
+$i\in S$ the inequality just proved, with $A=S\setminus\{i\}$ and $B=(S\setminus\{i\})\cup\{a\}$,
+bounds the term at $i$ by $D(S)-D(S\setminus\{i\})$; the induction hypothesis bounds the sum by
+$D(S\cup\{a\})-D(S)+D(S)$. Finally, for fixed $i$ the bijection $S\mapsto S\sd\{i\}$ shows
+$\sum_S\sum_{i\in S}(D(S)-D(S\setminus\{i\}))=\sum_S\sum_{i\notin S}(D(S\cup\{i\})-D(S))$.
+
+(b) The observable $(Y_{\sigma,S},X_S)$ determines and is determined by $T^\sigma_{S\sqcup S}$,
+and $X_S$ by $T^\sigma_{S\sqcup\varnothing}$, whose entropy is $\card S\logt q$ by
+\cref{lem:entropy-distance}(c); this gives the first identity. The observables
+$T^1_{I\sqcup\sigma(J)}$ and $T^\sigma_{I\sqcup J}$ determine each other, so
+$r_{T^1}(I\sqcup\sigma(J))=\beta_\sigma(I\sqcup J)$, and \cref{lem:entropy-distance}(d),(c) with
+$\card{\sigma(S)}=\card S$ give $\vi{X_S}{Y_{\sigma(S)}}=2\beta_\sigma(S\sqcup S)-2\card S\logt q=2\Delta_S$.
+Monotonicity (\cref{lem:gibbs}(e)) gives
+$\beta_\sigma(S\sqcup S)\ge\beta_\sigma(S\sqcup\varnothing)=\card S\logt q$, that is $\Delta_S\ge0$;
+$\Delta_\varnothing=r_{T^\sigma}(\varnothing)=0$; and submodularity of $\beta_\sigma$ at $S\sqcup S$
+and $S'\sqcup S'$ with $\card{S\cup S'}+\card{S\cap S'}=\card S+\card{S'}$ gives the last
+inequality.
+
+(c) Write $\lambda=\logt q$. The map $(S,i)\mapsto(S\cup\{i\},i)$ is a bijection from the pairs with
+$i\notin S$ onto the pairs $(T,i)$ with $i\in T$, and for $T=S\cup\{i\}$
+\[
+a_{S,i}=\bigl(\beta_\sigma(T\sqcup T)-\beta_\sigma(T\sqcup(T\setminus\{i\}))\bigr)
++\bigl(\beta_\sigma(T\sqcup T)-\beta_\sigma((T\setminus\{i\})\sqcup T)\bigr).
+\]
+Fix $T$. The function $R\mapsto\beta_\sigma(T\sqcup R)-\beta_\sigma(T\sqcup\varnothing)$ on the
+subsets of $\D n$ vanishes at $\varnothing$ and is submodular, as $\beta_\sigma$ is, so the inequality
+$\sum_{i\in S}(D(S)-D(S\setminus\{i\}))\le D(S)$ of the proof of (a), at $S=T$, bounds the sum
+over $i\in T$ of the first terms by $\beta_\sigma(T\sqcup T)-\beta_\sigma(T\sqcup\varnothing)=\Delta_T$,
+where $\beta_\sigma(T\sqcup\varnothing)=\card T\lambda$ by \cref{lem:entropy-distance}(c). In
+the same way, with $\beta_\sigma(\varnothing\sqcup T)=\card T\lambda$, the sum of the second terms is
+at most $\Delta_T$. Summing over $T$ gives (c).
+
+(d) For each $S$, $\beta_\sigma(\D n\sqcup\D n)\ge\beta_\sigma(\D n\sqcup\varnothing)=n\lambda$ and
+$\card S+\card{S^c}=n$ give
+$\beta_\sigma(S\sqcup S)+\beta_\sigma(S^c\sqcup S^c)-\beta_\sigma(\D n\sqcup\D n)\le \Delta_S+\Delta_{S^c}$;
+sum over $S$ and use the bijection $S\mapsto S^c$.
+\end{proof}
+
+\subsection{Tables along an alignment}\label{sec:couplings-tables}
+
+We now construct laws on tables. A letter permutation for a single coordinate is drawn from a law
+built from the joint law of the aligned pair and an observed context; the context is then removed
+by a mixture, and two complementary blocks are joined. For $L\subseteq\D n$ we write $B_L$ for the
+block of \cref{def:block}, an observable with values in $(\D q\times\D q)^L$; for
+$w\in(\D q\times\D q)^L$ and $i\in L$ we write $w_i=(w_i',w_i'')$. For a matrix
+$r=(r_{uv})_{u,v\in\D q}$ we write $r_{u\cdot}=\sum_vr_{uv}$ and $r_{\cdot v}=\sum_ur_{uv}$.
+
+\begin{lemma}\label{lem:letter-perm}
+\begin{enumerate}[label=(\alph*)]
+\item Let $r=(r_{uv})_{u,v\in\D q}$ have nonnegative real entries. There is a probability $\nu$ on
+  $\Sym{\D q}$ with
+  \[
+  \frac{r_{uv}}{\max(r_{u\cdot},r_{\cdot v})}\le\nu\bigl(\{\tau:\tau(u)=v\}\bigr)\qquad(u,v\in\D q).
+  \]
+\item Let $q\ge1$, let $P$ be a uniform coupling and let $K\subseteq\D n$. For a value $t$ of
+  $B_{K^c}$ and $i\in\D n$ let $r^{t,i}_{uv}=P_{(B_{K^c},(X_i,Y_{\sigma(i)}))}(t,(u,v))$, fix the
+  probabilities $\nu_{t,i}$ supplied by (a) for $r^{t,i}$, and for $w\in(\D q\times\D q)^K$ put
+  \[
+  G(t,w)=\prod_{i\in K}\nu_{t,i}\bigl(\{\tau:\tau(w_i')=w_i''\}\bigr).
+  \]
+  Then $G\ge0$, $G(B_{K^c}(\omega),B_K(\omega))>0$ for every $\omega$ with $P(\omega)>0$, and
+  \[
+  \sum_\omega P(\omega)\bigl(-\logt G(B_{K^c}(\omega),B_K(\omega))\bigr)\le\sum_{i\in K}a_{K^c,i}.
+  \]
+\end{enumerate}
+\end{lemma}
+% Lean: sum_div_max_le_one, sum_div_max_le_one', exists_perm_law, sq_div_mul_le_div_max (B0139/Coupling/Tables.lean), exists_perm_law', pairWeight, tableLaw, matchWeight, condWeight, div_max_le_matchWeight, matchWeight_lower, matchWeight_pos, condWeight_pos, sum_neg_log_condWeight_le (B0139/Coupling/Recovery.lean)
+
+\begin{proof}
+(a) Let $R^0_{uv}=r_{uv}/\max(r_{u\cdot},r_{\cdot v})\ge0$. A row with $r_{u\cdot}=0$ vanishes, and
+otherwise $R^0_{uv}\le r_{uv}/r_{u\cdot}$; so every row sum of $R^0$ is at most $1$, and likewise
+every column sum. Put $\alpha_u=1-\sum_vR^0_{uv}\ge0$, $\beta_v=1-\sum_uR^0_{uv}\ge0$ and
+$m=\sum_u\alpha_u=\sum_v\beta_v$, both being $q-\sum_{u,v}R^0_{uv}$, and let
+$R_{uv}=R^0_{uv}+\alpha_u\beta_v/m$. If $m>0$, the row sums of $R$ are $\sum_vR^0_{uv}+\alpha_u=1$;
+if $m=0$, every $\alpha_u$ vanishes and the row sums of $R=R^0$ are already $1$. The columns are
+treated in the same way, so $R$ is doubly stochastic. By the Birkhoff--von Neumann theorem, in the
+form proved in Mathlib by Mehta~\cite{MehtaMathlibBirkhoff}, there are $\nu(\tau)\ge0$ with
+$\sum_\tau\nu(\tau)=1$ and $R_{uv}=\sum_\tau\nu(\tau)\ind{\tau(u)=v}$; thus
+$\nu(\{\tau:\tau(u)=v\})=R_{uv}\ge R^0_{uv}$.
+
+(b) The factors of $G$ are values of probabilities, so $G\ge0$. Fix $\omega$ with $P(\omega)>0$
+and $i\in K$, write $t=B_{K^c}(\omega)$, $u=X_i(\omega)$, $v=Y_{\sigma(i)}(\omega)$, and let
+$A_i$, $B_i'$ and $C_i'$ be the masses at the values of $\omega$ of the laws of
+$(B_{K^c},(X_i,Y_{\sigma(i)}))$, $(B_{K^c},X_i)$ and $(B_{K^c},Y_{\sigma(i)})$. Summing
+$r^{t,i}$ over the second, respectively the first, letter gives $r^{t,i}_{u\cdot}=B_i'$ and
+$r^{t,i}_{\cdot v}=C_i'$, and since the fibre of the first observable lies in those of the other
+two, $0<P(\omega)\le A_i\le\min(B_i',C_i')$. If,
+say, $B_i'\le C_i'$, then $A_i^2/(B_i'C_i')\le A_i/C_i'$ because $A_i\le B_i'$, and symmetrically
+otherwise; with (a),
+\[
+\frac{A_i^2}{B_i'C_i'}\le\frac{A_i}{\max(B_i',C_i')}\le\nu_{t,i}\bigl(\{\tau:\tau(u)=v\}\bigr).
+\]
+Hence every factor of $G(t,B_K(\omega))$ is positive, and
+$-\logt G(t,B_K(\omega))\le\sum_{i\in K}\bigl(-2\logt A_i+\logt B_i'+\logt C_i'\bigr)$. Multiply by
+$P(\omega)$ and sum over $\omega$, the terms with $P(\omega)=0$ being zero. By \cref{lem:gibbs}(a) the three sums are the entropies of the
+three observables, which are $\beta_\sigma(S_i\sqcup S_i)$, $\beta_\sigma(S_i\sqcup S)$ and
+$\beta_\sigma(S\sqcup S_i)$ with $S=K^c$, since the observables determine each other with the
+corresponding restrictions of $T^\sigma$. This gives $\sum_{i\in K}a_{K^c,i}$.
+\end{proof}
+
+The context $B_{K^c}$ is removed by averaging $G(t,\cdot)$ over the law of $t$. The cost of this
+is a mutual information term.
+
+\begin{lemma}\label{lem:mixture}
+Let $P$ be a probability on $\Omega$, let $A,B$ be finite sets, $a\colon\Omega\to A$,
+$b\colon\Omega\to B$, and let $G\colon A\times B\to\R$ satisfy $G\ge0$ and
+$G(a(\omega),b(\omega))>0$ for every $\omega$ with $P(\omega)>0$. Then
+\[
+\sum_\omega P(\omega)\Bigl(-\logt\sum_{s\in A}P_a(s)G(s,b(\omega))\Bigr)\le
+\ent a+\ent b-\ent{a,b}+\sum_\omega P(\omega)\bigl(-\logt G(a(\omega),b(\omega))\bigr).
+\]
+\end{lemma}
+% Lean: sum_law_pair_snd, sum_law_pair_fst, mixture_le (B0139/Entropy/Mixture.lean)
+
+\begin{proof}
+Put $M(w)=\sum_sP_a(s)G(s,w)\ge0$; if $P(\omega)>0$, the summand at $s=a(\omega)$ is positive, so
+$M(b(\omega))>0$. Let $\mu(s,w)=P_a(s)P_b(w)G(s,w)/M(w)$. Then $\mu\ge0$,
+$\sum_s\mu(s,w)\le P_b(w)$, so $\sum_{s,w}\mu(s,w)\le1$, and $\mu(a(\omega),b(\omega))>0$ on the
+support of $P$. \Cref{lem:gibbs}(c) for $(a,b)$ and $\mu$, and \cref{lem:gibbs}(a) for $a$ and
+$b$, give
+\[
+\ent{a,b}\le\ent a+\ent b+\sum_\omega P(\omega)\bigl(-\logt G(a(\omega),b(\omega))\bigr)
+-\sum_\omega P(\omega)\bigl(-\logt M(b(\omega))\bigr),
+\]
+which is the claim.
+\end{proof}
+
+In the next proof two complementary blocks $B_S$ and $B_{S^c}$ are joined. A table is drawn by
+choosing a context $t_1$ for the coordinates outside $S$ and a context $t_2$ for those in $S$,
+each from its own marginal law, independently of each other, and then letter permutations
+independently along the coordinates. The independence of the two contexts makes the match mass of
+the resulting law the product of the two averaged weights $M^{S^c}$ and $M^S$, so that its
+logarithm splits into two terms, each bounded by \cref{lem:mixture} with only its own context
+averaged. The price of independence is the mutual information of the two blocks, which appears once in each
+factor and is bounded by \cref{lem:block-cost}(d).
+
+\begin{lemma}\label{lem:tables}
+Let $q\ge1$ and let $P$ be a uniform coupling of two words of length $n$ over $\D q$. There is a
+probability $Q$ on $\Tab qn$ such that $\mm\sigma Q(x,y)>0$ for all $x,y$ with $P(x,y)>0$ and
+\[
+\loss\sigma Q\le8\cdot\frac1{2^n}\sum_{S\subseteq\D n}\Delta_S .
+\]
+\end{lemma}
+% Lean: exists_table_law_eight (P0031Entropy/Blocks.lean), matchMass, tableFactor, fullTableLaw, fullTableLaw_nonneg, sum_fullTableLaw, matchMass_fullTableLaw, matchMass_fullTableLaw_pos, sum_neg_log_matchMass_le, exists_table_law (B0139/Coupling/Bound.lean), halfMatchWeight, halfMatchWeight_pos, entropyNats_eq_blockEntropy, blockValue_eq_iff, sum_neg_log_halfMatchWeight_le (B0139/Coupling/Recovery.lean), sum_neg_logb_eq (B0139/Coupling/Main.lean)
+
+\begin{proof}
+By \cref{lem:entropy-distance}(c), $P$ is a probability. For $K\subseteq\D n$ let $\nu^K_{t,i}$ and
+$G^K$ be the probabilities and the function of \cref{lem:letter-perm}(b), and put
+$M^K(w)=\sum_tP_{B_{K^c}}(t)\,G^K(t,w)$ for $w\in(\D q\times\D q)^K$.
+
+Removing the context. Let $K\subseteq\D n$. \Cref{lem:mixture} with $a=B_{K^c}$, $b=B_K$ and
+$G=G^K$ applies by \cref{lem:letter-perm}(b). The observables $B_{K^c}$, $B_K$ and $(B_{K^c},B_K)$
+determine and are determined by $T^\sigma_{K^c\sqcup K^c}$, $T^\sigma_{K\sqcup K}$ and $T^\sigma$,
+and \cref{lem:letter-perm}(b) bounds the last term, so
+\[
+\sum_\omega P(\omega)\bigl(-\logt M^K(B_K(\omega))\bigr)\le\beta_\sigma(K^c\sqcup K^c)+
+\beta_\sigma(K\sqcup K)-\beta_\sigma(\D n\sqcup\D n)+\sum_{i\in K}a_{K^c,i},
+\]
+and $M^K(B_K(\omega))>0$ if $P(\omega)>0$, as the summand at $t=B_{K^c}(\omega)$ is positive.
+
+Joining two blocks. Let $S\subseteq\D n$. For a value $t_1$ of $B_S$, a value $t_2$ of $B_{S^c}$ and
+$i\in\D n$ let $\phi_i=\nu^S_{t_2,i}$ if $i\in S$ and $\phi_i=\nu^{S^c}_{t_1,i}$ if $i\notin S$, and
+put
+\[
+Q_S(\tau)=\sum_{t_1,t_2}P_{B_S}(t_1)\,P_{B_{S^c}}(t_2)\prod_{i\in\D n}\phi_i(\tau_i)
+\qquad(\tau\in\Tab qn).
+\]
+For fixed $t_1,t_2$ the product law has total mass $1$, and so have the laws of $B_S$ and
+$B_{S^c}$; hence $Q_S$ is a probability. The set of tables $\tau$ with $\tau_i(x_i)=y_{\sigma(i)}$
+for all $i$ is the product of the sets $\{p:p(x_i)=y_{\sigma(i)}\}$, so for fixed $t_1,t_2$ the
+product law gives it the mass $G^S(t_2,B_S(x,y))\,G^{S^c}(t_1,B_{S^c}(x,y))$, and summing over
+$t_1$ and $t_2$ gives $\mm\sigma{Q_S}(x,y)=M^{S^c}(B_{S^c}(x,y))\,M^S(B_S(x,y))$. Both factors are
+positive if $P(x,y)>0$, and the bound of the previous step for $K=S^c$ and $K=S$ gives
+\[
+\loss\sigma{Q_S}\le2\bigl(\beta_\sigma(S\sqcup S)+\beta_\sigma(S^c\sqcup S^c)-
+\beta_\sigma(\D n\sqcup\D n)\bigr)+\sum_{i\notin S}a_{S,i}+\sum_{i\in S}a_{S^c,i}.
+\]
+
+Averaging. Sum over $S$. By the bijection $S\mapsto S^c$ the last two sums have the same total,
+so \cref{lem:block-cost}(c),(d) give $\sum_S\loss\sigma{Q_S}\le(4+2+2)\sum_S\Delta_S$, and $Q=Q_{S_0}$
+for an $S_0$ minimising $\loss\sigma{Q_S}$ has the required properties.
+\end{proof}
+
+\subsection{The proof of \texorpdfstring{\cref{thm:couplings}}{the theorem on couplings} and couplings of defect zero}\label{sec:couplings-proof}
+
+The loss of a table law bounds every conditional entropy along its alignment from above, and
+\cref{lem:tables} bounds the loss by the mean of these conditional entropies.
+
+\begin{proof}[Proof of \cref{thm:couplings}]
+We first prove the second assertion of (c). Let $q\ge2$, let $P$ be a uniform coupling of two words of length $n$ over
+$\D q$, which is a probability by \cref{lem:entropy-distance}(c), and let $\sigma\in\Sym{\D n}$.
+Let $(\sigma,Q)$ be admissible and $S\subseteq\D n$. For $u,v\in\D q^S$ put
+$\kappa(v\mid u)=Q(\{\tau:\tau_i(u_i)=v_i\ (i\in S)\})$; for fixed $u$ these sets partition
+$\Tab qn$, so $\sum_v\kappa(v\mid u)=1$. A table that matches all coordinates matches those in $S$,
+so $\mm\sigma Q(x,y)\le\kappa(Y_{\sigma,S}(x,y)\mid X_S(x,y))$. The function
+$\mu(v,u)=\kappa(v\mid u)P_{X_S}(u)$ is nonnegative with total mass $1$ and positive at the values
+of $(Y_{\sigma,S},X_S)$ on the support of $P$. \Cref{lem:gibbs}(c) for $(Y_{\sigma,S},X_S)$ and
+$\mu$, the bound on $\mm\sigma Q$ and \cref{lem:gibbs}(a) for $X_S$ give
+$\ent{Y_{\sigma,S},X_S}\le\loss\sigma Q+\ent{X_S}$, that is
+$\cent{Y_{\sigma,S}}{X_S}\le\loss\sigma Q$. The first assertion of (c), for $q\ge1$, is
+\cref{lem:tables} together with $\Delta_S=\cent{Y_{\sigma,S}}{X_S}$ (\cref{lem:block-cost}(b)).
+
+A defect bound. If $P$ is a uniform coupling over $\D q$ with $q\ge1$, $\sigma\in\Sym{\D n}$ and
+$c$ is a real number with $\Delta_I\le c$ for every $I$, then
+$\min_J\vi{X_I}{Y_J}\le\vi{X_I}{Y_{\sigma(I)}}=2\Delta_I\le2c$ by \cref{lem:block-cost}(b), and hence
+$\emin P\le2c$.
+
+Next we prove (a). Let $P$ be a uniform coupling of two bit strings of length $n$, a probability by
+\cref{lem:entropy-distance}(c), and fix $\sigma\in\Sym{\D n}$. By \cref{lem:block-cost}(b),
+$\hsig\sigma=2^{-n}\sum_S\Delta_S$. For $S\subseteq\D n$ let $Z_S=(\Zs\sigma_i)_{i\in S}$. Since
+$y_{\sigma(i)}=\Zs\sigma_i(x,y)+x_i$ in $\D2$, the pair $(Z_S,X_S)$ determines
+$(Y_{\sigma,S},X_S)$, and $\Zs\sigma$ determines $Z_S$; by \cref{lem:gibbs}(b),(d),
+\[
+\ent{Y_{\sigma,S},X_S}\le\ent{Z_S,X_S}\le\ent{Z_S}+\ent{X_S}\le\ent{\Zs\sigma}+\ent{X_S},
+\]
+so $\Delta_S\le\ent{\Zs\sigma}$ for every $S$. Averaging over $S$ gives $\hsig\sigma\le\ent{\Zs\sigma}$,
+and the defect bound with $c=\ent{\Zs\sigma}$ gives $\emin P\le2\ent{\Zs\sigma}$. For the upper
+bound let $Q$ be given by \cref{lem:tables} and put
+$Q'(z)=Q(\{\tau:\tau_i(0)=z_i\ (i\in\D n)\})$ for $z\in\Om n$. A permutation $p$ of $\D2$
+satisfies $p(1)=p(0)+1$, hence $p(a)=p(0)+a$, and so $p(a)=b$ if and only if $p(0)=a+b$. Hence
+$\mm\sigma Q(x,y)=Q'(\Zs\sigma(x,y))$. The function $Q'$ is a probability on $\Om n$, since the sets
+in its definition partition $\Tab2n$, and it is positive at $\Zs\sigma(x,y)$ whenever $P(x,y)>0$.
+\Cref{lem:gibbs}(c) gives $\ent{\Zs\sigma}\le\loss\sigma Q\le8\,\hsig\sigma$. Finally let $\pi$ be
+given by \cref{cor:one-permutation-entropy}. By \cref{lem:block-cost}(b),
+$2\Delta_S=\vi{X_S}{Y_{\pi(S)}}\le312\,\emin P$, so $\hsig\pi\le156\,\emin P$ and
+$\ent{\Zs\pi}\le8\cdot156\,\emin P\le1872\,\emin P$.
+
+Finally we prove (b). Let $q\ge2$ and let $P$ be a uniform coupling over $\D q$. If $(\pi,Q)$ is
+admissible, then (c) and \cref{lem:block-cost}(b) give $\Delta_I\le\loss\pi Q$ for every $I$, and the
+defect bound gives $\emin P\le2\loss\pi Q$. Let $\pi$ be given by \cref{cor:one-permutation-entropy}
+and $Q$ by \cref{lem:tables} for $\sigma=\pi$, so that $(\pi,Q)$ is admissible and
+$\vi{X_I}{Y_{\pi(I)}}\le312\,\emin P$ for every $I$. By \cref{lem:block-cost}(b),
+$2\Delta_S=\vi{X_S}{Y_{\pi(S)}}\le312\,\emin P$, so $2^{-n}\sum_S\Delta_S\le156\,\emin P$ and
+$\loss\pi Q\le8\cdot156\,\emin P\le1872\,\emin P$.
+\end{proof}
+
+\begin{definition}\label{def:kernels}
+Let $n\in\N$. A \emph{kernel} on $\Om n$ is a function $K\colon\Om n\times\Om n\to\R$; it is
+\emph{doubly stochastic} if $K\ge0$ and
+\[
+\sum_{y\in\Om n}K(x,y)=1\quad(x\in\Om n),\qquad\sum_{x\in\Om n}K(x,y)=1\quad(y\in\Om n).
+\]
+The \emph{identity kernel} is $\Id(x,y)=\ind{y=x}$. For kernels $K,L$ the kernel $\kc KL$, which
+runs $L$ first and then $K$, is
+\[
+(\kc KL)(x,z)=\sum_{y\in\Om n}L(x,y)K(y,z).
+\]
+The \emph{law} of $K$ is $\klaw K(x,y)=2^{-n}K(x,y)$ on $\Om n\times\Om n$, and the \emph{defect}
+of $K$ is $\emin K=\emin{\klaw K}$ (\cref{def:coupling}). A \emph{coupling} of the kernels $K$ and
+$L$ is a function $C\colon\Om n\times(\Om n\times\Om n)\to\R$ with $C\ge0$ and
+\[
+\sum_{y'\in\Om n}C(x;y,y')=K(x,y),\qquad\sum_{y\in\Om n}C(x;y,y')=L(x,y')\qquad(x,y,y'\in\Om n).
+\]
+For a coupling $C$ let $\ent{Y\xor Y'}_C$ be the entropy to base $2$ of the observable
+$(x,y,y')\mapsto y+y'$ under the function $(x,y,y')\mapsto2^{-n}C(x;y,y')$ on
+$\Om n\times\Om n\times\Om n$, the sum taken in $\Om n$. The \emph{kernel distance} of $K$ and $L$
+is
+\[
+\kd KL=\frac1n\inf_C\ent{Y\xor Y'}_C,
+\]
+the infimum running over all couplings $C$ of $K$ and $L$, with the conventions of
+\cref{sec:conventions} for an empty infimum and for $n=0$.
+\end{definition}
+% Lean: Statements.IsDoublyStochasticKernel, Statements.identityKernel, Statements.kernelComp, Statements.kernelLaw, Statements.IsKernelCoupling, Statements.kernelDistance, Statements.meanMinVariationOfInformation (B0139/Statements/Main.lean)
+
+Distinct doubly stochastic kernels can have kernel distance zero; an example follows
+\cref{cor:zero-defect}, which describes the couplings with $\emin P=0$.
+
+\begin{corollary}\label{cor:zero-defect}
+\begin{enumerate}[label=(\alph*)]
+\item Let $q,n\in\N$ with $q\ge2$ and let $P$ be a uniform coupling of two words of length $n$
+  over $\D q$. Then $\emin P=0$ if and only if there are $\pi\in\Sym{\D n}$ and $\tau\in\Tab qn$
+  with $y_{\pi(i)}=\tau_i(x_i)$ for all $i\in\D n$ and all $x,y\in\Wd qn$ with $P(x,y)>0$.
+\item Let $n\in\N$ and let $K$ be a doubly stochastic kernel on $\Om n$. Then $\emin K=0$ if and
+  only if there are $\sigma\in\Sym{\D n}$ and $z\in\Om n$ with $K(x,y)=\ind{y=\Tp\sigma x+z}$ for
+  all $x,y\in\Om n$, where $(\Tp\sigma x)_j=x_{\sigma^{-1}(j)}$ (\cref{def:coordinates}).
+\end{enumerate}
+\end{corollary}
+% Lean: cor_zero_defect, nonneg_meanMinVariationOfInformation, matchMass_le_one (P0031Entropy/Coupling.lean), perm_fin_two_eq_add, cor_zero_defect_kernel (P0031Entropy/Kernels.lean), perm_fin_two_apply, meanMin_le_of_condEntropyExcess_le (B0139/Coupling/Main.lean), isUniformCoupling_kernelLaw, isDoublyStochasticKernel_deterministicKernel (B0139/Sofic/Kernel.lean)
+
+\begin{proof}
+(a) By \cref{lem:entropy-distance}(c), $P$ is a probability. Every conditional entropy $\cent UV$
+under $P$ is nonnegative, because $(U,V)$ determines $V$ (\cref{lem:gibbs}(b)); hence
+$\emin P\ge0$. For a probability $Q$ on $\Tab qn$, $\mm\pi Q(x,y)\le\sum_\tau Q(\tau)=1$.
+
+Suppose $\emin P=0$, and let $(\pi,Q)$ be the admissible pair of \cref{thm:couplings}(b) with
+$\loss\pi Q\le1872\,\emin P=0$. Every term $P(x,y)(-\logt\mm\pi Q(x,y))$ of the loss is
+nonnegative, since $0<\mm\pi Q(x,y)\le1$ when $P(x,y)>0$; so every term vanishes, and
+$\mm\pi Q(x,y)=1$ whenever $P(x,y)>0$. Choose $\tau$ with $Q(\tau)>0$. If $P(x,y)>0$, the tables
+that do not match $(x,y)$ along $\pi$ have total mass $1-\mm\pi Q(x,y)=0$ and $Q\ge0$, so $\tau$
+matches $(x,y)$, that is $\tau_i(x_i)=y_{\pi(i)}$ for every $i$. Conversely, given $\pi$ and
+$\tau$, the point mass $Q$ at $\tau$ has $\mm\pi Q(x,y)=1$ whenever $P(x,y)>0$, so $(\pi,Q)$ is
+admissible with $\loss\pi Q=0$; by \cref{thm:couplings}(c) and \cref{lem:block-cost}(b), $\Delta_I\le0$
+for every $I$, and the defect bound in the proof of \cref{thm:couplings} gives $\emin P\le0$.
+
+(b) By \cref{lem:kernel-perm}(a), $\klaw K$ is a uniform coupling of two bit strings, and
+$\klaw K(x,y)>0$ if and only if $K(x,y)>0$. Every permutation $p$ of $\D2$ satisfies
+$p(a)=a+p(0)$. Suppose $\emin K=0$, let $\pi,\tau$ be given by (a) for $\klaw K$, and put
+$z_j=\tau_{\pi^{-1}(j)}(0)$. If $K(x,y)>0$, then $y_{\pi(i)}=x_i+\tau_i(0)$ for every $i$, that is
+$y=\Tp\pi x+z$. Thus the row $K(x,\cdot)$, which is nonnegative with sum $1$, vanishes outside
+$\Tp\pi x+z$, and $K(x,\Tp\pi x+z)=1$. Conversely, if $K(x,y)=\ind{y=\Tp\sigma x+z}$, let $\tau_i$
+be the translation $a\mapsto a+z_{\sigma(i)}$ of $\D2$; if $K(x,y)>0$, then
+$y_{\sigma(i)}=x_i+z_{\sigma(i)}=\tau_i(x_i)$ for every $i$, and (a) gives $\emin K=0$.
+\end{proof}
+
+For $n>0$ and the word $\mathbf1\in\Om n$ with all letters $1$, the kernel
+$F(x,y)=\ind{y=x+\mathbf1}$ is doubly stochastic, differs from $\Id$ and changes every letter of its
+input, and yet $\emin F=0$ and $\kd F\Id=0$, while for every $\sigma\in\Sym{\D n}$
+\[
+2\sum_{x\in\Om n}\card{\{j\in\D n:(x+\mathbf1)_j\ne(\Tp\sigma x)_j\}}
+=2^n\bigl(n+\card{\{j\in\D n:\sigma(j)=j\}}\bigr).
+\]
+Indeed $\emin F=0$ by \cref{cor:zero-defect}(b) with $\sigma=1$ and $z=\mathbf1$, the product
+coupling of $F$ and $\Id$ gives positive mass only to triples with $y+y'=\mathbf1$, so that
+$\kd F\Id=0$ by \cref{lem:gibbs}(d) and \cref{lem:kernel-perm}(d), and in the count a fixed point
+$j$ of $\sigma$ contributes $2\cdot2^n$ while every other $j$ contributes $2^n$, because changing
+the letter at $j$ exchanges $\{x:x_j+1\ne x_{\sigma^{-1}(j)}\}$ with its complement.
+% Lean: flipKernel, flipKernel_eq, isDoublyStochasticKernel_flipKernel, isDoublyStochasticKernel_identityKernel, fin_two_add_one_ne, fin_two_add_one_add_one, two_mul_card_filter_ne, cor_flip_hamming, cor_flip (P0031Entropy/Kernels.lean)

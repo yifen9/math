@@ -46,6 +46,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0032](papers/P0032) Finite rank tests for hyperfinite families of modules and a counterexample to Elek's rank approximation conjecture
   - Preprint: [doi:10.5281/zenodo.25695074](https://doi.org/10.5281/zenodo.25695074)
   - Formalisation: [papers/P0032/lean](papers/P0032/lean), which imports batch B0037 of [clareLab/math](https://github.com/clareLab/math)
+- [P0031](papers/P0031) Rigidity of coordinate systems with few bases or small information defect
+  - Preprint: [doi:10.5281/zenodo.25735865](https://doi.org/10.5281/zenodo.25735865)
+  - Formalisation: [papers/P0031/lean](papers/P0031/lean), which imports batch B0034 of [clareLab/math](https://github.com/clareLab/math), [papers/P0031/lean-rigidity](papers/P0031/lean-rigidity), which imports batch B0092, and [papers/P0031/lean-entropy](papers/P0031/lean-entropy), which imports batch B0139
 - [P0029](papers/P0029) Prefix counts and finite automata for interval partitions of the Boolean lattice
   - Preprint: [doi:10.5281/zenodo.25693739](https://doi.org/10.5281/zenodo.25693739)
   - Formalisation: [papers/P0029/lean](papers/P0029/lean), which imports batch B0029 of [clareLab/math](https://github.com/clareLab/math)
