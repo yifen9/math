@@ -1,0 +1,236 @@
+% Uniform exchange and the proof of Theorem B
+This section proves the uniform exchange theorem (\cref{thm:uniform}), which starts the induction of
+\cref{sec:field}, and deduces \cref{thm:interchange}. Revealing the sites one at a time in random
+order writes the entropy of $f^2$ as a sum of scalar entropies on the hidden set $B$, which the
+transport theorem (\cref{prop:transport}), proved in \cref{sec:transport}, pays for on average
+over $B$.
+
+\subsection*{The transport theorem}
+Throughout, $n\ge2$, $M,H\in\R$ with $1\le M\le n$, $v\colon\nset n\to\R^n$, and
+$d(x,y)=\nrm{v_x-v_y}$. Recall from \cref{sec:profile} that $(M,v,H)$ satisfies the truncated bound
+when for every finite $\iota$ and $G\colon\nset n\times\iota\to[0,\infty)$ with
+$\sum_j(G_{xj}-G_{yj})^2\le d(x,y)^2$ for all $x,y$,
+\begin{equation}\label{eq:transport-tb}
+\sum_{j\in\iota}\TM Mu{G_j}\le H,\qquad G_j=(G_{xj})_{x\in\nset n}.
+\end{equation}
+If it does, then
+\begin{equation}\label{eq:transport-pair}
+\frac1{2n^2}\sum_{x,y}d(x,y)^2\le H,\qquad\text{in particular }H\ge0 .
+\end{equation}
+% Lean: sum_sq_sub_le_of_isTruncatedBound (B0167/Subset/Radius.lean)
+Indeed, with $\kappa=\sum_{x,j}\abs{v_{xj}}$ the functions $G_{xj}=v_{xj}+\kappa\ge0$ satisfy
+$\sum_j(G_{xj}-G_{yj})^2=d(x,y)^2$, and $\Var_ug=\sum_{x,y}(g_x-g_y)^2/(2n^2)\le\TM Mug$ by
+\cref{lem:truncated}(i); summing over $j$ and applying \eqref{eq:transport-tb} gives
+\eqref{eq:transport-pair}.
+
+For $1\le k\le n$ and $x\in\nset n$ let $r_k(x)$ be the least radius of a closed ball centred at
+$v_x$ that contains $k$ of the points $v_y$, counting multiplicities, that is the least $d(x,y)$ with
+$\card{\{z:d(x,z)\le d(x,y)\}}\ge k$. A \emph{cluster map} for $k$ is a map
+$c\colon\nset n\to\nset n$ whose fibres $c^{-1}(c(x))$ have at least $k$ elements and whose
+\emph{cluster kernel}, $P_{xy}=1/\card{c^{-1}(c(x))}$ if $c(x)=c(y)$ and $P_{xy}=0$ otherwise,
+satisfies
+\begin{equation}\label{eq:transport-kernel}
+\sum_{x,y}P_{xy}\,d(x,y)^2\le36\sum_xr_k(x)^2 .
+\end{equation}
+A cluster kernel is symmetric and doubly stochastic, with entries at most $1/k$. Cluster maps exist
+for every $1\le k\le n$ (\cref{lem:radii}(i)). For each $k$ we fix one, and the plan below, its cost
+and \cref{prop:transport} refer to these fixed maps.
+
+The plan moves the source, the uniform law on $B$, onto the capacity, twice the uniform law on
+$\nset n$, along random paths $x_0,x_1,\dots,x_J$ in which $x_j$ is uniform on a cluster of at least
+$2^{j-1}n/b$ sites containing $x_{j-1}$ and the last step is uniform on $\nset n$. Source and
+capacity are matched as far as possible among the paths that agree from step $h$ on, for
+$h=0,1,\dots,J$ in turn; a match made at level $h$ costs at most the square of the total length of
+the first $h$ steps of the two paths.
+
+Let $1\le b\le n$. For $j\ge1$ put $k_j=\ceilp{2^{j-1}n/b}$, so that $k_j\ge1$, and let $J\ge1$ be
+the least $j\ge1$ with $2k_j>n$. Then $2^{J-1}n/b\le n$: this is clear for $J=1$, and for $J>1$ it
+follows from $2^{J-1}n/b\le2k_{J-1}\le n$. For $1\le j<J$ let $P_j$ be the kernel of the fixed
+cluster map for $k_j$ (note $2k_j\le n$), and let $P_J(x,y)=1/n$. On $\Omega=\nset n^{\{0,\dots,J\}}$
+put $p(\omega)=n^{-1}\prod_{j=1}^JP_j(\omega_{j-1},\omega_j)$ and $Q_h=P_1\cdots P_h$, $Q_0=I$. For
+$h\in\N$ write $\omega\sim_h\omega'$ if $\omega_i=\omega'_i$ for all $i\ge h$, and for
+$g\colon\Omega\to\R$ let $g^{(h)}(\omega)=\sum_{\omega'\sim_h\omega}g(\omega')$ be its sum over the
+$h$-block of $\omega$. Given nonnegative $s_0,c_0$ on $\Omega$ put, recursively, with
+$m_h=\min(s_h^{(h)},c_h^{(h)})$,
+\[
+s_{h+1}=s_h\Bigl(1-\frac{m_h}{s_h^{(h)}}\Bigr),\quad
+c_{h+1}=c_h\Bigl(1-\frac{m_h}{c_h^{(h)}}\Bigr),\quad
+\pi_h(\omega,\omega')=\ind{\omega\sim_h\omega'}\frac{m_h(\omega)\,s_h(\omega)\,c_h(\omega')}
+{s_h^{(h)}(\omega)\,c_h^{(h)}(\omega)} .
+\]
+Thus inside each $h$-block the mass $m_h$ is matched according to the product of the normalised
+residual source and capacity; if either residual block mass is zero, then $m_h=0$ and the block
+sends no mass. The \emph{plan of} $B\subseteq\nset n$, $\card B=b$, is this recursion for
+$s_0(\omega)=(n/b)\ind B(\omega_0)p(\omega)$ and $c_0=2p$, and the \emph{cost} of $B$ is
+\[
+\CB B=\sum_{h=0}^J\sum_{\omega,\omega'\in\Omega}\pi_h(\omega,\omega')\,d(\omega_0,\omega'_0)^2 .
+\]
+
+\begin{theorem}\label{prop:transport}
+Let $n\ge2$, $M,H\in\R$ with $1\le M\le n$, let $v\colon\nset n\to\R^n$ be such that $(M,v,H)$
+satisfies the truncated bound, let $1\le b\le n$, and let $\CB B$ be the cost of $B$ for the fixed
+cluster maps.
+\begin{enumerate}[label=(\roman*)]
+\item Writing $\E_{\card B=b}$ for the average over the $b$-element subsets $B$ of $\nset n$,
+\[
+(1+\log M)\,\E_{\card B=b}\CB B\le2556\cdot10^{10}\,(1+\log(2n/b))^2H .
+\]
+\item For every $B\subseteq\nset n$ with $\card B=b$, every finite set $\iota$ and every
+$F\colon\nset n\times\iota\to\R$ with $F\ge0$ and $\sum_j(F_{xj}-F_{yj})^2\le d(x,y)^2$ for all
+$x,y\in B$,
+\[
+\sum_{j\in\iota}\TM M{\unif B}{F_j}\le360H+72(1+\log M)\,\CB B .
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: transport_bound (B0167/Subset/TransportMain.lean), sum_truncatedEnergy_unifOn_le, unifOn (B0167/Subset/RandomSubset.lean), transportCost, subsetSource, doubleLaw (B0167/Subset/ChainCoupling.lean), matchingPlan (B0167/Subset/MatchingPlan.lean), chainLaw (B0167/Subset/Chain.lean), chainBlocks (B0167/Subset/ChainTransport.lean), scale, topLevel, chainKernel, chainKernel_spec (B0167/Subset/TransportScale.lean), avgSub (B0167/Subset/SubsetAverage.lean), radius, IsTruncatedBound (B0167/Subset/Radius.lean), clusterKernel (B0167/Subset/Kernel.lean)
+
+\subsection*{Uniform exchange}
+
+\begin{theorem}\label{thm:uniform}
+Let $s\ge2$, let $k\colon\nset s\to\N$ satisfy $k_a\ge1$ for every $a$ and $\sum_ak_a=n$, let $w$ be
+a connected weight on $\nset n$, $m=\minc k$ and $\mu=\flaw k1$. Then every
+$f\colon\nset s^{\nset n}\to\R$ satisfies
+\begin{equation}\label{eq:uniform-functional}
+\Ent_\mu(f^2)\le10^{21}\,\Rm mw\,\form0(f).
+\end{equation}
+\end{theorem}
+% Lean: ent_le_profile_mul_dirichletForm, avgSub_sum_ent_le (B0167/Exclusion/UpperBound.lean)
+
+\begin{proof}
+The law $\mu$ is uniform on $\Col k$, zero elsewhere, and $\mu(\sw\sigma xy)=\mu(\sigma)$. As $s\ge2$,
+$n\ge2$; some count equals $m\ge1$ and another is at least $m$, so $2m\le n$. Put $M=n/m\in[1,n]$ and
+$H=10366\,\Rm mw\,\form0(f)/n\ge0$. By \cref{prop:embedding} there are $v_x\in\R^n$ with
+$\dA0xy\le\nrm{v_x-v_y}^2\le146\,\dA0xy$, and by \cref{prop:extension}(i) $(M,v,H)$ satisfies the
+truncated bound; so \eqref{eq:transport-pair} holds.
+
+Outside classes. In this proof $\nu$ denotes a function $\nset s^{\nset n}\to[0,\infty)$ that need
+not have total mass one: it is $\mu$ itself or the unnormalised measure $\sigma\mapsto\mu(\sigma)f(\sigma)^2$. Fix the colour
+$0\in\nset s$. For $B\subseteq\nset n$ and $\sigma\colon\nset n\to\nset s$ let $\pi_B\sigma$ agree
+with $\sigma$ off $B$ and equal $0$ on $B$; the outside class of $\sigma$ is
+$\{\sigma':\pi_B\sigma'=\pi_B\sigma\}$. The filling colour encodes the restriction of $\sigma$ to
+$\nset n\setminus B$ in the same set $\nset s^{\nset n}$; it carries no information, as $B$ is fixed.
+For $\tau\colon\nset n\to\nset s$, $a\in\nset s$, $p=(\tau,a)$ and $x\in\nset n$ put
+\[
+\nu_B(\tau)=\sum_{\pi_B\sigma=\tau}\nu(\sigma),\qquad
+h^\nu_p(x)=\sum_{\pi_B\sigma=\tau,\ \sigma(x)=a}\nu(\sigma),\qquad
+r_p=\max\bigl(0,\,k_a-\card{\{z\notin B:\tau(z)=a\}}\bigr),
+\]
+and let $h_p=h^\nu_p$ and $g_p=\sqrt{h_p}$ for $\nu(\sigma)=\mu(\sigma)f(\sigma)^2$. If $\sigma\in\Col k$ and
+$\pi_B\sigma=\tau$, exactly $r_p$ sites $y\in B$ have $\sigma(y)=a$; hence
+$\sum_{y\in B}h^\nu_p(y)=r_p\,\nu_B(\tau)$ whenever $\nu$ vanishes off $\Col k$. Revealing $x\in B$
+splits each class by the colour at $x$:
+$\nu_{B\setminus\{x\}}(\pi_{B\setminus\{x\}}\sigma)=h^\nu_p(x)$ for $p=(\pi_B\sigma,\sigma(x))$. For
+instance, if $r_p=1$, then for each $x\in B$ the configurations contributing to $h_p(x)$ have the last
+unrevealed copy of $a$ at $x$; the values $h_p(x)$, $x\in B$, are the masses of the $b=\card B$ places
+of that copy, and $h_p\le b\,\unif Bh_p$ on $B$.
+
+Step 1 (telescope). Let $\Phi(B)=\sum_\sigma\nu(\sigma)\log(\nu_B(\pi_B\sigma)/\mu_B(\pi_B\sigma))$,
+and let $\E_b$ be the average over the $b$-subsets $B$ of $\nset n$. Then
+$\Phi(\emptyset)=\mu[f^2\log f^2]$ and $\Phi(\nset n)=\mu[f^2]\log\mu[f^2]$, so
+$\Ent_\mu(f^2)=\sum_{b=0}^{n-1}(\E_b\Phi-\E_{b+1}\Phi)$. Each $b$-set arises from $n-b$ sets of size
+$b+1$ by deleting a point, and $\binom n{b+1}(b+1)=\binom nb(n-b)$, so
+$\E_b\Phi=\E_{b+1}\bigl[\card B^{-1}\sum_{x\in B}\Phi(B\setminus\{x\})\bigr]$. Let $\card B=b\ge1$,
+$x\in B$ and $\nu(\sigma)>0$, so that $\mu(\sigma)>0$ and $\sigma\in\Col k$; put $\tau=\pi_B\sigma$ and
+$p=(\tau,\sigma(x))$, so that $r_p\ge1$. By the swap invariance of $\mu$, $h^\mu_p(y)$ is the same for
+all $y\in B$, so $h^\mu_p(x)=r_p\,\mu_B(\tau)/b$, while $r_p\,\nu_B(\tau)=\sum_{y\in B}h_p(y)$. Hence
+the $\sigma$-term of $\Phi(B\setminus\{x\})-\Phi(B)$ is $\nu(\sigma)$ times
+\[
+\log\frac{h_p(x)}{h^\mu_p(x)}-\log\frac{\nu_B(\tau)}{\mu_B(\tau)}
+=\log h_p(x)-\log\Bigl(\frac1b\sum_{y\in B}h_p(y)\Bigr).
+\]
+Grouping $\sigma$ by $p$ and averaging over $x\in B$ gives $\sum_p\Ent_{\unif B}h_p$, since
+$\Ent_{\unif B}h=\frac1b\sum_{x\in B}h(x)(\log h(x)-\log\unif Bh)$. Therefore
+\begin{equation}\label{eq:uniform-telescope}
+\Ent_\mu(f^2)=\sum_{b=1}^n\E_b\sum_p\Ent_{\unif B}h_p .
+\end{equation}
+
+Step 2 (one revelation). Let $\card B=b\ge1$. If $r_p>0$, then
+$h_p(x)\le\nu_B(\tau)=b\,\unif B[g_p^2]/r_p$ for every $x$, so $g_p^2\le R\,\unif B[g_p^2]$ with
+$R=\max(1,b/r_p)$, and \cref{lem:truncated}(iv) together with $\logp(\max(1,t)/M)\le t/M$ for
+$t\ge0$ gives
+\begin{equation}\label{eq:uniform-step}
+\Ent_{\unif B}h_p\le2\TM M{\unif B}{g_p}+\frac{4b}{r_pM}\Var_{\unif B}g_p .
+\end{equation}
+For $r_p=0$ both sides vanish on $B$, with the
+coefficient $b/(r_pM)$ interpreted as zero.
+
+For $x,y\in B$ the substitution $\sigma\mapsto\sw\sigma xy$ preserves $\mu$ and $\pi_B\sigma$, so
+$h_p(x)$ and $h_p(y)$ are the squared weighted norms of $f$ and $f^{xy}$ for the same weights
+$\mu(\sigma)\ind{\pi_B\sigma=\tau,\,\sigma(x)=a}$. The reverse triangle inequality and summation
+over $p$ give
+\begin{equation}\label{eq:uniform-contract}
+\sum_p(g_p(x)-g_p(y))^2\le\sum_p\sum_{\pi_B\sigma=\tau,\ \sigma(x)=a}\mu(\sigma)
+\bigl(f(\sigma)-f^{xy}(\sigma)\bigr)^2=2\,\dA0xy\le2\nrm{v_x-v_y}^2 .
+\end{equation}
+Hence $(g_p/\sqrt2)_p$ is nonnegative and satisfies the hypothesis of \cref{prop:transport}(ii) on
+$B$, and \cref{prop:transport}(ii), with
+$\TM M{\unif B}{g_p}=2\,\TM M{\unif B}{g_p/\sqrt2}$, bounds $\sum_p2\,\TM M{\unif B}{g_p}$ by
+$4(360H+72(1+\log M)\CB B)$.
+
+Step 3 (residual variance). Here $\Var_{\unif B}g=\frac1{2b^2}\sum_{x,y\in B}(g(x)-g(y))^2$. Multiply
+the termwise form of \eqref{eq:uniform-contract} by $b/(r_pM)$ and sum over $p$. A term with
+$\mu(\sigma)(f(\sigma)-f^{xy}(\sigma))^2\ne0$ has $x\ne y$ and $\sigma\in\Col k$; let
+$P_\sigma=\{z:\sigma(z)=\sigma(x)\}\setminus\{y\}$. Then $x\in B\cap P_\sigma$, and $B\cap P_\sigma$ lies
+among the $r_p$ sites of $B$ coloured $\sigma(x)$, so $b/r_p\le b/\card{B\cap P_\sigma}$. Thus
+\[
+\sum_p\frac b{r_pM}\Var_{\unif B}g_p\le\frac1{2b^2}\sum_{x,y}\ind{x,y\in B}\sum_\sigma\mu(\sigma)
+\bigl(f(\sigma)-f^{xy}(\sigma)\bigr)^2\frac b{\card{B\cap P_\sigma}M}.
+\]
+For $P\subseteq\nset n$ with $x\in P$ and $y\notin P$,
+$\E_b[\ind{x,y\in B}/\card{B\cap P}]\le b/(n\card P)$: the transposition of $x$ and $x'\in P$ shows that
+this average is the same for all $x\in P$, and its sum over $x\in P$ is at most
+$\Prb_b(y\in B)=b/n$. Moreover $\card{P_\sigma}\ge\max(1,k_{\sigma(x)}-1)\ge m/2$, so
+$n=Mm\le2M\card{P_\sigma}$ and $\frac bM\cdot\frac b{n\card{P_\sigma}}\le\frac{2b^2}{n^2}$. Averaging over
+$B$, the right-hand side is at most
+$\frac1{2b^2}\sum_{x,y}\frac{4b^2}{n^2}\dA0xy\le\frac2{n^2}\sum_{x,y}\nrm{v_x-v_y}^2\le4H$.
+
+Step 4 (sum over sizes). By \eqref{eq:uniform-step}, Steps 2 and 3 and \cref{prop:transport}(i),
+\[
+\E_b\sum_p\Ent_{\unif B}h_p\le1440H+288(1+\log M)\,\E_b\CB B+16H
+\le\bigl(1456+288\cdot2556\cdot10^{10}\,(1+\log(2n/b))^2\bigr)H .
+\]
+For $t\ge1$ and $z=t^{1/4}\ge1$, $\log(z/2)\le z/2-1$ gives $1+\log(2t)\le2.5z$; with
+$1/\sqrt b\le2\sqrt b-2\sqrt{b-1}$ this yields
+\[
+\sum_{b=1}^n\bigl(1+\log(2n/b)\bigr)^2\le6.25\sqrt n\sum_{b=1}^nb^{-1/2}\le12.5\,n .
+\]
+Summing over $b$ in \eqref{eq:uniform-telescope} with $nH=10366\,\Rm mw\,\form0(f)$ gives
+\eqref{eq:uniform-functional}, as $10366\,(1456+288\cdot2556\cdot10^{10}\cdot12.5)<10^{21}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:interchange}]
+Let $s$, $k$, $w$, $m$ and $\mu$ be as in \cref{thm:uniform}. As $k_0,k_1\ge1$ and $\sum_ak_a=n$,
+there are $\sigma_0\in\Col k$ and $x,y$ with $\sigma_0(x)=0$, $\sigma_0(y)=1$; then
+$\sw{\sigma_0}xy\ne\sigma_0$ lies in $\Col k$, so
+$f_0=\ind{\{\sigma_0\}}$ has $\Ent_\mu(f_0^2)=(\log N)/N>0$ with $N=\card{\Col k}\ge2$, and
+\eqref{eq:uniform-functional} for $f_0$ together with $\Rm mw\ge0$ gives $\Rm mw>0$. Dividing
+\eqref{eq:uniform-functional} by $\Ent_\mu(f^2)>0$ and taking the infimum over this nonempty set of
+$f$ gives
+\begin{equation}\label{eq:uniform-product}
+1\le10^{21}\,\Rm mw\,\rhoex k1w .
+\end{equation}
+
+Now let $n\ge2$, let $w$ be a weight on $\nset n$, and take $s=n$ and all counts one, so
+that $m=1$. Then $\Col k$ is the set of bijections of $\nset n$ and $\mu$ is the uniform law on it;
+identifying $\Col k$ with $\Sn n$ by $\sigma\mapsto\sigma$, $\rhoIP w$ is the infimum of
+\[
+\frac{1}{2\,n!}\sum_{x<y}w_{xy}\sum_{\pi\in\Sn n}(F(\pi)-F(\pi\circ(x\,y)))^2\Big/\Ent_{p}(F^2)
+\]
+over $F\colon\Sn n\to\R$ with $\Ent_{p}(F^2)>0$, where $p$ is the uniform law on $\Sn n$, since values
+off $\Col k$ enter neither side and functions on $\Col k$ extend by zero.
+% Lean: cor_count_one_iff, permDirichletForm, cor_interchange_perm (P0053/Permutation.lean), exists_perm_comp_eq (B0167/Permanent/Labelling.lean), fieldLaw_unit_eq, id_mem_colourings_unit (B0167/Exclusion/Projection.lean)
+For the upper bound fix $a_0\in\nset n$ and lift $g\colon\nset n\to\R$ to
+$\hat g(\sigma)=\sum_x\ind{\sigma(x)=a_0}g(x)$. On a bijection $\hat g(\sigma)=g(\sigma^{-1}(a_0))$,
+so $\phi(\hat g(\sigma))=\sum_x\ind{\sigma(x)=a_0}\phi(g(x))$ for every $\phi\colon\R\to\R$. By swap
+invariance $\mu(\{\sigma:\sigma(x)=a_0\})$ does not depend on $x$, hence equals $1/n$, and
+$\mu[\phi(\hat g)]=u[\phi(g)]$; in particular $\Ent_\mu(\hat g^2)=\Ent_u(g^2)$. Further
+$\hat g(\sw\sigma xy)-\hat g(\sigma)$ is the lift of $g\circ(x\,y)-g$, so for $x\ne y$
+$\dA0xy=\frac1{2n}\sum_z\bigl(g(z)-g((x\,y)z)\bigr)^2=(g_x-g_y)^2/n$, and $\form0(\hat g)=\Dw wg/n$. As
+$\form0\ge0$, $\rhoIP w\le(\Dw wg/n)/\Ent_u(g^2)$ whenever $\Ent_u(g^2)>0$. The indicator of $a_0$ has
+$\Ent_u=(\log n)/n>0$, so the set defining $\rhoone w$ is nonempty, and $\rhoIP w\le\rhoone w$. For
+the lower bound let $w$ be connected; \eqref{eq:uniform-product} with $m=1$ gives $1\le10^{21}\Rm1w\,\rhoIP w$, while
+\cref{lem:walk} gives $\Rm1w>0$ and $\Rm1w\,\rhoone w\le1$. Hence
+$\Rm1w\cdot10^{-21}\rhoone w\le10^{-21}\le\Rm1w\,\rhoIP w$, and cancelling $\Rm1w$ gives
+$10^{-21}\rhoone w\le\rhoIP w$.
+\end{proof}

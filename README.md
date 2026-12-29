@@ -7,6 +7,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0056](papers/P0056) Nonvanishing power maps on nilpotent algebras and contracted semigroup algebras
   - Preprint: [doi:10.5281/zenodo.25736947](https://doi.org/10.5281/zenodo.25736947)
   - Formalisation: [papers/P0056/lean](papers/P0056/lean), which imports batch B0166 of [clareLab/math](https://github.com/clareLab/math)
+- [P0053](papers/P0053) Log-Sobolev constants of exchange chains on weighted graphs with bounded external fields
+  - Preprint: [doi:10.5281/zenodo.25737964](https://doi.org/10.5281/zenodo.25737964)
+  - Formalisation: [papers/P0053/lean](papers/P0053/lean), which imports batch B0167 of [clareLab/math](https://github.com/clareLab/math)
 - [P0051](papers/P0051) Solution density of binary semi-linear systems and linear hashing of low-degree zero sets
   - Preprint: [doi:10.5281/zenodo.25733211](https://doi.org/10.5281/zenodo.25733211)
   - Formalisation: [papers/P0051/lean](papers/P0051/lean), which imports batch B0162 of [clareLab/math](https://github.com/clareLab/math)

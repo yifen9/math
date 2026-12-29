@@ -1,0 +1,206 @@
+% Permanental and pinned marginal entropy
+\begin{definition}\label{def:marginal}
+Let $n,s\in\N$. For a real $\nset n\times\nset n$ matrix $A$, the \emph{permutation law} is
+$\plaw A(\sigma)=\prod_iA_{i,\sigma(i)}/\sum_{\tau\in\Sn n}\prod_iA_{i,\tau(i)}$ for
+$\sigma\in\Sn n$. For $\nu\colon\Sn n\to\R$ and $i,j\in\nset n$, and for
+$\nu\colon\nset s^{\nset n}\to\R$, $x\in\nset n$ and $a\in\nset s$, the marginals are
+\[
+\nu_i(j)=\sum_{\sigma(i)=j}\nu(\sigma),\qquad \nu_x(a)=\sum_{\sigma(x)=a}\nu(\sigma).
+\]
+For a finite set $\Omega$, $\mu\colon\Omega\to\R$ and $E\subseteq\Omega$, the \emph{conditioned law}
+is $\cond\mu E(\omega)=\mu(\omega)/\sum_{\omega'\in E}\mu(\omega')$ for $\omega\in E$ and
+$\cond\mu E(\omega)=0$ otherwise.
+\end{definition}
+% Lean: permanentLaw, rowMarginal, siteMarginal, condLaw (B0167/Statements/Main.lean)
+
+Observing one row $\sigma(i)$ costs $\KL{\nu_i}{(\plaw A)_i}$, and \cref{thm:marginal}(i) bounds
+the sum over rows by a multiple of the cost $\KL\nu{\plaw A}$ of observing $\sigma$. The product test
+$h(\sigma)=\prod_iX_{i,\sigma(i)}^{1/\CK K}$ with $X_{ij}=\nu_i(j)/(\plaw A)_i(j)$ reduces this to
+\cref{prop:permanent}, proved along a path from $\plaw A$ to the law tilted by a maximiser. For the uniform law $\mu$ on $\Sn n$, Carlen, Lieb and Loss
+\cite[(1.4), p.~2]{CLLPermanent} prove the product estimate
+$\abs{\int\prod_jf_j(\sigma(j))\,d\mu}\le\prod_j(\int\abs{f_j(\sigma(j))}^2d\mu)^{1/2}$, and Bristiel
+and Caputo \cite[(4.13), p.~25]{BCEntropy} prove, in their notation, for $n\ge2$,
+$\sum_x\Ent\bigl(\mu(f\mid\sigma_x)\bigr)\le p_c\Ent f$ for $f\ge0$ with $p_c=n\log n/\log(n!)$; at $K=1$ the
+constant of \cref{thm:marginal} is $\CK1=6$. For laws on $k$-subsets, Anari, Jain, Koehler, Pham and
+Vuong \cite[Theorem~4, p.~5]{AJKPVIndependence} characterise contraction of relative entropy under
+the kernel that keeps a uniform member of the subset by an inequality for the generating polynomial.
+
+For a real $\nset n\times\nset n$ matrix $M$ and $i,j\in\nset n$ let $M^{i\to j}$ agree with $M$ off row
+$i$ and have row $i$ equal to $M_{ij}$ at column $j$ and $0$ elsewhere. For
+$R,S\subseteq\nset n$ with $\card R=\card S$ let $M^{R,S}$ equal $M$ on $R\times S$, $1$ on
+$R^c\times S^c$ and $0$ on the two other blocks. For $M>0$, $\plaw{M^{R,S}}$ is carried by the $\sigma$ with $\sigma(R)=S$.
+The following estimate bounds how much the row marginals move when the column prescribed to one row
+is changed.
+
+\begin{lemma}\label{lem:match}
+Let $n\in\N$, let $L$ be real and let $V$ be a real $\nset n\times\nset n$ matrix with $V_{ij}>0$ and
+$V_{ij}\le LV_{kl}$ for all $i,j,k,l$. Then for every $i\in\nset n$ and all $j\ne l$ in $\nset n$,
+\begin{equation}\label{eq:permanent-switch}
+\sum_k\sum_x\abs{(\plaw{V^{i\to j}})_k(x)-(\plaw{V^{i\to l}})_k(x)}\le2+2L^2 .
+\end{equation}
+\end{lemma}
+% Lean: sum_abs_rowMarginal_restrictRow_sub_le, marginalDistance_block_le (B0167/Permanent/Influence.lean), IsRatioBounded, rowMarginal_block_le_row, rowMarginal_block_le_column, one_le_card_mul_rowMarginal_row, one_le_card_mul_rowMarginal_column (B0167/Permanent/SwapRatio.lean), restrictRow, blockMatrix (B0167/Permanent/Block.lean), sum_abs_mixture_le, one_le_mul_sum_min (B0167/Permanent/Mixture.lean)
+
+\begin{proof}
+If $n=0$ there is nothing to prove; otherwise $V_{00}\le LV_{00}$ and $V_{00}>0$ give $L\ge1$, which
+the base cases below use. For $\card R=\card S$ let $q^{R,S}$ be the table of row marginals of $\plaw{V^{R,S}}$, and put
+$\Delta_{R_0}(P,Q)=\sum_{k\in R_0}\sum_x\abs{P_k(x)-Q_k(x)}$; one row of laws contributes at most $2$. For
+$r,r'\in R$ and $c,c'\in S$, composing $\sigma$ with the transposition $(r\,r')$, or $(c\,c')$ with
+$\sigma$, replaces two factors $V_{r\sigma(r)}V_{r'\sigma(r')}$ by two others, so
+\begin{equation}\label{eq:permanent-compare}
+q^{R,S}_{r'}(c)\le L^2q^{R,S}_r(c),\qquad q^{R,S}_r(c')\le L^2q^{R,S}_r(c),
+\end{equation}
+and as $\sum_{r\in R}q^{R,S}_r(c)=1=\sum_{c\in S}q^{R,S}_r(c)$,
+\begin{equation}\label{eq:permanent-lower}
+1\le\card R\,L^2q^{R,S}_r(c)\quad\text{and}\quad1\le\card S\,L^2q^{R,S}_r(c)\qquad(r\in R,\ c\in S).
+\end{equation}
+Splitting by the row that receives a fixed column $c\in S$ gives
+$q^{R,S}=\sum_{r\in R}q^{R,S}_r(c)P_r$, where $P_r$ is the table of $\plaw{(V^{R,S})^{r\to c}}$, and
+$P_r$ coincides on the rows of $R\setminus\{r\}$ with $q^{R\setminus\{r\},S\setminus\{c\}}$; the
+same holds with the roles of rows and columns exchanged. Mixtures
+$\sum_rp_rP_r$, $\sum_sq_sQ_s$ with laws $p,q$ on a finite set and $\Delta_{R_0}(P_r,Q_r)\le a$,
+$\Delta_{R_0}(P_r,Q_s)\le b$ for $r\ne s$, are at distance at most $a\omega+b(1-\omega)$, where
+$\omega=\sum_r\min(p_r,q_r)$: couple the common masses diagonally and the residual masses by their
+normalised product. In each application below, the two mixing laws are receiving-row or
+receiving-column distributions on the same set of size $d$. Each coordinate of either law is at least
+$1/(dL^2)$ by \eqref{eq:permanent-lower}. Thus $\omega\ge L^{-2}$.
+
+Consider the assertions: (a) if $\card{R_0}=m=\card{S_0}+1$ and $c_1\ne c_2$ lie
+outside $S_0$, then $\Delta_{R_0}(q^{R_0,S_0\cup\{c_1\}},q^{R_0,S_0\cup\{c_2\}})\le2L^2$; (b) if
+$\card{R_0}=m$, $\card S=m+1$ and $r_1\ne r_2$ lie outside $R_0$, then
+$\Delta_{R_0}(q^{R_0\cup\{r_1\},S},q^{R_0\cup\{r_2\},S})\le2L^2-2$. Each feeds the other: (a) at $m$
+uses (b) at $m-2$, and (b) at $m$ uses (a) at $m$; so they are proved together by strong induction
+on $m$. For $m=0$, (a) is void and (b) has empty row set. For $m=1$, (a) follows from the distance
+bound $2$ for one row. The distinct-row branch in (a) therefore occurs only for $m\ge2$. Having proved
+(a) at $m$, we prove (b) at that same $m$. For (a) decompose by the row
+receiving $c_1$, resp.\ $c_2$. Equal rows $r$ give $a=2$, as the tables agree off row $r$.
+Distinct rows $r\ne s$ cost at most $2$ on each of them, and on $R_1=R_0\setminus\{r,s\}$ the tables
+are $q^{R_1\cup\{s\},S_0}$ and $q^{R_1\cup\{r\},S_0}$, so (b) at $m-2$ gives $b=2L^2+2$; hence the
+bound $2\omega+(2L^2+2)(1-\omega)\le2L^2$. For (b) decompose by the column receiving $r_1$,
+resp.\ $r_2$: on $R_0$ the tables are $q^{R_0,S\setminus\{c\}}$, equal columns cost $0$ and
+distinct columns $c\ne c'$ cost at most $2L^2$ by (a) at $m$ with $S_0=S\setminus\{c,c'\}$; hence
+the bound $2L^2(1-\omega)\le2L^2-2$. Finally take $R=S=\nset n$, so that $V^{R,S}=V$: paying $2$ on
+row $i$ and applying (a) to the other rows with $S_0=\nset n\setminus\{j,l\}$ gives
+\eqref{eq:permanent-switch}.
+\end{proof}
+
+\begin{proposition}\label{prop:permanent}
+Let $n\in\N$, let $K,C$ be real, and let $A$ be a real $\nset n\times\nset n$ matrix with $A_{ij}>0$
+and $A_{ij}\le KA_{kl}$ for all $i,j,k,l$. Put $p_{ij}=(\plaw A)_i(j)$ and assume
+\[
+C>4\qquad\text{and}\qquad 2\bigl(1+(K\exp(8\log K/(C-4)))^2\bigr)<C .
+\]
+Then every real $\nset n\times\nset n$ matrix $Y$ with $Y_{ij}\ge0$ for all $i,j$ and
+$\sum_jp_{ij}Y_{ij}=1$ for every $i$ satisfies
+\[
+\sum_{\sigma\in\Sn n}\plaw A(\sigma)\prod_{i}Y_{i,\sigma(i)}^{1/C}\le1 .
+\]
+If $K\ge1$, then $C=\CK K$ satisfies both conditions, and $\CK K\le\DK K=\min(4K^6+4,2K^4+10)$.
+\end{proposition}
+% Lean: extremalValue_le_one, row_entropy_constant, entropyConstant_le_min (B0167/Permanent/RowEntropy.lean), IsRowFeasible, extremalValue (B0167/Permanent/Reduction.lean), IsRatioBounded (B0167/Permanent/SwapRatio.lean)
+
+\begin{proof}
+Write $F(Y)$ for the left-hand side and call the matrices $Y$ of the statement feasible. If $n=0$,
+$\Sn0$ has one element, the empty product is $1$ and $F(Y)=1$, with no condition on $K$. Let $n\ge1$;
+then $A_{00}\le KA_{00}$ with $A_{00}>0$ gives $K\ge1$.
+
+\emph{A positive maximiser.} Each
+$p_{ij}>0$, as $(i\,j)$ maps $i$ to $j$. The feasible set is closed and contained in $\prod_{ij}[0,1/p_{ij}]$, and $F$ is continuous, so $F$ has a feasible
+maximiser $X$; the matrix of ones is feasible with value $1$, so $F(X)\ge1$. Suppose
+$X_{i_0j_0}=0$. Some $\sigma$ contributes positively to $F(X)$, so $X_{k\sigma(k)}>0$ for all $k$ and
+$\sigma(i_0)\ne j_0$; let $i'=\sigma^{-1}(j_0)$ and $\sigma'=\sigma\circ(i_0\,i')$, whose term
+vanishes. For $0<t\le1/4$ the matrix $(1-t)X+t$ is feasible, and each factor
+$((1-t)X_{kb}+t)^{1/C}$ is at least $a\,X_{kb}^{1/C}$ and at least $a\,t^{1/C}$, where
+$a=(1-t)^{1/C}\ge1-t$. Its value is thus at least $(1-nt)(F(X)+c\,t^{2/C})$ with
+$c=\plaw A(\sigma')\prod_{k\ne i_0,i'}X_{k\sigma(k)}^{1/C}>0$. For $t=s^2$ with
+$s=\min(1/(2n+2),c/(4(n+1)(F(X)+1)))$ we have $t^{2/C}\ge s$ as $4/C<1$, $ns\le1/2$ and
+$nsF(X)\le c/4$, so the value is at least $F(X)+cs-cs/4-cs/2>F(X)$, a contradiction. Thus $X>0$.
+
+\emph{Stationarity.} Fix $i$ and $v$ with $\sum_bp_{ib}v_b=0$. Adding $\varepsilon v$ to row $i$ of
+$X$ keeps feasibility for small $\abs\varepsilon$, and differentiating at the maximum
+$\varepsilon=0$ gives $\sum_bN_{ib}v_b/X_{ib}=0$, where $N_{ib}$ is the sum of the terms of $F(X)$
+with $\sigma(i)=b$. The choice $v=e_j/p_{ij}-e_l/p_{il}$ shows that $N_{ij}/(p_{ij}X_{ij})$ does not
+depend on $j$, and $\sum_bN_{ib}=F(X)$, $\sum_bp_{ib}X_{ib}=1$ give $N_{ib}=F(X)p_{ib}X_{ib}$. The terms
+of $F(X)$ are proportional to the weights for $W_{ij}=A_{ij}X_{ij}^{1/C}$, so
+\begin{equation}\label{eq:permanent-stat}
+p_{ib}X_{ib}=(\plaw W)_i(b).
+\end{equation}
+
+\emph{Contraction along a path.} Let $u=\log X$,
+$D=\max_{ij}\abs{u_{ij}}$ and $W(t)_{ij}=A_{ij}e^{tu_{ij}/C}$, so $W(0)=A$, $W(1)=W$, and for
+$0\le t\le1$ the ratios of entries of $W(t)$ are at most $L=Ke^{2D/C}$. The second inequality of
+\eqref{eq:permanent-compare} with $R=S=\nset n$, for $W$ and for $A$, with \eqref{eq:permanent-stat}, gives
+$u_{ib}-u_{il}\le2\log L+2\log K=4\log K+4D/C$. As $\sum_lp_{il}X_{il}=1=\sum_lp_{il}$, each row of
+$u$ has an entry $\le0$ and one $\ge0$, so $\abs{u_{ib}}\le4\log K+4D/C$; at an entry
+attaining $D$ this gives $2D/C\le8\log K/(C-4)$ and $L\le\Lambda=K\exp(8\log K/(C-4))$. Let $Z(t)$
+and $Z_{ij}(t)$ be the permanents of $W(t)$ and $W(t)^{i\to j}$, and $M(t)$, $M_{ij}(t)$ the means of
+$\sum_ru_{r\sigma(r)}$ under the corresponding laws. Then $(\log Z)'=M/C$, $(\log Z_{ij})'=M_{ij}/C$,
+and $M=\sum_l(\plaw{W(t)})_i(l)M_{il}$, while \cref{lem:match} for $W(t)$ gives
+$\abs{M_{ij}-M_{il}}\le D(2+2L^2)$. Hence the marginal $Z_{ij}/Z$ has logarithmic derivative at most $D(2+2\Lambda^2)/C$ in absolute value, and the mean value theorem with
+\eqref{eq:permanent-stat} gives $\abs{u_{ij}}=\abs{\log(\plaw W)_i(j)-\log p_{ij}}\le
+D(2+2\Lambda^2)/C$. As $(2+2\Lambda^2)/C<1$, $D=0$, so $X=1$ and $F(Y)\le F(X)=1$.
+
+\emph{The constant.} Let $K\ge1$, $C=\CK K$ and $x=16\log K/(C-4)$. Then $C-4=2K^2+16\log K>0$,
+$\Lambda^2=K^2e^x$ and $1-x=2K^2/(C-4)$, so $e^x(1-x)\le e^xe^{-x}=1$ gives $2K^2e^x\le C-4$ and
+$2(1+\Lambda^2)\le C-2<C$. With $t=K-1\ge0$ and $\log K\le t$,
+$4K^6+4-C\ge2+4t+58t^2+80t^3+60t^4+24t^5+4t^6\ge0$ and
+$2K^4+10-C\ge10(t-3/5)^2+12/5+8t^3+2t^4>0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:marginal}]
+For laws $\nu,\mu$ on a finite set and $h\ge0$ with $h,\mu>0$ wherever $\nu>0$,
+\begin{equation}\label{eq:permanent-dv}
+\textstyle\sum_\omega\nu(\omega)\log h(\omega)\le\KL\nu\mu+\log(\mu h),
+\end{equation}
+since $\mu'(\omega)=\mu(\omega)h(\omega)/(\mu h)$ defines a law positive wherever $\nu$ is and
+$\KL\nu{\mu'}\ge0$. Here $a\log(a/b)\ge a-b$ is used for $a,b\ge0$ with $a>0$ implying $b>0$, with
+the term at $a=0$ evaluated separately.
+
+(i) Let $\mu=\plaw A$; then $A>0$, $A_{ij}\le KA_{kl}$ and $p_{ij}=\mu_i(j)>0$. By \cref{prop:permanent} with $C=\CK K$, every $X\ge0$ with
+$\sum_jp_{ij}X_{ij}=1$ for all $i$ satisfies $\sum_\sigma\mu(\sigma)\prod_iX_{i,\sigma(i)}^{1/\CK K}\le1$.
+Take $X_{ij}=\nu_i(j)/p_{ij}$, which is of this kind, and
+$h(\sigma)=\prod_iX_{i,\sigma(i)}^{1/\CK K}$. If $\nu(\sigma)>0$ then
+$\nu_i(\sigma(i))\ge\nu(\sigma)>0$, so $h(\sigma)>0$. Since
+$\sum_\sigma\nu(\sigma)\log X_{i,\sigma(i)}=\sum_j\nu_i(j)\log(\nu_i(j)/p_{ij})=\KL{\nu_i}{\mu_i}$,
+\eqref{eq:permanent-dv} and $\log(\mu h)\le0$ give
+$\sum_i\KL{\nu_i}{\mu_i}/\CK K\le\KL\nu\mu$.
+
+(ii) Since $E\ne\emptyset$, we have $\sum_ak_a=n$, $\mu$ is a law, and $\mu(\sigma)>0$ exactly when
+$\sigma\in E$, as every product $\prod_xA_{x,\sigma(x)}$ is positive.
+% Lean: cor_pinned_support (P0053/Marginal.lean), prod_field_pos, comp_mem_colourings_iff (B0167/Exclusion/FieldLaw.lean)
+First let $Q=\emptyset$, so that $E=\Col k$ and $\mu=\flaw kA$; we prove
+$\sum_x\KL{\nu_x}{\mu_x}\le\CK K\KL\nu\mu$. Fix
+$\theta\in\Col k$ and let $G=\{\pi\in\Sn n:\theta\circ\pi=\theta\}$. For $\sigma\in\Col k$,
+$\{\pi:\theta\circ\pi=\sigma\}=G\pi_0$ for some $\pi_0$; hence
+$\sum_\pi g(\theta\circ\pi)=\card G\sum_{\sigma\in\Col k}g(\sigma)$ for every $g$. Put
+$\tilde\nu(\pi)=\nu(\theta\circ\pi)/\card G$, a law on $\Sn n$, define $\tilde\mu$ likewise, and $A^\theta_{xy}=A_{x,\theta(y)}$,
+with entries in $[1,K]$. Then $\plaw{A^\theta}=\tilde\mu$, and $\KL{\tilde\nu}{\tilde\mu}=\KL\nu\mu$
+because $\card G$ cancels inside the logarithm. For $\theta(y)=\theta(y')$, $\pi\mapsto(y\,y')\circ\pi$ preserves $\theta\circ\pi$, so the $k_a$
+columns of colour $a$ carry equal masses in $\tilde\nu_x$, of total $\nu_x(a)$. Hence $\tilde\nu_x(y)=\nu_x(\theta(y))/k_{\theta(y)}$, likewise for $\tilde\mu$, and grouping the
+columns by colour gives $\KL{\tilde\nu_x}{\tilde\mu_x}=\KL{\nu_x}{\mu_x}$, a colour with $k_a=0$
+having $\nu_x(a)=0$. Now (i) for $A^\theta$ and $\tilde\nu$ gives the claim.
+
+In general, let $b=\card{\nset n\setminus Q}$, fix a bijection $e\colon\nset b\to\nset n\setminus Q$,
+put $k'_a=k_a-\card{\{x\in Q:\tau(x)=a\}}$, exact as $E\ne\emptyset$, and
+$A'_{ia}=A_{e(i),a}$. The map $\varepsilon$ sending $\sigma'\colon\nset b\to\nset s$ to the map equal
+to $\tau$ on $Q$ and to $\sigma'\circ e^{-1}$ off $Q$ is injective, is inverse to restriction on $E$, and
+$\varepsilon(\sigma')\in E$ exactly when $\sigma'\in\Col{k'}$. Since
+$\prod_xA_{x,\varepsilon(\sigma')(x)}=\prod_{x\in Q}A_{x,\tau(x)}\prod_iA'_{i,\sigma'(i)}$, the common
+positive pinned factor cancels and $\mu(\varepsilon(\sigma'))=\flaw{k'}{A'}(\sigma')$ for
+$\mu=\cond{(\flaw kA)}E$. The law $\nu'=\nu\circ\varepsilon$ vanishes off $\Col{k'}$, and as $\nu,\mu$
+vanish off $E=\varepsilon(\Col{k'})$ we get $\nu'_i=\nu_{e(i)}$, $(\flaw{k'}{A'})_i=\mu_{e(i)}$ and
+$\KL{\nu'}{\flaw{k'}{A'}}=\KL\nu\mu$. Apply the first case to $k',A',\nu'$, with $\Col{k'}\ne\emptyset$ as $E\ne\emptyset$.
+\end{proof}
+
+Three consequences of \cref{thm:marginal}(ii) follow. In its situation the sum may run over all
+sites: for $x\in Q$ both $\nu_x$ and $\mu_x$ are the point mass at $\tau(x)$, as $\nu,\mu$ vanish off
+$E$, so these terms vanish and $\sum_{x\in\nset n}\KL{\nu_x}{\mu_x}\le\CK K\,\KL\nu\mu$. If
+$\sum_ak_a=n$, then $\Col k\ne\emptyset$, and taking $Q=\emptyset$ and any $\tau\in\Col k$ gives
+$E=\Col k$ and $\mu=\flaw kA$, so every
+law $\nu$ on $\nset s^{\nset n}$ vanishing off $\Col k$ satisfies
+$\sum_{x\in\nset n}\KL{\nu_x}{(\flaw kA)_x}\le\CK K\,\KL\nu{\flaw kA}$. Finally let
+$b=\card{\nset n\setminus Q}>0$ and define $\hat\nu,\hat\mu$ on $\nset n\times\nset s$ by
+$\hat\nu(x,a)=\nu_x(a)/b$ and $\hat\mu(x,a)=\mu_x(a)/b$ for $x\notin Q$, and by $0$ for $x\in Q$; as
+$1/b$ cancels in the logarithm, $\KL{\hat\nu}{\hat\mu}=b^{-1}\sum_{x\notin Q}\KL{\nu_x}{\mu_x}\le
+\CK K\,\KL\nu\mu/b$.
+% Lean: cor_all_sites, siteMarginal_eq_indicator, relEntropy_indicator_self, cor_unpinned, relEntropy_reveal, cor_random_reveal (P0053/Marginal.lean)
