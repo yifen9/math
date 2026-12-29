@@ -1,0 +1,195 @@
+% A cubic trace estimate
+This section studies the cubic polynomial $g_0(s)=s(3s-1)^2/4$ applied to Hermitian matrices. Its
+trace is the test quantity of the three-point argument: \cref{sec:threegraphs} bounds it from
+below on a compression of three graph projections, \cref{sec:replace} compares it along two
+replacements, and \cref{sec:averaging} evaluates it exactly for rounded projections. The three
+lemmas of this section are the estimates that these comparisons use: a Lipschitz bound in the
+Loewner order (\cref{lem:rounding-cost}), a second-order bound for a perturbation that is odd
+under a symmetry (\cref{lem:offdiag-cost}), and an identity for compressions
+(\cref{lem:compression-identity}).
+
+In this section and in \cref{sec:threegraphs,sec:replace,sec:averaging}, $\iota$ and $\kappa$
+denote finite sets, matrices are complex, and for a square matrix $X$ on any finite set we write
+$\rtr X=\re\Tr X$, as for $\Mn n$ in \cref{def:complex-matrices}. Positivity, the Loewner order,
+contractions and projections are those of \cref{def:complex-matrices}.
+
+\begin{definition}[The cubic polynomials]\label{def:cubic}
+For $X\in\Mat_{\iota\times\iota}(\C)$ put
+\[
+f_0(X)=\tfrac14(3X-I)^2,\qquad g_0(X)=\tfrac14\bigl(9X^3-6X^2+X\bigr).
+\]
+\end{definition}
+% Lean: g0, f0, trace_g0 (B0033/Analysis/Cubic.lean)
+
+By linearity of the trace, every square matrix $X$ satisfies
+\[
+\Tr g_0(X)=\tfrac14\bigl(9\Tr X^3-6\Tr X^2+\Tr X\bigr),
+\]
+and this formula is the starting point of every trace computation below.
+
+\begin{lemma}[Positivity of the cubic polynomials]\label{lem:cubic-positive}
+Let $X\in\Mat_{\iota\times\iota}(\C)$.
+\begin{enumerate}[label=(\alph*)]
+\item $g_0(X)=\tfrac14(3X-I)X(3X-I)$ and $g_0(X)=f_0(X)-(I-X)f_0(X)$.
+\item If $0\le X$, then $0\le g_0(X)$.
+\item If $0\le X\le I$, then $0\le(I-X)f_0(X)$.
+\end{enumerate}
+\end{lemma}
+% Lean: g0_eq, g0_eq_f0_sub, g0_nonneg, one_sub_mul_f0_nonneg (B0033/Analysis/Cubic.lean)
+
+\begin{proof}
+(a) Both identities are identities between polynomials in the single matrix $X$: expanding,
+$(3X-I)X(3X-I)=9X^3-6X^2+X$ and $(3X-I)^2-(I-X)(3X-I)^2=X(9X^2-6X+I)=9X^3-6X^2+X$.
+
+(b) If $0\le X$, then $X$ is Hermitian, so $C=3X-I$ is Hermitian and $CXC\ge0$ by
+\cref{lem:trace-estimates}(a); thus $g_0(X)=\tfrac14CXC\ge0$ by (a).
+
+(c) With $C=3X-I$ as in (b), $(I-X)f_0(X)=\tfrac14(I-X)C^2=\tfrac14C(I-X)C$, since $C$ commutes
+with $X$. As $I-X\ge0$ and $C$ is Hermitian, $C(I-X)C\ge0$ by \cref{lem:trace-estimates}(a).
+\end{proof}
+
+The first estimate compares the cubic traces of two positive contractions whose difference is
+dominated in the Loewner order. It is applied in \cref{sec:replace} to the replacement of graph
+blocks by their roundings.
+
+\begin{lemma}[Rounding cost]\label{lem:rounding-cost}
+Let $X,Y,K\in\Mat_{\iota\times\iota}(\C)$ with $0\le X\le I$, $0\le Y\le I$, $-K\le X-Y$ and
+$X-Y\le K$. Then
+\[
+\bigl\lvert\rtr{g_0(X)}-\rtr{g_0(Y)}\bigr\rvert\le\tfrac{73}{16}\,\rtr K.
+\]
+\end{lemma}
+% Lean: trace_g0_sub_le, trace_g0_diff, trace_g0 (B0033/Analysis/Cubic.lean), norm_trace_mul_le, mul_self_le_one, conj_nonneg (B0033/Analysis/Order.lean)
+
+\begin{proof}
+Put $D=X-Y$ and $S=X+Y$; both are Hermitian, since $X$ and $Y$ are.
+
+\emph{Step 1: order relations.} One has $S\ge0$ and $2I-S=(I-X)+(I-Y)\ge0$. Further
+$I-D=(I-X)+Y\ge0$ and $D+I=X+(I-Y)\ge0$, so $-I\le D\le I$. Since $D$ is Hermitian, $D^2\le I$ by
+\cref{lem:trace-estimates}(c), and $0\le D^*D=D^2$ by \cref{lem:trace-estimates}(a).
+Next,
+\[
+S(2I-S)=\tfrac12\bigl((2I-S)S(2I-S)+S(2I-S)S\bigr),
+\]
+as both sides equal $2S-S^2$; the two terms on the right are congruences of the positive matrices
+$S$ and $2I-S$ by the Hermitian matrices $2I-S$ and $S$, so $S(2I-S)\ge0$ by \cref{lem:trace-estimates}(a).
+
+\emph{Step 2: the trace identity.} Put
+\[
+W=27S^2+9D^2-24S+4I.
+\]
+Then
+\[
+16\bigl(\Tr g_0(X)-\Tr g_0(Y)\bigr)=\Tr(DW).
+\]
+To see this, write $a=\Tr X^3$, $b=\Tr(X^2Y)$, $c=\Tr(XY^2)$, $d=\Tr Y^3$. Cyclic invariance of the
+trace gives $\Tr(XYX)=\Tr(YX^2)=b$, $\Tr(YXY)=\Tr(Y^2X)=c$ and $\Tr(YX)=\Tr(XY)$. Hence
+$\Tr(DS^2)=(a+2b+c)-(b+2c+d)=a+b-c-d$, $\Tr(D^3)=a-3b+3c-d$, $\Tr(DS)=\Tr X^2-\Tr Y^2$ and
+$\Tr D=\Tr X-\Tr Y$, so that
+\[
+\Tr(DW)=36(a-d)-24\bigl(\Tr X^2-\Tr Y^2\bigr)+4\bigl(\Tr X-\Tr Y\bigr),
+\]
+which is $16(\Tr g_0(X)-\Tr g_0(Y))$ by the trace formula for $g_0$.
+
+\emph{Step 3: $W/73$ is a contraction.} The matrix $W$ is Hermitian. The identities
+\[
+73I-W=9(I-D^2)+27S(2I-S)+30(2I-S),\qquad 3W+4I=(9S-4I)^2+27D^2
+\]
+are checked by expanding the right-hand sides. By Step 1 every term on the right of the first
+identity is positive, and on the right of the second $(9S-4I)^2=(9S-4I)^*(9S-4I)\ge0$ and
+$D^2\ge0$. Put $Z=W/73$. Then $I-Z=(73I-W)/73\ge0$ and
+\[
+Z+I=\tfrac1{219}\bigl((3W+4I)+215I\bigr)\ge0 .
+\]
+Thus $Z$ is Hermitian with $-I\le Z\le I$, so $Z^*Z=Z^2\le I$ by \cref{lem:trace-estimates}(c), and $Z$ is a
+contraction.
+
+\emph{Step 4: conclusion.} By \cref{lem:trace-estimates}, applied to $K$, $D$ and the contraction
+$Z$, one has $\abs{\Tr(DZ)}\le\rtr K$. Since $\Tr(DW)=73\Tr(DZ)$, Step 2 gives
+\[
+16\,\bigl\lvert\rtr{g_0(X)}-\rtr{g_0(Y)}\bigr\rvert=\abs{\re\Tr(DW)}\le\abs{\Tr(DW)}
+=73\,\abs{\Tr(DZ)}\le73\,\rtr K,
+\]
+and dividing by $16$ gives the claim.
+\end{proof}
+
+The second estimate is of second order in a perturbation that changes sign under a symmetry
+$J$. It is applied in \cref{sec:replace} with $J=I\oplus(-I)$, for which the off-diagonal blocks
+of the compressed graph projections are such a perturbation.
+
+\begin{lemma}[Off-diagonal cost]\label{lem:offdiag-cost}
+Let $J,X_d,X_o\in\Mat_{\iota\times\iota}(\C)$ with $J^2=I$, $JX_dJ=X_d$, $JX_oJ=-X_o$, $X_o$
+Hermitian and $X_d\le I$. Then
+\[
+\rtr{g_0(X_d+X_o)}-\rtr{g_0(X_d)}\le\tfrac{21}4\,\rtr{X_o^2}.
+\]
+\end{lemma}
+% Lean: trace_g0_offdiag_le, trace_odd_zero, trace_g0 (B0033/Analysis/Cubic.lean), conj_nonneg, trace_re_nonneg (B0033/Analysis/Order.lean)
+
+\begin{proof}
+\emph{Step 1: odd words have trace zero.} If $W\in\Mat_{\iota\times\iota}(\C)$ satisfies
+$JWJ=-W$, then $\Tr W=0$: cyclic invariance and $J^2=I$ give $\Tr(JWJ)=\Tr(WJ^2)=\Tr W$, while
+$\Tr(JWJ)=-\Tr W$. Since $J^2=I$, one has $J(AB)J=(JAJ)(JBJ)$ for all $A,B$, so a product of
+factors $X_d$ and $X_o$ with an odd number of factors $X_o$ satisfies this hypothesis. Hence
+\[
+\Tr X_o=\Tr(X_dX_o)=\Tr(X_oX_d)=\Tr(X_d^2X_o)=\Tr(X_dX_oX_d)=\Tr(X_oX_d^2)=\Tr(X_o^3)=0.
+\]
+
+\emph{Step 2: the difference.} Cyclic invariance gives
+$\Tr(X_dX_o^2)=\Tr(X_o^2X_d)=\Tr(X_oX_dX_o)$. Expanding $(X_d+X_o)^3$ and $(X_d+X_o)^2$ in the
+trace formula for $g_0$, all words with an odd number of factors $X_o$ drop out by Step 1, the
+three words of degree three with two factors $X_o$ contribute $3\Tr(X_oX_dX_o)$, and the word of
+degree two with two factors $X_o$ contributes $\Tr(X_o^2)$. Therefore
+\[
+4\bigl(\Tr g_0(X_d+X_o)-\Tr g_0(X_d)\bigr)=27\Tr(X_oX_dX_o)-6\Tr(X_o^2).
+\]
+
+\emph{Step 3: conclusion.} Since $I-X_d\ge0$ and $X_o$ is Hermitian, $X_o(I-X_d)X_o\ge0$, so its
+trace has nonnegative real part, that is, $\rtr{X_oX_dX_o}\le\rtr{X_o^2}$. Taking real parts in
+Step 2,
+\[
+4\bigl(\rtr{g_0(X_d+X_o)}-\rtr{g_0(X_d)}\bigr)=27\rtr{X_oX_dX_o}-6\rtr{X_o^2}\le21\rtr{X_o^2}.
+\qedhere
+\]
+\end{proof}
+
+The last lemma of the section is an identity of traces, used in \cref{sec:replace} to evaluate
+the cubic trace of a compressed projection on a space of smaller dimension.
+
+\begin{lemma}[Compression identity]\label{lem:compression-identity}
+\begin{enumerate}[label=(\alph*)]
+\item For every $Y\in\Mat_{\iota\times\kappa}(\C)$,
+\[
+\Tr(YY^*)^j=\Tr(Y^*Y)^j\quad(j=1,2,3),\qquad\text{hence}\qquad\Tr g_0(YY^*)=\Tr g_0(Y^*Y).
+\]
+\item Let $E\in\Mat_{\iota\times\iota}(\C)$ be a projection and $Z\in\Mat_{\iota\times\kappa}(\C)$
+with $EZ=Z$. Then
+\[
+\Tr g_0(E-ZZ^*)=\Tr E-\card\kappa+\Tr g_0(I_\kappa-Z^*Z).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: trace_mul_conjTranspose_pow, trace_g0_mul_conjTranspose, trace_g0_proj_sub, trace_g0 (B0033/Analysis/Cubic.lean)
+
+\begin{proof}
+(a) For $j=1$ this is $\Tr(YY^*)=\Tr(Y^*Y)$. For $j=2,3$, write $(YY^*)^j=Y\,(Y^*Y)^{j-1}Y^*$ and
+move the first factor $Y$ to the end by cyclic invariance, which gives $\Tr(Y^*Y)^j$. The second
+assertion follows from the trace formula for $g_0$.
+
+(b) Since $E^*=E$, taking adjoints in $EZ=Z$ gives $Z^*E=Z^*$. Put $P=ZZ^*$ and $Q=Z^*Z$. Then
+$EP=P=PE$ and $E^2=E$, so
+\[
+(E-P)^2=E-2P+P^2,\qquad (E-P)^3=E-3P+3P^2-P^3,
+\]
+and in the same way $(I-Q)^2=I-2Q+Q^2$ and $(I-Q)^3=I-3Q+3Q^2-Q^3$. By the trace formula for
+$g_0$,
+\[
+4\Tr g_0(E-P)=4\Tr E-16\Tr P+21\Tr P^2-9\Tr P^3,
+\]
+and
+\[
+4\Tr g_0(I-Q)=4\card\kappa-16\Tr Q+21\Tr Q^2-9\Tr Q^3,
+\]
+where $\Tr I_\kappa=\card\kappa$. By (a) applied to $Z$, $\Tr P^j=\Tr Q^j$ for $j=1,2,3$, and the
+difference of the two displays is $4(\Tr E-\card\kappa)$.
+\end{proof}

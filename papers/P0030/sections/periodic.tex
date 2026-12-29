@@ -1,0 +1,102 @@
+% A periodic family of almost complementary graphs
+A map $U\colon\N\to\Mn n$ as at the end of \cref{sec:reduction} is made periodic on $\Zm N$ by
+subtracting from $U(\rep x)$ the multiple $(\rep x/N)\,U(N)$. The defects of the periodic map have
+rank at most $2r$, and each of its consecutive differences has rank at least $n-2r$. A
+correction of small rank then makes every consecutive difference invertible; these invertible
+differences are the input of the scaling in \cref{sec:scaling,sec:rounding}. Matrices in this
+section are complex, and $\rk$ is the rank of \cref{def:rank}. For complex matrices $A,B$ of the same
+shape,
+\[
+\rk(A+B)\le\rk(A)+\rk(B),\qquad\rk(-A)=\rk(A),\qquad\rk(A-B)\le\rk(A)+\rk(B),
+\]
+since the range of $A+B$ lies in the sum of the ranges and $-A=(-1)A$ with $-1\ne0$.
+
+\begin{definition}[Periodisation]\label{def:periodize}
+Let $n\in\N$, $N\ge1$ and $U\colon\N\to\Mn n$. The \emph{periodisation} of $U$ is the map
+$P\colon\Zm N\to\Mn n$,
+\[
+P(x)=U(\rep x)-\frac{\rep x}{N}\,U(N).
+\]
+\end{definition}
+% Lean: periodize (B0033/Core/Periodic.lean)
+
+\begin{lemma}\label{lem:periodize}
+Let $n\in\N$, $N\ge1$ and $U\colon\N\to\Mn n$, and let $P$ be the periodisation of $U$. For
+$r\in\N$ we say that $U$ has \emph{defects of rank at most $r$ up to $N$} if
+$\rk(U(a+b)-U(a)-U(b))\le r$ for all $a,b\in\N$ with $a\le N$ and $b\le N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $U$ has defects of rank at most $r$ up to $N$, then $\rk(P(x+y)-P(x)-P(y))\le2r$ for all
+$x,y\in\Zm N$.
+\item If $N\ge2$ and $U(1)=0$, then $P(1)=-N^{-1}U(N)$.
+\item If $N\ge2$, $U(1)=0$ and $U(N)$ is invertible, then $\rk(P(1))=n$.
+\item If $N\ge2$, $U(1)=0$, $U(N)$ is invertible and $U$ has defects of rank at most $r$ up to
+$N$, then $n\le\rk(P(x+1)-P(x))+2r$ for every $x\in\Zm N$.
+\end{enumerate}
+\end{lemma}
+% Lean: periodize_defect, periodize_one, rank_periodize_one, rank_periodize_succ, rank_sub_le (B0033/Core/Periodic.lean), rank_add_le, rank_neg (B0033/Analysis/Graph.lean)
+
+\begin{proof}
+(a) Let $a=\rep x$ and $b=\rep y$, so that $a,b<N$. If $a+b<N$, then $\rep{x+y}=a+b$, and since
+$(a+b)/N=a/N+b/N$ the terms in $U(N)$ cancel:
+\[
+P(x+y)-P(x)-P(y)=U(a+b)-U(a)-U(b),
+\]
+of rank at most $r\le2r$. If $a+b\ge N$, then $\rep{x+y}=a+b-N$ and
+$(a+b-N)/N=a/N+b/N-1$, so that
+\begin{align*}
+P(x+y)-P(x)-P(y)&=U(a+b-N)+U(N)-U(a)-U(b)\\
+&=-\bigl(U(a+b)-U(a+b-N)-U(N)\bigr)+\bigl(U(a+b)-U(a)-U(b)\bigr).
+\end{align*}
+The first bracket is the defect of $U$ at the pair $(a+b-N,N)$, whose entries are at most $N$ and
+whose sum is $a+b$; the second is the defect at $(a,b)$. Each has rank at most $r$, and so the sum
+has rank at most $2r$.
+
+(b) Since $N\ge2$, $\rep1=1$, and $P(1)=U(1)-N^{-1}U(N)=-N^{-1}U(N)$.
+
+(c) By (b), $P(1)=-N^{-1}U(N)$, and $N^{-1}\ne0$. Multiplication by a nonzero scalar and negation
+preserve the rank, and an invertible $n\times n$ matrix has rank $n$.
+
+(d) We have
+\[
+P(1)=\bigl(P(x+1)-P(x)\bigr)-\bigl(P(x+1)-P(x)-P(1)\bigr),
+\]
+so $n=\rk(P(1))\le\rk(P(x+1)-P(x))+\rk(P(x+1)-P(x)-P(1))$ by (c), and the last rank is at most
+$2r$ by (a) with $y=1$.
+\end{proof}
+
+By \cref{lem:periodize}(d) each consecutive difference $P(x+1)-P(x)$ has rank at least $n-2r$.
+The next lemma makes a matrix invertible by adding a matrix whose rank is at most the
+corank, and records that a common change of bases on both sides preserves ranks. In
+\cref{sec:rounding} the two parts are applied to the differences $P(x+1)-P(x)$ and to the change
+of bases produced by the scaling of \cref{sec:scaling}.
+
+\begin{lemma}\label{lem:perturb}
+Let $n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $D\in\Mn n$ there is $\Gamma\in\Mn n$ with $\rk(\Gamma)+\rk(D)\le n$ such that
+$D+\Gamma$ is invertible.
+\item For all invertible $g_1,g_2\in\Mn n$ and every $X\in\Mn n$,
+$\rk(g_2Xg_1^{-1})=\rk(X)$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_unit_perturb, rank_conj (B0033/Core/Periodic.lean)
+
+\begin{proof}
+(a) Regard $D$ as the linear map $v\mapsto Dv$ on $\C^n$, with kernel $\ker D$ and range
+$D(\C^n)$. Choose a complement $K'$ of $\ker D$ and a complement $R'$ of $D(\C^n)$ in $\C^n$. By
+rank and nullity, $\dim D(\C^n)+\dim\ker D=n$, and $\dim D(\C^n)+\dim R'=n$; hence
+$\dim\ker D=\dim R'$, and there is a linear isomorphism $e\colon\ker D\to R'$. Let $p$ be the
+projection of $\C^n$ onto $\ker D$ along $K'$, and let $\Gamma$ be the matrix of the linear map
+$g=\iota\circ e\circ p$, where $\iota\colon R'\to\C^n$ is the inclusion. The range of $g$ lies in
+$R'$, so
+\[
+\rk(\Gamma)\le\dim R'=n-\rk(D).
+\]
+A square matrix is invertible as soon as $v\mapsto(D+\Gamma)v$ is injective. Let $v\in\C^n$ with
+$Dv+g(v)=0$. Then $Dv=-g(v)$ lies in $R'$ and in $D(\C^n)$, whose intersection is $0$; hence
+$Dv=0$, and then $g(v)=0$. Since $\iota$ and $e$ are injective, $p(v)=0$, so $v$ lies in the
+kernel of $p$, which is $K'$. Thus $v\in\ker D\cap K'=0$.
+
+(b) Multiplication on the left by the invertible matrix $g_2$ and on the right by the invertible
+matrix $g_1^{-1}$ preserves the rank.
+\end{proof}

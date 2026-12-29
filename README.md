@@ -64,6 +64,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0031](papers/P0031) Rigidity of coordinate systems with few bases or small information defect
   - Preprint: [doi:10.5281/zenodo.25735865](https://doi.org/10.5281/zenodo.25735865)
   - Formalisation: [papers/P0031/lean](papers/P0031/lean), which imports batch B0034 of [clareLab/math](https://github.com/clareLab/math), [papers/P0031/lean-rigidity](papers/P0031/lean-rigidity), which imports batch B0092, and [papers/P0031/lean-entropy](papers/P0031/lean-entropy), which imports batch B0139
+- [P0030](papers/P0030) Rank and logarithmic image bounds for near-additive maps on finite groups
+  - Preprint: [doi:10.5281/zenodo.25738953](https://doi.org/10.5281/zenodo.25738953)
+  - Formalisation: [papers/P0030/lean](papers/P0030/lean), which imports batch B0033 of [clareLab/math](https://github.com/clareLab/math), [papers/P0030/lean-integral](papers/P0030/lean-integral), which imports batch B0091, and [papers/P0030/lean-images](papers/P0030/lean-images), which imports batch B0160
 - [P0029](papers/P0029) Prefix counts and finite automata for interval partitions of the Boolean lattice
   - Preprint: [doi:10.5281/zenodo.25693739](https://doi.org/10.5281/zenodo.25693739)
   - Formalisation: [papers/P0029/lean](papers/P0029/lean), which imports batch B0029 of [clareLab/math](https://github.com/clareLab/math)

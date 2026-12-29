@@ -1,0 +1,174 @@
+% Replacing the three graphs by rounded projections
+The lower bound of \cref{prop:three-lower} concerns the compression of the three graph
+projections. This section replaces these projections in two steps: first by their diagonal
+blocks, at the cost of \cref{lem:offdiag-cost}, then by the roundings of the diagonal blocks, at
+the cost of \cref{lem:rounding-cost} (\cref{lem:replace-drops}). Both costs are multiples of the
+traces $\rtr{K_{T_c}}$ of the error matrices of \cref{def:graph-blocks}. For the rounded
+projections the cubic trace is computed exactly in terms of two averages of three projections
+(\cref{lem:three-exact}). Throughout, $n\in\N$, $T=(T_0,T_1,T_2)\in\Mn n^3$, $P=P(T)$ is the matrix
+of \cref{def:three-graphs}, $Q$, $Q_h$, $Q_v$, $W_h$, $W_v$ are those of
+\cref{def:test-projection}, and $\rd$ is the rounding of \cref{def:rounding}.
+
+\begin{definition}[Blocks of the replacement]\label{def:replace-blocks}
+For $T=(T_0,T_1,T_2)\in\Mn n^3$ define the matrices on six copies of $\C^n$
+\[
+P_d=\bd(A_{T_c})\oplus\bd(C_{T_c}),\qquad
+P_o=\begin{pmatrix}0&\bd(A_{T_c}T_c^*)\\ \bd(B_{T_c})&0\end{pmatrix},
+\]
+\[
+P_t=\bd\bigl(\rd(A_{T_c})\bigr)\oplus\bd\bigl(I-\rd(A_{T_c^*})\bigr),\qquad J=I\oplus(-I),
+\]
+the matrix $E=\bd\bigl(I-\rd(A_{T_c^*})\bigr)$ on three copies of $\C^n$, and the matrices
+\[
+M_a=\tfrac13\sum_c\rd(A_{T_c}),\qquad M_b=\tfrac13\sum_c\rd(A_{T_c^*})
+\]
+in $\Mn n$. We write $K_\Sigma=\sum_c\rtr{K_{T_c}}$.
+\end{definition}
+% Lean: pd, po, pt, jm, pv, ma, mb (B0033/Core/ThreePoint/Blocks.lean), gK (B0033/Analysis/Graph.lean)
+
+\begin{lemma}[The replacement blocks]\label{lem:replace-blocks}
+Let $T\in\Mn n^3$.
+\begin{enumerate}[label=(\alph*)]
+\item $P=P_d+P_o$.
+\item $0\le P_d$ and $P_d\le I$.
+\item $P_t$ and $E$ are projections.
+\item For every matrix $Y$ on six copies of $\C^n$, $0\le Y$ implies $0\le QYQ$, and $Y\le I$
+implies $QYQ\le I$.
+\end{enumerate}
+\end{lemma}
+% Lean: pm_eq, pd_nonneg, pd_le_one, pt_isStarProjection, pv_isStarProjection, conj_qm_nonneg, conj_qm_le_one, blockDiagonal_nonneg, blockDiagonal_le, fromBlocks_diag_nonneg, fromBlocks_diag_le, isStarProjection_blockDiagonal, isStarProjection_fromBlocks_diag (B0033/Core/ThreePoint/Blocks.lean), rnd_isStarProjection (B0033/Analysis/Round.lean), conj_le (B0033/Analysis/Order.lean)
+
+\begin{proof}
+(a) holds blockwise, by \cref{def:three-graphs,def:replace-blocks}.
+
+(b) A block diagonal matrix, with blocks indexed by $c$ or with the two blocks of $\oplus$, is
+positive if its blocks are: if $Y_c\ge0$, then $Y_c=R_c^*R_c$ with $R_c$ the positive square root
+of $Y_c$, and the block diagonal matrix is $R^*R\ge0$ for the block diagonal matrix $R$ of the
+$R_c$. Applied to differences, this shows that the order between block diagonal matrices may be
+checked blockwise. By \cref{lem:blocks}, $0\le A_X\le I$ and $0\le C_X\le I$ for every
+$X\in\Mn n$, which gives (b).
+
+(c) By \cref{lem:rounding-bounds}(a), $\rd(A_{T_c})$ and $\rd(A_{T_c^*})$ are projections, and so
+is $I-\rd(A_{T_c^*})$, since $(I-R)^2=I-2R+R^2=I-R$ for a projection $R$. A block diagonal matrix
+of projections is a projection, since products and adjoints are computed blockwise. This gives
+(c) for $E$ and for $P_t$.
+
+(d) $Q$ is a projection by \cref{lem:test-projection}(c), hence Hermitian, so $0\le Y$ gives
+$0\le Q^*YQ=QYQ$. If $Y\le I$, then $QYQ\le QIQ=Q^2=Q$ by congruence, and $Q\le I$, since
+$I-Q=(I-Q)^*(I-Q)\ge0$.
+\end{proof}
+
+\begin{lemma}[Two drops]\label{lem:replace-drops}
+Let $T\in\Mn n^3$. Then
+\[
+\rtr{g_0(QPQ)}-\rtr{g_0(QP_dQ)}\le\tfrac72\,K_\Sigma,\qquad
+\bigl\lvert\rtr{g_0(QP_dQ)}-\rtr{g_0(QP_tQ)}\bigr\rvert\le\tfrac{73}8\,K_\Sigma .
+\]
+\end{lemma}
+% Lean: three_point_offdiag, three_point_round, trace_offdiag_sq_le, trace_offdiag_aux, trace_gB_mul_qh_sq, rnd_adj_bounds, qm_pd_qm, qm_po_qm, jm_mul_jm, jm_conj_diag, jm_conj_off, blockDiagonal_gB_conjTranspose, trace_qh_mul, trace_qv_mul, trace_conj_idem (B0033/Core/ThreePoint/Replace.lean), trace_g0_offdiag_le, trace_g0_sub_le (B0033/Analysis/Cubic.lean), rnd_sub_bounds (B0033/Analysis/Round.lean), gK_eq_gB, gC_eq, trace_gK_conjTranspose (B0033/Analysis/Graph.lean)
+
+\begin{proof}
+\emph{Step 1: the compressed blocks.} Multiplying blockwise,
+\[
+QP_dQ=Q_h\bd(A_{T_c})Q_h\oplus Q_v\bd(C_{T_c})Q_v,\qquad
+QP_oQ=\begin{pmatrix}0&Q_h\bd(A_{T_c}T_c^*)Q_v\\ Q_v\bd(B_{T_c})Q_h&0\end{pmatrix}.
+\]
+Since $A_X$ is Hermitian, $B_X^*=(XA_X)^*=A_XX^*$, so with $\mathcal B=\bd(B_{T_c})$ one has
+$\mathcal B^*=\bd(A_{T_c}T_c^*)$, and the upper right block of $QP_oQ$ is $Q_h\mathcal B^*Q_v$.
+By \cref{lem:replace-blocks}(a), $QPQ=QP_dQ+QP_oQ$.
+
+\emph{Step 2: the first drop.} The matrix $P_o=P-P_d$ is Hermitian, as $P$ is a projection and
+$P_d\ge0$; since $Q$ is Hermitian, so is $QP_oQ$. For $J=I\oplus(-I)$ one has $J^2=I$, and by
+Step 1, multiplying blockwise, $J(QP_dQ)J=QP_dQ$ and $J(QP_oQ)J=-QP_oQ$. Finally $QP_dQ\le I$ by
+\cref{lem:replace-blocks}(b) and (d). By \cref{lem:offdiag-cost} with $X_d=QP_dQ$ and
+$X_o=QP_oQ$,
+\[
+\rtr{g_0(QPQ)}-\rtr{g_0(QP_dQ)}\le\tfrac{21}4\,\rtr{(QP_oQ)^2}.
+\]
+By Step 1 the square $(QP_oQ)^2$ is block diagonal with the blocks
+$Q_h\mathcal B^*Q_vQ_v\mathcal BQ_h$ and $Q_v\mathcal BQ_hQ_h\mathcal B^*Q_v$, whose traces are
+equal by cyclic invariance. With $Q_v^2=Q_v$ and $Q_h^*=Q_h$ the first block is
+$(\mathcal BQ_h)^*Q_v(\mathcal BQ_h)$. Since $Q_v\le I$ (as in the proof of
+\cref{lem:replace-blocks}(d)), congruence by $\mathcal BQ_h$ gives
+$(\mathcal BQ_h)^*Q_v(\mathcal BQ_h)\le(\mathcal BQ_h)^*(\mathcal BQ_h)$, hence
+\[
+\rtr{(QP_oQ)^2}\le2\,\rtr{(\mathcal BQ_h)^*(\mathcal BQ_h)}.
+\]
+Now $(\mathcal BQ_h)^*(\mathcal BQ_h)=Q_h\,\mathcal B^*\mathcal B\,Q_h=Q_h\bd(K_{T_c})Q_h$, since
+$B_X^*B_X=K_X$ by \cref{lem:blocks}. For every matrix $Y$ on three copies of $\C^n$, $Q_h^2=Q_h$
+and cyclic invariance give $\Tr(Q_hYQ_h)=\Tr(Q_hY)=\Tr(W_h^*YW_h)$, so by
+\cref{lem:test-projection}(b)
+\[
+\rtr{Q_h\bd(K_{T_c})Q_h}=\rtr{\tfrac13\textstyle\sum_cK_{T_c}}=\tfrac13K_\Sigma .
+\]
+Thus $\rtr{(QP_oQ)^2}\le\frac23K_\Sigma$, and $\frac{21}4\cdot\frac23=\frac72$ gives the first
+inequality.
+
+\emph{Step 3: rounding bounds.} By \cref{lem:rounding-bounds}(b), applied to $A_{T_c}$ and to
+$A_{T_c^*}$, which lie between $0$ and $I$ by \cref{lem:blocks}, and since $A_X-A_X^2=K_X$, one
+has $-2K_{T_c}\le A_{T_c}-\rd(A_{T_c})\le2K_{T_c}$, and the same with $T_c^*$ in place of $T_c$.
+Since $C_X=I-A_{X^*}$ by \cref{lem:blocks},
+\[
+C_{T_c}-\bigl(I-\rd(A_{T_c^*})\bigr)=-\bigl(A_{T_c^*}-\rd(A_{T_c^*})\bigr),
+\]
+which therefore lies between $-2K_{T_c^*}$ and $2K_{T_c^*}$. Put
+\[
+L=2\bd(K_{T_c})\oplus2\bd(K_{T_c^*}).
+\]
+Since $P_d-P_t=\bd\bigl(A_{T_c}-\rd(A_{T_c})\bigr)\oplus\bd\bigl(C_{T_c}-(I-\rd(A_{T_c^*}))\bigr)$
+and the order of block diagonal matrices is checked blockwise (proof of
+\cref{lem:replace-blocks}(b)), $-L\le P_d-P_t\le L$. Congruence by the Hermitian matrix $Q$ gives
+$-QLQ\le QP_dQ-QP_tQ\le QLQ$.
+
+\emph{Step 4: the second drop.} By \cref{lem:replace-blocks}, $0\le QP_dQ\le I$, and
+$0\le QP_tQ\le I$ since $P_t$ is a projection, so $0\le P_t\le I$. By \cref{lem:rounding-cost}
+with $K=QLQ$,
+\[
+\bigl\lvert\rtr{g_0(QP_dQ)}-\rtr{g_0(QP_tQ)}\bigr\rvert\le\tfrac{73}{16}\,\rtr{QLQ}.
+\]
+It remains to show $\rtr{QLQ}=2K_\Sigma$. By $Q^2=Q$ and cyclic invariance,
+$\Tr(QLQ)=\Tr(QL)=2\Tr\bigl(Q_h\bd(K_{T_c})\bigr)+2\Tr\bigl(Q_v\bd(K_{T_c^*})\bigr)$. As in Step 2,
+$\Tr(Q_hY)=\Tr(W_h^*YW_h)$, and $\Tr(Q_vY)=\Tr Y-\Tr(W_v^*YW_v)$ by cyclic invariance. With
+\cref{lem:test-projection}(b) and $\rtr{K_{X^*}}=\rtr{K_X}$ from \cref{lem:blocks},
+\[
+\rtr{QLQ}=2\cdot\tfrac13K_\Sigma+2\bigl(K_\Sigma-\tfrac13K_\Sigma\bigr)=2K_\Sigma,
+\]
+and $\frac{73}{16}\cdot2=\frac{73}8$.
+\end{proof}
+
+\begin{lemma}[Exact cubic trace]\label{lem:three-exact}
+Let $T\in\Mn n^3$. Then
+\[
+\Tr g_0(QP_tQ)=\Tr g_0(M_a)+\Tr E-n+\Tr g_0(M_b).
+\]
+\end{lemma}
+% Lean: three_point_exact, qm_pt_qm, g0_fromBlocks_diag, trace_g0_horizontal, trace_g0_vertical, g0_conj, trace_g0_conj, fromBlocks_diag_mul, fromBlocks_diag_add, fromBlocks_diag_smul (B0033/Core/ThreePoint/Exact.lean), trace_fromBlocks (B0033/Core/ThreePoint/Blocks.lean), trace_g0_mul_conjTranspose, trace_g0_proj_sub (B0033/Analysis/Cubic.lean)
+
+\begin{proof}
+\emph{Step 1: splitting.} Multiplying blockwise,
+$QP_tQ=Q_h\bd(\rd(A_{T_c}))Q_h\oplus Q_vEQ_v$. Since products, sums and scalar multiples of
+block diagonal matrices are computed blockwise, $g_0(Y\oplus Y')=g_0(Y)\oplus g_0(Y')$, and the
+trace of $Y\oplus Y'$ is $\Tr Y+\Tr Y'$. So
+$\Tr g_0(QP_tQ)=\Tr g_0\bigl(Q_h\bd(\rd(A_{T_c}))Q_h\bigr)+\Tr g_0(Q_vEQ_v)$.
+
+\emph{Step 2: the horizontal block.} If $W^*W=I$, then $(WMW^*)^2=WM^2W^*$ and
+$(WMW^*)^3=WM^3W^*$ for every square matrix $M$, hence $g_0(WMW^*)=Wg_0(M)W^*$, and by cyclic
+invariance $\Tr g_0(WMW^*)=\Tr(g_0(M)W^*W)=\Tr g_0(M)$. By \cref{lem:test-projection}(b),
+$Q_h\bd(\rd(A_{T_c}))Q_h=W_h\bigl(W_h^*\bd(\rd(A_{T_c}))W_h\bigr)W_h^*=W_hM_aW_h^*$, and
+\cref{lem:test-projection}(a) gives $\Tr g_0\bigl(Q_h\bd(\rd(A_{T_c}))Q_h\bigr)=\Tr g_0(M_a)$.
+
+\emph{Step 3: the vertical block.} By \cref{lem:replace-blocks}(c), $E^*=E=E^2$; also
+$Q_v^*=Q_v=Q_v^2$. Put $Y=Q_vE$. Then $YY^*=Q_vE^2Q_v=Q_vEQ_v$ and
+\[
+Y^*Y=EQ_v^2E=EQ_vE=E(I-W_vW_v^*)E=E-ZZ^*\qquad\text{with }Z=EW_v .
+\]
+By \cref{lem:compression-identity}(a), $\Tr g_0(Q_vEQ_v)=\Tr g_0(E-ZZ^*)$. Now $EZ=Z$, and by
+\cref{lem:test-projection}(b),
+\[
+Z^*Z=W_v^*EW_v=\tfrac13\sum_c\bigl(I-\rd(A_{T_c^*})\bigr)=I-M_b .
+\]
+By \cref{lem:compression-identity}(b) with $\kappa=\nset n$,
+$\Tr g_0(E-ZZ^*)=\Tr E-n+\Tr g_0(I-(I-M_b))=\Tr E-n+\Tr g_0(M_b)$.
+
+Adding Steps 2 and 3 in Step 1 gives the claim.
+\end{proof}
