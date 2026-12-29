@@ -61,6 +61,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0035](papers/P0035) Spectral sparsification of Cayley graphs with logarithmically many generators
   - Preprint: [doi:10.5281/zenodo.25676266](https://doi.org/10.5281/zenodo.25676266)
   - Formalisation: [papers/P0035/lean](papers/P0035/lean), which imports batch B0088 of [clareLab/math](https://github.com/clareLab/math)
+- [P0034](papers/P0034) Uniform monic annihilators for integral permutation relations in the Grothendieck ring of varieties
+  - Preprint: [doi:10.5281/zenodo.25739525](https://doi.org/10.5281/zenodo.25739525)
+  - Formalisation: [papers/P0034/lean](papers/P0034/lean), which imports batch B0081 of [clareLab/math](https://github.com/clareLab/math)
 - [P0033](papers/P0033) Roots of p-torsion polynomials and the structure of truncated augmentation ideals of finite abelian p-groups
   - Preprint: [doi:10.5281/zenodo.25739431](https://doi.org/10.5281/zenodo.25739431)
   - Formalisation: [papers/P0033/lean](papers/P0033/lean), which imports batch B0103 of [clareLab/math](https://github.com/clareLab/math)
