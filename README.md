@@ -43,6 +43,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0044](papers/P0044) Logarithmic-length quadratic index codes with coded side information and an exponential vector-linear lower bound
   - Preprint: [doi:10.5281/zenodo.25738198](https://doi.org/10.5281/zenodo.25738198)
   - Formalisation: [papers/P0044/lean](papers/P0044/lean), which imports batch B0107 of [clareLab/math](https://github.com/clareLab/math)
+- [P0043](papers/P0043) Fractional Haemers bounds for XOR game graphs and their complements via shared flags
+  - Preprint: [doi:10.5281/zenodo.25741829](https://doi.org/10.5281/zenodo.25741829)
+  - Formalisation: [papers/P0043/lean](papers/P0043/lean), which imports batch B0114 of [clareLab/math](https://github.com/clareLab/math)
 - [P0042](papers/P0042) Asymptotic minimisation of Gaussian noise stability at fixed negative correlation
   - Preprint: [doi:10.5281/zenodo.25678369](https://doi.org/10.5281/zenodo.25678369)
   - Formalisation: [papers/P0042/lean](papers/P0042/lean), which imports batch B0124 of [clareLab/math](https://github.com/clareLab/math)

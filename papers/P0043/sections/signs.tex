@@ -1,0 +1,313 @@
+% The rank of a matrix supported on conflicts
+
+This section proves the lower bound for matrices whose nonzero entries between distinct labels
+sit on conflicts of $G_D$. It works over every field, with no condition on the characteristic.
+
+\begin{theorem}\label{thm:sign-matrix}
+Let $F$ be a field, $R$ and $S$ finite sets and $D\colon R\times S\to\pmone$ a sign matrix with
+conflict graph $G_D$ (\cref{def:conflict}).
+\begin{enumerate}[label=(\alph*)]
+\item Let $K$ be a finite set, $\lambda\colon K\to V(G_D)$ a map and $M\in F^{K\times K}$ such that
+for every vertex $v$ of $G_D$ the principal submatrix of $M$ on the fibre $\lambda^{-1}(v)$ is
+invertible (fibres may be empty or of different sizes), and $M_{kk'}=0$ whenever
+$\lambda(k)\ne\lambda(k')$ and $\lambda(k),\lambda(k')$ do not conflict. Then
+$7\card K\le24\rank M$.
+\item $7\card R\card S\le12\minrank_F(G_D)$.
+\item $7\card R\card S/12\le\Hf(G_D;F)$ in $\R$.
+\end{enumerate}
+\end{theorem}
+% Lean: thm_sign_matrix (P0043/Theorems.lean), cor_minrank_card (P0043/Conflict.lean), Statements.SignMatrixConflictRank (B0114/Statements/Main.lean), R0267 (B0114/Verify.lean), conflictGraph_rank (B0114/Main.lean), signMatrixConflictRank, conflictGraphMinrank, exists_minrank, exists_normalized, sum_dite_subtype, conflict_or_eq_of, units_ne_neg, same_signs_entry, rank_bound_rowFirst, rank_bound_colFirst, card_eq_four (B0114/SignMatrix/Main.lean), card_signVertex (B0114/InnerProduct/Flags.lean), fractionalHaemers_nonneg (B0114/Haemers/Representation.lean)
+
+If $R$ or $S$ is empty, then $V(G_D)$ and $K$ are empty and the three parts read $0\le24\rank M$, $0\le12\minrank_F(G_D)$ and $0\le\Hf(G_D;F)$.
+% Lean: card_signVertex (B0114/InnerProduct/Flags.lean), fractionalHaemers_nonneg (B0114/Haemers/Representation.lean)
+
+The proof of (a) also weights the vertices by the signs of $D$, and the signs can be switched.
+
+\begin{corollary}\label{cor:switched}
+In the setting of \cref{thm:sign-matrix} write $(r_k,s_k)$ for the inputs of $\lambda(k)$, and let
+$\epsilon$ and $\delta$ range over all maps $R\to\pmone$ and $S\to\pmone$.
+\begin{enumerate}[label=(\alph*)]
+\item $7\card K+3\sum_{k\in K}D(r_k,s_k)\le24\rank M$.
+\item $7\card K+3\sum_{k\in K}\epsilon_{r_k}D(r_k,s_k)\delta_{s_k}\le24\rank M$ for all
+$\epsilon,\delta$.
+\item $\card R\card S+\sum_{r,s}\epsilon_rD(r,s)\delta_s\le2\alpha(G_D)$ for all $\epsilon,\delta$,
+with equality for some $\epsilon,\delta$.
+\item $\bigl(7\card R\card S+3\sum_{r,s}\epsilon_rD(r,s)\delta_s\bigr)/12\le\Hf(G_D;F)$ for all
+$\epsilon,\delta$; $(2\card R\card S+3\alpha(G_D))/6\le\Hf(G_D;F)$; and
+$2\card R\card S+3\alpha(G_D)\le6\minrank_F(G_D)$.
+\end{enumerate}
+\end{corollary}
+% Lean: conflict_rank_weighted, weighted_rank_normalized, conflict_rank_switched, switchVertex, switchVertex_conflict_iff, switchVertex_eq_iff, indepNum_conflictGraph_strategies, strategySet, isIndepSet_strategySet, two_mul_card_strategySet, haemers_ge_switched, sum_switched_signVertex, haemers_ge_indepNum, minrank_ge_indepNum (P0043/Switching.lean), exists_normalized, rank_bound_rowFirst, exists_minrank (B0114/SignMatrix/Main.lean)
+
+The corollary is proved at the end of this section.
+
+Parts (b) and (c) of \cref{thm:sign-matrix} follow from the cases of its part (a) in which
+$\lambda$ is the identity of $V(G_D)$ and the projection $V(G_D)\times\nset d\to V(G_D)$; they are
+proved in \cref{sec:signs-fitting}. First we prove \cref{thm:sign-matrix}(a).
+
+After the fibre blocks are normalised to identity matrices, each $k\in K$ carries the two answers
+$(a,b)$ of $\lambda(k)$. Arrange the four sign classes in the cycle
+\[
+(1,1)\to(-1,1)\to(-1,-1)\to(1,-1)\to(1,1),
+\]
+in which consecutive classes differ in one answer, and take three consecutive classes
+\[
+p_1=(\epsilon,-\delta),\qquad p_2=(\epsilon,\delta),\qquad p_3=(-\epsilon,\delta).
+\]
+Labels in one class never conflict, so after normalisation the three diagonal blocks are identities; between $p_2$ and $p_1$ only equal inputs $s$, and between $p_3$ and $p_2$ only equal inputs $r$, can carry a nonzero entry.
+The middle class $p_2$
+is the only one that meets both off-diagonal blocks, and \cref{prop:three-block} counts it five
+times: $\card{p_1}+5\card{p_2}+\card{p_3}\le6\rank M$. Moving the middle class once around the cycle
+and adding gives every class the weight $7$ and $\rank M$ the weight $24$.
+
+\subsection{Commutators at a generic point}\label{sec:signs-generic}
+
+Let $L$ be a field, $m,n,\mathcal A$ sets, $\xi\colon\mathcal A\to L$, and $\rho_r\colon m\to\mathcal A$,
+$\rho_c\colon n\to\mathcal A$ labels of the rows and columns. The \emph{commutator} of
+$Y\in L^{m\times n}$ is
+\[
+\comm\xi{\rho_r}{\rho_c}(Y)_{ij}=\bigl(\xi(\rho_r(i))-\xi(\rho_c(j))\bigr)Y_{ij},
+\]
+that is $\diag(\xi\circ\rho_r)Y-Y\diag(\xi\circ\rho_c)$ when $m,n$ are finite. It is linear in $Y$
+and vanishes on every $Y$ whose nonzero entries all have $\rho_r(i)=\rho_c(j)$.
+
+In the proof of \cref{prop:three-block} the commutator removes the block between $p_3$ and $p_1$
+and turns a product of the two off-diagonal blocks into a product of two commutators. The argument
+needs the commutators not to decrease the ranks of these blocks. Multiplying the entries of a matrix
+by nonzero scalars can lower its rank, and over a finite field the label differences can vanish; so
+the labels are taken to be independent indeterminates, and the following lemma shows that the rank
+then cannot decrease.
+
+\begin{lemma}\label{lem:generic}
+Let $F$ be a field, $m,n,\mathcal B$ finite sets, $\mathcal A,\iota$ sets, $C\in F^{m\times n}$,
+$\rho_r\colon m\to\mathcal A$, $\rho_c\colon n\to\mathcal A$, $\sigma_r\colon m\to\mathcal B$,
+$\sigma_c\colon n\to\mathcal B$ and $v\colon\mathcal A\to\iota$ injective. Assume that for all $i\in m$, $j\in n$:
+\begin{enumerate}[label=(\roman*)]
+\item $C_{ij}\ne0$ implies $\sigma_r(i)=\sigma_c(j)$, and
+\item $\sigma_r(i)=\sigma_c(j)$ implies $\rho_r(i)\ne\rho_c(j)$.
+\end{enumerate}
+Let $L$ be the field of fractions of the polynomial ring $F[x_w:w\in\iota]$, $\varphi\colon F\to L$
+the inclusion and $\xi(a)=x_{v(a)}\in L$ for $a\in\mathcal A$. Then
+$\rank C\le\rank\comm\xi{\rho_r}{\rho_c}(C^\varphi)$.
+\end{lemma}
+% Lean: rank_le_rank_commutator, commutator, restrictRows, sum_rank_restrictRows_le (B0114/SignMatrix/Commutator.lean), rank_add_rank_le_of_block, rank_sum_le, exists_submatrix_det_ne_zero, card_le_rank_of_det_ne_zero (B0114/Rank/Basic.lean)
+
+\begin{proof}
+Put $A=\comm\xi{\rho_r}{\rho_c}(C^\varphi)$. For $t\in\mathcal B$ let $C_t$ and $A_t$ be $C$ and $A$
+with every row $i$ with $\sigma_r(i)\ne t$ replaced by zero.
+
+\emph{Step 1.} $C=\sum_{t\in\mathcal B}C_t$, so $\rank C\le\sum_t\rank C_t$ by subadditivity of rank.
+
+\emph{Step 2: $\rank C_t\le\rank A_t$ for every $t$.} Let $r=\rank C_t$. A matrix of rank $r$ has a
+nonzero $r\times r$ minor: there are $e\colon\nset r\to m$ and $f\colon\nset r\to n$ with
+$\det C_t[e,f]\ne0$. Let
+$P\in F[x]^{\nset r\times\nset r}$ have the entries
+\[
+P_{ij}=\ind{\sigma_r(e_i)=t}\,\bigl(x_{v(\rho_r(e_i))}-x_{v(\rho_c(f_j))}\bigr)\,C_{e_if_j}.
+\]
+The inclusion $\Psi\colon F[x]\to L$ is an injective ring homomorphism with $\Psi(P)=A_t[e,f]$, so
+$\det A_t[e,f]=\Psi(\det P)$. Evaluate $P$ at the point $x^0\in F^\iota$ with $x^0_w=1$ if
+$w=v(\rho_r(i'))$ for some row $i'$ with $\sigma_r(i')=t$, and $x^0_w=0$ otherwise. We claim
+$P(x^0)=C_t[e,f]$. Both entries vanish if $\sigma_r(e_i)\ne t$ or $C_{e_if_j}=0$. Otherwise
+$\sigma_c(f_j)=t$ by (i); $x^0_{v(\rho_r(e_i))}=1$ with the witness $i'=e_i$; and
+$x^0_{v(\rho_c(f_j))}=0$, since a row $i'$ with $\sigma_r(i')=t$ and $v(\rho_r(i'))=v(\rho_c(f_j))$
+would have $\rho_r(i')=\rho_c(f_j)$ by injectivity of $v$ and $\sigma_r(i')=\sigma_c(f_j)$,
+against (ii). So $P(x^0)_{ij}=(1-0)C_{e_if_j}$. Evaluation is a ring homomorphism, hence
+$(\det P)(x^0)=\det C_t[e,f]\ne0$, so $\det P\ne0$ and $\det A_t[e,f]\ne0$; an invertible minor
+of size $r$ bounds the rank from below, so $r\le\rank A_t$. The point $x^0$ depends on $t$: each
+minor is certified by its own evaluation, which is legitimate because the conclusion $\det P\ne0$ is
+a statement about a polynomial, and only this polynomial is then mapped into the common field $L$.
+
+\emph{Step 3: $\sum_t\rank A_t\le\rank A$.} By (i), $A_{ij}=0$ whenever $\sigma_r(i)\ne\sigma_c(j)$. For $s\subseteq\mathcal B$ let $A_{(s)}$ be $A$ with the rows $\sigma_r(i)\notin s$ replaced by zero; induction on $s$ gives $\sum_{t\in s}\rank A_t\le\rank A_{(s)}$, and $s=\mathcal B$ is the claim. For $t\notin s$ put $B=A_{(s\cup\{t\})}$; its entries with exactly one of $\sigma_r(i)=t$, $\sigma_c(j)=t$ vanish, so $A_tw=Bw'$ and $A_{(s)}w=Bw''$, where $w'$ and $w''$ keep the entries $w_j$ with $\sigma_c(j)=t$, respectively $\sigma_c(j)\ne t$, and replace the others by zero. Both column spaces thus lie in that of $B$, and they meet in $0$, since vectors of the first vanish on the rows $\sigma_r(i)\ne t$ and those of the second on the rows $\sigma_r(i)=t$. Hence $\rank A_t+\rank A_{(s)}\le\rank B$.
+
+Steps 1 to 3 give $\rank C\le\sum_t\rank C_t\le\sum_t\rank A_t\le\rank A$.
+\end{proof}
+
+\subsection{Three sign classes}\label{sec:signs-three}
+
+\begin{proposition}\label{prop:three-block}
+Let $F$ be a field, $K,\mathcal A,\mathcal B$ finite sets, $M\in F^{K\times K}$, $p_1,p_2,p_3$ predicates on
+$K$, $\rho\colon K\to\mathcal A$ and $\sigma\colon K\to\mathcal B$. Assume that $M_{kk'}=\ind{k=k'}$ for
+$i\in\{1,2,3\}$ and all $k,k'$ with $p_i(k)$ and $p_i(k')$, and that for all $k,k'\in K$:
+\begin{enumerate}[label=(R\arabic*)]
+\item if $p_2(k)$, $p_1(k')$ and $M_{kk'}\ne0$, then $\rho(k)=\rho(k')$;
+\item if $p_3(k)$, $p_2(k')$ and $M_{kk'}\ne0$, then $\sigma(k)=\sigma(k')$;
+\item if $p_3(k)$, $p_1(k')$ and $M_{kk'}\ne0$, then $\rho(k)=\rho(k')$ or $\sigma(k)=\sigma(k')$;
+\item if $p_3(k)$, $p_2(k')$ and $\sigma(k)=\sigma(k')$, then $\rho(k)\ne\rho(k')$;
+\item if $p_2(k)$, $p_1(k')$ and $\rho(k)=\rho(k')$, then $\sigma(k)\ne\sigma(k')$.
+\end{enumerate}
+Then $\card{\{k:p_1(k)\}}+5\card{\{k:p_2(k)\}}+\card{\{k:p_3(k)\}}\le6\rank M$.
+\end{proposition}
+% Lean: three_block_rank_bound, three_block_rank_bound_aux, card_le_rank_of_mul_eq_one, ne_zero_of_map_ne_zero (B0114/SignMatrix/ThreeBlock.lean), commutator_mul, commutator_sub, commutator_eq_zero, commutator_commutator_eq_zero, rank_commutator_le (B0114/SignMatrix/Commutator.lean), exists_mul_eq_rank, rank_map_le, rank_add_le (B0114/Rank/Basic.lean), Matrix.rank_mul_ge, Matrix.rank_add_rank_le_card_of_mul_eq_zero, Matrix.rank_mul_le_left, Matrix.rank_mul_le_right (Mathlib/LinearAlgebra/Matrix/Rank.lean)
+
+The predicates need not be disjoint. The proof uses three standard facts: a rank factorisation
+$M=WU$ through $F^{\rank M}$, Sylvester's inequality $\rank P+\rank Q\le\rank PQ+N$ for
+$P\in F^{a\times N}$, $Q\in F^{N\times b}$, and $\rank P+\rank Q\le N$ when moreover $PQ=0$.
+
+\begin{proof}
+Let $N=\rank M$ and $M=WU$ with $W\in F^{K\times\nset N}$, $U\in F^{\nset N\times K}$ (a rank
+factorisation). Let $K_i=\{k:p_i(k)\}$, $g_i=\card{K_i}$, $W_i$ the rows of $W$ in $K_i$ and $U_i$
+the columns of $U$ in $K_i$, and let $\rho_i,\sigma_i$ be the restrictions of $\rho,\sigma$ to
+$K_i$. Then $W_iU_j=M[K_i,K_j]$, so $W_iU_i=I$. Put
+\[
+A=W_3U_2,\qquad B=W_2U_1,\qquad C=W_3U_1,\qquad T=AB-C=W_3(U_2W_2-I)U_1 .
+\]
+The hypotheses (R2), (R4) concern $A$, (R1), (R5) concern $B$, and (R3) concerns $C$. Let $L$ be
+the field of fractions of $F[x_a,y_b:a\in\mathcal A,\ b\in\mathcal B]$ (variables indexed by the disjoint
+union $\mathcal A\sqcup\mathcal B$), $\varphi\colon F\to L$ the inclusion, $\xi(a)=x_a$, $\eta(b)=y_b$, and
+\[
+X=\comm\xi{\rho_3}{\rho_2}(A^\varphi)\in L^{K_3\times K_2},\qquad
+Y=\comm\eta{\sigma_2}{\sigma_1}(B^\varphi)\in L^{K_2\times K_1}.
+\]
+The proof rests on the identity
+\[
+\comm\xi{\rho_3}{\rho_1}\bigl(\comm\eta{\sigma_3}{\sigma_1}(T^\varphi)\bigr)=XY,
+\qquad T^\varphi=A^\varphi B^\varphi-C^\varphi:
+\]
+a double commutator annihilates the outer block $C$ and turns the product $AB$ into the product
+of the commutators of the two intervening blocks.
+
+\emph{Ranks of the factors.} From $W_iU_i=I$ we get $g_i\le\rank U_i$ and $g_i\le\rank W_i$; we
+use $g_1\le\rank U_1$, $g_2\le\rank U_2$, $g_2\le\rank W_2$, $g_3\le\rank W_3$. Sylvester's
+inequality gives
+\[
+\rank W_2+\rank U_1\le\rank B+N,\qquad\rank W_3+\rank U_2\le\rank A+N.
+\]
+
+\emph{The defect.} Since $(U_2W_2-I)U_2=U_2-U_2=0$, we have $\rank(U_2W_2-I)+\rank U_2\le N$.
+As $\rank T\le\rank(U_2W_2-I)$ and $g_2\le\rank U_2$, this gives $\rank T+g_2\le N$.
+
+\emph{Two generic commutators.} \Cref{lem:generic} for $C=A$ with commutator labels
+$\rho_3,\rho_2$, block labels $\sigma_3,\sigma_2$, hypotheses (R2), (R4) and $v$ the inclusion of
+$\mathcal A$, and for $C=B$ with commutator labels $\sigma_2,\sigma_1$, block labels $\rho_2,\rho_1$,
+hypotheses (R1), (R5) and $v$ the inclusion of $\mathcal B$, gives $\rank A\le\rank X$ and
+$\rank B\le\rank Y$.
+
+\emph{Proof of the identity.} Entrywise, from $\xi_1-\xi_3=(\xi_1-\xi_2)+(\xi_2-\xi_3)$, the
+commutator obeys the product rule
+\[
+\comm\xi{\rho}{\rho''}(PQ)=\comm\xi{\rho}{\rho'}(P)\,Q+P\,\comm\xi{\rho'}{\rho''}(Q)
+\]
+for any label $\rho'$ of the inner index. A nonzero entry of $A^\varphi$, $B^\varphi$ or
+$C^\varphi$ is the image of a nonzero entry of $A$, $B$ or $C$. By the product rule with inner
+label $\sigma_2$, and since $\comm\eta{\sigma_3}{\sigma_2}(A^\varphi)=0$ by (R2),
+$\comm\eta{\sigma_3}{\sigma_1}(A^\varphi B^\varphi)=A^\varphi Y$. By the product rule with inner
+label $\rho_2$, $\comm\xi{\rho_3}{\rho_1}(A^\varphi Y)=XY+A^\varphi\comm\xi{\rho_2}{\rho_1}(Y)$,
+and the last commutator is zero: its entry $(i,j)$ is
+$(\xi(\rho_2(i))-\xi(\rho_1(j)))(\eta(\sigma_2(i))-\eta(\sigma_1(j)))B^\varphi_{ij}$, and (R1) makes
+the first factor vanish wherever the last is nonzero. In the same way each nonzero entry of $C$ has
+$\rho_3(i)=\rho_1(j)$ or $\sigma_3(i)=\sigma_1(j)$ by (R3), so the double commutator of $C^\varphi$
+is zero. Linearity gives the identity.
+
+\emph{Rank bounds.} A commutator $\diag(\xi\circ\rho_r)Z-Z\diag(\xi\circ\rho_c)$ is a sum of two
+matrices of rank at most $\rank Z$, so by subadditivity of rank it has at most twice the rank of
+its argument $Z$. Applied twice to the identity, and since rank does not increase under the ring
+homomorphism $\varphi$,
+\[
+\rank XY\le4\rank T^\varphi\le4\rank T.
+\]
+Sylvester's inequality with inner dimension $g_2$ gives $\rank X+\rank Y\le\rank XY+g_2$.
+
+\emph{Conclusion.} Adding the bounds,
+\begin{align*}
+g_1+2g_2+g_3&\le\rank U_1+\rank W_2+\rank U_2+\rank W_3\le\rank A+\rank B+2N\\
+&\le\rank X+\rank Y+2N\le\rank XY+g_2+2N\le4\rank T+g_2+2N,
+\end{align*}
+and $4\rank T\le4N-4g_2$. Hence $g_1+5g_2+g_3\le6N$.
+\end{proof}
+
+\subsection{Rotating the middle class}\label{sec:signs-proof}
+
+\begin{proof}[Proof of \cref{thm:sign-matrix}(a)]
+\emph{Normalisation.} For $k\in K$ let $B_k$ be the principal submatrix of $M$ on the fibre of
+$\lambda(k)$, and let $\Delta\in F^{K\times K}$ have $\Delta_{kk''}=(B_k^{-1})_{kk''}$ if
+$\lambda(k'')=\lambda(k)$ and $\Delta_{kk''}=0$ otherwise. Put $M'=\Delta M$, so
+$\rank M'\le\rank M$. If $\lambda(k)=\lambda(k')$, the sum $M'_{kk'}=\sum_{k''}\Delta_{kk''}M_{k''k'}$
+runs over the fibre and equals $(B_k^{-1}B_k)_{kk'}=\ind{k=k'}$. If $\lambda(k)\ne\lambda(k')$ do
+not conflict, every term with $\lambda(k'')=\lambda(k)$ has $M_{k''k'}=0$ by hypothesis, so
+$M'_{kk'}=0$. Thus
+\begin{enumerate}[label=(N\arabic*)]
+\item $M'_{kk'}=\ind{k=k'}$ whenever $\lambda(k)=\lambda(k')$, and
+\item $M'_{kk'}=0$ whenever $\lambda(k)\ne\lambda(k')$ do not conflict.
+\end{enumerate}
+Write $(a_k,b_k,r_k,s_k)$ for the answers and inputs of $\lambda(k)$ and
+$n(a,b)=\card{\{k:a_k=a,\ b_k=b\}}$.
+
+\emph{One middle class.} Two facts are used. If $a_k=a_{k'}$ and $b_k=b_{k'}$, then
+$M'_{kk'}=\ind{k=k'}$: either $\lambda(k)=\lambda(k')$ and (N1) applies, or $k\ne k'$ and the
+labels do not conflict, since a conflict needs different answers, and (N2) applies. By (N2),
+$M'_{kk'}\ne0$ implies $\lambda(k)=\lambda(k')$ or a conflict. Let $\epsilon,\delta\in\pmone$ and
+apply \cref{prop:three-block} to $M'$ with $p_1,p_2,p_3$ the classes $(\epsilon,-\delta)$,
+$(\epsilon,\delta)$, $(-\epsilon,\delta)$, $\rho(k)=s_k$ and $\sigma(k)=r_k$. The diagonal blocks are
+identities by the first fact. (R1): for $k\in p_2$, $k'\in p_1$ the answers $b$ differ, so
+$\lambda(k)\ne\lambda(k')$ ($u\ne-u$ in $\pmone$); the answers $a$ agree, so a conflict has
+$s_k=s_{k'}$. (R2): for $k\in p_3$, $k'\in p_2$ the answers $a$ differ and $b$ agree, so a conflict
+has $r_k=r_{k'}$. (R3): for $k\in p_3$, $k'\in p_1$ the labels differ, and a conflict has
+$r_k=r_{k'}$ or $s_k=s_{k'}$. (R4): if $k\in p_3$, $k'\in p_2$ had $r_k=r_{k'}$ and $s_k=s_{k'}$,
+then $-\epsilon\delta=a_kb_k=D(r_k,s_k)=a_{k'}b_{k'}=\epsilon\delta$, impossible. (R5): likewise
+$k\in p_2$, $k'\in p_1$ with equal inputs would give $\epsilon\delta=-\epsilon\delta$. Hence
+\[
+n(\epsilon,-\delta)+5n(\epsilon,\delta)+n(-\epsilon,\delta)\le6\rank M'.\tag{$\ast$}
+\]
+
+\emph{Summing.} Adding this inequality over the four pairs $(\epsilon,\delta)\in\pmone^2$, every
+class receives the weight $5$ once as the middle class and the weight $1$ twice, as a class
+adjacent to the middle one. Since $\card K=n(1,1)+n(-1,1)+n(-1,-1)+n(1,-1)$, this gives
+$7\card K\le24\rank M'\le24\rank M$.
+\end{proof}
+
+\subsection{Scalar and block fitting}\label{sec:signs-fitting}
+
+\begin{proof}[Proof of \cref{thm:sign-matrix}(b), (c)]
+Write $V=V(G_D)$; recall $\card V=2\card R\card S$ (\cref{sec:conflict}). (b) The set of ranks in
+\cref{def:minrank} contains $\rank I$, so it is a nonempty set of natural numbers and its least
+element is attained: some $M\in F^{V\times V}$ has $M_{vv}\ne0$ for all $v$, $M_{uv}=0$ for all
+distinct non-adjacent $u,v$, and $\rank M=\minrank_F(G_D)$. Apply (a) with $K=V$ and $\lambda$ the
+identity. The fibre of $v$ is $\{v\}$, where the principal submatrix is the invertible $1\times1$
+matrix $(M_{vv})$; if $\lambda(k)\ne\lambda(k')$ and these do not conflict, then $k,k'$ are distinct
+and non-adjacent, so $M_{kk'}=0$. Hence $7\card V\le24\minrank_F(G_D)$, and dividing
+$14\card R\card S\le24\minrank_F(G_D)$ by two gives (b).
+
+(c) Let $d\ge1$ and let $M$ be a $d$-representation of $G_D$ over $F$. Apply (a) with
+$K=V\times\nset d$ and $\lambda(v,i)=v$. The principal submatrix of $M$ on the fibre
+$\{v\}\times\nset d$ is $(\ind{i=j})_{i,j}$, the identity; if $\lambda(k)=u$ and $\lambda(k')=v$ are
+distinct and do not conflict, then $M_{kk'}=0$ by \cref{def:representation}. So
+$7\card V\,d\le24\rank M$, that is, $7\card R\card S/12=7\card V/24\le\rank M/d$. This holds for
+every member of the family defining $\Hf(G_D;F)$, which is nonempty since it contains the identity
+$1$-representation; so the infimum is at least $7\card R\card S/12$.
+\end{proof}
+
+\subsection{Switching signs}\label{sec:signs-switch}
+
+\begin{proof}[Proof of \cref{cor:switched}]
+(a) Let $M'$ and $n(a,b)$ be as in the proof of \cref{thm:sign-matrix}(a). Adding $(\ast)$ at
+$(\epsilon,\delta)=(1,1)$ and at $(-1,-1)$ and doubling gives
+$10(n(1,1)+n(-1,-1))+4(n(1,-1)+n(-1,1))\le24\rank M'\le24\rank M$. Since $D(r_k,s_k)=a_kb_k$, the
+left side is $7\card K+3\sum_kD(r_k,s_k)$.
+
+(b) Let $D'(r,s)=\epsilon_rD(r,s)\delta_s$. The map $(r,s,a,b)\mapsto(r,s,\epsilon_ra,b\delta_s)$
+takes vertices of $D$ to vertices of $D'$, and two vertices are equal, or conflict, if and only if
+their images are, since it keeps the inputs and changes the answers at a given input in the same
+way. So $M$ with $\lambda$ followed by this map satisfies the hypotheses of \cref{thm:sign-matrix}(a)
+for $D'$, and (a) for $D'$ is (b).
+
+(c) The vertices $v$ with $a_v=\epsilon_{r_v}$ and $b_v=\delta_{s_v}$ form an independent set of
+$G_D$, since two of them with the same $r$ have the same $a$ and two with the same $s$ the same
+$b$. The cell $(r,s)$ contains one of them if $\epsilon_r\delta_s=D(r,s)$ and none otherwise, so
+there are $\sum_{r,s}(1+\epsilon_rD(r,s)\delta_s)/2$ of them; this gives the inequality. Let $I$ be
+an independent set with $\alpha(G_D)$ elements. Its vertices with a common input $r$ have a common
+answer $a$, and those with a common $s$ a common $b$; let $\epsilon_r$ and $\delta_s$ be these
+answers, and $1$ where no vertex of $I$ has the input. Then $I$ lies in the set above, which gives
+equality.
+
+(d) Let $d\ge1$ and let $M$ be a $d$-representation of $G_D$. Part (b) with $K=V(G_D)\times\nset d$
+and $\lambda(v,i)=v$, as in the proof of \cref{thm:sign-matrix}(c), gives
+$7\cdot2\card R\card S\,d+3d\sum_v\epsilon_{r_v}D(r_v,s_v)\delta_{s_v}\le24\rank M$, and the sum over
+the vertices is twice the sum over the cells. Dividing by $24d$ and taking the infimum gives the
+first bound. With $\epsilon,\delta$ as in the equality case of (c),
+$\sum_{r,s}\epsilon_rD(r,s)\delta_s=2\alpha(G_D)-\card R\card S$, and the first bound becomes the
+second. For the third, (b) with $K=V(G_D)$, $\lambda$ the identity and $M$ attaining
+$\minrank_F(G_D)$, as in the proof of \cref{thm:sign-matrix}(b), gives
+$14\card R\card S+6\sum_{r,s}\epsilon_rD(r,s)\delta_s\le24\minrank_F(G_D)$, and the same choice of
+$\epsilon,\delta$ gives $8\card R\card S+12\alpha(G_D)\le24\minrank_F(G_D)$.
+\end{proof}

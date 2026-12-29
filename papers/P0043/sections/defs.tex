@@ -1,0 +1,145 @@
+% Graphs and rank parameters
+
+\subsection{Conflict graphs}\label{sec:conflict}
+
+$\N$ contains $0$, $\nset n=\{0,\dots,n-1\}$, and $a\tm b=\max(a-b,0)$ for $a,b\in\N$. In $\R$,
+$x/0=0$; $x^y=\exp(y\log x)$ for $x>0$, $0^0=1$ and $0^y=0$ for real $y\ne0$; and the supremum
+(infimum) of a family that is empty or not bounded above (below) is $0$. $\ind P$ is $1$ if $P$
+holds and $0$ otherwise. For a field $F$, sets $m,n$ with $n$ finite and $X\in F^{m\times n}$,
+$\rank X$ is the dimension of the span of the columns of $X$; $X[e,f]=(X_{e(i),f(j)})_{i,j}$ for
+maps $e$ into $m$ and $f$ into $n$, and $X^f=(f(X_{ij}))$ for a ring homomorphism $f$. A block
+matrix with block sizes $b\colon\nset m\to\N$ has rows and columns indexed by the pairs
+$\langle i,x\rangle$ with $x\in\nset{b_i}$; its block $M_{ij}$ is
+$(M_{\langle i,x\rangle,\langle j,y\rangle})_{x,y}$, and $M_{ij}\ne0$ means that some entry of
+$M_{ij}$ is nonzero. $\gam n$ is the standard Gaussian measure on $\R^n$, and
+$\Phibar(z)=\gam1((z,\infty))$. A graph on $V=V(G)$ is a symmetric irreflexive relation
+$u\sim_Gv$; its complement $\compl G$ has $u\sim_{\compl G}v$ if and only if $u\ne v$ and not
+$u\sim_Gv$.
+
+\begin{definition}\label{def:conflict}
+Let $R$ and $S$ be finite sets and $D\colon R\times S\to\pmone$ a \emph{sign matrix}, where
+$\pmone=\Z^\times$.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{vertex} of $D$ is a quadruple $v=(r_v,s_v,a_v,b_v)\in R\times S\times\pmone\times\pmone$
+with $a_vb_v=D(r_v,s_v)$.
+\item Vertices $v,w$ \emph{conflict} if $r_v=r_w$ and $a_v\ne a_w$, or $s_v=s_w$ and $b_v\ne b_w$.
+\item The \emph{conflict graph} $G_D$ is the graph on the vertices of $D$ with $v\sim w$ if and only
+if $v$ and $w$ conflict.
+\item For $h\in\N$, $\chi_h(r,s)=(-1)^{\val(r\cdot s)}$ on $\Ftwo^h\times\Ftwo^h$, where $\Ftwo=\Z/2$,
+$r\cdot s=\sum_{i\in\nset h}r_is_i$ and $\val(x)\in\{0,1\}$ is the representative of $x$; we write
+$(-1)^{r\cdot s}$, $G_h=G_{\chi_h}$ and $H_h=\compl{G_h}$.
+\end{enumerate}
+\end{definition}
+% Lean: SignVertex, SignVertex.Conflict, conflictGraph, innerProductSign (B0114/Statements/Main.lean), SimpleGraph.compl_adj (Mathlib/Combinatorics/SimpleGraph/Basic.lean)
+
+The labels $r,s$ are the two inputs and $a,b$ the two answers of the XOR game of $D$. With inputs
+from arbitrary finite sets this is the game graph of Chailloux, Mančinska, Scarpa and Severini
+\cite[Definition~3, p.~4]{ChaillouxMancinskaScarpaSeverini2014} for the predicate $ab=D(r,s)$,
+defined there for games with uniformly distributed inputs; they say it is inspired by a
+construction that Cabello, Severini and Winter used for the CHSH game
+\cite{CabelloSeveriniWinter2014}. For square $D$, Ramanathan, Kay, Murta and Horodecki define it
+with the labels $(r,s,a)$ \cite[Definition~1, p.~2]{RamanathanKayMurtaHorodecki2014}. A vertex is
+determined by $(r_v,s_v,a_v)$, since $b_v=a_vD(r_v,s_v)$, and every triple arises; hence
+$\card{V(G_D)}=2\card R\card S$ and $\card{V(G_h)}=2^{2h+1}$. The two vertices $(r,s,1,D(r,s))$ and
+$(r,s,-1,-D(r,s))$ of a cell $(r,s)$ conflict.
+% Lean: card_signVertex (B0114/InnerProduct/Flags.lean), card_signVertex_eq (B0114/InnerProduct/LovaszNumber.lean), SignVertex.eq_of_r_s_a (B0114/InnerProduct/Lovasz.lean), SignVertex.Conflict (B0114/Statements/Main.lean)
+
+\subsection{Fitting matrices and representations}\label{sec:representations}
+
+Let $G$ be a graph on a finite set $V$ and $F$ a field.
+
+\begin{definition}\label{def:minrank}
+$\minrank_F(G)$ is the least $n\in\N$ such that some $M\in F^{V\times V}$ with $M_{vv}\ne0$ for all
+$v$ and $M_{uv}=0$ for all distinct non-adjacent $u,v$ has $\rank M=n$.
+\end{definition}
+% Lean: minrank (B0114/Statements/Main.lean)
+
+The identity matrix qualifies; these are the matrices fitting $G$ in the sense of Haemers
+\cite{Haemers1979}.
+
+\begin{definition}\label{def:representation}
+For $d\in\N$, a \emph{$d$-representation} of $G$ over $F$ is an $M\in F^{(V\times\nset
+d)\times(V\times\nset d)}$ with $M_{(v,i),(v,j)}=\ind{i=j}$ for all $v,i,j$ and
+$M_{(u,i),(v,j)}=0$ for all distinct non-adjacent $u,v$ and all $i,j$. The \emph{fractional Haemers
+number} is the infimum in $\R$
+\[
+\Hf(G;F)=\inf\{\rank M/d: d\ge1,\ M\text{ a $d$-representation of $G$ over $F$}\}.
+\]
+\end{definition}
+% Lean: IsRepresentation, fractionalHaemers (B0114/Statements/Main.lean), isRepresentation_one, fractionalHaemers_nonneg, fractionalHaemers_le (B0114/Haemers/Representation.lean)
+
+The identity on $V\times\nset1$ is a $1$-representation, and all members are nonnegative; so
+$0\le\Hf(G;F)\le\rank M/d$ for every $d$-representation $M$ with $d\ge1$. For $d\ge1$ these are
+the $d$-representations and the fractional Haemers number of Bukh and Cox
+\cite[Section~2, p.~3]{BukhCox2019}.
+
+\begin{definition}\label{def:capacity}
+Let $G$ be a graph on a finite set $V$. The \emph{independence number} $\alpha(G)$ is the largest
+size of a set of pairwise non-adjacent vertices. For $k\in\N$ the \emph{strong power} $\spow Gk$ is
+the graph on $V^{\nset k}$ with $x\sim y$ if and only if $x\ne y$ and, for every $t\in\nset k$,
+$x_t=y_t$ or $x_t\sim_Gy_t$. The \emph{Shannon capacity} is
+$\Theta(G)=\sup_{k\in\N}\alpha(\spow G{(k+1)})^{1/(k+1)}$ in $\R$.
+\end{definition}
+% Lean: strongPow, shannonCapacity (B0114/Statements/Main.lean), SimpleGraph.indepNum, SimpleGraph.IsNIndepSet (Mathlib/Combinatorics/SimpleGraph/Clique.lean)
+
+\begin{definition}\label{def:theta}
+Let $G$ be a graph on a finite set $V$. $B\in\R^{V\times V}$ is \emph{positive semidefinite} if it is
+symmetric and $\sum_{i,j}x_iB_{ij}x_j\ge0$ for all $x\in\R^V$. The \emph{Lovász number} is the
+supremum in $\R$
+\[
+\vartheta(G)=\sup\Bigl\{\sum_{i,j\in V}B_{ij}: B\text{ positive semidefinite},\ \tr B=1,\
+B_{ij}=0\text{ whenever }i\sim_Gj\Bigr\}.
+\]
+\end{definition}
+% Lean: lovaszTheta (B0114/Statements/Main.lean), Matrix.PosSemidef (Mathlib/LinearAlgebra/Matrix/PosDef.lean), Matrix.trace (Mathlib/LinearAlgebra/Matrix/Trace.lean)
+
+Lovász defines $\vartheta(G)$ through orthonormal representations and proves that it equals the
+maximum of $\sum_{i,j}B_{ij}$ over the matrices $B$ of this set
+\cite[Theorem~4, p.~3]{Lovasz1979}.
+
+\subsection{Two general bounds}\label{sec:rank-facts}
+
+\begin{corollary}\label{cor:capacity-haemers}
+For every graph $G$ on a finite set and every field $F$, $\Theta(G)\le\Hf(G;F)\le\minrank_F(G)$.
+\end{corollary}
+% Lean: shannonCapacity_le_fractionalHaemers, indepNum_strongPow_mul_le, isRepresentation_one, fractionalHaemers_nonneg, fractionalHaemers_le (B0114/Haemers/Representation.lean), exists_mul_eq_rank (B0114/Rank/Basic.lean), fractionalHaemers_le_minrank (P0043/Values.lean), exists_minrank (B0114/SignMatrix/Main.lean)
+
+Bukh and Cox state this inequality for every field, with $\Hf(G;F)$ at most the Haemers bound,
+attribute its first proof to Blasiak and note that the parameter appeared earlier in Section~2.2 of
+her thesis \cite{Blasiak2013} \cite[Theorem~1 and p.~1]{BukhCox2019}.
+
+\begin{proof}
+Let $M=WU$ be a rank factorisation of a $d$-representation with $r=\rank M$ columns of $W$, let
+$k\in\N$ and let $s$ be an independent set of $\spow Gk$ of size $\alpha(\spow Gk)$; the matrix
+$T_{x,y}=\prod_{t\in\nset k}M_{x_t,y_t}$ on $(V\times\nset d)^{\nset k}$ equals
+$W^{\otimes k}U^{\otimes k}$, so $\rank T\le r^k$, and on the indices $((z_t,i_t))_t$ with $z\in s$
+and $i\in\nset d^{\nset k}$ it is the identity, because for $z=z'$ the entry is $\prod_t\ind{i_t=i'_t}$, and for $z\ne z'$ some $t$ has $z_t\ne z'_t$
+non-adjacent and the factor of index $t$ vanishes; hence $\alpha(\spow Gk)d^k\le r^k$. For
+$d\ge1$ this gives $\alpha(\spow G{(k+1)})^{1/(k+1)}\le r/d$ for all $k$, and the claim follows by
+taking the supremum over $k$ and then the infimum over the nonempty family of representations.
+For the second inequality let $M$ attain $\minrank_F(G)$; multiplying row $v$ by $M_{vv}^{-1}$ for
+every $v$ keeps the rank and the zero entries and gives a $1$-representation, so
+$\Hf(G;F)\le\minrank_F(G)$.
+\end{proof}
+
+\begin{proposition}\label{prop:duality}
+Let $G$ be a graph on a finite set $V$, $F$ a field, $d,e\in\N$, $M$ a $d$-representation of $G$ and
+$N$ an $e$-representation of $\compl G$. Then $\card V\,d\,e\le\rank M\cdot\rank N$. Consequently
+$\card V\le\Hf(G;F)\cdot\Hf(\compl G;F)$.
+\end{proposition}
+% Lean: card_mul_le_rank_mul_rank, fractionalHaemers_duality, le_iInf_mul_iInf (B0114/Haemers/Representation.lean), exists_mul_eq_rank (B0114/Rank/Basic.lean)
+
+Bukh and Cox prove that $\Hf$ is multiplicative under the strong product
+\cite[Theorem~3, p.~2]{BukhCox2019}.
+
+\begin{proof}
+Take rank factorisations $M=WU$ and $N=W'U'$, and put $X_{(u,i,j),(c,c')}=W_{(u,i),c}W'_{(u,j),c'}$
+and $Y_{(c,c'),(v,i',j')}=U_{c,(v,i')}U'_{c',(v,j')}$. Then
+$(XY)_{(u,i,j),(v,i',j')}=M_{(u,i),(v,i')}N_{(u,j),(v,j')}$, which is $\ind{i=i'}\ind{j=j'}$ for
+$u=v$ and $0$ for $u\ne v$, since the factor $N$ vanishes if $u\sim_Gv$ and the factor $M$
+otherwise. So $XY$ is the identity and $\card V\,de\le\rank X\le\rank M\rank N$, the number of
+columns of $X$. For $d,e\ge1$ this gives $\card V\le fg$ for the nonnegative values
+$f=\rank M/d$ and $g=\rank N/e$ of the two nonempty families. If $\card V=0$, the conclusion holds
+because both infima are nonnegative. If $\card V>0$, then $g>0$ and $\card V/g\le\inf f$ for every
+$g$, so $\inf f>0$ and $\card V/\inf f\le\inf g$.
+\end{proof}

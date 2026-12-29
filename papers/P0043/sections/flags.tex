@@ -1,0 +1,289 @@
+% Shared flags and a rank bound
+
+This section proves a lower bound for the rank of a block matrix whose blocks above the diagonal
+may be nonzero only where two indices share a subspace, and, from the same construction, an upper
+bound for the fractional Haemers number.
+
+Consider first one level $a=n/2$, with $n\ge2$ even. Attach to every index $i$ of a block matrix
+$M$ over a field $K$ a flag pair $(P_i,Q_i)$ on $\{a\}$ in $K^n$ (\cref{def:flag-pair}), allow
+$M_{ij}\ne0$ for $i<j$ only if $P_j(a)=Q_i(a)$, and let $G_i$ be the adapted matrix of
+$(P_i,Q_i)$ (\cref{sec:flags-bases}). If $P_j(a)=Q_i(a)$, the matrix $G_i^{-1}G_j$, which
+expresses the basis at $j$ in the basis at $i$, has a zero upper-left $a\times a$ corner (the second
+step of the proof of \cref{lem:tensor-zero}). The rank bound comes from enlarging the corner: we
+pass to tensor powers of $K^n$, keep only the coordinates indexed by words with many small
+letters, and on these coordinates all blocks above the diagonal vanish. Several levels and several
+colours are handled at once.
+
+\begin{definition}\label{def:flag-pair}
+Let $K$ be a field, $n\in\N$ and $J\subseteq\N$ finite. A \emph{flag pair on $J$ in $K^n$} is a pair
+of maps $P,Q$ from $\N$ to the subspaces of $K^n$ such that for all $a\in J$: $\dim P(a)=a$,
+$\dim Q(a)=n\tm a$, $P(a)\cap Q(a)=0$ and $P(a)+Q(a)=K^n$; and for all $a,a'\in J$ with $a\le a'$:
+$P(a)\subseteq P(a')$ and $Q(a')\subseteq Q(a)$.
+\end{definition}
+% Lean: FlagPair (B0114/Statements/Main.lean)
+
+\begin{definition}\label{def:centred-sum}
+For $n\in\N$ and a finite $J\subseteq\N$ let
+\[
+\cbeta nJ=\gam n\Bigl(\Bigl\{x\in\R^n:\ \sum_{l\in\nset n,\ l<a}(x_l-\mean x)>0\ \text{for all }a\in J\Bigr\}\Bigr),
+\qquad \mean x=\frac1n\sum_{i\in\nset n}x_i,
+\]
+the probability that all partial sums at the levels $a\in J$ of the centred coordinates of a
+standard Gaussian vector are positive.
+\end{definition}
+% Lean: centeredSumProbability (B0114/Statements/Main.lean)
+
+\begin{theorem}\label{thm:flag-chain}
+\begin{enumerate}[label=(\arabic*)]
+\item Let $K$ be a field and $m,p\in\N$. For $c\in\nset p$ let $n_c\in\N$ and let $J_c\subseteq\N$ be
+finite, with $n_c\ge2$ and $1\le a<n_c$ for all $a\in J_c$. For $i\in\nset m$ and $c\in\nset p$ let
+$(P^c_i,Q^c_i)$ be a flag pair on $J_c$ in $K^{n_c}$. Let $b\colon\nset m\to\N$ and let $M$ be a
+block matrix over $K$ with block sizes $b$ such that
+(i) $M_{ii}$ is invertible for every $i\in\nset m$, and
+(ii) for all $i<j$ in $\nset m$ with $M_{ij}\ne0$ there are $c\in\nset p$ and $a,a'\in J_c$ with
+$P^c_j(a)=Q^c_i(a')$. Then
+\[
+\Bigl(\prod_{c\in\nset p}\cbeta{n_c}{J_c}\Bigr)\sum_{i\in\nset m}b_i\le\rank M .
+\]
+\item For every $n\ge2$, $\cbeta n{\{1,\dots,n-1\}}=1/n$.
+\item For every real $\delta$ with $0<\delta<1/2$ and every $n\ge2$,
+\[
+\tfrac34\,\Phibar\bigl(4\delta^{-3/2}\bigr)\le\cbeta n{J_\delta},\qquad
+J_\delta=\{a\in\{1,\dots,n-1\}:\ \delta n\le a\le(1-\delta)n\}.
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: thm_flag_chain (P0043/Theorems.lean), Statements.FlagChainRank (B0114/Statements/Main.lean), R0269 (B0114/Verify.lean), flagChain_rank (B0114/Main.lean), flagChainRank, centeredSumProbability_nonneg, prod_mul_le_of_forall_pos (B0114/Flag/ChainRank.lean), completeFlagProbability (B0114/Chain/CompleteFlag.lean), centralRangeProbability (B0114/Gaussian/CentralRange.lean)
+
+Only the blocks above the diagonal are constrained, $M$ need not be symmetric, and the blocks may
+have different sizes. Petalas \cite{Petalas2026} states that over every field the least rank of
+block fitting matrices with $d\times d$ identity diagonal blocks, a prescribed directed pattern $Z$
+of zero blocks and, at each index, a complete flag in $K^d$ that every block incident to it maps
+compatibly (the flag of the column index into the flag of the row index, level by level), equals
+$d\mu_K(Z)$, where $\mu_K(Z)$ is the least rank of a scalar fitting matrix with the pattern $Z$. In
+\cref{thm:flag-chain} the flags only decide which blocks above the diagonal may be nonzero, and
+those blocks are otherwise arbitrary. The three parts are proved in \cref{sec:bridge}; part (1)
+rests on the inequality at a finite length proved in \cref{sec:flags-finite}.
+
+\subsection{Adapted bases}\label{sec:flags-bases}
+
+Let $K$ be a field and $n\in\N$, and fix once and for all an ordered basis of every subspace of
+$K^n$; the adapted matrices below are formed from these bases. Let $J\subseteq\N$ be finite and
+$(P,Q)$ a flag pair on $J$ in $K^n$. Put $\tilde P(a)=P(a)$ and $\tilde Q(a)=Q(a)$ for $a\in J$,
+and $\tilde P(a)=\tilde Q(a)=K^n$ otherwise. For $k\in\N$ let $s(k)$ be the largest $a\in J$ with
+$a\le k$, or $0$ if there is none, let $e(k)$ be the least element of $\{n\}\cup\{a\in J:a>k\}$,
+and let $V(k)=\tilde P(e(k))\cap\tilde Q(s(k))$. For $k<n$ we have $s(k)\le k<e(k)$, and $s$ and
+$e$ take the values $s(k)$ and $e(k)$ at every $k'$ with $s(k)\le k'<e(k)$, so $V(s(k))=V(k)$. Let
+$v_k$ be the vector of index $k-s(k)$ of the fixed basis of $V(s(k))$, or $0$ if that basis has at
+most $k-s(k)$ vectors. The \emph{adapted matrix} of $(P,Q)$ is $G\in K^{\nset n\times\nset n}$ with
+columns $v_0,\dots,v_{n-1}$, so that $Gx=\sum_kx_kv_k$.
+
+\begin{lemma}\label{lem:adapted}
+Let $(P,Q)$ be a flag pair on $J$ in $K^n$ with $1\le a<n$ for all $a\in J$, and let $v_k$ and $G$
+be as above. For $a\in J$ and $k\in\N$: if $k<a$ then $v_k\in P(a)$, and if $a\le k<n$ then
+$v_k\in Q(a)$. The vectors $v_0,\dots,v_{n-1}$ are linearly independent, and $G$ is invertible.
+\end{lemma}
+% Lean: levelStart, levelEnd, levelStart_le, le_levelStart, levelStart_mem, lt_levelEnd, levelEnd_le, levelEnd_le_n, levelEnd_mem, levelStart_eq_of_mem, levelEnd_eq_of_mem, extP, extQ, levelSpace, finrank_extP, finrank_extQ, le_finrank_levelSpace, levelBasisVector, adaptedVector, levelBasisVector_repr, levelSpace_levelStart, adaptedVector_mem, adaptedVector_mem_P, adaptedVector_mem_Q, sum_lt_eq_zero, linearIndependent_adaptedVector, adaptedMatrix, isUnit_adaptedMatrix, mulVec_adaptedMatrix (B0114/Flag/AdaptedBasis.lean)
+
+\begin{proof}
+Let $k<n$. As $0,n\notin J$, the levels $e(k)\in J\cup\{n\}$ and $s(k)\in J\cup\{0\}$ give
+$\dim\tilde P(e(k))=e(k)$ and $\dim\tilde Q(s(k))=n-s(k)$, so $\dim V(k)\ge e(k)-s(k)>k-s(k)$ by
+the dimension formula for the sum and the intersection of two subspaces; hence $v_k$ is a vector of
+the basis of $V(s(k))=V(k)$.
+
+Let $a\in J$ and $k<a$. Then $e(k)\le a<n$, so $e(k)\in J$ and $v_k\in P(e(k))\subseteq P(a)$. Let
+$a\in J$ and $a\le k<n$. Then $1\le a\le s(k)$, so $s(k)\in J$ and $v_k\in Q(s(k))\subseteq Q(a)$.
+
+Let $\sum_{k\in\nset n}g_kv_k=0$. For $a\in\{0,n\}\cup J$ we have $\sum_{k<a}g_kv_k=0$: for $a=0$
+and $a=n$ this is clear, and for $a\in J$ the vector $x=\sum_{k<a}g_kv_k$ lies in $P(a)$ and
+$-x=\sum_{a\le k<n}g_kv_k$ lies in $Q(a)$, so $x\in P(a)\cap Q(a)=0$. Fix $k\in\nset n$ and write
+$s=s(k)$, $e=e(k)$. Subtracting the relations at $s$ and at $e$ gives $\sum_{s\le k'<e}g_{k'}v_{k'}=0$,
+and for these $k'$ the vector $v_{k'}$ is the basis vector of index $k'-s$ of $V(s)$. The coordinate
+of index $k-s$ gives $g_k=0$. So the $n$ columns of $G$ are linearly independent, and $G$ is
+invertible.
+\end{proof}
+
+For a finite set $X$, finite sets $\kappa_x$ and square matrices $A_x\in K^{\kappa_x\times\kappa_x}$,
+$x\in X$, the Kronecker product $\bigotimes_xA_x$ is the matrix on $\prod_x\kappa_x$ with entries
+$(\bigotimes_xA_x)_{\omega',\omega}=\prod_x(A_x)_{\omega'_x,\omega_x}$. Expanding the product of
+sums, $(\bigotimes_xA_x)(\bigotimes_xB_x)=\bigotimes_x(A_xB_x)$, and $\bigotimes_xI=I$; hence if
+every $A_x$ is invertible, so is $\bigotimes_xA_x$, with inverse $\bigotimes_xA_x^{-1}$. We write
+$A^{\otimes\ell}=\bigotimes_{t\in\nset\ell}A$; for $A\in K^{\nset n\times\nset n}$ it is indexed by
+the maps $\nset\ell\to\nset n$.
+% Lean: piKronecker, piKronecker_apply, piKronecker_mul, piKronecker_one, piKronecker_inv_mul, piKronecker_mul_inv, inv_piKronecker, isUnit_piKronecker (B0114/Flag/BlockRank.lean)
+
+\subsection{Threshold words}\label{sec:flags-words}
+
+\begin{definition}\label{def:threshold-words}
+Let $n,\ell\in\N$. A \emph{word} of length $\ell$ over $\nset n$ is a map $w\colon\nset\ell\to\nset
+n$. For $a\in\N$, $\lc(w,a)$ is the number of $t\in\nset\ell$ with $w_t<a$. For a finite
+$J\subseteq\N$, $\TW(n,\ell,J)$ is the set of words $w$ of length $\ell$ over $\nset n$ with
+$\ell a<n\lc(w,a)$ for all $a\in J$.
+\end{definition}
+% Lean: lowerCount, thresholdWords (B0114/Flag/WordCount.lean)
+
+If $w,w'\in\TW(n,\ell,J)$ and $a,a'\in J$ satisfy $a+a'=n$, then some $t\in\nset\ell$ has
+$w_t<a'$ and $w'_t<a$: indeed $n\ell=\ell a'+\ell a<n(\lc(w,a')+\lc(w',a))$, so the two sets
+$\{t:w_t<a'\}$ and $\{t:w'_t<a\}$ of positions have more than $\ell$ elements together and meet.
+% Lean: exists_lt_lt_of_mem_thresholdWords, lowerCount, thresholdWords (B0114/Flag/WordCount.lean)
+
+For example, let $n=3$, $J=\{1,2\}$ and $\ell=4$; the words $w=0012$ and $w'=1200$, written as
+$w_0w_1w_2w_3$, lie in $\TW(3,4,\{1,2\})$, since each has two letters below $1$ and three below
+$2$. With $a=1$, $a'=2$ the positions with $w_t<2$ are $0,1,2$, those with $w'_t<1$ are $2,3$, and
+they meet exactly at $t=2$, where $w_2=1$ and $w'_2=0$.
+% Lean: example_threshold_words (P0043/Words.lean), lowerCount, thresholdWords (B0114/Flag/WordCount.lean)
+
+\begin{lemma}\label{lem:tensor-zero}
+Let $K$ be a field, $n,\ell\in\N$, $J\subseteq\N$ finite with $1\le a<n$ for all $a\in J$, and let
+$(P,Q)$ and $(P',Q')$ be flag pairs on $J$ in $K^n$ with adapted matrices $G$ and $G'$. If $a,a'\in
+J$ and $P'(a)=Q(a')$, then for all $w,w'\in\TW(n,\ell,J)$
+\[
+\bigl((G^{\otimes\ell})^{-1}G'^{\otimes\ell}\bigr)_{w,w'}=0 .
+\]
+\end{lemma}
+% Lean: inv_mul_piKronecker_eq_zero (B0114/InnerProduct/Flags.lean), add_eq_of_P_eq_Q, inv_mul_adaptedMatrix_eq_zero (B0114/Flag/AdaptedBasis.lean), exists_lt_lt_of_mem_thresholdWords (B0114/Flag/WordCount.lean), piKronecker, piKronecker_apply, piKronecker_mul, inv_piKronecker (B0114/Flag/BlockRank.lean)
+
+\begin{proof}
+First, $a=\dim P'(a)=\dim Q(a')=n-a'$ because $a'<n$, so $a+a'=n$. Next, $(G^{-1}G')_{k',k}=0$ for
+all $k<a$ and $k'<a'$. Indeed, column $k$ of $G^{-1}G'$ is $x=G^{-1}v'_k$, where $v'_k$ is column
+$k$ of $G'$, and $Gx=v'_k\in P'(a)=Q(a')$ by \cref{lem:adapted}. Write $x=x_<+x_\ge$, where $x_<$
+keeps the coordinates of index less than $a'$ and $x_\ge$ the others. By \cref{lem:adapted},
+$Gx_<=\sum_{j<a'}x_jv_j\in P(a')$ and $Gx_\ge\in Q(a')$, so $Gx_<=v'_k-Gx_\ge\in P(a')\cap
+Q(a')=0$; as $G$ is invertible, $x_<=0$, and in particular $x_{k'}=0$.
+Since $G$ is invertible, $(G^{\otimes\ell})^{-1}G'^{\otimes\ell}=(G^{-1}G')^{\otimes\ell}$, whose
+$(w,w')$ entry is $\prod_{t\in\nset\ell}(G^{-1}G')_{w_t,w'_t}$. By the observation after
+\cref{def:threshold-words} some $t$ has $w_t<a'$ and $w'_t<a$, and the factor of index $t$
+vanishes.
+\end{proof}
+
+In the example above, for flag pairs $(P,Q)$ and $(P',Q')$ on $\{1,2\}$ in $K^3$ with
+$P'(1)=Q(2)$, the vanishing factor is the entry $(G^{-1}G')_{1,0}$ in row $1$ and column $0$ of the
+change of basis, and it is $0$.
+% Lean: example_zero_factor (P0043/Words.lean), inv_mul_adaptedMatrix_eq_zero (B0114/Flag/AdaptedBasis.lean)
+
+\subsection{Bounds at a finite length}\label{sec:flags-finite}
+
+\begin{proposition}\label{prop:shared-flags}
+Let $K$ be a field.
+\begin{enumerate}[label=(\alph*)]
+\item Let $m$, $p$, $n_c$, $J_c$, $(P^c_i,Q^c_i)$, $b$ and $M$ be as in \cref{thm:flag-chain}(1),
+except that $n_c\ge2$ is not assumed: only $1\le a<n_c$ for all $c\in\nset p$ and $a\in J_c$. Then
+for every $\ell\in\N$
+\[
+\Bigl(\sum_{i\in\nset m}b_i\Bigr)\prod_{c\in\nset p}\card{\TW(n_c,\ell,J_c)}
+\le\rank M\cdot\prod_{c\in\nset p}n_c^{\ell} .
+\]
+\item Let $G$ be a graph on a finite set $V$, $n\in\N$ and $J\subseteq\N$ finite with $1\le a<n$
+for all $a\in J$. For every $v\in V$ let $(P_v,Q_v)$ be a flag pair on $J$ in $K^n$, and assume that
+for all distinct non-adjacent $u,v\in V$ there are $a,a'\in J$ with $P_v(a)=Q_u(a')$. Then
+$\Hf(G;K)\le n^\ell/\card{\TW(n,\ell,J)}$ for every $\ell\in\N$ with $\TW(n,\ell,J)\ne\emptyset$.
+\item In the setting of (b), if $\cbeta nJ>0$, then $\Hf(G;K)\le\cbeta nJ^{-1}$.
+\item In the setting of (b), if $n\ge2$ and $J=\{1,\dots,n-1\}$, then $\Hf(G;K)\le n$.
+\end{enumerate}
+\end{proposition}
+% Lean: sum_mul_prod_card_le, thresholdWords (B0114/Flag/WordCount.lean), sum_mul_card_le_rank_mul_card, piKronecker, piKronecker_apply, piKronecker_mul, piKronecker_one, piKronecker_inv_mul, piKronecker_mul_inv, inv_piKronecker, isUnit_piKronecker (B0114/Flag/BlockRank.lean), det_ne_zero_of_blockTriangular (B0114/Chain/Triangular.lean), exists_mul_eq_rank (B0114/Rank/Basic.lean), haemers_le_of_flags_words, cor_haemers_le_flags, cor_haemers_le_complete_flags (P0043/Flags.lean), cor_haemers_le_flags_all, centeredSumProbability_empty (P0043/Words.lean), thm_flag_chain (P0043/Theorems.lean), inv_mul_piKronecker_eq_zero (B0114/InnerProduct/Flags.lean), adaptedMatrix, isUnit_adaptedMatrix (B0114/Flag/AdaptedBasis.lean), eventually_lt_card_thresholdWords (B0114/Flag/MultinomialLimit.lean), fractionalHaemers_le (B0114/Haemers/Representation.lean), FlagPair, centeredSumProbability (B0114/Statements/Main.lean)
+
+The same restricted tensor matrices give the lower bound (a) for the rank of a prescribed block
+matrix and the upper bound (b) for the fractional Haemers number, where the representation is built
+from them. Parts (c) and (d) are proved in \cref{sec:bridge}.
+
+\begin{proof}[Proof of (a)]
+Let $G_{i,c}$ be the adapted matrix of $(P^c_i,Q^c_i)$, let $\Omega=\prod_{c}\nset{n_c}^{\nset\ell}$,
+$W=\prod_c\TW(n_c,\ell,J_c)\subseteq\Omega$ and $T_i=\bigotimes_{c}G_{i,c}^{\otimes\ell}$ on
+$\Omega$. By \cref{lem:adapted} and the rules for Kronecker products, every $T_i$ is invertible and
+$T_i^{-1}T_j=\bigotimes_c(G_{i,c}^{\otimes\ell})^{-1}G_{j,c}^{\otimes\ell}$. If $i<j$, $M_{ij}\ne0$
+and $w,w'\in W$, the factor of $(T_i^{-1}T_j)_{w,w'}$ of the colour $c$ given by (ii) of
+\cref{thm:flag-chain}(1) vanishes by \cref{lem:tensor-zero}, so $(T_i^{-1}T_j)_{w,w'}=0$.
+
+Let $I=\bigsqcup_i\nset{b_i}$, write $i(q)=i$ for $q=\langle i,x\rangle\in I$, and define $N$ on
+$I\times W$ by $N_{(q,w),(q',w')}=M_{qq'}(T_{i(q)}^{-1}T_{i(q')})_{w,w'}$. With a rank
+factorisation $M=XY$, where $X\in K^{I\times\nset r}$, $Y\in K^{\nset r\times I}$ and $r=\rank M$,
+we have $N=AB$ for
+\[
+A_{(q,w),(d,\omega)}=X_{qd}\,(T_{i(q)}^{-1})_{w,\omega},\qquad
+B_{(d,\omega),(q',w')}=Y_{dq'}\,(T_{i(q')})_{\omega,w'}\qquad((d,\omega)\in\nset r\times\Omega),
+\]
+so $\rank N\le r\card\Omega$. On the other hand $N_{(q,w),(q',w')}=0$ whenever $i(q)<i(q')$, since then
+$M_{i(q)i(q')}=0$ or the second factor vanishes, so $N$
+is block triangular for the partition of $I\times W$ by $i(q)$, taken in decreasing order of $i$,
+and its diagonal block of index $i$ is $M_{ii}\otimes I_W$, with determinant
+$\det(M_{ii})^{\card W}\ne0$. As the determinant of a block triangular matrix is the product of the
+determinants of its diagonal blocks, $N$ is invertible and $(\sum_ib_i)\card W=\rank N\le\rank
+M\cdot\card\Omega$, where $\card W=\prod_c\card{\TW(n_c,\ell,J_c)}$ and $\card\Omega=\prod_cn_c^\ell$.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+Put $W=\TW(n,\ell,J)$ and $d=\card W\ge1$, and fix a bijection $e\colon\nset d\to W$. For $v\in V$
+let $E_v$ be the adapted matrix of $(P_v,Q_v)$, invertible by \cref{lem:adapted}, and
+$T_v=E_v^{\otimes\ell}$, indexed by the words $\nset n^{\nset\ell}$ and invertible. Define
+\[
+M_{(u,i),(v,j)}=(T_u^{-1}T_v)_{e(i),e(j)}\qquad(u,v\in V,\ i,j\in\nset d).
+\]
+For $u=v$ the entry is $\ind{e(i)=e(j)}=\ind{i=j}$. If $u\ne v$ are non-adjacent, take $a,a'\in J$
+with $P_v(a)=Q_u(a')$; since $e(i),e(j)\in W$, \cref{lem:tensor-zero} for the flag pairs of $u$
+and $v$ gives $M_{(u,i),(v,j)}=0$. So $M$ is a $d$-representation of $G$. Moreover $M=XY$ with
+$X_{(u,i),\omega}=(T_u^{-1})_{e(i),\omega}$ and $Y_{\omega,(v,j)}=(T_v)_{\omega,e(j)}$ for
+$\omega\in\nset n^{\nset\ell}$, so $\rank M\le n^\ell$, the number of columns of $X$. By the
+remark after \cref{def:representation}, $\Hf(G;K)\le\rank M/d\le n^\ell/\card W$.
+\end{proof}
+
+At length one the threshold words are counted directly, and the bound of \cref{thm:flag-chain}(1)
+depends only on the levels that can witness a shared subspace.
+
+\begin{corollary}\label{cor:one-letter}
+Let $K$ be a field.
+\begin{enumerate}[label=(\alph*)]
+\item In the setting of \cref{prop:shared-flags}(a) put $m_c=\min(J_c\cup\{n_c\})$ for
+$c\in\nset p$. Then
+$\bigl(\sum_{i\in\nset m}b_i\bigr)\prod_{c\in\nset p}m_c\le\rank M\cdot\prod_{c\in\nset p}n_c$.
+\item If moreover $0<\delta<1/2$ and, for every $c\in\nset p$, $n_c\ge2$ and
+$J_c=\{a\in\{1,\dots,n_c-1\}:\delta n_c\le a\le(1-\delta)n_c\}$, then
+$\delta^p\sum_{i\in\nset m}b_i\le\rank M$.
+\item In the setting of \cref{thm:flag-chain}(1) put $J'_c=\{a\in J_c:n_c-a\in J_c\}$ and
+$m'_c=\min(J'_c\cup\{n_c\})$. Then
+$\bigl(\prod_{c\in\nset p}\cbeta{n_c}{J'_c}\bigr)\sum_{i\in\nset m}b_i\le\rank M$ and
+$\bigl(\sum_{i\in\nset m}b_i\bigr)\prod_{c\in\nset p}m'_c\le\rank M\cdot\prod_{c\in\nset p}n_c$.
+\end{enumerate}
+\end{corollary}
+% Lean: rank_ge_one_letter, rank_ge_central_one_letter, card_thresholdWords_one, rank_ge_paired_levels, restrictFlag, pairedLevels (P0043/Words.lean), sum_mul_prod_card_le, thresholdWords, lowerCount (B0114/Flag/WordCount.lean), add_eq_of_P_eq_Q (B0114/Flag/AdaptedBasis.lean), thm_flag_chain (P0043/Theorems.lean)
+
+\begin{proof}
+(a) Let $a\in J_c$, so $1\le a<n_c$. A word $w$ of length one satisfies $a<n_c\lc(w,a)$ if and
+only if $\lc(w,a)=1$, that is $w_0<a$. Hence $w\in\TW(n_c,1,J_c)$ if and only if $w_0<m_c$, so
+$\card{\TW(n_c,1,J_c)}=m_c$, and (a) is \cref{prop:shared-flags}(a) at $\ell=1$.
+
+(b) Every element of $J_c$ is at least $\delta n_c$, and $n_c\ge\delta n_c$, so $m_c\ge\delta n_c$
+and $\delta^p\prod_cn_c\le\prod_cm_c$. Part (a) and division by $\prod_cn_c>0$ give the claim.
+
+(c) If $i<j$ and $M_{ij}\ne0$, then (ii) of \cref{thm:flag-chain}(1) gives $c$ and $a,a'\in J_c$
+with $P^c_j(a)=Q^c_i(a')$, and $a+a'=n_c$ by the first step of the proof of \cref{lem:tensor-zero};
+so $a,a'\in J'_c$. The flag pairs restricted to $J'_c\subseteq J_c$ are flag pairs on $J'_c$ and
+satisfy (ii) with $J'_c$ in place of $J_c$, and \cref{thm:flag-chain}(1) and part (a) give the two
+bounds.
+\end{proof}
+
+With complete flags, $J_c=\{1,\dots,n_c-1\}$, parts (1) and (2) of \cref{thm:flag-chain} give
+$\sum_ib_i/\prod_cn_c\le\rank M$. This factor is attained.
+% Lean: cor_flag_chain_complete (P0043/Flags.lean), cyclicFamily_attains (P0043/Cyclic.lean)
+
+\begin{proposition}\label{prop:cyclic-flags}
+Let $K$ be a field, $p\in\N$, $n_c\ge2$ and $J_c=\{1,\dots,n_c-1\}$ for $c\in\nset p$, let
+$T=\prod_{c\in\nset p}\nset{n_c}$ and $m=\card T$. There is a bijection $i\mapsto k^i$ from $\nset
+m$ onto $T$ with the following property. For $i\in\nset m$ and $c\in\nset p$ let $P^c_i(a)$ be the
+span of the unit vectors $e_l$ of $K^{n_c}$ with $(l-k^i_c)\bmod n_c<a$ and $Q^c_i(a)$ the span of
+the other unit vectors. Then every $(P^c_i,Q^c_i)$ is a flag pair on $J_c$ in $K^{n_c}$, the
+all-ones matrix $M\in K^{\nset m\times\nset m}$, a block matrix with $b_i=1$ for all $i$, satisfies
+(i) and (ii) of \cref{thm:flag-chain}(1), $\rank M=1$, and
+$\bigl(\prod_{c\in\nset p}\cbeta{n_c}{J_c}\bigr)\sum_{i\in\nset m}b_i=1$.
+\end{proposition}
+% Lean: cyclicFamily_attains, cyclicFamily_share, cyclicFamily, cyclicFlag, cyclicSet, card_cyclicSet, cyclicSet_mono, cyclicSet_eq_compl, onesMatrix (P0043/Cyclic.lean), thm_flag_chain (P0043/Theorems.lean)
+
+\begin{proof}
+For $a\le n_c$ exactly $a$ indices $l$ have $(l-k^i_c)\bmod n_c<a$, and these sets grow with $a$;
+so $(P^c_i,Q^c_i)$ is a flag pair. The diagonal blocks of $M$ are $(1)$. Let $i\ne j$; then
+$k^i_c\ne k^j_c$ for some $c$, and $d=(k^j_c-k^i_c)\bmod n_c$ lies in $J_c$. An index $l$ has
+$(l-k^j_c)\bmod n_c<n_c-d$ if and only if $(l-k^i_c)\bmod n_c\ge d$, so
+$P^c_j(n_c-d)=Q^c_i(d)$, which gives (ii). By \cref{thm:flag-chain}(2),
+$\prod_c\cbeta{n_c}{J_c}=\prod_cn_c^{-1}$, and $\sum_ib_i=m=\prod_cn_c$, so the product is $1$.
+Finally $\rank M\le1$ as all columns are equal, and $\rank M\ge1$ by \cref{thm:flag-chain}(1).
+\end{proof}
