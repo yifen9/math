@@ -1,0 +1,294 @@
+% Interpolation and the cyclotomic lift
+
+The integers $\mv(\alpha)$ of \cref{sec:model} are the constant terms obtained by applying three
+operations to monomials (\cref{sec:steps,sec:maps}): interpolation on a set of nodes, a
+substitution $\shift m$ and a lift $\Lift\ell s$. The period condition is proved by applying the
+same operations to multiples of the period factor $(1+X)^{p^{e_i}}-1$: interpolation gives
+divisibility by the block of shifted cyclotomic polynomials with indices in $(\ell,\ell+s]$ for any
+$\ell+s\le e_i$, a substitution moves a block up, a lift lengthens it by one, and a block of length
+$C$ forces the factor $p^C$ in the constant term (\cref{sec:cyclotomic}(c)). We also compute, for
+each operation, the residue of the constant term modulo $p$ and the change in $X$-adic order.
+
+\subsection{Cyclotomic products and shifts}\label{sec:cyclotomic}
+
+Throughout, $X$ is one variable, $\cf Fk$ is the coefficient of $X^k$ in $F$, and $V(z)$ is the
+value of $V\in\Z[X]$ at $z\in\C$. For $N\in\N$ let $\Phi_N\in\Z[X]$ be the $N$-th cyclotomic
+polynomial, with $\Phi_0=1$. For $p\ge1$ and $j\in\N$ put $\zeta_j=\exp(2\pi\mathrm i/p^j)\in\C$, and
+for $j,\ell,C,m,a\in\N$ put
+\[
+\Phit j=\Phi_{p^j}(X+1),\quad \cprod\ell C=\prod_{\ell<j\le\ell+C}\Phit j,\quad
+\shift m(V)=V\bigl((X+1)^{p^m}-1\bigr),\quad
+\bq a=\sum_{i<a}\tbinom a{i+1}X^i .
+\]
+For $\ell,C,j,m,a,\lambda\in\N$ and $V,V'\in\Z[X]$ we use the following facts.
+\begin{enumerate}[label=(\alph*)]
+\item Let $p\ne0$. Then $\zeta_j$ is a primitive $p^j$-th root of unity. If $\mu\in\C$ is a primitive
+$p^j$-th root of unity, then $\Phit j(\mu-1)=0$, and $\mu^{p^m}$ is a primitive $p^{j-m}$-th root of
+unity whenever $m\le j$. If $\cprod\ell C\mid V$, then $V(\mu-1)=0$ for every $j$ with
+$\ell<j\le\ell+C$ and every primitive $p^j$-th root of unity $\mu$. If $p$ is prime, then
+$\cprod\ell C\mid V$ if and only if $V(\zeta_j-1)=0$ for every $j$ with $\ell<j\le\ell+C$.
+\item Let $p$ be prime. If $j>0$, then $\zeta_j\ne1$. If $\cprod\ell C\mid X^mV$, then
+$\cprod\ell C\mid V$.
+\item Let $p$ be prime. Then $\Phit j(0)=p$ for $j>0$, $\cprod\ell C(0)=p^C$, and if
+$\cprod\ell C\mid V$, then $p^C\mid V(0)$.
+\item The polynomials $\Phit j$ and $\cprod\ell C$ are monic; $\shift m(V+V')=\shift mV+\shift mV'$,
+$\shift m(VV')=\shift mV\,\shift mV'$, $(\shift mV)(0)=V(0)$ and $(\shift mV)(z)=V((z+1)^{p^m}-1)$
+for $z\in\C$. If $p$ is prime and $\cprod\ell C\mid V$, then $\cprod{\ell+m}C\mid\shift mV$.
+\item $X\bq a=(X+1)^a-1$, $\bq a(0)=a$ and $\shift m(X^\lambda V)=X^\lambda\bq{p^m}^\lambda\shift m(V)$.
+If $X^\lambda\mid V$, then $X^\lambda\mid\shift mV$ and $\cf{\shift mV}\lambda=p^{m\lambda}\cf V\lambda$.
+\end{enumerate}
+Only the converse in (a) needs an argument beyond the definitions: $\Phi_{p^j}$ is the minimal
+polynomial of $\zeta_j$ over $\Q$ and $\Z$ is integrally closed, so each $\Phi_{p^j}$ with
+$\ell<j\le\ell+C$ divides $V(X-1)$ in $\Z[X]$; for $p$ prime they are pairwise coprime in $\Q[X]$, so
+their monic product divides $V(X-1)$ in $\Q[X]$ and hence in $\Z[X]$. Then (b) follows from (a) as
+$\zeta_j-1\ne0$, (c) from $\Phi_{p^j}(1)=p$ for $j>0$, the last claim of (d) from (a) as
+$\zeta_j^{p^m}$ is primitive of order $p^{j-m}$, and (e) from the binomial theorem and the
+substitution $(X+1)^{p^m}-1=X\bq{p^m}$.
+% Lean: shiftedCyclotomic, cyclotomicProduct, primitiveRoot, shiftMap, isPrimitiveRoot_primitiveRoot, shiftedCyclotomic_monic, cyclotomicProduct_monic, aeval_cyclotomic_of_isPrimitiveRoot, aeval_shiftedCyclotomic, aeval_of_cyclotomicProduct_dvd, cyclotomicProduct_dvd_of_aeval, cyclotomicProduct_dvd_iff, primitiveRoot_sub_one_ne_zero, cyclotomicProduct_dvd_of_dvd_X_pow_mul, eval_zero_shiftedCyclotomic, eval_zero_cyclotomicProduct, dvd_eval_zero_of_cyclotomicProduct_dvd, isPrimitiveRoot_pow_prime_pow, aeval_shiftMap, cyclotomicProduct_dvd_shiftMap, shiftMap_mul, shiftMap_add, eval_zero_shiftMap (B0103/Cyclotomic/Shift.lean), shiftMap_X_pow_mul, X_pow_dvd_shiftMap, coeff_shiftMap (B0103/Cyclotomic/ShiftOrder.lean), binomialQuotient, X_mul_binomialQuotient, eval_zero_binomialQuotient (B0103/Cyclotomic/Remainder.lean)
+
+\subsection{Interpolation on the ordinary nodes}\label{sec:lift-nodes}
+
+Under $X\mapsto\zeta-1$, with $\zeta$ of order $p^j>1$, the node $\bq a$ becomes
+$(\zeta^a-1)/(\zeta-1)$ (\cref{sec:cyclotomic}(e)), and reducing $Y^m$ modulo a polynomial with the
+roots $\bq a$, $a<p^{\ell+1}$, keeps its values at these nodes, at which $(XY+1)^{p^e}-1$ takes the value $\zeta^{ap^e}-1$,
+which is $0$ when $j\le e$. In the ring
+$\Z[X][Y]$ of polynomials in $Y$ over $\Z[X]$ let
+\[
+\nodep\ell(Y)=\prod_{a<p^{\ell+1}}(Y-\bq a),
+\]
+and let $\rc\ell rm\in\Z[X]$ be the coefficient of $Y^r$ in the remainder of $Y^m$ on division by the
+monic polynomial $\nodep\ell$. Put $\rmon\ell rm=0$ if $m<r$ and $\rmon\ell rm=X^{m-r}\rc\ell rm$
+otherwise, and let $\rmap\ell r\colon\Z[X]\to\Z[X]$ be the additive map with
+$\rmap\ell r(cX^m)=c\,\rmon\ell rm$ for $c\in\Z$. For $B\in\Z[X]$ write $B(XY)\in\Z[X][Y]$ for the
+image of $B$ under the ring map $X\mapsto XY$.
+
+\begin{proposition}\label{prop:interpolation}
+Let $\ell,r,m,s,e\in\N$ and $B\in\Z[X]$.
+\begin{enumerate}[label=(\alph*)]
+\item $\nodep\ell$ is monic of degree $p^{\ell+1}$ in $Y$. If $m<p^{\ell+1}$, then
+$\rc\ell rm=\ind{r=m}$ and $\rmon\ell rm=\ind{m=r}$.
+\item If $r<p^{\ell+1}$, then $X^r\rmap\ell r(B)$ is the coefficient of $Y^r$ in the remainder of
+$B(XY)$ on division by $\nodep\ell$, and $\rmon\ell rm(0)=\ind{m=r}$.
+\item $X^{m\tm r}\mid\rmon\ell rm$, and if $r\le m$, then $\cf{\rmon\ell rm}{m-r}=\rc\ell rm(0)$.
+\item If $p$ is prime, $r<p^{\ell+1}$ and $\ell+s\le e$, then
+$\cprod\ell s\mid\rmap\ell r\bigl(B\cdot((X+1)^{p^e}-1)\bigr)$.
+\end{enumerate}
+\end{proposition}
+% Lean: nodePolynomial, nodePolynomial_monic, natDegree_nodePolynomial, remainderCoeff, remainderMonomial, remainderMap, remainderMap_monomial, remainderMap_X_pow, remainderCoeff_of_lt, X_pow_mul_remainderMap, X_pow_dvd_remainderMonomial, coeff_remainderMonomial, eval_zero_remainderMonomial (B0103/Cyclotomic/Remainder.lean), eval₂_aeval_C_X_mul_X, cyclotomicProduct_dvd_remainderMap (B0103/Cyclotomic/RemainderDivisibility.lean), remainderMonomial_of_lt_all (P0033/Corollaries.lean)
+
+\begin{proof}
+(a) to (c) follow from the definitions: $\nodep\ell$ is a product of $p^{\ell+1}$ monic linear factors,
+$Y^m$ is its own remainder if $m<p^{\ell+1}$, and for $B=cX^m$ the remainder of $B(XY)=cX^mY^m$ is
+$cX^m$ times that of $Y^m$, while both sides of (b) are additive in $B$.
+
+(d) By \cref{sec:cyclotomic}(a) it suffices to fix $j$ with $\ell<j\le\ell+s$ and to show that the
+ring map $\psi\colon\Z[X]\to\C$, $X\mapsto\zeta-1$, where $\zeta=\zeta_j$, kills
+$\rmap\ell r(F)$ for $F=B\cdot((X+1)^{p^e}-1)$. Applying $\psi$ to $X\bq a=(X+1)^a-1$ gives
+$(\zeta-1)\psi(\bq a)=\zeta^a-1$. For $a,b<p^{\ell+1}\le p^j$, $\psi(\bq a)=\psi(\bq b)$ therefore
+gives $\zeta^a=\zeta^b$ and $a=b$, as $\zeta$ is primitive of order $p^j$: the nodes $\psi(\bq a)$ are
+distinct. Let $\widetilde F=F(XY)$ and let $\widetilde F^\psi,\nodep\ell^\psi\in\C[Y]$ be obtained by
+applying $\psi$ to the coefficients. For $z\in\C$, $\widetilde F^\psi(z)$ is the value of $F$ at
+$(\zeta-1)z$; at $z=\psi(\bq a)$ this is
+$F(\zeta^a-1)=B(\zeta^a-1)\bigl((\zeta^a)^{p^e}-1\bigr)=0$, because $\zeta^{p^e}=1$, as $j\le e$. So
+$\widetilde F^\psi$ vanishes at the $p^{\ell+1}$ distinct roots of $\nodep\ell^\psi$, and
+$\nodep\ell^\psi\mid\widetilde F^\psi$. Since $\nodep\ell$ is monic, the image under $\psi$ of the
+remainder of $\widetilde F$ modulo $\nodep\ell$ is the remainder of $\widetilde F^\psi$ modulo
+$\nodep\ell^\psi$, which is $0$. By (b), $(\zeta-1)^r\psi(\rmap\ell r(F))=0$, and $\zeta-1\ne0$ by
+\cref{sec:cyclotomic}(b) because $j>0$.
+\end{proof}
+
+At $X=0$ the node $\bq a$ becomes the integer $a$ (\cref{sec:cyclotomic}(e)), and modulo $p$ these
+integers repeat with period $p$. The constant terms $\rc\ell rm(0)$, which give the residues modulo
+$p$ of the values constructed later, are therefore computed in $\F_p[Y]$. For $p,q,a\in\N$ put
+\[
+\red_q(a)=a\quad\text{if }a<pq,\qquad \red_q(a)=q+\bigl((a\tm q)\bmod((p\tm1)q)\bigr)\quad\text{if }a\ge pq,
+\]
+where $x\bmod0=x$; the dependence on $p$ is not shown.
+
+\begin{lemma}\label{lem:remainder-mod-p}
+Let $q,a,\ell,r,m\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $a<pq$, then $\red_q(a)=a$. If $p\ge2$ and $q>0$, then $\red_q(a)<pq$, and
+$\red_q(a-(p-1)q)=\red_q(a)$ whenever $pq\le a$.
+\item Let $p$ be prime and let $\pi\colon\Z[X]\to\F_p$ be the ring map $F\mapsto F(0)\bmod p$, applied
+to coefficients on $\Z[X][Y]$. Then $\prod_{a<pq}(Y-a)=(Y^p-Y)^q$ in $\F_p[Y]$,
+$\pi(\nodep\ell)=Y^{p^{\ell+1}}-Y^{p^\ell}$, the remainder of $Y^m$ on division by
+$Y^{p^{\ell+1}}-Y^{p^\ell}$ in $\F_p[Y]$ is $Y^{\red_{p^\ell}(m)}$, and
+$\rc\ell rm(0)\equiv\ind{\red_{p^\ell}(m)=r}\pmod p$.
+\end{enumerate}
+\end{lemma}
+% Lean: reducedExponent, reducedExponent_of_lt, reducedExponent_lt, reducedExponent_sub, prod_range_X_sub_C_zmod, prod_range_mul_X_sub_C_zmod, nodePolynomial_map_zmod, X_pow_modByMonic_zmod, eval_zero_remainderCoeff (B0103/Cyclotomic/RemainderCongruence.lean)
+
+\begin{proof}
+(a) The first claim is the definition. For $a\ge pq$, $\red_q(a)<q+(p-1)q=pq$. Since
+$a-q=(a-(p-1)q-q)+(p-1)q$, the residues of $a-q$ and $a-(p-1)q-q$ modulo $(p-1)q$ agree; this is the
+claim if $a-(p-1)q\ge pq$, and otherwise $0\le a-(p-1)q-q<(p-1)q$ and both sides equal $a-(p-1)q$.
+(b) In $\F_p[Y]$ the coprime factors $Y-a$, $a<p$, divide $Y^p-Y$ by Fermat's theorem, and both sides
+are monic of degree $p$; induction on $q$ gives the first identity, as the residues of the integers in
+$[pq,pq+p)$ are those of $[0,p)$. As $\pi(\bq a)=a$, the case $q=p^\ell$ and the Frobenius identity
+$(Y^p-Y)^{p^\ell}=Y^{p^{\ell+1}}-Y^{p^\ell}$ give $\pi(\nodep\ell)$. The remainder of $Y^m$ follows by
+strong induction on $m$: for $m<p^{\ell+1}$ it is $Y^m$, and otherwise
+$Y^m-Y^{m-(p-1)p^\ell}=Y^{m-p^{\ell+1}}(Y^{p^{\ell+1}}-Y^{p^\ell})$ and (a) applies. Division by a
+monic polynomial commutes with $\pi$, which gives the last claim.
+\end{proof}
+
+\subsection{Unit nodes and the lift}\label{sec:lift-map}
+
+For the discussion of the lift suppose $p$ is prime. A block $\cprod\ell s$ yields only $p^s$ in the
+constant term. The lift $\Lift\ell s$ below gains one factor $\Phit{\ell+s+1}$ at the cost of
+lowering the $X$-adic order by at most $\wt\ell=(p-1)p^\ell$. It uses a second interpolation, on the
+nodes $\bq{pu}$ with $p\nmid u$, and the two sets of nodes have different roles. The ordinary nodes
+$\bq a$, $a<p^{\ell+1}$, stay distinct at every root $\zeta_j-1$ with $j>\ell$, so their reduction
+of a multiple of $(X+1)^{p^e}-1$ is divisible by the block $\cprod\ell s$ whenever $\ell+s\le e$ (\cref{prop:interpolation}(d)), and at $X=0$ they become the
+integers $a$, which carry the residues modulo $p$ (\cref{lem:remainder-mod-p}). At the roots used
+below, indexed by $a\ge\ell+2$, the unit nodes specialise to $(\zeta_a^{pu}-1)/(\zeta_a-1)$, and each
+$\zeta_a^{pu}$ is a primitive root of unity of order $p^{a-1}$, so that their reduction sees the block
+of its input moved up by one index; at $X=0$ every unit node becomes $pu\equiv0\pmod p$, so that
+modulo $p$ this reduction is governed by $Y^{\wt\ell}$ rather than by $Y^{p^{\ell+1}}-Y^{p^\ell}$. Let
+\[
+\lunits\ell=\{u\in\N:1\le u\le p^{\ell+1},\ p\nmid u\},\qquad
+\lnode\ell(Y)=\prod_{u\in\lunits\ell}(Y-\bq{pu})\in\Z[X][Y],
+\]
+let $\lres_\ell(m)\in\Z[X]$ be the value at $Y=1$ of the remainder of $Y^m$ on division by the
+monic polynomial $\lnode\ell$, and let $\lred_\ell\colon\Z[X]\to\Z[X]$ be the additive map with
+$\lred_\ell(cX^m)=cX^m\lres_\ell(m)$ for $c\in\Z$. For all $\ell,s,m\in\N$ and $f\in\Z[X]$:
+\begin{enumerate}[label=(\roman*)]
+\item $\card{\lunits\ell}=\wt\ell$, and $\lnode\ell$ is monic of degree $\wt\ell$ in $Y$;
+\item $\lres_\ell(m)=1$ if $m<\wt\ell$;
+\item $\lred_\ell(f)$ is the value at $Y=1$ of the remainder of $f(XY)$ on division by $\lnode\ell$;
+\item $X^{\wt\ell}\mid f-\lred_\ell(f)$;
+\item if $\cprod\ell s\mid f$, then $\cprod{\ell+1}s\mid\lred_\ell(f)$.
+\end{enumerate}
+For (i), exactly $p^\ell$ of the integers $1,\dots,p^{\ell+1}$ are divisible by $p$. For (ii), $Y^m$
+is then its own remainder. (iii) holds as \cref{prop:interpolation}(b): both sides are additive, and
+for $f=cX^m$ the remainder of $cX^mY^m$ is $cX^m$ times that of $Y^m$. For (iv) take $f=cX^m$; then
+$f-\lred_\ell(f)=cX^m(1-\lres_\ell(m))$ is $0$ if $m<\wt\ell$ by (ii), and divisible by $X^m$, hence
+by $X^{\wt\ell}$, otherwise. For (v), by \cref{sec:cyclotomic}(a) we fix $a$ with
+$\ell+2\le a\le\ell+1+s$, put $\zeta=\zeta_a$ and $\psi\colon\Z[X]\to\C$, $X\mapsto\zeta-1$, and show
+$\psi(\lred_\ell(f))=0$. Each $u\in\lunits\ell$ satisfies $u<p^{a-1}$, as $u\le p^{\ell+1}\le p^{a-1}$
+and $u\ne p^{\ell+1}$, and $\zeta^{pu}$ is a primitive $p^{a-1}$-th root of unity because $u$ is
+prime to $p$. As in the proof of \cref{prop:interpolation}(d), $(\zeta-1)\psi(\bq{pu})=\zeta^{pu}-1$,
+so the nodes $\psi(\bq{pu})$ are distinct, and $\widetilde F=f(XY)$ satisfies
+$\widetilde F^\psi(\psi(\bq{pu}))=f(\zeta^{pu}-1)=0$ by \cref{sec:cyclotomic}(a), since
+$\ell<a-1\le\ell+s$. Hence $\lnode\ell^\psi\mid\widetilde F^\psi$, the image under $\psi$ of the
+remainder of $\widetilde F$ modulo $\lnode\ell$ is $0$, and so is its value at $Y=1$, which is
+$\psi(\lred_\ell(f))$ by (iii).
+% Lean: liftUnits, liftNodePolynomial, liftResidue, liftReduction, card_liftUnits, liftNodePolynomial_monic, natDegree_liftNodePolynomial, liftReduction_monomial, liftReduction_X_pow, liftResidue_of_lt, liftReduction_eq, X_pow_dvd_sub_liftReduction (B0103/Cyclotomic/Lift.lean), eval_map_complex, cyclotomicProduct_dvd_liftReduction (B0103/Cyclotomic/LiftDivisibility.lean)
+
+The lift numerator $\lnum\ell s(B)$ below is the difference of two summands. If $\cprod\ell s\mid B$,
+the first vanishes at $\zeta_j-1$ for $\ell<j\le\ell+s$ through $B$ and for $j=\ell+s+1$ through its
+factor $\Phit{\ell+s+1}$; the second vanishes for $j=\ell+1$ through its factor $\Phit{\ell+1}$ and
+for $\ell+2\le j\le\ell+s+1$ through $\lred_\ell(B)$, by (v). So the difference is divisible by
+$\cprod\ell{s+1}$. The factors $\lowf\ell$ and $\upf\ell s$ make it divisible by $X^{\wt\ell}$ as
+well: $\Phit{\ell+1}$ and $\Phit{\ell+s+1}$ are Eisenstein at $p$ of degrees $\wt\ell$ and
+$(p-1)p^{\ell+s}\ge\wt\ell$, so their coefficients below $X^{\wt\ell}$ are divisible by $p$, and dividing these
+low parts by $p$ gives two factors whose combination cancels below $X^{\wt\ell}$, while $B$ and
+$\lred_\ell(B)$ agree there by (iv). For $p\ge1$, $w\in\N$ and $F\in\Z[X]$ let
+\[
+\trunc_w(F)=\sum_{k<w}\cf FkX^k,\qquad \truncq_w(F)=\sum_{k<w}\fl{\cf Fk/p}X^k,
+\]
+put $\lowf\ell=\truncq_{\wt\ell}(\Phit{\ell+1})$ and $\upf\ell s=\truncq_{\wt\ell}(\Phit{\ell+s+1})$,
+and for $B\in\Z[X]$ let
+\[
+\lnum\ell s(B)=\lowf\ell\Phit{\ell+s+1}B-\upf\ell s\Phit{\ell+1}\lred_\ell(B),
+\]
+and let $\Lift\ell s(B)$ be the quotient of $\lnum\ell s(B)$ on division by the monic polynomial
+$X^{\wt\ell}$.
+
+\begin{proposition}\label{prop:lift}
+Let $p$ be prime, $\ell,s,j\in\N$ and $B,V,f\in\Z[X]$.
+\begin{enumerate}[label=(\alph*)]
+\item $\wt\ell>0$. If $j>0$, then $\Phit j$ has degree $(p-1)p^{j-1}$ and constant coefficient $p$,
+and $p$ divides $\cf{\Phit j}k$ for every $k$ below the degree. Moreover
+$p\lowf\ell=\trunc_{\wt\ell}(\Phit{\ell+1})$, $p\upf\ell s=\trunc_{\wt\ell}(\Phit{\ell+s+1})$ and
+$\lowf\ell(0)=\upf\ell s(0)=1$.
+\item $X^{\wt\ell}$ divides $\lowf\ell\Phit{\ell+s+1}-\upf\ell s\Phit{\ell+1}$ and $\lnum\ell s(B)$;
+hence $X^{\wt\ell}\Lift\ell s(B)=\lnum\ell s(B)$, and $\Lift\ell s(B)=V$ whenever
+$X^{\wt\ell}V=\lnum\ell s(B)$. The map $\Lift\ell s$ is additive and $\Lift\ell s(0)=0$.
+\item If $\cprod\ell s\mid f$, then $\cprod\ell{s+1}\mid\Lift\ell s(f)$.
+\end{enumerate}
+\end{proposition}
+% Lean: lowTruncation, truncationQuotient, coeff_lowTruncation, X_pow_dvd_sub_lowTruncation, C_mul_truncationQuotient, eval_zero_truncationQuotient, natDegree_shiftedCyclotomic, coeff_shiftedCyclotomic_dvd, coeff_zero_shiftedCyclotomic, liftWeight, lowerFactor, upperFactor, liftWeight_pos, low_coeff_dvd, C_mul_lowerFactor, C_mul_upperFactor, eval_zero_lowerFactor, eval_zero_upperFactor, X_pow_dvd_factor_difference, liftNumerator, X_pow_dvd_liftNumerator, liftMap, X_pow_mul_liftMap, liftMap_eq_of_X_pow_mul, liftNumerator_add, liftMap_add, liftMap_zero, liftMapHom (B0103/Cyclotomic/LiftMap.lean), liftUnits, liftNodePolynomial, liftResidue, liftReduction, card_liftUnits, liftNodePolynomial_monic, natDegree_liftNodePolynomial, liftReduction_monomial, liftReduction_X_pow, liftResidue_of_lt, liftReduction_eq, X_pow_dvd_sub_liftReduction (B0103/Cyclotomic/Lift.lean), eval_map_complex, cyclotomicProduct_dvd_liftReduction, cyclotomicProduct_dvd_liftMap (B0103/Cyclotomic/LiftDivisibility.lean), cyclotomic_prime_pow_comp_X_add_one_isEisensteinAt (Mathlib RingTheory/Polynomial/Eisenstein/IsIntegral.lean)
+
+\begin{proof}
+(a) $\wt\ell>0$ as $p\ge2$. For $j>0$ the polynomial $\Phit j$ has the degree $(p-1)p^{j-1}$ of
+$\Phi_{p^j}$, it is Eisenstein at $p$ (the Mathlib theorem
+\texttt{cyclotomic\_prime\_pow\_comp\_X\_add\_one\_isEisensteinAt}), and $\Phit j(0)=p$ by
+\cref{sec:cyclotomic}(c). As $\wt\ell\le(p-1)p^{\ell+s}$, the degree of $\Phit{\ell+s+1}$, every
+coefficient $\cf{\Phit{\ell+s+1}}k$ with $k<\wt\ell$ is divisible by $p$, and then
+$p\fl{\cf{\Phit{\ell+s+1}}k/p}=\cf{\Phit{\ell+s+1}}k$, which gives the two identities (the first is
+the case $s=0$). Finally $\truncq_w(F)(0)=\fl{\cf F0/p}=1$ when $w>0$ and $\cf F0=p$.
+
+(b) Since $X^w\mid F-\trunc_w(F)$ for all $w$ and $F$, (a) gives
+$\Phit{\ell+s+1}=p\upf\ell s+X^{\wt\ell}G_+$ and $\Phit{\ell+1}=p\lowf\ell+X^{\wt\ell}G_-$ with
+$G_\pm\in\Z[X]$. Hence
+$\lowf\ell\Phit{\ell+s+1}-\upf\ell s\Phit{\ell+1}=X^{\wt\ell}(\lowf\ell G_+-\upf\ell sG_-)$, and
+\[
+\lnum\ell s(B)=\lowf\ell\Phit{\ell+s+1}\bigl(B-\lred_\ell(B)\bigr)
++\bigl(\lowf\ell\Phit{\ell+s+1}-\upf\ell s\Phit{\ell+1}\bigr)\lred_\ell(B)
+\]
+is divisible by $X^{\wt\ell}$ by (iv). So $X^{\wt\ell}\Lift\ell s(B)=\lnum\ell s(B)$, and
+$X^{\wt\ell}$ can be cancelled in the domain $\Z[X]$. As $\lred_\ell$ is additive, so is
+$\lnum\ell s$, and the cancellation gives the additivity of $\Lift\ell s$ and $\Lift\ell s(0)=0$.
+
+(c) By \cref{sec:cyclotomic}(b) it suffices to show
+$\cprod\ell{s+1}\mid X^{\wt\ell}\Lift\ell s(f)=\lnum\ell s(f)$, and by \cref{sec:cyclotomic}(a) that
+both summands of $\lnum\ell s(f)$ vanish at $\zeta_j-1$ for $\ell+1\le j\le\ell+s+1$, which is the
+argument given before the definition of $\lnum\ell s$.
+\end{proof}
+
+The lift lowers the $X$-adic order by at most $\wt\ell$. When the order is at least $\wt\ell$ it
+multiplies the lowest coefficient by $p$ times an integer congruent to $1$ modulo $p$, and
+independently it changes the sign of the constant term modulo $p$ when $s\ge1$; \cref{sec:steps}
+iterates both effects. For $m\in\N$ put
+\[
+\lfac_{\ell,s}(m)=\lowf\ell\Phit{\ell+s+1}-\upf\ell s\Phit{\ell+1}\lres_\ell(m).
+\]
+
+\begin{lemma}\label{lem:lift-coefficients}
+Let $p$ be prime, $\ell,s,m,\lambda\in\N$ and $V,B\in\Z[X]$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\wt\ell\le m$, then $\Lift\ell s(X^m)=X^{m-\wt\ell}\lfac_{\ell,s}(m)$; if $m<\wt\ell$,
+then $X^m\mid\Lift\ell s(X^m)$. Further $\lfac_{\ell,s}(m)(0)=p\bigl(1-\lres_\ell(m)(0)\bigr)$, and
+$p\mid\lres_\ell(m)(0)$ if $\wt\ell\le m$. If $X^\lambda\mid V$, then
+$X^{\lambda\tm\wt\ell}\mid\Lift\ell s(V)$, and if moreover $\wt\ell\le\lambda$, then
+\[
+\cf{\Lift\ell s(V)}{\lambda-\wt\ell}=\cf V\lambda\cdot\lfac_{\ell,s}(\lambda)(0).
+\]
+\item If $s\ge1$, then $\Lift\ell s(B)(0)\equiv-B(0)\pmod p$.
+\end{enumerate}
+\end{lemma}
+% Lean: liftFactor, liftMap_X_pow_of_le, X_pow_dvd_liftMap_X_pow_of_lt, eval_zero_liftFactor, ringHom_eval_one, dvd_eval_zero_liftResidue, X_pow_dvd_of_monomials, coeff_of_monomials, X_pow_sub_liftWeight_dvd_liftMap_X_pow, X_pow_dvd_liftMap, coeff_liftMap (B0103/Cyclotomic/LiftOrder.lean), map_shiftedCyclotomic_zmod, eval_zero_map_zmod, liftReduction_one, eval_zero_liftMap_one_zmod, eval_zero_liftMap_X_pow_zmod, eval_zero_liftMap_zmod (B0103/Cyclotomic/LiftConstant.lean)
+
+\begin{proof}
+(a) Write $w=\wt\ell$. If $w\le m$, then
+$\lnum\ell s(X^m)=\lowf\ell\Phit{\ell+s+1}X^m-\upf\ell s\Phit{\ell+1}X^m\lres_\ell(m)
+=X^w\cdot X^{m-w}\lfac_{\ell,s}(m)$, and the uniqueness in \cref{prop:lift}(b) gives the formula. If
+$m<w$, then $\lres_\ell(m)=1$ by (ii) of \cref{sec:lift-map}, so
+$\lnum\ell s(X^m)=X^m(\lowf\ell\Phit{\ell+s+1}-\upf\ell s\Phit{\ell+1})=X^w\cdot X^mK$, where
+$X^wK=\lowf\ell\Phit{\ell+s+1}-\upf\ell s\Phit{\ell+1}$ by \cref{prop:lift}(b), and
+$\Lift\ell s(X^m)=X^mK$. In both cases $X^{k\tm w}\mid\Lift\ell s(X^k)$ for every $k\in\N$. The value
+$\lfac_{\ell,s}(m)(0)=p-p\lres_\ell(m)(0)$ follows from $\lowf\ell(0)=\upf\ell s(0)=1$ and
+$\Phit{\ell+1}(0)=\Phit{\ell+s+1}(0)=p$ (\cref{prop:lift}(a)).
+
+For the divisibility of $\lres_\ell(m)(0)$ let $\pi$ be as in \cref{lem:remainder-mod-p}(b). Since
+$\pi(\bq{pu})=pu=0$ in $\F_p$, $\pi(\lnode\ell)=Y^{\card{\lunits\ell}}=Y^w$. If $w\le m$, then
+$Y^w\mid Y^m$, so the remainder of $Y^m$ modulo $Y^w$ is $0$; as division by a monic polynomial and
+evaluation at $Y=1$ commute with $\pi$, $\pi(\lres_\ell(m))=0$, that is, $p\mid\lres_\ell(m)(0)$.
+
+Now let $X^\lambda\mid V$. Then $\cf Vk=0$ for $k<\lambda$, and by additivity
+$\Lift\ell s(V)=\sum_{k\ge\lambda}\cf Vk\Lift\ell s(X^k)$. Each term is divisible by
+$X^{k\tm w}$, hence by $X^{\lambda\tm w}$. If $w\le\lambda$, then $\lambda-w<k-w$ for $k>\lambda$,
+so only $k=\lambda$ contributes to the coefficient of $X^{\lambda-w}$, and it contributes
+$\cf V\lambda\cf{X^{\lambda-w}\lfac_{\ell,s}(\lambda)}{\lambda-w}=\cf V\lambda\lfac_{\ell,s}(\lambda)(0)$.
+
+(b) Reduce coefficients modulo $p$, written $F\mapsto\bar F\in\F_p[X]$. By \cref{prop:lift}(a) and
+\cref{sec:cyclotomic}(d), $\overline{\Phit j}=X^{(p-1)p^{j-1}}$ for $j>0$. As $\lred_\ell(1)=1$ by
+(ii) of \cref{sec:lift-map}, \cref{prop:lift}(b) gives
+$X^w\Lift\ell s(1)=\lowf\ell\Phit{\ell+s+1}-\upf\ell s\Phit{\ell+1}$, hence
+$X^w\overline{\Lift\ell s(1)}=X^w\bigl(\overline{\lowf\ell}X^d-\overline{\upf\ell s}\bigr)$ with
+$d=(p-1)p^{\ell+s}-w>0$, because $s\ge1$. Cancelling $X^w$ and evaluating at $0$ gives
+$\Lift\ell s(1)(0)\equiv-\upf\ell s(0)=-1$. For $m>0$ both $X^m(0)$ and $\Lift\ell s(X^m)(0)$ vanish
+modulo $p$: by (a), through the factor $X^m$ if $m<w$, the factor $X^{m-w}$ if $m>w$, and the value
+$\lfac_{\ell,s}(w)(0)\in p\Z$ if $m=w$. The claim follows for every $B$ by additivity.
+\end{proof}

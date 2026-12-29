@@ -1,0 +1,261 @@
+% Introduction
+
+Let $A$ and $B$ be abelian groups and $k\in\N$. A map $P\colon A\to B$ has degree at most $k$ if
+$\fd{h_0}\fd{h_1}\cdots\fd{h_k}P=0$ for all $h_0,\dots,h_k\in A$, where $\fd hf(x)=f(x+h)-f(x)$.
+For $A$ a vector space over $\F_p$ this is the notion of a non-classical polynomial of degree at most
+$k$ used by Tao and Ziegler in the inverse theorem for the Gowers norms over finite fields of low
+characteristic \cite[Definition~1.2, p.~2]{TaoZiegler2012}. For values in $\T=\R/\Z$,
+Lemma~1.7(iii) of \cite[p.~3]{TaoZiegler2012} writes every map $P\colon\F_p^n\to\T$ of degree at
+most $k$ as $P(x)=\alpha+\sum c_{i,j}\abs{x_1}^{i_1}\cdots\abs{x_n}^{i_n}/p^{j+1}\bmod1$, the sum
+over $i\in\{0,\dots,p-1\}^n$ and $j\ge0$ with $0<i_1+\dots+i_n\le k-j(p-1)$, with unique
+$\alpha\in\T$ and $c_{i,j}\in\{0,\dots,p-1\}$, where $\abs{x}\in\{0,\dots,p-1\}$ is the
+representative of $x\in\F_p$. Part (v) of the same lemma states that $P\mapsto pP$ maps the
+polynomials of degree at most $k$ onto those of degree at most $\max(k-p+1,0)$, and in Remark~1.9
+they call the ability to take $p$-th roots while losing exactly $p-1$ in the degree the exact roots
+property \cite[Remark~1.9, pp.~3--4]{TaoZiegler2012}.
+
+Jamneshan, Shalom and Tao recall that earlier arguments over $\F_p^\omega$ rested on classifying the
+gap between $\operatorname{Poly}_{\le k}$ and $m\operatorname{Poly}_{\le k}$, that is, on taking
+$m$-th roots while raising the degree as little as possible, and they remark that they do not have a
+tractable description of $m\operatorname{Poly}_{\le k}((\Z/4\Z)^N)$ for general $m$, $k$, $N$
+\cite[Section~6, p.~40]{JamneshanShalomTao2026}. In footnote~13 on the same page they note that on
+$\Z/4\Z$ multiplication by $2$ can lower the degree by $0$, $1$, $2$ or $3$.
+
+The cyclic group $\Zm4$ shows what changes once $p^2$ divides the exponent. Let
+$\bmap1(x)=\rep x/2\bmod1$ for $x\in\Zm4$, where $\rep x\in\{0,1,2,3\}$ is the representative of
+$x$; this is the map $\bmap r$ of \cref{def:objects} for $p=2$, $n=1$, $e=(2)$ and $r=(1)$, and
+$\rd1r=\rd2r=1$, $\rd3r=2$. For $R=1,2,3$ the least $k\in\N$ for which some map
+$Q\colon\Zm4\to\T$ of degree at most $k$ satisfies $2^{R-1}Q=\bmap1$ is $1$, $1$ and $2$: the
+square root costs no degree and the fourth root costs one; the map
+$x\mapsto\rep x/8+\binom{\rep x}2/4\bmod1$ has degree at most $2$, and $4$ times it is $\bmap1$. These optimal roots cannot be taken as
+successive halves of each other: there are no maps $Q_1,Q_2,Q_3\colon\Zm4\to\T$ with $Q_1=\bmap1$,
+$2Q_2=Q_1$, $2Q_3=Q_2$, $Q_1$ and $Q_2$ of degree at most $1$ and $Q_3$ of degree at most $2$.
+Indeed, for such maps let $g\in\Zm4$ with $\rep g=1$ and put $q_t=Q_3(tg)$ for $t\in\N$, so that
+$q_4=q_0$. The threefold differences of $Q_3$ with step $g$ at $0$ and at $g$ and the twofold
+difference of $Q_2=2Q_3$ with step $g$ at $0$ vanish, that is, $E_0=q_3-3q_2+3q_1-q_0=0$, $E_1=q_0-3q_3+3q_2-q_1=0$ and
+$F_0=2q_2-4q_1+2q_0=0$; since $-3E_0-E_1-3F_0=4q_1-4q_0$, this gives
+$\bmap1(g)=4Q_3(g)=4Q_3(0)=\bmap1(0)$, whereas $\bmap1(g)=1/2\bmod1$ and $\bmap1(0)=0$. This is
+why the generators in \cref{thm:structure} are chosen afresh for each degree $k$.
+% Lean: example_binomialMap_apply, example_mem, example_layerWeight, example_rootDegree, cor_example_degrees, example_half_ne_zero, cor_example_noChain, exampleCubeRoot, exampleSquare_shift, exampleCubeRoot_eq, exampleCubeRoot_val_add, cor_exampleCubeRoot (P0033/Example.lean), binomialMap_zero_point (B0103/Basic/Binomial.lean)
+
+This paper determines the least degree of a $p^{R-1}$-th root of every combination of the basic
+maps $\bmap r$ below on every finite product $G$ of cyclic $p$-groups (\cref{thm:least-degree}) and, at each fixed
+degree $k$, the group of maps of degree at most $k$, the subgroup of its $m$-th multiples for every
+integer $m\ge1$, and the quotient $\Aug/\Aug^{k+1}$ of the augmentation ideal of the integral group ring
+(\cref{thm:structure}).
+
+We use $\N=\{0,1,\dots\}$, $a\tm b=\max(a-b,0)$ for $a,b\in\N$, and $\ind C\in\{0,1\}$ for the
+indicator of a condition $C$. Intervals $[a,b]$ and $[a,b)$ are intervals of integers. Empty sums are
+$0$, empty products are $1$, and a supremum in $\N$ over the empty set is $0$.
+
+\begin{definition}\label{def:objects}
+Let $p,n\in\N$ and $e\in\N^n$; coordinates are indexed by $i\in\{0,\dots,n-1\}$.
+\begin{enumerate}[label=(\alph*)]
+\item $G=\Zm{p^{e_0}}\times\dots\times\Zm{p^{e_{n-1}}}$, and for $x\in G$,
+$\rep{x_i}\in\{0,\dots,p^{e_i}-1\}$ is the representative of $x_i$; for modulus $p^{e_i}=0$ we put
+$\Zm0=\Z$ and $\rep{x_i}=\abs{x_i}$. Put $E=\max_ie_i$, with $E=0$ if
+$n=0$. For abelian groups $A$ and $B$ and $k\in\N$, a map $P\colon A\to B$ has degree at most $k$ if
+$\fd{h_0}(\fd{h_1}(\cdots\fd{h_k}P\cdots))(x)=0$ for all $h_0,\dots,h_k,x\in A$.
+\item $\Ie=\{r\in\N^n:r\ne0,\ r_i<p^{e_i}\text{ for all }i\}$, and for $r\in\N^n$ the map
+$\bmap r\colon G\to\T$ is $\bmap r(x)=p^{-1}\prod_i\binom{\rep{x_i}}{r_i}\bmod1$ if $p\ne0$, and
+$\bmap r=0$ if $p=0$.
+\item For $r\in\N^n$ let $a_i$ be the largest $a\in\N$ with $p^a\le r_i$ if $p\ge2$ and $r_i>0$, and $a_i=0$ otherwise. For $v\in\N$ let
+$\lw vr$ be the largest of the numbers $(p-1)p^{a_i}$ over the $i$ with $r_i>0$ and
+$e_i\tm a_i\le v$, and $\lw vr=0$ if there is no such $i$. For $R\in\N$ put
+\[
+\rd Rr=\sum_ir_i+\sum_{1\le v<R}\lw vr .
+\]
+For $k\in\N$ let $\ordexp kr$ be the largest $R\in\{0,\dots,k+E\}$ with $\rd Rr\le k$, and
+$\ordexp kr=0$ if there is none.
+\item For an abelian group $A$, $\Z[A]$ is the group ring with basis $[x]$, $x\in A$, and the
+augmentation ideal $\Aug\subseteq\Z[A]$ is the kernel of the ring homomorphism $\Z[A]\to\Z$ with
+$[x]\mapsto1$ for all $x$. For $a,b\in\N$, $\AugQ ab$ denotes the additive group $\Aug^a$ modulo
+$\Aug^a\cap\Aug^b$; for $a=1$ and $b=k+1$ we write $\Aug/\Aug^{k+1}$.
+\end{enumerate}
+\end{definition}
+% Lean: CyclicProduct, HasDegreeAtMost, binomialIndices, binomialMap, layerWeight, rootDegree, orderExponent, augmentationIdeal, augmentationQuotient (B0103/Statements/Main.lean)
+
+The calligraphic $\Ie$ is a set of indices and $\Aug$ is an ideal. For $p$ prime and $r\in\Ie$, $\ordexp kr$ is the largest
+$R\ge1$ with $\rd Rr\le k$, or $0$ if there is none (\cref{lem:order-exponent}(b)). We write $\Poly k$
+for the group of maps $G\to\T$ of degree at most $k$ (\cref{sec:differences}).
+
+\paragraph{The least degree of a root.} For $\lambda_r\in\Zm p$ let
+$\rep{\lambda_r}\in\{0,\dots,p-1\}$ be its representative.
+
+\begin{theorem}\label{thm:least-degree}
+Let $p$ be prime, $n\in\N$ and $e\in\N^n$ with $1\le e_i$ for every $i$ and
+$e_0\le e_1\le\dots\le e_{n-1}$. Let $R\ge1$ and let $\lambda\colon\N^n\to\Zm p$ with
+$\lambda_r\ne0$ for some $r\in\Ie$. Then
+\[
+M=\max\{\rd Rr:r\in\Ie,\ \lambda_r\ne0\}
+\]
+is the least element of the set of $k\in\N$ for which there is a map $Q\colon G\to\T$ of degree at
+most $k$ with
+\[
+p^{R-1}Q=\sum_{r\in\Ie}\rep{\lambda_r}\,\bmap r.
+\]
+\end{theorem}
+% Lean: cor_rootDegree_group, rootSet_eq (P0033/Domain.lean), LeastRootDegreeFiniteAbelian (B0103/Statements/Main.lean), leastRootDegree_mem, leastRootDegree_le, leastRootDegreeFiniteAbelian (B0103/Main/LeastRootDegree.lean), R0240 (B0103/Verify.lean), thm_leastRootDegree (P0033/Theorems.lean)
+
+The same $M$ is the least degree of a root on $G\times K$ for every abelian group $K$, finite or
+not: a map $Q\colon G\times K\to\T$ of degree at most $k$ with
+$p^{R-1}Q(x,y)=\sum_{r\in\Ie}\rep{\lambda_r}\bmap r(x)$ for all $(x,y)$ restricts to the map
+$x\mapsto Q(x,0)$ on $G$, and a root $Q$ on $G$ gives the map $(x,y)\mapsto Q(x)$ on $G\times K$, both
+of degree at most $k$, so the two sets of $k$ coincide.
+% Lean: rootSet_eq, cor_rootDegree_anyDomain (P0033/Domain.lean)
+
+In the construction of the roots, the weight $\lw vr$ is the degree paid in layer $v$ for one
+further factor $p$: of the prices $(p-1)p^{a_i}$ of the coordinates $i$ with $r_i>0$ and
+$e_i\tm a_i\le v$, only the largest is paid. The upper bound comes from maps $\sroot rR$ of degree at
+most $\rd Rr$ with $p^{R-1}\sroot rR=\bmap r$ (\cref{cor:root-maps}). The lower bound comes from the
+maps $\rootof rR=\pm\sroot rR$ of \cref{sec:lead}: for distinct pairs $z=(r_z,R_z)$ with $r_z\in\Ie$,
+$R_z\ge1$, and integers $\gamma(z)$ prime to $p$, the sum $F=\sum_z\gamma(z)\rootof{r_z}{R_z}$ has
+$\md\alpha F(0)\ne0$ for some $\alpha\in\N^n$ with $\abs\alpha=\max_z\rd{R_z}{r_z}$
+(\cref{thm:no-cancellation}(a)). The right-hand sides of
+\cref{thm:least-degree} are killed by $p$ (\cref{prop:binomial}(a)); for $k\in\N$, the maps
+$P\colon G\to\T$ of degree at most $k$ with $P(0)=0$ and $pP=0$ are exactly the sums
+$\sum_{r\in\Ie,\ \sum_ir_i\le k}c_r\bmap r$ with $0\le c_r<p$, and the exact degrees of $\bmap r$
+and of the roots constructed in the proof are those of \cref{sec:roots}.
+
+For $G=\F_p^n$, that is $e_i=1$ for all $i$, the unique representation of
+\cite[Lemma~1.7(iii)]{TaoZiegler2012} quoted above, written in the monomials
+$\abs{x_1}^{i_1}\cdots\abs{x_n}^{i_n}/p^{j+1}$ instead of the maps $\bmap r$, is the direct
+predecessor of \cref{thm:least-degree,thm:structure}, and the upper bound of its part (v) is the
+direct predecessor of the upper bound in \cref{thm:least-degree}. Schauz shows that the polyfracts inducing maps
+$\Zm{p^{\alpha_1}}\times\dots\times\Zm{p^{\alpha_n}}\to\Zm{p^\beta}$ have degree at most
+$\sum_jp^{\alpha_j}-n+(\beta-1)(p-1)p^{\alpha_{\max}-1}$, $\alpha_{\max}=\max_j\alpha_j$, and that
+this bound is best possible \cite[Theorem~3.9, p.~18]{Schauz2014}; by his interpolation theorem
+every such map is induced by a polyfract \cite[Theorem~3.8]{Schauz2014}. That is a maximum over all
+maps into a cyclic $p$-group, whereas \cref{thm:least-degree} fixes the map $p^{R-1}Q$ and minimises
+the degree over its roots $Q$.
+
+\begin{remark}\label{rem:specialisations}
+Let $p,n\in\N$, $e\in\N^n$, $r\in\Ie$ and $R,k\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $e_i=1$ for every $i$, then $\rd Rr=\sum_ir_i+(R\tm1)(p-1)$.
+\item Let $p$ be prime, $n>0$ and $1\le e_i$ for every $i$, and put $t_i=p^{e_i}-1$. Then $t\in\Ie$,
+$\rd Rr\le\rd Rt$, and $\rd Rt=\sum_i(p^{e_i}-1)+(R\tm1)(p-1)p^{E-1}$; for $R\ge1$ this is the bound of
+\cite[Theorem~3.9]{Schauz2014} with $\alpha=e$ and $\beta=R$.
+\item Let $p$ be prime and $n=1$, and write $a=a_0$. Then
+$\rd Rr=r_0+\bigl((R+a)\tm e_0\bigr)(p-1)p^a$, and $\ordexp kr=e_0-a+\fl{(k-r_0)/((p-1)p^a)}$ if
+$r_0\le k$, $\ordexp kr=0$ otherwise.
+\item Let $p=2$ and $e_i=2$ for every $i$. If $r_i\ge2$ for some $i$, then
+$\rd Rr=\sum_ir_i+2(R\tm1)$, and $\ordexp kr=1+\fl{(k-\sum_ir_i)/2}$ if $\sum_ir_i\le k$. If $r_i\le1$
+for every $i$, then $\rd Rr=\sum_ir_i+(R\tm2)$, and $\ordexp kr=k-\sum_ir_i+2$ if $\sum_ir_i\le k$.
+\end{enumerate}
+\end{remark}
+% Lean: cor_specialisation_unit, cor_specialisation_top, cor_largestRootDegree, cor_specialisation_single, cor_orderExponent_single, cor_specialisation_two_high, cor_specialisation_two_low, cor_orderExponent_two_high, cor_orderExponent_two_low, log_pow_sub_one, sum_Ico_ite_le, term_le_layerWeight, layerWeight_le, orderExponent_eq_of_rootDegree, exists_ne_zero_of_mem, layerWeight_allOne, layerWeight_top, layerWeight_single, log_le_of_lt_pow, log_two_cases, lt_four_of_mem (P0033/Constants.lean)
+
+Each value follows from \cref{def:objects}. In (a) every $i$ with $r_i>0$ has $a_i=0$, so
+$\lw vr=p-1$ for $v\ge1$. In (b), $a_i=e_i-1$ at $t$, so $\lw vt=(p-1)p^{E-1}$ for $v\ge1$, and
+$r_i\le t_i$ and $\lw vr\le\lw vt$ for every $r\in\Ie$ and $v\ge1$, since $a_i\le e_i-1$. In (c), $\lw vr=(p-1)p^a$ for
+$v\ge e_0-a$ and $\lw vr=0$ otherwise. In (d) every $a_i$ is $0$ or $1$; a coordinate with
+$r_i\ge2$ has price $2$ from $v=1$ on, while if every $r_i\le1$ the price is $1$ from $v=2$ on. The
+values of $\ordexp kr$ follow by \cref{lem:order-exponent}(b).
+
+\needspace{24\baselineskip}
+\paragraph{Maps of bounded degree and the augmentation ideal.} For maps $f,g\colon G\to\T$ and
+$m\in\N$, $f-g$ and $mf$ are taken pointwise, $P-P(0)$ is $P$ minus the constant map with value
+$P(0)$, and the additive order of $f$ is its order in the group of all maps $G\to\T$. We write
+$\vp(m)$ for the exponent of $p$ in $m\ge1$.
+
+\begin{theorem}\label{thm:structure}
+Let $p$ be prime, $n\in\N$ and $e\in\N^n$ with $1\le e_i$ for every $i$ and
+$e_0\le e_1\le\dots\le e_{n-1}$, and let $k\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a family $(\Qr r)_{r\in\N^n}$ of maps $\Qr r\colon G\to\T$ with the following
+properties.
+\begin{enumerate}[label=(\arabic*)]
+\item For every $r\in\Ie$, $\Qr r$ has degree at most $k$, $\Qr r(0)=0$, the additive order of
+$\Qr r$ is $p^{\ordexp kr}$, and $p^{\ordexp kr-1}\Qr r=\bmap r$ if $\ordexp kr\ge1$.
+\item For every map $P\colon G\to\T$ of degree at most $k$ with $P(0)=0$ there is exactly one
+$A\colon\N^n\to\N$ with $A_r=0$ for $r\notin\Ie$, $A_r<p^{\ordexp kr}$ for $r\in\Ie$ and
+$P=\sum_{r\in\Ie}A_r\Qr r$.
+\item For every $m\ge1$, every map $P\colon G\to\T$ of degree at most $k$ and every
+$A\colon\N^n\to\N$ with $P-P(0)=\sum_{r\in\Ie}A_r\Qr r$, there is a map $S\colon G\to\T$ of degree
+at most $k$ with $mS=P$ if and only if $p^{\min(\vp(m),\ordexp kr)}$ divides $A_r$ for every
+$r\in\Ie$.
+\end{enumerate}
+\item There is an additive isomorphism from $\Aug/\Aug^{k+1}$, for the augmentation ideal $\Aug$ of
+$\Z[G]$, onto $\prod_{r\in\Ie}\Zm{p^{\ordexp kr}}$.
+\end{enumerate}
+\end{theorem}
+% Lean: StructureOfPolynomialMaps (B0103/Statements/Main.lean), hasDegreeAtMost_foldr, foldr_replicate_append, nsmul_fwdDiff_eq, nsmul_pow_fwdDiff_foldr, nsmul_pow_sub_eq_zero (B0103/Basic/Torsion.lean), structureMap, hasDegreeAtMost_structureMap, structureMap_zero, nsmul_structureMap, nsmul_structureMap_eq, binomialMap_ne_zero, addOrderOf_structureMap, pow_nsmul_cyclicProduct, exists_sum_structureMap, nsmul_eq_zero_of_hasDegreeAtMost, exists_unique_coefficients, exists_div_unitAddCircle, roots_iff, polynomialMapStructure (B0103/Main/Structure.lean), coordinateMap, coordinateMap_apply, circleEmbedding, circleEmbedding_apply, circleEmbedding_injective, nsmul_coordinateMap, coordinateMap_augmentationClass, exists_coordinate, coordinateMap_injective, val_nsmul_toAddCircle_comm, single_eq_val_nsmul, pow_nsmul_single, exists_coordinateMap_eq, augmentationQuotientStructure, structureOfPolynomialMaps (B0103/Augmentation/QuotientStructure.lean), ratCircleHom, ratCircleHom_coe, ratCircleHom_injective, realCharacter, realCharacter_apply, eq_zero_of_forall_quotientFunctional (B0103/Augmentation/Duality.lean), R0241 (B0103/Verify.lean), thm_polynomialStructure (P0033/Theorems.lean)
+
+For $e\in\N^n$ with $1\le e_i$ for every $i$ in any
+order, the conclusion of \cref{thm:least-degree} holds for maps on $G$ and for maps on $G\times K$,
+with any abelian group $K$, and the conclusions (a) and (b) of \cref{thm:structure} hold for every
+$k\in\N$, since a
+permutation $\sigma$ with $e\circ\sigma$ monotone carries maps, degrees, $\Ie$, $\bmap r$,
+$\rd Rr$, $\ordexp kr$ and $\Aug/\Aug^{k+1}$ along $x\mapsto x\circ\sigma$ and $r\mapsto r\circ\sigma$.
+% Lean: cor_rootDegree_unordered, cor_polynomialStructure_unordered, cor_augmentationQuotient_unordered, cor_structure_unordered, coordEquiv, coordEquiv_apply, indexEquiv, indexEquiv_apply, mem_binomialIndices_perm, binomialMap_perm, sup_perm, rootDegree_perm, orderExponent_perm, compHom, compHom_injective, sum_binomialMap_perm, sum_comp_perm, rootSetGroup_perm, sup_filter_perm, augmentationMap_mapDomain, map_augmentationIdeal, mem_augmentationIdeal_pow_iff, augmentationPowEquiv, augmentationQuotientCongr, indexSubtypeEquiv, productEquiv, cor_rootDegree_group_unordered (P0033/Transport.lean), rootSet_eq, cor_rootDegree_group (P0033/Domain.lean), thm_polynomialStructure (P0033/Theorems.lean)
+
+If $e$ is monotone, the hypothesis $1\le e_i$ can be dropped from both theorems, and from
+\cref{thm:least-degree} also the hypothesis on $\lambda$, with $M=0$ if $\lambda_r=0$ for every
+$r\in\Ie$; this form of \cref{thm:least-degree} holds for maps on $G\times K$ as well.
+% Lean: leastRootDegree_isLeast, leastRootDegree_isLeast_prod, polynomialMapStructure_all, augmentationQuotientStructure_all (P0033/Corollaries.lean)
+
+\paragraph{Generators.} The group of the maps of degree at most $k$ vanishing at $0$ is isomorphic to
+$\prod_{r\in\Ie}\Zm{p^{\ordexp kr}}$ and has order $p^{\sum_{r\in\Ie}\ordexp kr}$
+(\cref{sec:dual}); its exponent is $p^L$ with $L=\max_{r\in\Ie}\ordexp kr$ ($L=0$ if $\Ie=\emptyset$, and $L=E+\fl{(k-1)/(p-1)}$ if $n>0$ and $k\ge1$), and its factor at $r$
+is nontrivial exactly when $\sum_ir_i\le k$ (\cref{cor:exponent}). Mahammed presents the complex $K$-ring of the lens space
+$L^d(p)$ as $\Z[\xi]/\bigl((1-\xi)^{d+1},\xi^p-1\bigr)$ \cite[Proposition~2.2.3]{Mahammed1975} and, for
+$p$ prime, decomposes the reduced group of $L^d(p^s)$ explicitly into cyclic groups
+\cite[Th\'eor\`eme~2.3.6]{Mahammed1975}. For the lens space $L^d(p^s)$, Yanagida writes the reduced
+$K$-group as a direct sum of $\min(d,p^s-1)$ cyclic groups whose orders he gives explicitly
+\cite[Theorem~6.1, p.~536]{Yanagida1976}. For $G$ and $H$ cyclic
+$p$-groups, Hrycaj classifies explicitly up to isomorphism the module $\Phi_k(G,H)$ of polynomial
+maps $G\to H$ of degree at most $k$ \cite{Hrycaj1987}, a setting with $n=1$ and a cyclic target in
+place of $\T$; for $n=1$ the exponents $\ordexp kr$ are those of \cref{rem:specialisations}(c).
+
+\paragraph{Multiples.} Clause (a)(3) decides from the digits of $P-P(0)$ whether a map $P$ of degree
+at most $k$ is $m$ times a map of degree at most $k$: only $\vp(m)$ enters, and for $p\nmid m$ every
+such $P$ is a multiple (\cref{cor:exponent}(c)). Since $m\Poly k\subseteq\Poly k$
+(\cref{sec:differences}), (a)(3) describes the subgroup $m\Poly k$ for every $m\ge1$ and $k\in\N$.
+For $p=2$, $n=N$ and $e_0=\dots=e_{N-1}=2$, that is $G=(\Z/4\Z)^N$ with $N$ finite, these are the
+groups of the remark of Jamneshan, Shalom and Tao \cite[Section~6, p.~40]{JamneshanShalomTao2026}
+quoted above, and their exponents $\ordexp kr$ are those of \cref{rem:specialisations}(d).
+
+\paragraph{The augmentation quotient.} The proof of part (b) pairs $\Aug/\Aug^{k+1}$ with the maps of (a): for all abelian groups
+$A$ and $B$, the maps $A\to B$ of degree at most $k$ vanishing at $0$ correspond to the additive
+maps $\Aug/\Aug^{k+1}\to B$ (\cref{cor:duality}), and the values at $z\in\Aug/\Aug^{k+1}$ of the
+additive maps that correspond to the $\Qr r$ give the isomorphism of (b), once a second separation
+argument shows that every point of the product is attained.
+For $p$ prime and $n=0$ the set $\Ie$ is empty, so no $\lambda$ satisfies the hypothesis of
+\cref{thm:least-degree}, and both $\Aug/\Aug^{k+1}$ and the product in \cref{thm:structure}(b) are
+trivial. For $k=0$ every $\ordexp0r$ with $r\in\Ie$ is $0$ (\cref{cor:exponent}(b)); accordingly, for
+all abelian groups $A$ and $B$, the only map $A\to B$ of degree at most $0$ vanishing at $0$ is $0$,
+and $\Aug/\Aug^1$ is trivial for the augmentation ideal $\Aug$ of $\Z[A]$.
+% Lean: binomialIndices_fin_zero, cor_fin_zero, cor_degreeZero, cor_augmentationQuotient_zero (P0033/Corollaries.lean), cor_orderExponent_pos (P0033/Groups.lean)
+
+\paragraph{The idea of the proof.} A map $G\to\T$ is built by prescribing its differences at $0$:
+an additive functional $\psi$ on $\ZX$ that vanishes on the period relations $\per i$ defines a map
+$\mapf\psi\colon G\to\T$ with $\md\alpha\mapf\psi(0)=\psi(X^\alpha)$ (\cref{prop:functional}). A
+$p^{R-1}$-th root of $\bmap r$ of degree $\rd Rr$ is then a choice of integers on the monomials,
+divided by $p^R$, that vanish above the degree, satisfy the period relations modulo $p^R$ and, after
+multiplication by $p^{R-1}$, give the differences $\md\alpha\bmap r(0)$ (\cref{prop:binomial}(c)). These
+integers are obtained digit by digit: we apply interpolation, shifts and cyclotomic lifts to the
+monomials and take the resulting constant coefficients (\cref{sec:lift,sec:maps}). Applying the same
+operations to the multiples of the period relations shows that their constant coefficients vanish
+modulo the required power of $p$ (\cref{prop:root-maps}). A lift at digit $\ell$ lengthens a block of shifted cyclotomic factors by one,
+which forces one further factor $p$ in the constant term, and costs $\wt\ell=(p-1)p^\ell$ in
+$X$-adic order (\cref{prop:lift}). \Cref{sec:steps} follows divisibility, order and lowest
+coefficient through a chain of such operations (\cref{prop:critical}), \cref{sec:maps} turns admissible
+data into maps (\cref{prop:root-maps}), and \cref{sec:lead} chooses the data for $(r,R)$ so that the
+degree is $\rd Rr$ (\cref{cor:root-maps}). For the lower bound, \cref{sec:lead}
+attaches to $(r,R)$ a leading exponent $\alpha$, of order $\rd Rr$, at which the difference of the
+root survives, and shows that $\alpha$ and the first layer used determine $(r,R)$
+(\cref{prop:recover}); so in a combination of such roots of equal degree with coefficients prime to
+$p$ some difference of top order survives (\cref{thm:no-cancellation}(a)). \Cref{sec:roots} expands
+every map vanishing at $0$ and killed by $p^R$ in these roots (\cref{prop:expansion}) and proves
+\cref{thm:least-degree}; \cref{sec:poly} proves \cref{thm:structure}(a) and \cref{sec:dual}
+proves \cref{thm:structure}(b).
+
+\paragraph{Formal verification.} Every statement of this paper is formalised in Lean~4 with Mathlib: in
+batch \href{https://github.com/clareLab/math/tree/\rev/batches/B0103}{\texttt{B0103}} (commit
+\href{https://github.com/clareLab/math/tree/\rev}{\texttt{\StrLeft{\rev}{8}}}) of the repository
+\cite{clarelab2026math}, published by the author, where the results \texttt{R0240} and \texttt{R0241}
+are \cref{thm:least-degree}, stated there for maps on $G\times K$ with $K$ finite, and
+\cref{thm:structure}, and in the Lake project
+\href{https://github.com/yifen9/math/tree/main/papers/P0033/lean}{\texttt{papers/P0033/lean}} of
+\cite{li2026math}. \Cref{app:lean} lists the declarations of every numbered statement.

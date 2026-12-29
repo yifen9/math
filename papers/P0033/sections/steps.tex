@@ -1,0 +1,130 @@
+% Iteration and the critical coefficient
+
+The maps of \cref{sec:maps} evaluate a monomial by a chain of operations in $\Z[X]$ at a sequence of
+digits: shifts $\shift m$, multiplications by remainder polynomials and lifts $\Lift\ell s$. This
+section follows divisibility by cyclotomic products, divisibility by powers of $X$ and the coefficient
+at the lowest such power through a chain, and computes the constant term at the end modulo $p^{h+1}$,
+$h$ the number of lifts. Consider a polynomial divisible by $X^\lambda$ with coefficient $c$ at
+$X^\lambda$, at a digit $d$, and a step to a digit $d'\ge d$. The shift $\shift{d'-d}$ keeps the
+divisibility by $X^\lambda$ and replaces $c$ by $p^{(d'-d)\lambda}c$ (\cref{sec:cyclotomic}(e)), and a
+remainder polynomial divisible by $X^o$ with coefficient $\eta$ at $X^o$ gives divisibility by
+$X^{\lambda+o}$ with coefficient $p^{(d'-d)\lambda}c\eta$. A lift at the digit $d'$ applied to a polynomial
+divisible by $X^\mu$ gives one divisible by $X^{\mu\tm\wt{d'}}$; when $\mu\ge\wt{d'}$, the
+coefficient at $X^{\mu-\wt{d'}}$ is the coefficient at $X^\mu$ times $p$ times an integer congruent
+to $1$ modulo $p$ (\cref{lem:lift-coefficients}(a)). A positive power of $X$ carried to a later step at a larger digit is
+turned by its shift into a further factor $p$. Under the hypotheses of \cref{prop:critical} the constant
+term at the end is therefore congruent modulo $p^{h+1}$ to $p^h$ times the product of the coefficients
+$\eta$ if every step consumes in lifts exactly the order its remainder creates and nothing is carried
+in, and to $0$ otherwise.
+
+Fix $p\in\N$. For $\ell,s,h\in\N$ let $\Liter\ell s0=\mathrm{id}$ and
+$\Liter\ell s{h+1}=\Lift\ell{s+h}\circ\Liter\ell sh$. A \emph{step} $b$ consists of natural numbers
+$d_b$ (its digit), $s_b$ (its start) and $h_b$ (its lift count) and a polynomial $\srem b\in\Z[X]$ (its
+remainder). For a finite list $l$ of steps, $d\in\N$ and $F\in\Z[X]$ let $\apply([],d,F)=F$ and
+\[
+\apply(b{::}l,d,F)=\apply\bigl(l,d_b,\Liter{d_b}{s_b}{h_b}\bigl(\shift{d_b\tm d}(F)\,\srem b\bigr)\bigr).
+\]
+Let $\fe([],C)=C$ and $\fe(b{::}l,C)=\fe(l,C+h_b)$; $\tlc(l)=\sum_{b\in l}h_b$ and
+$\tw(l)=\sum_{b\in l}h_b\wt{d_b}$, sums and products over a list running over its entries with
+repetitions. By induction on $l$, $\fe(l,C)=C+\tlc(l)$.
+% Lean: finalExponent_eq (P0033/Corollaries.lean)
+The list $l$ is \emph{compatible} with $(d,C)$ if $l=[]$, or $l=b{::}l'$ with $d\le d_b$,
+$s_b=C$ and $l'$ compatible with $(d_b,C+h_b)$. The digits of $l$ \emph{increase strictly from} $d$ if
+$d<d_{b_1}<d_{b_2}<\dots$ for $l=[b_1,b_2,\dots]$, and they \emph{increase strictly} if $l=[]$ or
+$l=b{::}l'$ and the digits of $l'$ increase strictly from $d_b$.
+
+\begin{lemma}\label{lem:iterate}
+Let $\ell,s,h,\lambda,d,C,k\in\N$, $V,V',F\in\Z[X]$, $z\in\Z$, let $l$ be a finite list of steps and $o$
+a function from steps to $\N$. In \textup{(a)} to \textup{(h)} let $p$ be a prime.
+\begin{enumerate}[label=(\alph*)]
+\item $\Liter\ell sh(V+V')=\Liter\ell sh(V)+\Liter\ell sh(V')$ and $\Liter\ell sh(0)=0$.
+\item If $\cprod\ell s\mid V$, then $\cprod\ell{s+h}\mid\Liter\ell sh(V)$.
+\item If $X^\lambda\mid V$, then $X^{\lambda\tm h\wt\ell}\mid\Liter\ell sh(V)$.
+\item If $h\wt\ell\le\lambda$ and $X^\lambda\mid V$, then there is $t\in\Z$ with
+$\cf{\Liter\ell sh(V)}{\lambda-h\wt\ell}=\cf V\lambda\,p^h(1+pt)$.
+\item If $s\ge1$, then $\Liter\ell sh(V)(0)\equiv(-1)^hV(0)\pmod p$.
+\item If $l$ is compatible with $(d,C)$ and $\cprod dC\mid F$, then $p^{\fe(l,C)}\mid\apply(l,d,F)(0)$.
+\item $\apply(l,d,V+V')=\apply(l,d,V)+\apply(l,d,V')$, $\apply(l,d,zV)=z\,\apply(l,d,V)$ and
+$\apply(l,d,0)=0$.
+\item If $X^{o(b)}\mid\srem b$ for all $b\in l$ and $X^\lambda\mid F$, then
+$X^{(\lambda+\sum_{b\in l}o(b))\tm\tw(l)}\mid\apply(l,d,F)$.
+\item Let $a,a'\in\N$ and $A,A'\in\Z[X]$ with $X^a\mid A$ and $X^{a'}\mid A'$. Then $X^{a+a'}\mid AA'$
+and $\cf{AA'}{a+a'}=\cf Aa\cf{A'}{a'}$.
+\item If $k\ge1$ and $X^k\mid V$, then $V(0)=0$.
+\end{enumerate}
+\end{lemma}
+% Lean: liftIterate, liftIterate_add, cyclotomicProduct_dvd_liftIterate, LiftStep, applySteps, finalExponent, StepsCompatible, applySteps_add, dvd_eval_zero_applySteps (B0103/Construction/Steps.lean), liftIterate_zero, liftIterate_succ, X_pow_dvd_liftIterate, coeff_liftIterate, eval_zero_liftIterate_zmod, applyStepsHom, applySteps_zsmul, totalWeight, X_pow_dvd_mul_coeff, X_pow_dvd_applySteps, eval_zero_eq_zero_of_X_pow_dvd (B0103/Construction/StepOrder.lean), liftIterate_zero_right, applySteps_zero_right (B0103/Construction/LiftData.lean)
+
+\begin{proof}
+(a) to (e) Induction on $h$, the case $h=0$ being trivial. Additivity and divisibility pass through one
+lift by \cref{prop:lift}(b),(c), and additivity gives $\Liter\ell sh(0)=0$. For (c), one lift lowers the
+exponent by at most $\wt\ell$ (\cref{lem:lift-coefficients}(a)), and
+$(\lambda\tm h\wt\ell)\tm\wt\ell=\lambda\tm(h+1)\wt\ell$. For (d), if $(h+1)\wt\ell\le\lambda$, then
+$m=\lambda-h\wt\ell\ge\wt\ell$, and \cref{lem:lift-coefficients}(a) multiplies the coefficient by
+$p(1-\lres_\ell(m)(0))$ with $p\mid\lres_\ell(m)(0)$; a product of integers congruent to $1$ modulo
+$p$ is congruent to $1$. For (e), each lift $\Lift\ell{s+h}$ changes the sign of the constant term
+modulo $p$, as $s+h\ge1$ (\cref{lem:lift-coefficients}(b)). (i) Write $A=X^aB$ and $A'=X^{a'}B'$; then
+$AA'=X^{a+a'}BB'$ and $\cf{AA'}{a+a'}=B(0)B'(0)$. (j) Evaluate $V=X^kU$, $U\in\Z[X]$, at $0$.
+
+(f) to (h) Induction on $l$; for $l=[]$, (f) is \cref{sec:cyclotomic}(c) and (g), (h) are trivial. Let
+$l=b{::}l'$. For (f), $d\le d_b$ and $s_b=C$, so $\cprod{d_b}C$ divides $\shift{d_b-d}(F)$ by
+\cref{sec:cyclotomic}(d), hence $\shift{d_b-d}(F)\srem b$, and $\cprod{d_b}{C+h_b}$ divides the result
+of the lifts by (b); as $l'$ is compatible with $(d_b,C+h_b)$ and $\fe(l,C)=\fe(l',C+h_b)$, the
+induction hypothesis applies. For (g), $\shift{d_b\tm d}$ and the lifts are additive
+(\cref{sec:cyclotomic}(d) and (a) of this lemma), and an additive map commutes with integer multiples and fixes $0$.
+For (h), $X^\lambda\mid\shift{d_b\tm d}(F)$ by \cref{sec:cyclotomic}(e), so $X^{\lambda+o(b)}$ divides
+$\shift{d_b\tm d}(F)\srem b$ by (i), and $X^{\lambda_1}$ with $\lambda_1=(\lambda+o(b))\tm h_b\wt{d_b}$
+divides the result of the lifts by (c). The induction hypothesis gives the exponent
+$(\lambda_1+\sum_{c\in l'}o(c))\tm\tw(l')$, which is at least $(\lambda+\sum_{c\in l}o(c))\tm\tw(l)$
+because $\tw(l)=h_b\wt{d_b}+\tw(l')$.
+\end{proof}
+
+The first alternative of the hypothesis on the digits below allows a positive $\lambda$ and then forces
+a strict first shift; the second allows a first shift by $0$ but requires $\lambda=0$.
+
+\begin{proposition}\label{prop:critical}
+Let $p$ be a prime, $o$ a function from steps to $\N$, $\eta$ a function from steps to $\Z$, $l$ a finite
+list of steps and $d,\lambda\in\N$. Assume that $X^{o(b)}\mid\srem b$ and $\cf{\srem b}{o(b)}=\eta(b)$ for
+all $b\in l$; that the digits of $l$ increase strictly from $d$, or $\lambda=0$ and the digits of $l$
+increase strictly; and that $\lambda+\sum_{b\in l}o(b)=\tw(l)$. Then there is $t\in\Z$ with
+\[
+\apply(l,d,X^\lambda)(0)=\ind{\lambda=0\text{ and }o(b)=h_b\wt{d_b}\text{ for all }b\in l}\,
+p^{\tlc(l)}\prod_{b\in l}\eta(b)+p^{\tlc(l)+1}t.
+\]
+\end{proposition}
+% Lean: DigitsStrictMono, TailStrictMono, totalLiftCount, X_pow_succ_dvd_sub, eval_zero_applySteps_X_pow (B0103/Construction/StepOrder.lean)
+
+\begin{proof}
+We show the equivalent congruence modulo $p^{\tlc(l)+1}$, by induction on $l$, for all $d$ and
+$\lambda$; let $\vartheta(l,\lambda)$ denote the indicator. If $l=[]$, the hypothesis reads
+$\lambda=0$, and $\apply([],d,X^0)(0)=1=\vartheta([],0)$.
+
+Let $l=b{::}l'$, write $h=h_b$, $w=\wt{d_b}$, $m=d_b\tm d$, $H=\tlc(l')$ and
+$P=\prod_{c\in l'}\eta(c)$, so that $\tlc(l)=h+H$. The hypotheses on remainders hold for $l'$, and
+under either alternative the digits of $l'$ increase strictly from $d_b$. By \cref{sec:cyclotomic}(e)
+and \cref{lem:iterate}(i), $V=\shift m(X^\lambda)\srem b$ is divisible by $X^{\lambda+o(b)}$ with
+coefficient $p^{m\lambda}\eta(b)$ there. Let $A=\Liter{d_b}{s_b}h(V)$, so that
+$\apply(l,d,X^\lambda)=\apply(l',d_b,A)$.
+
+Case $hw\le\lambda+o(b)$. Put $\lambda'=\lambda+o(b)-hw$. By \cref{lem:iterate}(c),(d), $X^{\lambda'}$
+divides $A$ and $\kappa=\cf A{\lambda'}$ satisfies $\kappa\equiv p^{m\lambda+h}\eta(b)\pmod{p^{m\lambda+h+1}}$.
+Then $X^{\lambda'+1}$ divides $A-\kappa X^{\lambda'}$, and since $\lambda'+\sum_{c\in l'}o(c)=\tw(l')$ by
+the hypothesis on the sum, \cref{lem:iterate}(h),(j) give $\apply(l',d_b,A-\kappa X^{\lambda'})(0)=0$. By
+\cref{lem:iterate}(g) and the induction hypothesis for $l'$, $d_b$, $\lambda'$ (first alternative),
+\[
+\apply(l,d,X^\lambda)(0)=\kappa\,\apply(l',d_b,X^{\lambda'})(0),\qquad
+\apply(l',d_b,X^{\lambda'})(0)\equiv\vartheta(l',\lambda')\,p^HP\pmod{p^{H+1}}.
+\]
+If $\lambda=0$, then $\kappa\equiv p^h\eta(b)\pmod{p^{h+1}}$, and $\lambda'=0$ if and only if $o(b)=hw$, so
+$\vartheta(l',\lambda')=\vartheta(l,0)$; as $p^h\mid\kappa$ and $p^H\mid\apply(l',d_b,X^{\lambda'})(0)$,
+multiplying the two congruences gives
+$\apply(l,d,X^0)(0)\equiv\vartheta(l,0)\,p^{h+H}\eta(b)P\pmod{p^{h+H+1}}$. If $\lambda>0$, then
+$\vartheta(l,\lambda)=0$ and the second alternative is excluded, so $d<d_b$ and $m\lambda\ge1$: the
+carried power $X^\lambda$ has produced the factor $p^{m\lambda}$, so $p^{h+1}\mid\kappa$, while
+$p^H$ divides $\apply(l',d_b,X^{\lambda'})(0)$, and the value is divisible by $p^{h+H+1}$.
+
+Case $hw>\lambda+o(b)$. As $X^0\mid A$, \cref{lem:iterate}(h) makes $\apply(l',d_b,A)$ divisible by
+$X^{(\sum_{c\in l'}o(c))\tm\tw(l')}$, and $\sum_{c\in l'}o(c)-\tw(l')=hw-\lambda-o(b)\ge1$ by the
+hypothesis on the sum, so the value is $0$ by \cref{lem:iterate}(j). The indicator is $0$ as well,
+since $\lambda=0$ and $o(b)=hw$ would contradict $hw>\lambda+o(b)$.
+\end{proof}
