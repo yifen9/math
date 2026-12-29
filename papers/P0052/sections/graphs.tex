@@ -1,0 +1,234 @@
+% Almost invariant graphs and simultaneous correction
+
+For a finite set $\iota$ write $k^{\iota\times\iota}$ for the matrices over $k$ indexed by
+$\iota$ and $\GL_\iota(k)$ for its units, and put $vQ=\{vq:q\in Q\}$ for a subset $Q$ of a group.
+The graph of $Y$ moved by $P\oplus P$ is the graph of $PYP^{-1}$ and loses at most
+$\rkn{PY-YP}$ dimensions (\cref{lem:graph}). For a whole group an almost invariant graph is close
+to one invariant subspace (\cref{lem:global}), which gives exact commutation for finite groups
+(\cref{lem:commuting}); for the translates of a large finite set by a finite set there are nested
+spaces that the translates move only inside each other (\cref{lem:local}), which bounds the
+commutators with all combinations of translates at once (\cref{lem:graph}). Differentiation
+(\cref{lem:differentiation}) then corrects a whole family with one input factor $T$ and one output
+factor $J$.
+
+Polishchuk and Ryan prove that for every modular lattice of finite rank $n$, every group acting on
+it by lattice automorphisms and every element $a$ with $d(a,ga)\le r$ for all $g$ there is, in their
+notation, a fixed element $a_0$ with $\delta(a,a_0)\le\fl{2nr/(n+1)}$
+\cite[Theorem~4.3, p.~9]{PolishchukRyan}, and with $\delta(a,a_0)\le\fl{2(n-1)r/n}$ for $n\ge1$
+\cite[Remark~4.4, p.~9]{PolishchukRyan}. Ryan's Lean library proves the bound $2r$ for linear
+actions of every group \cite[\texttt{almost\_invariant\_subspace\_all}, lines 731--738, with the
+proof through \texttt{exists\_fixed\_of\_levels}, \texttt{exists\_fixed\_weighted} and
+\texttt{exists\_fixed\_total}, lines 330--649]{RyanAllGroups}.
+
+Let $U$ be a finite-dimensional vector space over $k$ and $G$ a group. A map
+$G\times\{\text{subspaces of }U\}\to\{\text{subspaces of }U\}$, $(g,Y)\mapsto gY$, is a
+\emph{subspace action} if for all $g,h\in G$ and all subspaces $Y,Z$ of $U$
+\[
+g(hY)=(gh)Y,\quad 1Y=Y,\quad g(Y\cap Z)=gY\cap gZ,\quad g(Y+Z)=gY+gZ,\quad \dim gY=\dim Y .
+\]
+If $\tau$ assigns to each $g\in G$ a linear automorphism $\tau(g)$ of $U$ such that for all
+$g,h\in G$ some $c\in k$ with $c\ne0$ satisfies $\tau(gh)x=c\,\tau(g)\tau(h)x$ for every $x\in U$,
+then $(g,Y)\mapsto\tau(g)Y$ is a subspace action.
+% Lean: IsSubspaceAction (B0163/Subspace/AlmostInvariant.lean), isSubspaceAction_of_proportional (B0163/Subspace/ProjectiveAction.lean)
+
+\begin{lemma}\label{lem:global}
+Let $U$ be a finite-dimensional vector space over $k$, $G$ a group, $(g,Y)\mapsto gY$ a subspace
+action of $G$ on $U$, $W$ a subspace of $U$ and $r\in\N$ with $\dplus W{gW}\le r$ for every
+$g\in G$. Then there is a subspace $L$ of $U$ with $gL=L$ for every $g\in G$ and
+$\sdist WL\le2r$.
+\end{lemma}
+% Lean: IsSubspaceAction.exists_invariant (B0163/Subspace/AlmostInvariant.lean), almost_invariant_subspace (B0163/Subspace/ProjectiveAction.lean)
+
+\begin{proof}
+Let $n=\dim U$. For a nonempty finite list $q=(q_1,\dots,q_N)$ in $G$ and $t\ge0$ put
+$F_{q,t}(X)=t\dim X-N^{-1}\sum_j\dim(X\cap q_jW)$ for subspaces $X$ of $U$. As
+$(X\cap Z)+(Y\cap Z)\subseteq(X+Y)\cap Z$, we have $F_{q,t}(X+Y)+F_{q,t}(X\cap Y)\le
+F_{q,t}(X)+F_{q,t}(Y)$. The function $F_{q,t}$ takes finitely many values, all at least $-n$, and
+$F_{q,t}(0)=0$, so its minimum $m_{q,t}$ is attained and lies in $[-n,0]$. We call $X$ a
+$c$-minimiser at level $t$ if $F_{q,t}(X)\le m_{q,t}+c$. Fix $\eta=1/(4(2r+1))$,
+$\gamma=2\eta/(n+1)$, $a=\gamma/8$ and the levels $t_i=\frac12-\eta+i\gamma$ for $0\le i\le n$,
+which lie in $[\frac12-\eta,\frac12+\eta]$. The sums $\sum_im_{q,t_i}$ are at most $0$; fix $q$ for
+which this sum is within $a/4$ of its supremum over all nonempty lists.
+
+Let $h\in G$ and let $q'$ be the list $q$ followed by $hq_1,\dots,hq_N$. By the laws of the action
+$\dim(X\cap hq_jW)=\dim(h^{-1}X\cap q_jW)$, so $F_{q',t}(X)=\frac12\bigl(F_{q,t}(X)+F_{q,t}(h^{-1}X)\bigr)$.
+At every level the new minimum is therefore at least the old one, and by the choice of $q$ the
+increases at the levels $t_i$ sum to at most $a/4$. So for each $i$ a minimiser $X$ of
+$F_{q',t_i}$ gives two values $F_{q,t_i}(X)$ and $F_{q,t_i}(h^{-1}X)$ that are at least
+$m_{q,t_i}$ and have mean at most $m_{q,t_i}+a/4$; both are at most $m_{q,t_i}+a$, that is,
+$X$ and $h^{-1}X$ are $a$-minimisers at level $t_i$.
+
+Let $i<j$, let $X$ be a $2a$-minimiser at level $t_i$ and $Y$ one at level $t_j$. Submodularity at
+level $t_i$, the bounds $F_{q,t_i}(X+Y)\ge m_{q,t_i}$ and $F_{q,t_j}(X\cap Y)\ge m_{q,t_j}$, and
+$F_{q,t_j}=F_{q,t_i}+(t_j-t_i)\dim$ give $(t_j-t_i)\dplus YX\le4a$. As $4a<\gamma\le t_j-t_i$,
+this forces $Y\subseteq X$. Suppose that at every level $t_i$ there are two distinct
+$a$-minimisers $X_i\ne Y_i$. By submodularity $X_i+Y_i$ and $X_i\cap Y_i$ are $2a$-minimisers at
+level $t_i$, and $\dim(X_i\cap Y_i)<\dim(X_i+Y_i)$. By the nesting just shown,
+$X_{i+1}+Y_{i+1}\subseteq X_i\cap Y_i$ for $i<n$, so $\dim(X_i+Y_i)\ge n+1-i$ by descending
+induction on $i$, and $\dim(X_0+Y_0)\ge n+1>\dim U$, which is impossible. Hence at some level
+$t=t_i$ there is exactly one $a$-minimiser $L$.
+
+For $g\in G$ the second paragraph of this proof with $h=g^{-1}$ gives an $a$-minimiser $X$ at level $t$ such
+that $gX$ is one as well; so $X=L=gX$, and $gL=L$. Then $\dim(L\cap q_jW)=\dim(q_j^{-1}L\cap
+W)=\dim(L\cap W)$ for every $j$, so $F_{q,t}(L)=t\dim L-\dim(L\cap W)$, while the hypothesis
+gives $\dim(W\cap q_jW)\ge\dim W-r$ and so $F_{q,t}(W)\le t\dim W-\dim W+r$. From
+$F_{q,t}(L)\le m_{q,t}+a\le F_{q,t}(W)+a$ we obtain $t\,\dplus LW+(1-t)\dplus WL\le r+a$. As
+$t,1-t\ge\frac12-\eta$ and $a\le\frac1{16}$, this gives
+$(\frac12-\eta)\sdist WL\le r+a<r+\frac14=(\frac12-\eta)(2r+1)$, so $\sdist WL\le2r$.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+Let $U$ be a finite-dimensional vector space over $k$, $G$ a group, $(g,Y)\mapsto gY$ a subspace
+action of $G$ on $U$ and $W$ a subspace of $U$. Let $Q\subseteq G$ be finite and nonempty, $\rho\in\N$ with $\dplus W{uW}\le\rho$ for every $u\in Q$, $P\subseteq G$ finite and
+$\delta\in\R$ with $0<\delta\le1/16$ and $\card{vQ\setminus Q}\le\delta\card Q$ for every $v\in P$.
+Then there are subspaces $L_-\subseteq L\subseteq L_+$ of $U$ with $L_-\subseteq vL\subseteq L_+$
+for every $v\in P$,
+\[
+3\sdist WL\le16\rho\qquad\text{and}\qquad\dim L_+-\dim L_-\le256\rho\delta .
+\]
+\end{lemma}
+% Lean: IsSubspaceAction.exists_nested_triple (B0163/Subspace/Nested.lean)
+
+\begin{proof}
+For $t\in\R$ and a subspace $Y$ put $A(Y)=\card Q^{-1}\sum_{u\in Q}\dim(Y\cap uW)$ and
+$F_t(Y)=t\dim Y-A(Y)$. As in the proof of \cref{lem:global}, $F_t$ is submodular, and it takes
+finitely many values. Let $L_t$ be a minimiser of $F_t$ of largest dimension. For every minimiser
+$Y$, $F_t(L_t+Y)\le F_t(L_t)+F_t(Y)-F_t(L_t\cap Y)\le F_t(Y)$, so $L_t+Y=L_t$ and $L_t$ contains
+every minimiser of $F_t$.
+
+Let $\Phi_1,\Phi_2$ be real functions on subspaces, $\Phi_2$ submodular, with
+$\Phi_1(Z)-\Phi_1(Y)<\Phi_2(Z)-\Phi_2(Y)$ whenever $Y\subsetneq Z$. If $X_i$ minimises $\Phi_i$,
+then $X_2\subseteq X_1$: otherwise $X_1\subsetneq X_1+X_2$ and
+$\Phi_1(X_1+X_2)-\Phi_1(X_1)<\Phi_2(X_1+X_2)-\Phi_2(X_1)\le\Phi_2(X_2)-\Phi_2(X_1\cap X_2)\le0$.
+With $\Phi_1=F_t$, $\Phi_2=F_{t'}$ this gives $L_{t'}\subseteq L_t$ for $t<t'$.
+
+Let $v\in P$ and $Y\subseteq Z$. For every $u$,
+$0\le\dim(Z\cap uW)-\dim(Y\cap uW)\le\dim Z-\dim Y$, since $(Z\cap uW)/(Y\cap uW)$ embeds in
+$Z/Y$. By the laws of the action $\dim(v^{-1}Y\cap uW)=\dim(Y\cap vuW)$, so
+$A(v^{-1}Z)-A(v^{-1}Y)$ is the average of these increments over $vQ$ instead of $Q$. As
+$\card{Q\setminus vQ}=\card{vQ\setminus Q}\le\delta\card Q$,
+\[
+\bigl|\bigl(A(v^{-1}Z)-A(v^{-1}Y)\bigr)-\bigl(A(Z)-A(Y)\bigr)\bigr|\le\delta(\dim Z-\dim Y).
+\]
+The function $Y\mapsto F_t(v^{-1}Y)$ is minimised by $vL_t$, and it is submodular because the
+action preserves sums and intersections. The comparison with $\Phi_1(Y)=F_t(v^{-1}Y)$,
+$\Phi_2=F_{t+2\delta}$, and then with $\Phi_1=F_{t-2\delta}$, $\Phi_2(Y)=F_t(v^{-1}Y)$, applies,
+since in both cases the increments differ by at least $2\delta-\delta>0$ times $\dim Z-\dim Y$.
+Hence $L_{t+2\delta}\subseteq vL_t\subseteq L_{t-2\delta}$.
+
+For $u\in Q$ and every $Y$, the inequality
+$\dim(X_1\cap X_2)+\dim(X_2\cap X_3)\le\dim(X_1\cap X_3)+\dim X_2$, applied to $(Y,uW,W)$ and $(Y,W,uW)$ with
+$\dim uW=\dim W$, gives $\abs{\dim(Y\cap uW)-\dim(Y\cap W)}\le\rho$. So $A(L_t)\le\dim(L_t\cap
+W)+\rho$ and $A(W)\ge\dim W-\rho$, and $F_t(L_t)\le F_t(W)$ gives
+$t\,\dplus{L_t}W+(1-t)\dplus W{L_t}\le2\rho$. Hence $c\,\sdist W{L_t}\le2\rho$ whenever $0\le
+c\le t\le1-c$.
+
+Let $N=\fl{1/(16\delta)}+1$ and $b_i=\frac38-2\delta+4\delta i$ for $0\le
+i\le N$. Since $4\delta N\le\frac14+4\delta$ and $\delta\le\frac1{16}$, all $b_i$ lie in
+$[\frac14,\frac34]$, and the case $c=\frac14$ gives $\dim L_{b_0}\le\dim W+8\rho$ and $\dim
+L_{b_N}\ge\dim W-8\rho$. The $N$ drops $\dim L_{b_i}-\dim L_{b_{i+1}}$ sum to at most $16\rho$, so
+one of them is at most $16\rho/N\le256\rho\delta$, as $N>1/(16\delta)$. Put $L_+=L_{b_i}$,
+$L=L_{b_i+2\delta}$ and $L_-=L_{b_{i+1}}=L_{b_i+4\delta}$. Monotonicity gives $L_-\subseteq
+L\subseteq L_+$, the translate comparison at $t=b_i+2\delta$ gives $L_-\subseteq vL\subseteq L_+$,
+and $\frac38\le b_i+2\delta\le\frac58$, because $4\delta i\le4\delta(N-1)\le\frac14$; so
+$\frac38\sdist WL\le2\rho$, that is, $3\sdist WL\le16\rho$.
+\end{proof}
+
+The comparison of a graph with its translates follows Kazhdan and Polishchuk
+\cite[\S2.2]{KazhdanPolishchuk}.
+
+\begin{lemma}\label{lem:graph}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\iota$ be finite, $Y\in k^{\iota\times\iota}$, $P\in\GL_\iota(k)$ and
+$W=\graph Y\subseteq k^\iota\oplus k^\iota$. Then $\dplus W{(P\oplus P)W}\le\rkn{PY-YP}$.
+\item Let $V$ be finite dimensional, $X,Y\colon V\to V$ linear and $L\subseteq L'$ subspaces of
+$V\oplus V$ with $(Y\oplus Y)L\subseteq L'$. Then
+$\rkn{YX-XY}+2\dim(\graph X\cap L)\le\dim V+\dim L'$.
+\item Let $\iota$ be finite, $G$ a group, $\tau\colon G\to\GL_\iota(k)$ a homomorphism,
+$X\in k^{\iota\times\iota}$, $\rho\in\N$, $Q\subseteq G$ finite and nonempty with
+$\rkn{\tau(q)X-X\tau(q)}\le\rho$ for every $q\in Q$, and $P\subseteq G$ finite with
+$\card{vQ\setminus Q}\le\card Q/128$ for every $v\in P$. Then for every map $a\colon G\to k$ and
+$S=\sum_{v\in P}a(v)\tau(v)$, $\rkn{XS-SX}\le8\rho$.
+\end{enumerate}
+\end{lemma}
+% Lean: finrank_graph_le_inf_map, graph_map_units, finrank_graph_inf_add_rank, rank_sub_conj (B0163/Subspace/MatrixAction.lean), finrank_range_commutator_add_le (B0163/Rank/Graph.lean), rank_commutator_sum_le (B0163/Abelian/CommutatorAverage.lean)
+
+\begin{proof}
+(a) $(P\oplus P)W=\graph(PYP^{-1})$; for matrices $Y,Z$, $\graph Y\cap\graph Z$ is the image of
+$\ker(Y-Z)$ under $x\mapsto(x,Yx)$, of dimension $\card\iota-\rkn{Y-Z}$; and
+$(Y-PYP^{-1})P=-(PY-YP)$. As $\dim W=\card\iota$, $\dplus W{(P\oplus P)W}=\rkn{PY-YP}$.
+
+(b) The first projection $E$ of $\graph X\cap L$ has dimension $e=\dim(\graph X\cap L)$. For
+$(x,Xx)\in L$, $(Yx,YXx)\in L'$ and $(Yx,XYx)\in\graph X$, so $YX-XY$ maps $E$ into
+$F=\{w:(0,w)\in L'+\graph X\}$. As $0\oplus F$ lies in $L'+\graph X$ and meets $\graph X$ only in $0$,
+$\dim F\le\dim L'-\dim(L'\cap\graph X)\le\dim L'-e$. If a linear map $M$ on $V$ maps $E$ into $F$,
+then $\rkn M+\dim E\le\dim V+\dim F$, since $M(V)=M(E)+M(C)$ for a complement $C$ of $E$. Hence
+$\rkn{YX-XY}+e\le\dim V+\dim L'-e$.
+
+(c) Let $G$ act on subspaces through $\tau(g)\oplus\tau(g)$, a subspace action as before
+\cref{lem:global} with $c=1$. By (a), $W=\graph X$ satisfies $\dplus W{qW}\le\rho$ for $q\in Q$, and \cref{lem:local}
+with $\delta=1/128$ gives $L_-\subseteq L\subseteq L_+$. Each $\tau(v)\oplus\tau(v)$, $v\in P$, maps
+$L$ into $L_+$, hence so does $S\oplus S$. By (b) with $Y=S$, $L'=L_+$, and as
+$\dim W=\card\iota$ and $\dim L\ge\dim L_-$,
+\[
+\rkn{XS-SX}\le\sdist WL+\dim L_+-\dim L_-\le\tfrac{16}3\rho+2\rho\le8\rho .
+\]
+\end{proof}
+
+The passage from an invariant subspace near the graph to an equivariant operator, through
+invariant complements, is that of the proof of \cite[Lemma~2.1, pp.~3--4]{KazhdanPolishchuk}.
+
+\begin{lemma}\label{lem:commuting}
+Let $\iota$ be finite, $G$ a finite group with $\card G\ne0$ in $k$,
+$\tau\colon G\to\GL_\iota(k)$ a homomorphism, $Y\in k^{\iota\times\iota}$ and $c\in\N$ with
+$\rkn{\tau(g)Y-Y\tau(g)}\le c$ for every $g\in G$. Then there is $X\in k^{\iota\times\iota}$ with
+$\tau(g)X=X\tau(g)$ for every $g\in G$ and $\rd(X,Y)\le2c$.
+\end{lemma}
+% Lean: exists_commuting_rank_le (B0163/Subspace/MatrixAction.lean), exists_equivariant_rank_le, IsAveragingSet.exists_invariant_compl (B0163/Subspace/Equivariant.lean)
+
+\begin{proof}
+Under $\tau(g)\oplus\tau(g)$, $W=\graph Y$ has $\dplus W{gW}\le c$ by \cref{lem:graph}(a), so
+\cref{lem:global} gives an invariant $\Lambda$ with $\sdist W\Lambda\le2c$. Averaging a projection
+over $G$, which is possible as $\card G\ne0$ in $k$, gives invariant complements of invariant
+subspaces inside invariant subspaces. Let $\Lambda'$ be one of the vertical part
+$K=\Lambda\cap(0\oplus k^\iota)$ in $\Lambda$, $D$ the first projection of $\Lambda'$, on which it
+is injective, and $D'$ one of $D$ in $k^\iota$; put $X(x+x')=y$ for $(x,y)\in\Lambda'$, $x'\in D'$.
+Then $X$ commutes with $\tau$, as $\Lambda'$, $D$, $D'$ are invariant. With $e=\dim(\Lambda\cap W)$, splitting $(x,Yx)\in\Lambda$ along
+$K\oplus\Lambda'$ shows that $X-Y$ maps the $e$-dimensional first projection of $\Lambda\cap W$
+into the second projection of $K$, while $\dim K\le\dim\Lambda-e$. The rank inequality in the
+proof of \cref{lem:graph}(b) gives $\rkn{X-Y}\le\card\iota+\dim\Lambda-2e=\sdist W\Lambda\le2c$.
+\end{proof}
+
+In the following lemma the factors $T$ and $J$, which carry the exceptional spaces of the
+corrections $X_u-B_u$, are the same for all $u\in P$; only $E_u$ and $F_u$ depend on $u$.
+
+\begin{lemma}\label{lem:differentiation}
+Let $k$ be an infinite field, $\sigma$ a set, $K=k(t_v:v\in\sigma)$ the field of fractions of the
+polynomial ring in the variables $t_v$, $\iota$ finite, $G$ a finite group with $\card G\ne0$ in
+$k$, $\tau\colon G\to\GL_\iota(k)$ a homomorphism, $P\subseteq\sigma$ finite,
+$B\colon\sigma\to k^{\iota\times\iota}$ and $c\in\N$. Suppose that
+$\tilde B=\sum_{v\in P}t_vB_v\in K^{\iota\times\iota}$ satisfies
+$\rkn{\tau(g)\tilde B-\tilde B\tau(g)}\le c$ for every $g\in G$, the rank taken over $K$. Then
+there are $s\in\N$ with $s\le2c$, $J\in k^{\iota\times\nset s}$, $T\in k^{\nset s\times\iota}$ and
+maps $X\colon\sigma\to k^{\iota\times\iota}$, $E\colon\sigma\to k^{\iota\times\nset s}$,
+$F\colon\sigma\to k^{\nset s\times\iota}$ such that for every $u\in P$, $\tau(g)X_u=X_u\tau(g)$ for
+every $g\in G$ and $X_u-B_u=E_uT+JF_u$.
+\end{lemma}
+% Lean: exists_derivative_factorisation (B0163/Abelian/Differentiation.lean), fractionDerivation_div, fractionDerivation_mul (B0163/RationalFunction/Derivation.lean), exists_eval_ne_zero (B0163/RationalFunction/Specialization.lean)
+
+\begin{proof}
+Correct $\tilde B$ over $K$ to $\tilde X$ by \cref{lem:commuting} and factor $\tilde X-\tilde
+B=J'T'$ through $K^s$, $s=\rd(\tilde X,\tilde B)\le2c$ \rfact5. The derivation
+$\partial_u=\partial/\partial t_u$ of the polynomial ring extends to $K$ by $\partial_u(p/q)=(q\,\partial_up-p\,\partial_uq)/q^2$, independently
+of the representation; it is additive, obeys the product rule, kills $k$, and
+$\partial_u\tilde B=B_u$. Entrywise, $\partial_u\tilde X$ commutes with $\tau$ and
+\[
+\partial_u\tilde X-B_u=(\partial_uJ')\,T'+J'\,(\partial_uT')\qquad(u\in P).
+\]
+The product of the denominators of the finitely many entries of these matrices and of $J'$, $T'$ is
+a nonzero polynomial, so, $k$ being infinite, it is nonzero at some $x_0\in k^\sigma$. Evaluation
+at $x_0$ is a ring homomorphism fixing $k$ on the fractions $p/q$ with $q(x_0)\ne0$, and it gives $X_u$,
+$J$, $T$, $E_u$, $F_u$ for $u\in P$. Extend $X_u,E_u,F_u$ by zero outside $P$. Only the entries for
+$u\in P$ are included in the product of denominators, so infinitely many indeterminates cause no
+difficulty.
+\end{proof}

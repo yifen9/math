@@ -10,6 +10,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0053](papers/P0053) Log-Sobolev constants of exchange chains on weighted graphs with bounded external fields
   - Preprint: [doi:10.5281/zenodo.25737964](https://doi.org/10.5281/zenodo.25737964)
   - Formalisation: [papers/P0053/lean](papers/P0053/lean), which imports batch B0167 of [clareLab/math](https://github.com/clareLab/math)
+- [P0052](papers/P0052) Uniform rank stability and virtually abelian groups
+  - Preprint: [doi:10.5281/zenodo.25738527](https://doi.org/10.5281/zenodo.25738527)
+  - Formalisation: [papers/P0052/lean](papers/P0052/lean), which imports batch B0163 of [clareLab/math](https://github.com/clareLab/math)
 - [P0051](papers/P0051) Solution density of binary semi-linear systems and linear hashing of low-degree zero sets
   - Preprint: [doi:10.5281/zenodo.25733211](https://doi.org/10.5281/zenodo.25733211)
   - Formalisation: [papers/P0051/lean](papers/P0051/lean), which imports batch B0162 of [clareLab/math](https://github.com/clareLab/math)
