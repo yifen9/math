@@ -1,0 +1,172 @@
+% Matrix circulations and weighted girth
+
+This section turns a linear certificate into a matrix circulation on $\aug N$ and bounds its rate in
+characteristic zero by the cycle lengths of $\aug N$. The functional measuring one wrong output, a
+claim minus its input, splits into contributions of the vertices, and a slot, seen by its two ends
+only, enters them with opposite signs. \Cref{thm:weighted-girth} and \cref{cor:girth} give the upper
+bounds on $\certrate KN$ in \cref{sec:example,sec:rates}.
+
+\begin{definition}\label{def:circulation}
+Let $V$ and $A$ be finite sets, $\varepsilon\colon A\to V\times V$, $R$ a commutative ring and $J$ a
+finite set.
+\begin{enumerate}[label=(\alph*)]
+\item For $M\colon A\to R^{J\times J}$ and $v\in V$ the \emph{divergence} is
+$\dvg_M(v)=\sum_{a:\varepsilon(a)_2=v}M(a)-\sum_{a:\varepsilon(a)_1=v}M(a)$, and $M$ is a
+\emph{circulation} of $\varepsilon$ if $\dvg_M(v)=0$ for every $v$. For a network $N$, a
+circulation of $\aug N$ is a circulation of the map $\aug N$ of \cref{def:network}.
+\item Let $N$ be a network, $\owner\colon J\to S$, $T\in\N$, $\edge\colon\nset T\to E$,
+$\sigma\colon\nset T\to R$ and $Y,X\in R^{\nset T\times J}$. The \emph{flow family}
+$m=m_{\owner,\edge,\sigma}(Y,X)\colon E\sqcup S\to R^{J\times J}$ is
+\[
+m(e)=-Y^{\top}\diag\bigl(t\mapsto\ind{\edge t=e}\,\sigma_t\bigr)X\quad(e\in E),\qquad
+m(s)=\diag\bigl(j\mapsto\ind{\owner j=s}\bigr)\quad(s\in S).
+\]
+For $\varphi\colon\nset T\to\{\mathrm{true},\mathrm{false}\}$ the \emph{orientation sign}
+$\sigma^R_\varphi\colon\nset T\to R$ is $1$ where $\varphi$ is true and $-1$ elsewhere.
+\end{enumerate}
+\end{definition}
+% Lean: divergence, IsCirculation (B0073/Graph/Basic.lean), Network.orientationSign, Network.flowFamily (B0073/Code/Duality.lean)
+
+The $(j,j')$ entry of the divergence of $m\colon E\sqcup S\to R^{J\times J}$ on $\aug N$ at $v$ is
+\begin{equation*}\tag{$\ast$}
+\sum_{e\in E}\bigl(\ind{e_2=v}-\ind{e_1=v}\bigr)m(e)_{jj'}
++\sum_{s\in S}\bigl(\ind{\snk s=v}-\ind{\src s=v}\bigr)m(s)_{jj'},
+\end{equation*}
+and for the flow family with $\sigma\equiv1$ the second sum equals
+$\ind{j=j'}\bigl(\ind{\snk(\owner j)=v}-\ind{\src(\owner j)=v}\bigr)$. For $n\in\N$ let
+$T_n=\card{\Slot_n}$, let $\mathrm{slot}\colon\nset{T_n}\to\Slot_n$ be the bijection given by a fixed enumeration of
+$\Slot_n$ and write $e(t)$ for the
+edge of $\mathrm{slot}(t)$.
+
+\begin{proposition}\label{prop:matrix-characterization}
+Let $N$ be a network, $K$ a field and $k,n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $N$ certifies $(K,k,n)$ if and only if there is
+$M\colon E\to K^{(S\times\nset k)\times(S\times\nset k)}$ with $\rank M(e)\le\cp(e)n$ for every $e\in E$
+such that the family on $E\sqcup S$ that is $M$ on $E$ and $s\mapsto\diag(j\mapsto\ind{j_1=s})$ on $S$ is
+a circulation of $\aug N$.
+\item For every linear certificate over $K$ with parameters $(k,n)$ there are
+$Y,X\in K^{\nset{T_n}\times(S\times\nset k)}$ such that the flow family $m_{\owner,\edge,\sigma}(Y,X)$
+with $\owner(j)=j_1$, $\edge(t)=e(t)$ and $\sigma=\sigma^K_\varphi$ for $\varphi\equiv\mathrm{true}$ is a
+circulation of $\aug N$.
+\end{enumerate}
+\end{proposition}
+% Lean: cor_certifiesRate_iff_circulation, exists_eq_mul_of_rank_le, incidenceSign, sum_incidenceSign, circulationCheck, circulationCheck_apply, rank_flowFamily_le, sound_circulationCheck, complete_circulationCheck, local_circulationCheck (P0036/Matrix.lean), certifiesRate_of_local, slot_visible, input_visible, claim_visible (P0036/Local.lean), Network.slot, Network.LinearCertificate.exists_circulation, Network.Coordinate, Network.viewIndex, Network.view_eq, Network.LinearCertificate.localSpace, Network.LinearCertificate.single_mem_localSpace, Network.LinearCertificate.exists_decomposition, exists_sum_of_mem_iSup, Network.LinearCertificate.slot_coefficient, Network.LinearCertificate.apply_source, Network.LinearCertificate.apply_sink, divergence_apply, Network.divergence_augmented, Network.flowFamily_inl_apply, Network.flowFamily_inr_apply, sum_mul_neg_sum_ite, Network.sum_session, dual_apply_eq_sum, sum_single_mul (B0082/Certificate/Circulation.lean)
+
+\begin{proof}
+Let $\Omega=\Slot_n\sqcup(S\times\nset k)\sqcup(S\times\nset k)$, write $\omega^{\mathrm{in}}_j$ and
+$\omega^{\mathrm{out}}_j$ for $j\in S\times\nset k$ in the first and the second copy, $\mathbf e_\omega$
+for the unit vector at $\omega$, and read $w\in K^\Omega$ as a triple $(x,a,c)$, so that $\view_v(w)$ is
+its restriction to the coordinates visible at $v$.
+
+(b) For a certificate $(\Chk_v)$ let $L_v=\{w:\view_v(w)\in\Chk_v\}$. Fix $j$ and let
+$\delta_j(w)=w(\omega^{\mathrm{out}}_j)-w(\omega^{\mathrm{in}}_j)$. By soundness $\delta_j$ vanishes on
+$\bigcap_vL_v$; in finite dimension its annihilator is the sum of those of the $L_v$, so
+$\delta_j=\sum_v\mu^{(j)}_v$ with $\mu^{(j)}_v$ vanishing on $L_v$. A unit vector $\mathbf e_\omega$ with
+$\omega$ not visible at $v$ lies in $L_v$, so $\mu^{(j)}_v(\mathbf e_\omega)=0$. For a slot $s$ of $e$
+this leaves $v\in\{e_1,e_2\}$, and $\delta_j(\mathbf e_s)=0$ gives (also for a loop)
+\begin{equation*}\tag{$\ast\ast$}
+\mu^{(j)}_v(\mathbf e_s)=\bigl(\ind{e_1=v}-\ind{e_2=v}\bigr)\mu^{(j)}_{e_1}(\mathbf e_s)\qquad(v\in V);
+\end{equation*}
+likewise $\mu^{(j)}_v(\mathbf e_{\omega^{\mathrm{in}}_{j'}})=-\ind{\src j'_1=v\text{ and }j'=j}$ and
+$\mu^{(j)}_v(\mathbf e_{\omega^{\mathrm{out}}_{j'}})=\ind{\snk j'_1=v\text{ and }j'=j}$. By completeness
+choose $x^{(j')}$ with $(x^{(j')},\mathbf e_{j'},\mathbf e_{j'})\in\bigcap_vL_v$, and put
+$Y_{tj}=\mu^{(j)}_{e(t)_1}(\mathbf e_{\mathrm{slot}(t)})$ and $X_{tj'}=x^{(j')}_{\mathrm{slot}(t)}$. By
+$(\ast)$, $(\ast\ast)$ and the bijection $\mathrm{slot}$, the $(j,j')$ entry of the divergence at $v$ is
+$\sum_sx^{(j')}_s\mu^{(j)}_v(\mathbf e_s)+\ind{j=j'}\bigl(\ind{\snk j_1=v}-\ind{\src j_1=v}\bigr)$.
+Expanding $0=\mu^{(j)}_v(x^{(j')},\mathbf e_{j'},\mathbf e_{j'})$ in unit vectors shows that the first
+term is $\ind{j=j'}\bigl(\ind{\src j_1=v}-\ind{\snk j_1=v}\bigr)$, so the two cancel.
+
+(a) If $N$ certifies $(K,k,n)$, take $Y,X$ from (b) and $M(e)=-Y^\top D_eX$ with
+$D_e=\diag(t\mapsto\ind{e(t)=e})$; the family is the flow family, and as exactly $\cp(e)n$ indices $t$
+have $e(t)=e$, $\rank M(e)\le\rank D_e=\cp(e)n$. Conversely, a matrix of rank at most $r$ factors
+through $K^r$, so $M(e)=B_eA_e$ with $B_e\in K^{(S\times\nset k)\times\nset{\cp(e)n}}$ and
+$A_e\in K^{\nset{\cp(e)n}\times(S\times\nset k)}$. With $\iota_v(e)=\ind{e_2=v}-\ind{e_1=v}$ let
+\[
+\Phi_v(x,a,c)_j=\sum_{e\in E}\sum_{r\in\nset{\cp(e)n}}\iota_v(e)(B_e)_{jr}\,x_{(e,r)}
+-\ind{\src j_1=v}\,a_j+\ind{\snk j_1=v}\,c_j ,
+\]
+a linear map in the coordinates visible at $v$, and let $\Chk_v$ be the image of $\ker\Phi_v$ under
+$\view_v$; then $\view_v(w)\in\Chk_v$ exactly when $\Phi_v(w)=0$. Given $a$, the assignment
+$x_{(e,r)}=\sum_{j'}(A_e)_{rj'}a_{j'}$ gives
+$\Phi_v(x,a,a)_j=\sum_{j'}\bigl(\sum_e\iota_v(e)M(e)_{jj'}+\ind{j=j'}(\ind{\snk j_1=v}-\ind{\src j_1=v})\bigr)a_{j'}=0$
+by the circulation condition, which is completeness. If $\Phi_v(x,a,c)=0$ for every $v$, summing over
+$v$ cancels the slot terms, as $\sum_v\iota_v(e)=0$ also for a loop, and leaves $c_j-a_j=0$.
+\end{proof}
+
+Parts (i), (ii) and the rank bounds of (iii) of the following lemma are Theorem~6.4, Lemma~5.3 and
+Theorem~5.2(b) of \cite{Li2026Girth}. In (ii), $Y'$ and $X'$ are the images of $Y$ and $X$ under a ring
+homomorphism $B\to\C$, where $B\subseteq K$ is the $\Q$-algebra generated by the entries of $Y$ and
+$X$; it comes from a maximal ideal of $B$, whose residue field is a finite extension of $\Q$ by
+Zariski's lemma and embeds into $\C$.
+% Lean (text): nonempty_adjoin_ringHom_complex, Network.flowFamily_map (B0073/Field/Embedding.lean)
+
+\begin{lemma}\label{lem:matrix-facts}
+\begin{enumerate}[label=(\roman*)]
+\item Let $V$ and $A$ be finite sets, $\varepsilon\colon A\to V\times V$ and $l,\gamma\colon A\to\R$
+with $l(a)>0$ and $\gamma(a)>0$ for every $a$, such that $\gamma(c_i)\le\sum_{i'}l(c_{i'})$ for every
+cycle $(c,v)$ of $\varepsilon$ of any length and every index $i$. Let $J$ be a finite set,
+$M\colon A\to\C^{J\times J}$ a circulation of $\varepsilon$, $A_0\subseteq A$ and $d\colon J\to\R$ with
+$d_j>0$ for every $j$ and $\sum_{a\in A_0}l(a)M(a)=\diag(d)$. Then
+$\card J\le\sum_{a\in A}\frac{l(a)}{\gamma(a)}\rank M(a)$.
+\item Let $N$ be a network, $K$ a field of characteristic zero, $J$ a finite set, $\owner\colon J\to S$,
+$T\in\N$, $\edge\colon\nset T\to E$, $\varphi\colon\nset T\to\{\mathrm{true},\mathrm{false}\}$ and
+$Y,X\in K^{\nset T\times J}$. If $m_{\owner,\edge,\sigma^K_\varphi}(Y,X)$ is a circulation of $\aug N$,
+then there are $Y',X'\in\C^{\nset T\times J}$ such that $m_{\owner,\edge,\sigma^\C_\varphi}(Y',X')$ is a
+circulation of $\aug N$.
+\item Let $N$, $J$, $\owner$, $T$, $\edge$ be as in (ii), $\sigma\in\C^{\nset T}$ and
+$Y,X\in\C^{\nset T\times J}$, and $m=m_{\owner,\edge,\sigma}(Y,X)$. Then
+$\rank m(e)\le\card{\{t:\edge t=e\}}$ for $e\in E$ and $\rank m(s)=\card{\{j:\owner j=s\}}$ for
+$s\in S$. Moreover, for $k,n\in\N$, $\card{\{t\in\nset{T_n}:e(t)=e\}}=\cp(e)n$ and
+$\card{\{j\in S\times\nset k:j_1=s\}}=k$.
+\end{enumerate}
+\end{lemma}
+% Lean: card_le_sum_rank (B0073/Matrix/Normalization.lean), Network.exists_complex_circulation (B0073/Field/Embedding.lean), Network.rank_flowFamily_inl, Network.rank_flowFamily_inr (B0073/GirthBound.lean), Network.card_slot_edge, Network.card_filter_fst (B0082/Certificate/Circulation.lean)
+
+The weighted girth bound for linear codes \cite[Theorem~1.2]{Li2026Girth} is the direct predecessor
+of \cref{thm:weighted-girth}.
+
+\begin{theorem}\label{thm:weighted-girth}
+Let $N$ be a network, $K$ a field of characteristic zero and $k,n\in\N$ such that $N$ certifies
+$(K,k,n)$. Let $l,\gamma\colon E\sqcup S\to\R$ with $l(a)>0$ and $\gamma(a)>0$ for every $a$, such that
+$\gamma(c_i)\le\sum_{i'}l(c_{i'})$ for every cycle $(c,v)$ of $\aug N$ of any length and every index
+$i$. Then
+\[
+k\,\card S\le\sum_{e\in E}\frac{l(e)\,\cp(e)\,n}{\gamma(e)}+\sum_{s\in S}\frac{l(s)\,k}{\gamma(s)}.
+\]
+\end{theorem}
+% Lean: Statements.CertificateWeightedGirthBound (B0082/Statements/Main.lean), R0184 (B0082/Verify.lean), certificate_weighted_girth_bound (B0082/Certificate/GirthBound.lean), thm_weighted_girth (P0036/Theorems.lean)
+
+\begin{proof}
+Take $Y,X$ from \cref{prop:matrix-characterization}(b) and $Y',X'$ over $\C$ from
+\cref{lem:matrix-facts}(ii) with $\varphi\equiv\mathrm{true}$, so that
+$m=m_{\owner,\edge,\sigma^\C_\varphi}(Y',X')$, with $\owner(j)=j_1$ and $\edge(t)=e(t)$, is a circulation
+of $\aug N$. With $A_0=S$,
+$\sum_{s\in S}l(s)\,m(s)=\diag\bigl(j\mapsto l(j_1)\bigr)$ has positive diagonal, and
+\cref{lem:matrix-facts}(i) for $A=E\sqcup S$, $\varepsilon$ the map of $\aug N$ and $J=S\times\nset k$
+gives
+\[
+k\,\card S=\card{S\times\nset k}\le\sum_{e\in E}\frac{l(e)}{\gamma(e)}\rank m(e)+\sum_{s\in S}\frac{l(s)}{\gamma(s)}\rank m(s).
+\]
+By \cref{lem:matrix-facts}(iii), $\rank m(e)\le\cp(e)n$ and $\rank m(s)=k$.
+\end{proof}
+
+\begin{corollary}\label{cor:girth}
+Let $N$ be a network, $K$ a field of characteristic zero and $k,n\in\N$ such that $N$ certifies
+$(K,k,n)$, and let $g\in\N$ be such that $\aug N$ has girth at least $g$. Then
+\[
+(g\tm1)\,k\,\card S\le n\sum_{e\in E}\cp(e).
+\]
+\end{corollary}
+% Lean: certificate_girth_bound (B0082/Certificate/GirthBound.lean)
+
+\begin{proof}
+For $g\le1$ the left-hand side is $0$; for $g\ge2$, \cref{thm:weighted-girth} with $l\equiv1$ and
+$\gamma\equiv g$ gives, after multiplication by $g$, $gk\card S\le n\sum_e\cp(e)+k\card S$.
+\end{proof}
+
+The bound is attained. For $g\ge2$ let $N$ have $V=\nset g$, the $g-1$ edges $(e,e+1)$ of capacity
+one and one session from $0$ to $g-1$. For every field $K$ of characteristic zero, $N$ certifies
+$(K,1,1)$ by routing along the path, every cycle of $\aug N$ has length at least $g$, both sides of
+\cref{cor:girth} with $k=n=1$ equal $g-1$, and $\certrate KN=1$.
+% Lean (text): cor_path_girth, pathNetwork_certifiesRate, pathEnds_cycle_length, pathNetwork_augmentedEnds (P0036Cayley/Path.lean), pathNetwork, pathNetwork_hasLeafTerminals (P0036Cayley/Corollaries.lean)

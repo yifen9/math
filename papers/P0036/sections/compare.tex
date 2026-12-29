@@ -1,0 +1,126 @@
+% Routing, cuts and the terminal factor
+This section proves \cref{thm:comparison}(a). Two accepted assignments agreeing on the crossing
+slots of a vertex set $A$ can be spliced along the cut; in the linear case, subtracting them reduces
+this to splicing an assignment whose crossing slots already vanish with the zero assignment, and this
+bounds $k\sep(A)$ by $n\cut(A)$ (\cref{lem:cut-bound}).
+
+For realisations of linear codes on connected graphs, Kashyap states an edge-cut bound on the
+dimensions of the edge state spaces \cite[Theorem~4.1, p.~9]{Kashyap2009}; he credits the
+observation to Wiberg, Loeliger and Koetter and the version he states to Forney's Corollary~4.4.
+\Cref{lem:cut-bound} is the bound of this kind for certificates, over arbitrary fields.
+
+\begin{lemma}\label{lem:cut-bound}
+Let $N$ be a network, $F$ a field and $k,n\in\N$ such that $N$ certifies $(F,k,n)$. Then
+$k\sep(A)\le n\cut(A)$ for every $A\subseteq V$.
+\end{lemma}
+% Lean: Network.certificate_cut_bound, Network.LinearCertificate.cut_bound, Network.card_separated_mul, Network.card_cutSlots (B0128/Cut/Bound.lean)
+
+\begin{proof}
+Call $(x,a,c)$ \emph{accepted} if $\view_v(x,a,c)\in\Chk_v$ for every $v$. Let $J\subseteq
+S\times\nset k$ be the coordinates of the sessions separated by $A$ and $D\subseteq\Slot_n$ the slots
+of the edges crossing $A$, so $\card J=k\sep(A)$ and $\card D=n\cut(A)$. On the space $W$ of pairs
+$(x,a)$ with $(x,a,a)$ accepted and $a$ supported on $J$ let $\pi(x,a)=a|_J$ and $\chi(x,a)=x|_D$;
+$\pi$ is onto by completeness. If $(x,a)\in\ker\chi$, splice $(x,a,a)$ with the zero assignment along
+$A$: keep $x$ on the edges inside $A$, $a_{i,\tau}$ as input if $\src i\in A$ and as output if
+$\snk i\in A$, and put $0$ elsewhere. Views at vertices of $A$ are unchanged, since their crossing
+slots vanish, and views outside $A$ are zero, so soundness makes inputs equal outputs; for
+$(i,\tau)\in J$ one of them is $a_{i,\tau}$ and the other $0$. Hence $\ker\chi\subseteq\ker\pi$, and
+rank--nullity gives $\card J=\dim W-\dim\ker\pi\le\dim W-\dim\ker\chi\le\card D$.
+\end{proof}
+
+Linial, London and Rabinovich embed a finite metric into $\ell_1$ with distortion $O(\log\card Y)$ on
+a designated subset $Y$ \cite[Corollary~3.4]{LinialLondonRabinovich1995} and obtain a cut whose ratio
+of capacity to demand is at most $O(\log k)$ times the maximum concurrent flow for $k$ demands
+\cite[Theorem~4.1]{LinialLondonRabinovich1995}; Aumann and Rabani \cite{AumannRabani1998} prove the
+same $O(\log k)$ bound independently. Cao \cite[Proposition~D.1]{Cao2026} states the bound
+$\Phi\le20(1+\cl{\log_2t})R_{\mathrm{flow}}$ on the sparsity for unit demands on a connected graph
+with unit capacities and $t$ distinct terminals.
+
+\begin{proposition}\label{prop:flow-cut-gap}
+Let $N$ be a network and $r\ge0$ a real number such that no multicommodity flow of rate $r$ exists.
+Then some $A\subseteq V$ satisfies $\cut(A)<20\bigl(\fl{\log_2t(N)}+1\bigr)\,r\sep(A)$.
+\end{proposition}
+% Lean: Network.exists_cut_of_not_flow, Network.flow_cut_gap, subsetMean_sub_mul, subsetMean_sum, subsetMean_le_const (B0128/Cut/Gap.lean), Network.exists_potentials_of_not_flow, Network.exists_pseudometric_of_not_flow (B0128/Flow/Duality.lean), exists_dual_of_notMem_conicCombinations, isClosed_conicCombinations (B0128/Convex/FiniteCone.lean), abs_setDist_sub_le, sum_subsetWeight_event, one_sub_pow_mul_le, event_mass_ge, le_card_ball_radius, card_open_ball_radius_lt, radius_zero_le, radius_eq_of_card_lt, event_bound, sum_subsetMean_ge (B0128/Metric/Bourgain.lean), Network.exists_cut_of_lt, Network.sum_le_of_forall_cut, abs_sub_eq_abs_min_sub_add (B0128/Cut/Threshold.lean)
+
+\begin{proof}
+Write $t=t(N)$. \emph{Step 1 (dual).} A flow of rate $r$ is a nonnegative combination, equal to the
+vector $z$ with entries $r(\ind{v=\src i}-\ind{v=\snk i})$ at $(i,v)\in S\times V$ and $\cp(e)$ at
+$e\in E$, of the unit vectors at $e$ (slack) and the vectors $g_{i,e,b}$ with entries
+$\pm(\ind{e_1=v}-\ind{e_2=v})$ at $(i,v)$ and $1$ at $e$. A finitely generated cone is closed (rewrite
+a combination on an independent subfamily), so some linear functional is $\ge0$ on the generators
+and $<0$ at $z$. Its values $\ell(e)$ and $\varphi_i(v)$ at unit vectors satisfy $\ell\ge0$,
+$\abs{\varphi_i(e_1)-\varphi_i(e_2)}\le\ell(e)$ and
+$\sum_e\cp(e)\ell(e)<r\sum_i(\varphi_i(\snk i)-\varphi_i(\src i))$. So $S\ne\emptyset$, and as $r\ge0$
+the pseudometric $d(x,y)=\max_i\abs{\varphi_i(x)-\varphi_i(y)}$ has
+$D:=\sum_e\cp(e)d(e_1,e_2)<rR$, $R:=\sum_id(\src i,\snk i)$.
+
+\emph{Step 2 (one scale).} Let $T=\term(N)$, $Q=\fl{\log_2t}+1$, $p_k=2^{-(k+2)}$,
+$\Ex{p}{g}=\sum_{A\subseteq T}p^{\card A}(1-p)^{t-\card A}g(A)$, and $d(A,v)=\min_{a\in A}d(v,a)$,
+$d(\emptyset,v)=0$, which is $1$-Lipschitz in $v$. Let $d(z,z')=2\rho$, $s<r'\le\rho$, and let
+$B_1=\{w\in T:d(z,w)<r'\}$ have fewer than $2^{k+1}$ points and $B_2=\{w\in T:d(z',w)\le s\}$ at least
+$2^k$. Then $B_1\cap B_2=\emptyset$, as $r'+s<2\rho$. On the event $A\cap B_1=\emptyset\ne A\cap B_2$,
+$\abs{d(A,z)-d(A,z')}\ge r'-s$, and its mass is
+$(1-p_k)^{\card{B_1}}(1-(1-p_k)^{\card{B_2}})\ge\frac12\cdot\frac15$ by $(1-p_k)^{\card{B_1}}\ge1-2^{k+1}p_k$
+and $(1-p_k)^{2^k}(1+2^kp_k)\le1$. So $(r'-s)/10\le\Ex{p_k}{\abs{d(A,z)-d(A,z')}}$.
+
+\emph{Step 3 (telescoping).} Fix $x,y\in T$ and $\rho=d(x,y)/2$. Let $\rad(z,i)$ be the least
+$d(z,w)$, $w\in T$, whose closed ball about $z$ contains at least $2^i$ points of $T$, or $\rho$ if there
+is none; the open ball of radius $\rad(z,i)$ has fewer than $2^i$ points. Let
+$\varrho(i)=\min(\rho,\max(\rad(x,i),\rad(y,i)))$. If $\varrho(k)<\varrho(k+1)$, Step 2 with
+$r'=\varrho(k+1)$, $s=\varrho(k)$, $z$ the point of larger radius at level $k+1$ and $z'$ the other
+(both radii at level $k$ are below $\rho$, so both closed balls of radius $\varrho(k)$ have at least
+$2^k$ points) gives $\varrho(k+1)-\varrho(k)\le10\,\Ex{p_k}{\abs{d(A,x)-d(A,y)}}$, which holds
+trivially otherwise. As $\varrho(0)\le0$ and $\varrho(Q)=\rho$ ($t<2^Q$), summing gives
+$d(x,y)/20\le\sum_{k<Q}\Ex{p_k}{\abs{d(A,x)-d(A,y)}}$.
+
+\emph{Step 4 (threshold).} Let $X(A)=\sum_e\cp(e)\abs{d(A,e_1)-d(A,e_2)}\le D$,
+$Y(A)=\sum_i\abs{d(A,\src i)-d(A,\snk i)}$ and $\kappa=20Q$. Step 3 for each session gives
+$\sum_{k<Q}\Ex{p_k}{X-\kappa rY}\le Q(D-rR)<0$, so $X(A)<\kappa rY(A)$ for some $A$. If
+$\kappa r\sep(B)\le\cut(B)$ for all $B$, induction on the number of values of $\psi=d(A,\cdot)$ gives
+$\kappa rY(A)\le X(A)$: lowering the largest value $m$ to the next one $m'$ lowers the two sums by
+$(m-m')\cut(B)$ and $(m-m')\sep(B)$, $B=\{\psi=m\}$, since
+$\abs{a-b}=\abs{\min(a,m')-\min(b,m')}+(m-m')\ind{\text{exactly one of }a,b\text{ is }m}$. This
+contradicts $X(A)<\kappa rY(A)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:comparison}(a)]
+\emph{Step 1 (routing).} An arc is an edge with an orientation, $(e,\mathrm{true})$ from $e_1$ to $e_2$
+and $(e,\mathrm{false})$ back. An arc walk from $s$ to $s'$ is a list of arcs, each starting where the
+previous one ends, the first at $s$ and the last ending at $s'$ (the empty list is one from $s$ to
+$s$), and its multiplicity map $\cnt_L$ satisfies $\out_{\cnt_L}=\ind{s=\cdot}-\ind{s'=\cdot}$ by
+induction on $L$. By the standard path decomposition, a map $\varphi\ge0$ on arcs with
+$\out_\varphi=r(\ind{s=\cdot}-\ind{s'=\cdot})$ (with $\out$ as in \cref{def:certificate}), $r\ge0$ and $s\ne s'$, dominates $\sum_jw_j\cnt_{L_j}$ for arc walks
+$L_j$ from $s$ to $s'$ and weights $w_j>0$ of sum $r$: conservation summed over the vertices reached
+from $s$ along arcs with $\varphi>0$ shows that $s'$ is reached, and subtracting $\mu\cnt_L$ along such
+a walk $L$, with $\mu$ the largest value at most $r$ that keeps $\varphi$ nonnegative, either equals $r$,
+and $(L,r)$ alone suffices, or empties an arc, and induction on the support applies to $\varphi-\mu\cnt_L$ and $r-\mu$. Rational approximation then gives the
+first inequality, rate $0$ being trivial. Decompose each nonlocal $f_i$ of a flow of rate $r>0$ into
+weighted walks, $P$ in all, and for an integer $M>0$ take $\fl{Mw}$ copies of each walk of weight $w$; a nonlocal session with
+$P_i$ walks gets at least $\sum(Mw-1)=Mr-P_i\ge\fl{Mr}-P$ copies, so its $k=\fl{Mr}\tm P$ coordinates
+can be routed along distinct copies. By the capacity constraint the routes use
+distinct slots for $n=M$. Let $\Chk_v$ ask that consecutive slots of a route meeting at $v$ agree, that
+the first slot of a route equal the input at its source and the last the output at its sink, and that
+a local session output its input. This certificate is complete and sound, so
+$\ofReal(r-(P+1)/M)\le k/M\le\certrate KN$ for every $M$.
+
+\emph{Step 2 (the factor $\kap{t(N)}$).} As $\kap{t(N)}>0$ we may let $\flowrate N<\infty$. Let $N$
+certify $(K,k,n)$ with $n>0$ and let $r>\flowrate N$. No flow of rate $r$ exists, and
+\cref{prop:flow-cut-gap} gives $B$ with $\cut(B)<\kap{t(N)}r\sep(B)$, so $\sep(B)>0$, and
+\cref{lem:cut-bound} gives $k\sep(B)<n\kap{t(N)}r\sep(B)$. Thus $k/n\le\kap{t(N)}\flowrate N$, which is
+the second inequality. The third follows from the second and the first for $K'$.
+\end{proof}
+
+\paragraph{The cut sandwich.} Let $K$ be a field. If $\src i\ne\snk i$ for some session $i$, then
+$\{\src i\}$ separates $i$, so the ratio $\cut(B)/\sep(B)$ over the sets $B\subseteq V$ with
+$\sep(B)>0$ attains its minimum $\sigma$ at some $A$, and
+\[
+\flowrate N\le\certrate KN\le\ofReal(\sigma)\le\ofReal(\kap{t(N)})\,\flowrate N .
+\]
+The first inequality is \cref{thm:comparison}(a), and \cref{lem:cut-bound} gives $k/n\le\sigma$ for every
+certificate with $n>0$; if $\flowrate N<\infty$ and $\sigma>\kap{t(N)}\flowrate N$, no flow of rate
+$\sigma/\kap{t(N)}$ exists, and \cref{prop:flow-cut-gap} gives $B$ with $\cut(B)<\sigma\sep(B)$,
+against the minimality of $\sigma$. If $N$ has leaf terminals and $\cp\equiv1$, then for every session
+$i$ the set $\{\src i\}$ separates only $i$ and is crossed by at most one unit of capacity, so
+$\certrate KN\le1$ as soon as $S\ne\emptyset$; if moreover $N$ certifies $(K,1,1)$, then
+$\certrate KN=1$. Both hold if $\flowrate N<\infty$, which forces $S\ne\emptyset$.
+% Lean (text): cor_cut_sandwich (P0036Cayley/Sandwich.lean), rate_le_cut, separatedSessions_src, cutCapacity_src_le, rate_le_one, one_le_rate_of_certifies, nonempty_sessions, rate_eq_one (P0036Cayley/Rates.lean)

@@ -1,0 +1,42 @@
+module
+
+public import P0036.Girth
+public import P0036.Matrix
+public import P0036.Causal
+public import P0036.Corollaries
+
+#print axioms P0036.thm_weighted_girth
+#print axioms P0036.thm_separation
+#print axioms P0036.thm_distortion
+#print axioms P0036.cor_girth_capacity
+#print axioms P0036.cor_session_reachable
+#print axioms P0036.coord_apply
+#print axioms P0036.slotEdge_mkSlot
+#print axioms P0036.slotFun_mkSlot
+#print axioms P0036.certifiesRate_of_local
+#print axioms P0036.slot_visible
+#print axioms P0036.input_visible
+#print axioms P0036.claim_visible
+#print axioms P0036.exists_eq_mul_of_rank_le
+#print axioms P0036.sum_incidenceSign
+#print axioms P0036.circulationCheck_apply
+#print axioms P0036.rank_flowFamily_le
+#print axioms P0036.sound_circulationCheck
+#print axioms P0036.complete_circulationCheck
+#print axioms P0036.local_circulationCheck
+#print axioms P0036.cor_certifiesRate_iff_circulation
+#print axioms P0036.sigma_injective
+#print axioms P0036.card_filter_edge_eq_load
+#print axioms P0036.exists_slot_assignment
+#print axioms P0036.sender_incident
+#print axioms P0036.receiver_incident
+#print axioms P0036.codeCheck_inl
+#print axioms P0036.codeCheck_inr
+#print axioms P0036.local_codeCheck
+#print axioms P0036.dotProduct_eq_of_code
+#print axioms P0036.apply_eq_of_decode
+#print axioms P0036.complete_codeCheck
+#print axioms P0036.sound_codeCheck
+#print axioms P0036.cor_certifiesRate_of_achievesRate
+#print axioms P0036.cor_capacity_le_certificateRate
+#print axioms P0036.cor_interpolation

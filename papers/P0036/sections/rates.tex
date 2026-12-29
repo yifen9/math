@@ -1,0 +1,279 @@
+% Characteristic separation and terminal budgets
+
+This section turns the Tanner networks of \cref{sec:tanner}, which carry the scalar certificate of
+\cref{prop:tanner-certificate}, into the networks of \cref{thm:separation,thm:comparison,thm:distortion}.
+We pass to one component of the underlying graph, chosen by averaging the number of edges per session;
+by \cref{lem:cut-bound} a certificate carrying a positive message lets no session cross between
+components. The rates of the component are then bounded through its augmented girth.
+
+A path joining the terminals of a session closes through the session to a cycle of $\aug N$, so in a
+network of large augmented girth (\cref{def:network}) sessions are long.
+
+\begin{proposition}\label{prop:girth-rates}
+Let $N$ be a network and $g\in\N$ such that $\aug N$ has girth at least $g$.
+\begin{enumerate}[label=(\alph*)]
+\item \begin{enumerate}[label=(\roman*)]
+\item Let $x_0,\dots,x_L$ be a path in $\ug N$ and $z\in E\sqcup S$ with ends $(x_L,x_0)$ or
+$(x_0,x_L)$ in $\aug N$ such that, if $z\in E$, $\Ends(z)\notin\{(x_k,x_{k+1}),(x_{k+1},x_k)\}$ for
+all $k<L$. Then $g\le L+1$.
+\item For $i\in S$ and every walk of length $\ell$ from $\src i$ to $\snk i$ in $\ug N$, $g\le\ell+1$.
+\item Every cycle of the simple graph $\ug N$ has length at least $g$.
+\item If $\ug N$ is connected, then $g\le\dist(\src i,\snk i)+1$ and $g\le\card V$ for every $i\in S$.
+\end{enumerate}
+\item If $g\ge2$, $\card S>0$ and $K$ is a field of characteristic zero, then $\flowrate N$ and
+$\certrate KN$ are at most $\ofReal\bigl(\sum_{e\in E}\cp(e)/((g-1)\card S)\bigr)$.
+\item If $N$ certifies $(K,k,n)$ for a field $K$ and some $k>0$, then $\snk i$ is reachable from
+$\src i$ in $\ug N$ for every $i\in S$.
+\end{enumerate}
+\end{proposition}
+% Lean: Network.exists_edge_of_adj, Network.adj_of_ends, Network.girth_le_length_of_closing, Network.girth_le_length_add_one, Network.girth_le_dist_add_one, Network.girth_le_card (B0082/Network/Distance.lean), Network.girth_le_length_of_isCycle, Network.girth_le_walk_length_add_one (B0082/Network/Cycle.lean), rate_le_girth_capacity, cor_girth_capacity, cor_session_reachable (P0036Cayley/Girth.lean), natCast_div_eq_ofReal (P0036Cayley/Rates.lean)
+
+\begin{proof}
+(a) In (i), edges $e_k$ with ends $\{x_k,x_{k+1}\}$ closed by $z$ form a cycle of $\aug N$ of length
+$L+1$, as the $x_k$ are distinct and $z\ne e_k$. (ii) is (i) with $z=i$ for the loop erasure of the walk,
+(iii) is (i) for a cycle with one edge $\{u,w\}$ removed, closed by an edge of $N$ with ends $\{u,w\}$ (a step of the path with these ends would give the cycle length two),
+and (iv) is (ii) for a shortest path, which has fewer than $\card V$ steps.
+
+(b) A certificate with parameters $(k,n)$, $n>0$, satisfies $(g-1)k\card S\le n\sum_e\cp(e)$ by
+\cref{cor:girth}; take suprema, and use $\flowrate N\le\certrate{\Q}N$ (\cref{thm:comparison}(a)).
+
+(c) The set $A$ of vertices reachable from $\src i$ has $\cut(A)=0$, so \cref{lem:cut-bound} gives
+$k\sep(A)\le0$; as $k>0$, $A$ separates no session, and $\snk i\in A$.
+\end{proof}
+
+The family is built from the Tanner networks $\tann=N(F,m,h)$ over one field $F$ chosen before $m$.
+
+\begin{proposition}\label{prop:family}
+Let $p$ be a prime and $c=\cl{\log_p5}$. There is a finite field $F$ of characteristic $p$ with
+$\card F=p^{2c}$ such that for every $m\ge3$ there is a simple network $N$ with $\ug N$ connected,
+$\cp(e)=1$ for every $e$, leaf terminals, $\degr v\le(p^c)^2$ for every $v$, $\card S>0$,
+$\card E\le(\card F\cdot\card F+1)\card S$, $\card V\le4\card F^{4m}$ and $\aug N$ of girth at least
+$m$, which certifies $(F,1,1)$.
+\end{proposition}
+% Lean: exists_component_family (B0082/Main/Family.lean), Network.component_closed, Network.restrict_connected, Network.exists_component_card_le (B0082/Network/Component.lean)
+
+\begin{proof}
+Put $h=p^c\ge5$ and $F=\GF(p^{2c})$, so $\card F=h^2$. In characteristic $p$ the maps
+$x\mapsto x^h$ and $x\mapsto x^{\card F^k}$ are additive and $(a^h)^h=a$ on $F$, which are the
+hypotheses $(\mathrm{Frob}_h)$ of \cref{sec:interp}, and $2(2h)<\card F-1$ as $h^2\ge5h$.
+
+Fix $m\ge3$. By \cref{prop:tanner-certificate,prop:tanner-counting}, $\tann$ certifies $(F,1,1)$,
+$\card{E(\tann)}\le\lambda\card{S(\tann)}$ for $\lambda=\card F^2+1$, $V(\tann)\ne\emptyset$ and every
+vertex lies on an edge. A component $C$ of $\ug\tann$ has $\cut(C)=0$, so by \cref{lem:cut-bound} with
+$k=1$ it separates no session, and the edges and sessions of $\tann$ are partitioned among the
+restrictions $\tann|_C$ (\cref{sec:defs}). Averaging over the components gives $C$ with
+$0<\card{E(\tann|_C)}\le\lambda\card{S(\tann|_C)}$, and $N=\tann|_C$ is connected. Restriction keeps
+the certificate, simplicity, leaf terminals and the bounds $\card F=h^2$ on degrees and
+$4\card F^{4m}$ on vertices of \cref{prop:tanner-counting}, and a cycle of $\aug N$ is one of
+$\aug\tann$, of length at least $m$ by \cref{prop:tanner-girth}.
+\end{proof}
+
+\Cref{prop:separation-explicit} prescribes the field $\GF(p^{2c})$, which is the field chosen in the
+proof of \cref{prop:family}; its proof runs that proof with the level $m=j+3$. \Cref{thm:comparison}(b) instead
+fixes a vertex budget $M$ and takes the largest level that fits into it.
+
+\begin{proposition}\label{prop:separation-explicit}
+Let $p$ be a prime, $c$ and $q$ as in the introduction, and $j\in\N$. There is a network $N$ that is simple, has connected underlying graph,
+$\cp(e)=1$ for every $e$, leaf terminals, $\degr v\le q$ for every $v\in V$ and $j+3\le\card V$, that
+certifies $(\GF(p^{2c}),1,1)$, and that satisfies
+\[
+\flowrate N\le\ofReal\Bigl(\frac{2(q^2+1)(3+4\log q)}{\log\card V}\Bigr),\qquad
+\certrate KN\le\ofReal\Bigl(\frac{2(q^2+1)(3+4\log q)}{\log\card V}\Bigr)
+\]
+for every field $K$ of characteristic zero.
+\end{proposition}
+% Lean: Statements.LogarithmicCertificateSeparationExplicit, certificateFieldSize (B0128/Statements/Main.lean), R0311 (B0128/Verify.lean), logarithmic_certificate_gap_explicit (B0128/Main/Explicit.lean), thm_separation (P0036Cayley/Theorems.lean)
+
+\begin{proof}
+The proof of \cref{prop:family} with $F=\GF(p^{2c})$, $\card F=q$, and $m=j+3$ gives $N$. As $\card S>0$,
+\cref{prop:girth-rates}(a)(iv) gives $m\le\card V$, and by \cref{prop:girth-rates}(b) with $g=m$ and
+$\card E\le\lambda\card S$, $\lambda=q^2+1$, both rates are at most $\ofReal(\lambda/(m-1))$. It remains
+that $0<\log\card V\le\log(4q^{4m})\le3+4m\log q\le2(m-1)(3+4\log q)$, the difference of the last two
+being $6m-9+4(m-2)\log q\ge0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:separation}]
+Take $C=2(q^2+1)(3+4\log q)$ and $N_j$ the network of \cref{prop:separation-explicit} for $j$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:comparison}(b)]
+Part (a) is proved in \cref{sec:compare}. For $M\ge4q^{16}$ the level $m=\fl{\log_{q^4}\fl{M/4}}$
+satisfies $m\ge4$ and $q^{4m}\le\fl{M/4}<q^{4(m+1)}$. The network of \cref{prop:family} at level $m$ has
+$\card V\le4q^{4m}\le M$, and by \cref{prop:girth-rates}(b) both rates are at most
+$\ofReal((q^2+1)/(m-1))$. It remains that $\log M\le2\log2+4(m+1)\log q\le8(m-1)\log q$, the last step
+because $(4m-12)\log q\ge4\log2$ for $m\ge4$.
+\end{proof}
+
+By \cref{thm:comparison}(a) a network with a scalar certificate over a field $F$ satisfies
+$1\le\certrate FN\le\ofReal(\kap{t(N)})\flowrate N$, so the constructions above need many terminals. The
+next corollary compares the rates over all networks with a bounded number of terminals.
+
+\begin{corollary}\label{cor:terminal-budgets}
+Let $p$ be a prime, $c=\cl{\log_p5}$, $q=(p^c)^2$, $K$ a field of characteristic zero and $T\in\N$
+with $T\ge4q^{16}$; for a network $N$ write $t(N)=\card{\term(N)}$. Let $\rho(N)=\flowrate N$ for every
+network $N$, or $\rho(N)=\certrate KN$ for every network $N$. For each of the following classes of
+networks, the supremum $\sigma\in\Rext$ of $\certrate{\GF(p^{2c})}N/\rho(N)$ over the networks $N$ of
+the class with $0<\rho(N)<\infty$ satisfies
+$\ofReal\bigl(\log T/(8(q^2+1)\log q)\bigr)\le\sigma\le\ofReal(\kap T)$:
+\begin{enumerate}[label=(\alph*)]
+\item the networks $N$ with $t(N)\le T$;
+\item the networks $N$ with $t(N)=T$;
+\item if $T$ is even, the networks $N$ with leaf terminals and $t(N)=T$.
+\end{enumerate}
+\end{corollary}
+% Lean: budgetSupremum, transferSubmodule, certifiesRate_of_ringEquiv, rate_le_comparison, cor_terminal_budget (P0036Cayley/Budget.lean), padNetwork, certifiesRate_pad, certifiesRate_of_pad, rate_pad, terminals_pad, budgetSupremumExact, cor_terminal_budget_exact (P0036Cayley/Padding.lean), leafPad, certifiesRate_leafPad, certifiesRate_of_leafPad, rate_leafPad_le, leafPad_hasLeafTerminals, terminals_card_of_leaf, terminals_leafPad, budgetSupremumLeaf, cor_terminal_budget_leaf (P0036Cayley/Leaf.lean), one_le_rate_of_certifies (P0036Cayley/Rates.lean)
+
+\begin{proof}
+The upper bound is \cref{thm:comparison}(a) with $\kap{t(N)}\le\kap T$, divided by $\rho(N)$. For the
+lower bound let $B=8(q^2+1)\log q$ and take $N_0$ and $F$ from \cref{thm:comparison}(b) with $M=T$;
+transporting the check spaces along a field isomorphism $F\cong\GF(p^{2c})$ gives a scalar certificate
+over $\GF(p^{2c})$, $t(N_0)\le\card{V(N_0)}\le T$, and $\rho(N_0)\le\ofReal(B/\log T)$ by
+$\flowrate{N_0}\le\certrate{\Q}{N_0}$. A network $N$ of the class with the same two properties has
+$1\le\certrate{\GF(p^{2c})}N\le\ofReal(\kap T)\rho(N)$, so $\rho(N)>0$ and
+$\certrate{\GF(p^{2c})}N/\rho(N)\ge1/\rho(N)\ge\ofReal(\log T/B)$. For (a) take $N=N_0$.
+
+For (b) add $T-t(N_0)$ new isolated vertices to $N_0$, each carrying one session from itself to
+itself, checked by claim equal to input; a certificate of $N$ restricts to $N_0$ by extending inputs and
+claims by zero, so $\certrate LN=\certrate L{N_0}$ for every field $L$. For (c), $t(N_0)=2\card{S(N_0)}$
+by leaf terminals; add $(T-t(N_0))/2$ disjoint unit edges, each with one session between its ends,
+checked by symbol equal to input at the source and symbol equal to claim at the sink; again every
+certificate of $N$ restricts to $N_0$, so $\certrate LN\le\certrate L{N_0}$.
+\end{proof}
+
+We first read the price inequality on the networks of \cref{prop:family} with their graph distance;
+\cref{prop:distortion-explicit} replaces it by the metric of the cone ball over the metric graph of the
+same network (\cref{sec:cone,sec:dist}).
+
+\begin{corollary}\label{cor:alphabet-distance}
+Let $p$ be a prime and $q=p^{2\cl{\log_p5}}$. There is a finite field $F$ of characteristic $p$
+with $\card F=q$ such that for every $m\ge3$ there is a simple network $N$ with $\ug N$ connected,
+$\cp(e)=1$ for every $e$, leaf terminals, $\card V\le4q^{4m}$ and $\aug N$ of girth at least $m$, which
+certifies $(F,1,1)$, and such that every $d\in\Scone V$ and every $L\in\R$ with
+$\dist(x,y)\le d(x,y)\le L\dist(x,y)$ for all $x\ne y$ in $V$ satisfy
+\[
+\frac{m-1}{q^2+1}\le L\qquad\text{and}\qquad\frac{\log\card V}{2(q^2+1)(3+4\log q)}\le L.
+\]
+\end{corollary}
+% Lean: cor_graph_distance (P0036Cayley/Family.lean), Network.girth_le_dist_add_one, Network.adj_of_ends, Network.girth_le_card (B0082/Network/Distance.lean), log_estimate (B0082/Main/Separation.lean)
+
+\begin{proof}
+Take $F$ and $N$ from \cref{prop:family}. The price inequality \cref{thm:cone-inequality}(b) applies
+with $k=n=1$ and $\iota=\mathrm{id}_V$, by simplicity and leaf terminals; a session costs at least
+$\dist(\src i,\snk i)\ge m-1$ by \cref{prop:girth-rates}(a)(iv) and an edge at most $L$, so
+$0<(m-1)\card S\le L\card E\le L(q^2+1)\card S$, the first bound. The second follows from
+$m\le\card V$ (\cref{prop:girth-rates}(a)(iv)) and
+$\log\card V\le3+4m\log q\le2(m-1)(3+4\log q)$, as in the proof of \cref{prop:separation-explicit}.
+\end{proof}
+
+\begin{proposition}\label{prop:distortion-explicit}
+Let $p$ be a prime, $q$ as in the introduction, $M\in\N$ with $M\ge4q^{12}$, and $m=\fl{\log_{q^4}\fl{M/4}}$. There are a network
+$N$ and a finite field $F$ with $\card F=q$ such that $N$ certifies $(F,1,1)$, $N$ is simple, $\ug N$ is
+connected, $\cp(e)=1$ for every $e\in E$, $N$ has leaf terminals, $\card V\le M$,
+$\card E\le(q^2+1)\card S$ and every cycle of $\aug N$ has length at least $m$, and there are a compact
+metric space $X$ and an injective map $x\colon\nset M\to X$ with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item $X$ is a unit cone ball of $(\ug N,2\pi/m)$ (\cref{sec:cone}).
+\item $X$ is CAT(0), $\dimH X=2$, and $X$ is a finite union of isometric copies of compact convex
+planar sets with nonempty interior (\cref{sec:cone}).
+\item For every $d\in\Scone{\nset M}$ and every $L\in\R$ with
+$d_X(x_i,x_j)\le d(i,j)\le L\,d_X(x_i,x_j)$ for all $i\ne j$ in $\nset M$,
+\[
+L\ge\frac{\log M}{6\pi(q^2+1)\log q}.
+\]
+\end{enumerate}
+\end{proposition}
+% Lean: Statements.DistortionLowerBoundExplicit, IsUnitConeBall, certificateFieldSize (B0128/Statements/Main.lean), R0312 (B0128/Verify.lean), distortion_lower_bound_explicit (B0128/Main/Explicit.lean), thm_distortion (P0036Cayley/Theorems.lean), IsCATZero, IsFiniteUnionOfPlanarConvexSets, strassenMetricCone (B0082/Statements/Main.lean)
+
+\begin{proof}
+Let $F$ be the field of \cref{prop:family} and $\lambda=q^2+1$. As $M\ge4q^{12}$, the level satisfies
+$m\ge3$ and $q^{4m}\le\fl{M/4}<q^{4(m+1)}$, and the network $N$ of \cref{prop:family} at level $m$ has
+$\card V\le4q^{4m}\le M$; let $\iota\colon V\to\nset M$ be an enumeration. By simplicity and leaf
+terminals \cref{thm:cone-inequality}(b) applies with $k=n=1$, and by \cref{prop:girth-rates}(a) cycles of
+$\ug N$ have length at least $m$ and session walks at least $m-1$. So \cref{lem:network-distortion} with
+$\ell=2\pi/m$ and $r=m-1$, where $0<\ell<\pi$, $\ell m=2\pi$ and $\ell r\ge\pi$ as $m\ge3$, gives $X$ and $x$ with (i), (ii) and $0<2\card S\le L\ell\card E\le
+L\ell\lambda\card S$ for $d$ and $L$ as in (iii), that is $m\le\pi\lambda L$. It remains that
+$\log M\le2\log2+4(m+1)\log q\le6m\log q$, the last step because $(2m-4)\log q\ge2\log2$.
+\end{proof}
+
+By \cref{cor:cone-metric}(c) the price inequality used in the proof holds for every
+$d\in\Wcone{\nset M}$. Hence the conclusion of \cref{prop:distortion-explicit} holds
+with $\Wcone{\nset M}$, which contains $\Scone{\nset M}$, in place of $\Scone{\nset M}$ in (iii).
+% Lean (text): cor_weak_distortion, weak_distortion_of_network_ball, weak_sum_le_sum_of_mem_cone, strassenMetricCone_subset_weak (P0036Cayley/Weak.lean)
+
+On the networks of \cref{prop:family} both rates are also at most one, and the chord form of the
+distortion bound (\cref{cor:network-chord}) applies at every level.
+
+\begin{corollary}\label{cor:family-level}
+Let $p$ be a prime and $c=\cl{\log_p5}$. There is a finite field $F$ of characteristic $p$ with
+$\card F=p^{2c}$ such that for every $m\ge3$ there is a network $N$ with all the properties stated in
+\cref{prop:family}, with
+\[
+\flowrate N\le\min\Bigl\{1,\ofReal\Bigl(\frac{\card F^2+1}{m-1}\Bigr)\Bigr\},\qquad
+\certrate KN\le\min\Bigl\{1,\ofReal\Bigl(\frac{\card F^2+1}{m-1}\Bigr)\Bigr\}
+\]
+for every field $K$ of characteristic zero, and with a compact metric space $X$ and an injective map
+$x\colon\nset{\card V}\to X$ such that $X$ is a unit cone ball of $(\ug N,2\pi/m)$, $X$ has the
+properties (ii) of \cref{prop:distortion-explicit}, and
+$\max\{1,1/((\card F^2+1)\sin(\pi/m))\}\le L$ for every $d\in\Scone{\nset{\card V}}$ and every real $L$
+with $d_X(x_i,x_j)\le d(i,j)\le L\,d_X(x_i,x_j)$ for all $i\ne j$.
+\end{corollary}
+% Lean: cor_family_level, distortion_of_network_ball_chord_level (P0036Cayley/Chord.lean), rate_le_one (P0036Cayley/Rates.lean), rate_le_girth_capacity (P0036Cayley/Girth.lean), one_le_of_two_sided (P0036Cayley/Explicit.lean), exists_component_family (B0082/Main/Family.lean)
+
+\begin{proof}
+Take $F$ and $N$ from \cref{prop:family}. Both rates are at most one by the cut sandwich of
+\cref{sec:compare} and $\flowrate N\le\certrate{\Q}N$, and at most $\ofReal((\card F^2+1)/(m-1))$ by
+\cref{prop:girth-rates}(b). As in the proof of \cref{prop:distortion-explicit}, \cref{cor:network-chord}(b)
+gives $X$ and $x$ with $L\ge\card S/(\card E\sin(\pi/m))\ge1/((\card F^2+1)\sin(\pi/m))$, and $L\ge1$
+since $\card V\ge2$ and $0<d_X(x_0,x_1)\le d(0,1)\le L\,d_X(x_0,x_1)$.
+\end{proof}
+
+The same arguments give the following constants, and the bound of \cref{thm:comparison}(b) for every
+$M\ge2$.
+
+\begin{corollary}\label{cor:coefficients}
+Let $p$ be a prime and $\lambda=q^2+1$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a finite field $F$ of characteristic $p$ with $\card F=q$ such that for every $m\ge3$
+there is a simple network $N$ with $\ug N$ connected, $\cp(e)=1$ for every $e$, leaf terminals,
+$\degr v\le q$ for every $v$ and $m\le\card V$, which certifies $(F,1,1)$, and whose rates
+$\flowrate N$ and $\certrate KN$, for every field $K$ of characteristic zero, are at most
+$\min\{1,\ofReal(\lambda(6\log q+\log2)/\log\card V)\}$.
+\item For every $M\ge4q^{16}$ the statement of \cref{thm:comparison}(b) holds with the bound
+$\min\{1,\ofReal(\lambda(20\log q+\log4)/(3\log M))\}$ in place of $\ofReal(8\lambda\log q/\log M)$.
+\item For every $M\ge2$ the statement of \cref{thm:comparison}(b) holds with the bound
+$\min\{1,\ofReal(8\lambda\log q/\log M)\}$.
+\item For every $M\ge4q^{12}$ there are a compact metric space $X$ with the properties (ii) of
+\cref{prop:distortion-explicit} and an injective map $x\colon\nset M\to X$ such that
+$\max\{1,3\log M/((16\log q+\log4)\pi\lambda)\}\le L$ for every $d\in\Scone{\nset M}$ and every real
+$L$ with $d_X(x_i,x_j)\le d(i,j)\le L\,d_X(x_i,x_j)$ for all $i\ne j$.
+\item The statement (d) holds with the bound $\max\{1,\log M/((20\log q+\log4)\sin(\pi/4)\lambda)\}$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_separation_coefficient, cor_comparison_coefficient, cor_distortion_coefficient, cor_distortion_coefficient_chord, chord_factor_le, chord_core, log_certificateFieldSize_ge, level_facts, log_le_level (P0036Cayley/Coefficients.lean), cor_comparison_every, log_le_comparison_bound, pathNetwork_one_certifiesRate (P0036Cayley/Corollaries.lean)
+
+\begin{proof}
+Here $q\ge25$, so $\log q\ge1.6\ge\log2$. Each part takes the networks of \cref{prop:family} at the
+level $m$ of the corresponding proof above, with rates at most $\min\{1,\ofReal(\lambda/(m-1))\}$
+(\cref{cor:family-level}), $L\ge1$ and $L\ge m/(\pi\lambda)$ or, by \cref{cor:network-chord}(b),
+$L\ge1/(\lambda\sin(\pi/m))$, and $\log\card V\le2\log2+4m\log q$ or $\log M\le2\log2+4(m+1)\log q$.
+What remains is one inequality in $m$ for each part: $(m-1)(6\log q+\log2)\ge2\log2+4m\log q$ for
+$m\ge3$ in (a), where $\log\card V>0$ as $m\le\card V$ by \cref{prop:girth-rates}(a)(iv); $(m-1)(20\log q+2\log2)\ge3\log M$ for $m\ge4$ in (b);
+$m(16\log q+2\log2)\ge3\log M$ for $m\ge3$ in (d); and
+$\log M\sin(\pi/m)\le(20\log q+2\log2)\sin(\pi/4)$ in (e), from $4(m+1)\sin(\pi/m)\le20\sin(\pi/4)$ and $\sin(\pi/m)\le\sin(\pi/4)$ for
+$m\ge4$ and from $\log q\ge1.6$ for $m=3$. In (c), for $M\ge4q^{16}$ combine \cref{thm:comparison}(b)
+with the bound $1$; for $2\le M<4q^{16}$ the simple network with one unit edge and one session between
+its two leaf ends certifies $(\GF(p^{2c}),1,1)$ by routing and has rates at most $1$, and
+$\log M<2\log2+16\log q\le8\lambda\log q$.
+\end{proof}
+
+For $p=2$, $p=3$ and $p\ge5$ the least power of $p$ that is at least $5$ is $8$, $9$ and $p$, so
+$q=64$, $q=81$ and $q=p^2$ respectively. For $p=5$, $q=25$ and every
+$M\ge4\cdot25^{12}=238418579101562500$, \cref{prop:distortion-explicit} gives a compact metric space $X$
+with the properties (ii) and an injective $x\colon\nset M\to X$ with
+$L\ge\log M/(6\pi\cdot626\log25)$ for every $d$ and $L$ as in (iii).
+% Lean (text): certificateFieldSize_two, certificateFieldSize_three, certificateFieldSize_of_five_le, cor_distortion_two, cor_prior_distortion, cor_prior_separation (P0036Cayley/Explicit.lean), cor_distortion_five (P0036Cayley/Corollaries.lean)
+
+\begin{proof}[Proof of \cref{thm:distortion}]
+This is the case $p=2$ of \cref{prop:distortion-explicit}, where $q=64$, with $M_0=4q^{12}=2^{74}$ and
+$c_0=1/(6\pi\cdot4097\log64)$.
+\end{proof}

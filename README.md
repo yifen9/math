@@ -58,6 +58,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0037](papers/P0037) Chain-dependent mod p homology growth of compact special groups
   - Preprint: [doi:10.5281/zenodo.25688363](https://doi.org/10.5281/zenodo.25688363)
   - Formalisation: [papers/P0037/lean](papers/P0037/lean), which imports batch B0096 of [clareLab/math](https://github.com/clareLab/math)
+- [P0036](papers/P0036) Local linear certificates, characteristic separation and the Strassen distortion of CAT(0) spaces
+  - Preprint: [doi:10.5281/zenodo.25740242](https://doi.org/10.5281/zenodo.25740242)
+  - Formalisation: [papers/P0036/lean](papers/P0036/lean), which imports batch B0082 of [clareLab/math](https://github.com/clareLab/math), [papers/P0036/lean-cayley](papers/P0036/lean-cayley), which imports batch B0128, and [papers/P0036/lean-incidence](papers/P0036/lean-incidence), which imports batch B0143
 - [P0035](papers/P0035) Spectral sparsification of Cayley graphs with logarithmically many generators
   - Preprint: [doi:10.5281/zenodo.25676266](https://doi.org/10.5281/zenodo.25676266)
   - Formalisation: [papers/P0035/lean](papers/P0035/lean), which imports batch B0088 of [clareLab/math](https://github.com/clareLab/math)

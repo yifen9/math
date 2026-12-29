@@ -1,0 +1,235 @@
+This section turns a certificate into an inequality for the closed cone of Strassen metrics. In the
+example of \cref{sec:defs}, put copies of the session symbol at both terminals and of the slot symbol
+at both ends, and let the matrix at $u$ indicate that the check at $u$ accepts. In the sum defining a
+restriction (\cref{def:tensor}) only the tuple whose slot copies carry the accepted value survives,
+with coefficient one in every field, provided that value is unique (\cref{lem:unique-completion}).
+
+\begin{definition}\label{def:tensor}
+Let $P$ be a finite set and $F$ a field.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{tensor} $T$ over $F$ with legs $P$ consists of finite sets $I_p(T)$, $p\in P$, and an
+entry function $T\colon\prod_{p\in P}I_p(T)\to F$; they form the class $\Ten FP$.
+\item $S\in\Ten FP$ is a \emph{restriction} of $T$, written $S\resle T$, if there are maps
+$A_p\colon I_p(S)\times I_p(T)\to F$ with $S(b)=\sum_a\bigl(\prod_pA_p(b_p,a_p)\bigr)T(a)$ for every $b$.
+\item $S\oplus T$ has $I_p(S)\sqcup I_p(T)$ at $p$. Its entry at a tuple is the entry of $S$ if every
+coordinate belongs to the first summand; otherwise it is the entry of $T$ if every coordinate belongs
+to the second summand, and $0$ in the remaining cases. $S\otimes T$ has
+$I_p(S)\times I_p(T)$ at $p$ and entry $S(b)T(a)$ at $((b_p,a_p))_p$. For finitely many $T_c$, $c\in C$,
+$\bigotimes_cT_c$ has $\prod_{c\in C}I_p(T_c)$ at $p$ and entry $\prod_cT_c((a_p(c))_p)$ at $a$.
+\item The \emph{unit tensor} $\unitT n$, $n\in\N$, has $\nset n$ at every leg and entry $1$ if all
+coordinates are equal and $0$ otherwise. For $q\in\N$ and $x,y\in P$ the \emph{pair unit}
+$\pairU qxy$ has $\nset q$ at the legs $x,y$, $\nset1$ at every other leg, and entry $\ind{b_x=b_y}$.
+\end{enumerate}
+\end{definition}
+% Lean: Tensor, Tensor.IsRestriction, Tensor.directSum, Tensor.tensorProduct, Tensor.unit, Tensor.pairUnit (B0082/Statements/Main.lean), Tensor.familyProduct (B0082/Tensor/Product.lean)
+
+For $x\ne y$ the pair unit is the $q\times q$ identity matrix between the legs $x$ and $y$. Spectral
+points form the asymptotic spectrum of tensors of Strassen~\cite{Strassen1988}.
+
+\begin{definition}\label{def:strassen}
+Let $P$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item For a field $F$, a map $\varphi\colon\Ten FP\to\R$ is a \emph{spectral point} if $\varphi(S)\le\varphi(T)$ whenever
+$S\resle T$, $\varphi(S\oplus T)=\varphi(S)+\varphi(T)$, $\varphi(S\otimes T)=\varphi(S)\varphi(T)$ and
+$\varphi(\unitT n)=n$ for every $n\in\N$.
+\item For a spectral point $\varphi$ and $c\in\R$ the \emph{Strassen distance} is
+$\sdist_{\varphi,c}(x,x)=0$ and $\sdist_{\varphi,c}(x,y)=c\log_2\varphi(\pairU2xy)$ for $x\ne y$.
+\item $d\colon P\times P\to\R$ is a \emph{Strassen metric} if $d=\sdist_{\varphi,c}$ for a field $F$, a
+spectral point $\varphi$ on $\Ten FP$ and a real $c>0$.
+\item The \emph{Strassen cone} $\Scone P$ is the closure in $\R^{P\times P}$ of the set of finite sums
+$\sum_kw_kd_k$ with $w_k\ge0$ and Strassen metrics $d_k$.
+\end{enumerate}
+\end{definition}
+% Lean: IsSpectralPoint, strassenDist, IsStrassenMetric, strassenMetricCone (B0082/Statements/Main.lean)
+
+A Strassen metric vanishes on the diagonal; the definition does not ask $d(x,y)>0$ for $x\ne y$. A
+\emph{weak spectral point} satisfies the conditions of (a) except additivity, with the normalisation
+$\varphi(\unitT1)=1$ only. Replacing spectral points by weak ones in (c) and (d) gives the
+\emph{weak Strassen metrics} and the \emph{weak Strassen cone} $\Wcone P$, and $\Scone P\subseteq\Wcone P$.
+% Lean (text): IsWeakSpectralPoint, IsWeakStrassenMetric, weakStrassenMetricCone, isWeakSpectralPoint_of_isSpectralPoint, strassenMetricCone_subset_weak (P0036Cayley/Weak.lean)
+
+For a linear certificate $(\Chk_v)$ over a field $K$ call $x\in K^{\Slot_n}$ \emph{accepted} with input
+$a$ and claim $c$ if $\view_v(x,a,c)\in\Chk_v$ for every $v$; as $\view_v$ is linear, the accepted
+triples form a subspace. The next lemma removes the freedom in the accepted completions by fixing an
+information set of the space of completions accepted with input and claim zero.
+
+\begin{lemma}\label{lem:unique-completion}
+Let $N$ be a network, $K$ a field, $k,n\in\N$ and $(\Chk_v)_{v\in V}$ a linear certificate over $K$
+with parameters $(k,n)$. Then there is a linear certificate $(\Chk'_v)_{v\in V}$ over $K$ with
+parameters $(k,n)$ such that for every $a\in K^{S\times\nset k}$ there is exactly one
+$x\in K^{\Slot_n}$ with $\view_v(x,a,a)\in\Chk'_v$ for every $v\in V$.
+\end{lemma}
+% Lean: Network.LinearCertificate.exists_unique_certificate, Network.LinearCertificate.exists_coordinates, Network.LinearCertificate.RestrictionSurjective, Network.LinearCertificate.zeroSubmodule, Network.LinearCertificate.Accepts, Network.view_add, Network.view_sub, Network.view_smul, Network.view_zero, Network.LinearCertificate.accepts_zero, Network.LinearCertificate.Accepts.add, Network.LinearCertificate.Accepts.sub, Network.LinearCertificate.Accepts.smul (B0082/Certificate/Unique.lean)
+
+\begin{proof}
+Let $W_0$ be the space of $w$ accepted with input and claim $0$. Call $Z\subseteq\Slot_n$
+\emph{surjective} if every $t\in K^{\Slot_n}$ agrees on $Z$ with some $w\in W_0$; $\emptyset$ is, so
+choose a surjective $Z$ of maximal cardinality. If $w\in W_0$, $w|_Z=0$ and $w(s)\ne0$, then $s\notin Z$
+and $Z\cup\{s\}$ is surjective, contradicting maximality: for $t$ take $w'\in W_0$ agreeing with $t$ on
+$Z$; then $w'+\bigl((t(s)-w'(s))/w(s)\bigr)w\in W_0$ agrees with $t$ on $Z\cup\{s\}$. Hence $w\in W_0$
+and $w|_Z=0$ imply $w=0$, and $Z$ is an information set of $W_0$.
+
+Put $\Chk'_v=\Chk_v\cap\{y:y_s=0$ for every $s=(e,r)\in Z$ with $e_1=v\}$, a condition on the view of
+$v$. As every slot has a first end, $x$ is accepted by $(\Chk'_v)$ with $(a,c)$ if and only if it is
+accepted by $(\Chk_v)$ and $x|_Z=0$; soundness is inherited.
+Given $a$, completeness of $(\Chk_v)$ gives $x$ accepted with $(a,a)$, and surjectivity gives $w\in W_0$
+with $w|_Z=x|_Z$; then $x-w$ is accepted by $(\Chk'_v)$ with $(a,a)$. If $y$ is another such element,
+then $y-(x-w)\in W_0$ vanishes on $Z$ and hence is $0$.
+\end{proof}
+
+\subsection{Restriction}
+
+Let $\varphi$ be a spectral point on $\Ten FP$ and $x,y\in P$. Bijections $e_p\colon I_p(S)\to I_p(T)$ with
+$S(b)=T(e(b))$ give $S\resle T$ and $T\resle S$ through the matrices $\ind{a_p=e_p(b_p)}$, so
+$\varphi(S)=\varphi(T)$; a tensor with one-element index sets and entry $1$, such as the empty family
+product, therefore has value $\varphi(\unitT1)=1$. Splitting off one factor at a time and using
+multiplicativity, $\varphi(\bigotimes_cT_c)=\prod_c\varphi(T_c)$ for every finite family, and
+$\varphi\bigl(\bigotimes_{(e,j):\,j<m(e)}T_e\bigr)=\prod_e\varphi(T_e)^{m(e)}$ for $m\colon E\to\N$ on a
+finite set $E$. For $q\ge1$ the matrices $\ind{a_p=0}$ select the zero tuple, where $\pairU qxy$ has
+entry $1$, so $\unitT1\resle\pairU qxy$ and $\varphi(\pairU qxy)\ge1$. Finally, for $a\ge1$,
+\[
+\log_2\varphi(\pairU axy)=\log_2a\cdot\log_2\varphi(\pairU2xy).
+\]
+For $a=1$ the pair unit is the unit tensor $\unitT1$ and both sides vanish, so let $a\ge2$. Maps $f_p$
+with $S(b)=T(f(b))$ give $S\resle T$ through $\ind{a_p=f_p(b_p)}$; with the inclusions
+$\nset a\subseteq\nset{a'}$ this gives $\varphi(\pairU axy)\le\varphi(\pairU{a'}xy)$ for $a\le a'$, and
+base-$a$ digits identify $\pairU{a^r}xy$ with $\bigotimes_{j\in\nset r}\pairU axy$, so
+$\varphi(\pairU{a^r}xy)=\varphi(\pairU axy)^r$. Put $u=\log_2\varphi(\pairU2xy)\ge0$,
+$w=\log_2\varphi(\pairU axy)$ and $\tau=\log_2a$. For $M\ge1$ and $e=\fl{M\tau}$ we have
+$2^e\le a^M<2^{e+1}$, hence $eu\le Mw\le(e+1)u$, and with $e\le M\tau<e+1$ this gives
+$\abs{w-\tau u}\le u/M$ for every $M\ge1$, so $w=\tau u$. For distinct legs this is
+\cite[arXiv v3, Lemma~2.29, p.~35]{Zhou2026}: the value of $\varphi$ at the identity tensor of dimension
+$q$ between two legs is the $\log_2q$-th power of its value at dimension two.
+% Lean (text): IsSpectralPoint.familyProduct, IsSpectralPoint.familyProduct_fin, IsSpectralPoint.familyProduct_sigma (B0082/Tensor/Product.lean), Tensor.sum_prod_indicator, Tensor.isRestriction_of_equiv, Tensor.isRestriction_of_equiv_symm, IsSpectralPoint.eq_of_equiv, IsSpectralPoint.eq_one (B0082/Tensor/Restriction.lean), Tensor.unit_one_isRestriction_pairUnit, IsSpectralPoint.one_le_pairUnit (B0082/Tensor/PairUnit.lean), IsSpectralPoint.logb_pairUnit, IsSpectralPoint.pairUnit_mono, IsSpectralPoint.pairUnit_pow, Tensor.pairUnit_isRestriction_pairUnit, Tensor.isRestriction_of_map, Tensor.powEquiv, Tensor.powEquiv_val, Tensor.powEquiv_val_eq_iff (B0128/Tensor/PairUnitPower.lean)
+
+For a network $N$, a finite set $P$, a map $\iota\colon V\to P$, a field $F$ and $q,k,n\in\N$ put
+\[
+T_S=\bigotimes_{(i,\tau)\in S\times\nset k}\pairU q{\iota\src i}{\iota\snk i},\qquad
+T_{\Slot}=\bigotimes_{(e,r)\in\Slot_n}\pairU q{\iota e_1}{\iota e_2}\qquad\text{in }\Ten FP.
+\]
+An index of $T_S$ at $p$ is a function $b_p$ on $S\times\nset k$ with $b_p(j)\in\nset q$ if
+$p\in\{\iota\src j_1,\iota\snk j_1\}$ and $b_p(j)=0$ otherwise; the entry at $b$ is
+$\ind{b_{\iota\src j_1}(j)=b_{\iota\snk j_1}(j)\text{ for all }j}$, and similarly for $T_{\Slot}$.
+
+\begin{proposition}\label{prop:restriction}
+Let $N$ be a network, $K$ a finite field with $q$ elements, $k,n\in\N$ and $(\Chk_v)$ a linear
+certificate over $K$ with parameters $(k,n)$ such that for every $a$ there is exactly one $x$ with
+$\view_v(x,a,a)\in\Chk_v$ for every $v$. Let $P$ be a finite set, $\iota\colon V\to P$ a map and $F$ a
+field. Then $T_S\resle T_{\Slot}$ in $\Ten FP$.
+\end{proposition}
+% Lean: Network.sessionTensor, Network.slotTensor, Network.sessionTensor_isRestriction_slotTensor (B0082/Tensor/Certificate.lean), Tensor.isRestriction_of_relation (B0082/Tensor/Relation.lean), Tensor.val_eq_zero_of_not, Tensor.val_lt_of (B0082/Tensor/PairUnit.lean), Tensor.familyProduct_entry_eq_one, Tensor.familyProduct_entry_eq_zero (B0082/Tensor/Product.lean)
+
+\begin{proof}
+Fix a bijection $\chi\colon K\to\nset q$ and put $\operatorname{dec}(u)=\chi^{-1}(u\bmod q)$ for
+$u\in\N$, which is injective on $\nset q$. Let $\mathcal P(b)$ and $\mathcal Q(a)$ be the conditions for the
+entries of $T_S$ at $b$ and of $T_{\Slot}$ at $a$ to be $1$ rather than $0$. Let $R_p(b_p,a_p)$ mean
+$\view_v(\operatorname{dec}\circ a_p,\operatorname{dec}\circ b_p,\operatorname{dec}\circ b_p)\in\Chk_v$
+for every $v$ with $\iota v=p$: the leg $p$ reads the slots from its copy $a_p$ and the inputs and claims
+from its copy $b_p$. For a tuple $b$ let $\alpha(b)_j=\operatorname{dec}(b_{\iota\src j_1}(j))$, let
+$x^b$ be the unique accepted completion of $\alpha(b)$, and let $f(b)_p(s)=\chi(x^b_s)$ if
+$p\in\{\iota e_1,\iota e_2\}$ for $s=(e,r)$, and $f(b)_p(s)=0$ otherwise. With $A_p=\ind{R_p}$ the
+summand at $a$ is $1$ if $\mathcal Q(a)$ and $R_p(b_p,a_p)$ for all $p$, and $0$ otherwise. We show:
+(i) $\mathcal P(b)$ implies $\mathcal Q(f(b))$ and $R_p(b_p,f(b)_p)$ for all $p$; (ii) $\mathcal Q(a)$
+and $R_p(b_p,a_p)$ for all $p$ imply $\mathcal P(b)$ and $a=f(b)$. Then the sum is $1=T_S(b)$, from
+the single summand $a=f(b)$, if $\mathcal P(b)$ holds, and $0=T_S(b)$ otherwise. Only the values $0$
+and $1$ occur, so this holds in every field $F$.
+
+For (i), $\mathcal Q(f(b))$ holds by definition. Let $\iota v=p$. A slot
+$s$ in the view of $v$ has $v$ as an end, so $\operatorname{dec}(f(b)_p(s))=x^b_s$. An input $j$ with
+$\src j_1=v$ reads $\operatorname{dec}(b_p(j))=\alpha(b)_j$, and a claim $j$ with $\snk j_1=v$ reads
+$\operatorname{dec}(b_{\iota\snk j_1}(j))=\alpha(b)_j$ by $\mathcal P(b)$. Thus the view at $v$ is
+$\view_v(x^b,\alpha(b),\alpha(b))\in\Chk_v$.
+
+For (ii) put
+$x_s=\operatorname{dec}(a_{\iota e_1}(s))$ and $\gamma_j=\operatorname{dec}(b_{\iota\snk j_1}(j))$. For
+every $v$, $\view_v(x,\alpha(b),\gamma)$ coincides with the view read at the leg $\iota v$: a slot $s$
+with $e_1=v$ directly, one with $e_2=v$ by $\mathcal Q(a)$, and the inputs and claims at $v$ because
+their legs are $\iota v$. Hence $x$ is accepted with input $\alpha(b)$ and claim $\gamma$, and soundness
+gives $\gamma=\alpha(b)$. Since both $b_{\iota\src j_1}(j)$ and $b_{\iota\snk j_1}(j)$ lie in $\nset q$,
+injectivity of $\operatorname{dec}$ there gives $\mathcal P(b)$. Now $x$ is accepted with
+$(\alpha(b),\alpha(b))$, so $x=x^b$ by uniqueness. Finally, for a slot $s=(e,r)$ and a leg
+$p\in\{\iota e_1,\iota e_2\}$ we have $a_p(s)=a_{\iota e_1}(s)=\chi(x_s)=f(b)_p(s)$, using $\mathcal Q(a)$
+if $p=\iota e_2$; for any other $p$ both coordinates lie in $\nset1$. Hence $a=f(b)$.
+\end{proof}
+
+\subsection{The price inequality}
+
+For $d\in\Scone P$ and a map $\iota\colon V\to P$ the \emph{price} of a pair $(u,v)$ of vertices is
+$d(\iota u,\iota v)$. Part (b) of the next theorem, the price inequality, says that $k$ times the sum
+of the prices of the session pairs is at most $n$ times the sum of the physical-edge prices weighted
+by capacities.
+
+\begin{theorem}\label{thm:cone-inequality}
+Let $P$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item Let $F$ be a field, $\varphi$ a spectral point on $\Ten FP$, $a\in\N$ with $a\ge2$ and $c\in\R$.
+The map $\delta$ with $\delta(x,x)=0$ and $\delta(x,y)=c\log_2\varphi(\pairU axy)$ for $x\ne y$ equals
+$\sdist_{\varphi,c\log_2a}$, and it is a Strassen metric if $c>0$.
+\item Let $N$ be a network, $K$ a finite field and $k,n\in\N$ such that $N$ certifies $(K,k,n)$,
+$e_1\ne e_2$ for every $e\in E$ and $\src i\ne\snk i$ for every $i\in S$, and let $\iota\colon V\to P$
+be injective. Then every $d\in\Scone P$ satisfies
+\[
+k\sum_{i\in S}d(\iota\src i,\iota\snk i)\le n\sum_{e\in E}\cp(e)\,d(\iota e_1,\iota e_2).
+\]
+\end{enumerate}
+\end{theorem}
+% Lean: cor_alphabet, cor_alphabet_metric, cor_block, blowup, blowupIndex, certifiesRate_blowup (P0036Cayley/Tensor.lean), Network.sum_le_sum_of_mem_strassenMetricCone_of_finite, Network.sum_strassenDist_le_of_finite (B0128/Distortion/FiniteFieldCertificate.lean), Network.sum_logb_pairUnit_le (B0082/Distortion/Inequality.lean), Network.LinearCertificate.exists_unique_certificate (B0082/Certificate/Unique.lean)
+
+\begin{proof}
+(a) For $x\ne y$ the identity of the restriction paragraph gives
+$c\log_2\varphi(\pairU axy)=(c\log_2a)\log_2\varphi(\pairU2xy)$, and both maps vanish on the diagonal;
+$c\log_2a>0$ if $c>0$, since $a\ge2$.
+
+(b) First let $k=n=1$ and $\cp\equiv1$. By \cref{lem:unique-completion} there is a certificate with
+parameters $(1,1)$ and unique completions. Let $q=\card K\ge2$, let $\varphi$ be a spectral point over a
+field $F$ and $c>0$. By \cref{prop:restriction}, $\varphi(T_S)\le\varphi(T_{\Slot})$; by the product
+rules of the restriction paragraph these are the products of the values
+$\varphi(\pairU q{\iota\src i}{\iota\snk i})$ over $i\in S$ and $\varphi(\pairU q{\iota e_1}{\iota e_2})$
+over $e\in E$, all at least $1$. Taking $\log_2$,
+\[
+\sum_{i\in S}\log_2\varphi(\pairU q{\iota\src i}{\iota\snk i})
+\le\sum_{e\in E}\log_2\varphi(\pairU q{\iota e_1}{\iota e_2}).
+\]
+By (a) every term is $\log_2q>0$ times the term with $\pairU2{\cdot}{\cdot}$; divide by $\log_2q$. As
+$\iota$ is injective, $\iota\src i\ne\iota\snk i$ and $\iota e_1\ne\iota e_2$, so every term is
+$\sdist_{\varphi,c}/c$; multiply by $c$. The inequality passes to nonnegative combinations
+$\sum_kw_kd_k$, and, both sides being finite sums of coordinates, the set of $d\in\R^{P\times P}$
+satisfying it is closed, so it contains $\Scone P$.
+
+In general let $N'$ have vertices $V$, edges $\Slot_n$ with $\Ends'(e,r)=\Ends(e)$ and $\cp'\equiv1$,
+and sessions $S\times\nset k$ with the terminals of $i$ at $(i,\tau)$. The map $s\mapsto(s,0)$,
+$j\mapsto(j,0)$ is a bijection from the view indices of $v$ in $N$ for $(k,n)$ onto those of $v$ in $N'$
+for $(1,1)$, as $\nset1=\{0\}$. It pulls a vector in the new view back to a vector in the old view;
+let the check of $N'$ at $v$ consist of the vectors whose pullback lies in $\Chk_v$. Completeness and
+soundness carry over, so $N'$ certifies $(K,1,1)$, and $N'$ has no loops and no session with equal
+terminals. The case just proved for $N'$ gives the claim after grouping the sessions $(i,\tau)$ by $i$
+and the slots $(e,r)$, $r<\cp(e)n$, by $e$.
+\end{proof}
+
+\begin{corollary}\label{cor:cone-metric}
+Let $P$ be a finite set.
+\begin{enumerate}[label=(\alph*)]
+\item Every $d\in\Scone P$ satisfies $d(x,x)=0$, $d(x,y)\ge0$ and $d(x,z)\le d(x,y)+d(y,z)$ for all
+$x,y,z\in P$.
+\item If $\card P\le1$, then no map $\Ten FP\to\R$ is a spectral point, for every field $F$, and
+$\Scone P=\{0\}$.
+\item Under the hypotheses of \cref{thm:cone-inequality}(b), the inequality there holds for every
+$d\in\Wcone P$.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_strassen_metric, strassenMetricCone_triangle, strassenMetricCone_nonneg, strassenMetricCone_self, pathNetwork, pathNetwork_two_certifiesRate, pathNetwork_loop, not_isSpectralPoint_of_subsingleton, strassenMetricCone_eq_zero_of_card_le_one, cor_weak_block (P0036Cayley/Corollaries.lean), weak_sum_le_sum_of_mem_cone (P0036Cayley/Weak.lean)
+
+\begin{proof}
+(a) The first two properties hold for every Strassen metric, by definition and as
+$\varphi(\pairU2xy)\ge1$, and pass to nonnegative combinations and to the closure. For the triangle
+inequality we may assume $x,y,z$ distinct. The path with vertices $0,1,2$, edges $(0,1)$ and $(1,2)$
+of capacity one and one session from $0$ to $2$ certifies $(\GF(2),1,1)$ by routing along the path,
+and \cref{thm:cone-inequality}(b) with $\iota=(x,y,z)$ is the claim.
+
+(b) If $\card P\le1$, then every entry of $\unitT n$ equals $1$ and $\unitT1$ has a single index
+tuple, so the matrices with all entries $1$ give $\unitT2\resle\unitT1$, and a spectral point would
+satisfy $2\le1$. Hence $\Scone P$ is the closure of $\{0\}$.
+
+(c) The proof of \cref{thm:cone-inequality}(b) uses of $\varphi$ only that it is monotone under
+restriction, multiplicative and equal to one at $\unitT1$, so it applies to weak spectral points.
+\end{proof}

@@ -1,0 +1,154 @@
+The natural numbers $\N$ contain $0$, $\nset n=\{0,1,\dots,n-1\}$, $a\tm b=\max(a-b,0)$ is truncated
+subtraction and $\fl{a/b}$ the quotient in $\N$, with $\fl{a/0}=0$. For integers $b\ge2$ and $n\ge1$,
+$\fl{\log_bn}$ is the largest $e\in\N$ with $b^e\le n$, and $\fl{\log_b0}=0$. Otherwise $\log$ is the
+natural logarithm. Rates take values in $\Rext$, where $0/0=0$, $a/0=\infty$ for $a>0$ and $a/\infty=0$,
+and $\ofReal(x)=\max(x,0)$ for real $x$. All fields over which a statement quantifies belong to one
+fixed universe, except the finite fields over which \cref{prop:restriction}, \cref{thm:cone-inequality}(b)
+and \cref{cor:cone-metric}(c) quantify; these fields, the vertex, edge and session sets of networks, the
+sets of legs of tensors, the groups of Cayley networks, and the finite sets and finite fields we
+construct belong to the lowest universe.
+
+\begin{definition}\label{def:network}
+Let $V$ and $A$ be sets and $\varepsilon\colon A\to V\times V$. For $m\in\N$, a \emph{cycle of length
+$m+1$} of $\varepsilon$ is a pair of injective maps $c\colon\nset{m+1}\to A$ and $v\colon\nset{m+1}\to V$
+with $\varepsilon(c_i)\in\{(v_i,v_{i+1}),(v_{i+1},v_i)\}$ for every $i$, indices modulo $m+1$.
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{network} $N=(V,E,S,\Ends,\cp,\src,\snk)$ consists of finite sets $V$ of \emph{vertices},
+$E$ of \emph{edges} and $S$ of \emph{sessions}, a map $\Ends\colon E\to V\times V$, written
+$\Ends(e)=(e_1,e_2)$, \emph{capacities} $\cp\colon E\to\N$, and \emph{terminals}
+$\src,\snk\colon S\to V$.
+\item The \emph{augmented multigraph} $\aug N$ is the map $E\sqcup S\to V\times V$ given by $\Ends$ on
+$E$ and by $i\mapsto(\src i,\snk i)$ on $S$; $\aug N$ has \emph{girth at least $g\in\N$} if every
+cycle of $\aug N$ has length at least $g$. The \emph{underlying graph} $\ug N$ is the simple graph on
+$V$ in which $u\ne w$ are adjacent if $\Ends(e)\in\{(u,w),(w,u)\}$ for some $e\in E$, and $\dist$ is its
+graph distance, with $\dist(u,w)=0$ if no walk joins $u$ and $w$.
+\item $\degr v=\card{\{e\in E:e_1=v\text{ or }e_2=v\}}$, and $v$ is a \emph{leaf} if $\degr v=1$. $N$ is
+\emph{simple} if $e_1\ne e_2$ for every $e$, and $e=f$ whenever $\Ends(e)=\Ends(f)$ or
+$\Ends(e)=(f_2,f_1)$. $N$ has \emph{leaf terminals} if $\src$ and $\snk$ are injective, $\src i\ne\snk j$
+for all $i,j\in S$, and $\src i$ and $\snk i$ are leaves for every $i$.
+\item $\term(N)=\src(S)\cup\snk(S)$ and $t(N)=\card{\term(N)}$. For $A\subseteq V$, $\cut(A)$ is the
+sum of $\cp(e)$ over the edges $e$ with exactly one of $e_1,e_2$ in $A$, and $\sep(A)$ the number of
+sessions $i$ with exactly one of $\src i,\snk i$ in $A$.
+\end{enumerate}
+\end{definition}
+% Lean: IsCycle, Network, Network.augmentedEnds, Network.underlyingGraph, Network.IsLeaf, Network.IsSimple, Network.HasLeafTerminals (B0073/Statements/Main.lean), Network.degree (B0082/Statements/Main.lean), Network.terminals, Network.cutCapacity, Network.separatedSessions (B0128/Statements/Main.lean)
+
+Edges are undirected, with $e_1,e_2$ a labelling; loops, parallel edges and sessions with
+$\src i=\snk i$ are allowed. A loop is a cycle of length one of $\aug N$ and counts once in the
+degree, and an edge and a session joining the same two distinct vertices form a cycle of length two.
+Graph distance is used as a metric only when $\ug N$ is connected.
+
+\begin{definition}\label{def:certificate}
+Let $N$ be a network, $F$ a field and $k,n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For $f\colon E\times\{\mathrm{true},\mathrm{false}\}\to\R$ and $v\in V$ let
+$\out_f(v)=\sum_{e\in E}\bigl(f(e,\mathrm{true})-f(e,\mathrm{false})\bigr)\bigl(\ind{e_1=v}-\ind{e_2=v}\bigr)$.
+For $r\in\R$, a \emph{multicommodity flow of rate $r$} is a family $(f_i)_{i\in S}$ of such maps with
+$f_i\ge0$, $\sum_{i\in S}\bigl(f_i(e,\mathrm{true})+f_i(e,\mathrm{false})\bigr)\le\cp(e)$ for every $e$,
+and $\out_{f_i}(v)=r\ind{v=\src i}-r\ind{v=\snk i}$ for all $i$ and $v$. The \emph{fractional
+multicommodity flow rate} is $\flowrate N=\sup\{\ofReal(r):r\ge0$ and a flow of rate $r$ exists$\}$.
+\item The \emph{slots} are $\Slot_n=\{(e,r):e\in E,\ r\in\nset{\cp(e)n}\}$. The \emph{view}
+$\View_{k,n}(v)$ of $v\in V$ is the disjoint union of the slots $(e,r)$ with $v\in\{e_1,e_2\}$, the
+pairs $(i,\tau)\in S\times\nset k$ with $\src i=v$, and a second copy of the pairs $(i,\tau)$ with
+$\snk i=v$. For $x\in F^{\Slot_n}$ and $a,c\in F^{S\times\nset k}$, $\view_v(x,a,c)\in F^{\View_{k,n}(v)}$
+takes the value $x_{(e,r)}$ on a slot, $a_{i,\tau}$ on the first copy and $c_{i,\tau}$ on the second.
+A \emph{linear certificate} over $F$ with parameters $(k,n)$ is a family of linear subspaces
+$\Chk_v\subseteq F^{\View_{k,n}(v)}$, $v\in V$, such that for every $a$ there is $x$ with
+$\view_v(x,a,a)\in\Chk_v$ for every $v$ (\emph{completeness}), and $c=a$ whenever
+$\view_v(x,a,c)\in\Chk_v$ for every $v$ (\emph{soundness}). $N$ \emph{certifies} $(F,k,n)$ if such a
+certificate exists, and the \emph{certificate rate} is
+$\certrate FN=\sup\{k/n:k,n\in\N,\ n>0,\ N\text{ certifies }(F,k,n)\}$.
+\item Let $J$ be a finite set and $\owner\colon J\to S$. A \emph{transmission} $t=(e,b,g)$ consists of
+an edge, a direction $b\in\{\mathrm{true},\mathrm{false}\}$ and a coding vector $g\in F^J$; it is sent
+by $\snd t=e_1$ and received by $\rcv t=e_2$ if $b=\mathrm{true}$, and the other way round otherwise.
+For a list $\ell$ of transmissions, the \emph{knowledge} $\Know_\ell(v)$ is the span of the unit
+vectors $\mathbf e_j$ with $\src(\owner j)=v$ and of the coding vectors of the transmissions in $\ell$
+received by $v$. A list $C$ is a \emph{linear code} if the coding vector of $t$ lies in
+$\Know_\ell(\snd t)$ whenever $C=\ell\,t\,\ell'$, and $\mathbf e_j\in\Know_C(\snk(\owner j))$ for every
+$j$. $N$ \emph{achieves} $(F,k,n)$ if some linear code $C$ for $J=S\times\nset k$ and the first
+projection $j=(j_1,j_2)\mapsto j_1$ has at most $\cp(e)n$ transmissions on each edge $e$, and
+$\codecap FN=\sup\{k/n:n>0,\ N\text{ achieves }(F,k,n)\}$.
+\end{enumerate}
+All suprema are taken in $\Rext$, where the supremum of the empty set is $0$.
+\end{definition}
+% Lean: Network.netOutflow, Network.IsMulticommodityFlow, Network.fractionalFlowRate, Network.Transmission, Network.sender, Network.receiver, Network.knowledge, Network.IsLinearCode, Network.load, Network.AchievesRate, Network.linearCodingCapacity (B0073/Statements/Main.lean), Network.Slot, Network.View, Network.view, Network.LinearCertificate, Network.CertifiesRate, Network.linearCertificateRate (B0082/Statements/Main.lean)
+
+A certificate with $k=n=1$ is \emph{scalar}. A certificate is checked locally. For $k=n=1$, let $e$ be
+an edge with $\Ends(e)=(u,w)$ and $\cp(e)=1$, and $i$ a session with $\src i=u$ and $\snk i=w$: the
+checks $x_{(e,0)}=a_i$ at $u$ and $c_i=x_{(e,0)}$ at $w$ accept exactly the triples with
+$x_{(e,0)}=c_i=a_i$. A session $j$ with $\src j=\snk j=u$ places both $a_j$ and $c_j$ in the view of
+$u$, which may check $c_j=a_j$ directly.
+
+\paragraph{Restriction.} Let $Q\subseteq V$ satisfy $e_1\in Q\iff e_2\in Q$ for every $e\in E$ and
+$\src i\in Q\iff\snk i\in Q$ for every $i\in S$, and let $N|_Q$ be the network with vertex set $Q$, edge
+set $\{e:e_1\in Q\}$, session set $\{i:\src i\in Q\}$ and the restrictions of $\Ends,\cp,\src,\snk$.
+Then $\card Q\le\card V$; $N|_Q$ is simple if $N$ is, and has leaf terminals if $N$ has; every $v\in Q$
+has the same degree in $N|_Q$ and in $N$; every cycle of $\aug{(N|_Q)}$, read in $E\sqcup S$ and $V$,
+is a cycle of $\aug N$; and if $N$ certifies $(K,k,n)$ for a field $K$, so does $N|_Q$. Indeed, the
+edges at $v\in Q$ are the same in $N|_Q$ and in $N$, which with the injective inclusions gives the
+graph properties, and the views of $v\in Q$ are the same in both networks. Keep $\Chk_v$ for $v\in Q$.
+Completeness follows by extending an input by zero and restricting an accepted assignment of $N$;
+soundness by extending an accepted triple of $N|_Q$ by zero, since the views at $w\notin Q$ then
+vanish and lie in $\Chk_w$.
+% Lean (text): Network.restrict, Network.mem_of_incident, Network.restrict_isSimple, Network.degree_restrict, Network.restrict_hasLeafTerminals, Network.liftAugmented, Network.isCycle_restrict, Network.restrictIndex, Network.extendSlot, Network.extendSession, Network.view_extend, Network.view_extend_of_not_mem, Network.certifiesRate_restrict (B0082/Network/Restriction.lean), Network.card_restrict_V_le (B0082/Network/Component.lean)
+
+\begin{proposition}\label{prop:causal}
+Let $N$ be a network, $F$ a field and $k,n\in\N$. If $N$ achieves $(F,k,n)$, then $N$ certifies
+$(F,k,n)$. Consequently $\codecap FN\le\certrate FN$.
+\end{proposition}
+% Lean: cor_certifiesRate_of_achievesRate, cor_capacity_le_certificateRate (P0036/Causal.lean)
+
+\begin{proof}
+Let $C=(t_1,\dots,t_L)$ be a linear code with at most $\cp(e)n$ transmissions on each edge $e$, let
+$g_l$ be the coding vector of $t_l$, give the transmissions on each edge distinct slots $\sigma(l)$ of
+that edge, and write $g\cdot a=\sum_jg(j)a_j$. Fix an expression of each $g_l$ as a linear combination
+of vectors $\mathbf e_j$ with $\src j_1=\snd t_l$ and $g_{l'}$ with $l'<l$ and $\rcv t_{l'}=\snd t_l$,
+and of each $\mathbf e_j$ by vectors $\mathbf e_{j'}$ with $\src j'_1=\snk j_1$ and $g_{l'}$ with
+$\rcv t_{l'}=\snk j_1$. Let $\Chk_v$ be cut out by the equations obtained from the expressions of the
+$g_l$ with $\snd t_l=v$ and of the $\mathbf e_j$ with $\snk j_1=v$ by substituting $x_{\sigma(l)}$ for
+$g_l$, $a_j$ for $\mathbf e_j$ on the right and $c_j$ for $\mathbf e_j$ on the left; all their
+coordinates lie in the view of $v$. Completeness holds with $x_{\sigma(l)}=g_l\cdot a$ and $x=0$
+elsewhere, and for soundness induction on $l$ gives $x_{\sigma(l)}=g_l\cdot a$, hence $c_j=a_j$; the
+inequality follows by taking suprema.
+\end{proof}
+
+Certificates also pass to contractions.
+
+\begin{proposition}\label{prop:relabelling}
+Let $N,N'$ be networks, $K$ a field and $k,n\in\N$. Let $\beta\colon V(N)\to V(N')$, let
+$\iota\colon E(N')\to E(N)$ be injective and $\sigma\colon S(N)\to S(N')$ a bijection, such that
+\begin{enumerate}[label=(\roman*)]
+\item $\beta(\iota(e')_1)=e'_1$, $\beta(\iota(e')_2)=e'_2$ and $\cp(\iota(e'))=\cp(e')$ for every
+$e'\in E(N')$;
+\item $\beta(e_1)=\beta(e_2)$ for every $e\in E(N)$ outside the image of $\iota$;
+\item $\src(\sigma i)=\beta(\src i)$ and $\snk(\sigma i)=\beta(\snk i)$ for every $i\in S(N)$.
+\end{enumerate}
+If $N$ certifies $(K,k,n)$, then $N'$ certifies $(K,k,n)$.
+\end{proposition}
+% Lean: Network.certifiesRate_of_relabel, Network.RelabelCoordinate, Network.slotEmb, Network.slotEmb_injective, Network.exists_slotEmb_eq, Network.relabelIndex, Network.relabelIndex' (B0128/Certificate/Relabel.lean)
+
+\begin{proof}
+Let $(\Chk_v)_v$ be a certificate of $N$. By (i), $(e',r)\mapsto(\iota(e'),r)$ injects the slots
+$\Slot'_n$ of $N'$ into $\Slot_n$, with image the slots on edges in the image of $\iota$. Let $Z$ be the
+disjoint union of $\Slot'_n$, two copies of $S(N')\times\nset k$ (inputs and outputs) and a copy of
+$\Slot_n$ (hidden slots). For $v\in V(N)$ let $\eta_v\colon\View_{k,n}(v)\to Z$ send a slot in the
+image to its preimage, any other slot to its hidden copy, and a source (sink) coordinate $(i,\tau)$ to
+the input (output) $(\sigma i,\tau)$; for $v'\in V(N')$ let $\eta'_{v'}\colon\View_{k,n}(v')\to Z$ be the
+inclusion. Put
+\[
+W(v')=\{z\in K^Z:z\circ\eta_v\in\Chk_v\text{ for every }v\text{ with }\beta(v)=v'\},\qquad
+\Chk'_{v'}=\{z\circ\eta'_{v'}:z\in W(v')\}.
+\]
+For completeness, given $a'$, let $a(i,\tau)=a'(\sigma i,\tau)$, choose $x$ with
+$\view_v(x,a,a)\in\Chk_v$ for all $v$, and let $z$ be $x$ on slots (through the injection) and on
+hidden slots and $a'$ on inputs and outputs; then $z\circ\eta_v=\view_v(x,a,a)$, so $z\in W(v')$ for
+every $v'$, and $z\circ\eta'_{v'}=\view_{v'}(x',a',a')$ for the restriction $x'$ of $z$ to $\Slot'_n$.
+For soundness, let $z_{v'}\in W(v')$ with $z_{v'}\circ\eta'_{v'}=\view_{v'}(x',a',c')$ for every $v'$.
+Define $x$ by $x'(s')$ on the image of a slot $s'$ and by $z_{\beta(e_1)}$ at the hidden copy of any
+other slot $s$ on an edge $e$, and put $a(i,\tau)=a'(\sigma i,\tau)$, $c(i,\tau)=c'(\sigma i,\tau)$.
+Then $\view_v(x,a,c)=z_{\beta(v)}\circ\eta_v\in\Chk_v$ for every $v$: a slot at $v$ in the image of
+$s'$ lies on $\iota(e')$, so by (i) $\beta(v)$ is an end of $e'$ and sees $s'$; any other slot at $v$
+lies on an edge outside the image of $\iota$, as capacities agree, and there $\beta(v)=\beta(e_1)$ by (ii); and by (iii) the
+input or output $(\sigma i,\tau)$ of a source or sink coordinate at $v$ is seen by $\beta(v)$.
+Soundness of $N$ gives $c=a$, and since $\sigma$ is surjective, $c'=a'$.
+\end{proof}
