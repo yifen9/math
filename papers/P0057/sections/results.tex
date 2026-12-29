@@ -1,0 +1,272 @@
+% Classification and comparison theorems
+
+The clauses of \cref{thm:classification} marked ``in subset form'', \cref{thm:biased} and
+\cref{thm:weighted}(f),(g) use the subset form of \cref{def:local}; the other statements use the
+bit-string form. The first theorem lists the orders of growth of $S$.
+
+\needspace{12\baselineskip}
+\begin{theorem}\label{thm:orders}
+Let $0<\varepsilon<1$, let $P,B$ be $2\times2$ matrices with $P\succeq0$ of rank one, and write
+$S=\Sp Mn\varepsilon$. For the two-qubit matrices $M$ of the rows below the bounds hold for every
+$n\ge2$; the constants $c,C>0$ depend on $M$ and $\varepsilon$ and are chosen before $n$, except in
+row \textup{(d)}, where one $C>0$ serves all $0<\varepsilon<1$ and $n\ge2$.
+\begin{center}
+\begin{tabular}{lll}
+ & interaction and condition & bounds\\
+\textup{(a)} & $M\succ0$, $\thr{\cond M}\le\varepsilon$ & $S=1$\\
+ & $M\succ0$, $\varepsilon<\thr{\cond M}$ & $cn\le S\le Cn$\\
+\textup{(b)} & $M\in\{P\otimes B,B\otimes P\}$, $B\succ0$, $\thr{\cond B}\le\varepsilon$ & $S=n$\\
+ & $M\in\{P\otimes B,B\otimes P\}$, $B\succ0$, $\varepsilon<\thr{\cond B}$ & $cn^2\le S\le Cn^2$\\
+\textup{(c)} & $M\in\{P\otimes B,B\otimes P\}$, $B\succeq0$, $B\ne0$, $B\not\succ0$ & $cn^2\le S\le Cn^2$\\
+\textup{(d)} & $M\succeq0$, $M\ne0$, $M\not\succ0$, $M$ not as in (b), (c) & $\fl{n/2}\le\Nr Mn\le S\le Cn\ell^8/\varepsilon^2$
+\end{tabular}
+\end{center}
+In row \textup{(d)}, ``not as in (b), (c)'' means that $M\ne P\otimes B$ and $M\ne B\otimes P$
+for all such $P$ and all $B\succeq0$ of order two.
+\end{theorem}
+% Lean: cor_sizeOrders (P0057Exact/Sizes.lean), positiveDefiniteClassification (B0173/Classification/PositiveDefinite.lean), sparsificationNumber_le_posDef (B0173/Classification/PositiveDefiniteUpperBound.lean), ceil_le_sparsificationNumber_posDef, div_two_le_sparsificationNumber_singular (B0173/Classification/DisjointPairBlocks.lean), rankOneProductClassification, pos_of_not_posDef_or_lt_threshold, sparsificationNumber_eq_of_kronecker, ceil_le_sparsificationNumber_kronecker (B0173/Classification/RankOneProduct.lean), sparsificationNumber_le_mul_pred (B0173/Classification/ProductUpperBound.lean), sparsificationNumber_kronecker_comm (B0173/Classification/KroneckerSwap.lean), sparsificationNumber_eq_of_rankOneProduct, nonRedundancyNumber_le_sparsificationNumber (B0173/Classification/ExactProductSize.lean), div_two_le_supportCount_of_isSparsifier_disjointPairs (B0173/Classification/DisjointPairLowerBound.lean), explicitClassification, entangledRangeClassification, entangledRangeUpperBound (B0173/Classification/EntangledRange.lean), explicitClassification_of_upperBound, entangledRangeClassification_of_upperBound (B0173/Classification/EntangledRangeUpperBound.lean), div_two_le_nonRedundancyNumber (B0173/Classification/NonRedundancyBounds.lean), threshold_le_iff, lt_threshold_iff (B0173/Matrix/ExtremeEigenvalues.lean), exactSizes (B0173/Classification/Sizes.lean)
+
+\begin{proof}
+For $X\succ0$ we have $\lmin X>0$ and $\thr{\cond X}=(\lmax X^2-\lmin X^2)/(\lmax X^2+\lmin X^2)$,
+so $\thr{\cond X}\le\varepsilon$ if and only if $\ffr X\le0$. (a) Use \cref{thm:classification}(b)(4)
+and $n\le3\fl{n/2}$ with $c=\cfr M/3$, and $C=7200\cond M/\varepsilon^2+1$ from the full-rank
+estimate $\Sp Mn\varepsilon\le\clp{7200\cond M\,n/\varepsilon^2}$ for $n\ge1$ of batch
+\texttt{B0173} (\texttt{sparsificationNumber\_le\_posDef}). (b), (c) The order of the factors does
+not change $\Sp Mn\varepsilon$; the first case is \cref{thm:classification}(c)(3). Otherwise
+$\ffr B>0$ ($\lmin B=0<\lmax B$ if $B$ is singular), \cref{prop:matching}(c) gives
+$\clp{\cfr B\fl{n^2/4}}\le\Sp Mn\varepsilon$, always $\Sp Mn\varepsilon\le n(n-1)$
+(\pref{prf:witnesses}), and $n^2\le8\fl{n^2/4}$ gives $c=\cfr B/8$, $C=1$. (d) Combine
+\cref{thm:classification}(a)(2), \cref{thm:weighted}(a) and the bound
+$\Sp Mn\varepsilon\le4\Cc Kmn\ell^8/\varepsilon^2$ proved in \pref{prf:return}.
+\end{proof}
+
+The rows of \cref{thm:orders} come from the following statements, grouped by the type of the
+interaction.
+
+\begin{theorem}\label{thm:classification}
+Let $M$ be a two-qubit matrix, and let $P,Q,B$ denote $2\times2$ matrices. In the clauses in
+subset form all sets $H$ are loopless subsets of $\nset n\times\nset n$, all inputs satisfy
+$w_0\ge0$, and for $a,b,\varepsilon\in\R$ we put $g=(1-\varepsilon)b^2-(1+\varepsilon)a^2$ and
+$x_0=g/(g+2\varepsilon ab)$. In the clauses in bit-string form $n\in\N$ and $0\le\varepsilon<1$
+are arbitrary, with $n\ge2$ where this is stated.
+\begin{enumerate}[label=(\alph*)]
+\item General interactions.
+\begin{enumerate}[label=(\arabic*)]
+\item If $M\succeq0$ and $M\ne0$, then $M\succ0$, $\LP(M)$, $\RP(M)$, or ($\det M=0$ and $\EntR(M)$);
+if moreover $\EntR(M)$, then neither $\LP(M)$ nor $\RP(M)$ holds.
+\item In bit-string form, if $M\succeq0$, $M\ne0$ and $M$ is not positive definite, then
+$\fl{n/2}\le\Nr Mn$.
+\end{enumerate}
+\item Positive definite interactions. Let $M\succ0$.
+\begin{enumerate}[label=(\arabic*)]
+\item In subset form, if $\Ext Mab$ and $0<\varepsilon<1$, then for every $n\in\N$ every
+$(H,w_0)$ has an $\varepsilon$-sparsifier $v$ with $\scard Hv\le\flp{4\ln2\,(b/a)(n+1)/\varepsilon^2}+1$.
+\item In subset form, if $\Ext Mab$, $0<\varepsilon<1$ and $(1-\varepsilon)b^2\le(1+\varepsilon)a^2$,
+then for every $n$ every $(H,w_0)$ has an $\varepsilon$-sparsifier $v$ with $\scard Hv\le1$.
+\item In subset form, if $\Ext Mab$, $0<\varepsilon<1$ and $(1+\varepsilon)a^2<(1-\varepsilon)b^2$,
+then for every $n\ge2$ some $H$ has $x_0\fl{n/2}\le\scard Hv$ for every $\varepsilon$-sparsifier $v$
+of $(H,1)$.
+\item In bit-string form, for $n\ge2$: $\Nr Mn=1$. If in addition $\ffr M\le0$, then
+$\Sp Mn\varepsilon=1$, and for every $w$ with all entries $w_{ij}\ge0$ and all $i\ne j$ with
+$w_{ij}>0$, the matrix $\sglw ijt$ with $t=(1-\varepsilon)\lmax M\,\tw w/\lmin M$ is an
+$\varepsilon$-sparsifier of $w$. If instead $\ffr M>0$, then $\clp{\cfr M\fl{n/2}}\le\Sp Mn\varepsilon$.
+\end{enumerate}
+\item One factor of rank one.
+\begin{enumerate}[label=(\arabic*)]
+\item In bit-string form, if $P\succeq0$, $B\succ0$, $M\in\{P\otimes B,B\otimes P\}$ and
+$\ffr B\le0$, then $\Sp Mn\varepsilon\le n$.
+\item In subset form, let $p\in\C^2\setminus\{0\}$, $B\succ0$, $\Ext Bab$, $0<\varepsilon<1$ and
+$(1-\varepsilon)b^2\le(1+\varepsilon)a^2$. For every $n\ge2$, if $M\in\{\vmv p\otimes B,B\otimes\vmv p\}$,
+every $(H,w_0)$ has an $\varepsilon$-sparsifier $v$ with $\scard Hv\le n$, and some $H$ has
+$\fl{n/2}\le\scard Hv$ for every $\varepsilon$-sparsifier $v$ of $(H,1)$.
+\item In bit-string form, for $n\ge2$: if $P\succeq0$ has rank one, $B\succ0$ and
+$M\in\{P\otimes B,B\otimes P\}$, then $\Nr Mn=n\le\Sp Mn\varepsilon$; if $\ffr B\le0$, then
+$\Sp Mn\varepsilon=n$; and if $\ffr B>0$, then
+$\fl{n/2}\,\clp{\cfr B(n\monus\fl{n/2})}\le\Sp Mn\varepsilon$.
+\item In subset form, let $p\in\C^2\setminus\{0\}$, $B\succeq0$ with $B\ne0$, $\Ext Bab$,
+$0<\varepsilon<1$ and $(1+\varepsilon)a^2<(1-\varepsilon)b^2$. For every $n\ge2$, if
+$M\in\{\vmv p\otimes B,B\otimes\vmv p\}$, some $H$ has $x_0\fl{n/2}\fl{(n+1)/2}\le\scard Hv$ for
+every $\varepsilon$-sparsifier $v$ of $(H,1)$.
+\end{enumerate}
+\item Two factors of rank one. In bit-string form, let $P,Q\succeq0$ have rank one.
+\begin{enumerate}[label=(\arabic*)]
+\item $\fl{n^2/4}\le\Nr{P\otimes Q}n$.
+\item For $n\ge2$, $\Sp{P\otimes Q}n\varepsilon<4\Nr{P\otimes Q}n$.
+\end{enumerate}
+\item Singular interactions with entangled range. In subset form, if $M\succeq0$, $\det M=0$ and
+$\EntR(M)$, there is $C\in\R$ such that for every $n\ge2$ and every $0<\varepsilon<1$: every $H$ has
+an $\varepsilon$-sparsifier $v$ of $(H,1)$ with $\scard Hv\le Cn\ell^7/\varepsilon^2$; every $(H,w_0)$
+has an $\varepsilon$-sparsifier $v$ with $\scard Hv\le Cn\ell^8/\varepsilon^2$; and some $H$ has
+$\fl{n/2}\le\scard Hv$ for every $\varepsilon$-sparsifier $v$ of $(H,1)$.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.SparsifierSizeClassification (B0156/Statements/Main.lean), sparsifierSizeClassification (B0156/Classification.lean), R0380 (B0156/Verify.lean), thm_classification (P0057/Theorems.lean), cor_full_rank, exists_sparsifier_of_sample (P0057/FullRank.lean), Statements.ExactSizes (B0173/Statements/Main.lean), exactSizes (B0173/Classification/Sizes.lean), R0435 (B0173/Verify.lean), thm_exactSizes (P0057Exact/Theorems.lean), twoQubitRangeClassification (B0156/Structure/Range.lean), exists_kronecker_of_det_eq_zero, exists_entangled_of_not_kronecker (B0173/Qubit/ProductRange.lean), single_term_bounds, positiveDefiniteAboveThreshold, eigen_data (B0156/Elementary/AboveThreshold.lean), isSparsifier_singleWeight_of_threshold_le, sparsificationNumber_eq_one_of_threshold_le (B0173/Classification/PositiveDefiniteThreshold.lean), isSparsifier_rowSelectionWeight, sparsificationNumber_kronecker_le, sparsificationNumber_le_mul_pred (B0173/Classification/ProductUpperBound.lean), grouped_sparsifier (B0156/Elementary/ProductUpper.lean), productAboveThreshold (B0156/Elementary/ProductAbove.lean), hamiltonian_kronecker_eq_sum (B0173/Qubit/RowOperator.lean), posSemidef_siteOperator_mul (B0173/Qubit/SiteOperatorAlgebra.lean), sparsificationNumber_kronecker_comm (B0173/Classification/KroneckerSwap.lean), card_le_one_of_nonRedundant, card_le_of_nonRedundant_left, card_le_of_nonRedundant_right (B0156/Elementary/NonRedundancy.lean), nonRedundant_pairSet, nonRedundant_halves, card_halves (B0156/Elementary/NonRedundantFamilies.lean), nonRedundancyNumber_posDef, div_two_le_nonRedundancyNumber, nonRedundancyNumber_kronecker_posDef, nonRedundancyNumber_kronecker_comm, le_nonRedundancyNumber_bipartite, rank_eq_one_of_not_posDef (B0173/Classification/NonRedundancyBounds.lean), sparsificationNumber_eq_of_rankOneProduct (B0173/Classification/ExactProductSize.lean), pairOperator_eq_submatrix, posSemidef_pairOperator, exists_unit_vectors_of_rank_eq_one, dotProduct_mulVec_of_eq_smul (B0173/Qubit/PairOperator.lean), localTerm_eq_submatrix, posSemidef_localTerm, localTerm_mono, expectation_productVector (B0156/Basic/LocalTerm.lean), posSemidef_pairOperator_sub_smul_one, posSemidef_smul_one_sub_pairOperator (B0173/Qubit/HamiltonianBounds.lean), quadraticForm_pairOperator_productVector (B0173/Qubit/ProductVector.lean), expectation_pairVector (B0156/Elementary/PairFamily.lean), exists_eigenvalues_eq_minEigenvalue, exists_eigenvalues_eq_maxEigenvalue, threshold_le_iff, lt_threshold_iff (B0173/Matrix/ExtremeEigenvalues.lean), exists_extremeEigenvalues (B0156/Reduction/NonRedundancyComparison.lean), positiveDefiniteUpperBound (B0156/Sampling/PositiveDefinite.lean), exists_expanderBlock_sparsifier (B0156/Reduction/ExpanderBlockSparsifier.lean), weightedBlockSparsification, bipartiteUnitSparsification (B0156/Reduction/UnitSparsification.lean), boundedRatioSparsification (B0156/Reduction/BoundedRatio.lean), directedCutBounds (B0173/Classification/DirectedCuts.lean), entangledRangeUpperBound_of_biasedBipartite (B0173/Sparsification/BiasedBipartiteSparsification.lean), entangledRangeUpperBound (B0173/Classification/EntangledRange.lean), entangledRangeSparsification_of (B0156/Reduction/BipartiteDecomposition.lean), entangledRangeSparsification (B0156/Reduction/WeightedSparsification.lean)
+
+The upper bounds in (b)(2), (b)(4), (c)(1), (c)(2) and (c)(3) keep one positive edge in total, or
+one positive edge from each nonempty row or column, as appropriate (\pref{prf:collapse}); the lower
+bounds on sparsifier sizes test two extreme energies on a matching or a complete cut
+(\cref{prop:matching}), and the values of $N$ and the bound $S<4N$ come from explicit non-redundant
+sets (\pref{prf:counts}). Clause (a)(1) is proved in \pref{prf:range}, (b)(1) in
+\pref{prf:fullrank}, and the upper bounds of (e) use one set of weights for all Schmidt summands on
+a cut (\cref{sec:frames}, \pref{prf:return}).
+
+For the zero matrix and for fewer than two sites both numbers vanish: for all $n$ and $\varepsilon\in\R$,
+$\Nr0n=\Sp0n\varepsilon=0$; for every two-qubit $M$, $n<2$ and $\varepsilon\in\R$, $\Nr Mn=\Sp Mn\varepsilon=0$;
+and for every two-qubit $M$, $n\in\N$, $\varepsilon\in\R$ and $w$ with $w_{ij}=0$ whenever $i\ne j$,
+$\smin M\varepsilon w=0$.
+% Lean: cor_boundary, pairOperator_zero, hamiltonian_zero_left, hamiltonian_eq_zero_of_offDiag, supportCount_zero, minSparsifierSize_eq_zero_of_hamiltonian, eq_empty_of_isNonRedundant_zero, eq_empty_of_isNonRedundant_lt_two (P0057Exact/Sizes.lean), nonRedundancyNumber_le (B0173/Classification/NonRedundancyBounds.lean), sparsificationNumber_le_of_forall (B0173/Classification/PositiveDefiniteThreshold.lean), sparsificationNumber_le_mul_pred (B0173/Classification/ProductUpperBound.lean)
+
+The comparison with non-redundancy rests on the following equivalence for weights carried by a
+non-redundant set (bit-string form).
+
+\begin{lemma}\label{lem:isolating}
+Let $M\succeq0$ be a two-qubit matrix, $n\in\N$, $\varepsilon\in\R$, $E\subseteq\nset n\times\nset n$
+non-redundant, and $w,v\in\R^{\nset n\times\nset n}$ with $v_{ij}\ge0$ for all $i,j$ and
+$w_{ij}=v_{ij}=0$ whenever $i\ne j$ and $(i,j)\notin E$. Then $v$ is an $\varepsilon$-sparsifier of
+$w$ if and only if $(1-\varepsilon)w_{ij}\le v_{ij}\le(1+\varepsilon)w_{ij}$ for all $(i,j)\in E$.
+\end{lemma}
+% Lean: weightedSparsification, posSemidef_weighted_difference (B0173/Classification/Sizes.lean), Statements.WeightedSparsification (B0173/Statements/Main.lean), R0436 (B0173/Verify.lean), thm_weightedSparsification (P0057Exact/Theorems.lean), weight_bounds_of_isNonRedundant (B0173/Classification/ExactProductSize.lean), mem_groundSpace_iff (B0173/Qubit/SiteOperator.lean), posSemidef_pairOperator (B0173/Qubit/PairOperator.lean)
+
+For a two-qubit $M$ and $\varepsilon,d\in\R$, $\TT M\varepsilon$ holds if either $M\succ0$ and
+$\varepsilon<\thr{\cond M}$, or there are $P,B$ of order two with $P\succeq0$, $\rank P=1$, $B\succ0$,
+$M\in\{P\otimes B,B\otimes P\}$ and $\varepsilon<\thr{\cond B}$; and $\Sep M\varepsilon d$ holds if
+either $M\succ0$, $\varepsilon<\thr{\cond M}$ and $d=\cfr M/3$, or there are such $P,B$ with
+$\varepsilon<\thr{\cond B}$ and $d=2\cfr B/9$.
+
+\begin{theorem}\label{thm:weighted}
+Let $M\succeq0$ be a two-qubit matrix. Clauses \textup{(a)}--\textup{(e)} are in bit-string form,
+\textup{(f)} and \textup{(g)} in subset form.
+\begin{enumerate}[label=(\alph*)]
+\item For all $n\in\N$ and $0\le\varepsilon<1$, $\Nr Mn\le\Sp Mn\varepsilon$.
+\end{enumerate}
+Let moreover $M\ne0$.
+\begin{enumerate}[label=(\alph*),resume]
+\item Let $0<\varepsilon<1$. There is $C\in\R$ with $\Sp Mn\varepsilon\le C\ell^8\Nr Mn$ for all
+$n\ge2$ if and only if $\TT M\varepsilon$ fails.
+\item Let $0<\varepsilon<1$. If $\TT M\varepsilon$ holds, there is $d\in\R$ with $\Sep M\varepsilon d$,
+$d>0$ and $dn\Nr Mn\le\Sp Mn\varepsilon$ for all $n\ge2$.
+\item There is $C>0$ with $\Sp Mn\varepsilon\le C\ell^8\Nr Mn/\varepsilon^2$ for every
+$0<\varepsilon<1$ for which $\TT M\varepsilon$ fails and every $n\ge2$.
+\item If $0<\varepsilon<1$ and $\TT M\varepsilon$ holds, then for no $k\in\N$ and no $C\in\R$ does
+$\Sp Mn\varepsilon\le C\ell^k\Nr Mn$ hold for all $n\ge2$.
+\item Let $0<\varepsilon<1$. If $\BT M\varepsilon$ fails, there is $C\in\R$ such that for every
+$n\ge2$ and every loopless $H\subseteq\nset n\times\nset n$ there are an $\varepsilon$-sparsifier $v$
+of $(H,1)$ and a loopless non-redundant $H'\subseteq\nset n\times\nset n$ with
+$\scard Hv\le C\ell^7\card{H'}$.
+\item Let $0<\varepsilon<1$. If $\BT M\varepsilon$ holds, there is $c>0$ such that for every $n\ge2$
+some loopless $H\subseteq\nset n\times\nset n$ satisfies $cn\card{H'}\le\scard Hv$ for every
+$\varepsilon$-sparsifier $v$ of $(H,1)$ and every loopless non-redundant
+$H'\subseteq\nset n\times\nset n$.
+\end{enumerate}
+\end{theorem}
+% Lean: weightedSparsification, exactSizes (B0173/Classification/Sizes.lean), Statements.WeightedSparsification, threshold, conditionNumber, IsSeparationCoefficient (B0173/Statements/Main.lean), R0436 (B0173/Verify.lean), thm_weightedSparsification (P0057Exact/Theorems.lean), IsExceptional, cor_goodSideConstant, le_four_log_div, log_two_mul_ge_one, cor_noLogPower, exists_log_pow_lt_mul (P0057Exact/Sizes.lean), Statements.SparsificationVersusNonRedundancy, BelowThreshold (B0156/Statements/Main.lean), sparsificationVersusNonRedundancy, entangledRange_unit_sparsification, le_three_mul_half, sq_le_five_mul_halves (B0156/Reduction/NonRedundancyComparison.lean), R0381 (B0156/Verify.lean), thm_nonredundancy (P0057/Theorems.lean), isSparsifier_self, le_sparsificationNumber, mul_sub_half_eq (B0173/Classification/SparsificationNumber.lean), nonRedundancyNumber_le_sparsificationNumber, sparsificationNumber_eq_of_rankOneProduct (B0173/Classification/ExactProductSize.lean), sparsificationNumber_le_mul_pred (B0173/Classification/ProductUpperBound.lean), positiveDefiniteClassification (B0173/Classification/PositiveDefinite.lean), nonRedundancyNumber_le, nonRedundancyNumber_posDef, div_two_le_nonRedundancyNumber, one_le_nonRedundancyNumber, rank_eq_one_of_not_posDef (B0173/Classification/NonRedundancyBounds.lean), exists_log_pow_lt, exists_separation_coefficient, sparsificationVersusNonRedundancy_of_upperBound (B0173/Classification/EntangledRangeUpperBound.lean), sparsificationVersusNonRedundancy, explicitClassification (B0173/Classification/EntangledRange.lean), threshold_le_iff, lt_threshold_iff (B0173/Matrix/ExtremeEigenvalues.lean), card_le_one_of_nonRedundant, card_le_of_nonRedundant_right (B0156/Elementary/NonRedundancy.lean), nonRedundant_pairSet, nonRedundant_halves, card_halves (B0156/Elementary/NonRedundantFamilies.lean), cor_deletion, cor_weighted_lower_posDef, cor_weighted_lower_product, sq_le_nine_mul_halves (P0057/Support.lean)
+
+\Cref{lem:isolating} and (a) are proved in \pref{prf:witnesses}; (b)--(e) compare the sizes of
+\cref{thm:classification,thm:orders} with $\ell^8=o(n)$ (\pref{prf:weighted}), and (f), (g) pair each
+bound of \cref{thm:classification} in subset form with an explicit non-redundant set or with a bound
+on all of them (\pref{prf:unit}). In the product case the inequality of (c) also holds with
+$6\cfr B/25$ in place of $d$: if $P\succeq0$ of order two has rank one, $B\succ0$ is of order two,
+$M\in\{P\otimes B,B\otimes P\}$ and $0\le\varepsilon<\thr{\cond B}$, then
+$(6\cfr B/25)n\Nr Mn\le\Sp Mn\varepsilon$ for all $n\ge2$, by \cref{thm:classification}(c)(3): for $n\ge5$ since
+$6n^2\le25\fl{n/2}(n\monus\fl{n/2})$ and $0<\cfr B\le1$, and for $n\le4$ since
+$(6\cfr B/25)n^2\le n\le\Sp Mn\varepsilon$.
+% Lean: cor_productSeparation, mul_le_div_two_mul_sub (P0057Exact/Corollaries.lean)
+
+\needspace{8\baselineskip}
+\begin{corollary}\label{cor:projections}
+Let $M$ be a two-qubit matrix with $M^2=M$, and $\varepsilon>0$.
+\begin{enumerate}[label=(\alph*)]
+\item Neither $\TT M\varepsilon$ nor $\BT M\varepsilon$ holds.
+\item If moreover $M\succeq0$, $M\ne0$ and $\varepsilon<1$, there is $C\in\R$ with
+$\Nr Mn\le\Sp Mn\varepsilon\le C\ell^8\Nr Mn$ for all $n\ge2$, and the conclusion of
+\cref{thm:weighted}\textup{(f)} holds.
+\end{enumerate}
+\end{corollary}
+% Lean: cor_projection_not_below, cor_projection, eq_one_of_idempotent, vecMulVec_star_mulVec (P0057/Projection.lean), IsExceptional, not_isExceptional_of_idempotent, cor_projection, mul_self_eq_of_idempotent, mulVec_eigenvectorBasis_ofReal, kronecker_mulVec_prod, dotProduct_prod, eq_one_of_mul_self, threshold_one (P0057Exact/Sizes.lean), exists_unit_vectors_of_rank_eq_one (B0173/Qubit/PairOperator.lean), exists_eigenvalues_eq_minEigenvalue, exists_eigenvalues_eq_maxEigenvalue (B0173/Matrix/ExtremeEigenvalues.lean)
+
+\begin{proof}
+(a) A nonzero eigenvalue $c$ of an idempotent has $c^2=c$, so $c=1$; hence if $M\succ0$, then
+$\lmin M=\lmax M=1$. If $M\in\{P\otimes B,B\otimes P\}$ with $B\succ0$ and $Pp=\mu p$, $\mu>0$,
+$p\ne0$ (for $P$ of rank one, or $P=\vmv p$ and $\mu=p^*p$), and $By=\lambda y$, $y\ne0$, then
+$p\otimes y$, respectively $y\otimes p$, is an eigenvector of $M$ for $\mu\lambda$, so $\mu\lambda=1$
+for all eigenvalues $\lambda$ of $B$. Hence $\cond M=1$, respectively $\cond B=1$, and
+$\varepsilon<\thr1=0$ fails; and the $a,b$ of $\BT M\varepsilon$ are equal, so that
+$(1+\varepsilon)a^2<(1-\varepsilon)b^2$ fails. (b) By (a), use \cref{thm:weighted}(a),(b) and (f).
+\end{proof}
+
+The upper bounds rest on two comparison theorems for the exchange forms of \cref{def:exchange}.
+
+\begin{theorem}\label{thm:biased}
+For all $m,n\in\N$, every $s\colon\nset n\to\R$ with $1\le s_i\le(\sqrt{8/7})^m$ for all $i$, and all graph
+weights $u,w$ with $\Lap u\preceq\Lap w$, in the subset form
+\[
+\Dop su\preceq146\,(128/49)^m\,\Dop sw .
+\]
+\end{theorem}
+% Lean: Statements.BiasedExchangeComparison (B0156/Statements/Main.lean), biasedExchangeComparison (B0156/Comparison/ExchangeComparison.lean), R0382 (B0156/Verify.lean), thm_comparison (P0057/Theorems.lean), sum_mul_le_of_distance_bounds (B0156/Comparison/SubsetAverage.lean), expectation_transpositionForm_le (B0156/Comparison/BaseComparison.lean), comparisonBound_one, exchangeEnergy_scaledRestriction, subsetEnergy, sum_bernoulliWeight_exchangeEnergy, comparisonBound_step, comparisonBound_pow (B0156/Comparison/BiasedComparison.lean), sum_kronStep_mul_edgeFactor_le, kronStep_potential_le (B0156/Comparison/Charging.lean), sum_bernoulliWeight_kronReduction_le (B0156/Comparison/EliminationAverage.lean), expectation_exchangeOperator (B0156/Comparison/ExchangeEnergy.lean)
+
+No factor below $K^4$ serves the fields with values in $[1,K]$: if $K\ge1$, $C\in\R$ and
+$\Dop su\preceq C\,\Dop sw$ for all $n\in\N$, all $s\colon\nset n\to\R$ with $1\le s_i\le K$ for all
+$i$ and all graph weights $u,w$ with $\Lap u\preceq\Lap w$, then $K^4\le C$. For $W>0$ take four sites,
+$s=(K,1,1,K)$, $u=W$ on the pair $\{0,3\}$ and $w$ on the path $0,1,2,3$ with weights $W(W+2)$, $W+2$,
+$W(W+2)$, so that $\Lap u\preceq\Lap w$; the state $\psi$ with $\psi(\nset4\setminus\{k\})=s_kz_k$,
+$z=(0,0,1,1)$, and $\psi=0$ elsewhere has $\den s\psi ij=s_i^2s_j^2\abs{z_i-z_j}^2$ for $i\ne j$, so
+$WK^4\le C(W+2)$ for every $W>0$.
+% Lean: cor_comparison_lower, four_site_bound, holeState, exchangeEnergy_holeState (P0057/Field.lean)
+
+The homogeneous case has constant $146$ (\pref{prf:homogeneous}); each factor $128/49$ widens the
+field range by $\sqrt{8/7}$ through one random restriction of the sites, which in expectation
+retains at least $49/64$ of the demand energy and increases the supply energy by at most a factor
+of two (\pref{prf:elimination}, \pref{prf:biased}).
+
+The second theorem returns to the interaction; part (b) gives one output for finitely many side
+fields.
+
+\begin{theorem}\label{thm:cuts}
+\textup{(a)} Let $M\succeq0$ be a two-qubit matrix such that $M\ne P\otimes B$ and $M\ne B\otimes P$
+for all $P,B\succeq0$ of order two with $\rank P=1$. There are $C,D>0$ such that \textup{(1)} and
+\textup{(2)} hold for every $n\ge2$, every $0<\varepsilon<1$ and every $w$ with $w_{ij}\ge0$ and
+$w_{ii}=0$ for all $i,j$, and \textup{(3)} holds:
+\begin{enumerate}[label=(\arabic*)]
+\item if $w$ is carried by a cut, then $\smin M\varepsilon w\le Cn\ell^7/\varepsilon^2$;
+\item for all $\theta>0$ and $R\ge1$ with $\theta\le w_{ij}\le R\theta$ whenever $w_{ij}\ne0$, putting
+$q=\nlog\flp R+1$,
+\[
+\smin M\varepsilon w\le2(\nlog n+1)Dn\ell^6q/\varepsilon^2,
+\]
+and, if $w$ is carried by a cut, $\smin M\varepsilon w\le D\card{\Vs w}\ell^6q/\varepsilon^2$;
+\item for every $R\ge1$ there is $C_R>0$ with $\smin M\varepsilon w\le C_Rn\ell^7/\varepsilon^2$ for all
+$n\ge2$, $0<\varepsilon<1$, $w$ with $w_{ij}\ge0$ and $w_{ii}=0$ for all $i,j$, and $\theta>0$ with
+$\theta\le w_{ij}\le R\theta$ whenever $w_{ij}\ne0$; and there is $D'>0$ with
+$\smin M\varepsilon w\le D'\card{\Vs w}\ell^6/\varepsilon^2$ for all $n\ge2$, $0<\varepsilon<1$ and
+$w\in\{0,1\}^{\nset n\times\nset n}$ with zero diagonal carried by a cut.
+\end{enumerate}
+\textup{(b)} Let $K\ge1$, $m,n\in\N$ with $n\ge2$, $L\subseteq\nset n$, $\alpha,\beta\colon\nset m\to\R$
+with $1\le\alpha_\nu\le K$ and $1\le\beta_\nu\le K$ for all $\nu$, $w$ with $w_{ij}\ge0$ for all
+$i,j$ and with $i\in L$, $j\notin L$ whenever $w_{ij}\ne0$, and $0<\varepsilon<1$. Then, with the
+constants $\Gc K$, $\Ac K$, $\Bc K$, $\Tc Km$, $\Dc Km$, $\Cc Km$ of \eqref{eq:cutconstants},
+\begin{enumerate}[label=(\arabic*)]
+\item $\Simul L\alpha\beta w\varepsilon{\Cc Km n\ell^7/\varepsilon^2}$ holds;
+\item for all $\theta>0$ and $R\ge1$ with $\theta\le w_{ij}\le R\theta$ whenever $w_{ij}\ne0$,
+$\Simul L\alpha\beta w\varepsilon{\Dc Km\card{\Vs w}\ell^6(\nlog\flp R+1)/\varepsilon^2}$ holds.
+\end{enumerate}
+\end{theorem}
+% Lean: R0438 (B0173/Verify.lean), Statements.DirectedCutBounds, comparisonConstant, blockConstant, levelConstant, boundedRatioConstant, weightClassConstant (B0173/Statements/Main.lean), directedCutBounds (B0173/Classification/DirectedCuts.lean), thm_directedCutBounds (P0057Exact/Theorems.lean), cor_constantRatio (P0057Exact/Cuts.lean), natLog_add_one_le (B0173/Sparsification/Bipartition.lean), hasGapOn_of_expanderBlock, block_count_le, blockLevel_spec, exists_bounded_ratio_sparsifier (B0173/Sparsification/BoundedRatio.lean), exists_block_sparsifier_on (B0173/Sparsification/Slice.lean), sum_sparsifier (B0173/Sparsification/WeightSum.lean), entangledRangeUpperBound_of_biasedBipartite (B0173/Sparsification/BiasedBipartiteSparsification.lean)
+
+Part (b)(2) applies \cref{prop:signedblock} on expanding blocks (\pref{prf:cutcost}), and (b)(1)
+removes the weight ratio (\cref{prop:allweights}); the displayed constants are sufficient values.
+Parts (a)(1) and (a)(2) follow (\pref{prf:return}) by writing $M$ as a sum of entangled summands
+(\cref{prop:entangled}), passing to side fields by local frames (\cref{lem:frames}) and splitting a
+support into at most $2(\nlog n+1)$ directed cuts, and (a)(3) follows from (a)(2)
+(\pref{prf:ratios}).
+
+The fields in (b) are constant on each side of the cut; one output for all fields in $[1,K]^n$
+must keep many pairs of a complete cut. Let $K>1$, $\varepsilon<1$, $L\subseteq\nset n$,
+$w_{ij}=1$ if $i\in L$ and $j\notin L$ and $w_{ij}=0$ otherwise, and $v\in\R^{\nset n\times\nset n}$
+with $v_{ij}=0$ whenever $w_{ij}=0$. If
+$(1-\varepsilon)\Qen sw\psi\le\Qen sv\psi\le(1+\varepsilon)\Qen sw\psi$ for all $\psi$ and all
+$s\colon\nset n\to\R$ with $1\le s_k\le K$ for all $k$, then every $i\in L$ has $v_{ij}\ne0$ for at
+least $(1-2\varepsilon/((1-\varepsilon)(K^2-1)))\card{\nset n\setminus L}$ indices $j$. The test is
+the state supported on the configuration whose only empty site is $i$, first with $s\equiv1$ and
+then with $s_j=K$ at the $j\notin L$ with $v_{ij}=0$.
+% Lean: card_retained_ge, holeConfiguration, holeState, biasedEnergy_holeState_left, biasedEnergy_holeState_far, bipartiteEnergy_holeState (P0057Exact/Corollaries.lean)

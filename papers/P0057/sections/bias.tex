@@ -1,0 +1,233 @@
+% Random restriction and biased exchange
+
+This section proves \cref{thm:biased} and \cref{lem:energy}. One random restriction of the sites
+lowers the upper bound of the field from $c\sqrt{8/7}$ to $c$: the field at site $i$ is divided by
+$\min(s'_i,\sqrt{8/7})$, and the elimination of the discarded sites costs at most a factor two on
+average.
+
+For $\psi\colon\Cfg n\to\C$ and $s\colon\nset n\to\R$ we write
+$\den s\psi ij=\sum_{U\subseteq\nset n\setminus\{i,j\}}\abs{s_i\psi(U\cup\{i\})-s_j\psi(U\cup\{j\})}^2$,
+so that $\den s\psi ii=0$. For $u\colon\nset n\times\nset n\to\R$ and $f\in\R^n$ put
+$E_u(f)=\sum_{x,y}u_{xy}(f_x-f_y)^2$ and $\deg_u(k)=\sum_ju_{kj}$; sums over $x,y$ run over all
+ordered pairs.
+
+\begin{lemma}\label{lem:graphforms}
+Let $u,w$ be graph weights on $\nset n$.
+\begin{enumerate}[label=(\alph*)]
+\item $f^{\mathsf T}\Lap uf=E_u(f)/2$ for every $f\in\R^n$. If $\Lap u\preceq\Lap w$, then
+$E_u(f)\le E_w(f)$ for all $f$; if $E_u(f)\le E_w(f)$ for all $f$, then $\Lap u\preceq\Lap w$.
+\item If $E_u\le E_w$ on $\R^n$, then $\deg_u(k)\le\deg_w(k)$ for every $k$.
+\item For $k\in\nset n$ let $w^{(k)}_{xy}=0$ if $k\in\{x,y\}$ or $x=y$, and
+$w^{(k)}_{xy}=w_{xy}+w_{xk}w_{ky}/\deg_w(k)$ otherwise. Then $w^{(k)}$ are graph weights and
+$E_{w^{(k)}}(f)=E_w(f')$, where $f'$ agrees with $f$ off $k$ and
+$f'_k=\sum_yw_{ky}f_y/\deg_w(k)$.
+\item Let $\kappa=(k_1,\dots,k_r)$ be a finite sequence of sites, $w^\kappa$ the result of
+applying $w\mapsto w^{(k_1)},\dots,w\mapsto w^{(k_r)}$ in turn, and $u|_\kappa$ the graph weights
+equal to $u_{xy}$ if $x,y\notin\{k_1,\dots,k_r\}$ and to $0$ otherwise. If $E_u\le E_w$ on $\R^n$,
+then $E_{u|_\kappa}(f)\le E_{w^\kappa}(f)$ for every $f$.
+\end{enumerate}
+\end{lemma}
+% Lean: dotProduct_laplacian_mulVec, energy_le_of_laplacian_le, degree_le_of_energy_le, isWeight_kronStep, energy_update_harmonicValue, isWeight_restrictWeight, energy_restrictWeight_le, energy_restrictWeight_le_kronReduction, energy_restrictWeight_le_kronReductionTo (B0156/Graph/KronReduction.lean), posSemidef_of_dirichletEnergy_le (B0173/Comparison/BoundedField.lean), dotProduct_laplacian_mulVec, isWeight_vertexElimination, isWeight_eliminateList, dirichletEnergy_restrictWeight_le_eliminateList (B0118/Laplacian/Reduction.lean), dirichletEnergy_le_of_posSemidef (B0118/Laplacian/VectorComparison.lean), isWeight_restrictWeight (B0173/Comparison/FieldRestriction.lean)
+
+\begin{proof}
+(a) $f^{\mathsf T}\Lap uf=\sum_{i,j}u_{ij}f_i(f_i-f_j)$, and symmetrising in $i,j$ gives $E_u(f)/2$.
+(b) $E_v(\mathbf 1_{\{k\}})=2\deg_v(k)$ for graph weights $v$. (c) Only the terms with an endpoint
+$k$ change; with $d=\deg_w(k)>0$ and $m=f'_k$ the identity
+$\sum_yw_{ky}(f_y-m)^2=(2d)^{-1}\sum_{x,y}w_{kx}w_{ky}(f_x-f_y)^2$ turns them into the added
+terms, and for $d=0$ all $w_{ky}$ vanish and $w^{(k)}=w$. (d)
+Induction on $r$: $E_{u|_{(k_1)}}(f)\le E_u(f')\le E_w(f')=E_{w^{(k_1)}}(f)$ by (c), since
+$E_{u|_{(k_1)}}$ ignores the value at $k_1$, and the pair $u|_{(k_1)},w^{(k_1)}$ again satisfies
+the hypothesis.
+\end{proof}
+
+Applied to the real and imaginary part of each entry, the same hypothesis gives a matrix form: if
+$c,c'\colon\nset n\times\nset n\to\R$ satisfy $E_c\le E_{c'}$ on $\R^n$, then
+$\sum_{x,y}c_{xy}\nrm{F_x-F_y}_F^2\le\sum_{x,y}c'_{xy}\nrm{F_x-F_y}_F^2$ for all complex matrices
+$F_x$ of a common size.
+% Lean: sum_mul_frobeniusSq_le (B0156/Comparison/BaseComparison.lean)
+
+\begin{proof}[Proof of \cref{thm:biased}]
+Call a pair $(c,C)$ \emph{admissible} on $\nset n$ if
+$\sum_{x,y}u_{xy}\den s\psi xy\le C\sum_{x,y}w_{xy}\den s\psi xy$ for every $s$ with
+$1\le s_i\le c$, all graph weights $u,w$ with $E_u\le E_w$ on $\R^n$ and every
+$\psi\colon\Cfg n\to\C$.
+
+\paragraph{The homogeneous comparison}\label{prf:homogeneous}
+For $s\equiv1$, $\den 1\psi xy=\ev{I-P_{xy}}\psi$, where $P_{xy}$ exchanges the memberships of $x$
+and $y$, and the verified comparison of the transposition forms gives
+$\sum_{x,y}u_{xy}\ev{I-P_{xy}}\psi\le146\sum_{x,y}w_{xy}\ev{I-P_{xy}}\psi$ whenever $E_u\le E_w$;
+so $(1,146)$ is admissible; \cref{lem:graphforms}(b),(d) and the matrix form above enter its proof.
+
+\paragraph{One step of random elimination}\label{prf:elimination}
+We show that if $c\ge1$, $C\ge0$ and $(c,C)$ is admissible, then so is
+$(c\sqrt{8/7},2\cdot\frac{64}{49}C)$. Let $1\le s'_k\le c\sqrt{8/7}$ and put
+$t_k=\min(s'_k,\sqrt{8/7})$, $s_k=s'_k/t_k$ and $p_k=t_k^{-2}$. Then $1\le s_k\le c$,
+$s'=st$, $p_kt_k^2=1$ and $7/8\le p_k\le1$. Retain each site $k$ independently with probability
+$p_k$, so that a set $T$ has probability $\pi(T)=\prod_{k\in T}p_k\prod_{k\notin T}(1-p_k)$, and let
+$\psi_T(V)=\psi(V)\prod_{k\in V}t_k$ for $V\subseteq T$ and $\psi_T(V)=0$ otherwise. With
+$g_{xy}(U)=\abs{s'_x\psi(U\cup\{x\})-s'_y\psi(U\cup\{y\})}^2$, for $x,y\in T$
+\[
+\den s{\psi_T}xy=\sum_{U\subseteq T\setminus\{x,y\}}\Bigl(\prod_{k\in U}t_k\Bigr)^2g_{xy}(U).
+\]
+For the demand, note that for $x\ne y$ and $U\not\ni x,y$ the event $U\cup\{x,y\}\subseteq T$ has probability
+$p_xp_y\prod_{k\in U}p_k$, and $\prod_{k\in U}t_k^2p_k=1$; hence
+$\sum_T\pi(T)\mathbf 1_{x,y\in T}\den s{\psi_T}xy=p_xp_y\den{s'}\psi xy$. As $p_xp_y\ge49/64$ and
+the diagonal terms vanish,
+$\sum_{x,y}u_{xy}\den{s'}\psi xy\le\frac{64}{49}\sum_T\pi(T)\sum_{x,y}(u|_T)_{xy}\den s{\psi_T}xy$,
+where $u|_T$ keeps the pairs inside $T$. For each $T$ let $\kappa_T$ list $\nset n\setminus T$ in
+increasing order; by \cref{lem:graphforms}(d) and admissibility at $s$,
+$\sum_{x,y}(u|_T)_{xy}\den s{\psi_T}xy\le C\sum_{x,y}w^{\kappa_T}_{xy}\den s{\psi_T}xy$, and
+$w^{\kappa_T}_{xy}=0$ unless $x,y\in T$.
+
+For the supply, put for $D,J\subseteq\nset n$
+\[
+G_{D,J}(x,y)=\sum_{U\not\ni x,y,\ U\cap D=\emptyset}\Bigl(\prod_{k\in U}t_k\Bigr)^2
+\prod_{k\in U\cap J}p_k\,g_{xy}(U),\qquad
+F_J(x,y)=1+\tfrac12\mathbf 1_J(x)+\tfrac12\mathbf 1_J(y).
+\]
+Then $G\ge0$ is symmetric, $G_{\emptyset,\nset n}(x,y)=\den{s'}\psi xy$, and
+$G_{\nset n\setminus T,\emptyset}(x,y)=\den s{\psi_T}xy$ for $x,y\in T$ by the
+identity for $\den s{\psi_T}xy$ above. For $k\notin D$, $G_{D\cup\{k\},J}\le G_{D,J}$, and splitting $U$ by
+$k\in U$ gives $G_{D,J\cup\{k\}}=a+p_k(G_{D,J}-a)$ for $k\notin J$, where $a=G_{D\cup\{k\},J}$. In
+$a$ no background contains $k$, so inserting $s'_k\psi(U\cup\{k\})$ into the difference gives
+$g_{xy}(U)\le2(g_{xk}(U)+g_{ky}(U))$ and hence $a_{xy}\le2(a_{xk}+a_{ky})$ for distinct $x,y,k$.
+
+Let $v$ be graph weights, $k\notin J$, $a,b\ge0$ arrays with $a$ symmetric and
+$a_{xy}\le2(a_{xk}+a_{ky})$ for distinct $x,y\ne k$, and $0\le p\le1$ with $1-p\le1/6$; put $Z=\sum_yv_{ky}a_{ky}$. By
+symmetry $\sum_{x,y}v_{xy}a_{xy}F_{J\cup\{k\}}=\sum_{x,y}v_{xy}a_{xy}F_J+Z$. Deleting $k$ removes
+the terms with an endpoint $k$, worth at least $2Z$ as $F_J\ge1$, and adds
+$v_{xk}v_{ky}a_{xy}F_J/\deg_v(k)\le4\,v_{xk}v_{ky}(a_{xk}+a_{ky})/\deg_v(k)$ as $F_J\le2$; summing
+over $x,y$ the additions are at most $8Z$, also when $\deg_v(k)=0$. Thus
+$\sum v^{(k)}aF_J\le\sum vaF_J+6Z$, and with $F_J\le F_{J\cup\{k\}}$ on $b$,
+\[
+p\sum_{x,y}v_{xy}(a_{xy}+b_{xy})F_J+(1-p)\sum_{x,y}v^{(k)}_{xy}a_{xy}F_J
+\le\sum_{x,y}v_{xy}(a_{xy}+pb_{xy})F_{J\cup\{k\}},
+\]
+since $6(1-p)Z\le Z$. Now let $\kappa$ be a list of distinct sites with set $J$, $D$ disjoint from
+$J$, and for $T\subseteq J$ let $\kappa\setminus T$ be the sublist of sites outside $T$ and
+$\pi_J(T)=\prod_{k\in T}p_k\prod_{k\in J\setminus T}(1-p_k)$. By induction on $\kappa$, for all
+graph weights $v$,
+\[
+\sum_{T\subseteq J}\pi_J(T)\sum_{x,y}v^{\kappa\setminus T}_{xy}\,G_{D\cup(J\setminus T),\emptyset}(x,y)
+\le\sum_{x,y}v_{xy}\,G_{D,J}(x,y)\,F_J(x,y):
+\]
+for $\kappa=(k,\kappa')$ with set $J'$ for $\kappa'$, condition on $k$; the induction hypothesis
+for $(v^{(k)},D\cup\{k\})$ and for $(v,D)$ bounds the two branches, and the displayed one-site
+inequality with $a=G_{D\cup\{k\},J'}$ and $b=G_{D,J'}-a$, so that $a+p_kb=G_{D,J'\cup\{k\}}$, closes the step.
+For $\kappa=(0,\dots,n-1)$, $D=\emptyset$ and $v=w$ we have $F\equiv2$, and the left side is
+$\sum_T\pi(T)\sum_{x,y}w^{\kappa_T}_{xy}\den s{\psi_T}xy$. Therefore
+$\sum_{x,y}u_{xy}\den{s'}\psi xy\le\frac{64}{49}\cdot C\cdot2\sum_{x,y}w_{xy}\den{s'}\psi xy$.
+
+\paragraph{Conclusion}\label{prf:biased}
+By induction on $m$ with the step above at $c=(\sqrt{8/7})^m\ge1$, the pair
+$((\sqrt{8/7})^m,146(128/49)^m)$ is admissible. Let $s,u,w$ be as in \cref{thm:biased}. Then
+$E_u\le E_w$ by \cref{lem:graphforms}(a). For $i\ne j$, $\ev{\Dloc sij}\psi=\den s\psi ij$, so by
+symmetry and $\den s\psi ii=0$, $\ev{\Dop su}\psi=\frac12\sum_{x,y}u_{xy}\den s\psi xy$, and the same
+holds for $w$. Hence $\ev{\Dop su}\psi\le146(128/49)^m\ev{\Dop sw}\psi$ for every $\psi$; both
+operators are Hermitian, so the difference is positive semidefinite.
+\end{proof}
+
+In bit-string coordinates the same scheme gives the following bounds for arbitrary positive
+fields of bounded ratio. Faggionato and Martinelli state a moving-particle estimate for coordinate
+paths in lattice boxes, linear in the path length, crediting Quastel for the disordered case
+\cite[Lemma~A.7]{FM}. Quastel proves an estimate on the line with external field in $[-B,B]$ and
+factor $e^{13B}L$ \cite[Lemma~5.2]{Quastel}. Clause (b) below applies to arbitrary walks.
+
+\begin{lemma}\label{lem:energy}
+Let $K\ge1$, $a>0$, $n\in\N$, $s\colon\nset n\to\R$ with $a\le s_i\le aK$ for all $i$, and
+$\psi\colon\Bits n\to\C$; write $d_{ij}=\den s\psi ij$.
+\begin{enumerate}[label=(\alph*)]
+\item For all graph weights $u,w$ with $\Lap w-\Lap u\succeq0$,
+\[
+\sum_{i<j}u_{ij}d_{ij}\le146\cdot2^{\clp{16K^2\ln K}}K^4\sum_{i<j}w_{ij}d_{ij}.
+\]
+\item For every $v\colon\N\to\nset n$ and all $t,m\in\N$ with $t\le2^m$,
+$d_{v(0)v(t)}\le(2K^2)^m\sum_{i<t}d_{v(i)v(i+1)}$.
+\end{enumerate}
+\end{lemma}
+% Lean: Statements.ExchangeEnergyBounds (B0173/Statements/Main.lean), exchangeEnergyBounds (B0173/Comparison/Exchange.lean), R0437 (B0173/Verify.lean), thm_exchangeEnergyBounds (P0057Exact/Theorems.lean), biasedEnergy_le_three_point, biasedTerm_le, biasedEnergy_one, sum_sum_eq_two_mul_sum_lt (B0173/Comparison/BiasedEnergy.lean), biasedEnergy_le_sum_of_length_le_pow (B0173/Comparison/PathEnergy.lean), kronReductionInequality (B0118/Comparison/InterchangeComparison.lean), sum_mul_swapEnergy_le (B0118/Comparison/TensorComparison.lean), dirichletEnergy_restrictWeight_le_eliminateList (B0118/Laplacian/Reduction.lean), eliminateList_le_of_subset (B0167/Reduction/KronReduction.lean), bernoulliExpectation_weightedPairSum_le_two_mul (B0167/Reduction/EliminationExpectation.lean), bernoulliExpectation_ite_biasedEnergy, kronReduction_le_of_subset, term_le, bernoulliExpectation_weightedPairSum_fieldRestriction_le, fieldComparison_mul (B0173/Comparison/FieldRestriction.lean), fieldComparison_one, fieldComparison_of_le, boundedFieldExclusionComparison (B0173/Comparison/BoundedField.lean), fieldComparison_exp (B0173/Comparison/Exchange.lean)
+
+\begin{proof}
+Since $s_i\psi=(s_i/a)(a\psi)$, $d$ is unchanged when $(s,\psi)$ is replaced by $(s/a,a\psi)$, so
+we may assume $1\le s_i\le K$.
+
+\paragraph{Three sites and walks}\label{prf:walks}
+For distinct $i,j,k$ we show $d_{ij}\le2K^2(d_{ik}+d_{kj})$. Fix $x$ with $x_i=1$, $x_j=0$. If
+$x_k=0$, insert $s_k\psi(x^{(ik)})$ into $s_i\psi(x)-s_j\psi(x^{(ij)})$ and square,
+using $K\ge1$. If $x_k=1$,
+write $z_{uv}$ for the amplitude of the configuration with ones at $u,v$ among $i,j,k$; then
+\[
+s_iz_{ik}-s_jz_{jk}=\tfrac{s_i}{s_k}(s_kz_{ik}-s_jz_{ij})+\tfrac{s_j}{s_k}(s_iz_{ij}-s_kz_{jk}),
+\]
+both ratios are at most $K$, and $\abs{r\alpha+r'\beta}^2\le2K^2(\abs\alpha^2+\abs\beta^2)$. Summing
+over $x$, the four kinds of terms obtained, reindexed by $x\mapsto x^{(ik)}$ and $x\mapsto x^{(kj)}$,
+add up to $d_{ik}+d_{kj}$. Clause (b) follows by induction on $m$: for $m=0$, $t\le1$; for the step
+split $t=\fl{t/2}+(t-\fl{t/2})$, both parts at most $2^m$, apply the three-site bound at $v(0)$,
+$v(\fl{t/2})$, $v(t)$ when they are distinct and $\den s\psi ii=0$ with $2K^2\ge1$ otherwise, and
+then the induction hypothesis to the two subwalks.
+
+\paragraph{Interpolation of the field}\label{prf:interpolation}
+Say that $s$ has factor $C$ if $\sum_{i,j}u_{ij}\den s\phi ij\le C\sum_{i,j}w_{ij}\den s\phi ij$
+for all graph weights $u,w$ with $E_u\le E_w$ and all $\phi$. By \cref{lem:graphforms}(a) and since
+ordered sums are twice the sums over $i<j$, clause (a) follows once $s$ has factor
+$146\cdot2^NK^4$, $N=\clp{16K^2\ln K}$. The field $s\equiv1$ has factor $146$ by the qubit case of
+\cite[Theorem~1.1]{LiIP}, verified in \texttt{B0118}.
+Step: if $s$ has factor $C\ge0$, $1\le s_it_i\le K$, $p_it_i^2=1$ and $0<r\le p_i\le1$ with
+$1-p_i\le1/(8K^2)$, then $st$ has factor $2C/r^2$. Retain sites as in \pref{prf:elimination}, with
+retained set $T$, restricted state $\phi_T$ and $w^T=w^{\kappa_T}$. The demand identity there with
+$p_ip_j\ge r^2$, the factor of $s$ and \cref{lem:graphforms}(d) bound the demand by
+$r^{-2}C\,\mathbb E\sum_{i,j}w^T_{ij}\den s{\phi_T}ij$. In the supply a background $U$ with
+$U\cap\{i,j\}=\emptyset$ has, after cancelling $\prod_{k\in U}p_kt_k^2=1$, the coefficient
+$p_ip_j\,\mathbb E\,w^{T\cup U\cup\{i,j\}}_{ij}\le p_ip_j\,\mathbb E\,w^{T\cup\{i,j\}}_{ij}=\mathbb E\,w^T_{ij}$,
+by monotonicity of reduced weights at two retained endpoints. So the supply is at most
+$\mathbb E\sum_{i,j}w^T_{ij}\den{st}\phi ij$, and the Bernoulli elimination estimate of \texttt{B0167}
+for symmetric $d\ge0$ with $d_{ij}\le\Gamma(d_{ik}+d_{kj})$, $\Gamma=2K^2\ge1$ (\pref{prf:walks}), and
+$1-p_i\le1/(4\Gamma)$ bounds this by $2\sum_{i,j}w_{ij}\den{st}\phi ij$.
+If $K=1$ then $N=0$. If $K>1$, apply the step $N$ times to $s^{j/N}$ with $t=s^{1/N}$,
+$p_i=s_i^{-2/N}$, $r=K^{-2/N}$: $1-p_i\le2\ln K/N\le1/(8K^2)$ and $146(2/r^2)^N=146\cdot2^NK^4$. With
+$N'=\clp{64K^6\ln K}$ and $r=1-1/(32K^6)$, $2/r^2\le9/4$, so every $1\le s_i\le K$ has factor
+$146(9/4)^{N'}\le\Gc K$ (\eqref{eq:cutconstants}), also for $K=1$, as used in \cref{lem:layercount}.
+\end{proof}
+
+\paragraph{Scaling and two-sided bounds}
+Let $u,w$ be graph weights on $\nset n$. If $K\ge1$, $a>0$, $a\le s_i\le aK$ for all $i$ and
+$\Lap u\preceq\Lap w$, then $\Dop su\preceq146(128/49)^{N_K}\Dop sw$ with
+$N_K=\clp{2\ln K/\ln(8/7)}$, and $\Dop su\preceq146\cdot\frac{128}{49}K^{15}\Dop sw$. If $m\in\N$,
+$1\le s_i\le(\sqrt{8/7})^m$ for all $i$, $0\le\delta<1$ and
+$(1-\delta)\Lap w\preceq\Lap u\preceq(1+\delta)\Lap w$, then
+$(1-\delta)\Dop sw\preceq146(128/49)^m\Dop su$ and $\Dop su\preceq146(128/49)^m(1+\delta)\Dop sw$.
+All four bounds follow from \cref{thm:biased}: the first two for the field $s/a$ with values in
+$[1,(\sqrt{8/7})^{N_K}]$, since $\ev{\Dop{as}u}\psi=a^2\ev{\Dop su}\psi$, $(128/49)^2\le(8/7)^{15}$ and
+$\Dop sw\succeq0$; the last two for the pairs $((1-\delta)w,u)$ and $(u,(1+\delta)w)$.
+% Lean: exchangeEnergy_mul, expectation_exchangeOperator_mul, exchangeOperator_le_of_scaled, le_sqrt_pow_ceil, cor_bounded_field, comparison_factor_le, posSemidef_exchangeOperator, cor_bounded_field_poly, laplacian_mul, exchangeOperator_mul, cor_two_sided (P0057/Field.lean)
+
+\paragraph{Walks of linear length}
+Let $v\colon\N\to\nset n$ and $t\in\N$. If $m\in\N$, $1\le s_i\le(\sqrt{8/7})^m$ for all $i$ and
+$\psi\colon\Cfg n\to\C$, then
+$\den s\psi{v(0)}{v(t)}\le146(128/49)^mt\sum_{i<t}\den s\psi{v(i)}{v(i+1)}$; if $K\ge1$, $a>0$ and
+$a\le s_i\le aK$ for all $i$, the same holds with $N_K$ in place of $m$. Under the hypotheses of
+\cref{lem:energy} and with its $d_{ij}$, if $t\ge1$, then
+$d_{v(0)v(t)}\le146\cdot2^{\clp{16K^2\ln K}}K^4t\sum_{i<t}d_{v(i)v(i+1)}$. All three follow from the
+comparisons with $u$ the pair $\{v(0),v(t)\}$ and $w$ the sum of the steps $\{v(i),v(i+1)\}$, scaled
+so that $\Lap u\preceq\Lap w$ by $(f_{v(0)}-f_{v(t)})^2\le t\sum_{i<t}(f_{v(i)}-f_{v(i+1)})^2$.
+% Lean: cor_walk, cor_walk_bounded_field, walk_le_of_comparison, pairWeight, pathWeight, laplacian_le_of_energy_le (P0057/Field.lean), cor_linearWalk, stepWeight, pathWeight, pairSum_pathWeight (P0057Exact/Corollaries.lean), cor_oneEdge (P0057Exact/Exchange.lean)
+
+For positive $s$ and $F\colon\Cfg n\to\C$ let
+$\mu_s(U)=\prod_{i\in U}s_i^{-2}/\prod_{i\in\nset n}(1+s_i^{-2})$ and
+$\eta^s_{ij}(F)=\sum_{U\subseteq\nset n\setminus\{i,j\}}\mu_s(U)\abs{F(U\cup\{i\})-F(U\cup\{j\})}^2$.
+
+\begin{corollary}\label{cor:field}
+Let $s_k>0$ for all $k$. Then $\mu_s(U)>0$ for all $U$, $\sum_U\mu_s(U)=1$, and
+$\den s{\psi_F}ij=\eta^s_{ij}(F)$ for all $F$ and $i,j$, where $\psi_F(U)=\sqrt{\mu_s(U)}F(U)$. Let $u,w$
+be graph weights on $\nset n$ with $\Lap u\preceq\Lap w$. If $m\in\N$ and $1\le s_i\le(\sqrt{8/7})^m$
+for all $i$, then $\sum_{i<j}u_{ij}\eta^s_{ij}(F)\le146(128/49)^m\sum_{i<j}w_{ij}\eta^s_{ij}(F)$ for
+every $F$; if $K\ge1$, $a>0$ and $a\le s_i\le aK$ for all $i$, the same holds with the factor
+$146(128/49)^{N_K}$.
+\end{corollary}
+% Lean: exclusionWeight, exclusionEnergy, exclusionState, cor_exclusion_measure, mul_sqrt_exclusionWeight_insert, cor_exclusion_energy, expectation_exchangeOperator_Ioi, cor_exclusion, cor_exclusion_bounded_field (P0057/Field.lean)
+
+\begin{proof}
+For $i\notin U$, $s_i\sqrt{\mu_s(U\cup\{i\})}=\sqrt{\mu_s(U)}$, and expanding $\prod_i(1+s_i^{-2})$
+gives the normalisation. The comparisons are \cref{thm:biased} and the scaled bound above evaluated
+at $\psi_F$, since $\ev{\Dop su}{\psi}=\sum_{i<j}u_{ij}\den s\psi ij$.
+\end{proof}

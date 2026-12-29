@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0057](papers/P0057) Sparsification and non-redundancy of two-qubit Hamiltonians with a fixed interaction
+  - Preprint: [doi:10.5281/zenodo.25747628](https://doi.org/10.5281/zenodo.25747628)
+  - Formalisation: [papers/P0057/lean](papers/P0057/lean), which imports batch B0156 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0057/lean-exact](papers/P0057/lean-exact), which imports batch B0173
 - [P0056](papers/P0056) Nonvanishing power maps on nilpotent algebras and contracted semigroup algebras
   - Preprint: [doi:10.5281/zenodo.25736947](https://doi.org/10.5281/zenodo.25736947)
   - Formalisation: [papers/P0056/lean](papers/P0056/lean), which imports batch B0166 of [clareLab/math](https://github.com/clareLab/math)

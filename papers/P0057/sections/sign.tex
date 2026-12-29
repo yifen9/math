@@ -1,0 +1,210 @@
+% Simultaneous relative halving
+
+This section proves the block estimate on which the explicit constants of \cref{thm:cuts} rest
+(\pref{prf:cutcost}). One round keeps at most half of the support with doubled weights; the
+signs are chosen so that the error is small relative to the current Hamiltonian of every field
+at once. Above the bottom spectral band the inverse of the Hamiltonian is bounded by the
+reciprocal of the lower band edge; in the bottom band it is not, and there each term is compared with the original Hamiltonian
+instead, which the current one dominates up to a factor two along the iteration.
+
+In this section $\Dloc sij$ denotes $\Mloc{({\xv sij}{\xv sij}^*)}ij$ in the bit-string form,
+for $s\in\R^{\nset v}$ and $i\ne j$, and $\mathcal B_s(x)=\sum_{i\ne j}x_{ij}\Dloc sij$ for
+$x\in\R^{\nset v\times\nset v}$, so that $\ev{\mathcal B_s(x)}\psi=\Qen sx\psi$. For a Hermitian
+$X$ and $r\in\R$, $\#_r(X)$ is the number of eigenvalues of $X$ at most $r$, with multiplicity.
+
+\begin{proposition}\label{prop:round}
+Let $v,m\in\N$, $K,\omega,\rho,r_0,\eta\in\R$ with $\omega,\rho\ge0$, $r_0,\eta>0$, $\Lambda\ge1$
+in $\N$ and $q\colon\N\to\N$. Let $s_\nu\in\R^{\nset v}$ with $s_\nu(i)^2\le K^2$ for
+$\nu\in\nset m$, $i\in\nset v$, and let $x\in\R^{\nset v\times\nset v}$ with $0\le x_{ij}\le\omega$
+for all $i,j$. Let $H_{0,\nu}\succeq0$ on $\C^{\Bits v}$ and $H_\nu=\mathcal B_{s_\nu}(x)$, and
+suppose that for all $\nu$: $H_\nu-\frac12H_{0,\nu}\succeq0$; $\rho H_{0,\nu}-\Dloc{s_\nu}ij\succeq0$
+whenever $i\ne j$ and $x_{ij}\ne0$; every eigenvalue of $H_\nu$ is less than $2^\Lambda r_0$. Put
+$\kappa_0=2\omega\rho$ and $\kappa_j=2\omega K^2/(2^jr_0)$ for $j\ge1$. If
+\[
+\sum_{\nu\in\nset m}\sum_{j<\Lambda}
+\frac{(2q_j+1)^{q_j+1}(9\kappa_j)^{q_j+1}\,\#_{2^{j+2}r_0}(H_{0,\nu})}{\eta^{2q_j+2}}<1,
+\]
+then there is $x'\in\R^{\nset v\times\nset v}$ with $x'_{ij}\ge0$ for all $i,j$, $x'_{ij}=0$
+whenever $x_{ij}=0$, $x'_{ij}\le2x_{ij}$ for all $i,j$, $2\scount{x'}\le\scount x$, and, for every
+$\nu$ and with $\delta=(2\sqrt\Lambda+1)\eta$,
+$(1-\delta)H_\nu\preceq\mathcal B_{s_\nu}(x')\preceq(1+\delta)H_\nu$.
+\end{proposition}
+% Lean: exists_block_round, bandRelativeBound, posSemidef_relative_term_le, posSemidef_leverage_term_le, dyadicBand_lt (B0173/Sparsification/BlockRound.lean), supportPairs, pairTerm, biasedHamiltonian_eq_sum_pairTerm, roundWeight, roundWeight_apply, biasedHamiltonian_roundWeight, supportCount_roundWeight_le (B0173/Sparsification/BlockStep.lean), biasedPairOperator, biasedHamiltonian (B0173/Qubit/BiasedPairOperator.lean), posSemidef_smul_one_sub_biasedPairOperator (B0173/Qubit/BiasedPairBound.lean), eigenvalueCount, eigenvalueCount_le_of_posSemidef_sub (B0173/Matrix/EigenvalueCount.lean), inverseSquareRoot (B0173/Matrix/SpectralFunction.lean), dyadicBand, upperProjection_zero, re_trace_bandProjection_le (B0173/Matrix/BandBounds.lean), bandProjection, upperProjection, sum_band_decomposition (B0173/Matrix/BandHalving.lean), posSemidef_relative_le_of_le, posSemidef_band_relative_le (B0173/Matrix/BandLeverage.lean), relativeTerm, bandTerm, sum_relativeTerm, squareRoot_mul_relativeTerm, signedSum_sandwich, card_bad_le_of_bands (B0173/Matrix/BandSigning.lean), re_band_le (B0173/Matrix/BandSigns.lean), exists_good_signs, trace_signedSum_flip_pow, abs_eigenvalues_lt_of_not_le (B0173/Matrix/SignSelection.lean), signedSum, trace_signedSum_pow_succ, sum_range_trace_le, sum_sign_trace_le, mul_pow_le_young, trace_mul_pow_le_young, khintchine (B0173/Matrix/Khintchine.lean), trace_pow_re (B0173/Matrix/SpectralTrace.lean), posSemidef_smul_sub_mul_mul, posSemidef_three_mul_sub, re_trace_pow_succ_le (B0173/Matrix/OperatorInequalities.lean)
+
+\begin{proof}
+For each $\nu$ write $H=H_\nu$, $s=s_\nu$; what is built from them below depends on $\nu$. Let $F$ be the set of $e=(i,j)$ with $i\ne j$ and
+$x_e\ne0$, so $\card F=\scount x$ and $H=\sum_{e\in F}X_e$ with $X_e=x_e\Dloc sij\succeq0$. Let
+$R$ be $t\mapsto t^{-1/2}$ applied to $H$ with $0^{-1/2}=0$, and $A_e=RX_eR$; then
+$\sum_eA_e=RHR$ is the projection $U_0$ onto the range of $H$. An eigenvalue $t>0$ lies in band
+$b(t)=\nlog{\flp{t/r_0}}$, so band $0$ is $(0,2r_0)$, band $j\ge1$ is $[2^jr_0,2^{j+1}r_0)$, and
+$b(t)<\Lambda$ by hypothesis. Let $P_j$ and $U_j$ be the spectral projections of $H$ onto the
+positive eigenvalues of band $j$ and of bands at least $j$, and
+$Y_{e,j}=P_jA_eU_j+U_jA_eP_j-P_jA_eP_j$. For $\sigma\in\{\pm1\}^F$ put
+$Z_{\sigma,j}=\sum_e\sigma_eY_{e,j}$.
+
+\paragraph{Even moments}\label{prf:moments}
+For Hermitian $Y_e$, $e\in F$, $V=\sum_eY_e^2$ and $Z_\sigma=\sum_e\sigma_eY_e$,
+\[
+\textstyle\sum_\sigma\tr Z_\sigma^{2q+2}\le(2q+1)^{q+1}2^{\card F}\tr V^{q+1}\qquad(q\in\N)
+\]
+(for comparison, for $p=1$ and $p\ge3/2$ the matrix Khintchine inequality bounds
+$(\mathbb E\nrm{\sum_k\varepsilon_kA_k}_{2p}^{2p})^{1/(2p)}$ for Rademacher signs by
+$\sqrt{2p-1}\,\nrm{(\sum_kA_k^2)^{1/2}}_{2p}$ in Schatten norms \cite[Corollary~7.3]{Mackey}). Write
+$\tr Z_\sigma^{2q+2}=\sum_e\sigma_e\tr(Y_eZ_\sigma^{2q+1})$ and pair $\sigma$ with its flip at $e$,
+giving $Z_\pm=Z'\pm Y_e$. Telescoping,
+$\tr Y_eZ_+^{2q+1}-\tr Y_eZ_-^{2q+1}=2\sum_{r=0}^{2q}\tr(Y_eZ_+^rY_eZ_-^{2q-r})$; in eigenbases of
+$Z_\pm$ the $r$-th trace is $\sum_{k,l}a_k^rb_l^{2q-r}\abs{\ip{u_k}{Y_ev_l}}^2$, and
+$a^rb^{2q-r}+a^{2q-r}b^r\le a^{2q}+b^{2q}$ gives $E\le(2q+1)\sum_\sigma\tr(VZ_\sigma^{2q})$ for the
+left side $E$. In eigenbases of $V\succeq0$ and $Z_\sigma$ the scalar Young inequality
+$cz^{2q}\le\frac{(2q+1)^q}{q+1}c^{q+1}+\frac q{(q+1)(2q+1)}z^{2q+2}$ ($c\ge0$) bounds the last sum,
+and solving for $E$ gives the claim.
+
+\paragraph{One band}\label{prf:oneband}
+Let $P,U$ be Hermitian with $P^2=P$, $U^2=U$, $PU=UP=P$, $I-P,I-U\succeq0$, let $A_e\succeq0$
+with $\sum_ePA_eP=P$, $\sum_eUA_eU=U$, $\kappa\ge0$ with $UA_eU\preceq\kappa I$ for all $e$, and
+$Y_e=PA_eU+UA_eP-PA_eP$ Hermitian. Then for $\eta>0$ the number of $\sigma$ with
+$\tr Z_\sigma^{2q+2}\ge\eta^{2q+2}$ is at most
+$2^{\card F}(2q+1)^{q+1}(9\kappa)^{q+1}\tr P/\eta^{2q+2}$. Indeed, since $UA_eU\preceq\kappa I$, the operator
+$A_e^{1/2}U$ has norm at most $\sqrt\kappa$. Consequently $A_e^{1/2}UA_e^{1/2}\preceq\kappa I$, and
+conjugation by $A_e^{1/2}$ gives $A_eUA_e\preceq\kappa A_e$. Conjugating $UA_eU\preceq\kappa I$ by $P$
+gives $PA_eP\preceq\kappa P\preceq\kappa I$, and the same argument with $P$ in place of $U$ gives
+$A_ePA_e\preceq\kappa A_e$. With $Z_e=PA_eU$ and $W_e=PA_eP$, $Y_e=Z_e+Z_e^*-W_e$ and
+$Y_e^2\preceq3(Z_e^*Z_e+Z_eZ_e^*+W_e^2)$. The three sums are $\sum_eU(A_ePA_e)U\preceq\kappa U$,
+$\sum_eP(A_eUA_e)P\preceq\kappa P$ and $\sum_eP(A_ePA_e)P\preceq\kappa P$, and the first two have
+equal traces. So $V=\sum_eY_e^2\preceq9\kappa I$ and $\tr V\le9\kappa\tr P$, whence
+$\tr V^{q+1}\le(9\kappa)^q\tr V\le(9\kappa)^{q+1}\tr P$. Even powers have nonnegative trace, so
+the count times $\eta^{2q+2}$ is at most $\sum_\sigma\tr Z_\sigma^{2q+2}$, and \pref{prf:moments}
+concludes.
+
+\paragraph{Leverage and band dimension}
+For $j=0$, $(2\omega\rho)(H-\frac12H_0)+\omega(\rho H_0-\Dloc sij)+(\omega-x_e)\Dloc sij\succeq0$
+gives $X_e\preceq\kappa_0H$, so $U_0A_eU_0=A_e\preceq\kappa_0I$. For $j\ge1$,
+$\Dloc sij\preceq(s_i^2+s_j^2)I$ gives $X_e\preceq2\omega K^2I$, and $U_jR^2U_j\preceq(2^jr_0)^{-1}I$
+gives $U_jA_eU_j\preceq\kappa_jI$. Moreover $\tr P_j\le\#_{2^{j+1}r_0}(H)\le\#_{2^{j+2}r_0}(H_0)$,
+the second step by the min--max principle since $H\succeq\frac12H_0$.
+
+\paragraph{Common signs}
+Let $\mathcal S_{\nu,j}$ be the set of $\sigma$ with
+$\tr Z_{\sigma,j}^{2q_j+2}\ge\eta^{2q_j+2}$ for the field $\nu$. By \pref{prf:oneband} with
+$P=P_j$, $U=U_j$, $\kappa=\kappa_j$ (the sums hold because $\sum_eA_e=U_0$), the hypothesis gives
+$\sum_{\nu,j}\card{\mathcal S_{\nu,j}}<2^{\card F}$. Each $\mathcal S_{\nu,j}$ is invariant under
+$\sigma\mapsto-\sigma$, so some $\sigma$ lies in no $\mathcal S_{\nu,j}$ and has at most
+$\card F/2$ entries $+1$. For it every eigenvalue of every $Z_{\sigma,j}$ has absolute value less
+than $\eta$.
+
+\paragraph{Telescoping and conjugation}
+Let $\Delta=\sum_e\sigma_eA_e=U_0\Delta U_0$. Since $U_j=P_j+U_{j+1}$ and $U_\Lambda=0$,
+$\Delta=\sum_{j<\Lambda}(U_j\Delta U_j-U_{j+1}\Delta U_{j+1})=\sum_{j<\Lambda}Z_{\sigma,j}$. For
+$z$ and $Y=Z_{\sigma,j}$ one has $P_jYU_j=P_j\Delta U_j$ and $P_jYP_j=P_j\Delta P_j$, so
+$\ip z{Yz}=2\re\ip{P_jz}{YU_jz}-\ip{P_jz}{YP_jz}$ and, for $t>0$,
+$\abs{\ip z{Yz}}\le(t+\eta)\nrm{P_jz}^2+t^{-1}\eta^2\nrm z^2$. Summing over $j$ with
+$\sum_j\nrm{P_jz}^2\le\nrm z^2$ and $t=\sqrt\Lambda\eta$ gives
+$-\delta I\preceq\Delta\preceq\delta I$. As $X_e\preceq H$, $H^{1/2}A_eH^{1/2}=X_e$, and
+conjugating by $H^{1/2}$ gives $-\delta H\preceq\sum_e\sigma_eX_e\preceq\delta H$.
+
+\paragraph{The new weights}
+Let $x'_e=2x_e$ if $e\in F$ and $\sigma_e=1$, and $x'_{ij}=0$ otherwise. Then
+$\mathcal B_{s_\nu}(x')=H_\nu+\sum_e\sigma_eX_e$ for every $\nu$, $0\le x'\le2x$, $x'$ vanishes
+where $x$ does, and $\scount{x'}\le\card{\{e:\sigma_e=1\}}\le\scount x/2$.
+\end{proof}
+
+Iterating \cref{prop:round} with the original Hamiltonians as references gives the block
+estimate; each round at least halves the count of edges, and the error of a round
+with $k$ edges is of order $k^{-1/2}$, so the errors sum to a multiple of the final one. The
+following scalar function records the accumulated error.
+
+\begin{lemma}\label{lem:deviation}
+Let $c\ge0$ and $N\in\N$ with $N\ge1$, and for $k\in\N$ let $b(k)=0$ if $k\le N$ and
+$b(k)=4c(2/\sqrt N-1/\sqrt k)$ if $k>N$. Then $b(k)\ge0$ for every $k\in\N$, and
+$c/\sqrt k+b(k_1)\le b(k)$ for all $k,k_1\in\N$ with $N<k$ and $8k_1\le5k$.
+\end{lemma}
+% Lean: halvingDeviation, halvingDeviation_nonneg, halvingDeviation_step (B0173/Classification/PositiveDefiniteUpperBound.lean)
+
+\begin{proof}
+For $k>N$, $1/\sqrt k\le1/\sqrt N$ gives $b(k)\ge0$. Let $N<k$ and $8k_1\le5k$. If $k_1\le N$, the
+claim reads $5c/\sqrt k\le8c/\sqrt N$, which holds as $k>N$ and $c\ge0$. Otherwise
+$25k_1\le16k$, so $5/\sqrt k\le4/\sqrt{k_1}$, and the claim reads $5c/\sqrt k\le4c/\sqrt{k_1}$.
+\end{proof}
+
+\begin{proposition}\label{prop:signedblock}
+Let $K\ge1$, $v,m\in\N$, $\alpha,\beta\colon\nset m\to\R$ with $1\le\alpha_\nu,\beta_\nu\le K$,
+$L\subseteq\nset v$, and $w\in\R^{\nset v\times\nset v}$ with $w_{ij}\ge0$ for all $i,j$ and
+$i\in L$, $j\notin L$ whenever $w_{ij}\ne0$. Let $\theta>0$ with $w_{ij}=0$ or
+$\theta\le w_{ij}\le2\theta$ for all $i,j$, and $\gamma>0$ with
+$\gamma\sum_i(g_i-\sum_kg_k/v)^2\le\sum_{i,j:\,w_{ij}\ne0}(g_i-g_j)^2$ for all $g\in\R^{\nset v}$.
+Let $\Lambda\in\N$ with $\Lambda\ge1$, $v+1\le2^\Lambda$, $2m\Lambda\le2^\Lambda$ and
+$8K^2\scount w<2^\Lambda\gamma$, and $0<\varepsilon<1$. Then, with the constant $\Bc K$ of
+\eqref{eq:cutconstants}, $\Simul L\alpha\beta w\varepsilon{\Bc K\Lambda^2\scount w/(\gamma\varepsilon^2)+1}$.
+\end{proposition}
+% Lean: exists_block_sparsifier, exists_block_sparsifier_of_rounds, band_term_le, band_sum_lt_one, bandExponent, bandExponent_succ_le, one_le_comparisonConstant, posSemidef_supportCount_smul_one_sub, posSemidef_leverage_of_graphGap, eigenvalueCount_biasedHamiltonian_le, eq_zero_of_supportCount_eq_zero (B0173/Sparsification/Block.lean), halvingDeviation, halvingDeviation_nonneg, halvingDeviation_le, halvingDeviation_step (B0173/Classification/PositiveDefiniteUpperBound.lean), HasGraphGap, biasedEnergy_le_of_graphGap, numberOperator_le_biasedHamiltonian (B0173/Sparsification/BlockComparison.lean), numberOperator, eigenvalueCount_numberOperator_le (B0173/Spectrum/LayerCount.lean), posSemidef_smul_one_sub_biasedPairOperator (B0173/Qubit/BiasedPairBound.lean), dotProduct_mulVec_biasedHamiltonian (B0173/Qubit/BiasedPairOperator.lean), HasSimultaneousSparsifier, blockConstant, comparisonConstant (B0173/Statements/Main.lean), exists_block_round (B0173/Sparsification/BlockRound.lean)
+
+\begin{proof}
+Let $s_\nu=\side L{\alpha_\nu}{\beta_\nu}$, $H_\nu(x)=\mathcal B_{s_\nu}(x)$, $H_{0,\nu}=H_\nu(w)$,
+$G=\Gc K\ge1$ of \eqref{eq:cutconstants} and $e_0=\scount w$. The cut condition gives $w_{ii}=0$. If $e_0=0$, $w$ itself
+works. Otherwise $L$ and its complement are nonempty, and for every $\nu$: (i)
+$H_{0,\nu}\preceq4\theta e_0K^2I$, adding $w_{ij}\Dloc{s_\nu}ij\preceq2\theta(s_i^2+s_j^2)I$ over the
+support; (ii) $\Dloc{s_\nu}ij\preceq(2G/(\gamma\theta))H_{0,\nu}$ for $i\ne j$, by the single-edge
+bound of \cref{lem:layercount}; (iii)
+$\#_{2^{j+2}\gamma\theta}(H_{0,\nu})\le2^{2\Lambda(\flp{2^{j+3}G}+1)}$, because
+$H_{0,\nu}\succeq(\gamma\theta/G)J$ for the operator $J$ of \cref{lem:layercount}, whose number of
+eigenvalues at most $2^{j+2}G$ is at most
+$((\card L+1)(\card{L^c}+1))^{\flp{2^{j+3}G}+1}$, and $\card L+1,\card{L^c}+1\le v+1\le2^\Lambda$.
+Put $B=2\Lambda(8G+1)+\Lambda+1$, $c=(2\sqrt\Lambda+1)(288BGK^2e_0/\gamma)^{1/2}$ and
+$N=\clp{256c^2/\varepsilon^2}$, so that $N\ge1$ and $16c\le\varepsilon\sqrt N$.
+
+\paragraph{Accumulated error}\label{prf:accumulation}
+Let $b$ be the function of \cref{lem:deviation} for these $c$ and $N$; then $0\le b(k)\le8c/\sqrt N$
+for all $k$. By strong induction on $k$: if $x\ge0$ vanishes where $w$ does, $\scount x=k$,
+$x_{ij}\le2\theta e_0/k$, and $a\ge0$ satisfies $a+b(k)\le\frac12$ and
+$(1-a)H_{0,\nu}\preceq H_\nu(x)\preceq(1+2a)H_{0,\nu}$ for all $\nu$, then some $x'\ge0$ vanishing
+where $x$ does has $\scount{x'}\le N$ and
+$(1-a-b(k))H_{0,\nu}\preceq H_\nu(x')\preceq(1+2a+2b(k))H_{0,\nu}$. For $k\le N$ take $x'=x$. For
+$k>N$ the round below gives $x_1$ with $8\scount{x_1}\le5k$ and
+$(1-\delta)H_\nu(x)\preceq H_\nu(x_1)\preceq(1+\delta)H_\nu(x)$, $\delta=c/\sqrt k$. Adding the
+round's two inequalities, $(1\mp\delta)$ times the invariant for $x$, and $a\delta H_{0,\nu}\succeq0$,
+$\delta(1-2a)H_{0,\nu}\succeq0$ gives the invariant for $x_1$ with $a+\delta$, and
+$a+\delta+b(\scount{x_1})\le a+b(k)$ by \cref{lem:deviation}; the induction hypothesis and
+$b(k)-\delta-b(\scount{x_1})\ge0$ conclude. With $x=w$, $a=0$ and $b(e_0)\le\varepsilon/2$ this gives
+$w'$ with $(1-\varepsilon)H_{0,\nu}\preceq H_\nu(w')\preceq(1+\varepsilon)H_{0,\nu}$, that is, the
+required inequalities between $\Qen{s_\nu}w\psi$ and $\Qen{s_\nu}{w'}\psi$.
+
+\paragraph{The round}
+Apply \cref{prop:round} to $x$ with $H_{0,\nu}$, $r_0=\gamma\theta$, $\omega=2\theta e_0/k$,
+$\rho=2G/(\gamma\theta)$ and $\eta=(288BGK^2e_0/(\gamma k))^{1/2}$, so that
+$(2\sqrt\Lambda+1)\eta=\delta$ and $\eta^2=36B\kappa_*$ with $\kappa_*=8GK^2e_0/(\gamma k)$. Its
+hypotheses hold: $H_\nu(x)\succeq(1-a)H_{0,\nu}\succeq\frac12H_{0,\nu}$; (ii) on the support of
+$x$; and $H_\nu(x)\preceq2H_{0,\nu}\preceq8\theta e_0K^2I$ with $8K^2e_0<2^\Lambda\gamma$. As
+$K,G\ge1$, $\kappa_0=8Ge_0/(\gamma k)\le\kappa_*$ and $\kappa_j=4K^2e_0/(2^j\gamma k)\le\kappa_*/2^j$.
+Take $q_j=2\Lambda(\flp{2^{j+3}G}+1)+\Lambda$. Then $q_j+1\le2^jB$, so
+$(2q_j+1)9\kappa_j/\eta^2\le\frac12$, and by (iii) the term of $(\nu,j)$ in the sum of
+\cref{prop:round} is at most $2^{-q_j-1}2^{2\Lambda(\flp{2^{j+3}G}+1)}=2^{-\Lambda-1}$; the sum
+is at most $m\Lambda2^{-\Lambda-1}<1$. Put $k_1=\scount{x_1}$; the output satisfies $2k_1\le k$. If
+$k_1=0$, then the zero diagonal and the vanishing off the support give $x_1=0$, so the required
+bound $(x_1)_{ij}\le2\theta e_0/k_1$ holds under the convention $x/0=0$. Otherwise
+$(x_1)_{ij}\le2x_{ij}\le4\theta e_0/k\le2\theta e_0/k_1$.
+
+\paragraph{The count}
+$\scount{w'}\le N<256c^2/\varepsilon^2+1$, and $(2\sqrt\Lambda+1)^2\le9\Lambda$,
+$B\le\Lambda(16G+4)$ and $256\cdot9\cdot288=663552$ give
+$256c^2/\varepsilon^2\le\Bc K\Lambda^2e_0/(\gamma\varepsilon^2)$.
+\end{proof}
+
+On a block whose sites form a subset $V$ of a larger site set the estimate reads as follows.
+
+\begin{lemma}\label{lem:blockcost}
+Let $K\ge1$, $m,n\in\N$, $\alpha,\beta\colon\nset m\to[1,K]$, $L,V\subseteq\nset n$ and $w\ge0$
+with $i\in L\cap V$, $j\in V\setminus L$ whenever $w_{ij}\ne0$. Let $\theta>0$ with
+$w_{ij}\in\{0\}\cup[\theta,2\theta]$, let $w$ have gap $\gamma>0$ on $V$, let $\Lambda\ge1$ be an
+integer with $\card V+1\le2^\Lambda$, $2m\Lambda\le2^\Lambda$ and $8K^2\scount w<2^\Lambda\gamma$,
+and $0<\varepsilon<1$. Then $\Simul L\alpha\beta w\varepsilon t$ with
+$t=\Bc K\Lambda^2\scount w/(\gamma\varepsilon^2)+1$.
+\end{lemma}
+% Lean: HasGapOn, biasedEnergy_comp, hasGraphGap_pullWeight, bipartiteEnergy_pushWeight, supportCount_pushWeight, exists_block_sparsifier_on (B0173/Sparsification/Slice.lean), exists_block_sparsifier (B0173/Sparsification/Block.lean)
+
+\begin{proof}
+Pulled back along the increasing enumeration of $V$, $w$ keeps its sign, its cut, its entry bounds
+and $\scount w$, and has graph gap $\gamma$. Apply \cref{prop:signedblock} to the pulled-back weight
+and push its output forward. For a weight supported in $V\times V$, the form $\Qen rw\psi$ is the sum,
+over the configurations outside $V$, of the forms of the pulled-back weight at the slices of $\psi$
+with that configuration outside $V$; so the two sandwiches transfer, and the support count is preserved.
+\end{proof}

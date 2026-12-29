@@ -1,0 +1,132 @@
+% Ordered pairs, supports and exchange forms
+
+The natural numbers $\N$ contain $0$, and $\nset n=\{0,\dots,n-1\}$. All scalar inequalities and
+coefficients are real unless a natural operation is written: $\fl{a/b}$ is natural division and
+$a\monus b=\max(a-b,0)$ natural subtraction. We put $x/0=0$, $\ln0=0$ and $\nlog0=0$. For $x\in\R$,
+$\cl x$ is the integer ceiling, $\clp x$ and $\flp x$ are the natural ceiling and floor (both $0$ for
+$x\le0$), and for $x\in\N$ with $x\ge1$, $\nlog x$ is the largest $k$ with $2^k\le x$. We write $\ln$
+for the natural logarithm, and for given $n$ put $\ell=\ln(2n)$, $h=\fl{n/2}$ and $k=n\monus h$. In
+$\N$ the infimum of the empty set is $0$, and the supremum of a set that is empty or not bounded
+above is $0$. Matrices act on column vectors, $X^*$ is the conjugate transpose, real scalars act on
+complex matrices through $\R\subseteq\C$, and $\ev X\psi=\psi^*X\psi$. A complex (real) square
+matrix $X$ is positive semidefinite, $X\succeq0$, if it is Hermitian (symmetric) with
+$\psi^*X\psi\ge0$ for all $\psi$, and positive definite, $X\succ0$, if moreover $\psi^*X\psi>0$ for
+$\psi\ne0$; $X\preceq Y$ means $Y-X\succeq0$. Two-qubit matrices are complex matrices indexed by
+$\{0,1\}^2$, and $(P\otimes B)_{(a,b),(a',b')}=P_{aa'}B_{bb'}$.
+
+\begin{definition}\label{def:spectral}
+Let $\iota$ be a finite set and $X$ a complex $\iota\times\iota$ matrix.
+\begin{enumerate}[label=(\alph*)]
+\item For $a,b\in\R$, $\Ext Xab$ means $aI\preceq X\preceq bI$, $Xv=av$ for some $v\ne0$ and
+$Xv=bv$ for some $v\ne0$.
+\item $\lmin X$ and $\lmax X$ are the infimum and the supremum in $\R$ of the set of $r\in\R$ for
+which $X-rI$ is singular ($0$ if this set is empty), $\cond X=\lmax X/\lmin X$, and $\thr\kappa=(\kappa^2-1)/(\kappa^2+1)$ for
+$\kappa\in\R$.
+\item For $\varepsilon\in\R$ put $\ffr X=(1-\varepsilon)\lmax X^2-(1+\varepsilon)\lmin X^2$ and
+$\cfr X=\ffr X/(\ffr X+2\varepsilon\lmin X\lmax X)$; the dependence on $\varepsilon$ is not shown.
+\end{enumerate}
+\end{definition}
+% Lean: ExtremeEigenvalues (B0156/Statements/Main.lean), minEigenvalue, maxEigenvalue, conditionNumber, threshold, supportFraction (B0173/Statements/Main.lean)
+
+Configurations are bit strings $x\in\Bits n$, and a subset $U\subseteq\nset n$ is identified with its
+indicator string $\bit U{\cdot}$, where $\bit Ui=1$ if $i\in U$ and $\bit Ui=0$ otherwise. The
+definition below gives side by side the subset form of batch \texttt{B0156} and the bit-string form
+of batch \texttt{B0173}; each statement says in which form it is made.
+
+\begin{definition}\label{def:local}
+Let $M$ be a two-qubit matrix, $n\in\N$ and $\varepsilon\in\R$.
+\begin{enumerate}[label=(\alph*)]
+\item For $i,j\in\nset n$, not necessarily distinct, the \emph{local term} $\Mloc Mij$ in the
+\emph{bit-string form} is the matrix indexed by $\Bits n$ with entry $M_{(x_i,x_j),(y_i,y_j)}$ at
+$(x,y)$ if $x_k=y_k$ for all $k\notin\{i,j\}$, and $0$ otherwise; in the \emph{subset form} it is the
+matrix indexed by $\Cfg n$ with entry $M_{(\bit Ui,\bit Uj),(\bit Vi,\bit Vj)}$ at $(U,V)$ if
+$U\setminus\{i,j\}=V\setminus\{i,j\}$, and $0$ otherwise.
+\item Subset form. For $H\subseteq\nset n\times\nset n$ and $w_0,v\colon\nset n\times\nset n\to\R$
+let $\hamS MH{w_0}=\sum_{(i,j)\in H}w_0(i,j)\Mloc Mij$. The set $H$ is \emph{loopless} if $i\ne j$
+for all $(i,j)\in H$. The function $v$ is an \emph{$\varepsilon$-sparsifier} of $(H,w_0)$ if $v\ge0$
+on all pairs, $v=0$ outside $H$ and
+$(1-\varepsilon)\hamS MH{w_0}\preceq\hamS MHv\preceq(1+\varepsilon)\hamS MH{w_0}$; its \emph{size}
+is $\scard Hv=\card{\{e\in H:v(e)\ne0\}}$. \emph{Unit weights} are the constant function $1$.
+The ground space $\gs MH$ is the intersection of the kernels of $\Mloc Mij$, $(i,j)\in H$, in $\C^{\Cfg n}$, and $H$
+is \emph{non-redundant} if for every $e\in H$ there is $\psi\colon\Cfg n\to\C$ with
+$\Mloc M{i'}{j'}\psi=0$ for all $(i',j')\in H\setminus\{e\}$ and $\Mloc M{e_1}{e_2}\psi\ne0$.
+\item Bit-string form. For $w,w'\in\R^{\nset n\times\nset n}$ let
+$\hamB Mw=\sum_{i\ne j}w_{ij}\Mloc Mij$, $\scount w=\card{\{(i,j):i\ne j,\ w_{ij}\ne0\}}$ and
+$\tw w=\sum_{i\ne j}w_{ij}$, and let $\sglw ijt$ be the matrix with entry $t$ at $(i,j)$ and $0$
+elsewhere. Then $w'$ is an \emph{$\varepsilon$-sparsifier} of $w$ if $w'_{ij}\ge0$ for all $i,j$,
+$w'_{ij}=0$ whenever $i\ne j$ and $w_{ij}=0$, and
+$(1-\varepsilon)\hamB Mw\preceq\hamB M{w'}\preceq(1+\varepsilon)\hamB Mw$. The number
+$\smin M\varepsilon w$ is the infimum in $\N$ of the sizes $\scount{w'}$ of the $\varepsilon$-sparsifiers $w'$ of $w$, and
+$\Sp Mn\varepsilon$ is the supremum in $\N$ of $\smin M\varepsilon w$ over all $w$ with $w_{ij}\ge0$
+for all $i,j$. For finite $E\subseteq\nset n\times\nset n$, the ground space $\gs ME$ is the intersection of the
+kernels of $\Mloc Mij$, $(i,j)\in E$, in $\C^{\Bits n}$ (the whole space for $E=\emptyset$); $E$ is
+\emph{non-redundant} if $i\ne j$ for all $(i,j)\in E$ and $\gs M{E\setminus\{e\}}\ne\gs ME$ for
+every $e\in E$, and $\Nr Mn$ is the supremum in $\N$ of the cardinalities of non-redundant sets. We
+write $S$ and $N$ for $\Sp Mn\varepsilon$ and $\Nr Mn$ when $M,n,\varepsilon$ are fixed.
+\item $\LP(M)$ holds if $M=\vmv p\otimes B$, and $\RP(M)$ if $M=B\otimes\vmv p$, for some
+$p\in\C^2\setminus\{0\}$ and some $B\succeq0$ of order two with $B\ne0$; $\EntR(M)$ holds if
+$\det\bigl[(Mz)_{(a,b)}\bigr]_{a,b\in\{0,1\}}\ne0$ for some $z\in\C^{\{0,1\}^2}$. $\BT M\varepsilon$
+holds if either $M\succ0$ and $\Ext Mab$ with $(1+\varepsilon)a^2<(1-\varepsilon)b^2$ for some
+$a,b\in\R$, or there are $p\in\C^2\setminus\{0\}$, $B\succ0$ of order two and $a,b\in\R$ with
+$\Ext Bab$, $(1+\varepsilon)a^2<(1-\varepsilon)b^2$ and $M\in\{\vmv p\otimes B,B\otimes\vmv p\}$.
+\end{enumerate}
+\end{definition}
+% Lean: Config, bit, localTerm, hamiltonian, DistinctPairs, IsSparsifier, supportCard, NonRedundant, IsLeftProduct, IsRightProduct, HasEntangledRange, BelowThreshold (B0156/Statements/Main.lean), groundSpace (P0057/Support.lean), pairOperator, hamiltonian, supportCount, totalWeight, singleWeight, IsSparsifier, minSparsifierSize, sparsificationNumber, groundSpace, IsNonRedundant, nonRedundancyNumber (B0173/Statements/Main.lean)
+
+\begin{definition}\label{def:exchange}
+Let $s\colon\nset n\to\R$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Graph weights} are $u\colon\nset n\times\nset n\to\R$ with $u_{ij}=u_{ji}\ge0$ and
+$u_{ii}=0$ for all $i,j$. The Laplacian of $u$ is the real matrix $\Lap u$ with
+$(\Lap u)_{ii}=\sum_ku_{ik}$ and $(\Lap u)_{ij}=-u_{ij}$ for $i\ne j$ in batch \texttt{B0156}, and
+$\Lap u=\diag(\sum_ju_{ij})_i-u$ in batch \texttt{B0173}.
+\item In the subset form, $\xv sij\in\C^{\{0,1\}^2}$ has entries $s_i$ at $(1,0)$, $-s_j$ at
+$(0,1)$ and $0$ elsewhere, $\Dloc sij=\Mloc{({\xv sij}{\xv sij}^*)}ij$, and
+$\Dop su=\sum_{i<j}u_{ij}\Dloc sij$ for $u\colon\nset n\times\nset n\to\R$.
+\item For $\psi\colon\Bits n\to\C$ and $i,j\in\nset n$ let $x^{(ij)}$ be $x$ with the values at $i$
+and $j$ exchanged, and
+\[
+\den s\psi ij=\sum_{x\in\Bits n,\ x_i=1,\ x_j=0}\abs{s_i\psi(x)-s_j\psi(x^{(ij)})}^2,
+\]
+so that $\den s\psi ii=0$. For $w\in\R^{\nset n\times\nset n}$ put
+$\Qen sw\psi=\sum_{i,j}w_{ij}\den s\psi ij$ and
+$\Vs w=\{i:w_{ij}\ne0\text{ or }w_{ji}\ne0\text{ for some }j\}$; $w$ is \emph{carried by a cut}
+if there is $L\subseteq\nset n$ with $i\in L$ and $j\notin L$ whenever $w_{ij}\ne0$.
+\item For $L\subseteq\nset n$ and $\alpha,\beta\in\R$, $\side L\alpha\beta(x)=\alpha$ for $x\in L$
+and $\beta$ otherwise. For $\alpha,\beta\colon\nset m\to\R$ and $\varepsilon,t\in\R$,
+$\Simul L\alpha\beta w\varepsilon t$ holds if there is $v\in\R^{\nset n\times\nset n}$ with
+$v_{ij}\ge0$ for all $i,j$, $v_{ij}=0$ whenever $w_{ij}=0$, $\scount v\le t$, and, for all
+$\nu\in\nset m$ and all $\psi$, with $r=\side L{\alpha_\nu}{\beta_\nu}$,
+$(1-\varepsilon)\Qen rw\psi\le\Qen rv\psi\le(1+\varepsilon)\Qen rw\psi$.
+\end{enumerate}
+\end{definition}
+% Lean: IsWeight, laplacian, exchangeVector, exchangeOperator (B0156/Statements/Main.lean), IsWeight, laplacian (B0118/Statements/Main.lean), biasedEnergy, bipartiteEnergy, vertexSupport, sideField, HasSimultaneousSparsifier (B0173/Statements/Main.lean)
+
+\begin{remark}\label{rem:supports}
+In the subset form let $M$ be a two-qubit matrix.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\varepsilon\in\R$, $H\subseteq\nset n\times\nset n$ finite, $w_0\colon\nset n\times\nset
+n\to\R$ and $H^+=\{e\in H:w_0(e)\ne0\}$. Every $\varepsilon$-sparsifier $v$ of $(H^+,w_0)$ is an
+$\varepsilon$-sparsifier of $(H,w_0)$ with $v(e)=0$ whenever $w_0(e)=0$, and
+$\scard Hv=\scard{H^+}v$. Hence, if $P$ is a property of natural numbers such that every loopless
+$H'\subseteq\nset n\times\nset n$ and every $w'\ge0$ admit an $\varepsilon$-sparsifier $v'$ of
+$(H',w')$ with $P(\scard{H'}{v'})$, then for loopless $H$ and $w_0\ge0$ the pair $(H,w_0)$ has an
+$\varepsilon$-sparsifier $v$ with $v(e)=0$ whenever $w_0(e)=0$ and $P(\scard Hv)$.
+\item A finite $H\subseteq\nset n\times\nset n$ is non-redundant if and only if
+$\gs M{H\setminus\{e\}}\ne\gs MH$ for every $e\in H$.
+\item If $M\succeq0$, $\det M=0$ and $\EntR(M)$, there is $C\in\R$ such that the sparsifier for the
+weighted bound $Cn\ell^8/\varepsilon^2$ of \cref{thm:classification}(e) can be chosen with $v(e)=0$
+whenever $w_0(e)=0$.
+\end{enumerate}
+\end{remark}
+% Lean: hamiltonian_filter_ne_zero, cor_support_sparsifier, cor_support, groundSpace, mem_groundSpace, cor_deletion, cor_support_entangled (P0057/Support.lean)
+
+\begin{proof}
+(a) Since $v$ vanishes outside $H^+$, it vanishes outside $H$, on $H\setminus H^+$ and wherever
+$w_0(e)=0$. Both Hamiltonians and the support count are unchanged
+upon replacing $H^+$ by $H$, because the pairs of $H\setminus H^+$ carry $w_0=0$ and $v=0$. For the
+second statement apply the hypothesis to the loopless set $H^+$ and then the first. (b) Always
+$\gs MH\subseteq\gs M{H\setminus\{e\}}$, and a vector of the larger space lies outside $\gs MH$
+exactly when $\Mloc M{e_1}{e_2}$ does not annihilate it; such vectors are the witnesses for $e$.
+(c) Apply (a) to \cref{thm:classification}(e).
+\end{proof}
