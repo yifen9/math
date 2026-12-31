@@ -1,0 +1,335 @@
+% A uniform bound for matrix equations
+
+Baker encodes two-counter machines by a robust rank gap for matrix equations, compiles it into five
+subspaces and eliminates the intersections, obtaining for each machine a linear rank inequality,
+with a number of variables depending on the machine, that holds over every field if the machine
+does not halt and fails over every field if it halts \cite[Theorem~1.2, p.~2, and \S\S3--5]{BakerRank}.
+
+For an upper semicomputable $\alpha\in[0,1]$ we build a finite list of equations in square
+variables with distinguished $P,Z$ such that every assignment in a ranked ring satisfies
+$\alpha r(P)\le2r(Z)+K\delta$, $\delta$ the sum of the ranks of the residuals
+(\cref{prop:uniform}), while finite matrices over fields of characteristic zero bring
+$r(Z)/r(P)$ to $\alpha/2$ with $\delta=1$ (\cref{prop:witness}); \cref{thm:F} uses both. To follow
+the output of a counter machine, an add step must place $32$ copies of the old secondary layer and
+$32$ copies of the primary layer inside the new secondary layer. Dimensions are those of pp formulas
+relative to the rank in use (\cref{lem:dimension}); an identity holds \emph{on} $V$ if it holds for
+every solution of $V$ in every module, and $V\le W$ means that $V$ implies $W$.
+
+\subsection{Counter machines}
+
+A \emph{machine} has states $\nset Q$, counters $\nset{k_0}$, a start state, a final state, a test
+assigning to each state either nothing (the state is halted) or a counter, and for each state $q$
+and $b\in\{0,1\}$ an edge consisting of a target state, a shift in $\{\mathrm{down},\mathrm{stay},
+\mathrm{up}\}$ (acting as $a\mapsto a\tm1,a,a+1$) for each counter, and a label in
+$\{\mathrm{plain},\mathrm{add},\mathrm{halve},\mathrm{divide}\}$. From a configuration $(q,a)$, $a\in
+\N^{k_0}$, at a halted state the configuration is unchanged; otherwise, if $q$ tests counter $i$,
+the machine follows the edge $(q,b)$ with $b=0$ if $a_i=0$ and $b=1$ if $a_i>0$, shifting every
+counter. The machine is \emph{well formed} if a down shift of counter $i$ occurs only on edges
+$(q,1)$ with $q$ testing $i$. The run on $m$ starts at the start state with $a=(m,0,\dots,0)$; let
+$l_j$ be the label of the edge used at time $j$, where for the output sequence only a halted state
+uses the label of its edge $(q,0)$, and put $(c_j,c'_j)=(32,0),(32,1),(16,0),(1/32,0)$ for $l_j=$
+plain, add, halve, divide. The \emph{output} is $w_0=0$, $w_{j+1}=c_jw_j+c'_j32^{j+1}$. The machine
+\emph{computes} $(m,T,\beta)$ if its run on $m$ is at a tested state at every time $j<2T+1$ and at
+time $2T+1$ is at the final state, halted, with counters $(m,0,\dots,0)$; $w_T=32^T\beta$; for
+$0\le j\le T$ every counter at time $2T-j$ is at most $m+j$; the labels at times $T,\dots,2T-1$ are
+divide and the label at time $2T$ is plain.
+
+\begin{proposition}\label{prop:machine}
+Let $\alpha\le1$ be upper semicomputable. There are a well formed machine with $k_0>0$ counters and
+$\beta\colon\N\to\RR$ such that for every $m$ the machine computes $(m,T,\beta_m)$ for some $T$,
+$\alpha\le2\beta_m$ and $\beta_m\le1$ for every $m$, and for every $\epsilon>0$ there is $m$ with
+$2\beta_m<\alpha+\epsilon$.
+\end{proposition}
+% Lean: Program.exists_machine, Program.computes (B0179/Machine/Compilation.lean), Shift, Label, Machine, Machine.step, Machine.WellFormed, Machine.output, Machine.counter_le (B0179/Machine/Basic.lean), Machine.initial, Machine.Computes (B0179/Machine/Run.lean), RankProfile.UpperSemicomputable.primitive_bounds, RankProfile.rounded_bounds, RankProfile.UpperSemicomputable.dyadic_bounds (B0179/Computability/Dyadic.lean), Loop.computes_primrec (B0179/Computability/Recursion.lean), Loop.compile, Loop.compile_unary (B0179/Computability/Compilation.lean), Program.exec_dyadic, Program.exists_program (B0179/Machine/Program.lean), Program.nodes, Program.machine, Program.wellFormed (B0179/Machine/Control.lean), Program.Reached.exec (B0179/Machine/Simulation.lean)
+
+\begin{proof}
+There are primitive recursive $p,k$ with $p\le2^k$, every $p(i)/2^{k(i)}\ge\alpha$ and, for each
+$\epsilon>0$, some $p(i)/2^{k(i)}<\alpha+\epsilon$: run a code of $(a_n,b_n)$ boundedly on pairs of
+input and time, reading $1$ on timeout, pair with a precision $k$ and round $a/(b+1)$ up to
+$\min(2^k,\fl{a2^k/(b+1)}+1)/2^k$, spending half of $\epsilon$ on each approximation.
+
+Compile a loop program with output in register $b$ so that the registers below $b$ are preserved,
+using fresh scratch registers above it. Use $b=1,2$ successively to compute $p(m)$ and $k(m)+1$
+into registers $1$ and $2$, with $m$ in register $0$; then emit add once per unit of register $1$
+and halve once per unit of register $2$, and clear the scratch registers. As plain, add, halve act
+on $w_j/32^j$ by $x\mapsto x,x+1,x/2$, this ends with $w_T/32^T=\beta_m=p(m)/2^{k(m)+1}$, so
+$\alpha\le2\beta_m\le1$. The states of the machine are the continuation lists of the program and a
+halted state. A loop test branches to the continuation at zero and otherwise decrements the tested
+register and executes the body with the loop restored in front of the continuation; the set of
+continuations is obtained recursively from the finite program syntax, so it is finite. Reserve a
+timer outside the program width and increment it at every execution step. At the empty
+continuation list the machine tests the timer: divide edges count it down, and at zero a plain edge
+leads to the halted final state. Register zero is preserved throughout and the scratch registers are
+cleared before the countdown, so at time $2T-j$ only $m$ and the timer $j$ are nonzero. Down shifts
+occur only at loop tests and at the timer test, on their positive edges, so the machine is well
+formed.
+\end{proof}
+
+From now on the machine is well formed with $k_0>0$ counters.
+
+\subsection{The system}\label{sec:system}
+
+Besides the transports, each with a retraction letter, the letters are $U,W$, counters $Y_i$
+($i<k_0$), clock letters $Q,Q_0,Q_+,\bar Y,\bar H$, input letters $I,C,S,P$, output letters
+$O,Z,O_+,H_O$, a merge letter $G$, and for each side $\sigma\in\{0,1\}$ (primary, secondary) and
+state $q$ a region $A_{\sigma,q}$, parts $B_{\sigma,q,0},B_{\sigma,q,1}$ and a test letter
+$H_{\sigma,q}$. A \emph{transport} $J$ from $B$ to $A$ with shifts $s_i$ is subject to $J=AJB$,
+$UJ=JU$ and $Y_iJ=J\Sigma_iY_i$ for the indicated counters, $\Sigma_i=W,1,U$ for $s_i=$ down, stay, up.
+Transports $J_l$ from $B_l$ with retractions $L_l$ are \emph{independent} if $L_lJ_{l'}$ is $B_l$
+for $l=l'$ and $0$ otherwise. A family of transports with retractions $L_l$ \emph{covers} the
+matrix $B$ if $\sum_lL_lJ_l=B$; the source support imposed on its transports is specified
+separately. The system is:
+\begin{enumerate}[label=(S\arabic*)]
+\item $WU=1$;
+\item four transports $J$ from $1$ to $Q_0$ commuting with $U$ (without counters), covering $1$;
+$\bar YQ_0=Q_0$, $Q_0=QQ_0$, $Q_+=QQ_+$; two transports $J$ from $1$ to $Q_+$ commuting with $U$,
+with $\bar YJ=JU\bar Y$, covering $Q$; and $Q_+=\bar H(\bar Y-1)Q_+$;
+\item $I=C+S$; $C^2=C$, $S^2=S$, both commuting with $U$ and $Y_0$; $P=IP$, $Y_0P=P$;
+$32$ independent transports from $C$ to $I$ shifting $Y_0$ up; one independent transport from $S$ to
+$A_{0,\mathrm{start}}$ with $Y_0$ stay and $Y_iJ=J$ for $i>0$;
+\item for every state $q$ testing a counter $i$, the following splitting and guard equations,
+imposed separately on each side $\sigma$: $A_{\sigma,q}=B_{\sigma,q,0}+B_{\sigma,q,1}$,
+$Y_iB_{\sigma,q,0}=B_{\sigma,q,0}$, $B_{\sigma,q,1}=H_{\sigma,q}(Y_i-1)B_{\sigma,q,1}$, both parts
+commuting with $U$ and $Y_i$; and, once for each of its two outgoing edges $(q,b)$, with target
+$q'$ and its shift on all counters, the following primary and secondary transport families: $32$
+independent transports from $B_{0,q,b}$ to $A_{0,q'}$; into $A_{1,q'}$, an independent family of
+$32$ from $B_{1,q,b}$ (plain), of $32$ from $B_{1,q,b}$ and $32$ from $B_{0,q,b}$ (add), of $16$
+from $B_{1,q,b}$ (halve), and a cover of $B_{1,q,b}$ by $32$ transports (divide);
+\item $O=Z+O_+$, $Y_0Z=Z$, $O_+=H_O(Y_0-1)O_+$, both parts commuting with $U$ and $Y_0$; an
+independent pair of transports into $G$, from $O_+$ shifting $Y_0$ down and from
+$A_{1,\mathrm{final}}$ with $Y_0$ stay; and a cover of $G$ by $32$ transports from $G$ to $O$
+with $Y_0$ stay.
+\end{enumerate}
+Unused slots, including all equations of untested states, read $0=0$. For an assignment $v$ of
+the letters in $\Mn nR$, $R$ a ring with a rank $r$, the \emph{residual} of $x=y$ is
+$r(v(y)-v(x))$, and $\delta$ is the sum of the residuals over the indexed list.
+
+For $A$ square and $a\in\N^{k_0}$ the \emph{layer} $\Lambda(A;a)$ is the pp formula
+$Ax=x$, $Y_ix=U^{a_i}x$ ($i<k_0$); the \emph{state layer} is $\Lambda_\sigma(q;a)=
+\Lambda(A_{\sigma,q};a)$, and the \emph{level} $\Lambda_m(A)$ uses only $Y_0x=U^mx$. For real $\delta$ put
+$g(t)=4\cdot2^t(4t+9)\delta+(t+3)\delta$ and $e(t)=64\bigl(g(t)+67\delta+k_0(t+2)\delta\bigr)$.
+
+\subsection{Transport of dimension}
+
+\begin{lemma}\label{lem:transport}
+Let $r$ be a rank on a ring $R$, let $A,U,Y_0,\dots,Y_{k-1}\in\Mn nR$, $a\in\N^k$, let $\Lambda$ be
+the pp formula $Ax=x$, $Y_ix=U^{a_i}x$ $(i<k)$, and let $\delta,\epsilon\in\RR$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $V_s$ be pp formulas and $B_s,J_s,L_s\in\Mn nR$ for $s$ in a set with $b$ elements, with
+$V_s\le\ker(1-B_s)$, $r(J_s-AJ_sB_s)\le\delta$, $r(B_s-L_sJ_s)\le\delta$,
+$r(L_sJ_t)\le\delta$ for $s\ne t$ and $d((Y_i-U^{a_i})J_sV_s)\le\epsilon$. Then $\sum_sd(V_s)\le
+d(\Lambda)+\bigl(2b+b(b-1)/2\bigr)\delta+bk\epsilon$.
+\item Let $V\le\ker(1-B)$ and $J_t,K_t$ for $t$ in a set with $b$ elements, with
+$r(B-\sum_tK_tJ_t)\le\delta$, $r(J_t-AJ_tB)\le\delta$ and $d((Y_i-U^{a_i})J_tV)\le\epsilon$.
+Then $d(V)\le\delta+b\bigl(d(\Lambda)+\delta+k\epsilon\bigr)$.
+\item Let $v$ assign the letters of the system in $\Mn nR$ with every residual at most
+$\delta\ge0$, $U=v(U)$, $W=v(W)$, let $a\in\N$ and $Y,J\in\Mn nR$, with $V\le\ker(Y-U^a)$,
+$r(YJ-J\Sigma_sY)\le\delta$ and $r(UJ-JU)\le\delta$ with $\Sigma_s=W,1,U$ for $s=$ down, stay, up,
+and $a\ge1$ if $s=$ down. Then $d((Y-U^{s(a)})JV)\le(a+2)\delta$, where $s(a)=a\tm1,a,a+1$.
+\end{enumerate}
+\end{lemma}
+% Lean: lem_transport_sharp, sum_dim_le_mapSum_ordered, dim_le_sup_step, list_sum_le_length (P0062Forms/Transport.lean), PPFormula.imageDim_copy_le, PPFormula.imageDim_shift_le, PPFormula.imageDim_unshift_le, PPFormula.layer (B0179/Transport/Layer.lean), PPFormula.dim_le_layer_copies, PPFormula.imageDim_le_layer, Machine.imageDim_transport_le (B0179/Machine/Step.lean), PPFormula.sum_dim_le, PPFormula.dim_le_inf_kerInf_add (B0179/Transport/Joint.lean), PPFormula.imageDim, PPFormula.imageDim_add, PPFormula.imageDim_mul, PPFormula.imageDim_le_rank (B0179/Transport/Restriction.lean), SylvesterRank.rank_pow_commutator (B0179/Transport/Powers.lean)
+
+\begin{proof}
+We use $d(V')\le d(V'\cap\ker F)+d(FV')$, $d((F+F')V')\le d(FV')+d(F'V')$ and
+$d(FF'V')\le d(F'V')\le r(F')$ (\cref{lem:dimension}). On $V_s$ and on $V$ we have $B_sx=x$ and
+$Bx=x$, so there $1-L_sJ_s=B_s-L_sJ_s$, $(1-A)J_s=J_s-AJ_sB_s$ and $(1-A)J_t=J_t-AJ_tB$.
+
+(a) Order the index set, put $W_s=\sum_{t<s}J_tV_t$, and let $V'_s$ be the pp formula of the
+$x\in V_s$ with $J_sx\in W_s$. Then $W_s\cap J_sV_s=J_sV'_s$, and $J_s$ has the same kernel on
+$V_s$ and on $V'_s$, so by modularity adjoining $J_sV_s$ to $W_s$ increases the dimension by
+$d(V_s)-d(V'_s)$. On $V'_s$, $x=(1-L_sJ_s)x+L_sJ_sx$ with $L_sJ_sx\in\sum_{t<s}L_sJ_tV_t$, so
+$d(V'_s)\le\delta+\sum_{t<s}r(L_sJ_t)$, at most $\delta$ times one more than the number of $t<s$.
+For $W=\sum_sJ_sV_s$ this gives $\sum_sd(V_s)\le d(W)+(b+b(b-1)/2)\delta$. The part of $W$ on which $(1-A)x=0$ and
+$(Y_i-U^{a_i})x=0$ for all $i$ lies in $\Lambda$, and $(1-A)W$, $(Y_i-U^{a_i})W$ are sums of the
+images of the $V_s$ under $J_s-AJ_sB_s$ and $(Y_i-U^{a_i})J_s$, so
+\[
+d(W)\le d(\Lambda)+\sum_sr(J_s-AJ_sB_s)+\sum_{s,i}d((Y_i-U^{a_i})J_sV_s)\le d(\Lambda)+b\delta+bk\epsilon .
+\]
+Together, $\sum_sd(V_s)\le d(\Lambda)+(2b+b(b-1)/2)\delta+bk\epsilon$.
+(b) On $V$, $x=(B-\sum_tK_tJ_t)x+\sum_tK_tJ_tx$, so $d(V)\le\delta+\sum_td(J_tV)$, and as in (a)
+$d(J_tV)\le d(\Lambda)+r(J_t-AJ_tB)+\sum_id((Y_i-U^{a_i})J_tV)\le d(\Lambda)+\delta+k\epsilon$.
+(c) As $U^aJ-JU^a=\sum_{j<a}U^j(UJ-JU)U^{a-1-j}$, on $V$ the
+three cases are $(YJ-JY)-(U^aJ-JU^a)$, $(YJ-JUY)-(U^{a+1}J-JU^{a+1})$ and, for $a=c+1$,
+$(YJ-JWY)+J(WU-1)U^c-(U^cJ-JU^c)$.
+\end{proof}
+
+\begin{lemma}\label{lem:clock}
+Let $v$ assign the letters of the system in $\Mn nR$ with every residual at most $\delta\ge0$,
+letters denoting their values. Then $d(\ker(U^h-1))\le(4\cdot2^h(4h+9)-12h-11)\delta$ for every
+$h>0$. If
+$q$ tests counter $i$, $a\in\N^{k_0}$ and $b=0$ for $a_i=0$, $b=1$ for $a_i>0$, then
+$d(\Lambda_\sigma(q;a))\le d(\Lambda_\sigma(q;a)\cap\ker(1-B_{\sigma,q,b}))+g(a_i)$.
+\end{lemma}
+% Lean: lem_clock_sharp, ker_pow_sharp (P0062Forms/Transport.lean), Machine.dim_ker_generator, Machine.residual, Machine.defect (B0179/Machine/Clock.lean), PPFormula.dim_ker_pow_sub_one, PPFormula.dim_periodic_initial, PPFormula.recurrence_bound (B0179/Transport/Bound.lean), PPFormula.periodic, PPFormula.dim_periodic_step, PPFormula.dim_periodic_last, PPFormula.dim_le_of_parent (B0179/Transport/Period.lean), PPFormula.dim_le_of_inverse, PPFormula.imageDim_le_of_constraints (B0179/Transport/Restriction.lean), Machine.stateLayer, Machine.guardCost, Machine.stateLayer_le_branch (B0179/Machine/Step.lean), PPFormula.dim_le_branch (B0179/Transport/Layer.lean), PPFormula.imageDim_projection_le, PPFormula.imageDim_equality_guard, PPFormula.imageDim_inequality_guard (B0179/Transport/Guard.lean), Machine.system (B0179/Machine/System.lean)
+
+\begin{proof}
+Let $f_j=d(\ker(U^h-1)\cap\ker(1-P_j)\cap\ker(\bar Y-U^j))$, $P_0=Q_0$, $P_j=Q_+$ for $0<j\le h$.
+On $\ker(U^h-1)$ each clock transport costs $h\delta$ for periodicity; a start costs $\delta$ for
+support and $2\delta$ for $(\bar Y-1)J=(\bar Y-1)(1-Q_0)J+(\bar YQ_0-Q_0)J$, a step $\delta$ for
+support and $(h+1)\delta$ for $\bar YJ-JU\bar Y$ and the commutators. With the covers and
+$x=(P_j-QP_j)x+Qx$ this gives
+\[
+ d(\ker(U^h-1))\le4f_0+(4h+21)\delta,\qquad f_j\le2f_{j+1}+(4h+8)\delta\ (j<h),\qquad f_h\le\delta,
+\]
+the last since $x=(Q_+-\bar H(\bar Y-1)Q_+)x$ when $\bar Yx=U^hx=x$. With $D=(4h+8)\delta$,
+iterating $f_j+D\le2(f_{j+1}+D)$ gives $f_0+D\le2^h(f_h+D)\le2^h(4h+9)\delta$, hence
+\[
+d(\ker(U^h-1))\le4f_0+(4h+21)\delta\le4\cdot2^h(4h+9)\delta-4D+(4h+21)\delta
+=(4\cdot2^h(4h+9)-12h-11)\delta .
+\]
+For the second claim, on $V=\Lambda_\sigma(q;a)$ the split costs $\delta$ beyond
+$d(B_{\sigma,q,1-b}V)$, and $d((Y_i-U^{a_i})BV)\le(a_i+1)\delta$ for both parts $B$. If $a_i=0$, the
+positive test gives $d(B_{\sigma,q,1}V)\le2\delta$, so the direct guard bound is
+$3\delta\le g(0)$. If $a_i>0$, the zero test puts $B_{\sigma,q,0}V$ into $\ker(U^{a_i}-1)$ up to
+$(a_i+2)\delta$, and the first claim, used only for positive exponents, gives the bound
+$\delta+(a_i+2)\delta+(4\cdot2^{a_i}(4a_i+9)-12a_i-11)\delta\le g(a_i)$.
+\end{proof}
+
+\subsection{The uniform bound}
+
+\begin{lemma}\label{lem:run}
+Let $R$ be a ring with a rank $r$ and $v$ an assignment of the letters in $\Mn nR$ with every residual
+at most $\delta\ge0$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $a\in\N^{k_0}$ and $j,t\in\N$, let the run from $(\mathrm{start},a)$ be at a tested state at
+time $j$ with all counters at most $t$, let $x_j,y_j$ and $x_{j+1},y_{j+1}$ be the dimensions of the
+primary and secondary state layers of its configurations at times $j$ and $j+1$, and let $(c_j,c'_j)$
+belong to the label of the edge used at time $j$. Then
+\[
+32x_j\le x_{j+1}+e(t),\qquad c_jy_j+32c'_jx_j\le y_{j+1}+e(t).
+\]
+\item If the machine computes $(m,T,\beta)$ and $\beta\le1$, then $\beta x^*_m\le z^*_m+11e(m)$, where
+$x^*_m=d(\Lambda_0(\mathrm{start};m,0,\dots,0))$ and $z^*_m=d(\Lambda_1(\mathrm{final};m,0,\dots,0))/32$.
+\item With $p_m=d(\Lambda_m(I))$, $s_m=d(\Lambda_m(I)\cap\ker(1-S))$ and $o_m=d(\Lambda_m(O))$, for every
+$m\in\N$
+\[
+\begin{aligned}
+ r(P)&\le p_0+2\delta, & o_0&\le r(Z)+3\delta, & s_m&\le x^*_m+4\delta+k_0(m+2)\delta,\\
+ p_m&\le s_m+p_{m+1}/32+(2m+40)\delta, && & o_{m+1}/32+z^*_m&\le o_m+g(m+1)+(2m+6)\delta.
+\end{aligned}
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: Machine.step_bounds, Machine.computation_le, Machine.stateDim (B0179/Machine/Run.lean), Machine.stepError, Machine.primary_le, Machine.down_positive (B0179/Machine/Transition.lean), Machine.secondary_le, Machine.divide_le (B0179/Machine/Secondary.lean), Machine.growth_bound, Machine.contraction_bound, Machine.output_bound (B0179/Machine/Estimate.lean), Machine.level, Machine.stopped, Machine.input_start_le, Machine.entry_le, Machine.input_le (B0179/Machine/Input.lean), Machine.positive, Machine.output_zero_le, Machine.output_positive_le, Machine.merge_le, Machine.output_le (B0179/Machine/Output.lean), Machine.guardCost, Machine.stateLayer (B0179/Machine/Step.lean)
+
+\begin{proof}
+Expanding gives $0\le e(t)$ and $e(t+1)\le4e(t)$.
+
+(a) Indeed, \cref{lem:clock} restricts each source layer to its correct part at cost $g(t)$, the
+copies of \cref{sec:system} form one independent family of $b\le64$ transports into the next layer,
+and \cref{lem:transport}(c) bounds their counter errors by $\epsilon=(t+2)\delta$ (well formedness
+gives $a_i\ge1$ on a down shift); \cref{lem:transport}(a) costs
+$(2b+b(b-1)/2)\delta+bk_0\epsilon\le64(67\delta+k_0\epsilon)$. For divide, \cref{lem:transport}(b) with
+the cover by $32$ transports gives $y_j/32\le y_{j+1}+e(t)$.
+
+(b) Let $x_j,y_j$ be as in (a) for the run on $m$, and $E_j=e(m+j)$; counters at time $j$ are at
+most $m+j$. By induction on $j\le T$,
+\[
+ 32^j(x_0-E_0)+E_j\le x_j,\qquad w_j(x_0-E_0)+E_j\le y_j+32^jE_0 .
+\]
+For the first multiply by $32$ and use $E_{j+1}\le4E_j$. For the second multiply the old estimate
+by $c_j$ and add $32c'_j$ times the first; the spare $(32-c_j)32^jE_0+(c_j+32c'_j-1)E_j$ covers
+$E_{j+1}$ in each of the four cases since $E_j\le32^jE_0$. Put $z_j=y_{2T-j}$. The divide steps
+at times $2T-j-1$ give $z_{j+1}/32\le z_j+E_{j+1}$, hence $z_T+8E_T\le32^T(z_0+8E_0)$ by induction,
+and the plain exit gives $32z_0\le y_{2T+1}+E_0$. Substituting $z_T=y_T$ and $w_T=32^T\beta$
+into the second estimate at $j=T$ and dividing by $32^T$ yields $\beta(x_0-E_0)\le z_0+9E_0$, and
+$\beta\le1$ gives $\beta x_0\le z_0+10E_0\le y_{2T+1}/32+11e(m)=z^*_m+11e(m)$.
+
+(c) The first two use $P=IP$, $Y_0P=P$, and the split of $O$, bounding $O_+$ as in the case $a_i=0$
+of the proof of \cref{lem:clock}; the third is \cref{lem:transport}(a) for the entry, one copy. For
+$p_m$ decompose by the stop projection: on $\Lambda_m(I)$, $x=Cx+Sx+(I-C-S)x$, so the part on
+which $Cx=0$ lies in $\ker(1-S)$ up to the split error $\delta$, and
+$p_m\le s_m+\delta+d(C\Lambda_m(I))$. The image of $C$ lies in the level of $C$ up to $(m+2)\delta$,
+and the $32$ independent transports from $C$ shifting $Y_0$ up carry $32$ copies of that level into
+$\Lambda_{m+1}(I)$ at cost at most $32(35+m+2)\delta$ by \cref{lem:transport}(a); dividing by $32$ gives
+the fourth estimate. For $o_{m+1}$ impose the positive test as in the case $a_i>0$ of the proof of
+\cref{lem:clock}, at cost $g(m+1)$. The independent pair into $G$ and the cover of $G$
+(\cref{lem:transport}(a),(b), with counter errors $(m+3)\delta$ and $(m+2)\delta$) give
+\[
+d(\Lambda_{m+1}(O_+))+32z^*_m\le d(\Lambda_m(G))+2(5+m+3)\delta,\qquad
+d(\Lambda_m(G))\le\delta+32o_m+32(m+3)\delta ,
+\]
+and adding them and dividing by $32$,
+\[
+\frac{o_{m+1}}{32}+z^*_m\le o_m+g(m+1)+\frac{2(5+m+3)+1+32(m+3)}{32}\,\delta\le o_m+g(m+1)+(2m+6)\delta .
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:uniform}
+Let $\alpha\in[0,1]$ and $\beta\colon\N\to\RR$ with $\alpha\le2\beta_m$, $\beta_m\le1$, and such that
+the machine computes $(m,T,\beta_m)$ for some $T$, for every $m$. Let $R$ be a ring with a rank $r$
+and $v$ an assignment of the letters in $\Mn nR$ with every residual at most $\delta\ge0$. Then
+\[
+ \alpha\,r(P)\le2r(Z)+\tfrac{69}{7}\cdot11\cdot64(106+2k_0)\delta .
+\]
+In particular this holds, for every ring of $u$, every rank and every $n$, with $\delta$ the sum of
+the residuals.
+\end{proposition}
+% Lean: prop_uniform_sharp, ratio_le_sharp, infinite_bound_sharp (P0062Forms/Uniform.lean), Machine.lower_bound, Machine.matrixBound, Machine.penalty, Machine.stepError_bounds (B0179/Machine/Bound.lean), TermSystem.errorSum, TermSystem.MatrixBound (B0179/Gate/Corner.lean), Machine.residual_le_defect, Machine.defect_nonneg (B0179/Machine/Clock.lean), Machine.computation_le, Machine.step_bounds, Machine.stepError_succ (B0179/Machine/Run.lean), Machine.stepError, Machine.transition_sum, Machine.primary_le, Machine.down_positive (B0179/Machine/Transition.lean), Machine.secondary_le, Machine.divide_le (B0179/Machine/Secondary.lean), Machine.growth_bound, Machine.contraction_bound, Machine.output_bound (B0179/Machine/Estimate.lean), Machine.level, Machine.stopped, Machine.input_start_le, Machine.input_continue_le, Machine.input_le, Machine.entry_le (B0179/Machine/Input.lean), Machine.output_zero_le, Machine.output_positive_le, Machine.merge_le, Machine.output_le (B0179/Machine/Output.lean), Discount.ratio_le (B0179/Transport/Ratio.lean), Discount.infinite_bound (B0179/Transport/Discount.lean)
+
+\begin{proof}
+Put $\bar e_m=11e(m)$. By \cref{lem:run}, $\bar e_{m+1}\le4\bar e_m$ and every error in \cref{lem:run}(b),(c)
+is at most $\bar e_m$, and $\beta_mx^*_m\le z^*_m+\bar e_m$. By $\alpha\le2\beta_m$ and $0\le\alpha\le1$,
+$f_m=\alpha p_m-2o_m\le n$ satisfies $f_m\le f_{m+1}/32+6\bar e_m$, the four errors of $p_m$,
+$s_m$, $\beta_mx^*_m$ and $o_m$ entering with factors at most $1,1,2,2$; hence
+$f_m-\frac{48}7\bar e_m\le(f_{m+1}-\frac{48}7\bar e_{m+1})/32$, and the supremum of
+$f_m-\frac{48}7\bar e_m$ is at most its $32$nd part, so $f_0\le\frac{48}7\bar e_0$. The endpoints
+add $3\bar e_0$, and
+$\bar e_0=11\cdot64(106+2k_0)\delta$ as $g(0)=39\delta$. The last sentence holds as each residual
+is at most their sum.
+\end{proof}
+
+\subsection{Finite witnesses}
+
+\begin{proposition}\label{prop:witness}
+Let the machine compute $(m,T,\beta)$, let $C\in\RR$ and let $F$ be a field of characteristic zero.
+There are $n$ and an assignment of the letters in $\Mn nF$ such that, for the ordinary rank $\rk_F$,
+$\rk_F(P)>C$, $\rk_F(Z)=\beta\rk_F(P)$ and the sum of the residuals is $1$.
+\end{proposition}
+% Lean: multiplicity_sharp, output_shift, output_tail, scaled_value, scaled_output (P0062Forms/Witness.lean), Machine.Computes.witness, Machine.Multiplicity.Layout.assignment_defect, Machine.Multiplicity.Layout.assignment_start, Machine.Multiplicity.Layout.assignment_result (B0179/Machine/Witness.lean), Machine.Multiplicity, Machine.Computes.multiplicity, Machine.output_integral, Machine.Computes.output_last (B0179/Machine/Multiplicity.lean), Machine.Multiplicity.count, Machine.Multiplicity.exists_layout (B0179/Machine/Cell.lean), Machine.Multiplicity.Layout.assignment (B0179/Machine/Assignment.lean), Machine.Multiplicity.Layout.satisfies (B0179/Machine/Equations.lean), Machine.Binary.depth_le, Machine.Binary.Clock.start_cover, Machine.Binary.Clock.step_shift, Machine.Binary.Clock.step_error (B0179/Machine/Binary.lean), fieldRank (B0177/Rank/Field.lean)
+
+\begin{proof}
+Let $t=2T+1$ and $\kappa=\max(0,2T-2)$. Since $32^{j-1}w_{j+1}=32c_j\cdot32^{j-2}w_j+c'_j32^{2j}$ and
+$w_1=32c'_0$, the numbers $32^{j-2}w_j$ with $j\ge1$ are natural; with $w_T=32^T\beta$,
+$w_{2T-i}=32^i\beta$ for $i\le T$ and $w_t=32\beta$, this gives $32^{\kappa}\beta\in\N$ and
+$32^{\kappa}w_j\in\N$ for $j\le t$. For a natural number $c>C$ put $a=32^{\kappa}c$ and $b=\beta a$. The multiplicities $32^{j+m}a$ and $32^ma\,w_j$ of the two sides at times $j\le t$ are
+natural and obey the copy rules.
+
+Number coordinates from zero and use disjoint blocks of coordinates as follows, padded by unused
+coordinates to $n=2^{H+1}$, where $H$ is the total size of the blocks; a block is assigned a vector of counter values.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+block & range & size & assigned values\\
+\midrule
+primary side at time $j$ & $j\le t$ & $32^{j+m}a$ & counters of the run at time $j$\\
+secondary side at time $j$ & $j\le t$ & $32^ma\,w_j$ & counters of the run at time $j$\\
+input at level $i$ & $i\le m$ & $32^ia$ & $(i,0,\dots,0)$\\
+output at level $i$ & $i\le m$ & $32^ib$ & $(i,0,\dots,0)$\\
+merge at level $i$ & $i\le m$ & $32^{i+1}b$ & $(i,0,\dots,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Put $U=2$, $W=1/2$, and let $Y_i$ be diagonal with entry $2^{v_i}$ on a block with assigned values
+$v$. Regions, parts and the projections are diagonal: $A_{\sigma,q}$ selects the blocks of side
+$\sigma$ at the times when the run is at $q$, and $B_{\sigma,q,b}$ those among them on which the
+tested counter is zero ($b=0$) or positive ($b=1$); the input projections $I,C,S,P$ select all
+input blocks, the levels below $m$, level $m$ and level zero; the output projections $O,Z,O_+$
+select all output blocks, level zero and the positive levels; $G$ selects all merge blocks. A test
+letter is diagonal with entry $(2^e-1)^{-1}$ where its tested exponent $e$ is positive
+(characteristic zero) and $0$ where $e=0$.
+
+A family of $d$ copies sends offset $j$ of copy $l$ to $dj+l$, behind the secondary block for the
+primary copies of add; divide and the cover of $G$ use residue and quotient modulo $32$. The merge
+transports send output level $i+1$ to merge level $i$ and the final secondary block to merge level
+$m$, preserving offsets; these destinations are disjoint. All columns of a transport outside its
+source vanish, and retractions are transposes, exact by division with remainder.
+
+For the clock set $\operatorname{depth}(0)=0$ and $\operatorname{depth}(i)=1+\operatorname{depth}
+(\fl{i/2})$ for $i>0$. Put $Q=1$, let $Q_0$ and $Q_+$ select the coordinates $i\ge2^H$ and $i<2^H$,
+let $\bar Y$ be diagonal with entry $2^{H+1-\operatorname{depth}(i)}$ at $i$ and $\bar H$ the test
+inverse of this exponent; the start with index $i\bmod4$ sends coordinate $i$ to $2^H+\fl{i/4}$,
+and the step with index $i\bmod2$ sends coordinate $i\ne0$ to $\fl{i/2}$. Only the step cover fails, at coordinate $0$, with residual $1$.
+Then $\rk_F(P)=a>C$ and $\rk_F(Z)=b$.
+\end{proof}

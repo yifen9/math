@@ -1,0 +1,217 @@
+% From equations to linear rank forms
+
+This appendix proves the two estimates on linear rank forms used for \cref{thm:F}: exact
+evaluation (\cref{lem:exact}) and decoding in one corner (\cref{prop:decoding,cor:reevaluation}).
+Throughout, $d$ is the pp dimension of \cref{lem:dimension} and $\im A$ is the pp formula
+$\exists z\colon x=Az$, so that $d(\im A)=r(A)$.
+
+\subsection{Circuits and their forms}\label{sec:circuit}
+
+A \emph{circuit} has a finite set of \emph{names}, among them $1$, and finite lists of
+\emph{multiplication gates} and \emph{addition gates}, triples $(a,b,c)$ of names read as
+$x_c=x_bx_a$ and $x_c=x_a+x_b$. Its \emph{labels} are the \emph{axes} $D_0,D_1,D_2$, the
+\emph{graphs} $G_p(a)$ for $p\in\{0,1,2\}$ and names $a$, from $D_{\sigma(p)}$ to $D_{\tau(p)}$ with
+$(\sigma,\tau)(p)=(0,1),(1,2),(0,2)$, and an \emph{adder} $K_g$ for every addition gate $g$. They are
+enumerated by $\nset N$ by a fixed bijection; juxtaposition denotes union and $\Omega$ the set of
+all labels. For a profile $h$ of arity $N$ put
+\[
+\Hc XY=h(XY)-h(Y),\qquad \Ic XY=h(X)+h(Y)-h(XY),\qquad \Cc XZE=\Hc XZ+\Ic XE+\Hc Z{XE};
+\]
+these are values of integer forms, nonnegative at polymatroids. Let $R_a=\Hc{G_0(a)}{D_0}$ for
+every name $a$, and let $\Delta$ be the sum, with multiplicity, of:
+\begin{enumerate}[label=(\alph*)]
+\item $\Ic{D_0}{D_1}+\Ic{D_0D_1}{D_2}+\Hc{\Omega}{D_0D_1D_2}$;
+\item $\Cc{G_p(a)}{D_{\sigma(p)}D_{\tau(p)}}{D_{\tau(p)}}$ for all $p$ and $a$, and
+$\Cc{G_p(1)}{D_{\sigma(p)}D_{\tau(p)}}{D_{\sigma(p)}}$ for all $p$;
+\item $\Hc{G_2(c)}{G_0(a)G_1(b)}$ for every multiplication gate $(a,b,c)$ and for
+$(a,b,c)=(a,1,a)$ and $(1,a,a)$, for every name $a$;
+\item $\Cc{K}{\Omega}{D_1D_2}+\Hc{K}{G_0(a)D_2}+\Hc{K}{G_2(b)D_1}+\Hc{K}{G_2(c)G_1(1)}$ for
+every addition gate $g=(a,b,c)$, where $K=K_g$.
+\end{enumerate}
+
+Ring expressions in a set $\iota$ of variables are built from the variables, $1$ and $0$ by $-t$,
+$s+t$ and $st$, and $t(v)$ is the value at $v\colon\iota\to S$. For a finite list
+$E=((s_j,t_j))_{j<k}$ of equations, the \emph{support} consists of $1$, $0$ and the subterms of all
+$s_j,t_j$. The circuit $C(E)$ has the support as names, $1$ being the expression $1$, for every name $u$ the multiplication gate
+$(t,s,u)$ if $u=st$ and $(1,1,1)$ otherwise and the addition gate $(s,t,u)$ if $u=s+t$, $(s,u,0)$ if
+$u=-s$ and $(0,0,0)$ otherwise, and the further multiplication gates $(s_j,1,t_j)$, $j<k$.
+
+For matrices $x_a\in\Mn nR$ indexed by the names, the \emph{configuration} of $x$ gives every label
+a block column $(P,Q,S)\in\RM R{3n}n$, blocks listed from the top: $(\I n,0,0)$, $(0,\I n,0)$,
+$(0,0,\I n)$ to $D_0,D_1,D_2$, $(\I n,-x_a,0)$, $(0,\I n,-x_a)$, $(\I n,0,-x_a)$ to
+$G_0(a),G_1(a),G_2(a)$, and $(\I n,-x_a,-x_b)$ to the adder of $(a,b,c)$. For a rank $r$ on $R$
+its profile is $\prof rL$ for these $N$ blocks $L$.
+
+\begin{lemma}\label{lem:exact}
+Let $E=((s_j,t_j))_{j<k}$ be a finite list of equations between ring expressions in a set $\iota$
+of variables, $R$ a ring, $r$ a rank on $R$, $n\in\N$ and $v\colon\iota\to\Mn nR$, and let $h$ be
+the profile of the configuration of $(u(v))_u$, $u$ in the support of $E$, for the circuit $C(E)$.
+Then
+\[
+\Delta(h)=\sum_{j<k}r\bigl(t_j(v)-s_j(v)\bigr),\qquad R_u(h)=r(u(v))\ \text{ for every $u$ in the support of $E$.}
+\]
+\end{lemma}
+% Lean: TermSystem.evaluate_defect, TermSystem.evaluate_rankForm, TermSystem.circuit, TermSystem.support, TermSystem.assignment, TermSystem.rank_mulGateOf, TermSystem.rank_addGateOf (B0179/Gate/Term.lean), Circuit.labelMatrix, Circuit.matrixConfiguration (B0179/Gate/Forward.lean), Circuit.defect, Circuit.rankForm (B0179/Gate/Basic.lean), Circuit.evaluate_defect, Circuit.evaluate_adderDefect (B0179/Gate/Addition.lean), Circuit.evaluate_productDefect, Circuit.evaluate_rankForm (B0179/Gate/Arithmetic.lean), Circuit.evaluate_axisDefect, Circuit.evaluate_graphDefect, Circuit.evaluate_identityDefect (B0179/Gate/Evaluation.lean), Circuit.dim_span_pair, Circuit.dim_span_triple, Circuit.rankOn_eq_of_kernel (B0179/Gate/Span.lean)
+
+\begin{proof}
+Write $x_u=u(v)$, so $x_1=\I n$, and $L_l$ for the block of $l$. By \cref{lem:dimension}, $h(S)$ is
+the dimension of $\sum_{l\in S}\im L_l$, and a concatenation $P$ of $q$ blocks has
+$r(P)=qn-d(\ker P)$. The axes span $R^{3n}$ and form a direct sum. Each graph is a complement of
+its target axis in the sum of its two axes, and each identity graph is also a complement of its
+source axis. Each adder is a complement of $D_1+D_2$ in the full space and is contained in both
+$G_0(a)+D_2$ and $G_2(b)+D_1$. These identities make (a), (b) and the first three terms of (d)
+vanish. The kernels of
+$[L_{G_0(a)}\ L_{G_1(b)}\ L_{G_2(c)}]$, $[L_{K_g}\ L_{G_2(c)}\ L_{G_1(1)}]$ and
+$[L_{G_0(a)}\ L_{D_0}]$ are the vectors $(u,x_au,-u)$, $(u,-u,x_au)$ and $(u,-u)$ with $Yu=0$, for
+$Y=x_c-x_bx_a$, $x_c-x_a-x_b$ and $x_a$; they have dimension $n-r(Y)$. Hence $R_a(h)=r(x_a)$ and
+$\Delta(h)$ is the sum of these $r(Y)$ over the gates. The gates of names and the identity families
+give $0$, and $(s_j,1,t_j)$ gives $r(t_j(v)-s_j(v))$.
+\end{proof}
+
+\subsection{Decoding in one corner}
+
+\begin{proposition}\label{prop:decoding}
+Let $C$ be a circuit with labels enumerated by $\nset N$, $U$ a von Neumann regular ring, $r$ a
+rank on $U$, $m\in\N$ and $e_l\in\Mn mU$ an idempotent for every label $l$, and let $h=\prof re$ and
+$D=\Delta(h)$. There are $p\in\Mn mU$ and $x_a\in\Mn mU$ for every name $a$ with $p^2=p$, $x_1=p$
+and $px_a=x_a=x_ap$ for every $a$, such that $r(x_c-x_bx_a)\le284D$ for every multiplication gate
+$(a,b,c)$, $r(x_c-x_a-x_b)\le284D$ for every addition gate $(a,b,c)$, and
+$\abs{R_a(h)-r(x_a)}\le284D$ for every name $a$.
+\end{proposition}
+% Lean: prop_decoding_sharp, decoded_sum_sharp (P0062Forms/Decoding.lean), Circuit.exists_decoding (B0179/Gate/Assignment.lean), Circuit.defectValue, Circuit.Decoder, Circuit.nonempty_decoder, Circuit.exists_axes (B0179/Gate/Decoding.lean), Circuit.evaluate_condForm' (B0179/Gate/Configuration.lean), Circuit.defect_parts_le (B0179/Gate/Components.lean), exists_splitting (B0179/Gate/Splitting.lean), PPFormula.exists_idempotent (B0179/Gate/Regular.lean), rankOn_complement, rankOn_add_of_orthogonal (B0179/Gate/Summand.lean), slope, slopeDomain, dim_slopeDomain (B0179/Gate/Slope.lean), graphBound_of_complement (B0179/Gate/Axes.lean), GraphBound, GraphBound.dim_le, GraphBound.rankOn_ge, GraphBound.rankForm, GraphBound.product, PPFormula.dim_inf_ker_le, rankOn_mul_sub_le_of_graphs (B0179/Gate/Bound.lean), rankOn_sub_le_of_graphs, dim_composite_inf_le (B0179/Gate/Graph.lean), Circuit.Decoder.product_le, Circuit.Decoder.addition_le, Circuit.Decoder.slope_rank_ge, Circuit.Decoder.axis_one_le (B0179/Gate/Residual.lean), SylvesterRank.rankOn_sub_inner_left, SylvesterRank.rankOn_sub_inner_right, decoded_product, decoded_sum, decoded_rank (B0179/Gate/Algebra.lean), matrixRankPolymatroid (B0177/Profile/Polymatroid.lean)
+
+Sun states a rounding estimate of this kind for twenty subspaces over a field: moving each by at
+most an absolute constant times the penalty reaches penalty zero \cite[Lemma~8, p.~20]{SunRank}.
+
+\begin{proof}
+We write $l$ also for the pp formula $\im e_l$; then $h(S)=d(\sum_{l\in S}l)$ by
+\cref{lem:dimension}, $h$ is a polymatroid by \cref{prop:model}(a), and every summand of $\Delta$ is nonnegative and at most $D$. For arbitrary pp subgroups we use the same notation $\Hc XY$, $\Ic XY$, $\Cc XZE$, with $h(X)$ replaced by $d(X)$ and juxtaposition read as subgroup sum. Every pp formula $\varphi$ is $\im f$ for an idempotent $f$: if $\varphi$ is $\exists
+y\colon Ax+By=0$, choose $BB'B=B$ and $KK'K=K$ for $K=(1-BB')A$ (\cref{lem:facts}(ii)); then
+$\varphi$ holds exactly when $Kx=0$, with witness $y=-B'Ax$, that is when $x\in\im(1-K'K)$.
+
+\emph{Axes.} Choose idempotents $i,j,s$ with images $D_0\cap D_1$, $(D_0+D_1)\cap D_2$ and
+$D_0+D_1+D_2$, and put $q_1=e_{D_1}-ie_{D_1}$, $q_2=e_{D_2}-je_{D_2}$. As $e_{D_1}i=i$, $q_1$ is
+idempotent with $q_1i=0$ and $r(q_1)=r(e_{D_1})-r(i)$, and likewise for $q_2$. If
+$e_{D_0}a+q_1b+q_2c+(1-s)w=0$ then each term vanishes: $(1-s)w$ lies in $\im s\cap\im(1-s)=0$,
+then $q_2c\in\im j$ and $q_2j=0$ give $q_2c=0$, then $q_1b\in\im i$ gives $q_1b=0$. Since every
+vector of $\im s$ has such a decomposition, $s=e_{D_0}A+q_1B+q_2C$ for some matrices, and
+uniqueness applied to $1=e_{D_0}A+q_1B+q_2C+(1-s)$ shows that $p_0=e_{D_0}A$, $p_1=q_1B$,
+$p_2=q_2C$ are pairwise orthogonal idempotents with $\im p_0=D_0$, $\im p_k\subseteq D_k$,
+$q_1=p_1q_1=q_1Bq_1$ and $q_2=q_2Cq_2$, so that $r(p_1)=r(q_1)$ and $r(p_2)=r(q_2)$. Hence the losses $\delta_k=d(D_k)-r(p_k)$ are $0$,
+$d(D_0\cap D_1)=\Ic{D_0}{D_1}$ and $d((D_0+D_1)\cap D_2)=\Ic{D_0D_1}{D_2}$, all at most $D$.
+
+\emph{Partial graphs.} Let $p_s,p_t$ be orthogonal idempotents, $S=\im p_s$, $L=\im p_t$, let
+$D_s\supseteq S$ and $D_t\supseteq L$ be pp formulas with losses $\delta_s=d(D_s)-r(p_s)$,
+$\delta_t=d(D_t)-r(p_t)$, $Z=D_s+D_t$, and let $G=\im g$ be a label and $\kappa=\Cc GZ{D_t}$.
+Choose $Q$ with $p_sgQp_sg=p_sg$ and put $T=p_tgQp_s$ and
+$V=S\cap\im(p_sg)\cap\ker((1-p_s-p_t)gQ)$. Then $p_tT=T=Tp_s$, and for $v=p_sgw\in V$ we have
+$p_sgQv=v$, hence $gQv=v+Tv\in G$. Since $1-p_s-p_t$ kills $S+L$ and $d(S+L)=r(p_s)+r(p_t)$, its
+image of $G$ has dimension at most $\Hc G{SL}\le\Hc GZ+\delta_s+\delta_t$. Projecting by $p_s$
+shows $S\cap(G+L)\subseteq\im(p_sg)$, so by \cref{lem:dimension} $d(V)\ge
+r(p_s)-\Hc{SL}{GL}-\Hc G{SL}$, and $\Hc{SL}{GL}\le\Hc Z{GD_t}+\delta_t$. The map $1-p_s-p_t$ on
+$G\cap\ker p_s$ has zero fibre in $G\cap L\subseteq G\cap D_t$, so $d(G\cap\ker p_s)\le\Ic G{D_t}+\Hc
+G{SL}$. With $\epsilon=\kappa+2(\delta_s+\delta_t)$ this gives
+\[
+r(p_s)-d(V)\le\epsilon,\qquad d(G\cap\ker p_s)\le\epsilon. \tag{P1}
+\]
+For $G_p(a)$ take $p_{\sigma(p)},p_{\tau(p)},D_{\sigma(p)},D_{\tau(p)}$: then $\kappa\le D$ and
+$\epsilon\le5D$; call the result $T_p(a),V_p(a)$. For the adder $K_g$ take $p_0$, the idempotent
+$p_1+p_2$ of rank $r(p_1)+r(p_2)$, $D_0$ and $D_1+D_2$: then $\delta_t\le2D$ and, as $K_g\subseteq
+\Omega$ and $Z\subseteq\Omega$, $\kappa\le\Cc{K_g}{\Omega}{D_1D_2}+\Hc{\Omega}{D_0D_1D_2}\le2D$; call
+the result $T_g,V_g$. In all cases (P1) holds with $\epsilon=8D$, and with $S_k=\im p_k$ it implies:
+\begin{enumerate}[label=(P\arabic*),start=2]
+\item $d(G)\le r(p_s)+\epsilon$, projecting by $p_s$.
+\item $r(T)-\epsilon\le d(G+S)-r(p_s)\le r(T)+2\epsilon$: the map $1+T$ is injective on $V$,
+$TV\subseteq L$ meets $S$ in $0$, $TV+S\subseteq G+S$ and $d(TV)\ge r(T)-\epsilon$, while
+$(1+T)V+S\subseteq\im T+S$ and $d(G+S)-d((1+T)V+S)\le d(G)-d(V)\le2\epsilon$.
+\item If $d(G\cap S)\le\epsilon'$ then $r(T)\ge r(p_s)-\epsilon-\epsilon'$, as $\ker T\cap V\subseteq G\cap S$.
+\item Let $T'=T'p_s$ and $V'\subseteq S$ with $v+T'v\in G'$ for $v\in V'$, let $P$ be a matrix ($P=1$ where none is named), and
+let $F$ be a pp formula with
+\[
+(T-T')v\in F\quad\text{for every }v\in X=V\cap V'\cap(1+T)^{-1}G' .
+\]
+Then
+\[
+r(P(T-T'))\le c+d(PF),\qquad c=(r(p_s)-d(V))+(r(p_s)-d(V'))+\Hc G{G'} .
+\]
+Indeed $X$ has codimension at most $c$ in $S$, as $1+T$ is injective on $V$ with image in $G$. On
+$S$ restrict $P(T-T')$ to $X$; its image there lies in $PF$, and passage from $X$ to $S$ costs at
+most the codimension $c$. Since $T-T'=(T-T')p_s$, this bounds the full rank. We use
+$F=G'\cap\im q$ if $q(T-T')=T-T'$, and $F=G'\cap\ker p_s$ if $p_sT=p_sT'=0$; in both cases
+$(T-T')v=(v+Tv)-(v+T'v)\in G'$ for $v\in X$.
+\item For a partial graph $(T,V,G)$ with source $p_0$ and $p_0T=0$ and one $(T',V',G')$ from $p_1$ to $p_2$,
+$d((G+G')\cap S_2)\le d(G)+d(G')-d(V)-d(V')\le4\epsilon$, since $(1+T)V$, $V'$ and $S_2$ have direct
+sum (apply $p_0$, then $p_1$), contained in $G+G'+S_2$; here $V'\subseteq G'+S_2$ because
+$v'=(1+T')v'-T'v'$ with $T'v'\in S_2$.
+\end{enumerate}
+
+\emph{Gate errors.} This argument compares the partial graphs with the gates. It shows
+$r(T_2(c)+T_1(b)T_0(a))\le57D$ for the multiplication gates $(a,b,c)$ and for $(a,1,a)$, $(1,a,a)$,
+$r(T_2(c)-T_2(b)+T_1(1)T_0(a))\le117D$ for the addition gates $(a,b,c)$,
+$r(T_p(1))\ge r(p_{\sigma(p)})-9D$, and $d(D_1)\le d(D_0)+2D$.
+For a multiplication gate $(a,b,c)$, also $(a,1,a)$ and $(1,a,a)$,
+$1-T_1(b)T_0(a)$ maps $V_0(a)\cap T_0(a)^{-1}V_1(b)$, of codimension at most $2\epsilon$ in $S_0$,
+into $G_0(a)+G_1(b)$, so (P5) with $q=p_2$ and (P6) give
+$r(T_2(c)+T_1(b)T_0(a))\le7\epsilon+\Hc{G_2(c)}{G_0(a)G_1(b)}\le57D$. For an addition gate $g=(a,b,c)$ and $T=T_g=p_1T+p_2T$,
+\[
+T_2(c)-T_2(b)+T_1(1)T_0(a)=(p_2T-T_2(b))-(T-p_1T-T_2(c)-T_1(1)p_1T)-T_1(1)(p_1T-T_0(a)).
+\]
+(P5) with $P=p_1$, $G'=G_0(a)+S_2$, $F=G'\cap\ker p_0$, $d(p_1F)\le d(G_0(a)\cap\ker
+p_0)\le\epsilon$ and $\Hc{K_g}{G'}\le\Hc{K_g}{G_0(a)D_2}+\delta_2$ gives
+$r(p_1T-T_0(a))\le3\epsilon+\Hc{K_g}{G_0(a)D_2}+D$; symmetrically $r(p_2T-T_2(b))\le3\epsilon+\Hc{K_g}{G_2(b)D_1}+D$.
+On $V_g\cap V_2(c)\cap(p_1T)^{-1}V_1(1)$, of codimension at most $3\epsilon$, $1+p_1T+T_2(c)
++T_1(1)p_1T$ maps into $G_2(c)+G_1(1)$, so (P5) with $q=p_2$ and (P6) bound the middle term by
+$8\epsilon+\Hc{K_g}{G_2(c)G_1(1)}$. The three conditional terms are summands of (d), so the total
+is at most $14\epsilon+3D\le117D$. By (P4) with $\epsilon'=\Ic{G_p(1)}
+{D_{\sigma(p)}}\le D$, $r(T_p(1))\ge r(p_{\sigma(p)})-9D$. Finally the two terms (b) of $G_0(1)$
+give $d(D_1)\le d(D_0)+2D$: for $E\subseteq Z$, $\Cc GZE\le\kappa$ implies $d(Z)-d(E)\le d(G)+\kappa$
+and $d(G)\le d(Z)-d(E)+\kappa$ by modularity.
+
+\emph{One corner.} This argument uses only the four bounds of the gate errors, (P3) and the
+step on axes, and constructs $p$ and the $x_a$. Write $X\approx_\beta Y$ for $r(X-Y)\le\beta$; by \cref{lem:facts}(i) and
+\ref{ax:mul} this is preserved by multiplication on either side and adds bounds under sums and
+chains. Put $A_k(a)=-T_k(a)$, $I_1=A_0(1)$, $I_2=A_1(1)$, choose $I_kB_kI_k=I_k$
+(\cref{lem:facts}(ii)) and put $J_1=p_0B_1p_1$, $J_2=p_1B_2p_2$, so that $I_kJ_kI_k=I_k$. If $q$ is
+idempotent, $Iq=I$, $qJ=J$ and $IJI=I$, then $JI$ is an idempotent with $qJI=JI$ and $r(JI)=r(I)$,
+so $r(q-JI)=r(q)-r(I)$ as in the step on axes; symmetrically $r(q-IJ)=r(q)-r(I)$ if $qI=I$ and
+$Jq=J$. With $r(p_0)=d(D_0)$, $r(p_1)\le d(D_1)\le d(D_0)+2D$ and the slope bounds,
+\[
+p_0\approx_{9D}J_1I_1,\qquad p_1\approx_{11D}I_1J_1,\qquad p_1\approx_{9D}J_2I_2 .
+\]
+With $\eta=57D$ and $\eta'=117D$ the gate errors read $A_2(a)\approx_\eta I_2A_0(a)$,
+$A_2(a)\approx_\eta A_1(a)I_1$, $A_2(c)\approx_\eta A_1(b)A_0(a)$ for multiplication gates and
+$A_2(c)\approx_{\eta'}A_2(b)+I_2A_0(a)$ for addition gates. Put $p=p_0$, $x_1=p_0$ and $x_a=J_1A_0(a)$ for $a\ne1$; since
+$p_1A_0(a)=A_0(a)=A_0(a)p_0$ and $A_1(a)p_1=A_1(a)$, we get $px_a=x_a=x_ap$ and $x_a\approx_{9D}
+J_1A_0(a)$ for all $a$. For a multiplication gate,
+\[
+J_1A_0(b)J_1A_0(a)\approx_{9D+2\eta}J_1J_2A_1(b)I_1J_1A_0(a)\approx_{11D}J_1J_2A_1(b)A_0(a)
+\approx_{2\eta}J_1J_2I_2A_0(c)\approx_{9D}J_1A_0(c),
+\]
+using $A_0(b)=p_1A_0(b)\approx_{9D}J_2I_2A_0(b)\approx_\eta J_2A_2(b)\approx_\eta J_2A_1(b)I_1$; replacing $J_1A_0(u)$ by $x_u$ for $u=a,b,c$ costs $27D$ by \ref{ax:mul}, so $r(x_c-x_bx_a)\le56D+4\eta=284D$. For an addition gate, $A_0(c)\approx_{9D}J_2I_2A_0(c)
+\approx_{2\eta+\eta'}J_2I_2(A_0(a)+A_0(b))\approx_{9D}A_0(a)+A_0(b)$, and multiplying by $J_1$ and
+correcting the three names gives $r(x_c-x_a-x_b)\le45D+2\eta+\eta'=276D$. Since $S_0=D_0$,
+$R_a(h)=d(G_0(a)+S_0)-r(p_0)$ lies within $2\epsilon$ of $r(T_0(a))=r(A_0(a))$ by (P3); from
+$A_0(a)=I_1J_1A_0(a)+(p_1-I_1J_1)A_0(a)$ we get $r(A_0(a))-11D\le r(J_1A_0(a))\le r(A_0(a))$, and
+$\abs{r(x_a)-r(J_1A_0(a))}\le9D$, so $\abs{R_a(h)-r(x_a)}\le36D$; all three bounds are at most $284D$.
+\end{proof}
+
+For an element $p$ of a ring, $t^p(v)$ is the value of $t$ with $1$ interpreted as $p$, and
+the \emph{cost} $c(t)\in\N$ is given by $c(1)=c(i)=0$ for variables $i$, $c(0)=1$,
+$c(-t)=c(t)+2$ and $c(s+t)=c(st)=c(s)+c(t)+1$.
+
+\begin{corollary}\label{cor:reevaluation}
+Let $E=((s_j,t_j))_{j<k}$ be a finite list of equations between ring expressions in a set $\iota$
+of variables, and let $U,r,m,(e_l),h,D$ be as in \cref{prop:decoding} for the circuit $C(E)$. There are
+$p\in\Mn mU$ with $p^2=p$ and $v\colon\iota\to\Mn mU$ with $pv_i=v_i=v_ip$ for every $i\in\iota$ such
+that $r(t_j^p(v)-s_j^p(v))\le(c(s_j)+c(t_j)+1)\,284D$ for every $j<k$ and
+$\abs{R_t(h)-r(t^p(v))}\le(c(t)+1)\,284D$ for every $t$ in the support of $E$.
+\end{corollary}
+% Lean: cor_reevaluation_sharp (P0062Forms/Decoding.lean), TermSystem.exists_decoding, TermSystem.cornerEval_close, RingExpr.cornerEval, RingExpr.cost (B0179/Gate/Reevaluation.lean), Circuit.exists_decoding (B0179/Gate/Assignment.lean)
+
+\begin{proof}
+Take $p,x$ of \cref{prop:decoding} for $C(E)$, $v_i=x_i$ for variables $i$ in the support and
+$v_i=p$ otherwise. By induction $r(t^p(v)-x_t)\le c(t)\,284D$ on the support, using the gates of
+the names ($(0,0,0)$ gives $r(x_0)\le284D$), subadditivity and
+$s^pt^p-x_sx_t=(s^p-x_s)t^p+x_s(t^p-x_t)$. The gate $(s_j,1,t_j)$ and $px_{s_j}=x_{s_j}$ give the
+equations, \cref{prop:decoding} the readouts.
+\end{proof}

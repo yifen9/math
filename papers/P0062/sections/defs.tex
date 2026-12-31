@@ -1,0 +1,178 @@
+% Ranks and matrix operations
+
+Unless otherwise specified, rings and realizing rings belong to a fixed universe $u$. Scalar fields
+and scalar semirings may belong to another universe where explicitly indicated. Pullback allows
+different universes for source and target. Regularity of a rank on $R$ means realization in the
+universe of $R$. Rings are associative with an identity, and ring homomorphisms preserve the
+identity. The natural numbers $\N$ contain $0$, $\nset N=\{0,\dots,N-1\}$, and $a\tm b=\max(a-b,0)$
+is truncated subtraction in $\N$. For $c\in\N$ we also write $c$ for the element $c\cdot1_R$ of a
+ring $R$. A set is countable if it is finite or countably infinite.
+
+\paragraph{Matrices.} For a ring $R$ and $m,n\in\N$, zero included, $\RM Rmn$ is the set of
+matrices with rows indexed by $\nset m$ and columns by $\nset n$, $\Mn nR=\RM Rnn$, and $\I n$ is
+the identity of $\Mn nR$. A ring homomorphism $f$ acts on matrices entrywise,
+$f(A)_{ij}=f(A_{ij})$, and $(a)\in\RM R11$ is the matrix with the single entry $a\in R$. For
+$A\in\RM Rmn$, $C\in\RM Rmt$ and $B\in\RM Rst$ the matrices $\dsum AB$ and $\ut ACB$ of
+$\RM R{(m+s)}{(n+t)}$ are the block diagonal and upper block triangular matrices, the first block
+occupying the first $m$ rows and the first $n$ columns. For $A\in\RM Rmn$ and $B\in\RM Rmk$,
+$\cat AB\in\RM Rm{(n+k)}$ is the horizontal concatenation.
+% Lean: RM, directSum, upperTriangular, concatCols (B0177/Statements/Main.lean)
+
+\begin{definition}[ranks, regular ranks and strong realizations]\label{def:rank}
+A \emph{Sylvester matrix rank function}, or \emph{rank}, on a ring $R$ assigns to every
+$A\in\RM Rmn$, for all $m,n\in\N$, a real number $r(A)$ such that
+\begin{enumerate}[label=(R\arabic*)]
+\item\label{ax:nonneg} $r(A)\ge0$, $r(0)=0$ for the zero matrix of every size, and $r(\I1)=1$;
+\item\label{ax:mul} $r(AB)\le r(A)$ and $r(AB)\le r(B)$ for $A\in\RM Rlm$ and $B\in\RM Rmn$;
+\item\label{ax:sum} $r(\dsum AB)=r(A)+r(B)$ for all $A\in\RM Rmn$ and $B\in\RM Rst$;
+\item\label{ax:tri} $r\ut ACB\ge r(A)+r(B)$ for all $A\in\RM Rmn$, $C\in\RM Rmt$ and $B\in\RM Rst$.
+\end{enumerate}
+We write $r(a)=r((a))$ for $a\in R$. For ranks $s,t$ on $R$ we write $s\le t$ if $s(A)\le t(A)$ for
+all $m,n\in\N$ and $A\in\RM Rmn$. A rank $s$ on $R$ is \emph{minimal} if $t\le s$ implies $s\le t$
+for every rank $t$ on $R$. A rank $r$ on $R$ is \emph{faithful} if $r(A)=0$ implies $A=0$ for all
+$m,n$ and $A\in\RM Rmn$. For a ring homomorphism $f\colon R\to U$, with $U$ a ring of any
+universe, and a rank $s$ on $U$, we write $r=\pb fs$, and say that $f$ \emph{induces} $r$ from $s$,
+if $s(f(A))=r(A)$ for all $m,n$ and $A\in\RM Rmn$. A ring $U$ is \emph{von Neumann regular} if for
+every $a\in U$ there is $b\in U$ with $aba=a$. The rank $r$ is \emph{regular} if there are a von
+Neumann regular ring $U$, a rank $s$ on $U$ and a ring homomorphism $f\colon R\to U$ with
+$r=\pb fs$; $s$ is not required to be faithful. For $d\in\RR$, say that $d\,r$ is \emph{integral}
+if $d\,r(A)\in\Z$ for every $A$. For $d>0$ this means that $r$ takes values in $d^{-1}\Z$. For a
+ring $U$, a ring homomorphism $f\colon R\to U$ and a rank $s$ on $U$, the triple $(U,s,f)$ is a
+\emph{strong realization} of $r$ if $U$ is von Neumann regular, $s$ is faithful, $r=\pb fs$, $f$
+is injective if and only if $r$ is faithful, $U$ is countable if $R$ is countable, and for every
+$d\in\N$ with $d>0$, if $d\,r$ is integral then so is $d\,s$.
+\end{definition}
+% Lean: SylvesterRank, SylvesterRank.rankOf, Statements.RegularExtensions, SylvesterRank.IsFaithful, SylvesterRank.InducedBy, IsVonNeumannRegular, SylvesterRank.IsRegular, SylvesterRank.HasValuesIn, SylvesterRank.IsRealization (B0177/Statements/Main.lean)
+
+\paragraph{Rank condition, stable finiteness, simplicity.} A ring $R$ satisfies the \emph{rank
+condition} if for all $m,n\in\N$, $F\in\RM Rnm$ and $G\in\RM Rmn$ with $GF=\I m$ we have $m\le n$.
+It is \emph{stably finite} if for every $n\in\N$ and all $X,Y\in\Mn nR$, $XY=\I n$ implies
+$YX=\I n$. It is \emph{nontrivial} if $0\ne1$ in $R$, and \emph{simple} if it is nontrivial and its
+only two-sided ideals are $0$ and $R$.
+% Lean: RankCondition (Mathlib/LinearAlgebra/InvariantBasisNumber.lean), rankCondition_iff_matrix (Mathlib/LinearAlgebra/Matrix/InvariantBasisNumber.lean), IsStablyFiniteRing (Mathlib/Data/Matrix/Mul.lean), IsDedekindFiniteMonoid (Mathlib/Algebra/Group/Monoid.lean), IsSimpleRing (Mathlib/RingTheory/SimpleRing/Defs.lean)
+
+We use the following standard facts.
+
+\begin{lemma}\label{lem:facts}
+\begin{enumerate}[label=(\roman*)]
+\item Let $r$ be a rank on a ring $R$ and $A,B\in\RM Rmn$. (a) For maps $\phi\colon\nset p\to\nset m$
+and $\psi\colon\nset q\to\nset n$, the matrix $A_{\phi\psi}=(A_{\phi(i)\psi(j)})_{i,j}$ satisfies
+$r(A_{\phi\psi})\le r(A)$, with equality if $\phi$ and $\psi$ are bijections. (b) If
+$P,P'\in\Mn mR$ and $Q,Q'\in\Mn nR$ satisfy $P'P=\I m$ and $QQ'=\I n$, then $r(PAQ)=r(A)$.
+(c) $r(\I n)=n$ and $r(A)\le\min(m,n)$. (d) $r(A+B)\le r(A)+r(B)$ and $r(-A)=r(A)$. (e) $R$
+satisfies the rank condition. (f) $r(A)=0$ if and only if $r(A_{ij})=0$ for all $i,j$. (g) The
+relation $r(a-b)=0$ is a congruence of the ring $R$; on the quotient ring $\bar R$ there is a
+faithful rank $\bar r$ with $r=\pb q{\bar r}$ for the quotient map $q\colon R\to\bar R$.
+\item Let $U$ be a von Neumann regular ring.
+\begin{enumerate}[label=(\alph*)]
+\item For every finite set $S$ and every family $(a_i)_{i\in S}$ in $U$ there is a family
+$(c_i)_{i\in S}$ in $U$ with $a_i\sum_{j\in S}c_ja_j=a_i$ for every $i\in S$. For every
+$A\in\RM Umn$ there is $B\in\RM Unm$ with $ABA=A$.
+\item Let $j\colon U\to W$ be an injective ring homomorphism, $S,T$ finite sets, $A_{il},b_i\in U$
+for $i\in S$, $l\in T$, and $x_l\in W$ with $\sum_{l\in T}j(A_{il})x_l=j(b_i)$ for every $i\in S$.
+Then there are $y_l\in U$ with $\sum_{l\in T}A_{il}y_l=b_i$ for every $i\in S$.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+% Lean: submatrix_eq_mul_mul, SylvesterRank.rank_submatrix_le, SylvesterRank.rank_submatrix_equiv, SylvesterRank.rank_one_eq, SylvesterRank.rank_le_rows, SylvesterRank.rank_le_cols, SylvesterRank.rankCondition (B0177/Rank/Basic.lean), SylvesterRank.rankOn_mul_of_isUnit, SylvesterRank.rankOn_fin (B0177/Rank/Index.lean), SylvesterRank.rank_add_le, SylvesterRank.rank_neg, SylvesterRank.rankOf_le_rank, SylvesterRank.rank_single_le, SylvesterRank.rank_eq_zero_of_rankOf, nullCon, nullRank, nullRank_inducedBy, nullRank_isFaithful (B0177/Rank/NullQuotient.lean), IsVonNeumannRegular.exists_coefficients, IsVonNeumannRegular.solve (B0177/Envelope/LinearSystem.lean), IsVonNeumannRegular.matrix_inverse (B0177/Profile/Projection.lean)
+
+\begin{proof}
+(i) Selections of rows and columns, single entries, the sum
+$A+B=\cat{\I m}{\I m}(\dsum AB)\cat{\I n}{\I n}^{\mathsf T}$ and $\I n$ as a block diagonal sum of
+copies of $\I1$ reduce (a) to (f) to the axioms; $\bar r$ is defined on lifts of entries, which by
+(d) and (f) does not depend on the lifts.
+
+(ii) (a) Start from $h=0$ and add the elements one at a time. Suppose $h=\sum_jc_ja_j$ satisfies
+$a_ih=a_i$ for the elements already treated. To add $a$, put $x=a(1-h)$, choose $y$ with $xyx=x$,
+and replace $h$ by $h'=h+(1-h)yx$. As $(1-h)yx=(1-h)ya-(1-h)yah$, this is again a left linear
+combination of the elements; $a_i(1-h)=0$ gives $a_ih'=a_i$ for the elements already treated, and
+$ah'=ah+xyx=a$. Applied to the entries of a column $X\in\RM Um1$, this gives a row $Y$ with
+$XYX=X$. For $A\in\RM Umn$ start from $B=0$ and treat the columns $Ae_i$ one at a time. If
+$ABAe_j=Ae_j$ for the columns already treated, put $D=\I m-AB$ and $X=DAe_i$, choose $XYX=X$, and
+replace $B$ by $B'=B+(e_i-BAe_i)YD$. Then $AB'=AB+XYD$, so $AB'Ae_j=Ae_j$ for the columns already
+treated, where $DAe_j=0$, and $AB'Ae_i=ABAe_i+XYX=Ae_i$. The empty family and matrices with zero
+rows or columns are covered by the initial zero matrices.
+
+(b) Number $S$ and $T$, and put $A=(A_{il})\in\RM U{\card S}{\card T}$, $b=(b_i)_{i\in S}$ and
+$x=(x_l)_{l\in T}$. By (a) choose $B$ with $ABA=A$. Then
+$j(A)j(B)j(b)=j(A)j(B)j(A)x=j(A)x=j(b)$, that is $j(ABb)=j(b)$, so $ABb=b$ by injectivity and
+$y=Bb$ solves the system over $U$.
+\end{proof}
+
+Matrices may be indexed by finite sets (\cref{lem:facts}(i)(a)). A \emph{pp formula} $\phi$ over
+$R$ in the coordinates of a finite set $\nu$ is a pair $A\in R^{\rho\times\nu}$,
+$B\in R^{\rho\times\omega}$ with $\rho,\omega$ finite. For a left $R$-module $M$ that is a type of
+$u$, $\phi(M)=\{x\in M^\nu:Ax+By=0\text{ for some }y\in M^\omega\}$, where
+$(Cx)_i=\sum_jC_{ij}x_j$, an additive subgroup. Write $\phi\le\psi$ ($\phi$ \emph{implies}
+$\psi$) if $\phi(M)\subseteq\psi(M)$ for all such $M$; $\phi,\psi$ are \emph{equivalent} if
+$\phi\le\psi\le\phi$. For a rank $r$ the \emph{dimension} is $d(\phi)=\card\nu-r\cat AB+r(B)$.
+Formulas are denoted by their solution sets: $\top_\nu=M^\nu$ (no rows), $\ker P$ (presented by
+$P$ with no witnesses), $0_\nu=\ker\I{}$, $\phi\wedge\psi$ and $\phi\times\psi$ (rows of both,
+block diagonal witnesses). For $\phi=(\cat{A_1}{A_2},B)$ in $\nu_1\sqcup\nu_2$, the \emph{zero
+fibre} $\phi^0=\{x_1:(x_1,0)\in\phi\}$ is $(A_1,B)$ and the \emph{projection}
+$\pi\phi=\{x_2:(x_1,x_2)\in\phi\text{ for some }x_1\}$ is $(A_2,\cat{A_1}B)$. For
+$P\in R^{\nu'\times\nu}$, $P\phi$ and $\phi\cap\ker P$ are the projection and the zero fibre of the
+graph $\{(x,Px):x\in\phi\}$, and $\phi+\psi=\cat{\I{}}{\I{}}(\phi\times\psi)$. For $L$ in one
+coordinate, $L^n=L\times\dots\times L$ ($n$ factors); for $c\in\N$, $K_c=\ker(c)$ and $L_c=(c)\top_1$.
+
+\begin{lemma}\label{lem:dimension}
+Let $r$ be a rank on $R$ and $\phi,\psi$ pp formulas in the coordinates of $\nu$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\phi\le\psi$, then $d(\phi)\le d(\psi)$; equivalent formulas have equal dimension.
+\item $0\le d(\phi)\le\card\nu$, $d(\top_\nu)=\card\nu$, $d(0_\nu)=0$, and $d(\ker P)=\card\nu-r(P)$
+for every matrix $P$ with columns indexed by $\nu$.
+\item If $\nu=\nu_1\sqcup\nu_2$, then $d(\phi)=d(\phi^0)+d(\pi\phi)$; bijections of the coordinates
+preserve $d$.
+\item For $P\in R^{\nu'\times\nu}$, $d(\phi)=d(\phi\cap\ker P)+d(P\phi)$ and $d(P\top_\nu)=r(P)$.
+For every pp formula $\chi$, $d(\phi\times\chi)=d(\phi)+d(\chi)$, and
+$d(\phi+\psi)+d(\phi\wedge\psi)=d(\phi)+d(\psi)$.
+\end{enumerate}
+\end{lemma}
+% Lean: PPFormula, PPFormula.sol, PPFormula.Implies, PPFormula.dim, PPFormula.dim_le_of_implies, PPFormula.dim_eq_of_sol_eq, PPFormula.zeroFiber, PPFormula.proj, PPFormula.reindex, PPFormula.top, PPFormula.ker, PPFormula.bot, PPFormula.inf, PPFormula.prod, PPFormula.comap, PPFormula.graph, PPFormula.map, PPFormula.sup (B0177/PositivePrimitive/Formula.lean), SylvesterRank.rankOn_fromBlocks_witness, SylvesterRank.le_rankOn_fromBlocks_witness, SylvesterRank.positivePrimitiveDim_le (B0177/PositivePrimitive/Basic.lean), PPFormula.dim_eq_zeroFiber_add_proj, PPFormula.dim_reindex, PPFormula.dim_top, PPFormula.dim_ker, PPFormula.dim_bot, PPFormula.dim_nonneg, PPFormula.dim_le_card, PPFormula.dim_graph, PPFormula.dim_eq_kernel_add_map, PPFormula.dim_map_top, PPFormula.dim_prod, PPFormula.dim_sup_add_dim_inf (B0177/PositivePrimitive/Calculus.lean)
+
+\begin{proof}
+(a) Let $\phi=(A,B)$, $\psi=(A',B')$. In $X=R^{\nu\sqcup\omega}/N$, $N$ the left span of the rows
+of $\cat AB$, the classes of the unit vectors satisfy $\phi$, hence $\psi$. Lifting the witnesses
+gives matrices $C,F,D$ with $A'+B'C=DA$ and $B'F=DB$. By these identities, invertible block row
+and column operations take
+$Z=\bigl(\begin{smallmatrix}A&B&0\\A'&0&B'\end{smallmatrix}\bigr)$ to
+$\bigl(\begin{smallmatrix}A&B&0\\0&0&B'\end{smallmatrix}\bigr)$, while permuting its columns gives an
+upper block triangular matrix with diagonal blocks $B$ and $\cat{A'}{B'}$. By \cref{lem:facts}(i),
+\ref{ax:sum} and \ref{ax:tri}, $r(B)+r\cat{A'}{B'}\le r(Z)=r\cat AB+r(B')$, which is the claim.
+(b) follows from the presentations, \cref{lem:facts}(i)(c) and $0_\nu\le\phi\le\top_\nu$, and (c)
+from a permutation of the columns of $\cat AB$. (d) Decompose by (c), in both orders of the
+coordinates, the graph of $P$ on $\phi$ (zero fibres $0_{\nu'}$ and $\phi\cap\ker P$, projections
+$\phi$ and $P\phi$), $\phi\times\chi$, and the formula $\{(w,s):s-w\in\phi,\ w\in\psi\}$ (zero fibres
+$\phi\wedge\psi$ and $\phi$, projections $\phi+\psi$ and $\psi$).
+\end{proof}
+
+Liu and Zhang state that $n\,r(1)-r\cat CB+r(B)$ is a well defined, increasing and additive
+valuation on the classes of pp formulas, with value $r(X)$ on the formula $(X\mid1)$
+\cite[Definition~4.4 and Lemma~4.9, \S4]{LiuZhang}, and Yin states the dimension
+$n-r\cat BC+r(C)$ of a pp formula with its additivity under products, projections and kernels and
+the dimension of an image \cite[Statement, and Dimension calculus on all modules]{Yin0982}.
+
+A formula $L$ in one coordinate is \emph{closed under scalars} if $aL(M)\subseteq L(M)$ for all
+$a\in R$ and $M$; $K_c$ and $L_c$ are. For $A\in\RM Rmn$ put $r_L(A)=d(AL^n)$.
+
+\begin{lemma}\label{lem:restriction}
+Let $r$ be a rank on $R$ and $L$ a pp formula in one coordinate.
+\begin{enumerate}[label=(\alph*)]
+\item $d(L^n)=n\,d(L)$ and $0\le r_L(A)\le n\,d(L)$ for $A\in\RM Rmn$; $r_L(0)=0$,
+$r_L(\I1)=d(L)$, $r_L(AB)\le r_L(B)$, and $r_L$ satisfies \ref{ax:sum} and \ref{ax:tri}. If $L$ is
+closed under scalars, $r_L(AB)\le r_L(A)$.
+\item If $L$ is closed under scalars and $d(L)>0$, then $r_L/d(L)$ is a rank on $R$.
+\item For a ring homomorphism $f\colon S\to R$ and a pp formula $W=(A,B)$ over $S$,
+$d(f(A),f(B))$ equals the dimension of $W$ for the rank $X\mapsto r(f(X))$ on $S$.
+\end{enumerate}
+\end{lemma}
+% Lean: PPFormula.pow, PPFormula.SMulClosed, PPFormula.smulVec_mem_pow, SylvesterRank.restrictedRank, SylvesterRank.restrictedRank_nonneg, SylvesterRank.restrictedRank_zero, SylvesterRank.restrictedRank_one, SylvesterRank.restrictedRank_mul_le_left, SylvesterRank.restrictedRank_mul_le_right, SylvesterRank.restrictedRank_directSum, SylvesterRank.le_restrictedRank_upperTriangular, SylvesterRank.restriction, SylvesterRank.restriction_rank (B0177/PositivePrimitive/Restriction.lean), PPFormula.dim_pow (B0177/Realization/Primary.lean), SylvesterRank.restrictedRank_le_cols (B0177/Realization/Convex.lean), PPFormula.kerSmul, PPFormula.rangeSmul, PPFormula.kerSmul_sMulClosed, PPFormula.rangeSmul_sMulClosed (B0177/Rank/Minimal.lean), SylvesterRank.comap (B0177/Rank/Field.lean), PPFormula.baseChange, PPFormula.dim_baseChange (B0177/Amalgamation/BaseChange.lean)
+
+\begin{proof}
+Clearly $r_L(0)=d(0_m)=0$ and $r_L(\I1)=d(L)$. The image of $\ut ACB$ projects onto $BL^t$ with
+zero fibre containing $AL^n$, so \cref{lem:dimension}(a),(c) give \ref{ax:tri}; for $C=0$ the image
+is $AL^n\times BL^t$, giving \ref{ax:sum}. As $\I nL^n=L^n$, $d(L^n)=r_L(\I n)=n\,d(L)$, and
+\cref{lem:dimension}(d) gives $r_L(A)\le d(L^n)$ and, from $ABL^n=A(BL^n)$, $r_L(AB)\le r_L(B)$;
+closure under scalars gives $BL^n\le L^m$. Part (b) follows, and in (c) both sides are computed
+from the same ranks.
+\end{proof}

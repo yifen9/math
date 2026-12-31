@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0062](papers/P0062) Regular realizations of Sylvester matrix ranks and linear rank inequalities
+  - Preprint: [doi:10.5281/zenodo.25818127](https://doi.org/10.5281/zenodo.25818127)
+  - Formalisation: [papers/P0062/lean](papers/P0062/lean), which imports batch B0177 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0062/lean-forms](papers/P0062/lean-forms), which imports batch B0179
 - [P0061](papers/P0061) Prescribing sofic entropy sequences along normal p-chains
   - Preprint: [doi:10.5281/zenodo.25747899](https://doi.org/10.5281/zenodo.25747899)
   - Formalisation: [papers/P0061/lean](papers/P0061/lean), which imports batch B0175 of [clareLab/math](https://github.com/clareLab/math)
