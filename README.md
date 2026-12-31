@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0072](papers/P0072) Maximal von Neumann ranks, Atiyah conjectures and approximation for graphs of groups
+  - Preprint: [doi:10.5281/zenodo.25828063](https://doi.org/10.5281/zenodo.25828063)
+  - Formalisation: [papers/P0072/lean](papers/P0072/lean), which imports batch B0194 of [clareLab/math](https://github.com/clareLab/math)
 - [P0071](papers/P0071) Hughes-free division rings for graphs of groups and coherence of one-relator group algebras
   - Preprint: [doi:10.5281/zenodo.25825324](https://doi.org/10.5281/zenodo.25825324)
   - Formalisation: [papers/P0071/lean](papers/P0071/lean), which imports batch B0192 of [clareLab/math](https://github.com/clareLab/math)

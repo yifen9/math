@@ -1,0 +1,267 @@
+% Cutting a tree and selecting subspaces
+
+Fix a tree action of $G$ on $T$. \emph{Incidence data} are finite sets $\rho,\kappa,\varepsilon$ with maps
+$\mathrm{row}\colon\rho\to\Vx T$, $\mathrm{loc}\colon\kappa\to\Vx T$ and $j\mapsto(e_j^-,e_j^+)$ on $\varepsilon$, $e_j^\pm$
+adjacent. $L\in\C[G]^{\rho\times(\kappa\sqcup\varepsilon)}$ is an \emph{incidence matrix} if every $h\in\supp L_{ij}$
+satisfies $h\,\mathrm{loc}(j)=\mathrm{row}(i)$ ($j\in\kappa$), respectively $he_j^-=\mathrm{row}(i)$ or $he_j^+=\mathrm{row}(i)$
+($j\in\varepsilon$); over $k[G]$ the condition is read over $\C$. The output $(i,g)$ has the vertex $g^{-1}\mathrm{row}(i)$,
+the input $(j,g)$ the vertex $g^{-1}\mathrm{loc}(j)$ if $j\in\kappa$ and the geometric edge $g^{-1}\{e_j^-,e_j^+\}$ if
+$j\in\varepsilon$; it is \emph{incident} to an output whose vertex it equals or contains. A bounded
+$M\colon\ltwo{(\kappa\sqcup\varepsilon)\times G}\to\ltwo{\rho\times G}$ commuting with all right translations is an
+\emph{incidence operator} if $(Mx)_p=0$ whenever $x$ vanishes at the inputs incident to $p$. Write $x|_f$, $y|_w$ for the
+restrictions to the inputs with edge $f$ and the outputs with vertex $w$. Closed right-invariant $(D,Y)$ is
+\emph{admissible} if $D$ contains the vectors vanishing on $\varepsilon\times G$, $x|_f\in D$ and $y|_w\in Y$ for
+$x\in D$, $y\in Y$ and all $f,w$, and $MD\subseteq Y$.
+
+\begin{lemma}\label{lem:incidence}
+Let $G$ act on a tree $T$, $o\in\Vx T$, $k\subseteq\C$ a subfield.
+\begin{enumerate}[label=(\alph*)]
+\item For $A\in\Mat mn{k[G]}$ there are a finite set $\nu$ and an incidence matrix $L$ over $k[G]$ with rows
+$\{0,\dots,m-1\}\sqcup\nu$, local columns $\{0,\dots,n-1\}$ and edge columns $\nu$, the rows $\{0,\dots,m-1\}$ and the
+local columns at $o$, with
+$s(L)=s(A)+\card\nu$ for every Sylvester matrix rank $s$ on $k[G]$.
+\item For $A\in\Mat mn{\C[G]}$ there are such $\nu$ and $L$ over $\C[G]$ with $\vnr G(L)=\vnr G(A)+\card\nu$ and
+$\vnr G(\tw L\pi)=\vnr G(\tw A\pi)+d\card\nu$ for all $\pi\colon G\to\GL_d(\C)$.
+\item If a Sylvester matrix rank $s$ on $k[G]$ has $s(L)\le\tauk k(L)$ for all incidence matrices $L$ over $k[G]$ with
+$\rho,\varepsilon$ in the universe of $G$ and $\kappa$ in the smallest universe, then $s\le\tauk k$ on all matrices.
+\end{enumerate}
+\end{lemma}
+% Lean: linearWalk, linear_schur, linearMatrix, isIncidence_linearMatrix, vnRank_linearMatrix, vnRank_twistOf_linearMatrix (B0194/Rank/Linearization.lean), IsIncidence (B0194/Rank/Incidence.lean), linearMatrix_over, rank_le_of_incidence_over (B0194/Rank/SubfieldLinearization.lean), SylvesterRank.rankOf_schur (B0194/Rank/SchurComplement.lean), vnRank_fromBlocks_schur, vnRank_twistOf_fromBlocks_schur (B0194/Rank/Schur.lean)
+
+\begin{proof}
+For each monomial $cg$ of $A_{ij}$ choose a walk $o=v_0,v_1,\dots,v_l=g^{-1}o$; terms with $l=0$ stay in the local
+block $A_0$. For $l\ge1$ add edge columns $z_0,\dots,z_{l-1}$ for the edges $\{v_t,v_{t+1}\}$, rows $z_0-x_j$ at $v_0$
+and $z_t-z_{t-1}$ at $v_t$ for $0<t<l$, and the entry $cg$ at $(i,z_{l-1})$, which is incident as $gv_l=o$. On one walk
+the new rows and columns give the blocks
+\[
+\begin{pmatrix}A_0&B\\C&U\end{pmatrix},\qquad
+U=\begin{pmatrix}1&&&\\-1&1&&\\&\ddots&\ddots&\\&&-1&1\end{pmatrix},\qquad
+U^{-1}=\begin{pmatrix}1&&&\\1&1&&\\\vdots&&\ddots&\\1&\cdots&1&1\end{pmatrix},
+\]
+where $C$ has the single entry $-1$ in the row at $v_0$ and column $j$, and $B$ the single entry $cg$ at $(i,z_{l-1})$, so
+that $A_0-BU^{-1}C$ gains the term $cg$ at $(i,j)$. Over all walks $U$ is block diagonal, $\nu$ is the set of edge
+columns, and $A_0-BU^{-1}C=A$. Block elimination gives
+$s\left(\begin{smallmatrix}A_0&B\\C&U\end{smallmatrix}\right)=s(A)+\card\nu$, hence (a), and the same elimination
+after twisting each block gives (b). For (c), $s(A)+\card\nu=s(L)\le\tauk k(L)=\tauk k(A)+\card\nu$ by (a) for $s$ and for
+$\tauk k$ (\cref{lem:facts}\ref{facts:sylvester}).
+\end{proof}
+
+\begin{proposition}\label{prop:least-pair}
+For an incidence matrix $L$, $\conv L$ is an incidence operator. Let $M$ be an incidence operator,
+$N=\card\kappa+\card\varepsilon$, $D_M$ the space of $x$ with $x|_f\in\cl{\{z|_f:z\in\ker M\}}$ for all geometric edges
+$f$, and $Y_M=\cl{MD_M}$. Then $(D_M,Y_M)$ is admissible and $\dimG G(\ran M)=N-\dimG G(D_M)+\dimG G(Y_M)$; every
+admissible $(D,Y)$ has $\dimG G(\ran M)\le N-\dimG G(D)+\dimG G(Y)$, and at equality $\ker M\subseteq D$,
+$Y=\cl{MD}$, $D_M\subseteq D$ and $Y_M\subseteq Y$.
+\end{proposition}
+% Lean: Statements.TreeMinimum (B0194/Lemmas.lean), tree_minimum, TreeAction.IsIncidenceOperator.rank_eq, TreeAction.IsIncidenceOperator.rank_le_and_eq, TreeAction.IsAdmissiblePair.cutDomain_le, TreeAction.IsAdmissiblePair.cutImage_le (B0194/Rank/TreeMinimum.lean), IsIncidence.isIncidenceOperator, TreeAction.IsIncidenceOperator.cut_identity, TreeAction.IsIncidenceOperator.edge_image (B0194/Rank/IncidenceOperator.lean), cutImage, TreeAction.IsIncidenceOperator.local_image, TreeAction.IsIncidenceOperator.edge_projection, TreeAction.IsIncidenceOperator.vertex_projection, TreeAction.IsIncidenceOperator.admissible (B0194/Rank/VertexProjection.lean), vnDim_map_add_vnDim_ker_inf, cutDomain, mem_cutDomain, isRightInvariant_cutDomain, l2Select_mem_cutDomain_of_inter (B0194/Rank/Cut.lean), TreeAction.IsIncidenceOperator, TreeAction.IsAdmissiblePair (B0194/Statements/Main.lean), cor_least_pair_equality (P0072/Supplements.lean)
+
+\begin{proof}
+If $h\in\supp L_{ij}$ then $(j,h^{-1}g)$ is incident to $(i,g)$, which with \cref{lem:facts}\ref{facts:conv} gives the
+first assertion. For closed right-invariant $D$, \cref{lem:facts}\ref{facts:nullity} for $M\proj D$, with kernel
+$D^\perp\oplus(\ker M\cap D)$, gives
+\begin{equation}\label{eq:tree-nullity}
+\dimG G(\cl{MD})+\dimG G(\ker M\cap D)=\dimG G(D).
+\end{equation}
+$D_M$ is closed, contains $\ker M$, and is right-invariant as the right translation by $h$ moves the inputs with edge $f$ to those with
+edge $hf$; so $\dimG G(\ran M)=N-\dimG G(\ker M)$ and \eqref{eq:tree-nullity} give the formula. For admissible
+$(D,Y)$, \eqref{eq:tree-nullity} and $MD\subseteq Y$ give
+$\dimG G(\ran M)=N-\dimG G(\ker M)\le N-\dimG G(\ker M\cap D)\le N-\dimG G(D)+\dimG G(Y)$. At equality
+$\ker M\subseteq D$ by \cref{lem:facts}\ref{facts:lattice}; each $x\in D_M$ is the norm-convergent sum of its local part,
+in $D$, and of the $x|_f$, each in $\cl{\{z|_f:z\in\ker M\}}\subseteq D$, so $D_M\subseteq D$ and $Y_M\subseteq Y$.
+Then \eqref{eq:tree-nullity} gives $\dimG G(\cl{MD})=\dimG G(D)-\dimG G(\ker M)=\dimG G(Y)$, and the closed
+right-invariant $\cl{MD}\subseteq Y$ equals $Y$ by \cref{lem:facts}\ref{facts:lattice}.
+
+Admissibility: only $y|_w\in Y_M$ for $y\in Y_M$ needs proof. For adjacent $u,w$ write $f_{uw}$ for the geometric
+edge $\{u,w\}$, let $S$ be the vertices joined to $u$ by paths avoiding $w$, and let $x|_S$ be the restriction to the
+inputs whose vertex lies in, or whose edge meets, $S$; $x|_{f_{uw}}$ is the restriction to the inputs with edge
+$f_{uw}$. In the picture $S$ is the set of vertices inside the oval, and $x|_S$ keeps the inputs on $f_{uw}$, an edge
+that meets $S$ without being contained in it.
+\begin{center}
+\setlength{\unitlength}{1cm}
+\begin{picture}(8,3.2)(0,-0.1)
+\put(2.4,1.5){\oval(4.4,3)}
+\put(3,1.5){\line(1,0){2}}
+\put(3,1.5){\line(-3,2){1.5}}
+\put(3,1.5){\line(-3,-2){1.5}}
+\put(5,1.5){\line(3,2){1.5}}
+\put(5,1.5){\line(3,-2){1.5}}
+\multiput(1.5,2.5)(0,-2){2}{\circle*{0.12}}
+\multiput(6.5,2.5)(0,-2){2}{\circle*{0.12}}
+\put(3,1.5){\circle*{0.12}}
+\put(5,1.5){\circle*{0.12}}
+\put(3,1.15){\makebox(0,0){$u$}}
+\put(5,1.15){\makebox(0,0){$w$}}
+\put(4,1.8){\makebox(0,0){$f_{uw}$}}
+\put(0.7,2.6){\makebox(0,0){$S$}}
+\end{picture}
+\end{center}
+Comparing incident inputs at each output,
+\begin{equation}\label{eq:tree-cut}
+M(x|_S)=(Mx)|_S+\bigl(M(x|_{f_{uw}})\bigr)|_w,
+\end{equation}
+since outputs at $w$ see only the edge $f_{uw}$ among these inputs and outputs outside $S\cup\{w\}$ see none. For
+$x\in\ker M$, $x|_S\in D_M$, as each edge fibre is either retained in its entirety or discarded in its entirety; so
+$(Mz)|_w\in Y_M$ for $z$ in $\cl{\{x|_{f_{uw}}:x\in\ker M\}}$. For $x\in D_M$ expand $x$ as above: the local part gives
+$Mx'$ with $x'$ its local restriction at $w$, a vector of $D_M$; $x|_f$ gives $0$ unless $w\in f$, and an element of
+$Y_M$ if $f=f_{uw}$. Hence $(Mx)|_w\in Y_M$, and continuity finishes.
+\end{proof}
+
+For the kernel restricted to induced subspaces, \cite[Theorem~3.1]{wo} states its dimension as a maximum over closed
+right-invariant restrictions, attained by closures of restrictions of the kernel.
+
+\begin{lemma}\label{lem:orbit-coordinates}
+Let $G$ act on a set $V$, $\iota$ finite, $\mathrm{lab}\colon\iota\to V$.
+\begin{enumerate}[label=(\alph*)]
+\item There are finite sets $\mathcal A$ and $J_a$, a bijection $e\colon\bigsqcup_aJ_a\to\iota$, points $r_a\in V$ with
+$gr_a=r_b$ only if $a=b$, and $t_a(i)\in G$ with $t_a(i)r_a=\mathrm{lab}(e(a,i))$; put $H_a=\Stab G{r_a}$.
+\item For closed right-invariant $W_a\subseteq\ltwo{J_a\times H_a}$ let $\bigoplus W$ consist of the $x$ with
+$(i,h)\mapsto x_{e(a,i),t_a(i)hg}$ in $W_a$ for all $a,g$; then $\dimG G(\bigoplus W)=\sum_a\dimG{H_a}(W_a)$, and every
+closed right-invariant $X$ stable under restriction to each $\{(i,g):g^{-1}\mathrm{lab}(i)=v\}$ is some $\bigoplus W$.
+\item An element mapping an edge $\{v,w\}$ of a tree to itself fixes $v$ and $w$. Let $M$ be an incidence operator,
+give an input $j$ the position $\mathrm{pos}(j)=\mathrm{loc}(j)$, respectively $\{e_j^-,e_j^+\}$, and take coordinates
+as in (a) for $\mathrm{pos}$, with stabilisers $H_a$, and for $\mathrm{row}$, with stabilisers $H_b$. Then $(Mx)_p=0$
+whenever $x$ vanishes at the inputs $(j,g)$ with $\Stab G{g^{-1}\mathrm{pos}(j)}$ contained in the stabiliser of the
+vertex of $p$. For $u\in G$ let $M^u_{ab}\colon\ltwo{J_a\times H_b}\to\ltwo{J_b\times H_b}$ place $x$ at the
+coordinates $(e(a,i),t_a(i)uh)$ and read $Mx$ at $(e(b,j),t_b(j)h)$; if $M^u_{ab}\ne0$ then $u^{-1}H_au\subseteq H_b$.
+Families $(W_a)$, $(Y_b)$ of closed right-invariant subspaces are \emph{carried} by $M$ if every $M^u_{ab}$ with
+$u^{-1}H_au\subseteq H_b$ maps the space induced from $W_a$ along $h\mapsto u^{-1}hu$ into $Y_b$. Carried families
+satisfy $M(\bigoplus W)\subseteq\bigoplus Y$ and $\dimG G(\ran M)\le N-\sum_a\dimG{H_a}(W_a)+\sum_b\dimG{H_b}(Y_b)$,
+with equality for some carried families.
+\item If $M=\conv L$ with $L$ over $k[G]$, every $M^u_{ab}$ is $\conv{L^u_{ab}}$ for a matrix $L^u_{ab}$ over $k[H_b]$,
+and for each $a,b$ and every such family of matrices $(L^u_{ab})_{u\in G}$ there is a finite $S_{ab}\subseteq G$ with
+$\bigl(t_b(j)^{-1}L_{e(b,j)e(a,i)}t_a(i)\bigr)_{j,i}=\sum_{u\in S_{ab}}L^u_{ab}\,u^{-1}$.
+\end{enumerate}
+\end{lemma}
+% Lean: OrbitCoordinates, OrbitCoordinates.ofLabel, OrbitCoordinates.assemble, OrbitCoordinates.dim_assemble, OrbitCoordinates.exists_assemble (B0194/Lattice/OrbitCoordinates.lean), TreeAction.fixes_endpoints, TreeAction.position, TreeAction.IsIncidenceOperator.respectsStabilizers, TreeAction.IsIncidenceOperator.select_position, TreeAction.IsIncidenceOperator.attainsMinimum (B0194/Rank/StabilizerMinimum.lean), OrbitCoordinates.attainsMinimum_of_projection, OrbitCoordinates.AttainsMinimum, OrbitCoordinates.rank_le (B0194/Lattice/OrbitMinimum.lean), OrbitCoordinates.RespectsStabilizers, OrbitCoordinates.block, OrbitCoordinates.MapsTo, OrbitCoordinates.assemble_restriction, OrbitCoordinates.assemble_mapsTo (B0194/Lattice/OrbitOperator.lean), OrbitCoordinates.blockExtension (B0194/Lattice/OrbitInduction.lean), OrbitCoordinates.inclusion_of_block_ne_zero (B0194/Rank/BlockStabilizer.lean), OrbitCoordinates.exists_block_matrix_over (B0194/Rank/SubfieldOrbits.lean), OrbitCoordinates.orbitMatrixOver, OrbitCoordinates.coset_expansion_over (B0194/Rank/SubfieldOrbitComparison.lean)
+
+\begin{proof}
+(a) Choose orbit representatives and transporters. (b) The right translates of the fibres $e(a,\cdot)\times
+t_a(\cdot)H_a$ split $\ltwo{\iota\times G}$ orthogonally and $\proj{\bigoplus W}$ acts on them as $\proj{W_a}$; for $X$
+take $W_a$ the restrictions of $X$ at $g=1$.
+
+(c) If $g\{v,w\}=\{v,w\}$ and $gv=w$, then $g$ would be an inversion; so the stabiliser of the position of an input
+incident to $p$ fixes the vertex of $p$, which gives the vanishing condition, and at the inputs placed by $M^u_{ab}$ it
+gives the inclusion. Let $(W_a)$, $(Y_b)$ be carried and $x\in\bigoplus W$. As $M$ commutes with right translations and
+$\bigoplus W$ is right-invariant, it suffices that the restriction of $Mx$ to the outputs $(e(b,j),t_b(j)h)$, $h\in H_b$,
+lies in $Y_b$; all these outputs have the vertex $r_b$. Write $x$ as the norm-convergent sum of its restrictions $x_v$ to
+the fibres $\{(j,g):g^{-1}\mathrm{pos}(j)=v\}$, each in $\bigoplus W$, since at the coordinates $(e(a,i),t_a(i)hg)$, $h\in H_a$, of (b) the fibre condition reads $g^{-1}r_a=v$ and does not depend on $(i,h)$. If $\Stab Gv\not\subseteq H_b$, the
+vanishing condition shows that $Mx_v$ is $0$ at these outputs. Otherwise pick $(e(a,i),g)$ in the fibre and put
+$u=t_a(i)^{-1}g$, so that $v=u^{-1}r_a$ and $u^{-1}H_au=\Stab Gv\subseteq H_b$. Every coordinate $(e(a,i'),g')$ of the
+fibre has $g'\in t_a(i')H_au\subseteq t_a(i')uH_b$, so $x_v$ is placed by $M^u_{ab}$ from a vector of the space induced
+from $W_a$ along $h\mapsto u^{-1}hu$, and the restriction of $Mx_v$ lies in $Y_b$ because the families are carried.
+Summing over the fibres in the closed space $Y_b$ gives $M(\bigoplus W)\subseteq\bigoplus Y$. By
+\eqref{eq:tree-nullity} for $D=\bigoplus W$,
+\[
+\dimG G(\ran M)=N-\dimG G(\ker M)\le N-\dimG G(\ker M\cap D)=N-\dimG G(D)+\dimG G(\cl{MD})
+\le N-\textstyle\sum_a\dimG{H_a}(W_a)+\sum_b\dimG{H_b}(Y_b),
+\]
+and by (b), $D_M$, $Y_M$ of \cref{prop:least-pair} are $\bigoplus W$, $\bigoplus Y$ for carried families attaining it.
+
+(d) The part of
+$t_b(j)^{-1}L_{e(b,j)e(a,i)}t_a(i)$ on the coset $H_bu^{-1}$ is $L^u_{ab}u^{-1}$, with coefficients in $k$.
+\end{proof}
+
+For finite $\iota$ and closed right-invariant $X,Y\subseteq\ltwo{\iota\times G}$ put
+$\dist(X,Y)=\dimG G(X)+\dimG G(Y)-2\dimG G(X\cap Y)$. The \emph{projected kernel} $\langle A|B\rangle$ of
+$A\in\C[G]^{\rho\times\iota}$, $B\in\C[G]^{\rho\times\mu}$ is the closure of $\{x:\conv Ax+\conv By=0\text{ for some }y\}$;
+$\Pk k(G;\iota)$ is the set of these with $A,B$ over $k[G]$ and $\rho,\mu$ in the universe of $\iota$, and $\Lk k(G;\iota)$
+the set of closed right-invariant $X\subseteq\ltwo{\iota\times G}$ with $\inf_{Y\in\Pk k(G;\iota)}\dist(X,Y)=0$. Put $M_*X=\cl{\conv MX}$,
+$M^*Y=\conv M^{-1}Y$, and for injective $\phi\colon G\to H$ let $\induce XH$ be the set of $y\in\ltwo{\iota\times H}$
+with $(i,g)\mapsto y_{i,\phi(g)h}$ in $X$ for every $h\in H$.
+
+\begin{lemma}\label{lem:completion}
+Let $k\subseteq\C$ be a subfield and $\iota$ finite.
+\begin{enumerate}[label=(\alph*)]
+\item For $A,B$ over $\C[G]$, $\langle A|B\rangle=\conv A^{-1}\cl{\ran\conv B}$ and
+$\dimG G\langle A|B\rangle=\card\iota-\vnr G([A\ B])+\vnr G(B)$.
+\item $\Pk k(G;\iota)$ contains $0$ and $\ltwo{\iota\times G}$ and is closed under $\cap$, $\vee$, $M_*$, $M^*$ for $M$
+over $k[G]$, and $X\mapsto\induce XH$ maps $\Pk k(G;\iota)$ into $\Pk k(H;\iota)$ for injective $\phi$;
+$\Lk k(G;\iota)\supseteq\Pk k(G;\iota)$ is closed under $M_*$, $M^*$ and under joins and meets of arbitrary subsets, so
+it is a complete lattice with the order and binary operations of closed subspaces, and $X\mapsto\induce XH$ maps it
+into $\Lk k(H;\iota)$. For closed right-invariant $X,Y,Z$,
+\[
+\dist(X\cap Z,Y\cap Z)\le\dist(X,Y),\quad\dist(X\vee Z,Y\vee Z)\le\dist(X,Y),\quad
+\dist(M_*X,M_*Y)\le\dist(X,Y),\quad\dist(M^*X,M^*Y)\le\dist(X,Y),
+\]
+and $\dist(\induce XH,\induce YH)=\dist(X,Y)$.
+\item If $\De eG$ holds for some $e>0$, then $\Lk k(G;\iota)=\Pk k(G;\iota)$.
+\end{enumerate}
+\end{lemma}
+% Lean: projectedKernel, dim_projectedKernel (B0194/Rank/ProjectedKernel.lean), projectedKernel_eq_comap, mem_projectedKernel_iff, projectedKernel_inf, RankDenominator.projectedKernel_separation (B0194/Rank/Intersection.lean), comapInv, mapInv, dim_inf_comapInv_add_dim_sup_mapInv (B0194/Lattice/TwistedSelection.lean), mapInv_projectedKernel, comapInv_projectedKernel (B0194/Rank/ProjectedImage.lean), induced (B0194/Lattice/InducedSubspace.lean), induced_projectedKernel, dimDist_induced (B0194/Rank/InducedKernel.lean), dimDist_mapInv_le, dimDist_comapInv_le (B0194/Rank/PPClosure.lean), IsPPOver, PPClosureOver, IsPPOver.top, IsPPOver.bot, IsPPOver.inf, IsPPOver.sup, IsPPOver.map, IsPPOver.comap, IsPPOver.induce, PPClosureOver.map, PPClosureOver.comap, PPClosureOver.induce, PPClosureOver.of_sSup, PPClosureOver.of_sInf, PPClosureOver.isPPOver (B0194/Rank/SubfieldSystems.lean), PPSubspaceOver.coe_sup, PPSubspaceOver.coe_inf, PPSubspaceOver.coe_iSup, PPSubspaceOver.coe_iInf (B0194/Rank/SubfieldLattice.lean), dimDist, IsDimension.dimDist_triangle, IsDimension.dimDist_inf_le, IsDimension.dimDist_sup_le, IsDimension.dimDist_map_le, IsDimension.eq_of_dimDist_nonpos, IsDimension.exists_greatest (B0194/Lattice/DimensionDistance.lean), DimClosure, DimClosure.binary, DimClosure.of_sSup, DimClosure.of_sInf, dimClosure_of_mem (B0194/Lattice/DimensionClosure.lean)
+
+\begin{proof}
+(a) \Cref{eq:tree-nullity} for the projection to $x$ on $\ker\conv{[A\ B]}$, with kernel $0\oplus\ker\conv B$ there,
+gives the dimension. For $T$ commuting with right translations, \cref{lem:facts}\ref{facts:nullity} for
+$\proj{Y^\perp}T$ on $X$ gives
+\begin{equation}\label{eq:tree-pair}
+\dimG G(X\cap T^{-1}Y)+\dimG G(Y\vee\cl{TX})=\dimG G(X)+\dimG G(Y);
+\end{equation}
+for $T=\conv A$, $X$ the whole space and $Y=\cl{\ran\conv B}$ the inclusion $\subseteq$ is one of equal dimensions,
+hence an equality by \cref{lem:facts}\ref{facts:lattice}.
+
+(b) By (a), meets, $M^*$, $M_*$ and induction of projected kernels are the projected kernels of the stacked system, of
+$(AM,B)$, of the system $x+\conv Mx'=0=\conv Ax'+\conv By$ in the unknowns $x',y$, and of $(\phi A,\phi B)$, and
+$X\vee Y=(1\ 1)_*((1\ 0)^*X\cap(0\ 1)^*Y)$. Each map $f$ among $X\mapsto X\cap Z$, $X\vee Z$, $M_*X$, $M^*X$ is monotone and
+has $\dimG G(f(Y))-\dimG G(f(X))\le\dimG G(Y)-\dimG G(X)$ for $X\subseteq Y$: for $\cap Z$ and $\vee Z$ by modularity,
+for $M_*$ and $M^*$ by \eqref{eq:tree-pair} with $Y=0$, respectively with $X$ the whole space. As
+$f(X\cap Y)\subseteq f(X)\cap f(Y)$,
+\[
+\dist(f(X),f(Y))\le\bigl(\dimG G(X)-\dimG G(X\cap Y)\bigr)+\bigl(\dimG G(Y)-\dimG G(X\cap Y)\bigr)=\dist(X,Y),
+\]
+and induction preserves dimensions and meets. By modularity $\dist$ satisfies the triangle inequality. So if
+$\dist(X,X')<\epsilon$ and $\dist(Y,Y')<\epsilon$ with $X',Y'\in\Pk k(G;\iota)$, then
+$\dist(X\cap Y,X'\cap Y')\le\dist(X\cap Y,X'\cap Y)+\dist(X'\cap Y,X'\cap Y')<2\epsilon$, and likewise for $\vee$; the
+unary operations and induction pass to $\Lk k(G;\iota)$ directly. For a subset of $\Lk k(G;\iota)$, the join $Z$ of an
+increasing sequence of finite joins with dimensions tending to their supremum lies in $\Lk k(G;\iota)$, by the limit of
+\cref{lem:facts}\ref{facts:lattice}, and contains every member $X$, as $\dimG G(X\vee Z)\le\dimG G(Z)$; meets are dual.
+
+(c) Dimensions of members of $\Pk k(G;\iota)$ and of their meets lie in $e^{-1}\Z$, so distinct members are at distance at
+least $1/e$. For $X\in\Lk k(G;\iota)$ choose $Y\in\Pk k(G;\iota)$ at distance strictly less than $1/(2e)$. If
+$\dist(X,Y)>0$, a member $Z$ at distance less than $\min\{1/(2e),\dist(X,Y)\}$ from $X$ differs from $Y$ and has
+$\dist(Y,Z)<1/e$, which is impossible; so $\dist(X,Y)=0$ and $X=Y\in\Pk k(G;\iota)$ by \cref{lem:facts}\ref{facts:lattice}.
+\end{proof}
+
+\begin{proposition}\label{prop:selection}
+Let $k\subseteq\C$ be a subfield, $\iota$ finite, $W\subseteq\ltwo{\iota\times G}$ closed right-invariant, $t\in\R$, and
+$o_t(X)=\dimG G(W\cap X)-t\dimG G(X)$. There is $\Sel tW\in\Lk k(G;\iota)$ maximising $o_t$ on $\Lk k(G;\iota)$ and
+containing every maximiser in $\Lk k(G;\iota)$. Moreover:
+\begin{enumerate}[label=(\alph*)]
+\item $\Sel tW\subseteq\Sel sW$ for $s\le t$;
+\item if $M\in k[G]^{\kappa\times\iota}$ and $V\subseteq\ltwo{\kappa\times G}$ is closed right-invariant with
+$\conv MW\subseteq V$, then $\conv M\Sel tW\subseteq\Sel tV$;
+\item for $n\ge1$, $\frac1n\sum_{j<n}\dimG G(\Sel{(j+1)/n}W)\le\dimG G(W)\le\frac1n\sum_{j<n}\dimG G(\Sel{j/n}W)$, and the
+right-hand side tends to $\dimG G(W)$; the right-hand side minus the left-hand side equals
+$\bigl(\dimG G(\Sel0W)-\dimG G(\Sel1W)\bigr)/n$.
+\end{enumerate}
+\end{proposition}
+% Lean: PPSubspaceOver.selection, PPSubspaceOver.selection_mem, PPSubspaceOver.selectionProblem, PPSubspaceOver.selection_bounds, PPSubspaceOver.selection_average (B0194/Rank/SubfieldLattice.lean), PPSubspaceOver.objective_le, PPSubspaceOver.le_selection, PPSubspaceOver.matrix_selection (B0194/Rank/SubfieldSelection.lean), PPSubspace.overlap_le (B0194/Rank/PPSelection.lean), IsSelectionProblem.exists_isMax, IsSelectionProblem.exists_greatest_isMax, IsSelectionProblem.le_greatestMaximizer_of_le, IsSelectionProblem.bracket, IsSelectionProblem.average_le_and_le, IsDimension.isSelectionProblem_inf (B0194/Lattice/SupermodularMaximizer.lean), IsSelectionProblem.greatestMaximizer_antitone (B0194/Rank/MaximizerDimension.lean), cor_selection_difference (P0072/Supplements.lean)
+
+\begin{proof}
+Write $\phi(X)=\dimG G(W\cap X)$; \cref{lem:facts}\ref{facts:lattice} holds on $\Lk k(G;\iota)$ by
+\cref{lem:completion}(b). The function $\phi$ is monotone, has $\phi(Y)-\phi(X)\le\dimG G(Y)-\dimG G(X)$ for
+$X\subseteq Y$, and is supermodular, $\phi(X)+\phi(Y)\le\phi(X\vee Y)+\phi(X\cap Y)$, since
+$(W\cap X)\vee(W\cap Y)\subseteq W\cap(X\vee Y)$. So $o_t$ is bounded and supermodular, and the deficit
+$\sigma-o_t$, $\sigma=\sup o_t$, is subadditive under joins. Choose $Z_j$ of deficit below $2^{-j}$; by induction the
+join of $Z_m,\dots,Z_{m+n}$ has deficit at most $2^{1-m}-2^{-m-n}$, and by the monotone limits (which pass to $\phi$
+through the bound on $\phi(Y)-\phi(X)$) the join $U_m$ of all $Z_j$, $j\ge m$, has deficit at most $2^{1-m}$; the
+decreasing meet of the $U_m$ is a maximiser. Maximisers are closed under finite joins, as
+$o_t(X\vee Y)\ge o_t(X)+o_t(Y)-o_t(X\cap Y)$, and under increasing joins; let $\Sel tW$ be the join of maximisers with
+dimensions tending to their supremum. For a maximiser $X$, $X\vee\Sel tW$ is a maximiser of dimension at most
+$\dimG G(\Sel tW)$, so $X\subseteq\Sel tW$.
+
+(a) For $X=\Sel sW$, $Y=\Sel tW$: supermodularity of $o_s$, $o_t(X\cap Y)\le o_t(Y)$ and
+$(t-s)\dimG G(X\cap Y)\le(t-s)\dimG G(Y)$ give $o_s(X)\le o_s(X\vee Y)$, so $Y\subseteq X$.
+
+(b) Let $X=\Sel tW$, $Y=\Sel tV$, $T=\conv M$, $X'=X\cap T^{-1}Y$, $Y'=Y\vee\cl{TX}$, with
+$X,X'\in\Lk k(G;\iota)$ and $Y,Y'\in\Lk k(G;\kappa)$ by \cref{lem:completion}(b). By
+\eqref{eq:tree-pair}, $\dimG G(X')+\dimG G(Y')=\dimG G(X)+\dimG G(Y)$. With $U=W\cap X$ and $B=\cl{TU}\subseteq V\cap\cl{TX}$,
+\eqref{eq:tree-pair} for $U,Y$ and modularity for $Y,B$ and for $V\cap Y,B$ give
+$\dimG G(W\cap X)+\dimG G(V\cap Y)\le\dimG G(W\cap X')+\dimG G(V\cap Y')$, hence
+$o_t(X)+o^V_t(Y)\le o_t(X')+o^V_t(Y')$, where $o^V_t$ is the objective of $V$. As $o_t(X')\le o_t(X)$, $Y'$
+maximises $o^V_t$, so $\cl{TX}\subseteq Y$.
+
+(c) With $a(t)=o_t(\Sel tW)$, maximality of each greatest maximiser against the other gives
+$(t-s)\dimG G(\Sel tW)\le a(s)-a(t)\le(t-s)\dimG G(\Sel sW)$ for $s<t$, while $a(0)=\dimG G(W)$ and $a(1)=0$ by the bound
+on $\phi(Y)-\phi(X)$. Telescoping over $s=j/n$, $t=(j+1)/n$ gives the inequalities, and the two sums telescope to
+$\dimG G(\Sel0W)-\dimG G(\Sel1W)\le\card\iota$.
+\end{proof}
