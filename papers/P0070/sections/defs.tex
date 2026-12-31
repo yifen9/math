@@ -1,0 +1,156 @@
+% Labelled pictures and finite tests
+
+The natural numbers $\N$ contain $0$ and $\nset n=\{0,\dots,n-1\}$. A list $w$ has entries
+$w_0,\dots,w_{\len w-1}$, and $x\in w$ means that $x$ is an entry of $w$. Subtraction in $\N$ is
+truncated, and products of permutations act with the rightmost factor first.
+
+\begin{definition}\label{def:presentation}
+A \emph{presentation} $P$ over an alphabet $\alpha$ consists of a set $N_P$ of \emph{names} and
+lists $\lhs r,\rhs r$ over $\alpha$ for $r\in N_P$. A \emph{signed rule} is a pair $(r,\pm)$ with
+$r\in N_P$; $\inw(r,+)=\outw(r,-)=\lhs r$ and $\outw(r,+)=\inw(r,-)=\rhs r$. The
+\emph{geometries} are $\gsym$ (symmetric), $\gann$ (annular) and $\gpl$ (planar).
+\end{definition}
+% Lean: Statements.Presentation, Statements.Geometry, Statements.Presentation.input, Statements.Presentation.output (B0190/Statements/Pictures.lean)
+
+\begin{definition}\label{def:diagram}
+Let $G=(G_x)_{x\in\alpha}$ be groups and $a,b$ lists. A \emph{diagram} $D\colon a\to b$ consists of
+$m\in\N$ \emph{cells} with signed rules $\rho_i$ ($i\in\nset m$), a letter-preserving bijection
+$\partial\colon\Src(D)\to\Tgt(D)$ and labels $\lambda(s)=(x_s,h_s)$, $x_s$ the letter of $s$ and
+$h_s\in G_{x_s}$, such that some $\hgt\colon\nset m\to\N$ has $\hgt(i)<\hgt(i')$ whenever
+$\partial(i,j)=(i',j')$. Here, with $\sigma(\ast)=a$, $\sigma(i)=\outw(\rho_i)$, $\tau(\ast)=b$ and
+$\tau(i)=\inw(\rho_i)$, the \emph{source} (\emph{target}) \emph{sites} are the pairs $(o,j)$ with
+$o\in\{\ast\}\sqcup\nset m$ and $j<\len{\sigma(o)}$ ($j<\len{\tau(o)}$), with letter $\sigma(o)_j$
+($\tau(o)_j$). The \emph{edges} of $D$ are its source sites, $\Ed(D)=\Src(D)$; a \emph{loop} at $a$
+is a diagram $a\to a$.
+\end{definition}
+% Lean: Statements.Presentation.sourceWord, Statements.Presentation.targetWord, Statements.Site, Statements.Site.letter, Statements.Diagram (B0190/Statements/Pictures.lean), Statements.Diagram.Edge (B0190/Pictures/Colouring.lean)
+
+For a map $e$ of cells put $e(\ast)=\ast$ and $e(o,j)=(e(o),j)$; labels multiply by
+$(x,g)(x,h)=(x,gh)$.
+
+\begin{definition}\label{def:relations}
+Let $D\colon a\to b$ have cells $\nset m$, rules $\rho$, bijection $\partial$ and labels $\lambda$,
+and similarly with primes or indices.
+\begin{enumerate}[label=(\alph*)]
+\item $D$ is \emph{isomorphic} to $D'$ if a bijection $e\colon\nset m\to\nset{m'}$ has
+  $\rho'_{e(i)}=\rho_i$, $\partial'(es)=e(\partial s)$ and $\lambda'(es)=\lambda(s)$ for all $i,s$.
+\item For $D_1\colon a\to b$, $D_2\colon b\to c$, $D\colon a\to c$, $D$ is a \emph{composite} of
+  $D_1$ and $D_2$ if a bijection $e\colon\nset{m_1}\sqcup\nset{m_2}\to\nset m$ with restrictions
+  $e_1,e_2$ preserves rules, $\partial(e_2s)=e_2(\partial_2s)$ and $\lambda(e_2s)=\lambda_2(s)$ for
+  edges $s$ of $D_2$ at cells, and for $s\in\Src(D_1)$: $\partial(e_1s)=e_1(\partial_1s)$ and
+  $\lambda(e_1s)=\lambda_1(s)$ if $\partial_1s$ is at a cell, while $\partial(e_1s)=e_2(\partial_2(\ast,j))$
+  and $\lambda(e_1s)=\lambda_1(s)\lambda_2(\ast,j)$ if $\partial_1s=(\ast,j)$.
+\item For $D,D'\colon a\to b$, $D'$ is a \emph{dipole deletion} of $D$ if there are cells $c_1,c_2$
+  of $D$ with $\rho_{c_1}=(r,\pm)$, $\rho_{c_2}=(r,\mp)$ and an injection $e\colon\nset{m'}\to\nset m$
+  with image $\nset m\setminus\{c_1,c_2\}$ and $\rho_{e(i)}=\rho'_i$, such that
+  $\partial(c_1,j)=(c_2,j)$ and $h_{(c_1,j)}=1$ for every output of $c_1$, and for $s\in\Src(D')$:
+  $\partial(es)=e(\partial's)$ and $\lambda'(s)=\lambda(es)$ if $\partial(es)$ is not at $c_1$, while
+  $\partial(c_2,j)=e(\partial's)$ and $\lambda'(s)=\lambda(es)\lambda(c_2,j)$ if $\partial(es)=(c_1,j)$.
+\end{enumerate}
+\end{definition}
+% Lean: Statements.Diagram.Isomorphic, Statements.Diagram.IsComposite, Statements.Diagram.IsDipoleDeletion (B0190/Statements/Pictures.lean)
+
+Diagrams are concatenated down the page, and labels multiply from top to bottom: at a seam of a
+composite, and at a deleted dipole, where an edge entering $c_1$ at offset $j$ is continued by the
+edge leaving $c_2$ at offset $j$, the wire with upper label $g$ and lower label $h$ receives $gh$.
+\begin{center}
+\begin{tikzpicture}[scale=0.55,>=stealth,every node/.style={font=\scriptsize}]
+\draw (0,2.6) rectangle (2,3.4); \node at (1,3) {$c_1\colon(r,+)$};
+\draw (0,0.6) rectangle (2,1.4); \node at (1,1) {$c_2\colon(r,-)$};
+\draw[->] (1,4.6) -- node[right] {$g$} (1,3.4);
+\draw[->] (0.5,2.6) -- node[left] {$1$} (0.5,1.4);
+\draw[->] (1.5,2.6) -- node[right] {$1$} (1.5,1.4);
+\draw[->] (1,0.6) -- node[right] {$h$} (1,-0.6);
+\node at (4,2) {$\longmapsto$};
+\draw[->] (6,4.6) -- node[right] {$gh$} (6,-0.6);
+\end{tikzpicture}
+\end{center}
+The braided and annular diagram products of \cite[Definitions~3.1 and~3.37]{GenevoisThompson}
+exclude relations of a word with itself and a relation together with its reverse. In
+\cite[\S2.2]{BGN} the glued wires of a concatenation receive $g_ih_i$, with $g_i$ from the upper
+and $h_i$ from the lower diagram, and at a deleted dipole of cells $T_1,T_2$ the wire $a_i$ on the
+top side of $T_2$, labelled $h_i$, and the wire $b_i$ on the bottom side of $T_1$, labelled $g_i$,
+are joined into a wire labelled $g_ih_i$; a prescription for the labels of the two external wires
+of a deleted dipole is also printed in \cite[p.~10]{GenevoisThompson}, and for the planar
+conventions see \cite[\S4.7]{GenevoisSurvey}.
+
+\begin{definition}\label{def:readable}
+Let $g$ be a geometry.
+\begin{enumerate}[label=(\alph*)]
+\item A map $\pi\colon\N\to\N$ is \emph{allowed} for $g$ on $n$ points if $g=\gsym$, if $g=\gann$
+  and $\pi(i)=(i+k)\bmod n$ for some $k$ and all $i<n$, or if $g=\gpl$ and $\pi(i)=i$ for all
+  $i<n$. A \emph{rearrangement} of $c$ in $g$ is a permutation
+  of $c$ ($\gsym$), a list $\rot_kc$ with $k\in\N$ ($\gann$), or $c$ itself ($\gpl$); for $c\ne[]$
+  the list $\rot_kc$ is $c$ with its first $k\bmod\len c$ entries moved to the end, and
+  $\rot_k([])=[]$.
+\item \emph{Reachability} $a\reach g c$ is the least relation with $a\reach g a$ such that
+  $a\reach g x\,\inw(\rho)\,y$ implies $a\reach g x\,\outw(\rho)\,y$ for all lists $x,y$ and signed
+  rules $\rho$, and $a\reach g c$ implies $a\reach g c'$ for each rearrangement $c'$ of $c$ in $g$.
+\item A diagram $D\colon a\to c$ is a \emph{permutation diagram} for $\pi$ if it has no cells and
+  $\partial(\ast,j)=(\ast,\pi(j))$ for every valid source offset $j$; the map $\pi$ need not be
+  bijective, since the bijection $\partial$ supplies bijectivity on the sites. It is
+  \emph{elementary} if for some lists $x,y$ and signed rule $\rho$, with $p=\len{\inw(\rho)}$ and
+  $q=\len{\outw(\rho)}$, $a=x\,\inw(\rho)\,y$, $c=x\,\outw(\rho)\,y$, $D$ has one cell, with rule
+  $\rho$, all $h_s=1$, $\partial(0,j)=(\ast,\len x+j)$ for every valid source offset $j$ of the
+  cell, and for every valid source offset $j$ of the top row $\partial(\ast,j)$ is $(\ast,j)$ for
+  $j<\len x$, $(0,j-\len x)$ for $\len x\le j<\len x+p$ and $(\ast,j-p+q)$ for $j\ge\len x+p$.
+\item The \emph{readable} diagrams in $g$ form the least class that contains the elementary
+  diagrams and the permutation diagrams $a\to c$ for maps allowed for $g$ on $\len a$ points, and
+  that contains every composite of two of its members.
+\end{enumerate}
+\end{definition}
+% Lean: Statements.Geometry.Allows, Statements.Geometry.Rearranges, Statements.ReachableWord, Statements.Diagram.IsPermutation, Statements.Diagram.IsElementary, Statements.Diagram.Readable (B0190/Statements/Pictures.lean)
+
+\begin{definition}\label{def:groups}
+The \emph{ambient group} $\Amb a$ is generated by the classes $\cls D$ of the loops $D$ at $a$
+subject to $\cls D=\cls{D'}$ if $D$ is isomorphic to $D'$ or $D'$ is a dipole deletion of $D$, and
+$\cls{D_1}\cls{D_2}=\cls D$ if $D$ is a composite of $D_1$ and $D_2$; it is the quotient of the free
+group $\Fr{\text{loops at }a}$ by the normal closure of these relators. The \emph{picture product}
+$\Hpic[g]a\le\Amb a$ is generated by $\cls D$ for the loops $D$ at $a$ readable in $g$, with
+inclusion $\iota_a$; $\Hpic[g,1]a$ is formed with the trivial group $\Unit$ at every letter. For
+$l\in\prod_{i<\len a}G_{a_i}$ the \emph{straight} loop has no cells, $\partial(\ast,i)=(\ast,i)$ and
+$\lambda(\ast,i)=(a_i,l_i)$, and the homomorphism $\str_a\colon\prod_{i<\len a}G_{a_i}\to\Hpic[g]a$
+sends $l$ to its class.
+\end{definition}
+% Lean: Statements.diagramRelations, Statements.DiagramGroup, Statements.pictureProduct (B0190/Statements/Pictures.lean), Statements.Diagram.permutation, Statements.Diagram.straight (B0190/Pictures/Readings.lean), Statements.Diagram.straightHom (B0190/Pictures/Straight.lean)
+
+\begin{definition}\label{def:reduced}
+A diagram $D\colon a\to b$ is \emph{supported} in $g$ if for every edge $s$ some $c$ with
+$a\reach g c$ has $x_s\in c$. A loop $L$ at $a$ is \emph{reduced} in $g$ if it is supported in $g$,
+$\cls L\ne1$ in $\Amb a$, and no diagram is a dipole deletion of $L$.
+\end{definition}
+% Lean: Statements.Diagram.Supported (B0190/Pictures/Representatives.lean), IsReducedLoop (B0190/Pictures/FiniteTests.lean)
+
+\begin{definition}\label{def:approximation}
+Let $H$ be a group and $k$ a field.
+\begin{enumerate}[label=(\alph*)]
+\item $H$ is \emph{sofic} if for every finite $F\subseteq H$ and real $\varepsilon>0$ there are
+  $m>0$ and a map $\sigma\colon H\to\Sym(\nset m)$ with $\sigma(1)=1$,
+  $\card{\{x:\sigma(gh)x\ne\sigma(g)\sigma(h)x\}}\le\varepsilon m$ for all $g,h\in F$, and
+  $\card{\{x:\sigma(g)x=x\}}\le\varepsilon m$ for all $g\in F\setminus\{1\}$.
+\item $H$ is \emph{linear sofic} over $k$ if there is $c\colon H\to\R$ with $c(g)>0$ for $g\ne1$
+  such that for every finite $F\subseteq H$ and real $\varepsilon>0$ there are $n>0$ and a map
+  $\theta\colon H\to\GL_n(k)$ with $\theta(1)=I$,
+  $\rk(\theta(gh)-\theta(g)\theta(h))\le\varepsilon n$ for all $g,h\in F$, and
+  $c(g)n\le\rk(\theta(g)-I)$ for all $g\in F\setminus\{1\}$.
+\item $H$ is \emph{locally embeddable into finite groups} (LEF) if for every finite $F\subseteq H$
+  there are a finite group $K$ and a map $f\colon H\to K$ with $f(1)=1$, $f(gh)=f(g)f(h)$ for all
+  $g,h\in F$, and $f$ injective on $F$.
+\item $H$ is \emph{residually finite} (RF) if the intersection of its normal subgroups of finite
+  index is $\{1\}$.
+\end{enumerate}
+\end{definition}
+% Lean: Statements.IsSofic, Statements.IsLinearSofic (B0062/Statements/Main.lean), Statements.IsLocallyEmbeddableInFiniteGroups (B0190/Statements/Criteria.lean), Group.ResiduallyFinite (Mathlib/GroupTheory/ResiduallyFinite.lean), FiniteIndexNormalSubgroup (Mathlib/GroupTheory/FiniteIndexNormalSubgroup.lean)
+
+In (a) and (b) the pairs $g,h\in F$ are tested also when $gh\notin F$, and in (b) the function $c$
+is chosen before $F$ and $\varepsilon$. For a property $\mathcal C$ of groups, $\Rall a{\mathcal C}$
+states that $G_x$ has $\mathcal C$ for every $c$ with $a\reach g c$ and every $x\in c$; we write
+$\Sof$, $\LSof k$, $\RF$ and $\LEF$ for the four properties above.
+
+\begin{remark}\label{rem:noNames}
+If $N_P$ is empty, every entry
+of a list reachable from $a$ is an entry of $a$, so \cref{thm:A,thm:B,thm:C} say that $\Hpic[g]a$ is
+sofic, RF or LEF exactly when $G_x$ is so for every $x\in a$, and, for every field $k$, linear sofic
+over $k$ exactly when $G_x$ is linear sofic over $k$ for every $x\in a$.
+\end{remark}
+% Lean: cor_noNames, mem_of_reachable_of_isEmpty (P0070/Corollaries.lean)
