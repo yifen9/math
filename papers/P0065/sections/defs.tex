@@ -1,0 +1,267 @@
+% Coefficients, ranks and transfer
+
+\subsection{Conventions}
+
+Rings are associative with identity, homomorphisms preserve the identity, coefficient rings are
+commutative, and a domain is a nonzero commutative ring without zero divisors. For a ring $S$, $\Mat Sac$
+is the set of $a\times c$ matrices over $S$, rows and columns numbered from $0$; sizes $0$ are allowed,
+and maps act on matrices entrywise. Write $\nset n=\{i\in\N:i<n\}$, including $\nset0=\varnothing$.
+Subtraction of natural numbers is truncated at zero. All normalized ranks and their limits are real,
+and in the definitions involving an arbitrary natural denominator we put $x/0=0$. A discrete
+valuation ring is required to have nonzero maximal ideal. Statements quantify over four universes,
+listed in \cref{app:lean}.
+
+A compact group is a topological group with compact space; Hausdorffness is assumed where stated. For
+such $G$, the letters $U,V,W$ denote open normal subgroups, $Q_U=G/U$ and $q_U=\idx GU<\infty$. Open
+normal subgroups are ordered by inclusion; a property holds \emph{eventually} if it holds for all $U$
+inside some fixed $U_0$, and convergence \emph{along the net} is convergence along this directed family.
+
+\begin{definition}\label{def:prop}
+Let $p\in\N$ and let $G$ be a topological group. If $G$ is compact and Hausdorff, it is a
+\emph{pro-$p$ group} if every neighbourhood of $1$ contains an open normal subgroup and every open
+normal subgroup has index $p^j$ for some $j\in\N$. A \emph{convergent free basis} of $G$ indexed by a
+set $X$ is a map $g\colon X\to G$, $x\mapsto g_x$, such that $\{x:g_x\notin U\}$ is finite for every $U$,
+and such that for every $n=p^j$ with $j\in\N$, every group structure on $\nset n$ and every map
+$f$ from $X$ to this group with $f(x)=1$ for all but finitely many $x$, there is exactly one
+homomorphism $h$ from $G$ to this group with open kernel and $h(g_x)=f(x)$ for all $x$. A
+\emph{separating chain} of $G$ is a sequence $(U_n)_{n\in\N}$ of open normal subgroups with
+$U_{n+1}\subseteq U_n$ and $\bigcap_nU_n=\{1\}$, and $G$ is \emph{countably based} if there are open
+normal subgroups $N_0,N_1,\dots$ such that every open normal subgroup contains some $N_n$.
+\end{definition}
+% Lean: IsProPGroup, FreeProPBasis, SeparatingChain, CountablyBased (B0183/ProP/Basic.lean)
+
+\begin{definition}\label{def:groups}
+Let $p$ be a prime and $G$ a topological group, and write $\Zp$ for the additive group of $p$-adic
+integers. The group $G$ is \emph{topologically finitely generated} if a finite subset generates a dense
+subgroup, and \emph{torsion-free} if $g^n=1$ with $n>0$ implies $g=1$. Let $\Ext(G)$ be the assertion
+that there is a continuous surjective homomorphism $f\colon G\to\Zp$ whose kernel, with the subspace
+topology, has a convergent free basis indexed by a countable set. Let $\Vir(G)$ be the assertion that
+$G$ is topologically finitely generated and torsion-free and has an open subgroup $L$ with $\Ext(L)$.
+Let $\Fam(G)$ be the disjunction of three assertions: $G$ has a convergent free basis indexed by some
+set, $\Ext(G)$, and $\Vir(G)$; and let $\Famc(G)$ be the same disjunction with the index set of the
+first alternative required to be countable.
+\end{definition}
+% Lean: TopologicallyGeneratedByFiniteSet, TorsionFreeGroup, HasCountableFreeBasis, FreeByPadicIntegers, VirtuallyFreeByPadicIntegers (B0188/ProP/FreeExtension.lean), TorsionFreeVirtualExtension, FreeOrExtension, CountableFreeOrExtension (B0188/Statements/Main.lean)
+
+\begin{definition}\label{def:completed}
+Let $R$ be a commutative ring and $G$ a compact group. For $U\subseteq V$ let
+$R[Q_U]\to R[Q_V]$ be the homomorphism of group algebras induced by $Q_U\to Q_V$. The
+\emph{completed group algebra} $\cg RG$ is the subring of $\prod_UR[Q_U]$ of the families $x=(x_U)$
+with $x_U\mapsto x_V$ for all $U\subseteq V$; $x_U$ is the \emph{evaluation} of $x$ at $U$, and an
+element $g\in G$ gives $[g]=([gU])_U$. For a homomorphism $f\colon R\to O$, $f_*\colon\cg RG\to\cg OG$
+applies $f$ to every coefficient of every coordinate. If $R$ is a domain with field of fractions
+$K=\Frac R$, then $\Lam R=K\otimes_R\cg RG$ is the \emph{scalar localization}, $i\colon\cg RG\to\Lam R$
+is $x\mapsto1\otimes x$, and the \emph{fraction evaluation} at $U$ is the $K$-algebra homomorphism
+$\Lam R\to K[Q_U]$ with $c\otimes x\mapsto c\,x_U$, the coefficients of $x_U$ taken in $K$. For a matrix
+$D$ over $\cg RG$, $D_U$ is its entrywise evaluation, and for $A$ over $\Lam R$, $A_U$ is its entrywise
+fraction evaluation. For a finite group $F$ and a homomorphism
+$f\colon F\to G$, the \emph{subgroup sum} $Z_f\in\Mat{\Lam R}11$ has the entry
+$\sum_{x\in F}i[f(x)]$.
+\end{definition}
+% Lean: GroupQuotient, quotientHom, quotientAlgebraMap, completedGroupAlgebra, quotientEvaluation, LocalizedGroupAlgebra, toLocalization, fractionEvaluation (B0183/ProP/GroupAlgebra.lean), groupElement, subgroupSum (B0183/ProP/QuotientRank.lean), mapCoefficients (B0183/ProP/ScalarExtension.lean)
+
+\begin{definition}\label{def:regular}
+For a commutative ring $K$, a finite group $C$ and $Y\in\Mat{K[C]}ab$, the \emph{regular matrix}
+$\reg Y$ has rows indexed by the pairs $(i,x)$ with $i<a$, $x\in C$, columns by the pairs $(j,y)$ with
+$j<b$, $y\in C$, and the entry $\cf{xy^{-1}}{Y_{ij}}$, the coefficient of $xy^{-1}$ in $Y_{ij}$. Let $R$
+be a domain, $K=\Frac R$, $G$ a compact group and $A\in\Mat{\Lam R}ab$. The \emph{normalized rank} of $A$
+at $U$ is $\rho_U(A)=\rank_K\reg(A_U)/q_U$; for $D$ over $\cg RG$ the number $\rho_U(iD)$ is its
+\emph{integral rank}. For $A\in\Mat{\Lam R}ab$ and $B\in\Mat{\Lam R}bc$, let
+$Z=\ker\reg(A_U)\subseteq K^{bq_U}$ and
+\[
+\beta_U(A,B)=q_U^{-1}\dim_K\bigl(Z/(Z\cap\im\reg(B_U))\bigr).
+\]
+For rings $T,S$, $d\in\N$, a homomorphism $\phi\colon T\to\Mat Sdd$ and $P\in\Mat Tab$, the \emph{block
+matrix} $\blk_\phi P\in\Mat S{ad}{bd}$ has the entry $\phi(P_{ij})_{st}$ at row $di+s$ and column
+$dj+t$, for $s,t<d$.
+\end{definition}
+% Lean: regularMatrix (B0183/ProP/CharacteristicBound.lean), quotientMatrix, quotientRank, normalizedRank (B0183/ProP/QuotientRank.lean), integralRank (B0183/ProP/IntegralRank.lean), homologyDimension, normalizedHomology, blockMatrix (B0188/ProP/Homology.lean)
+
+\begin{definition}\label{def:limits}
+Let $R$ be a domain, $G$ a compact group, $A$ a matrix over $\Lam R$ and $t\in\RR$. Then $\Net(A,t)$
+means that $\rho_U(A)\to t$ along the net, $\Chn(A,t)$ that $\rho_{U_n}(A)\to t$ as $n\to\infty$ for
+every separating chain $(U_n)$ of $G$, and $\Bnd(A,t)$ that $\rho_U(A)\le t$ for every $U$. Further,
+$\Hyp(G,R)$ means that $\Chn(iD,\irk_{\cg RG}D)$ holds for all $m,n\in\N$ and every
+$D\in\Mat{\cg RG}mn$, and $\Lim(G,R)$ that for all $a,c$ and every $A\in\Mat{\Lam R}ac$ there is
+$d\in\N$ with $\Chn(A,d)$ and $\Bnd(A,d)$.
+\end{definition}
+% Lean: RankLimit, QuotientRankLimit, QuotientRankBound (B0183/ProP/Approximation.lean), HasIntegralApproximation (B0183/ProP/ResidualApproximation.lean), Statements.IntegralLimits (B0183/Statements/Main.lean)
+
+\begin{definition}\label{def:inner}
+Let $S$ be a ring. The \emph{inner rank} $\irk_SA$ of $A\in\Mat Sac$ is the least $r\in\N$ with
+$A=PQ$ for some $P\in\Mat Sar$ and $Q\in\Mat Src$. The ring $S$ is a \emph{Sylvester domain} if it is
+nonzero and $\irk_SP+\irk_SQ\le b$ whenever $P\in\Mat Sab$, $Q\in\Mat Sbc$ and $PQ=0$. For a ring $B$
+and a set $X$, $\Ser BX$ is the ring of all functions $f\colon w\mapsto\cf wf$ from the finite words on
+$X$ to $B$, with coefficientwise addition and the product
+$\cf w{(fg)}=\sum_{w=uv}\cf uf\,\cf vg$ over the $\card w+1$ factorizations of $w$; $\cst b$ is the
+series with $\cf\varnothing{\cst b}=b$ and all other coefficients $0$. A map $\phi\colon B\to B'$ acts
+on series coefficientwise, and for a finite $J\subseteq X$ the restriction $f|_J\in\Ser BJ$ has
+$\cf w{(f|_J)}=\cf wf$ for the words $w$ on $J$. For a field $K$ and $P\in\Mat{\Ser KX}ab$, the inner
+rank of $P$ is \emph{attained on finite subalphabets} at $r\in\N$ if $\irk P=r$,
+$\irk(P|_J)\le r$ for every finite $J\subseteq X$ and $\irk(P|_J)=r$ for some finite $J$.
+\end{definition}
+% Lean: Mat, innerRank, IsSylvesterDomain, InnerRankByFiniteSubalphabets (B0176/Statements/Main.lean), Series, Series.C, Series.map, Series.restrict (B0176/Series/Basic.lean)
+
+\begin{definition}\label{def:sylvester-rank}
+For a ring $S$, matrices $A\in\Mat Sab$, $B\in\Mat Sad$, $D\in\Mat Scd$ give the block matrix
+$\left(\begin{smallmatrix}A&B\\0&D\end{smallmatrix}\right)\in\Mat S{a+c}{b+d}$, with the indices of $A$
+first. A \emph{Sylvester matrix rank} on $S$ is a family of functions $\sigma\colon\Mat Sab\to\RR$, one
+for all $a,b\in\N$, such that $\sigma(A)\ge0$, $\sigma(0)=0$, $\sigma(I_a)=a$,
+$\sigma(AB)\le\min(\sigma(A),\sigma(B))$,
+$\sigma\left(\begin{smallmatrix}A&0\\0&D\end{smallmatrix}\right)=\sigma(A)+\sigma(D)$ and
+$\sigma(A)+\sigma(D)\le\sigma\left(\begin{smallmatrix}A&B\\0&D\end{smallmatrix}\right)$ for all
+matrices of compatible sizes.
+\end{definition}
+% Lean: triangularMatrix, IsSylvesterMatrixRank (B0188/Statements/Auxiliary.lean)
+
+\subsection{Elementary facts}
+
+The following standard facts are used throughout.
+
+\begin{lemma}\label{lem:facts}
+\begin{enumerate}[label=(\alph*)]
+\item Let $G$ be a compact group and $(U_n)$ a separating chain. Every neighbourhood of $1$ contains
+some $U_n$; in particular every $U$ contains some $U_n$, so that eventually $U_n\subseteq U$, and $G$ is
+countably based. A countably based pro-$p$ group has a separating chain.
+\item Let $R$ be a domain, $G$ a compact group and $A\in\Mat{\Lam R}ab$. Then
+$\rho_U(A)\le\irk_{\Lam R}A$ for every $U$, and there are $s\in R\setminus\{0\}$ and
+$D\in\Mat{\cg RG}ab$ with $sA=iD$. For $s\in R\setminus\{0\}$ and $t\in\RR$ one has
+$\rho_U(sA)=\rho_U(A)$ for every $U$, and each of $\Chn(sA,t)$, $\Net(sA,t)$, $\Bnd(sA,t)$ is
+equivalent to the same assertion for $A$.
+\item Let $R$ be a domain, $G$ a compact group and $D\in\Mat{\cg RG}ab$. For an injective homomorphism
+$f\colon R\to O$ into a domain, $\rho_U(i\,f_*D)=\rho_U(iD)$ for every $U$. For a homomorphism
+$\phi\colon R\to S$ into a domain, $\rho_U(i\,\phi_*D)\le\rho_U(iD)$. For a homomorphism
+$\phi\colon R\to k$ into a field, the rank over $k$ of $\reg$ of the image of $D_U$ under $\phi$ is at
+most $\rank_{\Frac R}\reg((iD)_U)$.
+\end{enumerate}
+\end{lemma}
+% Lean: SeparatingChain.exists_subset, SeparatingChain.cofinal, SeparatingChain.tendsto_atBot, SeparatingChain.countablyBased, IsProPGroup.exists_separatingChain (B0183/ProP/Basic.lean), normalizedRank_le_innerRank (B0183/ProP/RegularRepresentation.lean), exists_smul_matrix_eq, normalizedRank_smul, rankLimit_smul_iff, quotientRankLimit_smul_iff, quotientRankBound_smul_iff (B0183/ProP/Denominators.lean), normalizedRank_mapCoefficients (B0183/ProP/ScalarExtension.lean), integralRank_map_le (B0183/ProP/IntegralRank.lean), specializedMatrix, specialized_rank_le (B0183/ProP/RankSpecialization.lean)
+
+\begin{lemma}\label{lem:triangular}
+\begin{enumerate}[label=(\alph*)]
+\item Let $k$ be a field, $W$ a $k$-vector space of finite dimension $n$, $L\in\N$, and
+$(s_\iota)_{\iota\in I}$ endomorphisms of $W$ such that every product of $L$ of them is zero. There is
+a basis $b_0,\dots,b_{n-1}$ of $W$ such that the coordinate at $b_l$ of $s_\iota(b_j)$ is zero whenever
+$l\le j$.
+\item Let $\Delta$ be a division ring, $M$ a finite-dimensional $\Delta$-module, $Y$ and $M'$
+$\Delta$-modules, $N\in\N$, and $f\colon M^N\to Y$, $\pi_0,\dots,\pi_{N-1}\colon Y\to M'$ and
+$S\colon M\to M'$ linear maps such that $\pi_l(f(x))=0$ whenever $x_i=0$ for all $i\le l$, and
+$\pi_l(f(x))=S(m)$ if $x$ has the single nonzero coordinate $m$ at $l$. Then
+$N\dim\im S\le\dim\im f$.
+\end{enumerate}
+\end{lemma}
+% Lean: exists_triangular_basis, mul_finrank_range_le_of_triangular (B0183/LinearAlgebra/TriangularRank.lean)
+
+\begin{proof}
+(a) Induct on $n$. If $W=0$, there is nothing to prove. Otherwise choose a longest product of the
+operators which is nonzero, allowing the empty product; it exists since every product of length at
+least $L$ is zero, and if $L=0$ the hypothesis already forces $W=0$. Its image contains a nonzero
+vector $w$, and $s_\iota(w)=0$ for every $\iota$ by maximality. Apply induction to the induced
+operators on $W/kw$, lift the basis obtained there and place $w$ last. (b) Choose $m_1,\dots,m_r\in M$
+with $S(m_1),\dots,S(m_r)$ a basis of $\im S$, and let $v_{l,t}$ be the value of $f$ at the vector with
+the single nonzero coordinate $m_t$ at $l$. If $\sum_{l,t}c_{l,t}v_{l,t}=0$ and $c_{l',t}=0$ for all
+$l'<l$ and all $t$, applying $\pi_l$ gives $\sum_tc_{l,t}S(m_t)=0$, so $c_{l,t}=0$ for all $t$. Hence the
+$Nr$ vectors $v_{l,t}$ are independent in $\im f$.
+\end{proof}
+
+\subsection{Transfer and complete coefficients}
+
+\begin{theorem}\label{thm:D}
+For a domain $R$ and a compact group $G$ consider the following three assertions.
+\begin{enumerate}[label=(\roman*)]
+\item There is a Sylvester matrix rank $\sigma$ on $\Lam R$ such that for all $a,c$ and every
+$A\in\Mat{\Lam R}ac$ the number $\sigma(A)$ is a natural number, $\rho_U(A)\to\sigma(A)$ along the net,
+$\rho_U(A)\le\sigma(A)$ for every $U$, $\sigma(A)\ge1$ if $A\ne0$, and $\sigma(A)\le\irk_{\Lam R}A$; such
+that $\beta_U(A,B)\to b-\sigma(A)-\sigma(B)$ along the net for all $a,b,c$, $A\in\Mat{\Lam R}ab$ and
+$B\in\Mat{\Lam R}bc$ with $AB=0$; and such that $\Lam R$ has no zero divisors and
+$\sigma(A)=\irk_{\Lam R}A$ for every matrix $A$ with $\irk_{\Lam R}A\le1$.
+\item For all $A\in\Mat{\Lam R}ab$ and $B\in\Mat{\Lam R}bc$ with $AB=0$ there is $j\in\N$ with
+$\beta_U(A,B)\to j$ along the net.
+\item For every ring $T$ in the fourth universe, every $d>0$, every homomorphism
+$\phi\colon T\to\Mat{\Lam R}dd$, all $a,b$ and every $P\in\Mat Tab$ there is $j\in\N$ with
+$\rho_U(\blk_\phi P)/d\to j/d$ along the net.
+\end{enumerate}
+In \textup{(1)} to \textup{(3)}, let $G$ be a compact group that has a separating chain.
+\begin{enumerate}[label=(\arabic*)]
+\item Let $p$ be a prime. If $\Hyp(G,k)$ holds for every field $k$ of characteristic $p$, then
+\textup{(i)} to \textup{(iii)} hold for every Noetherian domain $R$ in which $p$ is not a unit.
+\item If $k$ is a field with $\Hyp(G,k)$, then \textup{(i)} to \textup{(iii)} hold for every domain $R$
+that has an injective homomorphism into $k$.
+\item Let $R$ be a discrete valuation ring with residue field $\kappa$ such that $\Hyp(G,\kappa)$ holds.
+Then \textup{(i)} to \textup{(iii)} hold for $R$ and for every domain $S$ that has an injective
+homomorphism into $R$. Let $\pi\in R$ be irreducible, and take $s=\pi$ in the congruence ranks, image
+lengths and elementary exponent multisets of \cref{def:congruence} in \cref{sec:smith}. For all $a,c$
+and every $M\in\Mat{\cg RG}ac$ there is exactly one finite multiset $e$ of natural numbers such that
+$\rho_U(iM)\to\card e$ along the net, $c_h(M,U)\to\expC eh$ along the net for every $h\in\N$, and there
+is a family $(E_U)_U$, with $E_U$ an elementary exponent multiset of $\reg(M_U)$ for every $U$, such that
+for every $h\in\N$, along the net,
+\[
+\frac{\toNat\ell_h(M,U)}{q_U}\to\expL eh,\qquad
+\frac{\mult{E_U}h}{q_U}\to\mult eh,\qquad
+\frac{\expT{E_U}h}{q_U}\to\expT eh;
+\]
+moreover $c_1(M,U)\to\irk_{\cg\kappa G}\bar M$ along the net, where $\bar M$ is the image of $M$ under
+the residue map.
+\item Let $p$ be a prime and $G$ a compact Hausdorff pro-$p$ group such that $\Hyp(G,k)$ holds for every
+field $k$ of characteristic $p$ in the first universe. For every Noetherian domain $R$ in the first
+universe in which $p$ is not a unit and every matrix $A$ over $\Lam R$ there is $d\in\N$ with
+$\rho_{U_n}(A)\to d$ for every separating chain $(U_n)$ of $G$ and $\rho_U(A)\le d$ for every $U$. If $G$
+is moreover countably based, then for every Noetherian local domain $R$ in the first universe whose
+residue field has characteristic $p$ and every matrix $A$ over $\Lam R$ there is $d\in\N$ with
+$\rho_U(A)\to d$ along the net and $d=\lub_U\rho_U(A)$.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.CompactTransfer, RankLimits, ElementaryLimits, ResidualRankLimit (B0188/Statements/Main.lean), R0499 (B0188/Verify.lean), thm_compact_transfer (P0065Elementary/Theorems.lean), Statements.ResidualTransfer, Statements.IntegralLimits (B0183/Statements/Main.lean), residualTransfer (B0183/Main.lean), R0475 (B0183/Verify.lean), thm_R0475 (P0065/Theorems.lean), exists_local_model, cor_residual_noetherian (P0065/Residual.lean), cor_residual_fields_net, cor_net_of_chain (P0065Elementary/Ranks.lean)
+
+\begin{definition}\label{def:rank-package}
+Let $R$ be a domain, $G$ a compact group, $H$ a subgroup of $G$ and $q\in\N$. Then $\Rpk(G,R,H,q)$ is
+the conjunction of three assertions (1) to (3), namely assertions (i) to (iii) of \cref{thm:D} with
+these changes: in (i), $\sigma(A)=d/q$ for some $d\in\N$ in place of $\sigma(A)\in\N$, the bound
+$\rho_U(A)\le\sigma(A)$ only for $U\subseteq H$, $\sigma(A)\ge1/q$ if $A\ne0$, and the last clause only
+if $q=1$; the limit in (ii) is $j/q$ and that in (iii) is $j/(dq)$.
+\end{definition}
+% Lean: RankLimits (B0188/Statements/Main.lean)
+
+The proof of \cref{thm:D} is completed in \cref{sec:smith}. Each clause of \cref{thm:E} is quantified separately.
+
+\begin{theorem}\label{thm:E}
+Let $p$ be a prime, $G$ a pro-$p$ group and $g$ a convergent free basis of $G$ indexed by a set $X$.
+For $x\in X$ let $X_x\in\Ser RX$ be the series with coefficient $1$ at the word $x$ of length one and
+$0$ elsewhere, and let $K=\Frac R$ when $R$ is a domain.
+\begin{enumerate}[label=(\arabic*)]
+\item Let $R$ be a commutative ring and $I$ an ideal with $p1_R\in I$ such that $R$ is complete and
+separated in the $I$-adic topology. There is a ring isomorphism $e\colon\cg RG\to\Ser RX$ with
+$e(s1)=\cst s$ for every $s\in R$ and $e([g_x])=1+X_x$ for every $x\in X$.
+\item Let $R$ be a Noetherian local domain, complete and separated for its maximal ideal, with residue
+field of characteristic $p$. There is a ring isomorphism $e$ as in \textup{(1)} such that for all $a,c$
+and every $A\in\Mat{\Lam R}ac$ there are $s\in R\setminus\{0\}$ and $D\in\Mat{\cg RG}ac$ with $sA=iD$,
+and such that for every such pair $s,D$ the matrix $F\in\Mat{\Ser KX}ac$ obtained from $e(D)$ by mapping
+the coefficients into $K$ satisfies, with $d=\irk_{\Ser KX}F$: the inner rank of $F$ is attained on
+finite subalphabets at $d$, $\Net(A,d)$ and $\Bnd(A,d)$.
+\item Let $R$ be a principal ideal domain that is local, complete and separated for its maximal ideal,
+with residue field of characteristic $p$. For all $a,c$, every $D\in\Mat{\cg RG}ac$ satisfies
+$\Net(iD,\irk_{\cg RG}D)$ and $\Bnd(iD,\irk_{\cg RG}D)$, and every $A\in\Mat{\Lam R}ac$ satisfies
+$\Net(A,\irk_{\Lam R}A)$ and $\Bnd(A,\irk_{\Lam R}A)$.
+\item Under the hypotheses of \textup{(3)}, $\cg RG$ is a Sylvester domain.
+\item Let $R$ be a Noetherian domain in which $p1_R$ is not a unit and $A\in\Mat{\Lam R}ac$. There are
+a principal ideal domain $O$ in the universe of $R$ that is local, complete and separated for $\mm_O$,
+with residue field of characteristic $p$, and an injective homomorphism $R\to O$; there are $s\in
+R\setminus\{0\}$ and $D\in\Mat{\cg RG}ac$ with $sA=iD$; and there is $d\in\N$ with $\Net(A,d)$,
+$\Bnd(A,d)$, $d\le\irk_{\Lam R}A$, $d$ the least upper bound of $\{\rho_U(A)\}$, $d=0$ if and only if
+$A=0$, and $d=\irk_{\Lam R}A$ if $\irk_{\Lam R}A\le1$, such that $d=\irk_{\cg OG}f_*D$ for every
+principal ideal domain $O$ in the fourth universe that is local, complete and separated for $\mm_O$,
+with residue field of characteristic $p$, every injective homomorphism $f\colon R\to O$, every $s\in
+R\setminus\{0\}$ and every $D\in\Mat{\cg RG}ac$ with $sA=iD$. Moreover there is $d\in\N$ with
+$\Net(A,d)$, $d$ the least upper bound of $\{\rho_U(A)\}$, $d\le\min(a,c)$, and $d=1$ if $A\ne0$ and
+either $a=1$ or $c=1$. Under the hypotheses of \textup{(3)}, every $A\in\Mat{\Lam R}ac$ and all $s\in
+R\setminus\{0\}$ and $D\in\Mat{\cg RG}ac$ with $sA=iD$ satisfy
+$\irk_{\Lam R}A=\irk_{\cg RG}D=\irk_{\Lam R}iD$. Under the hypotheses of \textup{(2)}, there is an
+isomorphism $e$ as in \textup{(1)} such that for all $a,c$, every $A\in\Mat{\Lam R}ac$, all
+$s,s'\in R\setminus\{0\}$ and all $D,D'\in\Mat{\cg RG}ac$ with $sA=iD$ and $s'A=iD'$, the matrices over
+$\Ser KX$ obtained from $e(D)$ and $e(D')$ by mapping the coefficients into $K$ have the same inner
+rank.
+\end{enumerate}
+\end{theorem}
+% Lean: Statements.CompleteApproximation, Statements.AdicExpansion, Statements.PrincipalSylvester (B0183/Statements/Main.lean), Statements.MagnusApproximation, Statements.PrincipalFreeApproximation (B0183/Statements/Auxiliary.lean), R0472 (B0183/Verify.lean), thm_R0472 (P0065/Theorems.lean), Statements.FreeApproximation, Statements.PrincipalEmbedding (B0183/Statements/Main.lean), freeApproximation (B0183/Main.lean), R0471 (B0183/Verify.lean), thm_R0471 (P0065/Theorems.lean), one_le_innerRank, innerRank_le_of_eq_mul (B0176/Rank/InnerRank.lean), cor_free_row_column, cor_principal_clearing, cor_magnus_clearing (P0065/Free.lean), nonempty_openNormalSubgroup, limit_unique (P0065/Limits.lean)
+
+Clause (1) is proved in \cref{sec:magnus}, clauses (2) to (5) in \cref{sec:models}.

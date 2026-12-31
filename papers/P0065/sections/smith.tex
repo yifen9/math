@@ -1,0 +1,216 @@
+% Congruence ranks and elementary divisors
+
+This section proves \cref{thm:C} and the last assertion of \cref{thm:D}(3). A Smith factor associated
+to $s^i$ contributes $h-i$ to the length of the image modulo $s^h$ and $1$ to the congruence rank at
+precision $h>i$. The border of a lifted factorization bounds the congruence ranks at precision $h+1$ by
+those of the border at precision $h$ from both sides. The limiting congruence ranks lie in $q^{-1}\N$, with $q$ as in \cref{thm:C}, and
+stabilize, as the precision increases, at the limiting ordinary rank.
+
+\begin{definition}\label{def:congruence}
+Let $R$ be a commutative local ring with residue field $\kappa$, $s\in R$, $G$ a compact group,
+$D\in\Mat{\cg RG}ac$ and $h\in\N$. Let $Y=\reg(D_U)$, a matrix over $R$ with $aq_U$ rows and $cq_U$
+columns, and for $x\in R^{cq_U}$ let $\bar x\in\kappa^{cq_U}$ be its reduction. The \emph{congruence
+rank} is
+\[
+c_h(D,U)=\frac{cq_U-\dim_\kappa\spn_\kappa\{\bar x: x\in R^{cq_U},\ Yx=s^hy\text{ for some }
+y\in R^{aq_U}\}}{q_U},
+\]
+and $\ell_h(D,U)\in\N\cup\{\infty\}$ is the length over $R$ of the image of
+$R^{cq_U}\to R^{aq_U}/s^hR^{aq_U}$, $x\mapsto Yx+s^hR^{aq_U}$; $\toNat$ sends $\infty$ to $0$ and fixes
+natural numbers. For a matrix $Y$ over $R$ with rows indexed by a set $I$ and columns by a finite set,
+a finite multiset $E$ of natural numbers is an \emph{elementary exponent multiset} of $Y$ if there are
+$n\in\N$, a basis $(v_i)_{i\in I}$ of $R^I$, an injective map $f\colon\nset n\to I$, elements
+$a_0,\dots,a_{n-1}\in R$ such that $(a_jv_{f(j)})_{j<n}$ is a basis of the image of $Y$, and natural
+numbers $d_0,\dots,d_{n-1}$ with $a_j$ associated to $s^{d_j}$ and $E=\{d_0,\dots,d_{n-1}\}$. Thus the
+elements of $E$ correspond to the nonzero entries $a_j$ of a Smith form of $Y$; zero entries are not
+counted. For a finite multiset $e$ of natural numbers and $h\in\N$, $\mult eh$ is the multiplicity of $h$
+in $e$, $\expC eh=\#\{i\in e:i<h\}$, $\expT eh=\#\{i\in e:i\ge h\}$ and $\expL eh=\sum_{i\in e}(h-i)$,
+all counted with multiplicity.
+\end{definition}
+% Lean: integralQuotientMatrix, normalizedCongruenceRank, quotientImageLength (B0188/Statements/Auxiliary.lean), reducedMatrixMap, reducedImageLength (B0188/LinearAlgebra/ReducedImage.lean), HasElementaryExponents (B0188/LinearAlgebra/ElementaryDivisors.lean), exponentCount, truncatedLength, exponentTail (B0188/LinearAlgebra/ElementaryExponents.lean)
+
+Let $R$ be a local ring with maximal ideal $\mm$ and residue field $\kappa$, $s\in R$, and
+$x\mapsto\bar x$ reduction modulo $\mm$. For a matrix $Y$ over $R$ with rows indexed by a set $I$ and
+columns by a finite set $J$, and $h\in\N$, the $\bar x$ with $x\in R^J$ and $Yx\in s^hR^I$ form a
+subspace $K_h(Y)\subseteq\kappa^J$; put $t_h(Y)=\card J-\dim K_h(Y)$ and let $\ell_h(Y)\in\N\cup\{\infty\}$
+be the length of the image of $R^J\to R^I/s^hR^I$. Then $c_h(D,U)=t_h(\reg(D_U))/q_U$ and
+$\ell_h(D,U)=\ell_h(\reg(D_U))$.
+
+\begin{lemma}\label{lem:smith-finite}
+Let $R$, $s$ and $Y$ be as above, with rows of $Y$ indexed by $I$ and columns by the finite set $J$.
+\begin{enumerate}[label=(\arabic*)]
+\item $t_0(Y)=0$, and $t_h(Y)\le t_{h'}(Y)$ for $h\le h'$. If $I$ is finite, $s\in\mm$ and every
+element of $\mm$ is divisible by $s$, then $t_1(Y)=\rank_\kappa\bar Y$.
+\item If $R$ is a domain, $s\ne0$, $s\in\mm$ and every element of $\mm$ is divisible by $s$, then $\ell_h(Y)=\sum_{j=1}^ht_j(Y)$ for every $h\in\N$.
+\item Let $R$ be a discrete valuation ring. Every elementary exponent multiset $E$ of $Y$ satisfies
+$\card E=\rank_{\Frac R}Y$. If $s$ is irreducible and $I$ is finite, then $Y$ has an elementary exponent
+multiset, any two of them are equal, and every such $E$ satisfies
+$\ell_h(Y)=\expL Eh$ and $t_h(Y)=\expC Eh$ for every $h\in\N$.
+\end{enumerate}
+\end{lemma}
+% Lean: congruenceKernel, congruenceRank, congruenceRank_mono, congruenceRank_zero, congruenceRank_one (B0188/ProP/CongruenceKernel.lean), reducedImageLength_succ, reducedImageLength_eq_sum (B0188/LinearAlgebra/CongruenceLength.lean), reducedImageLength_smith (B0188/LinearAlgebra/SmithLength.lean), exists_elementaryExponents, HasElementaryExponents.card_eq_rank, HasElementaryExponents.length_eq, HasElementaryExponents.count_eq, HasElementaryExponents.unique (B0188/LinearAlgebra/SmithCongruence.lean), exponentCount_succ, truncatedLength_succ (B0188/LinearAlgebra/ElementaryExponents.lean), normalizedCongruenceRank_eq (B0188/ProP/QuotientCongruence.lean)
+
+\begin{proof}
+(1) If $h\le h'$ and $Yx\in s^{h'}R^I$, then $Yx\in s^hR^I$, so $K_{h'}(Y)\subseteq K_h(Y)$; vectors over
+$\kappa$ lift, so $K_0(Y)=\kappa^J$, and $K_1(Y)=\ker\bar Y$ as $sR^I=\mm R^I$. (2) With
+$D_h=\{x:Yx\in s^hR^I\}$, multiplication by $s\ne0$ embeds $R^J/D_h$ into $R^J/D_{h+1}$ with cokernel
+$\kappa^J/K_{h+1}(Y)$ by reduction; add lengths. (3) A basis $(a_jv_{f(j)})_j$ of the image remains
+independent after passing to the fraction field and spans the image there, so $\card E=\rank_{\Frac R}Y$.
+Now let $I$ be finite and $s$ irreducible. Smith normal form over the discrete valuation ring $R$ gives
+such a basis, with every nonzero diagonal entry associated to a unique power of $s$. An element
+$\sum_jy_ja_jv_{f(j)}$ of the image lies in $s^hR^I$ if and only if $y_j\in\mm^{h-d_j}$ for every $j$, so
+the image of $R^J$ in $R^I/s^hR^I$ is the direct sum of the modules $R/\mm^{h-d_j}$ and
+$\ell_h(Y)=\sum_j(h-d_j)=\expL Eh$. Taking first differences with (2) and
+$\expL E{h+1}=\expL Eh+\expC E{h+1}$ gives $t_h(Y)=\expC Eh$, and second differences give
+$\mult Eh=t_{h+1}(Y)-t_h(Y)$, which determines $E$.
+\end{proof}
+
+\needspace{10\baselineskip}
+\begin{lemma}\label{lem:border-congruence}
+Let $R$ be a local domain and $s\in\mm$ with $s\ne0$ such that every element of $\mm$ is divisible by
+$s$, and let $h>0$.
+\begin{enumerate}[label=(\arabic*)]
+\item Let $I,J,K$ be finite sets, $D\in R^{I\times J}$, $P\in R^{I\times K}$, $Q\in R^{K\times J}$,
+$F=sD+PQ$, $B=\left(\begin{smallmatrix}D&P\\-Q&sI_K\end{smallmatrix}\right)$, $r=\card K$ and
+$t=t_1(F)$. Then
+$t_{h+1}(F)+2t\le t_h(B)+r$ and $t_h(B)+t\le t_{h+1}(F)+2r$.
+\item Let $G$ be a compact group, $M,D\in\Mat{\cg RG}ac$, $P\in\Mat{\cg RG}ar$ and
+$Q\in\Mat{\cg RG}rc$ with $M=sD+PQ$, and
+$B=\left(\begin{smallmatrix}D&P\\-Q&sI_r\end{smallmatrix}\right)\in\Mat{\cg RG}{a+r}{c+r}$. For every $U$,
+\[
+c_{h+1}(M,U)+2c_1(M,U)\le c_h(B,U)+r,\qquad c_h(B,U)+c_1(M,U)\le c_{h+1}(M,U)+2r.
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: congruenceRank_border (B0188/ProP/BorderedRank.lean), congruenceKernel_border_mem, extendedKernel, congruenceKernel_border_left, extendedKernel_right, extendedKernel_left, congruenceKernel_border_right, congruenceKernel_border_lift (B0188/ProP/BorderedKernel.lean), congruenceRank_submatrix (B0188/ProP/CongruenceKernel.lean), normalizedCongruenceRank_border (B0188/ProP/QuotientCongruence.lean), MatrixRepresentation.border, MatrixRepresentation.evaluate_border, MatrixRepresentation.evaluate_eq (B0183/ProP/MatrixRepresentation.lean), integralRepresentation_scalar (B0183/ProP/QuotientMinor.lean)
+
+\begin{proof}
+(1) Let $U'=K_{h+1}(F)$, $V=K_h(B)$, $W=\ker\bar P$, and let $E'\subseteq\kappa^J\times\kappa^K$ be the
+subspace of the $(\bar x,\bar b)$ with $Fx+s^hPb\in s^{h+1}R^I$, with projections $X,Y$ to the factors.
+As $\bar F=\bar P\bar Q$, $t\le\min(\rank\bar P,\rank\bar Q)$ by \cref{lem:smith-finite}(1), and
+$\rank\bar P+\dim W=r$. If $(\bar x,\bar z)\in V$, with $Dx+Pz=s^ha$ and $-Qx+sz=s^hb$, then
+$Fx+s^hPb=s^{h+1}a$, so the first projection $L$ of $V$ maps into $\im X$; if moreover $\bar x=0$, then
+$\bar P\bar z=0$, so $\ker L$ embeds into $W$. For $v\in R^J$, $x=-s^hv$ and $b=Qv$ give
+$Fx+s^hPb=-s^{h+1}Dv$, so $(0,\bar Q\bar v)\in E'$ as $h>0$ and $\rank\bar Q\le\dim\ker X$. If
+$(\bar x,\bar b)\in E'$ and $\bar b=0$, then $b\in sR^K$ and $\bar x\in U'$, so $\dim\ker Y\le\dim U'$.
+With $\dim\im Y\le r$,
+\[
+\dim V\le\dim\im X+\dim W=\dim\im Y+\dim\ker Y-\dim\ker X+\dim W\le\dim U'+2r-2t.
+\]
+Conversely, if $Fx=s^{h+1}y$ then $\bar P\bar Q\bar x=0$, so $\bar Q$ maps $U'$ into $W$; if moreover
+$Qx=sz$, cancelling $s$ in $s(Dx+Pz)=Fx$ gives $(\bar x,\bar z)\in V$. Hence
+$\dim U'\le\dim W+\dim V\le r-t+\dim V$. Insert $t_{h+1}(F)=\card J-\dim U'$ and
+$t_h(B)=\card J+r-\dim V$.
+
+(2) After a permutation of rows and columns, $\reg(B_U)$ is the matrix of (1) for $\reg(D_U)$,
+$\reg(P_U)$, $\reg(Q_U)$ and $\card K=rq_U$, and $\reg(M_U)=s\reg(D_U)+\reg(P_U)\reg(Q_U)$, since $\reg$
+is multiplicative and sends $s$ to $sI$. Permutations preserve $t_h$; apply (1) and divide by $q_U$.
+\end{proof}
+
+We say that $c_h(M,\cdot)$ \emph{tends to $d\in\RR$ along chains} if $c_h(M,U_n)\to d$ for every separating chain $(U_n)$ of $G$.
+
+\begin{proposition}\label{prop:stabilization}
+Let $R$ be a local ring, $s\in\mm$ such that every element of $\mm$ is divisible by $s$, let $G$ be a compact group with
+$\Hyp(G,\kappa)$, and let $M\in\Mat{\cg RG}ac$.
+\begin{enumerate}[label=(\arabic*)]
+\item $c_1(M,\cdot)$ tends to $\irk_{\cg\kappa G}\bar M$ along chains.
+\item Let $R$ be a domain, $s\ne0$, let $G$ have a separating chain, and let $m\in\N$ with
+$\rho_U(iM)\le m$ for every $U$. For every $h\in\N$ there is $d\in\N$ with $d\le m$ such that
+$c_h(M,\cdot)$ tends to $d$ along chains.
+\item Let $R$ be a Noetherian domain, $s\ne0$, and let $m\in\N$ with $\Chn(iM,m)$ and $\Bnd(iM,m)$. There
+is a weakly increasing $d\colon\N\to\N$ with $d_h=m$ for all large $h$ such that $c_h(M,\cdot)$ tends
+to $d_h$ along chains for every $h$.
+\end{enumerate}
+\end{proposition}
+% Lean: CongruenceLimit, congruenceLimit_one, congruenceLimit_of_border, integralRank_border, exists_congruenceLimit (B0188/ProP/CongruenceLimit.lean), congruenceLimit_of_minor, exists_congruenceLimit_gt (B0188/ProP/CongruenceMinor.lean), exists_stable_congruenceLimit (B0188/ProP/FreeCongruenceRanks.lean), normalizedCongruenceRank_mono, normalizedCongruenceRank_zero, normalizedCongruenceRank_one (B0188/ProP/QuotientCongruence.lean), MatrixRepresentation.lift_factorization (B0183/ProP/RankLifting.lean), mapCoefficients_surjective (B0183/ProP/GroupReduction.lean), mapCoefficients_kernel (B0183/ProP/QuotientReduction.lean), MatrixRepresentation.det_border, MatrixRepresentation.rank_border (B0183/ProP/MatrixRepresentation.lean), exists_quotient_minor (B0183/ProP/QuotientMinor.lean)
+
+\begin{proof}
+(1) As reduction commutes with $\reg$, $c_1(M,U)=\rho_U(i\bar M)$ by \cref{lem:smith-finite}(1); use $\Hyp(G,\kappa)$.
+
+(2) Fix a separating chain and induct on $h$, for all $a,c,M,m$. For $h=0$, $d=0$; for $h=1$, (1) gives
+$d=\irk\bar M\le m$ as $\rho_U(i\bar M)\le\rho_U(iM)$ by \cref{lem:facts}(c). Let $h>0$ and
+$r=\irk\bar M$. By \cref{lem:residue-lifts}(b),(c), applied with the fixed chain, the residue map
+$\cg RG\to\cg\kappa G$ is surjective with kernel $s\cg RG$; so a
+factorization of $\bar M$ of width $r$ lifts, and $M=sD+PQ$. For the border $B$ of
+\cref{lem:border-congruence}(2), $\rho_U(iB)\le m+r$ by \cref{lem:border}, so by induction
+$c_h(B,\cdot)$ tends along chains to some $d'\le m+r$. By \cref{lem:border-congruence}(2),
+$c_{h+1}(M,U)$ lies between $c_h(B,U)+c_1(M,U)-2r$ and $c_h(B,U)+r-2c_1(M,U)$, which both tend to
+$d'-r$ by (1). Nonnegativity gives $d'\ge r$; take $d=d'-r$.
+
+(3) Without a separating chain $d_h=m$ will do. Otherwise (2) gives $d_h\le m$, weakly increasing by
+\cref{lem:smith-finite}(1), so $d=0$ if $m=0$. Let $m>0$ and $N=m-1$. Claim: if $\rho_U(iM)>N$, then $c_l(M,\cdot)$ tends
+along chains to some number greater than $N$, for some $l>0$. Indeed $\reg(M_U)$ has a square submatrix of
+size greater than $Nq_U$ with determinant $\delta\ne0$, so $s^n\nmid\delta$ for some $n$ by Krull's
+intersection theorem. Induct on $n$, for all $a,c,M,N$; the case $n=0$ is impossible since $1\mid\delta$. If $N<\irk\bar M$, take
+$l=1$. Otherwise $r=\irk\bar M\le N$; write $M=sD+PQ$ as in (2) and add the $rq_U$ rows and columns of
+the border block of $\reg(B_U)$ to the submatrix. Its size exceeds $(N+r)q_U$, and $s$ times its
+determinant divides $\delta$ by \cref{lem:border}, as $rq_U$ is less than the old size; so $s^{n-1}$
+does not divide its determinant. By induction $c_l(B,\cdot)$ tends to some $d>N+r$, and the squeeze of
+(2) gives $c_{l+1}(M,\cdot)\to d-r>N$. Now $\Chn(iM,m)$ gives $U$ with $\rho_U(iM)>N$, so $d_l>m-1$ for
+some $l$, and $m\le d_l\le d_h\le m$ for $h\ge l$.
+\end{proof}
+
+% Declarations of the next two proofs: exists_exponents_of_monotone, exponentCount_add_tail (B0188/LinearAlgebra/ElementaryExponents.lean), ElementaryExponentLimit (B0188/Statements/Auxiliary.lean), elementaryExponentLimit_of_congruence, exists_exponentCountLimit, exists_elementaryExponentLimit (B0188/ProP/ElementaryExponentLimit.lean), elementaryExponentLimit_overgroup (B0188/ProP/OvergroupElementaryDivisors.lean), elementaryLimits_of_chain, elementaryLimits_of_residue, residualRankLimit, elementaryDivisorApproximation, compactTransfer (B0188/Main.lean), quotientMatrix_integral (B0183/ProP/QuotientMinor.lean), rankLimit_of_residue (B0183/ProP/ResidualApproximation.lean), tendsto_atBot_iff_separatingChain, rankLimit_iff_tendsto_atBot (B0188/ProP/ChainLimit.lean), openNormal_nonempty (B0188/ProP/QuotientLimits.lean), chain_and_approximation (B0188/ProP/RankApproximation.lean), free_integral_approximation (B0183/ProP/NoetherianApproximation.lean), chain_of_open, chain_of_free_extension (B0188/ProP/SeparatingChains.lean), FreeProPBasis.exists_chain_iff_countable (B0188/ProP/CountableBasis.lean), IsProPGroup.separatingChain_of_finite_generation (B0188/ProP/FiniteGeneration.lean), exists_cosetRestriction, IsCosetRestriction.integralRank (B0188/ProP/CosetRank.lean), IsCosetRestriction.congruenceRank_eq, congruenceLimit_cosetRestriction (B0188/ProP/CosetCongruence.lean), rankLimit_of_restriction (B0183/ProP/OvergroupApproximation.lean)
+
+\begin{proof}[Proof of the last assertion of \cref{thm:D}(3)]
+Let $G$ have a separating chain and $\Hyp(G,\kappa)$, let $\pi$ be irreducible, so $\mm=\pi R$ with
+$\pi\ne0$, take $s=\pi$, and fix $q>0$. For a matrix $M$ over $\cg RG$ call a finite multiset $e$ a
+\emph{limit multiset} of $M$ at $q$ if, along the net, $\rho_U(iM)\to\card e/q$ and
+$c_h(M,U)\to\expC eh/q$ for every $h$, and there is a family $(E_U)_U$ of elementary exponent multisets
+$E_U$ of $\reg(M_U)$ with $\toNat\ell_h(M,U)/q_U\to\expL eh/q$, $\mult{E_U}h/q_U\to\mult eh/q$ and
+$\expT{E_U}h/q_U\to\expT eh/q$ along the net for every $h$. The multiset assertion of \cref{thm:D}(3) is
+that every $M$ has exactly one limit multiset at $1$.
+
+\emph{Step 1.} Let $e$ be a finite multiset with $\Chn(iM,\card e/q)$ such that $c_h(M,\cdot)$ tends to
+$\expC eh/q$ along chains for every $h$. Choose elementary exponent multisets $E_U$ of $\reg(M_U)$ by
+\cref{lem:smith-finite}(3); then $\rho_U(iM)=\card{E_U}/q_U$, $c_h(M,U)=\expC{E_U}h/q_U$ and
+$\toNat\ell_h(M,U)=\sum_{j=1}^h\expC{E_U}j$. Along every separating chain
+$\toNat\ell_h(M,U)/q_U\to\expL eh/q$, $\mult{E_U}h/q_U=c_{h+1}(M,U)-c_h(M,U)\to\mult eh/q$, and, if all
+elements of $e$ are less than $N$, $\expT{E_U}N/q_U=\rho_U(iM)-c_N(M,U)\to0$, as
+$\expC Eh+\expT Eh=\card E$.
+
+\emph{Step 2.} Let every $M$ have such an $e$. By \cref{lem:chains}(a), convergence to one limit along
+all separating chains is convergence along the net, so $\Net(iM,\card e/q)$ and the congruence, length
+and multiplicity limits hold along the net, and subtracting $c_h(M,U)$ from $\rho_U(iM)$ gives
+$\expT{E_U}h/q_U\to\expT eh/q$; so $e$ is a limit multiset of $M$ at $q$. Any other limit multiset $f$
+has $\expC fh=\expC eh$ for all $h$ by uniqueness of limits and $q>0$, hence
+$\mult fi=\expC f{i+1}-\expC fi=\mult ei$.
+
+\emph{Step 3.} For $q=1$, \cref{prop:residual} gives $m$ with $\Chn(iM,m)$ and $\Bnd(iM,m)$, and
+\cref{prop:stabilization}(3) gives $d$, with $d_0=0$ as $c_0(M,U)=0$. The multiset $e$ in which $h$ has
+multiplicity $d_{h+1}-d_h$ is finite, $\card e=m$ and $\expC eh=d_h$, so Steps 1 and 2 give exactly one
+limit multiset at $1$; \cref{prop:stabilization}(1) and \cref{lem:chains}(a) give
+$c_1(M,U)\to\irk_{\cg\kappa G}\bar M$ along the net.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:C}]
+In the terms of the preceding proof, the first assertion of \cref{thm:C}(1) is that every $M$ has
+exactly one limit multiset $e$ at $q=1$.
+
+(1) A pro-$p$ group $G$ with $\Famc(G)$ has a separating chain by \cref{lem:chains}(c), and $\Hyp(G,k)$
+for every field $k$ of characteristic $p$ by \cref{lem:facts}(a) and the net limits of \cref{thm:E}(3)
+(for a countable convergent free basis) and of \cref{thm:B} (in the other two cases). So \cref{thm:D}(3)
+applies and gives the limit multiset $e$ and $c_1(M,U)\to\irk\bar M$. As $\expC e1=\mult e0$, uniqueness
+of limits gives $\mult e0=\irk\bar M$. Let $(E_U)$ be a family as in (1) and $N$ an integer above every
+element of $e$, with $N=1$ if $e$ is empty. Split each sum at $N$: below $N$ the finitely many terms
+$\mult{E_U}i/q_U$ converge to $\mult ei/q$, and the rest is at most $\lambda\expT{E_U}N/q_U$ in absolute
+value for $\lvert f\rvert\le\lambda$, respectively at most $\expT{E_U}N/q_U$ since $\mult ei=0$ for $i\ge N$;
+both tend to $\expT eN/q=0$.
+
+(2) A complete discrete valuation ring satisfies the hypotheses of \cref{thm:E}(3), which gives
+$\Net(iM,\irk_{\cg RG}M)$; as $\Net(iM,\card e)$ by (1), uniqueness of limits gives $\card e=\irk M$.
+
+(3) As in (1), $H$ has a separating chain and $\Hyp(H,\kappa)$, and then $G$ has one by
+\cref{lem:chains}(d). Let $q=\idx GH$ and let $B\in\Mat{\cg RH}{aq}{cq}$ have in row $(\alpha,i)$ and column
+$(\beta,j)$ the element $y$ of \cref{lem:coset}(a) in \cref{sec:rank} for $x=M_{\alpha\beta}$ and $r_i,r_j$. For
+$U\subseteq H$, $\reg(B_{H\cap U})$ is $\reg(M_U)$ with rows and columns permuted, as
+$(r_i\iota_U(h))(r_j\iota_U(h'))^{-1}=r_i\iota_U(hh'^{-1})r_j^{-1}$ and $(i,h)\mapsto r_i\iota_U(h)$ is
+a bijection onto $Q_U$; with $q_U=q\idx H{H\cap U}$ this gives $\rho_U(iM)=\rho_{H\cap U}(iB)/q$ and
+$c_h(M,U)=c_h(B,H\cap U)/q$. By \cref{prop:residual} over $H$ and Step~3 of the preceding proof there is
+a multiset $e'$ with $\Chn(iB,\card{e'})$ such that $c_h(B,\cdot)$ tends to $\expC{e'}h$ along chains of $H$.
+For a separating chain $(U_n)$ of $G$, eventually $U_n\subseteq H$, and $(H\cap U_n)$ is a separating
+chain of $H$; so $\Chn(iM,\card{e'}/q)$ and $c_h(M,\cdot)$ tends to $\expC{e'}h/q$ along chains. Steps~1
+and~2 of the preceding proof, which use only a separating chain of $G$ and $q>0$, show that every $M$ has
+exactly one limit multiset at $q$, and the bounded sums and the total variation follow as in (1).
+\end{proof}
+% Declarations used in this proof: lem_exponentCount_one, cor_count_zero_eq, cor_card_eq_of_limits, cor_elementary_endpoints, cor_elementary_card_innerRank, lem_sum_split, lem_abs_sum_le, cor_weights_limit, cor_multiplicity_l1, cor_elementary_weights (P0065Elementary/Smith.lean)
