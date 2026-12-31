@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0071](papers/P0071) Hughes-free division rings for graphs of groups and coherence of one-relator group algebras
+  - Preprint: [doi:10.5281/zenodo.25825324](https://doi.org/10.5281/zenodo.25825324)
+  - Formalisation: [papers/P0071/lean](papers/P0071/lean), which imports batch B0192 of [clareLab/math](https://github.com/clareLab/math)
 - [P0068](papers/P0068) Entanglement-assisted Shannon capacity can exceed the complex Haemers bound
   - Preprint: [doi:10.5281/zenodo.25822958](https://doi.org/10.5281/zenodo.25822958)
   - Formalisation: [papers/P0068/lean](papers/P0068/lean), which imports batch B0189 of [clareLab/math](https://github.com/clareLab/math)
