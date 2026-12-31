@@ -1,0 +1,292 @@
+% Encoding a difference system
+This section turns a finite list of difference equations into one gate system
+(\cref{lem:gates}): solutions of the list lift to it, and they come back from its solutions of
+\eqref{eq:homogeneous} in which every scalar label has weight zero.
+Kühne, Pendavingh and Yashfe \cite[Theorem~3.5]{KuhnePendavinghYashfe2023} attach to an atomic
+system of equations a family of von Staudt matroids and prove that the system has a solution in a
+division ring $D$ if and only if some member of the family is representable over $D$. Here one
+configuration, independent of the tested prime, has to control all flocks and all linear
+representations at once.
+
+In this section we use the same definitions of gate data and their equations for arbitrary indexing
+sets. Whenever the associated matroid is formed, all indexing sets are finite.
+A \emph{split system} $S$ consists of a gate system with label set $\Lambda$, unit $\mathbf u$,
+additions $x+y=z$ and ordered products $xy=z$, a set $J$ of \emph{operator symbols} and a set
+$\mathcal T$ of \emph{tests}; a test $t$ has an operator $j(t)\in J$ and three \emph{operands}
+in $\Lambda$, the argument $a_t$, the value $b_t$ and the complement $d_t$. Let $K$ be a field and
+$\tau=(\tau_j)_{j\in J}$ automorphisms of $K$. A map $c\colon\Lambda\to K$ is a \emph{solution} of
+$S$ for $\tau$ if $c(\mathbf u)=1$, $c(z)=c(x)+c(y)$ for every addition, $c(z)=c(x)c(y)$ for
+every product and
+\begin{equation}\label{eq:split}
+\tau_{j(t)}\bigl(c(a_t)\bigr)=c(b_t)+c(d_t)\qquad(t\in\mathcal T).
+\end{equation}
+It is an \emph{injective solution} if moreover $c$ is injective and nowhere zero and
+$\tau_{j(t)}(c(a_t))\notin\{c(b_s),c(d_s)\}$ for all tests $s,t$ with $j(s)=j(t)$. The system
+$S$ is \emph{admissible} if no factor of a product and no operand of a test is $\mathbf u$ and
+the pairs $(j(t),a_t)$, $(j(t),b_t)$, $(j(t),d_t)$ are pairwise distinct as $t$ ranges over
+$\mathcal T$ and the operand over its three positions. A \emph{signed list} is a finite list
+$\ell$ of pairs $(\varepsilon,\lambda)$ with $\varepsilon\in\{1,-1\}$ and $\lambda\in\Lambda$;
+for $c\colon\Lambda\to K$ we put $c(\ell)=\sum_{(\varepsilon,\lambda)\in\ell}\varepsilon
+c(\lambda)$.
+% Lean (text): SplitSystem, SplitSystem.operand, SplitSystem.IsAdmissible, SplitSystem.IsSolution, SplitSystem.IsInjectiveSolution (B0181/Configuration/SplitImages.lean), DifferenceGateSystem (B0181/Configuration/Conjugation.lean), signedSum (B0181/Configuration/LinearEquations.lean), signedValue (B0181/Configuration/SignedSum.lean)
+
+\begin{lemma}\label{lem:signed}
+Let $S$ be a split system with label set $\Lambda$, let $n\ge1$ and let
+$\ell=((\varepsilon_i,\lambda_i))_{i\in\nset n}$ be a signed list. Let $S_\ell$ be the split system
+on $\Lambda\sqcup\{P_i,I_i,H_i,T_i:i\in\nset n\}$ with the products, operators and tests of $S$,
+and with the additions of $S$ together with the following ones for $i\in\nset n$, where
+$I_n$ stands for $T_0$ and $T_n$ for $I_0$:
+\[
+H_i=I_i+\lambda_i\ \text{if }\varepsilon_i=1,\qquad I_i=H_i+\lambda_i\ \text{if }\varepsilon_i=-1,
+\qquad I_{i+1}=H_i+P_i,\qquad T_i=T_{i+1}+P_i .
+\]
+\begin{enumerate}[label=(\alph*)]
+\item If $S$ is admissible, so is $S_\ell$.
+\item For every field $K$, all automorphisms $\tau$ of $K$ indexed by the operator symbols and
+every solution $c$ of $S_\ell$ for $\tau$, the restriction $c|_\Lambda$ is a solution of $S$ for
+$\tau$ and $c(\ell)=0$.
+\item Let $\Lambda$ be finite, $K$ an infinite field, $\tau$ automorphisms of $K$ indexed by the
+operator symbols and $c$ an injective solution of $S$ for $\tau$ with $c(\ell)=0$. Then $c$ extends
+to an injective solution of $S_\ell$ for $\tau$.
+\end{enumerate}
+\end{lemma}
+% Lean: SplitSystem.withSum, SplitSystem.IsAdmissible.withSum, SplitSystem.IsSolution.of_withSum, SplitSystem.IsInjectiveSolution.exists_withSum (B0181/Configuration/SplitEquations.lean), signedSum (B0181/Configuration/LinearEquations.lean), SumIndex.SatisfiesSum, SumIndex.sum_eq_zero, SumIndex.satisfiesSum_evaluate (B0181/Configuration/PartialSums.lean), SumIndex.support, SumIndex.offset, SumIndex.eq_of_support_offset, SumIndex.exists_injective_evaluate (B0181/Configuration/SignedSum.lean), exists_separating_subsetSums (B0181/Configuration/SubsetSums.lean)
+
+\begin{proof}
+The extension changes no product, test or operand map, and preserves the unit and the injections of
+old labels. Hence it preserves admissibility, which is (a). For (b) put
+$f_i=c(I_i)+c(T_i)$ for $0\le i\le n$, read with the conventions, so that $f_n=c(T_0)+c(I_0)=f_0$.
+The first new addition says $c(H_i)-c(I_i)=\varepsilon_ic(\lambda_i)$ for either sign, and the
+other two give
+\[
+f_{i+1}-f_i=\bigl(c(H_i)+c(P_i)\bigr)+c(T_{i+1})-c(I_i)-\bigl(c(T_{i+1})+c(P_i)\bigr)
+=\varepsilon_ic(\lambda_i).
+\]
+Summing over $i\in\nset n$ gives $c(\ell)=f_n-f_0=0$, and the old gates and tests are unchanged.
+
+For (c) let $x_i=\varepsilon_ic(\lambda_i)\ne0$, choose parameters $y_\ast,y_0,\dots,y_{n-1}$ in
+$K$ and give a new label $\mu$ the value $\sum_{j\in\operatorname{supp}\mu}y_j+o_\mu$ from the
+table
+\[
+\begin{array}{c|cccc}
+\mu & P_i & I_i & H_i & T_i\\\hline
+\operatorname{supp}\mu & \{i\} & \{\ast\}\cup\{j:j<i\} & \{\ast\}\cup\{j:j<i\} &
+\{\ast\}\cup\{j:i\le j<n\}\\
+o_\mu & 0 & \sum_{j<i}x_j & \sum_{j\le i}x_j & 0
+\end{array}
+\]
+All new additions hold, the one with $I_n=T_0$ because $\sum_jx_j=c(\ell)=0$. Distinct new labels
+differ in support or offset: only $P_i$ lacks $\ast$, among the others only $T_{i'}$ contains
+$n-1$, and $o_{H_i}-o_{I_i}=x_i\ne0$. Let $D$ consist of $0$, the values of $c$ and the offsets.
+Choosing the parameters one at a time in the infinite field $K$, we ensure that
+$\sum_{j\in U}y_j+a=\sum_{j\in U'}y_j+b$ with $a,b\in D$ forces $U=U'$ and $a=b$: if the newest
+parameter occurs on one side only, the equation excludes finitely many values for it, and
+otherwise it cancels. Hence the new values are distinct, nonzero and not old values (take
+$U'=\varnothing$), and the tests are unchanged.
+\end{proof}
+
+In the proof of \cref{prop:simultaneous} the lemma is applied to the lists of a finite family one after the
+other.
+% Lean (text): SplitSystem.Solves.of_cons, SplitSystem.HasSolution.cons (B0181/Configuration/SplitEquations.lean), SplitSystem.Realizes.of_cons (B0181/SplitCharacteristicSets.lean)
+
+The separation into two lists of summands, with separate left and right roles in every ordered
+product, follows the construction of Ganz \cite[\S\S4.1 and 5.1]{Ganz2026}. In \cref{lem:triples}
+every term receives a first and a second triple of labels, each summing to its value: a product of
+two terms is the sum of the nine products of an entry of the first triple of the left factor with an
+entry of the second triple of the right factor, and the image of an entry of a first triple under an
+operator is split by a test into two summands.
+
+Fix $m,k\in\N$, a finite list $E$ of difference polynomials in $m$ variables and $k$ symbols, a
+finite set $\mathcal I$ and a map $\iota$ from difference polynomials to $\mathcal I$. The
+\emph{subterms} of a difference polynomial are the polynomial itself and, recursively, the subterms
+of its arguments. For $i\in\mathcal I$ and $h\in\{0,1,2\}$ take symbols $A^{(e)}_{ih}$
+($e\in\{\ast\}\cup\nset k$) and $B_{ih}$; the $A^{(\ast)}_{ih}$ and the $B_{ih}$ are the entries of the
+\emph{first} and the \emph{second triple} of $i$. The \emph{array} is the set of
+pairs $(\alpha,\beta)$ with $\alpha\in\{1\}\cup\{A^{(e)}_{ih}:e\in\{\ast\}\cup\nset k\}$ and
+$\beta\in\{1\}\cup\{B_{ih}\}$. We write $A_{ih}$ for $(A^{(\ast)}_{ih},1)$, $B_{ih}$ for
+$(1,B_{ih})$, $A_{ih}B_{i'h'}$ for $(A^{(\ast)}_{ih},B_{i'h'})$ and call $A^{(j)}_{ih}=
+(A^{(j)}_{ih},1)$ the \emph{image slot} of $A_{ih}$ under $s_j$; the image slots and the pairs
+$(A^{(j)}_{ih},B_{i'h'})$ are labels that enter no gate. The split system $\Sigma_{\mathcal I}$ has as labels the array and
+two labels $Z_t,Z'_t$ for every $t=(i,h,j)\in\mathcal I\times\{0,1,2\}\times\nset k$, unit
+$(1,1)$, no additions, the products $A_{ih}B_{i'h'}=A_{ih}\cdot B_{i'h'}$ for all $(i,h)$ and
+$(i',h')$, operator symbols $\nset k$, and for every $t=(i,h,j)$ the test with operator $j$,
+argument $A_{ih}$, value $Z_t$ and complement $Z'_t$, that is \eqref{eq:split} in the form
+$\tau_j(c(A_{ih}))=c(Z_t)+c(Z'_t)$.
+
+Let $L_i$ and $R_i$ be the signed lists $(A_{i0},A_{i1},A_{i2})$ and $(B_{i0},B_{i1},B_{i2})$ with
+all signs $1$, let $-\ell$ denote $\ell$ with all signs reversed and let $\ell\ell'$ denote
+concatenation. To a term $g$ we assign the \emph{right side} $\rho(g)$, a signed list with all signs
+$1$ unless shown:
+{\renewcommand{\arraystretch}{1.3}
+\[
+\begin{array}{l|l}
+g & \rho(g)\\\hline
+X_r & L_{\iota(X_r)}\\
+z\in\Z & \card z\text{ copies of }(\operatorname{sgn}z,\mathbf u)\\
+g_1+g_2 & L_{\iota(g_1)}L_{\iota(g_2)}\\
+-g_1 & -L_{\iota(g_1)}\\
+g_1g_2 & \text{the nine products }A_{\iota(g_1)h}B_{\iota(g_2)h'}\ (h,h'\in\{0,1,2\})\\
+s_j(g_1) & \text{the three image slots }A^{(j)}_{\iota(g_1)h}\ (h\in\{0,1,2\})
+\end{array}
+\]}
+The list of \emph{relations} $\mathcal R(\iota,E)$ consists of $L_i(-R_i)$ for every
+$i\in\mathcal I$, of $L_{\iota(g)}(-\rho(g))$ for every subterm $g$ of a member of $E$, and of
+$L_{\iota(f)}$ for every $f$ in $E$, in each of which every entry $(\varepsilon,A^{(j)}_{ih})$ is
+replaced by the two entries $(\varepsilon,Z_t)$ and $(\varepsilon,Z'_t)$ with $t=(i,h,j)$. 
+
+\begin{lemma}\label{lem:triples}
+In this setting the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item $\Sigma_{\mathcal I}$ is admissible.
+\item Let $K$ be a field, $\tau\in\Aut(K)^k$ and $c$ a solution of $\Sigma_{\mathcal I}$ for $\tau$
+with $c(r)=0$ for every relation $r$ in $\mathcal R(\iota,E)$. Then there is $x\in K^m$ with
+$f^\tau(x)=0$ for every $f$ in $E$.
+\item Let $K$ be an infinite field of prime characteristic $p$, let $\tau\in\Aut(K)^k$ and let
+$x\in K^m$ satisfy $f^\tau(x)=0$ for every $f$ in $E$. Suppose there is a map $u$ from
+$\mathcal I$ to difference polynomials with $u(\iota(g))=g$ for every subterm $g$ of a member of
+$E$. Then $\Sigma_{\mathcal I}$ has an injective solution $c$ for $\tau$ with $c(r)=0$ for every
+relation $r$ in $\mathcal R(\iota,E)$.
+\end{enumerate}
+\end{lemma}
+% Lean: DifferencePolynomial.subexpressions, TripleLabel.leftSum_eq_eval (B0181/Configuration/Subexpressions.lean), TripleLabel, TripleLabel.system, TripleLabel.exists_tripleSolution (B0181/Configuration/TripleSystem.lean), tripleEntry, exists_tripleEntry_pair (B0181/Configuration/TripleDecomposition.lean), exists_injective_tripleProduct (B0181/Configuration/TripleProducts.lean), exists_complementary_pairs (B0181/Configuration/ComplementaryPairs.lean), TripleLabel.splitSystem, TripleLabel.splitSystem_admissible, TripleLabel.project, TripleLabel.isSolution_project, TripleLabel.exists_splitSolution (B0181/Configuration/SplitTriples.lean), TripleLabel.splitRelations, TripleLabel.exists_eval_of_solves, TripleLabel.hasSolution_of_eval (B0181/SplitSpectrum.lean)
+
+\begin{proof}
+(a) Factors are first or second triple entries and operands are $A_{ih}$, $Z_t$ and $Z'_t$, none of
+them the unit; the pair $(j,A_{ih})$ determines $t=(i,h,j)$, and $Z_t,Z'_t$ are distinct for
+distinct $t$.
+
+(b) Define $\hat c$ on the array by $\hat c(A^{(j)}_{ih})=c(Z_t)+c(Z'_t)$ for $t=(i,h,j)$ and
+$\hat c=c$ elsewhere. Every relation in $\mathcal R(\iota,E)$ takes under $c$ the value that the
+relation before the replacement takes under $\hat c$, the test gives
+$\hat c(A^{(j)}_{ih})=\tau_j(\hat c(A_{ih}))$, and the products give
+$\hat c(A_{ih}B_{i'h'})=\hat c(A_{ih})\hat c(B_{i'h'})$. Write $\hat L_i$ and $\hat R_i$ for the
+values of $L_i$ and $R_i$ under $\hat c$; the first relations give $\hat L_i=\hat R_i$. Put
+$x_r=\hat L_{\iota(X_r)}$. By induction over the subterms $g$ of a member of $E$, every subterm of
+$g$ being one, $\hat L_{\iota(g)}=g^\tau(x)$: for a product $g=g_1g_2$ the nine products sum to
+$\hat L_{\iota(g_1)}\hat R_{\iota(g_2)}=\hat L_{\iota(g_1)}\hat L_{\iota(g_2)}$, for $g=s_j(g_1)$ the
+three slots sum to $\tau_j(\hat L_{\iota(g_1)})$ by additivity of $\tau_j$, and the other cases are
+immediate, constants using $c(\mathbf u)=1$. The last relations give $f^\tau(x)=\hat L_{\iota(f)}=0$.
+Nothing here uses that $\iota$ or $c$ is injective; distinct terms may share an index and distinct
+labels a value.
+
+(c) Put $y_i=u(i)^\tau(x)$. First we fill the array. Fix distinct positive integers $n_j$
+($j\in\nset k$), used only to give the image slots separate values, take indeterminates
+$\xi_{i0},\xi_{i1},\eta_{i0},\eta_{i1}$, the entries $a_{i0}=\xi_{i0}$, $a_{i1}=\xi_{i1}$,
+$a_{i2}=y_i-\xi_{i0}-\xi_{i1}$ and likewise $b_{ih}$ in the $\eta$, and assign to $(\alpha,\beta)$ the
+polynomial $\hat\alpha\hat\beta$ with $\hat1=1$, $\widehat{A^{(\ast)}_{ih}}=a_{ih}$,
+$\widehat{A^{(j)}_{ih}}=a_{ih}^{p^{n_j}}$ and $\widehat{B_{ih}}=b_{ih}$. With three entries per
+triple, any two entries, in one triple or in two, take arbitrary values under some substitution,
+which a pair $\xi,y_i-\xi$ would not allow. Hence the polynomials are nonzero and distinct: if
+$\hat\alpha\hat\beta=\hat\alpha'\hat\beta'$, a substitution making $\hat\beta=\hat\beta'=1$ gives
+$\hat\alpha=\hat\alpha'$; the values $0$ and $1$ on the entries involved separate $1$ from a power
+of an entry and powers of different entries; and $z^e=z^{e'}$ for all $z$ in the infinite $K$
+forces $e=e'$ among the exponents $1,p^{n_j}$, which are distinct as $p>1$. So $\alpha=\alpha'$,
+and $\beta=\beta'$ likewise. As $K$ is infinite, the product of these polynomials and of their
+pairwise differences is nonzero at some point, and the values there form an injective nowhere
+zero map $v$ on the array with $v(\mathbf u)=1$, $v(A_{ih}B_{i'h'})=v(A_{ih})v(B_{i'h'})$ and
+sums $y_i$ on both triples of $i$. With one triple instead of two, the product labels
+$A_{ia}A_{ib}$ and $A_{ib}A_{ia}$ would share their value.
+
+In the second step we split the images. For $t=(i,h,j)$ the actual image $y_t=\tau_j(v(A_{ih}))$
+is nonzero. Assign to $Z_t$ an indeterminate $\zeta_t$ and to $Z'_t$ the polynomial $y_t-\zeta_t$. These
+polynomials are pairwise distinct and not constant; $\zeta_t\ne y_t-\zeta_t$ because $y_t\ne0$, which
+also covers characteristic two. Specialising as before so that the values avoid $0$, the values of
+$v$ and every $y_s$, we obtain an injective nowhere zero extension $c$ of $v$ with
+$\tau_j(c(A_{ih}))=c(Z_t)+c(Z'_t)$ and $y_s\notin\{c(Z_t),c(Z'_t)\}$ for all $s,t$, so $c$ is an
+injective solution of $\Sigma_{\mathcal I}$ for $\tau$. Each image enters through two summands
+because the actual image is forced by the arbitrary $\tau_j$: $\tau_j$ may be the identity, two
+symbols may act alike, and an image may equal another value, so a label carrying it could break
+injectivity. The summands are free and separated from everything, and the image stays distinct from
+every summand, as \cref{lem:operators}(c) requires; the image slots keep their inert values.
+
+Finally, with $\hat c$ as in (b), $\hat c(A^{(j)}_{ih})=y_t=\tau_j(\hat c(A_{ih}))$ and
+$\hat L_i=\hat R_i=y_i$. For a subterm $g$ of a member of $E$ we have $\hat L_{\iota(g)}=
+u(\iota(g))^\tau(x)=g^\tau(x)$, and the evaluation of $\rho(g)$ is $g^\tau(x)$ by the
+computation in (b). So every relation vanishes under $c$, the last ones because
+$f^\tau(x)=0$.
+\end{proof}
+
+Let $S$ be a split system with label set $\Lambda$, operator symbols $J$ and tests $\mathcal T$.
+The gate system $S^\circ$ has the labels $\Lambda\sqcup\{J_j:j\in J\}\sqcup\{U_t,V_t,W_t:
+t\in\mathcal T\}$, the unit, additions and products of $S$, and for every test $t$ with $j=j(t)$
+three products and one addition
+\[
+U_t=J_j\,a_t,\qquad V_t=b_t\,J_j,\qquad W_t=d_t\,J_j,\qquad U_t=V_t+W_t .
+\]
+One label $J_j$ serves all tests with operator $j$. In \eqref{eq:homogeneous} the weight of the
+first factor acts on the coefficient of the second, so $J_j$ stands on the left in $U_t$, where
+$\sigma^{w(J_j)}$ acts on the coefficient of $a_t$, and on the right in $V_t$ and $W_t$, where
+the first factor has weight zero once the weights on $\Lambda$ vanish.
+
+\begin{lemma}\label{lem:operators}
+Let $S$ be a split system with label set $\Lambda$, unit $\mathbf u$, operator symbols $J$ and
+tests $\mathcal T$.
+\begin{enumerate}[label=(\alph*)]
+\item If $S$ is admissible, no factor of a product of $S^\circ$ is $\mathbf u$.
+\item Let $K$ be a field, $\sigma$ an automorphism of $K$ and $w$, $c$ maps on the labels of
+$S^\circ$ that satisfy \eqref{eq:homogeneous} for $S^\circ$. If $w(x)=0$
+for every $x\in\Lambda\setminus\{\mathbf u\}$, then $c|_\Lambda$ is a solution of $S$ for
+$(\sigma^{w(J_j)})_{j\in J}$.
+\item Let $S$ be admissible, $K$ a field, $\tau=(\tau_j)_{j\in J}$ automorphisms of $K$ and $c$ an
+injective solution of $S$ for $\tau$. Let $p\in\N$ and let $n\colon J\to\N$ be injective with
+positive values such that $\tau_j(z)=z^{p^{n_j}}$ for all $j\in J$ and $z\in K$. Give the labels
+of $S^\circ$ the degrees $\delta$ and coefficients $\gamma$
+\[
+\begin{array}{c|ccccc}
+ & x\in\Lambda & J_j & U_t & V_t & W_t\\\hline
+\delta & 0 & n_j & n_{j(t)} & n_{j(t)} & n_{j(t)}\\
+\gamma & c(x) & 1 & \tau_{j(t)}(c(a_t)) & c(b_t) & c(d_t)
+\end{array}
+\]
+Then distinct labels have
+distinct pairs, every coefficient is nonzero, $(\delta_{\mathbf u},\gamma_{\mathbf u})=(0,1)$, every
+addition $x+y=z$ has $\delta_x=\delta_y=\delta_z$ and $\gamma_z=\gamma_x+\gamma_y$, and every product
+$xy=z$ has $\delta_z=\delta_x+\delta_y$ and $\gamma_z=\gamma_x\gamma_y^{p^{\delta_x}}$. These are
+the conditions on degrees and coefficients of a monomial solution (\cref{sec:skew}), for the gate
+system $S^\circ$.
+\item Let $\Lambda$, $J$ and $\mathcal T$ be finite, $K$ an infinite field, $S$ admissible and $c$
+an injective solution of $S$ for the identities of $K$. Then there is an injective nowhere zero
+map $v$ from the labels of $S^\circ$ to $K$ with $v(\mathbf u)=1$, $v(z)=v(x)+v(y)$ for every
+addition and $v(z)=v(x)v(y)$ for every product of $S^\circ$.
+\end{enumerate}
+\end{lemma}
+% Lean: SplitSystem, SplitSystem.system, SplitSystem.IsAdmissible.factors, SplitSystem.isSolution_of_homogeneous (B0181/Configuration/SplitImages.lean), SplitSystem.coefficient, SplitSystem.IsInjectiveSolution.coefficient_injective, SplitSystem.IsInjectiveSolution.monomial, SplitSystem.IsInjectiveSolution.exists_isGateValuation (B0181/Representation/SplitImages.lean)
+
+\begin{proof}
+(a) The new factors are $J_j$, which is not a label of $S$, and operands of tests, which are not
+$\mathbf u$ by admissibility; the old factors are not $\mathbf u$ either.
+
+(b) The weight of $\mathbf u$ is $0$ by \eqref{eq:homogeneous}, so $w$ vanishes on $\Lambda$. The
+old gates then have weights $0$ and give $c(z)=c(x)+c(y)$ and
+$c(z)=c(x)\sigma^0(c(y))=c(x)c(y)$, and $c(\mathbf u)=1$. For a test $t$ with $j=j(t)$ the three
+products have weight $w(J_j)$, so the addition $U_t=V_t+W_t$ is at equal weights and
+\[
+c(J_j)\,\sigma^{w(J_j)}\bigl(c(a_t)\bigr)=c(U_t)=c(V_t)+c(W_t)=\bigl(c(b_t)+c(d_t)\bigr)c(J_j).
+\]
+Cancelling $c(J_j)\ne0$ gives \eqref{eq:split} for $\tau_j=\sigma^{w(J_j)}$.
+
+(c) The gate conditions are direct: $U_t$ has degree $n_j$ and coefficient
+$1\cdot c(a_t)^{p^{n_j}}=\tau_j(c(a_t))$, $V_t$ and $W_t$ have degree $n_j$ and coefficients
+$c(b_t)\cdot1$ and $c(d_t)\cdot1$, the new addition is \eqref{eq:split}, and old gates have degree
+$0$. As $n$ is injective with positive values, the degree tells whether a label lies in $\Lambda$
+and otherwise its operator $j$. In degree $0$ the coefficients are values of the injective $c$. In
+degree $n_j$ they are $1$, the images $\tau_j(c(a_t))$ and the summands $c(b_t),c(d_t)$ for
+$j(t)=j$. None of the latter is $1=\tau_j(1)$, since operands are not $\mathbf u$; images are
+distinct by injectivity of $\tau_j$ and admissibility; an image differs from every summand by the
+definition of an injective solution; summands are distinct by injectivity of $c$ and admissibility.
+
+(d) Use the coefficients of (c) for the identities, so that $U_t$ has coefficient $c(a_t)$, and
+replace the degree $n_j$ by an indeterminate $Y_j$: a label in $\Lambda$ receives the constant
+$c(x)$, $J_j$ receives $Y_j$, and $U_t,V_t,W_t$ receive $c(a_t)Y_j$, $c(b_t)Y_j$, $c(d_t)Y_j$ with
+$j=j(t)$. These monomials are nonzero, and distinct labels receive distinct monomials, by the
+argument of (c), which used only injectivity of $\tau_j$ and not the form of $\tau_j$. Since $K$ is
+infinite, the finitely many monomials and their pairwise differences are nonzero at some point
+$(Y_j)$, which gives an injective nowhere zero $v$ with $v(\mathbf u)=1$. The products hold by
+commutativity, and $v(U_t)=c(a_t)Y_j=(c(b_t)+c(d_t))Y_j=v(V_t)+v(W_t)$ by \eqref{eq:split} for the
+identity.
+\end{proof}
+
+Thus one gate system $S^\circ$ carries both lifts: degrees and coefficients for Frobenius powers
+with distinct positive exponents, input to \cref{prop:skew-rows}(c), and field values for identity
+operators, input to \cref{lem:gates}; part (b) returns from \eqref{eq:homogeneous} to $S$.
+The proof of \cref{prop:simultaneous} combines \cref{lem:triples}, \cref{lem:signed} and \cref{lem:operators}.
