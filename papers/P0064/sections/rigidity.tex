@@ -1,0 +1,256 @@
+% Decoding the optimal output at equality
+This section proves \cref{thm:equality}. Its core is the connected case, where $E+\Tinf=M$ forces
+$T=0$. What is decoded there is the label $L_z$ of a cell $z$, a law on the output alphabet built from
+an optimal channel and its row and column averages: from the records and the other outputs, the
+posterior of one output $W_i$ determines $L_{Z_i}$ up to an error that vanishes with the cost, so the
+label is constant on positive cells, and this makes the output independent of the cell. Independent
+copies of an optimal record $W$ are attached to a block whose records $C,D$ nearly attain $\Tinf$, and
+$n\Acost(W)+b-nM$ is expanded into the eight terms of \cref{prop:products}(c). These terms control the
+block given all outputs and the output word as a whole, but not one output $W_i$ withheld from the
+observer, that is, $I(W_i;C,W_{-i}\mid X_i)$. This estimate comes from perturbing the output towards
+its side posterior, which costs quadratically by optimality, and replacing coordinates one at a time,
+which gains linearly (\cref{lem:thinning}); \cref{lem:withheld} then bounds the distance to
+$L_{Z_i}$. Marking one component gives the general case.
+% Lean: connected_rigidity (B0184/Rigidity/Conclusion.lean), block_terms (B0184/Rigidity/Block.lean)
+
+A \emph{channel} from $A\times B$ to a finite set $V$ is a family of laws $K_z$ on $V$, one for each
+cell $z$. For a law $P$ on $A\times B$, $\Acost(K)$ is the first cost of the map $(z,w)\mapsto w$ under
+the weight $P(z)K_z(w)$, an extension of $P$; so $E\le\Acost(K)$. For an extension of $P^n$, $n\ge1$,
+with atoms $\omega$, cells $Z_i=(X_i,Y_i)$ and records $C,D$, the \emph{attached law} of $K$ is
+$\mu(\omega)\prod_{i\in\nset n}K_{Z_i(\omega)}(w_i)$ on pairs $(\omega,w)$, $w\in V^{\nset n}$, with
+output word $W=(W_i)_i$; $W_{-i}$ omits $W_i$. Put $B_K(C,D)=n\Acost(K)+b-nM$. The pairs $(Z_i,W_i)$ are
+independent with law $P(z)K_z(w)$, and $W$ is conditionally independent of $(C,D)$ given the cell word,
+so by \cref{prop:products}(c), with $X,Y,Z$ the words,
+\[
+B_K(C,D)=I(X;Y\mid W,C)+I(X;Y\mid W,D)+I(C;D\mid W)+I(W;Z\mid C,D)
++\sum_{S=C,D}\bigl[I(W;S\mid X)+I(W;S\mid Y)\bigr],
+\]
+a sum of eight nonnegative terms.
+% Lean: IsChannel, channelWeight, channelExtension, E_le_channel (B0184/Rigidity/Channel.lean), attach (B0184/Rigidity/Attach.lean), blockLaw, blockGap, blockLaw_markov, costEOf_blockLaw, costTOf_blockLaw, mutualInfo_blockLaw, block_terms (B0184/Rigidity/Block.lean)
+
+The channel $K$ is \emph{optimal with floor} $\kappa>0$ if $\Acost(K)=E$ and $K_z(w)\ge\kappa$ for every
+positive cell $z$ and every $w\in V$. Let $s_x(w)=\sum_yP(x,y)K_{(x,y)}(w)/\sum_yP(x,y)$ if the row $x$
+has positive mass, $s_x(w)=1/\sz V$ otherwise, and define $t_y$ in the same way from the columns; $s_x$
+is a law and $\sum_yP(x,y)K_{(x,y)}(w)=(\sum_yP(x,y))s_x(w)$. For a positive cell $z=(x,y)$ the
+\emph{label} $L_z$ is the law on $V$ proportional to $s_x(w)t_y(w)/K_z(w)$; if $K$ has a floor, its
+normalizer $N_z$ is positive since $K_z(u)>0$ implies $s_x(u),t_y(u)>0$.
+% Lean: FullChannel, rowChannel, columnChannel (B0184/Rigidity/Sides.lean), labelVector (B0184/Rigidity/Posterior.lean), label_normalizer (B0184/Rigidity/Source.lean)
+
+\begin{lemma}\label{lem:thinning}
+Let $P$ be a law on $A\times B$. Fix an extension of $P^n$, $n\ge1$, a record $F$ on its atoms and a
+map $\psi$ from $A\times B$ to a finite set, and write $S_i=\psi(Z_i)$ and $S=(S_i)_i$. Let $K,K'$ be
+channels to $V$, $s_a$ a law on $V$ for each element $a$ of that set, and $0\le p\le1$, with
+$K_z=pK'_z+(1-p)s_{\psi(z)}$ for every positive cell $z$. Then, with subscripts naming attached laws,
+\[
+(1-p)\sum_{i\in\nset n}I_K(W_i;F,W_{-i}\mid S_i)\le I_{K'}(W;F\mid S).
+\]
+\end{lemma}
+% Lean: ThinningData, thinning (B0184/Rigidity/Hybrid.lean), sideOf, blockInfo, localInfo (B0184/Rigidity/Thinning.lean), attach (B0184/Rigidity/Attach.lean)
+
+\begin{proof}
+Attached laws $\mu(\omega)\prod_iK^{(i)}_{Z_i(\omega)}(w_i)$ are defined for families $(K^{(i)})_i$ of
+channels as well; for such a family put $G_i=I(W_i;F,W_{-i}\mid S)$. The cells $Z_i$ are independent
+with law $P$ and $W_i$ depends on $Z_i$ alone, so $I(W_i;W_{-i}\mid S)=0$, $I(W_i;S_{-i}\mid S_i)=0$, and
+$I(W;F\mid S)=I(W_{-j};F\mid S)+G_j$. Change $K^{(j)}$ from $K'$ to $K$. The law of $(F,S,W_{-j})$, hence
+the first term, does not change. The new attached law is the $p$-mixture of those with $K'$ and with
+$s_\psi$ at $j$ (the channel $z\mapsto s_{\psi(z)}$), which agree on $(F,S,W_{-j})$; for two laws
+that agree on $(U',U'')$, $I(U;U'\mid U'')$ under the $p$-mixture is at most the $p$-mixture of the two
+values, as adjoining the mixture flag shows. With $s_\psi$ at $j$, $W_j$ depends on $S_j$ alone and
+$G_j=0$; so the new $G_j$ is at most $p$ times the old, and $I(W;F\mid S)$ drops by at least
+$(1-p)G_j$. For $k\ne j$ the chain rule writes $G_k$ as $I(W_k;F,W_{-\{j,k\}}\mid S)$, which does not
+change, plus $I(W_j;W_k\mid F,W_{-\{j,k\}},S)$, which by the mixture bound is at most $p$ times its old
+value, its value with $s_\psi$ at $j$ being at most $I(W_j;F,W_{-j}\mid S)=0$. So no $G_k$ increases.
+Changing the coordinates from $K'$ to $K$ one at a time, each change lowers $I(W;F\mid S)$ by at least
+$(1-p)$ times the current $G_j$, which is at least the final $G_j$ at $K$ everywhere; summing,
+$I_K(W;F\mid S)+(1-p)\sum_jG_j\le I_{K'}(W;F\mid S)$, where $I_K(W;F\mid S)\ge0$. Finally
+$I(W_i;F,W_{-i}\mid S_i)\le I(W_i;S_{-i}\mid S_i)+G_i=G_i$.
+\end{proof}
+% Lean: ThinningData.attach_mix, coordInfo_side_zero, blockInfo_step, coordInfo_split, coordInfo_mono, hybrid, coordInfo_hybrid, blockInfo_hybrid, thinning (B0184/Rigidity/Hybrid.lean), blockInfo, coordInfo, localInfo, attach_coord_zero, rest_side_zero, local_side_zero, blockInfo_split, coordInfo_eq, localInfo_le (B0184/Rigidity/Thinning.lean), condMutualInfo_mixture_le (B0184/Rigidity/Mixture.lean)
+
+\begin{lemma}\label{lem:withheld}
+Let $P$ be a law on $A\times B$ and $K$ a channel to $V$ that is optimal with floor $\kappa$. For every
+extension of $P^n$, $n\ge1$, every record $F$ on its atoms and every $i\in\nset n$, with $U_i=(F,W_{-i})$
+under the attached law of $K$,
+\[
+\Ex\nrm{\Pr(W_i=\cdot\mid U_i)-L_{Z_i}}_1\le\frac2\kappa\Bigl(
+2\sqrt{\tfrac12I(X_i;Y_i\mid F,W)}+2\sqrt{\tfrac12I(W_i;U_i\mid X_i)}
++2\sqrt{\tfrac12I(W_i;U_i\mid Y_i)}\Bigr).
+\]
+\end{lemma}
+% Lean: FullChannel, rowChannel, columnChannel (B0184/Rigidity/Sides.lean), labelVector (B0184/Rigidity/Posterior.lean), labelError, coordinate_bound (B0184/Rigidity/Bounds.lean), localInfo (B0184/Rigidity/Thinning.lean), blockLaw (B0184/Rigidity/Block.lean)
+
+\begin{proof}
+Given $U_i$ and $Z_i$, $W_i$ has law $K_{Z_i}$. Fix $U_i$; let $q$ be the posterior of $Z_i$ with
+marginals $q_X,q_Y$, $a_w=\sum_zq_zK_z(w)$, $\beta_{xw}=\sum_yq_{(x,y)}K_{(x,y)}(w)$ and
+$\gamma_{yw}=\sum_xq_{(x,y)}K_{(x,y)}(w)$. The left side is the mean of $\sum_zq_z\nrm{a-L_z}_1$. For
+$q_z>0$ put $g_z=q_X(x)q_Y(y)N_z$; dividing by $K_z(w)\ge\kappa$,
+\[
+\sum_w\abs{q_za_w-g_zL_z(w)}\le\kappa^{-1}\sum_w\abs{q_zK_z(w)a_w-q_X(x)q_Y(y)s_x(w)t_y(w)},
+\]
+and as $a$ and $L_z$ are laws, $\abs{g_z-q_z}$ is at most the same sum, so $q_z\nrm{a-L_z}_1$ is at
+most $2/\kappa$ times it. Split
+\begin{multline*}
+q_zK_z(w)a_w-q_X(x)q_Y(y)s_x(w)t_y(w)=\bigl(q_zK_z(w)a_w-\beta_{xw}\gamma_{yw}\bigr)\\
++\bigl(\beta_{xw}-q_X(x)s_x(w)\bigr)\gamma_{yw}+q_X(x)s_x(w)\bigl(\gamma_{yw}-q_Y(y)t_y(w)\bigr)
+\end{multline*}
+and use $\sum_y\gamma_{yw}=a_w\le1$ and $\sum_xq_X(x)s_x(w)\le1$; summing over $z,w$ gives
+\[
+\sum_zq_z\nrm{a-L_z}_1\le\frac2\kappa(\Pi+\rho+\rho'),\qquad
+\begin{aligned}
+\Pi&=\textstyle\sum_{z,w}\abs{q_zK_z(w)a_w-\beta_{xw}\gamma_{yw}},\\
+\rho&=\textstyle\sum_{x,w}\abs{\beta_{xw}-q_X(x)s_x(w)},\quad
+\rho'=\textstyle\sum_{y,w}\abs{\gamma_{yw}-q_Y(y)t_y(w)}.
+\end{aligned}
+\]
+Since $q_zK_z(w)=a_w\Pr(Z_i=z\mid U_i,W_i=w)$ and likewise for $\beta,\gamma$, and $a_w\le1$, the mean of
+$\Pi$ is at most $2\Ex\TV$ of the law of $Z_i$ given $(U_i,W_i)$ from the product of its marginals.
+Since $\beta_{xw}=q_X(x)\Pr(W_i=w\mid X_i=x,U_i)$ and $s_x$ is the law of $W_i$ given $X_i=x$, the mean of
+$\rho$ is $2\Ex\TV$ of the law of $W_i$ given $(X_i,U_i)$ from that given $X_i$; likewise for $\rho'$.
+Pinsker's inequality (\cref{lem:facts}(a)) and the Cauchy--Schwarz inequality bound these three means
+by $2\sqrt{I/2}$, with $I$ respectively equal to $I(X_i;Y_i\mid U_i,W_i)=I(X_i;Y_i\mid F,W)$,
+$I(W_i;U_i\mid X_i)$ and $I(W_i;U_i\mid Y_i)$.
+\end{proof}
+% Lean: posterior_cell, cell_split, posterior_estimate (B0184/Rigidity/Posterior.lean), coordinate_estimate, mean_product, mean_side (B0184/Rigidity/Local.lean), mean_label, productError_law, rowError_law, colError_law (B0184/Rigidity/Coordinate.lean), conditional_tv_le, conditional_tv_le_product, mean_le_sqrt (B0184/Rigidity/Distance.lean), coord_markov, row_posterior, column_posterior, label_normalizer (B0184/Rigidity/Source.lean), labelError, coordinate_bound (B0184/Rigidity/Bounds.lean)
+
+\begin{proof}[Proof of \cref{thm:equality}]
+Step 1. Let $P$ have connected support and $E+\Tinf=M$; we show $T=0$. Write $d=\sz{A\times B}$.
+
+(i) The optimal channel and its perturbation. There are a finite set $V$, $\kappa>0$ and a channel $K$
+to $V$ that is optimal with floor $\kappa$. Indeed, take the record $W$ of \cref{prop:minimum}
+attaining $E$, let $V$ be its set of values at positive atoms and $K_z$ the law of $W$ given $Z=z$ if
+$P(z)>0$, uniform otherwise; $(Z,W)$ has the same law under $P(z)K_z(w)$, so $\Acost(K)=E$. By
+\cref{lem:spread} every value of $W$ at a positive atom occurs at a positive atom of every cell of the
+same component, so $K_z(w)>0$ for all positive $z$ and all $w$, and $\kappa$ is the least of these
+numbers.
+% Lean: exists_fullChannel (B0184/Rigidity/Connected.lean), FullChannel (B0184/Rigidity/Sides.lean), optimalChannel, optimal_positive, channelData_optimal, optimal_cost (B0184/Rigidity/Optimal.lean), optimal_auxiliary (B0184/Cost/Optimal.lean), Posterior.minimum (B0184/Cost/Minimum.lean)
+
+Let $K^v_z=K_z+v(K_z-s_x)$ for positive $z=(x,y)$ and $K^v_z=K_z$ otherwise, and define $\tilde K^v$ in
+the same way with $t_y$. For $\abs v\le\kappa/2$, $K^v$ and $\tilde K^v$ are channels and
+\[
+\Acost(K^v)\le E+12v^2/\kappa,\qquad \Acost(\tilde K^v)\le E+12v^2/\kappa .
+\]
+Each $K^v_z$ sums to one and $K^v_z(w)\ge\kappa-\abs v\ge0$ as $\abs{K_z(w)-s_x(w)}\le1$. Expand
+$\Acost$ as in the proof of \cref{prop:minimum}. The weight of $K^v$ is $p_0+v\pi$ with
+$p_0(z,w)=P(z)K_z(w)$, $\pi(z,w)=P(z)(K_z(w)-s_x(w))$, and $\pi$ sums to zero over $y$, so the laws of
+$(X,W)$, $W$ and $Z$ do not depend on $v$. The law of $(Y,W)$ is affine in $v$, so by concavity of
+$\varphi$ its entropy has nonpositive second difference $H_v+H_{-v}-2H_0$. For an atom with
+$a=p_0(z,w)>0$ and $h=v\pi(z,w)$ the tangent bound $x\log x\le x\log a+x(x-a)/a$ at $x=a\pm h$ gives
+\[
+2\varphi(a)-\varphi(a+h)-\varphi(a-h)\le2h^2/a\le2v^2P(z)\abs{K_z(w)-s_x(w)}/\kappa,
+\]
+using $K_z(w)\ge\kappa$ and $(K_z(w)-s_x(w))^2\le\abs{K_z(w)-s_x(w)}$; null atoms give zero. As
+$\sum_{z,w}P(z)\abs{K_z(w)-s_x(w)}\le2$, the second difference of $-H(X,Y,W)$ is at most $4v^2/\kappa$,
+whence $\Acost(K^v)+\Acost(K^{-v})-2\Acost(K)\le12v^2/\kappa$. Since $\Acost(K^{-v})\ge E=\Acost(K)$, the
+first bound follows; the second is the first for $\tp P$ and the transposed channel, which has the same
+cost.
+% Lean: rowChannel, columnChannel, columnPerturbed, FullChannel.rowData, FullChannel.columnData, FullChannel.row_cost, FullChannel.column_channel, FullChannel.column_cost, costEOf_transpose (B0184/Rigidity/Sides.lean), perturbed, ChannelData, ChannelData.perturbed_channel, channelWeight_perturbed, ChannelData.entropy_eq_of_XW, mul_log_le_tangent, second_difference, midpoint_negMulLog, ChannelData.term_bound, ChannelData.sum_bound, ChannelData.cost_perturbed (B0184/Rigidity/Perturb.lean), costEOf_eq_entropies (B0184/Rigidity/Channel.lean)
+
+(ii) Local estimates. Put $c_0=1+4\log d$, $c_1=c_0+12/\kappa$, let $0<v\le\min(1,\kappa/2)$ and let an
+extension of $P^n$ have $B_K(C,D)\le nv^4$. We build a record $R$ on its atoms and put $C'=(C,R)$,
+$D'=(D,R)$. The first selection in the proof of \cref{lem:round}, applied with threshold $v^2$ to the
+attached law with records $(C,W),(D,W)$, reveals the cells of a set $Q$ of coordinates, recorded by
+$R$, after which $I(X_i;Y_i\mid C',W)+I(X_i;Y_i\mid D',W)\le v^2$ for all $i$; moreover $\sz Qv^2$ is at
+most $I(X;Y\mid W,C)+I(X;Y\mid W,D)\le B_K(C,D)$, and $H(R)\le\sz Q\log d\le nv^2\log d$. Joining $R$
+costs at most $H(R)$ in each conditional term and $2H(R)$ in $I(C;D)$, so
+$B_K(C',D')\le nv^4+4nv^2\log d\le nv^2c_0$. For each $F\in\{C',D'\}$, apply \cref{lem:thinning} with
+$\psi$ the first coordinate, $K'=K^v$ and $p=(1+v)^{-1}$: $K_z=pK^v_z+(1-p)s_x$ for positive $z=(x,y)$,
+so $\sum_iI_K(W_i;F,W_{-i}\mid X_i)\le\frac{1+v}vI_{K^v}(W;F\mid X)$; this is one of the eight terms of
+$B_{K^v}(C',D')$, which by (i) is at most $B_K(C',D')+12nv^2/\kappa\le nv^2c_1$, so the sum is at most
+$nv(1+v)c_1\le2nvc_1$. For the second coordinate use $\tilde K^v$ and $t_Y$.
+% Lean: residual_reveal, outputExtension, blockInformation_output, joinRecord, costTOf_join, blockGap_join (B0184/Rigidity/Residual.lean), Extraction.reveal, Extraction.entropy_setRecord (B0184/Extraction/Reveal.lean), condMutualInfo_pair_le (B0184/Extraction/Entropy.lean), FullChannel.row_thinning, FullChannel.column_thinning (B0184/Rigidity/Sides.lean), side_sum, blockGap_row, blockGap_column, blockInfo_le_gap (B0184/Rigidity/Rates.lean), residualConstant, sideConstant, block_core (B0184/Rigidity/Estimates.lean)
+
+Summing \cref{lem:withheld} over $i$ and using these bounds with
+$\sum_i\sqrt{x_i}\le\sqrt{n\sum_ix_i}$: under the hypotheses of (ii), $B_K(C',D')\le nv^2c_0$ and, for
+$F\in\{C',D'\}$,
+\[
+\sum_{i\in\nset n}\Ex\nrm{\Pr(W_i=\cdot\mid F,W_{-i})-L_{Z_i}}_1\le ne_v,\qquad
+e_v=\frac2\kappa\bigl(2\sqrt{v^2/2}+4\sqrt{vc_1}\bigr).
+\]
+% Lean: block_core, errorRate (B0184/Rigidity/Estimates.lean), sum_sqrt_le (B0184/Rigidity/Rates.lean)
+
+(iii) Decoding a constant label. For every $v>0$ some extension of some $P^n$, $n\ge1$, has
+$B_K(C,D)\le nv^4$: take $r_n<\Tinf+v^4/2$ and $b<T(P^n)+nv^4/2$; then $B_K(C,D)=b-n\Tinf\le nv^4$ as
+$\Acost(K)=E=M-\Tinf$. Suppose $L_z\ne L_{z'}$ for two positive cells. Let $\sigma>0$ be the least
+$\nrm{L_z-L_{z'}}_1$ over positive cells with $L_z\ne L_{z'}$, and let $\lambda(z)$ be a fixed cell with
+label $L_z$, so that $\lambda(z)=\lambda(z')$ if and only if $L_z=L_{z'}$. Predict $\lambda(Z_i)$ from
+$U_i=(F,W_{-i})$ by $\lambda(\hat z)$, where $\hat z$ is a positive cell whose label is nearest to
+$\Pr(W_i=\cdot\mid U_i)$. A wrong prediction forces
+$\sigma\le\nrm{L_{\hat z}-L_{Z_i}}_1\le2\nrm{\Pr(W_i=\cdot\mid U_i)-L_{Z_i}}_1$, so by Markov's
+inequality and the prediction bound of \cref{lem:facts}(b),
+$H(\lambda(Z_i)\mid U_i)\le f_d\bigl((2/\sigma)\Ex\nrm{\Pr(W_i=\cdot\mid U_i)-L_{Z_i}}_1\bigr)$. The chain
+rule gives $H(\lambda(Z)\mid W)\le H(\lambda(Z)\mid C',W)+H(\lambda(Z)\mid D',W)+I(C';D'\mid W)$ for the
+label word; by subadditivity and discarding $W_i$ in the $i$th term,
+\[
+nH(\lambda(Z_0)\mid W_0)\le\sum_iH(\lambda(Z_i)\mid C',W_{-i})+\sum_iH(\lambda(Z_i)\mid D',W_{-i})+B_K(C',D'),
+\]
+the left side computed under $P(z)K_z(w)$. The averaging bound of \cref{lem:facts}(c) and the summed
+estimate give $H(\lambda(Z_0)\mid W_0)\le2f_d(2e_v/\sigma)+v^2c_0$ for $0<v\le\min(1,\kappa/2)$; the
+right side is continuous in $v$ and zero at $v=0$, so $H(\lambda(Z_0)\mid W_0)=0$. For any $w_0\in V$
+the atoms $(z,w_0)$, $(z',w_0)$ are positive as $K_z(w_0),K_{z'}(w_0)\ge\kappa$, so
+$\lambda(z)=\lambda(z')$, a contradiction. Hence all positive cells have the same label $q$.
+% Lean: exists_block (B0184/Rigidity/Connected.lean), label, label_eq_iff, nearest, decode_error, label_condEntropy, isFnOf_of_condEntropy_eq_zero (B0184/Rigidity/Decoding.lean), condEntropy_le_two_records (B0184/Rigidity/Chain.lean), label_block (B0184/Rigidity/Bounds.lean), sum_entropyModulus (B0184/Rigidity/Rates.lean), nonpos_of_forall_small, continuous_errorRate, errorRate_zero, label_estimate (B0184/Rigidity/Theorem.lean), error_bound (B0184/Continuity/Error.lean), entropyModulus_average (B0184/Continuity/Average.lean), continuous_entropyModulus (B0184/Continuity/Modulus.lean), connected_rigidity (B0184/Rigidity/Conclusion.lean)
+
+(iv) Independence of the output. By the triangle inequality and convexity, the mean total variation of
+$\Pr(W_i=\cdot\mid U_i)$ from the law of $W_i$ is at most $\Ex\nrm{\Pr(W_i=\cdot\mid U_i)-q}_1$, so the
+continuity of entropy in \cref{lem:facts}(b) and its averaging bound (c) give
+$I(W_i;U_i)\le f_{\sz V}\bigl(\Ex\nrm{\Pr(W_i=\cdot\mid U_i)-q}_1\bigr)$. The chain rule gives
+$I(W;Z)\le I(W;C')+I(W;D')+I(C';D'\mid W)+I(W;Z\mid C',D')$, whose last two terms are among the eight,
+and $H(W)=\sum_iH(W_i)$ gives $I(W;C')\le\sum_iI(W_i;C',W_{-i})$, likewise for $D'$. Hence
+$nI(W_0;Z_0)\le\sum_iI(W_i;C',W_{-i})+\sum_iI(W_i;D',W_{-i})+2B_K(C',D')$, and so
+$I(W_0;Z_0)\le2f_{\sz V}(e_v)+2v^2c_0$, which tends to $0$ with $v$. Thus the output is independent of
+the cell under $P(z)K_z(w)$, so $I(X;Y\mid W)=M$, $I(W;X\mid Y)=I(W;Y\mid X)=0$ and $E=\Acost(K)=M$. Then
+$\Tinf=0$ and $T=0$ by \cref{prop:extract}(c).
+% Lean: mutualInfo_le_of_target, mutualInfo_le_records, mutualInfo_coords (B0184/Rigidity/Chain.lean), entropy_transport (B0184/Continuity/Conditional.lean), info_block (B0184/Rigidity/Bounds.lean), info_estimate (B0184/Rigidity/Theorem.lean), costEOf_of_indep (B0184/Rigidity/Connected.lean), Tinf_eq_zero_iff (B0184/Extraction/Zero.lean), connected_rigidity (B0184/Rigidity/Conclusion.lean)
+
+Step 2. For every law $P$ and every component $j$,
+$M-E+w_j\bigl(\Tinf(P_j)+E(P_j)-M(P_j)\bigr)\le\Tinf$. Let $K$ be the channel of an optimal record built
+as in (i), with $\Acost(K)=E$; no connectedness is used. Let $K^j_z$ be the point mass at a new symbol
+$\ast$ for $z\in j$ and $K^j_z=K_z$ otherwise. Then $\Acost(K^j)\le\Acost(K)+w_j(M(P_j)-E(P_j))$. Indeed,
+the indicator $J$ of $Z\in j$ is a function of $X$ and of $Y$ on positive atoms, so as in the proof of
+\cref{prop:components} the first cost of an output $W$ is $H(J\mid W)+\sum_b\Pr(J=b)\Acost_b(W)$, with
+$\Acost_b$ the cost under the weight conditioned on $J=b$. Under $K^j$, $J$ is a function of the output,
+so $H(J\mid W)=0$; on $J=1$ the output is constant and the cost is $M(P_j)$, while under $K$ it is the
+cost of a channel for $P_j$, at least $E(P_j)$; on $J=0$ the two costs agree. As $\Pr(J=1)=w_j$ the
+claim follows.
+% Lean: componentChannel, isChannel_componentChannel, isFnOf_component, componentChannel_support, costEOf_const_support, componentChannel_costE (B0184/Rigidity/Component.lean), IsFnOf.costE (B0184/Cost/Common.lean), optimalChannel, isChannel_optimal, optimal_cost (B0184/Rigidity/Optimal.lean), Posterior.minimum (B0184/Cost/Minimum.lean)
+
+Attach $K^j$ to an extension of $P^n$ with records $C,D$. Given an output word $w$ of positive
+probability with $k$ positions equal to $\ast$, the cells at these positions, in increasing order, have
+law $P_j^k$ by factorization over the positions, and with $C,D$ they form an extension of $P_j^k$. Its
+sum is at least $T(P_j^k)\ge k\Tinf(P_j)$, also for $k=0$, and at most
+$I(X;Y\mid C,W=w)+I(X;Y\mid D,W=w)+I(C;D\mid W=w)$: for fixed $w$, the selected first and second
+coordinates are deterministic projections of the first and second words, respectively, so conditional
+data processing bounds each of the two conditional informations separately. The mean of $k$ is $nw_j$
+and the mean of the right side is the sum of the first three of the eight terms of $B_{K^j}(C,D)$, so
+\[
+nw_j\Tinf(P_j)\le B_{K^j}(C,D)\le n\bigl(E+w_j(M(P_j)-E(P_j))\bigr)+b-nM .
+\]
+Taking the infimum over extensions of $P^n$, dividing by $n$ and taking the infimum over $n\ge1$
+proves Step 2.
+% Lean: component_Tinf_bound (B0184/Rigidity/Criterion.lean), componentCoordinates, projected_marginal, projectedExtension, projected_costT, sum_componentCoordinates, condMutualInfo_pair_given, condMutualInfo_given, N_mul_Tinf_le, projection_bound (B0184/Rigidity/Projection.lean), block_terms (B0184/Rigidity/Block.lean), le_Tinf (B0184/Cost/Stabilization.lean), Statements.ComponentBounds (B0184/Statements/Main.lean), R0476 (B0184/Verify.lean)
+
+Step 3. Each component law has connected support, since paths of adjacent positive cells stay in
+their component. If $E+\Tinf=M$, Step 2 and $w_j>0$ give $\Tinf(P_j)+E(P_j)\le M(P_j)$, equality holds
+by \cref{prop:products}(b), and Step 1 gives $T(P_j)=0$. Conversely let $T(P_j)=0$ for all $j$; the
+constant record gives $E(P_j)\le M(P_j)$ and \cref{prop:products}(b) the reverse, so by
+\cref{prop:components} $E=\sum_jw_jM(P_j)=M-H(J)$ and $T=H(J)$, hence $E+T=M$. In either case
+$M\le E+\Tinf\le E+T$ turns $E+T=M$ into $E+\Tinf=M$ and $\Tinf=T$. This proves the equivalence of
+$E+T=M$, $E+\Tinf=M$ and $T(P_j)=0$ for all $j$, and $T=\Tinf=H(J)$, $E=M-H(J)$ under them.
+% Lean: component_rigidity (B0184/Rigidity/Criterion.lean), componentLaw_connected (B0184/Rigidity/Component.lean), E_le_M, E_eq_M_of_T_zero, equality_stabilizes, T_eq_componentEntropy_iff, equality_of_zero_components (B0184/Cost/Equality.lean), E_components, T_components (B0184/Cost/Optimal.lean), M_components, component_pos, component_isLaw (B0184/Cost/Component.lean), M_le_E_add_Tinf, Tinf_le_T (B0184/Cost/Stabilization.lean)
+
+A uniform gap $\delta>0$ gives $T(P^n)\ge n(M-E+\delta)$, so $\Tinf\ge M-E+\delta$; conversely if
+$M<E+\Tinf$, then $\delta=E+\Tinf-M$ is a uniform gap as $b\ge T(P^n)\ge n\Tinf$. And $M<E+\Tinf$ if
+and only if $M<E+T$, by $\Tinf\le T$ and since $E+\Tinf=M$ would give $E+T=M$. Finally, for connected
+support with $E<M$ we have $T\ne0$, since $T=0$ gives $E=M$; so $E+\Tinf\ne M$ by Step 1, hence
+$M<E+\Tinf$ and the uniform gap holds.
+% Lean: Statements.EqualityCriterion (B0184/Statements/Main.lean), equality_criterion, R0478 (B0184/Verify.lean), uniform_gap_iff, E_eq_M_of_T_zero (B0184/Cost/Equality.lean), connected_strict (B0184/Rigidity/Erasure.lean), M_le_E_add_Tinf, Tinf_le_rate, Tinf_le_T, le_Tinf (B0184/Cost/Stabilization.lean)
+
+Step 4 (clauses (e) to (h)). By \cref{prop:components}, $T=H(J)+\sum_jw_jT(P_j)$, so $T=H(J)$ exactly
+when all $T(P_j)=0$, which is $E+T=M$ by (a). If $\Tinf=H(J)$, the formulas for $E$ and $M$ with
+$E(P_j)\le M(P_j)$ give $E+\Tinf\le M$, hence $E+\Tinf=M$ by \cref{prop:products}(b), which is $E+T=M$
+by (a); the converse is (b). This is (e). Subadditivity gives $\Tinf\le r_n\le T$, which with
+$M\le E+\Tinf$ gives (f) and, under equality, $r_n=H(J)$ by (b), that is (g). Clause (h) is (a) with
+\cref{thm:covering}(i), (ii), (iii), (iv) and (v) applied to each $P_j$, the simplex being compact
+metric, (iv) giving $T(P_j)=0$ from the orders $k\ge4$.
+\end{proof}
+% Lean: T_eq_componentEntropy_iff, E_le_M (B0184/Cost/Equality.lean), E_components, T_components (B0184/Cost/Optimal.lean), M_components, component_isLaw (B0184/Cost/Component.lean), M_le_E_add_Tinf, Tinf_le_rate (B0184/Cost/Stabilization.lean), T_power_add (B0184/Cost/Power.lean), equality_characterization, T_zero_of_compact_cover (B0185/Covering/Equivalence.lean), compact_cover_of_zero (B0185/Covering/Limit.lean), arrayTests_of_linearTests (B0185/Arrays/Limit.lean), Statements.ComponentCriterion (B0185/Statements/Main.lean), R0485 (B0185/Verify.lean), thm_component_tests (P0064Covering/Theorems.lean)

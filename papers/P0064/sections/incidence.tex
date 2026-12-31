@@ -1,0 +1,135 @@
+% An upper bound from incident masses
+This section bounds the deficit $\Delta$ of a square law with positive diagonal by its off-diagonal
+cells. For $0<\eps<1$, complementing the right bit turns $\Pe$ into the law with masses $(1-\eps)/2$ at $(0,0)$ and
+$(1,1)$, $\eps$ at $(0,1)$ and $0$ at $(1,0)$; its only positive off-diagonal cell is
+$(0,1)$, and complementing the right bit in an extension changes neither $I(X;Y)$ nor $b$. This exceptional cell is
+the source of the one-copy estimates of \cref{sec:caps}.
+% Lean: flippedErasure, flippedErasure_ff, flippedErasure_ft, flippedErasure_tf, flippedErasure_tt, offDiagonal_flippedErasure (B0184/Counter/Single.lean), Length.isLaw_flipped (B0184/Length/Power.lean), Extension.map, Extension.map_costT, mutualInfo_comp (B0184/Cost/Extension.lean)
+
+\noindent On the power of order $m$ of the complemented law every diagonal entry equals
+$((1-\eps)/2)^m$, and the off-diagonal mass is $1-(1-\eps)^m$.
+% Lean: Length.power_diagonal, Length.off_mass (B0184/Length/Power.lean)
+
+\begin{definition}\label{def:incidence}
+Let $A$ be a finite set and $P$ a table on $A\times A$. The \emph{off-diagonal cells} of $P$ form the
+set $\mathcal E=\{(i,j):i\ne j,\ P(i,j)>0\}$. For $i\in A$ the \emph{incident cells} are
+$\mathcal E_i=\{e\in\mathcal E:e_1=i\text{ or }e_2=i\}$, the \emph{degree} of $i$ is
+$\abs{\mathcal E_i}$, and the \emph{incident mass} is $m_i=P(i,i)+\sum_{e\in\mathcal E_i}P(e)$.
+\end{definition}
+% Lean: offDiagonal, offDiagonalDegree, incidentMass, incidentCells (B0184/Statements/Main.lean)
+
+\noindent Throughout, $\alpha=\sum_{e\in\mathcal E}P(e)$ and $e=(e_1,e_2)$ for $e\in\mathcal E$.
+
+\begin{proposition}\label{prop:incidence}
+Let $A$ be a finite set and $P$ a law on $A\times A$.
+\begin{enumerate}[label=(\alph*)]
+\item Suppose $P(i,i)>0$ for every $i$. Let $\delta>0$ with $\sum_{e\in\mathcal E_i}P(e)\le\delta$ for
+every $i$. Then for every extension of $P$ and every $a\colon A\times A\to\R$ with
+$\max(m_{e_1},m_{e_2})\le a(e)P(e)$ for every $e\in\mathcal E$,
+\[
+\Delta\le9\alpha+\sum_{e\in\mathcal E}P(e)\log\frac{\delta}{P(e)}
++\sum_{e\in\mathcal E}P(e)\min\bigl(I_e(C;D),4+\log(1+\log a(e))\bigr).
+\]
+\item Let $d_0>0$ with $P(i,i)=d_0$ for every $i$, let $0<u\le1$ and $\lambda>0$, and suppose
+$\sum_{e\in\mathcal E_i}P(e)\le ud_0$ for every $i$. Put $S=\sum_{e\in\mathcal E}P(e)\log(d_0/P(e))$.
+Then every extension of $P$ satisfies
+$\Delta\le\alpha(12+\log u+\log\lambda+2/\lambda)+S+S/\lambda$.
+\end{enumerate}
+\end{proposition}
+% Lean: weighted_incident_bound (B0184/Bound/WeightedLog.lean), average_incident_bound, relativeSum (B0184/Bound/Average.lean)
+
+\begin{proof}
+Fix an extension; expectations are under $\mu$, and $\beta=\sum_{e\in\mathcal E}P(e)\log(\delta/P(e))$. For letters
+$c,d$ and a cell $z$ put $\gamma_z(c)=\Pr(Z=z,C=c)$, $\eta_z(d)=\Pr(Z=z,D=d)$,
+$\gamma^*_i=\gamma_{(i,i)}+\sum_{e\in\mathcal E_i}\gamma_e$ and likewise $\eta^*_i$, and
+\[
+U_i=\frac{\gamma^*_i(c)\eta^*_i(d)}{m_i},\quad B_z=\frac{\gamma_z(c)\eta_z(d)}{P(z)},\quad
+R_*=\max\bigl(\{U_i\}_{i\in A}\cup\{B_e\}_{e\in\mathcal E}\bigr),\quad
+S_*=\sum_im_i+\alpha-\sum_{c,d}R_*,
+\]
+the sum over $c$ and $d$ in the value sets of $C$ and $D$ on positive atoms. For $e=(i,j)\in\mathcal E$ let
+$W_e=\min(U_i,U_j)/B_e$ and $O_e=\sum_{c,d}\min(U_i,U_j)$. Since $\sum_{c}\gamma^*_i(c)=m_i$ and
+$\sum_c\gamma_z(c)=P(z)$, we have $\sum_{c,d}U_i=m_i$, $\sum_{c,d}B_e=P(e)$ and $\sum_im_i=1+\alpha$.
+% Lean: recMass, recIncident, sum_recIncident, sum_recMass, sum_incidentMass (B0184/Bound/Cells.lean), vertexRef, cellRef, refMax (B0184/Bound/Reference.lean), edgeRatio, edgeOverlap (B0184/Bound/Edge.lean), sum_vertexRef, sum_cellRef (B0184/Bound/Incident.lean)
+
+Step 1 (reference masses). We show
+$\Delta\le10\alpha-S_*+\sum_{e\in\mathcal E}\Ex[\ind{Z=e}\log W_e(C,D)]$. For a record $R\in\{C,D\}$
+let $A_R=\Ex\log\bigl(\Pr(X,R)\Pr(Y,R)/\Pr(Z,R)^2\bigr)$, the probabilities taken at the observed values,
+and $A_0=\Ex\log\bigl(P_X(X)P_Y(Y)/P(Z)^2\bigr)$. Expanding the entropies gives
+\[
+\Delta=A_C+A_D-A_0-\Ex\log\bigl(\Pr(C,D)/B_Z(C,D)\bigr).
+\]
+On atoms at $(i,i)$, $\log t\le t-1$ bounds the part of $A_R$ by the excess of the row and column
+masses of $(i,R)$ over the cell mass; summed over $i$ and letters this is
+$\sum_i(P_X(i)-P(i,i))+\sum_i(P_Y(i)-P(i,i))=2\alpha$. Off the diagonal the row and column masses
+of a letter are at most its incident masses $\gamma^*_i$ or $\eta^*_i$. In $A_0$ the diagonal terms
+are nonnegative, and replacing $P_X(i)$ by $m_i\ge P_X(i)$ on the cells leaving $i$ costs at most
+$P_X(i)\log(m_i/P_X(i))\le m_i-P_X(i)$, whose sum over $i$ is $\alpha$; likewise for columns. For the last
+term split $\log(\Pr/B_Z)=\log(\Pr/R_*)+\log(R_*/B_Z)$, with $R_*>0$ on positive atoms. By
+$\log t\ge1-1/t$ the first part has mean at least $1-\sum_{c,d}R_*=S_*-2\alpha$. At $(i,i)$,
+$R_*\ge U_i\ge(P(i,i)/m_i)B_{(i,i)}$, and $\sum_iP(i,i)\log(P(i,i)/m_i)\ge\sum_i(P(i,i)-m_i)=-2\alpha$.
+These five losses of at most $2\alpha$ leave, at an atom with $Z=e=(i,j)$, the logarithm
+\[
+\log U_i+\log U_j-\log B_e-\log R_*\le\log W_e,
+\]
+since $U_i,U_j\le R_*$.
+% Lean: deficit_eq_parts (B0184/Bound/Identity.lean), ambiguity_le, rowMass_le_incident, colMass_le_incident (B0184/Bound/Ambiguity.lean), base_ambiguity_ge (B0184/Bound/Reference.lean), divergence_ge, refMax_pos, diag_vertexRef_ge (B0184/Bound/Divergence.lean), cell_pointwise (B0184/Bound/Final.lean)
+
+Step 2 (one edge). Fix $e=(i,j)\in\mathcal E$, let $\pi$ be the law of $(C,D)$ given $Z=e$ and $\nu$
+the product of its marginals; we show
+\[
+\Ex_\pi\log W_e\le\log(O_e/P(e))+\min\bigl(I_e(C;D),4+\log(1+\log a(e))\bigr).
+\]
+As $\pi_C(c)=\gamma_e(c)/P(e)$ and $\pi_D(d)=\eta_e(d)/P(e)$, we get
+$0<\Ex_\nu W_e\le O_e/P(e)$. Jensen's inequality for $W_e\nu/\pi$ on the support of $\pi$ gives
+$\Ex_\pi\log W_e\le I_e(C;D)+\log\Ex_\nu W_e$. For the second bound put $x=\gamma^*_i/\gamma_e$,
+$y=\gamma^*_j/\gamma_e$ (functions of $c$), $x'=\eta^*_i/\eta_e$, $y'=\eta^*_j/\eta_e$ (functions of $d$),
+$a_i=m_i/P(e)$ and $a_j=m_j/P(e)$. These ratios are evaluated on the positive marginal supports of
+$\pi$, where they are at least $1$, and $W_e=\min(xx'/a_i,yy'/a_j)$. With $N$ the greatest integer at
+most $\log(x/y)$, a function of $c$ with values in $\mathbb Z$, and
+$F_n=\min(\exp(n)x'/a_i,y'/a_j)$ we have $yF_N\le W_e\le\exp(1)\,yF_N$. On a class $\{N=n\}$ of
+$\pi$-probability $w_n>0$, Jensen's inequality bounds the contribution of $\log y+\log F_n$ by
+$w_n\log(s_n/w_n)+w_n\log(t_n/w_n)$, where $s_n=\Ex_\pi[y\ind{N=n}]$ and
+$t_n=\Ex_\pi[F_n\ind{N=n}]\le\Ex_{\pi_D}F_n$. Since $\sum_ns_n\Ex_{\pi_D}F_n=\Ex_\nu[yF_N]\le\Ex_\nu W_e$
+and $\sum_nw_n\log(s_nt_n/w_n^2)=\sum_nw_n\log(s_nt_n/w_n)+H_\pi(N)$, Jensen's inequality under
+the weights $w_n$ gives
+\[
+\Ex_\pi\log W_e\le1+H_\pi(N)+\log\Ex_\nu W_e .
+\]
+An integer variable $N$ with $\Ex\abs N=v_0$ has $H(N)\le1+\log2+\log(1+v_0)$: for $v_0=0$ it is
+constant; otherwise Gibbs' inequality against the weights $r^{\abs n}$, $r=v_0/(1+v_0)$, of sum
+$1+2v_0$ gives $H(N)\le v_0\log(1+1/v_0)+\log(1+2v_0)$, and $v_0\log(1+1/v_0)\le1$. Here $\abs N\le1+\log x+\log y$, and
+$\Ex_\pi\log x\le\log\Ex_\pi x\le\log a_i$ because $\sum_c\gamma^*_i(c)=m_i$; likewise
+$\Ex_\pi\log y\le\log a_j$. As $1\le a_i,a_j\le a(e)$,
+$\log(2+\log a_i+\log a_j)\le\log2+\log(1+\log a(e))$, and $2+2\log2\le4$ gives the second bound.
+% Lean: edge_bound, edgeRatio_eq, abs_floor_le, law_condLaw_cell (B0184/Bound/Edge.lean), sum_log_le_mutualInfo, sum_log_le_classes, sum_log_le_fiber (B0184/Bound/Variational.lean), entropy_int_le, sum_pow_natAbs_le (B0184/Bound/IntEntropy.lean)
+
+Step 3 (overlap). For fixed letters $c,d$ let $i_0$ maximize $U_i$. Every $e\in\mathcal E$ has an
+endpoint $i\ne i_0$ with $\min(U_{e_1},U_{e_2})\le U_i$, and $R_*\le U_{i_0}+\sum_{e\in\mathcal E}B_e$.
+Charging each cell to that endpoint, cells of total mass at most $\delta$ reach each vertex; summing
+over $c,d$ gives $\sum_eP(e)O_e\le\delta S_*$, where $O_e>0$ by a positive atom at $e$. The tangent
+inequality $\log(O_e/P(e))\le\log(\delta/P(e))+O_e/\delta-1$, multiplied by $P(e)$ and summed, gives
+$\sum_eP(e)\log(O_e/P(e))\le\beta+S_*-\alpha$; this holds also when $\mathcal E$ is empty.
+% Lean: overlap_bound, refMax_le_sum (B0184/Bound/Overlap.lean), sum_overlap_le, overlap_log_bound (B0184/Bound/Main.lean), weighted_bound, sum_weighted_overlap_le (B0184/Bound/Weighted.lean), weighted_log_bound (B0184/Bound/WeightedLog.lean), sum_refMax_le, edgeOverlap_pos (B0184/Bound/Incident.lean)
+
+Step 4. Multiplying the edge bound by $P(e)$, summing, and adding the two previous steps, $S_*$ cancels and
+$\Delta\le10\alpha-S_*+\beta+S_*-\alpha+\sum_eP(e)\min(\cdots)$, which is (a). For (b), apply
+(a) with $\delta=ud_0$ and $a(e)=2d_0/P(e)$, admissible as $m_i\le d_0+ud_0\le2d_0$. Bound the minimum
+by its second entry and use $\log t\le\log\lambda+t/\lambda-1$ with $t=1+\log a(e)\ge1$ (as
+$P(e)\le ud_0\le2d_0$),
+$\log a(e)=\log2+\log(d_0/P(e))$ and $1+\log2\le2$: the minimum is at most
+$3+\log\lambda+2/\lambda+\log(d_0/P(e))/\lambda$. With $\log(ud_0/P(e))=\log u+\log(d_0/P(e))$ the sum
+over $\mathcal E$ is the bound of (b).
+\end{proof}
+
+The same steps give a bound by degrees. Let $P$ be a law on $A\times A$ with $P(i,i)>0$ for every $i$, let $q\ge1$ be a natural number
+with $\abs{\mathcal E_i}\le q$ for every $i$, and let $a$ be as in \cref{prop:incidence}(a). Then every
+extension of $P$ satisfies
+\[
+\Delta\le\alpha(9+\log q)+\sum_{e\in\mathcal E}P(e)\min\bigl(I_e(C;D),4+\log(1+\log a(e))\bigr).
+\]
+Indeed, in Step 3 at most $q$ cells reach each vertex, so $\sum_eO_e\le qS_*$, and $S_*\ge0$ as
+$R_*\le U_{i_0}+\sum_eB_e$. If $\mathcal E$ is empty, Step 3 reads $0\le S_*$; otherwise
+$\alpha>0$, and concavity of $\log$ under the weights $P(e)/\alpha$ with $\log t\le t-1$ gives
+$\sum_eP(e)\log(O_e/P(e))\le\alpha\log q+S_*-\alpha$, which replaces $\beta$ by $\alpha\log q$ in Step 4.
+% Lean: Statements.IncidentDegreeBound (B0184/Statements/Main.lean), incident_degree_bound (B0184/Bound/Final.lean), overlap_log_bound, sum_overlap_le (B0184/Bound/Main.lean), sum_refMax_le (B0184/Bound/Incident.lean)
