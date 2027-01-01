@@ -1,0 +1,143 @@
+% Twisted ranks and augmentation
+
+Let $G$ be a group, $k$ a field, $\rk_k$ the rank of matrices over $k$, $\aug(x)=\sum_gx(g)$ the augmentation of
+$k[G]$ and $\augr k(A)=\rk_k(\aug A)$.
+
+\begin{definition}\label{def:models}
+Let $d\in\N$, $\sigma\colon G\to\Mat ddk$, $\phi\colon k[G]\to D$ a ring homomorphism to a division
+ring and $A\in\Mat mn{k[G]}$. The \emph{model array} $\Mod\sigma A$ over $k$ and the \emph{twisted
+model array} $\Tw\phi\sigma A$ over $D$ have rows $\{0,\dots,m-1\}\times\{0,\dots,d-1\}$, columns
+$\{0,\dots,n-1\}\times\{0,\dots,d-1\}$ and entries
+\[
+\Mod\sigma A_{(a,x),(b,y)}=\sum_gA_{ab}(g)\,\sigma(g)_{xy},\qquad
+\Tw\phi\sigma A_{(a,x),(b,y)}=\sum_g\phi\bigl((A_{ab}(g)\,\sigma(g)_{xy})\,g\bigr).
+\]
+A \emph{matrix model} of $G$ over $k$ consists of a set $I$, an ultrafilter $\omega$ on $I$,
+$d\colon I\to\N$ and maps $\sigma_i\colon G\to\Mat{d_i}{d_i}k$ with
+\begin{equation*}\label{eq:M}
+d_i>0,\quad\sigma_i(1)=I_{d_i}\quad(i\in I),\qquad
+\frac{\rk_k(\sigma_i(gh)-\sigma_i(g)\sigma_i(h))}{d_i}\tendsto{\omega}0\quad(g,h\in G).\tag{M}
+\end{equation*}
+Put $\Mod iA=\Mod{\sigma_i}A$ and $\Tw\phi iA=\Tw\phi{\sigma_i}A$.
+\end{definition}
+% Lean: augmentation, augRank, modelMatrix, twistedModel, IsMatrixModel (B0194/Statements/Main.lean)
+
+\begin{definition}\label{def:dominates}
+For a function $f$ on all matrices over $k[G]$, $\Dom kf$ is the assertion: for every matrix model
+$(I,\omega,d,\sigma)$ of $G$ over $k$ with $I$ in the universe of $G$, all $m,n\in\N$, every
+$A\in\Mat mn{k[G]}$ and every $L\in\R$, if $\rk_k\Mod iA/d_i\tendsto\omega L$ then $L\le f(A)$.
+\end{definition}
+% Lean: DominatesModelLimits (B0194/Statements/Main.lean)
+
+A monomial $cg$ of $k[G]$ and a map $\sigma\colon G\to\Mat ddk$ give the block over $k[G]$ with
+entries $(c\,\sigma(g)_{xy})\,g$, whose augmentation is $c\,\sigma(g)$. This block proves
+\cref{thm:B}; we then specialize to exact representations.
+
+\begin{proposition}\label{prop:model-map}
+Let $k$ be a field, $G$ a group, $\phi\colon k[G]\to D$ a ring homomorphism to a division ring and
+$(I,\omega,d,\sigma)$ a matrix model of $G$ over $k$. For $z\in k[G]$ let $B_i(z)\in\Mat{d_i}{d_i}{k[G]}$
+have entries $B_i(z)_{xy}=\sum_g(z(g)\,\sigma_i(g)_{xy})\,g$, and for $A\in\Mat mn{k[G]}$ let $B_i(A)$
+have rows $(a,x)$, columns $(b,y)$ and entries $B_i(A_{ab})_{xy}$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $i$, entrywise, $\aug B_i(A)=\Mod iA$ and $\phi B_i(A)=\Tw\phi iA$.
+\item Let $\Ult\omega X$ be the rank ultraproduct of \cref{lem:ultraproduct} over $D$ with
+$X_i=\{0,\dots,d_i-1\}$, let $p$ be its Sylvester matrix rank and $[y_i]$ the class of $(y_i)_{i\in
+I}$. Then $\Phi(z)=[\phi B_i(z)]$ is a ring homomorphism $\Phi\colon k[G]\to\Ult\omega X$.
+\item For all $m,n\in\N$ and $A\in\Mat mn{k[G]}$, $\rr_D\Tw\phi iA/d_i\tendsto\omega p(\Phi A)$, and
+the rank $r(A)=p(\Phi A)$ induced by $\Phi$ is a Sylvester matrix rank on $k[G]$.
+\end{enumerate}
+\end{proposition}
+% Lean: modelBlock, modelBlock_zero, modelBlock_add, modelBlock_single, modelBlock_map, modelBlock_one, modelBlock_mul_single, modelExpansion, modelExpansion_map, modelExpansion_augmentation (B0194/Rank/ModelRepresentation.lean), MatrixLimit, modelValue, modelValue_zero, modelValue_add, rowRank_single_map, modelValue_mul_single, modelHom, tendsto_modelHom (B0194/Rank/ModelLimit.lean), exists_model_rank (B0194/Rank/ModelImage.lean), rowRank_map_field, RankUltraproduct.mk_eq_iff (B0194/Rank/UltraproductRank.lean), RankUltraproduct.tendsto_rank (B0194/Rank/RankUltraproduct.lean), rowRank_mul_le (B0194/Rank/RowRank.lean), SylvesterRank.comap (B0194/Rank/RelativeMaximality.lean), Statements.TwistedModelRank (B0194/Lemmas.lean), twisted_model_rank (B0194/Corollaries.lean)
+
+\begin{proof}
+(i) $B_i$ is additive, $B_i(cg)_{xy}=(c\,\sigma_i(g)_{xy})\,g$ and $\aug$ maps this to
+$c\,\sigma_i(g)_{xy}$. (ii) $\Phi$ is additive and unital as $\sigma_i(1)=I_{d_i}$; by biadditivity it
+suffices to treat monomials $ag,bh$. With $\Delta_i=\sigma_i(gh)-\sigma_i(g)
+\sigma_i(h)$ and $\iota(c)=\phi(c\cdot1)$, a ring homomorphism $k\to D$, the monomial defect is
+\[
+\phi B_i(ag\cdot bh)-\phi B_i(ag)\,\phi B_i(bh)=\bigl(\phi(ab\,gh)\,I_{d_i}\bigr)\,\iota(\Delta_i),
+\]
+because $\phi((abc)\,gh)=\phi(ab\,gh)\,\iota(c)$. Its row rank is at most $\rr_D\iota(\Delta_i)=
+\rk_k\Delta_i$, and $\rk_k\Delta_i/d_i\tendsto\omega0$ by \eqref{eq:M}, so the classes coincide by
+\cref{lem:ultraproduct}. (iii) The lifts $(\phi B_i(A_{ab}))_i$ of $\Phi A$ flatten at $i$ to
+$\Tw\phi iA$ by (i); apply \cref{lem:ultraproduct}, and note that induced ranks are Sylvester matrix
+ranks (\cref{sec:descent}).
+
+For $D=k$ and $\phi=\aug$, part (i) gives $\Tw\aug iA=\aug B_i(A)=\Mod iA$, and row rank over the
+field $k$ is $\rk_k$, so part (iii) gives a Sylvester matrix rank $r$ on $k[G]$ with
+$\rk_k\Mod iA/d_i\tendsto\omega r(A)$ for all $A$; this is \cref{thm:B}(i).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:B}(ii)]
+Let $\Phi$, $p$ and $r$ be as in \cref{prop:model-map}. Let $H\le G$ be finitely generated,
+$\psi\colon H\to\Z$ surjective and $C,b,T,A,e,f$ as in \cref{def:cyclic}, and fix $i$. Let
+$A^\sigma_g$ be the matrix over $k$ with rows $(a,x)$, columns $(a',y)$ and entries
+$A_g(a,a')\,\sigma_i(g)_{xy}$. By the description of $B_i$ on monomials, the entry of
+$\Tw\phi i{\cyc A\psi b}$ at the row $(s,x)$ and the column $(t,y)$, where $e(s)=(a,c)$ and
+$f(t)=(a',c')$, is
+\[
+\sum_{g\in T,\ b(\psi g)c'=c}\phi\bigl(A^\sigma_g((a,x),(a',y))\,g\bigr),
+\]
+and $\Tw\phi i{\sgs TA}=\phi(\sgs T{A^\sigma})$. After $((a,c),x)$ is rearranged as $((a,x),c)$, and
+likewise for columns, the first matrix is $(A^\sigma)^\sharp$ of \cref{prop:converse}; as row rank is
+invariant under these bijections, that proposition gives, before any limit,
+\[
+\rr_D\Tw\phi i{\cyc A\psi b}=\card C\,\rr_D\Tw\phi i{\sgs TA}\qquad(i\in I).
+\]
+Dividing by $d_i$ and applying \cref{prop:model-map}(iii), $r(\cyc A\psi b)=\card C\,r(\sgs TA)$. So
+the rank induced by $\Phi$ is cyclically invariant along every such $\psi$.
+
+We apply \cref{thm:common} to $\Phi$ with the rank $p$, faithful by \cref{lem:ultraproduct}, and to
+$\phi$ with the row rank $\rr_D$, which is faithful: a square matrix over $D$ of row rank $0$
+vanishes, and one of full row rank is invertible. Each nontrivial finitely generated $H\le G$ has a surjective
+$\chi\colon H\to\Z$ by local indicability, along which both induced ranks are cyclically invariant,
+by the first paragraph and by \cref{prop:converse}. Hence $p(\Phi A)=\rr_D(\phi A)$ for all $A$, and
+\cref{prop:model-map}(iii) gives the assertion.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:B}(iii)]
+Suppose $\augr k(B)\le\rr_D(\phi B)$ for all matrices $B$, and let $(I,\omega,d,\sigma)$ be a matrix
+model and $\rk_k\Mod iA/d_i\tendsto\omega L$. Applied to $B_i(A)$ of \cref{prop:model-map},
+relabelled by finite ordinals, the hypothesis and \cref{prop:model-map}(i) give $\rk_k\Mod iA\le\rr_D\Tw\phi iA$ for
+every $i$. Dividing by $d_i$, \cref{thm:B}(ii) gives $L\le\rr_D(\phi A)$. Conversely, assume
+$\Dom kf$ for $f(A)=\rr_D(\phi A)$ and take $I=G$, the principal ultrafilter at $1$, $d_i=1$ and
+$\sigma_i\equiv I_1$, a matrix model with vanishing defects. Then $\Mod iA$ is $\aug A$ with $(a,0)$
+read as $a$, so $\rk_k\Mod iA/d_i=\augr k(A)$ for all $i$, and $\Dom kf$ with $L=\augr k(A)$ gives
+$\augr k(A)\le\rr_D(\phi A)$.
+\end{proof}
+
+For a locally indicable group $G$ and a representation $\sigma\colon G\to\mathrm{GL}_d(\C)$, Kielak
+and Sun show that the $\sigma$-twisted $L^2$-Betti numbers of a $\Z G$-chain complex are $d$ times
+the untwisted ones \cite[Theorem~4.4, p.~27]{KS24}. For an exact representation the twisted rank is an exact
+multiple over every field $k$ and for every Hughes-free $\phi$.
+
+\begin{corollary}\label{cor:finite-tests}
+Let $k$ be a field, $G$ a locally indicable group, $\phi\colon k[G]\to D$ a Hughes-free ring
+homomorphism to a division ring, $m,n\in\N$ and $A\in\Mat mn{k[G]}$. Say that $\phi$
+\emph{dominates augmentation} if $\augr k(B)\le\rr_D(\phi B)$ for every matrix $B$ over $k[G]$. If
+$d>0$ and $\sigma\colon G\to\Mat ddk$ satisfies $\sigma(1)=I_d$ and $\sigma(gh)=\sigma(g)\sigma(h)$
+for all $g,h$, then $\rr_D\Tw\phi\sigma A=d\,\rr_D(\phi A)$, and if $\phi$ dominates augmentation
+then $\rk_k\Mod\sigma A\le d\,\rr_D(\phi A)$.
+\end{corollary}
+% Lean: cor_exact_representation (P0073/Models.lean), modelMatrix_rank_le (B0194/Rank/ModelDomination.lean), IsHughesFree.tendsto_twistedModel (B0194/Rank/MatrixModels.lean)
+
+\begin{proof}
+The constant model on a one-point set has vanishing defects, so \cref{thm:B}(ii) and the pointwise
+bound of the proof of \cref{thm:B}(iii) apply.
+\end{proof}
+
+Let $k$, $G$, $\phi$ and $A$ be as in \cref{cor:finite-tests}, $\pi\colon G\to Q$ a homomorphism to a
+finite group, identify $Q$ with $\{0,\dots,\card Q-1\}$ by a fixed bijection, and let
+$\sigma_\pi(g)\in\Mat{\card Q}{\card Q}k$ have entry $1$ at $(x,y)$ if $\pi(g)=xy^{-1}$ and $0$
+otherwise. This is the left regular representation of $Q$ composed with $\pi$, so $\sigma_\pi(1)=I$,
+$\sigma_\pi(gh)=\sigma_\pi(g)\sigma_\pi(h)$, and $\Mod{\sigma_\pi}A_{(a,x),(b,y)}=\sum_{\pi(g)=xy^{-1}}
+A_{ab}(g)$, that is, $\Mod{\sigma_\pi}A=\regarr Q{\push\pi A}$ under this identification. So
+\cref{cor:finite-tests} with $d=\card Q$ gives $\rr_D\Tw\phi{\sigma_\pi}A=\card Q\,\rr_D(\phi A)$;
+under these same local indicability and Hughes-freeness hypotheses, if $\phi$ also dominates
+augmentation, then $\regr Q{\push\pi A}\le\rr_D(\phi A)$.
+% Lean: regularRepresentation_apply, permModel, permModel_one, permModel_mul, modelMatrix_permModel, cor_permutation_test (P0073/Models.lean), regularArray, regularRank_eq (P0073/Homology.lean), regularRepresentation (B0194/Rank/RegularRankLimit.lean), coeff_mapDomain_eq_sum (B0194/Rank/RegularRestriction.lean)
+
+For any field $k$, group $G$ and $A\in\Mat mn{k[G]}$, if $d=1$ and $\sigma\equiv I_1$, then
+$\Mod\sigma A$ is $\aug A$ with the row $(a,0)$ read as $a$ and the column $(b,0)$ as $b$, since
+$\sigma(g)_{00}=1$.
+% Lean: modelMatrix_one (B0194/Rank/ModelDomination.lean)

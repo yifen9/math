@@ -7,6 +7,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0075](papers/P0075) Goldfeld's conjecture over every number field: ranks of quadratic twists in discriminant order with prescribed local classes
   - Preprint: [doi:10.5281/zenodo.25857822](https://doi.org/10.5281/zenodo.25857822)
   - Formalisation: [papers/P0075/lean](papers/P0075/lean), which imports batch B0198 of [clareLab/math](https://github.com/clareLab/math)
+- [P0073](papers/P0073) Rank approximation over division rings from growth of abelianized subgroup images
+  - Preprint: [doi:10.5281/zenodo.25873966](https://doi.org/10.5281/zenodo.25873966)
+  - Formalisation: [papers/P0073/lean](papers/P0073/lean), which imports batch B0194 of [clareLab/math](https://github.com/clareLab/math)
 - [P0072](papers/P0072) Maximal von Neumann ranks, Atiyah conjectures and approximation for graphs of groups
   - Preprint: [doi:10.5281/zenodo.25828063](https://doi.org/10.5281/zenodo.25828063)
   - Formalisation: [papers/P0072/lean](papers/P0072/lean), which imports batch B0194 of [clareLab/math](https://github.com/clareLab/math)
