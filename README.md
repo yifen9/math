@@ -34,6 +34,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0064](papers/P0064) The Ingleton region under independent repetition
   - Preprint: [doi:10.5281/zenodo.25822000](https://doi.org/10.5281/zenodo.25822000)
   - Formalisation: [papers/P0064/lean](papers/P0064/lean), which imports batch B0184 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0064/lean-covering](papers/P0064/lean-covering), which imports batch B0185
+- [P0063](papers/P0063) Inner rank and weak global dimension of free power series rings over principal ideal and valuation domains
+  - Preprint: [doi:10.5281/zenodo.25879068](https://doi.org/10.5281/zenodo.25879068)
+  - Formalisation: [papers/P0063/lean](papers/P0063/lean), which imports batch B0176 of [clareLab/math](https://github.com/clareLab/math)
 - [P0062](papers/P0062) Regular realizations of Sylvester matrix ranks and linear rank inequalities
   - Preprint: [doi:10.5281/zenodo.25818127](https://doi.org/10.5281/zenodo.25818127)
   - Formalisation: [papers/P0062/lean](papers/P0062/lean), which imports batch B0177 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0062/lean-forms](papers/P0062/lean-forms), which imports batch B0179

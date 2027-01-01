@@ -1,0 +1,243 @@
+% Series and matrix tests
+Rings are associative and unital, ring maps preserve $1$, $\N$ contains $0$,
+$\nset a=\{0,\dots,a-1\}$, and a set is countable if it is finite or countably infinite.
+
+\subsection{Matrices}\label{sec:matrices}
+
+For a ring $S$ and $a,b\in\N$, $\Mat Sab$ is the set of matrices with rows indexed by $\nset a$ and
+columns indexed by $\nset b$; every size, including the width of a product, may be $0$. For
+a map $\varphi\colon S\to T$ and $A\in\Mat Sab$ we write $\mapc A\varphi\in\Mat Tab$ for the matrix
+with entries $\varphi(A_{ij})$. The left notions below are the right notions in the opposite ring
+$\op S$.
+
+\begin{definition}\label{def:rank}
+Let $S$ be a ring and $A\in\Mat Sab$. The \emph{inner rank} of $A$ is
+\[
+\irk SA=\min\{l\in\N:\ A=UD\text{ for some }U\in\Mat Sal,\ D\in\Mat Slb\}.
+\]
+The ring $S$ is a \emph{Sylvester domain}, written $\Sylv(S)$, if $0\ne1$ in $S$ and
+$\irk SP+\irk SQ\le b$ for all $a,b,c\in\N$, $P\in\Mat Sab$ and $Q\in\Mat Sbc$ with $PQ=0$.
+\end{definition}
+% Lean: Mat, innerRank, IsSylvesterDomain (B0176/Statements/Main.lean)
+
+\begin{definition}\label{def:flat}
+Let $S$ be a ring and $A\in\Mat Sab$. In the two conditions below, $m,n\in\N$, $Z\in\Mat Sbm$ and
+$R\in\Mat Smn$ are arbitrary, and the conclusion asks for some $l\in\N$, $U\in\Mat Sbl$ and
+$D\in\Mat Slm$:
+\begin{align*}
+\FlatCol(A)&:\quad AZR=0\ \Longrightarrow\ \exists\,l,U,D:\ AZ=AUD,\ DR=0,\\
+\FlatKer(A)&:\quad AZ=0\text{ and }ZR=0\ \Longrightarrow\ \exists\,l,U,D:\ AU=0,\ Z=UD,\ DR=0.
+\end{align*}
+The ring $S$ satisfies $\W0$ if for all $a,b$ and every $A\in\Mat Sab$ there is $D\in\Mat Sba$ with
+$ADA=A$; it satisfies $\W1$ if $\FlatCol(A)$ holds for all $a,b$ and every $A\in\Mat Sab$, and $\W2$ if
+$\FlatKer(A)$ holds for all of them. For $n\in\N$, $S$ has \emph{weak global dimension} $n$, written
+$\Dim(S,n)$, if
+\[
+(n=0\text{ and }\W0)\ \text{or}\ (n=1,\ \W1\text{ and not }\W0)\ \text{or}\
+(n=2,\ \W2\text{ and not }\W1).
+\]
+Thus $\Dim(S,n)$ is false for every $n>2$, and it is used only for $n\in\{0,1,2\}$. We say that $S$
+has weak global dimension greater than $2$ if $S$ does not satisfy $\W2$.
+\end{definition}
+% Lean: FlatColumnSpace, FlatKernel, WeakDimensionLEZero, WeakDimensionLEOne, WeakDimensionLETwo, HasWeakGlobalDimension (B0176/Statements/Main.lean)
+
+For comparison with the homological notions: Cohn states the equational criterion, that a right
+module $M$ over any ring $S$ is flat if and only if for all $n\in\N$, $u\in M^n$ and columns
+$c\in S^n$ with $uc=0$ there are $m\in\N$, $G\in\Mat Smn$ and $x\in M^m$ with $u=xG$ and $Gc=0$
+\cite[Proposition~B.9, pp.~535--536]{Cohn2006}. Dicks and Sontag state that a ring has weak
+global dimension at most $2$ if and only if the dual of every finitely presented left module is flat,
+and their proof identifies that dual with the right annihilator of a matrix
+\cite[Lemma~8, pp.~254--255]{DicksSontag1978}.
+
+\begin{definition}\label{def:coherent}
+Let $S$ be a ring, $A\in\Mat Sab$ and $U\in\Mat Sbl$. Write $\Spans(A,U)$ if $AU=0$ and for every
+column $y\in\Mat Sb1$ with $Ay=0$ there is a column $d\in\Mat Sl1$ with $y=Ud$. The ring $S$ is
+\emph{right coherent}, written $\RCoh(S)$, if for all $a,b$ and every $A\in\Mat Sab$ there are
+$l\in\N$ and $U\in\Mat Sbl$ with $\Spans(A,U)$. The ring $S$ has \emph{finite free right kernels}, written
+$\FFK(S)$, if moreover $U$ can always be chosen so that $Ud=0$ implies $d=0$ for every column
+$d\in\Mat Sl1$. The ring $S$ is
+\emph{left coherent} if $\RCoh(\op S)$, and has \emph{finite free left kernels} if $\FFK(\op S)$.
+\end{definition}
+% Lean: SpansKernel, IsRightCoherent, HasFreeRightKernels (B0176/Statements/Main.lean)
+
+\begin{lemma}\label{lem:homological}
+Let $S$ be a ring.
+\begin{enumerate}[label=(\alph*)]
+\item If $S$ is commutative, $a,b\in\N$ and $A\in\Mat Sab$, then $\FlatKer(A)$ holds if and only if
+the kernel of $S^b\to S^a$, $y\mapsto Ay$, is a flat $S$-module, and $\FlatCol(A)$ holds if and
+only if its image is a flat $S$-module.
+\item $\RCoh(S)$ holds if and only if for every $b\in\N$ every finitely generated submodule of the
+right $S$-module $S^b$ of columns is finitely presented.
+\end{enumerate}
+\end{lemma}
+% Lean: flatKernel_iff_flat, flatColumnSpace_iff_flat, flat_iff_matrix, apply_eq_sum_single, isRightCoherent_iff_finitePresentation, ker_fg_iff, finitePresentation_range_iff, mem_ker_linearCombination_iff (P0063/Homological.lean), Module.Flat.of_forall_isTrivialRelation, Module.Flat.exists_factorization_of_comp_eq_zero_of_free (Mathlib/RingTheory/Flat/EquationalCriterion.lean)
+
+\begin{proof}
+(a) By the equational criterion of flatness over a commutative ring, a submodule $M\subseteq S^p$
+is flat if and only if for all $m,n$, $Z\in\Mat Spm$ with columns in $M$ and $R\in\Mat Smn$ with
+$ZR=0$ there are $k$, $W\in\Mat Spk$ with columns in $M$ and $D\in\Mat Skm$ with $Z=WD$ and $DR=0$.
+The columns of $Z$ lie in the kernel exactly when $AZ=0$, which gives $\FlatKer(A)$ with $U=W$; the
+matrices with columns in the image are the $AZ$, and $W=AU$ gives $\FlatCol(A)$. (b) The submodule
+generated by the columns of $A\in\Mat Sba$ is the image of $S^a\to S^b$, $d\mapsto Ad$; it is finitely
+presented if and only if the kernel of this map is finitely generated, that is, $\Spans(A,U)$ for
+some $U$.
+\end{proof}
+
+\subsection{Series}\label{sec:series}
+
+For a set $X$, $\words X$ is the set of words (finite lists) in $X$, $\ew$ is the empty word,
+$\abs w$ is the length of $w$ and $uv$ is concatenation. For $x\in X$ and $n\in\N$, $x^n$ is the
+word $x\cdots x$ of length $n$.
+
+\begin{definition}\label{def:series}
+Let $B$ be a ring and $X$ a set. The ring $\SB BX$ of \emph{free power series} over $B$ in $X$
+consists of all maps $f\colon\words X\to B$, $w\mapsto f_w$, with pointwise addition, unit
+$1_w=\ind{w=\ew}$ and the \emph{cut product}
+\[
+(fg)_w=\sum_{i=0}^{\abs w}f_{w_{<i}}\,g_{w_{\ge i}},
+\]
+where $w_{<i}$ is the prefix of length $i$ of $w$ and $w_{\ge i}$ the remaining suffix; equivalently
+$(fg)_w=\sum_{uv=w}f_ug_v$. We call $f_\ew$ the \emph{constant} of $f$; $b\in B$ also denotes the
+series with constant $b$ and all other coefficients $0$, and a letter $x\in X$ also denotes the
+series with coefficient $1$ at the one-letter word $x$ and $0$ at all other words. The subring
+$\DB BX$ consists of
+the $f$ for which $\{w:\abs w=n,\ f_w\ne0\}$ is finite for every $n\in\N$; we write
+$i\colon\DB BX\to\SB BX$ for the inclusion. For a map $\varphi\colon B\to C$, a series $f$ over $B$
+is sent to the series $\mapc f\varphi$ with coefficients $\varphi(f_w)$; if $\varphi$ is a ring map
+this sends $\DB BX$ to $\DB CX$. For a finite subset $J\subseteq X$ the \emph{restriction}
+$\restr fJ\in\SB BJ$ has $(\restr fJ)_w=f_w$ for $w\in\words J$. For $x\in X$ and a power series
+$p=\sum_np_nz^n\in\ps Bz$, the series $\ofps x(p)\in\SB BX$ has coefficient $p_n$ at $x^n$ for
+every $n$ and $0$ at all other words, and $\tolt x(f)=\sum_nf_{x^n}z^n\in\ps Bz$. We apply all these
+maps entrywise to matrices over their respective source rings: for $A$ over $\SB BX$ we write
+$\mapc A\varphi$, $\restr AJ$ and $\tolt x(A)$, the last being the image of $A$ over $\ps Bz$, and
+for $A$ over $\ps Bz$ and $x\in X$ we write $A_x=\ofps x(A)$.
+\end{definition}
+% Lean: Series, Series.coeff_one, Series.coeff_mul, Series.C, Series.degreewiseFinite, Series.map, Series.mapDegreewiseFinite, Series.restrict, Series.ofPowerSeries (B0176/Series/Basic.lean), Series.restrictToLetter (B0176/Series/SingleLetter.lean), Series.constantCoeff (B0176/Series/Equivalences.lean), Series.letter (B0176/Series/WeakDimension.lean)
+
+\subsection{Valuations}\label{sec:valuations}
+
+Throughout, $\Gamma$ is a totally ordered abelian group, written additively, and
+$\Gamma\cup\{\infty\}$ is ordered with $\infty$ as its largest element.
+
+\begin{definition}\label{def:valuation}
+An \emph{additive valuation} of a field $K$ is a map $v\colon K\to\Gamma\cup\{\infty\}$ with
+$v(0)=\infty$, $v(1)=0$, $v(xy)=v(x)+v(y)$ and $v(x+y)\ge\min(v(x),v(y))$ for all $x,y\in K$. Its
+\emph{valuation ring} is the subring $V=\{x\in K:v(x)\ge0\}$. For $c\in K$ and $\rho\in\Gamma$ the
+\emph{ball} is $\ball c\rho=\{x\in K:v(x-c)\ge\rho\}$; we call $\rho$ its \emph{threshold}. For a set
+$J$, $\Ip J$ is the statement that for all maps $\alpha,\beta\colon J\to\Gamma$ with
+$\alpha_i\le\beta_j$ for all $i,j\in J$ there is $\gamma\in\Gamma$ with $\alpha_i\le\gamma\le\beta_j$
+for all $i,j\in J$. For a set $X$ we write $\IX=\Ip{\N\sqcup X}$.
+\end{definition}
+% Lean: AddValuation (Mathlib/RingTheory/Valuation/Basic.lean), integer, closedBall, InterpolationOver (B0176/Statements/Main.lean)
+
+We say that $v$ is \emph{onto} $\Gamma$ if for every $\gamma\in\Gamma$ there is $x\in K$ with
+$v(x)=\gamma$. A subset $D\subseteq\Gamma$ is \emph{convex} if $a\le x\le b$ and $a,b\in D$ imply
+$x\in D$.
+
+\begin{definition}\label{def:balls}
+Let $v$ be an additive valuation of $K$. A set $T\subseteq K\times\Gamma$ is a \emph{chain of balls}
+if for any two distinct $(c,\rho),(c',\rho')\in T$ one of $\ball c\rho$, $\ball{c'}{\rho'}$ contains
+the other. We write:
+\begin{enumerate}[label=(\alph*)]
+\item $\Hv v$ if every chain of balls $T$ whose thresholds $\{\rho:(c,\rho)\in T\}$ are bounded
+above in $\Gamma$ has a point $x\in K$ with $x\in\ball c\rho$ for all $(c,\rho)\in T$; $T=\varnothing$
+is allowed;
+\item $\SphC(v)$, and call $v$ \emph{spherically complete}, if the same holds for every chain of
+balls;
+\item $\Nv v$ if for all $c\colon\N\to K$ and $\rho\colon\N\to\Gamma$ such that
+$\ball{c_m}{\rho_m}\subseteq\ball{c_n}{\rho_n}$ whenever $n\le m$, $\{\rho_n\}$ is bounded above and
+$\bigcap_n\ball{c_n}{\rho_n}=\varnothing$, there are a convex subgroup $D\le\Gamma$, $\eta\in\Gamma$
+and $N\in\N$ with
+\[
+\rho_n-\eta\in D\ \text{ for all }n\ge N,\qquad
+\text{for every }d\in D\text{ some }n\ge N\text{ has }\eta+d\le\rho_n.
+\]
+\end{enumerate}
+\end{definition}
+% Lean: BoundedBallChainsIntersect, IsSphericallyComplete, NestedBallsCondition (B0176/Statements/Main.lean)
+
+\begin{definition}\label{def:fgi}
+Let $v$ be an additive valuation of $K$ with valuation ring $V$ and let $r\in\N$. The statement
+$\Fr r$ holds if for all sequences of rows $\ell_i\in K^r$ and columns $u_j\in K^r$
+($i,j\in\N$) such that
+\begin{enumerate}[label=(\roman*)]
+\item every $u_{jk}$ lies in $V$,
+\item some $a\in V$ with $a\ne0$ has $a\ell_{ik}\in V$ for all $i$ and $k$, and
+\item $\ell_iu_j=\sum_k\ell_{ik}u_{jk}\in V$ for all $i$ and $j$,
+\end{enumerate}
+there are $m\in\N$ and columns $C_0,\dots,C_{m-1}\in V^r$ with $\ell_iC_l\in V$ for all $i$ and
+$l$, and for each $j$ some $d\in V^m$ with $u_{jk}=\sum_lC_{lk}d_l$ for every $k$.
+\end{definition}
+% Lean: FinitelyGeneratedInterpolation (B0176/Statements/Main.lean)
+
+For $r\le s$, $\Fr s$ implies $\Fr r$, since rows and columns padded by zeros satisfy (i) to (iii) in
+$K^s$ and the first $r$ coordinates of the resulting columns serve in $K^r$. If $\Fr r$ holds, the
+columns in its conclusion can be chosen with $m\le r$: a basis of the $V$-span of $C_0,\dots,C_{m-1}$,
+taken as in the proof of \cref{thm:D}, consists of $V$-combinations of them, so it keeps
+$\ell_iC_l\in V$, and it is linearly independent over $V$, hence has at most $r$ members. Conversely, if every coordinate vector
+of $K^r$ is among the $u_j$, then every family of $m$ columns in $V^r$ whose $V$-span contains all
+$u_j$ has $m\ge r$.
+% Lean: finitelyGeneratedInterpolation_mono, sum_append_zero_mul, append_zero_mem (P0063/Corollaries.lean), finitelyGeneratedInterpolation_le_columns, le_columns_of_coordinates, injective_mulVecLin (P0063/Kernels.lean), exists_injective_basis (B0176/Valuation/CoherentKernel.lean)
+
+For an additive valuation $v$ of $K$ with valuation ring $V$ and a set $X$ we write $\Pres(v,X)$ if
+$\irk{\SB VX}A=\irk{\SB KX}{\mapc A\iota}$ for all $m,n\in\N$ and every $A\in\Mat{\SB VX}mn$, where
+$\iota\colon V\to K$ is the inclusion.
+% Lean: InnerRanksPreserved (B0176/Statements/Main.lean)
+
+\subsection{Standard facts}\label{sec:facts}
+
+Let $B$ be a ring and $X$ a set. In the items below that involve a coefficient map, a finite
+subalphabet or a letter, take respectively a ring map $\varphi\colon B\to C$, a finite $J\subseteq X$
+or an $x\in X$. The following hold.
+\begin{enumerate}[label=(\alph*)]
+\item $\SB BX$ is a ring, $\DB BX$ a subring, and $f\mapsto\mapc f\varphi$, $f\mapsto\restr fJ$,
+$f\mapsto f_\ew$, $\ofps x$ and $\tolt x$ are ring maps, with $\tolt x\circ\ofps x=\mathrm{id}$ and
+$\mapc{\ofps x(p)}\varphi=\ofps x(\mapc p\varphi)$.
+\item If $B$ is commutative, reversal of words, $(\rvs f)_w=f_{\bar w}$ with $\bar w$ the reversed
+word, is a ring isomorphism $\SB BX\to\op{\SB BX}$ restricting to $\DB BX\to\op{\DB BX}$, and
+$f\mapsto\sum_nf_{\ast^n}z^n$ is a ring isomorphism $\SB B{\{\ast\}}\to\ps Bz$.
+\item For a ring $S$ and $A\in\Mat Sab$, some factorization $A=UD$ has width $\irk SA$;
+$\irk SA\le\min(a,b)$; $\irk SA\le l$ for every factorization through width $l$, and $r\le\irk SA$ if
+$r\le l$ for all of them; a product through width $0$ is $0$; and $\irk SA\ge1$ if $A\ne0$.
+\item For a ring map $f\colon S\to T$, $\irk T{\mapc Af}\le\irk SA$, with equality if some ring map
+$g\colon T\to S$ has $g\circ f=\mathrm{id}_S$.
+\item A ring isomorphism $S\to T$ transports right coherence in both directions, and $\FFK$, $\W2$ and
+$\Dim(\cdot,n)$ from $S$ to $T$.
+\item If $X$ is finite, then $\DB BX=\SB BX$, so that the inclusion $i\colon\DB BX\to\SB BX$ is a
+ring isomorphism.
+\end{enumerate}
+Items (a) and (b) follow from the cut formula, since the cuts of $x^n$ are the words $x^ix^{n-i}$;
+(c) to (e) follow from the definitions, using $A=1_aA=A1_b$ and, in (e), the inverse isomorphism. For
+(f), the words of length $n$ are the images of the finitely many maps $\nset n\to X$ under list
+formation, so every set $\{w:\abs w=n,\ f_w\ne0\}$ is finite, and a bijective ring map is a ring
+isomorphism.
+% Lean: Series.coeff_mul, Series.mul_assoc', Series.one_mul', Series.mul_one', Series.left_distrib', Series.right_distrib', Series.degreewiseFinite (B0176/Series/Basic.lean), Series.mapRingHom, Series.mapRingHom_apply, Series.restrictRingHom, Series.restrictRingHom_apply (B0176/Series/Map.lean), Series.constantCoeff, Series.constantCoeff_apply, Series.reverse, Series.reverseCoeff_mul, Series.toPowerSeries (B0176/Series/Equivalences.lean), Series.reverseFinite (B0176/Series/DegreewiseKernel.lean), Series.ofPowerSeriesHom, Series.ofPowerSeriesHom_apply, Series.restrictToLetter, Series.coeff_restrictToLetter, Series.restrictToLetter_ofPowerSeries, Series.map_ofPowerSeries (B0176/Series/SingleLetter.lean), innerRank_le_of_eq_mul, innerRank_le_width, le_innerRank, eq_zero_of_eq_mul_width_zero, one_le_innerRank, innerRank_map_le, innerRank_map_eq_of_leftInverse (B0176/Rank/InnerRank.lean), Nat.sInf_mem (Mathlib/Order/Lattice/Nat.lean), IsRightCoherent.ringEquiv_iff (B0176/Coherence/RingEquiv.lean), HasFreeRightKernels.of_ringEquiv (B0176/Series/Kernel.lean), WeakDimensionLETwo.of_ringEquiv, HasWeakGlobalDimension.of_ringEquiv (B0176/Valuation/HahnCounterexample.lean), degreewiseEquiv, cor_finite_alphabet (P0063/Principal.lean)
+
+\begin{proposition}\label{prop:completion}
+Let $B$ be a commutative ring and $X$ a set. Let $\FA BX$ be the free $B$-algebra on $X$, whose
+elements are the finite sums $\sum_wc_ww$ with $c_w\in B$, let $\augid$ be the kernel of the
+augmentation $\FA BX\to B$, $\sum_wc_ww\mapsto c_\ew$, which is both the left ideal and the
+two-sided ideal of $\FA BX$ generated by $X$, and let $\Compl BX$ be the ring of sequences
+$(p_n)_{n\in\N}$ with $p_n\in\FA BX/\augid^n$ such that $p_{n+1}$ maps to $p_n$ under the quotient map
+$\FA BX/\augid^{n+1}\to\FA BX/\augid^n$, with coordinatewise operations. For $f\in\DB BX$ and
+$n\in\N$ put $\tau_n(f)=\sum_{\abs w<n}f_ww\in\FA BX$. Then $f\mapsto(\tau_n(f)+\augid^n)_{n\in\N}$
+is a ring isomorphism $\DB BX\to\Compl BX$.
+\end{proposition}
+% Lean: augmentationIdeal, mem_augmentationIdeal, pow_eq_lowIdeal, augmentationCompletion, toCompletion, toCompletion_apply, completionEquiv, cor_augmentation_completion (P0063/Completion.lean), span_letters_eq_augmentationIdeal, twoSided_span_letters_eq_augmentationIdeal, letter_mem_augmentationIdeal (P0063/Corollaries.lean), Series.coeff_mul, Series.degreewiseFinite (B0176/Series/Basic.lean), FreeAlgebra (Mathlib/Algebra/FreeAlgebra.lean)
+
+\begin{proof}
+Each $\tau_n(f)$ is a finite sum since $f\in\DB BX$. For $n=0$, $\augid^0=\FA BX$ and the quotient
+is zero. The ideal $\augid$ is the $B$-span of the nonempty words; it contains $X$, and a nonempty
+word is its prefix times its last letter, so the left ideal generated by $X$ contains $\augid$. For
+$n\ge1$, $\augid^n$ is the
+$B$-span of the words of length at least $n$: it is spanned by
+products of $n$ nonempty words, and a word of length at least $n$ is such a product, with its first
+$n-1$ letters as separate factors and its remaining nonempty suffix as the last factor. So for every
+$n$ the words of length less than $n$ give a $B$-basis of $\FA BX/\augid^n$, and
+$\tau_{n+1}(f)-\tau_n(f)\in\augid^n$. For $\abs w<n$
+the coefficient of $\tau_n(f)\tau_n(g)$ at $w$ is $\sum_{uv=w}f_ug_v=(fg)_w$ by the cut formula,
+so the map is a ring map; $f_w$ is the coefficient of $\tau_{\abs w+1}(f)$ at $w$, so it is
+injective. Conversely, for compatible $(p_n)$ let $f_w$ be the coefficient at $w$ of the
+representative of $p_{\abs w+1}$ in the span of the words of length at most $\abs w$; then
+$f\in\DB BX$, and compatibility gives $\tau_n(f)+\augid^n=p_n$.
+\end{proof}
