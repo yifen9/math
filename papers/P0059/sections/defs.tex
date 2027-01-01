@@ -1,0 +1,84 @@
+% Gaussian partitions and winning scores
+
+Dimensions and numbers of labels are natural numbers, $\nset k=\{0,\dots,k-1\}$, and $\R^n$ is the
+space of maps $\nset n\to\R$ with its Euclidean inner product and the standard Gaussian measure
+$\gam n$. Matrices are real, and $B\succeq0$ means that $B$ is symmetric and positive semidefinite.
+Integrals are Bochner integrals, so that the integral of a function that is not integrable is $0$.
+Infima and suprema are taken in $\R$, where the infimum and the supremum of the empty set are $0$,
+and $\sqrt t=0$ for $t<0$.
+
+\paragraph{Partitions and scores.} A family $A=(A_i)_{i\in\nset k}$ of subsets of $\R^n$ is a
+\emph{partition} if every $A_i$ is measurable and $\gam n$-almost every $x$ lies in exactly one
+$A_i$; cells may be empty. For $E\subseteq\R^n$ let $z(E)=\int_Ex\,d\gam n(x)$ be the integral of
+$x$ with respect to the restriction of $\gam n$ to $E$. The masses of $A$ are $p_i=\gam n(A_i)$ and
+its moments are $z_i=z_i(A)=z(A_i)$. We write $Z_A=(z_i)_i$ and
+$\nrm{Z_A-Z_{A'}}^2=\sum_i\abs{z_i(A)-z_i(A')}^2$. For a $k\times k$ matrix $B$,
+$F_B(A)=\sum_{i,j}B_{ij}\ip{z_i}{z_j}$ and $F(A)=F_I(A)=\nrm{Z_A}^2$. For $w\colon\nset k\to\R^n$, a
+finite set $J\subseteq\nset k$ and $m\in\nset k$ the \emph{score cell} is the closed set
+$\Cell_m(w,J)=\{x:\ip{w_j}x\le\ip{w_m}x\text{ for all }j\in J\}$. For $k\ge1$ put
+$W(w)=\int\max_{i\in\nset k}\ip{w_i}x\,d\gam n(x)$, and let the \emph{first-winner cell}
+$\Win_i(w)$ be the set of $x$ with $\ip{w_j}x\le\ip{w_i}x$ for all $j$ and $\ip{w_j}x<\ip{w_i}x$
+for all $j<i$.
+% Lean: IsPartition, moment, kernelValue, scoreCell (B0172/Statements/Main.lean), maxInner (B0172/Gaussian/Partition.lean), argmaxCell (B0172/Propeller/Attainment.lean)
+
+\paragraph{Propellers and noise.} For $u,v\in\R^n$ and $j\in\N$ put
+$e_j=\cos(2\pi j/3)\,u+\sin(2\pi j/3)\,v$. For an injection $\sigma\colon\nset3\to\nset k$ let
+$w^\sigma_{\sigma(j)}=e_j$ for $j\in\nset3$ and $w^\sigma_l=0$ for $l\notin\sigma(\nset3)$. The
+\emph{propeller} $P=\Prop uv\sigma$ has cells $P_m=\Cell_m(w^\sigma,\sigma(\nset3))$ for
+$m\in\sigma(\nset3)$ and $P_m=\emptyset$ otherwise; it is \emph{labelled} if $(u,v)$ is an
+orthonormal pair. For a family $A$ of subsets of $\R^n$,
+\[
+D(A)=\inf_{(u,v)}\ \inf_{\sigma}\ \sum_{i\in\nset k}\gam n\bigl(A_i\setminus\Prop uv\sigma_i\bigr),
+\qquad
+\alpha(A)=\inf_{J\subseteq\nset k,\ \abs J=3}\ \sum_{i\notin J}\gam n(A_i),
+\]
+the first infimum over ordered orthonormal pairs and the second over injections
+$\nset3\to\nset k$. For $\rho\in\R$ and $f\colon\R^n\to\R$ let
+$\Tr\rho f(x)=\int f\bigl(\rho x+\sqrt{1-\rho^2}\,y\bigr)\,d\gam n(y)$, put
+$\Sr\rho(A)=\sum_i\int\ind{A_i}\,\Tr\rho\ind{A_i}\,d\gam n$, and let
+$\Jr\rho(A)=\rho^{-1}\bigl(\Sr\rho(A)-\sum_i\gam n(A_i)^2\bigr)$ for $\rho\ne0$ and $\Jr0(A)=F(A)$.
+% Lean: propellerPoint, propeller, propellerDistance, massOutsideThreeLargest, noiseStabilitySlope (B0172/Statements/Main.lean), ornsteinUhlenbeck (B0070/Statements/Main.lean), stabilitySum, noiseStabilitySlope_eq (P0059/Slope.lean)
+
+Let $\Cst=9/(8\pi)$, and let $\phi$ denote the standard normal density, so $\phi(0)^2=1/(2\pi)$.
+
+\begin{lemma}\label{lem:facts}
+Let $A$ be a partition of $\R^n$ with $k$ cells.
+\begin{enumerate}[label=(\roman*)]
+\item $\sum_ip_i=1$ and $\sum_iz_i=0$; for $S\subseteq\nset k$,
+$\sum_{l\in S}p_l=\gam n\bigl(\bigcup_{l\in S}A_l\bigr)$ and
+$\sum_{l\in S}z_l=z\bigl(\bigcup_{l\in S}A_l\bigr)$. If $k\ge1$ and
+$w\colon\nset k\to\R^n$, then $\sum_i\ip{w_i}{z_i}\le W(w)$; $\Win(w)$ is a partition for which
+equality holds; if equality holds for $A$, then for every $i$ almost every point of $A_i$ lies in
+$\Cell_i(w,\nset k)$; and if $w$ is injective, then $\Cell(w,\nset k)$ is a partition for which
+equality holds.
+\item Let $(u,v)$ be orthonormal and $\sigma\colon\nset3\to\nset k$ an injection. Then
+$P=\Prop uv\sigma$ is a partition with $F(P)=\Cst$, $\gam n(P_{\sigma(j)})=1/3$ and
+$z_{\sigma(j)}(P)=(\sqrt3\,\phi(0)/2)\,e_j$ for $j\in\nset3$, and
+$\Jr\rho(P)=\Jr\rho(\Prop{u'}{v'}{\sigma'})$ for every $\rho\in\R$, every orthonormal pair
+$(u',v')$ and every injection $\sigma'$.
+\item $F(A)\le\Cst$, and if $F(A)=\Cst$, then $n\ge2$ and there are an orthonormal pair $(u,v)$ and
+an injection $\sigma\colon\nset3\to\nset k$ with $A_i=\Prop uv\sigma_i$ almost everywhere for every
+$i$.
+\end{enumerate}
+\end{lemma}
+% Lean: sum_measureReal_eq_one (B0172/Propeller/ManyCells.lean), sum_moment, sum_inner_moment_le, isPartition_scoreCell, sum_inner_moment_scoreCell (B0172/Gaussian/Partition.lean), sum_measureReal_eq_measureReal_biUnion, sum_moment_eq_moment_biUnion (B0172/Gaussian/UnionOfCells.lean), isPartition_argmaxCell, sum_inner_moment_argmaxCell (B0172/Propeller/Attainment.lean), ae_mem_scoreCell_of_sum_inner_eq (B0172/Propeller/ThreeCells.lean), propeller_partition_value, propeller_apply_self (B0172/Propeller/Value.lean), measureReal_propellerCell, moment_propellerCell (B0172/Propeller/Reflection.lean), noiseStabilitySlope_propeller_eq (B0172/Propeller/NoiseStabilityValue.lean), PropellerEquality (B0172/Propeller/Optimality.lean), propeller_equality (B0172/Propeller/Equality.lean)
+
+\begin{proof}
+(i) Integrating $\sum_i\ind{A_i}=1$, which holds almost everywhere, against $1$, $x$ and
+$\max_j\ip{w_j}x\ge\ip{w_i}x$ on $A_i$ gives the identities, the inequality and equality for
+$\Win(w)$; equality for $A$ forces $\max_j\ip{w_j}x-\ip{w_i}x\ge0$ to vanish almost everywhere on
+each $A_i$, and for injective $w$ ties lie on the null hyperplanes $\{x:\ip{w_i-w_j}x=0\}$, so
+$\Cell(w,\nset k)$ agrees with $\Win(w)$ almost everywhere.
+
+(ii) The points $e_j$ are distinct, so $P$ is the partition $\Cell(e,\nset3)$ of (i) relabelled by
+$\sigma$, with empty cells added; the reflections exchanging two of the $e_j$ permute its cells and
+preserve $\gam n$, so each has mass $1/3$. With $c=\sqrt3\,\phi(0)/2$, (i) and
+\cref{lem:perimeter}\,(i) give $\sum_j\ip{e_j}{z_{\sigma(j)}}=W(e)=3c$, so
+$\sum_j\abs{z_{\sigma(j)}-c\,e_j}^2=F(P)-3c^2\le0$ by $F(P)\le\Cst=3c^2$ from (iii); hence
+$z_{\sigma(j)}=c\,e_j$ and $F(P)=\Cst$. The map $x\mapsto(\ip ux,\ip vx)$ carries $\gam n$ to
+$\gam2$, and $P$ is the preimage of the planar propeller of the standard basis relabelled by
+$\sigma$, so $\Jr\rho(P)$ depends neither on $(u,v)$ nor on $\sigma$.
+
+(iii) is \cite[Theorem~1.1, p.~1]{OAI}, with \cite[Theorem~1.1 and Remark~1.2, p.~1]{HP} for the case of
+equality; for $n=0$ all moments vanish.
+\end{proof}

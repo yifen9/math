@@ -1,0 +1,235 @@
+% Alignment and loss at either sign of the correlation
+
+This section prepares the proof of \cref{thm:B}: frames fitted to three moments
+(\cref{lem:prescribed,lem:nullframe,prop:nearest}), an exact expansion of $\Jr\rho(P)-\Jr\rho(A)$
+(\cref{lem:lossidentity}) and pointwise lower bounds for the loss at both signs of $\rho$
+(\cref{prop:pointwise}). At zero and positive
+correlation the arguments of this section, \cref{sec:slices} and \cref{sec:finish} (smoothing,
+reflection, truncation and alignment) follow those of Kang \cite[\texttt{proof.md}, \S\S2--5,
+Lemmas~2.1, 3.1 and~4.1, (20)--(26)]{KPos}.
+
+\begin{lemma}\label{lem:prescribed}
+Let $n\ge2$, let $b_0,b_1\in\R^n$ and $b_2=-b_0-b_1$, and suppose that
+\[
+\sum_{j\in\nset3}\abs{b_j}^2\le\frac{\phi(0)}2\bigl(\abs{b_0-b_1}+\abs{b_1-b_2}+\abs{b_2-b_0}\bigr).
+\]
+Then there is an orthonormal pair $(u,v)$ in $\R^n$ such that, with $e_j$ as in \cref{sec:defs},
+\[
+\sum_{j\in\nset3}\Bigl\lvert b_j-\frac{\sqrt3\,\phi(0)}2\,e_j\Bigr\rvert^2
+\le2^{25}\Bigl(\Cst-\sum_{j\in\nset3}\abs{b_j}^2\Bigr).
+\]
+\end{lemma}
+% Lean: exists_propeller_near_triangle, triangle_gram_bounds, exists_orthonormal_pair, sum_norm_propellerPoint_sq (B0172/Stability/TriangleStability.lean), three_point_side_identity, exists_frame_near_three, frame_error_le, frame_first_error_le, frame_second_error_le, sq_sqrt_sub_sqrt_le, phi_zero_bounds (B0172/Stability/ThreePointStability.lean)
+
+\begin{proof}
+Put $c=3\phi(0)/2$, so $c^2=\Cst$, $F=\sum_j\abs{b_j}^2$, $\Delta=\Cst-F$, and let
+$\ell_0,\ell_1,\ell_2$ be the side lengths in the order of the hypothesis. As $\sum_j\ell_j^2=3F$
+and the hypothesis reads $c\sum_j\ell_j\ge3F$, $\sum_j(\ell_j-c)^2\le3\Delta$. Recall
+$1/3\le\phi(0)\le1/2$. If $\Delta\ge2^{-23}$, any orthonormal pair works, as the left side is at
+most $2F+2c^2\le4\le2^{25}\Delta$. Otherwise $\epsilon=\sqrt{3\Delta}\le1/1536$ and
+$\abs{\ell_j^2-c^2}\le3\epsilon$. For $G_0=\abs{b_0}^2$, $G_1=\abs{b_1}^2$, $G_{01}=\ip{b_0}{b_1}$
+the inverse relations are
+\[
+G_0=\frac{2\ell_0^2-\ell_1^2+2\ell_2^2}{9},\quad
+G_1=\frac{2\ell_0^2+2\ell_1^2-\ell_2^2}{9},\quad
+G_{01}=\frac{-5\ell_0^2+\ell_1^2+\ell_2^2}{18}.
+\]
+So $G_0,G_1,G_{01}$ lie within $r=2\epsilon\le K/64$ of $K,K,-K/2$, where $K=c^2/3\ge1/12$ and
+$\sqrt K=\sqrt3\,\phi(0)/2$; in particular $G_0,G_1\ge63K/64$. Put $\alpha_0=\sqrt{G_0}$,
+$\beta_0=G_{01}/\alpha_0$, $X_0=\alpha_0-\sqrt K$ and $X_1=\beta_0+\sqrt K/2$. Then
+$X_0^2\le(G_0-K)^2/K$ and $X_1^2\le(8(G_{01}+K/2)^2+2(G_0-K)^2)/K$ (multiply $X_1$ by
+$\alpha_0$). The estimate for $X_1$ gives $\abs{X_1}\le\sqrt{10K}/64<\sqrt K/20$, so
+$\beta_0^2\le(11/20)^2K<G_1$. Consequently $\gamma_0=\sqrt{G_1-\beta_0^2}>0$, and we take
+$u=b_0/\alpha_0$ and $v=(b_1-\beta_0u)/\gamma_0$. The three errors are $X_0u$, $X_1u+X_2v$ and
+$-(X_0+X_1)u-X_2v$ with $X_2=\gamma_0-\sqrt{3K}/2$, where $X_2^2\le\frac83(G_1-K)^2/K+11X_1^2$.
+The total is at most $3(X_0^2+X_1^2+X_2^2)\le1800r^2/K\le2^{25}\Delta$.
+\end{proof}
+
+\begin{lemma}\label{lem:nullframe}
+Let $n\ge2$, let $A$ be a partition of $\R^n$ into $k$ cells and $\sigma\colon\nset3\to\nset k$ an
+injection such that $\gam n(A_m)=0$ for every $m\notin\sigma(\nset3)$. Then there is an orthonormal
+pair $(u,v)$ in $\R^n$ with
+\[
+\sum_{i\in\nset k}\abs{z_i(A)-z_i(\Prop uv\sigma)}^2\le2^{25}\bigl(\Cst-F(A)\bigr).
+\]
+\end{lemma}
+% Lean: exists_propeller_near_of_null, isPartition_comp_of_null, sum_norm_sq_eq_of_null (B0172/Stability/Truncation.lean), sum_norm_sub_moment_propeller (B0172/Stability/MomentStability.lean), sum_norm_moment_sq_le_perimeter (B0172/Stability/NearestPropeller.lean)
+
+\begin{proof}
+The family $(A_{\sigma(j)})_{j\in\nset3}$ is a partition, and its moments $b_j=z_{\sigma(j)}(A)$
+satisfy $b_2=-b_0-b_1$ by \cref{lem:facts}\,(i). The same clause with $w=b$, together with the
+value of $W$ for three scores in \cref{lem:perimeter}\,(i), gives the hypothesis of
+\cref{lem:prescribed}, which yields $(u,v)$. The moments of the null cells vanish, so
+$F(A)=\sum_j\abs{b_j}^2$, and by \cref{lem:facts}\,(ii)
+$\nrm{Z_A-Z_P}^2=\sum_j\abs{b_j-(\sqrt3\,\phi(0)/2)e_j}^2$ for $P=\Prop uv\sigma$.
+\end{proof}
+
+\begin{proposition}\label{prop:nearest}
+\leavevmode
+\begin{enumerate}[label=(\arabic*)]
+\item Let $n\ge2$, $k\ge3$ and $\zeta_m\in\R^n$ for $m\in\nset k$. There are an orthonormal pair
+$(u,v)$ in $\R^n$ and an injection $\sigma\colon\nset3\to\nset k$ such that
+$\sum_m\abs{\zeta_m-z_m(\Prop uv\sigma)}^2\le\sum_m\abs{\zeta_m-z_m(\Prop{u'}{v'}{\sigma'})}^2$ for every
+orthonormal pair $(u',v')$ and every injection $\sigma'$.
+\item For every $\epsilon>0$ there is $\delta>0$ such that for all $n,k\in\N$ and every partition
+$A$ of $\R^n$ with $k$ cells, if $n\ge2$ and $F(A)\ge\Cst-\delta$, then there are an orthonormal
+pair $(u,v)$ and an injection $\sigma$ with $\nrm{Z_A-Z_{\Prop uv\sigma}}^2\le\epsilon$.
+\end{enumerate}
+\end{proposition}
+% Lean: exists_nearest_propeller, isCompact_orthonormalPairs, continuous_propellerMomentList, moment_propeller_eq, propellerMomentList (B0172/Stability/NearestPropeller.lean), exists_propeller_near_of_near_maximal, norm_add_three_sq_le, exists_propeller_near_pair, sum_norm_sub_le_of_near, sum_norm_sub_moment_propeller, moment_relabel_of_iff (B0172/Stability/MomentStability.lean), exists_three_cells_of_near_maximal (B0172/Stability/Concentration.lean), propeller_equality (B0172/Propeller/Equality.lean)
+
+\begin{proof}
+(1) The orthonormal pairs form a nonempty compact set on which, by \cref{lem:facts}\,(ii), the
+moments of $\Prop uv\sigma$ are continuous; minimise for each of the finitely many $\sigma$ and
+then over $\sigma$.
+
+(2) Put $t=\min(1,\epsilon/2^{28})$ and take $\delta$ from \cref{prop:concentration} with
+$\eta=t^2$; it gives distinct $a,b,e$ with $F_3=\abs{z_a}^2+\abs{z_b}^2+\abs{z_e}^2\ge\Cst-t^2$. By
+\cref{lem:facts}\,(iii) for $A$ and for the four cells obtained by merging all others,
+$w=z_a+z_b+z_e$ has $F_3+\abs w^2\le\Cst$, so $\abs w\le t$, $\abs{z_a}\le1$, and the other squared
+moments sum to at most $t^2$. Merging all cells but $A_b,A_e$ gives three cells with
+moments $z_a-w$, $z_b$, $z_e$ and deficit at most $t^2+2t\le3t$, since
+$\abs{z_a-w}^2\ge\abs{z_a}^2-2t$; \cref{lem:prescribed} applies to them as in the proof of
+\cref{lem:nullframe}. Replacing $z_a-w$ by $z_a$ doubles its error and adds $2t^2$, so by
+\cref{lem:facts}\,(ii), for $\sigma=(a,b,e)$, the total is at most
+$6\cdot2^{25}t+3t^2\le2^{28}t\le\epsilon$.
+\end{proof}
+
+We turn to the deficit. For a measurable $E\subseteq\R^n$ and $\rho\in\R$ define the smoothed
+score $g^\rho_E(x)=\ip{z(E)}x$ if $\rho=0$ and
+$g^\rho_E(x)=\rho^{-1}\bigl(\Tr\rho\ind E(x)-\gam n(E)\bigr)$ if $\rho\ne0$. For families $A,P$ of $k$ measurable sets write $z_m(A)=z(A_m)$, $Z_A=(z_m(A))_m$ as in \cref{sec:defs}, and put
+$R_m=\ind{A_m}-\ind{P_m}-\bigl(\gam n(A_m)-\gam n(P_m)\bigr)-\ip{z_m(A)-z_m(P)}x$ and
+$Q_\rho(A,P)=\rho^{-1}\sum_m\int R_m\,\Tr\rho R_m\,d\gam n$ for $\rho\ne0$, $Q_0(A,P)=0$. For a
+propeller $P$ the \emph{loss} is $\ell_\rho(x)=\sum_m\bigl(\ind{P_m}(x)-\ind{A_m}(x)\bigr)
+g^\rho_{P_m}(x)$.
+
+\begin{lemma}\label{lem:lossidentity}
+Let $(u,v)$ be an orthonormal pair in $\R^n$, $\sigma\colon\nset3\to\nset k$ an injection,
+$P=\Prop uv\sigma$, $A=(A_m)_{m\in\nset k}$ a family of measurable sets and $\abs\rho\le1$. Then
+$\ell_\rho$ is integrable and
+\[
+\Jr\rho(P)-\Jr\rho(A)=2\int\ell_\rho\,d\gam n-\nrm{Z_A-Z_P}^2-Q_\rho(A,P).
+\]
+\end{lemma}
+% Lean: noiseStabilitySlope_propeller_sub (B0172/Stability/Truncation.lean), propellerLoss, integrable_propellerLoss, integral_propellerLoss, linearGrowth_smoothedIndicator (B0172/Stability/LossBounds.lean), smoothedIndicator, chaosRemainder, noiseStabilityRemainder, noiseStabilitySlope_sub, cell_term_sub, integral_indicator_sub, integral_indicator_sub_smul, integral_indicator_sub_mul_inner, linearGrowth_indicator_sub, linearGrowth_chaosRemainder (B0172/Stability/Expansion.lean), integral_add_mul_ornsteinUhlenbeck_add, integral_mul_ornsteinUhlenbeck_eq_add (B0172/OrnsteinUhlenbeck/FirstChaos.lean)
+
+\begin{proof}
+Indicators, constants, linear functions and their images under $\Tr\rho$ grow at most linearly, so
+all products below are integrable; in particular $\ell_\rho$ is. Fix $m$ and put
+$f=\ind{A_m}-\ind{P_m}$, $b=\gam n(A_m)-\gam n(P_m)$ and $y=z_m(A)-z_m(P)$, so that $\int f=b$ and
+$\int fx=y$. For $\rho\ne0$ expand the quadratic form $\int h\,\Tr\rho h$ at $h=\ind{P_m}+f$, using
+the self-adjointness of $\Tr\rho$, \cref{lem:firstchaos}\,(i) in the form
+$\int f\,\Tr\rho f=b^2+\rho\abs y^2+\int R_m\Tr\rho R_m$, the identity
+$\int f\,\Tr\rho\ind{P_m}=\rho\int fg^\rho_{P_m}+\gam n(P_m)\,b$ and
+$\gam n(A_m)^2-\gam n(P_m)^2=2\gam n(P_m)b+b^2$:
+\[
+\Bigl(\int\ind{A_m}\Tr\rho\ind{A_m}-\gam n(A_m)^2\Bigr)
+-\Bigl(\int\ind{P_m}\Tr\rho\ind{P_m}-\gam n(P_m)^2\Bigr)
+=\rho\Bigl(2\int fg^\rho_{P_m}+\abs y^2\Bigr)+\int R_m\Tr\rho R_m .
+\]
+For $\rho\ne0$, divide by $\rho$ and sum over $m$. The calculation at zero gives the same identity
+with $Q_0=0$: there $\int fg^0_{P_m}=\ip{z_m(P)}y$ and
+$\abs{z_m(A)}^2-\abs{z_m(P)}^2=2\int fg^0_{P_m}+\abs y^2$. In both cases
+$\Jr\rho(A)-\Jr\rho(P)=\sum_m\bigl(2\int(\ind{A_m}-\ind{P_m})g^\rho_{P_m}+\abs{z_m(A)-z_m(P)}^2
+\bigr)+Q_\rho(A,P)$, and the sum of the first terms is $-2\int\ell_\rho$.
+\end{proof}
+
+For the rest of this section fix an orthonormal pair $(u,v)$ in $\R^n$, let
+$C_j=\{x:\ip{e_l}x\le\ip{e_j}x\text{ for all }l\in\nset3\}$, so that $\Prop uv\sigma_{\sigma(j)}=C_j$
+for every injection $\sigma$, and put $Y(x)=\ip ux^2+\ip vx^2$,
+$h(x)=\min_{i<j}\abs{\ip{e_i-e_j}x}$ over $i,j\in\nset3$, $\kappa=e^{-5}/(4\pi)$, and, for
+$i\ne j$ in $\nset3$, $N_{ij}=(e_i-e_j)/\sqrt3$ and $E_{ij}=e_i+e_j$. These two vectors are
+orthonormal and $Y(x)=\ip{N_{ij}}x^2+\ip{E_{ij}}x^2$.
+
+\begin{proposition}\label{prop:pointwise}
+Let $\sigma\colon\nset3\to\nset k$ be an injection, $P=\Prop uv\sigma$, $A$ a partition of $\R^n$
+with $k$ cells and $\abs\rho\le1/2$.
+\begin{enumerate}[label=(\arabic*)]
+\item For almost every $x$: $\ell_\rho(x)\ge0$; if $x\in\bigcup_m(A_m\sd P_m)$, then
+$\ell_\rho(x)\ge\frac\kappa8\,h(x)\,e^{-5\rho^2Y(x)}$; and if $x\in A_m$ for some
+$m\notin\sigma(\nset3)$ or $x\notin\bigcup_jA_{\sigma(j)}$, then
+$\ell_\rho(x)\ge\frac\kappa4\sqrt{Y(x)}\,e^{-5\rho^2Y(x)}$.
+\item If $R\ge0$ and $\abs\rho R\le1$, then for almost every $x\in\bigcup_jA_{\sigma(j)}$ with
+$Y(x)\le R^2$, $\ell_0(x)\bigl(1-16\abs\rho R/\phi(0)\bigr)\le\ell_\rho(x)$.
+\end{enumerate}
+\end{proposition}
+% Lean: ae_propellerLoss_bounds, ae_propellerLoss_local, ae_propellerLoss_eq (B0172/Stability/LossBounds.lean), ae_propellerLoss_extra, exp_neg_five_mul_eq (B0172/Stability/LossConsequences.lean), propellerMargin, propellerMargin_le_abs, propellerMargin_le_sub, propellerMargin_le_sqrt (B0172/Stability/MarginBound.lean), smoothedIndicator_sub_ge, smoothedIndicator_sub_ge_local, smoothedIndicator_self_ge, sum_smoothedIndicator_propeller, sqrt_planeNormSq_le_two_mul, smoothedIndicator_sub_eq, smoothedIndicator_sub_eq_zero, smoothedIndicator_propeller_self, smoothedIndicator_propeller_of_notMem, tsub_reflection, sqrt_three_mul_inner_cellNormal, cellConstant_le (B0172/Stability/PropellerScores.lean), ornsteinUhlenbeck_propellerCell_sub, planeNormSq_eq, planeNormSq_cellReflection, inner_cellNormal_cellReflection, mem_propellerCell_of_nonneg, inner_cellNormal_nonneg, sum_inner_propellerPoint, sum_inner_propellerPoint_sq (B0172/Stability/CellDifference.lean), integral_comp_add_stdGaussian (B0172/Gaussian/CameronMartin.lean), cellReflection_propellerPoint, map_cellReflection_stdGaussian, ornsteinUhlenbeck_propellerCell_eq (B0172/Propeller/Reflection.lean), ornsteinUhlenbeck_propellerCell_sub_ge, indicator_propellerCell_mul_le_one, mul_exp_neg_le_one_sub_exp_neg, sub_sq_le_one_sub_exp_neg, sq_le_of_abs_mul_le (B0172/Stability/CellDifferenceBounds.lean), measureReal_orthonormal_rectangle_ge (B0172/Gaussian/Rectangle.lean), ornsteinUhlenbeck_propellerCell_sub_ge_local, integral_cellDifference_ge, integral_indicator_mul_inner_comp_add_ge, integral_indicator_mul_inner_cellNormal, indicator_mul_inner_shift, integral_inner_affine_sq, local_comparison_inequality (B0172/Stability/LocalComparison.lean)
+
+\begin{proof}
+Write $D_{ij}(x)=\Tr\rho\ind{C_i}(x)-\Tr\rho\ind{C_j}(x)$ and $s=\sqrt{1-\rho^2}$, so $s^2\ge3/4$.
+
+First step: reflected integral. Let $i\ne j$, $N=N_{ij}$ and $\abs\rho<1$. The reflection
+$\Theta$ in $N^\perp$ exchanges $e_i$ and $e_j$, fixes the third direction, hence maps $C_j$ onto
+$C_i$, and preserves $\gam n$; so $\Tr\rho\ind{C_j}(x)=\Tr\rho\ind{C_i}(\Theta x)$. Since
+$\rho\Theta x+sy=\rho x+s(y+w)$ with $w=-(2\rho\ip Nx/s)N$, the translation formula
+$\int F(y+w)\,d\gam n(y)=\int F(y)e^{\ip wy-\abs w^2/2}\,d\gam n(y)$ gives
+\begin{equation}\label{eq:reflected}
+D_{ij}(x)=\int\ind{C_i}(\rho x+sy)\Bigl(1-\exp\Bigl(-\frac{2\rho\ip Nx}{s^2}\,
+\ip N{\rho x+sy}\Bigr)\Bigr)\,d\gam n(y).
+\end{equation}
+As $\ip Nz\ge0$ on $C_i$, the integrand lies in $[0,1]$ when $\tau=\rho\ip Nx\ge0$.
+
+Second step: signed differences. We show that for $i\ne j$, $x\in C_i$ and $N=N_{ij}$,
+\begin{equation}\label{eq:signed}
+g^\rho_{C_i}(x)-g^\rho_{C_j}(x)\ge\kappa\ip Nx\,e^{-5\rho^2Y(x)},\qquad
+g^\rho_{C_i}(x)-g^\rho_{C_j}(x)\ge\ip Nx\Bigl(\frac{3\phi(0)}2-24\abs\rho R\Bigr),
+\end{equation}
+the second under the hypotheses $R\ge0$, $\abs\rho R\le1$, $Y(x)\le R^2$ of (2). First let $x$ be
+any point with $\tau=\rho\ip Nx\ge0$, and put $r=\rho^2Y(x)$ and $\tau'=\rho\ip{E_{ij}}x$, so
+$\tau^2,\tau'^2\le r$. On the rectangle $B$ of points $y$ with
+$\ip Ny\in[(1/2-\tau)/s,(1-\tau)/s]$ and $\ip{E_{ij}}y\in[-\tau'/s,(1-\tau')/s]$ the point
+$z=\rho x+sy$ has $\ip Nz\in[1/2,1]$ and $\ip{E_{ij}}z\in[0,1]$; hence $z\in C_i$, because the third
+score equals $-\ip{E_{ij}}z$, and the factor in \eqref{eq:reflected} is at least $1-e^{-\tau}$,
+because $2\tau\ip Nz/s^2\ge\tau$. Each of the two indicated planar coordinates $t$ of a point $y$ of $B$, namely $\ip Ny$ and
+$\ip{E_{ij}}y$, satisfies
+$\abs{ts}\le1+\abs\tau$ or $\abs{ts}\le1+\abs{\tau'}$, hence $t^2\le3(1+r)$; the planar squared
+radius on $B$ is at most $6(1+r)$, the side lengths $1/(2s)$ and $1/s$ have product at least
+$1/2$, and the standard Gaussian density of the plane of $N,E_{ij}$ is at least
+$(2\pi)^{-1}e^{-3(1+r)}$ on $B$, so $\gam n(B)\ge(4\pi)^{-1}e^{-3(1+r)}$. With
+$1-e^{-\tau}\ge\tau e^{-\tau}\ge\tau e^{-(1+r)/2}$ we get
+$D_{ij}(x)\ge(4\pi)^{-1}\tau e^{-7(1+r)/2}\ge\kappa\tau e^{-5r}$.
+
+For the local bound let $q=\abs\rho R\le1$ and $Y(x)\le R^2$, so $0\le\tau\le q$. With
+$\lambda=2\tau/s^2$ and $1-e^{-a}\ge a-a^2$ for $a\ge0$, \eqref{eq:reflected} gives
+$D_{ij}(x)\ge\lambda\int\ind{C_i}(z)\ip Nz\,d\gam n(y)-\lambda^2\int\ip Nz^2\,d\gam n(y)$, where
+$\int\ip Nz^2\,d\gam n(y)=\tau^2+s^2$. Since $C_i$ depends only on the projection to the plane
+of $u,v$ and is a cone, $\ind{C_i}(z)\ip Nz=s\,f(y+w)$ with $f(y)=\ind{C_i}(y)\ip Ny\ge0$ and
+$w=(\rho/s)(\ip uxu+\ip vxv)$, $\abs w\le4q/3$. By \cref{lem:facts}\,(ii),
+$\int f\,d\gam n=\ip{z(C_i)}N=3\phi(0)/4$, and $\int f^2\,d\gam n\le\int\ip Ny^2\,d\gam n=1$. The
+translation formula, $e^a\ge1+a$ and the Cauchy--Schwarz inequality give
+$\int f(y+w)\,d\gam n\ge(1-\abs w^2/2)\,3\phi(0)/4-\abs w\ge3\phi(0)/4-3q$, using
+$\phi(0)\le1/2$. As $s\in[3/4,1]$, $\lambda s\bigl(3\phi(0)/4-3q\bigr)\ge\tau\,3\phi(0)/2-8\tau q$ and
+$\lambda^2(\tau^2+s^2)\le15\tau q$, so $D_{ij}(x)\ge\tau\bigl(3\phi(0)/2-24q\bigr)$.
+
+Now let $x\in C_i$. The masses $\gam n(C_i)=\gam n(C_j)$ cancel, so
+$g^\rho_{C_i}-g^\rho_{C_j}=\rho^{-1}D_{ij}$ for $\rho\ne0$. If $\rho>0$, then $\tau\ge0$, and we
+divide the two bounds by $\rho$. If $\rho<0$, we apply them at $\Theta x$: there
+$\rho\ip N{\Theta x}=-\tau\ge0$, $Y(\Theta x)=Y(x)$, and $D_{ij}(\Theta x)=-D_{ij}(x)$ because
+$\Theta$ exchanges the two cells and $\Theta^2$ is the identity; dividing by $-\rho>0$ gives
+\eqref{eq:signed}. If $\rho=0$, then by \cref{lem:facts}\,(ii)
+$g^0_{C_i}-g^0_{C_j}=(\sqrt3\,\phi(0)/2)\ip{e_i-e_j}x=(3\phi(0)/2)\ip Nx$, which gives both bounds
+since $\kappa\le3\phi(0)/2$.
+
+Third step: the loss. By definition $g^\rho_\emptyset=0$, so the scores of labels outside
+$\sigma(\nset3)$ vanish, and $\sum_jg^\rho_{C_j}=0$ for $\abs\rho<1$, since
+$\sum_j\ind{C_j}=1$ almost everywhere, $\Tr\rho1=1$ and $\sum_j\gam n(C_j)=1$ (at $\rho=0$ since
+$\sum_je_j=0$). On $C_i$ the scores $\ip{e_l}x$ have sum $0$, sum of squares $3Y(x)/2$ and
+maximum $\ip{e_i}x$, whence $\sqrt{Y(x)}\le2\ip{e_i}x$. Let $j,l$ be the other two indices. Adding
+the two first bounds of \eqref{eq:signed} and using $N_{ij}+N_{il}=\sqrt3\,e_i$ gives
+$3g^\rho_{C_i}(x)\ge\kappa\sqrt3\,\ip{e_i}x\,e^{-5\rho^2Y(x)}$, hence
+$g^\rho_{C_i}(x)\ge\frac\kappa4\sqrt{Y(x)}\,e^{-5\rho^2Y(x)}$ on $C_i$. Moreover
+$h\le\sqrt3\sqrt Y$ everywhere and $h\le\ip{e_i-e_j}x=\sqrt3\ip{N_{ij}}x$ on $C_i$.
+
+Almost every $x$ lies in exactly one cell $A_a$ and in exactly one cell $P_{\sigma(i)}=C_i$, and
+then $\ell_\rho(x)=g^\rho_{C_i}(x)-g^\rho_{P_a}(x)$. If $a=\sigma(i)$, then $\ell_\rho(x)=0$ and
+$x$ lies in no $A_m\sd P_m$ and in no inactive cell. If $a=\sigma(j)$ with $j\ne i$, then
+\eqref{eq:signed} gives $\ell_\rho(x)\ge\kappa\ip{N_{ij}}x\,e^{-5\rho^2Y(x)}\ge0$, and this is at
+least $\frac\kappa8h(x)e^{-5\rho^2Y(x)}$. If $a\notin\sigma(\nset3)$, then
+$\ell_\rho(x)=g^\rho_{C_i}(x)\ge\frac\kappa4\sqrt{Y(x)}e^{-5\rho^2Y(x)}$, which is at least
+$\frac\kappa8h(x)e^{-5\rho^2Y(x)}$ as $\sqrt3/8\le1/4$. This proves (1), since almost every
+$x\notin\bigcup_jA_{\sigma(j)}$ lies in an inactive cell. For (2), let
+$x\in A_{\sigma(j)}\cap C_i$ with $j\ne i$ (for $j=i$ both sides vanish). Then
+$\ell_0(x)=(3\phi(0)/2)\ip{N_{ij}}x$, and the second bound of \eqref{eq:signed} reads
+$\ell_\rho(x)\ge\ip{N_{ij}}x\bigl(3\phi(0)/2-24\abs\rho R\bigr)
+=\ell_0(x)\bigl(1-16\abs\rho R/\phi(0)\bigr)$.
+\end{proof}

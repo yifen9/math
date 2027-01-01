@@ -1,0 +1,160 @@
+% Entrywise perturbations and Gaussian noise
+
+This section proves \cref{thm:A}\,(1) and \cref{lem:comparison}, used in \cref{sec:reduce}, and
+\cref{lem:noiseslope}, used in \cref{sec:finish}.
+
+\begin{lemma}\label{lem:firstchaos}
+Let $h\colon\R^n\to\R$ be measurable with $\abs{h(x)}\le C(1+\abs x)$ for some $C$ and all $x$. Put
+$a=\int h\,d\gam n$, $w=\int h(x)\,x\,d\gam n(x)$ and $r(x)=h(x)-a-\ip wx$.
+\begin{enumerate}[label=(\roman*)]
+\item For $t\in[-1,1]$,
+$\int h\,\Tr t h\,d\gam n=a^2+t\abs w^2+\int r\,\Tr t r\,d\gam n$.
+\item For $t\in[0,1]$,
+$0\le\int h\,\Tr t h\,d\gam n-a^2-t\abs w^2\le t^2\int h^2\,d\gam n$.
+\item If $g\colon\R^n\to\R$ satisfies the same hypothesis as $h$ and $s\in[0,1]$, then
+$\abs{\int g\,\Tr{-s}g\,d\gam n}\le\int g\,\Tr s g\,d\gam n$.
+\item For every measurable $E\subseteq\R^n$ and $\abs\rho\le1$,
+\[
+\Bigl\lvert\int\ind E\,\Tr\rho\ind E\,d\gam n-\gam n(E)^2-\rho\abs{z(E)}^2\Bigr\rvert
+\le\rho^2\gam n(E).
+\]
+\end{enumerate}
+\end{lemma}
+% Lean: integral_mul_ornsteinUhlenbeck_eq_add, integral_mul_ornsteinUhlenbeck_sub_mem_Icc (B0172/OrnsteinUhlenbeck/FirstChaos.lean), abs_integral_mul_ornsteinUhlenbeck_neg_le, abs_cell_term_le (B0172/Stability/NoiseExpansion.lean), integral_mul_ornsteinUhlenbeck_comm, integral_mul_ornsteinUhlenbeck_nonneg, integral_mul_ornsteinUhlenbeck_eq_integral_sq (B0070/OrnsteinUhlenbeck/Semigroup.lean), integral_ornsteinUhlenbeck_sq_le, pow_integral_mul_ornsteinUhlenbeck_le, integral_mul_ornsteinUhlenbeck_le_of_orthogonal (B0070/OrnsteinUhlenbeck/SpectralGap.lean)
+
+\begin{proof}
+(i) Since $\Tr t(a+\ip w\cdot)=a+t\ip w\cdot$ and $\int f\,\Tr t g=\int g\,\Tr t f$ for
+$\abs t\le1$, expanding $h=(a+\ip w\cdot)+r$ gives (i); the cross terms vanish because $r$ is
+orthogonal to constants and linear functions.
+
+(ii) By (i) and the semigroup law the middle quantity is
+$c(t)=\int r\,\Tr tr=\int(\Tr{\sqrt t}r)^2\ge0$, (i) at $t=1$ gives
+$\int h^2=a^2+\abs w^2+\int r^2$, and $c(t)\le t^2\int r^2$ for $t<1$ follows from the bound
+$\int(\Tr sr)^2\le2n^2s^4\int r^2$ for $0\le s<1$ with $2ns^2\le1$, obtained from the Mehler kernel
+without its terms of degree at most one and the Cauchy--Schwarz inequality, together with
+$c(t)^{2^m}\le(\int r^2)^{2^m-1}c(t^{2^m})$, from the Cauchy--Schwarz inequality and the semigroup
+law, by letting $m\to\infty$.
+
+(iii) With $q=\sqrt s$ and $\check g(x)=g(-x)$ one has $\Tr{-s}g=\Tr s\check g$ and
+$\Tr q\check g=(\Tr q g)\circ(-\mathrm{id})$, so $\int g\,\Tr{-s}g=\int\Tr q\check g\,\Tr q g$, and
+the Cauchy--Schwarz inequality bounds it by $\int(\Tr qg)^2=\int g\,\Tr sg$.
+
+(iv) For $\rho\ge0$ apply (ii) to $h=\ind E$, where $a=\int h^2=\gam n(E)$ and $w=z(E)$. For
+$\rho<0$ the quantity is $\int r\,\Tr\rho r$ by (i), which (iii) with $s=-\rho$, then (i) and (ii)
+at $-\rho$, bound by $\rho^2\gam n(E)$.
+\end{proof}
+
+The bound $\int r\,\Tr tr\,d\gam n\le t^2\int r^2\,d\gam n$ for $t\in[0,1]$ and $r$ orthogonal to
+constants and linear functions, used in the proof of (ii), is also stated in
+\cite[Proposition~6.1(a), p.~18]{Li}.
+
+\begin{lemma}\label{lem:noiseslope}
+Let $A$ be a partition of $\R^n$ into $k$ cells. For every $\rho$ with $\abs\rho\le1$,
+\[
+\Bigl\lvert\Sr\rho(A)-\sum_ip_i^2-\rho F(A)\Bigr\rvert\le\rho^2\Bigl(1-\sum_ip_i^2-F(A)\Bigr)
+\quad\text{and}\quad
+\abs{\Jr\rho(A)-F(A)}\le\abs\rho\Bigl(1-\sum_ip_i^2-F(A)\Bigr);
+\]
+in particular the left sides are at most $\rho^2$ and $\abs\rho$. Moreover
+$\rho\mapsto\Sr\rho(A)$ is differentiable at $0$ with derivative $F(A)$.
+\end{lemma}
+% Lean: abs_stabilitySum_sub_le_sharp, abs_cell_term_le_sharp, abs_stabilitySum_sub_le, hasDerivAt_stabilitySum, stabilitySum, noiseStabilitySlope_eq, sum_real_eq_one (P0059/Slope.lean), abs_noiseStabilitySlope_sub_le, abs_cell_term_le (B0172/Stability/NoiseExpansion.lean)
+
+\begin{proof}
+For a cell $E=A_i$ let $r$ be the residual of $h=\ind E$ in \cref{lem:firstchaos}, so that
+$a=\gam n(E)$ and $w=z(E)$. By (i) at $t=1$, where $\Tr1$ is the identity,
+$\int r^2\,d\gam n=\gam n(E)-\gam n(E)^2-\abs{z(E)}^2$. By (i) the cell quantity
+$\int\ind E\,\Tr\rho\ind E\,d\gam n-\gam n(E)^2-\rho\abs{z(E)}^2$ equals $\int r\,\Tr\rho r\,d\gam n$,
+which lies in $[0,\rho^2\int r^2\,d\gam n]$ for $\rho\ge0$ by the bound for functions orthogonal to
+constants and linear functions in the proof of (ii), and has absolute value at most
+$\int r\,\Tr{-\rho}r\,d\gam n\le\rho^2\int r^2\,d\gam n$ for $\rho<0$ by (iii). Summing over the cells
+and using $\sum_ip_i=1$ gives the first bound. For $\rho\ne0$ the quantity in it is
+$\rho(\Jr\rho(A)-F(A))$ by the definition of $\Jr\rho$, which gives the second; for $\rho=0$ both
+sides of the second vanish, as $\Jr0=F$. The bounds by $\rho^2$ and $\abs\rho$ follow from
+$\sum_ip_i^2+F(A)\ge0$. At $\rho=0$ the first bound gives $\Sr0(A)=\sum_ip_i^2$, so
+$\abs{\Sr\rho(A)-\Sr0(A)-\rho F(A)}\le\rho^2$, which gives the derivative.
+\end{proof}
+
+Heilman states the first bound \cite[\S1.9, (7), p.~10]{HK}. For $n\ge1$ and $k\ge2$ the second
+bound is attained at $\rho=-1$: some partition $A$ of $\R^n$ into $k$ cells has $\gam n(A_i)=1/k$ and
+$A_i=-A_i$ for every $i$, $F(A)=0$, $\Jr{-1}(A)=-(1-1/k)$ and
+$\abs{\Jr{-1}(A)-F(A)}=\abs{-1}\bigl(1-\sum_ip_i^2-F(A)\bigr)$. Indeed, for a unit vector $e$ and the
+standard normal distribution function $\Phi$, the cells
+$A_i=\{x:i/k\le2\Phi(\abs{\ip ex})-1<(i+1)/k\}$, $i\in\nset k$, form a partition with these masses
+and this symmetry, so that $z(A_i)=0$, $\Tr{-1}\ind{A_i}=\ind{A_i}$ and $\Sr{-1}(A)=1$.
+% Lean: shells_sharp, measureReal_normalCdf_lt, moment_eq_zero_of_symm, ornsteinUhlenbeck_neg_one (P0059/Slope.lean)
+
+\begin{lemma}\label{lem:comparison}
+Let $B$ be a real $k\times k$ matrix with $B\succeq0$, let $A$ be a partition of $\R^n$ into $k$
+cells, let $\varepsilon\ge0$ with $\abs{B_{ij}-\delta_{ij}}\le\varepsilon$ for all $i,j$, and let
+$0<t<1$. Then
+\[
+\abs{F_B(A)-F(A)}\le\frac{2\varepsilon}t+(1+\varepsilon)\,t .
+\]
+\end{lemma}
+% Lean: abs_kernelValue_sub_le, exists_eq_sum_mul_of_posSemidef, sum_sum_mul_sub_mem_Icc, integral_indicator_mul_indicator (B0172/Kernel/Comparison.lean), integral_mul_ornsteinUhlenbeck_sub_mem_Icc (B0172/OrnsteinUhlenbeck/FirstChaos.lean), ornsteinUhlenbeck_congr_ae (B0070/OrnsteinUhlenbeck/Basic.lean)
+
+\begin{proof}
+Let $X$ be the positive semidefinite square root of $B$, so that $B_{ij}=\sum_cX_{ci}X_{cj}$, put
+$g_i=\ind{A_i}$, $S_{ij}=\int g_i\,\Tr tg_j\,d\gam n$, $P_{ij}=p_ip_j$ and $G_{ij}=\ip{z_i}{z_j}$,
+and write $M:N=\sum_{i,j}M_{ij}N_{ij}$, so that $F_B(A)=B:G$ and $F(A)=I:G$. For each $c$ the
+bounded measurable function $h_c=\sum_iX_{ci}g_i$ has $\int h_c=\sum_iX_{ci}p_i$,
+$\int h_c(x)\,x\,d\gam n(x)=\sum_iX_{ci}z_i$, $\int h_c\,\Tr th_c=\sum_{i,j}X_{ci}X_{cj}S_{ij}$ by
+linearity of $\Tr t$, and $\int h_c^2=\sum_iX_{ci}^2p_i$, since $\int g_ig_j\,d\gam n=\delta_{ij}p_i$.
+Summing \cref{lem:firstchaos}\,(ii) for $h_c$ over $c$, with $B_{ii}\le1+\varepsilon$ and $\sum_ip_i=1$, and for
+$h=g_i$ over $i$ gives
+\begin{equation}\label{eq:uniform}
+0\le B:(S-P-tG)\le t^2\sum_iB_{ii}p_i\le(1+\varepsilon)t^2,
+\qquad
+0\le I:(S-P-tG)\le t^2.
+\end{equation}
+The entries of $S$ and $P$ are nonnegative, as $0\le\Tr tg_j\le1$, and both tables have total mass
+$1$, since $\sum_ig_i=1$ almost everywhere and $\Tr t$, $\abs t<1$, ignores null modifications of its
+argument and fixes constants. Hence $\abs{(B-I):S}\le\varepsilon$ and $\abs{(B-I):P}\le\varepsilon$. Now
+\[
+t\bigl(F_B(A)-F(A)\bigr)=(B-I):S-(B-I):P-B:(S-P-tG)+I:(S-P-tG).
+\]
+The first two terms contribute at most $2\varepsilon$ in absolute value, and by \eqref{eq:uniform}
+the last two lie in $[-(1+\varepsilon)t^2,t^2]$, where $t^2\le(1+\varepsilon)t^2$. Dividing by $t$
+gives the claim.
+\end{proof}
+
+Let $k,n\ge1$, $B\succeq0$ and $0<\varepsilon<1$ with $\abs{B_{ij}-\delta_{ij}}\le\varepsilon$ for all
+$i,j$. With $t=\sqrt{2\varepsilon/(1+\varepsilon)}\in(0,1)$, \cref{lem:comparison} gives
+$\abs{F_B(A)-F(A)}\le\delta=2\sqrt{2\varepsilon(1+\varepsilon)}$ for every partition $A$, and hence
+$\abs{F_B(A)-F(A')}\le\delta$ whenever $A$ maximises $F_B$ and $A'$ maximises $F$ among partitions.
+% Lean: cor_modulus, modulus_aux (P0059/Modulus.lean)
+
+Some real number $\varepsilon_1$ with
+$0<\varepsilon_1\le1/14$ has the following property. Let $k\ge3$, $n\ge2$, $0\le\varepsilon\le\varepsilon_1$
+and $B\succeq0$ with $\abs{B_{ij}-\delta_{ij}}\le\varepsilon$ for all $i,j$, and let $M$ be as in
+\cref{thm:A}\,(2). Then $F_B(A)\le M$ for every partition $A$ of $\R^n$ into $k$ cells, with
+equality for some $A$, so that $C(n,B)=M$, and $\abs{M-\Cst}\le2\Cst\varepsilon$. For the matrix
+with diagonal entries $1-\varepsilon$ and all other entries $\varepsilon$, which has all entry
+errors at most $\varepsilon$ and is positive semidefinite as the sum of $(1-2\varepsilon)I$ and $\varepsilon$ times the
+all-ones matrix, $\abs{M-\Cst}=2\Cst\varepsilon$.
+Indeed, for $\varepsilon_1=\varepsilon_0$ the first two assertions are \cref{thm:A}\,(2). Each
+$s_{ij}$, $i\ne j$, lies in $[L,U]=[2-4\varepsilon,2+4\varepsilon]$, where $3U\le4L$. For
+$(s_1,s_2,s_3)\in[L,U]^3$ put $x_m=S-2s_m$; then
+$\Dsc=x_1x_2+x_2x_3+x_3x_1$ and $\tri{s_1}{s_2}{s_3}=\Dsc^2/(16\pi x_1x_2x_3)$, and
+$3x_1x_2x_3(x_1+x_2+x_3)\le\Dsc^2\le9Ux_1x_2x_3$, the second inequality being a polynomial
+inequality on the cube that uses $3U\le4L$. With $x_1+x_2+x_3=S\ge3L$ this gives
+$9L/(16\pi)\le\tri{s_1}{s_2}{s_3}\le9U/(16\pi)$, that is, every triple value lies in
+$[\Cst-2\Cst\varepsilon,\Cst+2\Cst\varepsilon]$; for the displayed matrix every $s_{ij}$, $i\ne j$,
+equals $L$ and every triple value equals $9L/(16\pi)$.
+% Lean: value_near_identity, triF_bounds, reduction_restated, tripleValue, tripleMax, triF (P0059/Triples.lean)
+
+\begin{proof}[Proof of \cref{thm:A}\,(1)]
+Let $k,n\ge1$ and $B\succeq0$, let $X$ be the positive semidefinite square root of $B$ and
+$U_c(A)=\sum_lX_{cl}z_l(A)$, so that $F_B(A)=\sum_c\abs{U_c(A)}^2=\nrm{U(A)}^2$. For
+$y\in(\R^n)^k$ the scores $L(y)_l=\sum_cX_{cl}y_c$ satisfy
+$\sum_c\ip{y_c}{U_c(A)}=\sum_l\ip{L(y)_l}{z_l(A)}\le W(L(y))$ by \cref{lem:facts}\,(i), with
+equality for $A=\Win(L(y))$. Since $W(w)-W(w')\le\max_i\abs{w_i-w'_i}\int\abs x\,d\gam n$, the
+function $y\mapsto W(L(y))$ is continuous and attains its maximum on the unit sphere
+$\{y:\sum_c\abs{y_c}^2=1\}$, nonempty as $k,n\ge1$, at some $y^*$. For $A^*=\Win(L(y^*))$ the
+Cauchy--Schwarz inequality gives $W(L(y^*))=\sum_c\ip{y^*_c}{U_c(A^*)}\le\nrm{U(A^*)}$. For a
+partition $A'$ with $U(A')\ne0$ and $y=U(A')/\nrm{U(A')}$ we get
+$\nrm{U(A')}=\sum_l\ip{L(y)_l}{z_l(A')}\le W(L(y))\le W(L(y^*))$; if $U(A')=0$, then
+$\nrm{U(A')}=0\le W(L(y^*))$, because $W(w)\ge\int\ip{w_0}x\,d\gam n=0$. Hence
+$\nrm{U(A')}\le\nrm{U(A^*)}$, and squaring gives $F_B(A')\le F_B(A^*)$ for every partition $A'$.
+\end{proof}

@@ -40,6 +40,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0060](papers/P0060) Rank instability of almost commuting triples
   - Preprint: [doi:10.5281/zenodo.25748318](https://doi.org/10.5281/zenodo.25748318)
   - Formalisation: [papers/P0060/lean](papers/P0060/lean), which imports batch B0174 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0060/lean-pair](papers/P0060/lean-pair), which imports batch B0038
+- [P0059](papers/P0059) Three-label reduction for Gaussian kernel clustering near the identity and stability of Gaussian propellers
+  - Preprint: [doi:10.5281/zenodo.25876501](https://doi.org/10.5281/zenodo.25876501)
+  - Formalisation: [papers/P0059/lean](papers/P0059/lean), which imports batch B0172 of [clareLab/math](https://github.com/clareLab/math)
 - [P0058](papers/P0058) Frobenius flock characteristic sets of matroids and existential difference equations
   - Preprint: [doi:10.5281/zenodo.25818086](https://doi.org/10.5281/zenodo.25818086)
   - Formalisation: [papers/P0058/lean](papers/P0058/lean), which imports batch B0178 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0058/lean-spectra](papers/P0058/lean-spectra), which imports batch B0181
