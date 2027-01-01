@@ -22,6 +22,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0068](papers/P0068) Entanglement-assisted Shannon capacity can exceed the complex Haemers bound
   - Preprint: [doi:10.5281/zenodo.25822958](https://doi.org/10.5281/zenodo.25822958)
   - Formalisation: [papers/P0068/lean](papers/P0068/lean), which imports batch B0189 of [clareLab/math](https://github.com/clareLab/math)
+- [P0066](papers/P0066) The Abramov property and strong inverse theorems for abelian groups of bounded exponent
+  - Preprint: [doi:10.5281/zenodo.25875559](https://doi.org/10.5281/zenodo.25875559)
+  - Formalisation: [papers/P0066/lean](papers/P0066/lean), which imports batch B0182 of [clareLab/math](https://github.com/clareLab/math)
 - [P0065](papers/P0065) Rank approximation and limiting elementary divisors for free-by-Z_p pro-p groups
   - Preprint: [doi:10.5281/zenodo.25826183](https://doi.org/10.5281/zenodo.25826183)
   - Formalisation: [papers/P0065/lean](papers/P0065/lean), which imports batch B0183 of [clareLab/math](https://github.com/clareLab/math), and [papers/P0065/lean-elementary](papers/P0065/lean-elementary), which imports batch B0188

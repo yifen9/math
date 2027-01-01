@@ -1,0 +1,583 @@
+% From conditional laws to a compact model
+This section states and proves \cref{prop:model}. Under order at most $k$ the origin of a
+$(k+1)$-cube is almost surely a measurable function of the other vertices (\cref{lem:vertex});
+\cref{prop:model} needs the vertex $\vone$ of every cube in the support of the image measure to be
+determined by the others. Compact spaces of conditional laws (\cref{prop:corner-laws}) and two
+inductions inside one punctured section of a double cube (\cref{prop:support-uniqueness}) close the
+gap. The route of this section is that of Candela and Szegedy for cubic couplings: conditional
+independence of simplicial sets \cite[Theorem~3.8]{CSCubic}, the tricube projection
+\cite[Lemma~3.19]{CSCubic}, complete dependence of the rooted factor coupling
+\cite[Proposition~4.9]{CSCubic}, uniqueness of completion \cite[Proposition~4.13 and
+Corollary~4.14]{CSCubic}, and the equivariant nilspace model \cite[Theorems~4.5 and~5.11]{CSCubic}.
+
+\subsection{Nilspaces and the compact model}\label{sec:defs-nilspaces}
+
+In the following definition cube vertices are maps $\nset n\to\{0,1\}$, identified with subsets of
+$\nset n$ as above, and $\vone$ is the constant map $1$.
+
+\begin{definition}\label{def:nilspace}
+A \emph{cube structure} on a set $X$ is a family of sets $C^n(X)\subseteq X^{\{0,1\}^{\nset n}}$,
+$n\in\N$. A map $f\colon X\to Y$ between sets with cube structures is a \emph{morphism} if
+$f\circ c\in C^n(Y)$ for all $n$ and $c\in C^n(X)$. For a group $A$ and $k\in\N$, $\Dcube kA$ is the
+cube structure on $A$ whose $n$-cubes are the maps $v\mapsto\sum_{S\subseteq v}a_S$ with
+$a\colon\cube n\to A$ and $a_S=0$ whenever $\card S>k$. A map $\phi\colon\{0,1\}^{\nset m}\to
+\{0,1\}^{\nset n}$ is a \emph{discrete cube morphism} if there are $A\in\Z^{\nset n\times\nset m}$ and
+$t\in\Z^{\nset n}$ with $\phi(v)_i=t_i+\sum_jA_{ij}v_j$ for all $v$ and $i$. A \emph{nilspace} is a
+set $X$ with a cube structure such that
+\begin{enumerate}[label=(\roman*)]
+\item $c\circ\phi\in C^m(X)$ for all $c\in C^n(X)$ and discrete cube morphisms $\phi$;
+\item $C^1(X)=X^{\{0,1\}}$;
+\item for every $n$ and every $c\colon\{0,1\}^{\nset{n+1}}\to X$ such that
+$w\mapsto c(w\text{ with }0\text{ inserted at }i)$ lies in $C^n(X)$ for every $i\in\nset{n+1}$, there is
+$c'\in C^{n+1}(X)$ with $c'(v)=c(v)$ for all $v\ne\vone$.
+\end{enumerate}
+A nilspace has \emph{step at most $k$} if any two elements of $C^{k+1}(X)$ that agree at every
+$v\ne\vone$ are equal. For $p\ge1$ it is \emph{$p$-homogeneous} if for every $n$ and every morphism
+$f\colon\Dcube1{\Z^n}\to X$ the map $x\mapsto f((\rep{x_i})_i)$ is a morphism
+$\Dcube1{\Cy p^n}\to X$; it is \emph{weakly $p$-homogeneous in dimension $n$} if every $c\in C^n(X)$
+has a morphism $f\colon\Dcube1{\Cy p^n}\to X$ with $f(v\bmod p)=c(v)$ for all $v\in\{0,1\}^{\nset n}$,
+and \emph{weakly $p$-homogeneous} if this holds in every dimension.
+\end{definition}
+% Lean: CubeStructure, CubeStructure.IsMorphism, CubeStructure.degree, IsDiscreteCubeMorphism, Nilspace, Nilspace.IsStep, Nilspace.IsHomogeneous, Nilspace.IsWeaklyHomogeneousInDimension, Nilspace.IsWeaklyHomogeneous (B0058/Statements/Main.lean)
+
+\begin{definition}\label{def:auxiliary}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item A map $\alpha\colon X\to X$ on a nilspace is a \emph{translation of height one} if for every $n$
+and $c\in C^n(X)$ the map on $\{0,1\}^{\{\ast\}\sqcup\nset n}$ with value $\alpha(c(w))$ at $v$ if
+$v_\ast=1$ and $c(w)$ otherwise, $w$ the restriction of $v$ to $\nset n$, becomes an element of
+$C^{n+1}(X)$ under some bijection between $\nset{n+1}$ and $\{\ast\}\sqcup\nset n$.
+\item For a group $\Gamma$ and a set $Z$, the \emph{shift action} of $\Gamma$ on $Z^\Gamma$ is
+$(T_\gamma z)(\delta)=z(\delta+\gamma)$.
+\item For a measure $\nu$ on a measurable space $\Omega$ and a $\sigma$-algebra $\mathcal A$ on
+$\Omega$, the \emph{relative completion} of $\mathcal A$ for $\nu$ consists of the sets
+$s\subseteq\Omega$ that agree $\nu$-almost everywhere with a set in $\mathcal A$.
+\end{enumerate}
+\end{definition}
+% Lean: Nilspace.IsTranslationOfHeight (B0063/Translation/Basic.lean), Nilspace.cubeOn (B0058/Nilspace/Basic.lean), Nilspace.arrow (B0058/Nilspace/Arrow.lean), shiftAction (B0182/ShiftSystem/Subgroup.lean), relativeCompletion (B0182/Coupling/RelativeCompletion.lean)
+
+For a group $\Gamma$ acting on a topological space $Z$, $H\le\Gamma$ and $n\in\N$, the
+\emph{dynamical cubes} $C^n_H(Z)$ form the closure in $Z^{\{0,1\}^{\nset n}}$ of the maps
+$v\mapsto T_{a+h_v}z$ with $z\in Z$, $a\in H$, $h\in H^n$, $h_v=\sum_{i\in v}h_i$; $C^n(Z)=C^n_\Gamma(Z)$.
+Let $\overline{Hz}$ be the closure of $\{T_hz:h\in H\}$. A cube structure on a topological space has
+\emph{closed cubes} if every $C^n$ is closed. The cube measure $\mu^{[n]}$ is that of
+\cref{lem:cube-measure} below, and $\pi\circ c$ denotes $v\mapsto\pi(c(v))$.
+
+\begin{proposition}\label{prop:model}
+Let $\Gamma$ be a group and $k\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\Gamma$ is countable with an exhaustion and $(X,\mu)$ is a standard Borel $\Gamma$-system of order at most $k$, there are a compact metrizable space $Z$ on which $\Gamma$ acts by continuous maps and
+measurable $\pi\colon X\to Z$, $\sigma\colon Z\to X$ with $\sigma\circ\pi=\id$ almost everywhere,
+$\pi\circ T_\gamma=T_\gamma\circ\pi$ almost everywhere for each $\gamma$, and $\supp\pi_*\mu=Z$. If
+the action is ergodic, two elements of the support of the image of $\mu^{[k+1]}$ under
+$c\mapsto\pi\circ c$ that agree at every $v\ne\vone$ are equal.
+\item If $\Gamma$ is countable, $(X,\mu)$ is a standard Borel $\Gamma$-system, $Z$ is as in (a) and $\pi\colon X\to Z$ is measurable, equivariant almost everywhere for each $\gamma$, with $\supp\pi_*\mu=Z$, then the image of $\mu^{[n]}$ under $c\mapsto\pi\circ c$
+has support $C^n(Z)$ for every $n$, and if the action is ergodic, $\overline{\Gamma z}=Z$ for some $z$.
+\item Let $Z$ be a compact Hausdorff space on which $\Gamma$ acts by continuous maps. If some orbit
+is dense and two elements of $C^{k+1}(Z)$ that agree at every $v\ne\vone$ are equal, then
+$(C^n(Z))_n$ is a nilspace of step at most $k$ with closed cubes on which every $T_\gamma$ is a
+translation of height one. If $(C^n(Z))_n$ is a nilspace of step at most $k$, $H\le\Gamma$ and
+$z\in Z$, then $(C^n_H(\overline{Hz}))_n$ is a nilspace of step at most $k$, and if $\Gamma$ and $Z$
+are small, $y\in\overline{Hz}$ implies $z\in\overline{Hy}$.
+\end{enumerate}
+\end{proposition}
+% Lean: exists_equivariant_cornerSupport, continuous_vadd_cornerSupport (B0182/HostKra/CornerSupport.lean), eq_of_mem_support_cubeImage (B0182/HostKra/SupportCompletion.lean), support_map_cubeImage (B0182/HostKra/CubeSupport.lean), exists_denseRange_vadd_of_full_support (B0182/Nilspace/CubeOrbit.lean), dynamicalCubes, comp_mem_dynamicalCubes, hasClosedCubes_of_dynamicalCubes, isTranslationOfHeight_of_dynamicalCubes (B0182/Nilspace/DynamicalCubes.lean), mem_dynamicalCubes_one_of_denseRange, orbitClosure (B0182/Nilspace/OrbitClosure.lean), dynamicalCornerCompletion_of_unique_completion (B0182/Nilspace/DynamicalCompletion.lean), exists_nilspace_orbitClosure (B0182/Nilspace/CoprimeOrbits.lean), mem_orbitClosure_symm (B0182/Nilspace/MinimalOrbit.lean)
+
+The proof is at the end of this section. If $\Gamma$ is countable with an exhaustion and $(X,\mu)$
+is an ergodic standard Borel $\Gamma$-system of order at most $k$, then for $Z=Z_{k+1}$ of
+\cref{prop:corner-laws} there are $\pi,\sigma$ as in (a) such that $(C^n(Z))_n$ is a nilspace of step
+at most $k$ with closed cubes on which every $T_\gamma$ is a translation of height one; with
+$\pi,\sigma$, $Z$ is the \emph{model} of $(X,\mu)$.
+% Lean: model_nilspace (P0066/Model.lean)
+For minimal systems,
+being of order at most $d$ is equivalent to the dynamical cubes forming an ergodic nilspace of order
+at most $d$ \cite[Theorem~7.14, p.~24]{GGYRegional}, and dynamical cubes of minimal distal systems
+are fibrant \cite[Theorem~7.10, p.~22]{GGYRegional}; \cref{prop:model}(c) assumes only a dense
+orbit.
+For morphisms into group nilspaces of filtered compact abelian
+groups, the orbit closure is a minimal distal nilspace system and Abramov of order at most $k$
+\cite[Theorem~2.9, p.~6]{CGSExtension}.
+
+\begin{proposition}\label{prop:finite-quotients}
+Let $k\in\N$ and $X$ a compact Hausdorff space with a nilspace structure of step at most $k$ with
+closed cubes.
+\begin{enumerate}[label=(\alph*)]
+\item If $X$ is weakly $m$-homogeneous for some $m\ge1$, it is totally disconnected.
+\item If $X$ is totally disconnected, then for every equivalence relation on $X$ with open classes
+there are a finite nilspace $Y$ of step at most $k$ and a locally constant $\psi\colon X\to Y$ with
+$C^n(Y)=\{\psi\circ c:c\in C^n(X)\}$ for all $n$ such that $\psi(x)=\psi(y)$ implies $x\sim y$.
+\item If $X$ is small, totally disconnected and $p$-homogeneous, $p$ prime, then for $x\ne y$ there
+are a small finite $p$-homogeneous nilspace $Y$ of step at most $k$ and a locally constant morphism
+$\psi\colon X\to Y$ with $\psi(x)\ne\psi(y)$.
+\end{enumerate}
+\end{proposition}
+% Lean: totallyDisconnectedSpace_of_isWeaklyHomogeneous (B0182/Nilspace/TotalDisconnectedness.lean), exists_open_addSubgroup_notMem, totallyDisconnectedSpace_of_nsmul_eq_zero (B0182/Range/OpenSubgroup.lean), continuous_parallelCompletion (B0182/Nilspace/Topology.lean), compactSpace_structureGroup, isTopologicalAddGroup_structureGroup (B0182/Nilspace/StructureTopology.lean), t2Space_factor, hasClosedCubes_factor, totallyDisconnectedSpace_factor (B0182/Nilspace/FactorTopology.lean), exists_section_isLocallyConstant (B0182/Nilspace/Trivialization.lean), extension_corner_completion, extensionNilspace_isStep (B0182/Nilspace/Extension.lean), exists_finite_quotient, exists_separating_of_isHomogeneous (B0182/Nilspace/Profinite.lean), Nilspace.nsmul_eq_zero_of_isWeaklyHomogeneousInDimension (B0058/Homogeneity/Torsion.lean), Nilspace.isDegreeLT_difference, Nilspace.vadd_mem_of_isDegreeLT (B0058/Structure/Bundle.lean), homogeneousStepNilspaces (B0058/Homogeneity/Main.lean)
+\begin{proof}
+Induct on $k$; at step $0$ the space is a point. For $k\ge1$ let $\pi\colon X\to X_{k-1}$ be the
+factor map onto the factor of step at most $k-1$, which is compact Hausdorff with closed cubes and
+totally disconnected if $X$ is, and let $A$ be the top structure group, a compact group that
+$\tau\mapsto\tau+x$ maps homeomorphically onto the fibre of $x$.
+
+(a) Weak $m$-homogeneity in dimension $k$ gives $mA=0$; in a compact abelian group killed by $m$
+every $a\ne0$ lies outside an open subgroup, so $A$ is totally disconnected. A connected subset of $X$ projects to a singleton
+by induction and is therefore contained in one fibre, hence is a point.
+
+(b) We follow the files \texttt{Nilspace/Trivialization.lean}, \texttt{Nilspace/Extension.lean} and
+\texttt{Nilspace/Profinite.lean} of batch \texttt{B0182} of \cite{clarelab2026math}. The elements of $A$ preserving every class form an open subgroup $B$, and
+trivialising the bundle modulo $B$ on a finite clopen partition of the base gives a section of $\pi$
+with locally constant fibre coordinate $\delta\colon X\to A/B$. For two $n$-cubes $c_1,c_2$ with
+$\pi\circ c_1=\pi\circ c_2$, $\delta\circ c_1-\delta\circ c_2$ lies in $C^n(\Dcube k{A/B})$; the
+violating pairs form a compact set disjoint from the pairs with equal projections, so a finite clopen
+partition of $X_{k-1}$ excludes those whose projections agree part by part. Refine such partitions
+for $n\le k+1$ once more, by the same argument for pairs of points, so that equal part and equal
+$\delta$ imply the same class, and apply the induction hypothesis to the refinement, giving
+$\psi'\colon X_{k-1}\to Y'$. With $\psi=(\psi'\circ\pi,\delta)$ and the image cubes, the degree
+condition passes to all $n$ by restriction to faces, so over a cube of $Y'$ the vertical coordinates
+form a coset of $C^n(\Dcube k{A/B})$; a corner is completed by completing its base and then its
+vertical part, whose coefficients lift to $A$, uniquely in dimension $k+1$.
+
+(c) Apply (b) to a clopen set containing $x$ but not $y$ and its complement; $\psi$ is a morphism
+since the cubes of $Y$ are images. At step at most $k$, $p$-homogeneity is weak $p$-homogeneity in
+dimension $k$ (\texttt{homogeneousStepNilspaces}). A $k$-cube of $Y$ is $\psi\circ c$ with $c\in
+C^k(X)$; extend $c$ to a morphism on $\Dcube1{\Cy p^k}$ by homogeneity of $X$ and compose with $\psi$.
+\end{proof}
+
+For an ergodic system of order at most $k\ge1$ of a group killed by $m$ the structure groups are killed
+by $m$, hence totally disconnected \cite[Theorem~1.4, p.~8]{JSTDisconnected}.
+
+\subsection{Cube measures}\label{sec:model-cubes}
+
+We say that $(\Gamma,X,\mu)$ satisfies the \emph{standing hypotheses} if $\Gamma$ is a countable group
+with an exhaustion $(E_n)$ and $(X,\mu)$ is a standard Borel $\Gamma$-system. For a finite set $W$,
+$S\subseteq W$ and a $\sigma$-algebra $\mathcal A$ of measurable subsets of $X$, let $\mathcal A_S$
+be the $\sigma$-algebra on $X^W$ generated by the maps $c\mapsto c_v$, $v\in S$, with $\mathcal A$ on
+each coordinate, and $\mathcal X_S$ the same with all measurable sets. The group $\Gamma$ acts on
+$X^{\cube s}$ diagonally, and $\mathcal I_s$ is the $\sigma$-algebra of measurable $B\subseteq
+X^{\cube s}$ with $T_\gamma^{-1}B=B$ for all $\gamma$. For a probability $\lambda$ on a standard Borel
+space $\Omega$ and a $\sigma$-algebra $\mathcal I$ of measurable sets, the \emph{relative square}
+$\lambda\times_{\mathcal I}\lambda$ is the probability $\int\kappa_\omega\otimes\kappa_\omega\,
+d\lambda(\omega)$ on $\Omega^2$, where $\kappa$ is the conditional kernel of $\lambda$ given
+$\mathcal I$. For vertices, $v\le w$ means $v\subseteq w$, $\card v$ is the \emph{weight} of $v$, and
+$\cube s^*=\cube s\setminus\{\vo\}$. A map $\phi\colon\cube m\to\cube s$ is \emph{affine} if for
+every $i\in\nset s$ the function $\omega\mapsto[i\in\phi(\omega)]$ is constant, or equal to
+$\omega\mapsto[j\in\omega]$ or to $\omega\mapsto[j\notin\omega]$ for some $j\in\nset m$.
+
+\begin{lemma}\label{lem:cube-measure}
+Let a group $\Gamma$ act on a standard Borel space $X$ and let $\mu$ be a probability on $X$. Let
+$\mu^{[0]}$ be the image of $\mu$ under $x\mapsto(x)\in X^{\cube 0}$ and, for $s\in\N$, let
+$\mu^{[s+1]}$ be the image of $\mu^{[s]}\times_{\mathcal I_s}\mu^{[s]}$ under the join
+$(c,c')\mapsto c''$, where $c''_v=c_v$ if $s\notin v$ and $c''_v=c'_{v\setminus\{s\}}$ if $s\in v$.
+Let $s\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $v\in\cube s$ the law of $c_v$ under $\mu^{[s]}$ is $\mu$, and the laws of
+$(c_v)_{v\in\cube s}$ and of $(c_{v\cup\{s\}})_{v\in\cube s}$ under $\mu^{[s+1]}$ are $\mu^{[s]}$.
+\item If $g_v\colon X\to\C$ is measurable with $\abs{g_v}\le1$ for $v\in\cube{s+1}$, then
+\[
+\int\prod_{v\in\cube{s+1}}g_v(c_v)\,d\mu^{[s+1]}(c)=\int\Ex(G_0\mid\mathcal I_s)\,
+\Ex(G_1\mid\mathcal I_s)\,d\mu^{[s]},
+\]
+where $G_0(c)=\prod_{v\in\cube s}g_v(c_v)$, $G_1(c)=\prod_{v\in\cube s}g_{v\cup\{s\}}(c_v)$ and the
+conditional expectations are taken under $\mu^{[s]}$.
+\item If every $T_\gamma$ is measurable and preserves $\mu$, then $\mu^{[s]}$ is invariant under the
+diagonal action.
+\item If $(\Gamma,X,\mu)$ satisfies the standing hypotheses and $f\colon X\to\C$ is measurable with
+$\abs f\le1$, then $\Re\int\prod_{v\in\cube{s+1}}\cj^{\card v}f(c_v)\,d\mu^{[s+1]}(c)=\Bs{s+1}(f)$.
+\item If the action is ergodic, $\mu^{[1]}$ is the image of $\mu^{[0]}\otimes\mu^{[0]}$ under the
+join.
+\end{enumerate}
+\end{lemma}
+% Lean: relativeProduct, invariantSigma, integral_relativeProduct (B0182/HostKra/Joining.lean), cubeJoin, cubeMeasure, integral_prod_cubeMeasure_succ (B0182/HostKra/CubeMeasure.lean), map_eval_cubeMeasure, map_faceRestriction_cubeMeasure, coe_cubeMeasure_one_of_isErgodicAction (B0182/HostKra/CubeMarginal.lean), map_vadd_cubeMeasure (B0182/HostKra/CubeInvariance.lean), tendsto_integral_mul_orbitAverage (B0182/HostKra/InvariantLimit.lean), re_integral_cubeMeasure_eq_ghkPow (B0182/HostKra/CubeSeminorm.lean)
+\begin{proof}
+A relative square has marginals $\lambda$ and integrates $F\otimes G$ to
+$\int\Ex(F\mid\mathcal I)\Ex(G\mid\mathcal I)\,d\lambda$ and, $\Ex(\cdot\mid\mathcal I_s)$
+commuting with the diagonal action, is diagonally invariant; this gives (a)--(c). For (d) put
+$G(c)=\prod_{v\in\cube s}\cj^{\card v}f(c_v)$. By (b) the integral in (d) is
+$\nrm{\Ex(G\mid\mathcal I_s)}_2^2$. As $\Gamma$ is countable, every function in $L^2(\mu^{[s]})$ that is
+invariant almost everywhere under each $T_\gamma$ agrees almost everywhere with an $\mathcal I_s$-measurable
+one, so the mean ergodic theorem
+gives $\Ex_{h\in E_n}G\circ T_h\to\Ex(G\mid\mathcal I_s)$ in $L^2(\mu^{[s]})$; so the integral is the
+limit of $\Ex_{h\in E_n}\int G\,\overline{G\circ T_h}\,d\mu^{[s]}$, and $G\,\overline{G\circ T_h}$ is
+the product over $\cube s$ for the multiplicative derivative $f\cdot\overline{f\circ T_h}$. For $s=0$
+the real part of $\Ex_{h\in E_n}\int f\,\overline{f\circ T_h}\,d\mu$ is $\cav1(E_n,f)$, which tends to
+$\Bs1(f)$ by the first limit of \cref{lem:facts}(b). For $s\ge1$ the induction hypothesis gives the
+real part $\Bs s(f\cdot\overline{f\circ T_h})$ for each $h$, and the second limit of
+\cref{lem:facts}(b) gives $\Bs{s+1}(f)$. For (e), $\mathcal I_0$ is trivial modulo $\mu$.
+\end{proof}
+
+\begin{lemma}\label{lem:cube-symmetry}
+Let $(\Gamma,X,\mu)$ satisfy the standing hypotheses and let $m,s\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item For $i\in\nset s$ the reflection $c\mapsto(c_{v\triangle\{i\}})_v$ preserves $\mu^{[s]}$, and
+this holds for every action of a group on a standard Borel space and every probability $\mu$. For
+$i\in\nset s$, $\gamma\in\Gamma$ and $\beta\in\{0,1\}$ the side translation mapping $c$ to
+$v\mapsto T_\gamma c_v$ if $[i\in v]=\beta$ and $v\mapsto c_v$ otherwise preserves $\mu^{[s]}$, and this
+holds whenever every $T_\gamma$ is measurable and preserves $\mu$. For every permutation $\tau$ of
+$\nset s$ the map $c\mapsto(c_{\tau(v)})_v$ preserves $\mu^{[s]}$.
+\item If $\phi\colon\cube m\to\cube s$ is affine and injective, the image of $\mu^{[s]}$ under
+$c\mapsto c\circ\phi$ is $\mu^{[m]}$.
+\item If $H_1,H_2\subseteq\cube s$ are downsets, then $\mathcal X_{H_1}$ and $\mathcal X_{H_2}$ are
+conditionally independent given $\mathcal X_{H_1\cap H_2}$ under $\mu^{[s]}$.
+\item If $s\ge1$ and $g_v\colon X\to\C$ is measurable with $\abs{g_v}\le1$ for $v\in\cube s$, then
+$\abs{\int\prod_vg_v(c_v)\,d\mu^{[s]}(c)}^{2^s}\le\Bs s(g_\vo)$.
+\item For every $\mathcal X_{\cube s^*}$-measurable $g\colon X^{\cube s}\to\R$ integrable for
+$\mu^{[s]}$, the conditional expectation $\Ex(g\mid\mathcal X_{\{\vo\}})$ under $\mu^{[s]}$ agrees
+almost everywhere with an $\mathcal X_{\cube s^*}$-measurable function.
+\item Let $\iota\colon\{0,1,2\}^{\nset s}\to\cube{2s}$ send $t$ to the vertex
+$\{i:t_i=1\}\cup\{s+i:t_i=2\}$. For permutations $\tau_0,\dots,\tau_{s-1}$ of $\{0,1,2\}$, the image
+of $\mu^{[2s]}$ under $c\mapsto c\circ\iota$ is invariant under $c\mapsto\big(c_{(\tau_i(t_i))_i}\big)_t$.
+\end{enumerate}
+\end{lemma}
+% Lean: map_comp_cubeReflection_cubeMeasure, sideVAdd, map_sideVAdd_cubeMeasure (B0182/HostKra/CubeSymmetry.lean), cubePermutation, map_comp_cubePermutation_cubeMeasure (B0182/HostKra/CubePermutation.lean), cauchySeq_parallelogramAverage (B0182/HostKra/ParallelogramAverage.lean), IsCubeMorphism, map_comp_cubeMeasure_of_isCubeMorphism (B0182/HostKra/CubeMorphism.lean), coordinateSigma, CondIndepIndexSets (B0182/Coupling/IndexSets.lean), hasCondIndepSubsets_union (B0182/Coupling/SetLattice.lean), condIndepIndexSets_cubeMeasure_of_isLowerSet (B0182/HostKra/CubeLowerSet.lean), norm_integral_prod_cubeMeasure_pow_le (B0182/HostKra/CubeCauchySchwarz.lean), integral_prod_cornerTriple (B0182/HostKra/CubeCornerTriple.lean), tricubeEmbedding, tricubePermutation (B0182/HostKra/Tricube.lean), tricubeMeasure, map_comp_tricubePermutation (B0182/HostKra/TricubeMeasure.lean), aestronglyMeasurable_condExp_cubeMeasure_zero (B0182/HostKra/CubeVertexProjection.lean)
+\begin{proof}
+(a) Reflections and side translations pass through the relative square. For the transposition of the
+last two coordinates, \cref{lem:cube-measure}(b) twice writes integrals of products as double limits
+over $E_i\times E_j$ of parallelogram averages
+$\Ex_{h\in E_i,h'\in E_j}\int a\,(b\circ T_{h'})(c\circ T_h)(d\circ T_{h+h'})\,d\lambda$. One first
+proves convergence of these two-parameter averages for $(a,\bar a,\bar a,a)$, then for
+$(a,b,\bar a,\bar b)$ by Cauchy--Schwarz on differences and \cref{lem:facts}(a), and finally for
+general $(a,b,c,d)$; so the two iterated limits agree, and they give the two sides of the symmetry.
+Other transpositions follow by induction on $s$ through the relative square.
+(b) An injective affine map is a composition of coordinate permutations, reflections, face inclusions
+and duplications of a coordinate. Faces are covered by \cref{lem:cube-measure}(a). For a duplication,
+the two opposite diagonal coordinates of the last two relative squares have the law of the preceding
+relative square: condition products of one function on each of the two diagonal positions and use
+\cref{lem:cube-measure}(b).
+(c) Downsets form a lattice. A nonempty downset $H$ that is not principal has a coordinate $i$ for
+which $H$ is the union of the downsets $H\cap\{v:i\notin v\}$ and $\{v\in H:v\triangle\{i\}\in H\}$,
+the latter closed under the reflection in $i$; moving $i$ to the last coordinate by (a), the relative
+square makes the face $\{v:i\notin v\}$ conditionally independent of every reflection-closed set given
+their intersection. Induction on $\card H$, with a union lemma for conditional independence over a
+lattice of index sets, gives conditional independence of the whole downsets $H_1,H_2$ over
+$H_1\cap H_2$.
+(d) Cauchy--Schwarz doubles the face through $\vo$ $s$ times; apply \cref{lem:cube-measure}(d).
+(f) The corners $00,10,01$ of the last two directions integrate products to the symmetric
+$\int\prod_{i<3}\Ex(g_i\mid\mathcal I)$ (\cref{lem:cube-measure}(b) twice); move positions by (a).
+(e) The case $s=0$ is immediate. Let $s\ge1$ and write the vertices of $\cube{2s}$ as pairs $(a,b)$ of
+subsets of $\nset s$; by (b) the sets $A=\{(v,\nset s\setminus v)\}$ and $B=\{(\emptyset,\nset s\setminus v)\}$
+carry copies of $\mu^{[s]}$ with common origin $o'=(\emptyset,\nset s)$, and after exchanging the symbols $0$
+and $2$ as in (f) they are the two faces through the origin, so by (c) the conditional expectation given $B$
+of a function read on $A\setminus\{o'\}$ is that given $o'$. This function is measurable for the downset
+$D=\{(a,b):b\ne\nset s\}$, and $D\cap B=B\setminus\{o'\}$, so (c) makes the same conditional expectation
+measurable on $B\setminus\{o'\}$, which is the assertion on the copy $B$.
+\end{proof}
+
+\subsection{Vertex algebras and conditional laws}\label{sec:model-laws}
+
+For $d\in\N$ let $\Fsig d$ be the family of measurable $A\subseteq X$ such that
+$\{c:c_\vo\in A\}$ agrees $\mu^{[d+1]}$-almost everywhere with a set in $\mathcal X_{\cube{d+1}^*}$;
+it is a $\sigma$-algebra. For $n\in\N$ let $K_n(x)$ be the conditional law of
+$(c_v)_{v\in\cube n^*}$ given $c_\vo=x$ under $\mu^{[n]}$, a Markov kernel from $X$ to
+$X^{\cube n^*}$; we fix a version, and any two versions agree for $\mu$-almost every $x$, which is
+all that is used below.
+
+\begin{lemma}\label{lem:vertex}
+\begin{enumerate}[label=(\alph*)]
+\item $\Fsig d\subseteq\Fsig{d+1}$ for every $d\in\N$, every action of a group on a standard Borel
+space $X$ and every probability $\mu$ on $X$.
+\end{enumerate}
+Let $(\Gamma,X,\mu)$ satisfy the standing hypotheses and $d,n\in\N$.
+\begin{enumerate}[label=(\alph*),resume]
+\item For bounded measurable $f\colon X\to\R$,
+$\Ex(f(c_\vo)\mid\mathcal X_{\cube{d+1}^*})=\Ex(f\mid\Fsig d)(c_\vo)$ $\mu^{[d+1]}$-almost everywhere.
+\item Let $v\in\cube n$ with $\card v=d+1$ and $a\colon X\to[0,1]$ measurable. Then
+$\Ex(a\mid\Fsig d)(c_v)$ agrees $\mu^{[n]}$-almost everywhere with an
+$(\Fsig d)_{\{w:w<v\}}$-measurable function, and for every downset $S\subseteq\cube n$ with $v\notin
+S$ and $\{w:w<v\}\subseteq S$, $\Ex(a(c_v)\mid\mathcal X_S)=\Ex(a\mid\Fsig d)(c_v)$ almost everywhere.
+\item Let $S\subseteq\cube n$ be a downset and $u\in S$ with $\card w\le d+1$ for all $w\in S$ with
+$u\le w$. For every $\mathcal X_{\{u\}}$-measurable $f\colon X^{\cube n}\to\R$ integrable for
+$\mu^{[n]}$, $\Ex\big(f\mid(\Fsig d)_{\{u\}}\vee\mathcal X_{S\setminus\{u\}}\big)
+=\Ex\big(f\mid(\Fsig d)_{\{u\}}\big)$ almost everywhere.
+\item If the action has order at most $k$, there is a measurable $F\colon X^{\cube{k+1}^*}\to X$ with
+$F((c_v)_{v\ne\vo})=c_\vo$ for $\mu^{[k+1]}$-almost every $c$, and a measurable map $r$ to $X$ from
+the measures on $X^{\cube{k+1}^*}$, with the $\sigma$-algebra generated by the evaluations
+$\nu\mapsto\nu(B)$ at measurable $B$, such that $r(K_{k+1}(x))=x$ for $\mu$-almost every $x$.
+\end{enumerate}
+\end{lemma}
+% Lean: fourierSigma (B0182/HostKra/FourierSigma.lean), fourierSigma_mono (B0182/HostKra/FourierFiltration.lean), condExp_comp_cubeMeasure_eq_fourierSigma (B0182/HostKra/FourierVertex.lean), condExp_cubeMeasure_of_maximal_eq_fourierSigma (B0182/HostKra/FourierMaximal.lean), aestronglyMeasurable_fourierSigma_Iio (B0182/HostKra/FourierDependence.lean), condIndep_fourierSigma_cubeMeasure (B0182/HostKra/FourierIndependence.lean), condExp_sup_fourierSigma_of_isLowerSet (B0182/HostKra/LowerSetProjection.lean), exists_measurable_cornerCompletion (B0182/HostKra/CornerCompletion.lean), cornerDistribution, exists_measurable_leftInverse_cornerDistribution (B0182/HostKra/CornerDistribution.lean)
+\begin{proof}
+(a) Restrict along a face. (b) By \cref{lem:cube-symmetry}(e) the projections onto
+$\mathcal X_{\{\vo\}}$ and $\mathcal X_{\cube{d+1}^*}$ commute; their common range on functions of
+$c_\vo$ is that of $\Fsig d$. (c) Restricting to the principal face below $v$
+(\cref{lem:cube-symmetry}(b)) and reflecting so that $v$ becomes the origin, (b) gives
+$\Ex(a(c_v)\mid\mathcal X_{\{w:w<v\}})=\Ex(a\mid\Fsig d)(c_v)$, and downset independence
+(\cref{lem:cube-symmetry}(c)) passes from $\{w:w<v\}$ to $S$. For the measurability, on the
+$(d+1)$-cube with top $v$ the conditional expectation of a function of one vertex given the others is its
+$\Fsig d$-projection at that vertex (reflection and (b)); testing against products and replacing the
+factors one at a time by their $\Fsig d$-projections shows that an $\mathcal X_{\{w:w<v\}}$-measurable
+function that is $(\Fsig d)_{\cube{d+1}}$-measurable, such as
+$\Ex(a(c_v)\mid\mathcal X_{\{w:w<v\}})=\Ex(a\mid\Fsig d)(c_v)$, is $(\Fsig d)_{\{w:w<v\}}$-measurable. (d) If $u$ is maximal in $S$, this is the formula of
+(c) on the principal face below $u$ with downset independence. Otherwise remove a maximal $w>u$ from
+$S$ and put $e=\card w-1\le d$. By (c), the conditional expectation of an indicator at $w$ given
+$\mathcal X_{S\setminus\{w\}}$ is $(\Fsig e)_{\{x:x<w\}}$-measurable, and $\Fsig e\subseteq\Fsig d$
+by (a), so it is measurable for $(\Fsig d)_{\{u\}}\vee\mathcal X_{S\setminus\{u,w\}}$; hence the
+conditional expectation in (d) does not change when $w$ is removed from $S$. Iterate.
+(e) For a Borel embedding $a\colon X\to[0,1]$ and $b=\Ex(a\mid\Fsig k)$, (b) gives
+$\Bs{k+1}(a-b)=0$, so $a=b$ almost everywhere by order; invert $a$ on its range. Pushing
+$K_{k+1}(x)$ forward by $F$ gives $\delta_x$ for almost every $x$, and a measurable left inverse of
+$x\mapsto\delta_x$ composed with this push-forward is $r$.
+\end{proof}
+
+Fix a countable sequence $(A_i)_{i\in\N}$ of measurable sets generating the measurable sets of $X$
+(the sequence \texttt{natGeneratingSequence} of Mathlib) and put $A_t=\bigcap_{i\in t}A_i$ for finite $t\subseteq\N$, so $A_\emptyset=X$. For $n\in\N$ let
+$R_n$ be the set of pairs $(\gamma,t)$ with $\gamma\in\Gamma$ and $t$ a map from $\cube n^*$ to the
+finite subsets of $\N$, define $\zeta_n\colon X\to[0,1]^{R_n}$ by
+$\zeta_n(x)(\gamma,t)=K_n(T_\gamma x)\big(\prod_{v\in\cube n^*}A_{t_v}\big)$, let $Z_n$ be the support
+of $(\zeta_n)_*\mu$, and let $\Gamma$ act on $[0,1]^{R_n}$ by $(T_\gamma\zeta)(\delta,t)=
+\zeta(\delta+\gamma,t)$. For an injective affine $\phi\colon\cube m\to\cube n$ with $\phi(\vo)=\vo$
+let $e\colon\cube m^*\to\cube n^*$ be its restriction and $p_e\colon[0,1]^{R_n}\to[0,1]^{R_m}$,
+$p_e(\zeta)(\gamma,t)=\zeta(\gamma,t')$, where $t'_{e(v)}=t_v$ and $t'_w=\emptyset$ for $w\notin e(\cube
+m^*)$.
+
+\begin{proposition}\label{prop:corner-laws}
+Let $(\Gamma,X,\mu)$ satisfy the standing hypotheses and $m,n\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $Z_n$ is compact; if $\Gamma$ is countable and every $T_\gamma$ is measurable and preserves $\mu$
+(no exhaustion needed), then $T_\gamma Z_n\subseteq Z_n$ and $T_\gamma$ is continuous on $Z_n$ for
+every $\gamma$.
+\item If the action has order at most $k$, there are measurable $\pi\colon X\to Z_{k+1}$ and
+$\sigma\colon Z_{k+1}\to X$ with $\sigma(\pi x)=x$ and $\pi(x)=\zeta_{k+1}(x)$ for almost every $x$,
+$\pi(T_\gamma x)=T_\gamma\pi(x)$ for almost every $x$ for each $\gamma$, and $\supp\pi_*\mu=Z_{k+1}$.
+\item For $\phi$ and $e$ as above, $p_e(Z_n)=Z_m$.
+\end{enumerate}
+Suppose moreover that the action is ergodic.
+\begin{enumerate}[label=(\alph*),resume]
+\item For every $z\in Z_n$ there is exactly one probability $\rho_z$ on $X^{\cube n^*}$ whose
+coordinates all have law $\mu$ and with $\rho_z\big(\prod_vT_\gamma^{-1}A_{t_v}\big)=z(\gamma,t)$ for
+all $(\gamma,t)\in R_n$.
+\item The map $z\mapsto\rho_z$ is injective on $Z_n$; for measurable $B_v\subseteq X$ the map
+$z\mapsto\rho_z(\prod_vB_v)$ is continuous on $Z_n$; and if $\pi\colon X\to Z_n$ agrees almost
+everywhere with $\zeta_n$, then $\rho_{\pi(x)}=K_n(x)$ for almost every $x$.
+\item If $\iota\colon\cube m\to\cube n^*$ is injective and affine as a map into $\cube n$, the image
+of $\rho_z$ under $c\mapsto c\circ\iota$ is $\mu^{[m]}$ for every $z\in Z_n$.
+\item If $S,T\subseteq\cube n$ are downsets with $S\cap T=\{\vo\}$, then $\mathcal X_{S\setminus\{\vo\}}$
+and $\mathcal X_{T\setminus\{\vo\}}$ are independent under every $\rho_z$.
+\item Let $u\in\cube n^*$, $S\subseteq\cube n$ a downset with $u\in S$ and $\card w\le d+1$ for all
+$w\in S$ with $u\le w$, and $f\colon X\to\R$ measurable and integrable with $\Ex(f\mid\Fsig d)=0$.
+Then $\Ex_{\rho_z}\big(f(c_u)\mid\mathcal X_{S\setminus\{\vo,u\}}\big)=0$ $\rho_z$-almost everywhere
+for every $z\in Z_n$.
+\item For $\phi$ and $e$ as above and $z\in Z_n$ there is $y\in Z_m$ such that the image of $\rho_z$
+under $c\mapsto c\circ e$ is $\rho_y$.
+\end{enumerate}
+\end{proposition}
+% Lean: generatorRectangle, rectangleProbability (B0182/Coupling/Rectangles.lean), fixedMarginals (B0182/Coupling/FixedMarginals.lean), isCompact_image_real_rectangles (B0182/Coupling/RectangleCompactness.lean), cornerCoordinates, exists_measurable_leftInverse_cornerCoordinates (B0182/HostKra/CornerCoordinates.lean), cornerSupport, isClosed_cornerSupport, mapsTo_vadd_cornerSupport, continuous_vadd_cornerSupport, exists_equivariant_cornerSupport (B0182/HostKra/CornerSupport.lean), cornerEmbedding, map_cornerDistribution_of_map_cubeMeasure (B0182/HostKra/CornerMarginal.lean), cornerProjection, image_cornerSupport_of_map (B0182/HostKra/CornerProjection.lean), translatedGenerator, existsUnique_cornerSupport_measure (B0182/HostKra/CornerCoupling.lean), cornerMeasure, cornerMeasure_injective, continuous_real_rectangle_cornerMeasure, cornerMeasure_ae_eq_cornerDistribution, real_generatorRectangle_cornerMeasure (B0182/HostKra/CornerMeasure.lean), map_cornerMeasure_of_isCubeMorphism (B0182/HostKra/CornerSubcube.lean), cornerSigma (B0182/HostKra/CornerDependence.lean), indep_cornerSigma_of_lowerSets (B0182/HostKra/CornerFaces.lean), condExp_cornerMeasure_eq_zero_of_isLowerSet (B0182/HostKra/CornerProjectionZero.lean), exists_map_cornerMeasure (B0182/HostKra/CornerRestriction.lean)
+\begin{proof}
+Equivariance of the cube law (\cref{lem:cube-measure}(c)) and uniqueness of disintegration give
+$K_n(T_\gamma x)=(T_\gamma^{\times\cube n^*})_*K_n(x)$ for almost every $x$, with one exceptional null
+set for all $\gamma$ as $\Gamma$ is countable; hence $\zeta_n(x)(\gamma,t)=K_n(x)\big(\prod_v
+T_\gamma^{-1}A_{t_v}\big)$ and $\zeta_n(T_\gamma x)=T_\gamma\zeta_n(x)$ almost everywhere.
+(a) $Z_n$ is a closed subset of the compact space $[0,1]^{R_n}$. The map $T_\gamma$ permutes
+coordinates, so it is continuous, and it maps $Z_n$ into $Z_n$ as $\zeta_n$ is equivariant almost
+everywhere and $T_\gamma$ preserves $\mu$. (b) By \cref{lem:vertex}(e), $x$ is a measurable
+function of $K_{k+1}(x)$, hence of $\zeta_{k+1}(x)$, almost everywhere; modify $\zeta_{k+1}$ on a null
+set. (c) By \cref{lem:cube-symmetry}(b), $p_e\circ\zeta_n=\zeta_m$ almost everywhere, and $p_e$ is
+continuous. (d) Embed $X$ into a compact Boolean product by a countable separating family of
+measurable sets containing all $T_\gamma^{-1}A_i$; its image is Borel. Couplings of the image of $\mu$
+with all marginals equal to it form a compact set of probabilities on the finite product of these
+compact spaces; each gives the product of the Borel images full measure, by its marginals, and the
+rectangles $\prod_vT_\gamma^{-1}A_{t_v}$ are clopen there. So the rectangle values of couplings of
+$\mu$ with itself form a compact subset of $[0,1]^{R_n}$. By ergodicity and the two-vertex marginals
+(\cref{lem:cube-measure}(e), \cref{lem:cube-symmetry}(b)), $K_n(x)$ has marginals $\mu$ for almost
+every $x$, so $\zeta_n(x)$ lies in that compact set almost everywhere, and so does $Z_n$: this is
+existence. The rectangles with $\gamma=0$ generate, which gives uniqueness.
+(e) Injectivity: read off the rectangle values. Adjoining one further rectangle $\prod_vB_v$ to the
+family, the compact set of values of the enlarged family maps continuously and, by uniqueness,
+bijectively onto the old one; the inverse is continuous, and so is the added coordinate on $Z_n$. The
+last assertion follows from the formula for $\zeta_n$ above.
+(f)--(i) We prove them for $\rho_{\zeta_n(x)}=K_n(x)$ for almost every $x$; they extend to all $z\in
+Z_n$ for each rectangle by continuity and full support, then by the generating-class theorem.
+(f) An injective affine cube avoiding the origin has a coordinate identically one, or two
+complementary coordinates. In the first case translate the indicated side by $T_\gamma$, in the second
+both indicated sides (\cref{lem:cube-symmetry}(a)); either way the embedded cube is translated and the
+origin is fixed, and composing with the inverse diagonal translation moves the origin while fixing
+the embedded cube. So the conditional law of the embedded cube given $c_\vo$ is invariant, hence
+constant by ergodicity, and \cref{lem:cube-symmetry}(b) identifies it with $\mu^{[m]}$. (g) This is
+\cref{lem:cube-symmetry}(c). (h) For almost every $x$ this is \cref{lem:vertex}(d). In the extension
+the integral of $f(c_u)$ over a rectangle is continuous in $z$ for simple $f$, and replacing $f$ by a
+simple function changes it by at most the $L^1(\mu)$-error, uniformly in $z$, since every $\rho_z$ has
+marginals $\mu$; so it is continuous for every integrable $f$. (i) Take $y=p_e(z)$ and use (c).
+\end{proof}
+
+\subsection{Uniqueness on the support}\label{sec:model-support}
+
+\begin{lemma}\label{lem:corner-dependence}
+Let $(\Gamma,X,\mu)$ satisfy the standing hypotheses with an ergodic action, let $k\in\N$,
+$z\in Z_{k+1}$ and $u\in\cube{k+1}^*$. Then every set of $(\Fsig k)_{\{u\}}$ lies in the relative
+completion for $\rho_z$ of $(\Fsig k)_{\cube{k+1}^*\setminus\{u\}}$.
+\end{lemma}
+% Lean: cornerSigma_le_compl (B0182/HostKra/CompleteDependence.lean), transversalCube (B0182/HostKra/OppositeFaces.lean), leftFace_of_transversalCube (B0182/HostKra/Transversal.lean), le_relativeCompletion_cornerSigma_of_isLowerSet (B0182/HostKra/CornerDependence.lean), cornerSigma_leftFace_le_union (B0182/HostKra/FaceDependence.lean), cornerSigma_le_of_isCubeMorphism (B0182/HostKra/SubcubeDependence.lean), exists_measurableSet_corner_of_fourierSigma (B0182/HostKra/CornerFactor.lean), relativeCompletion (B0182/Coupling/RelativeCompletion.lean)
+\begin{proof}
+Strong induction on $k$. For $k=0$, $\Fsig0$ is trivial modulo $\mu$ by ergodicity and the
+independence of the two vertices of a $1$-cube (\cref{lem:cube-measure}(e)); as $\rho_z$ has
+marginals $\mu$, the assertion holds. Let $k\ge1$, put $n=k+1$, write the vertices of $\cube{2n}$ as
+pairs $(a,b)$ of subsets of $\nset n$, $L(v)=(v,\emptyset)$, $R(v)=(\emptyset,v)$, and take $y\in
+Z_{2n}$ with $p_L(y)=z$ (\cref{prop:corner-laws}(c)); by \cref{prop:corner-laws}(d), $\rho_y$
+restricts to $\rho_z$ on $L(\cube n^*)$. Fix $i\in u$ and put $T=L(\cube n^*)\cup R(\cube n^*)$,
+$w=L(u)$ and $S=T\cup\{(a,b)\ne\vo:i\notin a,\ \card a+\card b<n\}$; the coordinates of $\rho_y$
+omit the origin. We first show that the $\Fsig k$-coordinate at $w$ is measurable, modulo $\rho_y$,
+for the $\Fsig k$-coordinates at $S\setminus\{w\}$. On an injective affine $n$-cube avoiding $\vo$ the
+$\Fsig k$-coordinate at each vertex is determined by the $\Fsig k$-coordinates at the others
+(\cref{prop:corner-laws}(f), and \cref{lem:vertex}(c) at the top after a reflection). For $j\in
+s\subseteq\nset n$ the cube $v\mapsto(v\cap s,(v\setminus s)\cup(\{j\}\setminus v))$ has top
+$(s,\nset n\setminus s)$, its vertex $\nset n\setminus\{j\}$ is the top for $s\setminus\{j\}$, and its
+other vertices have weight $<n$; this yields the tops for $s\not\ni i$ from $R(\vone)$, and then, at
+the vertex $u$ of the cube for $s=\nset n$, $j=i$, the coordinate at $w$.
+
+Now remove the vertices of $S\setminus T$ in decreasing order. Let $x\in S\setminus T$ be maximal, of
+weight $d+1\le k$; no such $x$ dominates $w$, since its left block omits $i$. By the induction
+hypothesis on the principal face below $x$ (\cref{prop:corner-laws}(i)), the $\Fsig d$-coordinate at
+$x$ is measurable modulo null sets for the $\Fsig d$-coordinates at its strict predecessors, which
+are all retained. By \cref{prop:corner-laws}(h) and $\Fsig d\subseteq\Fsig k$
+(\cref{lem:vertex}(a)), the conditional expectation of an indicator at $x$ given the other coordinates
+is therefore measurable for the retained $\Fsig k$-coordinates other than $w$, and testing against
+products eliminates $x$ from a representation of an event at $w$. Iterating leaves
+$T\setminus\{w\}$, and the independence of the two punctured faces (\cref{prop:corner-laws}(g))
+removes $R(\cube n^*)$.
+\end{proof}
+
+\begin{proposition}\label{prop:support-uniqueness}
+Let $(\Gamma,X,\mu)$ satisfy the standing hypotheses with an ergodic action, let $n\in\N$ and let
+$\pi\colon X\to Z_n$ be measurable with $\pi(x)=\zeta_n(x)$ for almost every $x$. If $c,c'$ lie in the
+support of the image of $\mu^{[n]}$ under $c\mapsto\pi\circ c$ and $c_v=c'_v$ for every
+$v\ne\vone$, then $c=c'$.
+\end{proposition}
+% Lean: eq_of_mem_support_cubeImage, innerSupport_eq_of_eq_off_top, exists_innerSupport_of_mem_support (B0182/HostKra/SupportCompletion.lean), cubeImage (B0182/HostKra/CubeSupport.lean), conditionalSupport, image_fst_conditionalSupport, conditionalMeasure (B0182/Coupling/ConditionalSupport.lean), innerDistribution (B0182/HostKra/InnerDistribution.lean), indep_rightFace_of_innerIndices (B0182/HostKra/InnerMarginal.lean), tricubeSection, innerCorner, condIndepIndexSets_tricubeSection (B0182/HostKra/InnerTricube.lean), innerSupport, innerMeasure, map_innerCorner_innerMeasure (B0182/HostKra/InnerMeasure.lean), IsRelativelyIndependent, agreeOn_of_isRelativelyIndependent (B0182/Coupling/RelativeIndependence.lean), condExp_innerMeasure_eq_zero_of_isLowerSet (B0182/HostKra/InnerProjection.lean), isRelativelyIndependent_innerMeasure (B0182/HostKra/InnerIndependence.lean), exists_cubeMorphism_Iic (B0182/HostKra/PrincipalFace.lean), coordinateSigma_innerCorner_le (B0182/HostKra/InnerDependence.lean), tricubeBall, tricubeSection_weight_lt (B0182/HostKra/TricubeWeight.lean), coordinateSigma_tricubeBall_le, agreeOn_tricubeBall, map_innerCorner_eq (B0182/HostKra/InnerUniqueness.lean)
+\begin{proof}
+Write the vertices of $\cube{2n}$ as pairs $(a,b)$ of subsets of $\nset n$, let $R(b)=(\emptyset,b)$
+and $I=\{(a,b):a\ne\emptyset\}$. Under $\mu^{[2n]}$ the restriction $y=(c_{R(b)})_b$ has law
+$\mu^{[n]}$ (\cref{lem:cube-symmetry}(b)); let $\kappa(y)$ be the conditional law of $(c_w)_{w\in I}$
+given $y$.
+
+Step 1 (joint support). Let $W$ be the support of the law of the pair formed by $\pi\circ y$
+and the values of $\kappa(y)$ on the rectangles $\prod_{w\in I}A_{t_w}$, for $y$ distributed by
+$\mu^{[n]}$. It is compact, and its projection to the first component is the support of the image of
+$\mu^{[n]}$ under $y\mapsto\pi\circ y$. Each coordinate $c_w$, $w\in I$, is independent of the right face by
+\cref{lem:cube-symmetry}(a),(c) and ergodicity, so $\kappa(y)$ has marginals $\mu$ for almost every
+$y$. As in \cref{prop:corner-laws}(d), every $\omega=(\xi,r)\in W$ determines a probability
+$\lambda_\omega$ on $X^I$ with marginals $\mu$ and rectangle values $r$, continuous in $\omega$ on
+each rectangle and equal to $\kappa(y)$ when $\omega$ is the point of $y$.
+
+Step 2 (section laws). For $w\in\cube n$ the section $s_w(v)=(v,w\setminus v)$ is an injective
+affine map $\cube n\to\cube{2n}$ with $s_w(\emptyset)=R(w)$, and its image meets $R(\cube n)$ only in
+$R(w)$. Image and right face are the images of the two faces $\{(v,\emptyset)\}$ and
+$\{(\emptyset,v)\}$ under a permutation of the symbols $00,10,01$ at the positions of $w$, so they are
+conditionally independent over $R(w)$ by \cref{lem:cube-symmetry}(c),(f). Hence $\kappa(y)$ maps to
+$K_n(y_w)=\rho_{\pi(y_w)}$ (\cref{prop:corner-laws}(e)) for almost every $y$, and by continuity on
+rectangles, for every $\omega=(\xi,r)\in W$ and $w\in\cube n$,
+\[
+\big(c\mapsto(c_{s_w(v)})_{v\in\cube n^*}\big)_*\lambda_\omega=\rho_{\xi_w}.
+\]
+
+For $j\in\N$ put
+\[
+\Dtri j=\{(a,b)\in I:a\cap b=\emptyset,\ \card a+\card b\le j\}.
+\]
+For $n=2$ the vertices $(a,b)$ of $\cube4$ are drawn below in row $a$ and column $b$: the first row is
+the right face, the first column the left face, a vertex of $I$ with $a\cap b=\emptyset$ carries its
+weight (so $\Dtri j$ consists of the entries at most $j$), and $\times$ marks $a\cap b\ne\emptyset$.
+The dashed line joins the image of $s_{\nset2}$, and the dotted square is the transversal cube
+$v\mapsto(v,\{0\}\setminus v)$ of \cref{lem:corner-dependence} for $s=\nset2$, $j=0$.
+\begin{center}
+\begin{tikzpicture}[x=1.5cm,y=0.9cm]
+\node at (0,3.8) {$\emptyset$}; \node at (1,3.8) {$\{0\}$};
+\node at (2,3.8) {$\{1\}$}; \node at (3,3.8) {$\{0,1\}$};
+\node at (-0.9,3) {$\emptyset$}; \node at (-0.9,2) {$\{0\}$};
+\node at (-0.9,1) {$\{1\}$}; \node at (-0.9,0) {$\{0,1\}$};
+\node at (-0.9,3.8) {$a\backslash b$};
+\draw[dashed] (3,3) -- (2,2) -- (1,1) -- (0,0);
+\draw[dotted,thick] (1,3) -- (0,2) -- (0,0) -- (1,1) -- cycle;
+\node[fill=white,inner sep=1pt] at (0,3) {$\vo$};
+\node[fill=white,inner sep=1pt] at (1,3) {$R$};
+\node[fill=white,inner sep=1pt] at (2,3) {$R$};
+\node[fill=white,inner sep=1pt] at (3,3) {$R$};
+\node[fill=white,inner sep=1pt] at (0,2) {$1$};
+\node[fill=white,inner sep=1pt] at (1,2) {$\times$};
+\node[fill=white,inner sep=1pt] at (2,2) {$2$};
+\node[fill=white,inner sep=1pt] at (3,2) {$\times$};
+\node[fill=white,inner sep=1pt] at (0,1) {$1$};
+\node[fill=white,inner sep=1pt] at (1,1) {$2$};
+\node[fill=white,inner sep=1pt] at (2,1) {$\times$};
+\node[fill=white,inner sep=1pt] at (3,1) {$\times$};
+\node[fill=white,inner sep=1pt] at (0,0) {$2$};
+\node[fill=white,inner sep=1pt] at (1,0) {$\times$};
+\node[fill=white,inner sep=1pt] at (2,0) {$\times$};
+\node[fill=white,inner sep=1pt] at (3,0) {$\times$};
+\end{tikzpicture}
+\end{center}
+
+Step 3 (replacement by vertex projections). Let $d\in\N$, $\omega\in W$, $u\in\Dtri{d+1}$,
+$U\subseteq X$ measurable and $A\in\mathcal X_{\Dtri{d+1}\setminus\{u\}}$. Then
+\[
+\lambda_\omega(\{c_u\in U\}\cap A)=\int_A\mu(U\mid\Fsig d)(c_u)\,d\lambda_\omega(c).
+\]
+Indeed $S=R(\cube n)\cup\{w:\card w\le d+1\}$ is a downset containing $\Dtri{d+1}$, and every $w\in S$
+with $u\le w$ has $\card w\le d+1$, because $R(\cube n)$ is a downset not containing $u$. By
+\cref{lem:vertex}(d) for $\mu^{[2n]}$, conditioned on the right face and extended to all $\omega$ by
+continuity as in Step 2, after approximating $\mu(U\mid\Fsig d)$ uniformly by simple functions (all
+$\lambda_\omega$ have marginals $\mu$), $f=\ind U-\mu(U\mid\Fsig d)$ has $\Ex_{\lambda_\omega}(f(c_u)\mid
+\mathcal X_{(S\cap I)\setminus\{u\}})=0$. Consequently, if $\omega,\omega'\in W$ and
+$\lambda_\omega$, $\lambda_{\omega'}$ agree on $(\Fsig d)_{\Dtri{d+1}}$, they agree on
+$\mathcal X_{\Dtri{d+1}}$: add the ordinary coordinates in $\Dtri{d+1}$ one at a time, each time
+replacing $\ind U(c_u)$ in a rectangle by $\mu(U\mid\Fsig d)(c_u)$ under both measures.
+
+Step 4 (dependence). Let $\omega=(\xi,r)$ and $\omega'=(\xi',r')$ in $W$ with $\xi_w=\xi'_w$ for
+$w\ne\vone$, and $\lambda=\lambda_\omega$, $\lambda'=\lambda_{\omega'}$. We show that
+$(\Fsig d)_{\Dtri{d+1}}$ lies in the relative completion for $\lambda+\lambda'$ of
+$\mathcal X_{\Dtri d}$ for every $d$. Let $u=(a,b)\in\Dtri{d+1}$; we may assume
+$\card a+\card b=d+1$, and induct on $\card b$. As $a\ne\emptyset$ and $a\cap b=\emptyset$, $b\ne\vone$.
+Put $\beta=a\cup b$. The principal face $\phi\colon\cube{d+1}\to\cube n$ onto $\{t:t\subseteq\beta\}$ is
+injective and affine with $\phi(\vo)=\vo$; by \cref{prop:corner-laws}(i) the image of $\rho_{\xi_b}$
+along it is some $\rho_{y'}$, $y'\in Z_{d+1}$, and \cref{lem:corner-dependence} in dimension $d+1$
+puts the $\Fsig d$-coordinate at $a$ in the $\rho_{y'}$-completion of the $\Fsig d$-coordinates at the
+other nonempty $t\subseteq\beta$. By Step 2 with $w=b$, where $\rho_{\xi_b}=\rho_{\xi'_b}$ serves
+both $\lambda$ and $\lambda'$, the $\Fsig d$-coordinate at $u=s_b(a)$ lies in the completion for
+$\lambda+\lambda'$ of the $\Fsig d$-coordinates at $s_b(t)=(t,b\setminus t)$, $\emptyset\ne
+t\subseteq\beta$, $t\ne a$. Each such vertex lies in $I$ with disjoint blocks, and its weight is
+$\card t+\card{b\setminus t}=\card b+\card{t\setminus b}\le\card b+\card a$, since $t\setminus b\subseteq
+a$; so it lies in $\Dtri{d+1}$. Equality of the weight with $\card a+\card b$ requires $a\subseteq t$,
+and then $t\ne a$ gives $t\cap b\ne\emptyset$, so $\card{b\setminus t}<\card b$. Hence each such
+vertex lies in $\Dtri d$ or has a smaller right block, and the induction hypothesis on $\card b$
+concludes.
+
+Step 5 (conclusion). By induction on $j$, $\lambda$ and $\lambda'$ agree on
+$\mathcal X_{\Dtri j}$: $\Dtri0=\emptyset$, and agreement on $\mathcal X_{\Dtri d}$ extends to its
+completion for $\lambda+\lambda'$, hence to $(\Fsig d)_{\Dtri{d+1}}$ by Step 4 and to
+$\mathcal X_{\Dtri{d+1}}$ by Step 3. Since $s_\vone(v)=(v,\nset n\setminus v)\in\Dtri n$ for $v\ne
+\emptyset$, Step 2 gives $\rho_{\xi_\vone}=\rho_{\xi'_\vone}$, so $\xi_\vone=\xi'_\vone$ by
+\cref{prop:corner-laws}(e) and $\xi=\xi'$. For $c,c'$ as in the statement, Step 1 provides
+$\omega,\omega'\in W$ with first components $c,c'$, and therefore $c=c'$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:model}]
+(a) Take $Z=Z_{k+1}$ with $\pi,\sigma$ from \cref{prop:corner-laws}(a),(b); $Z$ is metrizable since
+$R_{k+1}$ is countable, and uniqueness is \cref{prop:support-uniqueness} with $n=k+1$.
+
+(b) Induct on $n$. For measurable $s,t\subseteq X^{\cube n}$ put $t^*=\bigcup_{\gamma\in\Gamma}
+T_\gamma^{-1}t$. Up to null sets $t^*=\{\Ex(\ind t\mid\mathcal I_n)>0\}$, by the invariance of
+$\mu^{[n]}$ (\cref{lem:cube-measure}(c)) and the countability of $\Gamma$. The relative-square mass
+of $s\times t$ is $\int_s\Ex(\ind t\mid\mathcal I_n)\,d\mu^{[n]}$, so it vanishes precisely when
+$s\cap t^*$ is null, that is when every $s\cap T_\gamma^{-1}t$ is null. Applied to the preimages under
+$c\mapsto\pi\circ c$ of a countable base of open rectangles, with the almost everywhere equivariance
+of $\pi$, this makes the support in dimension $n+1$ the closure of the joins of $c$ and $T_\gamma c$
+over $c$ in the support in dimension $n$ and $\gamma\in\Gamma$, that is $C^{n+1}(Z)$. Full support and
+ergodicity give a dense orbit.
+
+(c) The axioms other than completion follow by substitution and closure. Let $E^n$ be the pointwise
+closure of the arrays $(T_{a+h_v})_{v\in\cube n}$, $a\in\Gamma$, $h\in\Gamma^n$; with composition at
+each vertex it is a compact right-topological semigroup, and its elements map $C^n(Z)$ into itself.
+Let $e\in E^n$ be idempotent and $w\in\cube n$. The array equal to $e_w$ on a face $\{v:v_i=0\}$ of
+$\cube{k+1}$ and to the identity elsewhere lies in $E^{k+1}$; applying these arrays for
+$i=0,\dots,k$ to the constant $(k+1)$-cube at $x$ gives, as $e_w$ is idempotent, a cube equal to $x$
+at $\vone$ and to $e_wx$ elsewhere, so uniqueness of
+completion against the constant cube at $e_wx$ gives $e_wx=x$: every idempotent is the identity. Each
+nonempty compact subsemigroup contains an idempotent, so, applied to $E^nf$, every $f\in E^n$ has a
+left inverse. Fix $z$ with dense orbit and a corner $c$ of dimension $n+1$. A lower face
+$\{v:v_i=0\}$ of $c$ is a cube, hence the image of the constant cube at $z$ under an element of $E^n$;
+a left inverse of that element, composed with the map forgetting coordinate $i$, gives $g\in E^{n+1}$
+with $g_v(c_v)=z$ whenever $v_i=0$. To preserve a previously treated face $\{v_j=0\}$, on which the
+corner is already $z$, let $P_jv$ be $v$ with coordinate $j$ set to $0$, take a left inverse $r$ of
+$g\circ P_j$ and replace $g$ by $rg$; this is the identity on $\{v_j=0\}$ and still sends the current
+face to $z$. Treating the lower faces one at a time in this way gives $f\in E^{n+1}$ with
+$f_v(c_v)=z$ for all $v\ne\vone$, and a left inverse of $f$ applied to the constant cube at $z$ is a
+cube that agrees with $c$ off $\vone$. The cubes of $\overline{Hz}$ lie in $C^n(Z)$, so the same
+argument applies there, and in dimension zero it gives $z\in\overline{Hy}$ for $y\in\overline{Hz}$.
+\end{proof}
