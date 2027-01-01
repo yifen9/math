@@ -19,6 +19,9 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
 - [P0070](papers/P0070) Soficity, linear soficity and finite quotients of picture products
   - Preprint: [doi:10.5281/zenodo.25829120](https://doi.org/10.5281/zenodo.25829120)
   - Formalisation: [papers/P0070/lean](papers/P0070/lean), which imports batch B0190 of [clareLab/math](https://github.com/clareLab/math)
+- [P0069](papers/P0069) Petz–Rényi graph radii beyond order two and the entanglement-assisted spectrum
+  - Preprint: [doi:10.5281/zenodo.25878264](https://doi.org/10.5281/zenodo.25878264)
+  - Formalisation: [papers/P0069/lean](papers/P0069/lean), which imports batch B0189 of [clareLab/math](https://github.com/clareLab/math)
 - [P0068](papers/P0068) Entanglement-assisted Shannon capacity can exceed the complex Haemers bound
   - Preprint: [doi:10.5281/zenodo.25822958](https://doi.org/10.5281/zenodo.25822958)
   - Formalisation: [papers/P0068/lean](papers/P0068/lean), which imports batch B0189 of [clareLab/math](https://github.com/clareLab/math)
