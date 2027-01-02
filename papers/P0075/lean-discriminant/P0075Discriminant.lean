@@ -1,0 +1,6 @@
+module
+
+import P0075Discriminant.Theorems
+import P0075Discriminant.Corollaries
+import P0075Discriminant.Laws
+import P0075Discriminant.Verify

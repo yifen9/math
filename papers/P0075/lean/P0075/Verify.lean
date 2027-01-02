@@ -67,3 +67,6 @@ public import P0075.Mixed
 #print axioms P0075.cor_mixed_moments
 #print axioms P0075.covariance_identity
 #print axioms P0075.cor_rank_covariance
+#print axioms P0075.prod_pow_sub_le_sharp
+#print axioms P0075.cor_grid_decomposition
+#print axioms P0075.economyHypotheses_of_semisimple

@@ -1,0 +1,40 @@
+module
+
+import P0075Discriminant.Theorems
+import P0075Discriminant.Corollaries
+import P0075Discriminant.Laws
+
+#print axioms P0075Discriminant.thm_discriminant_order
+#print axioms P0075Discriminant.thm_quadratic_twist_ranks
+#print axioms P0075Discriminant.samples_of_eq
+#print axioms P0075Discriminant.cor_norm_samples
+#print axioms P0075Discriminant.cor_exponent_parity
+#print axioms P0075Discriminant.card_sample_eq
+#print axioms P0075Discriminant.tendsto_card_localFamily
+#print axioms P0075Discriminant.tendsto_averageBy_localFamily_diff
+#print axioms P0075Discriminant.sampleBy_discr
+#print axioms P0075Discriminant.tendsto_averageBy_discr
+#print axioms P0075Discriminant.thm_rank_law
+#print axioms P0075Discriminant.cor_goldfeld_rational
+#print axioms P0075Discriminant.analyticRank_eq_rank
+#print axioms P0075Discriminant.cor_rank_law_deleted
+#print axioms P0075Discriminant.cor_rank_law_absolute
+#print axioms P0075Discriminant.cor_analytic_frequencies
+#print axioms P0075Discriminant.cor_analytic_frequencies_rat
+#print axioms P0075Discriminant.cor_goldfeld_first_moment
+#print axioms P0075Discriminant.prop_central_order
+#print axioms P0075Discriminant.signAt_flipAt_of_const
+#print axioms P0075Discriminant.half_signs_of_const
+#print axioms P0075Discriminant.cor_goldfeld_first_moment_constancy
+#print axioms P0075Discriminant.tendsto_average_transfer
+#print axioms P0075Discriminant.rpow_le_pow_ceil
+#print axioms P0075Discriminant.cor_real_moments_goldfeld
+#print axioms P0075Discriminant.cor_real_moments_discriminant
+#print axioms P0075Discriminant.tendsto_mass_exists
+#print axioms P0075Discriminant.cor_joint_law
+#print axioms P0075Discriminant.cor_joint_law_discriminant
+#print axioms P0075Discriminant.local_average
+#print axioms P0075Discriminant.prod_pow_sub_le
+#print axioms P0075Discriminant.cor_mixed_moments
+#print axioms P0075Discriminant.cor_mixed_moments_discriminant
+#print axioms P0075Discriminant.flipAt_flipAt

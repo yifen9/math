@@ -1,0 +1,51 @@
+module
+
+import P0075Components.Theorems
+import P0075Components.Corollaries
+import P0075Components.Elliptic
+import P0075Components.Factors
+
+#print axioms P0075Components.thm_totally_real_selmer_excess
+#print axioms P0075Components.thm_commutative_components
+#print axioms P0075Components.isCommutantIdempotent_one
+#print axioms P0075Components.cor_excess_components
+#print axioms P0075Components.cor_excess_total
+#print axioms P0075Components.cor_components_event
+#print axioms P0075Components.cor_self_adjoint_component
+#print axioms P0075Components.cor_skew_component
+#print axioms P0075Components.cor_exchanged_components
+#print axioms P0075Components.vanishes_add
+#print axioms P0075Components.isTotallyRealField_of_finrank_eq_one
+#print axioms P0075Components.cor_degree_one_selmer
+#print axioms P0075Components.cor_excess_varying
+#print axioms P0075Components.rpow_le_pow_ceil
+#print axioms P0075Components.real_moments_vanish
+#print axioms P0075Components.primitive_mem_range
+#print axioms P0075Components.finsum_le_of_subset_range
+#print axioms P0075Components.cor_primitive_excess
+#print axioms P0075Components.cor_adjoint_density_one
+#print axioms P0075Components.cor_nonreal_components
+#print axioms P0075Components.cor_adjoint_aggregate
+#print axioms P0075Components.square_of_quadratic
+#print axioms P0075Components.linearIndependent_quadratic
+#print axioms P0075Components.linearIndependent_endAction
+#print axioms P0075Components.cor_split_cm
+#print axioms P0075Components.endAction_eq_sum
+#print axioms P0075Components.exists_tensor_equiv
+#print axioms P0075Components.exists_field_factors
+#print axioms P0075Components.factor_single
+#print axioms P0075Components.factor_idempotent
+#print axioms P0075Components.factor_field
+#print axioms P0075Components.componentDegree_factor
+#print axioms P0075Components.endH1_factor_mem
+#print axioms P0075Components.factorAction_congr
+#print axioms P0075Components.factorAction_mul
+#print axioms P0075Components.factorAction_add
+#print axioms P0075Components.factorAction_smul
+#print axioms P0075Components.factorAction_zero
+#print axioms P0075Components.factorAction_self
+#print axioms P0075Components.factorHom_apply
+#print axioms P0075Components.finrank_mul_factorRank
+#print axioms P0075Components.coe_mem_endSpan
+#print axioms P0075Components.factor_totallyReal
+#print axioms P0075Components.cor_field_factors

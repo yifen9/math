@@ -9,7 +9,7 @@ License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeo
   - Formalisation: [papers/P0076/lean](papers/P0076/lean), which imports batch B0199 of [clareLab/math](https://github.com/clareLab/math)
 - [P0075](papers/P0075) Goldfeld's conjecture over every number field: ranks of quadratic twists in discriminant order with prescribed local classes
   - Preprint: [doi:10.5281/zenodo.25857822](https://doi.org/10.5281/zenodo.25857822)
-  - Formalisation: [papers/P0075/lean](papers/P0075/lean), which imports batch B0198 of [clareLab/math](https://github.com/clareLab/math)
+  - Formalisation: [papers/P0075/lean](papers/P0075/lean), which imports batch B0198 of [clareLab/math](https://github.com/clareLab/math), [papers/P0075/lean-discriminant](papers/P0075/lean-discriminant), which imports batch B0200, and [papers/P0075/lean-components](papers/P0075/lean-components), which imports batch B0204
 - [P0074](papers/P0074) Adjacent class-number criteria for pseudo-nullity in multiple Z_p-extensions
   - Preprint: [doi:10.5281/zenodo.25884605](https://doi.org/10.5281/zenodo.25884605)
   - Formalisation: [papers/P0074/lean](papers/P0074/lean), which imports batch B0193 of [clareLab/math](https://github.com/clareLab/math)

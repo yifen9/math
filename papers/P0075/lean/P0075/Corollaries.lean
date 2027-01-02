@@ -133,3 +133,67 @@ theorem cor_selmer_corank_comparison (𝒜 : RealizationClass) (w : RootNumbers)
   selmerCorankComparison thm_generating_classes 𝒜 w hE F L A hA hfin a
 
 end P0075
+
+namespace B0198.Moment.Arith
+
+open B0198.Arithmetic B0198.Twists NumberField Filter Topology
+
+open scoped Classical in
+theorem _root_.P0075.cor_grid_decomposition (F L : Type) [Field F] [NumberField F] [Field L]
+    [Algebra F L] [IsAlgClosure F L] (S : Finset (PrimeIdeal F))
+    (hS : ∀ p : PrimeIdeal F, (2 : 𝓞 F) ∈ p.asIdeal → p ∈ S)
+    (Ks : List (IntermediateField F L)) (hKs : ∀ K ∈ Ks, FiniteDimensional F K ∧ IsGalois F K)
+    (Is : List (ℝ → ℝ × ℝ)) (δ : ℝ) (hδ : 0 < δ)
+    (hIs : ∀ I ∈ Is, ∀ᶠ b : ℝ in atTop, b ^ (0.35 : ℝ) ≤ (I b).1 ∧ (I b).2 ≤ 0.9 * b ∧
+      δ * b ^ (0.35 : ℝ) ≤ (I b).2 - (I b).1)
+    (C₀ w : ℝ) (hC₀ : 0 < C₀) (hw : 0 < w) :
+    ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →
+      let b := Real.log (Real.log X)
+      let Z := Real.exp (b ^ 8)
+      let ρ := 1 + Real.exp (-b)
+      let cell : PrimeIdeal F → ℤ := fun p => ⌊Real.log (primeNorm p / Z) / Real.log ρ⌋
+      let ll : PrimeIdeal F → ℝ := fun p =>
+        if primeNorm p ≤ Z then Real.log (Real.log (primeNorm p))
+        else Real.log (Real.log (Z * ρ ^ cell p))
+      let split : IntermediateField F L → PrimeIdeal F → Prop := fun K p =>
+        ∀ g ∈ decomposition L (.inl p), g ∈ K.fixingSubgroup
+      let level : ℤ → ℝ := fun k => Real.log (Real.log (Z * ρ ^ k))
+      let cand : ℤ × (Fin Ks.length → Bool) → Set (PrimeIdeal F) := fun e =>
+        {p | p ∉ S ∧ Z < primeNorm p ∧ cell p = e.1 ∧ ∀ m, (split (Ks.get m) p ↔ e.2 m = true)}
+      let valid : LocalClasses S × Finset (PrimeIdeal F) × List (ℤ × (Fin Ks.length → Bool)) →
+          Prop := fun σ =>
+        σ.2.2.Pairwise (fun x y => x.1 < y.1) ∧ (∀ x ∈ σ.2.2, 0 ≤ x.1) ∧
+          ∀ q ∈ σ.2.1, q ∉ S ∧ primeNorm q ≤ Z
+      let tuples : LocalClasses S × Finset (PrimeIdeal F) × List (ℤ × (Fin Ks.length → Bool)) →
+          Set (List (PrimeIdeal F)) := fun σ =>
+        {p | valid σ ∧ List.Forall₂ (fun q e => q ∈ cand e) p σ.2.2}
+      let fibre : LocalClasses S × Finset (PrimeIdeal F) × List (ℤ × (Fin Ks.length → Bool)) →
+          List (PrimeIdeal F) → Set (SquareClass F) := fun σ p =>
+        {a | {q | q ∉ S ∧ ¬ Even (ord q (Quotient.out a))} = ↑σ.2.1 ∪ {q | q ∈ p} ∧
+          localize S a = σ.1}
+      let RegShape : LocalClasses S × Finset (PrimeIdeal F) × List (ℤ × (Fin Ks.length → Bool)) →
+          Prop := fun σ =>
+        valid σ ∧ ((σ.2.1.card + σ.2.2.length : ℕ) : ℝ) ≤ C₀ * b ∧
+        (σ.2.1.card : ℝ) ≤ b ^ (1/10 : ℝ) ∧
+        (∀ t : ℝ, (((σ.2.1.filter fun q => t ≤ ll q ∧ ll q ≤ t + w).card +
+            σ.2.2.countP (fun x => t ≤ level x.1 ∧ level x.1 ≤ t + w) : ℕ) : ℝ) ≤
+          b ^ (1/5 : ℝ)) ∧
+        (σ.2.2.map fun x => Z * ρ ^ (x.1 + 1)).prod * (∏ q ∈ σ.2.1, primeNorm q) *
+            (localWeight S σ.1)⁻¹ ≤ X ∧
+        ∀ m : Fin Ks.length, ∀ I ∈ Is,
+          ((σ.2.2.countP fun x => (I b).1 ≤ level x.1 ∧ level x.1 ≤ (I b).2 ∧ x.2 m = true : ℕ)
+            : ℝ) ≥ ((I b).2 - (I b).1) / (8 * Module.finrank F (Ks.get m))
+      (∀ σ, ∀ p ∈ tuples σ, ∀ a ∈ fibre σ p, (Regular S Ks Is C₀ w X a ↔ RegShape σ) ∧
+        (RegShape σ → discriminantNorm a ≤ X)) ∧
+      {σ | RegShape σ}.Finite ∧
+      (∀ σ, RegShape σ → (tuples σ).Finite ∧ ∀ p ∈ tuples σ, (fibre σ p).Finite) ∧
+      (∀ Φ : SquareClass F → ℂ,
+        ∑ᶠ a ∈ {a | a ∈ sample (Set.univ : Set (SquareClass F)) X ∧ Regular S Ks Is C₀ w X a},
+            Φ a =
+          ∑ᶠ σ ∈ {σ | RegShape σ}, ∑ᶠ p ∈ tuples σ, ∑ᶠ a ∈ fibre σ p, Φ a) := by
+  obtain ⟨_, _, X₀, h⟩ := gridDecompositionAll F L S hS Ks hKs Is δ hδ hIs C₀ w hC₀ hw
+  refine ⟨X₀, fun X hX => ?_⟩
+  obtain ⟨h1, h2, h3, h4, -⟩ := h X hX
+  exact ⟨h1, h2, h3, h4⟩
+
+end B0198.Moment.Arith

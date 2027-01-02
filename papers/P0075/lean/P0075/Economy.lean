@@ -257,4 +257,16 @@ theorem cor_minimal_rank_economy (𝒜 : RealizationClass) (hE : EconomyHypothes
         vanishes_of_density hU (economy_selmerCorank (A i) hE (hA i) hD)
     · simpa only [hD, ite_false] using vanishes_zero U
 
+theorem economyHypotheses_of_semisimple {𝒜 : RealizationClass}
+    (hA : SemisimpleAbelianHypotheses 𝒜) : EconomyHypotheses 𝒜 where
+  continuity := hA.continuity
+  equivariance := hA.equivariance
+  polarisation := hA.polarisation
+  rosatiPositive := hA.rosatiPositive
+  neronOggShafarevich := hA.neronOggShafarevich
+  kummerIsotropy := hA.kummerIsotropy
+  kummerDescent := hA.kummerDescent
+  faltings := hA.faltings
+  frobenius := fun F L _ _ _ _ _ A hA' => noFrobeniusSigns_of_weilBound A (hA.weilBound F L A hA')
+
 end P0075

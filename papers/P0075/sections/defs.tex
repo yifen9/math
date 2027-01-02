@@ -7,12 +7,12 @@ that support is finite, and $0$ or $1$ otherwise. The cardinality $\#Y\in\N$ of 
 is $0$, division by $0$ gives $0$, and $\dim$ denotes the dimension of a finite-dimensional space
 and is $0$ for an infinite-dimensional one. Limits in the twist height $X$ are taken through the
 natural numbers, and limits in an auxiliary variable $Y$ counting ideals through the reals. We put
-$\log0=0$ and $\log x=\log|x|$ for $x<0$; every asymptotic use of the logarithmic grid is for large
-positive $X$.
+$\log0=0$ and $\log x=\log|x|$ for $x<0$. For real $t$, $x^t$ is the real power of Mathlib: $x^t=|x|^t\cos(\pi t)$ for $x<0$,
+$0^0=1$ and $0^t=0$ for $t\ne0$.
 
 \subsection{Square classes and the sample}\label{sec:defs-sample}
 
-For a field $k$ let $\cX_k=k^\times/k^{\times2}$. For each $\xi\in\cX_k$ we fix once and for all a
+For a field $k$ let $\cX_k=k^\times/k^{\times2}$. For each $\xi\in\cX_k$ we fix a
 representative $d_\xi\in k^\times$. Throughout, $F$ is a number field with ring of integers
 $\cO_F$. A \emph{prime} of $F$ is a nonzero prime ideal $\fp$ of $\cO_F$, with norm
 $\Nm\fp=\#(\cO_F/\fp)$, completion $F_\fp$ and valuation ring $\cO_\fp$; a \emph{place} is a prime
@@ -23,8 +23,7 @@ places are the primes in $S$ and all infinite places.
 For a field $k$ with an $F$-algebra structure, the \emph{localization} $\cX_F\to\cX_k$ sends $a$ to
 the class of the image of $d_a$; we write $a_\fp$ and $a_v$ for the localizations at $F_\fp$ and
 $F_v$. For a finite set $S$ of primes put
-$\Xi_S=\prod_{\fp\in S}\cX_{F_\fp}\times\prod_{v\mid\infty}\cX_{F_v}$, the product over all
-infinite places, and $\mathrm{loc}_S(a)=((a_\fp)_{\fp\in S},(a_v)_{v\mid\infty})$. For a prime
+$\Xi_S=\prod_{\fp\in S}\cX_{F_\fp}\times\prod_{v\mid\infty}\cX_{F_v}$ and $\mathrm{loc}_S(a)=((a_\fp)_{\fp\in S},(a_v)_{v\mid\infty})$. For a prime
 $\fp$ and $\xi\in\cX_{F_\fp}$, $e_\fp(\xi)$ is the least $d\in\N$ for which there are
 $t,u\in\cO_\fp$ such that $z=t^2-4u$ is nonzero, lies in $\xi$ and has valuation $d$, and
 $e_\fp(\xi)=0$ if there is no such $d$. For $a\in\cX_F$ and $\xi\in\Xi_S$,
@@ -41,38 +40,106 @@ there is a real $c>0$ with $\Prob{\cX_F}(a\in U)(X)\ge c$ for all large $X$. For
 the \emph{local family} is $U_{S,\Omega}=\{a\in\cX_F:\mathrm{loc}_S(a)\in\Omega\}$, and for a
 predicate $Q$ on $\Xi_S$ the \emph{local probability} is
 $\rho_{S,\Omega}(Q)=\finsum_{\xi\in\Omega,\,Q(\xi)}m_S(\xi)\big/\finsum_{\xi\in\Omega}m_S(\xi)$.
+For a function $H\colon\cX_F\to\N$, the sample $U^H(X)=\{a\in U:H(a)\le X\}$, the mean
+$\Mean{U}^H$ and the frequency $\Prob{U}^H$ are defined in the same way with $H$ in place of $D$,
+so that $U(X)=U^D(X)$, $\Mean{U}=\Mean{U}^D$ and $\Prob{U}=\Prob{U}^D$. A set
+$\Omega\subseteq\Xi_S$ is \emph{free} at an infinite place $v$ if every $\eta\in\Xi_S$ that has
+the same coordinates as some $\xi\in\Omega$ at all primes of $S$ and at all infinite places other
+than $v$ lies in $\Omega$.
 \end{definition}
-% Lean: Arithmetic.SquareClass, Arithmetic.PrimeIdeal, Arithmetic.Place, Arithmetic.LocalClasses, Arithmetic.localClass, Arithmetic.localize, Arithmetic.discriminantExponent, Arithmetic.discriminantNorm, Arithmetic.localWeight (B0198/Arithmetic/Defs.lean), Twists.sample, Twists.average, Twists.mass, Twists.moment, Twists.Vanishes, Twists.PositiveLowerDensity, Twists.localFamily, Twists.localProbability (B0198/Statements/Main.lean), Sums.indicator (B0198/Sums/Defs.lean)
+% Lean: Arithmetic.SquareClass, Arithmetic.PrimeIdeal, Arithmetic.Place, Arithmetic.LocalClasses, Arithmetic.localClass, Arithmetic.localize, Arithmetic.discriminantExponent, Arithmetic.discriminantNorm, Arithmetic.localWeight (B0198/Arithmetic/Defs.lean), Twists.sample, Twists.average, Twists.mass, Twists.moment, Twists.Vanishes, Twists.PositiveLowerDensity, Twists.localFamily, Twists.localProbability (B0198/Statements/Main.lean), Sums.indicator (B0198/Sums/Defs.lean), sampleBy, averageBy, massBy, momentBy, FreeAt (B0200/Statements/Main.lean)
+
+\begin{proposition}\label{prop:discriminant-order}
+Let $\bar F$ be a fixed algebraic closure of $F$. For a number field $K$ with an $F$-algebra
+structure let $\fD_{K/F}$ be the different of $\cO_K$ over $\cO_F$, $\fd_{K/F}=N_{K/F}\fD_{K/F}$
+its relative ideal norm, the relative discriminant, and $\Delta_K=\lvert\disc K\rvert$; $\Nm I$
+is the absolute norm of an ideal $I$ of $\cO_F$ or of $\cO_K$. For a nonzero ideal $I$ of $\cO_F$
+write $\fp^j\Vert I$ if $j$ is the multiplicity of $\fp$ in the factorization of $I$. For
+$a\in\cX_F$ let $K_a=F(\sqrt a)\subseteq\bar F$, where $(\sqrt a)^2=d_a$, and
+$N(a)=\Nm\fd_{K_a/F}$.
+\begin{enumerate}[label=(\roman*)]
+\item For every field $K$ with an $F$-algebra structure and $[K:F]=2$, the nonsquares of
+$F^\times$ whose image in $K$ is a square exist and all lie in one class of $\cX_F$.
+\item Let $K$ be a number field with an $F$-algebra structure and $[K:F]=2$, let $x\in F^\times$
+be a nonsquare in $F$ whose image in $K$ is a square, and let $a$ be its class. Then
+$\fp^{e_\fp(a_\fp)}\Vert\fd_{K/F}$ for every prime $\fp$, $\Nm\fd_{K/F}=\Nm\fD_{K/F}=D(a)$ and
+$\Delta_K=\Delta_F^2\,D(a)$.
+\item For every field $F\subseteq K\subseteq\bar F$ with $[K:F]=2$ there is exactly one
+$a\in\cX_F$ with $a\ne1$ and $K_a=K$.
+\item For every $a\in\cX_F$, $[K_a:F]$ is $1$ if $a=1$ and $2$ otherwise,
+$\fp^{e_\fp(a_\fp)}\Vert\fd_{K_a/F}$ for every prime $\fp$, $N(a)=D(a)$ and
+$\Delta_{K_a}=\Delta_F^{[K_a:F]}D(a)$.
+\end{enumerate}
+\end{proposition}
+% Lean: Statements.QuadraticDiscriminantOrder, relativeDiscriminant, quadraticExtension, relativeDiscriminantNorm (B0200/Statements/Main.lean), quadratic_discriminant_order (B0200/Main.lean), R0547 (B0200/Verify.lean), thm_discriminant_order (P0075Discriminant/Theorems.lean)
+
+By (iv) and the definition of $m_S$, for every $a\in\cX_F$ and every finite set $S$ of primes
+the function $j(\fp)=e_\fp(a_\fp)$ satisfies $\fp^{j(\fp)}\Vert\fd_{K_a/F}$ for every prime $\fp$
+and $m_S(\mathrm{loc}_S(a))=\bigl(\prod_{\fp\in S}\Nm\fp^{\,j(\fp)}\bigr)^{-1}$.
+% Lean: Statements.QuadraticDiscriminantOrder (B0200/Statements/Main.lean), quadratic_discriminant_order (B0200/Main.lean)
+
+Hecke's formula $\fd_{F(\sqrt\alpha)/F}=(4)\,\mathfrak s(\alpha)\,\mathfrak C(\alpha)^{-2}$, with
+$(\alpha)=\mathfrak s(\alpha)\fb^2$, $\mathfrak s(\alpha)$ integral and squarefree, and
+$\mathfrak C(\alpha)$ the largest divisor $\mathfrak c$ of $2\cO_F$ prime to $\mathfrak s(\alpha)$
+with $\alpha/x^2\equiv1\bmod^{*}\mathfrak c^2$ for some $x\in F^\times$, is recalled by Cohen, Diaz
+y Diaz and Olivier \cite[Theorem~1.7, p.~479]{CohenDiazOlivier2005}. For a nonsquare integer
+$\Delta$ of $F$, Boylan and Skoruppa give $\fd_{F(\sqrt\Delta)/F}$ as
+$4\Delta/(\mathfrak s\mathfrak t)^2$, with $\mathfrak s$ the largest integral ideal whose square
+divides $\Delta$ and $\mathfrak t$ the largest integral ideal dividing $2$ such that $\Delta$ is a
+square modulo $(\mathfrak s\mathfrak t)^2$ \cite[Theorem~2, p.~4]{BoylanSkoruppa2022}.
+
+\begin{proof}[Proof of \cref{prop:discriminant-order}]
+Let $K$ be a field with an $F$-algebra structure and $[K:F]=2$. Every $\theta\in K\setminus F$ has a
+minimal polynomial $T^2+bT+e$, and $y=2\theta+b\notin F$ has $y^2=b^2-4e\in F$; comparing
+coordinates in a basis $1,y$ of $K$ over $F$, two elements of $K\setminus F$ with squares in $F$
+differ by a factor in $F^\times$. This gives (i) with $x=y^2$, and (iii): for $K\subseteq\bar F$
+the class $a\ne1$ of $x$ has $\sqrt a\in F^\times y$, so $K_a=K$, and $a$ is unique by (i).
+
+(ii) Let $\beta^2=x$ and let $n_\fp(I)$ be the multiplicity of $\fp$ in $I$. Mathlib gives
+$\Delta_K=\Nm\fD_{K/F}\,\Delta_F^{[K:F]}$ and $\Nm\fd_{K/F}=\Nm\fD_{K/F}$. For
+$\theta\in\cO_K\setminus F$ with minimal polynomial $f=T^2+bT+e$ and $\delta=b^2-4e\in xF^{\times2}$,
+the conductor $\mathfrak c_\theta$ of $\cO_F[\theta]$ satisfies
+$\mathfrak c_\theta\fD_{K/F}=f'(\theta)\cO_K$, and relative norms give
+\[
+n_\fp(N_{K/F}\mathfrak c_\theta)+n_\fp(\fd_{K/F})=v_\fp(\delta).\tag{$*$}
+\]
+A generator $\theta$ of the $\cO_F$-module $\cO_K$ with $\beta$-coordinate of least valuation at
+$\fp$ has $\mathfrak c_\theta$ prime to $\fp$, so $n_\fp(\fd_{K/F})=v_\fp(\delta)\ge e_\fp(a_\fp)$.
+Conversely, approximating a pair $t,u$ with $z=t^2-4u\ne0$ in $a_\fp$ at $\fp$ gives
+$\theta\in\cO_K\setminus F$ whose $\delta$ has valuation $v_\fp(z)$, also above $2$, so
+$n_\fp(\fd_{K/F})\le v_\fp(z)$ by ($*$). As $e_\fp(a_\fp)$ is attained,
+$n_\fp(\fd_{K/F})=e_\fp(a_\fp)$, and $\Nm I=\finprod_\fp\Nm\fp^{\,n_\fp(I)}$ gives the rest.
+
+(iv) For $a\ne1$ apply (iii) and (ii) with $x=d_a$. For $a=1$ all the ideals are trivial and
+$e_\fp(1)=0$, as $1=1^2-4\cdot0$.
+\end{proof}
+% Lean-step prop:discriminant-order: coordinates_eq_zero, coordinates_unique, exists_coordinates, exists_eq_mul_of_sq, isIntegral_of_map (B0200/Discriminant/Coordinates.lean), natDegree_minpoly_field, monic_natDegree_two, algebraMap_integers, natDegree_minpoly, minpoly_eq, aeval_derivative_minpoly, sq_aeval_derivative_minpoly, generator_data (B0200/Discriminant/Generator.lean), out_not_isSquare, squareRoot_mem_range, squareRoot_notMem_range, quadraticExtension_eq_bot, isSquare_quadraticExtension, finrank_quadraticExtension_of_ne_one, relativeDiscriminant_of_eq_one, localClass_one, relativeDiscriminant_quadraticExtension, exists_nonsquare, exists_unique_quadraticExtension (B0200/Discriminant/QuadraticExtension.lean), exponentAt, maxPowDividing_eq, exponentAt_mul, exponentAt_pow, pow_dvd_iff, exponentAt_eq_zero, exponentAt_top, intValuation_eq, exists_mul_mem (B0200/Discriminant/Exponents.lean), exists_integers_of_map, exists_generator_prime_to (B0200/Discriminant/Conductor.lean), finrank_integers, span_algebraMap, relNorm_span_algebraMap, relNorm_conductor_mul, exponentAt_relNorm_conductor_add (B0200/Discriminant/Different.lean), valuation_integers, discriminantExponent_le_exponentAt, exponentAt_le_of_mem, exponentAt_relNorm_differentIdeal (B0200/Discriminant/LocalExponent.lean), exists_approximation (B0200/Discriminant/Approximation.lean), natAbs_discr_eq, differentIdeal_ne_bot', relNorm_differentIdeal_ne_bot, absNorm_eq_finprod, quadratic_discriminant (B0200/Discriminant/Norm.lean), relativeDiscriminantNorm_fun, quadratic_discriminant_order (B0200/Main.lean), Arithmetic.squareClass_eq, Arithmetic.localClass_mk (B0198/Arithmetic/Valuations.lean), Arithmetic.orderExponent_mem (B0198/Arithmetic/QuadraticOrder.lean), Arithmetic.discriminantExponent_mem, Arithmetic.discriminantExponent_one, Arithmetic.discriminantNorm_one (B0198/Arithmetic/Discriminant.lean), Twists.squareRoot_sq (B0198/Statements/Main.lean)
+
+In particular $N=D$, so samples, means, frequencies and moments in the orders by $N$ and by $D$
+coincide at every $X$.
+% Lean: cor_norm_samples, samples_of_eq (P0075Discriminant/Theorems.lean), relativeDiscriminantNorm_fun (B0200/Main.lean)
 
 \subsection{Characters, places and Selmer spaces}\label{sec:defs-selmer}
 
-Let $L$ be an algebraic closure of $F$ and $G=\Gal(L/F)$ with its Krull topology.
+Let $L$ be an algebraic closure of $F$ and $G=\Gal(L/F)$ with its Krull topology. For
+$a\in\cX_F$ we fix $\sqrt a\in L$ with $(\sqrt a)^2=d_a$; the \emph{quadratic character}
+$\chi_a\colon G\to\{\pm1\}$ is $\chi_a(g)=1$ if $g\sqrt a=\sqrt a$ and $\chi_a(g)=-1$ otherwise.
+For each prime $\fp$ we fix a prime $\fP_\fp$ of $\cO_L$ above $\fp$, with stabilizer $G_\fp$. For
+each infinite place $v$ we fix, if there is one, an embedding $\iota_v\colon L\to\C$ inducing $v$
+on $F$, and put $G_v=\{g\in G:\lvert\iota_v(gx)\rvert=\lvert\iota_v(x)\rvert\text{ for all }x\in L\}$,
+and $G_v=G$ if there is none. For a prime $\fP$ of $\cO_L$ above $\fp$, an element $\varphi\in G$
+is a \emph{Frobenius} at $\fP$ if $\varphi(x)-x^{\Nm\fp}\in\fP$ for all $x\in\cO_L$. The
+cyclotomic character $\cyc\colon G\to\Zt^\times$ is the $2$-adic cyclotomic character of $L$.
 
-\begin{definition}\label{def:places}
-For $a\in\cX_F$ fix $\sqrt a\in L$ with $(\sqrt a)^2=d_a$. The \emph{quadratic character}
-$\chi_a\colon G\to\{\pm1\}$ is $\chi_a(g)=1$ if $g\sqrt a=\sqrt a$ and $\chi_a(g)=-1$
-otherwise. For each prime $\fp$ fix a prime $\fP_\fp$ of $\cO_L$ above $\fp$, and let $G_\fp$ be its
-stabilizer. For each infinite place $v$ fix, if there is one, an embedding $\iota_v\colon L\to\C$
-inducing $v$ on $F$, and let $G_v=\{g\in G:\lvert\iota_v(gx)\rvert=\lvert\iota_v(x)\rvert\text{ for
-all }x\in L\}$, with $G_v=G$ if there is none. For a prime $\fP$ of $\cO_L$ above $\fp$, an element
-$\varphi\in G$ is a \emph{Frobenius} at $\fP$ if $\varphi(x)-x^{\Nm\fp}\in\fP$ for all
-$x\in\cO_L$. The cyclotomic character $\cyc\colon G\to\Zt^\times$ is the $2$-adic cyclotomic
-character of $L$.
-\end{definition}
-% Lean: Twists.squareRoot, Twists.quadraticCharacter, Twists.primeAbove, Twists.embeddingAbove, Twists.infiniteDecomposition, Twists.decomposition, Twists.IsOld, Twists.IsFrobenius, Twists.cyclotomic (B0198/Statements/Main.lean)
-
-\begin{definition}\label{def:cohomology}
+\begin{definition}\label{def:selmer}
 Let $H$ be a topological group, $V$ a topological vector space over $\Qt$ and
 $R\colon H\to\End_{\Qt}(V)$ any map. Then $\Zone(H,R)$ is the space of continuous $u\colon H\to V$
 with $u(gh)=u(g)+R(g)u(h)$, $\Bone(H,R)$ the space of maps of the form $g\mapsto R(g)x-x$, and
 $\Hone(H,R)=\Zone(H,R)/(\Zone(H,R)\cap\Bone(H,R))$. For $\chi\colon H\to\{\pm1\}$ put
-$(R\otimes\chi)(g)=\chi(g)R(g)$. For a subgroup $H'\le H$, restriction of cocycles induces
+$(R\otimes\chi)(g)=\chi(g)R(g)$, and for a subgroup $H'\le H$ restriction of cocycles induces
 $\res\colon\Hone(H,R)\to\Hone(H',R|_{H'})$.
-\end{definition}
-% Lean: Twists.twist, Twists.cocycles, Twists.coboundaries, Twists.H1, Twists.restriction, Twists.restrictionH1 (B0198/Statements/Main.lean)
 
-\begin{definition}\label{def:selmer}
-Let $n\in\N$, $V=\Qt^n$ with the product topology and $\rho\colon G\to\End_{\Qt}(V)$ a
+Now let $n\in\N$, $V=\Qt^n$ with the product topology and $\rho\colon G\to\End_{\Qt}(V)$ a
 representation. For a place $v$ and a homomorphism $\psi\colon G_v\to\{\pm1\}$ put
 $R_{v,\psi}=\psi\cdot\rho|_{G_v}$. A family $C$ of \emph{local conditions} consists of a
 $\Qt$-subspace $C_{v,\psi}\subseteq\Hone(G_v,R_{v,\psi})$ for every place $v$ and every such
@@ -83,9 +150,9 @@ old place $v$ and $\res c=0$ at every other place, and $s(a)=\dim_{\Qt}B_a$. The
 satisfies $e\circ u\notin\Bone(G,\rho\otimes\chi_a)$ for every nonzero $\Qt$-linear $e\colon V\to V$
 with $e^2=e$ and $e\rho(g)=\rho(g)e$ for all $g\in G$.
 \end{definition}
-% Lean: Twists.Space, Twists.localTwist, Twists.LocalConditions, Twists.selmer, Twists.selmerRank, Twists.IsGenerating (B0198/Statements/Main.lean)
+% Lean: Twists.squareRoot, Twists.quadraticCharacter, Twists.primeAbove, Twists.embeddingAbove, Twists.infiniteDecomposition, Twists.decomposition, Twists.IsOld, Twists.IsFrobenius, Twists.cyclotomic, Twists.twist, Twists.cocycles, Twists.coboundaries, Twists.H1, Twists.restriction, Twists.restrictionH1, Twists.Space, Twists.localTwist, Twists.LocalConditions, Twists.selmer, Twists.selmerRank, Twists.IsGenerating (B0198/Statements/Main.lean)
 
-\begin{definition}\label{def:conditions}
+\begin{definition}\label{def:isotropic}
 In the setting of \cref{def:selmer}, $\rho$ is \emph{semisimple} if every $G$-stable subspace of
 $V$ has a $G$-stable complement; it is \emph{unramified outside} $S$ if $\rho(g)=1$ for every
 prime $\fp\notin S$, every prime $\fP$ of $\cO_L$ above $\fp$ and every $g$ in the inertia group
@@ -94,37 +161,16 @@ Frobenius $\varphi$ at $\fP$ and every $x\in V$ with $\rho(\varphi)x=\pm x$ one 
 family $C$ is \emph{stable} if for every $\Qt$-linear automorphism $e$ of $V$ commuting with every
 $\rho(g)$, every place $v$, every $\psi$ and all $u,w\in\Zone(G_v,R_{v,\psi})$ with $w=e\circ u$,
 the class of $w$ lies in $C_{v,\psi}$ whenever that of $u$ does. A bilinear form $\beta$ on $V$ is
-\emph{cyclotomic} if $\beta(\rho(g)x,\rho(g)y)=\cyc(g)\beta(x,y)$ for all $g,x,y$.
-\end{definition}
-% Lean: Twists.Semisimple, Twists.UnramifiedOutside, Twists.NoFrobeniusSigns, Twists.Stable, Twists.IsCyclotomic (B0198/Statements/Main.lean)
-
-\begin{definition}\label{def:isotropic}
-A \emph{stable lattice} for $\rho$ is a set $T=M(\Zt^n)\subseteq V$, for a $\Qt$-linear
-automorphism $M$ of $V$, with $\rho(g)T\subseteq T$ for all $g\in G$. For $k\in\N$ let
-$\red_k\colon\Qt\to\Z/2^k$ be reduction on $\Zt$ and $0$ outside $\Zt$. A bilinear form $\beta$ on
-$V$ is \emph{isotropic} for $(\rho,S,C)$ if there are a stable lattice $T$ and $c\in\Qt^\times$
-with $c\beta(T,T)\subseteq\Zt$ such that for every old place $v$, every $\psi$, all
+\emph{cyclotomic} if $\beta(\rho(g)x,\rho(g)y)=\cyc(g)\beta(x,y)$ for all $g,x,y$. A \emph{stable
+lattice} for $\rho$ is a set $T=M(\Zt^n)\subseteq V$, for a $\Qt$-linear automorphism $M$ of $V$,
+with $\rho(g)T\subseteq T$ for all $g\in G$. For $k\in\N$ let $\red_k\colon\Qt\to\Z/2^k$ be
+reduction on $\Zt$ and $0$ outside $\Zt$. A bilinear form $\beta$ on $V$ is \emph{isotropic} for
+$(\rho,S,C)$ if there are a stable lattice $T$ and $c\in\Qt^\times$ with
+$c\beta(T,T)\subseteq\Zt$ such that for every old place $v$, every $\psi$, all
 $u,w\in\Zone(G_v,R_{v,\psi})$ with values in $T$ and classes in $C_{v,\psi}$, and every integer
 $k\ge1$, there is a locally constant $b\colon G_v\to\Z/2^k$ with
 \[
 \red_k\bigl(c\beta(u(g),R_{v,\psi}(g)w(h))\bigr)=b(g)+\cyc(g)b(h)-b(gh)\qquad(g,h\in G_v).
 \]
 \end{definition}
-% Lean: Twists.integralPoints, Twists.IsStableLattice, Twists.reduction, Twists.Isotropic (B0198/Statements/Main.lean)
-
-\subsection{Realizations}\label{sec:defs-curves}
-
-\begin{definition}\label{def:realization}
-An \emph{abelian realization} $A$ over $(F,L)$ consists of $g\in\N$, a representation $\rho_A$ of
-$G$ on $V_A=\Qt^{2g}$, an additive subgroup $T_A\subseteq V_A$, a finite set $S_A$ of primes, a
-division ring $D_A$ with a $\Q$-algebra structure, a ring homomorphism
-$\iota_A\colon D_A\to\End_{\Qt}(V_A)$, a map $\dagger\colon D_A\to D_A$, a bilinear form $e_A$ on
-$V_A$, for each $a\in\cX_F$ a $\Q$-vector space $P_{A,a}$ which is a $D_A$-module compatibly with
-its $\Q$-structure, additive maps $\kappa_{A,a}\colon P_{A,a}\to\Hone(G,\rho_A\otimes\chi_a)$, and
-local conditions $C_A$ for $\rho_A$. A \emph{realization class} $\cA$ assigns to every number field
-$F$ and algebraic closure $L$ a set $\cA(F,L)$ of abelian realizations over $(F,L)$. Put
-$r_A(a)=\dim_{D_A}P_{A,a}$ and $s_A(a)=\dim_{\Qt}B_a(\rho_A,S_A,C_A)$. A division ring $D$ is a
-\emph{totally real field} if it is commutative and every ring homomorphism $D\to\C$ has real
-image; $d_A=1$ if $D_A$ is a totally real field and $d_A=0$ otherwise.
-\end{definition}
-% Lean: Twists.AbelianRealization, Twists.RealizationClass, Twists.AbelianRealization.rankOver, Twists.IsTotallyRealField, Twists.AbelianRealization.minimalRank, Twists.AbelianRealization.selmerCorank (B0198/Statements/Main.lean)
+% Lean: Twists.Semisimple, Twists.UnramifiedOutside, Twists.NoFrobeniusSigns, Twists.Stable, Twists.IsCyclotomic, Twists.integralPoints, Twists.IsStableLattice, Twists.reduction, Twists.Isotropic (B0198/Statements/Main.lean)

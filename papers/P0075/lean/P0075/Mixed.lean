@@ -140,6 +140,72 @@ theorem prod_pow_sub_le {k : ℕ} (m h : Fin k → ℕ) :
   rw [hC, abs_le]
   constructor <;> linarith
 
+theorem prod_pow_sub_le_sharp {k : ℕ} (m h : Fin k → ℕ) :
+    |∏ i, (m i : ℝ) ^ h i - ∏ i, ((1 - (-1 : ℝ) ^ m i) / 2) ^ h i| ≤
+      ((2 : ℝ) ^ (∑ i, h i) + 1) * ∑ i, ((m i - 1 : ℕ) : ℝ) ^ (∑ i, h i + 1) := by
+  set H := ∑ i, h i
+  have hq : ∀ n : ℕ, (1 - (-1 : ℝ) ^ n) / 2 = if Even n then 0 else 1 := by
+    intro n
+    rcases Nat.even_or_odd n with he | ho
+    · rw [he.neg_one_pow, ite_eq_left he]
+      ring
+    · rw [ho.neg_one_pow, ite_eq_right (Nat.not_even_iff_odd.2 ho)]
+      ring
+  have hq0 : ∀ n : ℕ, 0 ≤ (1 - (-1 : ℝ) ^ n) / 2 := fun n => by
+    rw [hq]
+    split_ifs <;> norm_num
+  have hq1 : ∀ n : ℕ, (1 - (-1 : ℝ) ^ n) / 2 ≤ 1 := fun n => by
+    rw [hq]
+    split_ifs <;> norm_num
+  have hs0 : 0 ≤ ∑ i, ((m i - 1 : ℕ) : ℝ) ^ (H + 1) :=
+    Finset.sum_nonneg fun i _ => by positivity
+  by_cases hall : ∀ i, m i ≤ 1
+  · have heq : ∀ i, (m i : ℝ) = (1 - (-1 : ℝ) ^ m i) / 2 := by
+      intro i
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.1 (hall i) with h0 | h1
+      · rw [h0]
+        norm_num
+      · rw [h1]
+        norm_num
+    have hprod : ∏ i, (m i : ℝ) ^ h i = ∏ i, ((1 - (-1 : ℝ) ^ m i) / 2) ^ h i :=
+      Finset.prod_congr rfl fun i _ => by rw [heq i]
+    rw [hprod, sub_self, abs_zero]
+    exact mul_nonneg (by positivity) hs0
+  obtain ⟨j, hj⟩ := not_forall.1 hall
+  obtain ⟨n, -, hn⟩ := Finset.exists_max_image Finset.univ (fun l => m l - 1)
+    ⟨j, Finset.mem_univ j⟩
+  have hM1 : (1 : ℝ) ≤ ((m n - 1 : ℕ) : ℝ) := by
+    have : m j - 1 ≤ m n - 1 := hn j (Finset.mem_univ j)
+    exact_mod_cast (by omega : 1 ≤ m n - 1)
+  have hmle : ∀ i, (m i : ℝ) ≤ 2 * ((m n - 1 : ℕ) : ℝ) := by
+    intro i
+    have : m i - 1 ≤ m n - 1 := hn i (Finset.mem_univ i)
+    have h1 : (m i : ℝ) ≤ 1 + ((m n - 1 : ℕ) : ℝ) := by
+      exact_mod_cast (by omega : m i ≤ 1 + (m n - 1))
+    linarith
+  set M : ℝ := ((m n - 1 : ℕ) : ℝ)
+  have hMs : M ^ (H + 1) ≤ ∑ i, ((m i - 1 : ℕ) : ℝ) ^ (H + 1) :=
+    Finset.single_le_sum (f := fun l => ((m l - 1 : ℕ) : ℝ) ^ (H + 1))
+      (fun l _ => by positivity) (Finset.mem_univ n)
+  have ha : ∏ i, (m i : ℝ) ^ h i ≤ (2 : ℝ) ^ H * M ^ (H + 1) := by
+    calc ∏ i, (m i : ℝ) ^ h i ≤ ∏ i, (2 * M) ^ h i :=
+          Finset.prod_le_prod₀ (fun i _ => by positivity)
+            (fun i _ => pow_le_pow_left₀ (by positivity) (hmle i) _)
+      _ = (2 * M) ^ H := Finset.prod_pow_eq_pow_sum _ _ _
+      _ = 2 ^ H * M ^ H := mul_pow _ _ _
+      _ ≤ 2 ^ H * M ^ (H + 1) :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hM1 (Nat.le_succ H)) (by positivity)
+  have hb0 : 0 ≤ ∏ i, ((1 - (-1 : ℝ) ^ m i) / 2) ^ h i :=
+    Finset.prod_nonneg fun i _ => pow_nonneg (hq0 _) _
+  have hb1 : ∏ i, ((1 - (-1 : ℝ) ^ m i) / 2) ^ h i ≤ 1 :=
+    Finset.prod_le_one₀ (fun i _ => pow_nonneg (hq0 _) _) fun i _ => pow_le_one₀ (hq0 _) (hq1 _)
+  have hMp : 1 ≤ M ^ (H + 1) := one_le_pow₀ hM1
+  have ha0 : 0 ≤ ∏ i, (m i : ℝ) ^ h i := Finset.prod_nonneg fun i _ => by positivity
+  have h2 : (2 : ℝ) ^ H * M ^ (H + 1) ≤ (2 : ℝ) ^ H * ∑ i, ((m i - 1 : ℕ) : ℝ) ^ (H + 1) :=
+    mul_le_mul_of_nonneg_left hMs (by positivity)
+  rw [add_mul, one_mul, abs_le]
+  constructor <;> linarith
+
 theorem cor_mixed_moments (𝒜 : RealizationClass) (w : RootNumbers) (hE : ExternalTheorems 𝒜 w)
     (F : Type) [Field F] [NumberField F] {k : ℕ} (E : Fin k → WeierstrassCurve F)
     [∀ i, (E i).IsElliptic] (S : Finset (PrimeIdeal F)) (Ω : Set (LocalClasses S))
