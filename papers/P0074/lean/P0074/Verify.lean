@@ -1,0 +1,43 @@
+module
+
+public import P0074.Towers
+public import P0074.Inertia
+
+#print axioms P0074.thm_integral_class_criterion
+#print axioms P0074.thm_class_number_criterion
+#print axioms P0074.thm_small_norm_kernels
+#print axioms P0074.thm_numerical_criterion
+#print axioms P0074.thm_lower_class_growth
+#print axioms P0074.thm_uniform_class_growth
+#print axioms P0074.thm_integral_criterion
+#print axioms P0074.thm_integral_growth
+#print axioms P0074.thm_class_trace_orders
+#print axioms P0074.thm_one_variable
+#print axioms P0074.cor_bounded_trace_orders
+#print axioms P0074.cor_scalar_quotients
+#print axioms P0074.cor_zero_step
+#print axioms P0074.cor_same_tuple
+#print axioms P0074.cor_region
+#print axioms P0074.cor_rational_towers
+#print axioms P0074.cor_gaussian_towers
+#print axioms P0074.cor_eisenstein_towers
+#print axioms P0074.cor_unique_prime_towers
+#print axioms P0074.mem_multiples_iff
+#print axioms P0074.lt_pow_self_of_prime
+#print axioms P0074.classTraceCokernel_finite
+#print axioms P0074.classAction_one
+#print axioms P0074.classTrace_range_one
+#print axioms P0074.traceImage_one
+#print axioms P0074.primary_norm_unique
+#print axioms P0074.axis_range_mono
+#print axioms P0074.axisRamification_mono
+#print axioms P0074.axisRamification_of_admissible
+#print axioms P0074.p_le_jacobson
+#print axioms P0074.step_order
+#print axioms P0074.region_threshold
+#print axioms P0074.pow_le_one_eq_zero
+#print axioms P0074.layer_classes_trivial
+#print axioms P0074.towers_tests
+#print axioms P0074.projection_finite_inertia
+#print axioms P0074.thm_small_kernels
+#print axioms P0074.thm_trace_orders
