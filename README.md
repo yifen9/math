@@ -4,6 +4,9 @@ Each paper is a directory under `papers/`. `just build <paper>` builds its PDF. 
 
 License: MIT for code, CC BY 4.0 for the papers; `tex/arxiv.sty` is from kourgeorge/arxiv-style (MIT).
 
+- [P0076](papers/P0076) Generating Selmer classes in cyclic twists of odd prime degree
+  - Preprint: [doi:10.5281/zenodo.25887444](https://doi.org/10.5281/zenodo.25887444)
+  - Formalisation: [papers/P0076/lean](papers/P0076/lean), which imports batch B0199 of [clareLab/math](https://github.com/clareLab/math)
 - [P0075](papers/P0075) Goldfeld's conjecture over every number field: ranks of quadratic twists in discriminant order with prescribed local classes
   - Preprint: [doi:10.5281/zenodo.25857822](https://doi.org/10.5281/zenodo.25857822)
   - Formalisation: [papers/P0075/lean](papers/P0075/lean), which imports batch B0198 of [clareLab/math](https://github.com/clareLab/math)
